@@ -54,6 +54,28 @@ class MockSkinRepository(BaseSkinRepository):
     async def list_user_skin_records(self, user_id: str, limit: int = 20):
         return self.saved_records
 
+from app.domain.entities.wound_record import WoundScanRecord, WoundHealingPhase, FirstAidStep
+from app.domain.repositories.base_wound_repository import BaseWoundRepository
+from app.domain.repositories.base_wound_classifier_gateway import BaseWoundClassifierGateway
+from app.application.dtos.wound_dtos import WoundScanInput
+from app.application.use_cases.analyze_wound import AnalyzeWoundUseCase
+from app.infrastructure.standards.wound_taxonomy import WOUND_TAXONOMY, ANTI_MYTH_WARNINGS, generate_first_aid_steps
+from app.infrastructure.vision.gemini_wound_classifier import GeminiWoundClassifierGateway
+
+class MockWoundRepository(BaseWoundRepository):
+    def __init__(self):
+        self.saved_records = []
+
+    async def save_wound_record(self, record: WoundScanRecord) -> str:
+        self.saved_records.append(record)
+        return f"mock-wound-{len(self.saved_records)}"
+
+    async def get_wound_record_by_id(self, record_id: str):
+        return None
+
+    async def list_user_wound_records(self, user_id: str, limit: int = 20):
+        return self.saved_records
+
 class MockLabRepository(BaseLabRepository):
     def __init__(self):
         self.saved_batches = []
@@ -600,6 +622,119 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
             img_path = os.path.join("data/sample_dermascan", item["filename"])
             self.assertTrue(os.path.exists(img_path), f"File {img_path} tidak ditemukan!")
             # Verifikasi gambar valid dibuka PIL
+            with Image.open(img_path) as im:
+                self.assertEqual(im.size, (224, 224))
+
+    def test_woundscan_taxonomy_and_first_aid_steps(self):
+        """Memastikan kamus WOUND_TAXONOMY lengkap dan langkah First Aid anti-mitos terbentuk secara medis."""
+        self.assertEqual(len(WOUND_TAXONOMY), 8)
+        self.assertIn("burn_degree_2", WOUND_TAXONOMY)
+        self.assertEqual(WOUND_TAXONOMY["burn_degree_3"]["emergency_level"], "red")
+        self.assertTrue(WOUND_TAXONOMY["puncture_wound"]["tetanus_risk"])
+
+        # Uji Anti-Mitos Kemenkes
+        self.assertTrue(any("pasta gigi" in w.lower() for w in ANTI_MYTH_WARNINGS))
+        self.assertTrue(any("es batu" in w.lower() for w in ANTI_MYTH_WARNINGS))
+
+        # Uji generate_first_aid_steps untuk luka bakar derajat 2
+        steps_b2 = generate_first_aid_steps("burn_degree_2", infection_signs=False, tetanus_risk=False)
+        self.assertGreaterEqual(len(steps_b2), 3)
+        self.assertTrue(any("air mengalir" in s.title.lower() for s in steps_b2))
+        self.assertTrue(any(s.is_do_not for s in steps_b2))
+
+    async def test_woundscan_analyze_wound_use_case_burn_degree_2(self):
+        """Memastikan AnalyzeWoundUseCase mengidentifikasi luka bakar derajat 2, fase granulasi, dan first aid resmi."""
+        with open("data/sample_woundscan/sample_burn_degree2.jpg", "rb") as f:
+            b2_bytes = f.read()
+
+        wound_repo = MockWoundRepository()
+        kemenkes_chunk = MedicalKnowledgeChunk(
+            id="chunk-wound-burn",
+            disease_name="Tata Laksana Kedaruratan Luka Bakar Akut",
+            icd_10_code="T30.0",
+            topic_category="tatalaksana_luka_kemenkes",
+            content_chunk="Dinginkan air mengalir 15-20 menit. Jangan pecahkan bula luka bakar derajat 2.",
+            source_title="PNPK Tata Laksana Luka Bakar Kemenkes RI",
+            source_chapter="Bab II: Pertolongan Pertama",
+            page_number=12,
+            source_url="https://kemkes.go.id/pnpk-tatalaksana-luka-bakar",
+            similarity=0.95
+        )
+        knowledge_repo = MockKnowledgeRepository(chunks=[kemenkes_chunk])
+        classifier = GeminiWoundClassifierGateway(api_key=None)
+
+        use_case = AnalyzeWoundUseCase(
+            classifier_gateway=classifier,
+            wound_repository=wound_repo,
+            knowledge_repository=knowledge_repo
+        )
+
+        inp = WoundScanInput(
+            user_id="user-patient-burn-02",
+            image_bytes=b2_bytes,
+            patient_notes="Tersiram air panas mendidih di tangan 30 menit lalu."
+        )
+
+        res = await use_case.execute(inp)
+
+        self.assertIsNotNone(res.record_id)
+        self.assertIn("Luka Bakar Derajat 2", res.wound_type)
+        self.assertEqual(res.healing_phase, WoundHealingPhase.PROLIFERATIVE)
+        self.assertEqual(res.estimated_healing_min_days, 14)
+        self.assertEqual(res.estimated_healing_max_days, 21)
+        self.assertEqual(res.emergency_level, "yellow")
+        self.assertIn("UU Kesehatan No. 17/2023", res.medical_disclaimer)
+        self.assertGreater(len(res.first_aid_steps), 2)
+        self.assertEqual(len(wound_repo.saved_records), 1)
+        self.assertEqual(len(res.citations), 1)
+        self.assertEqual(res.citations[0].source_title, "PNPK Tata Laksana Luka Bakar Kemenkes RI")
+
+    async def test_woundscan_analyze_wound_use_case_infected_wound(self):
+        """Memastikan luka dengan nanah terdeteksi sebagai infection_signs=True dengan instruksi dokter."""
+        with open("data/sample_woundscan/sample_infected_wound.jpg", "rb") as f:
+            inf_bytes = f.read()
+
+        wound_repo = MockWoundRepository()
+        classifier = GeminiWoundClassifierGateway(api_key=None)
+        use_case = AnalyzeWoundUseCase(
+            classifier_gateway=classifier,
+            wound_repository=wound_repo
+        )
+
+        inp = WoundScanInput(user_id="patient-inf", image_bytes=inf_bytes)
+        res = await use_case.execute(inp)
+
+        self.assertTrue(res.infection_signs)
+        self.assertTrue(res.tetanus_risk)
+        self.assertIn("infeksi bakteri", res.clinical_summary.lower())
+
+    async def test_woundscan_analyze_wound_rejection_on_invalid_image(self):
+        """Memastikan berkas foto rusak/gelap ditolak dengan pesan klinis yang jelas."""
+        dark_bytes = bytes([0] * 500)
+        use_case = AnalyzeWoundUseCase(
+            classifier_gateway=GeminiWoundClassifierGateway(api_key=None),
+            wound_repository=MockWoundRepository()
+        )
+        inp = WoundScanInput(user_id="patient-err", image_bytes=dark_bytes)
+        with self.assertRaises(Exception):
+            await use_case.execute(inp)
+
+    def test_woundscan_manifest_test_samples_integrity(self):
+        """Memastikan seluruh 5 sampel citra luka di data/sample_woundscan/ valid dan sinkron dengan manifest.json."""
+        import json
+        import os
+        from PIL import Image
+
+        manifest_path = "data/sample_woundscan/manifest.json"
+        self.assertTrue(os.path.exists(manifest_path))
+
+        with open(manifest_path, "r") as f:
+            manifest = json.load(f)
+
+        self.assertEqual(manifest["total_samples"], 5)
+        for item in manifest["samples"]:
+            img_path = os.path.join("data/sample_woundscan", item["filename"])
+            self.assertTrue(os.path.exists(img_path), f"File {img_path} tidak ditemukan!")
             with Image.open(img_path) as im:
                 self.assertEqual(im.size, (224, 224))
 
