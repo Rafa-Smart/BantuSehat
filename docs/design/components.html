@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediCore AI — Master Design System & Glassmorphism Component Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================================================
+   1. MASTER COLOR PALETTE & DESIGN TOKENS (100% Extracted from design.jpg)
+   ========================================================================== */
+:root {
+  /* Studio Backdrop */
+  --canvas-bg: #e3ecf1;
+  --canvas-grad: radial-gradient(circle at 50% 15%, #edf3f7 0%, #d8e5ec 100%);
+
+  /* Primary Deep Petroleum Navy */
+  --navy-900: #051c27;          /* Ultra dark */
+  --navy-800: #082838;          /* Primary Brand Navy (CTA, Active Bento) */
+  --navy-700: #0c364c;          /* Deep slate navy */
+  --navy-600: #10435e;
+  --navy-500: #1a5676;
+
+  /* Nordic Arctic Sky Blue (Accents & Highlights) */
+  --sky-100: #eef6fa;
+  --sky-200: #d6eaf3;
+  --sky-300: #bfe0ec;           /* Active Date Pill & Accent Circle */
+  --sky-400: #8ebcd3;
+  --sky-500: #5ea8cf;           /* Waveform Active Slider Bar */
+  --sky-600: #3f8bb1;
+
+  /* Typography Colors */
+  --text-main: #082838;         /* Deep petroleum */
+  --text-body: #1d3e50;
+  --text-muted: #6e8796;        /* Muted slate blue */
+  --text-subtle: #9ab1bf;       /* Waveform ticks & placeholders */
+
+  /* Neutral Surfaces */
+  --surface-pure: #ffffff;
+  --surface-off: #f8fafc;
+  --surface-soft: #f0f4f7;
+  --stroke-subtle: #edf3f6;
+  --stroke-strong: #d4e2ea;
+
+  /* Status & BPOM Indicators */
+  --status-normal-bg: #dff4e8;
+  --status-normal-text: #17653a;
+  --status-warning-bg: #fef3c7;
+  --status-warning-text: #92400e;
+  --status-danger-bg: #fee2e2;
+  --status-danger-text: #b91c1c;
+
+  /* BPOM Drug Indicators */
+  --bpom-bebas: #22c55e;
+  --bpom-terbatas: #0ea5e9;
+  --bpom-keras: #ef4444;
+
+  /* MASTER GLASSMORPHISM FORMULA (True Optical Frosted Glass) */
+  --glass-fill: rgba(255, 255, 255, 0.40);
+  --glass-fill-dense: rgba(255, 255, 255, 0.65);
+  --glass-fill-subtle: rgba(255, 255, 255, 0.28);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.75);
+  --glass-border-subtle: 1px solid rgba(255, 255, 255, 0.50);
+  --glass-blur: blur(24px) saturate(190%);
+  --glass-blur-deep: blur(32px) saturate(210%);
+  --glass-shadow: 
+    0 16px 36px rgba(8, 40, 56, 0.12),
+    inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.95);
+  --glass-shadow-soft: 
+    0 8px 24px rgba(8, 40, 56, 0.08),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.90);
+
+  /* Geometry & Shadows */
+  --r-pill: 999px;
+  --r-card: 28px;
+  --r-tile: 22px;
+  --r-phone: 46px;
+
+  --shadow-float: 0 20px 45px rgba(8, 40, 56, 0.09);
+  --shadow-card: 0 6px 20px rgba(8, 40, 56, 0.05);
+
+  --font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-family);
+  background: var(--canvas-bg);
+  background-image: var(--canvas-grad);
+  min-height: 100vh;
+  color: var(--text-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 120px;
+}
+
+/* ==========================================================================
+   2. STICKY QUICK NAVIGATION BAR
+   ========================================================================== */
+.top-nav {
+  position: sticky;
+  top: 16px;
+  z-index: 100;
+  max-width: 1140px;
+  margin: 0 auto 36px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  border-radius: var(--r-pill);
+  box-shadow: 0 12px 30px rgba(8, 40, 56, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px;
+  background: var(--navy-800);
+  border-radius: var(--r-pill);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.brand-badge span { color: var(--sky-300); }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px;
+}
+.nav-links a {
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.nav-links a:hover {
+  color: var(--navy-800);
+  background: rgba(255, 255, 255, 0.8);
+}
+.nav-links a.active {
+  background: var(--sky-300);
+  color: var(--navy-800);
+}
+
+.page-container {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Hero Title Section */
+.hero-intro {
+  text-align: center;
+  margin-bottom: 50px;
+}
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 18px;
+  background: var(--sky-300);
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy-800);
+  margin-bottom: 14px;
+  box-shadow: 0 4px 12px rgba(8, 40, 56, 0.06);
+}
+.hero-intro h1 {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--navy-800);
+  line-height: 1.15;
+}
+.hero-intro p {
+  font-size: 17px;
+  color: var(--text-muted);
+  max-width: 740px;
+  margin: 12px auto 0;
+}
+
+/* Section Wrapper */
+.doc-section {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 36px;
+  padding: 36px;
+  margin-bottom: 48px;
+  box-shadow: 0 10px 30px rgba(8, 40, 56, 0.04);
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.5px solid var(--stroke-subtle);
+  padding-bottom: 16px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.section-head h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--navy-800);
+  letter-spacing: -0.02em;
+}
+.section-head span {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   3. COLOR PALETTES & SWATCHES (Rapi & Terstruktur)
+   ========================================================================== */
+.palette-group-title {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 20px 0 12px;
+}
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.swatch-card {
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid var(--stroke-subtle);
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(8, 40, 56, 0.04);
+  transition: transform 0.2s ease;
+}
+.swatch-card:hover { transform: translateY(-3px); }
+.swatch-preview {
+  height: 84px;
+  width: 100%;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 8px 12px;
+}
+.swatch-info {
+  padding: 12px 14px;
+}
+.swatch-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy-800);
+}
+.swatch-hex {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.swatch-role {
+  font-size: 11px;
+  color: #7b93a2;
+  margin-top: 4px;
+}
+
+/* ==========================================================================
+   4. GLASSMORPHISM LAB & AMBIENT BACKDROPS
+   ========================================================================== */
+/* KUNCI VISUALISASI: Glassmorphism HANYA terlihat jelas jika di belakangnya ada tekstur/gradasi/foto */
+.ambient-glass-stage {
+  position: relative;
+  border-radius: 28px;
+  padding: 40px 30px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #78a8c2 0%, #9cbccf 45%, #cadfe9 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.4);
+}
+/* Elemen dekoratif bergerak di balik kaca untuk membuktikan efek blur */
+.ambient-glass-stage::before {
+  content: '';
+  position: absolute;
+  top: -30px;
+  left: 20%;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(8, 40, 56, 0.35) 0%, rgba(8, 40, 56, 0) 70%);
+  pointer-events: none;
+}
+.ambient-glass-stage::after {
+  content: '';
+  position: absolute;
+  bottom: -40px;
+  right: 15%;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+
+/* Formula Kaca Murni */
+.real-glass-panel {
+  position: relative;
+  z-index: 2;
+  background: var(--glass-fill);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 26px;
+  padding: 24px 28px;
+  color: var(--navy-800);
+  max-width: 540px;
+  width: 100%;
+}
+.real-glass-panel h4 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--navy-800);
+}
+.real-glass-panel p {
+  font-size: 13.5px;
+  color: #1a4257;
+  margin-top: 6px;
+  line-height: 1.45;
+}
+
+/* Glassmorphism Code Snippet Box */
+.code-box {
+  background: var(--navy-800);
+  border-radius: 20px;
+  padding: 22px 24px;
+  color: #d8e8f2;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  overflow-x: auto;
+  margin-top: 20px;
+}
+.code-box .c-prop { color: #8ec3dc; }
+.code-box .c-val { color: #fed7aa; }
+.code-box .c-cmt { color: #64879b; font-style: italic; }
+
+/* ==========================================================================
+   5. BUTTONS & ICON CONTROLS
+   ========================================================================== */
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+.control-card {
+  background: #ffffff;
+  border: 1px solid var(--stroke-subtle);
+  border-radius: 24px;
+  padding: 22px;
+}
+.control-card h4 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--navy-800);
+  margin-bottom: 4px;
+}
+.control-card p {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+/* Action Bar Capsule (Exact match design.jpg) */
+.glass-action-capsule {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 360px;
+  padding: 6px 6px 6px 18px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: var(--glass-shadow);
+}
+.capsule-details {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--navy-800);
+  text-decoration: none;
+  cursor: pointer;
+}
+.capsule-icons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.circle-white-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 0;
+  box-shadow: 0 4px 10px rgba(8, 40, 56, 0.08);
+  display: grid;
+  place-items: center;
+  color: var(--navy-800);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.circle-white-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(8, 40, 56, 0.15);
+}
+.circle-white-btn svg { width: 16px; height: 16px; }
+
+/* Frosted Circle Icon Button (< and ♥) */
+.glass-circle-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow-soft);
+  display: grid;
+  place-items: center;
+  color: var(--navy-800);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.glass-circle-btn:hover {
+  background: rgba(255, 255, 255, 0.6);
+  transform: scale(1.05);
+}
+.glass-circle-btn svg { width: 18px; height: 18px; }
+
+/* Primary Navy CTA Button */
+.btn-navy-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 54px;
+  border-radius: var(--r-pill);
+  background: var(--navy-800);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  border: 0;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(8, 40, 56, 0.22);
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+.btn-navy-pill:hover {
+  background: var(--navy-900);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(8, 40, 56, 0.28);
+}
+.btn-navy-pill:active { transform: scale(0.98); }
+
+/* Circle Arrow Buttons (↗) */
+.circle-arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border: 0;
+  transition: transform 0.2s ease;
+}
+.circle-arrow:hover { transform: scale(1.08); }
+.circle-arrow.dark {
+  background: var(--navy-800);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(8, 40, 56, 0.2);
+}
+.circle-arrow.light {
+  background: #edf3f6;
+  color: var(--navy-800);
+}
+.circle-arrow.sky {
+  background: var(--sky-300);
+  color: var(--navy-800);
+  box-shadow: 0 4px 10px rgba(8, 40, 56, 0.12);
+}
+.circle-arrow svg { width: 15px; height: 15px; }
+
+/* Rating Pill */
+.glass-rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.38);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow-soft);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy-800);
+}
+.glass-rating-pill svg { width: 14px; height: 14px; fill: var(--navy-800); }
+
+/* ==========================================================================
+   6. BENTO SERVICE TILES & DOCTOR CARDS
+   ========================================================================== */
+.bento-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+.bento-tile {
+  background: #ffffff;
+  border: 1px solid var(--stroke-subtle);
+  border-radius: var(--r-tile);
+  padding: 18px;
+  min-height: 130px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.bento-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+.bento-tile-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy-800);
+}
+.bento-tile-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 14px;
+}
+.bento-price {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy-800);
+}
+.bento-unit {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* THE HERO ACTIVE TILE: SOLID DEEP NAVY */
+.bento-tile.hero-active {
+  background: var(--navy-800);
+  border-color: var(--navy-800);
+  box-shadow: 0 10px 24px rgba(8, 40, 56, 0.2);
+}
+.bento-tile.hero-active .bento-tile-title,
+.bento-tile.hero-active .bento-price {
+  color: #ffffff;
+}
+.bento-tile.hero-active .bento-unit {
+  color: #7d9faf;
+}
+
+/* Doctor Discovery Card with Bottom Glass Dock */
+.doc-card-showcase {
+  width: 250px;
+  height: 270px;
+  border-radius: var(--r-card);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #78a8c2 0%, #a2c6d9 55%, #cadfe9 100%);
+  box-shadow: var(--shadow-float);
+}
+.doc-card-showcase img {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 190px;
+  height: 220px;
+  object-fit: cover;
+  object-position: top center;
+  filter: drop-shadow(0 10px 20px rgba(8, 40, 56, 0.12));
+}
+.doc-card-dock {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.46);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: var(--glass-shadow-soft);
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.dock-text h5 {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--navy-800);
+}
+.dock-text p {
+  font-size: 10.5px;
+  color: #3b5f73;
+  margin-top: 2px;
+}
+.dock-badges {
+  display: flex;
+  gap: 5px;
+  margin-top: 6px;
+}
+.dock-badge-pill {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+}
+
+/* ==========================================================================
+   7. DATE PICKER & TIME WAVEFORM RULER
+   ========================================================================== */
+.date-waveform-card {
+  background: #ffffff;
+  border-radius: var(--r-card);
+  padding: 24px;
+  border: 1px solid var(--stroke-subtle);
+  box-shadow: var(--shadow-card);
+  max-width: 480px;
+}
+.date-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.date-pills-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.date-chip-item {
+  height: 70px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid var(--stroke-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.date-chip-item:hover { border-color: var(--sky-300); }
+.date-chip-item .d-num {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--navy-800);
+}
+.date-chip-item .d-day {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+/* ACTIVE STATE: SOFT ARCTIC BLUE PILL */
+.date-chip-item.active {
+  background: var(--sky-300);
+  border-color: var(--sky-300);
+}
+.date-chip-item.active .d-num,
+.date-chip-item.active .d-day {
+  color: var(--navy-800);
+  font-weight: 700;
+}
+
+/* Waveform Ruler */
+.ruler-section-wrap {
+  position: relative;
+  padding-top: 14px;
+}
+.ruler-slider-indicator {
+  position: absolute;
+  top: 0;
+  left: 42%;
+  width: 28%;
+  height: 5px;
+  background: var(--sky-500);
+  border-radius: var(--r-pill);
+  transition: left 0.2s ease;
+}
+.ticks-track-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 32px;
+}
+.tick-bar {
+  width: 1.5px;
+  height: 12px;
+  background: #d3e0e6;
+  border-radius: 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.tick-bar.tall { height: 24px; width: 2px; }
+.tick-bar.active-zone { background: var(--sky-500); height: 26px; }
+
+.ruler-time-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-subtle);
+}
+.ruler-time-row span.active { color: var(--navy-800); font-weight: 700; }
+
+/* ==========================================================================
+   8. MEDICORE AI HEALTH FEATURES (Sesuai Kebutuhan Lomba)
+   ========================================================================== */
+.feature-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+}
+.feature-box {
+  background: #ffffff;
+  border: 1px solid var(--stroke-subtle);
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: var(--shadow-card);
+}
+.feature-box h4 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--navy-800);
+  margin-bottom: 4px;
+}
+.feature-box p {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+/* Chat Anamnesis */
+.chat-demo {
+  background: #f6f9fb;
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sos-banner {
+  background: #fef2f2;
+  border: 1px solid #fee2e2;
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.sos-banner h6 { font-size: 12.5px; color: #991b1b; font-weight: 700; }
+.sos-banner p { font-size: 11px; color: #b91c1c; }
+
+.bubble-ai {
+  background: #ffffff;
+  border: 1px solid var(--stroke-subtle);
+  border-radius: 18px 18px 18px 4px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  color: var(--navy-800);
+  line-height: 1.45;
+}
+.citation-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--sky-100);
+  border: 1px solid #cfe5f0;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--navy-700);
+}
+.bubble-user {
+  align-self: flex-end;
+  background: var(--navy-800);
+  color: #fff;
+  border-radius: 18px 18px 4px 18px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  max-width: 80%;
+}
+
+/* Derma-Scan Reticle & Grad-CAM */
+.camera-reticle-box {
+  height: 180px;
+  border-radius: 18px;
+  background: #0f1c24;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.reticle-ring {
+  width: 110px;
+  height: 110px;
+  border: 2px dashed rgba(191, 224, 236, 0.8);
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+.reticle-ring.heatmap {
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.6) 20%, rgba(253, 224, 71, 0.4) 60%, transparent 80%);
+  border-color: #ef4444;
+}
+.cam-tabs {
+  display: flex;
+  background: var(--surface-soft);
+  padding: 4px;
+  border-radius: var(--r-pill);
+  margin-top: 14px;
+}
+.cam-tab-btn {
+  flex: 1;
+  padding: 6px 0;
+  border-radius: var(--r-pill);
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.cam-tab-btn.active {
+  background: #ffffff;
+  color: var(--navy-800);
+  box-shadow: 0 2px 8px rgba(8, 40, 56, 0.08);
+}
+
+/* BPOM Drug Badges */
+.bpom-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 600;
+}
+.bpom-pill.bebas { background: #eafaf1; color: #166534; }
+.bpom-pill.bebas .dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; border: 1.5px solid #166534; }
+.bpom-pill.keras { background: #fee2e2; color: #991b1b; }
+.bpom-pill.keras .dot { width: 12px; height: 12px; border-radius: 50%; background: #ef4444; color:#fff; font-size:9px; font-weight:700; text-align:center; line-height:12px; }
+
+/* ==========================================================================
+   9. COMPLETE SMARTPHONE MOCKUPS (100% Faithful to design.jpg)
+   ========================================================================== */
+.mockup-showcase-wrap {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  flex-wrap: wrap;
+  padding: 20px 0;
+}
+.phone-mockup {
+  width: 375px;
+  height: 770px;
+  border-radius: var(--r-phone);
+  background: #ffffff;
+  box-shadow: 
+    0 40px 90px -15px rgba(8, 40, 56, 0.22),
+    0 20px 40px -10px rgba(8, 40, 56, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.85);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  transition: transform 0.3s ease;
+}
+.phone-mockup:hover { transform: translateY(-4px); }
+
+/* Left Screen Internal Structure */
+.phone-s1-hero {
+  position: relative;
+  height: 375px;
+  background: linear-gradient(175deg, #91b5c8 0%, #a2c3d4 45%, #b9d5e3 100%);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 18px 18px;
+}
+.phone-s1-hero::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  left: 10%;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+.phone-s1-doctor {
+  position: absolute;
+  bottom: 0;
+  right: -10px;
+  width: 250px;
+  height: 330px;
+  object-fit: cover;
+  object-position: top center;
+  z-index: 2;
+  filter: drop-shadow(0 15px 30px rgba(8, 40, 56, 0.15));
+  pointer-events: none;
+}
+.phone-s1-body {
+  flex: 1;
+  background: #ffffff;
+  padding: 16px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.phone-stats-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  text-align: center;
+  padding: 12px 6px;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid var(--stroke-subtle);
+  box-shadow: 0 4px 18px rgba(8, 40, 56, 0.04);
+}
+.phone-stats-col b { font-size: 13.5px; color: var(--navy-800); }
+.phone-stats-col small { font-size: 10.5px; color: var(--text-muted); display: block; margin-top: 1px; }
+
+/* Right Screen Internal Structure */
+.phone-s2-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px 10px;
+  background: #f6f9fb;
+}
+.phone-s2-body {
+  flex: 1;
+  background: #ffffff;
+  border-radius: 36px 36px 0 0;
+  box-shadow: 0 -12px 30px rgba(8, 40, 56, 0.05);
+  padding: 14px 20px 22px;
+  display: flex;
+  flex-direction: column;
+}
+
+</style>
+</head>
+<body>
+
+<!-- SVG ICONS SPRITE -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="icon-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    <symbol id="icon-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="icon-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+    <symbol id="icon-star-fill" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="icon-star-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+    <symbol id="icon-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
+    <symbol id="icon-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+    <symbol id="icon-lungs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v8M9 4a3 3 0 0 0-3 3v8a4 4 0 0 0 4 4h2V12M15 4a3 3 0 0 1 3 3v8a4 4 0 0 1-4 4h-2V12"/></symbol>
+  </defs>
+</svg>
+
+<!-- STICKY HEADER NAVIGATION -->
+<nav class="top-nav">
+  <a href="#hero" class="brand-badge">
+    MediCore <span>AI</span>
+  </a>
+  <div class="nav-links">
+    <a href="#palette">🎨 Palet Warna</a>
+    <a href="#glassmorphism">💎 Kaca Frosted</a>
+    <a href="#controls">🔘 Tombol &amp; Kontrol</a>
+    <a href="#cards">🃏 Kartu &amp; Bento</a>
+    <a href="#schedule">📅 Date &amp; Ruler</a>
+    <a href="#features">🏥 Fitur Medis</a>
+    <a href="#mockups" class="active">📱 Layar Lengkap</a>
+  </div>
+</nav>
+
+<div class="page-container" id="hero">
+
+  <!-- HERO TITLE -->
+  <div class="hero-intro">
+    <div class="hero-tag">✨ Traspac 2027 Competition Design Standard</div>
+    <h1>Master Design System &amp; UI Components</h1>
+    <p>
+      Spesifikasi lengkap dan komponen terisolasi yang diekstrak 100% dari <code>docs/design/design.jpg</code>. Menggunakan arsitektur <i>Nordic Arctic Glassmorphism</i> dengan pantulan specular putih tepi atas, saturasi 190%, dan palet warna yang sangat rapi.
+    </p>
+  </div>
+
+  <!-- ====================================================================
+       SECTION 1: COLOR PALETTE & TOKENS (RAPI BANGET & LENGKAP)
+       ==================================================================== -->
+  <section class="doc-section" id="palette">
+    <div class="section-head">
+      <h2>1. Palet Warna &amp; Design Tokens</h2>
+      <span>Ekstraksi Presisi dari design.jpg &amp; Standar Medis Kemenkes/BPOM</span>
+    </div>
+
+    <!-- Group A: Primary Slate Navy -->
+    <div class="palette-group-title">A. Primary Brand &amp; Ink (Deep Petroleum Navy)</div>
+    <div class="palette-grid">
+      <div class="swatch-card">
+        <div class="swatch-preview" style="background: #082838; color: #fff;">#082838</div>
+        <div class="swatch-info">
+          <div class="swatch-name">Primary Navy</div>
+          <div class="swatch-hex">--navy-800</div>
+          <div class="swatch-role">CTA Button, Active Tile</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-preview" style="background: #0c364c; color: #fff;">#0c364c</div>
+        <div class="swatch-info">
+          <div class="swatch-name">Slate Navy</div>
+          <div class="swatch-hex">--navy-700</div>
+          <div class="swatch-role">Headings, Dark Icons</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-preview" style="background: #051c27; color: #fff;">#051c27</div>
+        <div class="swatch-info">
+          <div class="swatch-name">Deep Midnight</div>
+          <div class="swatch-hex">--navy-900</div>
+          <div class="swatch-role">Hover States, Shadows</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-preview" style="background: #6e8796; color: #fff;">#6e8796</div>
+        <div class="swatch-info">
+          <div class="swatch-name">Muted Slate</div>
+          <div class="swatch-hex">--text-muted</div>
+          <div class="swatch-role">Subtitles, Date labels</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Group B: Arctic Sky Blue -->
+    <div class="palette-group-title">B. Arctic Sky Blue (Accents &amp; Interactive Highlights)</div>
+    <div class="palette-grid">
+      <div class="swatch-card">
+        <div class="swatch-preview" style="background: #bfe0ec; color: #082838;">#bfe0ec</div>
+        <div class="swatch-info">
+          <div class="swatch-name">Arctic Sky Blue</div>
+          <div class="swatch-hex">--sky-300</div>
+          <div class="swatch-role">Active Date Pill, Circle ↗</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-preview" style="background: #5ea8cf; color: #fff;">#5ea8cf</div>
+        <div class="swatch-info">
+          <div class="swatch-name">Waveform Active</div>
+          <div class="swatch-hex">--sky-500</div>
+          <div class="swatch-role">Time Slider &amp; Active Ticks</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-preview" style="background: #91b5c8; color: #fff;">#91b5c8</div>
+        <div class="swatch-info">
+          <div class="swatch-name">Nordic Fog</div>
+          <div class="swatch-hex">--sky-card-from</div>
+          <div class="swatch-role">Hero Top Gradient Start</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-preview" style="background: #eef6fa; color: #082838;">#eef6fa</div>
+        <div class="swatch-info">
+          <div class="swatch-name">Frost Ice White</div>
+          <div class="swatch-hex">--sky-100</div>
+          <div class="swatch-role">Citation Pill, Subtle Ring</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Group C: Medical Status & BPOM Indicators -->
+    <div class="palette-group-title">C. Medical Status &amp; BPOM Drug Badges</div>
+    <div class="palette-grid">
+      <div class="swatch-card">
+        <div class="swatch-preview" style="background: #22c55e; color: #fff;">#22c55e</div>
+        <div class="swatch-info">
+          <div class="swatch-name">Obat Bebas (Hijau)</div>
+          <div class="swatch-hex">--bpom-bebas</div>
+          <div class="swatch-role">OTC, Link Beli Online</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-preview" style="background: #0ea5e9; color: #fff;">#0ea5e9</div>
+        <div class="swatch-info">
+          <div class="swatch-name">Bebas Terbatas (Biru)</div>
+          <div class="swatch-hex">--bpom-terbatas</div>
+          <div class="swatch-role">Peringatan Khusus (P1-P6)</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-preview" style="background: #ef4444; color: #fff;">#ef4444</div>
+        <div class="swatch-info">
+          <div class="swatch-name">Obat Keras (Merah K)</div>
+          <div class="swatch-hex">--bpom-keras</div>
+          <div class="swatch-role">Wajib Resep Dokter Puskesmas</div>
+        </div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-preview" style="background: #dc2626; color: #fff;">#dc2626</div>
+        <div class="swatch-info">
+          <div class="swatch-name">Red Flag SOS</div>
+          <div class="swatch-hex">--status-danger</div>
+          <div class="swatch-role">Triase Kedaruratan (Panggil 119)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ====================================================================
+       SECTION 2: MASTER GLASSMORPHISM SYSTEM (TERLIHAT NYATA DI ATAS LATAR)
+       ==================================================================== -->
+  <section class="doc-section" id="glassmorphism">
+    <div class="section-head">
+      <h2>2. Master Glassmorphism System</h2>
+      <span>Kunci Kaca Frosted: Pantulan Specular Tepi Atas, Blur 24px, dan Saturasi 190%</span>
+    </div>
+
+    <div class="ambient-glass-stage">
+      <!-- Panel Kaca di atas Latar Gradasi & Objek -->
+      <div class="real-glass-panel">
+        <h4>✨ True Optical Frosted Glass Panel</h4>
+        <p>
+          Perhatikan bagaimana warna biru di latar belakang terburamkan secara lembut di balik kaca ini. Tepi atas kaca memiliki pantulan putih specular (1.5px) yang memberikan ilusi ketebalan kaca nyata persis seperti di <code>design.jpg</code>.
+        </p>
+        <div style="margin-top: 16px; display: flex; gap: 10px; align-items: center;">
+          <span class="glass-rating-pill"><svg><use href="#icon-star-fill"/></svg> 4.6</span>
+          <span style="font-size: 12px; font-weight: 600; color: var(--navy-800);">Rating Dokter Terverifikasi</span>
+        </div>
+      </div>
+
+      <!-- Capsule Action Bar di atas Latar Kaca -->
+      <div class="glass-action-capsule">
+        <a href="#details" class="capsule-details">
+          <svg style="width:18px; height:18px;"><use href="#icon-info"/></svg>
+          <span>Details</span>
+        </a>
+        <div class="capsule-icons">
+          <button class="circle-white-btn" aria-label="Telepon"><svg><use href="#icon-phone"/></svg></button>
+          <button class="circle-white-btn" aria-label="Video Call"><svg><use href="#icon-video"/></svg></button>
+          <button class="circle-white-btn" aria-label="Chat"><svg><use href="#icon-chat"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formula CSS yang bisa langsung di-copy -->
+    <div class="code-box">
+<span class="c-cmt">/* FORMULA GLASSMORPHISM IDENTIK 100% DENGAN design.jpg */</span>
+.real-glassmorphism {
+  <span class="c-prop">background</span>: <span class="c-val">rgba(255, 255, 255, 0.40)</span>;
+  <span class="c-prop">backdrop-filter</span>: <span class="c-val">blur(24px) saturate(190%)</span>;
+  <span class="c-prop">-webkit-backdrop-filter</span>: <span class="c-val">blur(24px) saturate(190%)</span>;
+  <span class="c-prop">border</span>: <span class="c-val">1px solid rgba(255, 255, 255, 0.75)</span>;
+  <span class="c-prop">box-shadow</span>: 
+    <span class="c-val">0 16px 36px rgba(8, 40, 56, 0.12)</span>,       <span class="c-cmt">/* Bayangan jatuh lembut */</span>
+    <span class="c-val">inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.95)</span>; <span class="c-cmt">/* Pantulan specular putih atas */</span>
+}
+    </div>
+  </section>
+
+
+  <!-- ====================================================================
+       SECTION 3: BUTTONS & ICON CONTROLS (PER-KOMPONEN)
+       ==================================================================== -->
+  <section class="doc-section" id="controls">
+    <div class="section-head">
+      <h2>3. Komponen Tombol &amp; Kontrol Aksi</h2>
+      <span>Seluruh Varian Tombol Kapsul, Lingkaran Navigasi, dan Aksi Panah (↗)</span>
+    </div>
+
+    <div class="controls-grid">
+      <!-- Kontrol 1: Tombol Kaca Lingkaran Navigasi -->
+      <div class="control-card">
+        <h4>A. Tombol Kaca Lingkaran Navigasi</h4>
+        <p>Digunakan di sudut kiri dan kanan atas hero Screen 1.</p>
+        <div style="display: flex; gap: 14px; background: linear-gradient(135deg, #91b5c8, #7ea6bc); padding: 16px; border-radius: 18px; justify-content: center;">
+          <button class="glass-circle-btn"><svg><use href="#icon-chevron-left"/></svg></button>
+          <button class="glass-circle-btn"><svg><use href="#icon-heart"/></svg></button>
+          <button class="glass-circle-btn"><svg><use href="#icon-search"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Kontrol 2: Tombol Bundar Aksi Panah (↗) -->
+      <div class="control-card">
+        <h4>B. Tombol Bundar Aksi Panah (↗)</h4>
+        <p>Varian gelap (Hero Card), abu-abu (Bento Biasa), dan biru langit.</p>
+        <div style="display: flex; gap: 14px; justify-content: center; align-items: center; padding: 18px; background: #f8fafc; border-radius: 18px;">
+          <button class="circle-arrow dark"><svg><use href="#icon-arrow-up-right"/></svg></button>
+          <button class="circle-arrow light"><svg><use href="#icon-arrow-up-right"/></svg></button>
+          <button class="circle-arrow sky"><svg><use href="#icon-arrow-up-right"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Kontrol 3: Tombol Utama (CTA Navy Pill) -->
+      <div class="control-card">
+        <h4>C. Tombol Utama (Book Session Pill)</h4>
+        <p>Tombol aksi penuh warna Deep Petroleum Navy dengan bayangan lembut.</p>
+        <div style="padding: 12px 0;">
+          <button class="btn-navy-pill">Book Session</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ====================================================================
+       SECTION 4: CARDS & BENTO SERVICE GRID
+       ==================================================================== -->
+  <section class="doc-section" id="cards">
+    <div class="section-head">
+      <h2>4. Kartu Profil Dokter &amp; Bento 2x2 Grid</h2>
+      <span>Struktur Ubin Layanan Terang vs Solid Navy Accent Tile</span>
+    </div>
+
+    <div style="display: flex; gap: 24px; flex-wrap: wrap; justify-content: center;">
+      <!-- Kartu Profil Dokter (Screen 2 Carousel) -->
+      <div class="doc-card-showcase">
+        <img 
+          src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=500&q=85" 
+          alt="Dr. Sarah Johnson"
+        >
+        <div class="doc-card-dock">
+          <div class="dock-text">
+            <h5>Dr. Sarah Johnson</h5>
+            <p>Medicine Specialist</p>
+            <div class="dock-badges">
+              <span class="dock-badge-pill"><svg style="width:10px; height:10px;"><use href="#icon-heart"/></svg></span>
+              <span class="dock-badge-pill"><svg style="width:10px; height:10px;"><use href="#icon-lungs"/></svg></span>
+              <span class="dock-badge-pill">🦴</span>
+            </div>
+          </div>
+          <button class="circle-arrow dark"><svg><use href="#icon-arrow-up-right"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Bento 2x2 Grid (Exact Match design.jpg) -->
+      <div style="flex: 1; min-width: 300px; max-width: 480px;">
+        <div class="bento-demo-grid">
+          <div class="bento-tile">
+            <span class="bento-tile-title">General Visits</span>
+            <div class="bento-tile-foot">
+              <div>
+                <div class="bento-price">~$89</div>
+                <div class="bento-unit">Per session</div>
+              </div>
+              <div class="circle-arrow light"><svg><use href="#icon-arrow-up-right"/></svg></div>
+            </div>
+          </div>
+
+          <div class="bento-tile">
+            <span class="bento-tile-title">Specialist Visits</span>
+            <div class="bento-tile-foot">
+              <div>
+                <div class="bento-price">~$289</div>
+                <div class="bento-unit">Per session</div>
+              </div>
+              <div class="circle-arrow light"><svg><use href="#icon-arrow-up-right"/></svg></div>
+            </div>
+          </div>
+
+          <div class="bento-tile">
+            <span class="bento-tile-title">Medical Tests</span>
+            <div class="bento-tile-foot">
+              <div>
+                <div class="bento-price">~$179</div>
+                <div class="bento-unit">Per session</div>
+              </div>
+              <div class="circle-arrow light"><svg><use href="#icon-arrow-up-right"/></svg></div>
+            </div>
+          </div>
+
+          <!-- THE HERO ACTIVE TILE: THERAPEUTIC -->
+          <div class="bento-tile hero-active">
+            <span class="bento-tile-title">Therapeutic</span>
+            <div class="bento-tile-foot">
+              <div>
+                <div class="bento-price">~$55</div>
+                <div class="bento-unit">Per session</div>
+              </div>
+              <div class="circle-arrow sky"><svg><use href="#icon-arrow-up-right"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ====================================================================
+       SECTION 5: DATE SELECTOR & AUDIO WAVEFORM RULER
+       ==================================================================== -->
+  <section class="doc-section" id="schedule">
+    <div class="section-head">
+      <h2>5. Pemilih Tanggal &amp; Time Waveform Ruler</h2>
+      <span>Pil Tanggal Interaktif &amp; Garis-garis Waveform Audio dengan Slider Bergerak</span>
+    </div>
+
+    <div style="display: flex; justify-content: center;">
+      <div class="date-waveform-card">
+        <div class="date-header-row">
+          <span style="font-size:13px; font-weight:600; color:var(--text-muted);">Select Date</span>
+          <div style="display:flex; align-items:center; gap:8px; font-weight:700; color:var(--navy-800); font-size:13.5px;">
+            <svg style="width:14px; height:14px;"><use href="#icon-chevron-left"/></svg>
+            <span>January</span>
+            <svg style="width:14px; height:14px;"><use href="#icon-chevron-right"/></svg>
+          </div>
+        </div>
+
+        <!-- Date Chips Row -->
+        <div class="date-pills-row">
+          <div class="date-chip-item" onclick="setSelectDate(this)">
+            <span class="d-num">22</span>
+            <span class="d-day">Friday</span>
+          </div>
+          <div class="date-chip-item" onclick="setSelectDate(this)">
+            <span class="d-num">23</span>
+            <span class="d-day">Saturday</span>
+          </div>
+          <div class="date-chip-item active" onclick="setSelectDate(this)">
+            <span class="d-num">24</span>
+            <span class="d-day">Sunday</span>
+          </div>
+          <div class="date-chip-item" onclick="setSelectDate(this)">
+            <span class="d-num">25</span>
+            <span class="d-day">Monday</span>
+          </div>
+        </div>
+
+        <!-- Time Waveform Ruler -->
+        <div style="margin-top: 10px;">
+          <span style="font-size:13px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:12px;">Select Time</span>
+          <div class="ruler-section-wrap">
+            <div class="ruler-slider-indicator" id="demoSliderBar"></div>
+            <div class="ticks-track-line" id="demoTicksHost"></div>
+            <div class="ruler-time-row">
+              <span>7:30</span>
+              <span class="active" id="t-800">8:00</span>
+              <span class="active" id="t-830">8:30</span>
+              <span>9:00</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-navy-pill" style="margin-top: 24px;">Confirm Selected Schedule</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ====================================================================
+       SECTION 6: MEDICORE AI FEATURE COMPONENTS
+       ==================================================================== -->
+  <section class="doc-section" id="features">
+    <div class="section-head">
+      <h2>6. Komponen Khusus Fitur MediCore AI</h2>
+      <span>Anamnesis Chatbot RAG, Derma-Scan Kanker Kulit, Lab-Scan, &amp; Apotek BPOM</span>
+    </div>
+
+    <div class="feature-preview-grid">
+      <!-- Fitur A: Chat Anamnesis RAG -->
+      <div class="feature-box">
+        <h4>Wawancara Klinis &amp; Red Flag</h4>
+        <p>Triase bertahap dengan deteksi tanda bahaya otomatis &amp; sitasi KMK 1186.</p>
+        <div class="chat-demo">
+          <div class="sos-banner">
+            <span style="font-size:18px;">🚨</span>
+            <div>
+              <h6>Tanda Bahaya Terdeteksi (Red Flag)</h6>
+              <p>Nyeri dada tembus punggung &amp; sesak. Segera hubungi 119!</p>
+            </div>
+          </div>
+          <div class="bubble-ai">
+            Halo Budi, apakah ada bintik merah pada lengan, mimisan, atau gusi berdarah?
+            <div class="citation-tag">
+              📖 KMK No. 1186/2022 Hal. 142 &mdash; Triase Dengue
+            </div>
+          </div>
+          <div class="bubble-user">
+            Tidak ada pendarahan dokter, hanya demam naik-turun dan nyeri sendi.
+          </div>
+        </div>
+      </div>
+
+      <!-- Fitur B: Derma-Scan (Kanker Kulit) -->
+      <div class="feature-box">
+        <h4>Derma-Scan &amp; Grad-CAM</h4>
+        <p>Klasifikasi 7 lesi kulit ISIC on-device + Explainable AI (Grad-CAM Heatmap).</p>
+        <div class="camera-reticle-box">
+          <div class="reticle-ring" id="demoReticle"></div>
+          <div style="position: absolute; bottom: 8px; color: rgba(255,255,255,0.7); font-size: 11px;">Posisikan lesi kulit di dalam lingkaran</div>
+        </div>
+        <div class="cam-tabs">
+          <button class="cam-tab-btn active" id="tab-cam-orig" onclick="setHeatmapDemo(false)">Citra Asli</button>
+          <button class="cam-tab-btn" id="tab-cam-heat" onclick="setHeatmapDemo(true)">Grad-CAM Heatmap</button>
+        </div>
+      </div>
+
+      <!-- Fitur C: Apotek & Panduan Obat BPOM -->
+      <div class="feature-box">
+        <h4>Katalog Obat &amp; Apotek GPS</h4>
+        <p>Klasifikasi BPOM (Bebas / Keras) dengan proteksi hukum UU No. 17/2023.</p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="background:#f8fafc; border:1px solid var(--stroke-subtle); padding:12px 14px; border-radius:16px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <span class="bpom-pill bebas"><span class="dot"></span>Obat Bebas</span>
+              <h6 style="font-size:14px; font-weight:700; color:var(--navy-800); margin-top:4px;">Parasetamol 500 mg</h6>
+            </div>
+            <a href="https://www.k24klik.com" target="_blank" style="padding:6px 12px; background:var(--navy-800); color:#fff; font-size:11px; font-weight:600; border-radius:999px; text-decoration:none;">Beli Online</a>
+          </div>
+
+          <div style="background:#f8fafc; border:1px solid var(--stroke-subtle); padding:12px 14px; border-radius:16px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <span class="bpom-pill keras"><span class="dot">K</span>Obat Keras</span>
+              <h6 style="font-size:14px; font-weight:700; color:var(--navy-800); margin-top:4px;">Amoksisilin 500 mg</h6>
+            </div>
+            <span style="font-size:11px; color:var(--text-muted); font-weight:600;">Wajib Resep</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ====================================================================
+       SECTION 7: COMPLETE SMARTPHONE MOCKUPS (100% PERSIS design.jpg)
+       ==================================================================== -->
+  <section class="doc-section" id="mockups">
+    <div class="section-head">
+      <h2>7. Layar Lengkap Smartphone Berdampingan</h2>
+      <span>Replikasi 100% Piksel Presisi dari Kedua Layar design.jpg</span>
+    </div>
+
+    <div class="mockup-showcase-wrap">
+
+      <!-- ==================== LEFT SMARTPHONE: DOCTOR BOOKING ==================== -->
+      <div class="phone-mockup">
+        <!-- Status Bar -->
+        <div style="height:26px; padding:0 22px; display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:600; color:var(--navy-800); position:absolute; top:0; left:0; right:0; z-index:30;">
+          <span>9:41</span>
+          <span>5G • 100%</span>
+        </div>
+
+        <!-- Top Hero with Doctor Image & Glassmorphism -->
+        <div class="phone-s1-hero">
+          <!-- Nav Circles -->
+          <div style="display:flex; justify-content:space-between; align-items:center; position:relative; z-index:10; margin-top:6px;">
+            <button class="glass-circle-btn"><svg><use href="#icon-chevron-left"/></svg></button>
+            <button class="glass-circle-btn"><svg><use href="#icon-heart"/></svg></button>
+          </div>
+
+          <!-- Doctor Photo -->
+          <img 
+            class="phone-s1-doctor" 
+            src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=700&q=85" 
+            alt="Dr. Sarah Johnson"
+          >
+
+          <!-- Left Info: Rating Pill + Name -->
+          <div style="position:relative; z-index:10; max-width:140px; margin-top:20px; margin-bottom:auto;">
+            <div class="glass-rating-pill">
+              <svg><use href="#icon-star-fill"/></svg>
+              <span>4.6</span>
+            </div>
+            <div style="font-size:26px; font-weight:600; color:var(--navy-800); line-height:1.15; margin-top:12px; letter-spacing:-0.02em;">Sarah<br>Johnson</div>
+            <div style="font-size:11px; font-weight:500; color:#3f6477; line-height:1.35; margin-top:6px;">MBBS, MD<br>Medicine Specialist</div>
+          </div>
+
+          <!-- Floating Glass Action Bar -->
+          <div class="glass-action-capsule" style="max-width:100%; position:relative; z-index:15;">
+            <a href="#details" class="capsule-details">
+              <svg style="width:18px; height:18px;"><use href="#icon-info"/></svg>
+              <span>Details</span>
+            </a>
+            <div class="capsule-icons">
+              <button class="circle-white-btn"><svg><use href="#icon-phone"/></svg></button>
+              <button class="circle-white-btn"><svg><use href="#icon-video"/></svg></button>
+              <button class="circle-white-btn"><svg><use href="#icon-chat"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Body -->
+        <div class="phone-s1-body">
+          <!-- 3-Column Experience Stats -->
+          <div class="phone-stats-card">
+            <div class="phone-stats-col">
+              <svg style="width:17px; height:17px; color:var(--navy-800); margin-bottom:2px;"><use href="#icon-clock"/></svg>
+              <b>8 Years</b>
+              <small>Experience</small>
+            </div>
+            <div class="phone-stats-col">
+              <svg style="width:17px; height:17px; color:var(--navy-800); margin-bottom:2px;"><use href="#icon-users"/></svg>
+              <b>3.5k +</b>
+              <small>Patients</small>
+            </div>
+            <div class="phone-stats-col">
+              <svg style="width:17px; height:17px; color:var(--navy-800); margin-bottom:2px;"><use href="#icon-star-outline"/></svg>
+              <b>2.8k +</b>
+              <small>Reviews</small>
+            </div>
+          </div>
+
+          <!-- Select Date -->
+          <div style="margin-top:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-size:13px; font-weight:600; color:var(--text-muted);">Select Date</span>
+              <div style="display:flex; align-items:center; gap:6px; font-weight:700; color:var(--navy-800); font-size:13px;">
+                <svg style="width:12px; height:12px;"><use href="#icon-chevron-left"/></svg>
+                <span>January</span>
+                <svg style="width:12px; height:12px;"><use href="#icon-chevron-right"/></svg>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;">
+              <div class="date-chip-item" onclick="setSelectDate(this)">
+                <span class="d-num" style="font-size:17px;">22</span>
+                <span class="d-day" style="font-size:10px;">Friday</span>
+              </div>
+              <div class="date-chip-item" onclick="setSelectDate(this)">
+                <span class="d-num" style="font-size:17px;">23</span>
+                <span class="d-day" style="font-size:10px;">Saturday</span>
+              </div>
+              <div class="date-chip-item active" onclick="setSelectDate(this)">
+                <span class="d-num" style="font-size:17px;">24</span>
+                <span class="d-day" style="font-size:10px;">Sunday</span>
+              </div>
+              <div class="date-chip-item" onclick="setSelectDate(this)">
+                <span class="d-num" style="font-size:17px;">23</span>
+                <span class="d-day" style="font-size:10px;">Monday</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Select Time Waveform -->
+          <div style="margin-top:8px;">
+            <span style="font-size:13px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:8px;">Select Time</span>
+            <div class="ruler-section-wrap" style="padding-top:10px;">
+              <div class="ruler-slider-indicator" id="phoneSliderBar"></div>
+              <div class="ticks-track-line" id="phoneTicksHost"></div>
+              <div class="ruler-time-row" style="font-size:10.5px;">
+                <span>7:30</span>
+                <span class="active" id="pt-800">8:00</span>
+                <span class="active" id="pt-830">8:30</span>
+                <span>9:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CTA Button -->
+          <button class="btn-navy-pill" style="height:50px; font-size:14.5px;" onclick="alert('Sesi booking berhasil dipilih!')">
+            Book Session
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== RIGHT SMARTPHONE: DOCTOR DISCOVERY & BENTO ==================== -->
+      <div class="phone-mockup">
+        <!-- Status Bar -->
+        <div style="height:26px; padding:0 22px; display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:600; color:var(--navy-800); position:relative; z-index:30; background:#f6f9fb;">
+          <span>9:41</span>
+          <span>5G • 100%</span>
+        </div>
+
+        <!-- Top CliniQ Bar -->
+        <div class="phone-s2-top">
+          <span style="font-size:22px; font-weight:700; color:var(--navy-800); letter-spacing:-0.02em;">CliniQ</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="circle-white-btn" style="width:36px; height:36px;"><svg style="width:15px; height:15px;"><use href="#icon-search"/></svg></button>
+            <button class="circle-white-btn" style="width:36px; height:36px; position:relative;">
+              <svg style="width:15px; height:15px;"><use href="#icon-bell"/></svg>
+              <span style="position:absolute; top:8px; right:8px; width:7px; height:7px; border-radius:50%; background:#e85542; border:1.5px solid #fff;"></span>
+            </button>
+            <img 
+              style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1.5px solid #fff; box-shadow:0 2px 8px rgba(8,40,56,0.08);"
+              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" 
+              alt="User"
+            >
+          </div>
+        </div>
+
+        <!-- Carousel Cards Track -->
+        <div style="padding:4px 0 10px 18px; overflow-x:hidden; background:#f6f9fb;">
+          <div style="display:flex; gap:12px; width:135%;">
+            <!-- Card 1: Dr. Sarah Johnson -->
+            <div class="doc-card-showcase" style="width:230px; height:240px;">
+              <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=500&q=85">
+              <div class="doc-card-dock">
+                <div class="dock-text">
+                  <h5>Dr. Sarah Johnson</h5>
+                  <p>Medicine Specialist</p>
+                  <div class="dock-badges">
+                    <span class="dock-badge-pill"><svg style="width:10px; height:10px;"><use href="#icon-heart"/></svg></span>
+                    <span class="dock-badge-pill"><svg style="width:10px; height:10px;"><use href="#icon-lungs"/></svg></span>
+                    <span class="dock-badge-pill">🦴</span>
+                  </div>
+                </div>
+                <button class="circle-arrow dark"><svg><use href="#icon-arrow-up-right"/></svg></button>
+              </div>
+            </div>
+
+            <!-- Card 2: Dr. Ching Ming Yu -->
+            <div class="doc-card-showcase" style="width:230px; height:240px; background:linear-gradient(160deg, #d3e1e9 0%, #e2edf2 55%, #f1f7fa 100%);">
+              <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=500&q=85">
+              <div class="doc-card-dock">
+                <div class="dock-text">
+                  <h5>Dr. Ching Ming Yu</h5>
+                  <p>Cardiovascular Disease</p>
+                  <div class="dock-badges">
+                    <span class="dock-badge-pill">🩺</span>
+                    <span class="dock-badge-pill">💊</span>
+                    <span class="dock-badge-pill">🧬</span>
+                  </div>
+                </div>
+                <button class="circle-arrow dark"><svg><use href="#icon-arrow-up-right"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Curved Bottom Sheet: "Let's find your doctor" -->
+        <div class="phone-s2-body">
+          <div style="width:36px; height:4px; background:var(--navy-800); border-radius:2px; margin:0 auto 10px;"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="font-size:20px; font-weight:700; line-height:1.15; color:var(--navy-800);">Let's find<br>your doctor</h3>
+            <div style="display:flex; gap:6px;">
+              <button class="circle-white-btn" style="width:34px; height:34px; background:#f6f9fb;"><svg style="width:14px; height:14px;"><use href="#icon-search"/></svg></button>
+              <button class="circle-white-btn" style="width:34px; height:34px; background:#f6f9fb;"><svg style="width:14px; height:14px;"><use href="#icon-filter"/></svg></button>
+            </div>
+          </div>
+
+          <!-- 2x2 Bento Grid -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; flex:1;">
+            <div class="bento-tile" style="padding:12px; min-height:110px;">
+              <span class="bento-tile-title" style="font-size:13px;">General Visits</span>
+              <div class="bento-tile-foot">
+                <div>
+                  <div class="bento-price" style="font-size:13.5px;">~$89</div>
+                  <div class="bento-unit">Per session</div>
+                </div>
+                <div class="circle-arrow light" style="width:30px; height:30px;"><svg style="width:13px; height:13px;"><use href="#icon-arrow-up-right"/></svg></div>
+              </div>
+            </div>
+
+            <div class="bento-tile" style="padding:12px; min-height:110px;">
+              <span class="bento-tile-title" style="font-size:13px;">Specialist Visits</span>
+              <div class="bento-tile-foot">
+                <div>
+                  <div class="bento-price" style="font-size:13.5px;">~$289</div>
+                  <div class="bento-unit">Per session</div>
+                </div>
+                <div class="circle-arrow light" style="width:30px; height:30px;"><svg style="width:13px; height:13px;"><use href="#icon-arrow-up-right"/></svg></div>
+              </div>
+            </div>
+
+            <div class="bento-tile" style="padding:12px; min-height:110px;">
+              <span class="bento-tile-title" style="font-size:13px;">Medical Tests</span>
+              <div class="bento-tile-foot">
+                <div>
+                  <div class="bento-price" style="font-size:13.5px;">~$179</div>
+                  <div class="bento-unit">Per session</div>
+                </div>
+                <div class="circle-arrow light" style="width:30px; height:30px;"><svg style="width:13px; height:13px;"><use href="#icon-arrow-up-right"/></svg></div>
+              </div>
+            </div>
+
+            <!-- Solid Navy Hero Tile -->
+            <div class="bento-tile hero-active" style="padding:12px; min-height:110px;">
+              <span class="bento-tile-title" style="font-size:13px;">Therapeutic</span>
+              <div class="bento-tile-foot">
+                <div>
+                  <div class="bento-price" style="font-size:13.5px;">~$55</div>
+                  <div class="bento-unit">Per session</div>
+                </div>
+                <div class="circle-arrow sky" style="width:30px; height:30px;"><svg style="width:13px; height:13px;"><use href="#icon-arrow-up-right"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<script>
+// Interaktivitas Date Selector
+function setSelectDate(el) {
+  const parent = el.parentElement;
+  parent.querySelectorAll('.date-chip-item').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Interaktivitas Grad-CAM Heatmap
+function setHeatmapDemo(isHeatmap) {
+  const reticle = document.getElementById('demoReticle');
+  const btnOrig = document.getElementById('tab-cam-orig');
+  const btnHeat = document.getElementById('tab-cam-heat');
+
+  if (isHeatmap) {
+    reticle.classList.add('heatmap');
+    btnHeat.classList.add('active');
+    btnOrig.classList.remove('active');
+  } else {
+    reticle.classList.remove('heatmap');
+    btnOrig.classList.add('active');
+    btnHeat.classList.remove('active');
+  }
+}
+
+// Inisialisasi Waveform Ticks & Slider
+function createWaveform(containerId, barId, lbl800Id, lbl830Id, defaultIndex) {
+  const container = document.getElementById(containerId);
+  const bar = document.getElementById(barId);
+  const lbl800 = document.getElementById(lbl800Id);
+  const lbl830 = document.getElementById(lbl830Id);
+  if (!container || !bar) return;
+
+  const total = 32;
+  const tickNodes = [];
+
+  for (let i = 0; i < total; i++) {
+    const tick = document.createElement('div');
+    tick.className = 'tick-bar' + (i % 5 === 0 ? ' tall' : '');
+    container.appendChild(tick);
+    tickNodes.push(tick);
+  }
+
+  function setPos(idx) {
+    const clamped = Math.max(3, Math.min(total - 4, idx));
+    tickNodes.forEach((t, i) => {
+      t.classList.remove('active-zone');
+      if (Math.abs(i - clamped) <= 3) {
+        t.classList.add('active-zone');
+      }
+    });
+
+    const percent = (clamped / total) * 100;
+    const barWidth = 28;
+    const left = Math.max(0, Math.min(100 - barWidth, percent - (barWidth / 2)));
+    bar.style.left = left + '%';
+
+    if (lbl800 && lbl830) {
+      if (clamped >= 12 && clamped <= 22) {
+        lbl800.classList.add('active');
+        lbl830.classList.add('active');
+      } else {
+        lbl800.classList.remove('active');
+        lbl830.classList.remove('active');
+      }
+    }
+  }
+
+  tickNodes.forEach((node, idx) => {
+    node.addEventListener('click', () => setPos(idx));
+  });
+
+  setPos(defaultIndex || 16);
+}
+
+// Jalankan waveform untuk showcase dan phone mockup
+createWaveform('demoTicksHost', 'demoSliderBar', 't-800', 't-830', 16);
+createWaveform('phoneTicksHost', 'phoneSliderBar', 'pt-800', 'pt-830', 16);
+</script>
+
+</body>
+</html>
