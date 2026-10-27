@@ -1,0 +1,132 @@
+# 📊 MediCore AI — Task Progress & Milestone Tracker
+> **Status Pelaksanaan Proyek (Live Tracker)**  
+> **Standar Arsitektur:** 100% Clean Architecture & Ponytail Architecture ([docs/CODING_STANDARDS.md](CODING_STANDARDS.md))  
+> **Target:** Traspac Competition 2027 (Solo Developer / ~68 Hari)
+
+---
+
+## 📌 Ringkasan Status Keseluruhan
+
+| Metrik | Status |
+| :--- | :--- |
+| **Fase Berjalan** | **Fase 01 & 02: Fondasi, Database, & Provenance Data** |
+| **Status Database** | ✅ **100% LIVE** (Supabase pgvector HNSW + RLS UU PDP) |
+| **Status AI Provider** | ✅ **100% VALID** (Google AI Studio Gemini 2.0/2.5 Flash) |
+| **Kepatuhan Arsitektur**| ✅ **Strict Clean Architecture & Ponytail Enforced** |
+| **Target Scope Freeze** | **17 Desember 2026** |
+
+---
+
+## 🗺️ Roadmap & Checklist Tugas Terperinci
+
+---
+
+### FASE 01: Verifikasi Riset, Kredensial & Tooling (M1, P0)
+*Fokus: Memastikan fondasi hukum, lisensi, akun, dan lingkungan kerja lokal siap.*
+
+- [x] **T1.0 — Inisialisasi Git Repo & Aturan Keamanan:**
+  - *Detail:* Setup Git monorepo, konfigurasi `.gitignore` ketat (mencegah kebocoran `.env`, private key, dan model besar), branch `main`.
+  - *Layer:* Project Root
+- [x] **T1.1 — Pembuatan Master Coding Standards:**
+  - *Detail:* Dokumentasi panduan Clean Architecture 100% no-excuse & Ponytail di [docs/CODING_STANDARDS.md](CODING_STANDARDS.md).
+  - *Layer:* Cross-Layer Governance
+- [x] **T1.2 — Setup Akun Supabase Cloud & Google AI Studio:**
+  - *Detail:* Registrasi Supabase PostgreSQL (`qiykgqushzfmkhxjzqbb`), perolehan URL, anon key, service_role key, serta Gemini API Key.
+  - *Layer:* Infrastructure / Auth
+- [x] **T1.3 — Verifikasi Tooling & Environment Lokal:**
+  - *Detail:* Terverifikasi Python 3.14, Node.js v26, dan Flutter SDK di PC lokal.
+  - *Layer:* Tooling
+- [x] **T1.4 — Skrip Uji Konektivitas Otomatis (`scripts/verify_connections.py`):**
+  - *Detail:* Menguji REST API Supabase dan endpoint Gemini tanpa library pihak ketiga (Pure Python).
+  - *Layer:* Infrastructure / Automation
+
+---
+
+### FASE 02: Database Skema, Provenance Data & RAG (M1–M2, P0)
+*Fokus: Struktur data PostgreSQL pgvector, seeding katalog obat resmi berlisensi, dan ingest KMK 1186.*
+
+- [x] **T2.1 — Implementasi Skema PostgreSQL Supabase (`scripts/setup_supabase_db.sql`):**
+  - *Detail:* 8 tabel inti (`profiles`, `consultations`, `consultation_messages`, `lab_records`, `skin_records`, `wound_records`, `medicines`, `medical_knowledge`), 5 Custom Enums, dan Stored Procedure `match_medical_guidelines`.
+  - *Layer:* Infrastructure / Database
+- [x] **T2.2 — Indeks Kinerja Tinggi ("Secepat Kilat" <10ms):**
+  - *Detail:* Indeks HNSW (`vector_cosine_ops`, `m=16`, `ef_construction=64`), GIN Trigram untuk pencarian obat/penyakit, dan Composite B-Tree di FK.
+  - *Layer:* Infrastructure / Performance
+- [x] **T2.3 — Keamanan Row Level Security (RLS) & UU PDP No. 27/2022:**
+  - *Detail:* Isolasi data rekam medis per user, signed URL 60 detik untuk foto scan luka/kulit, dan bucket privat `medical-scans`.
+  - *Layer:* Infrastructure / Security
+- [x] **T2.4 — Sumber & Seeding Katalog Obat Resmi BPOM & Fornas Kemenkes:**
+  - *Detail:* Menyusun dataset 45+ obat esensial primer Indonesia lengkap dengan klasifikasi resmi BPOM (Bebas, Terbatas, Keras), merk dagang terdaftar, indikasi klinis Fornas, dosis standar, dan tautan e-pharmacy resmi. Full-Text Search (FTS) & Trigger aktif.
+  - *Layer:* Infrastructure / Seed Data
+  - *File Selesai:* `data/seed_medicines.json` & `scripts/seed_medicines.py` & `scripts/migration_medicines_hybrid_search.sql`
+- [ ] **T2.5 — Ingest Korpus RAG KMK No. HK.01.07/MENKES/1186/2022:**
+  - *Detail:* Chunking semantik bab penyakit FKTP Kemenkes + generate embedding 768 dim via Gemini `text-embedding-004`.
+  - *Layer:* Infrastructure / AI Knowledge
+
+---
+
+### FASE 03: Backend FastAPI & Multi-Model Engine (M2–M5, P0)
+*Fokus: Server API performa tinggi, Clean Architecture 4-Layer, Red-Flag Triage Engine, Normalisasi Lab LOINC.*
+
+- [ ] **T3.1 — Kerangka Backend Clean Architecture (`backend/`):**
+  - *Detail:* `requirements.txt` ramping, pemisahan layer `domain/` (pure Python), `application/` (use cases), `infrastructure/` (clients), dan `presentation/` (FastAPI thin routers).
+  - *Layer:* Clean Architecture Foundation
+- [ ] **T3.2 — Red-Flag Emergency Triage Engine (Pre-LLM):**
+  - *Detail:* Deteksi kondisi gawat darurat (Ambulans 119) secara deterministik sebelum memanggil LLM.
+  - *Layer:* Application / Use Case
+- [ ] **T3.3 — Wawancara Klinis RAG Berbasis Sitasi Transparan:**
+  - *Detail:* Integrasi RPC Supabase `match_medical_guidelines` + Prompt Gemini Flash dengan sitasi bab & halaman resmi.
+  - *Layer:* Application & Infrastructure
+- [ ] **T3.4 — Normalisasi Hasil Lab Darah & Fuzzy Matching LOINC:**
+  - *Detail:* Parser deterministik regex nilai lab darah + pemetaan kode rujukan resmi Kemenkes.
+  - *Layer:* Application / Use Case
+- [ ] **T3.5 — Kompilasi Dokumen Rekam Medis Standar SOAP:**
+  - *Detail:* Menggabungkan hasil chat, lab, dan scan menjadi lembar SOAP resmi.
+  - *Layer:* Application / Use Case
+
+---
+
+### FASE 04: Mobile Client Flutter On-Device AI (M3–M7, P0)
+*Fokus: Aplikasi Android, On-Device TFLite (<100ms), ML Kit OCR Offline, Glassmorphism Medis 1:1.*
+
+- [ ] **T4.1 — Setup Flutter Clean Architecture & Glassmorphic Design Token:**
+  - *Detail:* Implementasi token UI dari `docs/design/components.html` (Primary Navy, Arctic Sky Blue, Bento Grid, BackdropFilter Blur).
+  - *Layer:* Mobile Presentation & Core
+- [ ] **T4.2 — Integrasi Kamera & Google ML Kit OCR Offline:**
+  - *Detail:* Pemindaian kertas tes darah on-device tanpa internet + tabel koreksi pasien.
+  - *Layer:* Mobile Data & Presentation
+- [ ] **T4.3 — Skrining Kanker Kulit On-Device (TFLite 7-Class HAM10000):**
+  - *Detail:* Inferensi lokal offline <100ms + visualisasi Grad-CAM perbandingan slider.
+  - *Layer:* Mobile Data & Domain
+- [ ] **T4.4 — Preset Galeri Demo Juri (11 Sampel Medis Riil):**
+  - *Detail:* Floating button untuk memuat foto uji resmi (Melanoma, Nevi, Luka Bakar, Lab DBD).
+  - *Layer:* Mobile Presentation
+- [ ] **T4.5 — Cetak Dokumen PDF SOAP:**
+  - *Detail:* Ekspor lembar rekam medis standar Puskesmas ke PDF.
+  - *Layer:* Mobile Presentation
+
+---
+
+### FASE 05: Sistem Farmasi & Radar Faskes GPS (M6–M8, P1)
+*Fokus: Deep-link e-pharmacy resmi, kunci obat keras, navigasi OpenStreetMap & Google Maps.*
+
+- [ ] **T5.1 — Modul Panduan Farmasi BPOM:**
+  - *Detail:* Tautan beli online untuk Obat Bebas (K24Klik/GoApotik) & penguncian total Obat Keras.
+  - *Layer:* Mobile & Web Presentation
+- [ ] **T5.2 — Radar Faskes Terdekat (GPS):**
+  - *Detail:* Deteksi Apotek, Puskesmas, Klinik, dan RS radius 500m–5km via Overpass API / Maps.
+  - *Layer:* Infrastructure & Presentation
+
+---
+
+### FASE 06: Evaluasi, Pitching & Demo Submission (M9–M10, P0)
+*Fokus: Pengujian akurasi, uji adversarial anti-halusinasi, video demo 1st place strategy.*
+
+- [ ] **T6.1 — Laporan Evaluasi Terbuka (`docs/eval/REPORT.md`):**
+  - *Detail:* Pengukuran nyata latensi, Hit@k RAG, dan akurasi OCR lab.
+  - *Layer:* Evaluation
+- [ ] **T6.2 — Video Pitching & Demo Skenario Juara 1 (2,5 Menit):**
+  - *Detail:* Perekaman demo offline-first on-device di smartphone nyata.
+  - *Layer:* Submission
+
+---
+*File ini akan diperbarui secara otomatis setiap kali sebuah task selesai dikerjakan.*

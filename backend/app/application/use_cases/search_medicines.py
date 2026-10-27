@@ -1,0 +1,49 @@
+from app.application.dtos.medicine_dtos import (
+    MedicineSearchInput,
+    MedicineSearchOutput,
+    MedicineItemDTO
+)
+from app.domain.repositories.base_medicine_repository import BaseMedicineRepository
+
+class SearchMedicinesUseCase:
+    """
+    Use Case Fat: Mengatur pencarian katalog obat,
+    memvalidasi batasan regulasi BPOM (mengunci pembelian online untuk obat keras),
+    dan menyajikan format terstruktur untuk Presentation.
+    """
+    def __init__(self, medicine_repo: BaseMedicineRepository):
+        self._medicine_repo = medicine_repo
+
+    async def execute(self, inp: MedicineSearchInput) -> MedicineSearchOutput:
+        clean_query = inp.query.strip()
+        if not clean_query:
+            return MedicineSearchOutput(query="", total_found=0, items=[])
+
+        medicines = await self._medicine_repo.search_by_keyword(clean_query, limit=inp.limit)
+
+        items_dto = []
+        for med in medicines:
+            # Filter kategori jika diminta oleh klien
+            if inp.filter_class and med.drug_class.value != inp.filter_class:
+                continue
+
+            items_dto.append(
+                MedicineItemDTO(
+                    id=med.id,
+                    generic_name=med.generic_name,
+                    brand_names=med.brand_names,
+                    drug_class=med.drug_class.value,
+                    indication=med.indication,
+                    standard_dosage=med.standard_dosage,
+                    warnings=med.warnings,
+                    can_purchase_online=med.can_purchase_online(),
+                    online_search_query=med.online_search_query,
+                    is_prescription_required=med.is_prescription_required
+                )
+            )
+
+        return MedicineSearchOutput(
+            query=clean_query,
+            total_found=len(items_dto),
+            items=items_dto
+        )
