@@ -1,0 +1,51 @@
+{
+  "total_samples": 5,
+  "source": "Wound Diagnostic Suite (Kemenkes RI Clinical Standards)",
+  "samples": [
+    {
+      "filename": "sample_burn_degree1.jpg",
+      "key": "burn_degree_1",
+      "expected_type": "Luka Bakar Derajat 1 (Superficial)",
+      "expected_emergency": "green",
+      "expected_healing_phase": "inflammatory",
+      "infection_signs": false,
+      "tetanus_risk": false
+    },
+    {
+      "filename": "sample_burn_degree2.jpg",
+      "key": "burn_degree_2",
+      "expected_type": "Luka Bakar Derajat 2 (Partial Thickness)",
+      "expected_emergency": "yellow",
+      "expected_healing_phase": "proliferative",
+      "infection_signs": false,
+      "tetanus_risk": false
+    },
+    {
+      "filename": "sample_burn_degree3.jpg",
+      "key": "burn_degree_3",
+      "expected_type": "Luka Bakar Derajat 3 (Full Thickness)",
+      "expected_emergency": "red",
+      "expected_healing_phase": "inflammatory",
+      "infection_signs": false,
+      "tetanus_risk": true
+    },
+    {
+      "filename": "sample_cut_superficial.jpg",
+      "key": "cut_superficial",
+      "expected_type": "Luka Sayat Dangkal (Incisional)",
+      "expected_emergency": "green",
+      "expected_healing_phase": "proliferative",
+      "infection_signs": false,
+      "tetanus_risk": false
+    },
+    {
+      "filename": "sample_infected_wound.jpg",
+      "key": "infected_wound",
+      "expected_type": "Luka Terinfeksi Bakteri (Purulen / Pus)",
+      "expected_emergency": "yellow",
+      "expected_healing_phase": "inflammatory",
+      "infection_signs": true,
+      "tetanus_risk": true
+    }
+  ]
+}

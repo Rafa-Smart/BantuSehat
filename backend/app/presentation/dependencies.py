@@ -95,3 +95,25 @@ def get_analyze_skin_lesion_use_case() -> AnalyzeSkinLesionUseCase:
         skin_repository=skin_repo,
         knowledge_repository=knowledge_repo
     )
+
+from app.infrastructure.database.supabase_wound_repository import SupabaseWoundRepository
+from app.infrastructure.vision.gemini_wound_classifier import GeminiWoundClassifierGateway
+from app.application.use_cases.analyze_wound import AnalyzeWoundUseCase
+
+def get_wound_repository() -> SupabaseWoundRepository:
+    client = get_supabase_client()
+    return SupabaseWoundRepository(client)
+
+@lru_cache()
+def get_wound_classifier_gateway() -> GeminiWoundClassifierGateway:
+    return GeminiWoundClassifierGateway()
+
+def get_analyze_wound_use_case() -> AnalyzeWoundUseCase:
+    classifier = get_wound_classifier_gateway()
+    wound_repo = get_wound_repository()
+    knowledge_repo = get_knowledge_repository()
+    return AnalyzeWoundUseCase(
+        classifier_gateway=classifier,
+        wound_repository=wound_repo,
+        knowledge_repository=knowledge_repo
+    )

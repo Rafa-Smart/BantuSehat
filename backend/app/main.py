@@ -6,6 +6,7 @@ from app.presentation.api.v1.routers.triage_router import router as triage_route
 from app.presentation.api.v1.routers.pharmacy_router import router as pharmacy_router
 from app.presentation.api.v1.routers.lab_router import router as lab_router
 from app.presentation.api.v1.routers.skin_router import router as skin_router
+from app.presentation.api.v1.routers.wound_router import router as wound_router
 
 settings = get_settings()
 
@@ -33,6 +34,7 @@ app.include_router(triage_router, prefix="/api/v1")
 app.include_router(pharmacy_router, prefix="/api/v1")
 app.include_router(lab_router, prefix="/api/v1")
 app.include_router(skin_router, prefix="/api/v1")
+app.include_router(wound_router, prefix="/api/v1")
 
 
 if __name__ == "__main__":
