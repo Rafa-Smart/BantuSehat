@@ -83,8 +83,11 @@
 - [x] **T3.5 — Skrining Kanker & Lesi Kulit AI dengan Explainable AI Grad-CAM (DermaScan):**
   - *Detail:* Sistem penapisan awal 7-kelas HAM10000/ISIC (Melanoma, BCC, AKIEC, Nevi, Benign Keratosis, Dermatofibroma, Vascular). Dilengkapi Image Quality Gatekeeper, sanitasi EXIF privasi (UU PDP No. 27/2022), formula scoring morfologi ABCDE resmi PERDOSKI/Kemenkes, dan generator visualisasi Explainable AI (Grad-CAM) ringan berbasis Jet Colormap (<50ms via Pillow murni tanpa GPU). Terintegrasi dengan 5 chunk RAG PNPK Kanker Kulit Kemenkes RI di Supabase `public.medical_knowledge`, persistensi ke `public.skin_records`, stempel legal disclaimer UU Kesehatan No. 17/2023, serta 5 dataset sampel uji klinis di `data/sample_dermascan/`.
   - *Layer:* Infrastructure, Domain, Application & Presentation
+- [x] **T3.6 — Analisis Foto Luka & Panduan Pertolongan Pertama Medis (WoundScan):**
+  - *Detail:* Klasifikasi 8 tipe luka klinis (Luka Bakar Derajat 1-3, luka sayat dangkal vs dalam, luka tusuk, ulkus kaki diabetikum, dan luka terinfeksi). Dilengkapi estimasi 3 fase penyembuhan (inflamasi, proliferasi, maturasi), deteksi tanda infeksi bakteri sekunder (pus/nanah kuning kehijauan), alarm risiko tetanus (ATS/TT <24 jam), serta langkah first aid terstruktur dan edukasi anti-mitos Kemenkes (melarang pasta gigi, mentega, kecap, es batu). Terintegrasi dengan 5 chunk RAG PNPK Luka Bakar Kemenkes RI di Supabase `public.medical_knowledge`, persistensi ke `public.wound_records`, stempel legal disclaimer UU Kesehatan No. 17/2023, serta 5 dataset sampel uji klinis di `data/sample_woundscan/`.
+  - *Layer:* Infrastructure, Domain, Application & Presentation
 
-- [ ] **T3.6 — Kompilasi Dokumen Rekam Medis Standar SOAP:**
+- [ ] **T3.7 — Kompilasi Dokumen Rekam Medis Standar SOAP:**
   - *Detail:* Menggabungkan hasil chat, lab, dan scan menjadi lembar SOAP resmi.
   - *Layer:* Application / Use Case
 
