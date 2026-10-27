@@ -1,6 +1,8 @@
 from typing import Optional, List
 from app.domain.entities.lab_record import LabTestItem, LabValueStatus
+from app.domain.entities.medical_knowledge import MedicalKnowledgeChunk
 from app.domain.repositories.base_lab_repository import BaseLabRepository
+from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
 from app.infrastructure.ocr.document_extractor import DocumentExtractor
 from app.infrastructure.ai.gemini_clinical_service import GeminiClinicalService
 from app.application.dtos.lab_dtos import LabScanInput, LabScanOutput
@@ -11,18 +13,21 @@ class NormalizeLabReportUseCase:
     1. Memproses berkas lokal via MarkItDown tanpa pemborosan token AI.
     2. Mencocokkan baris tes darah dengan Standar Kamus LOINC Kemenkes RI.
     3. Mengevaluasi ambang batas normal, low, high, dan nilai kritis (panic value).
-    4. Menginterpretasikan temuan abnormal secara ringkas (<200 token) via Gemini Flash.
-    5. Menyimpan hasil terstruktur ke tabel public.lab_records Supabase.
+    4. Melakukan Semantic RAG ke Pedoman Interpretasi Data Klinik Kemenkes RI (PIDK).
+    5. Menginterpretasikan temuan abnormal secara ringkas (<200 token) dengan rujukan resmi via Gemini Flash.
+    6. Menyimpan hasil terstruktur ke tabel public.lab_records Supabase.
     """
 
     def __init__(
         self,
         extractor: DocumentExtractor,
         lab_repo: BaseLabRepository,
+        knowledge_repo: BaseKnowledgeRepository,
         gemini_service: GeminiClinicalService
     ):
         self._extractor = extractor
         self._lab_repo = lab_repo
+        self._knowledge_repo = knowledge_repo
         self._gemini = gemini_service
 
     async def execute(self, input_data: LabScanInput) -> LabScanOutput:
@@ -44,7 +49,8 @@ class NormalizeLabReportUseCase:
         panic_count = len(panic_items)
         has_panic_alert = (panic_count > 0)
 
-        # 3. Hasil interpretasi klinis
+        # 3. Grounded Clinical RAG ke Pedoman Interpretasi Data Klinik Kemenkes RI
+        citations: List[MedicalKnowledgeChunk] = []
         if total_tests == 0:
             clinical_summary = (
                 "Tidak terdeteksi parameter tes laboratorium darah yang sesuai dengan kamus LOINC Kemenkes RI. "
@@ -56,7 +62,24 @@ class NormalizeLabReportUseCase:
                 "Pertahankan pola makan bergizi seimbang dan gaya hidup sehat."
             )
         else:
-            clinical_summary = self._gemini.generate_lab_interpretation(abnormal_items)
+            # Query vector search khusus topik interpretasi_lab_kemenkes
+            query_items = [f"{it.test_name} {it.status.value}" for it in abnormal_items]
+            query_text = "Pedoman interpretasi hasil laboratorium klinis Kemenkes: " + ", ".join(query_items)
+            try:
+                query_vec = self._gemini.generate_embedding(query_text)
+                citations = await self._knowledge_repo.match_guidelines(
+                    query_embedding=query_vec,
+                    match_threshold=0.35,
+                    match_count=3,
+                    filter_topic="interpretasi_lab_kemenkes"
+                )
+            except Exception as e:
+                print(f"[NormalizeLabReportUseCase] Catatan RAG: {e}")
+
+            clinical_summary = self._gemini.generate_lab_interpretation(
+                abnormal_items=abnormal_items,
+                context_chunks=citations
+            )
 
         # 4. Simpan rekam medis ke Supabase lab_records
         record_ids: List[str] = []
@@ -79,5 +102,6 @@ class NormalizeLabReportUseCase:
             panic_count=panic_count,
             has_panic_alert=has_panic_alert,
             clinical_summary=clinical_summary,
-            record_ids=record_ids
+            record_ids=record_ids,
+            citations=citations
         )

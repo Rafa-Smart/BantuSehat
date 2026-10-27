@@ -129,10 +129,15 @@ class GeminiClinicalService:
 
         raise ThirdPartyServiceError("Semua kandidat model Gemini gagal menghasilkan respon.")
 
-    def generate_lab_interpretation(self, abnormal_items: list) -> str:
+    def generate_lab_interpretation(
+        self,
+        abnormal_items: list,
+        context_chunks: Optional[List[MedicalKnowledgeChunk]] = None
+    ) -> str:
         """
         Menghasilkan ringkasan interpretasi klinis hasil lab abnormal (<200 token)
-        berbahasa Indonesia yang ramah pasien, jelas, dan mengutamakan keselamatan.
+        berbahasa Indonesia yang ramah pasien, jelas, dan di-grounding dengan
+        Pedoman Interpretasi Data Klinik Kemenkes RI.
         """
         if not abnormal_items:
             return "Semua parameter laboratorium darah berada dalam rentang rujukan normal."
@@ -140,13 +145,21 @@ class GeminiClinicalService:
         items_desc = []
         has_panic = False
         for item in abnormal_items:
-            # item bisa berupa LabTestItem atau dict
-            name = getattr(item, "test_name", "") or item.get("test_name", "")
-            val = getattr(item, "extracted_value", "") or item.get("extracted_value", "")
-            unit = getattr(item, "unit", "") or item.get("unit", "")
-            stat = getattr(item, "status", "")
-            stat_val = stat.value if hasattr(stat, "value") else str(stat)
-            is_p = getattr(item, "is_panic", False) or item.get("is_panic", False)
+            if isinstance(item, dict):
+                name = item.get("test_name", "")
+                val = item.get("extracted_value", "")
+                unit = item.get("unit", "")
+                stat = item.get("status", "")
+                stat_val = stat.value if hasattr(stat, "value") else str(stat)
+                is_p = bool(item.get("is_panic", False))
+            else:
+                name = getattr(item, "test_name", "")
+                val = getattr(item, "extracted_value", "")
+                unit = getattr(item, "unit", "")
+                stat = getattr(item, "status", "")
+                stat_val = stat.value if hasattr(stat, "value") else str(stat)
+                is_p = bool(getattr(item, "is_panic", False))
+
             if is_p or stat_val == "panic":
                 has_panic = True
                 items_desc.append(f"- {name}: {val} {unit} [NILAI KRITIS / GAWAT DARURAT]")
@@ -155,9 +168,22 @@ class GeminiClinicalService:
 
         items_str = "\n".join(items_desc)
 
+
+        context_text = ""
+        if context_chunks:
+            context_text = "REFERENSI RESMI PEDOMAN INTERPRETASI DATA KLINIK KEMENKES RI:\n"
+            for idx, c in enumerate(context_chunks, 1):
+                context_text += (
+                    f"[{idx}] Parameter: {c.disease_name} (LOINC: {c.icd_10_code})\n"
+                    f"    Sumber: {c.source_title}, {c.source_chapter}, Halaman {c.page_number}\n"
+                    f"    Tautan: {c.source_url}\n"
+                    f"    Pedoman: {c.content_chunk}\n\n"
+                )
+
         prompt = (
             "Anda adalah Asisten Dokter MediCore AI. Buat penjelasan singkat, ramah pasien, "
-            "dan mudah dipahami untuk hasil tes laboratorium darah berikut (maksimal 3 paragraf pendek, <200 token).\n"
+            "dan mudah dipahami untuk hasil tes laboratorium darah berikut (maksimal 3 paragraf pendek, <200 token).\n\n"
+            f"{context_text}"
             f"Daftar Nilai Di Luar Batas Rujukan:\n{items_str}\n\n"
             "Aturan respon:\n"
             "1. Jelaskan arti klinis secara umum tanpa memberikan diagnosis pasti yang menakut-nakuti.\n"
@@ -165,15 +191,20 @@ class GeminiClinicalService:
         )
         if has_panic:
             prompt += "3. PERINGATAN KERAS: Terdapat nilai kritis (panic value). Pasien WAJIB segera periksa ke IGD Rumah Sakit atau dokter spesialis hari ini juga!\n"
-        prompt += "4. Cantumkan rujukan resmi Kemenkes RI/LOINC dan disclaimer medis singkat."
+        prompt += (
+            "4. WAJIB sertakan rujukan resmi Kemenkes RI sebagai tautan aktif Markdown "
+            "(misal: [Pedoman Interpretasi Data Klinik Kemenkes RI, Bab ..., Hal. ...] (URL rujukan)).\n"
+            "5. Cantumkan disclaimer medis singkat di akhir."
+        )
 
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
                 "temperature": 0.2,
-                "maxOutputTokens": 300
+                "maxOutputTokens": 350
             }
         }
+
         data_bytes = json.dumps(payload).encode("utf-8")
 
         for model_name in self.candidate_chat_models:

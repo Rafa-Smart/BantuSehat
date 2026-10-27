@@ -125,9 +125,10 @@ class MockGeminiService:
             citation_text = f" Sesuai [{c.source_title}, {c.source_chapter}, Hal. {c.page_number}]."
         return f"Jawaban klinis terpercaya untuk: {user_message}.{citation_text}"
 
-    def generate_lab_interpretation(self, abnormal_items: list) -> str:
+    def generate_lab_interpretation(self, abnormal_items: list, context_chunks=None) -> str:
         self.chat_called = True
         return "Simulasi interpretasi klinis AI: Terdapat nilai di luar batas rujukan normal."
+
 
 
 
@@ -384,13 +385,27 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(glu.status, LabValueStatus.HIGH)
 
     async def test_normalize_lab_report_use_case_execution(self):
-        """Memastikan NormalizeLabReportUseCase mengagregasi status, mendeteksi panic, dan memanggil persistensi."""
+        """Memastikan NormalizeLabReportUseCase mengagregasi status, mendeteksi panic, RAG Kemenkes, dan persistensi."""
         extractor = DocumentExtractor()
         lab_repo = MockLabRepository()
+        kemenkes_chunk = MedicalKnowledgeChunk(
+            id="chunk-lab-plt",
+            disease_name="Trombosit (Platelet Count) [LOINC: 777-3]",
+            icd_10_code="777-3",
+            topic_category="interpretasi_lab_kemenkes",
+            content_chunk="Trombosit < 20.000 /uL adalah nilai kritis gawat darurat risiko perdarahan spontan Kemenkes.",
+            source_title="Pedoman Interpretasi Data Klinik Kemenkes RI",
+            source_chapter="Bab II: Hematologi - Trombosit & Hemostasis",
+            page_number=22,
+            source_url="https://farmalkes.kemkes.go.id/2014/12/pedoman-interpretasi-data-klinik/",
+            similarity=0.95
+        )
+        knowledge_repo = MockKnowledgeRepository(chunks=[kemenkes_chunk])
         gemini_mock = MockGeminiService()
         use_case = NormalizeLabReportUseCase(
             extractor=extractor,
             lab_repo=lab_repo,
+            knowledge_repo=knowledge_repo,
             gemini_service=gemini_mock
         )
 
@@ -413,6 +428,10 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(gemini_mock.chat_called)
         self.assertEqual(len(lab_repo.saved_batches), 1)
         self.assertEqual(len(lab_repo.saved_batches[0][2]), 3)
+        self.assertEqual(len(res.citations), 1)
+        self.assertEqual(res.citations[0].source_title, "Pedoman Interpretasi Data Klinik Kemenkes RI")
+        self.assertEqual(res.citations[0].page_number, 22)
+
 
 
 if __name__ == "__main__":

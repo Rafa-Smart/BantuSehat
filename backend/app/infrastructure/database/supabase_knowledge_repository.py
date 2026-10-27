@@ -37,11 +37,16 @@ class SupabaseKnowledgeRepository(BaseKnowledgeRepository):
                     source_title=item.get("source_title", ""),
                     source_chapter=item.get("source_chapter", ""),
                     page_number=int(item.get("page_number", 0)),
-                    source_url=item.get("source_url", ""),
+                    source_url=item.get("source_url") or (
+                        "https://farmalkes.kemkes.go.id/2014/12/pedoman-interpretasi-data-klinik/"
+                        if "Interpretasi" in item.get("source_title", "")
+                        else "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+                    ),
                     similarity=float(item.get("similarity", 0.0))
                 )
                 chunks.append(chunk)
         return chunks
+
 
     async def save_chat_message(
         self,

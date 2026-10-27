@@ -78,8 +78,9 @@
   - *Detail:* Endpoint `POST /api/v1/triage/chat` terintegrasi dengan RPC Supabase `match_medical_guidelines` + Gemini Flash dengan sitasi transparan `[KMK 1186/2022, Bab ..., Hal. ...]`.
   - *Layer:* Application & Infrastructure
 - [x] **T3.4 — Normalisasi Hasil Lab Darah & Fuzzy Matching LOINC (LabScan):**
-  - *Detail:* Arsitektur Two-Tier Edge-to-Backend Hybrid. Ekstraksi dokumen (PDF/DOCX/Excel) lokal via Microsoft MarkItDown tanpa token waste, pemetaan 17 tes darah kamus LOINC Kemenkes RI, evaluasi nilai normal/low/high/panic, interpretasi ringkas Gemini Flash (<200 token), dan persistensi ke tabel `lab_records` Supabase.
+  - *Detail:* Arsitektur Two-Tier Edge-to-Backend Hybrid. Ekstraksi dokumen (PDF/DOCX/Excel) lokal via Microsoft MarkItDown tanpa token waste, pemetaan 17 tes darah kamus LOINC Kemenkes RI, evaluasi nilai normal/low/high/panic. Diintegrasikan langsung dengan Semantic RAG 11 chunk Pedoman Interpretasi Data Klinik (PIDK) Kemenkes RI & KMK 1186, interpretasi ringkas Gemini Flash (<200 token) dengan sitasi resmi hyperlink, serta 4 berkas sampel lab uji demo di `data/sample_scans/`.
   - *Layer:* Infrastructure, Application & Presentation
+
 
 - [ ] **T3.5 — Kompilasi Dokumen Rekam Medis Standar SOAP:**
   - *Detail:* Menggabungkan hasil chat, lab, dan scan menjadi lembar SOAP resmi.

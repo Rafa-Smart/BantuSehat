@@ -18,6 +18,8 @@ class LabTestItemSchema(BaseModel):
     is_panic: bool = Field(..., description="Penanda kondisi kritis gawat darurat (Panic Value)")
     original_line: Optional[str] = Field(None, description="Baris teks asli hasil ekstraksi")
 
+from app.presentation.api.v1.schemas.chat_schemas import CitationSchema
+
 class LabScanResponse(BaseModel):
     user_id: str
     consultation_id: Optional[str] = None
@@ -28,6 +30,8 @@ class LabScanResponse(BaseModel):
     has_panic_alert: bool
     clinical_summary: str
     record_ids: List[str] = Field(default_factory=list)
+    citations: List[CitationSchema] = Field(default_factory=list)
+
 
 class LoincDictionaryItemSchema(BaseModel):
     canonical_name: str

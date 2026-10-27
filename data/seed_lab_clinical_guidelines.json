@@ -1,0 +1,112 @@
+[
+  {
+    "disease_name": "Hemoglobin (Hb) [LOINC: 718-7]",
+    "icd_10_code": "718-7",
+    "topic_category": "interpretasi_lab_kemenkes",
+    "content_chunk": "PIDK Kemenkes RI & KMK 1186/2022 — Pedoman Interpretasi Hemoglobin (Hb): 1. Definisi & Nilai Normal: Metaloprotein dalam eritrosit pengangkut oksigen ke seluruh jaringan. Rentang normal pria: 13.0 - 17.5 g/dL; wanita: 12.0 - 15.5 g/dL; wanita hamil: 11.0 - 14.0 g/dL. 2. Nilai Kritis Gawat Darurat (Panic Value): Hb < 7.0 g/dL (Anemia gravis dengan ancaman dekompensasi kordis dan hipoksia serebral) atau Hb > 20.0 g/dL (Sindrom hiperviskositas darah). 3. Signifikansi Penurunan (Low): Anemia defisiensi besi (ADB), perdarahan akut/kronis saluran cerna (ulkus peptikum, melena), talasemia, anemia aplastik, anemia hemolitik (malaria, AIHA), gagal ginjal kronik (defisiensi eritropoietin). 4. Signifikansi Peningkatan (High): Polisitemia vera, hipoksemia kronis (PPOK, perokok berat, adaptasi dataran tinggi), hemokonsentrasi akibat dehidrasi berat. 5. Red Flag IGD: Hb < 7.0 g/dL disertai sesak napas saat istirahat, nyeri dada iskemik angina, hipotensi postural, akral dingin, atau penurunan kesadaran. 6. Faktor Pengganggu: Dehidrasi memicu Hb tinggi semu; hidrasi cairan IV berlebih atau kehamilan memicu hemodilusi (rendah semu).",
+    "source_title": "Pedoman Interpretasi Data Klinik Kemenkes RI",
+    "source_chapter": "Bab II: Pemeriksaan Hematologi - Hemoglobin",
+    "page_number": 13,
+    "source_url": "https://farmalkes.kemkes.go.id/2014/12/pedoman-interpretasi-data-klinik/"
+  },
+  {
+    "disease_name": "Hematokrit (Ht / PCV) [LOINC: 4544-3]",
+    "icd_10_code": "4544-3",
+    "topic_category": "interpretasi_lab_kemenkes",
+    "content_chunk": "PIDK Kemenkes RI & KMK 1186/2022 — Pedoman Interpretasi Hematokrit (Ht): 1. Definisi & Nilai Normal: Persentase fraksi volume eritrosit terhadap keseluruhan volume total darah. Nilai rujukan pria: 40.0 - 52.0%; wanita: 36.0 - 48.0%. 2. Nilai Kritis Gawat Darurat (Panic Value): Ht < 20.0% atau Ht > 60.0%. 3. Signifikansi Klinis Peningkatan (High): Hemokonsentrasi akibat perembesan/kebocoran plasma pada Demam Berdarah Dengue (DBD) fase kritis (hari ke 3-6), dehidrasi berat (diare kolera), luka bakar luas, polisitemia. Peningkatan Ht >= 20% dari baseline pada suspek Dengue adalah tanda patognomonik objektif kebocoran plasma Kemenkes. 4. Signifikansi Penurunan (Low): Perdarahan akut masif, anemia berat, hipervolemia cairan infus intravena. 5. Red Flag IGD: Ht meningkat >= 20% bersamaan dengan trombositopenia < 100.000 /uL (Dengue Warning Sign); Ht < 20% dengan syok hipovolemik (nadi cepat lemah, oliguria).",
+    "source_title": "Pedoman Interpretasi Data Klinik Kemenkes RI",
+    "source_chapter": "Bab II: Hematologi - Hematokrit & Dengue",
+    "page_number": 17,
+    "source_url": "https://farmalkes.kemkes.go.id/2014/12/pedoman-interpretasi-data-klinik/"
+  },
+  {
+    "disease_name": "Leukosit (White Blood Cells) [LOINC: 6690-2]",
+    "icd_10_code": "6690-2",
+    "topic_category": "interpretasi_lab_kemenkes",
+    "content_chunk": "PIDK Kemenkes RI & KMK 1186/2022 — Pedoman Interpretasi Leukosit (WBC): 1. Definisi & Nilai Normal: Sel darah putih penanda integritas imunitas, infeksi, dan inflamasi sistemik. Rentang normal dewasa: 4.000 - 10.000 /uL. 2. Nilai Kritis Gawat Darurat (Panic Value): Leukosit < 2.000 /uL (Agranulositosis, risiko sepsis fatal) atau Leukosit > 30.000 /uL (Reaksi leukemoid hiperleukositosis / keganasan hematologi akut). 3. Penyebab Leukositosis (High): Infeksi bakteri sistemik akut (sepsis, pneumonia, apendisitis akut, pielonefritis), nekrosis jaringan luas (infark miokard), leukemia, terapi kortikosteroid dosis tinggi. 4. Penyebab Leukopenia (Low): Infeksi virus berat (Dengue fase febris, HIV), demam tifoid awal, depresi sumsum tulang (kemoterapi, anemia aplastik), sepsis berat konsumtif. 5. Red Flag IGD: Leukosit < 2.000 /uL disertai demam > 38.5°C (Neutropenic Fever); kriteria SIRS/qSOFA positif (RR > 22, HR > 90, penurunan kesadaran); leukosit > 30.000 /uL dengan petekie/perdarahan spontan.",
+    "source_title": "Pedoman Interpretasi Data Klinik Kemenkes RI",
+    "source_chapter": "Bab II: Hematologi - Hitung Leukosit",
+    "page_number": 19,
+    "source_url": "https://farmalkes.kemkes.go.id/2014/12/pedoman-interpretasi-data-klinik/"
+  },
+  {
+    "disease_name": "Trombosit (Platelet Count) [LOINC: 777-3]",
+    "icd_10_code": "777-3",
+    "topic_category": "interpretasi_lab_kemenkes",
+    "content_chunk": "PIDK Kemenkes RI & KMK 1186/2022 — Pedoman Interpretasi Trombosit: 1. Definisi & Nilai Normal: Fragmen seluler megakariosit yang esensial dalam hemostasis primer dan pembekuan darah. Nilai rujukan normal: 150.000 - 450.000 /uL. 2. Nilai Kritis Gawat Darurat (Panic Value): Trombosit < 20.000 /uL (Risiko perdarahan spontan intrakranial/saluran cerna) atau Trombosit > 1.000.000 /uL (Trombositemia esensial risiko trombosis mikrovaskular). 3. Penyebab Trombositopenia (Low): Demam Berdarah Dengue (trombosit anjlok pada hari ke 3-7 akibat supresi sumsum tulang dan destruksi perifer), ITP (Idiopathic Thrombocytopenic Purpura), DIC, sepsis berat, sirosis hati dengan hipersplenisme. 4. Penyebab Trombositosis (High): Trombositemia esensial mieloproliferatif, trombositosis reaktif (infeksi kronis, pasca splenektomi, defisiensi besi berat). 5. Red Flag IGD: Trombosit < 20.000 /uL; Trombosit < 50.000 /uL dengan manifestasi perdarahan aktif (epistaksis profus, gusi berdarah masif, hematemesis, melena); Dengue Warning Signs (trombosit < 100.000 /uL dengan nyeri perut hebat dan muntah persisten).",
+    "source_title": "Pedoman Interpretasi Data Klinik Kemenkes RI",
+    "source_chapter": "Bab II: Hematologi - Trombosit & Hemostasis",
+    "page_number": 22,
+    "source_url": "https://farmalkes.kemkes.go.id/2014/12/pedoman-interpretasi-data-klinik/"
+  },
+  {
+    "disease_name": "Eritrosit & Indeks Sel Darah Merah (MCV, MCH, MCHC) [LOINC: 789-8]",
+    "icd_10_code": "789-8",
+    "topic_category": "interpretasi_lab_kemenkes",
+    "content_chunk": "PIDK Kemenkes RI & KMK 1186/2022 — Pedoman Interpretasi Indeks Eritrosit (MCV, MCH, MCHC): 1. Nilai Rujukan Normal: Eritrosit (Pria: 4.5-5.9 x 10^6/uL, Wanita: 4.1-5.1 x 10^6/uL); MCV (80.0 - 96.0 fL); MCH (27.0 - 32.0 pg); MCHC (32.0 - 36.0 g/dL). 2. Pola Anemia Mikrositik Hipokromik (MCV < 80 fL, MCH < 27 pg): Khas pada Anemia Defisiensi Besi (ADB) dan Thalassemia Trait. Pada ADB, penurunan MCV disertai kadar feritin rendah; pada Thalassemia, penurunan MCV sangat tajam tidak proporsional dengan derajat anemia (Mentzer index < 13). 3. Pola Anemia Makrositik (MCV > 100 fL): Anemia megaloblastik akibat defisiensi vitamin B12 atau asam folat, penyakit hepar kronik, efek obat antimetabolit/kemoterapi. 4. Pola Anemia Normositik Normokromik (MCV 80-100 fL): Anemia pasca perdarahan akut, anemia penyakit kronis, anemia aplastik, gagal ginjal kronik. 5. Red Flag IGD: Anemia berat dengan komplikasi dekompensasi kordis, aritmia, atau parestesia neurologis akut pada defisiensi B12 berat.",
+    "source_title": "Pedoman Interpretasi Data Klinik Kemenkes RI",
+    "source_chapter": "Bab II: Hematologi - Indeks Eritrosit",
+    "page_number": 16,
+    "source_url": "https://farmalkes.kemkes.go.id/2014/12/pedoman-interpretasi-data-klinik/"
+  },
+  {
+    "disease_name": "Glukosa Darah Puasa & Sewaktu [LOINC: 1558-6]",
+    "icd_10_code": "1558-6",
+    "topic_category": "interpretasi_lab_kemenkes",
+    "content_chunk": "PIDK Kemenkes RI & KMK 1186/2022 — Pedoman Interpretasi Glukosa Darah: 1. Kriteria Diagnosis Kemenkes & PERKENI: Glukosa Darah Puasa (GDP) Normal: 70 - 99 mg/dL; Pre-diabetes (IFG): 100 - 125 mg/dL; Kriteria Diabetes Melitus: GDP >= 126 mg/dL. Glukosa Darah Sewaktu (GDS) Normal: < 140 mg/dL; Toleransi Glukosa Terganggu (TGT): 140 - 199 mg/dL; Kriteria DM: GDS >= 200 mg/dL bila disertai gejala klasik 4P (Poliuria, Polidipsia, Polifagia, Penurunan berat badan tanpa sebab jelas). 2. Nilai Kritis Gawat Darurat (Panic Value): Glukosa < 50 mg/dL (Krisis Hipoglikemia) atau Glukosa > 400 mg/dL (Krisis Hiperglikemia: Ketoasidosis Diabetikum / KAD dan Hyperosmolar Hyperglycemic State / HHS). 3. Red Flag IGD: Hipoglikemia (glukosa < 50 mg/dL dengan Trias Whipple: disorientasi, kejang, koma, keringat dingin membasahi baju; butuh bolus Dextrose 40% cito); Hiperglikemia (> 400 mg/dL dengan napas cepat dalam berbau aseton Kussmaul, dehidrasi berat, syok).",
+    "source_title": "Pedoman Interpretasi Data Klinik Kemenkes RI",
+    "source_chapter": "Bab III: Metabolisme Glukosa & Diabetes Melitus",
+    "page_number": 33,
+    "source_url": "https://farmalkes.kemkes.go.id/2014/12/pedoman-interpretasi-data-klinik/"
+  },
+  {
+    "disease_name": "HbA1c (Hemoglobin Glikasi) [LOINC: 4548-4]",
+    "icd_10_code": "4548-4",
+    "topic_category": "interpretasi_lab_kemenkes",
+    "content_chunk": "PIDK Kemenkes RI & KMK 1186/2022 — Pedoman Interpretasi HbA1c: 1. Definisi & Nilai Normal: Rerata kontrol glukosa plasma selama 8-12 minggu terakhir (umur eritrosit). Normal non-diabetik: 4.0 - 5.6%; Pre-diabetes: 5.7 - 6.4%; Kriteria Diabetes Melitus: >= 6.5%; Target Kontrol Terapi DM Dewasa: < 7.0%. 2. Nilai Kritis: HbA1c > 14.0% (Glukotoksisitas kronis ekstrem dengan risiko vaskulopati berat). 3. Signifikansi Klinis: Kenaikan setiap 1% di atas 7% meningkatkan risiko komplikasi mikrovaskular (retinopati diabetik, nefropati, neuropati) dan makrovaskular (penyakit jantung koroner, stroke). 4. Faktor Pengganggu: Anemia hemolitik, kehamilan, dan pasca transfusi darah memicu HbA1c rendah semu (karena eritrosit berusia lebih muda); varian hemoglobin (HbE/HbS) mengganggu akurasi HPLC.",
+    "source_title": "Pedoman Interpretasi Data Klinik Kemenkes RI",
+    "source_chapter": "Bab III: Hemoglobin Glikat & Evaluasi DM",
+    "page_number": 36,
+    "source_url": "https://farmalkes.kemkes.go.id/2014/12/pedoman-interpretasi-data-klinik/"
+  },
+  {
+    "disease_name": "Profil Lipid (Kolesterol Total, LDL, HDL, Trigliserida) [LOINC: 2093-3]",
+    "icd_10_code": "2093-3",
+    "topic_category": "interpretasi_lab_kemenkes",
+    "content_chunk": "PIDK Kemenkes RI & KMK 1186/2022 — Pedoman Interpretasi Profil Lipid: 1. Nilai Rujukan NCEP-ATP III / Kemenkes: Kolesterol Total diinginkan < 200 mg/dL, tinggi >= 240 mg/dL; Kolesterol LDL (aterogenik) optimal < 100 mg/dL, sangat tinggi >= 190 mg/dL; Kolesterol HDL (protektif) pria > 40 mg/dL, wanita > 50 mg/dL; Trigliserida normal < 150 mg/dL, tinggi 200-499 mg/dL. 2. Nilai Kritis Gawat Darurat (Panic Value): Trigliserida > 500 mg/dL (risiko tinggi memicu Pankreatitis Akut Nekrotikans); Kolesterol Total > 400 mg/dL atau LDL > 250 mg/dL (Hiperkolesterolemia familial berat ancaman infark miokard dini). 3. Red Flag IGD: Trigliserida > 500 mg/dL disertai nyeri perut epigastrium hebat menjalar ke punggung dan muntah berulang (Pankreatitis Akut); Dislipidemia dengan nyeri dada angina substernal tipikal (Sindrom Koroner Akut).",
+    "source_title": "Pedoman Interpretasi Data Klinik Kemenkes RI",
+    "source_chapter": "Bab III: Profil Lipid & Dislipidemia",
+    "page_number": 41,
+    "source_url": "https://farmalkes.kemkes.go.id/2014/12/pedoman-interpretasi-data-klinik/"
+  },
+  {
+    "disease_name": "Ureum & Kreatinin (Faal Ginjal) [LOINC: 2160-0]",
+    "icd_10_code": "2160-0",
+    "topic_category": "interpretasi_lab_kemenkes",
+    "content_chunk": "PIDK Kemenkes RI & KMK 1186/2022 — Pedoman Interpretasi Faal Ginjal (Ureum & Kreatinin): 1. Nilai Rujukan Normal: Ureum 15 - 45 mg/dL; Kreatinin Serum pria 0.7 - 1.3 mg/dL, wanita 0.6 - 1.1 mg/dL. Kreatinin adalah penanda utama laju filtrasi glomerulus (eGFR). 2. Nilai Kritis Gawat Darurat (Panic Value): Kreatinin > 5.0 mg/dL (atau lonjakan mendadak >= 3x baseline) atau Ureum > 100 mg/dL (Sindrom Uremia Berat indikasi hemodialisis cito). 3. Pola Azotemia: Rasio Ureum/Kreatinin > 20:1 khas pada azotemia pra-renal (dehidrasi berat, syok hipovolemik, perdarahan saluran cerna masif); rasio normal 10-15:1 dengan kenaikan kedua parameter khas pada gagal ginjal intrinsik (AKI / CKD). 4. Red Flag IGD: Kreatinin tinggi disertai oliguria (< 400 mL/24 jam) atau anuria (< 100 mL/24 jam), sesak napas edema paru akut (ronki bilateral), flapping tremor asteriksis, atau aritmia akibat hiperkalemia.",
+    "source_title": "Pedoman Interpretasi Data Klinik Kemenkes RI",
+    "source_chapter": "Bab IV: Pemeriksaan Faal Ginjal",
+    "page_number": 51,
+    "source_url": "https://farmalkes.kemkes.go.id/2014/12/pedoman-interpretasi-data-klinik/"
+  },
+  {
+    "disease_name": "Asam Urat (Serum Uric Acid) [LOINC: 3084-1]",
+    "icd_10_code": "3084-1",
+    "topic_category": "interpretasi_lab_kemenkes",
+    "content_chunk": "PIDK Kemenkes RI & KMK 1186/2022 — Pedoman Interpretasi Asam Urat: 1. Nilai Rujukan Normal: Pria: 3.5 - 7.2 mg/dL; Wanita: 2.6 - 6.0 mg/dL. Target terapi Gout bertofus: < 6.0 mg/dL (atau < 5.0 mg/dL pada tofus berat). 2. Nilai Kritis Gawat Darurat (Panic Value): Asam urat > 13.0 mg/dL (Risiko nefropati asam urat akut obstruktif / Tumor Lysis Syndrome). 3. Signifikansi Klinis Peningkatan (Hiperurisemia): Artritis Gout akut (podagra pada MTP-1), tofus sendi/telinga, batu ginjal asam urat, efek obat diuretik tiazid atau pirazinamid, konsumsi alkohol & makanan tinggi purin (jeroan, kerang). 4. Red Flag IGD: Asam urat > 13 mg/dL pasca kemoterapi kanker dengan anuria/oliguria; artritis hiperakut dengan demam tinggi menggigil (harus dibedakan cito dari Artritis Septik). Catatan: Kadar asam urat serum bisa tampak normal saat serangan gout akut karena kristal mengendap di celah sendi.",
+    "source_title": "Pedoman Interpretasi Data Klinik Kemenkes RI",
+    "source_chapter": "Bab IV: Asam Urat & Artritis Gout",
+    "page_number": 56,
+    "source_url": "https://farmalkes.kemkes.go.id/2014/12/pedoman-interpretasi-data-klinik/"
+  },
+  {
+    "disease_name": "SGOT & SGPT (Transaminase Faal Hati) [LOINC: 1742-6]",
+    "icd_10_code": "1742-6",
+    "topic_category": "interpretasi_lab_kemenkes",
+    "content_chunk": "PIDK Kemenkes RI & KMK 1186/2022 — Pedoman Interpretasi SGOT (AST) & SGPT (ALT): 1. Nilai Rujukan Normal: SGOT pria 0 - 35 U/L, wanita 0 - 31 U/L; SGPT pria 0 - 45 U/L, wanita 0 - 34 U/L. SGPT bersifat JAUH LEBIH SPESIFIK untuk nekrosis hepatoseluler daripada SGOT (yang juga terdapat di otot jantung dan rangka). 2. Nilai Kritis Gawat Darurat (Panic Value): SGOT atau SGPT > 1.000 U/L (Nekrosis hepatoseluler masif / Hepatitis Akut Fulminan / Shock Liver). 3. Pola Peningkatan: Kenaikan ekstrem > 1.000 U/L khas pada Drug-Induced Liver Injury (overdosis Parasetamol, OAT: Rifampisin/Isoniazid), hepatitis virus akut fulminan (HAV, HBV), atau iskemia hepar. Rasio AST/ALT > 2:1 khas pada hepatitis alkoholik atau sirosis. Kenaikan ringan-sedang (1-3x batas normal) khas pada fatty liver (NAFLD/NASH) atau hepatitis kronis. 4. Red Flag IGD: Transaminase > 1.000 U/L disertai ikterus sklera/kulit pekat, pemanjangan masa protrombin (PT/INR > 1.5), perdarahan spontan, dan penurunan kesadaran/letargi (Gagal Hati Akut Fulminan / Koma Hepatikum).",
+    "source_title": "Pedoman Interpretasi Data Klinik Kemenkes RI",
+    "source_chapter": "Bab V: Pemeriksaan Faal Hati - Transaminase",
+    "page_number": 61,
+    "source_url": "https://farmalkes.kemkes.go.id/2014/12/pedoman-interpretasi-data-klinik/"
+  }
+]

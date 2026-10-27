@@ -63,10 +63,13 @@ def get_clinical_chat_use_case() -> ConductClinicalChatUseCase:
 def get_normalize_lab_report_use_case() -> NormalizeLabReportUseCase:
     extractor = get_document_extractor()
     lab_repo = get_lab_repository()
+    knowledge_repo = get_knowledge_repository()
     gemini_service = get_gemini_service()
     return NormalizeLabReportUseCase(
         extractor=extractor,
         lab_repo=lab_repo,
+        knowledge_repo=knowledge_repo,
         gemini_service=gemini_service
     )
+
 

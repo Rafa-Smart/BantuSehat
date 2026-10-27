@@ -1,6 +1,7 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import List, Optional
 from app.domain.entities.lab_record import LabTestItem
+from app.domain.entities.medical_knowledge import MedicalKnowledgeChunk
 
 @dataclass(frozen=True)
 class LabScanInput:
@@ -23,3 +24,5 @@ class LabScanOutput:
     has_panic_alert: bool
     clinical_summary: str
     record_ids: List[str]
+    citations: List[MedicalKnowledgeChunk] = field(default_factory=list)
+

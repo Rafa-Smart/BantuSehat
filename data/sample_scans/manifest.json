@@ -1,0 +1,63 @@
+[
+  {
+    "id": "sample_lab_01",
+    "category": "blood_lab",
+    "title": "Hasil Lab Darah Demam Berdarah Dengue (DBD)",
+    "file_path": "data/sample_scans/sample_lab_dengue.txt",
+    "patient_gender": "male",
+    "expected_diagnosis": "Suspek Demam Berdarah Dengue (DBD Fase Kritis)",
+    "abnormal_parameters": [
+      "Trombosit: 38.000 /uL (Trombositopenia)",
+      "Leukosit: 3.100 /uL (Leukopenia)",
+      "Hematokrit: 49.0% (Hemokonsentrasi)"
+    ],
+    "panic_alert": true,
+    "clinical_guideline": "Pedoman Interpretasi Data Klinik Kemenkes RI Bab II Hal. 22 & KMK 1186/2022 Hal. 110"
+  },
+  {
+    "id": "sample_lab_02",
+    "category": "blood_lab",
+    "title": "Hasil Lab Skrining Anemia Defisiensi Besi",
+    "file_path": "data/sample_scans/sample_lab_anemia.txt",
+    "patient_gender": "female",
+    "expected_diagnosis": "Anemia Mikrositik Hipokromik ec Suspek Defisiensi Besi",
+    "abnormal_parameters": [
+      "Hemoglobin: 8.2 g/dL (Rendah)",
+      "Hematokrit: 28.0% (Rendah)",
+      "MCV: 71.5 fL (Mikrositik)",
+      "MCH: 23.0 pg (Hipokromik)"
+    ],
+    "panic_alert": false,
+    "clinical_guideline": "Pedoman Interpretasi Data Klinik Kemenkes RI Bab II Hal. 13 & KMK 1186/2022 Hal. 78"
+  },
+  {
+    "id": "sample_lab_03",
+    "category": "blood_lab",
+    "title": "Hasil Lab Sindrom Metabolik, DM & Dislipidemia",
+    "file_path": "data/sample_scans/sample_lab_metabolik.txt",
+    "patient_gender": "male",
+    "expected_diagnosis": "Diabetes Melitus Tipe 2 Tidak Terkontrol & Dislipidemia Aterogenik",
+    "abnormal_parameters": [
+      "Glukosa Puasa: 185 mg/dL (Tinggi)",
+      "HbA1c: 8.9% (Tinggi)",
+      "Kolesterol Total: 265 mg/dL (Tinggi)",
+      "Kolesterol LDL: 175 mg/dL (Tinggi)",
+      "Kolesterol HDL: 34 mg/dL (Rendah)",
+      "Trigliserida: 310 mg/dL (Tinggi)",
+      "Asam Urat: 8.8 mg/dL (Tinggi)"
+    ],
+    "panic_alert": false,
+    "clinical_guideline": "Pedoman Interpretasi Data Klinik Kemenkes RI Bab III Hal. 33 & Hal. 41"
+  },
+  {
+    "id": "sample_lab_04",
+    "category": "blood_lab",
+    "title": "Hasil Lab Medical Check-Up Rutin Normal",
+    "file_path": "data/sample_scans/sample_lab_normal.txt",
+    "patient_gender": "female",
+    "expected_diagnosis": "Parameter Laboratorium Darah dalam Batas Rujukan Normal",
+    "abnormal_parameters": [],
+    "panic_alert": false,
+    "clinical_guideline": "Pedoman Interpretasi Data Klinik Kemenkes RI Bab II-V"
+  }
+]
