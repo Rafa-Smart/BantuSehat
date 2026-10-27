@@ -117,3 +117,37 @@ def get_analyze_wound_use_case() -> AnalyzeWoundUseCase:
         wound_repository=wound_repo,
         knowledge_repository=knowledge_repo
     )
+
+# --- Fitur 5: Radar Faskes & Apotek BPOM / OpenStreetMap ---
+from app.infrastructure.database.supabase_facility_repository import SupabaseFacilityRepository
+from app.infrastructure.spatial.osm_overpass_gateway import OsmOverpassGateway
+from app.infrastructure.spatial.nominatim_geocoding_gateway import NominatimGeocodingGateway
+from app.application.use_cases.find_nearby_facilities import FindNearbyFacilitiesUseCase
+from app.application.use_cases.geocode_address import GeocodeAddressUseCase
+
+def get_facility_repository() -> SupabaseFacilityRepository:
+    client = get_supabase_client()
+    return SupabaseFacilityRepository(client)
+
+@lru_cache()
+def get_osm_gateway() -> OsmOverpassGateway:
+    return OsmOverpassGateway()
+
+@lru_cache()
+def get_geocoding_gateway() -> NominatimGeocodingGateway:
+    return NominatimGeocodingGateway()
+
+def get_find_nearby_facilities_use_case() -> FindNearbyFacilitiesUseCase:
+    fac_repo = get_facility_repository()
+    osm_gw = get_osm_gateway()
+    med_repo = get_medicine_repository()
+    return FindNearbyFacilitiesUseCase(
+        facility_repo=fac_repo,
+        osm_gateway=osm_gw,
+        medicine_repo=med_repo
+    )
+
+def get_geocode_address_use_case() -> GeocodeAddressUseCase:
+    geo_gw = get_geocoding_gateway()
+    return GeocodeAddressUseCase(geocoding_gateway=geo_gw)
+
