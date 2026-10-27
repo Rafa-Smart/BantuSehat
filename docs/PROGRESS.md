@@ -80,9 +80,11 @@
 - [x] **T3.4 — Normalisasi Hasil Lab Darah & Fuzzy Matching LOINC (LabScan):**
   - *Detail:* Arsitektur Two-Tier Edge-to-Backend Hybrid. Ekstraksi dokumen (PDF/DOCX/Excel) lokal via Microsoft MarkItDown tanpa token waste, pemetaan 17 tes darah kamus LOINC Kemenkes RI, evaluasi nilai normal/low/high/panic. Diintegrasikan langsung dengan Semantic RAG 11 chunk Pedoman Interpretasi Data Klinik (PIDK) Kemenkes RI & KMK 1186, interpretasi ringkas Gemini Flash (<200 token) dengan sitasi resmi hyperlink, serta 4 berkas sampel lab uji demo di `data/sample_scans/`.
   - *Layer:* Infrastructure, Application & Presentation
+- [x] **T3.5 — Skrining Kanker & Lesi Kulit AI dengan Explainable AI Grad-CAM (DermaScan):**
+  - *Detail:* Sistem penapisan awal 7-kelas HAM10000/ISIC (Melanoma, BCC, AKIEC, Nevi, Benign Keratosis, Dermatofibroma, Vascular). Dilengkapi Image Quality Gatekeeper, sanitasi EXIF privasi (UU PDP No. 27/2022), formula scoring morfologi ABCDE resmi PERDOSKI/Kemenkes, dan generator visualisasi Explainable AI (Grad-CAM) ringan berbasis Jet Colormap (<50ms via Pillow murni tanpa GPU). Terintegrasi dengan 5 chunk RAG PNPK Kanker Kulit Kemenkes RI di Supabase `public.medical_knowledge`, persistensi ke `public.skin_records`, stempel legal disclaimer UU Kesehatan No. 17/2023, serta 5 dataset sampel uji klinis di `data/sample_dermascan/`.
+  - *Layer:* Infrastructure, Domain, Application & Presentation
 
-
-- [ ] **T3.5 — Kompilasi Dokumen Rekam Medis Standar SOAP:**
+- [ ] **T3.6 — Kompilasi Dokumen Rekam Medis Standar SOAP:**
   - *Detail:* Menggabungkan hasil chat, lab, dan scan menjadi lembar SOAP resmi.
   - *Layer:* Application / Use Case
 
