@@ -148,8 +148,29 @@ create table if not exists public.medicines (
   warnings text,
   online_search_query text,              -- Link format pencarian apotek online
   is_prescription_required boolean not null,
+  embedding vector(768),                 -- Output Gemini text-embedding-004
+  fts_doc tsvector,                      -- Dokumen FTS terindeks otomatis via trigger
   created_at timestamptz default now()
 );
+
+-- Trigger untuk mengisi fts_doc secara otomatis saat insert/update (100% Bebas Error IMMUTABLE)
+create or replace function public.medicines_update_fts()
+returns trigger language plpgsql as $$
+begin
+  new.fts_doc := to_tsvector('simple', 
+    coalesce(new.generic_name, '') || ' ' || 
+    coalesce(array_to_string(new.brand_names, ' '), '') || ' ' || 
+    coalesce(new.indication, '') || ' ' || 
+    coalesce(new.warnings, '')
+  );
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_medicines_fts on public.medicines;
+create trigger trg_medicines_fts
+before insert or update on public.medicines
+for each row execute function public.medicines_update_fts();
 
 -- ==============================================================================
 -- 5. INDEKS KINERJA TINGGI ("SECEPAT KILAT" OPTIMIZATIONS)
@@ -162,7 +183,15 @@ create index if not exists idx_medical_knowledge_embedding_hnsw
   using hnsw (embedding vector_cosine_ops)
   with (m = 16, ef_construction = 64);
 
--- 5.2 GIN Trigram Search untuk Autocomplete Cepat
+create index if not exists idx_medicines_embedding_hnsw
+  on public.medicines
+  using hnsw (embedding vector_cosine_ops)
+  with (m = 16, ef_construction = 64);
+
+-- 5.2 GIN Full-Text Search (FTS) & Trigram Search untuk Autocomplete Cepat
+create index if not exists idx_medicines_fts
+  on public.medicines using gin (fts_doc);
+
 create index if not exists idx_medicines_generic_trgm
   on public.medicines
   using gin (generic_name gin_trgm_ops);
@@ -224,6 +253,72 @@ as $$
   where (filter_topic is null or mk.topic_category = filter_topic)
     and 1 - (mk.embedding <=> query_embedding) >= match_threshold
   order by mk.embedding <=> query_embedding asc
+  limit match_count;
+$$;
+
+create or replace function hybrid_search_medicines (
+  query_text text,
+  query_embedding vector(768),
+  match_count int default 10,
+  fts_weight float default 1.0,
+  vector_weight float default 1.0
+)
+returns table (
+  id bigint,
+  generic_name text,
+  brand_names text[],
+  drug_class drug_classification,
+  indication text,
+  standard_dosage text,
+  contraindications text,
+  warnings text,
+  online_search_query text,
+  is_prescription_required boolean,
+  combined_score float
+)
+language sql stable parallel safe
+as $$
+  with fts_matches as (
+    select 
+      m.id,
+      row_number() over (
+        order by ts_rank_cd(m.fts_doc, plainto_tsquery('simple', query_text)) desc
+      ) as rank
+    from public.medicines m
+    where m.fts_doc @@ plainto_tsquery('simple', query_text)
+    limit 25
+  ),
+  vector_matches as (
+    select 
+      m.id,
+      row_number() over (order by m.embedding <=> query_embedding asc) as rank
+    from public.medicines m
+    where m.embedding is not null
+    limit 25
+  ),
+  combined as (
+    select
+      coalesce(f.id, v.id) as id,
+      (coalesce(1.0 / (60 + f.rank), 0.0) * fts_weight) +
+      (coalesce(1.0 / (60 + v.rank), 0.0) * vector_weight) as score
+    from fts_matches f
+    full outer join vector_matches v on f.id = v.id
+  )
+  select
+    m.id,
+    m.generic_name,
+    m.brand_names,
+    m.drug_class,
+    m.indication,
+    m.standard_dosage,
+    m.contraindications,
+    m.warnings,
+    m.online_search_query,
+    m.is_prescription_required,
+    c.score as combined_score
+  from combined c
+  join public.medicines m on m.id = c.id
+  order by c.score desc
   limit match_count;
 $$;
 
