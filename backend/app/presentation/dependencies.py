@@ -8,6 +8,10 @@ from app.application.use_cases.evaluate_triage import EvaluateTriageUseCase
 from app.application.use_cases.search_medicines import SearchMedicinesUseCase
 from app.application.use_cases.conduct_clinical_chat import ConductClinicalChatUseCase
 
+from app.infrastructure.database.supabase_lab_repository import SupabaseLabRepository
+from app.infrastructure.ocr.document_extractor import DocumentExtractor
+from app.application.use_cases.normalize_lab_report import NormalizeLabReportUseCase
+
 @lru_cache()
 def get_supabase_client() -> SupabaseClient:
     return SupabaseClient()
@@ -15,6 +19,10 @@ def get_supabase_client() -> SupabaseClient:
 @lru_cache()
 def get_gemini_service() -> GeminiClinicalService:
     return GeminiClinicalService()
+
+@lru_cache()
+def get_document_extractor() -> DocumentExtractor:
+    return DocumentExtractor()
 
 def get_triage_repository() -> SupabaseTriageRepository:
     client = get_supabase_client()
@@ -27,6 +35,10 @@ def get_medicine_repository() -> SupabaseMedicineRepository:
 def get_knowledge_repository() -> SupabaseKnowledgeRepository:
     client = get_supabase_client()
     return SupabaseKnowledgeRepository(client)
+
+def get_lab_repository() -> SupabaseLabRepository:
+    client = get_supabase_client()
+    return SupabaseLabRepository(client)
 
 def get_triage_use_case() -> EvaluateTriageUseCase:
     repo = get_triage_repository()
@@ -47,3 +59,14 @@ def get_clinical_chat_use_case() -> ConductClinicalChatUseCase:
         triage_repo=triage_repo,
         gemini_service=gemini_service
     )
+
+def get_normalize_lab_report_use_case() -> NormalizeLabReportUseCase:
+    extractor = get_document_extractor()
+    lab_repo = get_lab_repository()
+    gemini_service = get_gemini_service()
+    return NormalizeLabReportUseCase(
+        extractor=extractor,
+        lab_repo=lab_repo,
+        gemini_service=gemini_service
+    )
+

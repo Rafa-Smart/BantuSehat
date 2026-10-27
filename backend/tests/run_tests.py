@@ -11,15 +11,37 @@ if backend_dir not in sys.path:
 from app.domain.entities.triage import TriageFinding, TriageUrgency
 from app.domain.entities.medicine import Medicine, DrugClass
 from app.domain.entities.medical_knowledge import MedicalKnowledgeChunk, ClinicalChatMessage
+from app.domain.entities.lab_record import LabTestItem, LabValueStatus, LabAnalysisResult
 from app.domain.repositories.base_triage_repository import BaseTriageRepository
 from app.domain.repositories.base_medicine_repository import BaseMedicineRepository
 from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
+from app.domain.repositories.base_lab_repository import BaseLabRepository
 from app.application.dtos.triage_dtos import TriageEvaluationInput
 from app.application.dtos.medicine_dtos import MedicineSearchInput
 from app.application.dtos.chat_dtos import ClinicalChatInput
+from app.application.dtos.lab_dtos import LabScanInput
 from app.application.use_cases.evaluate_triage import EvaluateTriageUseCase
 from app.application.use_cases.search_medicines import SearchMedicinesUseCase
 from app.application.use_cases.conduct_clinical_chat import ConductClinicalChatUseCase
+from app.application.use_cases.normalize_lab_report import NormalizeLabReportUseCase
+from app.infrastructure.standards.loinc_kemenkes_dictionary import (
+    find_loinc_entry,
+    evaluate_lab_value,
+    LOINC_KEMENKES_MASTER
+)
+from app.infrastructure.ocr.document_extractor import DocumentExtractor
+
+class MockLabRepository(BaseLabRepository):
+    def __init__(self):
+        self.saved_batches = []
+
+    async def save_lab_records(self, user_id: str, consultation_id, records: list) -> list:
+        self.saved_batches.append((user_id, consultation_id, records))
+        return [f"rec-{i}" for i in range(len(records))]
+
+    async def get_user_lab_history(self, user_id: str, limit: int = 10):
+        return []
+
 
 class MockTriageRepository(BaseTriageRepository):
     def __init__(self):
@@ -102,6 +124,11 @@ class MockGeminiService:
             c = context_chunks[0]
             citation_text = f" Sesuai [{c.source_title}, {c.source_chapter}, Hal. {c.page_number}]."
         return f"Jawaban klinis terpercaya untuk: {user_message}.{citation_text}"
+
+    def generate_lab_interpretation(self, abnormal_items: list) -> str:
+        self.chat_called = True
+        return "Simulasi interpretasi klinis AI: Terdapat nilai di luar batas rujukan normal."
+
 
 
 class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
@@ -302,7 +329,93 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(output.citations[0].source_title, "Pusat Informasi Obat Nasional (PIONAS) BPOM RI")
         self.assertEqual(output.citations[0].source_url, "https://pionas.pom.go.id")
 
+    def test_loinc_dictionary_evaluation_and_panic_thresholds(self):
+        """Memastikan evaluasi LOINC Kemenkes mendeteksi rentang normal, low, high, dan panic."""
+        entry_hb = find_loinc_entry("Hemoglobin darah")
+        self.assertIsNotNone(entry_hb)
+        self.assertEqual(entry_hb["loinc_code"], "718-7")
+
+        # Normal test (14.5 g/dL male)
+        stat_norm, is_panic, _, _ = evaluate_lab_value(entry_hb, 14.5, "male")
+        self.assertEqual(stat_norm, LabValueStatus.NORMAL)
+        self.assertFalse(is_panic)
+
+        # Low test (9.0 g/dL male)
+        stat_low, is_panic, _, _ = evaluate_lab_value(entry_hb, 9.0, "male")
+        self.assertEqual(stat_low, LabValueStatus.LOW)
+        self.assertFalse(is_panic)
+
+        # Panic value test (5.5 g/dL -> Kritis Kemenkes <= 6.0)
+        stat_panic, is_panic, _, _ = evaluate_lab_value(entry_hb, 5.5, "male")
+        self.assertEqual(stat_panic, LabValueStatus.PANIC)
+        self.assertTrue(is_panic)
+
+        # Trombosit panic test (15.000 /uL -> Kritis Kemenkes <= 20.000)
+        entry_plt = find_loinc_entry("Trombosit")
+        self.assertIsNotNone(entry_plt)
+        stat_plt_panic, is_panic_plt, _, _ = evaluate_lab_value(entry_plt, 15000, "male")
+        self.assertEqual(stat_plt_panic, LabValueStatus.PANIC)
+        self.assertTrue(is_panic_plt)
+
+    def test_document_extractor_regex_parser(self):
+        """Memastikan parser teks/markdown mengekstrak nama tes, angka (format Indo/Intl), dan unit."""
+        extractor = DocumentExtractor()
+        sample_markdown = """
+        # LEMBAR HASIL LABORATORIUM KLINIK
+        | Pemeriksaan | Hasil | Satuan | Nilai Rujukan |
+        | --- | --- | --- | --- |
+        | Hemoglobin | 14,2 | g/dL | 13.0 - 17.0 |
+        | Trombosit | 150.000 | /uL | 150.000 - 450.000 |
+        | Glukosa Puasa | 115 | mg/dL | 70 - 100 |
+        """
+        items = extractor.parse_lab_text(sample_markdown, gender="male")
+        self.assertEqual(len(items), 3)
+
+        hb = next(it for it in items if it.loinc_code == "718-7")
+        self.assertEqual(hb.extracted_value, 14.2)
+        self.assertEqual(hb.status, LabValueStatus.NORMAL)
+
+        plt = next(it for it in items if it.loinc_code == "777-3")
+        self.assertEqual(plt.extracted_value, 150000.0)
+        self.assertEqual(plt.status, LabValueStatus.NORMAL)
+
+        glu = next(it for it in items if it.loinc_code == "1558-6")
+        self.assertEqual(glu.extracted_value, 115.0)
+        self.assertEqual(glu.status, LabValueStatus.HIGH)
+
+    async def test_normalize_lab_report_use_case_execution(self):
+        """Memastikan NormalizeLabReportUseCase mengagregasi status, mendeteksi panic, dan memanggil persistensi."""
+        extractor = DocumentExtractor()
+        lab_repo = MockLabRepository()
+        gemini_mock = MockGeminiService()
+        use_case = NormalizeLabReportUseCase(
+            extractor=extractor,
+            lab_repo=lab_repo,
+            gemini_service=gemini_mock
+        )
+
+        # Kasus suspek Dengue berat / ITP dengan Trombosit 15.000 (Panic)
+        raw_text = """
+        Hemoglobin: 10.5 g/dL
+        Leukosit: 3.200 /uL
+        Trombosit: 15.000 /uL
+        """
+        inp = LabScanInput(
+            user_id="user-patient-888",
+            raw_text=raw_text,
+            gender="male"
+        )
+        res = await use_case.execute(inp)
+
+        self.assertEqual(res.total_tests, 3)
+        self.assertEqual(res.panic_count, 1)
+        self.assertTrue(res.has_panic_alert)
+        self.assertTrue(gemini_mock.chat_called)
+        self.assertEqual(len(lab_repo.saved_batches), 1)
+        self.assertEqual(len(lab_repo.saved_batches[0][2]), 3)
+
 
 if __name__ == "__main__":
     unittest.main()
+
 

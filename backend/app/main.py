@@ -4,6 +4,7 @@ from app.core.config import get_settings
 from app.presentation.api.v1.routers.health_router import router as health_router
 from app.presentation.api.v1.routers.triage_router import router as triage_router
 from app.presentation.api.v1.routers.pharmacy_router import router as pharmacy_router
+from app.presentation.api.v1.routers.lab_router import router as lab_router
 
 settings = get_settings()
 
@@ -29,6 +30,8 @@ app.include_router(health_router)
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(triage_router, prefix="/api/v1")
 app.include_router(pharmacy_router, prefix="/api/v1")
+app.include_router(lab_router, prefix="/api/v1")
+
 
 if __name__ == "__main__":
     import uvicorn
