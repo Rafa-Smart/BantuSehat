@@ -1,0 +1,15 @@
+======================================================
+PUSKESMAS KECAMATAN - LABORATORIUM SEDERHANA
+Nama Pasien: Ny. Siti (28 Th) - Perempuan
+Pemeriksaan: Skrining Anemia Defisiensi Besi
+------------------------------------------------------
+Pemeriksaan        Hasil      Satuan     Nilai Rujukan
+------------------------------------------------------
+Hemoglobin         8.2        g/dL       12.0 - 15.5
+Hematokrit         28.0       %          36.0 - 48.0
+Eritrosit          3.5        10^6/uL    4.1 - 5.1
+MCV                71.5       fL         80.0 - 96.0
+MCH                23.0       pg         27.0 - 32.0
+MCHC               31.0       g/dL       32.0 - 36.0
+======================================================
+Catatan: Anemia mikrositik hipokromik suspect defisiensi besi.

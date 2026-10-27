@@ -1,0 +1,20 @@
+======================================================
+LABORATORIUM KLINIK PRODIA
+Nama Pasien: Tn. Budi (48 Th) - Laki-laki
+Pemeriksaan: Panel Sindrom Metabolik & Profil Lipid
+------------------------------------------------------
+Pemeriksaan        Hasil      Satuan     Nilai Rujukan
+------------------------------------------------------
+Glukosa Puasa      185        mg/dL      70 - 100
+HbA1c              8.9        %          4.0 - 5.6
+Kolesterol Total   265        mg/dL      120 - 200
+Kolesterol LDL     175        mg/dL      50 - 100
+Kolesterol HDL     34         mg/dL      40 - 70
+Trigliserida       310        mg/dL      50 - 150
+Asam Urat          8.8        mg/dL      3.5 - 7.2
+Ureum              32         mg/dL      8.0 - 24.0
+Kreatinin          1.2        mg/dL      0.7 - 1.3
+SGOT               28         U/L        0 - 35
+SGPT               36         U/L        0 - 45
+======================================================
+Catatan: Dislipidemia aterogenik dan hiperglikemia belum terkontrol.

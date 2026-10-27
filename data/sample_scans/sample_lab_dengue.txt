@@ -1,0 +1,13 @@
+======================================================
+RUMAH SAKIT UMUM DAERAH (RSUD) - INSTALASI LABORATORIUM
+Nama Pasien: Tn. Andi (32 Th) - Laki-laki
+Pemeriksaan: Hematologi Rutin (Suspek Demam Berdarah Dengue)
+------------------------------------------------------
+Pemeriksaan        Hasil      Satuan     Nilai Rujukan
+------------------------------------------------------
+Hemoglobin         16.5       g/dL       13.0 - 17.5
+Hematokrit         49.0       %          40.0 - 52.0
+Leukosit           3.100      /uL        4.000 - 10.000
+Trombosit          38.000     /uL        150.000 - 450.000
+======================================================
+Catatan: Trombositopenia progresif dan leukopenia, waspada kebocoran plasma.

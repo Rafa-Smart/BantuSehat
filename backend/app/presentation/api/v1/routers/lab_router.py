@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, File, Form, UploadFile, status
 from app.application.dtos.lab_dtos import LabScanInput
 from app.application.use_cases.normalize_lab_report import NormalizeLabReportUseCase
 from app.infrastructure.standards.loinc_kemenkes_dictionary import LOINC_KEMENKES_MASTER
+from app.presentation.api.v1.schemas.chat_schemas import CitationSchema
 from app.presentation.api.v1.schemas.lab_schemas import (
     LabScanTextRequest,
     LabScanResponse,
@@ -53,8 +54,17 @@ async def scan_lab_text(
         panic_count=res.panic_count,
         has_panic_alert=res.has_panic_alert,
         clinical_summary=res.clinical_summary,
-        record_ids=res.record_ids
+        record_ids=res.record_ids,
+        citations=[
+            CitationSchema(
+                source_title=c.source_title,
+                source_chapter=c.source_chapter or "",
+                page_number=c.page_number,
+                source_url=c.source_url or ""
+            ) for c in res.citations
+        ]
     )
+
 
 @router.post("/upload-doc", response_model=LabScanResponse, status_code=status.HTTP_200_OK)
 async def upload_lab_document(
@@ -103,8 +113,17 @@ async def upload_lab_document(
         panic_count=res.panic_count,
         has_panic_alert=res.has_panic_alert,
         clinical_summary=res.clinical_summary,
-        record_ids=res.record_ids
+        record_ids=res.record_ids,
+        citations=[
+            CitationSchema(
+                source_title=c.source_title,
+                source_chapter=c.source_chapter or "",
+                page_number=c.page_number,
+                source_url=c.source_url or ""
+            ) for c in res.citations
+        ]
     )
+
 
 @router.get("/dictionary", response_model=LoincDictionaryResponse, status_code=status.HTTP_200_OK)
 async def get_loinc_dictionary():
