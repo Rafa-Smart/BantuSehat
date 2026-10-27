@@ -1,0 +1,84 @@
+# ==========================================
+# MediCore AI — Git Ignore Rules
+# ==========================================
+
+# Environment & Secrets (UU PDP Compliance)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+credentials.json
+
+# Operating System
+.DS_Store
+Thumbs.db
+
+# Python & FastAPI
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.mypy_cache/
+
+# Node & React Web
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-debug.log*
+.next/
+out/
+.vite/
+
+# Flutter & Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/app.framework
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Pods/
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/key.properties
+
+# Heavy Machine Learning Weights (>100MB)
+*.h5
+*.onnx
+*.tar.gz
+*.zip
+# Catatan: model .tflite inti yang berukuran kecil (~15MB) diizinkan di commit ke mobile/assets/models
+
+# Data mentah ekstraksi korpus (PDF ribuan halaman)
+data/raw_docs/*.pdf
+data/extracted_chunks/
