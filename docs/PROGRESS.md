@@ -58,10 +58,10 @@
   - *Detail:* Menyusun dataset 45+ obat esensial primer Indonesia lengkap dengan klasifikasi resmi BPOM (Bebas, Terbatas, Keras), merk dagang terdaftar, indikasi klinis Fornas, dosis standar, dan tautan e-pharmacy resmi. Full-Text Search (FTS) & Trigger aktif.
   - *Layer:* Infrastructure / Seed Data
   - *File Selesai:* `data/seed_medicines.json` & `scripts/seed_medicines.py` & `scripts/migration_medicines_hybrid_search.sql`
-- [x] **T2.5 — Ingest Korpus RAG KMK No. HK.01.07/MENKES/1186/2022:**
-  - *Detail:* 37 chunk pengetahuan klinis primer (DBD, Tifoid, ISPA, Asma, Gastritis, Diare, Hipertensi, DM Tipe 2, Tinea, Kejang Demam, Nyeri Dada Iskemik, Anemia) dengan sitasi bab & halaman resmi + vektor embedding 768 dimensi Gemini.
+- [x] **T2.5 — Ingest Korpus RAG KMK 1186, PNPK Kemenkes, BPOM PIONAS, WHO & MedlinePlus:**
+  - *Detail:* 67 chunk pengetahuan klinis mendalam (Faskes Primer KMK 1186, Pedoman Spesialistik PNPK, Monografi Farmakologi Obat BPOM, Panduan WHO, dan Ensiklopedia NIH MedlinePlus) dengan sitasi bab & halaman resmi + vektor embedding 768 dimensi Gemini di Supabase pgvector.
   - *Layer:* Infrastructure / AI Knowledge
-  - *File Selesai:* `data/seed_medical_knowledge.json`, `scripts/seed_medical_knowledge.py`, `scripts/migration_medical_knowledge_hybrid_search.sql`
+  - *File Selesai:* `data/seed_medical_knowledge.json`, `data/seed_multisource_medical_knowledge.json`, `data/seed_extended_medical_knowledge.json`, skrip seeding, dan migrasi SQL hybrid search.
 
 ---
 
