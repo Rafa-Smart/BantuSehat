@@ -1,0 +1,46 @@
+from abc import ABC, abstractmethod
+from typing import Optional, Dict, Any, List
+from app.domain.entities.soap_record import SoapMedicalRecord
+
+class BaseSoapRepository(ABC):
+    """
+    Abstraksi pengumpulan data multimodal pasien lintas tabel
+    (profiles, consultations, lab_records, skin_records, wound_records)
+    dan persistensi lembar SOAP RME.
+    """
+
+    @abstractmethod
+    async def get_patient_profile(self, user_id: str) -> Dict[str, Any]:
+        """Ambil data profil dasar pasien (nama, tanggal lahir, jenis kelamin, alergi, komorbid)."""
+        pass
+
+    @abstractmethod
+    async def get_consultation_data(self, consultation_id: str) -> Optional[Dict[str, Any]]:
+        """Ambil keluhan utama, riwayat chat, dan urgensi triase dari sesi konsultasi tertentu."""
+        pass
+
+    @abstractmethod
+    async def get_patient_lab_records(
+        self, user_id: str, consultation_id: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
+        """Ambil riwayat hasil tes darah LOINC pasien."""
+        pass
+
+    @abstractmethod
+    async def get_patient_skin_records(
+        self, user_id: str, consultation_id: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
+        """Ambil riwayat pemeriksaan lesi kulit DermaScan pasien."""
+        pass
+
+    @abstractmethod
+    async def get_patient_wound_records(
+        self, user_id: str, consultation_id: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
+        """Ambil riwayat pemeriksaan luka WoundScan pasien."""
+        pass
+
+    @abstractmethod
+    async def save_soap_record(self, record: SoapMedicalRecord) -> str:
+        """Simpan dokumen SOAP yang telah diverifikasi ke basis data."""
+        pass
