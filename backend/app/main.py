@@ -26,6 +26,7 @@ app.add_middleware(
 
 # Mount API Routers
 app.include_router(health_router)
+app.include_router(health_router, prefix="/api/v1")
 app.include_router(triage_router, prefix="/api/v1")
 app.include_router(pharmacy_router, prefix="/api/v1")
 

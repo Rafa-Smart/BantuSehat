@@ -10,12 +10,16 @@ if backend_dir not in sys.path:
 
 from app.domain.entities.triage import TriageFinding, TriageUrgency
 from app.domain.entities.medicine import Medicine, DrugClass
+from app.domain.entities.medical_knowledge import MedicalKnowledgeChunk, ClinicalChatMessage
 from app.domain.repositories.base_triage_repository import BaseTriageRepository
 from app.domain.repositories.base_medicine_repository import BaseMedicineRepository
+from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
 from app.application.dtos.triage_dtos import TriageEvaluationInput
 from app.application.dtos.medicine_dtos import MedicineSearchInput
+from app.application.dtos.chat_dtos import ClinicalChatInput
 from app.application.use_cases.evaluate_triage import EvaluateTriageUseCase
 from app.application.use_cases.search_medicines import SearchMedicinesUseCase
+from app.application.use_cases.conduct_clinical_chat import ConductClinicalChatUseCase
 
 class MockTriageRepository(BaseTriageRepository):
     def __init__(self):
@@ -50,6 +54,54 @@ class MockMedicineRepository(BaseMedicineRepository):
 
     async def get_by_category(self, drug_class: str, limit: int = 20):
         return [m for m in self._medicines if m.drug_class.value == drug_class][:limit]
+
+class MockKnowledgeRepository(BaseKnowledgeRepository):
+    def __init__(self, chunks=None):
+        self._chunks = chunks or []
+        self.saved_messages = []
+
+    async def match_guidelines(self, query_embedding, match_threshold=0.4, match_count=4, filter_topic=None):
+        return self._chunks[:match_count]
+
+    async def save_chat_message(self, consultation_id: str, sender: str, message_text: str, citation_metadata: list) -> str:
+        msg_id = f"msg-{len(self.saved_messages) + 1}"
+        self.saved_messages.append({
+            "id": msg_id,
+            "consultation_id": consultation_id,
+            "sender": sender,
+            "message_text": message_text,
+            "citation_metadata": citation_metadata
+        })
+        return msg_id
+
+    async def get_consultation_messages(self, consultation_id: str):
+        return [
+            ClinicalChatMessage(
+                id=m["id"],
+                consultation_id=m["consultation_id"],
+                sender=m["sender"],
+                message_text=m["message_text"],
+                citation_metadata=m["citation_metadata"]
+            )
+            for m in self.saved_messages if m["consultation_id"] == consultation_id
+        ]
+
+class MockGeminiService:
+    def __init__(self):
+        self.embedding_called = False
+        self.chat_called = False
+
+    def generate_embedding(self, text: str):
+        self.embedding_called = True
+        return [0.01] * 768
+
+    def generate_clinical_response(self, user_message: str, context_chunks: list, history=None):
+        self.chat_called = True
+        citation_text = ""
+        if context_chunks:
+            c = context_chunks[0]
+            citation_text = f" Sesuai [{c.source_title}, {c.source_chapter}, Hal. {c.page_number}]."
+        return f"Jawaban klinis terpercaya untuk: {user_message}.{citation_text}"
 
 
 class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
@@ -134,6 +186,81 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(res_keras.total_found, 1)
         self.assertFalse(res_keras.items[0].can_purchase_online)
         self.assertTrue(res_keras.items[0].is_prescription_required)
+
+    async def test_clinical_chat_short_circuits_on_emergency(self):
+        """Memastikan pesan darurat (Red Flag) langsung mengaktifkan protokol Ambulans 119."""
+        triage_repo = MockTriageRepository()
+        triage_use_case = EvaluateTriageUseCase(triage_repo)
+        knowledge_repo = MockKnowledgeRepository()
+        gemini_mock = MockGeminiService()
+
+        chat_use_case = ConductClinicalChatUseCase(
+            triage_use_case=triage_use_case,
+            knowledge_repo=knowledge_repo,
+            triage_repo=triage_repo,
+            gemini_service=gemini_mock
+        )
+
+        inp = ClinicalChatInput(
+            user_id="user-789",
+            message="Tolong, dada sebelah kiri terasa nyeri dada tembus dan sesak napas berat",
+            duration_days=1,
+            pain_scale=10
+        )
+
+        output = await chat_use_case.execute(inp)
+
+        self.assertTrue(output.is_emergency)
+        self.assertEqual(output.urgency, TriageUrgency.RED)
+        self.assertIn("119", output.reply)
+        # Verifikasi LLM chat tidak dipanggil saat kedaruratan vital
+        self.assertFalse(gemini_mock.chat_called)
+        # Verifikasi audit trail pesan tersimpan (user + alert ai)
+        self.assertEqual(len(knowledge_repo.saved_messages), 2)
+
+    async def test_clinical_chat_retrieves_rag_and_cites_kmk1186(self):
+        """Memastikan keluhan non-darurat memicu RAG KMK 1186 dan sitasi bab/halaman."""
+        triage_repo = MockTriageRepository()
+        triage_use_case = EvaluateTriageUseCase(triage_repo)
+        sample_chunk = MedicalKnowledgeChunk(
+            id="chunk-dbd-1",
+            disease_name="Demam Berdarah Dengue (DBD)",
+            icd_10_code="A91",
+            topic_category="terapi",
+            content_chunk="Tata Laksana DBD: Rehidrasi oralit dan Parasetamol. Dilarang keras NSAID.",
+            source_title="KMK No. HK.01.07/MENKES/1186/2022",
+            source_chapter="Bab IV: Penyakit Infeksi Tropis - DBD",
+            page_number=91,
+            source_url="https://jdih.kemkes.go.id",
+            similarity=0.88
+        )
+        knowledge_repo = MockKnowledgeRepository(chunks=[sample_chunk])
+        gemini_mock = MockGeminiService()
+
+        chat_use_case = ConductClinicalChatUseCase(
+            triage_use_case=triage_use_case,
+            knowledge_repo=knowledge_repo,
+            triage_repo=triage_repo,
+            gemini_service=gemini_mock
+        )
+
+        inp = ClinicalChatInput(
+            user_id="user-101",
+            message="Anak saya demam 3 hari naik turun, ada bintik merah di kulit tangan",
+            duration_days=3,
+            pain_scale=4
+        )
+
+        output = await chat_use_case.execute(inp)
+
+        self.assertFalse(output.is_emergency)
+        self.assertTrue(gemini_mock.embedding_called)
+        self.assertTrue(gemini_mock.chat_called)
+        self.assertEqual(len(output.citations), 1)
+        self.assertEqual(output.citations[0].source_title, "KMK No. HK.01.07/MENKES/1186/2022")
+        self.assertEqual(output.citations[0].page_number, 91)
+        self.assertIn("1186/2022", output.reply)
+        self.assertEqual(len(knowledge_repo.saved_messages), 2)
 
 
 if __name__ == "__main__":

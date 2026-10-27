@@ -1,0 +1,372 @@
+[
+  {
+    "disease_name": "Demam Berdarah Dengue (DBD)",
+    "icd_10_code": "A91",
+    "topic_category": "anamnesis",
+    "content_chunk": "Anamnesis Demam Berdarah Dengue (DBD) berdasarkan KMK 1186/2022: Pasien datang dengan keluhan demam tinggi mendadak terus-menerus selama 2-7 hari. Pola demam khas bifasik (seperti pelana kuda). Disertai gejala penyerta nyeri kepala hebat terutama di belakang bola mata (retro-orbital), nyeri otot dan sendi (mialgia/artralgia), lemas, rasa mual, muntah, serta nyeri di ulu hati. Pada hari ke-3 sampai ke-5, demam seringkali mulai turun, namun justru ini adalah awal FASE KRITIS di mana risiko kebocoran plasma dan syok paling tinggi.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab IV: Penyakit Infeksi Tropis - Demam Dengue dan Demam Berdarah Dengue",
+    "page_number": 88,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Demam Berdarah Dengue (DBD)",
+    "icd_10_code": "A91",
+    "topic_category": "pemeriksaan_fisik",
+    "content_chunk": "Pemeriksaan Fisik & Penunjang DBD FKTP: 1. Uji Tourniquet (Rumple Leede) positif jika ditemukan >= 10 petekie per 1 inci persegi (2.5 x 2.5 cm) di lengan bawah volar. 2. Manifestasi perdarahan spontan: petekie, purpura, ekimosis, epistaksis (mimisan), perdarahan gusi. 3. Tanda kebocoran plasma: hepatomegali (pembesaran hati nyeri tekan), efusi pleura kanan, dan asites. 4. Laboratorium penunjang darah perifer lengkap: Trombositopenia khas (< 100.000/uL) disertai hemokonsentrasi (peningkatan Hematokrit >= 20% dari nilai standar).",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab IV: Penyakit Infeksi Tropis - Demam Dengue dan Demam Berdarah Dengue",
+    "page_number": 89,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Demam Berdarah Dengue (DBD)",
+    "icd_10_code": "A91",
+    "topic_category": "red_flags",
+    "content_chunk": "Tanda Bahaya (Warning Signs) & Kriteria Rujukan DBD: SEGERA RUJUK KE IGD RUMAH SAKIT bila ditemukan salah satu tanda bahaya berikut: 1. Nyeri perut hebat atau nyeri tekan abdomen kuadran kanan atas. 2. Muntah persisten/berulang (> 3 kali dalam beberapa jam). 3. Akumulasi cairan klinis (asites atau efusi pleura). 4. Perdarahan mukosa aktif (mimisan tak berhenti, muntah darah hitam/hematemesis, buang air besar hitam/melena). 5. Pasien letargi, gelisah, atau mengantuk berlebihan. 6. Pembesaran hati > 2 cm di bawah arkus kosta. 7. Tanda Sindrom Syok Dengue (DSS): akral dingin, basah, pucat, denyut nadi cepat dan lemah, tekanan nadi menyempit (<= 20 mmHg) atau hipotensi, oliguria (tidak kencing > 6 jam).",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab IV: Penyakit Infeksi Tropis - Demam Dengue dan Demam Berdarah Dengue",
+    "page_number": 90,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Demam Berdarah Dengue (DBD)",
+    "icd_10_code": "A91",
+    "topic_category": "terapi",
+    "content_chunk": "Tata Laksana DBD di Faskes Primer: 1. Rehidrasi cairan intensif: Berikan cairan oral sebanyak-banyaknya (jus buah, larutan oralit, susu, air kelapa, air putih) minimal 1.5 - 2 liter/hari untuk mencegah dehidrasi dan syok. 2. Antipiretik Lini Pertama: Parasetamol oral 10-15 mg/kgBB per kali pemberian (dewasa: 500-1000 mg tiap 6-8 jam bila demam > 38.5°C). 3. KONTRAINDIKASI KERAS: Dilarang keras memberikan obat golongan NSAID (Asam Mefenamat, Ibuprofen, Aspirin/Asetosal, Natrium Diklofenak) dan Kortikosteroid karena dapat mencetuskan perdarahan saluran cerna fatal dan memperparah trombositopenia.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab IV: Penyakit Infeksi Tropis - Demam Dengue dan Demam Berdarah Dengue",
+    "page_number": 91,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Demam Berdarah Dengue (DBD)",
+    "icd_10_code": "A91",
+    "topic_category": "edukasi",
+    "content_chunk": "Edukasi & Pemantauan Pasien DBD: 1. Edukasi keluarga bahwa fase paling berbahaya adalah saat demam mereda (hari ke-3 sampai 7), jangan mengira pasien sudah sembuh jika tampak lemas. 2. Catat volume urine yang keluar, pasien harus buang air kecil minimal tiap 4-6 jam. 3. Kontrol pemeriksaan darah perifer (Hb, Ht, Leukosit, Trombosit) setiap 24 jam di Puskesmas/Klinik. 4. Lakukan Pemberantasan Sarang Nyamuk (PSN) 3M Plus di lingkungan tempat tinggal.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab IV: Penyakit Infeksi Tropis - Demam Dengue dan Demam Berdarah Dengue",
+    "page_number": 92,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Demam Tifoid",
+    "icd_10_code": "A01.0",
+    "topic_category": "anamnesis",
+    "content_chunk": "Anamnesis Demam Tifoid: Keluhan utama demam naik bertahap seperti anak tangga (step-ladder pattern) yang semakin meninggi pada minggu pertama terutama pada sore dan malam hari, sudah berlangsung lebih dari 7 hari. Pasien mengeluhkan sakit kepala berdenyut frontal, lemas, pusing, nyeri otot, nafsu makan menurun drastis (anoreksia), mual, rasa tidak nyaman di perut, bibir kering pecah-pecah, serta gangguan pola BAB (konstipasi/sulit BAB pada dewasa awal, atau diare encer kehijauan pada anak-anak).",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab IV: Penyakit Infeksi Tropis - Demam Tifoid",
+    "page_number": 95,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Demam Tifoid",
+    "icd_10_code": "A01.0",
+    "topic_category": "pemeriksaan_fisik",
+    "content_chunk": "Pemeriksaan Fisik & Penunjang Demam Tifoid: 1. Typhoid tongue: lidah tampak berselaput putih kotor di bagian tengah dengan tepi dan ujung kemerahan, serta bergetar (tremor) saat dijulurkan. 2. Bradikardia relatif: peningkatan denyut nadi tidak proporsional terhadap kenaikan suhu badan (setiap kenaikan suhu 1°C tidak diikuti kenaikan denyut nadi 8-10 kali/menit). 3. Abdomen: perut meteorismus (kembung), nyeri tekan epigastrium atau iliaka kanan, hepatomegali dan/atau splenomegali ringan. 4. Penunjang: Uji Serologi Widal (titer O atau H >= 1/160 atau peningkatan 4 kali lipat pada konvalesen) atau uji serologi Tubex TF (skor >= 4 menunjukkan infeksi Salmonella typhi aktif).",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab IV: Penyakit Infeksi Tropis - Demam Tifoid",
+    "page_number": 96,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Demam Tifoid",
+    "icd_10_code": "A01.0",
+    "topic_category": "red_flags",
+    "content_chunk": "Tanda Bahaya & Kriteria Rujukan Demam Tifoid: RUJUK SEGERA KE SPESIALIS/RS bila terdapat komplikasi: 1. Perforasi usus dan peritonitis: nyeri perut mendadak sangat hebat menyebar ke seluruh perut, defans muskular (dinding perut seperti papan), bising usus menghilang, demam tinggi disertai tanda syok septik. 2. Perdarahan saluran cerna: tinja berwarna hitam lengket seperti ter (melena) atau hematokezia masif. 3. Tifoid toksik: delirium, stupor, bicara melantur, koma, atau penurunan kesadaran. 4. Syok septik dengan tekanan darah sistolik < 90 mmHg dan akral dingin.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab IV: Penyakit Infeksi Tropis - Demam Tifoid",
+    "page_number": 97,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Demam Tifoid",
+    "icd_10_code": "A01.0",
+    "topic_category": "terapi",
+    "content_chunk": "Tata Laksana Demam Tifoid Primer: 1. Tirah baring (bed rest) sampai minimal 3 hari bebas demam untuk mencegah komplikasi perforasi usus. 2. Terapi Diet: Makanan lunak rendah serat (bubur saring/halus), tinggi kalori dan tinggi protein, hindari makanan pedas, asam, atau bergas. 3. Farmakoterapi Lini Pertama Kemenkes: Kloramfenikol 4 x 500 mg/hari selama 10-14 hari (pada dewasa) atau Tiamfenikol 4 x 500 mg. Alternatif lini pertama: Siprofloksasin 2 x 500 mg/hari selama 7 hari, atau Sefiksim 2 x 100-200 mg/hari (terutama pada anak/wanita hamil). 4. Antipiretik: Parasetamol 3-4 x 500 mg.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab IV: Penyakit Infeksi Tropis - Demam Tifoid",
+    "page_number": 98,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "ISPA dan Faringitis Akut",
+    "icd_10_code": "J02.9",
+    "topic_category": "anamnesis",
+    "content_chunk": "Anamnesis ISPA dan Faringitis Akut: Keluhan utama rasa perih, nyeri saat menelan (odinofagia), rasa gatal atau mengganjal di tenggorokan, batuk kering atau berdahak, hidung tersumbat, bersin-bersin, pilek (rhinorrhea), demam ringan hingga sedang, sakit kepala, dan lemas. Riwayat kontak dengan orang serumah atau rekan kerja yang sedang mengalami batuk pilek. Mayoritas (>70%) disebabkan oleh infeksi virus (Rhinovirus, Adenovirus, Coronavirus non-COVID).",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab VI: Penyakit Saluran Pernapasan - Faringitis Akut & ISPA",
+    "page_number": 142,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "ISPA dan Faringitis Akut",
+    "icd_10_code": "J02.9",
+    "topic_category": "pemeriksaan_fisik",
+    "content_chunk": "Pemeriksaan Fisik Faringitis Akut: Mukosa faring hiperemis (kemerahan), dinding posterior faring tampak bergranul atau berlendir. Tonsil dapat membesar (T1-T2) dengan atau tanpa detritus/eksudat putih. Palpasi leher: pembesaran kelenjar getah bening (KGB) servikal anterior yang kenyal dan nyeri tekan. Evaluasi kriteria Modified Centor Score: 1) Suhu > 38°C (+1), 2) Tidak ada batuk (+1), 3) Pembengkakan/eksudat tonsil (+1), 4) Pembesaran KGB anterior (+1), Usia 3-14 (+1), 15-44 (0), >=45 (-1). Skor >= 3 mengarah ke infeksi bakteri Streptococcus Grup A.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab VI: Penyakit Saluran Pernapasan - Faringitis Akut & ISPA",
+    "page_number": 143,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "ISPA dan Faringitis Akut",
+    "icd_10_code": "J02.9",
+    "topic_category": "red_flags",
+    "content_chunk": "Tanda Bahaya (Red Flags) Infeksi Saluran Pernapasan: SEGERA KE IGD / RUJUK SPESIALIS THT bila ditemukan: 1. Stridor inspiratoir atau napas berbunyi kasar saat menarik napas (indikasi penyempitan jalan napas atas). 2. Ketidakmampuan menelan ludah hingga air liur meleleh (drooling). 3. Trismus (sulit atau tidak bisa membuka mulut > 2 jari, suspek abses peritonsilar/Quinsy). 4. Sesak napas berat, retraksi dinding dada, cuping hidung kembang kempis. 5. Pembengkakan asimetris uvula terdorong ke satu sisi.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab VI: Penyakit Saluran Pernapasan - Faringitis Akut & ISPA",
+    "page_number": 144,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "ISPA dan Faringitis Akut",
+    "icd_10_code": "J02.9",
+    "topic_category": "terapi",
+    "content_chunk": "Tata Laksana Medis ISPA & Faringitis: 1. Sebagian besar kasus virus bersifat self-limiting (sembuh mandiri dalam 5-7 hari) tanpa perlu antibiotik. 2. Terapi Simptomatik: Parasetamol 3 x 500 mg atau Ibuprofen 3 x 400 mg sesudah makan untuk meredakan nyeri tenggorok dan demam. Dekongestan oral (Pseudoefedrin) bila hidung tersumbat. Obat kumur antiseptik (Povidone iodine 1% atau air garam hangat). 3. Antibiotik HANYA diberikan jika skor Centor >= 3 atau ada bukti infeksi bakteri streptokokus: Amoksisilin 3 x 500 mg per hari selama 7-10 hari penuh (harus dihabiskan). Jika alergi penisilin: Eritromisin 4 x 500 mg atau Azitromisin 1 x 500 mg selama 3 hari.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab VI: Penyakit Saluran Pernapasan - Faringitis Akut & ISPA",
+    "page_number": 145,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Asma Bronkial",
+    "icd_10_code": "J45",
+    "topic_category": "anamnesis",
+    "content_chunk": "Anamnesis Asma Bronkial: Keluhan sesak napas yang berulang dan reversibel, disertai bunyi mengi (ngik-ngik/wheezing), rasa berat di dada, dan batuk-batuk yang memburuk pada malam hari atau dini hari. Gejala biasanya dipicu oleh paparan alergen (debu, bulu hewan, serbuk sari), udara dingin, infeksi saluran napas, kelelahan fisik (exercise-induced), polusi asap rokok, atau stres emosional. Ada riwayat penyakit alergi pada diri pasien atau keluarga (seperti rinitis alergi atau dermatitis atopi).",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab VI: Penyakit Saluran Pernapasan - Asma Bronkial",
+    "page_number": 150,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Asma Bronkial",
+    "icd_10_code": "J45",
+    "topic_category": "red_flags",
+    "content_chunk": "Tanda Bahaya (Status Asmatikus / Serangan Asma Berat): KEDARURATAN MEDIS 119 / RUJUK IGD SEGERA: 1. Pasien berbicara terputus-putus kata per kata (tidak mampu mengucapkan satu kalimat penuh dalam satu tarikan napas). 2. Posisi duduk membungkuk ke depan (tripod position). 3. Frekuensi napas > 30 kali per menit (takipnea berat), frekuensi nadi > 120 kali/menit. 4. Retraksi hebat otot bantu napas (otot sternokleidomastoideus dan interkostal). 5. Silent Chest: suara napas mengi menghilang bukan karena sembuh, melainkan karena aliran udara sudah sangat minim akibat bronkospasme total. 6. Sianosis (bibir dan ujung kuku membiru) atau saturasi O2 < 90%.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab VI: Penyakit Saluran Pernapasan - Asma Bronkial",
+    "page_number": 151,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Asma Bronkial",
+    "icd_10_code": "J45",
+    "topic_category": "terapi",
+    "content_chunk": "Tata Laksana Serangan Asma Akut di FKTP: 1. Pemberian Oksigen kanul nasal 2-4 liter/menit untuk mempertahankan SpO2 >= 94%. 2. Bronkodilator Kerja Cepat (SABA): Inhalasi Salbutamol 2.5 mg via nebulizer dengan interval 20 menit selama 1 jam pertama, atau MDI Salbutamol 2-4 semprot dengan spacer tiap 20 menit. 3. Kortikosteroid Sistemik: Metilprednisolon oral 16-32 mg/hari atau Prednison 40-50 mg/hari selama 3-5 hari untuk mempercepat resolusi inflamasi saluran napas. 4. Pasien stabil diedukasi menggunakan obat pengontrol (kortikosteroid inhalasi seperti Budesonid) jika frekuensi serangan sering.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab VI: Penyakit Saluran Pernapasan - Asma Bronkial",
+    "page_number": 152,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Gastritis dan Sindrom Dispepsia",
+    "icd_10_code": "K29.7",
+    "topic_category": "anamnesis",
+    "content_chunk": "Anamnesis Gastritis dan Dispepsia: Keluhan rasa nyeri atau panas terbakar di ulu hati (epigastrium), rasa cepat kenyang saat makan, rasa penuh/begah yang menetap di perut atas setelah makan, sering bersendawa, perut kembung, mual, dan kadang muntah. Riwayat konsumsi makanan asam/pedas berlebih, kopi pekat, konsumsi alkohol, pola makan tidak teratur/sering terlambat makan, stres psikis tinggi, atau riwayat minum obat antinyeri golongan NSAID (seperti Asam Mefenamat, Natrium Diklofenak, Aspirin) atau jamu tradisional pegal linu.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab VII: Penyakit Saluran Pencernaan - Gastritis dan Dispepsia",
+    "page_number": 178,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Gastritis dan Sindrom Dispepsia",
+    "icd_10_code": "K29.7",
+    "topic_category": "red_flags",
+    "content_chunk": "Tanda Bahaya (Alarm Symptoms) Dispepsia & Gastritis: WAJIB RUJUK KE DOKTER SPESIALIS PENYAKIT DALAM / GASTROENTEROLOGI bila ditemukan salah satu tanda bahaya berikut: 1. Perdarahan saluran cerna: muntah darah hitam seperti bubuk kopi (hematemesis) atau buang air besar hitam pekat lengket seperti aspal (melena). 2. Sulit menelan makanan (disfagia progresif) atau nyeri saat menelan (odinofagia). 3. Muntah hebat persisten yang tidak mereda dengan obat antimual standar. 4. Penurunan berat badan drastis tanpa penyebab jelas (> 10% dalam 6 bulan). 5. Anemia defisiensi besi yang belum terjelaskan. 6. Timbul benjolan/massa di perut atas saat diraba. 7. Usia > 45 tahun dengan keluhan dispepsia onset baru.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab VII: Penyakit Saluran Pencernaan - Gastritis dan Dispepsia",
+    "page_number": 179,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Gastritis dan Sindrom Dispepsia",
+    "icd_10_code": "K29.7",
+    "topic_category": "terapi",
+    "content_chunk": "Tata Laksana Gastritis & Dispepsia di FKTP: 1. Farmakoterapi Lini Pertama: Antasida DOEN (kombinasi Al(OH)3 dan Mg(OH)2) 3 x 1-2 tablet kunyah, diminum 1-2 jam sebelum makan atau saat lambung kosong dan sebelum tidur. 2. Penekan Asam Lambung: Golongan PPI (Proton Pump Inhibitor) seperti Omeprazole 20 mg 1-2 kali sehari atau Lansoprazole 30 mg 1 kali sehari, diminum 30-60 menit sebelum sarapan pagi selama 2-4 minggu. Alternatif: H2-receptor blocker seperti Ranitidin 2 x 150 mg/hari. 3. Prokinetik bila keluhan kembung/begah dominan: Domperidon 3 x 10 mg sebelum makan. 4. Non-farmakologis: Makan dalam porsi kecil namun sering (4-5 kali sehari), hindari berbaring dalam waktu 2 jam setelah makan.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab VII: Penyakit Saluran Pencernaan - Gastritis dan Dispepsia",
+    "page_number": 180,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Gastroenteritis Akut (Diare Akut)",
+    "icd_10_code": "A09",
+    "topic_category": "anamnesis",
+    "content_chunk": "Anamnesis Diare Akut: BAB cair atau lembek lebih dari 3 kali dalam 24 jam dengan durasi berlangsung kurang dari 14 hari. Anamnesis penting mencakup: frekuensi, volume, ada tidaknya lendir atau darah pada tinja, keluhan demam, mual, muntah profus, kram perut mulas (tenesmus), riwayat konsumsi makanan/minuman yang tercemar atau tidak matang, serta riwayat minum antibiotik sebelumnya.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab VII: Penyakit Saluran Pencernaan - Gastroenteritis Akut",
+    "page_number": 185,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Gastroenteritis Akut (Diare Akut)",
+    "icd_10_code": "A09",
+    "topic_category": "red_flags",
+    "content_chunk": "Tanda Bahaya & Derajat Dehidrasi Berat Diare: SEGERA PASANG INFUS DAN RUJUK IGD bila ditemukan Dehidrasi Berat: 1. Pasien letargi, mengantuk terus, atau tidak sadar. 2. Mata sangat cekung dan kering tanpa air mata. 3. Tidak mampu minum atau malas minum. 4. Turgor kulit perut kembali sangat lambat (> 2 detik). 5. Tanda syok hipovolemik: denyut nadi sangat cepat dan halus/tidak teraba, tekanan darah turun drastis, ujung jari kaki dan tangan dingin dan pucat. 6. Diare disertai darah segar dalam jumlah banyak (disentri berat dengan sepsis).",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab VII: Penyakit Saluran Pencernaan - Gastroenteritis Akut",
+    "page_number": 186,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Gastroenteritis Akut (Diare Akut)",
+    "icd_10_code": "A09",
+    "topic_category": "terapi",
+    "content_chunk": "Tata Laksana LINTAS DIARE Kemenkes RI: 1. Rehidrasi Oralit: Berikan 1 sachet oralit dilarutkan dalam 200 ml air matang setiap kali BAB cair (dewasa: 200-400 ml/BAB, anak: 100-200 ml/BAB). 2. Suplementasi Zinc: Tablet Zinc dispersible 20 mg per hari untuk dewasa/anak > 6 bulan (10 mg untuk bayi < 6 bulan) diminum teratur selama 10 hari berturut-turut untuk memperbaiki mukosa usus dan mencegah diare berulang. 3. Teruskan Pemberian Nutrisi & ASI. 4. Antibiotik Selektif: HANYA diberikan jika ada indikasi jelas diare berdarah (disentri: Siprofloksasin 2 x 500 mg 3 hari atau Kotrimoksazol) atau kolera. 5. PERINGATAN: Jangan berikan obat antimotilitas (Loperamid) pada disentri atau diare anak karena dapat menyebabkan ileus paralitik dan toksik megakolon.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab VII: Penyakit Saluran Pencernaan - Gastroenteritis Akut",
+    "page_number": 187,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Hipertensi Esensial",
+    "icd_10_code": "I10",
+    "topic_category": "anamnesis",
+    "content_chunk": "Anamnesis Hipertensi Esensial: Sebagian besar pasien bersifat asimptomatik ('The Silent Killer'). Sebagian pasien datang dengan keluhan sakit kepala tumpul berdenyut terutama di daerah tengkuk/leher belakang pada pagi hari, kepala terasa melayang/pusing, telinga berdenging (tinnitus), rasa berdebar, atau mudah lelah. Riwayat faktor risiko: konsumsi natrium garam berlebih, obesitas, kurang aktivitas fisik, merokok, stres kronis, serta riwayat hipertensi atau stroke pada keluarga inti.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab V: Penyakit Kardiovaskular - Hipertensi Esensial",
+    "page_number": 115,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Hipertensi Esensial",
+    "icd_10_code": "I10",
+    "topic_category": "red_flags",
+    "content_chunk": "Tanda Bahaya: Krisis Hipertensi (Emergensi vs Urgensi): SEGERA RUJUK EMERGENCY KE IGD RUMAH SAKIT bila Tekanan Darah Sistolik >= 180 mmHg dan/atau Diastolik >= 120 mmHg yang disertai tanda kerusakan target organ akut (Hipertensi Emergensi): 1. Nyeri dada hebat tipikal sindrom koroner akut atau diseksi aorta. 2. Sesak napas akut berat akibat edema paru akut. 3. Defisit neurologis fokal akut: kelemahan satu sisi tubuh (hemiparesis), pelo, mulut mencong (suspek stroke akut). 4. Sakit kepala hebat mendadak, muntah proyektil, kejang, gangguan penglihatan (ensefalopati hipertensi).",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab V: Penyakit Kardiovaskular - Hipertensi Esensial",
+    "page_number": 116,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Hipertensi Esensial",
+    "icd_10_code": "I10",
+    "topic_category": "terapi",
+    "content_chunk": "Tata Laksana Hipertensi Esensial di FKTP: 1. Target Tekanan Darah: < 140/90 mmHg (atau < 130/80 mmHg pada pasien DM atau penyakit ginjal kronik). 2. Modifikasi Gaya Hidup: Diet DASH (rendah garam < 2 gram natrium atau < 1 sendok teh garam dapur per hari), perbanyak sayur dan buah, turunkan berat badan bila IMT berlebih, olahraga aerobik 30 menit/hari minimal 5 hari seminggu. 3. Antihipertensi Lini Pertama Fornas: CCB (Amlodipin 5-10 mg 1 kali per hari) atau ACE inhibitor (Kaptopril 2 x 12.5-25 mg atau Ramipril 1 x 2.5-5 mg) atau ARB (Kandesartan 1 x 8-16 mg) atau Diuretik Tiazid (HCT 1 x 12.5-25 mg). 4. Konseling: Obat antihipertensi harus dikonsumsi rutin jangka panjang setiap hari, jangan dihentikan sendiri meskipun tidak merasakan gejala.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab V: Penyakit Kardiovaskular - Hipertensi Esensial",
+    "page_number": 117,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Diabetes Melitus Tipe 2",
+    "icd_10_code": "E11",
+    "topic_category": "anamnesis",
+    "content_chunk": "Anamnesis Diabetes Melitus Tipe 2: Keluhan klasik trias diabetik (4P): 1) Poliuria: frekuensi buang air kecil meningkat terutama di malam hari (nokturia), 2) Polidipsia: sering merasa sangat haus dan tenggorokan kering, 3) Polifagia: sering merasa lapar berlebih, 4) Penurunan berat badan drastis yang tidak dapat dijelaskan sebabnya meskipun nafsu makan baik. Keluhan tambahan: badan lemas tanpa tenaga, kesemutan tebal di ujung kaki atau tangan (parestesia perifer), pandangan kabur berfluktuasi, luka atau goresan yang lama sembuh, serta gatal kronis terutama di lipatan selangkangan.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab III: Penyakit Endokrin, Nutrisi dan Metabolik - Diabetes Melitus Tipe 2",
+    "page_number": 64,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Diabetes Melitus Tipe 2",
+    "icd_10_code": "E11",
+    "topic_category": "red_flags",
+    "content_chunk": "Tanda Bahaya Kedaruratan Akut Diabetes: 1. Hipoglikemia Berat (Gula Darah < 70 mg/dL): keringat dingin membasahi baju, tremor/tangan gemetar, jantung berdebar keras (palpitasi), pusing, rasa lapar ekstrem, kebingungan mental, bicara tidak jelas, hingga pingsan/penurunan kesadaran. Tata laksana darurat: berikan larutan 2 sendok makan gula pasir jika sadar, atau larutan Dextrose 40% IV di faskes jika tidak sadar. 2. Ketoasidosis Diabetikum (KAD) & Sindrom Hiperglikemik Hiperosmolar (HHS): Gula darah sangat tinggi (> 300-600 mg/dL), napas cepat dan dalam (Kussmaul), napas beraroma manis buah (aseton), dehidrasi berat, mual muntah hebat, stupor atau koma diabetik. RUJUK SEGERA KE IGD 119!",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab III: Penyakit Endokrin, Nutrisi dan Metabolik - Diabetes Melitus Tipe 2",
+    "page_number": 65,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Diabetes Melitus Tipe 2",
+    "icd_10_code": "E11",
+    "topic_category": "terapi",
+    "content_chunk": "Tata Laksana Diabetes Melitus Tipe 2: 1. Pilar Utama 4 Komponen: Edukasi, Terapi Nutrisi Medis (3J: Jadwal teratur, Jumlah kalori sesuai BMR, Jenis karbohidrat kompleks berserat), Latihan Jasmani aerobik 150 menit/minggu, dan Farmakoterapi. 2. Obat Hipoglikemik Oral (OHO) Lini Pertama: Metformin 500 mg 1-3 kali sehari diminum saat atau segera setelah makan untuk meminimalkan efek samping lambung. 3. OHO Tambahan bila target belum tercapai: Sulfonilurea (Glimepirid 1-4 mg 1 kali per hari sebelum sarapan pagi) dengan pemantauan risiko hipoglikemia. 4. Target Terapi: HbA1c < 7.0%, Gula Darah Puasa 80-130 mg/dL, Gula Darah 2 jam PP < 180 mg/dL. 5. Perawatan Kaki Diabetik: Cuci kaki setiap hari, periksa apakah ada luka atau lecet, gunakan alas kaki tertutup yang tidak sempit.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab III: Penyakit Endokrin, Nutrisi dan Metabolik - Diabetes Melitus Tipe 2",
+    "page_number": 66,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Tinea Corporis dan Cruris (Kadas / Kurap)",
+    "icd_10_code": "B35.4",
+    "topic_category": "anamnesis",
+    "content_chunk": "Anamnesis Tinea Corporis dan Tinea Cruris: Keluhan utama bercak kemerahan yang sangat gatal, terutama saat tubuh berkeringat atau berada di udara panas dan lembap. Lokasi tersering di lipatan paha/selangkangan (tinea cruris) atau daerah badan, leher, lengan, punggung (tinea corporis). Riwayat menggunakan pakaian dalam ketat berbahan sintetis yang tidak menyerap keringat, handuk atau pakaian yang dipakai bersama, atau obesitas dengan lipatan kulit berlebih.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab XII: Penyakit Kulit - Dermatofitosis (Tinea)",
+    "page_number": 298,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Tinea Corporis dan Cruris (Kadas / Kurap)",
+    "icd_10_code": "B35.4",
+    "topic_category": "pemeriksaan_fisik",
+    "content_chunk": "Pemeriksaan Fisik Tinea: Lesi kulit khas berupa makula atau plakat eritematosa berbatas tegas dengan tepi aktif yang lebih meninggi, polisiklik (berkelok-kelok), disertai papul, vesikel, dan skuama halus di tepi lesi. Bagian tengah lesi tampak lebih tenang atau menyembuh (dikenal sebagai CENTRAL HEALING). Pemeriksaan penunjang kerokan kulit dengan larutan KOH 10-20% di bawah mikroskop memperlihatkan hifa panjang bersekat dan artrospora khas dermatofita.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab XII: Penyakit Kulit - Dermatofitosis (Tinea)",
+    "page_number": 299,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Tinea Corporis dan Cruris (Kadas / Kurap)",
+    "icd_10_code": "B35.4",
+    "topic_category": "terapi",
+    "content_chunk": "Tata Laksana Dermatofitosis FKTP: 1. Antijamur Topikal Lini Pertama: Krim Mikonazol 2% atau Klotrimazol 1% atau Ketokonazol 2%, dioleskan tipis-tipis 2 kali sehari meluas 2-3 cm keluar dari batas lesi selama 2 sampai 4 minggu. PENTING: Pengolesan harus diteruskan minimal 1-2 minggu SETELAH lesi tampak bersih untuk mencegah kekambuhan dari spora dorman. 2. KONTRAINDIKASI KERAS: Jangan berikan salep kortikosteroid topikal (seperti Hidrokortison, Deksametason, Betametason) sendirian tanpa antijamur, karena memicu 'Tinea Incognito' (jamur berkembang biak liar di bawah kulit). 3. Antijamur Sistemik Oral jika lesi luas: Ketokonazol oral 200 mg/hari atau Griseofulvin oral 500 mg/hari selama 2-4 minggu. 4. Edukasi: Keringkan lipatan kulit setelah mandi, gunakan celana longgar berbahan katun, jangan saling meminjam handuk.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab XII: Penyakit Kulit - Dermatofitosis (Tinea)",
+    "page_number": 300,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Kejang Demam Anak",
+    "icd_10_code": "R56.0",
+    "topic_category": "anamnesis",
+    "content_chunk": "Anamnesis Kejang Demam pada Anak: Bangkitan kejang yang terjadi pada anak usia 6 bulan sampai 5 tahun yang mengalami kenaikan suhu tubuh (suhu rektal > 38°C) yang tidak disebabkan oleh proses infeksi intrakranial (seperti meningitis atau ensefalitis) dan tidak ada riwayat kejang tanpa demam sebelumnya. Evaluasi karakteristik kejang: 1) Kejang Demam Sederhana (KDS): Kejang bersifat umum tonik-klonik (kelojotan seluruh tubuh), berlangsung singkat (< 15 menit), dan tidak berulang dalam 24 jam. Pasien sadar penuh setelah kejang mereda. 2) Kejang Demam Kompleks (KDK): Kejang fokal/parsial sebelah tubuh, durasi lama (> 15 menit), atau berulang >= 2 kali dalam 24 jam.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab IX: Penyakit Saraf dan Pediatri - Kejang Demam",
+    "page_number": 234,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Kejang Demam Anak",
+    "icd_10_code": "R56.0",
+    "topic_category": "red_flags",
+    "content_chunk": "Tanda Bahaya & Kriteria Rujukan Kejang Demam: SEGERA BAWA KE IGD RUMAH SAKIT / HUBUNGI 119 bila: 1. Kejang berlangsung lebih dari 5 menit tanpa tanda mereda (risiko status epileptikus). 2. Kejang berulang lebih dari 1 kali dalam 24 jam. 3. Kejang hanya pada satu sisi tubuh atau gerakan fokal. 4. Anak tidak sadar kembali atau mengantuk sangat berat lebih dari 30 menit setelah kejang. 5. Terdapat tanda infeksi selaput otak (kaku kuduk/meningismus, ubun-ubun besar menonjol, muntah proyektil terus-menerus). 6. Usia anak di bawah 6 bulan atau di atas 5 tahun saat pertama kali kejang.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab IX: Penyakit Saraf dan Pediatri - Kejang Demam",
+    "page_number": 235,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Kejang Demam Anak",
+    "icd_10_code": "R56.0",
+    "topic_category": "terapi",
+    "content_chunk": "Tata Laksana Pertolongan Pertama Kejang Demam: 1. Tetap tenang dan jangan panik. 2. Baringkan anak di permukaan datar yang aman, miringkan tubuh anak ke satu sisi (posisi pemulihan) agar lidah tidak jatuh ke belakang dan cairan muntahan tidak tersedak ke paru-paru. 3. JANGAN memasukkan sendok, jari tangan, atau benda apapun ke dalam mulut anak saat kejang (risiko patah gigi dan tersedak fatal). 4. Longgarkan pakaian ketat di leher dan dada. 5. Berikan Diazepam rektal suppositoria bila kejang masih berlangsung: Dosis 5 mg untuk anak dengan BB < 12 kg, atau 10 mg untuk anak dengan BB >= 12 kg. Maksimal 2 kali pemberian berjarak 5 menit. Jika kejang belum berhenti, SEGERA BAWA KE IGD. 6. Setelah kejang berhenti, berikan antipiretik Parasetamol 10-15 mg/kgBB per kali pemberian tiap 4-6 jam dan kompres air hangat di lipat ketiak/selangkangan.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab IX: Penyakit Saraf dan Pediatri - Kejang Demam",
+    "page_number": 236,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Sindrom Koroner Akut (Nyeri Dada Iskemik)",
+    "icd_10_code": "I21.9",
+    "topic_category": "red_flags",
+    "content_chunk": "RED FLAG KEDARURATAN MEDIS TERTINGGI — SINDROM KORONER AKUT / INFARK MIOKARD: Anamnesis Nyeri dada tipikal angina pektoris: Nyeri terasa di area substernal atau dada kiri seperti ditekan benda berat, diremas, rasa terbakar, atau dicekik yang berlangsung lebih dari 20 menit dan tidak berkurang dengan istirahat. Nyeri dapat menjalar ke lengan kiri, leher, rahang bawah, punggung di antara dua belikat, atau ulu hati. Disertai keringat dingin membasahi pakaian (diaforesis hebat), sesak napas berat mendadak, mual, rasa melayang, atau pingsan. TINDAKAN WAJIB: 1. SEGERA HUBUNGI AMBULANS 119 ATAU BAWA PASIEN KE IGD RS DENGAN FASILITAS EKG DAN JANTUNG! 2. Jangan biarkan pasien beraktivitas atau mengemudi sendiri. 3. Posisikan pasien setengah duduk (semi-Fowler) untuk meringankan kerja jantung. 4. Berikan Oksigen jika tersedia di faskes. 5. Berikan Aspirin (Asetosal) 160-320 mg kunyah segera bila tidak ada riwayat alergi atau perdarahan lambung aktif.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab V: Penyakit Kardiovaskular - Sindrom Koroner Akut",
+    "page_number": 128,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Anemia Defisiensi Besi",
+    "icd_10_code": "D50",
+    "topic_category": "anamnesis",
+    "content_chunk": "Anamnesis Anemia Defisiensi Besi: Sindrom anemia kronis dengan keluhan 5L (Lesu, Lemah, Letih, Lelah, Lalai/sulit konsentrasi), sering mengantuk, sakit kepala berdenyut ringan, mata berkunang-kunang saat bangkit berdiri mendadak (hipotensi ortostatik), jantung sering berdebar saat beraktivitas ringan, dan sesak napas saat bekerja. Riwayat penting: kehilangan darah kronis (menstruasi banyak dan memanjang/menoragia, riwayat ambeien/wasir berdarah, cacingan), atau asupan gizi yang kurang mengandung protein hewani dan zat besi.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab II: Penyakit Darah dan Organ Pembentuk Darah - Anemia Defisiensi Besi",
+    "page_number": 48,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  },
+  {
+    "disease_name": "Anemia Defisiensi Besi",
+    "icd_10_code": "D50",
+    "topic_category": "terapi",
+    "content_chunk": "Tata Laksana Anemia Defisiensi Besi di FKTP: 1. Farmakoterapi Lini Pertama: Tablet Tambah Darah (Sulfas Ferosus 300 mg atau Fero Fumarat yang mengandung setara 60 mg besi elemental) 1 kali sehari untuk pencegahan atau 2-3 kali sehari untuk pengobatan. Diminum bersama sumber Vitamin C (air jeruk atau Asam Askorbat 50 mg) pada perut kosong atau 1 jam setelah makan untuk meningkatkan penyerapan zat besi. 2. PENTING: Jangan minum tablet besi bersama air teh, kopi, atau susu karena kandungan tanin dan kalsium mengikat zat besi dan menghambat absorpsinya. 3. Evaluasi Kenaikan Hb: Kadar hemoglobin dievaluasi ulang setelah 4 minggu pengobatan (target kenaikan Hb minimal 1-2 g/dL per bulan). Terapi besi oral harus dilanjutkan selama 2-3 bulan SETELAH kadar Hb normal untuk mengisi cadangan besi (feritin) tubuh.",
+    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
+    "source_chapter": "Bab II: Penyakit Darah dan Organ Pembentuk Darah - Anemia Defisiensi Besi",
+    "page_number": 50,
+    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+  }
+]

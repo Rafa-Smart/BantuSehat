@@ -2,12 +2,19 @@ from functools import lru_cache
 from app.infrastructure.database.supabase_client import SupabaseClient
 from app.infrastructure.database.supabase_medicine_repository import SupabaseMedicineRepository
 from app.infrastructure.database.supabase_triage_repository import SupabaseTriageRepository
+from app.infrastructure.database.supabase_knowledge_repository import SupabaseKnowledgeRepository
+from app.infrastructure.ai.gemini_clinical_service import GeminiClinicalService
 from app.application.use_cases.evaluate_triage import EvaluateTriageUseCase
 from app.application.use_cases.search_medicines import SearchMedicinesUseCase
+from app.application.use_cases.conduct_clinical_chat import ConductClinicalChatUseCase
 
 @lru_cache()
 def get_supabase_client() -> SupabaseClient:
     return SupabaseClient()
+
+@lru_cache()
+def get_gemini_service() -> GeminiClinicalService:
+    return GeminiClinicalService()
 
 def get_triage_repository() -> SupabaseTriageRepository:
     client = get_supabase_client()
@@ -17,6 +24,10 @@ def get_medicine_repository() -> SupabaseMedicineRepository:
     client = get_supabase_client()
     return SupabaseMedicineRepository(client)
 
+def get_knowledge_repository() -> SupabaseKnowledgeRepository:
+    client = get_supabase_client()
+    return SupabaseKnowledgeRepository(client)
+
 def get_triage_use_case() -> EvaluateTriageUseCase:
     repo = get_triage_repository()
     return EvaluateTriageUseCase(repo)
@@ -24,3 +35,15 @@ def get_triage_use_case() -> EvaluateTriageUseCase:
 def get_search_medicines_use_case() -> SearchMedicinesUseCase:
     repo = get_medicine_repository()
     return SearchMedicinesUseCase(repo)
+
+def get_clinical_chat_use_case() -> ConductClinicalChatUseCase:
+    triage_use_case = get_triage_use_case()
+    knowledge_repo = get_knowledge_repository()
+    triage_repo = get_triage_repository()
+    gemini_service = get_gemini_service()
+    return ConductClinicalChatUseCase(
+        triage_use_case=triage_use_case,
+        knowledge_repo=knowledge_repo,
+        triage_repo=triage_repo,
+        gemini_service=gemini_service
+    )

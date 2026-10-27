@@ -58,23 +58,24 @@
   - *Detail:* Menyusun dataset 45+ obat esensial primer Indonesia lengkap dengan klasifikasi resmi BPOM (Bebas, Terbatas, Keras), merk dagang terdaftar, indikasi klinis Fornas, dosis standar, dan tautan e-pharmacy resmi. Full-Text Search (FTS) & Trigger aktif.
   - *Layer:* Infrastructure / Seed Data
   - *File Selesai:* `data/seed_medicines.json` & `scripts/seed_medicines.py` & `scripts/migration_medicines_hybrid_search.sql`
-- [ ] **T2.5 — Ingest Korpus RAG KMK No. HK.01.07/MENKES/1186/2022:**
-  - *Detail:* Chunking semantik bab penyakit FKTP Kemenkes + generate embedding 768 dim via Gemini `text-embedding-004`.
+- [x] **T2.5 — Ingest Korpus RAG KMK No. HK.01.07/MENKES/1186/2022:**
+  - *Detail:* 37 chunk pengetahuan klinis primer (DBD, Tifoid, ISPA, Asma, Gastritis, Diare, Hipertensi, DM Tipe 2, Tinea, Kejang Demam, Nyeri Dada Iskemik, Anemia) dengan sitasi bab & halaman resmi + vektor embedding 768 dimensi Gemini.
   - *Layer:* Infrastructure / AI Knowledge
+  - *File Selesai:* `data/seed_medical_knowledge.json`, `scripts/seed_medical_knowledge.py`, `scripts/migration_medical_knowledge_hybrid_search.sql`
 
 ---
 
 ### FASE 03: Backend FastAPI & Multi-Model Engine (M2–M5, P0)
 *Fokus: Server API performa tinggi, Clean Architecture 4-Layer, Red-Flag Triage Engine, Normalisasi Lab LOINC.*
 
-- [ ] **T3.1 — Kerangka Backend Clean Architecture (`backend/`):**
-  - *Detail:* `requirements.txt` ramping, pemisahan layer `domain/` (pure Python), `application/` (use cases), `infrastructure/` (clients), dan `presentation/` (FastAPI thin routers).
+- [x] **T3.1 — Kerangka Backend Clean Architecture (`backend/`):**
+  - *Detail:* Struktur 4 lapis (Domain, Application, Infrastructure, Presentation), Thin Controllers (<40 baris), Fat Use Cases, Pure standard library.
   - *Layer:* Clean Architecture Foundation
-- [ ] **T3.2 — Red-Flag Emergency Triage Engine (Pre-LLM):**
-  - *Detail:* Deteksi kondisi gawat darurat (Ambulans 119) secara deterministik sebelum memanggil LLM.
+- [x] **T3.2 — Red-Flag Emergency Triage Engine (Pre-LLM):**
+  - *Detail:* Deteksi kondisi gawat darurat vital (nyeri dada menjalar, sesak napas berat, perdarahan masif, kejang) secara deterministik mengarahkan langsung ke Ambulans 119 sebelum LLM.
   - *Layer:* Application / Use Case
-- [ ] **T3.3 — Wawancara Klinis RAG Berbasis Sitasi Transparan:**
-  - *Detail:* Integrasi RPC Supabase `match_medical_guidelines` + Prompt Gemini Flash dengan sitasi bab & halaman resmi.
+- [x] **T3.3 — Wawancara Klinis RAG Berbasis Sitasi Transparan:**
+  - *Detail:* Endpoint `POST /api/v1/triage/chat` terintegrasi dengan RPC Supabase `match_medical_guidelines` + Gemini Flash dengan sitasi transparan `[KMK 1186/2022, Bab ..., Hal. ...]`.
   - *Layer:* Application & Infrastructure
 - [ ] **T3.4 — Normalisasi Hasil Lab Darah & Fuzzy Matching LOINC:**
   - *Detail:* Parser deterministik regex nilai lab darah + pemetaan kode rujukan resmi Kemenkes.

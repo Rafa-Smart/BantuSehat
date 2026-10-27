@@ -13,3 +13,7 @@ class EmergencyAlertException(DomainException):
 class ValidationException(DomainException):
     """Raised when input violates clinical constraints."""
     pass
+
+class ThirdPartyServiceError(Exception):
+    """Raised when external APIs (Gemini, Supabase REST) fail."""
+    pass
