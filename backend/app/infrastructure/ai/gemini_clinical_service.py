@@ -128,3 +128,82 @@ class GeminiClinicalService:
                 continue
 
         raise ThirdPartyServiceError("Semua kandidat model Gemini gagal menghasilkan respon.")
+
+    def generate_lab_interpretation(self, abnormal_items: list) -> str:
+        """
+        Menghasilkan ringkasan interpretasi klinis hasil lab abnormal (<200 token)
+        berbahasa Indonesia yang ramah pasien, jelas, dan mengutamakan keselamatan.
+        """
+        if not abnormal_items:
+            return "Semua parameter laboratorium darah berada dalam rentang rujukan normal."
+
+        items_desc = []
+        has_panic = False
+        for item in abnormal_items:
+            # item bisa berupa LabTestItem atau dict
+            name = getattr(item, "test_name", "") or item.get("test_name", "")
+            val = getattr(item, "extracted_value", "") or item.get("extracted_value", "")
+            unit = getattr(item, "unit", "") or item.get("unit", "")
+            stat = getattr(item, "status", "")
+            stat_val = stat.value if hasattr(stat, "value") else str(stat)
+            is_p = getattr(item, "is_panic", False) or item.get("is_panic", False)
+            if is_p or stat_val == "panic":
+                has_panic = True
+                items_desc.append(f"- {name}: {val} {unit} [NILAI KRITIS / GAWAT DARURAT]")
+            else:
+                items_desc.append(f"- {name}: {val} {unit} [{stat_val.upper()}]")
+
+        items_str = "\n".join(items_desc)
+
+        prompt = (
+            "Anda adalah Asisten Dokter MediCore AI. Buat penjelasan singkat, ramah pasien, "
+            "dan mudah dipahami untuk hasil tes laboratorium darah berikut (maksimal 3 paragraf pendek, <200 token).\n"
+            f"Daftar Nilai Di Luar Batas Rujukan:\n{items_str}\n\n"
+            "Aturan respon:\n"
+            "1. Jelaskan arti klinis secara umum tanpa memberikan diagnosis pasti yang menakut-nakuti.\n"
+            "2. Berikan saran pola hidup atau anjuran pemeriksaan lanjutan yang relevan.\n"
+        )
+        if has_panic:
+            prompt += "3. PERINGATAN KERAS: Terdapat nilai kritis (panic value). Pasien WAJIB segera periksa ke IGD Rumah Sakit atau dokter spesialis hari ini juga!\n"
+        prompt += "4. Cantumkan rujukan resmi Kemenkes RI/LOINC dan disclaimer medis singkat."
+
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "temperature": 0.2,
+                "maxOutputTokens": 300
+            }
+        }
+        data_bytes = json.dumps(payload).encode("utf-8")
+
+        for model_name in self.candidate_chat_models:
+            endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={self.api_key}"
+            req = urllib.request.Request(
+                endpoint,
+                data=data_bytes,
+                headers={"Content-Type": "application/json"},
+                method="POST"
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=12) as resp:
+                    res_json = json.loads(resp.read().decode("utf-8"))
+                    candidates = res_json.get("candidates", [])
+                    if candidates and "content" in candidates[0]:
+                        parts = candidates[0]["content"].get("parts", [])
+                        if parts and "text" in parts[0]:
+                            return parts[0]["text"].strip()
+            except Exception as e:
+                logger.warning("Gemini lab interpretation timeout/error on %s: %s", model_name, e)
+                continue
+
+        # Fallback deterministik jika Gemini offline
+        if has_panic:
+            return (
+                f"PERHATIAN: Ditemukan nilai kritis gawat darurat (Kemenkes) pada pemeriksaan lab Anda:\n{items_str}\n"
+                "Sangat disarankan segera berkonsultasi ke Instalasi Gawat Darurat (IGD) rumah sakit terdekat."
+            )
+        return (
+            f"Hasil laboratorium menunjukkan beberapa parameter di luar rentang normal:\n{items_str}\n"
+            "Silakan konsultasikan hasil ini dengan dokter untuk evaluasi klinis lebih lanjut."
+        )
+
