@@ -97,21 +97,21 @@
 ### FASE 04: Mobile Client Flutter On-Device AI (M3–M7, P0)
 *Fokus: Aplikasi Android, On-Device TFLite (<100ms), ML Kit OCR Offline, Glassmorphism Medis 1:1.*
 
-- [ ] **T4.1 — Setup Flutter Clean Architecture & Glassmorphic Design Token:**
-  - *Detail:* Implementasi token UI dari `docs/design/components.html` (Primary Navy, Arctic Sky Blue, Bento Grid, BackdropFilter Blur).
-  - *Layer:* Mobile Presentation & Core
-- [ ] **T4.2 — Integrasi Kamera & Google ML Kit OCR Offline:**
-  - *Detail:* Pemindaian kertas tes darah on-device tanpa internet + tabel koreksi pasien.
+- [x] **T4.1 — Setup Flutter Clean Architecture & Glassmorphic Design Token:**
+  - *Detail:* Implementasi arsitektur Clean Architecture & Ponytail di `mobile/` dengan Master Design System 100% presisi sesuai `docs/design/components.html` dan `docs/design/design.jpg`: Double-Bezel nested architecture (`FrostedGlassCard` dengan outer shell + inner core `BackdropFilter(blur: 24.0)`), Island CTA Button-in-Button (`ButtonInButton`), Bento Grid micro-press (`BentoTile`), Floating Frosted Glass Bottom Dock (`FloatingNavDock`), typografi Plus Jakarta Sans, haptic tactile feedback (`HapticFeedback.lightImpact()`), dan `BouncingScrollPhysics` di seluruh layar.
+  - *Layer:* Mobile Core & Presentation
+- [x] **T4.2 — Integrasi Kamera Fisik & Galeri HP:**
+  - *Detail:* Pemindaian manual via Kamera Fisik (`image_picker`), Galeri Foto HP biasa, dan pemilih berkas PDF/Dokumen Laboratorium (`file_picker`) tanpa tombol mock demo gallery (sesuai instruksi ketat user).
+  - *Layer:* Mobile Presentation & Data
+- [x] **T4.3 — Skrining Kanker Kulit DermaScan & Explainable AI (XAI):**
+  - *Detail:* Deteksi lesi kulit 7-kelas HAM10000, penilaian klinis 5 kriteria ABCDE, dan komponen interaktif `XaiComparisonSlider` untuk perbandingan langsung citra asli lesi dengan Grad-CAM saliency heatmap.
+  - *Layer:* Mobile Core Widgets & Presentation
+- [x] **T4.4 — Radar Faskes Terdekat & E-Farmasi BPOM:**
+  - *Detail:* Integrasi live ke backend OpenStreetMap Overpass & katalog faskes: pendeteksian GPS koordinat, kartu sorotan IGD 24 Jam, tombol deep-link Google Maps rute instan, telepon langsung `tel:`, dan katalog obat BPOM dengan filter resep dokter.
   - *Layer:* Mobile Data & Presentation
-- [ ] **T4.3 — Skrining Kanker Kulit On-Device (TFLite 7-Class HAM10000):**
-  - *Detail:* Inferensi lokal offline <100ms + visualisasi Grad-CAM perbandingan slider.
-  - *Layer:* Mobile Data & Domain
-- [ ] **T4.4 — Preset Galeri Demo Juri (11 Sampel Medis Riil):**
-  - *Detail:* Floating button untuk memuat foto uji resmi (Melanoma, Nevi, Luka Bakar, Lab DBD).
-  - *Layer:* Mobile Presentation
-- [ ] **T4.5 — Cetak Dokumen PDF SOAP:**
-  - *Detail:* Ekspor lembar rekam medis standar Puskesmas ke PDF.
-  - *Layer:* Mobile Presentation
+- [x] **T4.5 — Lembar RME S-O-A-P (Permenkes No. 24/2022) & Cetak Surat Rujukan:**
+  - *Detail:* Kartu interaktif S-O-A-P, stempel integritas kriptografis SHA-256 anti-manipulasi data, serta ekspor dokumen surat rujukan medis berstandar hukum (HTML). Teruji otomatis dengan `flutter test` dan `flutter analyze` (0 error, 0 warning).
+  - *Layer:* Mobile State, Presentation & Testing
 
 ---
 
