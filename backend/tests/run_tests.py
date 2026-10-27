@@ -262,6 +262,47 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("1186/2022", output.reply)
         self.assertEqual(len(knowledge_repo.saved_messages), 2)
 
+    async def test_clinical_chat_supports_multisource_pharmacology_and_hyperlinks(self):
+        """Memastikan pertanyaan farmakologi BPOM memicu data PIONAS beserta URL rujukan resmi."""
+        triage_repo = MockTriageRepository()
+        triage_use_case = EvaluateTriageUseCase(triage_repo)
+        bpom_chunk = MedicalKnowledgeChunk(
+            id="chunk-bpom-cipro",
+            disease_name="Siprofloksasin (Ciprofloxacin)",
+            icd_10_code="J01MA02",
+            topic_category="farmakologi_bpom",
+            content_chunk="Interaksi Kritis: Penyerapan siprofloksasin dihambat 90% bila diminum bersamaan dengan antasida aluminium/magnesium.",
+            source_title="Pusat Informasi Obat Nasional (PIONAS) BPOM RI",
+            source_chapter="Monografi Kuinolon: Siprofloksasin",
+            page_number=4,
+            source_url="https://pionas.pom.go.id",
+            similarity=0.92
+        )
+        knowledge_repo = MockKnowledgeRepository(chunks=[bpom_chunk])
+        gemini_mock = MockGeminiService()
+
+        chat_use_case = ConductClinicalChatUseCase(
+            triage_use_case=triage_use_case,
+            knowledge_repo=knowledge_repo,
+            triage_repo=triage_repo,
+            gemini_service=gemini_mock
+        )
+
+        inp = ClinicalChatInput(
+            user_id="user-202",
+            message="Bolehkah saya minum ciprofloxacin bersamaan dengan obat maag antasida?",
+            duration_days=1,
+            pain_scale=0
+        )
+
+        output = await chat_use_case.execute(inp)
+
+        self.assertFalse(output.is_emergency)
+        self.assertEqual(len(output.citations), 1)
+        self.assertEqual(output.citations[0].source_title, "Pusat Informasi Obat Nasional (PIONAS) BPOM RI")
+        self.assertEqual(output.citations[0].source_url, "https://pionas.pom.go.id")
+
 
 if __name__ == "__main__":
     unittest.main()
+

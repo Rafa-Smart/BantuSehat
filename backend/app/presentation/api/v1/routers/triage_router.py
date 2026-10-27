@@ -83,10 +83,16 @@ async def get_official_sources():
                 url="https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
             ),
             OfficialSourceSchema(
-                title="Unduhan Resmi Dokumen PDF KMK 1186/2022",
-                description="Dokumen fisik resmi Panduan Praktik Klinis Faskes Primer Kemenkes RI",
+                title="PNPK Kemenkes RI (Pedoman Nasional Pelayanan Kedokteran)",
+                description="Standar tata laksana penyakit rujukan spesialistik: Stroke Akut, Tuberkulosis, Gagal Jantung, PGK",
                 authority="Direktorat Jenderal Pelayanan Kesehatan Kemenkes RI",
-                url="https://yankes.kemkes.go.id/unduhan/file/KMK_No__HK_01_07-MENKES-1186-2022.pdf"
+                url="https://yankes.kemkes.go.id"
+            ),
+            OfficialSourceSchema(
+                title="PIONAS BPOM RI (Pusat Informasi Obat Nasional)",
+                description="Monografi resmi obat terdaftar BPOM: Dosis, Kontraindikasi, Peringatan Kehamilan, Interaksi Obat",
+                authority="Badan Pengawas Obat dan Makanan Republik Indonesia",
+                url="https://pionas.pom.go.id"
             ),
             OfficialSourceSchema(
                 title="SATUSEHAT Kamus Farmasi & Alkes (KFA)",
@@ -101,10 +107,16 @@ async def get_official_sources():
                 url="https://e-fornas.kemkes.go.id/"
             ),
             OfficialSourceSchema(
-                title="WHO ICD-10 Classification of Diseases",
-                description="Klasifikasi internasional penyakit dan masalah kesehatan terkait",
+                title="WHO Guidelines (World Health Organization)",
+                description="Panduan klinis eliminasi malaria ACT, MTBS pneumonia balita, dan pencegahan infeksi global",
                 authority="World Health Organization (WHO)",
-                url="https://icd.who.int/browse10/2019/en"
+                url="https://www.who.int/publications"
+            ),
+            OfficialSourceSchema(
+                title="NIH MedlinePlus Medical Encyclopedia",
+                description="Ensiklopedia klinis publik komprehensif: Tiroid, Autoimun, Kesehatan Mental, Fatty Liver",
+                authority="U.S. National Library of Medicine (NIH)",
+                url="https://medlineplus.gov"
             ),
             OfficialSourceSchema(
                 title="Sistem Penanggulangan Gawat Darurat Terpadu (SPGDT) 119",
