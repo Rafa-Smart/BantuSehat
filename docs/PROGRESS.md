@@ -117,12 +117,13 @@
 ### FASE 05: Sistem Farmasi & Radar Faskes GPS (M6–M8, P1)
 *Fokus: Deep-link e-pharmacy resmi, kunci obat keras, navigasi OpenStreetMap & Google Maps.*
 
-- [ ] **T5.1 — Modul Panduan Farmasi BPOM:**
-  - *Detail:* Tautan beli online untuk Obat Bebas (K24Klik/GoApotik) & penguncian total Obat Keras.
-  - *Layer:* Mobile & Web Presentation
-- [ ] **T5.2 — Radar Faskes Terdekat (GPS):**
-  - *Detail:* Deteksi Apotek, Puskesmas, Klinik, dan RS radius 500m–5km via Overpass API / Maps.
-  - *Layer:* Infrastructure & Presentation
+- [x] **T5.1 — Modul Panduan Farmasi BPOM & E-Pharmacy Deep Links:**
+  - *Detail:* Tautan pembelian daring resmi untuk Obat Bebas (Hijau) & Bebas Terbatas (Biru) langsung ke platform PSEF berizin (K24Klik & GoApotik). Penguncian total dan pemblokiran mandiri secara hukum untuk Obat Keras (Merah / Golongan G / Resep / Antibiotik / ATS) dengan label peringatan keras serta pengalihan navigasi ke faskes terdekat.
+  - *Layer:* Domain, Application & Infrastructure
+- [x] **T5.2 — Radar Faskes Terdekat (GPS & Spatial Hybrid Engine):**
+  - *Detail:* Mesin spasial hybrid cerdas menggabungkan basis data terverifikasi Supabase (`public.healthcare_facilities`), katalog master faskes & apotek resmi Indonesia, dan query live OpenStreetMap Overpass API (`amenity=pharmacy|hospital|clinic`). Menggunakan kalkulasi presisi Pure Python Haversine Formula untuk jarak lurus (meter/km), estimasi durasi berkendara, pendeteksian IGD 24 Jam terdekat, rute navigasi instan Google Maps bebas kuota, panggilan darurat `tel:`, serta forward geocoder Nominatim untuk pencarian manual nama kota/kecamatan (dukungan penuh Web & Android/Flutter). Dilengkapi 5 unit & integration tests (24/24 tests lulus).
+  - *Layer:* Infrastructure, Domain, Application & Presentation (Thin Controller <40 baris)
+
 
 ---
 

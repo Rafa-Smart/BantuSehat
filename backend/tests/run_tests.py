@@ -76,6 +76,39 @@ class MockWoundRepository(BaseWoundRepository):
     async def list_user_wound_records(self, user_id: str, limit: int = 20):
         return self.saved_records
 
+from app.domain.entities.facility import HealthcareFacility, FacilityType
+from app.domain.repositories.base_facility_repository import BaseFacilityRepository, BaseOverpassGateway, BaseGeocodingGateway
+from app.application.dtos.radar_dtos import RadarQueryInput, GeocodeInput
+from app.application.use_cases.find_nearby_facilities import FindNearbyFacilitiesUseCase
+from app.application.use_cases.geocode_address import GeocodeAddressUseCase
+from app.infrastructure.spatial.haversine_calculator import HaversineCalculator
+from app.infrastructure.spatial.osm_overpass_gateway import OsmOverpassGateway
+from app.infrastructure.spatial.nominatim_geocoding_gateway import NominatimGeocodingGateway
+from app.infrastructure.database.supabase_facility_repository import SupabaseFacilityRepository
+
+class MockOverpassGateway(BaseOverpassGateway):
+    def __init__(self, facilities=None):
+        self.facilities = facilities or []
+
+    async def search_nearby(self, lat: float, lon: float, radius_meters: int, facility_type=None):
+        return self.facilities
+
+class MockFacilityRepository(BaseFacilityRepository):
+    def __init__(self, facilities=None):
+        self.facilities = facilities or []
+
+    async def find_facilities(self, lat: float, lon: float, radius_km: float, facility_type=None):
+        min_lat, max_lat, min_lon, max_lon = HaversineCalculator.calculate_bounding_box(lat, lon, radius_km)
+        return [
+            f for f in self.facilities
+            if min_lat <= f.latitude <= max_lat and min_lon <= f.longitude <= max_lon
+            and (facility_type is None or f.type == facility_type)
+        ]
+
+    async def save_facility(self, facility: HealthcareFacility) -> HealthcareFacility:
+        self.facilities.append(facility)
+        return facility
+
 class MockLabRepository(BaseLabRepository):
     def __init__(self):
         self.saved_batches = []
@@ -83,6 +116,7 @@ class MockLabRepository(BaseLabRepository):
     async def save_lab_records(self, user_id: str, consultation_id, records: list) -> list:
         self.saved_batches.append((user_id, consultation_id, records))
         return [f"rec-{i}" for i in range(len(records))]
+
 
     async def get_user_lab_history(self, user_id: str, limit: int = 10):
         return []
@@ -737,6 +771,205 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(os.path.exists(img_path), f"File {img_path} tidak ditemukan!")
             with Image.open(img_path) as im:
                 self.assertEqual(im.size, (224, 224))
+
+    # =========================================================================
+    # FITUR 5: RADAR APOTEK & FASKES TERDEKAT BPOM / OPENSTREETMAP TESTS
+    # =========================================================================
+
+    def test_radar_haversine_calculator_accuracy(self):
+        """Memastikan kalkulasi jarak geodesik Haversine presisi dan estimasi durasi akurat."""
+        # Jarak dari Monas (-6.1754, 106.8272) ke RSCM (-6.1973, 106.8488)
+        monas_lat, monas_lon = -6.1754, 106.8272
+        rscm_lat, rscm_lon = -6.1973, 106.8488
+
+        dist_km = HaversineCalculator.calculate_distance(monas_lat, monas_lon, rscm_lat, rscm_lon)
+        self.assertGreaterEqual(dist_km, 3.0)
+        self.assertLessEqual(dist_km, 3.8)
+
+        # Estimasi waktu tempuh pada 30 km/jam (~7-10 menit)
+        duration_mins = HaversineCalculator.estimate_travel_duration(dist_km, average_speed_kmh=30.0)
+        self.assertGreaterEqual(duration_mins, 5)
+        self.assertLessEqual(duration_mins, 15)
+
+        # Bounding Box 5 km
+        min_lat, max_lat, min_lon, max_lon = HaversineCalculator.calculate_bounding_box(monas_lat, monas_lon, 5.0)
+        self.assertTrue(min_lat <= rscm_lat <= max_lat)
+        self.assertTrue(min_lon <= rscm_lon <= max_lon)
+
+    async def test_radar_bpom_drug_guard_and_deep_links(self):
+        """Memastikan BPOM Drug Guard mengunci obat keras dan menyediakan tautan resmi untuk obat bebas."""
+        mock_fac_repo = MockFacilityRepository([])
+        mock_osm_gw = MockOverpassGateway([])
+        use_case = FindNearbyFacilitiesUseCase(
+            facility_repo=mock_fac_repo,
+            osm_gateway=mock_osm_gw
+        )
+
+        test_medicines = [
+            "Parasetamol",
+            "Amoxicillin",
+            "Salep Perak Sulfadiazin",
+            "Oralit"
+        ]
+
+        inp = RadarQueryInput(
+            latitude=-6.2088,
+            longitude=106.8456,
+            radius_km=5.0,
+            medicine_keywords=test_medicines
+        )
+
+        res = await use_case.execute(inp)
+        self.assertEqual(len(res.recommended_medicines), 4)
+
+        med_map = {m.generic_name: m for m in res.recommended_medicines}
+
+        # Parasetamol (Bebas)
+        para = med_map["Parasetamol"]
+        self.assertEqual(para.drug_class, "Bebas")
+        self.assertTrue(para.can_purchase_online)
+        self.assertFalse(para.is_prescription_required)
+        self.assertIn("k24klik.com", para.k24klik_url)
+        self.assertIn("goapotik.com", para.goapotik_url)
+
+        # Amoxicillin (Keras / Antibiotik)
+        amox = med_map["Amoxicillin"]
+        self.assertEqual(amox.drug_class, "Keras")
+        self.assertFalse(amox.can_purchase_online)
+        self.assertTrue(amox.is_prescription_required)
+        self.assertIsNone(amox.k24klik_url)
+        self.assertIsNone(amox.goapotik_url)
+        self.assertIn("Wajib resep dokter", amox.regulatory_notice)
+
+        # Salep Perak Sulfadiazin (Keras)
+        ssd = med_map["Salep Perak Sulfadiazin"]
+        self.assertEqual(ssd.drug_class, "Keras")
+        self.assertFalse(ssd.can_purchase_online)
+        self.assertTrue(ssd.is_prescription_required)
+        self.assertIsNone(ssd.k24klik_url)
+
+    async def test_radar_nominatim_geocoder_known_cities(self):
+        """Memastikan pencarian alamat teks (geocoding) mengembalikan koordinat GPS akurat."""
+        gateway = NominatimGeocodingGateway()
+        use_case = GeocodeAddressUseCase(geocoding_gateway=gateway)
+
+        # Tes kota besar Indonesia dari kamus terverifikasi (toleransi centroid 0.05 derajat ~ 5 km)
+        res_jkt = await use_case.execute(GeocodeInput(query="Jakarta Selatan"))
+        self.assertAlmostEqual(res_jkt.latitude, -6.2615, delta=0.05)
+        self.assertAlmostEqual(res_jkt.longitude, 106.8106, delta=0.05)
+
+        res_sby = await use_case.execute(GeocodeInput(query="Surabaya"))
+        self.assertAlmostEqual(res_sby.latitude, -7.2575, delta=0.05)
+        self.assertAlmostEqual(res_sby.longitude, 112.7521, delta=0.05)
+
+
+    async def test_radar_find_nearby_hybrid_facilities_sorting(self):
+        """Memastikan pencarian hybrid menggabungkan faskes, menyaring radius, dan mengurutkan terdekat (ASC)."""
+        # User di Salemba
+        user_lat, user_lon = -6.1950, 106.8500
+
+        local_fac = HealthcareFacility(
+            id="f-salemba-1",
+            name="Apotek Kimia Farma Salemba",
+            type=FacilityType.PHARMACY,
+            is_24_hours=True,
+            has_emergency_room=False,
+            phone_number="021-3909772",
+            address="Jl. Salemba Raya",
+            latitude=-6.1945,
+            longitude=106.8512
+        )
+        local_rscm = HealthcareFacility(
+            id="f-rscm-1",
+            name="RSUP Dr. Cipto Mangunkusumo (RSCM)",
+            type=FacilityType.HOSPITAL,
+            is_24_hours=True,
+            has_emergency_room=True,
+            phone_number="021-1500115",
+            address="Jl. Diponegoro",
+            latitude=-6.1973,
+            longitude=106.8488
+        )
+        osm_fac = HealthcareFacility(
+            id="osm-101",
+            name="Klinik Pratama Cikini",
+            type=FacilityType.CLINIC,
+            is_24_hours=False,
+            has_emergency_room=False,
+            phone_number=None,
+            address="Jl. Cikini Raya",
+            latitude=-6.1912,
+            longitude=106.8398
+        )
+        # Fasilitas jauh di Bandung (harus tereliminasi oleh radius 5 km)
+        far_fac = HealthcareFacility(
+            id="f-far-1",
+            name="RSUP Dr. Hasan Sadikin",
+            type=FacilityType.HOSPITAL,
+            is_24_hours=True,
+            has_emergency_room=True,
+            phone_number=None,
+            address="Bandung",
+            latitude=-6.8974,
+            longitude=107.5979
+        )
+
+        mock_fac_repo = MockFacilityRepository([local_fac, local_rscm, far_fac])
+        mock_osm_gw = MockOverpassGateway([osm_fac])
+
+        use_case = FindNearbyFacilitiesUseCase(
+            facility_repo=mock_fac_repo,
+            osm_gateway=mock_osm_gw
+        )
+
+        inp = RadarQueryInput(
+            latitude=user_lat,
+            longitude=user_lon,
+            radius_km=5.0
+        )
+
+        res = await use_case.execute(inp)
+
+        # 3 fasilitas harus masuk, far_fac tereliminasi
+        self.assertEqual(res.total_found, 3)
+        self.assertNotIn("RSUP Dr. Hasan Sadikin", [f.name for f in res.facilities])
+
+        # Urutan harus terurut membesar (jarak terdekat dahulu)
+        distances = [f.distance_km for f in res.facilities]
+        self.assertEqual(distances, sorted(distances))
+
+        # Faskes gawat darurat (RSCM) harus terdeteksi
+        self.assertIsNotNone(res.emergency_facility)
+        self.assertIn("RSCM", res.emergency_facility.name)
+
+    async def test_radar_asgi_endpoint_integration(self):
+        """Memastikan endpoint live FastAPI /api/v1/radar/nearby dan /geocode berjalan sukses (HTTP 200)."""
+        from app.main import app
+        from httpx import AsyncClient, ASGITransport
+
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            # 1. Test POST /api/v1/radar/nearby
+            nearby_payload = {
+                "latitude": -6.1950,
+                "longitude": 106.8500,
+                "radius_km": 5.0,
+                "medicine_keywords": ["Parasetamol", "Amoxicillin"]
+            }
+            resp = await client.post("/api/v1/radar/nearby", json=nearby_payload)
+            self.assertEqual(resp.status_code, 200)
+            data = resp.json()
+            self.assertIn("facilities", data)
+            self.assertIn("recommended_medicines", data)
+            self.assertGreaterEqual(data["total_found"], 1)
+
+            # 2. Test GET /api/v1/radar/geocode
+            resp_geo = await client.get("/api/v1/radar/geocode?q=Jakarta")
+            self.assertEqual(resp_geo.status_code, 200)
+            geo_data = resp_geo.json()
+            self.assertIn("latitude", geo_data)
+            self.assertIn("longitude", geo_data)
+
 
 
 if __name__ == "__main__":
