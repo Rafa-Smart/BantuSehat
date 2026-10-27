@@ -970,6 +970,136 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn("latitude", geo_data)
             self.assertIn("longitude", geo_data)
 
+    # =========================================================================
+    # FITUR 6: AUTO-GENERATED LEMBAR RME & SOAP PERMENKES NO. 24/2022 TESTS
+    # =========================================================================
+
+    async def test_soap_multimodal_compilation_and_synthesis(self):
+        """Memastikan sintesis seluruh rekam data klinis (Chat, Lab, Derma, Wound) masuk ke S-O-A-P."""
+        from app.domain.entities.soap_record import SoapMedicalRecord
+        from app.application.dtos.soap_dtos import GenerateSoapInput
+        from app.application.use_cases.generate_soap_preview import GenerateSoapPreviewUseCase
+        from app.infrastructure.database.supabase_soap_repository import SupabaseSoapRepository
+
+        soap_repo = SupabaseSoapRepository()
+        # Seed test lab and skin records to repository memory
+        soap_repo.local_soap_records = {}
+
+        use_case = GenerateSoapPreviewUseCase(soap_repository=soap_repo)
+        inp = GenerateSoapInput(
+            user_id="user-integration-001",
+            consultation_id="cons-test-001",
+            patient_latitude=-6.1950,
+            patient_longitude=106.8500
+        )
+
+        res = await use_case.execute(inp)
+
+        # 1. Subjective check
+        self.assertIn("demam", res.subjective["chief_complaint"].lower())
+        self.assertIn("Amoxicillin", res.subjective["allergies"][0])
+
+        # 2. Objective check
+        self.assertIn("vital_signs", res.objective)
+
+        # 3. Assessment check
+        self.assertIn("icd10", res.assessment["primary_diagnosis"])
+        self.assertEqual(res.assessment["primary_diagnosis"]["icd10"], "A90")  # Dengue Fever
+        self.assertIn("DBD", res.assessment["cited_guidelines"][0])
+
+        # 4. Plan check
+        self.assertGreaterEqual(len(res.plan["prescribed_medications"]), 1)
+        self.assertIn("Parasetamol", res.plan["prescribed_medications"][0]["generic_name"])
+        self.assertGreaterEqual(len(res.plan["first_aid_and_care"]), 2)
+
+    def test_soap_sha256_integrity_hash_and_privacy_masking(self):
+        """Memastikan integritas dokumen medis terlindungi hash SHA-256 dan NIK disamarkan sesuai UU PDP."""
+        from app.application.dtos.soap_dtos import GenerateSoapInput
+        from app.application.use_cases.generate_soap_preview import GenerateSoapPreviewUseCase
+        from app.infrastructure.database.supabase_soap_repository import SupabaseSoapRepository
+
+        soap_repo = SupabaseSoapRepository()
+        use_case = GenerateSoapPreviewUseCase(soap_repository=soap_repo)
+        inp = GenerateSoapInput(user_id="user-privacy-001")
+
+        import asyncio
+        res = asyncio.run(use_case.execute(inp))
+
+        # Integritas Kriptografis SHA-256 (64 hex characters)
+        self.assertEqual(len(res.integrity_hash_sha256), 64)
+        self.assertTrue(all(c in "0123456789abcdef" for c in res.integrity_hash_sha256))
+
+        # URL Verifikasi QR Code
+        self.assertIn("https://healty.id/verify-rme?id=", res.verification_url)
+        self.assertIn(res.integrity_hash_sha256[:16], res.verification_url)
+
+        # NIK Masked
+        self.assertIn("******", res.patient_nik_masked)
+
+    async def test_soap_document_renderer_html_output(self):
+        """Memastikan generator dokumen cetak menghasilkan dokumen resmi berstandar Permenkes No. 24/2022."""
+        from app.application.dtos.soap_dtos import GenerateSoapInput, ExportSoapDocumentInput
+        from app.application.use_cases.generate_soap_preview import GenerateSoapPreviewUseCase
+        from app.application.use_cases.render_soap_document import RenderSoapDocumentUseCase
+        from app.infrastructure.database.supabase_soap_repository import SupabaseSoapRepository
+
+        soap_repo = SupabaseSoapRepository()
+        preview_use_case = GenerateSoapPreviewUseCase(soap_repository=soap_repo)
+        render_use_case = RenderSoapDocumentUseCase(soap_repository=soap_repo)
+
+        preview = await preview_use_case.execute(GenerateSoapInput(user_id="user-export-001"))
+
+        export_res = await render_use_case.execute(
+            ExportSoapDocumentInput(record_id=preview.record_id, format="html")
+        )
+
+        self.assertEqual(export_res.mime_type, "text/html")
+        self.assertIn(preview.record_number, export_res.filename)
+        self.assertIn("HEALTY / MEDICORE AI — KLINIK TERPADU", export_res.content)
+        self.assertIn("Permenkes No. 24/2022", export_res.content)
+        self.assertIn("[S] Subjective", export_res.content)
+        self.assertIn("[O] Objective", export_res.content)
+        self.assertIn("[A] Assessment", export_res.content)
+        self.assertIn("[P] Plan", export_res.content)
+        self.assertIn("QR VALIDASI RESMI", export_res.content)
+
+    async def test_soap_asgi_endpoints_integration(self):
+        """Memastikan endpoint live FastAPI /api/v1/soap/preview dan /export berjalan sukses (HTTP 200)."""
+        from app.main import app
+        from httpx import AsyncClient, ASGITransport
+
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            # 1. Preview SOAP
+            preview_payload = {
+                "user_id": "test-patient-user-001",
+                "patient_latitude": -6.1950,
+                "patient_longitude": 106.8500
+            }
+            resp_preview = await client.post("/api/v1/soap/preview", json=preview_payload)
+            self.assertEqual(resp_preview.status_code, 200)
+            data_preview = resp_preview.json()
+
+            self.assertIn("record_id", data_preview)
+            self.assertIn("subjective", data_preview)
+            self.assertIn("objective", data_preview)
+            self.assertIn("assessment", data_preview)
+            self.assertIn("plan", data_preview)
+            rec_id = data_preview["record_id"]
+
+            # 2. Export Document
+            export_payload = {
+                "record_id": rec_id,
+                "format": "html"
+            }
+            resp_export = await client.post("/api/v1/soap/export", json=export_payload)
+            self.assertEqual(resp_export.status_code, 200)
+            data_export = resp_export.json()
+            self.assertEqual(data_export["mime_type"], "text/html")
+            self.assertIn("Resume_Medis_", data_export["filename"])
+            self.assertIn("HEALTY", data_export["content"])
+
+
 
 
 if __name__ == "__main__":

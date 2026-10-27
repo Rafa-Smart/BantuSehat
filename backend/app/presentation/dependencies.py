@@ -151,3 +151,24 @@ def get_geocode_address_use_case() -> GeocodeAddressUseCase:
     geo_gw = get_geocoding_gateway()
     return GeocodeAddressUseCase(geocoding_gateway=geo_gw)
 
+# --- Fitur 6: Auto-Generated Lembar RME & SOAP Permenkes No. 24/2022 ---
+from app.infrastructure.database.supabase_soap_repository import SupabaseSoapRepository
+from app.application.use_cases.generate_soap_preview import GenerateSoapPreviewUseCase
+from app.application.use_cases.render_soap_document import RenderSoapDocumentUseCase
+
+@lru_cache()
+def get_soap_repository() -> SupabaseSoapRepository:
+    client = get_supabase_client()
+    return SupabaseSoapRepository(client)
+
+
+def get_generate_soap_preview_use_case() -> GenerateSoapPreviewUseCase:
+    soap_repo = get_soap_repository()
+    radar_use_case = get_find_nearby_facilities_use_case()
+    return GenerateSoapPreviewUseCase(soap_repository=soap_repo, radar_use_case=radar_use_case)
+
+def get_render_soap_document_use_case() -> RenderSoapDocumentUseCase:
+    soap_repo = get_soap_repository()
+    return RenderSoapDocumentUseCase(soap_repository=soap_repo)
+
+
