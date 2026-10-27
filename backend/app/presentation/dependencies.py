@@ -73,3 +73,25 @@ def get_normalize_lab_report_use_case() -> NormalizeLabReportUseCase:
     )
 
 
+
+from app.infrastructure.database.supabase_skin_repository import SupabaseSkinRepository
+from app.infrastructure.vision.gemini_skin_classifier import GeminiSkinClassifierGateway
+from app.application.use_cases.analyze_skin_lesion import AnalyzeSkinLesionUseCase
+
+def get_skin_repository() -> SupabaseSkinRepository:
+    client = get_supabase_client()
+    return SupabaseSkinRepository(client)
+
+@lru_cache()
+def get_skin_classifier_gateway() -> GeminiSkinClassifierGateway:
+    return GeminiSkinClassifierGateway()
+
+def get_analyze_skin_lesion_use_case() -> AnalyzeSkinLesionUseCase:
+    classifier = get_skin_classifier_gateway()
+    skin_repo = get_skin_repository()
+    knowledge_repo = get_knowledge_repository()
+    return AnalyzeSkinLesionUseCase(
+        classifier_gateway=classifier,
+        skin_repository=skin_repo,
+        knowledge_repository=knowledge_repo
+    )

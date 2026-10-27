@@ -1,0 +1,59 @@
+{
+  "total_samples": 5,
+  "source": "HAM10000 / ISIC Standard Clinical Benchmarks (Synthetic Diagnostic Suite)",
+  "samples": [
+    {
+      "filename": "sample_melanoma.jpg",
+      "code": "mel",
+      "expected_class": "Melanoma Maligna (Kanker Kulit Ganas)",
+      "expected_risk": "high",
+      "expected_abcde": {
+        "asymmetry": true,
+        "border_irregular": true,
+        "color_variation": true,
+        "evolving": true
+      }
+    },
+    {
+      "filename": "sample_bcc.jpg",
+      "code": "bcc",
+      "expected_class": "Karsinoma Sel Basal (BCC)",
+      "expected_risk": "high",
+      "expected_abcde": {
+        "asymmetry": true,
+        "border_irregular": true
+      }
+    },
+    {
+      "filename": "sample_akiec.jpg",
+      "code": "akiec",
+      "expected_class": "Keratosis Aktinik (Lesi Pra-Kanker / Morbus Bowen)",
+      "expected_risk": "moderate",
+      "expected_abcde": {
+        "asymmetry": true,
+        "border_irregular": false
+      }
+    },
+    {
+      "filename": "sample_nevi.jpg",
+      "code": "nv",
+      "expected_class": "Tahi Lalat Jinak (Nevus Melanositik)",
+      "expected_risk": "low",
+      "expected_abcde": {
+        "asymmetry": false,
+        "border_irregular": false,
+        "color_variation": false
+      }
+    },
+    {
+      "filename": "sample_benign_keratosis.jpg",
+      "code": "bkl",
+      "expected_class": "Keratosis Seboroik (Pertumbuhan Kulit Jinak)",
+      "expected_risk": "low",
+      "expected_abcde": {
+        "asymmetry": false,
+        "border_irregular": false
+      }
+    }
+  ]
+}

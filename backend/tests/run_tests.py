@@ -31,6 +31,29 @@ from app.infrastructure.standards.loinc_kemenkes_dictionary import (
 )
 from app.infrastructure.ocr.document_extractor import DocumentExtractor
 
+from app.domain.entities.skin_record import SkinScanRecord, LesionRiskLevel, ABCDEAssessment
+from app.domain.repositories.base_skin_repository import BaseSkinRepository
+from app.domain.repositories.base_skin_classifier_gateway import BaseSkinClassifierGateway
+from app.application.dtos.skin_dtos import SkinScanInput
+from app.application.use_cases.analyze_skin_lesion import AnalyzeSkinLesionUseCase
+from app.infrastructure.standards.dermascan_taxonomy import HAM10000_TAXONOMY, evaluate_abcde_risk
+from app.infrastructure.vision.heatmap_generator import HeatmapGenerator
+from app.infrastructure.vision.gemini_skin_classifier import GeminiSkinClassifierGateway
+
+class MockSkinRepository(BaseSkinRepository):
+    def __init__(self):
+        self.saved_records = []
+
+    async def save_skin_record(self, record: SkinScanRecord) -> str:
+        self.saved_records.append(record)
+        return f"mock-skin-{len(self.saved_records)}"
+
+    async def get_skin_record_by_id(self, record_id: str):
+        return None
+
+    async def list_user_skin_records(self, user_id: str, limit: int = 20):
+        return self.saved_records
+
 class MockLabRepository(BaseLabRepository):
     def __init__(self):
         self.saved_batches = []
@@ -432,6 +455,153 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(res.citations[0].source_title, "Pedoman Interpretasi Data Klinik Kemenkes RI")
         self.assertEqual(res.citations[0].page_number, 22)
 
+    def test_dermascan_taxonomy_and_abcde_evaluation(self):
+        """Memastikan kamus HAM10000 7-kelas lengkap dan formula ABCDE mengevaluasi risiko dengan presisi."""
+        self.assertEqual(len(HAM10000_TAXONOMY), 7)
+        self.assertIn("mel", HAM10000_TAXONOMY)
+        self.assertEqual(HAM10000_TAXONOMY["mel"]["risk_level"], LesionRiskLevel.HIGH)
+
+        # Evaluasi lesi ganas curiga Melanoma (Asimetris, tepi bergerigi, 3 warna, >6mm, riwayat membesar)
+        risk_high, eval_high = evaluate_abcde_risk(
+            asymmetry_score=0.60,
+            border_index=1.85,
+            color_count=3,
+            detected_colors=["black", "dark brown", "reddish"],
+            diameter_mm=8.5,
+            evolving_signs=True
+        )
+        self.assertEqual(risk_high, LesionRiskLevel.HIGH)
+        self.assertTrue(eval_high.asymmetry_detected)
+        self.assertTrue(eval_high.border_irregular)
+        self.assertTrue(eval_high.evolving_signs)
+        self.assertGreater(eval_high.estimated_diameter_mm, 6.0)
+
+        # Evaluasi tahi lalat jinak (Nevus simetris, berbatas tegas, 1 warna, kecil)
+        risk_low, eval_low = evaluate_abcde_risk(
+            asymmetry_score=0.10,
+            border_index=1.05,
+            color_count=1,
+            detected_colors=["uniform brown"],
+            diameter_mm=3.0,
+            evolving_signs=False
+        )
+        self.assertEqual(risk_low, LesionRiskLevel.LOW)
+        self.assertFalse(eval_low.asymmetry_detected)
+        self.assertFalse(eval_low.border_irregular)
+        self.assertFalse(eval_low.evolving_signs)
+
+    def test_dermascan_heatmap_generator_quality_gate(self):
+        """Memastikan generator Grad-CAM Pillow menyaring foto rusak/gelap dan menghasilkan blending Jet colormap."""
+        import io
+        from PIL import Image
+
+        # 1. Cek gambar gelap gulita (underexposed) -> Harus ditolak
+        dark_img = Image.new("RGB", (224, 224), (10, 10, 10))
+        is_ok, msg = HeatmapGenerator.check_image_quality(dark_img)
+        self.assertFalse(is_ok)
+        self.assertIn("terlalu gelap", msg)
+
+        # 2. Cek gambar lesi normal dengan kontras -> Harus diterima
+        skin_img = Image.new("RGB", (224, 224), (220, 175, 150))
+        # Draw dark spot
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(skin_img)
+        d.ellipse((70, 70, 150, 150), fill=(40, 20, 15))
+        buf = io.BytesIO()
+        skin_img.save(buf, format="JPEG")
+        raw_bytes = buf.getvalue()
+
+        sanitized_bytes, norm_img = HeatmapGenerator.strip_exif_and_normalize(raw_bytes)
+        self.assertEqual(norm_img.size, (224, 224))
+        is_ok_norm, msg_norm = HeatmapGenerator.check_image_quality(norm_img)
+        self.assertTrue(is_ok_norm)
+
+        # 3. Cek hasil generate Grad-CAM overlay
+        focal_box = (60, 60, 160, 160)
+        gradcam_bytes = HeatmapGenerator.generate_gradcam_overlay(norm_img, focal_box)
+        self.assertGreater(len(gradcam_bytes), 500)
+        # Verifikasi format PNG
+        self.assertTrue(gradcam_bytes.startswith(b"\x89PNG\r\n\x1a\n"))
+
+    async def test_dermascan_analyze_skin_lesion_use_case_melanoma(self):
+        """Memastikan AnalyzeSkinLesionUseCase mendeteksi kasus curiga keganasan, membuat Grad-CAM, dan menyematkan triase Kemenkes."""
+        with open("data/sample_dermascan/sample_melanoma.jpg", "rb") as f:
+            melanoma_bytes = f.read()
+
+        skin_repo = MockSkinRepository()
+        kemenkes_chunk = MedicalKnowledgeChunk(
+            id="chunk-derma-mel",
+            disease_name="Melanoma Maligna Kulit",
+            icd_10_code="C43.9",
+            topic_category="skrining_kanker_kulit",
+            content_chunk="Pedoman Penanganan Melanoma Kemenkes: Deteksi dini ABCDE dan rujukan segera ke Sp.DVE untuk biopsi eksisi batas aman.",
+            source_title="Panduan Praktik Klinis Penanganan Kanker Kulit Kemenkes RI",
+            source_chapter="Bab III: Melanoma Maligna",
+            page_number=14,
+            source_url="https://kemkes.go.id/pnpk-kanker-kulit",
+            similarity=0.96
+        )
+        knowledge_repo = MockKnowledgeRepository(chunks=[kemenkes_chunk])
+        classifier = GeminiSkinClassifierGateway(api_key=None) # Mode offline deterministik mock
+
+        use_case = AnalyzeSkinLesionUseCase(
+            classifier_gateway=classifier,
+            skin_repository=skin_repo,
+            knowledge_repository=knowledge_repo
+        )
+
+        inp = SkinScanInput(
+            user_id="user-patient-melanoma-01",
+            image_bytes=melanoma_bytes,
+            patient_notes="Tahi lalat terasa gatal dan tampak membesar dalam 2 bulan terakhir."
+        )
+
+        res = await use_case.execute(inp)
+
+        self.assertIsNotNone(res.record_id)
+        self.assertIn("Melanoma", res.predicted_class)
+        self.assertEqual(res.risk_level, LesionRiskLevel.HIGH)
+        self.assertTrue(res.abcde.asymmetry_detected)
+        self.assertTrue(res.abcde.border_irregular)
+        self.assertGreater(len(res.gradcam_base64), 100)
+        self.assertIn("TRISE RISIKO TINGGI", res.kemenkes_triage_guideline)
+        self.assertIn("UU Kesehatan No. 17/2023", res.medical_disclaimer)
+        self.assertEqual(len(skin_repo.saved_records), 1)
+        self.assertEqual(skin_repo.saved_records[0].predicted_class, res.predicted_class)
+        self.assertEqual(len(res.citations), 1)
+        self.assertEqual(res.citations[0].source_chapter, "Bab III: Melanoma Maligna")
+
+    async def test_dermascan_analyze_skin_lesion_use_case_rejection_on_invalid_image(self):
+        """Memastikan input citra gelap gulita atau rusak memicu ValueError dengan pesan klinis yang jelas."""
+        dark_image_bytes = bytes([0] * 500) # Corrupt / invalid
+        use_case = AnalyzeSkinLesionUseCase(
+            classifier_gateway=GeminiSkinClassifierGateway(api_key=None),
+            skin_repository=MockSkinRepository()
+        )
+
+        inp = SkinScanInput(user_id="patient-err", image_bytes=dark_image_bytes)
+        with self.assertRaises(Exception):
+            await use_case.execute(inp)
+
+    def test_dermascan_manifest_test_samples_integrity(self):
+        """Memastikan seluruh berkas sampel ISIC/HAM10000 di data/sample_dermascan/ valid dan sinkron dengan manifest.json."""
+        import json
+        import os
+        from PIL import Image
+
+        manifest_path = "data/sample_dermascan/manifest.json"
+        self.assertTrue(os.path.exists(manifest_path))
+
+        with open(manifest_path, "r") as f:
+            manifest = json.load(f)
+
+        self.assertEqual(manifest["total_samples"], 5)
+        for item in manifest["samples"]:
+            img_path = os.path.join("data/sample_dermascan", item["filename"])
+            self.assertTrue(os.path.exists(img_path), f"File {img_path} tidak ditemukan!")
+            # Verifikasi gambar valid dibuka PIL
+            with Image.open(img_path) as im:
+                self.assertEqual(im.size, (224, 224))
 
 
 if __name__ == "__main__":
