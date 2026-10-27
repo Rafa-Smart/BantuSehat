@@ -40,13 +40,16 @@ class ConductClinicalChatUseCase:
 
         consultation_id = inp.consultation_id or triage_res.session_id
 
-        # Simpan pesan user ke database
-        await self._knowledge_repo.save_chat_message(
-            consultation_id=consultation_id,
-            sender="user",
-            message_text=inp.message,
-            citation_metadata=[]
-        )
+        # Simpan pesan user ke audit log database (resilient jika faskes/profile belum terdaftar)
+        try:
+            await self._knowledge_repo.save_chat_message(
+                consultation_id=consultation_id,
+                sender="user",
+                message_text=inp.message,
+                citation_metadata=[]
+            )
+        except Exception:
+            pass
 
         if triage_res.is_emergency:
             # Short-circuit: Langsung berikan peringatan darurat medis 119
@@ -108,21 +111,24 @@ class ConductClinicalChatUseCase:
             for c in matched_chunks
         ]
 
-        # Simpan pesan AI ke audit trail database
-        await self._knowledge_repo.save_chat_message(
-            consultation_id=consultation_id,
-            sender="ai",
-            message_text=ai_reply,
-            citation_metadata=[
-                {
-                    "source_title": c.source_title,
-                    "source_chapter": c.source_chapter,
-                    "page_number": c.page_number,
-                    "source_url": c.source_url
-                }
-                for c in citations
-            ]
-        )
+        # Simpan pesan AI ke audit trail database (resilient)
+        try:
+            await self._knowledge_repo.save_chat_message(
+                consultation_id=consultation_id,
+                sender="ai",
+                message_text=ai_reply,
+                citation_metadata=[
+                    {
+                        "source_title": c.source_title,
+                        "source_chapter": c.source_chapter,
+                        "page_number": c.page_number,
+                        "source_url": c.source_url
+                    }
+                    for c in citations
+                ]
+            )
+        except Exception:
+            pass
 
         return ClinicalChatOutput(
             consultation_id=consultation_id,
