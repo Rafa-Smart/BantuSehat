@@ -87,9 +87,10 @@
   - *Detail:* Klasifikasi 8 tipe luka klinis (Luka Bakar Derajat 1-3, luka sayat dangkal vs dalam, luka tusuk, ulkus kaki diabetikum, dan luka terinfeksi). Dilengkapi estimasi 3 fase penyembuhan (inflamasi, proliferasi, maturasi), deteksi tanda infeksi bakteri sekunder (pus/nanah kuning kehijauan), alarm risiko tetanus (ATS/TT <24 jam), serta langkah first aid terstruktur dan edukasi anti-mitos Kemenkes (melarang pasta gigi, mentega, kecap, es batu). Terintegrasi dengan 5 chunk RAG PNPK Luka Bakar Kemenkes RI di Supabase `public.medical_knowledge`, persistensi ke `public.wound_records`, stempel legal disclaimer UU Kesehatan No. 17/2023, serta 5 dataset sampel uji klinis di `data/sample_woundscan/`.
   - *Layer:* Infrastructure, Domain, Application & Presentation
 
-- [ ] **T3.7 — Kompilasi Dokumen Rekam Medis Standar SOAP:**
-  - *Detail:* Menggabungkan hasil chat, lab, dan scan menjadi lembar SOAP resmi.
-  - *Layer:* Application / Use Case
+- [x] **T3.7 — Kompilasi Dokumen Rekam Medis Standar SOAP (Permenkes No. 24/2022) & Surat Rujukan:**
+  - *Detail:* Sintesis terpadu seluruh temuan multimoda (Chatbot keluhan utama, LabScan nilai LOINC, DermaScan ABCDE, WoundScan tanda infeksi/tetanus, dan Radar faskes rujukan) ke format S-O-A-P. Dilengkapi pratinjau interaktif dua tahap (Interactive Preview -> Cetak/Ekspor Dokumen), sanitasi privasi NIK (UU PDP No. 27/2022), QR Code verifikasi integritas, stempel digital hash kriptografis SHA-256, template cetak berkop faskes resmi, dan disclaimer hukum UU Kesehatan No. 17/2023. Teruji dengan 4 unit & integration tests (28/28 tests lulus).
+  - *Layer:* Domain, Application, Infrastructure (Document Renderer) & Presentation (Thin Controller <40 baris)
+
 
 ---
 
