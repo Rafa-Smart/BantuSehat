@@ -2,7 +2,8 @@
 set -e
 
 # ==============================================================================
-# Script Otomatis Deploy Backend HEALTY ke Hugging Face Spaces (Docker SDK)
+# Script Otomatis Deploy Backend HEALTY ke Hugging Face Spaces (Gradio SDK)
+# 100% GRATIS & Tidak Memerlukan Kartu Kredit
 # ==============================================================================
 
 if [ -z "$1" ]; then
@@ -23,8 +24,8 @@ echo "==> 1. Membersihkan staging directory: $STAGING_DIR"
 rm -rf "$STAGING_DIR"
 mkdir -p "$STAGING_DIR"
 
-echo "==> 2. Menyiapkan berkas deploy..."
-cp deploy/huggingface/Dockerfile "$STAGING_DIR/"
+echo "==> 2. Menyiapkan berkas deploy (Gradio + FastAPI)..."
+cp deploy/huggingface/app.py "$STAGING_DIR/"
 cp deploy/huggingface/requirements.txt "$STAGING_DIR/"
 cp deploy/huggingface/README.md "$STAGING_DIR/"
 cp -r backend/app "$STAGING_DIR/app"
@@ -35,7 +36,7 @@ git init -b main
 git config user.name "Healty Deployer"
 git config user.email "deploy@healty.internal"
 git add .
-git commit -m "deploy: update MediCore AI HEALTY backend (FastAPI 7860)"
+git commit -m "deploy: update MediCore AI HEALTY backend (Gradio + FastAPI)"
 
 echo "==> 4. Mengaitkan remote dan mendorong ke Hugging Face..."
 git remote add origin "$SPACE_URL"
@@ -48,7 +49,7 @@ git push -u origin main --force
 
 echo ""
 echo "✅ BERHASIL DI-PUSH KE HUGGING FACE SPACES!"
-echo "Server Anda sedang di-build otomatis di cloud Hugging Face (16 GB RAM)."
+echo "Server Anda sedang aktif dengan Gradio SDK (CPU 2 vCPU, 16 GB RAM FREE)."
 echo "Jangan lupa tambahkan Environment Secrets di menu Settings Space Anda:"
 echo "  1. GEMINI_API_KEY"
 echo "  2. SUPABASE_URL"

@@ -7,3 +7,4 @@ httpx>=0.28.0
 python-multipart>=0.0.12
 pillow>=10.4.0
 markitdown>=0.0.1a4
+gradio>=4.44.0
