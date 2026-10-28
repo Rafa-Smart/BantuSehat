@@ -3,12 +3,13 @@ title: MediCore AI HEALTY Backend
 emoji: 🏥
 colorFrom: blue
 colorTo: green
-sdk: docker
-app_port: 7860
+sdk: gradio
+sdk_version: 4.44.0
+app_file: app.py
 pinned: false
 ---
 
-# MediCore AI - HEALTY Backend API (FastAPI)
+# MediCore AI - HEALTY Backend API (FastAPI + Gradio)
 
 Backend API Terpadu Layanan Kesehatan Berstandar Nasional Kemenkes RI, BPOM, dan Permenkes No. 24/2022.
 
