@@ -1,0 +1,78 @@
+enum BiomarkerStatus {
+  normal,
+  low,
+  high,
+  panic;
+
+  static BiomarkerStatus fromString(String val) {
+    switch (val.toLowerCase()) {
+      case 'low':
+        return BiomarkerStatus.low;
+      case 'high':
+        return BiomarkerStatus.high;
+      case 'panic':
+      case 'kritis':
+        return BiomarkerStatus.panic;
+      default:
+        return BiomarkerStatus.normal;
+    }
+  }
+
+  String get label {
+    switch (this) {
+      case BiomarkerStatus.normal:
+        return 'NORMAL';
+      case BiomarkerStatus.low:
+        return 'RENDAH';
+      case BiomarkerStatus.high:
+        return 'TINGGI';
+      case BiomarkerStatus.panic:
+        return 'NILAI PANIK (KRITIS)';
+    }
+  }
+}
+
+class LabBiomarkerEntity {
+  final String testName;
+  final String loincCode;
+  final double value;
+  final String unit;
+  final BiomarkerStatus status;
+  final double? refLow;
+  final double? refHigh;
+  final double? panicLow;
+  final double? panicHigh;
+
+  const LabBiomarkerEntity({
+    required this.testName,
+    required this.loincCode,
+    required this.value,
+    required this.unit,
+    required this.status,
+    this.refLow,
+    this.refHigh,
+    this.panicLow,
+    this.panicHigh,
+  });
+
+  bool get isPanic => status == BiomarkerStatus.panic;
+  bool get isAbnormal => status != BiomarkerStatus.normal;
+}
+
+class LabScanResultEntity {
+  final String recordId;
+  final List<LabBiomarkerEntity> biomarkers;
+  final bool hasPanicValues;
+  final List<String> panicAlerts;
+  final String summary;
+  final List<String> citedGuidelines;
+
+  const LabScanResultEntity({
+    required this.recordId,
+    required this.biomarkers,
+    required this.hasPanicValues,
+    required this.panicAlerts,
+    required this.summary,
+    required this.citedGuidelines,
+  });
+}
