@@ -1,0 +1,12 @@
+import '../entities/reminder_entity.dart';
+import '../entities/adherence_log_entity.dart';
+
+abstract class IReminderRepository {
+  Future<List<ReminderEntity>> getReminders();
+  Future<void> saveReminder(ReminderEntity reminder);
+  Future<void> toggleReminderActive(String id, bool isActive);
+  Future<void> deleteReminder(String id);
+  Future<void> recordAdherence(AdherenceLogEntity log);
+  Future<List<AdherenceLogEntity>> getAdherenceLogs({String? reminderId});
+  Future<int> syncWithCloud();
+}

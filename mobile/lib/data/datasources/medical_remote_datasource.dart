@@ -1,74 +1,94 @@
+import '../auth/supabase_auth_repository.dart';
+
 import 'dart:io';
+
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
 
 class MedicalRemoteDataSource {
   final ApiClient _apiClient;
 
-  MedicalRemoteDataSource({ApiClient? apiClient}) : _apiClient = apiClient ?? ApiClient();
+  MedicalRemoteDataSource({ApiClient? apiClient})
+    : _apiClient =
+          apiClient ?? ApiClient(auth: SupabaseAuthRepository.instance);
 
   Future<Map<String, dynamic>> postChatMessage({
     required String message,
     String? consultationId,
-    String userId = 'guest-patient-01',
-    int durationDays = 1,
-    int painScale = 0,
+    int? durationDays,
+    int? painScale,
   }) async {
-    final payload = {
-      'user_id': userId,
+    final payload = <String, dynamic>{
       'message': message,
       'consultation_id': consultationId,
-      'duration_days': durationDays,
-      'pain_scale': painScale,
     };
-    return await _apiClient.post(ApiEndpoints.triageChat, body: payload);
+    if (durationDays != null) payload['duration_days'] = durationDays;
+    if (painScale != null) payload['pain_scale'] = painScale;
+    return await _apiClient.post(
+      ApiEndpoints.triageChat,
+      authenticated: true,
+      body: payload,
+      timeout: ApiClient.aiTimeoutDuration,
+    );
+  }
+
+  Future<Map<String, dynamic>> getLatestChatHistory() async {
+    return await _apiClient.get(
+      '${ApiEndpoints.triageChat}/history/latest',
+      authenticated: true,
+    );
   }
 
   Future<Map<String, dynamic>> uploadLabDocument({
     required File file,
-    String userId = 'guest-patient-01',
-    String gender = 'male',
+    required String gender,
+    String? consultationId,
   }) async {
+    final fields = <String, String>{'gender': gender};
+    if (consultationId != null) fields['consultation_id'] = consultationId;
     return await _apiClient.postMultipart(
-      url: '${ApiEndpoints.baseUrl}/lab/upload-doc',
+      url: ApiEndpoints.labUploadDocument,
       file: file,
       fileField: 'file',
-      fields: {
-        'user_id': userId,
-        'gender': gender,
-      },
+      fields: fields,
     );
   }
 
   Future<Map<String, dynamic>> uploadSkinLesion({
     required File file,
-    String userId = 'guest-patient-01',
     String? notes,
+    bool? evolvingSigns,
+    String? consultationId,
   }) async {
+    final fields = <String, String>{};
+    if (notes != null) fields['patient_notes'] = notes;
+    if (consultationId != null) fields['consultation_id'] = consultationId;
+    if (evolvingSigns != null) {
+      fields['evolving_signs'] = evolvingSigns.toString();
+    }
+
     return await _apiClient.postMultipart(
       url: ApiEndpoints.skinAnalyze,
       file: file,
       fileField: 'file',
-      fields: {
-        'user_id': userId,
-        if (notes != null) 'patient_notes': notes,
-      },
+      fields: fields,
     );
   }
 
   Future<Map<String, dynamic>> uploadWoundImage({
     required File file,
-    String userId = 'guest-patient-01',
     String? notes,
+    String? consultationId,
   }) async {
+    final fields = <String, String>{};
+    if (notes != null) fields['patient_notes'] = notes;
+    if (consultationId != null) fields['consultation_id'] = consultationId;
+
     return await _apiClient.postMultipart(
       url: ApiEndpoints.woundAnalyze,
       file: file,
       fileField: 'file',
-      fields: {
-        'user_id': userId,
-        if (notes != null) 'patient_notes': notes,
-      },
+      fields: fields,
     );
   }
 
@@ -81,16 +101,29 @@ class MedicalRemoteDataSource {
     bool onlyOpen24h = false,
     bool onlyEmergency = false,
   }) async {
-    final payload = {
+    final payload = <String, dynamic>{
       'latitude': latitude,
       'longitude': longitude,
       'radius_km': radiusKm,
-      if (facilityType != null) 'facility_type': facilityType,
-      if (medicineKeywords != null) 'medicine_keywords': medicineKeywords,
       'only_open_24h': onlyOpen24h,
       'only_emergency': onlyEmergency,
     };
-    return await _apiClient.post(ApiEndpoints.radarNearby, body: payload);
+    if (facilityType != null) payload['facility_type'] = facilityType;
+    if (medicineKeywords != null) {
+      payload['medicine_keywords'] = medicineKeywords;
+    }
+
+    return await _apiClient.post(
+      ApiEndpoints.radarNearby,
+      body: payload,
+      authenticated: true,
+    );
+  }
+
+  Future<Map<String, dynamic>> geocodeAddress(String query) async {
+    final uri = Uri.parse(ApiEndpoints.radarGeocode)
+        .replace(queryParameters: {'q': query});
+    return await _apiClient.get(uri.toString(), authenticated: true);
   }
 
   Future<Map<String, dynamic>> searchMedicines({
@@ -98,38 +131,58 @@ class MedicalRemoteDataSource {
     int limit = 10,
     String? drugClass,
   }) async {
-    final queryParams = <String, String>{
-      'q': query,
-      'limit': limit.toString(),
-      if (drugClass != null) 'drug_class': drugClass,
-    };
-    final uri = Uri.parse(ApiEndpoints.pharmacySearch).replace(queryParameters: queryParams);
-    return await _apiClient.get(uri.toString());
+    final queryParams = <String, String>{'q': query, 'limit': limit.toString()};
+    if (drugClass != null) queryParams['drug_class'] = drugClass;
+
+    final uri = Uri.parse(ApiEndpoints.pharmacySearch)
+        .replace(queryParameters: queryParams);
+    return await _apiClient.get(uri.toString(), authenticated: true);
   }
 
   Future<Map<String, dynamic>> getSoapPreview({
-    String userId = 'guest-patient-01',
     String? consultationId,
     double? latitude,
     double? longitude,
   }) async {
-    final payload = {
-      'user_id': userId,
-      if (consultationId != null) 'consultation_id': consultationId,
-      if (latitude != null) 'patient_latitude': latitude,
-      if (longitude != null) 'patient_longitude': longitude,
-    };
-    return await _apiClient.post(ApiEndpoints.soapPreview, body: payload);
+    final payload = <String, dynamic>{};
+    if (consultationId != null) payload['consultation_id'] = consultationId;
+    if (latitude != null) payload['patient_latitude'] = latitude;
+    if (longitude != null) payload['patient_longitude'] = longitude;
+
+    return await _apiClient.post(
+      ApiEndpoints.soapPreview,
+      body: payload,
+      authenticated: true,
+    );
   }
 
   Future<Map<String, dynamic>> exportSoap({
     required String recordId,
     String format = 'html',
   }) async {
-    final payload = {
-      'record_id': recordId,
-      'format': format,
+    final payload = {'record_id': recordId, 'format': format};
+    return await _apiClient.post(
+      ApiEndpoints.soapExport,
+      body: payload,
+      authenticated: true,
+    );
+  }
+
+  Future<Map<String, dynamic>> syncReminders({
+    required List<Map<String, dynamic>> reminders,
+    required List<Map<String, dynamic>> adherenceLogs,
+    String? lastSyncedAt,
+  }) async {
+    final payload = <String, dynamic>{
+      'reminders': reminders,
+      'adherence_logs': adherenceLogs,
     };
-    return await _apiClient.post(ApiEndpoints.soapExport, body: payload);
+    if (lastSyncedAt != null) payload['last_synced_at'] = lastSyncedAt;
+
+    return await _apiClient.post(
+      ApiEndpoints.reminderSync,
+      body: payload,
+      authenticated: true,
+    );
   }
 }

@@ -7,8 +7,18 @@ from app.infrastructure.ai.gemini_clinical_service import GeminiClinicalService
 from app.application.use_cases.evaluate_triage import EvaluateTriageUseCase
 from app.application.use_cases.search_medicines import SearchMedicinesUseCase
 from app.application.use_cases.conduct_clinical_chat import ConductClinicalChatUseCase
+from app.application.use_cases.load_latest_clinical_chat_history import LoadLatestClinicalChatHistoryUseCase
+from app.application.use_cases.delete_patient_account import DeletePatientAccountUseCase
+from app.application.use_cases.consume_patient_rate_limit import ConsumePatientRateLimitUseCase
+from app.application.use_cases.get_patient_consent import GetPatientConsentUseCase
+from app.application.use_cases.record_patient_consent import RecordPatientConsentUseCase
+from app.application.use_cases.withdraw_patient_consent import WithdrawPatientConsentUseCase
 
 from app.infrastructure.database.supabase_lab_repository import SupabaseLabRepository
+from app.infrastructure.database.supabase_medical_scan_storage import SupabaseMedicalScanStorage
+from app.infrastructure.database.supabase_patient_account_repository import SupabasePatientAccountRepository
+from app.infrastructure.database.supabase_patient_rate_limit_repository import SupabasePatientRateLimitRepository
+from app.infrastructure.database.supabase_patient_consent_repository import SupabasePatientConsentRepository
 from app.infrastructure.ocr.document_extractor import DocumentExtractor
 from app.application.use_cases.normalize_lab_report import NormalizeLabReportUseCase
 
@@ -40,16 +50,41 @@ def get_lab_repository() -> SupabaseLabRepository:
     client = get_supabase_client()
     return SupabaseLabRepository(client)
 
-def get_triage_use_case() -> EvaluateTriageUseCase:
+def get_medical_scan_storage() -> SupabaseMedicalScanStorage:
+    return SupabaseMedicalScanStorage(get_supabase_client())
+
+def get_delete_patient_account_use_case() -> DeletePatientAccountUseCase:
+    return DeletePatientAccountUseCase(
+        SupabasePatientAccountRepository(get_supabase_client())
+    )
+
+def get_consume_patient_rate_limit_use_case() -> ConsumePatientRateLimitUseCase:
+    return ConsumePatientRateLimitUseCase(
+        SupabasePatientRateLimitRepository(get_supabase_client())
+    )
+
+def get_patient_consent_repository() -> SupabasePatientConsentRepository:
+    return SupabasePatientConsentRepository(get_supabase_client())
+
+def get_patient_consent_use_case() -> GetPatientConsentUseCase:
+    return GetPatientConsentUseCase(get_patient_consent_repository())
+
+def get_record_patient_consent_use_case() -> RecordPatientConsentUseCase:
+    return RecordPatientConsentUseCase(get_patient_consent_repository())
+
+def get_withdraw_patient_consent_use_case() -> WithdrawPatientConsentUseCase:
+    return WithdrawPatientConsentUseCase(get_patient_consent_repository())
+
+async def get_triage_use_case() -> EvaluateTriageUseCase:
     repo = get_triage_repository()
     return EvaluateTriageUseCase(repo)
 
-def get_search_medicines_use_case() -> SearchMedicinesUseCase:
+async def get_search_medicines_use_case() -> SearchMedicinesUseCase:
     repo = get_medicine_repository()
     return SearchMedicinesUseCase(repo)
 
-def get_clinical_chat_use_case() -> ConductClinicalChatUseCase:
-    triage_use_case = get_triage_use_case()
+async def get_clinical_chat_use_case() -> ConductClinicalChatUseCase:
+    triage_use_case = await get_triage_use_case()
     knowledge_repo = get_knowledge_repository()
     triage_repo = get_triage_repository()
     gemini_service = get_gemini_service()
@@ -60,7 +95,10 @@ def get_clinical_chat_use_case() -> ConductClinicalChatUseCase:
         gemini_service=gemini_service
     )
 
-def get_normalize_lab_report_use_case() -> NormalizeLabReportUseCase:
+async def get_load_latest_clinical_chat_history_use_case() -> LoadLatestClinicalChatHistoryUseCase:
+    return LoadLatestClinicalChatHistoryUseCase(get_knowledge_repository())
+
+async def get_normalize_lab_report_use_case() -> NormalizeLabReportUseCase:
     extractor = get_document_extractor()
     lab_repo = get_lab_repository()
     knowledge_repo = get_knowledge_repository()
@@ -77,6 +115,7 @@ def get_normalize_lab_report_use_case() -> NormalizeLabReportUseCase:
 from app.infrastructure.database.supabase_skin_repository import SupabaseSkinRepository
 from app.infrastructure.vision.gemini_skin_classifier import GeminiSkinClassifierGateway
 from app.application.use_cases.analyze_skin_lesion import AnalyzeSkinLesionUseCase
+from app.infrastructure.vision.heatmap_generator import HeatmapGenerator
 
 def get_skin_repository() -> SupabaseSkinRepository:
     client = get_supabase_client()
@@ -86,14 +125,17 @@ def get_skin_repository() -> SupabaseSkinRepository:
 def get_skin_classifier_gateway() -> GeminiSkinClassifierGateway:
     return GeminiSkinClassifierGateway()
 
-def get_analyze_skin_lesion_use_case() -> AnalyzeSkinLesionUseCase:
+async def get_analyze_skin_lesion_use_case() -> AnalyzeSkinLesionUseCase:
     classifier = get_skin_classifier_gateway()
     skin_repo = get_skin_repository()
     knowledge_repo = get_knowledge_repository()
     return AnalyzeSkinLesionUseCase(
         classifier_gateway=classifier,
         skin_repository=skin_repo,
-        knowledge_repository=knowledge_repo
+        knowledge_repository=knowledge_repo,
+        embedding_generator=get_gemini_service().generate_embedding,
+        image_processor=HeatmapGenerator(),
+        scan_storage=get_medical_scan_storage(),
     )
 
 from app.infrastructure.database.supabase_wound_repository import SupabaseWoundRepository
@@ -108,14 +150,17 @@ def get_wound_repository() -> SupabaseWoundRepository:
 def get_wound_classifier_gateway() -> GeminiWoundClassifierGateway:
     return GeminiWoundClassifierGateway()
 
-def get_analyze_wound_use_case() -> AnalyzeWoundUseCase:
+async def get_analyze_wound_use_case() -> AnalyzeWoundUseCase:
     classifier = get_wound_classifier_gateway()
     wound_repo = get_wound_repository()
     knowledge_repo = get_knowledge_repository()
     return AnalyzeWoundUseCase(
         classifier_gateway=classifier,
         wound_repository=wound_repo,
-        knowledge_repository=knowledge_repo
+        knowledge_repository=knowledge_repo,
+        embedding_generator=get_gemini_service().generate_embedding,
+        image_processor=HeatmapGenerator(),
+        scan_storage=get_medical_scan_storage(),
     )
 
 # --- Fitur 5: Radar Faskes & Apotek BPOM / OpenStreetMap ---
@@ -137,7 +182,7 @@ def get_osm_gateway() -> OsmOverpassGateway:
 def get_geocoding_gateway() -> NominatimGeocodingGateway:
     return NominatimGeocodingGateway()
 
-def get_find_nearby_facilities_use_case() -> FindNearbyFacilitiesUseCase:
+async def get_find_nearby_facilities_use_case() -> FindNearbyFacilitiesUseCase:
     fac_repo = get_facility_repository()
     osm_gw = get_osm_gateway()
     med_repo = get_medicine_repository()
@@ -147,7 +192,7 @@ def get_find_nearby_facilities_use_case() -> FindNearbyFacilitiesUseCase:
         medicine_repo=med_repo
     )
 
-def get_geocode_address_use_case() -> GeocodeAddressUseCase:
+async def get_geocode_address_use_case() -> GeocodeAddressUseCase:
     geo_gw = get_geocoding_gateway()
     return GeocodeAddressUseCase(geocoding_gateway=geo_gw)
 
@@ -162,13 +207,26 @@ def get_soap_repository() -> SupabaseSoapRepository:
     return SupabaseSoapRepository(client)
 
 
-def get_generate_soap_preview_use_case() -> GenerateSoapPreviewUseCase:
+async def get_generate_soap_preview_use_case() -> GenerateSoapPreviewUseCase:
     soap_repo = get_soap_repository()
-    radar_use_case = get_find_nearby_facilities_use_case()
+    radar_use_case = await get_find_nearby_facilities_use_case()
     return GenerateSoapPreviewUseCase(soap_repository=soap_repo, radar_use_case=radar_use_case)
 
-def get_render_soap_document_use_case() -> RenderSoapDocumentUseCase:
+async def get_render_soap_document_use_case() -> RenderSoapDocumentUseCase:
     soap_repo = get_soap_repository()
-    return RenderSoapDocumentUseCase(soap_repository=soap_repo)
+    from app.infrastructure.document.medical_document_renderer import MedicalDocumentRenderer
+    return RenderSoapDocumentUseCase(soap_repository=soap_repo, renderer=MedicalDocumentRenderer())
 
 
+# --- Fitur 7: Android Native Reminders & Adherence Sync ---
+from app.infrastructure.database.supabase_reminder_repository import SupabaseReminderRepository
+from app.application.use_cases.sync_patient_reminders import SyncPatientRemindersUseCase
+
+@lru_cache()
+def get_reminder_repository() -> SupabaseReminderRepository:
+    client = get_supabase_client()
+    return SupabaseReminderRepository(client)
+
+async def get_sync_patient_reminders_use_case() -> SyncPatientRemindersUseCase:
+    reminder_repo = get_reminder_repository()
+    return SyncPatientRemindersUseCase(reminder_repo=reminder_repo)

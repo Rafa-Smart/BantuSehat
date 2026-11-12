@@ -1,5 +1,270 @@
 package id.healty.healty_mobile
 
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import java.nio.ByteBuffer
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    private val channelName = "id.healty.mobile/auth_secure_storage"
+    private val preferenceName = "healty_auth_secure_storage"
+    private val keyAlias = "healty_auth_session_aes"
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
+            .setMethodCallHandler { call, result ->
+                val requestedKey = call.argument<Any>("key")
+                if (requestedKey !is String || requestedKey !in setOf("access_token", "refresh_token", "expires_at_ms")) {
+                    result.error("invalid_key", "Invalid secure storage key", null)
+                    return@setMethodCallHandler
+                }
+                val key = requestedKey
+                try {
+                    val preferences = getSharedPreferences(preferenceName, MODE_PRIVATE)
+                    when (call.method) {
+                        "read" -> result.success(preferences.getString(key, null)?.let(::decrypt))
+                        "write" -> {
+                            val value = call.argument<String>("value")
+                            if (value == null) {
+                                result.error("invalid_value", "Missing secure storage value", null)
+                            } else {
+                                val stored = Base64.encodeToString(encrypt(value), Base64.NO_WRAP)
+                                if (preferences.edit().putString(key, stored).commit()) result.success(null)
+                                else result.error("storage_write_failed", "Could not persist secure session", null)
+                            }
+                        }
+                        "delete" -> {
+                            if (preferences.edit().remove(key).commit()) result.success(null)
+                            else result.error("storage_delete_failed", "Could not clear secure session", null)
+                        }
+                        else -> result.notImplemented()
+                    }
+                } catch (_: Exception) {
+                    result.error("secure_storage_failed", "Secure session storage is unavailable", null)
+                }
+            }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "id.healty.mobile/reminders")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "scheduleExactAlarm" -> {
+                        val reminderId = call.argument<String>("reminderId") ?: ""
+                        val title = call.argument<String>("title") ?: "Pengingat HEALTY"
+                        val time = call.argument<String>("time") ?: ""
+                        val message = call.argument<String>("message") ?: ""
+                        val scheduled = scheduleExactAlarmNative(reminderId, title, time, message)
+                        result.success(scheduled)
+                    }
+                    "cancelAlarm" -> {
+                        val reminderId = call.argument<String>("reminderId") ?: ""
+                        val cancelled = cancelExactAlarmNative(reminderId)
+                        result.success(cancelled)
+                    }
+                    "showNotification" -> {
+                        val reminderId = call.argument<String>("reminderId") ?: ""
+                        val title = call.argument<String>("title") ?: "Pengingat HEALTY"
+                        val message = call.argument<String>("message") ?: ""
+                        val shown = showNotificationNative(reminderId, title, message)
+                        result.success(shown)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private val reminderChannelId = "healty_reminders_channel"
+
+    private fun ensureNotificationChannel() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            val name = "Pengingat Obat & Perawatan HEALTY"
+            val descriptionText = "Notifikasi interaktif jadwal obat dan rawat luka"
+            val importance = android.app.NotificationManager.IMPORTANCE_HIGH
+            val channel = android.app.NotificationChannel(reminderChannelId, name, importance).apply {
+                description = descriptionText
+                enableVibration(true)
+            }
+            val notificationManager: android.app.NotificationManager =
+                getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            notificationManager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun scheduleExactAlarmNative(
+        reminderId: String,
+        title: String,
+        time: String,
+        message: String,
+    ): Boolean {
+        try {
+            val alarmManager = getSystemService(android.content.Context.ALARM_SERVICE) as? android.app.AlarmManager ?: return false
+            val parts = time.split(":")
+            if (parts.size != 2) return false
+            val hour = parts[0].toIntOrNull() ?: return false
+            val minute = parts[1].toIntOrNull() ?: return false
+
+            val calendar = java.util.Calendar.getInstance().apply {
+                set(java.util.Calendar.HOUR_OF_DAY, hour)
+                set(java.util.Calendar.MINUTE, minute)
+                set(java.util.Calendar.SECOND, 0)
+                set(java.util.Calendar.MILLISECOND, 0)
+                if (before(java.util.Calendar.getInstance())) {
+                    add(java.util.Calendar.DAY_OF_YEAR, 1)
+                }
+            }
+
+            val intent = android.content.Intent(this, MainActivity::class.java).apply {
+                flags = android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("reminder_id", reminderId)
+                putExtra("reminder_title", title)
+                putExtra("reminder_message", message)
+            }
+            val pendingIntent = android.app.PendingIntent.getActivity(
+                this,
+                reminderId.hashCode(),
+                intent,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or (if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) android.app.PendingIntent.FLAG_IMMUTABLE else 0)
+            )
+
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                if (alarmManager.canScheduleExactAlarms()) {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        android.app.AlarmManager.RTC_WAKEUP,
+                        calendar.timeInMillis,
+                        pendingIntent
+                    )
+                } else {
+                    alarmManager.set(
+                        android.app.AlarmManager.RTC_WAKEUP,
+                        calendar.timeInMillis,
+                        pendingIntent
+                    )
+                }
+            } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                alarmManager.setExactAndAllowWhileIdle(
+                    android.app.AlarmManager.RTC_WAKEUP,
+                    calendar.timeInMillis,
+                    pendingIntent
+                )
+            } else {
+                alarmManager.setExact(
+                    android.app.AlarmManager.RTC_WAKEUP,
+                    calendar.timeInMillis,
+                    pendingIntent
+                )
+            }
+            return true
+        } catch (_: Exception) {
+            return false
+        }
+    }
+
+    private fun cancelExactAlarmNative(reminderId: String): Boolean {
+        try {
+            val alarmManager = getSystemService(android.content.Context.ALARM_SERVICE) as? android.app.AlarmManager ?: return false
+            val intent = android.content.Intent(this, MainActivity::class.java)
+            val pendingIntent = android.app.PendingIntent.getActivity(
+                this,
+                reminderId.hashCode(),
+                intent,
+                android.app.PendingIntent.FLAG_NO_CREATE or (if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) android.app.PendingIntent.FLAG_IMMUTABLE else 0)
+            )
+            if (pendingIntent != null) {
+                alarmManager.cancel(pendingIntent)
+                pendingIntent.cancel()
+            }
+            return true
+        } catch (_: Exception) {
+            return false
+        }
+    }
+
+    private fun showNotificationNative(reminderId: String, title: String, message: String): Boolean {
+        try {
+            ensureNotificationChannel()
+            val notificationManager = getSystemService(android.content.Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager ?: return false
+            val intent = android.content.Intent(this, MainActivity::class.java).apply {
+                flags = android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("reminder_id", reminderId)
+            }
+            val pendingIntent = android.app.PendingIntent.getActivity(
+                this,
+                reminderId.hashCode(),
+                intent,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or (if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) android.app.PendingIntent.FLAG_IMMUTABLE else 0)
+            )
+
+            val builder = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                android.app.Notification.Builder(this, reminderChannelId)
+            } else {
+                @Suppress("DEPRECATION")
+                android.app.Notification.Builder(this)
+            }
+
+            builder.setContentTitle(title)
+                .setContentText(message)
+                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setContentIntent(pendingIntent)
+                .setAutoCancel(true)
+
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+                builder.setCategory(android.app.Notification.CATEGORY_ALARM)
+                builder.setPriority(android.app.Notification.PRIORITY_HIGH)
+            }
+
+            notificationManager.notify(reminderId.hashCode(), builder.build())
+            return true
+        } catch (_: Exception) {
+            return false
+        }
+    }
+
+    private fun getSecretKey(): SecretKey {
+        val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val existing = keyStore.getKey(keyAlias, null) as? SecretKey
+        if (existing != null) return existing
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        generator.init(
+            KeyGenParameterSpec.Builder(
+                keyAlias,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+            )
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
+                .build(),
+        )
+        return generator.generateKey()
+    }
+
+    private fun encrypt(value: String): ByteArray {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, getSecretKey())
+        val encrypted = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
+        return ByteBuffer.allocate(1 + cipher.iv.size + encrypted.size)
+            .put(cipher.iv.size.toByte())
+            .put(cipher.iv)
+            .put(encrypted)
+            .array()
+    }
+
+    private fun decrypt(value: String): String {
+        val bytes = Base64.decode(value, Base64.NO_WRAP)
+        val buffer = ByteBuffer.wrap(bytes)
+        val ivSize = buffer.get().toInt() and 0xff
+        require(ivSize in 12..16 && buffer.remaining() > ivSize)
+        val iv = ByteArray(ivSize).also { buffer.get(it) }
+        val encrypted = ByteArray(buffer.remaining()).also { buffer.get(it) }
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, getSecretKey(), GCMParameterSpec(128, iv))
+        return String(cipher.doFinal(encrypted), Charsets.UTF_8)
+    }
+}
