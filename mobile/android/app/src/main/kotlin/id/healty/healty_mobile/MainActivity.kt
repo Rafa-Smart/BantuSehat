@@ -76,9 +76,58 @@ class MainActivity : FlutterActivity() {
                         val shown = showNotificationNative(reminderId, title, message)
                         result.success(shown)
                     }
+                    "updateWidget" -> {
+                        val title = call.argument<String>("title") ?: "Belum ada jadwal aktif"
+                        val time = call.argument<String>("time") ?: "--:--"
+                        val dosage = call.argument<String>("dosage")
+                        val type = call.argument<String>("type")
+                        HealtyReminderWidgetProvider.updateWidgetData(this@MainActivity, title, time, dosage, type)
+                        result.success(true)
+                    }
                     else -> result.notImplemented()
                 }
             }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "id.healty.mobile/emergency")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "checkEmergencyAction" -> {
+                        val triggered = emergencyTriggered || (intent?.action == "id.healty.mobile.EMERGENCY_SOS") || (intent?.getBooleanExtra("action_emergency_sos", false) == true)
+                        emergencyTriggered = false
+                        result.success(triggered)
+                    }
+                    "dialEmergency119" -> {
+                        try {
+                            val dialIntent = android.content.Intent(android.content.Intent.ACTION_DIAL).apply {
+                                data = android.net.Uri.parse("tel:119")
+                                flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                            }
+                            startActivity(dialIntent)
+                            result.success(true)
+                        } catch (_: Exception) {
+                            result.success(false)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private var emergencyTriggered = false
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (intent?.action == "id.healty.mobile.EMERGENCY_SOS" || intent?.getBooleanExtra("action_emergency_sos", false) == true) {
+            emergencyTriggered = true
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == "id.healty.mobile.EMERGENCY_SOS" || intent.getBooleanExtra("action_emergency_sos", false)) {
+            emergencyTriggered = true
+        }
     }
 
     private val reminderChannelId = "healty_reminders_channel"

@@ -6,6 +6,7 @@ import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/reminder_card_widget.dart';
+import 'emergency_sos_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final HealtyAppState appState;
@@ -212,6 +213,59 @@ class HomeScreen extends StatelessWidget {
                       Icons.arrow_forward_rounded,
                       color: AppColors.navy800,
                       size: 20,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              FrostedGlassCard(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => EmergencySosScreen(appState: appState)),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                fillColor: const Color(0xFFFFF1F2),
+                borderColor: const Color(0xFFFDA4AF),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFE11D48),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.emergency_outlined,
+                        color: Colors.white,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Darurat Medis? (SOS 119)',
+                            style: AppTypography.titleMedium.copyWith(
+                              color: const Color(0xFF9F1239),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Akses profil ICE & panduan bantuan hidup dasar',
+                            style: AppTypography.bodySmall.copyWith(
+                              color: const Color(0xFF9F1239).withValues(alpha: 0.8),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 16,
+                      color: Color(0xFF9F1239),
                     ),
                   ],
                 ),
