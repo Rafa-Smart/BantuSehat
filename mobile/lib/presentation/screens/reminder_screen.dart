@@ -56,7 +56,9 @@ class _ReminderScreenState extends State<ReminderScreen> {
                   style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     ChoiceChip(
                       label: const Text('Obat'),
@@ -66,7 +68,6 @@ class _ReminderScreenState extends State<ReminderScreen> {
                       }),
                       selectedColor: AppColors.sky200,
                     ),
-                    const SizedBox(width: 8),
                     ChoiceChip(
                       label: const Text('Rawat Luka'),
                       selected: reminderType == ReminderType.woundCare,
@@ -297,7 +298,9 @@ class _ReminderScreenState extends State<ReminderScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     ChoiceChip(
                       label: const Text('Semua'),
@@ -305,14 +308,12 @@ class _ReminderScreenState extends State<ReminderScreen> {
                       onSelected: (_) => setState(() => _selectedFilter = 0),
                       selectedColor: AppColors.sky200,
                     ),
-                    const SizedBox(width: 8),
                     ChoiceChip(
                       label: const Text('Obat'),
                       selected: _selectedFilter == 1,
                       onSelected: (_) => setState(() => _selectedFilter = 1),
                       selectedColor: AppColors.sky200,
                     ),
-                    const SizedBox(width: 8),
                     ChoiceChip(
                       label: const Text('Rawat Luka'),
                       selected: _selectedFilter == 2,
@@ -417,8 +418,11 @@ class _ReminderScreenState extends State<ReminderScreen> {
                               }).toList(),
                             ),
                             const Divider(height: 24),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              runSpacing: 8,
                               children: [
                                 TextButton.icon(
                                   style: TextButton.styleFrom(

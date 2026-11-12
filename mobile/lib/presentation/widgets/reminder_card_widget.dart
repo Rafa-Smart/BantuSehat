@@ -142,15 +142,19 @@ class ReminderCardWidget extends StatelessWidget {
           ],
           const SizedBox(height: 12),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Kelola jadwal & riwayat kepatuhan',
-                style: AppTypography.caption.copyWith(
-                  color: AppColors.navy700,
-                  fontWeight: FontWeight.w600,
+              Expanded(
+                child: Text(
+                  'Kelola jadwal & riwayat kepatuhan',
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.navy700,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               const Icon(
                 Icons.arrow_forward_rounded,
                 size: 16,

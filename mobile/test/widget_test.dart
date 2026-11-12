@@ -1,4 +1,11 @@
+import 'package:healty_mobile/domain/repositories/i_auth_repository.dart';
+import 'package:healty_mobile/domain/repositories/i_patient_consent_repository.dart';
+import 'package:healty_mobile/domain/entities/patient_consent_entity.dart';
+import 'package:healty_mobile/presentation/screens/login_screen.dart';
+import 'package:healty_mobile/presentation/screens/privacy_consent_screen.dart';
+
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healty_mobile/main.dart';
@@ -16,50 +23,197 @@ class _TestHttpOverrides extends HttpOverrides {
   }
 }
 
+class _ConsentRepository implements IPatientConsentRepository {
+  _ConsentRepository({this.accepted = true});
+  bool accepted;
+  static const version = 'test-v1';
+
+  PatientConsentEntity _status() => PatientConsentEntity(
+    accepted: accepted,
+    noticeVersion: version,
+    acceptedAt: accepted ? '2026-11-11T00:00:00Z' : null,
+    noticeTitle: 'Privasi data kesehatan',
+    noticeSections: const [
+      PrivacyNoticeSection(heading: 'Data', body: 'Data diproses dengan aman.'),
+    ],
+  );
+
+  @override
+  Future<PatientConsentEntity> getStatus() async => _status();
+
+  @override
+  Future<PatientConsentEntity> accept(String noticeVersion) async {
+    expect(noticeVersion, version);
+    accepted = true;
+    return _status();
+  }
+
+  @override
+  Future<void> withdraw() async {
+    accepted = false;
+  }
+}
+
+class _SignedInAuth implements IAuthRepository {
+  _SignedInAuth({this.signedIn = true});
+  bool signedIn;
+  @override
+  bool get isSignedIn => signedIn;
+  @override
+  Future<void> signIn(String email, String password) async {
+    signedIn = true;
+  }
+
+  @override
+  Future<void> signInWithGoogle() async {
+    signedIn = true;
+  }
+
+  @override
+  Future<bool> signUp(String email, String password) async {
+    signedIn = true;
+    return true;
+  }
+
+  @override
+  Future<void> recoverPassword(String email) async {}
+
+  @override
+  Future<void> completePasswordRecovery(
+    String callbackUrl,
+    String newPassword,
+  ) async {}
+
+  @override
+  Future<String> getAccessToken() async => 'test-token';
+  @override
+  Future<bool> restoreSession() async => false;
+  @override
+  Future<void> signOut() async {
+    signedIn = false;
+  }
+}
+
 void main() {
   setUpAll(() {
     HttpOverrides.global = _TestHttpOverrides();
   });
 
-  testWidgets('HealtyApp smoke test renders home screen and navigates tabs', (WidgetTester tester) async {
+  testWidgets('signed-out users see login; logout clears the clinical shell', (
+    tester,
+  ) async {
+    final auth = _SignedInAuth(signedIn: false);
+    await tester.pumpWidget(
+      HealtyApp(auth: auth, patientConsentRepository: _ConsentRepository()),
+    );
+    await tester.pump();
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(HomeScreen), findsNothing);
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'patient@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).at(1), 'test-password');
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+    await tester.tap(find.byTooltip('Akun'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keluar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(HomeScreen), findsNothing);
+  });
+
+  testWidgets('HealtyApp smoke test renders home screen and navigates tabs', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.resetPhysicalSize);
 
-    await tester.pumpWidget(const HealtyApp());
+    await tester.pumpWidget(
+      HealtyApp(
+        auth: _SignedInAuth(),
+        patientConsentRepository: _ConsentRepository(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     // Verify HomeScreen elements
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('MediCore AI'), findsOneWidget);
-    expect(find.text('TERVALIDASI KEMENKES RI'), findsOneWidget);
+    expect(find.text('healty'), findsOneWidget);
+    expect(find.text('Mulai percakapan'), findsOneWidget);
     expect(find.text('LabScan'), findsOneWidget);
     expect(find.text('DermaScan'), findsOneWidget);
     expect(find.text('WoundScan'), findsOneWidget);
     expect(find.text('Radar Faskes'), findsOneWidget);
 
     // Navigate to Chat AI tab (index 1) via floating dock icon
-    await tester.tap(find.byIcon(Icons.chat_bubble_outline_rounded).last);
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
     await tester.pumpAndSettle();
     expect(find.byType(ChatScreen), findsOneWidget);
-    expect(find.text('Anamnesis Klinis AI'), findsOneWidget);
+    expect(find.text('Asisten kesehatan'), findsOneWidget);
 
     // Navigate to Scanner Hub tab (index 2) via floating dock central scanner button
-    await tester.tap(find.byIcon(Icons.camera_alt_rounded).last);
+    await tester.tap(find.byKey(const ValueKey('nav-2')));
     await tester.pumpAndSettle();
     expect(find.byType(ScannerHubScreen), findsOneWidget);
-    expect(find.text('Pusat Pemindaian Klinis'), findsOneWidget);
+    expect(find.text('Pindai & pahami'), findsOneWidget);
 
     // Navigate to Radar tab (index 3) via floating dock icon
-    await tester.tap(find.byIcon(Icons.location_on_outlined).last);
+    await tester.tap(find.byKey(const ValueKey('nav-3')));
     await tester.pumpAndSettle();
     expect(find.byType(RadarScreen), findsOneWidget);
-    expect(find.text('Radar Faskes & Apotek'), findsOneWidget);
+    expect(find.text('Layanan di sekitar Anda'), findsOneWidget);
 
     // Navigate to RME SOAP tab (index 4) via floating dock icon
-    await tester.tap(find.byIcon(Icons.description_outlined).last);
+    await tester.tap(find.byKey(const ValueKey('nav-4')));
     await tester.pumpAndSettle();
     expect(find.byType(SoapRmeScreen), findsOneWidget);
-    expect(find.text('Lembar RME & SOAP'), findsOneWidget);
+    expect(find.text('Catatan kesehatan'), findsOneWidget);
+  });
+
+  testWidgets('home screen keeps narrow phone layout within bounds', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      HealtyApp(
+        auth: _SignedInAuth(),
+        patientConsentRepository: _ConsentRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('healty'), findsOneWidget);
+  });
+
+  testWidgets('clinical shell stays locked until consent is saved', (
+    tester,
+  ) async {
+    final consent = _ConsentRepository(accepted: false);
+    await tester.pumpWidget(
+      HealtyApp(auth: _SignedInAuth(), patientConsentRepository: consent),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PrivacyConsentScreen), findsOneWidget);
+    expect(find.byType(HomeScreen), findsNothing);
+    for (var index = 0; index < 3; index++) {
+      final checkbox = find.byType(CheckboxListTile).at(index);
+      await tester.ensureVisible(checkbox);
+      await tester.tap(checkbox);
+      await tester.pump();
+    }
+    await tester.tap(find.text('Saya setuju dan lanjut'));
+    await tester.pumpAndSettle();
+
+    expect(consent.accepted, isTrue);
+    expect(find.byType(PrivacyConsentScreen), findsNothing);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 }
