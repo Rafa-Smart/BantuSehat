@@ -48,12 +48,40 @@
                     android:host="auth"
                     android:path="/reset-password" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="id.healty.mobile.EMERGENCY_SOS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <!-- Home Screen Widget Provider -->
+        <receiver
+            android:name=".HealtyReminderWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/healty_reminder_widget_info" />
+        </receiver>
+
+        <!-- Quick Settings Emergency SOS Tile -->
+        <service
+            android:name=".HealtyEmergencyTileService"
+            android:label="@string/emergency_tile_label"
+            android:icon="@drawable/ic_emergency_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

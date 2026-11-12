@@ -33,7 +33,10 @@ import '../../domain/usecases/schedule_wound_care_reminder_usecase.dart';
 import '../../domain/usecases/record_adherence_usecase.dart';
 import '../../domain/usecases/sync_reminders_usecase.dart';
 import '../../domain/usecases/get_active_reminders_usecase.dart';
+import '../../domain/usecases/get_adherence_logs_usecase.dart';
+import '../../domain/repositories/i_reminder_repository.dart';
 import '../../data/repositories/reminder_repository_impl.dart';
+import '../../data/services/android_alarm_service.dart';
 
 class HealtyAppState extends ChangeNotifier {
   bool _disposed = false;
@@ -63,6 +66,9 @@ class HealtyAppState extends ChangeNotifier {
   final RecordAdherenceUseCase _recordAdherenceUseCase;
   final SyncRemindersUseCase _syncRemindersUseCase;
   final GetActiveRemindersUseCase _getActiveRemindersUseCase;
+  final GetAdherenceLogsUseCase _getAdherenceLogsUseCase;
+  final IReminderRepository _reminderRepository;
+  final AndroidAlarmService _alarmService;
 
   HealtyAppState({
     MedicalRemoteDataSource? remoteDataSource,
@@ -79,7 +85,14 @@ class HealtyAppState extends ChangeNotifier {
     RecordAdherenceUseCase? recordAdherenceUseCase,
     SyncRemindersUseCase? syncRemindersUseCase,
     GetActiveRemindersUseCase? getActiveRemindersUseCase,
-  }) : _chatUseCase =
+    GetAdherenceLogsUseCase? getAdherenceLogsUseCase,
+    IReminderRepository? reminderRepository,
+    AndroidAlarmService? alarmService,
+  }) : _reminderRepository =
+           reminderRepository ??
+           ReminderRepositoryImpl(remoteDataSource: remoteDataSource),
+       _alarmService = alarmService ?? const AndroidAlarmService(),
+       _chatUseCase =
            chatUseCase ??
            ConductClinicalChatUseCase(
              ChatRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
@@ -144,6 +157,11 @@ class HealtyAppState extends ChangeNotifier {
        _getActiveRemindersUseCase =
            getActiveRemindersUseCase ??
            GetActiveRemindersUseCase(
+             ReminderRepositoryImpl(remoteDataSource: remoteDataSource),
+           ),
+       _getAdherenceLogsUseCase =
+           getAdherenceLogsUseCase ??
+           GetAdherenceLogsUseCase(
              ReminderRepositoryImpl(remoteDataSource: remoteDataSource),
            ) {
     _initDefaultState();
@@ -725,10 +743,70 @@ class HealtyAppState extends ChangeNotifier {
   bool _isSyncingReminders = false;
   bool get isSyncingReminders => _isSyncingReminders;
 
+  List<AdherenceLogEntity> _adherenceLogs = [];
+  List<AdherenceLogEntity> get adherenceLogs => List.unmodifiable(_adherenceLogs);
+
+  void _updateNativeWidgetWithNextReminder() {
+    if (_disposed) return;
+    final active = activeReminders;
+    if (active.isEmpty) {
+      _alarmService.updateWidget(
+        title: 'Semua jadwal selesai',
+        time: '--:--',
+        dosage: 'Tetap jaga kesehatan Anda',
+        type: 'completed',
+      );
+      return;
+    }
+
+    final now = DateTime.now();
+    final currentMinutes = now.hour * 60 + now.minute;
+
+    ReminderEntity? closestReminder;
+    String? closestTimeStr;
+    int minDiff = 999999;
+
+    for (final reminder in active) {
+      for (final timeStr in reminder.scheduledTimes) {
+        final parts = timeStr.split(':');
+        if (parts.length != 2) continue;
+        final h = int.tryParse(parts[0]) ?? 0;
+        final m = int.tryParse(parts[1]) ?? 0;
+        final slotMinutes = h * 60 + m;
+
+        int diff = slotMinutes - currentMinutes;
+        if (diff < 0) {
+          diff += 24 * 60;
+        }
+
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestReminder = reminder;
+          closestTimeStr = timeStr;
+        }
+      }
+    }
+
+    if (closestReminder != null && closestTimeStr != null) {
+      _alarmService.updateWidget(
+        title: closestReminder.title,
+        time: closestTimeStr,
+        dosage: closestReminder.dosageInstructions ??
+            (closestReminder.type == ReminderType.medication
+                ? 'Sesuai anjuran resep/dokter'
+                : 'Rawat & bersihkan luka'),
+        type: closestReminder.type.name,
+      );
+    }
+  }
+
   Future<void> loadReminders() async {
     final list = await _getActiveRemindersUseCase.execute();
+    final logs = await _getAdherenceLogsUseCase.execute();
     _reminders = list;
+    _adherenceLogs = logs;
     notifyListeners();
+    _updateNativeWidgetWithNextReminder();
   }
 
   Future<ReminderEntity> addMedicationReminder({
@@ -782,12 +860,16 @@ class HealtyAppState extends ChangeNotifier {
     if (index != -1) {
       _reminders[index] = _reminders[index].copyWith(isActive: isActive);
       notifyListeners();
+      await _reminderRepository.toggleReminderActive(id, isActive);
+      _updateNativeWidgetWithNextReminder();
     }
   }
 
   Future<void> deleteReminder(String id) async {
     _reminders.removeWhere((r) => r.id == id);
     notifyListeners();
+    await _reminderRepository.deleteReminder(id);
+    _updateNativeWidgetWithNextReminder();
   }
 
   Future<void> recordAdherence({
@@ -796,12 +878,13 @@ class HealtyAppState extends ChangeNotifier {
     required String scheduledTime,
     required AdherenceAction action,
   }) async {
-    await _recordAdherenceUseCase.execute(
+    final log = await _recordAdherenceUseCase.execute(
       id: id,
       reminderId: reminderId,
       scheduledTime: scheduledTime,
       action: action,
     );
+    _adherenceLogs = [..._adherenceLogs, log];
     notifyListeners();
   }
 

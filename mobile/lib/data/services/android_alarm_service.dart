@@ -62,4 +62,25 @@ class AndroidAlarmService {
       return false;
     }
   }
+
+  Future<bool> updateWidget({
+    required String title,
+    required String time,
+    String? dosage,
+    String? type,
+  }) async {
+    try {
+      final result = await channel.invokeMethod<bool>('updateWidget', {
+        'title': title,
+        'time': time,
+        'dosage': dosage,
+        'type': type,
+      });
+      return result ?? true;
+    } on MissingPluginException {
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 }
