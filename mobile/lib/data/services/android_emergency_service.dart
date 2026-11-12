@@ -29,4 +29,27 @@ class AndroidEmergencyService {
       return false;
     }
   }
+
+  Future<String?> getSavedIceProfileJson() async {
+    try {
+      return await channel.invokeMethod<String?>('getIceProfile');
+    } on MissingPluginException {
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<bool> saveIceProfileJson(String profileJson) async {
+    try {
+      final result = await channel.invokeMethod<bool>('saveIceProfile', {
+        'profileJson': profileJson,
+      });
+      return result ?? true;
+    } on MissingPluginException {
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 }

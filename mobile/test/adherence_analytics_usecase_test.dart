@@ -116,4 +116,47 @@ void main() {
     expect(result.grade, AdherenceGrade.excellent);
     expect(result.gradeLabel, contains('Sangat Baik'));
   });
+
+  test('calculates streak across full history independent of daysRange view', () {
+    final refDate = DateTime(2026, 11, 12, 12, 0);
+    final reminders = [
+      ReminderEntity(
+        id: 'rem_1',
+        patientId: 'patient_1',
+        title: 'Metformin',
+        type: ReminderType.medication,
+        scheduledTimes: ['08:00'],
+        source: ReminderSource.manual,
+        isActive: true,
+        startDate: refDate.subtract(const Duration(days: 20)),
+        updatedAt: refDate,
+      ),
+    ];
+
+    // 14 consecutive days of logs
+    final logs = <AdherenceLogEntity>[];
+    for (var i = 13; i >= 0; i--) {
+      final date = refDate.subtract(Duration(days: i));
+      logs.add(
+        AdherenceLogEntity(
+          id: 'log_$i',
+          reminderId: 'rem_1',
+          scheduledTime: '08:00',
+          action: AdherenceAction.taken,
+          recordedAt: DateTime(date.year, date.month, date.day, 8, 0),
+        ),
+      );
+    }
+
+    // View in 7-day mode
+    final result7Days = useCase.execute(
+      reminders: reminders,
+      logs: logs,
+      daysRange: 7,
+      referenceDate: refDate,
+    );
+
+    expect(result7Days.dailyPoints.length, 7);
+    expect(result7Days.streakDays, 14);
+  });
 }

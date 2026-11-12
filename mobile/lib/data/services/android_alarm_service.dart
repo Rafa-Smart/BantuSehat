@@ -83,4 +83,15 @@ class AndroidAlarmService {
       return false;
     }
   }
+
+  Future<bool> checkOpenRemindersAction() async {
+    try {
+      final result = await channel.invokeMethod<bool>('checkOpenRemindersAction');
+      return result ?? false;
+    } on MissingPluginException {
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
 }

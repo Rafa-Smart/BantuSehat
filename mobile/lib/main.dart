@@ -28,7 +28,9 @@ import 'presentation/screens/radar_screen.dart';
 import 'presentation/screens/scanner_hub_screen.dart';
 import 'presentation/screens/soap_rme_screen.dart';
 import 'presentation/screens/emergency_sos_screen.dart';
+import 'presentation/screens/reminder_screen.dart';
 import 'data/services/android_emergency_service.dart';
+import 'data/services/android_alarm_service.dart';
 import 'presentation/state/healty_app_state.dart';
 
 void main() {
@@ -54,7 +56,10 @@ class HealtyApp extends StatefulWidget {
   State<HealtyApp> createState() => _HealtyAppState();
 }
 
-class _HealtyAppState extends State<HealtyApp> {
+class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  final _emergencyService = const AndroidEmergencyService();
+
   late HealtyAppState _appState;
   late final IAuthRepository _auth;
   late final ApiClient _apiClient;
@@ -70,6 +75,10 @@ class _HealtyAppState extends State<HealtyApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkEmergencyActionRoot();
+    });
     _auth =
         widget.auth ??
         SupabaseAuthRepository.createDefault(
@@ -178,8 +187,27 @@ class _HealtyAppState extends State<HealtyApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _appState.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _checkEmergencyActionRoot();
+    }
+  }
+
+  Future<void> _checkEmergencyActionRoot() async {
+    final isEmergency = await _emergencyService.checkEmergencyAction();
+    if (isEmergency && mounted) {
+      _navigatorKey.currentState?.push(
+        MaterialPageRoute(
+          builder: (_) => EmergencySosScreen(appState: _appState),
+        ),
+      );
+    }
   }
 
   void _handleSignedIn() {
@@ -265,6 +293,7 @@ class _HealtyAppState extends State<HealtyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       title: 'Healty - MediCore AI',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -355,6 +384,7 @@ class _MainShell extends StatefulWidget {
 
 class _MainShellState extends State<_MainShell> with WidgetsBindingObserver {
   final _emergencyService = const AndroidEmergencyService();
+  final _alarmService = const AndroidAlarmService();
 
   @override
   void initState() {
@@ -362,6 +392,7 @@ class _MainShellState extends State<_MainShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkEmergencyIntent();
+      _checkWidgetOpenIntent();
     });
   }
 
@@ -375,6 +406,18 @@ class _MainShellState extends State<_MainShell> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _checkEmergencyIntent();
+      _checkWidgetOpenIntent();
+    }
+  }
+
+  Future<void> _checkWidgetOpenIntent() async {
+    final shouldOpen = await _alarmService.checkOpenRemindersAction();
+    if (shouldOpen && mounted) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ReminderScreen(appState: widget.appState),
+        ),
+      );
     }
   }
 
