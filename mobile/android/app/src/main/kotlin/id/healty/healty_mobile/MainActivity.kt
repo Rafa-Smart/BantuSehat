@@ -84,6 +84,11 @@ class MainActivity : FlutterActivity() {
                         HealtyReminderWidgetProvider.updateWidgetData(this@MainActivity, title, time, dosage, type)
                         result.success(true)
                     }
+                    "checkOpenRemindersAction" -> {
+                        val triggered = openRemindersTriggered || (intent?.action == "id.healty.mobile.OPEN_REMINDERS")
+                        openRemindersTriggered = false
+                        result.success(triggered)
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -108,17 +113,32 @@ class MainActivity : FlutterActivity() {
                             result.success(false)
                         }
                     }
+                    "getIceProfile" -> {
+                        val prefs = getSharedPreferences("healty_ice_prefs", android.content.Context.MODE_PRIVATE)
+                        val json = prefs.getString("ice_profile_json", null)
+                        result.success(json)
+                    }
+                    "saveIceProfile" -> {
+                        val json = call.argument<String>("profileJson")
+                        val prefs = getSharedPreferences("healty_ice_prefs", android.content.Context.MODE_PRIVATE)
+                        prefs.edit().putString("ice_profile_json", json).apply()
+                        result.success(true)
+                    }
                     else -> result.notImplemented()
                 }
             }
     }
 
     private var emergencyTriggered = false
+    private var openRemindersTriggered = false
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
         if (intent?.action == "id.healty.mobile.EMERGENCY_SOS" || intent?.getBooleanExtra("action_emergency_sos", false) == true) {
             emergencyTriggered = true
+        }
+        if (intent?.action == "id.healty.mobile.OPEN_REMINDERS") {
+            openRemindersTriggered = true
         }
     }
 
@@ -127,6 +147,9 @@ class MainActivity : FlutterActivity() {
         setIntent(intent)
         if (intent.action == "id.healty.mobile.EMERGENCY_SOS" || intent.getBooleanExtra("action_emergency_sos", false)) {
             emergencyTriggered = true
+        }
+        if (intent.action == "id.healty.mobile.OPEN_REMINDERS") {
+            openRemindersTriggered = true
         }
     }
 

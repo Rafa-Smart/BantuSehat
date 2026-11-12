@@ -73,6 +73,7 @@ class HealtyReminderWidgetProvider : AppWidgetProvider() {
 
             val intent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                action = "id.healty.mobile.OPEN_REMINDERS"
             }
             val pendingIntent = PendingIntent.getActivity(
                 context,

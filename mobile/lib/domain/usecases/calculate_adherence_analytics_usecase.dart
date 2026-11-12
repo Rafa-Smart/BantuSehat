@@ -61,13 +61,19 @@ class CalculateAdherenceAnalyticsUseCase {
         ? ((totalTaken / totalScheduled) * 100.0).clamp(0.0, 100.0)
         : 0.0;
 
-    // Calculate streak: consecutive days with taken doses ending at current day
+    // Calculate streak: consecutive days with taken doses ending at current day (up to 90 days across full logs)
     var streak = 0;
-    for (var i = dailyPoints.length - 1; i >= 0; i--) {
-      final point = dailyPoints[i];
-      if (point.totalTaken > 0) {
+    for (var d = 0; d < 90; d++) {
+      final targetDay = today.subtract(Duration(days: d));
+      final hasTaken = logs.any((l) {
+        if (l.action != AdherenceAction.taken) return false;
+        final logDate = DateTime(l.recordedAt.year, l.recordedAt.month, l.recordedAt.day);
+        return logDate.isAtSameMomentAs(targetDay);
+      });
+
+      if (hasTaken) {
         streak++;
-      } else if (point.date.isBefore(today)) {
+      } else if (targetDay.isBefore(today)) {
         break;
       }
     }
