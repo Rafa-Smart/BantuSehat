@@ -1,5 +1,7 @@
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+
 import '../../data/datasources/medical_remote_datasource.dart';
 import '../../data/repositories/chat_repository_impl.dart';
 import '../../data/repositories/lab_repository_impl.dart';
@@ -8,6 +10,7 @@ import '../../data/repositories/radar_repository_impl.dart';
 import '../../data/repositories/skin_repository_impl.dart';
 import '../../data/repositories/soap_repository_impl.dart';
 import '../../data/repositories/wound_repository_impl.dart';
+import '../../data/services/location_service.dart';
 import '../../domain/entities/chat_entity.dart';
 import '../../domain/entities/lab_entity.dart';
 import '../../domain/entities/medicine_entity.dart';
@@ -23,8 +26,29 @@ import '../../domain/usecases/export_soap_record_usecase.dart';
 import '../../domain/usecases/find_nearby_facilities_usecase.dart';
 import '../../domain/usecases/generate_soap_rme_usecase.dart';
 import '../../domain/usecases/search_medicines_usecase.dart';
+import '../../domain/entities/reminder_entity.dart';
+import '../../domain/entities/adherence_log_entity.dart';
+import '../../domain/usecases/schedule_medication_reminder_usecase.dart';
+import '../../domain/usecases/schedule_wound_care_reminder_usecase.dart';
+import '../../domain/usecases/record_adherence_usecase.dart';
+import '../../domain/usecases/sync_reminders_usecase.dart';
+import '../../domain/usecases/get_active_reminders_usecase.dart';
+import '../../data/repositories/reminder_repository_impl.dart';
 
 class HealtyAppState extends ChangeNotifier {
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
   // --- Clean Architecture Use Cases (Ponytail Fat Services) ---
   final ConductClinicalChatUseCase _chatUseCase;
   final AnalyzeLabDocumentUseCase _labUseCase;
@@ -34,8 +58,14 @@ class HealtyAppState extends ChangeNotifier {
   final SearchMedicinesUseCase _medicineUseCase;
   final GenerateSoapRmeUseCase _soapUseCase;
   final ExportSoapRecordUseCase _exportSoapUseCase;
+  final ScheduleMedicationReminderUseCase _scheduleMedicationUseCase;
+  final ScheduleWoundCareReminderUseCase _scheduleWoundCareUseCase;
+  final RecordAdherenceUseCase _recordAdherenceUseCase;
+  final SyncRemindersUseCase _syncRemindersUseCase;
+  final GetActiveRemindersUseCase _getActiveRemindersUseCase;
 
   HealtyAppState({
+    MedicalRemoteDataSource? remoteDataSource,
     ConductClinicalChatUseCase? chatUseCase,
     AnalyzeLabDocumentUseCase? labUseCase,
     AnalyzeSkinLesionUseCase? skinUseCase,
@@ -44,22 +74,78 @@ class HealtyAppState extends ChangeNotifier {
     SearchMedicinesUseCase? medicineUseCase,
     GenerateSoapRmeUseCase? soapUseCase,
     ExportSoapRecordUseCase? exportSoapUseCase,
-  })  : _chatUseCase = chatUseCase ??
-            ConductClinicalChatUseCase(ChatRepositoryImpl(MedicalRemoteDataSource())),
-        _labUseCase = labUseCase ??
-            AnalyzeLabDocumentUseCase(LabRepositoryImpl(MedicalRemoteDataSource())),
-        _skinUseCase = skinUseCase ??
-            AnalyzeSkinLesionUseCase(SkinRepositoryImpl(MedicalRemoteDataSource())),
-        _woundUseCase = woundUseCase ??
-            AnalyzeWoundUseCase(WoundRepositoryImpl(MedicalRemoteDataSource())),
-        _radarUseCase = radarUseCase ??
-            FindNearbyFacilitiesUseCase(RadarRepositoryImpl(MedicalRemoteDataSource())),
-        _medicineUseCase = medicineUseCase ??
-            SearchMedicinesUseCase(MedicineRepositoryImpl(MedicalRemoteDataSource())),
-        _soapUseCase = soapUseCase ??
-            GenerateSoapRmeUseCase(SoapRepositoryImpl(MedicalRemoteDataSource())),
-        _exportSoapUseCase = exportSoapUseCase ??
-            ExportSoapRecordUseCase(SoapRepositoryImpl(MedicalRemoteDataSource())) {
+    ScheduleMedicationReminderUseCase? scheduleMedicationUseCase,
+    ScheduleWoundCareReminderUseCase? scheduleWoundCareUseCase,
+    RecordAdherenceUseCase? recordAdherenceUseCase,
+    SyncRemindersUseCase? syncRemindersUseCase,
+    GetActiveRemindersUseCase? getActiveRemindersUseCase,
+  }) : _chatUseCase =
+           chatUseCase ??
+           ConductClinicalChatUseCase(
+             ChatRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
+           ),
+       _labUseCase =
+           labUseCase ??
+           AnalyzeLabDocumentUseCase(
+             LabRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
+           ),
+       _skinUseCase =
+           skinUseCase ??
+           AnalyzeSkinLesionUseCase(
+             SkinRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
+           ),
+       _woundUseCase =
+           woundUseCase ??
+           AnalyzeWoundUseCase(
+             WoundRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
+           ),
+       _radarUseCase =
+           radarUseCase ??
+           FindNearbyFacilitiesUseCase(
+             RadarRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
+           ),
+       _medicineUseCase =
+           medicineUseCase ??
+           SearchMedicinesUseCase(
+             MedicineRepositoryImpl(
+               remoteDataSource ?? MedicalRemoteDataSource(),
+             ),
+           ),
+       _soapUseCase =
+           soapUseCase ??
+           GenerateSoapRmeUseCase(
+             SoapRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
+           ),
+       _exportSoapUseCase =
+           exportSoapUseCase ??
+           ExportSoapRecordUseCase(
+             SoapRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
+           ),
+       _scheduleMedicationUseCase =
+           scheduleMedicationUseCase ??
+           ScheduleMedicationReminderUseCase(
+             ReminderRepositoryImpl(remoteDataSource: remoteDataSource),
+           ),
+       _scheduleWoundCareUseCase =
+           scheduleWoundCareUseCase ??
+           ScheduleWoundCareReminderUseCase(
+             ReminderRepositoryImpl(remoteDataSource: remoteDataSource),
+           ),
+       _recordAdherenceUseCase =
+           recordAdherenceUseCase ??
+           RecordAdherenceUseCase(
+             ReminderRepositoryImpl(remoteDataSource: remoteDataSource),
+           ),
+       _syncRemindersUseCase =
+           syncRemindersUseCase ??
+           SyncRemindersUseCase(
+             ReminderRepositoryImpl(remoteDataSource: remoteDataSource),
+           ),
+       _getActiveRemindersUseCase =
+           getActiveRemindersUseCase ??
+           GetActiveRemindersUseCase(
+             ReminderRepositoryImpl(remoteDataSource: remoteDataSource),
+           ) {
     _initDefaultState();
   }
 
@@ -79,20 +165,28 @@ class HealtyAppState extends ChangeNotifier {
   List<ChatMessageEntity> get chatMessages => List.unmodifiable(_chatMessages);
   bool _isChatLoading = false;
   bool get isChatLoading => _isChatLoading;
+  bool _isLoadingChatHistory = false;
+  bool get isLoadingChatHistory => _isLoadingChatHistory;
+  String? _chatHistoryErrorMessage;
+  String? get chatHistoryErrorMessage => _chatHistoryErrorMessage;
   String? _consultationId;
   String? get consultationId => _consultationId;
+  bool _chatSessionIsEmergency = false;
+  bool get chatSessionIsEmergency => _chatSessionIsEmergency;
+  String? _chatEmergencyInstruction;
+  String? get chatEmergencyInstruction => _chatEmergencyInstruction;
 
-  int _painScale = 0;
-  int get painScale => _painScale;
-  void setPainScale(int val) {
-    _painScale = val.clamp(0, 10);
+  int? _painScale;
+  int? get painScale => _painScale;
+  void setPainScale(int? val) {
+    _painScale = val?.clamp(0, 10);
     notifyListeners();
   }
 
-  int _durationDays = 1;
-  int get durationDays => _durationDays;
+  int? _durationDays;
+  int? get durationDays => _durationDays;
   void setDurationDays(int days) {
-    _durationDays = days < 1 ? 1 : days;
+    _durationDays = days == -1 ? null : days.clamp(0, 365);
     notifyListeners();
   }
 
@@ -101,32 +195,48 @@ class HealtyAppState extends ChangeNotifier {
       ChatMessageEntity(
         id: 'welcome-001',
         sender: 'ai',
-        text:
-            'Halo! Saya MediCore AI Healty, asisten anamnesis klinis multi-spesialisasi tervalidasi Kemenkes RI (KMK 1186 & PNPK). Ada keluhan kesehatan yang sedang Anda rasakan saat ini?',
+        text: 'Halo, saya asisten AI Healty. Apa yang Anda rasakan hari ini? Ceritakan keluhan dan sejak kapan keluhan mulai muncul.',
         timestamp: DateTime.now(),
-        urgency: TriageUrgencyLevel.green,
-        citations: const [
-          ClinicalCitationEntity(
-            sourceTitle: 'KMK No. HK.01.07/MENKES/1186/2022',
-            sourceChapter: 'Panduan Praktik Klinis Dokter di Fasilitas Kesehatan Tingkat Pertama',
-            pageNumber: 1,
-            sourceUrl: 'https://jdih.kemkes.go.id',
-          )
-        ],
+        urgency: TriageUrgencyLevel.unknown,
+        citations: const [],
       ),
     );
   }
 
+  Future<void> restoreLatestChatHistory() async {
+    if (_isLoadingChatHistory || _isChatLoading) return;
+    _isLoadingChatHistory = true;
+    _chatHistoryErrorMessage = null;
+    notifyListeners();
+    try {
+      final history = await _chatUseCase.loadLatestHistory();
+      if (history != null && history.messages.isNotEmpty) {
+        _invalidateSoapPreview();
+        _consultationId = history.consultationId;
+        _chatSessionIsEmergency = history.isEmergency;
+        _chatEmergencyInstruction = history.emergencyInstruction;
+        _chatMessages
+          ..clear()
+          ..addAll(history.messages);
+      }
+    } catch (_) {
+      _chatHistoryErrorMessage = 'Riwayat percakapan belum dapat dimuat. Pesan lama belum dipulihkan; coba lagi saat koneksi tersedia.';
+    } finally {
+      _isLoadingChatHistory = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> sendChatMessage(String message) async {
     final trimmed = message.trim();
-    if (trimmed.isEmpty) return;
+    if (trimmed.isEmpty || _isChatLoading || _isLoadingChatHistory) return;
 
     final userMsg = ChatMessageEntity(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       sender: 'user',
       text: trimmed,
       timestamp: DateTime.now(),
-      urgency: TriageUrgencyLevel.green,
+      urgency: TriageUrgencyLevel.unknown,
     );
     _chatMessages.add(userMsg);
     _isChatLoading = true;
@@ -139,17 +249,21 @@ class HealtyAppState extends ChangeNotifier {
         painScale: _painScale,
         durationDays: _durationDays,
       );
-      _consultationId = aiMsg.id;
+      _consultationId = aiMsg.consultationId;
+      _invalidateSoapPreview();
       _chatMessages.add(aiMsg);
+      if (aiMsg.isEmergency) {
+        _chatSessionIsEmergency = true;
+        _chatEmergencyInstruction = aiMsg.emergencyInstruction;
+      }
     } catch (e) {
       _chatMessages.add(
         ChatMessageEntity(
           id: DateTime.now().millisecondsSinceEpoch.toString(),
           sender: 'ai',
-          text:
-              '⚠️ Maaf, terjadi gangguan saat menganalisis keluhan Anda. Pastikan koneksi internet stabil. Pesan: ${e.toString()}',
+          text: 'Maaf, analisis keluhan belum selesai. Periksa koneksi internet lalu coba kirim kembali. Pesan Anda tetap ada di percakapan ini.',
           timestamp: DateTime.now(),
-          urgency: TriageUrgencyLevel.yellow,
+          urgency: TriageUrgencyLevel.unknown,
         ),
       );
     } finally {
@@ -177,26 +291,43 @@ class HealtyAppState extends ChangeNotifier {
   bool get isScanningLab => _isScanningLab;
   String? _labErrorMessage;
   String? get labErrorMessage => _labErrorMessage;
+  int _labAnalysisRequestId = 0;
 
   void setSelectedLabFile(File file) {
+    _labAnalysisRequestId++;
     _selectedLabFile = file;
+    _labResult = null;
     _labErrorMessage = null;
+    _isScanningLab = false;
     notifyListeners();
   }
 
-  Future<void> analyzeLabReport() async {
+  Future<void> analyzeLabReport({required String gender}) async {
     if (_selectedLabFile == null) return;
+    final requestId = ++_labAnalysisRequestId;
+    final file = _selectedLabFile!;
+    final consultationId = _consultationId;
     _isScanningLab = true;
+    _labResult = null;
     _labErrorMessage = null;
     notifyListeners();
 
     try {
-      _labResult = await _labUseCase.execute(file: _selectedLabFile!);
+      final result = await _labUseCase.execute(
+        file: file,
+        gender: gender,
+        consultationId: consultationId,
+      );
+      if (requestId != _labAnalysisRequestId) return;
+      _labResult = result;
     } catch (e) {
+      if (requestId != _labAnalysisRequestId) return;
       _labErrorMessage = e.toString();
     } finally {
-      _isScanningLab = false;
-      notifyListeners();
+      if (requestId == _labAnalysisRequestId) {
+        _isScanningLab = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -209,29 +340,44 @@ class HealtyAppState extends ChangeNotifier {
   bool get isScanningSkin => _isScanningSkin;
   String? _skinErrorMessage;
   String? get skinErrorMessage => _skinErrorMessage;
+  int _skinAnalysisRequestId = 0;
 
   void setSelectedSkinFile(File file) {
+    _skinAnalysisRequestId++;
     _selectedSkinFile = file;
+    _skinResult = null;
     _skinErrorMessage = null;
+    _isScanningSkin = false;
     notifyListeners();
   }
 
-  Future<void> analyzeSkinLesion({String? notes}) async {
+  Future<void> analyzeSkinLesion({String? notes, bool? evolvingSigns}) async {
     if (_selectedSkinFile == null) return;
+    final requestId = ++_skinAnalysisRequestId;
+    final file = _selectedSkinFile!;
+    final consultationId = _consultationId;
     _isScanningSkin = true;
+    _skinResult = null;
     _skinErrorMessage = null;
     notifyListeners();
 
     try {
-      _skinResult = await _skinUseCase.execute(
-        file: _selectedSkinFile!,
+      final result = await _skinUseCase.execute(
+        file: file,
         patientNotes: notes,
+        evolvingSigns: evolvingSigns,
+        consultationId: consultationId,
       );
+      if (requestId != _skinAnalysisRequestId) return;
+      _skinResult = result;
     } catch (e) {
+      if (requestId != _skinAnalysisRequestId) return;
       _skinErrorMessage = e.toString();
     } finally {
-      _isScanningSkin = false;
-      notifyListeners();
+      if (requestId == _skinAnalysisRequestId) {
+        _isScanningSkin = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -244,29 +390,43 @@ class HealtyAppState extends ChangeNotifier {
   bool get isScanningWound => _isScanningWound;
   String? _woundErrorMessage;
   String? get woundErrorMessage => _woundErrorMessage;
+  int _woundAnalysisRequestId = 0;
 
   void setSelectedWoundFile(File file) {
+    _woundAnalysisRequestId++;
     _selectedWoundFile = file;
+    _woundResult = null;
     _woundErrorMessage = null;
+    _isScanningWound = false;
     notifyListeners();
   }
 
   Future<void> analyzeWound({String? notes}) async {
     if (_selectedWoundFile == null) return;
+    final requestId = ++_woundAnalysisRequestId;
+    final file = _selectedWoundFile!;
+    final consultationId = _consultationId;
     _isScanningWound = true;
+    _woundResult = null;
     _woundErrorMessage = null;
     notifyListeners();
 
     try {
-      _woundResult = await _woundUseCase.execute(
-        file: _selectedWoundFile!,
+      final result = await _woundUseCase.execute(
+        file: file,
         patientNotes: notes,
+        consultationId: consultationId,
       );
+      if (requestId != _woundAnalysisRequestId) return;
+      _woundResult = result;
     } catch (e) {
+      if (requestId != _woundAnalysisRequestId) return;
       _woundErrorMessage = e.toString();
     } finally {
-      _isScanningWound = false;
-      notifyListeners();
+      if (requestId == _woundAnalysisRequestId) {
+        _isScanningWound = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -277,14 +437,19 @@ class HealtyAppState extends ChangeNotifier {
   bool get isLoadingRadar => _isLoadingRadar;
   String? _radarErrorMessage;
   String? get radarErrorMessage => _radarErrorMessage;
+  int _radarRequestId = 0;
 
   // Medicine Catalog Search (FTS & Hybrid)
   String _medicineSearchQuery = '';
   String get medicineSearchQuery => _medicineSearchQuery;
   List<MedicineEntity> _searchedMedicines = [];
-  List<MedicineEntity> get searchedMedicines => List.unmodifiable(_searchedMedicines);
+  List<MedicineEntity> get searchedMedicines =>
+      List.unmodifiable(_searchedMedicines);
   bool _isSearchingMedicines = false;
   bool get isSearchingMedicines => _isSearchingMedicines;
+  String? _medicineSearchErrorMessage;
+  String? get medicineSearchErrorMessage => _medicineSearchErrorMessage;
+  int _medicineSearchRequestId = 0;
   MedicineEntity? _selectedMedicineGuard;
   MedicineEntity? get selectedMedicineGuard => _selectedMedicineGuard;
 
@@ -293,40 +458,158 @@ class HealtyAppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  final LocationService _locationService = LocationService();
+  UserLocation _userLocation = UserLocation.fallback;
+  UserLocation get userLocation => _userLocation;
+
   Future<void> loadRadarNearby({
-    double lat = -6.2088,
-    double lng = 106.8456,
+    double? lat,
+    double? lng,
+    String? locationLabel,
+    bool isApproximate = false,
+    bool forceCurrentLocation = false,
     double radiusKm = 5.0,
     String? facilityType,
   }) async {
+    final requestId = ++_radarRequestId;
     _isLoadingRadar = true;
     _radarErrorMessage = null;
     notifyListeners();
 
     try {
-      _radarResult = await _radarUseCase.execute(
+      await _performRadarLoad(
+        requestId,
         latitude: lat,
         longitude: lng,
+        locationLabel: locationLabel,
+        isApproximate: isApproximate,
+        forceCurrentLocation: forceCurrentLocation,
         radiusKm: radiusKm,
         facilityType: facilityType,
       );
     } catch (e) {
-      _radarErrorMessage = e.toString();
+      if (requestId == _radarRequestId) {
+        _radarResult = null;
+        _radarErrorMessage = e.toString();
+      }
     } finally {
-      _isLoadingRadar = false;
-      notifyListeners();
+      if (requestId == _radarRequestId) {
+        _isLoadingRadar = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> _performRadarLoad(
+    int requestId, {
+    double? latitude,
+    double? longitude,
+    String? locationLabel,
+    bool isApproximate = false,
+    bool forceCurrentLocation = false,
+    double radiusKm = 5.0,
+    String? facilityType,
+  }) async {
+    if ((latitude == null) != (longitude == null)) {
+      throw const FormatException(
+        'Koordinat lokasi harus dikirim berpasangan.',
+      );
+    }
+    if (latitude != null && longitude != null) {
+      _userLocation = UserLocation(
+        latitude,
+        longitude,
+        label: locationLabel,
+        isApproximate: isApproximate,
+      );
+    } else if (_userLocation.isFallback || forceCurrentLocation) {
+      final currentLocation = await _locationService.getCurrent();
+      if (requestId != _radarRequestId) return;
+      _userLocation = currentLocation;
+    }
+    if (requestId != _radarRequestId) return;
+    if (_userLocation.isFallback) {
+      _radarResult = null;
+      _radarErrorMessage =
+          'Lokasi belum tersedia. Aktifkan GPS atau cari lokasi secara manual.';
+      return;
+    }
+    final result = await _radarUseCase.execute(
+      latitude: _userLocation.latitude,
+      longitude: _userLocation.longitude,
+      radiusKm: radiusKm,
+      facilityType: _normalizeFacilityType(facilityType),
+    );
+    if (requestId != _radarRequestId) return;
+    _radarResult = result;
+  }
+
+  Future<void> searchRadarLocation(String query, {String? facilityType}) async {
+    final requestId = ++_radarRequestId;
+    _isLoadingRadar = true;
+    _radarErrorMessage = null;
+    notifyListeners();
+    try {
+      final place = await _radarUseCase.geocodeAddress(query);
+      if (requestId != _radarRequestId) return;
+      final approximate = place.displayName.toLowerCase().contains('perkiraan');
+      await _performRadarLoad(
+        requestId,
+        latitude: place.latitude,
+        longitude: place.longitude,
+        locationLabel: place.displayName,
+        isApproximate: approximate,
+        facilityType: facilityType,
+      );
+    } catch (error) {
+      if (requestId == _radarRequestId) {
+        _radarErrorMessage = error.toString();
+        _radarResult = null;
+      }
+    } finally {
+      if (requestId == _radarRequestId) {
+        _isLoadingRadar = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  String? _normalizeFacilityType(String? value) {
+    final normalized = value?.trim().toLowerCase();
+    switch (normalized) {
+      case null:
+      case '':
+      case 'semua':
+        return null;
+      case 'rumah sakit':
+      case 'hospital':
+        return 'hospital';
+      case 'puskesmas':
+        return 'puskesmas';
+      case 'klinik':
+      case 'clinic':
+        return 'clinic';
+      case 'apotek':
+      case 'pharmacy':
+        return 'pharmacy';
+      default:
+        return value;
     }
   }
 
   Future<void> searchMedicines(String query, {String? drugClass}) async {
     _medicineSearchQuery = query;
+    final requestId = ++_medicineSearchRequestId;
     if (query.trim().isEmpty) {
       _searchedMedicines = [];
+      _medicineSearchErrorMessage = null;
+      _isSearchingMedicines = false;
       notifyListeners();
       return;
     }
 
     _isSearchingMedicines = true;
+    _medicineSearchErrorMessage = null;
     notifyListeners();
 
     try {
@@ -335,12 +618,17 @@ class HealtyAppState extends ChangeNotifier {
         limit: 20,
         drugClass: drugClass,
       );
+      if (requestId != _medicineSearchRequestId) return;
       _searchedMedicines = res.items;
     } catch (e) {
+      if (requestId != _medicineSearchRequestId) return;
       _searchedMedicines = [];
+      _medicineSearchErrorMessage = e.toString();
     } finally {
-      _isSearchingMedicines = false;
-      notifyListeners();
+      if (requestId == _medicineSearchRequestId) {
+        _isSearchingMedicines = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -353,35 +641,179 @@ class HealtyAppState extends ChangeNotifier {
   String? get soapErrorMessage => _soapErrorMessage;
   String? _exportedHtml;
   String? get exportedHtml => _exportedHtml;
+  bool _isExportingSoap = false;
+  bool get isExportingSoap => _isExportingSoap;
+  int _soapPreviewRequestId = 0;
+  int _soapExportRequestId = 0;
+
+  void _invalidateSoapPreview() {
+    _soapPreviewRequestId++;
+    _soapExportRequestId++;
+    _soapRecord = null;
+    _isLoadingSoap = false;
+    _soapErrorMessage = null;
+    _exportedHtml = null;
+    _isExportingSoap = false;
+  }
 
   Future<void> loadSoapPreview() async {
+    final requestId = ++_soapPreviewRequestId;
+    _soapExportRequestId++;
     _isLoadingSoap = true;
     _soapErrorMessage = null;
+    _soapRecord = null;
+    _exportedHtml = null;
+    _isExportingSoap = false;
     notifyListeners();
 
     try {
-      _soapRecord = await _soapUseCase.execute(
-        userId: 'guest-patient-01',
-        consultationId: _consultationId,
-        latitude: -6.2088,
-        longitude: 106.8456,
+      final consultationId = _consultationId;
+      final location = _userLocation;
+      final record = await _soapUseCase.execute(
+        consultationId: consultationId,
+        latitude: location.isFallback ? null : location.latitude,
+        longitude: location.isFallback ? null : location.longitude,
       );
+      if (requestId == _soapPreviewRequestId) _soapRecord = record;
     } catch (e) {
-      _soapErrorMessage = e.toString();
+      if (requestId == _soapPreviewRequestId) {
+        _soapErrorMessage = e.toString();
+      }
     } finally {
-      _isLoadingSoap = false;
-      notifyListeners();
+      if (requestId == _soapPreviewRequestId) {
+        _isLoadingSoap = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<void> exportSoapRecord() async {
-    if (_soapRecord == null) return;
+    final record = _soapRecord;
+    if (record == null || _isExportingSoap) return;
+    final requestId = ++_soapExportRequestId;
+    _isExportingSoap = true;
+    _exportedHtml = null;
+    notifyListeners();
     try {
-      final res = await _exportSoapUseCase.execute(recordId: _soapRecord!.recordId);
-      _exportedHtml = res['rendered_content'];
+      final res = await _exportSoapUseCase.execute(recordId: record.recordId);
+      final content = res['content'];
+      if (requestId == _soapExportRequestId &&
+          _soapRecord?.recordId == record.recordId) {
+        if (content is! String || content.trim().isEmpty) {
+          throw const FormatException(
+            'Dokumen hasil ekspor kosong atau tidak valid.',
+          );
+        }
+        _exportedHtml = content;
+      }
+    } catch (_) {
+      // Export errors are surfaced by the export action. Keep a valid preview
+      // visible instead of replacing it with the preview-load error state.
+    } finally {
+      if (requestId == _soapExportRequestId) {
+        _isExportingSoap = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  // --- Feature 7: Android Native Reminders & Adherence Sync ---
+  List<ReminderEntity> _reminders = [];
+  List<ReminderEntity> get reminders => List.unmodifiable(_reminders);
+  List<ReminderEntity> get activeReminders =>
+      _reminders.where((r) => r.isActive).toList();
+  bool _isSyncingReminders = false;
+  bool get isSyncingReminders => _isSyncingReminders;
+
+  Future<void> loadReminders() async {
+    final list = await _getActiveRemindersUseCase.execute();
+    _reminders = list;
+    notifyListeners();
+  }
+
+  Future<ReminderEntity> addMedicationReminder({
+    required String id,
+    required String medicineName,
+    String? dosageInstructions,
+    required List<String> scheduledTimes,
+    DateTime? startDate,
+    DateTime? endDate,
+    ReminderSource source = ReminderSource.manual,
+  }) async {
+    final reminder = await _scheduleMedicationUseCase.execute(
+      id: id,
+      patientId: 'patient_local',
+      medicineName: medicineName,
+      dosageInstructions: dosageInstructions,
+      scheduledTimes: scheduledTimes,
+      startDate: startDate,
+      endDate: endDate,
+      source: source,
+    );
+    await loadReminders();
+    return reminder;
+  }
+
+  Future<ReminderEntity> addWoundCareReminder({
+    required String id,
+    required String woundTitle,
+    String? instructions,
+    required List<String> scheduledTimes,
+    DateTime? startDate,
+    DateTime? endDate,
+    ReminderSource source = ReminderSource.woundScan,
+  }) async {
+    final reminder = await _scheduleWoundCareUseCase.execute(
+      id: id,
+      patientId: 'patient_local',
+      woundTitle: woundTitle,
+      instructions: instructions,
+      scheduledTimes: scheduledTimes,
+      startDate: startDate,
+      endDate: endDate,
+      source: source,
+    );
+    await loadReminders();
+    return reminder;
+  }
+
+  Future<void> toggleReminderActive(String id, bool isActive) async {
+    final index = _reminders.indexWhere((r) => r.id == id);
+    if (index != -1) {
+      _reminders[index] = _reminders[index].copyWith(isActive: isActive);
       notifyListeners();
-    } catch (e) {
-      _soapErrorMessage = 'Gagal mengekspor RME: $e';
+    }
+  }
+
+  Future<void> deleteReminder(String id) async {
+    _reminders.removeWhere((r) => r.id == id);
+    notifyListeners();
+  }
+
+  Future<void> recordAdherence({
+    required String id,
+    required String reminderId,
+    required String scheduledTime,
+    required AdherenceAction action,
+  }) async {
+    await _recordAdherenceUseCase.execute(
+      id: id,
+      reminderId: reminderId,
+      scheduledTime: scheduledTime,
+      action: action,
+    );
+    notifyListeners();
+  }
+
+  Future<int> syncReminders() async {
+    _isSyncingReminders = true;
+    notifyListeners();
+    try {
+      final count = await _syncRemindersUseCase.execute();
+      await loadReminders();
+      return count;
+    } finally {
+      _isSyncingReminders = false;
       notifyListeners();
     }
   }

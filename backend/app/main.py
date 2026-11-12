@@ -9,6 +9,11 @@ from app.presentation.api.v1.routers.skin_router import router as skin_router
 from app.presentation.api.v1.routers.wound_router import router as wound_router
 from app.presentation.api.v1.routers.radar_router import router as radar_router
 from app.presentation.api.v1.routers.soap_router import router as soap_router
+from app.presentation.api.v1.routers.patient_account_router import router as patient_account_router
+from app.presentation.api.v1.routers.privacy_router import router as privacy_router
+from app.presentation.api.v1.routers.reminder_router import router as reminder_router
+from app.presentation.api.v1.upload_validation import MAX_MEDICAL_REQUEST_BODY_BYTES
+from app.presentation.request_body_limit import RequestBodyLimitMiddleware
 
 settings = get_settings()
 
@@ -18,6 +23,17 @@ app = FastAPI(
     description="Backend API Terpadu MediCore AI — 100% Clean Architecture & Ponytail (FastAPI, pgvector, BPOM & Kemenkes RAG)",
     docs_url="/docs",
     redoc_url="/redoc"
+)
+
+# Bound medical multipart requests before FastAPI parses/spools UploadFile bodies.
+app.add_middleware(
+    RequestBodyLimitMiddleware,
+    max_body_bytes=MAX_MEDICAL_REQUEST_BODY_BYTES,
+    paths={
+        "/api/v1/lab/upload-doc",
+        "/api/v1/skin/analyze",
+        "/api/v1/wound/analyze",
+    },
 )
 
 # CORS Middleware
@@ -39,6 +55,9 @@ app.include_router(skin_router, prefix="/api/v1")
 app.include_router(wound_router, prefix="/api/v1")
 app.include_router(radar_router, prefix="/api/v1")
 app.include_router(soap_router, prefix="/api/v1")
+app.include_router(patient_account_router, prefix="/api/v1")
+app.include_router(privacy_router, prefix="/api/v1")
+app.include_router(reminder_router, prefix="/api/v1")
 
 
 
