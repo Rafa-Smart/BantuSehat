@@ -114,10 +114,11 @@ class _ReminderSuggestionDialogState extends State<ReminderSuggestionDialog> {
               ),
             ],
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               Row(
                 children: [
                   Container(
@@ -260,11 +261,14 @@ class _ReminderSuggestionDialogState extends State<ReminderSuggestionDialog> {
                                 color: Colors.white,
                               ),
                             )
-                          : Text(
-                              '✓ Pasang Alarm Android',
-                              style: AppTypography.button.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
+                          : FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                '✓ Pasang Alarm Android',
+                                style: AppTypography.button.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                     ),
@@ -275,6 +279,7 @@ class _ReminderSuggestionDialogState extends State<ReminderSuggestionDialog> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }
