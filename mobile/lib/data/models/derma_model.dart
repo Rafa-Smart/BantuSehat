@@ -1,37 +1,57 @@
+import '../../domain/entities/clinical_citation_entity.dart';
+import '../mappers/clinical_citation_mapper.dart';
+
 class ABCDEModel {
   final bool asymmetryDetected;
-  final double asymmetryScore;
   final bool borderIrregular;
-  final double borderIrregularityIndex;
   final int colorVariationCount;
   final List<String> detectedColors;
-  final double estimatedDiameterMm;
-  final bool evolvingSigns;
+  final double? estimatedDiameterMm;
+  final bool? evolvingSigns;
   final String clinicalNotes;
 
   ABCDEModel({
     required this.asymmetryDetected,
-    required this.asymmetryScore,
     required this.borderIrregular,
-    required this.borderIrregularityIndex,
     required this.colorVariationCount,
     required this.detectedColors,
-    required this.estimatedDiameterMm,
-    required this.evolvingSigns,
+    this.estimatedDiameterMm,
+    this.evolvingSigns,
     required this.clinicalNotes,
   });
 
   factory ABCDEModel.fromJson(Map<String, dynamic> json) {
+    final asymmetryDetected = json['asymmetry_detected'];
+    final borderIrregular = json['border_irregular'];
+    final variationCount = json['color_variation_count'];
+    final colors = json['detected_colors'];
+    final diameter = json['estimated_diameter_mm'];
+    final evolving = json['evolving_signs'];
+    final notes = json['clinical_notes'];
+    if (asymmetryDetected is! bool ||
+        borderIrregular is! bool ||
+        variationCount is! int ||
+        variationCount < 0 ||
+        colors is! List ||
+        colors.any((color) => color is! String) ||
+        (diameter != null &&
+            (diameter is! num ||
+                !diameter.toDouble().isFinite ||
+                diameter < 0)) ||
+        (evolving != null && evolving is! bool) ||
+        notes is! String) {
+      throw const FormatException(
+        'Penilaian ABCDE tidak lengkap atau tidak valid.',
+      );
+    }
     return ABCDEModel(
-      asymmetryDetected: json['asymmetry_detected'] ?? false,
-      asymmetryScore: (json['asymmetry_score'] as num?)?.toDouble() ?? 0.0,
-      borderIrregular: json['border_irregular'] ?? false,
-      borderIrregularityIndex: (json['border_irregularity_index'] as num?)?.toDouble() ?? 0.0,
-      colorVariationCount: json['color_variation_count'] ?? 1,
-      detectedColors: List<String>.from(json['detected_colors'] ?? []),
-      estimatedDiameterMm: (json['estimated_diameter_mm'] as num?)?.toDouble() ?? 0.0,
-      evolvingSigns: json['evolving_signs'] ?? false,
-      clinicalNotes: json['clinical_notes'] ?? '',
+      asymmetryDetected: asymmetryDetected,
+      borderIrregular: borderIrregular,
+      colorVariationCount: variationCount,
+      detectedColors: List<String>.from(colors),
+      estimatedDiameterMm: (diameter as num?)?.toDouble(),
+      evolvingSigns: evolving as bool?,
+      clinicalNotes: notes,
     );
   }
 }
@@ -42,10 +62,10 @@ class SkinScanResultModel {
   final double confidence;
   final String riskLevel;
   final ABCDEModel abcde;
-  final String gradcamBase64;
+  final String focusOverlayBase64;
   final String kemenkesTriageGuideline;
   final String medicalDisclaimer;
-  final List<String> citations;
+  final List<ClinicalCitationEntity> citations;
 
   SkinScanResultModel({
     required this.recordId,
@@ -53,24 +73,61 @@ class SkinScanResultModel {
     required this.confidence,
     required this.riskLevel,
     required this.abcde,
-    required this.gradcamBase64,
+    required this.focusOverlayBase64,
     required this.kemenkesTriageGuideline,
     required this.medicalDisclaimer,
     this.citations = const [],
   });
 
   factory SkinScanResultModel.fromJson(Map<String, dynamic> json) {
-    final rawCitations = json['citations'] as List<dynamic>? ?? [];
+    final recordId = json['record_id'];
+    final predictedClass = json['predicted_class'];
+    final confidence = json['confidence'];
+    final riskLevel = json['risk_level'];
+    final rawAbcde = json['abcde'];
+    final guideline = json['kemenkes_triage_guideline'];
+    final disclaimer = json['medical_disclaimer'];
+    final rawFocusOverlay = json['focus_overlay_base64'];
+    final legacyGradcamAlias = json['gradcam_base64'];
+    final visualizationType = json['visualization_type'];
+    final rawCitations = json['citations'];
+    if (recordId is! String ||
+        recordId.trim().isEmpty ||
+        predictedClass is! String ||
+        predictedClass.trim().isEmpty ||
+        confidence is! num ||
+        !confidence.toDouble().isFinite ||
+        confidence < 0 ||
+        confidence > 1 ||
+        riskLevel is! String ||
+        !{'unknown', 'low', 'moderate', 'high', 'urgent'}.contains(riskLevel) ||
+        rawAbcde is! Map<String, dynamic> ||
+        guideline is! String ||
+        guideline.trim().isEmpty ||
+        disclaimer is! String ||
+        disclaimer.trim().isEmpty ||
+        (rawFocusOverlay != null && rawFocusOverlay is! String) ||
+        (legacyGradcamAlias != null && legacyGradcamAlias is! String) ||
+        (rawCitations != null && rawCitations is! List) ||
+        (visualizationType != null &&
+            visualizationType != 'approximate_focus_box')) {
+      throw const FormatException(
+        'Respons DermaScan tidak lengkap atau tidak valid.',
+      );
+    }
     return SkinScanResultModel(
-      recordId: json['record_id'] ?? '',
-      predictedClass: json['predicted_class'] ?? 'Nevus Pigmentosus',
-      confidence: (json['confidence'] as num?)?.toDouble() ?? 0.90,
-      riskLevel: json['risk_level'] ?? 'low',
-      abcde: ABCDEModel.fromJson(json['abcde'] ?? {}),
-      gradcamBase64: json['gradcam_base64'] ?? '',
-      kemenkesTriageGuideline: json['kemenkes_triage_guideline'] ?? '',
-      medicalDisclaimer: json['medical_disclaimer'] ?? '',
-      citations: rawCitations.map((c) => c is Map ? (c['title'] ?? '') as String : c.toString()).toList(),
+      recordId: recordId,
+      predictedClass: predictedClass,
+      confidence: confidence.toDouble(),
+      riskLevel: riskLevel,
+      abcde: ABCDEModel.fromJson(rawAbcde),
+      focusOverlayBase64:
+          (rawFocusOverlay ?? legacyGradcamAlias) as String? ?? '',
+      kemenkesTriageGuideline: guideline,
+      medicalDisclaimer: disclaimer,
+      citations: (rawCitations as List<dynamic>? ?? [])
+          .map(mapClinicalCitation)
+          .toList(growable: false),
     );
   }
 }

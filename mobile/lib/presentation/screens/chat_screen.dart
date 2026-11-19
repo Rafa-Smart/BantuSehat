@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/network/phone_uri.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
@@ -13,7 +14,10 @@ import '../../domain/entities/chat_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../widgets/clinical_markdown_text.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
+import '../widgets/tab_state_builder.dart';
 import '../state/healty_app_state.dart';
+
+enum _ChatHeaderAction { newConsultation, clinicalParameters }
 
 class ChatScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -26,27 +30,36 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _controller = TextEditingController();
+  final FocusNode _composerFocusNode = FocusNode();
   final ScrollController _scrollController = ScrollController();
   final SpeechToText _speech = SpeechToText();
   final FlutterTts _tts = FlutterTts();
   bool _speechAvailable = false;
+  bool _isInitializingSpeech = false;
   bool _isListening = false;
   bool _isSpeaking = false;
   String? _speechLocaleId;
   String _voiceDraftPrefix = '';
-  String? _speakingText;
+  String? _speakingMessageId;
+  String? _messageAnnouncementId;
+  int _voiceRequestGeneration = 0;
+  int? _activeVoiceRequestGeneration;
+  int _ttsRequestGeneration = 0;
   Future<void>? _speechInitialization;
   Future<void>? _ttsInitialization;
 
   @override
   void initState() {
     super.initState();
+    _composerFocusNode.addListener(_onComposerFocusChanged);
     _ttsInitialization = _initializeTts();
     unawaited(_ttsInitialization!);
   }
 
   @override
   void dispose() {
+    _composerFocusNode.removeListener(_onComposerFocusChanged);
+    _composerFocusNode.dispose();
     unawaited(_speech.cancel());
     unawaited(_tts.stop());
     _controller.dispose();
@@ -54,20 +67,36 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
+  void _onComposerFocusChanged() {
+    if (mounted) setState(() {});
+  }
+
   Future<void> _initializeVoice() async {
     var available = false;
     try {
       available = await _speech.initialize(
         onStatus: (status) {
-          if (!mounted) return;
+          if (!mounted ||
+              _activeVoiceRequestGeneration != _voiceRequestGeneration) {
+            return;
+          }
           if (status == 'notListening' || status == 'done') {
-            setState(() => _isListening = false);
+            setState(() {
+              _isListening = false;
+              _activeVoiceRequestGeneration = null;
+            });
           }
         },
         onError: (error) {
-          if (!mounted) return;
-          setState(() => _isListening = false);
-          _showVoiceMessage('Input suara berhenti: ${error.errorMsg}');
+          if (!mounted ||
+              _activeVoiceRequestGeneration != _voiceRequestGeneration) {
+            return;
+          }
+          setState(() {
+            _isListening = false;
+            _activeVoiceRequestGeneration = null;
+          });
+          _showFeedbackMessage('Input suara berhenti: ${error.errorMsg}');
         },
       );
 
@@ -96,55 +125,62 @@ class _ChatScreenState extends State<ChatScreen> {
       await _tts.setVolume(1.0);
       await _tts.setPitch(1.0);
       await _tts.awaitSpeakCompletion(true);
-      _tts.setCompletionHandler(() {
-        if (!mounted) return;
-        setState(() {
-          _isSpeaking = false;
-          _speakingText = null;
-        });
-      });
       _tts.setErrorHandler((_) {
         if (!mounted) return;
         setState(() {
           _isSpeaking = false;
-          _speakingText = null;
+          _speakingMessageId = null;
         });
-        _showVoiceMessage(
+        _showFeedbackMessage(
           'Jawaban belum bisa dibacakan oleh mesin suara perangkat.',
         );
       });
     } catch (_) {
       // Mesin TTS boleh tidak tersedia di perangkat tertentu.
+      _ttsInitialization = null;
     }
   }
 
   Future<void> _toggleListening() async {
     if (_isListening) {
-      await _speech.stop();
+      _voiceRequestGeneration++;
+      _activeVoiceRequestGeneration = null;
+      HapticFeedback.selectionClick();
+      try {
+        await _speech.stop();
+      } catch (_) {
+        _showFeedbackMessage(
+          'Input suara belum dapat dihentikan di perangkat ini.',
+        );
+      }
       if (mounted) setState(() => _isListening = false);
       return;
     }
+    if (_isInitializingSpeech) return;
+    final requestGeneration = ++_voiceRequestGeneration;
 
     if (!_speechAvailable) {
-      _speechInitialization ??= _initializeVoice();
-      final pendingInitialization = _speechInitialization;
-      if (pendingInitialization != null) {
-        await pendingInitialization;
-      }
-      if (!_speechAvailable) {
-        _speechInitialization = _initializeVoice();
-        await _speechInitialization!;
+      setState(() => _isInitializingSpeech = true);
+      try {
+        _speechInitialization ??= _initializeVoice();
+        await _speechInitialization;
+      } finally {
+        _speechInitialization = null;
+        if (mounted) setState(() => _isInitializingSpeech = false);
       }
     }
+    if (!mounted || requestGeneration != _voiceRequestGeneration) return;
     if (!_speechAvailable) {
-      _showVoiceMessage(
+      _showFeedbackMessage(
         'Pengenalan suara tidak tersedia. Pastikan izin mikrofon aktif dan mesin suara perangkat terpasang.',
       );
       return;
     }
 
     _voiceDraftPrefix = _controller.text.trim();
+    _activeVoiceRequestGeneration = requestGeneration;
     try {
+      HapticFeedback.selectionClick();
       await _speech.listen(
         listenOptions: SpeechListenOptions(
           localeId: _speechLocaleId,
@@ -154,7 +190,12 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         onResult: (result) {
           final recognized = result.recognizedWords.trim();
-          if (recognized.isEmpty || !mounted) return;
+          if (recognized.isEmpty ||
+              !mounted ||
+              requestGeneration != _voiceRequestGeneration ||
+              requestGeneration != _activeVoiceRequestGeneration) {
+            return;
+          }
           final prefix = _voiceDraftPrefix.isEmpty ? '' : '$_voiceDraftPrefix ';
           _controller.value = TextEditingValue(
             text: '$prefix$recognized',
@@ -164,64 +205,101 @@ class _ChatScreenState extends State<ChatScreen> {
           );
         },
       );
-      if (mounted) setState(() => _isListening = true);
+      if (!mounted || requestGeneration != _voiceRequestGeneration) {
+        _activeVoiceRequestGeneration = null;
+        await _speech.stop();
+        return;
+      }
+      if (mounted) {
+        setState(
+          () =>
+              _isListening = _activeVoiceRequestGeneration == requestGeneration,
+        );
+      }
     } catch (_) {
-      if (mounted) setState(() => _isListening = false);
-      _showVoiceMessage('Mikrofon belum bisa digunakan di perangkat ini.');
+      if (!mounted || requestGeneration != _voiceRequestGeneration) return;
+      setState(() {
+        _isListening = false;
+        _activeVoiceRequestGeneration = null;
+      });
+      _showFeedbackMessage('Mikrofon belum bisa digunakan di perangkat ini.');
     }
   }
 
-  Future<void> _speakMessage(String message) async {
+  Future<void> _speakMessage(ChatMessageEntity message) async {
+    final requestGeneration = ++_ttsRequestGeneration;
     _ttsInitialization ??= _initializeTts();
     final pendingInitialization = _ttsInitialization;
     if (pendingInitialization != null) {
       await pendingInitialization;
     }
-    final cleaned = _plainTextForSpeech(message);
+    if (!mounted || requestGeneration != _ttsRequestGeneration) return;
+    final cleaned = _plainTextForSpeech(message.text);
     if (cleaned.isEmpty) return;
 
-    if (_isSpeaking && _speakingText == cleaned) {
-      await _tts.stop();
-      if (mounted) {
+    if (_isSpeaking && _speakingMessageId == message.id) {
+      try {
+        await _tts.stop();
+      } catch (_) {
+        // Clear the visible state even when the device TTS cannot stop cleanly.
+      }
+      if (mounted && requestGeneration == _ttsRequestGeneration) {
         setState(() {
           _isSpeaking = false;
-          _speakingText = null;
+          _speakingMessageId = null;
         });
       }
       return;
     }
 
-    await _tts.stop();
+    try {
+      await _tts.stop();
+    } catch (_) {
+      // Try to start the requested message after best-effort cancellation.
+    }
+    if (!mounted || requestGeneration != _ttsRequestGeneration) return;
     if (mounted) {
       setState(() {
         _isSpeaking = true;
-        _speakingText = cleaned;
+        _speakingMessageId = message.id;
       });
     }
     try {
       final result = await _tts.speak(cleaned);
-      if (result == 1 || !mounted) return;
+      if (!mounted || requestGeneration != _ttsRequestGeneration) return;
+      if (result == 1) {
+        setState(() {
+          _isSpeaking = false;
+          _speakingMessageId = null;
+        });
+        return;
+      }
       setState(() {
         _isSpeaking = false;
-        _speakingText = null;
+        _speakingMessageId = null;
       });
-      _showVoiceMessage('Mesin suara perangkat belum siap digunakan.');
+      _showFeedbackMessage('Mesin suara perangkat belum siap digunakan.');
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || requestGeneration != _ttsRequestGeneration) return;
       setState(() {
         _isSpeaking = false;
-        _speakingText = null;
+        _speakingMessageId = null;
       });
-      _showVoiceMessage('Mesin suara perangkat belum siap digunakan.');
+      _showFeedbackMessage('Mesin suara perangkat belum siap digunakan.');
     }
   }
 
   Future<void> _stopSpeaking() async {
-    await _tts.stop();
-    if (!mounted) return;
+    final requestGeneration = ++_ttsRequestGeneration;
+    try {
+      await _tts.stop();
+    } catch (_) {
+      // Reset the local control state even if the device TTS fails to stop.
+    }
+    if (!mounted || requestGeneration != _ttsRequestGeneration) return;
     setState(() {
       _isSpeaking = false;
-      _speakingText = null;
+      _speakingMessageId = null;
     });
   }
 
@@ -233,16 +311,54 @@ class _ChatScreenState extends State<ChatScreen> {
         .trim();
   }
 
-  void _showVoiceMessage(String message) {
+  String _plainTextForCopy(String value) {
+    return value
+        .replaceAll(RegExp(r'^[ \t]*#{1,4}[ \t]+', multiLine: true), '')
+        .replaceAll(RegExp(r'\*\*(.+?)\*\*'), r'$1')
+        .replaceAll(RegExp(r'\*(.+?)\*'), r'$1')
+        .replaceAll(RegExp(r'`([^`]+)`'), r'$1')
+        .trim();
+  }
+
+  Future<void> _copyMessage(ChatMessageEntity message) async {
+    final sections = <String>[
+      _plainTextForCopy(message.text),
+      if (message.emergencyInstruction?.trim().isNotEmpty == true)
+        'Instruksi darurat:\n${_plainTextForCopy(message.emergencyInstruction!)}',
+      if (message.citations.isNotEmpty)
+        'Rujukan:\n${message.citations.map((citation) => '• ${citation.formatted}\n  ${citation.sourceUrl}').join('\n')}',
+    ].where((section) => section.trim().isNotEmpty).toList();
+    if (sections.isEmpty) return;
+
+    try {
+      await Clipboard.setData(ClipboardData(text: sections.join('\n\n')));
+      HapticFeedback.lightImpact();
+      _showFeedbackMessage('Jawaban dan rujukan berhasil disalin.');
+    } catch (_) {
+      _showFeedbackMessage('Jawaban belum berhasil disalin. Coba lagi.');
+    }
+  }
+
+  void _showFeedbackMessage(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis),
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
+  }
+
+  void _scrollToLatestMessage() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+      );
+    });
   }
 
   Future<void> _sendMessage() async {
@@ -252,44 +368,146 @@ class _ChatScreenState extends State<ChatScreen> {
         widget.appState.isLoadingChatHistory) {
       return;
     }
-    if (_isListening) {
-      await _speech.stop();
-      if (mounted) setState(() => _isListening = false);
+    if (_isListening || _isInitializingSpeech) {
+      _voiceRequestGeneration++;
+      _activeVoiceRequestGeneration = null;
+      try {
+        await _speech.stop();
+      } catch (_) {
+        _showFeedbackMessage(
+          'Input suara tidak dapat dihentikan. Pesan tetap akan dikirim.',
+        );
+      }
+      if (!mounted) return;
+      setState(() => _isListening = false);
     }
     _controller.clear();
     HapticFeedback.lightImpact();
-    await widget.appState.sendChatMessage(text);
+    final previousMessageId = widget.appState.chatMessages.isEmpty
+        ? null
+        : widget.appState.chatMessages.last.id;
+    final response = widget.appState.sendChatMessage(text);
+    _scrollToLatestMessage();
+    final sent = await response;
     if (!mounted) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOutCubic,
-        );
+    final messages = widget.appState.chatMessages;
+    if (widget.appState.currentTabIndex == 1 && messages.isNotEmpty) {
+      final latestMessage = messages.last;
+      if (latestMessage.id != previousMessageId &&
+          latestMessage.isAi &&
+          (sent != latestMessage.isError)) {
+        setState(() => _messageAnnouncementId = latestMessage.id);
       }
+    }
+    if (!sent && _controller.text.trim().isEmpty) {
+      _controller.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+    }
+    _scrollToLatestMessage();
+  }
+
+  Future<void> _startNewConsultation() async {
+    if (widget.appState.isChatLoading || widget.appState.isLoadingChatHistory) {
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Mulai konsultasi baru?'),
+        content: const Text(
+          'Percakapan ini tetap tersimpan. Keluhan baru dimulai dengan konteks yang terpisah.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Lanjutkan percakapan'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Konsultasi baru'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    _voiceRequestGeneration++;
+    _activeVoiceRequestGeneration = null;
+    _ttsRequestGeneration++;
+    if (_isListening || _isInitializingSpeech) {
+      try {
+        await _speech.stop();
+      } catch (_) {
+        // Continue starting a fresh consultation if the microphone fails to stop.
+      }
+    }
+    if (_isSpeaking) {
+      try {
+        await _tts.stop();
+      } catch (_) {
+        // Reset the visible playback state even if the device TTS rejects stop.
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _isListening = false;
+      _isSpeaking = false;
+      _speakingMessageId = null;
+      _messageAnnouncementId = null;
     });
+    widget.appState.startNewConsultation();
+    _controller.clear();
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
   }
 
   Future<void> _call119() async {
-    final uri = Uri.parse('tel:119');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
+    final uri = safePhoneUri('119');
+    try {
+      if (uri != null && await launchUrl(uri)) return;
+    } catch (_) {
+      // Show a usable fallback below when the platform cannot place a call.
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Panggilan tidak dapat dibuka. Hubungi 119 melalui aplikasi Telepon.',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 
   Future<void> _openCitationUrl(String url) async {
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final uri = Uri.tryParse(url);
+    if (uri == null ||
+        (uri.scheme != 'https' && uri.scheme != 'http') ||
+        uri.host.isEmpty) {
+      _showFeedbackMessage('Tautan rujukan tidak valid atau tidak tersedia.');
+      return;
     }
+    try {
+      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        return;
+      }
+    } catch (_) {
+      // Report a recoverable message below when the platform rejects the URL.
+    }
+    _showFeedbackMessage(
+      'Tautan rujukan tidak dapat dibuka. Periksa koneksi internet lalu coba lagi.',
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: widget.appState,
+    return TabStateBuilder(
+      appState: widget.appState,
+      tabIndex: 1,
       builder: (context, _) {
+        final highContrast = MediaQuery.highContrastOf(context);
         final messages = widget.appState.chatMessages;
         final isLoading = widget.appState.isChatLoading;
         final isLoadingHistory = widget.appState.isLoadingChatHistory;
@@ -301,7 +519,6 @@ class _ChatScreenState extends State<ChatScreen> {
 
         return Scaffold(
           backgroundColor: Colors.transparent,
-          resizeToAvoidBottomInset: false,
           appBar: _buildAppBar(),
           body: LayoutBuilder(
             builder: (context, constraints) => Column(
@@ -318,19 +535,122 @@ class _ChatScreenState extends State<ChatScreen> {
                       if (index == 0) {
                         return Column(
                           children: [
-                            _buildGuidelineVerificationBanner(),
+                            _buildClinicalScopeBanner(),
                             if (widget.appState.isLoadingChatHistory)
-                              const Padding(
-                                padding: EdgeInsets.only(top: 10),
-                                child: LinearProgressIndicator(),
+                              Semantics(
+                                container: true,
+                                liveRegion: true,
+                                label: 'Memuat riwayat percakapan.',
+                                child: ExcludeSemantics(
+                                  child: Padding(
+                                    padding: EdgeInsets.only(top: 10),
+                                    child: LinearProgressIndicator(),
+                                  ),
+                                ),
                               ),
                             if (widget.appState.chatHistoryErrorMessage != null)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 10),
-                                child: Text(
-                                  widget.appState.chatHistoryErrorMessage!,
-                                  style: AppTypography.caption.copyWith(
-                                    color: AppColors.triageYellow,
+                              Semantics(
+                                container: true,
+                                liveRegion: true,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(top: 10),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: highContrast
+                                          ? Colors.white
+                                          : AppColors.amber500.withValues(
+                                              alpha: 0.1,
+                                            ),
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: highContrast
+                                            ? AppColors.textMain
+                                            : AppColors.amber500.withValues(
+                                                alpha: 0.3,
+                                              ),
+                                        width: highContrast ? 1.5 : 1,
+                                      ),
+                                    ),
+                                    child: LayoutBuilder(
+                                      builder: (context, constraints) {
+                                        final message = Expanded(
+                                          child: Text(
+                                            widget
+                                                .appState
+                                                .chatHistoryErrorMessage!,
+                                            style: AppTypography.bodySmall
+                                                .copyWith(
+                                                  color: highContrast
+                                                      ? AppColors.textMain
+                                                      : AppColors.textBody,
+                                                ),
+                                          ),
+                                        );
+                                        final retry = TextButton(
+                                          onPressed: isLoadingHistory
+                                              ? null
+                                              : widget
+                                                    .appState
+                                                    .restoreLatestChatHistory,
+                                          style: TextButton.styleFrom(
+                                            minimumSize: const Size(48, 48),
+                                          ),
+                                          child: const Text('Coba lagi'),
+                                        );
+                                        final messageRow = Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Icon(
+                                              Icons.cloud_off_outlined,
+                                              color: highContrast
+                                                  ? AppColors.textMain
+                                                  : AppColors.amber500,
+                                              size: 19,
+                                            ),
+                                            const SizedBox(width: 9),
+                                            message,
+                                          ],
+                                        );
+                                        final compact =
+                                            constraints.maxWidth < 360 ||
+                                            MediaQuery.textScalerOf(context)
+                                                    .scale(14) >
+                                                16;
+                                        if (compact) {
+                                          return Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.stretch,
+                                            children: [
+                                              messageRow,
+                                              Align(
+                                                alignment:
+                                                    Alignment.centerRight,
+                                                child: retry,
+                                              ),
+                                            ],
+                                          );
+                                        }
+                                        return Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Icon(
+                                              Icons.cloud_off_outlined,
+                                              color: highContrast
+                                                  ? AppColors.textMain
+                                                  : AppColors.amber500,
+                                              size: 19,
+                                            ),
+                                            const SizedBox(width: 9),
+                                            message,
+                                            const SizedBox(width: 4),
+                                            retry,
+                                          ],
+                                        );
+                                      },
+                                    ),
                                   ),
                                 ),
                               ),
@@ -339,6 +659,8 @@ class _ChatScreenState extends State<ChatScreen> {
                                 instruction:
                                     widget.appState.chatEmergencyInstruction,
                               ),
+                            if (messages.length == 1 && !isLoadingHistory)
+                              _buildStarterPrompts(),
                             const SizedBox(height: 12),
                           ],
                         );
@@ -355,7 +677,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 _buildInputArea(
                   isLoading,
                   isLoadingHistory: isLoadingHistory,
-                  maxLines: constraints.maxHeight < 360 ? 1 : 4,
+                  maxLines: constraints.maxHeight < 360 ? 2 : 4,
                 ),
               ],
             ),
@@ -366,81 +688,230 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   PreferredSizeWidget _buildAppBar() {
+    final highContrast = MediaQuery.highContrastOf(context);
+    final isConversationBusy =
+        widget.appState.isChatLoading || widget.appState.isLoadingChatHistory;
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final useCompactActions =
+        MediaQuery.sizeOf(context).width < 390 || textScale > 1.15;
     return AppBar(
       toolbarHeight: 42 + MediaQuery.textScalerOf(context).scale(20),
       backgroundColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      title: Row(
         children: [
-          Text(
-            'Asisten kesehatan',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.heading2.copyWith(fontSize: 18),
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: highContrast ? Colors.white : AppColors.sky100,
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(
+                color: highContrast ? AppColors.textMain : AppColors.sky200,
+                width: highContrast ? 1.5 : 1,
+              ),
+            ),
+            child: const Icon(
+              Icons.health_and_safety_rounded,
+              color: AppColors.navy800,
+              size: 21,
+            ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            'Ceritakan dengan kata-kata Anda',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.caption.copyWith(
-              color: AppColors.sky500,
-              fontSize: 11,
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'Asisten kesehatan',
+                    style: AppTypography.heading2.copyWith(fontSize: 17),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Informasi awal · Bahasa Indonesia',
+                  style: AppTypography.caption.copyWith(
+                    color: highContrast
+                        ? AppColors.textMain
+                        : AppColors.textMuted,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
       ),
       actions: [
+        if (useCompactActions)
+          PopupMenuButton<_ChatHeaderAction>(
+            tooltip: 'Opsi konsultasi',
+            onSelected: (action) {
+              switch (action) {
+                case _ChatHeaderAction.newConsultation:
+                  _startNewConsultation();
+                case _ChatHeaderAction.clinicalParameters:
+                  _showClinicalParameters();
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: _ChatHeaderAction.newConsultation,
+                enabled: !isConversationBusy,
+                child: const Row(
+                  children: [
+                    Icon(Icons.add_comment_outlined, size: 20),
+                    SizedBox(width: 12),
+                    Text('Konsultasi baru'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: _ChatHeaderAction.clinicalParameters,
+                child: Row(
+                  children: [
+                    Icon(Icons.tune_outlined, size: 20),
+                    SizedBox(width: 12),
+                    Text('Parameter klinis'),
+                  ],
+                ),
+              ),
+            ],
+          )
+        else ...[
+          IconButton(
+            tooltip: 'Mulai konsultasi baru',
+            icon: const Icon(Icons.add_comment_outlined),
+            onPressed: isConversationBusy ? null : _startNewConsultation,
+          ),
+          IconButton(
+            tooltip: 'Atur Parameter Klinis (Nyeri & Durasi)',
+            icon: Icon(
+              Icons.tune_outlined,
+              color: highContrast ? AppColors.textMain : AppColors.textMuted,
+              size: 22,
+            ),
+            onPressed: _showClinicalParameters,
+          ),
+        ],
         IconButton(
           tooltip: 'Panggilan Darurat 119',
-          icon: const Icon(
+          icon: Icon(
             Icons.emergency_rounded,
-            color: AppColors.rose500,
+            color: highContrast ? AppColors.textMain : AppColors.rose500,
             size: 24,
           ),
           onPressed: _call119,
-        ),
-        IconButton(
-          tooltip: 'Atur Parameter Klinis (Nyeri & Durasi)',
-          icon: const Icon(
-            Icons.tune_outlined,
-            color: AppColors.textMuted,
-            size: 22,
-          ),
-          onPressed: _showClinicalParameters,
         ),
       ],
     );
   }
 
-  Widget _buildGuidelineVerificationBanner() {
+  Widget _buildStarterPrompts() {
+    final highContrast = MediaQuery.highContrastOf(context);
+    const prompts = [
+      'Saya demam sejak kemarin',
+      'Saya batuk dan pilek',
+      'Saya merasa nyeri',
+    ];
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              'Mulai dengan contoh',
+              style: AppTypography.titleMedium.copyWith(
+                color: AppColors.textMain,
+              ),
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'Ketuk contoh untuk mengisi pesan. Anda bisa mengubahnya sebelum dikirim.',
+            style: AppTypography.bodySmall.copyWith(
+              color: highContrast ? AppColors.textMain : AppColors.textMuted,
+            ),
+          ),
+          const SizedBox(height: 9),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final prompt in prompts)
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: ActionChip(
+                    label: Text(prompt),
+                    labelStyle: AppTypography.bodySmall.copyWith(
+                      color: AppColors.navy800,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    backgroundColor: Colors.white,
+                    side: BorderSide(
+                      color: highContrast
+                          ? AppColors.textMain
+                          : AppColors.sky200,
+                      width: highContrast ? 1.5 : 1,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 5,
+                    ),
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      _controller
+                        ..text = prompt
+                        ..selection = TextSelection.collapsed(
+                          offset: prompt.length,
+                        );
+                      _composerFocusNode.requestFocus();
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildClinicalScopeBanner() {
+    final highContrast = MediaQuery.highContrastOf(context);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
-        color: AppColors.kemenkesGreen.withValues(alpha: 0.12),
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.kemenkesGreen.withValues(alpha: 0.25),
-          ),
+        color: highContrast
+            ? Colors.white
+            : AppColors.sky100.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: highContrast ? AppColors.textMain : AppColors.sky200,
         ),
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.verified_rounded,
-            color: AppColors.kemenkesGreen,
-            size: 16,
+          Icon(
+            Icons.info_outline_rounded,
+            color: highContrast ? AppColors.textMain : AppColors.navy700,
+            size: 19,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Jawaban AI bersifat informasi, bukan diagnosis dokter.',
-              style: AppTypography.caption.copyWith(
-                color: AppColors.textBody,
-                fontSize: 11,
+              'Asisten memberi informasi awal, bukan diagnosis tenaga medis.',
+              style: AppTypography.bodySmall.copyWith(
+                color: highContrast ? AppColors.textMain : AppColors.textBody,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -451,63 +922,104 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Widget _buildRedFlagEmergencyNotice({String? instruction}) {
+    final highContrast = MediaQuery.highContrastOf(context);
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.symmetric(vertical: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.rose500.withValues(alpha: 0.2),
+        color: highContrast
+            ? Colors.white
+            : AppColors.rose500.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.rose500.withValues(alpha: 0.6)),
+        border: Border.all(
+          color: highContrast ? AppColors.textMain : AppColors.rose500,
+          width: highContrast ? 1.5 : 1,
+        ),
       ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.warning_amber_rounded,
-            color: AppColors.rose500,
-            size: 28,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'KEDARURATAN MEDIS TERDETEKSI',
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.rose500,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                  ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final messageContent = Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.warning_amber_rounded,
+                color: highContrast ? AppColors.textMain : AppColors.rose500,
+                size: 28,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'KEDARURATAN MEDIS TERDETEKSI',
+                      style: AppTypography.caption.copyWith(
+                        color: highContrast
+                            ? AppColors.textMain
+                            : AppColors.rose500,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      instruction?.trim().isNotEmpty == true
+                          ? instruction!.trim()
+                          : 'Segera hubungi ambulans 119 atau menuju IGD terdekat. Jangan menunda pertolongan.',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.textMain,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  instruction?.trim().isNotEmpty == true ? instruction!.trim() : 'Segera hubungi ambulans 119 atau menuju IGD terdekat. Jangan menunda pertolongan.',
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.textMain,
-                    fontSize: 11,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          ElevatedButton.icon(
+              ),
+            ],
+          );
+          final message = Semantics(
+            liveRegion: true,
+            label:
+                'Kedaruratan medis terdeteksi. ${instruction?.trim().isNotEmpty == true ? instruction!.trim() : 'Segera hubungi ambulans 119 atau menuju IGD terdekat. Jangan menunda pertolongan.'}',
+            child: ExcludeSemantics(child: messageContent),
+          );
+          final callButton = ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.rose500,
+              minimumSize: const Size(0, 48),
+              backgroundColor: highContrast
+                  ? AppColors.navy800
+                  : AppColors.rose500,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
-            icon: const Icon(Icons.phone_in_talk, size: 16),
+            icon: const Icon(Icons.phone_in_talk, size: 18),
             label: const Text(
-              '119',
+              'Buka Telepon • 119',
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             onPressed: _call119,
-          ),
-        ],
+          );
+          final useVerticalLayout =
+              constraints.maxWidth < 360 ||
+              MediaQuery.textScalerOf(context).scale(14) > 16;
+
+          if (useVerticalLayout) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [message, const SizedBox(height: 10), callButton],
+            );
+          }
+
+          return Row(
+            children: [
+              Expanded(child: message),
+              const SizedBox(width: 10),
+              callButton,
+            ],
+          );
+        },
       ),
     );
   }
@@ -548,11 +1060,19 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Widget _buildClinicalParameterBar() {
+    final highContrast = MediaQuery.highContrastOf(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
       decoration: BoxDecoration(
-        color: AppColors.surfacePure.withValues(alpha: 0.92),
-        border: Border(top: BorderSide(color: AppColors.sky200)),
+        color: highContrast
+            ? Colors.white
+            : AppColors.surfacePure.withValues(alpha: 0.92),
+        border: Border(
+          top: BorderSide(
+            color: highContrast ? AppColors.textMain : AppColors.sky200,
+            width: highContrast ? 1.5 : 1,
+          ),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -561,17 +1081,18 @@ class _ChatScreenState extends State<ChatScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Parameter Klinis Anamnesis:',
-                style: AppTypography.caption.copyWith(
-                  color: AppColors.sky500,
-                  fontWeight: FontWeight.w700,
+                'Parameter klinis',
+                style: AppTypography.titleLarge.copyWith(
+                  color: AppColors.textMain,
+                  fontSize: 17,
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 5),
               Text(
                 'Nyeri ${widget.appState.painScale == null ? 'belum dicatat' : '${widget.appState.painScale}/10'}, durasi ${widget.appState.durationDays == null ? 'belum dicatat' : '${widget.appState.durationDays} hari'}',
-                style: AppTypography.caption.copyWith(
-                  color: AppColors.textMuted,
+                style: AppTypography.bodySmall.copyWith(
+                  color: highContrast ? AppColors.textMain : AppColors.textBody,
+                  fontSize: 13,
                 ),
               ),
             ],
@@ -582,9 +1103,14 @@ class _ChatScreenState extends State<ChatScreen> {
             children: [
               Row(
                 children: [
-                  const Text(
+                  Text(
                     'Skala nyeri',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: highContrast
+                          ? AppColors.textMain
+                          : AppColors.textBody,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const Spacer(),
                   Text(
@@ -593,7 +1119,8 @@ class _ChatScreenState extends State<ChatScreen> {
                         : '${widget.appState.painScale}/10',
                     style: const TextStyle(
                       color: AppColors.textMain,
-                      fontSize: 11,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -603,7 +1130,16 @@ class _ChatScreenState extends State<ChatScreen> {
                 min: 0,
                 max: 10,
                 divisions: 10,
-                activeColor: (widget.appState.painScale ?? 0) > 6
+                label: '${widget.appState.painScale ?? 0}/10',
+                semanticFormatterCallback: (value) {
+                  final selectedPainScale = widget.appState.painScale;
+                  return selectedPainScale == null
+                      ? 'Skala nyeri belum dicatat. Posisi ${value.toInt()} dari 10'
+                      : 'Skala nyeri ${value.toInt()} dari 10';
+                },
+                activeColor: highContrast
+                    ? AppColors.textMain
+                    : (widget.appState.painScale ?? 0) > 6
                     ? AppColors.rose500
                     : AppColors.sky500,
                 onChanged: (v) => widget.appState.setPainScale(v.toInt()),
@@ -616,60 +1152,79 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: const Text('Hapus nilai nyeri'),
                   ),
                 ),
+              Text(
+                'Durasi keluhan',
+                style: TextStyle(
+                  color: highContrast ? AppColors.textMain : AppColors.textBody,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               Row(
                 children: [
-                  const Expanded(
-                    child: Text(
-                      'Durasi keluhan',
-                      style: TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ),
                   if (widget.appState.durationDays != null)
                     IconButton(
                       tooltip: 'Kurangi durasi keluhan',
-                      visualDensity: VisualDensity.compact,
-                      icon: const Icon(
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      icon: Icon(
                         Icons.remove_circle_outline,
-                        size: 18,
-                        color: AppColors.textMuted,
+                        color: highContrast
+                            ? AppColors.textMain
+                            : AppColors.textMuted,
                       ),
-                      onPressed: () => widget.appState.setDurationDays(
-                        (widget.appState.durationDays! - 1).clamp(0, 365),
-                      ),
+                      onPressed: widget.appState.durationDays == 0
+                          ? null
+                          : () => widget.appState.setDurationDays(
+                              widget.appState.durationDays! - 1,
+                            ),
                     ),
-                  Text(
-                    widget.appState.durationDays == null
-                        ? 'Belum dicatat'
-                        : '${widget.appState.durationDays} hari',
-                    style: const TextStyle(
-                      color: AppColors.textMain,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12,
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        widget.appState.durationDays == null
+                            ? 'Belum dicatat'
+                            : '${widget.appState.durationDays} hari',
+                        style: const TextStyle(
+                          color: AppColors.textMain,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
                     ),
                   ),
                   IconButton(
                     tooltip: 'Tambah durasi keluhan',
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    icon: Icon(
                       Icons.add_circle_outline,
-                      size: 18,
-                      color: AppColors.textMuted,
+                      color: highContrast
+                          ? AppColors.textMain
+                          : AppColors.textMuted,
                     ),
-                    onPressed: () => widget.appState.setDurationDays(
-                      (widget.appState.durationDays ?? 0) + 1,
-                    ),
+                    onPressed: (widget.appState.durationDays ?? 0) >= 365
+                        ? null
+                        : () => widget.appState.setDurationDays(
+                            (widget.appState.durationDays ?? 0) + 1,
+                          ),
                   ),
                   if (widget.appState.durationDays != null)
                     IconButton(
                       tooltip: 'Hapus durasi keluhan',
-                      visualDensity: VisualDensity.compact,
-                      icon: const Icon(
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      icon: Icon(
                         Icons.close,
-                        size: 16,
-                        color: AppColors.textMuted,
+                        color: highContrast
+                            ? AppColors.textMain
+                            : AppColors.textMuted,
                       ),
                       onPressed: () => widget.appState.setDurationDays(-1),
                     ),
@@ -685,26 +1240,41 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget _buildMessageItem(ChatMessageEntity msg) {
     final isAi = msg.isAi;
     final isEmergency = msg.isEmergency;
+    final isError = msg.isError;
+    final isWelcomeMessage = msg.id.startsWith('welcome-');
+    final highContrast = MediaQuery.highContrastOf(context);
+    final isMessageSpeaking = _isSpeaking && _speakingMessageId == msg.id;
 
-    Color bubbleColor = isAi
-        ? AppColors.surfacePure.withValues(alpha: 0.82)
-        : AppColors.sky500.withValues(alpha: 0.25);
+    Color bubbleColor = isError && !highContrast
+        ? AppColors.amber500.withValues(alpha: 0.12)
+        : isAi
+        ? Colors.white
+        : AppColors.navy800;
     Color borderColor = isAi
-        ? AppColors.sky200
-        : AppColors.sky500.withValues(alpha: 0.5);
-    final urgencyColor = switch (msg.urgency) {
-      TriageUrgencyLevel.unknown => AppColors.textMuted,
-      TriageUrgencyLevel.green => AppColors.triageGreen,
-      TriageUrgencyLevel.yellow => AppColors.triageYellow,
-      TriageUrgencyLevel.red => AppColors.triageRed,
-    };
+        ? highContrast
+              ? AppColors.textMain
+              : AppColors.sky200
+        : AppColors.navy800;
+    if (isError) {
+      borderColor = highContrast ? AppColors.textMain : AppColors.amber500;
+    }
+    final urgencyColor = highContrast
+        ? AppColors.textMain
+        : switch (msg.urgency) {
+            TriageUrgencyLevel.unknown => AppColors.textMuted,
+            TriageUrgencyLevel.green => AppColors.triageGreen,
+            TriageUrgencyLevel.yellow => AppColors.triageYellow,
+            TriageUrgencyLevel.red => AppColors.triageRed,
+          };
 
     if (isEmergency) {
-      bubbleColor = AppColors.rose500.withValues(alpha: 0.2);
-      borderColor = AppColors.rose500;
+      bubbleColor = highContrast
+          ? Colors.white
+          : AppColors.rose500.withValues(alpha: 0.2);
+      borderColor = highContrast ? AppColors.textMain : AppColors.rose500;
     }
 
-    return Align(
+    final messageBubble = Align(
       alignment: isAi ? Alignment.centerLeft : Alignment.centerRight,
       child: Container(
         constraints: BoxConstraints(
@@ -712,10 +1282,17 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         margin: const EdgeInsets.symmetric(vertical: 6),
         child: FrostedGlassCard(
-          borderRadius: BorderRadius.circular(16),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          useRepaintBoundary: false,
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(20),
+            topRight: const Radius.circular(20),
+            bottomLeft: Radius.circular(isAi ? 6 : 20),
+            bottomRight: Radius.circular(isAi ? 20 : 6),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           backgroundColor: bubbleColor,
           borderColor: borderColor,
+          borderWidth: highContrast ? 1.5 : 1,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -724,58 +1301,81 @@ class _ChatScreenState extends State<ChatScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      isEmergency
+                      isError
+                          ? Icons.error_outline_rounded
+                          : isEmergency
                           ? Icons.warning_rounded
                           : Icons.health_and_safety_rounded,
-                      color: isEmergency ? AppColors.rose500 : AppColors.sky500,
+                      color: highContrast
+                          ? AppColors.textMain
+                          : isError
+                          ? AppColors.amber500
+                          : isEmergency
+                          ? AppColors.rose500
+                          : AppColors.sky500,
                       size: 16,
                     ),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        isEmergency ? 'Peringatan darurat' : 'Asisten Healty',
+                        isError
+                            ? 'Pesan belum terkirim'
+                            : isEmergency
+                            ? 'Peringatan darurat'
+                            : 'Asisten HEALTY',
                         style: AppTypography.eyebrow.copyWith(
-                          color: isEmergency
+                          color: highContrast
+                              ? AppColors.textMain
+                              : isError
+                              ? AppColors.amber500
+                              : isEmergency
                               ? AppColors.rose500
                               : AppColors.sky500,
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: urgencyColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: urgencyColor.withValues(alpha: 0.35),
+                if (!isWelcomeMessage && !isError) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: highContrast
+                          ? Colors.white
+                          : urgencyColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: urgencyColor),
+                    ),
+                    child: Text(
+                      msg.isEmergency
+                          ? 'KODE MERAH • DARURAT'
+                          : msg.urgency.displayName,
+                      style: AppTypography.eyebrow.copyWith(
+                        color: urgencyColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                  child: Text(
-                    msg.isEmergency
-                        ? 'KODE MERAH • DARURAT'
-                        : msg.urgency.displayName,
-                    style: AppTypography.eyebrow.copyWith(
-                      color: urgencyColor,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
+                ],
               ],
               ClinicalMarkdownText(
                 data: msg.text,
                 style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.textBody,
-                  height: 1.45,
+                  color: isAi
+                      ? highContrast
+                            ? AppColors.textMain
+                            : AppColors.textBody
+                      : Colors.white,
+                  height: 1.5,
+                  fontSize: 14,
                 ),
               ),
               if (isEmergency &&
@@ -785,16 +1385,23 @@ class _ChatScreenState extends State<ChatScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.rose500.withValues(alpha: 0.1),
+                    color: highContrast
+                        ? Colors.white
+                        : AppColors.rose500.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.rose500.withValues(alpha: 0.5),
+                      color: highContrast
+                          ? AppColors.textMain
+                          : AppColors.rose500,
+                      width: highContrast ? 1.5 : 1,
                     ),
                   ),
                   child: ClinicalMarkdownText(
                     data: msg.emergencyInstruction!,
                     style: AppTypography.bodyMedium.copyWith(
-                      color: AppColors.textBody,
+                      color: highContrast
+                          ? AppColors.textMain
+                          : AppColors.textBody,
                       fontWeight: FontWeight.w700,
                       height: 1.4,
                     ),
@@ -806,104 +1413,210 @@ class _ChatScreenState extends State<ChatScreen> {
                 Text(
                   'Percakapan ini belum tersimpan; riwayat mungkin tidak tersedia setelah layar ditutup.',
                   style: AppTypography.caption.copyWith(
-                    color: AppColors.textMuted,
-                    fontSize: 10,
+                    color: highContrast
+                        ? AppColors.textMain
+                        : AppColors.textMuted,
+                    fontSize: 12,
                   ),
                 ),
               ],
-              if (isAi) _buildReminderAction(msg),
-              if (isAi && msg.text.trim().isNotEmpty)
+              if (isAi && !isError) _buildReminderAction(msg),
+              if (isAi &&
+                  !isError &&
+                  (msg.text.trim().isNotEmpty ||
+                      msg.emergencyInstruction?.trim().isNotEmpty == true))
                 Align(
                   alignment: Alignment.centerRight,
-                  child: IconButton(
-                    tooltip:
-                        _isSpeaking &&
-                            _speakingText == _plainTextForSpeech(msg.text)
-                        ? 'Hentikan suara'
-                        : 'Bacakan jawaban',
-                    visualDensity: VisualDensity.compact,
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    padding: EdgeInsets.zero,
-                    icon: Icon(
-                      _isSpeaking &&
-                              _speakingText == _plainTextForSpeech(msg.text)
-                          ? Icons.stop_circle_outlined
-                          : Icons.volume_up_outlined,
-                      color: AppColors.sky500,
-                      size: 20,
-                    ),
-                    onPressed: () =>
-                        _isSpeaking &&
-                            _speakingText == _plainTextForSpeech(msg.text)
-                        ? _stopSpeaking()
-                        : _speakMessage(msg.text),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: 'Salin jawaban dan rujukan',
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
+                        ),
+                        padding: EdgeInsets.zero,
+                        style: IconButton.styleFrom(
+                          backgroundColor: highContrast
+                              ? Colors.white
+                              : AppColors.sky100,
+                          foregroundColor: highContrast
+                              ? AppColors.textMain
+                              : AppColors.navy800,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            side: BorderSide(
+                              color: highContrast
+                                  ? AppColors.textMain
+                                  : AppColors.sky200,
+                              width: highContrast ? 1.5 : 1,
+                            ),
+                          ),
+                        ),
+                        icon: const Icon(Icons.copy_rounded, size: 19),
+                        onPressed: () => _copyMessage(msg),
+                      ),
+                      if (msg.text.trim().isNotEmpty)
+                        IconButton(
+                          tooltip: isMessageSpeaking
+                              ? 'Hentikan suara'
+                              : 'Bacakan jawaban',
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
+                          padding: EdgeInsets.zero,
+                          style: IconButton.styleFrom(
+                            backgroundColor: highContrast
+                                ? Colors.white
+                                : AppColors.sky100,
+                            foregroundColor: highContrast
+                                ? AppColors.textMain
+                                : AppColors.navy800,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              side: BorderSide(
+                                color: highContrast
+                                    ? AppColors.textMain
+                                    : AppColors.sky200,
+                                width: highContrast ? 1.5 : 1,
+                              ),
+                            ),
+                          ),
+                          icon: Icon(
+                            isMessageSpeaking
+                                ? Icons.stop_circle_outlined
+                                : Icons.volume_up_outlined,
+                            size: 20,
+                          ),
+                          onPressed: () => isMessageSpeaking
+                              ? _stopSpeaking()
+                              : _speakMessage(msg),
+                        ),
+                    ],
                   ),
                 ),
               if (msg.citations.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 6,
-                  runSpacing: 4,
+                  runSpacing: 8,
                   children: msg.citations.map((c) {
-                    return InkWell(
-                      onTap: () => _openCitationUrl(c.sourceUrl),
-                      child: Container(
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.of(context).size.width * 0.72,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.sky500.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: AppColors.sky500.withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.bookmark_outline_rounded,
-                              color: AppColors.sky500,
-                              size: 12,
+                    Future<void> openCitation() =>
+                        _openCitationUrl(c.sourceUrl);
+
+                    return Semantics(
+                      button: true,
+                      label: 'Rujukan: ${c.formatted}',
+                      hint: 'Buka sumber rujukan di browser.',
+                      onTap: openCitation,
+                      child: ExcludeSemantics(
+                        child: Material(
+                          color: highContrast
+                              ? Colors.white
+                              : AppColors.sky500.withValues(alpha: 0.12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: BorderSide(
+                              color: highContrast
+                                  ? AppColors.navy800
+                                  : AppColors.sky500.withValues(alpha: 0.26),
+                              width: highContrast ? 1.5 : 1,
                             ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                c.formatted,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.caption.copyWith(
-                                  color: AppColors.sky500,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: openCitation,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: 48,
+                                maxWidth:
+                                    MediaQuery.of(context).size.width * 0.72,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 11,
+                                  vertical: 8,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.bookmark_outline_rounded,
+                                      color: AppColors.navy800,
+                                      size: 16,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        c.formatted,
+                                        style: AppTypography.caption.copyWith(
+                                          color: highContrast
+                                              ? AppColors.navy950
+                                              : AppColors.navy700,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     );
                   }).toList(),
                 ),
               ],
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  MaterialLocalizations.of(context).formatTimeOfDay(
+                    TimeOfDay.fromDateTime(msg.timestamp.toLocal()),
+                  ),
+                  style: AppTypography.caption.copyWith(
+                    color: isAi
+                        ? highContrast
+                              ? AppColors.textMain
+                              : AppColors.textMuted
+                        : highContrast
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.78),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
       ),
     );
+    if (!isError) {
+      return Semantics(
+        container: true,
+        liveRegion: _messageAnnouncementId == msg.id,
+        label: _messageAnnouncementId == msg.id
+            ? 'Jawaban baru dari asisten HEALTY tersedia.'
+            : null,
+        child: messageBubble,
+      );
+    }
+    return Semantics(
+      container: true,
+      liveRegion: _messageAnnouncementId == msg.id,
+      label: 'Pesan belum terkirim. ${msg.text}',
+      child: ExcludeSemantics(child: messageBubble),
+    );
   }
 
   Widget _buildReminderAction(ChatMessageEntity msg) {
     if (!msg.isAi) return const SizedBox.shrink();
+    final highContrast = MediaQuery.highContrastOf(context);
     final lower = msg.text.toLowerCase();
-    final hasMedHint = lower.contains('obat') ||
+    final hasMedHint =
+        lower.contains('obat') ||
         lower.contains('tablet') ||
         lower.contains('parasetamol') ||
         lower.contains('diminum') ||
@@ -915,84 +1628,89 @@ class _ChatScreenState extends State<ChatScreen> {
 
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 4),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () {
+      child: FilledButton.tonalIcon(
+        style: FilledButton.styleFrom(
+          foregroundColor: highContrast
+              ? AppColors.textMain
+              : AppColors.navy800,
+          backgroundColor: highContrast ? Colors.white : AppColors.sky100,
+          minimumSize: const Size(48, 48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(
+              color: highContrast ? AppColors.textMain : AppColors.sky200,
+              width: highContrast ? 1.5 : 1,
+            ),
+          ),
+        ),
+        onPressed: () {
           ReminderSuggestionDialog.show(
             context,
             appState: widget.appState,
-            title: 'Pengingat Minum Obat',
+            title: '',
             type: ReminderType.medication,
-            instructions: 'Sesuai instruksi konsultasi AI',
-            defaultTimes: const ['07:00', '13:00', '19:00'],
             source: ReminderSource.triageChat,
           );
         },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: AppColors.sky500.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.sky400.withValues(alpha: 0.4)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.alarm_add_rounded, size: 16, color: AppColors.navy800),
-              const SizedBox(width: 6),
-              Text(
-                'Pasang Pengingat Minum Obat',
-                style: AppTypography.caption.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.navy800,
-                ),
-              ),
-            ],
-          ),
-        ),
+        icon: const Icon(Icons.alarm_add_rounded),
+        label: const Text('Atur pengingat'),
       ),
     );
   }
 
   Widget _buildTypingIndicator() {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.78,
-        ),
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 6),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: AppColors.surfacePure.withValues(alpha: 0.76),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.sky200),
-          ),
-          child: Row(
-            children: [
-              const SizedBox(
-                width: 14,
-                height: 14,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.sky500,
+    final highContrast = MediaQuery.highContrastOf(context);
+    return Semantics(
+      liveRegion: true,
+      label: 'Asisten sedang menyiapkan jawaban.',
+      child: ExcludeSemantics(
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width * 0.78,
+            ),
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: highContrast
+                    ? Colors.white
+                    : AppColors.surfacePure.withValues(alpha: 0.76),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: highContrast ? AppColors.textMain : AppColors.sky200,
+                  width: highContrast ? 1.5 : 1,
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Menelusuri panduan klinis dan triase...',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.textMuted,
-                    fontSize: 11,
-                    fontStyle: FontStyle.italic,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: highContrast
+                          ? AppColors.textMain
+                          : AppColors.sky500,
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Menelusuri panduan klinis dan triase...',
+                      style: AppTypography.caption.copyWith(
+                        color: highContrast
+                            ? AppColors.textMain
+                            : AppColors.textMuted,
+                        fontSize: 12,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -1005,87 +1723,295 @@ class _ChatScreenState extends State<ChatScreen> {
     int maxLines = 4,
   }) {
     final inputBlocked = isLoading || isLoadingHistory;
+    final highContrast = MediaQuery.highContrastOf(context);
+    final composerFocused = _composerFocusNode.hasFocus;
     return SafeArea(
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
         decoration: BoxDecoration(
-          color: AppColors.surfacePure.withValues(alpha: 0.94),
-          border: Border(top: BorderSide(color: AppColors.sky200)),
+          color: AppColors.surfacePure.withValues(alpha: 0.98),
+          border: Border(
+            top: BorderSide(
+              color: highContrast ? AppColors.textMain : AppColors.sky200,
+              width: highContrast ? 1.5 : 1,
+            ),
+          ),
+          boxShadow: highContrast
+              ? const []
+              : const [
+                  BoxShadow(
+                    color: Color(0x0A17313B),
+                    blurRadius: 16,
+                    offset: Offset(0, -5),
+                  ),
+                ],
         ),
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: AppColors.sky100,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.sky200),
-                ),
-                child: TextField(
-                  controller: _controller,
-                  style: const TextStyle(
-                    color: AppColors.textMain,
-                    fontSize: 14,
-                  ),
-                  minLines: 1,
-                  maxLines: maxLines,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: (_) => _sendMessage(),
-                  decoration: InputDecoration(
-                    hintText: 'Tulis keluhan Anda…',
-                    filled: false,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    hintStyle: TextStyle(
-                      color: AppColors.textSubtle,
-                      fontSize: 13,
+            if (_isListening || _isInitializingSpeech) ...[
+              Semantics(
+                liveRegion: true,
+                label: _isInitializingSpeech
+                    ? 'Menyiapkan mikrofon.'
+                    : 'Mikrofon aktif. HEALTY sedang mendengarkan. '
+                          'Ketuk tombol berhenti untuk menyelesaikan input suara.',
+                child: ExcludeSemantics(
+                  child: Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
                     ),
-                    border: InputBorder.none,
+                    decoration: BoxDecoration(
+                      color: highContrast
+                          ? Colors.white
+                          : AppColors.rose500.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: highContrast
+                            ? AppColors.rose500
+                            : AppColors.rose500.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        if (_isInitializingSpeech)
+                          const ExcludeSemantics(
+                            child: SizedBox.square(
+                              dimension: 17,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.rose500,
+                              ),
+                            ),
+                          )
+                        else
+                          const Icon(
+                            Icons.mic_rounded,
+                            size: 18,
+                            color: AppColors.rose500,
+                          ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _isInitializingSpeech
+                                ? 'Menyiapkan mikrofon…'
+                                : 'Mendengarkan… Ketuk tombol berhenti '
+                                      'setelah selesai.',
+                            style: AppTypography.bodySmall.copyWith(
+                              color: AppColors.textMain,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              tooltip: isLoadingHistory
-                  ? 'Memuat riwayat percakapan'
-                  : _isListening
-                  ? 'Hentikan input suara'
-                  : 'Gunakan suara',
-              style: IconButton.styleFrom(
-                backgroundColor: _isListening
-                    ? AppColors.rose500
-                    : AppColors.sky100,
-                foregroundColor: _isListening ? Colors.white : AppColors.sky500,
-                padding: const EdgeInsets.all(10),
-              ),
-              icon: Icon(
-                _isListening ? Icons.stop_rounded : Icons.mic_none_rounded,
-                size: 20,
-              ),
-              onPressed: inputBlocked ? null : _toggleListening,
-            ),
-            const SizedBox(width: 6),
-            IconButton(
-              tooltip: 'Kirim pesan',
-              style: IconButton.styleFrom(
-                backgroundColor: AppColors.sky500,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.all(12),
-              ),
-              icon: isLoading
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
+            ],
+            Row(
+              children: [
+                Expanded(
+                  child: AnimatedContainer(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 180),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(
+                        color: composerFocused
+                            ? AppColors.navy800
+                            : highContrast
+                            ? AppColors.textMain
+                            : AppColors.sky200,
+                        width: composerFocused || highContrast ? 1.5 : 1,
                       ),
-                    )
-                  : const Icon(Icons.send_rounded, size: 20),
-              onPressed: inputBlocked ? null : _sendMessage,
+                    ),
+                    child: TextField(
+                      controller: _controller,
+                      focusNode: _composerFocusNode,
+                      enabled: !isLoadingHistory,
+                      style: const TextStyle(
+                        color: AppColors.textMain,
+                        fontSize: 14,
+                      ),
+                      minLines: 1,
+                      maxLines: maxLines,
+                      textCapitalization: TextCapitalization.sentences,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _sendMessage(),
+                      decoration: InputDecoration(
+                        hintText: isLoadingHistory
+                            ? 'Memuat riwayat percakapan…'
+                            : 'Tulis keluhan Anda…',
+                        filled: false,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        hintStyle: TextStyle(
+                          color: highContrast
+                              ? AppColors.textMain
+                              : AppColors.textSubtle,
+                          fontSize: 13,
+                        ),
+                        border: InputBorder.none,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: _isInitializingSpeech
+                      ? 'Menyiapkan mikrofon…'
+                      : isLoadingHistory
+                      ? 'Memuat riwayat percakapan'
+                      : isLoading
+                      ? 'Tunggu jawaban selesai sebelum memakai suara'
+                      : _isListening
+                      ? 'Hentikan input suara'
+                      : 'Gunakan suara',
+                  style: IconButton.styleFrom(
+                    backgroundColor: _isListening
+                        ? AppColors.rose500
+                        : highContrast
+                        ? Colors.white
+                        : inputBlocked
+                        ? AppColors.surfaceSoft
+                        : AppColors.sky100,
+                    foregroundColor: _isListening
+                        ? Colors.white
+                        : highContrast
+                        ? AppColors.textMain
+                        : inputBlocked
+                        ? AppColors.textMuted
+                        : AppColors.sky500,
+                    disabledBackgroundColor: highContrast
+                        ? Colors.white
+                        : inputBlocked
+                        ? AppColors.surfaceSoft
+                        : AppColors.sky100,
+                    disabledForegroundColor: highContrast
+                        ? AppColors.textMain
+                        : AppColors.textMuted,
+                    side: highContrast
+                        ? const BorderSide(
+                            color: AppColors.textMain,
+                            width: 1.5,
+                          )
+                        : BorderSide.none,
+                    padding: const EdgeInsets.all(10),
+                  ),
+                  icon: _isInitializingSpeech
+                      ? ExcludeSemantics(
+                          child: SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: highContrast
+                                  ? AppColors.textMain
+                                  : AppColors.sky500,
+                            ),
+                          ),
+                        )
+                      : Icon(
+                          _isListening
+                              ? Icons.stop_rounded
+                              : Icons.mic_none_rounded,
+                          size: 20,
+                        ),
+                  onPressed: inputBlocked || _isInitializingSpeech
+                      ? null
+                      : _toggleListening,
+                ),
+                const SizedBox(width: 6),
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _controller,
+                  builder: (context, value, _) {
+                    final canSend =
+                        value.text.trim().isNotEmpty && !inputBlocked;
+                    return IconButton(
+                      tooltip: canSend
+                          ? 'Kirim pesan'
+                          : isLoadingHistory
+                          ? 'Memuat riwayat percakapan'
+                          : isLoading
+                          ? 'Mengirim pesan'
+                          : 'Tulis pesan untuk mengirim',
+                      style: IconButton.styleFrom(
+                        backgroundColor: canSend
+                            ? highContrast
+                                  ? AppColors.navy800
+                                  : AppColors.sky500
+                            : isLoading
+                            ? AppColors.navy700
+                            : highContrast
+                            ? Colors.white
+                            : AppColors.sky200,
+                        foregroundColor: canSend
+                            ? Colors.white
+                            : isLoading
+                            ? Colors.white
+                            : highContrast
+                            ? AppColors.textMain
+                            : AppColors.textMuted,
+                        disabledBackgroundColor: isLoading
+                            ? AppColors.navy700
+                            : highContrast
+                            ? Colors.white
+                            : AppColors.sky200,
+                        disabledForegroundColor: isLoading
+                            ? Colors.white
+                            : highContrast
+                            ? AppColors.textMain
+                            : AppColors.textMuted,
+                        side: highContrast
+                            ? const BorderSide(
+                                color: AppColors.textMain,
+                                width: 1.5,
+                              )
+                            : BorderSide.none,
+                        padding: const EdgeInsets.all(12),
+                      ),
+                      icon: AnimatedSwitcher(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 150),
+                        transitionBuilder: (child, animation) => FadeTransition(
+                          opacity: animation,
+                          child: ScaleTransition(
+                            scale: animation,
+                            child: child,
+                          ),
+                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                key: ValueKey('chat-sending-indicator'),
+                                width: 18,
+                                height: 18,
+                                child: ExcludeSemantics(
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              )
+                            : const Icon(
+                                Icons.send_rounded,
+                                key: ValueKey('chat-send-icon'),
+                                size: 20,
+                              ),
+                      ),
+                      onPressed: canSend ? _sendMessage : null,
+                    );
+                  },
+                ),
+              ],
             ),
           ],
         ),

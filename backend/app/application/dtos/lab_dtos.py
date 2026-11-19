@@ -7,9 +7,9 @@ from app.domain.entities.medical_knowledge import MedicalKnowledgeChunk
 class LabScanInput:
     """Input DTO untuk use case normalisasi hasil lab darah."""
     user_id: str
+    gender: str
     raw_text: Optional[str] = None
     file_path: Optional[str] = None
-    gender: str = "male"
     consultation_id: Optional[str] = None
 
 @dataclass(frozen=True)

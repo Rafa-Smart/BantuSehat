@@ -1,7 +1,11 @@
+import '../auth/supabase_auth_repository.dart';
+
 import 'dart:io';
+
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
 import '../models/chat_message_model.dart';
+import '../mappers/clinical_citation_mapper.dart';
 import '../models/derma_model.dart';
 import '../models/facility_model.dart';
 import '../models/lab_report_model.dart';
@@ -11,88 +15,102 @@ import '../models/wound_model.dart';
 class MedicalRepository {
   final ApiClient _apiClient;
 
-  MedicalRepository({ApiClient? apiClient}) : _apiClient = apiClient ?? ApiClient();
+  MedicalRepository({ApiClient? apiClient})
+    : _apiClient =
+          apiClient ?? ApiClient(auth: SupabaseAuthRepository.instance);
 
   Future<ChatMessageModel> sendChatMessage({
     required String message,
     String? consultationId,
-    String userId = 'guest-patient-01',
-    int durationDays = 1,
-    int painScale = 0,
+    int? durationDays,
+    int? painScale,
   }) async {
-    final payload = {
-      'user_id': userId,
+    final payload = <String, dynamic>{
       'message': message,
       'consultation_id': consultationId,
-      'duration_days': durationDays,
-      'pain_scale': painScale,
     };
+    if (durationDays != null) payload['duration_days'] = durationDays;
+    if (painScale != null) payload['pain_scale'] = painScale;
 
-    final res = await _apiClient.post(ApiEndpoints.triageChat, body: payload);
-    final rawCitations = res['citations'] as List<dynamic>? ?? [];
-    final citationsList = rawCitations.map((c) {
-      if (c is Map) {
-        return '${c['source_title'] ?? ''} (${c['source_chapter'] ?? ''}, Hal. ${c['page_number'] ?? ''})';
-      }
-      return c.toString();
-    }).toList();
+    final res = await _apiClient.post(
+      ApiEndpoints.triageChat,
+      body: payload,
+      authenticated: true,
+    );
+    final rawCitations = res['citations'];
+    if (rawCitations != null && rawCitations is! List) {
+      throw const FormatException('Daftar sitasi chatbot tidak valid.');
+    }
+    final citationsList = (rawCitations as List? ?? [])
+        .map(mapClinicalCitation)
+        .map((citation) => citation.formatted)
+        .toList(growable: false);
+    final reply = res['reply'];
+    final urgency = res['urgency'];
+    final isEmergency = res['is_emergency'];
+    if (reply is! String ||
+        reply.trim().isEmpty ||
+        urgency is! String ||
+        isEmergency is! bool) {
+      throw const FormatException(
+        'Respons chatbot tidak lengkap atau tidak valid.',
+      );
+    }
 
     return ChatMessageModel(
       sender: 'ai',
-      text: res['reply'] ?? '',
-      urgency: res['urgency'] ?? 'green',
-      isEmergency: res['is_emergency'] ?? false,
+      text: reply,
+      urgency: urgency,
+      isEmergency: isEmergency,
       citations: citationsList,
     );
   }
 
   Future<LabScanResultModel> uploadLabDocument({
     required File file,
-    String userId = 'guest-patient-01',
-    String gender = 'male',
+    required String gender,
   }) async {
     final res = await _apiClient.postMultipart(
-      url: '${ApiEndpoints.baseUrl}/lab/upload-doc',
+      url: ApiEndpoints.labUploadDocument,
       file: file,
       fileField: 'file',
-      fields: {
-        'user_id': userId,
-        'gender': gender,
-      },
+      fields: {'gender': gender},
     );
     return LabScanResultModel.fromJson(res);
   }
 
   Future<SkinScanResultModel> uploadSkinLesion({
     required File file,
-    String userId = 'guest-patient-01',
     String? notes,
+    bool? evolvingSigns,
   }) async {
+    final fields = <String, String>{};
+    if (notes != null) fields['patient_notes'] = notes;
+    if (evolvingSigns != null) {
+      fields['evolving_signs'] = evolvingSigns.toString();
+    }
+
     final res = await _apiClient.postMultipart(
       url: ApiEndpoints.skinAnalyze,
       file: file,
       fileField: 'file',
-      fields: {
-        'user_id': userId,
-        if (notes != null) 'patient_notes': notes,
-      },
+      fields: fields,
     );
     return SkinScanResultModel.fromJson(res);
   }
 
   Future<WoundScanResultModel> uploadWoundImage({
     required File file,
-    String userId = 'guest-patient-01',
     String? notes,
   }) async {
+    final fields = <String, String>{};
+    if (notes != null) fields['patient_notes'] = notes;
+
     final res = await _apiClient.postMultipart(
       url: ApiEndpoints.woundAnalyze,
       file: file,
       fileField: 'file',
-      fields: {
-        'user_id': userId,
-        if (notes != null) 'patient_notes': notes,
-      },
+      fields: fields,
     );
     return WoundScanResultModel.fromJson(res);
   }
@@ -106,34 +124,37 @@ class MedicalRepository {
     bool onlyOpen24h = false,
     bool onlyEmergency = false,
   }) async {
-    final payload = {
+    final payload = <String, dynamic>{
       'latitude': latitude,
       'longitude': longitude,
       'radius_km': radiusKm,
-      if (facilityType != null) 'facility_type': facilityType,
-      if (medicineKeywords != null) 'medicine_keywords': medicineKeywords,
       'only_open_24h': onlyOpen24h,
       'only_emergency': onlyEmergency,
     };
+    if (facilityType != null) payload['facility_type'] = facilityType;
+    if (medicineKeywords != null) {
+      payload['medicine_keywords'] = medicineKeywords;
+    }
 
     final res = await _apiClient.post(ApiEndpoints.radarNearby, body: payload);
     return RadarNearbyResultModel.fromJson(res);
   }
 
   Future<SoapRecordModel> getSoapPreview({
-    String userId = 'guest-patient-01',
     String? consultationId,
     double? latitude,
     double? longitude,
   }) async {
-    final payload = {
-      'user_id': userId,
-      if (consultationId != null) 'consultation_id': consultationId,
-      if (latitude != null) 'patient_latitude': latitude,
-      if (longitude != null) 'patient_longitude': longitude,
-    };
+    final payload = <String, dynamic>{};
+    if (consultationId != null) payload['consultation_id'] = consultationId;
+    if (latitude != null) payload['patient_latitude'] = latitude;
+    if (longitude != null) payload['patient_longitude'] = longitude;
 
-    final res = await _apiClient.post(ApiEndpoints.soapPreview, body: payload);
+    final res = await _apiClient.post(
+      ApiEndpoints.soapPreview,
+      body: payload,
+      authenticated: true,
+    );
     return SoapRecordModel.fromJson(res);
   }
 
@@ -141,12 +162,13 @@ class MedicalRepository {
     required String recordId,
     String format = 'html',
   }) async {
-    final payload = {
-      'record_id': recordId,
-      'format': format,
-    };
+    final payload = {'record_id': recordId, 'format': format};
 
-    final res = await _apiClient.post(ApiEndpoints.soapExport, body: payload);
+    final res = await _apiClient.post(
+      ApiEndpoints.soapExport,
+      body: payload,
+      authenticated: true,
+    );
     return Map<String, dynamic>.from(res);
   }
 }

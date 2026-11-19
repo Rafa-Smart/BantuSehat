@@ -1,13 +1,10 @@
 from typing import Dict, Any, List
-from app.domain.entities.wound_record import WoundHealingPhase, FirstAidStep
+from app.domain.entities.wound_record import FirstAidStep
 
 WOUND_TAXONOMY: Dict[str, Dict[str, Any]] = {
     "burn_degree_1": {
         "key": "burn_degree_1",
         "name": "Luka Bakar Derajat 1 (Superficial)",
-        "healing_phase": WoundHealingPhase.INFLAMMATORY,
-        "min_days": 3,
-        "max_days": 7,
         "emergency_level": "green",
         "tetanus_risk": False,
         "description": "Luka bakar mengenai lapisan terluar kulit (epidermis); tampak kemerahan (eritema), kering, dan terasa nyeri tanpa lepuhan."
@@ -15,9 +12,6 @@ WOUND_TAXONOMY: Dict[str, Dict[str, Any]] = {
     "burn_degree_2": {
         "key": "burn_degree_2",
         "name": "Luka Bakar Derajat 2 (Partial Thickness)",
-        "healing_phase": WoundHealingPhase.PROLIFERATIVE,
-        "min_days": 14,
-        "max_days": 21,
         "emergency_level": "yellow",
         "tetanus_risk": False,
         "description": "Luka bakar mencapai lapisan dermis; timbul bula / lepuhan berair, dasar luka merah basah, dan nyeri hebat."
@@ -25,9 +19,6 @@ WOUND_TAXONOMY: Dict[str, Dict[str, Any]] = {
     "burn_degree_3": {
         "key": "burn_degree_3",
         "name": "Luka Bakar Derajat 3 (Full Thickness)",
-        "healing_phase": WoundHealingPhase.INFLAMMATORY,
-        "min_days": 30,
-        "max_days": 90,
         "emergency_level": "red",
         "tetanus_risk": True,
         "description": "Luka bakar menembus seluruh lapisan kulit hingga subkutan; kulit pucat lilin atau hangus hitam (eschar), kaku, dan baal / mati rasa."
@@ -35,9 +26,6 @@ WOUND_TAXONOMY: Dict[str, Dict[str, Any]] = {
     "cut_superficial": {
         "key": "cut_superficial",
         "name": "Luka Sayat Dangkal (Incisional)",
-        "healing_phase": WoundHealingPhase.PROLIFERATIVE,
-        "min_days": 5,
-        "max_days": 10,
         "emergency_level": "green",
         "tetanus_risk": False,
         "description": "Luka sayatan benda tajam bersih dengan tepi rata dan kedalaman terbatas pada epidermis."
@@ -45,19 +33,13 @@ WOUND_TAXONOMY: Dict[str, Dict[str, Any]] = {
     "cut_deep": {
         "key": "cut_deep",
         "name": "Luka Sayat Dalam / Menganga",
-        "healing_phase": WoundHealingPhase.INFLAMMATORY,
-        "min_days": 10,
-        "max_days": 20,
         "emergency_level": "yellow",
         "tetanus_risk": True,
-        "description": "Luka sayat menembus dermis/lemak bawah kulit (>0.5 cm menganga) yang membutuhkan penjahitan (hecting) di faskes dalam <6 jam."
+        "description": "Pola luka sayat yang tampak dalam atau menganga dan memerlukan penilaian tenaga kesehatan."
     },
     "puncture_wound": {
         "key": "puncture_wound",
         "name": "Luka Tusuk (Puncture Wound)",
-        "healing_phase": WoundHealingPhase.INFLAMMATORY,
-        "min_days": 7,
-        "max_days": 14,
         "emergency_level": "yellow",
         "tetanus_risk": True,
         "description": "Luka penetrasi sempit namun dalam (paku, kawat, jarum berkarat) dengan risiko infeksi anaerobik Clostridium tetani."
@@ -65,30 +47,23 @@ WOUND_TAXONOMY: Dict[str, Dict[str, Any]] = {
     "infected_wound": {
         "key": "infected_wound",
         "name": "Luka Terinfeksi Bakteri (Purulen / Pus)",
-        "healing_phase": WoundHealingPhase.INFLAMMATORY,
-        "min_days": 14,
-        "max_days": 30,
         "emergency_level": "yellow",
         "tetanus_risk": True,
         "description": "Luka dengan komplikasi infeksi bakteri; terdapat cairan nanah kuning kehijauan, bau menyengat, dan bengkak kemerahan meluas."
     },
     "diabetic_ulcer": {
         "key": "diabetic_ulcer",
-        "name": "Ulkus Kaki Diabetikum (Diabetic Ulcer)",
-        "healing_phase": WoundHealingPhase.INFLAMMATORY,
-        "min_days": 30,
-        "max_days": 120,
+        "name": "Ulkus Kaki Kronis (Penyebab Belum Diketahui)",
         "emergency_level": "red",
         "tetanus_risk": True,
-        "description": "Luka borok kronis pada ekstremitas bawah akibat neuropati dan angiopati diabetes; memerlukan perawatan luka modern (moist wound healing)."
+        "description": "Pola visual luka kronis pada kaki. Foto tidak dapat memastikan diabetes atau penyebab lain; perlu penilaian klinisi, termasuk kondisi umum, sirkulasi, sensasi, dan riwayat pasien."
     }
 }
 
 ANTI_MYTH_WARNINGS: List[str] = [
-    "🚫 DILARANG KERAS mengoleskan pasta gigi (odol), mentega, minyak goreng, atau margarin pada luka bakar! Zat kimia dan lemak memerangkap panas di dalam jaringan dan memicu infeksi berat.",
-    "🚫 DILARANG menaburkan serbuk kopi, tepung, abu dapur, atau ramuan dedaunan mentah ke dalam luka terbuka karena dapat menyuntikkan spora tetanus mematikan.",
-    "🚫 DILARANG menggunakan es batu langsung pada luka bakar karena suhu beku ekstrem menyebabkan vasokonstriksi mendadak dan kematian jaringan (frostbite sekunder).",
-    "🚫 JANGAN memecahkan lepuhan (bula/blister) luka bakar derajat 2 secara sengaja! Kulit lepuh adalah perban biologis steril alami tubuh."
+    "Jangan mengoleskan es, minyak, mentega, pasta gigi, atau bahan rumah tangga lain pada luka bakar.",
+    "Jangan menarik bahan atau pakaian yang melekat pada luka; jangan memecahkan lepuh dengan sengaja.",
+    "Jangan menaburkan kopi, tepung, abu, atau bahan non-steril ke luka terbuka; luka perlu dibersihkan dan dinilai dengan benar."
 ]
 
 def generate_first_aid_steps(wound_key: str, infection_signs: bool = False, tetanus_risk: bool = False) -> List[FirstAidStep]:
@@ -99,38 +74,33 @@ def generate_first_aid_steps(wound_key: str, infection_signs: bool = False, teta
     if "burn" in wound_key:
         steps.append(FirstAidStep(
             step_number=1,
-            title="Dinginkan dengan Air Mengalir Suhu Ruang",
-            instruction="Segera aliri area luka bakar dengan air bersih mengalir (bukan air es) selama 15–20 menit untuk menghentikan proses perusakan termal jaringan.",
-            warning="Jangan merendam luka bakar luas dalam air dingin untuk mencegah hipotermia."
+            title="Dinginkan Luka Bakar dengan Aman",
+            instruction="Hentikan paparan panas bila aman. Aliri luka bakar termal dengan air sejuk mengalir sekitar 20 menit bila aman dilakukan; jaga bagian tubuh lain tetap hangat dan jangan menunda pertolongan darurat.",
+            warning="Jangan gunakan es. Luka bakar luas atau berat perlu pertolongan segera; hindari mendinginkan seluruh tubuh."
         ))
         if wound_key == "burn_degree_1":
             steps.append(FirstAidStep(
                 step_number=2,
-                title="Oleskan Pelembap Penyejuk Steril",
-                instruction="Oleskan gel lidah buaya murni (aloe vera) atau pelembap berbahan dasar air secara lembut untuk meredakan nyeri dan menjaga kelembapan kulit."
-            ))
-            steps.append(FirstAidStep(
-                step_number=3,
-                title="Minum Air Putih yang Cukup",
-                instruction="Konsumsi cairan oral ekstra untuk mencegah dehidrasi ringan akibat penguapan kulit."
+                title="Lindungi Area yang Terbakar",
+                instruction="Setelah pendinginan, tutup longgar dengan balutan bersih yang tidak melekat. Cari pemeriksaan bila luka luas, dalam, sangat nyeri, atau mengenai wajah, tangan, kaki, maupun area genital."
             ))
         elif wound_key == "burn_degree_2":
             steps.append(FirstAidStep(
                 step_number=2,
-                title="Lindungi Lepuhan & Gunakan Kasa Lembap",
-                instruction="Biarkan lepuhan utuh. Oleskan salep antibiotik luka bakar (misal Silver Sulfadiazine) dan tutup longgar dengan kasa steril yang dibasahi cairan infus NaCl 0.9%."
+                title="Tutup dengan Balutan Bersih",
+                instruction="Jangan pecahkan lepuh atau mengoleskan obat dari hasil foto. Tutup longgar dengan balutan bersih yang tidak melekat dan minta tenaga kesehatan menilai luka serta perawatannya."
             ))
             steps.append(FirstAidStep(
                 step_number=3,
-                title="Kunjungi Puskesmas atau Faskes Primer",
-                instruction="Lakukan pemeriksaan ke dokter dalam 24 jam untuk evaluasi luas permukaan luka bakar dan penggantian perban steril berkala."
+                title="Minta Penilaian Tenaga Kesehatan",
+                instruction="Foto tidak dapat memastikan kedalaman atau luas luka bakar. Cari pertolongan segera untuk luka dalam, luas, listrik/kimia, atau pada wajah, tangan, kaki, maupun area genital."
             ))
         else: # burn_degree_3
             steps.append(FirstAidStep(
                 step_number=2,
                 title="🚨 HUBUNGI AMBULANS 119 / BAWA KE IGD SEGERA",
-                instruction="Luka bakar derajat 3 adalah kondisi gawat darurat. Tutup area luka dengan kain bersih kering dan segera bawa ke IGD Rumah Sakit terdekat.",
-                warning="Jangan memberi makanan atau minuman oral jika pasien gelisah atau hendak menjalani operasi darurat."
+                instruction="Model tidak dapat memastikan derajat luka. Jika luka tampak dalam/luas atau disebabkan listrik/bahan kimia, hubungi layanan darurat atau menuju IGD. Tutup longgar dengan kain bersih dan jaga tubuh tetap hangat.",
+                warning="Jangan menunda pertolongan untuk menunggu hasil aplikasi."
             ))
 
     # 2. Langkah Luka Sayat / Terbuka
@@ -143,14 +113,14 @@ def generate_first_aid_steps(wound_key: str, infection_signs: bool = False, teta
         ))
         steps.append(FirstAidStep(
             step_number=2,
-            title="Irigasi dan Bersihkan Luka",
-            instruction="Bilas luka dengan air matang mengalir atau cairan infus steril (NaCl 0.9%) untuk membersihkan kotoran. Hindari alkohol langsung pada luka terbuka."
+            title="Bilas Luka dengan Air Bersih",
+            instruction="Bilas luka terbuka dengan air bersih mengalir. Luka yang dalam, menganga, kotor, atau masih mengandung benda asing perlu dinilai tenaga kesehatan."
         ))
         if wound_key == "cut_deep":
             steps.append(FirstAidStep(
                 step_number=3,
-                title="Kunjungi Faskes untuk Penjahitan (Hecting)",
-                instruction="Luka yang menganga lebih dari 0.5 cm wajib dijahit di Faskes dalam rentang waktu emas (golden period) maksimal 6 jam pasca kejadian."
+                title="Periksakan Luka Dalam",
+                instruction="Foto tidak dapat menentukan kebutuhan jahitan. Luka dalam atau menganga, perdarahan yang tidak berhenti, mati rasa, atau gangguan gerak memerlukan penilaian segera."
             ))
         else:
             steps.append(FirstAidStep(
@@ -168,9 +138,9 @@ def generate_first_aid_steps(wound_key: str, infection_signs: bool = False, teta
         ))
         steps.append(FirstAidStep(
             step_number=2,
-            title="🚨 WAJIB SUNTIK ATS / TT DALAM <24 JAM",
-            instruction="Segera ke Puskesmas atau IGD untuk evaluasi vaksinasi tetanus toxoid (TT) dan imunoglobulin Anti-Tetanus Serum (ATS), terutama jika tertusuk benda berkarat atau kotor.",
-            warning="Bakteri tetanus berkembang biak dalam luka tusuk tertutup tanpa oksigen."
+            title="Minta Penilaian Luka dan Riwayat Vaksin Tetanus",
+            instruction="Luka tusuk atau kotor perlu dinilai tenaga kesehatan. Kebutuhan vaksin atau imunoglobulin ditentukan oleh kondisi luka dan riwayat imunisasi; foto tidak dapat menentukannya.",
+            warning="Periksakan luka secepatnya, terutama bila kotor, dalam, atau terdapat benda asing."
         ))
 
     # 4. Penanganan Tambahan untuk Tanda Infeksi
@@ -178,7 +148,7 @@ def generate_first_aid_steps(wound_key: str, infection_signs: bool = False, teta
         steps.append(FirstAidStep(
             step_number=len(steps) + 1,
             title="⚠️ Evaluasi Tanda Infeksi Bakteri ke Dokter",
-            instruction="Terdeteksi eksudat bernanah atau pembengkakan berlebih. Membutuhkan evaluasi dokter untuk pembersihan jaringan (wound toileting) dan antibiotik resep resmi.",
+            instruction="Model melihat tanda yang dapat sesuai infeksi, tetapi foto tidak dapat memastikan diagnosis atau kebutuhan antibiotik. Minta tenaga kesehatan menilai luka, terutama bila kemerahan meluas, demam, atau nyeri memburuk.",
             warning="Jangan memencet atau menekan nanah secara paksa agar infeksi tidak menyebar ke aliran darah."
         ))
 
@@ -186,7 +156,7 @@ def generate_first_aid_steps(wound_key: str, infection_signs: bool = False, teta
     steps.append(FirstAidStep(
         step_number=len(steps) + 1,
         title="Patuhi Protokol Anti-Mitos Medis Kemenkes",
-        instruction="Hindari mengoleskan bahan dapur atau zat non-medis. Segera hubungi fasilitas kesehatan jika timbul demam, nanah, atau nyeri yang memberat.",
+        instruction="Hasil klasifikasi foto adalah perkiraan, bukan diagnosis. Hindari mengoleskan bahan rumah tangga; cari pertolongan jika kondisi memburuk atau Anda khawatir.",
         is_do_not=True
     ))
 

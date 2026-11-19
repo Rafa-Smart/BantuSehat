@@ -1,12 +1,14 @@
 import logging
-from typing import Optional, List, Dict, Any
+import uuid
+from typing import Optional, List, Dict, Any, Callable
 from app.application.dtos.wound_dtos import WoundScanInput, WoundScanOutput
 from app.domain.entities.wound_record import WoundScanRecord, WoundHealingPhase
 from app.domain.repositories.base_wound_repository import BaseWoundRepository
 from app.domain.repositories.base_wound_classifier_gateway import BaseWoundClassifierGateway
 from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
-from app.infrastructure.vision.heatmap_generator import HeatmapGenerator
-from app.infrastructure.standards.wound_taxonomy import (
+from app.domain.repositories.base_medical_image_processor import BaseMedicalImageProcessor
+from app.domain.repositories.base_medical_scan_storage import BaseMedicalScanStorage
+from app.domain.services.wound_taxonomy import (
     WOUND_TAXONOMY,
     ANTI_MYTH_WARNINGS,
     generate_first_aid_steps
@@ -35,21 +37,31 @@ class AnalyzeWoundUseCase:
         self,
         classifier_gateway: BaseWoundClassifierGateway,
         wound_repository: BaseWoundRepository,
-        knowledge_repository: Optional[BaseKnowledgeRepository] = None
+        knowledge_repository: Optional[BaseKnowledgeRepository] = None,
+        embedding_generator: Optional[Callable[[str], List[float]]] = None,
+        image_processor: Optional[BaseMedicalImageProcessor] = None,
+        scan_storage: Optional[BaseMedicalScanStorage] = None,
     ):
         self._classifier = classifier_gateway
         self._wound_repo = wound_repository
         self._knowledge_repo = knowledge_repository
+        self._embedding_generator = embedding_generator
+        self._image_processor = image_processor
+        self._scan_storage = scan_storage
 
     async def execute(self, input_dto: WoundScanInput) -> WoundScanOutput:
         if not input_dto.image_bytes:
             raise ValueError("Berkas foto luka tidak ditemukan atau kosong.")
+        if input_dto.patient_notes is not None and len(input_dto.patient_notes) > 2000:
+            raise ValueError("Catatan luka maksimal 2.000 karakter.")
 
         # 1. EXIF Stripping & Normalisasi Citra (UU PDP No. 27/2022)
-        sanitized_bytes, base_img = HeatmapGenerator.strip_exif_and_normalize(input_dto.image_bytes)
+        if self._image_processor is None:
+            raise RuntimeError("Image processor tidak dikonfigurasi.")
+        sanitized_bytes, base_img = self._image_processor.strip_exif_and_normalize(input_dto.image_bytes)
 
         # 2. Quality Gate Check
-        is_quality_ok, quality_message = HeatmapGenerator.check_image_quality(base_img)
+        is_quality_ok, quality_message = self._image_processor.check_image_quality(base_img)
         if not is_quality_ok:
             raise ValueError(f"Kualitas foto luka tidak memenuhi syarat klinis: {quality_message}")
 
@@ -58,12 +70,18 @@ class AnalyzeWoundUseCase:
             await self._classifier.classify_wound(sanitized_bytes)
         )
 
-        wound_key = raw_meta.get("wound_type_key", "cut_superficial")
-        tax_info = WOUND_TAXONOMY.get(wound_key, WOUND_TAXONOMY["cut_superficial"])
+        wound_key = raw_meta.get("wound_type_key")
+        if wound_key not in WOUND_TAXONOMY:
+            raise ValueError("Klasifikasi tipe luka tidak dikenali; hasil scan tidak dapat diproses.")
+        tax_info = WOUND_TAXONOMY[wound_key]
         emergency_level = tax_info["emergency_level"]
+        # Treat the taxonomy flag as a prompt for clinician assessment. A photo
+        # cannot determine vaccine history or the need for tetanus prophylaxis.
+        tetanus_assessment_recommended = bool(tetanus_risk or tax_info["tetanus_risk"])
 
-        # Jika ada komplikasi infeksi atau tetanus, naikkan tingkat kedaruratan minimum ke yellow
-        if infection_signs or tetanus_risk:
+        # If the model suggests infection or a wound type needs tetanus review,
+        # never downgrade its minimum care priority.
+        if infection_signs or tetanus_assessment_recommended:
             if emergency_level == "green":
                 emergency_level = "yellow"
 
@@ -71,14 +89,25 @@ class AnalyzeWoundUseCase:
         first_aid_objs = generate_first_aid_steps(
             wound_key=wound_key,
             infection_signs=infection_signs,
-            tetanus_risk=tetanus_risk
+            tetanus_risk=tetanus_assessment_recommended
         )
 
         # 5. RAG Kemenkes Retrieval
         citations = []
         if self._knowledge_repo:
             try:
-                query_vec = [0.0] * 768
+                if self._embedding_generator is None:
+                    raise RuntimeError("Embedding klinis tidak dikonfigurasi; retrieval dilewati.")
+                query_text = (
+                    f"Tatalaksana luka yang tampak: {wound_type}; "
+                    f"indikasi penilaian kemungkinan infeksi {infection_signs}; "
+                    f"perlu evaluasi pencegahan tetanus {tetanus_assessment_recommended}; "
+                    f"temuan visual model {raw_meta}; "
+                    f"catatan tambahan pasien {input_dto.patient_notes or 'tidak ada'}"
+                )
+                query_vec = self._embedding_generator(query_text)
+                if not query_vec:
+                    raise RuntimeError("Embedding klinis kosong; retrieval dilewati.")
                 citations = await self._knowledge_repo.match_guidelines(
                     query_embedding=query_vec,
                     match_threshold=0.30,
@@ -86,17 +115,20 @@ class AnalyzeWoundUseCase:
                     filter_topic="tatalaksana_luka_kemenkes"
                 )
             except Exception as e:
-                logger.warning(f"Gagal mengambil sitasi RAG luka: {e}")
+                logger.warning("Gagal mengambil sitasi RAG luka (%s).", type(e).__name__)
 
         # 6. Susun Clinical Summary
         summary = (
-            f"Teridentifikasi: {wound_type}. Berada dalam {healing_phase.value.capitalize()} Phase "
-            f"dengan estimasi waktu pemulihan {min_days}–{max_days} hari. "
+            f"Model memperkirakan pola yang paling menyerupai: {wound_type}. "
+            "Fase penyembuhan dan lama pemulihan belum dapat ditentukan dari satu foto. "
         )
         if infection_signs:
-            summary += "⚠️ Terdapat tanda-tanda infeksi bakteri aktif (pus/nanah). Segera konsultasikan ke dokter. "
-        if tetanus_risk:
-            summary += "🚨 PERINGATAN RISIKO TETANUS: Wajib evaluasi suntik ATS/TT ke faskes dalam <24 jam. "
+            summary += "Model melihat tanda yang dapat sesuai infeksi; foto tidak dapat memastikan diagnosis. Minta penilaian tenaga kesehatan. "
+        if tetanus_assessment_recommended:
+            summary += (
+                "Jenis luka ini perlu dinilai untuk pencegahan tetanus. Tenaga kesehatan menentukan kebutuhan "
+                "vaksin atau imunoglobulin berdasarkan kondisi luka dan riwayat imunisasi. "
+            )
 
         # 7. Persistensi ke Supabase public.wound_records
         first_aid_dicts: List[Dict[str, Any]] = [
@@ -110,6 +142,15 @@ class AnalyzeWoundUseCase:
             for s in first_aid_objs
         ]
 
+        image_path = None
+        if self._scan_storage is not None:
+            image_path, _ = await self._scan_storage.store_scan(
+                user_id=input_dto.user_id,
+                scan_id=str(uuid.uuid4()),
+                scan_kind="wound",
+                original_image=sanitized_bytes,
+            )
+
         record = WoundScanRecord(
             user_id=input_dto.user_id,
             consultation_id=input_dto.consultation_id,
@@ -119,9 +160,23 @@ class AnalyzeWoundUseCase:
             estimated_healing_max_days=max_days,
             infection_signs=infection_signs,
             first_aid_steps=first_aid_dicts,
-            image_path=f"wounds/{input_dto.user_id}/original.jpg"
+            image_path=image_path,
+            tetanus_risk=tetanus_assessment_recommended,
+            emergency_level=emergency_level,
+            clinical_summary=summary.strip(),
         )
-        saved_id = await self._wound_repo.save_wound_record(record)
+        try:
+            saved_id = await self._wound_repo.save_wound_record(record)
+        except Exception:
+            if self._scan_storage is not None and image_path:
+                try:
+                    await self._scan_storage.delete_objects((image_path,))
+                except Exception as cleanup_error:
+                    logger.error(
+                        "Gagal membersihkan artefak WoundScan setelah metadata gagal (%s).",
+                        type(cleanup_error).__name__,
+                    )
+            raise
 
         return WoundScanOutput(
             record_id=saved_id,
@@ -131,7 +186,7 @@ class AnalyzeWoundUseCase:
             estimated_healing_min_days=min_days,
             estimated_healing_max_days=max_days,
             infection_signs=infection_signs,
-            tetanus_risk=tetanus_risk,
+            tetanus_risk=tetanus_assessment_recommended,
             emergency_level=emergency_level,
             clinical_summary=summary.strip(),
             first_aid_steps=first_aid_objs,

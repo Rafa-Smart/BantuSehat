@@ -13,6 +13,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from supabase_api_keys import secret_key_from_env, service_headers
 
 def load_env():
     env_vars = {}
@@ -32,7 +33,7 @@ def compute_hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 def get_gemini_embedding(text: str, api_key: str):
-    endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key={api_key}"
+    endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent"
     payload = {
         "content": {"parts": [{"text": text}]},
         "outputDimensionality": 768
@@ -41,7 +42,7 @@ def get_gemini_embedding(text: str, api_key: str):
     req = urllib.request.Request(
         endpoint,
         data=data_bytes,
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
         method="POST"
     )
     for attempt in range(3):
@@ -54,31 +55,26 @@ def get_gemini_embedding(text: str, api_key: str):
                 print(f"   [Rate Limit 429] Jeda 3 detik (Percobaan {attempt+1}/3)...")
                 time.sleep(3)
             else:
-                print(f"   [Error Gemini] {e.code}: {e.read().decode('utf-8')}")
+                print(f"   [Error Gemini] HTTP {e.code}; detail disembunyikan.")
                 break
         except Exception as e:
-            print(f"   [Exception] {e}")
+            print(f"   [Exception] {type(e).__name__}; detail disembunyikan.")
             time.sleep(2)
     return None
 
 def upsert_to_supabase(records, supabase_url, supabase_key):
-    endpoint = f"{supabase_url}/rest/v1/medical_knowledge"
-    headers = {
-        "apikey": supabase_key,
-        "Authorization": f"Bearer {supabase_key}",
-        "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates"
-    }
+    endpoint = f"{supabase_url}/rest/v1/medical_knowledge?on_conflict=content_hash"
+    headers = {**service_headers(supabase_key), "Prefer": "resolution=merge-duplicates"}
     data_bytes = json.dumps(records).encode("utf-8")
     req = urllib.request.Request(endpoint, data=data_bytes, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
-            return resp.status in (200, 201)
+            return resp.status in (200, 201, 204)
     except urllib.error.HTTPError as e:
-        print(f"❌ Supabase Error {e.code}: {e.read().decode('utf-8')}")
+        print(f"❌ Supabase HTTP {e.code}; detail disembunyikan.")
         return False
     except Exception as e:
-        print(f"❌ Supabase Exception: {e}")
+        print(f"❌ Supabase exception {type(e).__name__}; detail disembunyikan.")
         return False
 
 WOUND_KNOWLEDGE_CHUNKS = [
@@ -181,10 +177,13 @@ def main():
     env = load_env()
     api_key = env.get("GEMINI_API_KEY", "")
     sb_url = env.get("SUPABASE_URL", "")
-    sb_key = env.get("SUPABASE_SERVICE_ROLE_KEY") or env.get("SUPABASE_ANON_KEY", "")
+    sb_key = secret_key_from_env(env)
 
     if not api_key:
         print("❌ GEMINI_API_KEY tidak ditemukan!")
+        sys.exit(1)
+    if not sb_url or not sb_key:
+        print("❌ SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY wajib diisi untuk menjalankan seed.")
         sys.exit(1)
 
     upsert_records = []
@@ -207,9 +206,15 @@ def main():
             "source_chapter": item["source_chapter"],
             "page_number": item["page_number"],
             "source_url": item["source_url"],
-            "license": "Pemerintah RI / Public Domain / Kemenkes",
+            "license": "Unverified; confirm source terms before use",
             "content_hash": content_hash,
-            "embedding": embedding
+            "embedding": embedding,
+            "embedding_model": "gemini-embedding-001",
+            # Re-seeding edited text must never preserve an earlier approval.
+            "clinical_review_status": "unreviewed",
+            "clinical_reviewed_at": None,
+            "clinical_reviewed_by": None,
+            "clinical_review_notes": None,
         }
         upsert_records.append(record)
         time.sleep(1)
@@ -218,7 +223,7 @@ def main():
         print(f"\n📦 Mengunggah {len(upsert_records)} chunk pengetahuan luka ke Supabase...")
         success = upsert_to_supabase(upsert_records, sb_url, sb_key)
         if success:
-            print("✅ Seeding Panduan Manajemen Luka Kemenkes RI BERHASIL 100%!")
+            print("✅ Chunk luka tersimpan sebagai unreviewed; masih perlu pemeriksaan klinis sebelum retrieval.")
         else:
             print("❌ Seeding gagal saat pengunggahan ke Supabase.")
     else:

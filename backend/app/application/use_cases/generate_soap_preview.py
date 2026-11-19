@@ -1,6 +1,8 @@
 import hashlib
-import time
+import json
+import math
 import uuid
+from dataclasses import asdict
 from typing import Optional, Dict, Any, List
 from datetime import datetime
 from app.domain.entities.soap_record import (
@@ -10,6 +12,10 @@ from app.domain.repositories.base_soap_repository import BaseSoapRepository
 from app.application.dtos.soap_dtos import GenerateSoapInput, SoapPreviewDTO
 from app.application.use_cases.find_nearby_facilities import FindNearbyFacilitiesUseCase
 from app.application.dtos.radar_dtos import RadarQueryInput
+from app.core.errors import ThirdPartyServiceError
+from app.domain.entities.lab_record import LabValueStatus
+from app.domain.entities.skin_record import LesionRiskLevel
+from app.core.errors import ThirdPartyServiceError
 
 class GenerateSoapPreviewUseCase:
     """
@@ -32,98 +38,171 @@ class GenerateSoapPreviewUseCase:
     async def execute(self, inp: GenerateSoapInput) -> SoapPreviewDTO:
         # 1. Ambil Profil Pasien
         profile = await self.soap_repo.get_patient_profile(inp.user_id)
-        full_name = profile.get("full_name", "Tn. Pasien Terverifikasi")
+        full_name = profile.get("full_name") or "Belum tercatat"
         birth_date = profile.get("birth_date")
-        age = self._calculate_age(birth_date) if birth_date else 30
-        gender = profile.get("gender", "male")
-        allergies = profile.get("allergies", [])
-        chronic = profile.get("chronic_conditions", [])
+        age = self._calculate_age(birth_date) if birth_date else None
+        gender = profile.get("gender") or None
+        allergies = profile.get("allergies") or ["Belum tercatat"]
+        chronic = profile.get("chronic_conditions") or ["Belum tercatat"]
 
         # 2. Ambil Sesi Konsultasi & Riwayat Chat (Subjective)
-        chief_complaint = "Pemeriksaan kesehatan terpadu dan penapisan gejala"
-        urgency = "green"
-        is_emergency = False
-        cited_sources = ["KMK No. HK.01.07/MENKES/1186/2022 (Panduan Praktik Klinis Dokter di Faskes Primer)"]
+        chief_complaint = "Belum tercatat"
+        urgency = "not_assessed"
+        is_emergency: Optional[bool] = None
+        cited_sources: List[str] = []
+        history_present = "Belum tercatat"
 
         if inp.consultation_id:
-            cons = await self.soap_repo.get_consultation_data(inp.consultation_id)
+            cons = await self.soap_repo.get_consultation_data(inp.user_id, inp.consultation_id)
             if cons:
-                chief_complaint = cons.get("chief_complaint", chief_complaint)
-                urgency = cons.get("urgency", urgency)
+                chief_complaint = cons.get("chief_complaint") or chief_complaint
+                urgency = cons.get("urgency") or urgency
                 is_emergency = cons.get("is_emergency", is_emergency)
                 if cons.get("cited_sources"):
-                    cited_sources = cons.get("cited_sources")
+                    raw_cited_sources = cons.get("cited_sources")
+                    if isinstance(raw_cited_sources, list) and all(
+                        isinstance(source, str) for source in raw_cited_sources
+                    ):
+                        cited_sources = raw_cited_sources
+                patient_messages = cons.get("patient_messages", [])
+                if not isinstance(patient_messages, list) or any(
+                    not isinstance(message, str) for message in patient_messages
+                ):
+                    raise ValueError("Riwayat pesan pasien pada konsultasi tidak valid.")
+                if patient_messages:
+                    history_present = " ".join(message.strip() for message in patient_messages if message.strip())[:8000]
+                duration_days = cons.get("duration_days")
+                if isinstance(duration_days, bool) or not isinstance(duration_days, int) or not 0 <= duration_days <= 365:
+                    duration_days = None
+                pain_scale = cons.get("pain_scale")
+                if isinstance(pain_scale, bool) or not isinstance(pain_scale, int) or not 0 <= pain_scale <= 10:
+                    pain_scale = None
+            else:
+                duration_days = None
+                pain_scale = None
+        else:
+            duration_days = None
+            pain_scale = None
 
-        history_present = f"Pasien mengeluhkan '{chief_complaint}'. Gejala berlangsung beberapa hari terakhir tanpa perbaikan mandiri."
+        if history_present == "Belum tercatat" and chief_complaint != "Belum tercatat":
+            history_present = chief_complaint
 
         subjective_data = SubjectiveData(
             chief_complaint=chief_complaint,
             history_of_present_illness=history_present,
             allergies=allergies,
             chronic_conditions=chronic,
-            onset_duration="3 hari",
-            pain_scale=4 if urgency == "yellow" else 8 if urgency == "red" else 1
+            onset_duration=f"{duration_days} hari" if duration_days is not None else None,
+            pain_scale=pain_scale
         )
 
         # 3. Ambil Rekam Uji Laboratorium LOINC (Objective)
         lab_records = await self.soap_repo.get_patient_lab_records(inp.user_id, inp.consultation_id)
+        self._validate_scan_record_scope(lab_records, inp.user_id, inp.consultation_id)
         lab_findings: List[Dict[str, Any]] = []
         for lr in lab_records:
+            value, unit = lr.get("extracted_value"), lr.get("unit")
+            test_name, loinc_code = lr.get("test_name"), lr.get("loinc_code")
+            try:
+                status = LabValueStatus(lr.get("status"))
+            except (ValueError, TypeError):
+                raise ThirdPartyServiceError("Status hasil LabScan tersimpan tidak valid.") from None
+            self._validate_lab_value_and_range(
+                value, unit, test_name, loinc_code, lr.get("ref_min"), lr.get("ref_max")
+            )
             lab_findings.append({
-                "test_name": lr.get("test_name", "Uji Darah"),
-                "loinc_code": lr.get("loinc_code", "-"),
-                "value": lr.get("extracted_value", 0.0),
-                "unit": lr.get("unit", ""),
-                "status": lr.get("status", "normal"),
-                "ref_range": f"{lr.get('ref_min', 0)} - {lr.get('ref_max', 0)} {lr.get('unit', '')}"
+                "test_name": test_name.strip(),
+                "loinc_code": loinc_code.strip() if isinstance(loinc_code, str) and loinc_code.strip() else "Belum tersedia",
+                "value": value,
+                "unit": unit.strip(),
+                "status": status.value,
+                "ref_range": (
+                    f"{lr['ref_min']} - {lr['ref_max']} {lr.get('unit', '')}"
+                    if lr.get("ref_min") is not None and lr.get("ref_max") is not None
+                    else "Belum tersedia"
+                )
             })
 
         # 4. Ambil Rekam Skrining Kulit & Luka (Objective)
         skin_records = await self.soap_repo.get_patient_skin_records(inp.user_id, inp.consultation_id)
+        self._validate_scan_record_scope(skin_records, inp.user_id, inp.consultation_id)
         skin_finding = None
+        first_aid_steps: List[str] = []
         if skin_records and len(skin_records) > 0:
             top_skin = skin_records[0]
+            confidence = top_skin.get("confidence")
+            try:
+                risk_level = LesionRiskLevel(top_skin.get("risk_level"))
+            except (ValueError, TypeError):
+                raise ThirdPartyServiceError("Tingkat risiko DermaScan tersimpan tidak valid.") from None
+            if (
+                not isinstance(top_skin.get("predicted_class"), str)
+                or not top_skin["predicted_class"].strip()
+                or isinstance(confidence, bool)
+                or not isinstance(confidence, (int, float))
+                or not math.isfinite(confidence)
+                or not 0 <= confidence <= 1
+            ):
+                raise ThirdPartyServiceError("Data DermaScan tersimpan tidak lengkap.")
             skin_finding = {
-                "predicted_class": top_skin.get("predicted_class", "Lesi Kulit"),
-                "risk_level": top_skin.get("risk_level", "low"),
-                "confidence": float(top_skin.get("confidence", 0.95)),
-                "abcde_score": "Simetris, border teratur, warna seragam"
+                "predicted_class": top_skin["predicted_class"].strip(),
+                "risk_level": risk_level.value,
+                "confidence": float(confidence),
+                "abcde_score": top_skin.get("abcde_score") or "Belum tercatat"
             }
 
         wound_records = await self.soap_repo.get_patient_wound_records(inp.user_id, inp.consultation_id)
+        self._validate_scan_record_scope(wound_records, inp.user_id, inp.consultation_id)
         wound_finding = None
         if wound_records and len(wound_records) > 0:
             top_wound = wound_records[0]
+            if (
+                not isinstance(top_wound.get("wound_type"), str)
+                or not top_wound["wound_type"].strip()
+                or not isinstance(top_wound.get("infection_signs"), bool)
+            ):
+                raise ThirdPartyServiceError("Data WoundScan tersimpan tidak lengkap.")
+            raw_steps = top_wound.get("first_aid_steps", [])
+            if not isinstance(raw_steps, list):
+                raise ThirdPartyServiceError("Langkah pertolongan pertama pada rekam luka tidak valid.")
+            for step in raw_steps:
+                if (
+                    not isinstance(step, dict)
+                    or not isinstance(step.get("title"), str)
+                    or not step["title"].strip()
+                    or not isinstance(step.get("instruction"), str)
+                    or not step["instruction"].strip()
+                    or (step.get("warning") is not None and not isinstance(step.get("warning"), str))
+                ):
+                    raise ThirdPartyServiceError("Langkah pertolongan pertama pada rekam luka tidak valid.")
+                rendered_step = f"{step['title'].strip()}: {step['instruction'].strip()}"
+                warning = step.get("warning")
+                if isinstance(warning, str) and warning.strip():
+                    rendered_step += f" Peringatan: {warning.strip()}"
+                first_aid_steps.append(rendered_step)
             wound_finding = {
-                "wound_type": top_wound.get("wound_type", "Luka Sayat"),
-                "healing_phase": top_wound.get("healing_phase", "inflammatory"),
-                "estimated_days": f"{top_wound.get('estimated_healing_min_days', 3)}-{top_wound.get('estimated_healing_max_days', 7)}",
-                "infection_signs": bool(top_wound.get("infection_signs", False)),
-                "tetanus_risk": False
+                "wound_type": top_wound["wound_type"].strip(),
+                "healing_phase": "Belum dapat dinilai dari satu foto",
+                "estimated_days": "Belum diketahui",
+                "infection_signs": top_wound["infection_signs"],
+                "tetanus_risk": top_wound.get("tetanus_risk"),
+                "emergency_level": top_wound.get("emergency_level"),
+                "clinical_summary": top_wound.get("clinical_summary"),
             }
 
         objective_data = ObjectiveData(
-            vital_signs={"tekanan_darah": "120/80 mmHg", "nadi": "82 x/menit", "suhu": "37.2 C", "spo2": "98%"},
+            vital_signs={},
             lab_findings=lab_findings,
             skin_findings=skin_finding,
             wound_findings=wound_finding
         )
 
         # 5. Assessment (Sintesis Klinis & ICD-10)
-        primary_dx = {"icd10": "R69", "name": "Kondisi Klinis Memerlukan Evaluasi Faskes"}
-        diff_dx = []
-        if "demam" in chief_complaint.lower():
-            primary_dx = {"icd10": "A90", "name": "Dengue Fever / Demam Dengue Suspek"}
-            diff_dx.append({"icd10": "A01.0", "name": "Demam Tifoid"})
-        elif skin_finding and skin_finding.get("risk_level") == "high":
-            primary_dx = {"icd10": "C43.9", "name": "Malignant Melanoma Suspek (Rujukan Segera Spesialis Kulit)"}
-        elif wound_finding and "bakar" in wound_finding.get("wound_type", "").lower():
-            primary_dx = {"icd10": "T20.0", "name": "Luka Bakar Akut (Burn of Unspecified Degree)"}
-
+        primary_dx = {"icd10": "Belum ditetapkan", "name": "Belum dinilai oleh tenaga kesehatan"}
+        diff_dx: List[Dict[str, str]] = []
         clinical_summary = (
-            f"Berdasarkan keluhan {chief_complaint}, ditemukan temuan objektif tertera. "
-            f"Kondisi dikategorikan dalam prioritas triase {urgency.upper()}. "
-            f"Dibutuhkan konfirmasi pemeriksaan fisik oleh dokter pemeriksa di fasilitas kesehatan primer."
+            "Lembar ini merangkum data yang tercatat. Diagnosis dan penilaian klinis "
+            "belum ditetapkan oleh tenaga kesehatan."
         )
 
         assessment_data = AssessmentData(
@@ -136,41 +215,30 @@ class GenerateSoapPreviewUseCase:
         )
 
         # 6. Plan (Farmakoterapi BPOM, Tindakan Non-Farmakologi, & Radar Faskes)
-        prescribed_meds = [
-            {
-                "generic_name": "Parasetamol 500 mg",
-                "brand_name": "Panadol / Sanmol",
-                "drug_class": "Bebas",
-                "dosage": "3 kali sehari 1 tablet sesudah makan bila demam/nyeri",
-                "is_prescription": False,
-                "k24klik_url": "https://www.k24klik.com/cari/Parasetamol",
-                "goapotik_url": "https://www.goapotik.com/cari?query=Parasetamol"
-            }
-        ]
-        first_aid_steps = [
-            "Perbanyak minum cairan (air putih, oralit, atau sari buah) minimal 2 liter/hari.",
-            "Istirahat tirah baring yang cukup dan hindari aktivitas fisik berat.",
-            "Segera menuju Instalasi Gawat Darurat (IGD) jika timbul muntah hebat, perdarahan spontan, atau sesak napas."
-        ]
+        prescribed_meds: List[Dict[str, Any]] = []
 
         # Ambil Faskes Radar Terdekat
         referral_facility = None
-        if self.radar_use_case is not None:
-            lat = inp.patient_latitude or -6.1950
-            lon = inp.patient_longitude or 106.8500
+        if (self.radar_use_case is not None and inp.patient_latitude is not None
+                and inp.patient_longitude is not None):
             radar_res = await self.radar_use_case.execute(
-                RadarQueryInput(latitude=lat, longitude=lon, radius_km=5.0)
+                RadarQueryInput(latitude=inp.patient_latitude, longitude=inp.patient_longitude, radius_km=5.0)
             )
-            if radar_res.facilities and len(radar_res.facilities) > 0:
-                top_fac = radar_res.facilities[0]
+            suitable_facilities = [f for f in radar_res.facilities if f.type != "pharmacy"]
+            if suitable_facilities:
+                top_fac = suitable_facilities[0]
                 referral_facility = {
                     "facility_name": top_fac.name,
                     "type": top_fac.type,
                     "address": top_fac.address,
-                    "phone": top_fac.phone_number or "119",
+                    "phone": top_fac.phone_number,
                     "distance_km": top_fac.distance_km,
                     "google_maps_url": top_fac.google_maps_url,
-                    "is_emergency_room": top_fac.has_emergency_room
+                    "is_emergency_room": (
+                        top_fac.has_emergency_room is True
+                        and top_fac.source.startswith("Terverifikasi Kemenkes;")
+                    ),
+                    "source": top_fac.source,
                 }
 
         plan_data = PlanData(
@@ -187,17 +255,31 @@ class GenerateSoapPreviewUseCase:
         now_iso = datetime.now().strftime("%d %B %Y %H:%M WIB")
 
         # NIK Masking (UU PDP No. 27/2022)
-        masked_nik = "317101******0005"
+        masked_nik = "Belum tersedia"
 
         # SHA-256 Integrity Hash
-        hash_payload = f"{inp.user_id}:{record_number}:{primary_dx['icd10']}:{now_iso}"
+        integrity_payload = {
+            "user_id": inp.user_id, "record_number": record_number,
+            "patient_name": full_name, "patient_nik_masked": masked_nik,
+            "patient_age": age, "patient_gender": gender, "created_at": now_iso,
+            "subjective": asdict(subjective_data),
+            "objective": asdict(objective_data),
+            "assessment": asdict(assessment_data),
+            "plan": asdict(plan_data),
+        }
+        hash_payload = json.dumps(
+            integrity_payload, sort_keys=True,
+            separators=(",", ":"), ensure_ascii=False,
+        )
         integrity_hash = hashlib.sha256(hash_payload.encode("utf-8")).hexdigest()
 
-        verification_url = f"https://healty.id/verify-rme?id={record_id}&hash={integrity_hash[:16]}"
+        # A local hash is only a fingerprint; no public verification endpoint,
+        # facility signature, or electronic attestation is wired into this app.
+        verification_url = ""
         disclaimer = (
-            "DOKUMEN RESUME MEDIS ELEKTRONIK (RME) DITERBITKAN OTOMATIS OLEH MEDICORE AI BERDASARKAN "
-            "PERMENKES RI NO. 24 TAHUN 2022 SEBAGAI SISTEM PENDUKUNG KEPUTUSAN KLINIS (CDSS - UU KESEHATAN NO. 17/2023). "
-            "KEPUTUSAN MEDIS FINAL DAN TINDAKAN BEDAH/FARMASETIK TETAP MENJADI WEWENANG PENUH DOKTER PEMERIKSA."
+            "PRATINJAU RINGKASAN KLINIS OTOMATIS. Dokumen ini bukan RME resmi, bukan surat rujukan, "
+            "belum ditandatangani tenaga kesehatan, dan belum dapat diverifikasi secara daring. "
+            "Diagnosis serta keputusan medis harus ditetapkan dan disahkan oleh tenaga kesehatan berwenang."
         )
 
         soap_record = SoapMedicalRecord(
@@ -233,6 +315,7 @@ class GenerateSoapPreviewUseCase:
             subjective={
                 "chief_complaint": soap_record.subjective.chief_complaint,
                 "history_of_present_illness": soap_record.subjective.history_of_present_illness,
+                "duration_days": duration_days,
                 "allergies": soap_record.subjective.allergies,
                 "chronic_conditions": soap_record.subjective.chronic_conditions,
                 "pain_scale": soap_record.subjective.pain_scale
@@ -262,10 +345,43 @@ class GenerateSoapPreviewUseCase:
             legal_disclaimer=soap_record.legal_disclaimer
         )
 
-    def _calculate_age(self, birth_date_str: str) -> int:
+    @staticmethod
+    def _validate_scan_record_scope(records, user_id: str, consultation_id: Optional[str]) -> None:
+        if not isinstance(records, list) or any(not isinstance(record, dict) for record in records):
+            raise ThirdPartyServiceError("Respons rekam scan untuk SOAP tidak valid.")
+        for record in records:
+            if record.get("user_id") != user_id:
+                raise ThirdPartyServiceError("Pemilik rekam scan untuk SOAP tidak valid.")
+            if consultation_id is not None and record.get("consultation_id") != consultation_id:
+                raise ThirdPartyServiceError("Rekam scan tidak cocok dengan konsultasi SOAP.")
+
+    @staticmethod
+    def _validate_lab_value_and_range(value, unit, test_name, loinc_code, ref_min, ref_max) -> None:
+        def valid_number(candidate):
+            return (
+                isinstance(candidate, (int, float))
+                and not isinstance(candidate, bool)
+                and math.isfinite(candidate)
+            )
+
+        if (
+            not isinstance(test_name, str) or not test_name.strip()
+            or not isinstance(unit, str) or not unit.strip()
+            or (loinc_code is not None and not isinstance(loinc_code, str))
+            or not valid_number(value)
+        ):
+            raise ThirdPartyServiceError("Data LabScan tersimpan tidak lengkap.")
+        if (ref_min is None) != (ref_max is None):
+            raise ThirdPartyServiceError("Rentang rujukan LabScan tersimpan tidak lengkap.")
+        if ref_min is not None and (
+            not valid_number(ref_min) or not valid_number(ref_max) or ref_min > ref_max
+        ):
+            raise ThirdPartyServiceError("Rentang rujukan LabScan tersimpan tidak valid.")
+
+    def _calculate_age(self, birth_date_str: str) -> Optional[int]:
         try:
             born = datetime.strptime(birth_date_str, "%Y-%m-%d")
             today = datetime.now()
             return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
-        except Exception:
-            return 30
+        except (TypeError, ValueError):
+            return None

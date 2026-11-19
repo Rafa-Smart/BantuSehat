@@ -1,5 +1,5 @@
 from typing import Optional
-from app.domain.entities.triage import TriageFinding
+from app.domain.entities.triage import TriageFinding, TriageUrgency
 from app.domain.repositories.base_triage_repository import BaseTriageRepository
 from app.infrastructure.database.supabase_client import SupabaseClient
 
@@ -8,12 +8,17 @@ class SupabaseTriageRepository(BaseTriageRepository):
     def __init__(self, client: SupabaseClient):
         self._client = client
 
-    async def save_triage_session(self, user_id: str, finding: TriageFinding) -> str:
+    async def save_triage_session(
+        self, user_id: str, finding: TriageFinding,
+        consultation_id: Optional[str] = None,
+    ) -> Optional[str]:
         payload = {
             "user_id": user_id,
             "chief_complaint": finding.chief_complaint,
             "urgency": finding.urgency.value,
             "is_emergency": finding.is_emergency,
+            "duration_days": finding.duration_days,
+            "pain_scale": finding.pain_scale,
             "cited_sources": finding.cited_guidelines,
             "soap_note": {
                 "subjective": finding.chief_complaint,
@@ -23,12 +28,52 @@ class SupabaseTriageRepository(BaseTriageRepository):
             }
         }
         try:
-            res = await self._client.post("consultations", payload)
+            if consultation_id:
+                # A later message must not erase earlier symptom metadata or
+                # downgrade an already recorded emergency state.
+                existing_rows = await self._client.get("consultations", {
+                    "id": f"eq.{consultation_id}",
+                    "user_id": f"eq.{user_id}",
+                    "limit": "1",
+                })
+                if not isinstance(existing_rows, list) or not existing_rows:
+                    return None
+                existing = existing_rows[0]
+                if existing.get("id") != consultation_id or existing.get("user_id") != user_id:
+                    return None
+                payload = {}
+                if finding.duration_days is not None:
+                    payload["duration_days"] = finding.duration_days
+                if finding.pain_scale is not None:
+                    payload["pain_scale"] = finding.pain_scale
+                if finding.is_emergency:
+                    payload.update({
+                        "urgency": finding.urgency.value,
+                        "is_emergency": True,
+                        "cited_sources": finding.cited_guidelines,
+                        "soap_note": {
+                            "subjective": existing.get("chief_complaint", ""),
+                            "objective": None,
+                            "assessment": f"Triage urgency: {finding.urgency.value}",
+                            "plan": finding.recommended_action,
+                        },
+                    })
+                if not payload:
+                    return consultation_id
+                res = await self._client.patch(
+                    "consultations",
+                    {"id": f"eq.{consultation_id}", "user_id": f"eq.{user_id}"},
+                    payload,
+                )
+            else:
+                res = await self._client.post("consultations", payload)
             if res and isinstance(res, list) and len(res) > 0:
-                return str(res[0].get("id", ""))
+                record_id = str(res[0].get("id", ""))
+                if record_id == (consultation_id or record_id):
+                    return record_id or None
         except Exception as e:
-            print(f"Catatan: Simpan konsultasi ke Supabase: {e}")
-        return "local-mock-session"
+            print(f"Catatan: Simpan konsultasi ke Supabase gagal ({type(e).__name__}).")
+        return None
 
     async def get_latest_session(self, user_id: str) -> Optional[TriageFinding]:
         params = {
@@ -40,13 +85,52 @@ class SupabaseTriageRepository(BaseTriageRepository):
             res = await self._client.get("consultations", params)
             if res:
                 row = res[0]
+                if not isinstance(row, dict):
+                    return None
+                raw_urgency = row.get("urgency", "unknown")
+                is_emergency = row.get("is_emergency", False)
+                chief_complaint = row.get("chief_complaint", "")
+                cited_guidelines = row.get("cited_sources", [])
+                soap_note = row.get("soap_note")
+                plan = soap_note.get("plan", "") if isinstance(soap_note, dict) else ""
+                duration_days = row.get("duration_days")
+                pain_scale = row.get("pain_scale")
+                if (
+                    not isinstance(raw_urgency, str)
+                    or not isinstance(is_emergency, bool)
+                    or not isinstance(chief_complaint, str)
+                    or not isinstance(cited_guidelines, list)
+                    or any(not isinstance(item, str) for item in cited_guidelines)
+                    or not isinstance(plan, str)
+                    or (duration_days is not None and (type(duration_days) is not int or not 0 <= duration_days <= 365))
+                    or (pain_scale is not None and (type(pain_scale) is not int or not 0 <= pain_scale <= 10))
+                ):
+                    return None
+                try:
+                    urgency = TriageUrgency(raw_urgency)
+                except ValueError:
+                    return None
+                # Prior low-acuity labels have no review/provenance field.
+                if urgency in {TriageUrgency.GREEN, TriageUrgency.YELLOW}:
+                    urgency = TriageUrgency.UNKNOWN
+                # Keep either stored emergency signal; never let a stale boolean
+                # suppress a red urgency after a partial/legacy write.
+                is_emergency = is_emergency or urgency == TriageUrgency.RED
+                if is_emergency:
+                    urgency = TriageUrgency.RED
                 return TriageFinding(
-                    chief_complaint=row.get("chief_complaint", ""),
-                    urgency=row.get("urgency", "green"),
-                    is_emergency=bool(row.get("is_emergency", False)),
-                    cited_guidelines=row.get("cited_sources", []),
-                    recommended_action=row.get("soap_note", {}).get("plan", "")
+                    chief_complaint=chief_complaint,
+                    urgency=urgency,
+                    is_emergency=is_emergency,
+                    emergency_instruction=(
+                        plan or "SEGERA HUBUNGI AMBULANS 119 ATAU MENUJU KE IGD TERDEKAT. "
+                        "Jangan menunggu atau mengemudi sendiri."
+                    ) if is_emergency else None,
+                    cited_guidelines=cited_guidelines,
+                    recommended_action=plan,
+                    duration_days=duration_days,
+                    pain_scale=pain_scale,
                 )
         except Exception as e:
-            print(f"Error get_latest_session: {e}")
+            print(f"Baca sesi konsultasi gagal ({type(e).__name__}).")
         return None

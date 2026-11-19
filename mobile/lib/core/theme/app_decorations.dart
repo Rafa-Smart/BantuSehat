@@ -1,9 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
+
 import 'app_colors.dart';
 
 class AppDecorations {
-  // Studio Radial/Linear Backdrop
+  // Near-white backdrop keeps the glass treatment visible without a heavy
+  // gradient or a dark dashboard feel.
   static const BoxDecoration canvasBackdrop = BoxDecoration(
     gradient: LinearGradient(
       begin: Alignment.topCenter,
@@ -13,11 +14,12 @@ class AppDecorations {
   );
 
   // Double-Bezel Outer Enclosure (Machine-precision hardware shell)
-  static BoxDecoration doubleBezelOuter({double radius = 32.0}) => BoxDecoration(
-        color: const Color(0x0A082838),
+  static BoxDecoration doubleBezelOuter({double radius = 32.0}) =>
+      BoxDecoration(
+        color: const Color(0x0D2A8F98),
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
-          color: Colors.white.withOpacity(0.65),
+          color: Colors.white.withValues(alpha: 0.86),
           width: 1.0,
         ),
       );
@@ -27,63 +29,53 @@ class AppDecorations {
     double radius = 28.0,
     Color? fillColor,
     bool showShadow = true,
-  }) =>
-      BoxDecoration(
-        color: fillColor ?? Colors.white.withOpacity(0.40),
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.75),
-          width: 1.2,
-        ),
-        boxShadow: showShadow
-            ? const [
-                BoxShadow(
-                  color: Color(0x12082838),
-                  blurRadius: 24.0,
-                  offset: Offset(0, 10),
-                ),
-              ]
-            : null,
-      );
+  }) => BoxDecoration(
+    color: fillColor ?? Colors.white.withValues(alpha: 0.68),
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(color: Colors.white.withValues(alpha: 0.92), width: 1.2),
+    boxShadow: showShadow
+        ? const [
+            BoxShadow(
+              color: Color(0x172A5660),
+              blurRadius: 24.0,
+              offset: Offset(0, 10),
+            ),
+          ]
+        : null,
+  );
 
   // Dense Glass for Modals & Interactive Sheets
   static BoxDecoration glassDense({double radius = 28.0}) => BoxDecoration(
-        color: Colors.white.withOpacity(0.72),
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.85),
-          width: 1.2,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x1A082838),
-            blurRadius: 36.0,
-            offset: Offset(0, 14),
-          ),
-        ],
-      );
+    color: Colors.white.withValues(alpha: 0.82),
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(color: Colors.white.withValues(alpha: 0.96), width: 1.2),
+    boxShadow: const [
+      BoxShadow(
+        color: Color(0x202A5660),
+        blurRadius: 36.0,
+        offset: Offset(0, 14),
+      ),
+    ],
+  );
 
   // Eyebrow Tag Pill Decoration
   static BoxDecoration eyebrowPill = BoxDecoration(
-    color: AppColors.sky300.withOpacity(0.45),
+    color: AppColors.sky300.withValues(alpha: 0.45),
     borderRadius: BorderRadius.circular(999.0),
     border: Border.all(
-      color: AppColors.sky500.withOpacity(0.35),
+      color: AppColors.sky500.withValues(alpha: 0.35),
       width: 1.0,
     ),
   );
 
   // Floating Glass Bottom Navigation Dock
   static BoxDecoration floatingDock = BoxDecoration(
-    color: Colors.white.withOpacity(0.70),
+    color: Colors.white.withValues(alpha: 0.82),
     borderRadius: BorderRadius.circular(999.0),
-    border: Border.all(
-      color: Colors.white.withOpacity(0.85),
-      width: 1.2,
-    ),
+    border: Border.all(color: Colors.white.withValues(alpha: 0.96), width: 1.2),
     boxShadow: const [
       BoxShadow(
-        color: Color(0x20082838),
+        color: Color(0x242A5660),
         blurRadius: 32.0,
         offset: Offset(0, 12),
       ),

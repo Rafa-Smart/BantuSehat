@@ -1,3 +1,5 @@
+import math
+
 from app.domain.repositories.base_facility_repository import BaseGeocodingGateway
 from app.application.dtos.radar_dtos import GeocodeInput, GeocodeOutput
 
@@ -14,11 +16,12 @@ class GeocodeAddressUseCase:
         res = await self.geocoding_gateway.geocode(inp.query)
         if res:
             lat, lon, display_name = res
+            if (isinstance(lat, bool) or not isinstance(lat, (int, float))
+                    or not math.isfinite(float(lat)) or not -90 <= lat <= 90
+                    or isinstance(lon, bool) or not isinstance(lon, (int, float))
+                    or not math.isfinite(float(lon)) or not -180 <= lon <= 180
+                    or not isinstance(display_name, str) or not display_name.strip()):
+                raise ValueError("Sumber geocoding mengembalikan lokasi yang tidak valid.")
             return GeocodeOutput(latitude=lat, longitude=lon, display_name=display_name)
         
-        # Default koordinat ibukota Jakarta jika tidak dikenali sama sekali
-        return GeocodeOutput(
-            latitude=-6.2088,
-            longitude=106.8456,
-            display_name=f"{inp.query} (Estimasi Pusat Jakarta)"
-        )
+        raise ValueError("Alamat tidak ditemukan. Periksa ejaan atau pilih hasil lokasi yang sesuai.")

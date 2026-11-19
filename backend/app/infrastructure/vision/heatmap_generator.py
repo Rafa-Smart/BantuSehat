@@ -2,12 +2,12 @@ import io
 import math
 from typing import Tuple
 from PIL import Image, ImageDraw, ImageOps
+from app.domain.repositories.base_medical_image_processor import BaseMedicalImageProcessor
 
-class HeatmapGenerator:
+class HeatmapGenerator(BaseMedicalImageProcessor):
     """
-    Generator visualisasi Explainable AI (Grad-CAM) ringan berbasis Pillow murni.
-    Menjalankan EXIF stripping (UU PDP), pemeriksaan kualitas citra, dan alpha blending
-    Jet Colormap dalam waktu <50 milidetik tanpa GPU.
+    Adapter Pillow untuk sanitasi citra dan anotasi kotak fokus model.
+    Menghapus metadata EXIF, memeriksa kualitas foto, dan menggambar kotak fokus model.
     """
 
     @staticmethod
@@ -22,7 +22,14 @@ class HeatmapGenerator:
         except Exception:
             transposed = raw_img
 
+        # Reject low-resolution input before resizing; otherwise every tiny upload
+        # would appear to pass the downstream 224x224 resolution check.
+        if transposed.width < 100 or transposed.height < 100:
+            raise ValueError("Resolusi foto terlalu rendah. Harap ambil foto dengan resolusi minimal 100x100 piksel.")
         rgb_img = transposed.convert("RGB")
+        is_quality_ok, quality_message = HeatmapGenerator.check_image_quality(rgb_img)
+        if not is_quality_ok:
+            raise ValueError(quality_message)
         resized_img = rgb_img.resize(target_size, Image.Resampling.LANCZOS)
 
         output_buffer = io.BytesIO()
@@ -39,7 +46,7 @@ class HeatmapGenerator:
         """
         width, height = img.size
         if width < 100 or height < 100:
-            return False, "Resolusi foto terlalu rendah. Harap ambil foto dengan resolusi minimal 224x224 piksel."
+            return False, "Resolusi foto terlalu rendah. Harap ambil foto dengan resolusi minimal 100x100 piksel."
 
         grayscale = img.convert("L")
         try:
@@ -67,52 +74,19 @@ class HeatmapGenerator:
         return True, "Kualitas foto memenuhi standar klinis."
 
     @staticmethod
-    def generate_gradcam_overlay(
+    def generate_focus_overlay(
         base_img: Image.Image,
         focal_box: Tuple[int, int, int, int],
-        alpha: float = 0.45,
         target_size: Tuple[int, int] = (224, 224)
     ) -> bytes:
         """
-        Menghasilkan heatmap aktivasi spasial Grad-CAM di atas foto asli lesi kulit.
+        Menandai kotak fokus yang diprediksi model. Ini bukan Grad-CAM/saliency map.
         focal_box: (ymin, xmin, ymax, xmax) dalam skala 0 - 224.
         """
-        ymin, xmin, ymax, xmax = focal_box
-        w, h = target_size
-
-        cx = (xmin + xmax) // 2
-        cy = (ymin + ymax) // 2
-        radius = max(int(math.sqrt((xmax - xmin)**2 + (ymax - ymin)**2) / 1.4), 25)
-
-        heat_canvas = Image.new("RGB", (w, h), (15, 25, 120))
-        h_draw = ImageDraw.Draw(heat_canvas)
-
-        steps = 40
-        for i in range(steps, 0, -1):
-            curr_r = int(radius * (i / steps))
-            t = (steps - i) / steps
-
-            if t < 0.25:
-                red = 0
-                green = int(255 * (t / 0.25))
-                blue = 255
-            elif t < 0.50:
-                red = 0
-                green = 255
-                blue = int(255 * (1.0 - (t - 0.25) / 0.25))
-            elif t < 0.75:
-                red = int(255 * ((t - 0.50) / 0.25))
-                green = 255
-                blue = 0
-            else:
-                red = 255
-                green = int(255 * (1.0 - (t - 0.75) / 0.25))
-                blue = 0
-
-            bbox = (cx - curr_r, cy - curr_r, cx + curr_r, cy + curr_r)
-            h_draw.ellipse(bbox, fill=(red, green, blue))
-
-        overlay = Image.blend(base_img.resize(target_size), heat_canvas, alpha=alpha)
+        overlay = base_img.convert("RGB").resize(target_size).copy()
+        draw = ImageDraw.Draw(overlay)
+        ymin, xmin, ymax, xmax = (max(0, min(223, int(v))) for v in focal_box)
+        draw.rectangle((xmin, ymin, xmax, ymax), outline=(255, 40, 40), width=3)
 
         out_buffer = io.BytesIO()
         overlay.save(out_buffer, format="PNG")

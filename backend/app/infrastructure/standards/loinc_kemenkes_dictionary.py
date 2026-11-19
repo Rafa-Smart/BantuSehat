@@ -6,6 +6,7 @@ Sumber Acuan:
 3. Kriteria Nilai Kritis Laboratorium Klinik (Critical / Panic Values)
 """
 
+import re
 from typing import Dict, List, Optional, Tuple
 from app.domain.entities.lab_record import LabValueStatus
 
@@ -94,8 +95,10 @@ LOINC_KEMENKES_MASTER = [
         "unit": "%",
         "male_range": (4.0, 5.6),
         "female_range": (4.0, 5.6),
-        "panic_min": 3.0,
-        "panic_max": 14.0,
+        # HbA1c reflects longer-term glycemia; no acute critical threshold is
+        # enabled without a reviewed source specific to this product.
+        "panic_min": None,
+        "panic_max": None,
         "description": "Rerata kontrol gula darah selama 3 bulan terakhir"
     },
     {
@@ -105,8 +108,8 @@ LOINC_KEMENKES_MASTER = [
         "unit": "mg/dL",
         "male_range": (120.0, 200.0),
         "female_range": (120.0, 200.0),
-        "panic_min": 50.0,
-        "panic_max": 400.0,
+        "panic_min": None,
+        "panic_max": None,
         "description": "Jumlah keseluruhan kolesterol dalam darah"
     },
     {
@@ -116,8 +119,8 @@ LOINC_KEMENKES_MASTER = [
         "unit": "mg/dL",
         "male_range": (50.0, 100.0),
         "female_range": (50.0, 100.0),
-        "panic_min": 30.0,
-        "panic_max": 250.0,
+        "panic_min": None,
+        "panic_max": None,
         "description": "Kolesterol aterogenik penumpuk plak pembuluh darah"
     },
     {
@@ -127,8 +130,8 @@ LOINC_KEMENKES_MASTER = [
         "unit": "mg/dL",
         "male_range": (40.0, 70.0),
         "female_range": (50.0, 85.0),
-        "panic_min": 15.0,
-        "panic_max": 120.0,
+        "panic_min": None,
+        "panic_max": None,
         "description": "Kolesterol pelindung pembuluh darah jantung"
     },
     {
@@ -138,8 +141,8 @@ LOINC_KEMENKES_MASTER = [
         "unit": "mg/dL",
         "male_range": (50.0, 150.0),
         "female_range": (50.0, 150.0),
-        "panic_min": 30.0,
-        "panic_max": 500.0,    # Risiko tinggi pankreatitis akut
+        "panic_min": None,
+        "panic_max": None,
         "description": "Kadar lemak darah cadangan energi"
     },
     {
@@ -149,8 +152,8 @@ LOINC_KEMENKES_MASTER = [
         "unit": "mg/dL",
         "male_range": (3.5, 7.2),
         "female_range": (2.6, 6.0),
-        "panic_min": 1.5,
-        "panic_max": 13.0,
+        "panic_min": None,
+        "panic_max": None,
         "description": "Hasil akhir metabolisme zat purin"
     },
     {
@@ -200,18 +203,22 @@ LOINC_KEMENKES_MASTER = [
 ]
 
 def find_loinc_entry(text: str) -> Optional[dict]:
-    """Mencari entri kamus LOINC berdasarkan pencocokan alias kata kunci."""
+    """Match the most specific whole-word alias; short aliases must not match inside names."""
     text_lower = text.lower().strip()
-    for entry in LOINC_KEMENKES_MASTER:
-        for alias in entry["aliases"]:
-            if alias in text_lower:
-                return entry
+    aliases = sorted(
+        ((alias, entry) for entry in LOINC_KEMENKES_MASTER for alias in entry["aliases"]),
+        key=lambda pair: len(pair[0]),
+        reverse=True,
+    )
+    for alias, entry in aliases:
+        if re.search(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", text_lower):
+            return entry
     return None
 
 def evaluate_lab_value(
     entry: dict,
     value: float,
-    gender: str = "male"
+    gender: str
 ) -> Tuple[LabValueStatus, bool, float, float]:
     """
     Menghitung status klinis nilai laboratorium secara matematis deterministik:
@@ -220,12 +227,15 @@ def evaluate_lab_value(
     - HIGH (Di atas batas rujukan)
     - NORMAL (Dalam rentang rujukan)
     """
-    r_min, r_max = entry["male_range"] if gender.lower() == "male" else entry["female_range"]
-    p_min = entry["panic_min"]
-    p_max = entry["panic_max"]
+    normalized_gender = gender.lower()
+    if normalized_gender not in {"male", "female"}:
+        raise ValueError("Jenis acuan laboratorium harus male atau female.")
+    r_min, r_max = entry[f"{normalized_gender}_range"]
+    p_min = entry.get("panic_min")
+    p_max = entry.get("panic_max")
 
     # Evaluasi Nilai Kritis Gawat Darurat (Panic Value)
-    if value <= p_min or value >= p_max:
+    if p_min is not None and p_max is not None and (value <= p_min or value >= p_max):
         return LabValueStatus.PANIC, True, r_min, r_max
 
     # Evaluasi Rentang Standar

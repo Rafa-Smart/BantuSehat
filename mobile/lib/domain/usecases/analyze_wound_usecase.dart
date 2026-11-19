@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import '../entities/wound_entity.dart';
 import '../repositories/i_wound_repository.dart';
 
@@ -9,8 +10,8 @@ class AnalyzeWoundUseCase {
 
   Future<WoundScanResultEntity> execute({
     required File file,
-    String userId = 'guest-patient-01',
     String? patientNotes,
+    String? consultationId,
   }) async {
     if (!file.existsSync()) {
       throw ArgumentError('Berkas foto luka tidak ditemukan di perangkat');
@@ -22,8 +23,8 @@ class AnalyzeWoundUseCase {
 
     return await _repository.uploadAndAnalyzeWound(
       file: file,
-      userId: userId,
       patientNotes: patientNotes,
+      consultationId: consultationId,
     );
   }
 }

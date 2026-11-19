@@ -37,7 +37,7 @@ Dokumen ini adalah pusat kendali dan rencana kerja teknis untuk pengembangan **M
    - Tabel review interaktif yang dapat dikoreksi langsung oleh pasien.
 3. **Analisis Foto Medis Multimodal (Vision AI)**:
    - **Foto Luka & Estimasi Sembuh (Wound Assessment):** Deteksi jenis luka (sayat, lecet, bakar ringan), penentuan fase penyembuhan (inflamasi, proliferasi, maturasi), estimasi rentang hari sembuh, panduan langkah P3K mandiri, dan deteksi tanda bahaya infeksi (nanah/bau).
-   - **Skrining Lesi Kulit (Derma-Scan):** Klasifikasi 7 kategori lesi ISIC/HAM10000 secara offline (< 100 ms) via TFLite + visualisasi *Explainable AI* (Grad-CAM Heatmap).
+   - **Skrining Lesi Kulit (DermaScan):** Analisis gambar berbantuan Gemini di backend dengan anotasi kotak perkiraan fokus. Bukan inferensi TFLite offline atau Grad-CAM; akurasi model belum tervalidasi klinis independen.
 4. **Sistem Farmasi, Apotek & Faskes Terdekat**:
    - Pemisahan tegas regulasi BPOM:
      * *Obat Bebas (Hijau):* Aturan pakai aman + tautan beli online resmi (K24Klik, GoApotik, Halodoc).

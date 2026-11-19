@@ -34,7 +34,7 @@ enum DrugClassification {
 }
 
 class MedicineEntity {
-  final int id;
+  final int? id;
   final String genericName;
   final List<String> brandNames;
   final DrugClassification drugClass;
@@ -45,6 +45,10 @@ class MedicineEntity {
   final bool canPurchaseOnline;
   final String? onlineSearchQuery;
   final bool isPrescriptionRequired;
+  final String? bpomRegistrationNumber;
+  final String? sourceUrl;
+  final String? verifiedAt;
+  final String? registrationExpiresAt;
 
   const MedicineEntity({
     required this.id,
@@ -58,7 +62,12 @@ class MedicineEntity {
     required this.canPurchaseOnline,
     this.onlineSearchQuery,
     required this.isPrescriptionRequired,
+    this.bpomRegistrationNumber,
+    this.sourceUrl,
+    this.verifiedAt,
+    this.registrationExpiresAt,
   });
 
-  String get brandNamesFormatted => brandNames.isEmpty ? '-' : brandNames.join(', ');
+  String get brandNamesFormatted =>
+      brandNames.isEmpty ? '-' : brandNames.join(', ');
 }

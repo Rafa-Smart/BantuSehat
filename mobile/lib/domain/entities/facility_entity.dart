@@ -7,9 +7,10 @@ class HealthcareFacilityEntity {
   final double longitude;
   final double distanceKm;
   final String? phone;
-  final bool isOpen24h;
-  final bool hasEmergency;
+  final bool? isOpen24h;
+  final bool? hasEmergency;
   final String? gmapsUrl;
+  final String? source;
 
   const HealthcareFacilityEntity({
     required this.id,
@@ -23,6 +24,7 @@ class HealthcareFacilityEntity {
     required this.isOpen24h,
     required this.hasEmergency,
     this.gmapsUrl,
+    this.source,
   });
 
   String get formattedDistance {
@@ -31,4 +33,16 @@ class HealthcareFacilityEntity {
     }
     return '${distanceKm.toStringAsFixed(1)} km';
   }
+}
+
+class GeocodedLocationEntity {
+  final double latitude;
+  final double longitude;
+  final String displayName;
+
+  const GeocodedLocationEntity({
+    required this.latitude,
+    required this.longitude,
+    required this.displayName,
+  });
 }

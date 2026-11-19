@@ -1,5 +1,6 @@
 import httpx
 import logging
+import math
 from typing import Optional, Tuple
 from app.domain.repositories.base_facility_repository import BaseGeocodingGateway
 
@@ -36,7 +37,7 @@ class NominatimGeocodingGateway(BaseGeocodingGateway):
 
     async def geocode(self, query: str) -> Optional[Tuple[float, float, str]]:
         clean_q = query.strip()
-        if not clean_q:
+        if not clean_q or len(clean_q) > 250:
             return None
 
         # 1. Coba pencarian live ke Nominatim OpenStreetMap
@@ -52,19 +53,25 @@ class NominatimGeocodingGateway(BaseGeocodingGateway):
                 resp = await client.get(NOMINATIM_URL, params=params, headers=headers)
                 if resp.status_code == 200:
                     results = resp.json()
-                    if results and len(results) > 0:
+                    if isinstance(results, list) and results:
                         top = results[0]
                         lat = float(top["lat"])
                         lon = float(top["lon"])
                         display_name = top.get("display_name", clean_q)
-                        return lat, lon, display_name
+                        if (math.isfinite(lat) and math.isfinite(lon)
+                                and -90 <= lat <= 90 and -180 <= lon <= 180
+                                and isinstance(display_name, str) and display_name.strip()):
+                            return lat, lon, display_name.strip()
+                        logger.warning("Nominatim mengembalikan koordinat atau nama lokasi tidak valid.")
         except Exception as e:
-            logger.warning(f"Gagal query live Nominatim: {str(e)}. Memeriksa kamus kota terkenal...")
+            logger.warning("Query Nominatim gagal (%s); memakai fallback kota bila tersedia.", type(e).__name__)
 
-        # 2. Cek kamus kota terkenal Indonesia
-        q_lower = clean_q.lower()
+        # Offline city matches are explicitly approximate city centers.
+        parts = [part.strip().lower() for part in clean_q.split(",")]
+        normalized_parts = {part.removeprefix("kota ").removeprefix("kabupaten ") for part in parts}
         for city_key, coords in KNOWN_CITY_COORDINATES.items():
-            if city_key in q_lower:
-                return coords
+            if city_key in normalized_parts:
+                lat, lon, label = coords
+                return lat, lon, f"Perkiraan pusat {label} (hasil offline)"
 
         return None

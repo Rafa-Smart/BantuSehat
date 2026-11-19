@@ -10,17 +10,18 @@ class SkinScanInput:
     image_bytes: bytes
     consultation_id: Optional[str] = None
     patient_notes: Optional[str] = None  # Riwayat rasa gatal, perdarahan, atau riwayat keluarga
+    evolving_signs: Optional[bool] = None  # Self-reported; null means not answered.
 
 @dataclass(frozen=True)
 class SkinScanOutput:
-    """Output DTO hasil skrining klinis, evaluasi ABCDE, dan visualisasi Grad-CAM."""
+    """Output skrining klinis, evaluasi ABCDE, dan kotak perkiraan fokus model."""
     record_id: str
     user_id: str
     predicted_class: str
     confidence: float
     risk_level: LesionRiskLevel
     abcde: ABCDEAssessment
-    gradcam_base64: str                  # Citra PNG base64 untuk ditampilkan langsung di UI
+    focus_overlay_base64: str            # PNG anotasi kotak fokus, bukan penjelasan model
     kemenkes_triage_guideline: str
     medical_disclaimer: str
     citations: List[MedicalKnowledgeChunk] = field(default_factory=list)

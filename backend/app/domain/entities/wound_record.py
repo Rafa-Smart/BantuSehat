@@ -3,9 +3,10 @@ from enum import Enum
 from typing import List, Optional, Dict, Any
 
 class WoundHealingPhase(str, Enum):
-    INFLAMMATORY = "inflammatory"      # Fase 1: Peradangan & hemostasis (Hari 1-5)
-    PROLIFERATIVE = "proliferative"    # Fase 2: Granulasi & epitelisasi (Hari 5-21)
-    MATURATION = "maturation"          # Fase 3: Remodeling jaringan parut (Minggu 3+)
+    """Legacy clinician-recorded values; never inferred from a single photo."""
+    INFLAMMATORY = "inflammatory"
+    PROLIFERATIVE = "proliferative"
+    MATURATION = "maturation"
 
 @dataclass(frozen=True)
 class FirstAidStep:
@@ -21,14 +22,18 @@ class WoundScanRecord:
     """Entitas persistensi riwayat luka (tabel public.wound_records)."""
     user_id: str
     wound_type: str                     # 'Luka Bakar Derajat 2', 'Luka Sayat Superficial', dll.
-    healing_phase: WoundHealingPhase
-    estimated_healing_min_days: int
-    estimated_healing_max_days: int
+    healing_phase: Optional[WoundHealingPhase]
+    estimated_healing_min_days: Optional[int]
+    estimated_healing_max_days: Optional[int]
     infection_signs: bool = False
     first_aid_steps: List[Dict[str, Any]] = field(default_factory=list)
     id: Optional[str] = None
     consultation_id: Optional[str] = None
     image_path: Optional[str] = None
+    # Assessment fields are nullable for legacy rows created before this schema upgrade.
+    tetanus_risk: Optional[bool] = None
+    emergency_level: Optional[str] = None
+    clinical_summary: Optional[str] = None
     created_at: Optional[str] = None
 
 @dataclass(frozen=True)

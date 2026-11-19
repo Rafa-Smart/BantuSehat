@@ -6,9 +6,10 @@ from app.domain.entities.triage import TriageUrgency
 class TriageEvaluationInput:
     user_id: str
     chief_complaint: str
-    duration_days: int = 1
-    pain_scale: int = 1                     # 1-10
+    duration_days: Optional[int] = None
+    pain_scale: Optional[int] = None        # 0-10, only when explicitly reported
     additional_symptoms: Optional[str] = None
+    consultation_id: Optional[str] = None
 
 @dataclass
 class TriageEvaluationOutput:

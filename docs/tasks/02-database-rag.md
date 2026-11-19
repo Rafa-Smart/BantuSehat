@@ -11,7 +11,7 @@ Dokumen ini mendefinisikan infrastruktur data Supabase, skema database, penangan
   - `consultation_messages`: pesan multi-turn chat (id, session_id, sender [ai/user], message_text, citation_metadata, created_at).
   - `lab_records`: hasil ekstraksi tes darah OCR (id, session_id, test_name, value, unit, reference_range, status [rendah/normal/tinggi], is_user_edited).
   - `skin_records`: hasil skrining lesi kulit (id, session_id, predicted_class, confidence_score, risk_level, image_path, has_gradcam).
-  - `wound_records`: hasil analisis foto luka (id, session_id, wound_type, healing_phase, estimated_healing_days, infection_signs, first_aid_steps, image_path).
+  - `wound_records`: hasil skrining pola visual luka (id, session_id, wound_type, healing_phase nullable, estimasi hari nullable, infection_signs, first_aid_steps, image_path). Foto tunggal tidak menetapkan fase atau durasi pemulihan; kolom lama dinetralkan oleh `migration_wound_healing_estimates_unknown.sql`.
   - `medicines`: katalog obat BPOM/Fornas (id, generic_name, brand_names, drug_class [bebas/bebas_terbatas/keras], indications, standard_dosage, contraindications, warning_level, online_search_query).
   - `medical_knowledge`: bank korpus ribuan chunk medis bervektor (lihat rincian kolom di bawah).
 - [ ] **T2.2** Kolom Metadata Granular & Provenance (`medical_knowledge`):

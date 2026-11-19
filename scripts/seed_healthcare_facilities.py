@@ -5,18 +5,102 @@ ke Supabase (public.healthcare_facilities) dengan koordinat GPS presisi.
 """
 
 import json
+import math
 import os
 import sys
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
+from urllib.parse import urlparse
+from supabase_api_keys import secret_key_from_env, service_headers
 
 backend_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "backend")
 if backend_dir not in sys.path:
     sys.path.insert(0, backend_dir)
 
 from app.infrastructure.standards.healthcare_facilities_catalog import FACILITIES_MASTER_DATA
+from app.core.supabase_credentials import is_service_key
 
 FACILITIES_SEED_DATA = FACILITIES_MASTER_DATA
+
+def validate_seed_provenance(records):
+    if not isinstance(records, list) or not records:
+        return False
+    for row in records:
+        if not isinstance(row, dict) or row.get("is_verified") is not True:
+            return False
+        try:
+            source = urlparse(str(row.get("source_url", "")))
+            host = (source.hostname or "").lower()
+            port = source.port
+            verified = datetime.fromisoformat(str(row.get("verified_at", "")).replace("Z", "+00:00"))
+            if verified.tzinfo is None:
+                verified = verified.replace(tzinfo=timezone.utc)
+            age_days = (datetime.now(timezone.utc) - verified.astimezone(timezone.utc)).days
+            latitude, longitude = row.get("latitude"), row.get("longitude")
+            valid_coordinates = (
+                isinstance(latitude, (int, float)) and not isinstance(latitude, bool)
+                and isinstance(longitude, (int, float)) and not isinstance(longitude, bool)
+                and math.isfinite(float(latitude)) and math.isfinite(float(longitude))
+                and -90 <= latitude <= 90 and -180 <= longitude <= 180
+            )
+        except (TypeError, ValueError, OverflowError):
+            return False
+        if (
+            source.scheme != "https" or source.username is not None or source.password is not None
+            or port not in (None, 443) or not source.path.strip("/")
+            or not (host == "kemkes.go.id" or host.endswith(".kemkes.go.id"))
+            or not 0 <= age_days <= 180
+            or not isinstance(row.get("name"), str) or not row["name"].strip()
+            or not isinstance(row.get("address"), str) or not row["address"].strip()
+            or not isinstance(row.get("type"), str)
+            or row["type"] not in {"hospital", "clinic", "puskesmas", "pharmacy"}
+            or not valid_coordinates
+        ):
+            return False
+    return True
+
+
+def validate_runtime_credentials(url, service_key):
+    try:
+        parsed = urlparse((url or "").strip())
+        valid_url = (
+            parsed.scheme == "https" and bool(parsed.hostname)
+            and parsed.hostname.endswith(".supabase.co")
+            and parsed.username is None and parsed.password is None
+            and parsed.port in (None, 443)
+        )
+    except ValueError:
+        valid_url = False
+    if not valid_url or not is_service_key(service_key):
+        raise ValueError("Konfigurasi backend Supabase tidak valid.")
+
+
+def upload_facilities(records, endpoint, headers):
+    success_count = 0
+    failed = False
+    for idx, item in enumerate(records, 1):
+        try:
+            req = urllib.request.Request(
+                endpoint,
+                data=json.dumps(item).encode("utf-8"),
+                headers=headers,
+                method="POST"
+            )
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                if resp.status in (200, 201, 204):
+                    success_count += 1
+                    print(f"  [{idx}/{len(records)}] ✅ {item['name']} ({item['type']})")
+                else:
+                    failed = True
+                    print(f"  [{idx}/{len(records)}] ❌ HTTP {resp.status}; detail disembunyikan.")
+        except urllib.error.HTTPError as exc:
+            failed = True
+            print(f"  [{idx}/{len(records)}] ❌ Gagal HTTP {exc.code}; detail disembunyikan.")
+        except Exception as exc:
+            failed = True
+            print(f"  [{idx}/{len(records)}] ❌ Error {type(exc).__name__}; detail disembunyikan.")
+    return success_count, failed
 
 def load_env():
     env_vars = {}
@@ -33,46 +117,31 @@ def load_env():
     return env_vars
 
 def main():
+    if not validate_seed_provenance(FACILITIES_SEED_DATA):
+        print("❌ Seeding dibatalkan: katalog ini tidak memiliki URL sumber Kemenkes dan tanggal verifikasi per fasilitas.")
+        print("   Tidak ada data yang diunggah. Impor hanya dataset yang telah diverifikasi dan diberi provenance.")
+        sys.exit(2)
     env = load_env()
     supabase_url = env.get("SUPABASE_URL")
-    supabase_key = env.get("SUPABASE_SERVICE_ROLE_KEY") or env.get("SUPABASE_ANON_KEY")
+    supabase_key = secret_key_from_env(env)
 
-    if not supabase_url or not supabase_key:
-        print("❌ Kredensial SUPABASE_URL / SUPABASE_KEY tidak ditemukan di .env!")
-        print("💡 Data tetap tersedia sebagai in-memory master dataset.")
-        return
+    try:
+        validate_runtime_credentials(supabase_url, supabase_key)
+    except ValueError:
+        print("❌ Seeding fasilitas dibatalkan: konfigurasi backend Supabase tidak valid.")
+        sys.exit(2)
 
     endpoint = f"{supabase_url.rstrip('/')}/rest/v1/healthcare_facilities"
     headers = {
-        "Content-Type": "application/json",
-        "apikey": supabase_key,
-        "Authorization": f"Bearer {supabase_key}",
+        **service_headers(supabase_key),
         "Prefer": "resolution=merge-duplicates"
     }
 
     print(f"🚀 Memulai seeding {len(FACILITIES_SEED_DATA)} Faskes & Apotek ke Supabase...")
-    success_count = 0
-    for idx, item in enumerate(FACILITIES_SEED_DATA, 1):
-        try:
-            req = urllib.request.Request(
-                endpoint,
-                data=json.dumps(item).encode("utf-8"),
-                headers=headers,
-                method="POST"
-            )
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                if resp.status in (200, 201):
-                    success_count += 1
-                    print(f"  [{idx}/{len(FACILITIES_SEED_DATA)}] ✅ {item['name']} ({item['type']})")
-                else:
-                    print(f"  [{idx}/{len(FACILITIES_SEED_DATA)}] ⚠️ HTTP {resp.status}: {item['name']}")
-        except urllib.error.HTTPError as e:
-            err_msg = e.read().decode('utf-8')
-            print(f"  [{idx}/{len(FACILITIES_SEED_DATA)}] ❌ Gagal HTTP {e.code}: {item['name']} -> {err_msg}")
-        except Exception as e:
-            print(f"  [{idx}/{len(FACILITIES_SEED_DATA)}] ❌ Error: {item['name']} -> {str(e)}")
-
+    success_count, failed = upload_facilities(FACILITIES_SEED_DATA, endpoint, headers)
     print(f"\n✨ Selesai: Berhasil mengunggah {success_count}/{len(FACILITIES_SEED_DATA)} fasilitas kesehatan!")
+    if failed or success_count != len(FACILITIES_SEED_DATA):
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

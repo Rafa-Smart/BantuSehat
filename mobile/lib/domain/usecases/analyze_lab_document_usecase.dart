@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import '../entities/lab_entity.dart';
 import '../repositories/i_lab_repository.dart';
 
@@ -9,9 +10,12 @@ class AnalyzeLabDocumentUseCase {
 
   Future<LabScanResultEntity> execute({
     required File file,
-    String userId = 'guest-patient-01',
-    String gender = 'male',
+    required String gender,
+    String? consultationId,
   }) async {
+    if (gender != 'male' && gender != 'female') {
+      throw ArgumentError('Pilih jenis acuan laboratorium terlebih dahulu.');
+    }
     if (!file.existsSync()) {
       throw ArgumentError('Berkas laboratorium tidak ditemukan di perangkat');
     }
@@ -22,8 +26,8 @@ class AnalyzeLabDocumentUseCase {
 
     return await _repository.uploadAndAnalyzeLabDocument(
       file: file,
-      userId: userId,
       gender: gender,
+      consultationId: consultationId,
     );
   }
 }

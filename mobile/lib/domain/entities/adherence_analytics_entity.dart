@@ -23,7 +23,7 @@ class DailyAdherencePoint {
 
 enum AdherenceGrade {
   excellent, // >= 80%
-  good,      // 60% - 79%
+  good, // 60% - 79%
   needsAttention, // < 60%
   noData,
 }

@@ -43,18 +43,17 @@ Dokumen ini mengatur arsitektur server FastAPI, orkestrasi multi-model (On-Devic
 
 ---
 
-## C. Analisis Foto Medis & Estimasi Sembuh (`/api/v1/vision`)
+## C. Analisis Foto Medis (`/api/v1/vision`)
 - [ ] **T3.8** Quality Gate Citra Medis:
   - Pemeriksaan resolusi minimum (≥ 224x224), deteksi keburaman (*Laplacian blur variance*), dan intensitas pencahayaan sebelum citra diproses.
   - Jika tidak memenuhi standar: tolak dengan instruksi jelas ("Foto terlalu gelap/buram, silakan ambil ulang dengan pencahayaan cukup").
-- [ ] **T3.9** Endpoint Foto Luka & Estimasi Sembuh (`POST /api/v1/vision/wound`):
+- [ ] **T3.9** Endpoint Skrining Foto Luka (`POST /api/v1/vision/wound`):
   - Menerima foto luka (sayat, lecet, bakar ringan, luka jahit, ulkus).
   - Mengembalikan analisis terstruktur:
     1. *Jenis Luka:* Sayat superficial, luka lecet (abrasi), luka bakar derajat 1, dsb.
-    2. *Fase Penyembuhan Saat Ini:* Fase Inflamasi (kemerahan/bengkak), Fase Proliferasi (pembentukan jaringan granulasi merah), atau Fase Maturasi/Epitelisasi.
-    3. *Estimasi Durasi Sembuh:* Perkiraan rentang hari penyembuhan (misal: "3–7 hari dengan perawatan steril").
-    4. *Panduan P3K & Perawatan:* Langkah pembersihan (larutan saline steril/air mengalir), antiseptik tanpa alkohol perih, penutupan kassa steril.
-    5. *Peringatan Infeksi / Red Flag Luka:* Deteksi nanah (pus), bau tidak sedap, demam sistemik, atau pembengkakan yang meluas (indikasi segera ke Puskesmas/RS).
+    2. *Batas Penilaian:* Jangan simpulkan fase/waktu pulih, diabetes, infeksi terkonfirmasi, atau kebutuhan vaksin/obat dari foto saja.
+    3. *Panduan P3K & Perawatan:* Langkah aman berbasis panduan dengan rujukan ke tenaga kesehatan jika diperlukan.
+    4. *Peringatan:* Tanda yang tampak dalam foto merupakan skrining, bukan diagnosis; gejala sistemik dan riwayat pasien memerlukan penilaian langsung.
 - [ ] **T3.10** Endpoint Skrining Lesi Kulit (`POST /api/v1/vision/skin`):
   - Klasifikasi 7 kategori lesi ISIC/HAM10000: *Melanocytic Nevi, Melanoma, Benign Keratosis, Basal Cell Carcinoma, Actinic Keratosis, Vascular Lesions, Dermatofibroma*.
   - Generator Grad-CAM Heatmap opsional: menghasilkan peta panas area atensi model untuk explainability.

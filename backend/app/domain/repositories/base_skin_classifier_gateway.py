@@ -3,7 +3,7 @@ from typing import Dict, Any, Tuple
 from app.domain.entities.skin_record import LesionRiskLevel
 
 class BaseSkinClassifierGateway(ABC):
-    """Kontrak antarmuka inferensi citra lesi kulit dan lokalisasi fitur visual (Grad-CAM)."""
+    """Kontrak inferensi lesi kulit dan kotak area fokus visual model."""
 
     @abstractmethod
     async def classify_and_locate(
@@ -14,7 +14,7 @@ class BaseSkinClassifierGateway(ABC):
         - predicted_class: misal 'Melanoma (mel)'
         - confidence: nilai probabilitas (0.0000 - 1.0000)
         - risk_level: LesionRiskLevel ('low', 'moderate', 'high')
-        - focal_box: (ymin, xmin, ymax, xmax) koordinat spasial lesi mencurigakan
-        - abcde_raw: metadata kriteria morfologi (asymmetry, border, color, diameter, evolving)
+        - focal_box: (ymin, xmin, ymax, xmax) perkiraan area fokus, bukan Grad-CAM
+        - abcde_raw: temuan visual kualitatif; ukuran dan perubahan lintas waktu tetap unknown
         """
         pass

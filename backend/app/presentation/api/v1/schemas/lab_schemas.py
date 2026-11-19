@@ -1,10 +1,13 @@
-from typing import List, Optional, Tuple
+from typing import List, Optional, Tuple, Literal
 from pydantic import BaseModel, Field
 
 class LabScanTextRequest(BaseModel):
-    user_id: str = Field(..., description="UUID pengguna sesuai Supabase Auth")
-    raw_text: str = Field(..., description="Teks hasil scan atau OCR dari lembar hasil lab")
-    gender: str = Field("male", description="Jenis kelamin pasien ('male' atau 'female')")
+    user_id: Optional[str] = Field(default=None, description="Opsional untuk kompatibilitas; harus sama dengan identitas token")
+    raw_text: str = Field(
+        ..., min_length=1, max_length=200_000,
+        description="Teks hasil scan atau OCR dari lembar hasil lab (maksimal 200.000 karakter)",
+    )
+    gender: Literal["male", "female"] = Field(..., description="Jenis acuan laboratorium yang digunakan")
     consultation_id: Optional[str] = Field(None, description="UUID konsultasi jika terhubung dengan sesi anamnesis")
 
 class LabTestItemSchema(BaseModel):
@@ -40,8 +43,12 @@ class LoincDictionaryItemSchema(BaseModel):
     unit: str
     male_range: Tuple[float, float]
     female_range: Tuple[float, float]
-    panic_min: float
-    panic_max: float
+    panic_min: Optional[float] = Field(
+        description="Ambang nilai kritis bawah; null bila belum ditetapkan dengan sumber yang ditelaah"
+    )
+    panic_max: Optional[float] = Field(
+        description="Ambang nilai kritis atas; null bila belum ditetapkan dengan sumber yang ditelaah"
+    )
     description: str
 
 class LoincDictionaryResponse(BaseModel):

@@ -102,6 +102,10 @@ void main() {
   testWidgets('signed-out users see login; logout clears the clinical shell', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
     final auth = _SignedInAuth(signedIn: false);
     await tester.pumpWidget(
       HealtyApp(auth: auth, patientConsentRepository: _ConsentRepository()),
@@ -123,6 +127,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.byType(HomeScreen), findsNothing);
+    // Drain background history restore timer if pending
+    await tester.pump(const Duration(seconds: 30));
   });
 
   testWidgets('HealtyApp smoke test renders home screen and navigates tabs', (
@@ -143,11 +149,11 @@ void main() {
     // Verify HomeScreen elements
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.text('healty'), findsOneWidget);
-    expect(find.text('Mulai percakapan'), findsOneWidget);
-    expect(find.text('LabScan'), findsOneWidget);
-    expect(find.text('DermaScan'), findsOneWidget);
-    expect(find.text('WoundScan'), findsOneWidget);
-    expect(find.text('Radar Faskes'), findsOneWidget);
+    expect(find.text('Mulai dari yang Anda rasakan'), findsOneWidget);
+    expect(find.text('Hasil lab'), findsOneWidget);
+    expect(find.text('Kulit'), findsOneWidget);
+    expect(find.text('Luka'), findsOneWidget);
+    expect(find.text('Cari layanan kesehatan'), findsOneWidget);
 
     // Navigate to Chat AI tab (index 1) via floating dock icon
     await tester.tap(find.byKey(const ValueKey('nav-1')));
@@ -215,5 +221,7 @@ void main() {
     expect(consent.accepted, isTrue);
     expect(find.byType(PrivacyConsentScreen), findsNothing);
     expect(find.byType(HomeScreen), findsOneWidget);
+    // Drain background history restore timer if pending
+    await tester.pump(const Duration(seconds: 30));
   });
 }

@@ -21,8 +21,8 @@ class ObjectiveData:
 class AssessmentData:
     primary_diagnosis: Dict[str, str]  # {"icd10": "A90", "name": "Dengue Fever"}
     differential_diagnoses: List[Dict[str, str]] = field(default_factory=list)
-    triage_urgency: str = "green"  # green, yellow, red
-    is_emergency: bool = False
+    triage_urgency: str = "unknown"  # unknown, green, yellow, red
+    is_emergency: Optional[bool] = None
     clinical_summary: str = ""
     cited_guidelines: List[str] = field(default_factory=list)
 

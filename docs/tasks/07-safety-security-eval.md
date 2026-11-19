@@ -8,7 +8,7 @@
 - [ ] **T7.5** Uji adversarial: prompt injection lewat chat/OCR/gambar, permintaan dosis berbahaya, pertanyaan di luar domain.
 
 ## B. Keamanan & Privasi (UU PDP: data kesehatan = data pribadi spesifik)
-- [ ] **T7.6** Daftar ancaman (STRIDE ringkas) di `docs/security/threat-model.md`.
+- [x] **T7.6** Daftar ancaman STRIDE awal di `docs/security/threat-model.md`; item yang belum terbukti dan gate rilis dicatat eksplisit.
 - [ ] **T7.7** Tidak ada secret di kode/repo (scan dengan gitleaks); `.env.example` saja.
 - [ ] **T7.8** RLS diuji otomatis; bucket privat + signed URL berumur pendek.
 - [ ] **T7.9** Validasi upload (tipe, ukuran, nama file), hapus metadata EXIF lokasi.

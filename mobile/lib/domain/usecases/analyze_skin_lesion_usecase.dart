@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import '../entities/skin_entity.dart';
 import '../repositories/i_skin_repository.dart';
 
@@ -9,8 +10,9 @@ class AnalyzeSkinLesionUseCase {
 
   Future<SkinScanResultEntity> execute({
     required File file,
-    String userId = 'guest-patient-01',
     String? patientNotes,
+    bool? evolvingSigns,
+    String? consultationId,
   }) async {
     if (!file.existsSync()) {
       throw ArgumentError('Berkas foto lesi kulit tidak ditemukan');
@@ -22,8 +24,9 @@ class AnalyzeSkinLesionUseCase {
 
     return await _repository.uploadAndAnalyzeSkinLesion(
       file: file,
-      userId: userId,
       patientNotes: patientNotes,
+      evolvingSigns: evolvingSigns,
+      consultationId: consultationId,
     );
   }
 }

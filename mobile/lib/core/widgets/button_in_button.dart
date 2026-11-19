@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
-class ButtonInButton extends StatefulWidget {
+class ButtonInButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
   final VoidCallback? onPressed;
@@ -26,122 +27,106 @@ class ButtonInButton extends StatefulWidget {
   });
 
   @override
-  State<ButtonInButton> createState() => _ButtonInButtonState();
-}
-
-class _ButtonInButtonState extends State<ButtonInButton>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _anim;
-  late Animation<double> _scale;
-
-  @override
-  void initState() {
-    super.initState();
-    _anim = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 120),
-    );
-    _scale = Tween<double>(begin: 1.0, end: 0.97).animate(
-      CurvedAnimation(parent: _anim, curve: Curves.easeOutCubic),
-    );
-  }
-
-  @override
-  void dispose() {
-    _anim.dispose();
-    super.dispose();
-  }
-
-  void _onTapDown(TapDownDetails _) {
-    if (!widget.isLoading) {
-      HapticFeedback.lightImpact();
-      _anim.forward();
-    }
-  }
-
-  void _onTapUp(TapUpDetails _) {
-    if (!widget.isLoading) {
-      _anim.reverse();
-      final callback = widget.onTap ?? widget.onPressed;
-      if (callback != null) {
-        callback();
-      }
-    }
-  }
-
-  void _onTapCancel() {
-    if (!widget.isLoading) {
-      _anim.reverse();
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final displayIcon = widget.icon ?? widget.trailingIcon;
-
-    return GestureDetector(
-      onTapDown: _onTapDown,
-      onTapUp: _onTapUp,
-      onTapCancel: _onTapCancel,
-      child: ScaleTransition(
-        scale: _scale,
-        child: Container(
-          height: 52,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            color: widget.backgroundColor,
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.12),
-              width: 1.0,
+    final callback = onTap ?? onPressed;
+    final isUnavailable = callback == null && !isLoading;
+    final highContrast = MediaQuery.highContrastOf(context);
+    final labelColor = isUnavailable
+        ? highContrast
+              ? AppColors.textMain
+              : AppColors.textMuted
+        : textColor;
+    final iconColor = isUnavailable ? labelColor : textColor;
+    return FilledButton(
+      onPressed: isLoading || callback == null
+          ? null
+          : () {
+              HapticFeedback.lightImpact();
+              callback();
+            },
+      style: FilledButton.styleFrom(
+        animationDuration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
+        backgroundColor: backgroundColor,
+        foregroundColor: textColor,
+        disabledBackgroundColor: isLoading
+            ? backgroundColor
+            : highContrast
+            ? Colors.white
+            : AppColors.surfaceSoft,
+        disabledForegroundColor: isLoading
+            ? textColor
+            : highContrast
+            ? AppColors.textMain
+            : AppColors.textMuted,
+        minimumSize: const Size(0, 54),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: highContrast
+              ? BorderSide(
+                  color: isUnavailable ? AppColors.textMain : Colors.white,
+                  width: 1.5,
+                )
+              : BorderSide.none,
+        ),
+        textStyle: AppTypography.titleMedium,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: AppTypography.titleMedium.copyWith(color: labelColor),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.25),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  widget.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.titleMedium.copyWith(
-                    color: widget.textColor,
-                    fontWeight: FontWeight.w700,
+          const SizedBox(width: 12),
+          if (isLoading)
+            Semantics(
+              liveRegion: true,
+              label: 'Sedang memproses',
+              child: ExcludeSemantics(
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: textColor,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Container(
-                width: 34,
-                height: 34,
-                decoration: const BoxDecoration(
-                  color: AppColors.sky500,
-                  shape: BoxShape.circle,
-                ),
-                child: widget.isLoading
-                    ? const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                        ),
-                      )
-                    : Icon(
-                        displayIcon,
-                        size: 18,
-                        color: Colors.white,
+            )
+          else
+            DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isUnavailable
+                    ? highContrast
+                          ? AppColors.surfaceSoft
+                          : AppColors.textMuted.withValues(alpha: 0.12)
+                    : Colors.white.withValues(
+                        alpha: highContrast ? 0.08 : 0.14,
                       ),
+                border: highContrast
+                    ? Border.all(
+                        color: isUnavailable
+                            ? AppColors.textMain
+                            : Colors.white,
+                      )
+                    : null,
               ),
-            ],
-          ),
-        ),
+              child: SizedBox.square(
+                dimension: 30,
+                child: Icon(
+                  icon ?? trailingIcon,
+                  size: 17,
+                  color: iconColor,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

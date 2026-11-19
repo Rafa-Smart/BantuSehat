@@ -47,9 +47,12 @@ selesai. Migration rate limit dan readiness probe wajib dijalankan sebelum
 backend menerima trafik:
 endpoint klinis, pencarian obat, dan Radar memakai kuota atomik per pasien dan akan gagal tertutup (503)
 bila fungsi database belum tersedia. Endpoint `/ready` juga memeriksa tabel,
-RPC, pgvector, bucket inti, koneksi Supabase, Gemini, serta executable dan data
+RPC, tabel pengingat beserta RLS/policy pemiliknya, pgvector, bucket inti,
+koneksi Supabase, Gemini, serta executable dan data
 bahasa OCR Indonesia/Inggris secara live. Batas IP, login, dan kuota global
-masih harus dipasang di API gateway/hosting.
+masih harus dipasang di API gateway/hosting. Respons juga menampilkan jumlah
+chunk RAG, obat, dan fasilitas yang lolos gate provenance; status inventaris ini
+tidak membuktikan cakupan wilayah atau akurasi klinis.
 
 ## 2. Konfigurasikan Supabase Auth
 

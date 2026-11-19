@@ -75,52 +75,50 @@ HAM10000_TAXONOMY: Dict[str, Dict[str, Any]] = {
 }
 
 def evaluate_abcde_risk(
-    asymmetry_score: float,
-    border_index: float,
+    asymmetry_detected: bool,
+    border_irregular: bool,
     color_count: int,
     detected_colors: List[str],
-    diameter_mm: float,
-    evolving_signs: bool,
+    diameter_mm: float | None,
+    evolving_signs: bool | None,
     clinical_notes: str = ""
 ) -> Tuple[LesionRiskLevel, ABCDEAssessment]:
     """
     Evaluasi sistematis kriteria ABCDE dermatologi:
-    - A: Asymmetry score > 0.35 -> Asimetris
-    - B: Border index > 1.4 -> Tepi ireguler / bergerigi
-    - C: Color count >= 3 palet warna -> Multi-warna mencurigakan
-    - D: Diameter > 6.0 mm -> Diameter mencurigakan
-    - E: Evolving -> Adanya riwayat pembesaran / keluhan
+    A/B/C are visual screening observations. D needs a scale; E needs history.
+    Unknown values are never silently treated as negative.
     """
-    asymmetry_flag = asymmetry_score > 0.35
-    border_flag = border_index > 1.40
+    asymmetry_flag = asymmetry_detected
+    border_flag = border_irregular
     color_flag = color_count >= 3
-    diameter_flag = diameter_mm > 6.0
+    diameter_flag = diameter_mm > 6.0 if diameter_mm is not None else None
+    flags = [asymmetry_flag, border_flag, color_flag, diameter_flag, evolving_signs]
+    positive_flags = sum(flag is True for flag in flags)
+    has_unknown = any(flag is None for flag in flags)
 
-    positive_flags = sum([asymmetry_flag, border_flag, color_flag, diameter_flag, evolving_signs])
-
-    if evolving_signs and (asymmetry_flag or border_flag or color_flag):
+    if evolving_signs is True and (asymmetry_flag or border_flag or color_flag):
         risk_level = LesionRiskLevel.HIGH
     elif positive_flags >= 3:
         risk_level = LesionRiskLevel.HIGH
     elif positive_flags >= 1:
         risk_level = LesionRiskLevel.MODERATE
+    elif has_unknown:
+        risk_level = LesionRiskLevel.UNKNOWN
     else:
         risk_level = LesionRiskLevel.LOW
 
     notes = clinical_notes or (
         f"Evaluasi ABCDE: {positive_flags}/5 kriteria positif "
-        f"(A: {'Positif' if asymmetry_flag else 'Negatif'}, "
-        f"B: {'Positif' if border_flag else 'Negatif'}, "
-        f"C: {'Positif' if color_flag else 'Negatif'}, "
-        f"D: {'Positif' if diameter_flag else 'Negatif'}, "
-        f"E: {'Positif' if evolving_signs else 'Negatif'})."
+        f"(A: {('Positif' if asymmetry_flag else 'Negatif')}, "
+        f"B: {('Positif' if border_flag else 'Negatif')}, "
+        f"C: {('Positif' if color_flag else 'Negatif')}, "
+        f"D: {('Positif' if diameter_flag else 'Negatif') if diameter_flag is not None else 'Belum diukur'}, "
+        f"E: {('Positif' if evolving_signs else 'Negatif') if evolving_signs is not None else 'Belum diketahui'})."
     )
 
     assessment = ABCDEAssessment(
         asymmetry_detected=asymmetry_flag,
-        asymmetry_score=asymmetry_score,
         border_irregular=border_flag,
-        border_irregularity_index=border_index,
         color_variation_count=color_count,
         detected_colors=detected_colors,
         estimated_diameter_mm=diameter_mm,

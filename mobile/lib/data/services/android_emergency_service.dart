@@ -1,12 +1,14 @@
 import 'package:flutter/services.dart';
 
 class AndroidEmergencyService {
-  static const MethodChannel _channel = MethodChannel('id.healty.mobile/emergency');
+  static const MethodChannel _channel = MethodChannel(
+    'id.healty.mobile/emergency',
+  );
 
   final MethodChannel channel;
 
   const AndroidEmergencyService({MethodChannel? customChannel})
-      : channel = customChannel ?? _channel;
+    : channel = customChannel ?? _channel;
 
   Future<bool> checkEmergencyAction() async {
     try {
@@ -35,8 +37,6 @@ class AndroidEmergencyService {
       return await channel.invokeMethod<String?>('getIceProfile');
     } on MissingPluginException {
       return null;
-    } catch (_) {
-      return null;
     }
   }
 
@@ -45,9 +45,9 @@ class AndroidEmergencyService {
       final result = await channel.invokeMethod<bool>('saveIceProfile', {
         'profileJson': profileJson,
       });
-      return result ?? true;
+      return result ?? false;
     } on MissingPluginException {
-      return true;
+      return false;
     } catch (_) {
       return false;
     }

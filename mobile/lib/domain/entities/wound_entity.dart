@@ -1,3 +1,5 @@
+import 'clinical_citation_entity.dart';
+
 class WoundFirstAidGuidanceEntity {
   final List<String> dos;
   final List<String> donts;
@@ -12,15 +14,19 @@ class WoundFirstAidGuidanceEntity {
 
 class WoundScanResultEntity {
   final String recordId;
-  final String woundType; // burn, laceration, puncture, abrasion, surgical, diabetic_ulcer, infected
+  final String woundType; // diabetic_ulcer is a legacy key for unknown-cause chronic foot-ulcer patterns.
   final String label;
   final int? burnDegree; // 1, 2, 3
-  final String healingPhase; // hemostasis, inflamasi, proliferasi, maturasi
-  final int estimatedHealingDays;
+  final String? healingPhase;
+  final int? estimatedHealingMinDays;
+  final int? estimatedHealingMaxDays;
+  final int? estimatedHealingDays;
   final bool isInfected;
   final bool tetanusRisk;
+  final String emergencyLevel; // green, yellow, red from the clinical taxonomy.
   final WoundFirstAidGuidanceEntity firstAid;
   final String recommendation;
+  final List<ClinicalCitationEntity> citations;
 
   const WoundScanResultEntity({
     required this.recordId,
@@ -28,12 +34,16 @@ class WoundScanResultEntity {
     required this.label,
     this.burnDegree,
     required this.healingPhase,
+    required this.estimatedHealingMinDays,
+    required this.estimatedHealingMaxDays,
     required this.estimatedHealingDays,
     required this.isInfected,
     required this.tetanusRisk,
+    required this.emergencyLevel,
     required this.firstAid,
     required this.recommendation,
+    this.citations = const [],
   });
 
-  bool get isSevere => (burnDegree != null && burnDegree! >= 2) || isInfected || tetanusRisk;
+  bool get isSevere => emergencyLevel != 'green';
 }

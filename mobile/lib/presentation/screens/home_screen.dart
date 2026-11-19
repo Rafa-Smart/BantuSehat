@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/tab_state_builder.dart';
 import '../widgets/reminder_card_widget.dart';
 import 'emergency_sos_screen.dart';
 
@@ -13,277 +14,513 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.appState});
 
   void _openScanner(int tab) {
+    HapticFeedback.selectionClick();
     appState.setScannerTab(tab);
     appState.setTabIndex(2);
   }
 
+  void _openChat() {
+    HapticFeedback.selectionClick();
+    appState.setTabIndex(1);
+  }
+
+  void _openRadar() {
+    HapticFeedback.selectionClick();
+    appState.setTabIndex(3);
+  }
+
+  void _openRecords() {
+    HapticFeedback.selectionClick();
+    appState.setTabIndex(4);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final highContrast = MediaQuery.highContrastOf(context);
+    final compactWidth = MediaQuery.sizeOf(context).width < 380;
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final serviceScale = textScale.clamp(1.0, 5.0).toDouble();
+    final serviceCardHeight = 154 + (serviceScale - 1) * 72;
+    final serviceCardWidth = 150 + (serviceScale - 1) * 32;
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                compactWidth ? 16 : 20,
+                14,
+                compactWidth ? 16 : 20,
+                28,
+              ),
+              sliver: SliverList.list(
                 children: [
+                  const SizedBox(height: 4),
                   Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: AppColors.navy800,
-                      borderRadius: BorderRadius.circular(16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 7,
                     ),
-                    child: const Icon(
-                      Icons.health_and_safety_outlined,
-                      color: Colors.white,
-                      size: 27,
+                    decoration: BoxDecoration(
+                      color: highContrast
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.72),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: highContrast
+                            ? AppColors.textMain
+                            : AppColors.sky200,
+                        width: highContrast ? 1.5 : 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.health_and_safety_outlined,
+                          size: 14,
+                          color: highContrast
+                              ? AppColors.textMain
+                              : AppColors.sky600,
+                        ),
+                        const SizedBox(width: 7),
+                        Flexible(
+                          child: Text(
+                            'RUANG KESEHATAN ANDA',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.eyebrow.copyWith(
+                              fontSize: compactWidth ? 10.5 : 11.5,
+                              letterSpacing: compactWidth ? 0.35 : 0.85,
+                              color: highContrast
+                                  ? AppColors.textMain
+                                  : AppColors.sky600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
+                  const SizedBox(height: 8),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      'Apa yang Anda\nbutuhkan hari ini?',
+                      style: AppTypography.displayLarge.copyWith(
+                        fontSize: 31,
+                        height: 1.12,
+                        letterSpacing: -1.1,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Mulai dari keluhan, hasil lab, atau layanan kesehatan di sekitar Anda.',
+                    style: AppTypography.bodyLarge.copyWith(
+                      color: highContrast
+                          ? AppColors.textMain
+                          : AppColors.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  _chatHero(context),
+                  const SizedBox(height: 12),
+                  _emergencyCard(context),
+                  const SizedBox(height: 26),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final serviceCardsNeedSwipe =
+                          serviceCardWidth * 3 + 24 > constraints.maxWidth;
+                      return Column(
+                        children: [
+                          _sectionHeading(
+                            context,
+                            'Pemeriksaan',
+                            'Pilih jenis yang sesuai',
+                            showSwipeHint: serviceCardsNeedSwipe,
+                          ),
+                          const SizedBox(height: 14),
+                          SizedBox(
+                            height: serviceCardHeight,
+                            child: ListView(
+                              scrollDirection: Axis.horizontal,
+                              physics: const BouncingScrollPhysics(),
+                              children: [
+                                _serviceCard(
+                                  context,
+                                  width: serviceCardWidth,
+                                  title: 'Hasil lab',
+                                  detail: 'Foto atau dokumen',
+                                  icon: Icons.biotech_rounded,
+                                  onTap: () => _openScanner(0),
+                                ),
+                                const SizedBox(width: 12),
+                                _serviceCard(
+                                  context,
+                                  width: serviceCardWidth,
+                                  title: 'Kulit',
+                                  detail: 'Tinjau foto kulit',
+                                  icon: Icons.face_retouching_natural_rounded,
+                                  onTap: () => _openScanner(1),
+                                ),
+                                const SizedBox(width: 12),
+                                _serviceCard(
+                                  context,
+                                  width: serviceCardWidth,
+                                  title: 'Luka',
+                                  detail: 'Pantau kondisi luka',
+                                  icon: Icons.healing_rounded,
+                                  onTap: () => _openScanner(2),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 28),
+                  _radarCard(context),
+                  const SizedBox(height: 22),
+                  TabStateBuilder(
+                    appState: appState,
+                    tabIndex: 0,
+                    builder: (context, _) =>
+                        ReminderCardWidget(appState: appState),
+                  ),
+                  const SizedBox(height: 22),
+                  _recordsCard(context),
+                  const SizedBox(height: 20),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        color: highContrast
+                            ? AppColors.textMain
+                            : AppColors.textMuted,
+                        size: 17,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Informasi HEALTY tidak menggantikan pemeriksaan tenaga medis. Jika keadaan darurat, hubungi 119.',
+                          style: AppTypography.caption.copyWith(
+                            color: highContrast
+                                ? AppColors.textMain
+                                : AppColors.textMuted,
+                            height: 1.45,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _chatHero(BuildContext context) => Semantics(
+    button: true,
+    label: 'Mulai konsultasi kesehatan melalui chat',
+    hint: 'Buka konsultasi kesehatan.',
+    onTap: _openChat,
+    child: ExcludeSemantics(
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(28),
+        child: InkWell(
+          onTap: _openChat,
+          borderRadius: BorderRadius.circular(28),
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF1B6470), Color(0xFF124755)],
+              ),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: MediaQuery.highContrastOf(context)
+                    ? Colors.white
+                    : Colors.white.withValues(alpha: 0.48),
+                width: MediaQuery.highContrastOf(context) ? 2 : 1,
+              ),
+              boxShadow: MediaQuery.highContrastOf(context)
+                  ? const []
+                  : const [
+                      BoxShadow(
+                        color: Color(0x26134E5C),
+                        blurRadius: 25,
+                        offset: Offset(0, 13),
+                      ),
+                    ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: Stack(
+                children: [
+                  Positioned(
+                    right: -22,
+                    top: -30,
+                    child: Container(
+                      width: 150,
+                      height: 150,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withValues(alpha: 0.07),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.13),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 43,
+                              height: 43,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.13),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.2),
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.chat_rounded,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                            ),
+                            const Spacer(),
+                            Icon(
+                              Icons.north_east_rounded,
+                              color: Colors.white.withValues(alpha: 0.82),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
                         Text(
-                          'healty',
+                          'Mulai dari yang Anda rasakan',
                           style: AppTypography.headlineMedium.copyWith(
-                            letterSpacing: -0.8,
+                            color: Colors.white,
+                            fontSize: 20,
+                            height: 1.2,
                           ),
                         ),
+                        const SizedBox(height: 6),
                         Text(
-                          'Ruang kesehatan Anda',
-                          style: AppTypography.bodySmall,
+                          'Ceritakan keluhan dan dapatkan panduan awal yang mudah dipahami.',
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: Colors.white.withValues(alpha: 0.82),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  'Buka konsultasi',
+                                  style: AppTypography.button.copyWith(
+                                    color: AppColors.navy800,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Container(
+                                width: 34,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  color: MediaQuery.highContrastOf(context)
+                                      ? Colors.white
+                                      : AppColors.sky100,
+                                  shape: BoxShape.circle,
+                                  border: MediaQuery.highContrastOf(context)
+                                      ? Border.all(
+                                          color: AppColors.textMain,
+                                          width: 1.5,
+                                        )
+                                      : null,
+                                ),
+                                child: Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 17,
+                                  color: MediaQuery.highContrastOf(context)
+                                      ? AppColors.textMain
+                                      : AppColors.navy800,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 30),
-              Text(
-                'Mulai dari\nkabar Anda hari ini.',
-                style: AppTypography.displayLarge.copyWith(height: 1.2),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Ceritakan keluhan, pahami hasil pemeriksaan,\ndan temukan layanan kesehatan.',
-                style: AppTypography.bodyLarge,
-              ),
-              const SizedBox(height: 24),
-              FrostedGlassCard(
-                fillColor: const Color(0xEAF0FAF7),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.chat_bubble_outline_rounded,
-                          color: AppColors.navy800,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Teman diskusi kesehatan',
-                            style: AppTypography.titleMedium,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Apa yang Anda rasakan?',
-                      style: AppTypography.headlineMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Mulai percakapan dengan asisten AI melalui teks atau suara.',
-                      style: AppTypography.bodyMedium,
-                    ),
-                    const SizedBox(height: 20),
-                    ButtonInButton(
-                      label: 'Mulai percakapan',
-                      onTap: () => appState.setTabIndex(1),
-                      trailingIcon: Icons.arrow_forward_rounded,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Asisten AI bukan pengganti pemeriksaan dokter.',
-                      style: AppTypography.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              ReminderCardWidget(appState: appState),
-              const SizedBox(height: 30),
-              Text(
-                'Bantu pahami kesehatan Anda',
-                style: AppTypography.titleLarge,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Pilih layanan sesuai kebutuhan.',
-                style: AppTypography.bodyMedium,
-              ),
-              const SizedBox(height: 16),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final largeText =
-                      MediaQuery.textScalerOf(context).scale(14) > 19;
-                  final columns = constraints.maxWidth < 330 || largeText
-                      ? 1
-                      : 2;
-                  final width =
-                      (constraints.maxWidth - (columns - 1) * 12) / columns;
-                  return Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      _feature(
-                        width,
-                        'LabScan',
-                        'Baca hasil laboratorium',
-                        Icons.biotech_outlined,
-                        AppColors.navy800,
-                        () => _openScanner(0),
-                      ),
-                      _feature(
-                        width,
-                        'DermaScan',
-                        'Pahami kondisi kulit',
-                        Icons.fingerprint_rounded,
-                        const Color(0xFF82652D),
-                        () => _openScanner(1),
-                      ),
-                      _feature(
-                        width,
-                        'WoundScan',
-                        'Tinjau foto luka',
-                        Icons.healing_rounded,
-                        const Color(0xFF46745A),
-                        () => _openScanner(2),
-                      ),
-                      _feature(
-                        width,
-                        'Radar Faskes',
-                        'Cari layanan terdekat',
-                        Icons.near_me_outlined,
-                        const Color(0xFF4D6C99),
-                        () => appState.setTabIndex(3),
-                      ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 24),
-              FrostedGlassCard(
-                onTap: () => appState.setTabIndex(4),
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.description_outlined,
-                      color: AppColors.navy800,
-                      size: 28,
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Catatan kesehatan',
-                            style: AppTypography.titleMedium,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Lihat ringkasan dan dokumen SOAP.',
-                            style: AppTypography.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(
-                      Icons.arrow_forward_rounded,
-                      color: AppColors.navy800,
-                      size: 20,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              FrostedGlassCard(
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => EmergencySosScreen(appState: appState)),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                fillColor: const Color(0xFFFFF1F2),
-                borderColor: const Color(0xFFFDA4AF),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFE11D48),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.emergency_outlined,
-                        color: Colors.white,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Darurat Medis? (SOS 119)',
-                            style: AppTypography.titleMedium.copyWith(
-                              color: const Color(0xFF9F1239),
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Akses profil ICE & panduan bantuan hidup dasar',
-                            style: AppTypography.bodySmall.copyWith(
-                              color: const Color(0xFF9F1239).withValues(alpha: 0.8),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 16,
-                      color: Color(0xFF9F1239),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _sectionHeading(
+    BuildContext context,
+    String title,
+    String subtitle, {
+    bool showSwipeHint = false,
+  }) => LayoutBuilder(
+    builder: (context, constraints) {
+      final highContrast = MediaQuery.highContrastOf(context);
+      final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+      final stackHint = constraints.maxWidth < 360 || textScale > 1.15;
+      final hint = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.swipe_rounded,
+            size: 16,
+            color: highContrast ? AppColors.textMain : AppColors.textMuted,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            'Geser',
+            style: AppTypography.caption.copyWith(
+              color: highContrast ? AppColors.textMain : AppColors.textMuted,
+            ),
+          ),
+        ],
+      );
+      final heading = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(title, style: AppTypography.titleLarge),
+          ),
+          const SizedBox(height: 3),
+          Text(subtitle, style: AppTypography.bodySmall),
+        ],
+      );
+
+      if (showSwipeHint && stackHint) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [heading, const SizedBox(height: 6), hint],
+        );
+      }
+
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(child: heading),
+          if (showSwipeHint) ...[const SizedBox(width: 10), hint],
+        ],
+      );
+    },
+  );
+
+  Widget _serviceCard(
+    BuildContext context, {
+    required double width,
+    required String title,
+    required String detail,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) => Semantics(
+    button: true,
+    label: '$title. $detail',
+    hint: 'Ketuk untuk membuka pemindai $title.',
+    onTap: onTap,
+    child: ExcludeSemantics(
+      child: SizedBox(
+        width: width,
+        child: FrostedGlassCard(
+          useRepaintBoundary: false,
+          onTap: onTap,
+          enableDoubleBezel: !MediaQuery.highContrastOf(context),
+          radius: 21,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          backgroundColor: MediaQuery.highContrastOf(context)
+              ? Colors.white
+              : Colors.white.withValues(alpha: 0.78),
+          borderColor: MediaQuery.highContrastOf(context)
+              ? AppColors.textMain
+              : null,
+          borderWidth: MediaQuery.highContrastOf(context) ? 1.5 : 1,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: MediaQuery.highContrastOf(context)
+                          ? Colors.white
+                          : AppColors.sky100,
+                      borderRadius: BorderRadius.circular(14),
+                      border: MediaQuery.highContrastOf(context)
+                          ? Border.all(color: AppColors.textMain, width: 1.5)
+                          : null,
+                    ),
+                    child: Icon(
+                      icon,
+                      color: MediaQuery.highContrastOf(context)
+                          ? AppColors.textMain
+                          : AppColors.navy800,
+                      size: 23,
+                    ),
+                  ),
+                  Icon(
+                    Icons.north_east_rounded,
+                    size: 17,
+                    color: MediaQuery.highContrastOf(context)
+                        ? AppColors.textMain
+                        : AppColors.textMuted.withValues(alpha: 0.8),
+                  ),
+                ],
+              ),
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.info_outline_rounded,
-                    color: AppColors.textMuted,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Dalam keadaan darurat, segera cari bantuan medis langsung.',
-                      style: AppTypography.bodySmall.copyWith(height: 1.5),
+                  Text(title, style: AppTypography.titleMedium),
+                  const SizedBox(height: 3),
+                  Text(
+                    detail,
+                    style: AppTypography.caption.copyWith(
+                      color: MediaQuery.highContrastOf(context)
+                          ? AppColors.textMain
+                          : AppColors.textMuted,
                     ),
                   ),
                 ],
@@ -292,51 +529,237 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 
-  Widget _feature(
-    double width,
-    String title,
-    String subtitle,
-    IconData icon,
-    Color accent,
-    VoidCallback onTap,
-  ) {
-    return SizedBox(
-      width: width,
+  Widget _radarCard(BuildContext context) => Semantics(
+    button: true,
+    label: 'Cari layanan kesehatan',
+    hint: 'Buka fasilitas dan informasi obat di sekitar Anda.',
+    onTap: _openRadar,
+    child: ExcludeSemantics(
       child: FrostedGlassCard(
-        onTap: onTap,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        useRepaintBoundary: false,
+        onTap: _openRadar,
+        enableDoubleBezel: !MediaQuery.highContrastOf(context),
+        radius: 22,
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
+        backgroundColor: MediaQuery.highContrastOf(context)
+            ? Colors.white
+            : const Color(0xFFE5F0ED).withValues(alpha: 0.88),
+        borderColor: MediaQuery.highContrastOf(context)
+            ? AppColors.textMain
+            : null,
+        borderWidth: MediaQuery.highContrastOf(context) ? 1.5 : 1,
+        child: Row(
           children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(11),
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.09),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(icon, color: accent, size: 25),
-                ),
-                const Spacer(),
-                const Icon(
-                  Icons.north_east_rounded,
-                  size: 17,
-                  color: AppColors.textMuted,
-                ),
-              ],
+            Container(
+              width: 45,
+              height: 45,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(15),
+                border: MediaQuery.highContrastOf(context)
+                    ? Border.all(color: AppColors.textMain, width: 1.5)
+                    : null,
+              ),
+              child: Icon(
+                Icons.near_me_rounded,
+                color: MediaQuery.highContrastOf(context)
+                    ? AppColors.textMain
+                    : AppColors.navy800,
+              ),
             ),
-            const SizedBox(height: 20),
-            Text(title, style: AppTypography.titleMedium),
-            const SizedBox(height: 6),
-            Text(
-              subtitle,
-              style: AppTypography.bodySmall.copyWith(height: 1.5),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Cari layanan kesehatan',
+                    style: AppTypography.titleMedium,
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Fasilitas dan obat di sekitar Anda',
+                    style: AppTypography.caption.copyWith(
+                      color: MediaQuery.highContrastOf(context)
+                          ? AppColors.textMain
+                          : AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_rounded,
+              color: MediaQuery.highContrastOf(context)
+                  ? AppColors.textMain
+                  : AppColors.navy800,
+              size: 20,
             ),
           ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _recordsCard(BuildContext context) => Semantics(
+    button: true,
+    label: 'Catatan kesehatan',
+    hint: 'Tinjau ringkasan dan dokumen SOAP.',
+    onTap: _openRecords,
+    child: ExcludeSemantics(
+      child: FrostedGlassCard(
+        useRepaintBoundary: false,
+        onTap: _openRecords,
+        enableDoubleBezel: !MediaQuery.highContrastOf(context),
+        radius: 21,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        backgroundColor: MediaQuery.highContrastOf(context)
+            ? Colors.white
+            : Colors.white.withValues(alpha: 0.76),
+        borderColor: MediaQuery.highContrastOf(context)
+            ? AppColors.textMain
+            : null,
+        borderWidth: MediaQuery.highContrastOf(context) ? 1.5 : 1,
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: MediaQuery.highContrastOf(context)
+                    ? Colors.white
+                    : AppColors.sky100,
+                borderRadius: BorderRadius.circular(14),
+                border: MediaQuery.highContrastOf(context)
+                    ? Border.all(color: AppColors.textMain, width: 1.5)
+                    : null,
+              ),
+              child: Icon(
+                Icons.description_rounded,
+                color: MediaQuery.highContrastOf(context)
+                    ? AppColors.textMain
+                    : AppColors.navy800,
+              ),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Catatan kesehatan', style: AppTypography.titleMedium),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Tinjau ringkasan dan dokumen SOAP',
+                    style: AppTypography.caption.copyWith(
+                      color: MediaQuery.highContrastOf(context)
+                          ? AppColors.textMain
+                          : AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: MediaQuery.highContrastOf(context)
+                  ? AppColors.textMain
+                  : AppColors.textMuted,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _emergencyCard(BuildContext context) {
+    final highContrast = MediaQuery.highContrastOf(context);
+    void openEmergency() {
+      HapticFeedback.selectionClick();
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => EmergencySosScreen(appState: appState),
+        ),
+      );
+    }
+
+    return Semantics(
+      button: true,
+      label: 'Bantuan darurat dan profil ICE',
+      hint:
+          'Buka layar bantuan untuk melihat opsi panggilan 119 dan kontak ICE.',
+      onTap: openEmergency,
+      child: ExcludeSemantics(
+        child: FrostedGlassCard(
+          useRepaintBoundary: false,
+          onTap: openEmergency,
+          enableDoubleBezel: false,
+          radius: 19,
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+          backgroundColor: highContrast
+              ? Colors.white
+              : const Color(0xFFFFF3F1).withValues(alpha: 0.94),
+          borderColor: highContrast
+              ? AppColors.textMain
+              : const Color(0xFFF2D5D1),
+          borderWidth: highContrast ? 1.5 : 1,
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: highContrast ? Colors.white : const Color(0xFFFFE5E1),
+                  borderRadius: BorderRadius.circular(13),
+                  border: highContrast
+                      ? Border.all(color: AppColors.textMain, width: 1.5)
+                      : null,
+                ),
+                child: Icon(
+                  Icons.emergency_rounded,
+                  color: highContrast
+                      ? AppColors.textMain
+                      : const Color(0xFFB64439),
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Bantuan darurat & profil ICE',
+                      style: AppTypography.titleMedium.copyWith(
+                        color: highContrast
+                            ? AppColors.textMain
+                            : const Color(0xFF873D36),
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Ambulans 119 dan kontak darurat',
+                      style: AppTypography.caption.copyWith(
+                        color: highContrast
+                            ? AppColors.textBody
+                            : const Color(0xFF765B58),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.arrow_forward_rounded,
+                color: highContrast
+                    ? AppColors.textMain
+                    : const Color(0xFF873D36),
+                size: 18,
+              ),
+            ],
+          ),
         ),
       ),
     );

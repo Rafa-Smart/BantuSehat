@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import List, Optional
 from app.domain.entities.medical_knowledge import MedicalKnowledgeChunk, ClinicalChatMessage
+from app.domain.entities.clinical_chat_session_status import ClinicalChatSessionStatus
 
 class BaseKnowledgeRepository(ABC):
     """
@@ -36,4 +37,16 @@ class BaseKnowledgeRepository(ABC):
         consultation_id: str
     ) -> List[ClinicalChatMessage]:
         """Mengambil riwayat percakapan untuk konteks multi-turn."""
+        pass
+
+    @abstractmethod
+    async def get_latest_consultation_id(self, user_id: str) -> Optional[str]:
+        """Mengambil sesi konsultasi terbaru yang memiliki pesan milik user."""
+        pass
+
+    @abstractmethod
+    async def get_consultation_status(
+        self, consultation_id: str, user_id: str
+    ) -> Optional[ClinicalChatSessionStatus]:
+        """Mengambil status triase sesi setelah memverifikasi pemiliknya."""
         pass

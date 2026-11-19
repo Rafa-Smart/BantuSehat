@@ -1,21 +1,32 @@
+import 'clinical_citation_entity.dart';
+
+export 'clinical_citation_entity.dart';
+
 enum TriageUrgencyLevel {
+  unknown,
   green,
   yellow,
   red;
 
   static TriageUrgencyLevel fromString(String val) {
     switch (val.toLowerCase()) {
+      case 'unknown':
+        return TriageUrgencyLevel.unknown;
       case 'red':
         return TriageUrgencyLevel.red;
       case 'yellow':
         return TriageUrgencyLevel.yellow;
-      default:
+      case 'green':
         return TriageUrgencyLevel.green;
+      default:
+        throw const FormatException('Tingkat urgensi chatbot tidak dikenal.');
     }
   }
 
   String get displayName {
     switch (this) {
+      case TriageUrgencyLevel.unknown:
+        return 'TRIASE BELUM DINILAI';
       case TriageUrgencyLevel.red:
         return 'KODE MERAH (DARURAT)';
       case TriageUrgencyLevel.yellow:
@@ -26,44 +37,48 @@ enum TriageUrgencyLevel {
   }
 }
 
-class ClinicalCitationEntity {
-  final String sourceTitle;
-  final String sourceChapter;
-  final int pageNumber;
-  final String sourceUrl;
-
-  const ClinicalCitationEntity({
-    required this.sourceTitle,
-    required this.sourceChapter,
-    required this.pageNumber,
-    required this.sourceUrl,
-  });
-
-  String get formatted {
-    return '$sourceTitle ($sourceChapter, Hal. $pageNumber)';
-  }
-}
-
 class ChatMessageEntity {
   final String id;
+  final String? consultationId;
+  final bool? conversationPersisted;
   final String sender; // 'user' | 'ai'
   final String text;
   final DateTime timestamp;
   final TriageUrgencyLevel urgency;
   final bool isEmergency;
+  final bool isError;
   final String? emergencyInstruction;
   final List<ClinicalCitationEntity> citations;
 
   const ChatMessageEntity({
     required this.id,
+    this.consultationId,
+    this.conversationPersisted,
     required this.sender,
     required this.text,
     required this.timestamp,
-    this.urgency = TriageUrgencyLevel.green,
+    this.urgency = TriageUrgencyLevel.unknown,
     this.isEmergency = false,
+    this.isError = false,
     this.emergencyInstruction,
     this.citations = const [],
   });
 
   bool get isAi => sender == 'ai';
+}
+
+class ChatConversationHistoryEntity {
+  final String consultationId;
+  final List<ChatMessageEntity> messages;
+  final TriageUrgencyLevel urgency;
+  final bool isEmergency;
+  final String? emergencyInstruction;
+
+  const ChatConversationHistoryEntity({
+    required this.consultationId,
+    required this.messages,
+    this.urgency = TriageUrgencyLevel.unknown,
+    this.isEmergency = false,
+    this.emergencyInstruction,
+  });
 }
