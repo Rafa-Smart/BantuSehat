@@ -10,6 +10,9 @@
 *.key
 *.cert
 credentials.json
+client_secret*.json
+oauth_client*.json
+google_oauth*.json
 
 # Operating System
 .DS_Store
@@ -71,6 +74,9 @@ android/app/debug/
 android/app/profile/
 android/app/release/
 android/key.properties
+/mobile/android/key.properties
+/mobile/android/**/*.jks
+/mobile/android/**/*.keystore
 
 # Heavy Machine Learning Weights (>100MB)
 *.h5
@@ -82,3 +88,7 @@ android/key.properties
 # Data mentah ekstraksi korpus (PDF ribuan halaman)
 data/raw_docs/*.pdf
 data/extracted_chunks/
+
+# Staging dataset publik
+data/staging/
+

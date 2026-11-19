@@ -3,34 +3,28 @@
 > Disiapkan untuk **Traspac Competition 2027** — Bidang *Web/Mobile Apps Developer*  
 > Target Pengembang: Siswa SMK (Solo Developer) | Durasi Pengerjaan: ~68 Hari (9,7 Minggu)
 
+> **Status penting (10 November 2026):** README ini adalah blueprint historis dan masih memuat rencana/klaim yang belum sesuai dengan implementasi. Jangan gunakan isinya sebagai bukti bahwa fitur telah selesai atau tervalidasi. DermaScan/WoundScan memakai layanan Gemini backend (bukan model on-device tervalidasi), Radar memakai data komunitas OSM kecuali ada entri fasilitas resmi yang terverifikasi, dan ekspor SOAP adalah pratinjau—bukan RME resmi atau dokumen bertanda tangan. Lihat [status fitur dan rollout](docs/PROGRESS.md) sebelum menjalankan atau mendemokan aplikasi.
+
 ---
 
-## 1. REVIEW MENDALAM: APAKAH ARSITEKTUR INI BISA JUARA?
+## 1. STATUS IMPLEMENTASI SAAT INI
 
-Sebagai gabungan dari **Senior AI Research Engineer, Senior Mobile Architect, dan Mentor Kompetisi Software**, berikut adalah ulasan jujur, kritis, dan objektif terhadap arsitektur ini:
+Proyek ini adalah prototipe Flutter dan FastAPI. Tes lokal memeriksa aturan dan kontrak kode, tetapi belum membuktikan layanan cloud, kelengkapan data, akurasi klinis, atau kesiapan produksi.
 
-### A. Mengapa Arsitektur Ini "Bisa Banget Juara" (Kekuatan Kompetitif):
-Di sebagian besar lomba software tingkat pelajar/mahasiswa di Indonesia, 95% peserta terbagi menjadi dua kelompok:
-1. **Kelompok 1 (Cuma Chatbot Biasa):** Hanya membuat antarmuka chat sederhana yang memanggil API OpenAI/Gemini tanpa logika bisnis, tanpa RAG lokal, dan tanpa computer vision. Juri akan menganggapnya proyek "weekend project" yang dangkal.
-2. **Kelompok 2 (Cuma Model ML di Notebook):** Menampilkan akurasi model di Google Colab, tapi aplikasinya jelek, sering crash, tidak ada database terstruktur, dan tidak ada sistem keamanan.
+- **Chat dan triase:** aturan red flag berjalan di backend. Jawaban berbasis sumber memerlukan Gemini dan korpus Supabase yang sudah diverifikasi; saat sumber tidak tersedia, aplikasi memberi fallback triase dan menandai bila percakapan tidak tersimpan.
+- **LabScan:** menerima beberapa format dokumen dan memetakan parameter yang dikenali oleh kamus lokal. Ini bukan OCR universal dan bukan audit LOINC yang selesai. Rentang perlu dicocokkan dengan laporan serta laboratorium asal.
+- **DermaScan dan WoundScan:** meminta analisis ke Gemini di backend. Tidak ada model lesi TFLite yang aktif dan tidak ada Grad-CAM; kotak fokus hanya anotasi perkiraan. Hasil belum tervalidasi klinis independen.
+- **Radar dan obat:** Radar menggabungkan sumber fasilitas resmi yang lolos verifikasi dengan data komunitas OSM. Katalog obat hanya menampilkan entri yang lolos provenance; stok, penjual, harga, dan tautan pembelian tidak diverifikasi.
+- **SOAP:** hasil ekspor adalah pratinjau ringkasan otomatis. Belum menjadi RME resmi, belum memiliki tanda tangan tenaga kesehatan, dan belum punya verifikasi daring.
+- **SATUSEHAT:** adapter tersedia sebagai fondasi, tetapi belum terhubung ke alur produk dan dinonaktifkan secara default.
 
-**MediCore AI menghancurkan kedua kelemahan tersebut dengan membangun "The Complete Healthcare Loop":**
-- **Logika Code & Arsitektur Kelas Enterprise:** Mengawinkan **FastAPI (High-performance Async Python)** dengan **Supabase PostgreSQL (pgvector RAG + Row Level Security)**.
-- **Explainable On-Device AI (XAI):** Scan lesi kulit berjalan **100% offline di smartphone (<90 ms)** via TFLite dengan pembuktian visual atensi model (**Grad-CAM Heatmap**).
-- **Anti-Halusinasi Deterministik:** Angka laboratorium tidak ditebak oleh LLM, melainkan diparsing deterministik menggunakan Regex + Levenshtein distance ke kamus LOINC resmi.
-- **Kutipan Sumber Ilmiah Nyata:** Chatbot dan wawancara klinis tidak mengarang bebas, setiap jawaban melampirkan dasar hukum dan pedoman resmi: **KMK No. HK.01.07/MENKES/1186/2022 (Panduan Praktik Klinis Dokter di FKTP Kemenkes RI)**.
-- **Ekosistem Hulu ke Hilir:** Pasien mengeluh -> Scan lab/kulit -> Wawancara terpandu -> Rekomendasi obat resmi BPOM -> Beli online / temukan apotek offline terdekat via GPS -> Cetak PDF SOAP resmi untuk dokter Puskesmas.
-
-### B. Apakah Realistis Dikerjakan Solo dalam 68 Hari?
-**Sangat Realistis.** Anda tidak melatih model AI dari nol yang memakan waktu berminggu-minggu di GPU mahal. 
-- Bobot model kanker kulit (`.tflite`) sudah tersedia pre-trained dari dataset HAM10000.
-- OCR dokumen ditangani secara native oleh Google ML Kit di HP.
-- Pencarian RAG di-handle oleh ekstensi `pgvector` di PostgreSQL Supabase.
-- Tampilan web & mobile berbagi logika API REST FastAPI yang sama.
+Lihat [audit kesiapan dan rollout](docs/PROGRESS.md) serta [provenance data](docs/data-provenance-and-rollout.md) untuk bukti yang tersedia dan pekerjaan yang masih membutuhkan konfigurasi atau penelaah manusia. Jangan memakai dokumen rencana di bawah sebagai bukti bahwa fitur telah dibangun.
 
 ---
 
 ## 2. EKOSISTEM UTAMA (THE 8 PILLARS OF MEDICORE AI)
+
+> Diagram berikut menggambarkan target rancangan lama. Sebagian komponen yang disebut (web React, model TFLite, OCR native di aplikasi, pembelian obat daring) belum tersedia pada implementasi repo ini.
 
 ```
                                   +---------------------------------------+
@@ -45,7 +39,7 @@ Di sebagian besar lomba software tingkat pelajar/mahasiswa di Indonesia, 95% pes
 |       MOBILE CLIENT (FLUTTER)      |                                        |         WEB CLIENT (REACT)         |
 |  - Kamera & On-Device TFLite       |                                        |  - Dashboard Pasien & Dokter       |
 |  - Google ML Kit OCR Offline       |                                        |  - Upload PDF Lab & Foto Lesi      |
-|  - GPS & Navigasi Google Maps      |                                        |  - Visualisasi Grad-CAM Heatmap    |
+|  - GPS & Navigasi Google Maps      |                                        |  - Perkiraan Kotak Fokus Model     |
 |  - Cetak Dokumen PDF SOAP          |                                        |  - Interaktif Table Editor Lab     |
 +-----------------+------------------+                                        +------------------+-----------------+
                   |                                                                              |
@@ -57,9 +51,9 @@ Di sebagian besar lomba software tingkat pelajar/mahasiswa di Indonesia, 95% pes
 |                                                                                                                  |
 |  [Router /api/v1/triage]        --> Orkestrator Anamnesis Bertahap + Query RAG + Emergency Red Flags             |
 |  [Router /api/v1/lab]           --> Ekstraksi Dokumen + Fuzzy Matching LOINC + Rule Engine Nilai Rujukan         |
-|  [Router /api/v1/vision]        --> Grad-CAM Heatmap Generator + Panduan Pertolongan Pertama (P3K) Luka           |
+|  [Router /api/v1/skin + wound]  --> Kotak Fokus Model + Panduan Pertolongan Pertama (P3K) Luka                   |
 |  [Router /api/v1/pharmacy]      --> Rekomendasi Obat KMK 1186 + Direktori Beli Online & Offline                  |
-|  [Router /api/v1/report]        --> Kompilasi Dokumen Rekam Medis Standar SOAP                                   |
+|  [Router /api/v1/soap]          --> Kompilasi Dokumen Rekam Medis Standar SOAP                                   |
 +-----------------------------------------------------+------------------------------------------------------------+
                                                       |
                          +----------------------------+----------------------------+
@@ -155,7 +149,7 @@ Semua komponen berikut **100% GRATIS, OPEN-SOURCE, DAN BISA DI-DEVELOP SENDIRI**
 | :--- | :--- | :--- | :--- |
 | **Scan Kanker Kulit** | HAM10000 MobileNetV2 (`.tflite`) | MIT / CC-BY | [DefineDan/ml-skin-cancer](https://github.com/DefineDan/ml-skin-cancer-classification-model) |
 | **Model TFLite Keras** | MobileNet Lesion Classifier | Apache 2.0 | [36605958/Skin-Cancer-Tflite](https://github.com/36605958/Skin-Cancer-Classification-Tflite-Model) |
-| **Explainable AI (XAI)** | PyTorch Grad-CAM Engine | MIT | [jacobgil/pytorch-grad-cam](https://github.com/jacobgil/pytorch-grad-cam) |
+| **Anotasi DermaScan** | Kotak perkiraan fokus dari output model vision; bukan Grad-CAM atau penjelasan kausal | Implementasi lokal |
 | **Dataset Kanker Kulit** | ISIC Archive (>70.000 citra) | CC0 / CC-BY | [isic-archive.com](https://www.isic-archive.com/) |
 | **OCR Lab di Mobile** | Google ML Kit Text Recognition v2 | Free Native | [pub.dev/packages/google_mlkit_text_recognition](https://pub.dev/packages/google_mlkit_text_recognition) |
 | **OCR Lab di Website** | PyTesseract / PaddleOCR | Apache 2.0 | [PaddlePaddle/PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) |
