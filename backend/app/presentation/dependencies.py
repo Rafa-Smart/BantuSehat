@@ -1,9 +1,12 @@
 from functools import lru_cache
+from app.core.config import get_settings
 from app.infrastructure.database.supabase_client import SupabaseClient
 from app.infrastructure.database.supabase_medicine_repository import SupabaseMedicineRepository
 from app.infrastructure.database.supabase_triage_repository import SupabaseTriageRepository
 from app.infrastructure.database.supabase_knowledge_repository import SupabaseKnowledgeRepository
+from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
 from app.infrastructure.ai.gemini_clinical_service import GeminiClinicalService
+from app.infrastructure.ai.groq_clinical_service import GroqClinicalService
 from app.application.use_cases.evaluate_triage import EvaluateTriageUseCase
 from app.application.use_cases.search_medicines import SearchMedicinesUseCase
 from app.application.use_cases.conduct_clinical_chat import ConductClinicalChatUseCase
@@ -27,7 +30,10 @@ def get_supabase_client() -> SupabaseClient:
     return SupabaseClient()
 
 @lru_cache()
-def get_gemini_service() -> GeminiClinicalService:
+def get_gemini_service() -> BaseClinicalAIService:
+    settings = get_settings()
+    if getattr(settings, "GROQ_API_KEY", ""):
+        return GroqClinicalService()
     return GeminiClinicalService()
 
 @lru_cache()
@@ -113,7 +119,9 @@ async def get_normalize_lab_report_use_case() -> NormalizeLabReportUseCase:
 
 
 from app.infrastructure.database.supabase_skin_repository import SupabaseSkinRepository
+from app.domain.repositories.base_skin_classifier_gateway import BaseSkinClassifierGateway
 from app.infrastructure.vision.gemini_skin_classifier import GeminiSkinClassifierGateway
+from app.infrastructure.vision.groq_skin_classifier import GroqSkinClassifierGateway
 from app.application.use_cases.analyze_skin_lesion import AnalyzeSkinLesionUseCase
 from app.infrastructure.vision.heatmap_generator import HeatmapGenerator
 
@@ -122,7 +130,10 @@ def get_skin_repository() -> SupabaseSkinRepository:
     return SupabaseSkinRepository(client)
 
 @lru_cache()
-def get_skin_classifier_gateway() -> GeminiSkinClassifierGateway:
+def get_skin_classifier_gateway() -> BaseSkinClassifierGateway:
+    settings = get_settings()
+    if getattr(settings, "GROQ_API_KEY", ""):
+        return GroqSkinClassifierGateway()
     return GeminiSkinClassifierGateway()
 
 async def get_analyze_skin_lesion_use_case() -> AnalyzeSkinLesionUseCase:
@@ -139,7 +150,9 @@ async def get_analyze_skin_lesion_use_case() -> AnalyzeSkinLesionUseCase:
     )
 
 from app.infrastructure.database.supabase_wound_repository import SupabaseWoundRepository
+from app.domain.repositories.base_wound_classifier_gateway import BaseWoundClassifierGateway
 from app.infrastructure.vision.gemini_wound_classifier import GeminiWoundClassifierGateway
+from app.infrastructure.vision.groq_wound_classifier import GroqWoundClassifierGateway
 from app.application.use_cases.analyze_wound import AnalyzeWoundUseCase
 
 def get_wound_repository() -> SupabaseWoundRepository:
@@ -147,7 +160,10 @@ def get_wound_repository() -> SupabaseWoundRepository:
     return SupabaseWoundRepository(client)
 
 @lru_cache()
-def get_wound_classifier_gateway() -> GeminiWoundClassifierGateway:
+def get_wound_classifier_gateway() -> BaseWoundClassifierGateway:
+    settings = get_settings()
+    if getattr(settings, "GROQ_API_KEY", ""):
+        return GroqWoundClassifierGateway()
     return GeminiWoundClassifierGateway()
 
 async def get_analyze_wound_use_case() -> AnalyzeWoundUseCase:

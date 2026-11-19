@@ -6,16 +6,20 @@ class RadarNearbyResultEntity {
   final HealthcareFacilityEntity? emergencyFacility;
   final List<MedicineEntity> recommendedMedicines;
   final String locationName;
+  final List<String> dataWarnings;
 
   const RadarNearbyResultEntity({
     required this.facilities,
     this.emergencyFacility,
     required this.recommendedMedicines,
     required this.locationName,
+    this.dataWarnings = const [],
   });
 }
 
 abstract class IRadarRepository {
+  Future<GeocodedLocationEntity> geocodeAddress(String query);
+
   Future<RadarNearbyResultEntity> getNearbyFacilities({
     required double latitude,
     required double longitude,

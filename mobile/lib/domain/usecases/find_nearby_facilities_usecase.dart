@@ -1,9 +1,18 @@
+import '../entities/facility_entity.dart';
 import '../repositories/i_radar_repository.dart';
 
 class FindNearbyFacilitiesUseCase {
   final IRadarRepository _repository;
 
   FindNearbyFacilitiesUseCase(this._repository);
+
+  Future<GeocodedLocationEntity> geocodeAddress(String query) async {
+    final cleanQuery = query.trim();
+    if (cleanQuery.length < 2 || cleanQuery.length > 160) {
+      throw ArgumentError('Masukkan nama kota atau alamat (2–160 karakter).');
+    }
+    return _repository.geocodeAddress(cleanQuery);
+  }
 
   Future<RadarNearbyResultEntity> execute({
     required double latitude,

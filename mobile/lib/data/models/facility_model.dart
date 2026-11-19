@@ -2,15 +2,15 @@ class HealthcareFacilityModel {
   final String id;
   final String name;
   final String type; // 'hospital', 'puskesmas', 'clinic', 'pharmacy'
-  final bool is24Hours;
-  final bool hasEmergencyRoom;
+  final bool? is24Hours;
+  final bool? hasEmergencyRoom;
   final String? phoneNumber;
   final String address;
   final String? city;
   final double latitude;
   final double longitude;
   final double distanceKm;
-  final int estimatedDurationMins;
+  final int? estimatedDurationMins;
   final String googleMapsUrl;
   final String? emergencyPhoneUrl;
   final String source;
@@ -27,29 +27,70 @@ class HealthcareFacilityModel {
     required this.latitude,
     required this.longitude,
     required this.distanceKm,
-    required this.estimatedDurationMins,
+    this.estimatedDurationMins,
     required this.googleMapsUrl,
     this.emergencyPhoneUrl,
     required this.source,
   });
 
   factory HealthcareFacilityModel.fromJson(Map<String, dynamic> json) {
+    final id = json['id'];
+    final name = json['name'];
+    final type = json['type'];
+    final latitude = json['latitude'];
+    final longitude = json['longitude'];
+    final distance = json['distance_km'];
+    final address = json['address'];
+    final duration = json['estimated_duration_mins'];
+    final mapsUrl = json['google_maps_url'];
+    final source = json['source'];
+    if (id is! String ||
+        id.trim().isEmpty ||
+        name is! String ||
+        name.trim().isEmpty ||
+        type is! String ||
+        !{'hospital', 'puskesmas', 'clinic', 'pharmacy'}.contains(type) ||
+        latitude is! num ||
+        !latitude.toDouble().isFinite ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude is! num ||
+        !longitude.toDouble().isFinite ||
+        longitude < -180 ||
+        longitude > 180 ||
+        distance is! num ||
+        !distance.toDouble().isFinite ||
+        distance < 0 ||
+        address is! String ||
+        address.trim().isEmpty ||
+        (duration != null && (duration is! int || duration < 0)) ||
+        mapsUrl is! String ||
+        mapsUrl.trim().isEmpty ||
+        source is! String ||
+        source.trim().isEmpty ||
+        (json['is_24_hours'] != null && json['is_24_hours'] is! bool) ||
+        (json['has_emergency_room'] != null &&
+            json['has_emergency_room'] is! bool)) {
+      throw const FormatException(
+        'Data fasilitas tidak lengkap atau koordinatnya tidak valid.',
+      );
+    }
     return HealthcareFacilityModel(
-      id: json['id'] ?? '',
-      name: json['name'] ?? '',
-      type: json['type'] ?? 'clinic',
-      is24Hours: json['is_24_hours'] ?? false,
-      hasEmergencyRoom: json['has_emergency_room'] ?? false,
+      id: id,
+      name: name,
+      type: type,
+      is24Hours: json['is_24_hours'] as bool?,
+      hasEmergencyRoom: json['has_emergency_room'] as bool?,
       phoneNumber: json['phone_number'],
-      address: json['address'] ?? '',
+      address: address,
       city: json['city'],
-      latitude: (json['latitude'] as num?)?.toDouble() ?? 0.0,
-      longitude: (json['longitude'] as num?)?.toDouble() ?? 0.0,
-      distanceKm: (json['distance_km'] as num?)?.toDouble() ?? 0.0,
-      estimatedDurationMins: json['estimated_duration_mins'] ?? 0,
-      googleMapsUrl: json['google_maps_url'] ?? '',
+      latitude: latitude.toDouble(),
+      longitude: longitude.toDouble(),
+      distanceKm: distance.toDouble(),
+      estimatedDurationMins: duration as int?,
+      googleMapsUrl: mapsUrl,
       emergencyPhoneUrl: json['emergency_phone_url'],
-      source: json['source'] ?? 'local_catalog',
+      source: source,
     );
   }
 }
@@ -109,18 +150,55 @@ class RadarNearbyResultModel {
   });
 
   factory RadarNearbyResultModel.fromJson(Map<String, dynamic> json) {
-    final rawFac = json['facilities'] as List<dynamic>? ?? [];
-    final rawMeds = json['recommended_medicines'] as List<dynamic>? ?? [];
+    final rawFac = json['facilities'];
+    final rawMeds = json['recommended_medicines'];
+    final latitude = json['user_latitude'];
+    final longitude = json['user_longitude'];
+    final radius = json['radius_km'];
+    final totalFound = json['total_found'];
+    if (rawFac is! List ||
+        rawMeds is! List ||
+        latitude is! num ||
+        !latitude.toDouble().isFinite ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude is! num ||
+        !longitude.toDouble().isFinite ||
+        longitude < -180 ||
+        longitude > 180 ||
+        radius is! num ||
+        !radius.toDouble().isFinite ||
+        radius <= 0 ||
+        totalFound is! int ||
+        totalFound < 0 ||
+        totalFound != rawFac.length) {
+      throw const FormatException(
+        'Respons Radar fasilitas tidak lengkap atau tidak valid.',
+      );
+    }
     return RadarNearbyResultModel(
-      userLatitude: (json['user_latitude'] as num?)?.toDouble() ?? 0.0,
-      userLongitude: (json['user_longitude'] as num?)?.toDouble() ?? 0.0,
-      radiusKm: (json['radius_km'] as num?)?.toDouble() ?? 5.0,
-      totalFound: json['total_found'] ?? 0,
-      facilities: rawFac.map((f) => HealthcareFacilityModel.fromJson(f)).toList(),
+      userLatitude: latitude.toDouble(),
+      userLongitude: longitude.toDouble(),
+      radiusKm: radius.toDouble(),
+      totalFound: totalFound,
+      facilities: rawFac.map((f) {
+        if (f is! Map<String, dynamic>) {
+          throw const FormatException('Item fasilitas Radar tidak valid.');
+        }
+        return HealthcareFacilityModel.fromJson(f);
+      }).toList(),
       emergencyFacility: json['emergency_facility'] != null
-          ? HealthcareFacilityModel.fromJson(json['emergency_facility'])
+          ? (json['emergency_facility'] is Map<String, dynamic>
+                ? HealthcareFacilityModel.fromJson(
+                    json['emergency_facility'] as Map<String, dynamic>,
+                  )
+                : throw const FormatException(
+                    'Fasilitas darurat Radar tidak valid.',
+                  ))
           : null,
-      recommendedMedicines: rawMeds.map((m) => PharmacyProductModel.fromJson(m)).toList(),
+      recommendedMedicines: rawMeds
+          .map((m) => PharmacyProductModel.fromJson(m))
+          .toList(),
     );
   }
 }

@@ -19,6 +19,10 @@ class MedicineItemDTO:
     can_purchase_online: bool
     online_search_query: Optional[str]
     is_prescription_required: bool
+    bpom_registration_number: Optional[str] = None
+    source_url: Optional[str] = None
+    verified_at: Optional[str] = None
+    registration_expires_at: Optional[str] = None
 
 @dataclass
 class MedicineSearchOutput:

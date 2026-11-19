@@ -1,0 +1,23 @@
+from abc import ABC, abstractmethod
+from typing import List, Optional
+
+from app.domain.entities.medical_knowledge import MedicalKnowledgeChunk
+
+
+class BaseClinicalAIService(ABC):
+    """Port for clinical AI operations used by application use cases."""
+
+    @abstractmethod
+    def generate_embedding(self, text: str) -> List[float]: ...
+
+    @abstractmethod
+    def generate_clinical_response(
+        self, user_message: str, context_chunks: List[MedicalKnowledgeChunk],
+        history: Optional[List[dict]] = None
+    ) -> str: ...
+
+    @abstractmethod
+    def generate_lab_interpretation(
+        self, abnormal_items: list,
+        context_chunks: Optional[List[MedicalKnowledgeChunk]] = None
+    ) -> str: ...

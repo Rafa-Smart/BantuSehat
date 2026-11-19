@@ -15,10 +15,10 @@ Agar aplikasi dapat diuji secara instan oleh juri tanpa perlu mencari pasien nya
 * **Sampel 3: Basal Cell Carcinoma (`sample_bcc_01.jpg`)** — Lesi nodular translusen dengan telangiektasia.
 * **Sampel 4: Benign Keratosis (`sample_bkl_01.jpg`)** — Lesi keratosis seboroik (Ground Truth: Jinak).
 
-### B. Foto Luka & Fase Penyembuhan (Medetec / Curated Clinical Set)
+### B. Foto Luka (Medetec / Curated Clinical Set)
 *Lisensi: Edukasi Medis / Public Clinical Domain*
-* **Sampel 5: Luka Sayat Bersih (`sample_wound_clean_01.jpg`)** — Luka tajam dangkal tepi rata (Fase Proliferasi, estimasi sembuh 3–5 hari).
-* **Sampel 6: Luka Bakar Ringan Derajat 1 (`sample_wound_burn_01.jpg`)** — Eritema kemerahan tanpa bula (Fase Inflamasi, estimasi sembuh 5–7 hari, panduan pendinginan air mengalir).
+* **Sampel 5: Luka Sayat Bersih (`sample_wound_clean_01.jpg`)** — Luka tajam dangkal tepi rata; dataset demo tidak menetapkan fase atau waktu pemulihan.
+* **Sampel 6: Luka Bakar Ringan Derajat 1 (`sample_wound_burn_01.jpg`)** — Eritema kemerahan tanpa bula; dataset demo tidak menetapkan fase atau waktu pemulihan.
 * **Sampel 7: Luka Lecet Terbuka (`sample_wound_abrasion_01.jpg`)** — Luka gesek dangkal pada lutut/siku (Panduan pembersihan NaCl dan pembalutan steril).
 * **Sampel 8: Luka dengan Tanda Infeksi (`sample_wound_infected_01.jpg`)** — Luka bernanah (*pus*), tepi merah meluas (Memicu tanda bahaya Red Flag rujukan Puskesmas).
 
@@ -58,7 +58,7 @@ Agar aplikasi dapat diuji secara instan oleh juri tanpa perlu mencari pasien nya
                   ▼
 [Antarmuka Visual Hasil Scan Interaktif (Dual-View)]
 - Tampilan berdampingan: [Foto Asli] vs [Heatmap Grad-CAM / Anotasi Bounding Box]
-- Ringkasan Terstruktur: Tipe Lesi / Fase Luka / Estimasi Hari Sembuh / Tanda Bahaya
+- Ringkasan Terstruktur: Pola Visual Luka / Temuan Foto / Batas Penilaian / Tanda Bahaya
 ```
 
 ---

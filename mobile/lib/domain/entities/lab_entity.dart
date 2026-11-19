@@ -1,3 +1,5 @@
+import 'clinical_citation_entity.dart';
+
 enum BiomarkerStatus {
   normal,
   low,
@@ -60,11 +62,12 @@ class LabBiomarkerEntity {
 }
 
 class LabScanResultEntity {
-  final String recordId;
+  final String? recordId;
   final List<LabBiomarkerEntity> biomarkers;
   final bool hasPanicValues;
   final List<String> panicAlerts;
   final String summary;
+  final List<ClinicalCitationEntity> citations;
   final List<String> citedGuidelines;
 
   const LabScanResultEntity({
@@ -73,6 +76,7 @@ class LabScanResultEntity {
     required this.hasPanicValues,
     required this.panicAlerts,
     required this.summary,
-    required this.citedGuidelines,
+    this.citations = const [],
+    this.citedGuidelines = const [],
   });
 }

@@ -13,9 +13,6 @@ class ExportSoapRecordUseCase {
       throw ArgumentError('ID rekam medis tidak boleh kosong');
     }
 
-    return await _repository.exportSoap(
-      recordId: recordId,
-      format: format,
-    );
+    return await _repository.exportSoap(recordId: recordId, format: format);
   }
 }

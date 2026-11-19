@@ -28,6 +28,7 @@ class SoapPreviewDTO:
 @dataclass(frozen=True)
 class ExportSoapDocumentInput:
     record_id: str
+    user_id: str
     format: str = "html"
 
 @dataclass(frozen=True)

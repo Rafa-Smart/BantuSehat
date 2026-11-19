@@ -1,11 +1,17 @@
-from pydantic import BaseModel, Field
-from typing import Optional, Dict, Any, List
+from pydantic import BaseModel, Field, model_validator
+from typing import Optional, Dict, Any, List, Literal
 
 class SoapPreviewRequest(BaseModel):
-    user_id: str = Field(..., description="ID Pengguna / Pasien")
+    user_id: Optional[str] = Field(default=None, description="Opsional untuk kompatibilitas; harus sama dengan identitas token")
     consultation_id: Optional[str] = Field(default=None, description="ID Sesi Konsultasi Tertentu (Opsional)")
-    patient_latitude: Optional[float] = Field(default=None, description="Latitude GPS Pasien")
-    patient_longitude: Optional[float] = Field(default=None, description="Longitude GPS Pasien")
+    patient_latitude: Optional[float] = Field(default=None, ge=-90, le=90, allow_inf_nan=False, description="Latitude GPS Pasien")
+    patient_longitude: Optional[float] = Field(default=None, ge=-180, le=180, allow_inf_nan=False, description="Longitude GPS Pasien")
+
+    @model_validator(mode="after")
+    def validate_coordinate_pair(self):
+        if (self.patient_latitude is None) != (self.patient_longitude is None):
+            raise ValueError("Latitude dan longitude harus dikirim bersama.")
+        return self
 
 class SoapPreviewResponse(BaseModel):
     record_id: str
@@ -25,7 +31,7 @@ class SoapPreviewResponse(BaseModel):
 
 class SoapExportRequest(BaseModel):
     record_id: str = Field(..., description="ID Dokumen Rekam Medis dari hasil preview")
-    format: str = Field(default="html", description="Format dokumen: html atau pdf")
+    format: Literal["html"] = Field(default="html", description="Format dokumen yang tersedia")
 
 class SoapExportResponse(BaseModel):
     record_id: str

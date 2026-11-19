@@ -1,7 +1,14 @@
+import math
+from datetime import datetime
+from uuid import UUID
 from typing import List, Optional
+from urllib.parse import urlparse
 from app.domain.entities.medical_knowledge import MedicalKnowledgeChunk, ClinicalChatMessage
+from app.domain.entities.clinical_chat_session_status import ClinicalChatSessionStatus
+from app.domain.entities.triage import TriageUrgency
 from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
 from app.infrastructure.database.supabase_client import SupabaseClient
+from app.core.errors import ThirdPartyServiceError
 
 class SupabaseKnowledgeRepository(BaseKnowledgeRepository):
     """
@@ -18,31 +25,50 @@ class SupabaseKnowledgeRepository(BaseKnowledgeRepository):
         match_count: int = 4,
         filter_topic: Optional[str] = None
     ) -> List[MedicalKnowledgeChunk]:
+        if len(query_embedding) != 768 or any(not math.isfinite(float(v)) for v in query_embedding):
+            raise ValueError("Embedding retrieval harus berisi 768 nilai finite.")
+        if not 0.0 <= match_threshold <= 1.0:
+            raise ValueError("Ambang retrieval harus berada pada rentang 0..1.")
         payload = {
             "query_embedding": query_embedding,
             "match_threshold": match_threshold,
             "match_count": match_count,
-            "filter_topic": filter_topic
+            "filter_topic": filter_topic,
+            "filter_embedding_model": "gemini-embedding-001",
         }
         res = await self._client.rpc("match_medical_guidelines", payload)
         chunks: List[MedicalKnowledgeChunk] = []
         if isinstance(res, list):
             for item in res:
+                source_url = str(item.get("source_url") or "").strip()
+                parsed_url = urlparse(source_url)
+                host = (parsed_url.hostname or "").lower()
+                official_host = any(host == domain or host.endswith("." + domain) for domain in (
+                    "kemkes.go.id", "pionas.pom.go.id", "who.int", "medlineplus.gov"
+                ))
+                similarity = float(item.get("similarity", 0.0))
+                source_title = str(item.get("source_title") or "").strip()
+                source_chapter = str(item.get("source_chapter") or "").strip()
+                content = str(item.get("content_chunk") or "").strip()
+                page_number = item.get("page_number")
+                if (parsed_url.scheme != "https" or not official_host or not source_title
+                        or not source_chapter or not content or len(content) > 12_000
+                        or not isinstance(page_number, int)
+                        or page_number <= 0 or not math.isfinite(similarity)
+                        or similarity < match_threshold or similarity > 1.0):
+                    continue
+
                 chunk = MedicalKnowledgeChunk(
                     id=str(item.get("id")),
                     disease_name=item.get("disease_name", ""),
                     icd_10_code=item.get("icd_10_code", ""),
                     topic_category=item.get("topic_category", ""),
-                    content_chunk=item.get("content_chunk", ""),
-                    source_title=item.get("source_title", ""),
-                    source_chapter=item.get("source_chapter", ""),
-                    page_number=int(item.get("page_number", 0)),
-                    source_url=item.get("source_url") or (
-                        "https://farmalkes.kemkes.go.id/2014/12/pedoman-interpretasi-data-klinik/"
-                        if "Interpretasi" in item.get("source_title", "")
-                        else "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
-                    ),
-                    similarity=float(item.get("similarity", 0.0))
+                    content_chunk=content,
+                    source_title=source_title,
+                    source_chapter=source_chapter,
+                    page_number=page_number,
+                    source_url=source_url,
+                    similarity=similarity
                 )
                 chunks.append(chunk)
         return chunks
@@ -63,31 +89,143 @@ class SupabaseKnowledgeRepository(BaseKnowledgeRepository):
         }
         res = await self._client.post("consultation_messages", [record])
         if isinstance(res, list) and len(res) > 0:
-            return str(res[0].get("id", ""))
-        return ""
+            message_id = str(res[0].get("id", ""))
+            if message_id:
+                return message_id
+        raise ThirdPartyServiceError("Pesan percakapan belum berhasil disimpan.")
 
     async def get_consultation_messages(
         self,
         consultation_id: str
     ) -> List[ClinicalChatMessage]:
+        if not getattr(self._client, "is_configured", True):
+            raise ThirdPartyServiceError("Penyimpanan riwayat percakapan belum dikonfigurasi.")
         res = await self._client.get(
             "consultation_messages",
-            query_params={
+            params={
                 "consultation_id": f"eq.{consultation_id}",
-                "order": "created_at.asc"
+                "order": "created_at.desc",
+                "limit": "12",
             }
         )
+        if not isinstance(res, list):
+            raise ThirdPartyServiceError("Format riwayat percakapan dari penyimpanan tidak valid.")
         messages: List[ClinicalChatMessage] = []
-        if isinstance(res, list):
-            for row in res:
-                messages.append(
-                    ClinicalChatMessage(
-                        id=str(row.get("id")),
-                        consultation_id=str(row.get("consultation_id")),
-                        sender=row.get("sender", "user"),
-                        message_text=row.get("message_text", ""),
-                        citation_metadata=row.get("citation_metadata", []),
-                        created_at=row.get("created_at")
-                    )
+        for row in res:
+            if not isinstance(row, dict):
+                raise ThirdPartyServiceError("Baris riwayat percakapan tidak valid.")
+            message_id = row.get("id")
+            row_consultation_id = row.get("consultation_id")
+            sender = row.get("sender")
+            message_text = row.get("message_text")
+            citation_metadata = row.get("citation_metadata", [])
+            created_at = row.get("created_at")
+            try:
+                if not isinstance(created_at, str):
+                    raise ValueError
+                datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+            except ValueError:
+                raise ThirdPartyServiceError("Waktu pada riwayat percakapan tidak valid.") from None
+            if (not isinstance(message_id, str) or not message_id.strip()
+                    or row_consultation_id != consultation_id
+                    or sender not in ("user", "ai")
+                    or not isinstance(message_text, str) or not message_text.strip()
+                    or len(message_text) > 20_000
+                    or not isinstance(citation_metadata, list)
+                    or any(not isinstance(item, dict) for item in citation_metadata)):
+                raise ThirdPartyServiceError("Isi riwayat percakapan tidak lengkap atau tidak valid.")
+            messages.append(
+                ClinicalChatMessage(
+                    id=message_id,
+                    consultation_id=row_consultation_id,
+                    sender=sender,
+                    message_text=message_text,
+                    citation_metadata=citation_metadata,
+                    created_at=created_at
                 )
-        return messages
+            )
+        return list(reversed(messages))
+
+    async def get_latest_consultation_id(self, user_id: str) -> Optional[str]:
+        if not getattr(self._client, "is_configured", True):
+            raise ThirdPartyServiceError("Penyimpanan riwayat percakapan belum dikonfigurasi.")
+        try:
+            user_id = str(UUID(user_id))
+        except (ValueError, TypeError, AttributeError):
+            raise ValueError("Identitas pasien tidak valid.") from None
+        rows = await self._client.get(
+            "consultation_messages",
+            params={
+                "select": "consultation_id,consultations!inner(user_id)",
+                "consultations.user_id": f"eq.{user_id}",
+                "order": "created_at.desc",
+                "limit": "1",
+            },
+        )
+        if not isinstance(rows, list):
+            raise ThirdPartyServiceError("Format indeks riwayat percakapan tidak valid.")
+        if not rows:
+            return None
+        row = rows[0]
+        consultation_id = row.get("consultation_id") if isinstance(row, dict) else None
+        owner = row.get("consultations") if isinstance(row, dict) else None
+        if not isinstance(owner, dict) or owner.get("user_id") != user_id:
+            raise ThirdPartyServiceError("Pemilik konsultasi pada indeks riwayat tidak valid.")
+        try:
+            return str(UUID(consultation_id))
+        except (ValueError, TypeError, AttributeError):
+            raise ThirdPartyServiceError("ID konsultasi pada riwayat tidak valid.") from None
+
+    async def get_consultation_status(
+        self, consultation_id: str, user_id: str
+    ) -> Optional[ClinicalChatSessionStatus]:
+        if not getattr(self._client, "is_configured", True):
+            raise ThirdPartyServiceError("Penyimpanan status triase belum dikonfigurasi.")
+        try:
+            consultation_uuid = str(UUID(consultation_id))
+            patient_uuid = str(UUID(user_id))
+        except (ValueError, TypeError, AttributeError):
+            raise ValueError("Identitas konsultasi tidak valid.") from None
+        rows = await self._client.get(
+            "consultations",
+            params={
+                "select": "id,user_id,urgency,is_emergency,soap_note",
+                "id": f"eq.{consultation_uuid}",
+                "user_id": f"eq.{patient_uuid}",
+                "limit": "1",
+            },
+        )
+        if not isinstance(rows, list):
+            raise ThirdPartyServiceError("Format status triase dari penyimpanan tidak valid.")
+        if not rows:
+            return None
+        row = rows[0]
+        if not isinstance(row, dict) or row.get("id") != consultation_uuid or row.get("user_id") != patient_uuid:
+            raise ThirdPartyServiceError("Pemilik status triase pada riwayat tidak valid.")
+        raw_urgency = row.get("urgency")
+        is_emergency = row.get("is_emergency")
+        if not isinstance(raw_urgency, str) or not isinstance(is_emergency, bool):
+            raise ThirdPartyServiceError("Status triase pada riwayat tidak lengkap.")
+        try:
+            urgency = TriageUrgency(raw_urgency)
+        except ValueError:
+            raise ThirdPartyServiceError("Tingkat triase pada riwayat tidak valid.") from None
+        # Preserve the more cautious signal if legacy/corrupt rows disagree.
+        is_emergency = is_emergency or urgency == TriageUrgency.RED
+        if is_emergency:
+            urgency = TriageUrgency.RED
+        instruction = None
+        if is_emergency:
+            soap_note = row.get("soap_note")
+            plan = soap_note.get("plan") if isinstance(soap_note, dict) else None
+            instruction = (
+                plan.strip()
+                if isinstance(plan, str) and plan.strip()
+                else "SEGERA HUBUNGI AMBULANS 119 ATAU MENUJU KE IGD TERDEKAT. "
+                "Jangan menunggu atau mengemudi sendiri."
+            )
+        return ClinicalChatSessionStatus(
+            urgency=urgency,
+            is_emergency=is_emergency,
+            emergency_instruction=instruction,
+        )

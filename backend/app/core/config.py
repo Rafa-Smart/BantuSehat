@@ -1,6 +1,7 @@
 import os
 from functools import lru_cache
 from typing import List
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
@@ -11,17 +12,35 @@ class Settings(BaseSettings):
     # Server Binding
     BACKEND_HOST: str = "0.0.0.0"
     BACKEND_PORT: int = 8000
-    CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:5173", "*"]
+    # Jangan gunakan wildcard ketika credentials/token diaktifkan.
+    CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:5173"]
 
     # Supabase Settings
     SUPABASE_URL: str = ""
-    SUPABASE_ANON_KEY: str = ""
-    SUPABASE_SERVICE_ROLE_KEY: str = ""
+    SUPABASE_ANON_KEY: str = Field(
+        default="",
+        validation_alias=AliasChoices("SUPABASE_PUBLISHABLE_KEY", "SUPABASE_ANON_KEY"),
+    )
+    SUPABASE_SERVICE_ROLE_KEY: str = Field(
+        default="",
+        validation_alias=AliasChoices("SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY"),
+    )
 
     # Google AI Studio
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-2.0-flash"
-    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
+    GEMINI_MODEL: str = "gemini-2.5-flash"
+
+    # Groq Cloud (Free Tier LPU)
+    GROQ_API_KEY: str = ""
+    GROQ_CHAT_MODEL: str = "qwen/qwen3.8-27b"
+    GROQ_VISION_MODEL: str = "qwen/qwen3.8-27b"
+
+    # Optional SATUSEHAT client. Disabled unless a verified partner explicitly enables it.
+    SATUSEHAT_ENABLED: bool = False
+    SATUSEHAT_ENVIRONMENT: str = "sandbox"
+    SATUSEHAT_CLIENT_ID: str = ""
+    SATUSEHAT_CLIENT_SECRET: str = ""
+    SATUSEHAT_ORGANIZATION_ID: str = ""
 
     class Config:
         # Menemukan .env baik saat dijalankan dari project root maupun backend/

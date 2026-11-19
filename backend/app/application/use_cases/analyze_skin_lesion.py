@@ -1,13 +1,15 @@
 import base64
 import logging
-from typing import Optional
+import uuid
+from typing import Optional, Callable, List
 from app.application.dtos.skin_dtos import SkinScanInput, SkinScanOutput
 from app.domain.entities.skin_record import SkinScanRecord, LesionRiskLevel
 from app.domain.repositories.base_skin_repository import BaseSkinRepository
 from app.domain.repositories.base_skin_classifier_gateway import BaseSkinClassifierGateway
 from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
-from app.infrastructure.vision.heatmap_generator import HeatmapGenerator
-from app.infrastructure.standards.dermascan_taxonomy import evaluate_abcde_risk
+from app.domain.repositories.base_medical_image_processor import BaseMedicalImageProcessor
+from app.domain.repositories.base_medical_scan_storage import BaseMedicalScanStorage
+from app.domain.services.dermascan_taxonomy import evaluate_abcde_risk
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +26,7 @@ class AnalyzeSkinLesionUseCase:
     1. EXIF Stripping & Quality Gate (UU PDP No. 27/2022).
     2. Inferensi Vision Standar HAM10000 7-Kelas.
     3. Evaluasi Kriteria ABCDE PERDOSKI & Kemenkes RI.
-    4. Pembuatan Explainable AI Grad-CAM Heatmap Overlay.
+    4. Pembuatan anotasi kotak perkiraan fokus model (bukan Grad-CAM).
     5. Pengambilan Sitasi Ilmiah RAG Kemenkes RI.
     6. Persistensi ke database Supabase public.skin_records.
     """
@@ -33,21 +35,33 @@ class AnalyzeSkinLesionUseCase:
         self,
         classifier_gateway: BaseSkinClassifierGateway,
         skin_repository: BaseSkinRepository,
-        knowledge_repository: Optional[BaseKnowledgeRepository] = None
+        knowledge_repository: Optional[BaseKnowledgeRepository] = None,
+        embedding_generator: Optional[Callable[[str], List[float]]] = None,
+        image_processor: Optional[BaseMedicalImageProcessor] = None,
+        scan_storage: Optional[BaseMedicalScanStorage] = None,
     ):
         self._classifier = classifier_gateway
         self._skin_repo = skin_repository
         self._knowledge_repo = knowledge_repository
+        self._embedding_generator = embedding_generator
+        self._image_processor = image_processor
+        self._scan_storage = scan_storage
 
     async def execute(self, input_dto: SkinScanInput) -> SkinScanOutput:
         if not input_dto.image_bytes:
             raise ValueError("Berkas gambar tidak ditemukan atau kosong.")
+        if input_dto.patient_notes is not None and len(input_dto.patient_notes) > 2000:
+            raise ValueError("Catatan lesi maksimal 2.000 karakter.")
+        if input_dto.evolving_signs is not None and type(input_dto.evolving_signs) is not bool:
+            raise ValueError("Riwayat perubahan lesi harus berupa ya, tidak, atau belum diketahui.")
 
         # 1. EXIF Stripping & Normalisasi Citra (UU PDP No. 27/2022)
-        sanitized_bytes, base_img = HeatmapGenerator.strip_exif_and_normalize(input_dto.image_bytes)
+        if self._image_processor is None:
+            raise RuntimeError("Image processor tidak dikonfigurasi.")
+        sanitized_bytes, base_img = self._image_processor.strip_exif_and_normalize(input_dto.image_bytes)
 
         # 2. Quality Gate Check (Cek pencahayaan & ketajaman)
-        is_quality_ok, quality_message = HeatmapGenerator.check_image_quality(base_img)
+        is_quality_ok, quality_message = self._image_processor.check_image_quality(base_img)
         if not is_quality_ok:
             raise ValueError(f"Kualitas foto tidak memenuhi syarat klinis: {quality_message}")
 
@@ -55,36 +69,47 @@ class AnalyzeSkinLesionUseCase:
         pred_class, conf, initial_risk, focal_box, raw_meta = await self._classifier.classify_and_locate(sanitized_bytes)
 
         # 4. ABCDE Rule-Based Evaluation
-        asym = float(raw_meta.get("asymmetry_score", 0.2))
-        border = float(raw_meta.get("border_irregularity_index", 1.1))
-        colors = raw_meta.get("detected_colors", ["brown"])
-        diam = float(raw_meta.get("estimated_diameter_mm", 4.0))
-        evolving = bool(raw_meta.get("evolving_signs", False))
+        asym = raw_meta["asymmetry_detected"]
+        border = raw_meta["border_irregular"]
+        colors = raw_meta["detected_colors"]
 
         final_risk, abcde_eval = evaluate_abcde_risk(
-            asymmetry_score=asym,
-            border_index=border,
+            asymmetry_detected=asym,
+            border_irregular=border,
             color_count=len(colors),
             detected_colors=colors,
-            diameter_mm=diam,
-            evolving_signs=evolving,
-            clinical_notes=raw_meta.get("clinical_notes", "")
+            diameter_mm=None,
+            evolving_signs=input_dto.evolving_signs,
+            clinical_notes=(
+                (raw_meta.get("clinical_notes", "") or "")
+                + (" Riwayat perubahan dilaporkan pasien: "
+                   + ("ya." if input_dto.evolving_signs else "tidak." if input_dto.evolving_signs is False else "belum dijawab."))
+            ).strip()
         )
 
         # Jika kelas awal adalah Melanoma atau BCC, pastikan status akhir tetap HIGH
         if initial_risk == LesionRiskLevel.HIGH:
             final_risk = LesionRiskLevel.HIGH
 
-        # 5. Generate Lightweight Grad-CAM Heatmap Overlay
-        gradcam_png_bytes = HeatmapGenerator.generate_gradcam_overlay(base_img, focal_box)
-        gradcam_base64 = base64.b64encode(gradcam_png_bytes).decode("utf-8")
+        # 5. Render model focus-box annotation; do not present it as an explanation.
+        focus_overlay_png = self._image_processor.generate_focus_overlay(base_img, focal_box)
+        focus_overlay_base64 = base64.b64encode(focus_overlay_png).decode("utf-8")
 
         # 6. RAG Kemenkes Knowledge Lookup (Jika knowledge repository terpasang)
         citations = []
         if self._knowledge_repo:
             try:
-                # Embedding 768-dim untuk query klinis
-                query_vec = [0.0] * 768
+                if self._embedding_generator is None:
+                    raise RuntimeError("Embedding klinis tidak dikonfigurasi; retrieval dilewati.")
+                query_text = (
+                    f"Skrining lesi kulit: kelas {pred_class}. "
+                    f"Temuan ABCDE: {abcde_eval}. "
+                    f"Catatan visual model: {raw_meta.get('clinical_notes', '')}. "
+                    f"Catatan tambahan pasien: {input_dto.patient_notes or 'tidak ada'}"
+                )
+                query_vec = self._embedding_generator(query_text)
+                if not query_vec:
+                    raise RuntimeError("Embedding klinis kosong; retrieval dilewati.")
                 citations = await self._knowledge_repo.match_guidelines(
                     query_embedding=query_vec,
                     match_threshold=0.30,
@@ -92,40 +117,70 @@ class AnalyzeSkinLesionUseCase:
                     filter_topic="skrining_kanker_kulit"
                 )
             except Exception as e:
-                logger.warning(f"Gagal mengambil sitasi RAG: {e}")
+                logger.warning("Gagal mengambil sitasi RAG (%s).", type(e).__name__)
 
         # 7. Formulasi Panduan Triase Rujukan Kemenkes
         if final_risk == LesionRiskLevel.HIGH:
             triage_guideline = (
                 "🔴 TRISE RISIKO TINGGI: Ditemukan karakteristik atipikal yang mencurigakan keganasan. "
-                "SEGERA periksakan ke Dokter Spesialis Dermatologi Venereologi dan Estetika (Sp.DVE) "
-                "di Rumah Sakit Rujukan Tingkat Lanjut (FKRTL / RS Kanker Dharmais) dalam waktu maksimal 3-7 hari. "
+                "Segera minta penilaian langsung dari tenaga kesehatan/dokter kulit; urgensi dan pemeriksaan "
+                "lanjut ditentukan klinisi setelah memeriksa lesi secara langsung. "
                 "Jangan menggaruk, memencet, atau mengobati lesi secara mandiri."
             )
         elif final_risk == LesionRiskLevel.MODERATE:
             triage_guideline = (
-                "🟡 TRIASE RISIKO SEDANG: Ditemukan tanda perubahan lesi atau keratosis aktinik pra-kanker. "
-                "Disarankan kontrol ke Faskes Tingkat Pertama (Puskesmas/Klinik Pratama) atau Sp.DVE dalam 1-2 minggu. "
-                "Gunakan tabir surya SPF 50+ dan hindari paparan sinar UV matahari pukul 10.00-16.00."
+                "🟡 PERLU PENILAIAN: Ada temuan visual yang layak diperiksa langsung. "
+                "Skrining ini bukan diagnosis dan tidak menentukan jadwal terapi; konsultasikan kepada tenaga kesehatan."
+            )
+        elif final_risk == LesionRiskLevel.LOW:
+            triage_guideline = (
+                "🟢 TEMUAN VISUAL MODEL RENDAH: Ini tidak menyingkirkan kanker atau penyakit kulit. "
+                "Periksakan lesi bila berubah, berdarah, nyeri, atau membuat Anda khawatir."
             )
         else:
             triage_guideline = (
-                "🟢 TRIASE RISIKO RENDAH: Lesi tampak jinak dan teratur. "
-                "Lakukan pemantauan mandiri berkala setiap 1-3 bulan menggunakan metode ABCDE. "
-                "Segera konsultasi jika terdapat perubahan warna, tepi membesar, atau berdarah spontan."
+                "⚪ RISIKO BELUM DAPAT DINILAI: foto tidak dapat mengukur diameter tanpa skala "
+                "atau memastikan perubahan dari waktu ke waktu. Hasil skrining ini tidak menyingkirkan "
+                "penyakit; mintalah penilaian tenaga kesehatan, terutama bila lesi berubah, berdarah, "
+                "nyeri, atau bertambah besar."
             )
 
         # 8. Simpan ke database Supabase
+        scan_id = str(uuid.uuid4())
+        image_path = None
+        focus_overlay_path = None
+        if self._scan_storage is not None:
+            image_path, focus_overlay_path = await self._scan_storage.store_scan(
+                user_id=input_dto.user_id,
+                scan_id=scan_id,
+                scan_kind="derma",
+                original_image=sanitized_bytes,
+                focus_overlay=focus_overlay_png,
+            )
+
         record = SkinScanRecord(
             user_id=input_dto.user_id,
             consultation_id=input_dto.consultation_id,
             predicted_class=pred_class,
             confidence=conf,
             risk_level=final_risk,
-            image_path=f"scans/{input_dto.user_id}/original.jpg",
-            gradcam_path=f"scans/{input_dto.user_id}/gradcam.png"
+            image_path=image_path,
+            focus_overlay_path=focus_overlay_path,
         )
-        saved_id = await self._skin_repo.save_skin_record(record)
+        try:
+            saved_id = await self._skin_repo.save_skin_record(record)
+        except Exception:
+            if self._scan_storage is not None:
+                paths = tuple(path for path in (image_path, focus_overlay_path) if path)
+                if paths:
+                    try:
+                        await self._scan_storage.delete_objects(paths)
+                    except Exception as cleanup_error:
+                        logger.error(
+                            "Gagal membersihkan artefak DermaScan setelah metadata gagal (%s).",
+                            type(cleanup_error).__name__,
+                        )
+            raise
 
         return SkinScanOutput(
             record_id=saved_id,
@@ -134,7 +189,7 @@ class AnalyzeSkinLesionUseCase:
             confidence=conf,
             risk_level=final_risk,
             abcde=abcde_eval,
-            gradcam_base64=gradcam_base64,
+            focus_overlay_base64=focus_overlay_base64,
             kemenkes_triage_guideline=triage_guideline,
             medical_disclaimer=LEGAL_MEDICAL_DISCLAIMER,
             citations=citations

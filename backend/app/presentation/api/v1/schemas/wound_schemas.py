@@ -13,9 +13,9 @@ class WoundScanResponse(BaseModel):
     record_id: str
     user_id: str
     wound_type: str
-    healing_phase: str
-    estimated_healing_min_days: int
-    estimated_healing_max_days: int
+    healing_phase: Optional[str] = None
+    estimated_healing_min_days: Optional[int] = None
+    estimated_healing_max_days: Optional[int] = None
     infection_signs: bool
     tetanus_risk: bool
     emergency_level: str

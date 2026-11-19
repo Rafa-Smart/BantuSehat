@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import 'frosted_glass_card.dart';
@@ -36,7 +37,7 @@ class BentoTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: 40,
@@ -44,8 +45,8 @@ class BentoTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: isFeatured
-                      ? Colors.white.withOpacity(0.12)
-                      : effectiveAccent.withOpacity(0.15),
+                      ? Colors.white.withValues(alpha: 0.12)
+                      : effectiveAccent.withValues(alpha: 0.15),
                 ),
                 child: Icon(
                   icon,
@@ -53,19 +54,28 @@ class BentoTile extends StatelessWidget {
                   color: isFeatured ? Colors.white : effectiveAccent,
                 ),
               ),
-              Container(
-                decoration: BoxDecoration(
-                  color: isFeatured
-                      ? Colors.white.withOpacity(0.14)
-                      : effectiveAccent.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(999.0),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 3.0),
-                child: Text(
-                  tag,
-                  style: AppTypography.eyebrowTag.copyWith(
-                    color: isFeatured ? Colors.white : effectiveAccent,
-                    fontSize: 8.5,
+              const Spacer(),
+              Flexible(
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: 0),
+                  decoration: BoxDecoration(
+                    color: isFeatured
+                        ? Colors.white.withValues(alpha: 0.14)
+                        : effectiveAccent.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(999.0),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8.0,
+                    vertical: 3.0,
+                  ),
+                  child: Text(
+                    tag,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.eyebrowTag.copyWith(
+                      color: isFeatured ? Colors.white : effectiveAccent,
+                    ),
                   ),
                 ),
               ),
@@ -77,6 +87,8 @@ class BentoTile extends StatelessWidget {
             children: [
               Text(
                 title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
                   color: isFeatured ? Colors.white : AppColors.textMain,
                   fontWeight: FontWeight.w700,
@@ -87,8 +99,9 @@ class BentoTile extends StatelessWidget {
               Text(
                 subtitle,
                 style: AppTypography.bodySmall.copyWith(
-                  color: isFeatured ? Colors.white.withOpacity(0.75) : AppColors.textMuted,
-                  fontSize: 11.5,
+                  color: isFeatured
+                      ? Colors.white.withValues(alpha: 0.75)
+                      : AppColors.textMuted,
                   height: 1.3,
                 ),
                 maxLines: 2,
@@ -106,8 +119,8 @@ class BentoTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: isFeatured
-                      ? Colors.white.withOpacity(0.14)
-                      : AppColors.navy800.withOpacity(0.08),
+                      ? Colors.white.withValues(alpha: 0.14)
+                      : AppColors.navy800.withValues(alpha: 0.08),
                 ),
                 child: Icon(
                   Icons.arrow_forward_rounded,

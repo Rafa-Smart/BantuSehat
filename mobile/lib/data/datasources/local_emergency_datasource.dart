@@ -4,8 +4,6 @@ import '../../domain/entities/emergency_ice_profile_entity.dart';
 import '../services/android_emergency_service.dart';
 
 class LocalEmergencyDataSource {
-  static EmergencyIceProfile _cachedProfile = const EmergencyIceProfile();
-
   final EmergencyIceProfile? initialProfile;
   final AndroidEmergencyService _service;
 
@@ -23,19 +21,23 @@ class LocalEmergencyDataSource {
       try {
         final decoded = jsonDecode(raw);
         if (decoded is Map<String, dynamic>) {
-          _cachedProfile = EmergencyIceProfile.fromJson(decoded);
-          return _cachedProfile;
+          return EmergencyIceProfile.fromJson(decoded);
         }
-      } catch (_) {}
+      } catch (error) {
+        throw StateError('Profil ICE tersimpan tidak dapat dibaca: $error');
+      }
+      throw StateError('Format profil ICE tersimpan tidak valid.');
     }
-    return _cachedProfile;
+    return const EmergencyIceProfile();
   }
 
   Future<void> saveProfile(EmergencyIceProfile profile) async {
-    _cachedProfile = profile;
     try {
       final jsonStr = jsonEncode(profile.toJson());
-      await _service.saveIceProfileJson(jsonStr);
-    } catch (_) {}
+      final saved = await _service.saveIceProfileJson(jsonStr);
+      if (!saved) throw StateError('Penyimpanan aman profil ICE gagal.');
+    } catch (error) {
+      throw StateError('Profil ICE gagal disimpan: $error');
+    }
   }
 }

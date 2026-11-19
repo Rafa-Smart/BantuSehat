@@ -64,11 +64,12 @@ void main() {
     );
 
     expect(result.dailyPoints.length, 7);
-    expect(result.totalTaken, 6);
+    expect(result.totalTaken, 5);
     expect(result.streakDays, 3);
-    // 7 days * 2 doses/day = 14 scheduled doses, 6 taken = ~42.9%
-    expect(result.totalScheduled, 14);
-    expect(result.adherenceRate, closeTo(42.9, 0.1));
+    // The reminder starts 5 days ago and today's evening dose is not yet due.
+    // 11 doses were due in the period, 5 were taken = ~45.5%.
+    expect(result.totalScheduled, 11);
+    expect(result.adherenceRate, closeTo(45.5, 0.1));
   });
 
   test('calculates correct rating for 100% adherence over active period', () {
@@ -82,7 +83,7 @@ void main() {
         scheduledTimes: ['08:00'],
         source: ReminderSource.manual,
         isActive: true,
-        startDate: refDate,
+        startDate: refDate.subtract(const Duration(days: 6)),
         updatedAt: refDate,
       ),
     ];
@@ -117,46 +118,49 @@ void main() {
     expect(result.gradeLabel, contains('Sangat Baik'));
   });
 
-  test('calculates streak across full history independent of daysRange view', () {
-    final refDate = DateTime(2026, 11, 12, 12, 0);
-    final reminders = [
-      ReminderEntity(
-        id: 'rem_1',
-        patientId: 'patient_1',
-        title: 'Metformin',
-        type: ReminderType.medication,
-        scheduledTimes: ['08:00'],
-        source: ReminderSource.manual,
-        isActive: true,
-        startDate: refDate.subtract(const Duration(days: 20)),
-        updatedAt: refDate,
-      ),
-    ];
-
-    // 14 consecutive days of logs
-    final logs = <AdherenceLogEntity>[];
-    for (var i = 13; i >= 0; i--) {
-      final date = refDate.subtract(Duration(days: i));
-      logs.add(
-        AdherenceLogEntity(
-          id: 'log_$i',
-          reminderId: 'rem_1',
-          scheduledTime: '08:00',
-          action: AdherenceAction.taken,
-          recordedAt: DateTime(date.year, date.month, date.day, 8, 0),
+  test(
+    'calculates streak across full history independent of daysRange view',
+    () {
+      final refDate = DateTime(2026, 11, 12, 12, 0);
+      final reminders = [
+        ReminderEntity(
+          id: 'rem_1',
+          patientId: 'patient_1',
+          title: 'Metformin',
+          type: ReminderType.medication,
+          scheduledTimes: ['08:00'],
+          source: ReminderSource.manual,
+          isActive: true,
+          startDate: refDate.subtract(const Duration(days: 20)),
+          updatedAt: refDate,
         ),
+      ];
+
+      // 14 consecutive days of logs
+      final logs = <AdherenceLogEntity>[];
+      for (var i = 13; i >= 0; i--) {
+        final date = refDate.subtract(Duration(days: i));
+        logs.add(
+          AdherenceLogEntity(
+            id: 'log_$i',
+            reminderId: 'rem_1',
+            scheduledTime: '08:00',
+            action: AdherenceAction.taken,
+            recordedAt: DateTime(date.year, date.month, date.day, 8, 0),
+          ),
+        );
+      }
+
+      // View in 7-day mode
+      final result7Days = useCase.execute(
+        reminders: reminders,
+        logs: logs,
+        daysRange: 7,
+        referenceDate: refDate,
       );
-    }
 
-    // View in 7-day mode
-    final result7Days = useCase.execute(
-      reminders: reminders,
-      logs: logs,
-      daysRange: 7,
-      referenceDate: refDate,
-    );
-
-    expect(result7Days.dailyPoints.length, 7);
-    expect(result7Days.streakDays, 14);
-  });
+      expect(result7Days.dailyPoints.length, 7);
+      expect(result7Days.streakDays, 14);
+    },
+  );
 }

@@ -12,7 +12,11 @@ class SearchMedicinesUseCase {
   }) async {
     final cleanQ = query.trim();
     if (cleanQ.isEmpty) {
-      return const MedicineSearchResultEntity(query: '', totalFound: 0, items: []);
+      return const MedicineSearchResultEntity(
+        query: '',
+        totalFound: 0,
+        items: [],
+      );
     }
 
     final sanitizedLimit = limit.clamp(1, 50);

@@ -1,21 +1,23 @@
+import 'clinical_citation_entity.dart';
+
 class AbcdeCriteriaEntity {
   final bool asymmetry;
   final bool borderIrregularity;
   final bool colorVariegation;
-  final bool diameterGreaterThan6mm;
-  final bool evolving;
-  final double totalScore;
+  final bool? diameterGreaterThan6mm;
+  final bool? evolving;
+  final int positiveVisualFindings;
 
   const AbcdeCriteriaEntity({
     required this.asymmetry,
     required this.borderIrregularity,
     required this.colorVariegation,
-    required this.diameterGreaterThan6mm,
-    required this.evolving,
-    required this.totalScore,
+    this.diameterGreaterThan6mm,
+    this.evolving,
+    required this.positiveVisualFindings,
   });
 
-  bool get isHighSuspicion => totalScore >= 3.0;
+  bool get isHighSuspicion => positiveVisualFindings >= 3;
 }
 
 class HamClassProbabilityEntity {
@@ -39,9 +41,10 @@ class SkinScanResultEntity {
   final double confidence;
   final AbcdeCriteriaEntity abcde;
   final List<HamClassProbabilityEntity> classProbabilities;
-  final String riskCategory; // low, moderate, high, urgent
+  final String riskCategory; // unknown, low, moderate, high, urgent
   final String recommendation;
-  final String? gradCamHeatmapBase64;
+  final String? focusOverlayBase64;
+  final List<ClinicalCitationEntity> citations;
 
   const SkinScanResultEntity({
     required this.recordId,
@@ -52,8 +55,10 @@ class SkinScanResultEntity {
     required this.classProbabilities,
     required this.riskCategory,
     required this.recommendation,
-    this.gradCamHeatmapBase64,
+    this.focusOverlayBase64,
+    this.citations = const [],
   });
 
-  bool get isMalignantRisk => riskCategory == 'urgent' || riskCategory == 'high';
+  bool get isMalignantRisk =>
+      riskCategory == 'urgent' || riskCategory == 'high';
 }

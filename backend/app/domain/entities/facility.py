@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import List, Optional, Dict
+import re
 
 class FacilityType(str, Enum):
     HOSPITAL = "hospital"
@@ -13,15 +14,15 @@ class HealthcareFacility:
     id: str
     name: str
     type: FacilityType
-    is_24_hours: bool
-    has_emergency_room: bool
+    is_24_hours: Optional[bool]
+    has_emergency_room: Optional[bool]
     phone_number: Optional[str]
     address: str
     latitude: float
     longitude: float
     city: Optional[str] = None
-    verified_bpom: bool = True
-    source: str = "kemenkes_verified"
+    verified_bpom: bool = False
+    source: str = "unknown"
     distance_km: Optional[float] = None
     estimated_duration_mins: Optional[int] = None
 
@@ -31,10 +32,16 @@ class HealthcareFacility:
 
     @property
     def emergency_phone_url(self) -> Optional[str]:
-        if self.phone_number:
-            clean_num = "".join(c for c in self.phone_number if c.isdigit() or c == "+")
-            return f"tel:{clean_num}"
-        return None
+        if not isinstance(self.phone_number, str):
+            return None
+        value = self.phone_number.strip()
+        if not value or not re.fullmatch(r"\+?[0-9][0-9\s().-]*", value):
+            return None
+        clean_num = re.sub(r"[\s().-]", "", value)
+        digits = clean_num[1:] if clean_num.startswith("+") else clean_num
+        if not 3 <= len(digits) <= 15:
+            return None
+        return f"tel:{clean_num}"
 
 @dataclass(frozen=True)
 class PharmacyProductLink:

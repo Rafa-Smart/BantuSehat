@@ -4,7 +4,10 @@ from app.domain.entities.triage import TriageFinding
 
 class BaseTriageRepository(ABC):
     @abstractmethod
-    async def save_triage_session(self, user_id: str, finding: TriageFinding) -> str:
+    async def save_triage_session(
+        self, user_id: str, finding: TriageFinding,
+        consultation_id: Optional[str] = None,
+    ) -> Optional[str]:
         """Menyimpan sesi anamnesis triage ke storage persisten."""
         pass
 

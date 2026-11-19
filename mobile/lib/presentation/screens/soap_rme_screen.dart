@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/empty_state_card.dart';
+import '../widgets/tab_state_builder.dart';
 
 class SoapRmeScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -21,22 +24,60 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && widget.appState.soapRecord == null && !widget.appState.isLoadingSoap) {
+      if (mounted &&
+          widget.appState.soapRecord == null &&
+          !widget.appState.isLoadingSoap) {
         widget.appState.loadSoapPreview();
       }
     });
   }
 
-  void _copyToClipboard(String text, String label) {
-    Clipboard.setData(ClipboardData(text: text));
-    HapticFeedback.lightImpact();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$label berhasil disalin ke clipboard.'),
-        backgroundColor: AppColors.darkSurface,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+  Future<bool> _copyToClipboard(String text, String label) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      HapticFeedback.lightImpact();
+      if (!mounted) return false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('$label berhasil disalin ke clipboard.'),
+          backgroundColor: AppColors.darkSurface,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return true;
+    } catch (_) {
+      if (!mounted) return false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Belum berhasil menyalin. Coba lagi.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return false;
+    }
+  }
+
+  String _formatCreatedAt(String value) {
+    final date = DateTime.tryParse(value)?.toLocal();
+    if (date == null) return 'Waktu pembuatan belum dapat ditampilkan.';
+    const months = [
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
+    ];
+    final day = date.day.toString().padLeft(2, '0');
+    final hour = date.hour.toString().padLeft(2, '0');
+    final minute = date.minute.toString().padLeft(2, '0');
+    return '$day ${months[date.month - 1]} ${date.year} • $hour:$minute';
   }
 
   Future<void> _handleExport() async {
@@ -49,6 +90,8 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,
+        useSafeArea: true,
+        showDragHandle: true,
         backgroundColor: Colors.transparent,
         builder: (ctx) => _buildExportModal(html),
       );
@@ -65,9 +108,11 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: widget.appState,
+    return TabStateBuilder(
+      appState: widget.appState,
+      tabIndex: 4,
       builder: (context, _) {
+        final compactWidth = MediaQuery.sizeOf(context).width < 380;
         final record = widget.appState.soapRecord;
         final isLoading = widget.appState.isLoadingSoap;
         final err = widget.appState.soapErrorMessage;
@@ -78,26 +123,31 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
             bottom: false,
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
+              padding: EdgeInsets.fromLTRB(
+                compactWidth ? 16 : 20,
+                24,
+                compactWidth ? 16 : 20,
+                28,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildHeader(),
                   const SizedBox(height: 18),
                   if (isLoading) ...[
-                    const Center(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 40),
-                        child: CircularProgressIndicator(color: AppColors.sky500),
-                      ),
-                    ),
+                    _buildLoadingState(),
                   ] else if (err != null) ...[
-                    _buildErrorCard(err),
+                    _buildErrorCard(
+                      message: err,
+                      onRetry: () {
+                        widget.appState.loadSoapPreview();
+                      },
+                    ),
                   ] else if (record != null) ...[
+                    _buildRecordNotice(record),
+                    const SizedBox(height: 12),
                     _buildPatientCard(record.patient),
                     const SizedBox(height: 16),
-                    _buildIntegrityHashCard(record),
-                    const SizedBox(height: 18),
                     _buildSubjectiveSection(record.subjective),
                     const SizedBox(height: 12),
                     _buildObjectiveSection(record.objective),
@@ -105,10 +155,12 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                     _buildAssessmentSection(record.assessment),
                     const SizedBox(height: 12),
                     _buildPlanSection(record.plan),
+                    const SizedBox(height: 12),
+                    _buildIntegrityHashCard(record),
                     const SizedBox(height: 24),
                     _buildExportAction(),
                   ] else ...[
-                    _buildEmptyState('Memuat data rekam medis elektronik...'),
+                    _buildEmptyState(),
                   ],
                 ],
               ),
@@ -120,52 +172,141 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
   }
 
   Widget _buildHeader() {
+    final highContrast = MediaQuery.highContrastOf(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Lembar RME & SOAP', style: AppTypography.displayLarge.copyWith(fontSize: 26)),
-            const SizedBox(height: 4),
-            Text('Standar Permenkes No. 24/2022', style: AppTypography.bodySmall.copyWith(color: AppColors.sky500)),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  'Catatan kesehatan',
+                  style: AppTypography.displayLarge.copyWith(
+                    fontSize: 28,
+                    height: 1.12,
+                    letterSpacing: -0.8,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Ringkasan pemeriksaan dalam format SOAP',
+                style: AppTypography.bodySmall.copyWith(
+                  color: highContrast ? AppColors.textMain : AppColors.sky500,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
         ),
         IconButton(
-          icon: const Icon(Icons.refresh_rounded, color: AppColors.sky500),
-          onPressed: () {
-            HapticFeedback.lightImpact();
-            widget.appState.loadSoapPreview();
-          },
+          tooltip: widget.appState.isLoadingSoap
+              ? 'Sedang memuat catatan'
+              : 'Muat ulang catatan',
+          icon: AnimatedSwitcher(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 160),
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(scale: animation, child: child),
+            ),
+            child: widget.appState.isLoadingSoap
+                ? SizedBox.square(
+                    key: ValueKey('soap-refresh-loading'),
+                    dimension: 20,
+                    child: ExcludeSemantics(
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: highContrast
+                            ? AppColors.textMain
+                            : AppColors.sky500,
+                      ),
+                    ),
+                  )
+                : Icon(
+                    Icons.refresh_rounded,
+                    key: ValueKey('soap-refresh-idle'),
+                    color: highContrast ? AppColors.textMain : AppColors.sky500,
+                  ),
+          ),
+          onPressed: widget.appState.isLoadingSoap
+              ? null
+              : () {
+                  HapticFeedback.lightImpact();
+                  widget.appState.loadSoapPreview();
+                },
         ),
       ],
     );
   }
 
   Widget _buildPatientCard(PatientProfileEntity patient) {
+    final highContrast = MediaQuery.highContrastOf(context);
     return FrostedGlassCard(
+      enableDoubleBezel: !highContrast,
+      radius: 24,
+      borderColor: highContrast ? AppColors.textMain : null,
+      borderWidth: highContrast ? 1.5 : 1,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Semantics(
+            header: true,
+            child: Text(
+              'Identitas pasien',
+              style: AppTypography.eyebrow.copyWith(
+                fontSize: 11,
+                letterSpacing: 0.8,
+                color: highContrast ? AppColors.textMain : AppColors.sky600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(patient.fullName, style: AppTypography.heading2.copyWith(fontSize: 16)),
+              Text(
+                patient.fullName,
+                style: AppTypography.heading2.copyWith(fontSize: 17),
+              ),
+              const SizedBox(height: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AppColors.kemenkesGreen.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.kemenkesGreen),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
                 ),
-                child: const Row(
+                decoration: BoxDecoration(
+                  color: highContrast ? Colors.white : AppColors.sky100,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: highContrast ? AppColors.textMain : AppColors.sky200,
+                    width: highContrast ? 1.5 : 1,
+                  ),
+                ),
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.verified_user_rounded, color: AppColors.kemenkesGreen, size: 12),
-                    SizedBox(width: 4),
+                    Icon(
+                      Icons.lock_outline_rounded,
+                      color: highContrast
+                          ? AppColors.textMain
+                          : AppColors.navy700,
+                      size: 14,
+                    ),
+                    SizedBox(width: 5),
                     Text(
-                      'UU PDP No. 27/2022',
-                      style: TextStyle(color: AppColors.kemenkesGreen, fontSize: 10, fontWeight: FontWeight.w700),
+                      'NIK ditampilkan tersamarkan',
+                      style: TextStyle(
+                        color: highContrast
+                            ? AppColors.textMain
+                            : AppColors.navy700,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
@@ -173,81 +314,379 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          Row(
+          Wrap(
+            spacing: 14,
+            runSpacing: 6,
             children: [
-              Text('NIK: ${patient.maskedNik}', style: const TextStyle(color: Colors.white70, fontSize: 12, fontFamily: 'monospace')),
-              const SizedBox(width: 16),
-              Text('Usia: ${patient.ageYears} thn', style: const TextStyle(color: Colors.white70, fontSize: 12)),
-              const SizedBox(width: 16),
-              Text('Gender: ${patient.gender}', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+              Text(
+                'NIK: ${patient.maskedNik}',
+                style: TextStyle(
+                  color: highContrast
+                      ? AppColors.textMain
+                      : AppColors.textMuted,
+                  fontSize: 13,
+                  fontFamily: 'monospace',
+                ),
+              ),
+              Text(
+                'Usia: ${patient.ageYears == null ? 'Belum tercatat' : '${patient.ageYears} tahun'}',
+                style: TextStyle(
+                  color: highContrast
+                      ? AppColors.textMain
+                      : AppColors.textMuted,
+                  fontSize: 13,
+                ),
+              ),
+              Text(
+                'Jenis kelamin: ${patient.gender}',
+                style: TextStyle(
+                  color: highContrast
+                      ? AppColors.textMain
+                      : AppColors.textMuted,
+                  fontSize: 13,
+                ),
+              ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRecordNotice(SoapRecordEntity record) {
+    final highContrast = MediaQuery.highContrastOf(context);
+    final disclaimer = record.permenkesStandard.trim();
+    return FrostedGlassCard(
+      backgroundColor: highContrast
+          ? Colors.white
+          : AppColors.sky100.withValues(alpha: 0.8),
+      borderColor: highContrast ? AppColors.textMain : AppColors.sky200,
+      borderWidth: highContrast ? 1.5 : 1,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: highContrast
+                  ? Colors.white
+                  : AppColors.amber500.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: highContrast ? AppColors.textMain : AppColors.amber500,
+                width: highContrast ? 1.5 : 1,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.auto_awesome_outlined,
+                  size: 15,
+                  color: highContrast ? AppColors.textMain : AppColors.amber500,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'PRATINJAU OTOMATIS',
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.45,
+                    color: highContrast
+                        ? AppColors.textMain
+                        : AppColors.amber500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Icon(
+                Icons.schedule_rounded,
+                color: highContrast ? AppColors.textMain : AppColors.navy700,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Dibuat (waktu lokal)',
+                style: AppTypography.caption.copyWith(
+                  color: highContrast ? AppColors.textMain : AppColors.navy700,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(
+            _formatCreatedAt(record.createdAt),
+            style: AppTypography.bodyMedium.copyWith(
+              color: AppColors.textMain,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (disclaimer.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Divider(
+              height: 1,
+              color: highContrast ? AppColors.textMain : AppColors.sky200,
+            ),
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.info_outline_rounded,
+                  color: highContrast ? AppColors.textMain : AppColors.navy700,
+                  size: 18,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    disclaimer,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: highContrast
+                          ? AppColors.textMain
+                          : AppColors.textBody,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
   }
 
   Widget _buildIntegrityHashCard(SoapRecordEntity record) {
-    final shortHash = record.digitalSignatureSha256.length > 20
-        ? '${record.digitalSignatureSha256.substring(0, 12)}...${record.digitalSignatureSha256.substring(record.digitalSignatureSha256.length - 8)}'
-        : record.digitalSignatureSha256;
-
+    final highContrast = MediaQuery.highContrastOf(context);
     return FrostedGlassCard(
-      backgroundColor: Colors.white.withValues(alpha: 0.04),
-      borderColor: Colors.white.withValues(alpha: 0.12),
-      child: Row(
+      padding: EdgeInsets.zero,
+      backgroundColor: highContrast
+          ? Colors.white
+          : AppColors.surfacePure.withValues(alpha: 0.78),
+      borderColor: highContrast ? AppColors.textMain : AppColors.sky200,
+      borderWidth: highContrast ? 1.5 : 1,
+      child: ExpansionTile(
+        leading: Icon(
+          Icons.fingerprint_rounded,
+          color: highContrast ? AppColors.navy800 : AppColors.sky500,
+          size: 25,
+        ),
+        title: Text(
+          'Verifikasi integritas dokumen',
+          style: AppTypography.titleMedium.copyWith(fontSize: 14),
+        ),
+        subtitle: Text(
+          'Kode SHA-256 untuk memeriksa keutuhan isi catatan.',
+          style: AppTypography.caption.copyWith(
+            color: highContrast ? AppColors.textMain : AppColors.textMuted,
+          ),
+        ),
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 12, 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        collapsedShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
         children: [
-          const Icon(Icons.fingerprint_rounded, color: AppColors.sky500, size: 28),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Segel Integritas Data (SHA-256 Digital Stamp):',
-                  style: TextStyle(color: Colors.white60, fontSize: 11),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  shortHash,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: SelectableText(
+                  record.digitalSignatureSha256,
                   style: const TextStyle(
-                    color: AppColors.sky500,
+                    color: AppColors.navy800,
                     fontSize: 12,
                     fontFamily: 'monospace',
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
+                    height: 1.5,
                   ),
                 ),
-              ],
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.copy_rounded, color: Colors.white70, size: 18),
-            onPressed: () => _copyToClipboard(record.digitalSignatureSha256, 'Hash SHA-256'),
+              ),
+              IconButton(
+                tooltip: 'Salin kode integritas SHA-256',
+                icon: Icon(
+                  Icons.copy_rounded,
+                  color: highContrast
+                      ? AppColors.textMain
+                      : AppColors.textMuted,
+                  size: 18,
+                ),
+                onPressed: () async {
+                  await _copyToClipboard(
+                    record.digitalSignatureSha256,
+                    'Hash SHA-256',
+                  );
+                },
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
+  Widget _buildLoadingState() {
+    final highContrast = MediaQuery.highContrastOf(context);
+    return Semantics(
+      liveRegion: true,
+      label: 'Memuat ringkasan konsultasi.',
+      child: ExcludeSemantics(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 40),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(
+                  color: highContrast ? AppColors.textMain : AppColors.sky500,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Memuat ringkasan konsultasi…',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: highContrast
+                        ? AppColors.textMain
+                        : AppColors.textMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSoapSectionHeader({
+    required String code,
+    required String title,
+    required String description,
+    required IconData icon,
+    required Color color,
+  }) {
+    final highContrast = MediaQuery.highContrastOf(context);
+    final sectionColor = highContrast ? AppColors.textMain : color;
+    return Row(
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: highContrast
+                ? Colors.white
+                : sectionColor.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: highContrast
+                  ? sectionColor
+                  : sectionColor.withValues(alpha: 0.18),
+              width: highContrast ? 1.5 : 1,
+            ),
+          ),
+          child: Icon(icon, color: sectionColor, size: 21),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: highContrast
+                          ? Colors.white
+                          : sectionColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(6),
+                      border: highContrast
+                          ? Border.all(color: sectionColor, width: 1.5)
+                          : null,
+                    ),
+                    child: Text(
+                      code,
+                      style: AppTypography.caption.copyWith(
+                        color: sectionColor,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 7),
+                  Flexible(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: AppTypography.titleMedium.copyWith(fontSize: 16),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                description,
+                style: AppTypography.caption.copyWith(
+                  color: highContrast
+                      ? AppColors.textMain
+                      : AppColors.textMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildSubjectiveSection(SoapSubjectiveEntity s) {
+    final highContrast = MediaQuery.highContrastOf(context);
     return FrostedGlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.person_search_rounded, color: AppColors.sky500, size: 18),
-              const SizedBox(width: 8),
-              Text('S - SUBJEKTIF (ANAMNESIS)', style: AppTypography.heading2.copyWith(fontSize: 14, color: AppColors.sky500)),
-            ],
+          _buildSoapSectionHeader(
+            code: 'S',
+            title: 'Subjektif',
+            description: 'Keluhan dan riwayat',
+            icon: Icons.person_search_rounded,
+            color: AppColors.sky500,
           ),
           const SizedBox(height: 8),
-          Text('Keluhan Utama: ${s.chiefComplaint}', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+          Text(
+            'Keluhan Utama: ${s.chiefComplaint.trim().isEmpty ? 'Belum tercatat' : s.chiefComplaint.trim()}',
+            style: const TextStyle(
+              color: AppColors.textMain,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text('Skala Nyeri: ${s.painScale}/10 • Durasi: ${s.durationDays} hari', style: const TextStyle(color: Colors.white70, fontSize: 12)),
-          if (s.consultationSummary != null) ...[
+          Text(
+            'Skala Nyeri: ${s.painScale == null ? 'Belum tercatat' : '${s.painScale}/10'} • Durasi: ${s.durationDays == null ? 'Belum tercatat' : '${s.durationDays} hari'}',
+            style: AppTypography.bodySmall.copyWith(
+              color: highContrast ? AppColors.textMain : AppColors.textBody,
+              fontSize: 13,
+            ),
+          ),
+          if (s.consultationSummary?.trim().isNotEmpty == true) ...[
             const SizedBox(height: 6),
-            Text('Ringkasan: ${s.consultationSummary}', style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12)),
+            Text(
+              'Ringkasan: ${s.consultationSummary!.trim()}',
+              style: AppTypography.bodySmall.copyWith(
+                color: highContrast ? AppColors.textMain : AppColors.textBody,
+                fontSize: 13,
+              ),
+            ),
           ],
         ],
       ),
@@ -255,95 +694,276 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
   }
 
   Widget _buildObjectiveSection(SoapObjectiveEntity o) {
+    final highContrast = MediaQuery.highContrastOf(context);
     return FrostedGlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.biotech_rounded, color: Colors.orangeAccent, size: 18),
-              const SizedBox(width: 8),
-              Text('O - OBJEKTIF (PEMERIKSAAN)', style: AppTypography.heading2.copyWith(fontSize: 14, color: Colors.orangeAccent)),
-            ],
+          _buildSoapSectionHeader(
+            code: 'O',
+            title: 'Objektif',
+            description: 'Temuan pemeriksaan',
+            icon: Icons.biotech_rounded,
+            color: AppColors.triageYellow,
           ),
           const SizedBox(height: 8),
+          if (o.summary.trim().isNotEmpty) ...[
+            Text(
+              o.summary.trim(),
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textMain,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           if (o.labFindings.isNotEmpty) ...[
-            const Text('Temuan Laboratorium (LOINC):', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w700)),
-            ...o.labFindings.map((f) => Text('• $f', style: const TextStyle(color: Colors.white, fontSize: 12))),
+            Text(
+              'Temuan Laboratorium (LOINC):',
+              style: TextStyle(
+                color: highContrast ? AppColors.textMain : AppColors.textMuted,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            ...o.labFindings.map(
+              (f) => Text(
+                '• $f',
+                style: const TextStyle(
+                  color: AppColors.textMain,
+                  fontSize: 13,
+                  height: 1.4,
+                ),
+              ),
+            ),
             const SizedBox(height: 6),
           ],
           if (o.skinFindings.isNotEmpty) ...[
-            const Text('Temuan Dermatologi (HAM10000):', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w700)),
-            ...o.skinFindings.map((f) => Text('• $f', style: const TextStyle(color: Colors.white, fontSize: 12))),
+            Text(
+              'Temuan skrining kulit berbantuan AI:',
+              style: TextStyle(
+                color: highContrast ? AppColors.textMain : AppColors.textMuted,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            ...o.skinFindings.map(
+              (f) => Text(
+                '• $f',
+                style: const TextStyle(
+                  color: AppColors.textMain,
+                  fontSize: 13,
+                  height: 1.4,
+                ),
+              ),
+            ),
             const SizedBox(height: 6),
           ],
           if (o.woundFindings.isNotEmpty) ...[
-            const Text('Temuan Luka (WoundScan):', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w700)),
-            ...o.woundFindings.map((f) => Text('• $f', style: const TextStyle(color: Colors.white, fontSize: 12))),
+            Text(
+              'Temuan Luka (WoundScan):',
+              style: TextStyle(
+                color: highContrast ? AppColors.textMain : AppColors.textMuted,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            ...o.woundFindings.map(
+              (f) => Text(
+                '• $f',
+                style: const TextStyle(
+                  color: AppColors.textMain,
+                  fontSize: 13,
+                  height: 1.4,
+                ),
+              ),
+            ),
           ],
+          if (o.summary.trim().isEmpty &&
+              o.labFindings.isEmpty &&
+              o.skinFindings.isEmpty &&
+              o.woundFindings.isEmpty)
+            Text(
+              'Belum ada hasil pemindaian atau temuan objektif yang tercatat.',
+              style: AppTypography.bodySmall.copyWith(
+                color: highContrast ? AppColors.textMain : AppColors.textMuted,
+              ),
+            ),
         ],
       ),
     );
   }
 
   Widget _buildAssessmentSection(SoapAssessmentEntity a) {
+    final highContrast = MediaQuery.highContrastOf(context);
     return FrostedGlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.analytics_rounded, color: AppColors.kemenkesGreen, size: 18),
-              const SizedBox(width: 8),
-              Text('A - ASESMEN KLINIS & ICD-10', style: AppTypography.heading2.copyWith(fontSize: 14, color: AppColors.kemenkesGreen)),
-            ],
+          _buildSoapSectionHeader(
+            code: 'A',
+            title: 'Asesmen',
+            description: 'Kesan klinis dan kode ICD-10',
+            icon: Icons.analytics_rounded,
+            color: AppColors.triageGreen,
           ),
           const SizedBox(height: 8),
-          Text(a.clinicalImpression, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 6,
-            runSpacing: 4,
-            children: a.icd10Codes.map((code) {
-              return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.kemenkesGreen.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: AppColors.kemenkesGreen.withValues(alpha: 0.5)),
+          if (a.primaryDiagnoses.isNotEmpty) ...[
+            Text(
+              'Diagnosis primer:',
+              style: TextStyle(
+                color: highContrast ? AppColors.textMain : AppColors.textMuted,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            ...a.primaryDiagnoses.map(
+              (diagnosis) => Text(
+                '• $diagnosis',
+                style: AppTypography.bodyMedium.copyWith(
+                  color: AppColors.textMain,
                 ),
-                child: Text('ICD-10: $code', style: const TextStyle(color: AppColors.kemenkesGreen, fontSize: 11, fontWeight: FontWeight.w700)),
-              );
-            }).toList(),
-          ),
+              ),
+            ),
+            const SizedBox(height: 6),
+          ],
+          if (a.clinicalImpression.trim().isNotEmpty)
+            Text(
+              'Kesan klinis: ${a.clinicalImpression.trim()}',
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textMain,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          if (a.icd10Codes.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: a.icd10Codes.map((code) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: highContrast
+                        ? Colors.white
+                        : AppColors.triageGreen.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: highContrast
+                          ? AppColors.textMain
+                          : AppColors.triageGreen.withValues(alpha: 0.5),
+                      width: highContrast ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Text(
+                    'ICD-10: $code',
+                    style: TextStyle(
+                      color: highContrast
+                          ? AppColors.textMain
+                          : AppColors.triageGreen,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+          if (a.primaryDiagnoses.isEmpty &&
+              a.clinicalImpression.trim().isEmpty &&
+              a.icd10Codes.isEmpty)
+            Text(
+              'Belum ada asesmen yang tercatat.',
+              style: AppTypography.bodySmall.copyWith(
+                color: highContrast ? AppColors.textMain : AppColors.textMuted,
+              ),
+            ),
         ],
       ),
     );
   }
 
   Widget _buildPlanSection(SoapPlanEntity p) {
+    final highContrast = MediaQuery.highContrastOf(context);
     return FrostedGlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.medical_services_rounded, color: AppColors.sky500, size: 18),
-              const SizedBox(width: 8),
-              Text('P - RENCANA TINDAKAN & TERAPI', style: AppTypography.heading2.copyWith(fontSize: 14, color: AppColors.sky500)),
-            ],
+          _buildSoapSectionHeader(
+            code: 'P',
+            title: 'Rencana',
+            description: 'Tindakan dan tindak lanjut',
+            icon: Icons.medical_services_rounded,
+            color: AppColors.sky500,
           ),
           const SizedBox(height: 8),
-          Text('Rekomendasi Rujukan: ${p.referralRecommendation}', style: const TextStyle(color: Colors.white, fontSize: 12)),
-          if (p.nearestReferralFacility != null) ...[
+          if (p.referralRecommendation.trim().isNotEmpty)
+            Text(
+              'Rekomendasi Rujukan: ${p.referralRecommendation.trim()}',
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textMain,
+              ),
+            ),
+          if (p.nearestReferralFacility?.trim().isNotEmpty == true) ...[
             const SizedBox(height: 4),
-            Text('Fasilitas Rujukan Terdekat: ${p.nearestReferralFacility}', style: const TextStyle(color: AppColors.sky500, fontSize: 12, fontWeight: FontWeight.w700)),
+            Text(
+              'Fasilitas Rujukan Terdekat: ${p.nearestReferralFacility!.trim()}',
+              style: TextStyle(
+                color: highContrast ? AppColors.textMain : AppColors.sky500,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+          if (p.firstAidAction.trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Tindakan pertolongan pertama:',
+              style: AppTypography.caption.copyWith(
+                color: highContrast ? AppColors.textMain : AppColors.textMuted,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              p.firstAidAction.trim(),
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textMain,
+              ),
+            ),
           ],
           if (p.suggestedMedications.isNotEmpty) ...[
             const SizedBox(height: 8),
-            const Text('Panduan Obat Terverifikasi BPOM:', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w700)),
-            ...p.suggestedMedications.map((m) => Text('• $m', style: const TextStyle(color: Colors.white, fontSize: 12))),
+            Text(
+              'Panduan Obat Terverifikasi BPOM:',
+              style: TextStyle(
+                color: highContrast ? AppColors.textMain : AppColors.textMuted,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            ...p.suggestedMedications.map(
+              (m) => Text(
+                '• $m',
+                style: AppTypography.bodyMedium.copyWith(
+                  color: AppColors.textMain,
+                ),
+              ),
+            ),
           ],
+          if (p.referralRecommendation.trim().isEmpty &&
+              (p.nearestReferralFacility?.trim().isNotEmpty != true) &&
+              p.firstAidAction.trim().isEmpty &&
+              p.suggestedMedications.isEmpty)
+            Text(
+              'Belum ada rencana tindak lanjut yang tercatat.',
+              style: AppTypography.bodySmall.copyWith(
+                color: highContrast ? AppColors.textMain : AppColors.textMuted,
+              ),
+            ),
         ],
       ),
     );
@@ -353,48 +973,137 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
     return SizedBox(
       width: double.infinity,
       child: ButtonInButton(
-        label: 'Ekspor Dokumen & Surat Rujukan (HTML / Cetak)',
-        icon: Icons.print_rounded,
+        label: widget.appState.isExportingSoap
+            ? 'Menyiapkan HTML untuk disalin…'
+            : 'Lihat & salin HTML rekam medis',
+        icon: Icons.code_rounded,
         onPressed: _handleExport,
+        isLoading: widget.appState.isExportingSoap,
       ),
     );
   }
 
   Widget _buildExportModal(String html) {
+    final highContrast = MediaQuery.highContrastOf(context);
+    final compactWidth = MediaQuery.sizeOf(context).width < 380;
     return Container(
       height: MediaQuery.of(context).size.height * 0.8,
       decoration: BoxDecoration(
-        color: AppColors.darkSurface,
+        color: AppColors.surfacePure,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: Colors.white24),
+        border: Border.all(
+          color: highContrast ? AppColors.textMain : AppColors.sky200,
+          width: highContrast ? 1.5 : 1,
+        ),
       ),
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(compactWidth ? 16 : 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Pratinjau Surat Rujukan Medis', style: AppTypography.heading2.copyWith(fontSize: 16)),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    'HTML rekam medis siap disalin',
+                    style: AppTypography.heading2.copyWith(
+                      fontSize: 16,
+                      color: AppColors.textMain,
+                    ),
+                  ),
+                ),
+              ),
               IconButton(
-                icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                tooltip: 'Tutup dokumen',
+                icon: Icon(
+                  Icons.close_rounded,
+                  color: highContrast
+                      ? AppColors.textMain
+                      : AppColors.textMuted,
+                ),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
           ),
-          const Divider(color: Colors.white24),
           Expanded(
             child: SingleChildScrollView(
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.black26,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  html,
-                  style: const TextStyle(color: Colors.white70, fontSize: 11, fontFamily: 'monospace'),
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Text(
+                      'Yang ditampilkan adalah kode HTML. Salin kode ini untuk disimpan atau dibagikan melalui aplikasi lain.',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: highContrast
+                            ? AppColors.textMain
+                            : AppColors.textMuted,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(11),
+                    decoration: BoxDecoration(
+                      color: highContrast ? Colors.white : AppColors.sky100,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: highContrast
+                            ? AppColors.navy800
+                            : AppColors.sky200,
+                        width: highContrast ? 1.5 : 1,
+                      ),
+                    ),
+                    child: const Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.lock_outline_rounded,
+                          size: 18,
+                          color: AppColors.navy800,
+                        ),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'HTML ini memuat data kesehatan pribadi. Simpan dan bagikan hanya melalui tempat tepercaya.',
+                            style: TextStyle(
+                              color: AppColors.textMain,
+                              fontSize: 12,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Divider(
+                    color: highContrast ? AppColors.textMain : AppColors.sky200,
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: highContrast ? Colors.white : AppColors.sky100,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: highContrast
+                            ? AppColors.textMain
+                            : AppColors.sky200,
+                      ),
+                    ),
+                    child: SelectableText(
+                      html,
+                      style: TextStyle(
+                        color: highContrast
+                            ? AppColors.textMain
+                            : AppColors.textBody,
+                        fontSize: 12,
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -402,11 +1111,11 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
           SizedBox(
             width: double.infinity,
             child: ButtonInButton(
-              label: 'Salin Kode HTML Dokumen RME',
+              label: 'Salin kode HTML',
               icon: Icons.copy_all_rounded,
-              onPressed: () {
-                _copyToClipboard(html, 'Dokumen HTML');
-                Navigator.pop(context);
+              onPressed: () async {
+                final copied = await _copyToClipboard(html, 'Kode HTML');
+                if (copied && mounted) Navigator.pop(context);
               },
             ),
           ),
@@ -415,23 +1124,75 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
     );
   }
 
-  Widget _buildErrorCard(String err) {
-    return FrostedGlassCard(
-      backgroundColor: AppColors.rose500.withValues(alpha: 0.15),
-      borderColor: AppColors.rose500.withValues(alpha: 0.4),
-      child: Text('Terjadi kesalahan: $err', style: const TextStyle(color: Colors.white)),
+  Widget _buildErrorCard({required String message, VoidCallback? onRetry}) {
+    final highContrast = MediaQuery.highContrastOf(context);
+    final visibleMessage = message.trim();
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: FrostedGlassCard(
+        backgroundColor: highContrast
+            ? Colors.white
+            : AppColors.rose500.withValues(alpha: 0.15),
+        borderColor: highContrast
+            ? AppColors.textMain
+            : AppColors.rose500.withValues(alpha: 0.4),
+        borderWidth: highContrast ? 1.5 : 1,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Catatan belum dapat dimuat',
+              style: TextStyle(
+                color: AppColors.textMain,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              visibleMessage.isEmpty
+                  ? 'Catatan belum dapat dimuat. Coba muat ulang.'
+                  : visibleMessage,
+              style: TextStyle(
+                color: highContrast ? AppColors.textMain : AppColors.textMuted,
+                fontSize: 12,
+              ),
+            ),
+            if (onRetry != null) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Coba lagi'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: highContrast
+                      ? AppColors.textMain
+                      : AppColors.navy800,
+                  minimumSize: const Size.fromHeight(48),
+                  side: BorderSide(
+                    color: highContrast
+                        ? AppColors.textMain
+                        : AppColors.navy800,
+                    width: highContrast ? 1.5 : 1,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _buildEmptyState(String msg) {
+  Widget _buildEmptyState() {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40),
-        child: Text(
-          msg,
-          textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
-        ),
+      child: EmptyStateCard(
+        icon: Icons.description_outlined,
+        message: 'Belum ada catatan konsultasi untuk ditampilkan.',
+        actionLabel: 'Mulai konsultasi',
+        actionIcon: Icons.chat_bubble_outline_rounded,
+        isActionPrimary: true,
+        onAction: () => widget.appState.setTabIndex(1),
       ),
     );
   }

@@ -7,13 +7,11 @@ class GenerateSoapRmeUseCase {
   GenerateSoapRmeUseCase(this._repository);
 
   Future<SoapRecordEntity> execute({
-    String userId = 'guest-patient-01',
     String? consultationId,
     double? latitude,
     double? longitude,
   }) async {
     return await _repository.getSoapPreview(
-      userId: userId,
       consultationId: consultationId,
       latitude: latitude,
       longitude: longitude,

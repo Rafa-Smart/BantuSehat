@@ -13,6 +13,8 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from supabase_api_keys import secret_key_from_env, service_headers
+from rag_seed_contract import is_valid_embedding, validate_knowledge_dataset, validate_runtime_credentials
 
 def load_env():
     env_vars = {}
@@ -32,7 +34,7 @@ def compute_hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 def get_gemini_embedding(text: str, api_key: str):
-    endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key={api_key}"
+    endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent"
     payload = {
         "content": {"parts": [{"text": text}]},
         "outputDimensionality": 768
@@ -41,7 +43,7 @@ def get_gemini_embedding(text: str, api_key: str):
     req = urllib.request.Request(
         endpoint,
         data=data_bytes,
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
         method="POST"
     )
     for attempt in range(3):
@@ -54,31 +56,26 @@ def get_gemini_embedding(text: str, api_key: str):
                 print(f"   [Rate Limit 429] Jeda 3 detik (Percobaan {attempt+1}/3)...")
                 time.sleep(3)
             else:
-                print(f"   [Error Gemini] {e.code}: {e.read().decode('utf-8')}")
+                print(f"   [Error Gemini] HTTP {e.code}; detail disembunyikan.")
                 break
         except Exception as e:
-            print(f"   [Exception] {e}")
+            print(f"   [Exception] {type(e).__name__}; detail disembunyikan.")
             time.sleep(2)
     return []
 
 def upsert_to_supabase(records: list, url: str, service_key: str):
-    endpoint = f"{url.rstrip('/')}/rest/v1/medical_knowledge"
-    headers = {
-        "apikey": service_key,
-        "Authorization": f"Bearer {service_key}",
-        "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates"
-    }
+    endpoint = f"{url.rstrip('/')}/rest/v1/medical_knowledge?on_conflict=content_hash"
+    headers = {**service_headers(service_key), "Prefer": "resolution=merge-duplicates"}
     data_bytes = json.dumps(records).encode("utf-8")
     req = urllib.request.Request(endpoint, data=data_bytes, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
-            return True, resp.getcode(), ""
+            status_code = resp.getcode()
+            return status_code in (200, 201, 204), status_code, ""
     except urllib.error.HTTPError as e:
-        error_msg = e.read().decode("utf-8")
-        return False, e.code, error_msg
+        return False, e.code, "Detail provider disembunyikan."
     except Exception as e:
-        return False, 500, str(e)
+        return False, 500, f"Kegagalan {type(e).__name__}; detail disembunyikan."
 
 def main():
     print("=" * 65)
@@ -88,7 +85,7 @@ def main():
 
     env = load_env()
     sb_url = env.get("SUPABASE_URL")
-    sb_key = env.get("SUPABASE_SERVICE_ROLE_KEY")
+    sb_key = secret_key_from_env(env)
     gemini_key = env.get("GEMINI_API_KEY")
 
     json_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "seed_multisource_medical_knowledge.json")
@@ -98,6 +95,13 @@ def main():
 
     with open(json_path, "r", encoding="utf-8") as f:
         chunks = json.load(f)
+
+    try:
+        validate_knowledge_dataset(chunks)
+        validate_runtime_credentials(sb_url, sb_key, gemini_key)
+    except ValueError:
+        print("❌ Seeding korpus dibatalkan: dataset atau kredensial tidak memenuhi kontrak.")
+        sys.exit(2)
 
     print(f"📂 Ditemukan {len(chunks)} chunk multi-sumber resmi.")
 
@@ -109,7 +113,7 @@ def main():
 
         print(f"   ({idx}/{len(chunks)}) [{item['topic_category']}] {item['disease_name']}...", end="", flush=True)
         vec = get_gemini_embedding(embed_text, gemini_key)
-        if vec and len(vec) == 768:
+        if is_valid_embedding(vec):
             print(" [OK: 768 dim]")
         else:
             print(f" [GAGAL: len={len(vec)}]")
@@ -124,9 +128,11 @@ def main():
             "source_chapter": item["source_chapter"],
             "page_number": item["page_number"],
             "source_url": item.get("source_url", ""),
-            "license": "Public Domain / Official Government Health Authority",
+            "license": "Unverified; confirm source terms before use",
             "content_hash": h,
-            "embedding": vec
+            "embedding": vec,
+            "embedding_model": "gemini-embedding-001",
+            "clinical_review_status": "unreviewed",
         }
         prepared_records.append(record)
         time.sleep(0.5)

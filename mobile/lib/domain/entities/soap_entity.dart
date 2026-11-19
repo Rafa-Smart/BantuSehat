@@ -1,12 +1,10 @@
 class PatientProfileEntity {
-  final String id;
   final String fullName;
   final String maskedNik;
   final String gender;
-  final int ageYears;
+  final int? ageYears;
 
   const PatientProfileEntity({
-    required this.id,
     required this.fullName,
     required this.maskedNik,
     required this.gender,
@@ -16,8 +14,8 @@ class PatientProfileEntity {
 
 class SoapSubjectiveEntity {
   final String chiefComplaint;
-  final int durationDays;
-  final int painScale;
+  final int? durationDays;
+  final int? painScale;
   final String? consultationSummary;
 
   const SoapSubjectiveEntity({

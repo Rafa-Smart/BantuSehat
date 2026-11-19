@@ -1,16 +1,14 @@
-from typing import List, Optional
+from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
 from app.presentation.api.v1.schemas.chat_schemas import CitationSchema
 
 class ABCDEAssessmentSchema(BaseModel):
     asymmetry_detected: bool
-    asymmetry_score: float
     border_irregular: bool
-    border_irregularity_index: float
     color_variation_count: int
     detected_colors: List[str]
-    estimated_diameter_mm: float
-    evolving_signs: bool
+    estimated_diameter_mm: Optional[float] = None
+    evolving_signs: Optional[bool] = None
     clinical_notes: str
 
 class SkinScanResponse(BaseModel):
@@ -20,7 +18,14 @@ class SkinScanResponse(BaseModel):
     confidence: float
     risk_level: str
     abcde: ABCDEAssessmentSchema
-    gradcam_base64: str
+    focus_overlay_base64: str = Field(
+        description="Kotak perkiraan fokus model; bukan Grad-CAM atau penjelasan kausal."
+    )
+    visualization_type: Literal["approximate_focus_box"] = "approximate_focus_box"
+    gradcam_base64: str = Field(
+        description="Deprecated compatibility alias untuk focus_overlay_base64; bukan Grad-CAM.",
+        deprecated=True,
+    )
     kemenkes_triage_guideline: str
     medical_disclaimer: str
     citations: List[CitationSchema] = Field(default_factory=list)

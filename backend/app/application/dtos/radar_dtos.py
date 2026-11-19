@@ -16,15 +16,15 @@ class HealthcareFacilityDTO:
     id: str
     name: str
     type: str
-    is_24_hours: bool
-    has_emergency_room: bool
+    is_24_hours: Optional[bool]
+    has_emergency_room: Optional[bool]
     phone_number: Optional[str]
     address: str
     city: Optional[str]
     latitude: float
     longitude: float
     distance_km: float
-    estimated_duration_mins: int
+    estimated_duration_mins: Optional[int]
     google_maps_url: str
     emergency_phone_url: Optional[str]
     source: str
@@ -39,6 +39,10 @@ class PharmacyProductLinkDTO:
     regulatory_notice: str
     k24klik_url: Optional[str] = None
     goapotik_url: Optional[str] = None
+    bpom_registration_number: Optional[str] = None
+    source_url: Optional[str] = None
+    verified_at: Optional[str] = None
+    registration_expires_at: Optional[str] = None
 
 @dataclass(frozen=True)
 class RadarQueryOutput:
@@ -49,6 +53,7 @@ class RadarQueryOutput:
     facilities: List[HealthcareFacilityDTO]
     emergency_facility: Optional[HealthcareFacilityDTO]
     recommended_medicines: List[PharmacyProductLinkDTO] = field(default_factory=list)
+    data_warnings: List[str] = field(default_factory=list)
 
 @dataclass(frozen=True)
 class GeocodeInput:

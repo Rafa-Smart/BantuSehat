@@ -3,7 +3,7 @@
 > **Fitur:** WoundScan — Klasifikasi Luka, Estimasi Fase Penyembuhan, Deteksi Infeksi, dan Pertolongan Pertama Medis  
 > **Arsitektur:** Clean Architecture & Ponytail Architecture (Fat Use Cases, Thin Controller <40 baris, Pure Python Domain)  
 > **Kepatuhan:** UU Perlindungan Data Pribadi (UU PDP No. 27/2022) & UU Kesehatan No. 17/2023  
-> **Standar Medis:** Panduan Tata Laksana Luka Bakar Kemenkes RI, First Aid Guidelines WHO, dan Protokol Profilaksis Tetanus (ATS/TT)  
+> **Standar Medis:** Pedoman luka bakar WHO/Kemenkes dan penilaian tetanus yang memperhitungkan jenis luka serta riwayat imunisasi. Persyaratan awal yang memerintahkan ATS/TT otomatis digantikan oleh [batas keselamatan WoundScan](../specs/2026-10-27-woundscan-first-aid-design.md).
 > **Branch Kerja:** `feature/woundscan-first-aid-engine`  
 
 ---

@@ -19,7 +19,15 @@ class SearchMedicinesUseCase:
         if not clean_query:
             return MedicineSearchOutput(query="", total_found=0, items=[])
 
-        medicines = await self._medicine_repo.search_by_keyword(clean_query, limit=inp.limit)
+        requested_limit = min(max(inp.limit, 1), 50)
+        # Ambil kandidat lebih banyak saat filter golongan aktif. Filtering
+        # dilakukan setelah retrieval, jadi hasil kelas yang relevan tidak
+        # hilang hanya karena berada di luar 20 kandidat pertama.
+        retrieval_limit = 50 if inp.filter_class else requested_limit
+        medicines = await self._medicine_repo.search_by_keyword(
+            clean_query,
+            limit=retrieval_limit,
+        )
 
         items_dto = []
         for med in medicines:
@@ -34,13 +42,21 @@ class SearchMedicinesUseCase:
                     brand_names=med.brand_names,
                     drug_class=med.drug_class.value,
                     indication=med.indication,
-                    standard_dosage=med.standard_dosage,
+                    standard_dosage="",
                     warnings=med.warnings,
-                    can_purchase_online=med.can_purchase_online(),
-                    online_search_query=med.online_search_query,
-                    is_prescription_required=med.is_prescription_required
+                    can_purchase_online=False,
+                    # Do not expose purchase destinations until each PSEF
+                    # provider/product link has its own verified provenance.
+                    online_search_query=None,
+                    is_prescription_required=med.is_prescription_required,
+                    bpom_registration_number=med.bpom_registration_number,
+                    source_url=med.source_url,
+                    verified_at=med.verified_at,
+                    registration_expires_at=med.registration_expires_at,
                 )
             )
+            if len(items_dto) >= requested_limit:
+                break
 
         return MedicineSearchOutput(
             query=clean_query,

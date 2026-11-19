@@ -25,8 +25,8 @@ class AdherenceLogEntity {
     'action': action == AdherenceAction.taken
         ? 'taken'
         : action == AdherenceAction.snoozed
-            ? 'snoozed'
-            : 'skipped',
+        ? 'snoozed'
+        : 'skipped',
     'synced': synced,
   };
 
@@ -35,13 +35,14 @@ class AdherenceLogEntity {
       id: json['id'] as String,
       reminderId: json['reminder_id'] as String,
       scheduledTime: json['scheduled_time'] as String,
-      recordedAt: DateTime.tryParse(json['recorded_at'] as String? ?? '') ??
+      recordedAt:
+          DateTime.tryParse(json['recorded_at'] as String? ?? '') ??
           DateTime.now(),
       action: (json['action'] as String?) == 'snoozed'
           ? AdherenceAction.snoozed
           : (json['action'] as String?) == 'skipped'
-              ? AdherenceAction.skipped
-              : AdherenceAction.taken,
+          ? AdherenceAction.skipped
+          : AdherenceAction.taken,
       synced: json['synced'] as bool? ?? false,
     );
   }

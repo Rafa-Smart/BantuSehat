@@ -1,10 +1,11 @@
+import asyncio
 from typing import Optional, List
 from app.domain.entities.lab_record import LabTestItem, LabValueStatus
 from app.domain.entities.medical_knowledge import MedicalKnowledgeChunk
 from app.domain.repositories.base_lab_repository import BaseLabRepository
 from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
-from app.infrastructure.ocr.document_extractor import DocumentExtractor
-from app.infrastructure.ai.gemini_clinical_service import GeminiClinicalService
+from app.domain.repositories.base_document_extractor import BaseDocumentExtractor
+from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
 from app.application.dtos.lab_dtos import LabScanInput, LabScanOutput
 
 class NormalizeLabReportUseCase:
@@ -20,10 +21,10 @@ class NormalizeLabReportUseCase:
 
     def __init__(
         self,
-        extractor: DocumentExtractor,
+        extractor: BaseDocumentExtractor,
         lab_repo: BaseLabRepository,
         knowledge_repo: BaseKnowledgeRepository,
-        gemini_service: GeminiClinicalService
+        gemini_service: BaseClinicalAIService
     ):
         self._extractor = extractor
         self._lab_repo = lab_repo
@@ -34,7 +35,12 @@ class NormalizeLabReportUseCase:
         # 1. Dapatkan teks sumber (dari file MarkItDown atau teks langsung dari OCR Edge)
         raw_text = input_data.raw_text or ""
         if input_data.file_path:
-            raw_text = self._extractor.convert_document_to_markdown(input_data.file_path)
+            raw_text = await asyncio.to_thread(
+                self._extractor.convert_document_to_markdown,
+                input_data.file_path,
+            )
+        if len(raw_text) > 200_000:
+            raise ValueError("Teks hasil lab maksimal 200.000 karakter.")
 
         # 2. Parsing dan pencocokan ke kamus LOINC Kemenkes
         items: List[LabTestItem] = self._extractor.parse_lab_text(
@@ -66,32 +72,37 @@ class NormalizeLabReportUseCase:
             query_items = [f"{it.test_name} {it.status.value}" for it in abnormal_items]
             query_text = "Pedoman interpretasi hasil laboratorium klinis Kemenkes: " + ", ".join(query_items)
             try:
-                query_vec = self._gemini.generate_embedding(query_text)
+                query_vec = await asyncio.to_thread(self._gemini.generate_embedding, query_text)
                 citations = await self._knowledge_repo.match_guidelines(
                     query_embedding=query_vec,
-                    match_threshold=0.35,
+                    match_threshold=0.65,
                     match_count=3,
                     filter_topic="interpretasi_lab_kemenkes"
                 )
             except Exception as e:
-                print(f"[NormalizeLabReportUseCase] Catatan RAG: {e}")
+                print(f"[NormalizeLabReportUseCase] RAG tidak tersedia ({type(e).__name__}).")
 
-            clinical_summary = self._gemini.generate_lab_interpretation(
-                abnormal_items=abnormal_items,
-                context_chunks=citations
-            )
+            if citations:
+                try:
+                    clinical_summary = await asyncio.to_thread(
+                        self._gemini.generate_lab_interpretation,
+                        abnormal_items=abnormal_items,
+                        context_chunks=citations,
+                    )
+                except Exception as e:
+                    print(f"[NormalizeLabReportUseCase] Interpretasi AI tidak tersedia ({type(e).__name__}).")
+                    clinical_summary = self._safe_abnormal_summary(abnormal_items, has_panic_alert)
+            else:
+                clinical_summary = self._safe_abnormal_summary(abnormal_items, has_panic_alert)
 
         # 4. Simpan rekam medis ke Supabase lab_records
         record_ids: List[str] = []
         if items:
-            try:
-                record_ids = await self._lab_repo.save_lab_records(
-                    user_id=input_data.user_id,
-                    consultation_id=input_data.consultation_id,
-                    records=items
-                )
-            except Exception as e:
-                print(f"[NormalizeLabReportUseCase] Error persistensi lab: {e}")
+            record_ids = await self._lab_repo.save_lab_records(
+                user_id=input_data.user_id,
+                consultation_id=input_data.consultation_id,
+                records=items
+            )
 
         return LabScanOutput(
             user_id=input_data.user_id,
@@ -104,4 +115,19 @@ class NormalizeLabReportUseCase:
             clinical_summary=clinical_summary,
             record_ids=record_ids,
             citations=citations
+        )
+
+    @staticmethod
+    def _safe_abnormal_summary(abnormal_items, has_panic: bool) -> str:
+        names = ", ".join(item.test_name for item in abnormal_items[:5])
+        if has_panic:
+            return (
+                f"Terdapat nilai laboratorium kritis pada {names or 'salah satu pemeriksaan'}. "
+                "Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. "
+                "Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk."
+            )
+        return (
+            f"Beberapa hasil berada di luar rentang rujukan ({names or 'parameter laboratorium'}). "
+            "Rentang rujukan bukan diagnosis dan hasil dapat dipengaruhi kondisi serta metode pemeriksaan. "
+            "Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis."
         )

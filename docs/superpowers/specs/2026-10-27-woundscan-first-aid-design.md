@@ -4,7 +4,7 @@
 **Status:** Validated & Approved  
 **Standar Arsitektur:** Clean Architecture & Ponytail Architecture (Fat Use Cases, Thin Controllers <40 baris, Pure Python Domain)  
 **Kepatuhan Regulasi:** UU Perlindungan Data Pribadi (UU PDP No. 27/2022) & UU Kesehatan No. 17/2023  
-**Standar Medis:** Panduan Tata Laksana Luka Bakar Kemenkes RI, First Aid Guidelines WHO, dan Protokol Profilaksis Tetanus (ATS/TT)  
+**Standar Medis:** Pedoman pertolongan luka bakar WHO/Kemenkes dan penilaian profilaksis tetanus berdasarkan kondisi luka serta riwayat imunisasi. Detail terbaru: [WoundScan safety sources](../../woundscan-safety-sources.md).
 
 ---
 
@@ -14,26 +14,22 @@
 
 ---
 
-## 2. Taksonomi Jenis Luka, Fase Penyembuhan, & Estimasi Waktu
+## 2. Perkiraan Pola Visual Luka
 
 ### A. Klasifikasi Jenis Luka
 1. **Luka Bakar (*Burns*):**
-   - **Derajat 1 (Superficial):** Mengenai epidermis; eritema, nyeri tanpa bula. Estimasi sembuh: 3–7 hari.
-   - **Derajat 2 (Partial Thickness):** Mengenai sebagian dermis; timbul lepuhan (*blister/bula*), eksudat basah, nyeri hebat. Estimasi sembuh: 14–21 hari.
-   - **Derajat 3 (Full Thickness):** Mengenai seluruh dermis/subkutan; kulit kering keputihan atau kehitaman arang (*eschar*), kaku, baal/hilang rasa nyeri. **Status: Kedaruratan Medis (Ambulans 119 / IGD Segera)**.
+   - **Derajat/pola 1–3:** Model hanya mengusulkan pola yang tampak; foto tidak menetapkan kedalaman, luas, diagnosis, atau keputusan triase final. Luka berat/luas perlu penilaian langsung.
 2. **Luka Sayat (*Incisional / Cut*):**
-   - Tepi luka lurus dan bersih akibat benda tajam (pisau, pecahan kaca). Estimasi sembuh: 5–10 hari (jika superficial) atau butuh penjahitan (*hecting*) faskes jika >0.5 cm.
+   - Tepi lurus yang tampak seperti luka sayat; foto tidak menentukan kebutuhan jahitan.
 3. **Luka Robek (*Laceration*):**
-   - Tepi compang-camping akibat trauma tumpul/tarikan mekanik. Estimasi sembuh: 10–14 hari.
+   - Tepi compang-camping yang tampak seperti luka robek; perlu pemeriksaan bila dalam atau perdarahan tidak berhenti.
 4. **Luka Tusuk (*Puncture*):**
-   - Lubang kecil namun berpenetrasi dalam (paku, kawat berkarat, duri). **Alarm Risiko Tetanus Aktif (Wajib ATS/TT dalam <24 jam)**.
-5. **Luka Kronis / Borok Diabetikum (*Diabetic Ulcer*):**
-   - Ulkus kaki diabetes yang tidak kunjung sembuh. Memerlukan perawatan modern (*moist wound healing*) dan kontrol glukosa darah.
+   - Luka tusuk atau luka kotor memicu anjuran penilaian tenaga kesehatan; aplikasi tidak menetapkan kebutuhan vaksin/imunoglobulin atau batas waktu dari foto.
+5. **Pola luka kronis/ulkus:** Foto tidak dapat menetapkan diabetes atau penyebab luka; perlu penilaian riwayat dan pemeriksaan tenaga kesehatan.
 
-### B. Tiga Fase Penyembuhan Luka (`wound_healing_phase` di Supabase)
-- **`inflammatory` (Fase Inflamasi, Hari 1–5):** Hemostasis, migrasi leukosit/makrofag, eritema lokal, edema.
-- **`proliferative` (Fase Proliferasi, Hari 5–21):** Pembentukan jaringan granulasi merah kaya kapiler, kontraksi tepi luka, deposisi kolagen.
-- **`maturation` (Fase Remodeling / Maturasi, Minggu ke-3 dst):** Pematangan jaringan parut fibrilar.
+### B. Fase penyembuhan dan waktu pemulihan
+
+WoundScan tidak mengeluarkan fase penyembuhan atau rentang hari pemulihan dari satu foto. Kolom historis di database bersifat nullable dan dikosongkan melalui `migration_wound_healing_estimates_unknown.sql`, karena nilai model sebelumnya belum divalidasi.
 
 ---
 
@@ -45,7 +41,7 @@
    - Bengkak hebat (*calor, rubor, dolor, tumor*) disertai bau tidak sedap.
 2. **Tetanus Alert Flag (`tetanus_risk: bool`):**
    - Dipicu jika luka berjenis tusuk (*puncture*), luka akibat benda logam berkarat, atau luka terkontaminasi tanah/kotoran hewan.
-   - Mengeluarkan instruksi wajib imunisasi profilaksis Anti-Tetanus Serum (ATS) atau Tetanus Toxoid (TT) ke Puskesmas/IGD terdekat dalam waktu <24 jam.
+   - Menjelaskan bahwa tenaga kesehatan menentukan kebutuhan vaksin atau imunoglobulin dari kondisi luka dan riwayat imunisasi.
 
 ---
 
@@ -107,6 +103,6 @@ backend/app/
 
 Akan di-seed ke tabel `public.medical_knowledge` (Vektor 768-D Supabase):
 - Panduan Tata Laksana Luka Bakar Akut Kemenkes RI.
-- Alur Penanganan Luka Terkontaminasi & Profilaksis Tetanus (ATS/TT).
+- Alur penilaian luka kotor/tusuk dan riwayat imunisasi oleh tenaga kesehatan; tanpa resep profilaksis otomatis.
 - Prinsip *Moist Wound Healing* dan Perawatan Luka Modern.
 - Mitos dan Fakta Penanganan Luka Bakar di Masyarakat Indonesia.

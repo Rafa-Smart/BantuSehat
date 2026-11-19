@@ -15,7 +15,9 @@ class BaseSoapRepository(ABC):
         pass
 
     @abstractmethod
-    async def get_consultation_data(self, consultation_id: str) -> Optional[Dict[str, Any]]:
+    async def get_consultation_data(
+        self, user_id: str, consultation_id: str
+    ) -> Optional[Dict[str, Any]]:
         """Ambil keluhan utama, riwayat chat, dan urgensi triase dari sesi konsultasi tertentu."""
         pass
 
@@ -44,3 +46,7 @@ class BaseSoapRepository(ABC):
     async def save_soap_record(self, record: SoapMedicalRecord) -> str:
         """Simpan dokumen SOAP yang telah diverifikasi ke basis data."""
         pass
+
+    async def get_soap_record(self, record_id: str) -> Optional[SoapMedicalRecord]:
+        """Ambil dokumen SOAP untuk proses render/export."""
+        return None

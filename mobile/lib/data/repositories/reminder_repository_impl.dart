@@ -3,45 +3,128 @@ import '../../domain/entities/adherence_log_entity.dart';
 import '../../domain/repositories/i_reminder_repository.dart';
 import '../datasources/local_reminder_datasource.dart';
 import '../datasources/medical_remote_datasource.dart';
-import '../services/android_alarm_service.dart';
+import '../services/reminder_notification_service.dart';
 
 class ReminderRepositoryImpl implements IReminderRepository {
   final LocalReminderDataSource _localDataSource;
-  final AndroidAlarmService _alarmService;
+  final ReminderNotificationService _alarmService;
   final MedicalRemoteDataSource _remoteDataSource;
+  final Future<String?> Function()? currentPatientIdProvider;
 
   ReminderRepositoryImpl({
     LocalReminderDataSource? localDataSource,
-    AndroidAlarmService? alarmService,
+    ReminderNotificationService? alarmService,
     MedicalRemoteDataSource? remoteDataSource,
-  })  : _localDataSource = localDataSource ?? LocalReminderDataSource(),
-        _alarmService = alarmService ?? const AndroidAlarmService(),
-        _remoteDataSource = remoteDataSource ?? MedicalRemoteDataSource();
+    this.currentPatientIdProvider,
+  }) : _localDataSource = localDataSource ?? LocalReminderDataSource(),
+       _alarmService = alarmService ?? const ReminderNotificationService(),
+       _remoteDataSource = remoteDataSource ?? MedicalRemoteDataSource();
 
   @override
   Future<List<ReminderEntity>> getReminders() async {
-    return await _localDataSource.getAllReminders();
+    final reminders = await _localDataSource.getAllReminders();
+    final provider = currentPatientIdProvider;
+    if (provider == null) return reminders;
+    final patientId = await provider();
+    if (patientId == null) return const [];
+    return reminders.where((item) => item.patientId == patientId).toList();
   }
 
   @override
   Future<void> saveReminder(ReminderEntity reminder) async {
-    await _localDataSource.upsertReminder(reminder);
-
-    // Schedule Android native alarm for each time slot
+    final patientId = await currentPatientIdProvider?.call();
+    if (currentPatientIdProvider != null && patientId != reminder.patientId) {
+      throw StateError('Pengingat tidak cocok dengan akun yang sedang masuk.');
+    }
     if (reminder.isActive) {
+      if (reminder.scheduledTimes.isEmpty) {
+        throw ArgumentError('Minimal satu waktu pengingat harus dipilih.');
+      }
+      final allowed = await _alarmService.requestNotificationPermission();
+      if (!allowed) {
+        throw StateError(
+          'Aktifkan izin notifikasi dan alarm HEALTY di pengaturan, lalu coba lagi.',
+        );
+      }
+      final scheduledIds = <String>[];
       for (final time in reminder.scheduledTimes) {
-        await _alarmService.scheduleExactAlarm(
-          reminderId: '${reminder.id}_$time',
+        final alarmId = '${reminder.id}_$time';
+        final scheduled = await _alarmService.scheduleExactAlarm(
+          reminderId: alarmId,
           title: reminder.type == ReminderType.medication
               ? 'Waktunya Minum Obat: ${reminder.title}'
               : 'Jadwal Rawat Luka: ${reminder.title}',
           time: time,
-          message: reminder.dosageInstructions ?? 'Buka HEALTY untuk detail instruksi.',
+          message:
+              reminder.dosageInstructions ??
+              'Buka HEALTY untuk detail instruksi.',
+          startDate: reminder.startDate,
+          endDate: reminder.endDate,
         );
+        if (!scheduled) {
+          for (final id in scheduledIds) {
+            await _alarmService.cancelAlarm(id);
+          }
+          throw StateError(
+            'Alarm $time gagal dijadwalkan. Periksa izin notifikasi/alarm dan rentang tanggal.',
+          );
+        }
+        scheduledIds.add(alarmId);
       }
     } else {
       for (final time in reminder.scheduledTimes) {
-        await _alarmService.cancelAlarm('${reminder.id}_$time');
+        final cancelled = await _alarmService.cancelAlarm(
+          '${reminder.id}_$time',
+        );
+        if (!cancelled) {
+          throw StateError(
+            'Alarm $time gagal dibatalkan. Pengingat tetap aktif.',
+          );
+        }
+      }
+    }
+    await _localDataSource.upsertReminder(reminder);
+  }
+
+  @override
+  Future<void> updateReminder(ReminderEntity reminder) async {
+    final existing = await _localDataSource.getReminderById(reminder.id);
+    if (existing == null) throw StateError('Pengingat tidak ditemukan.');
+    final patientId = await currentPatientIdProvider?.call();
+    if (currentPatientIdProvider != null &&
+        (existing.patientId != patientId || reminder.patientId != patientId)) {
+      throw StateError('Pengingat tidak cocok dengan akun yang sedang masuk.');
+    }
+    if (existing.patientId != reminder.patientId ||
+        existing.type != reminder.type) {
+      throw StateError('Identitas pengingat tidak dapat diubah.');
+    }
+
+    try {
+      await saveReminder(reminder);
+    } catch (_) {
+      // Scheduling a shared reminder/time replaces its pending Android alarm.
+      // Reapply the old schedule if any new alarm fails partway through.
+      try {
+        await saveReminder(existing);
+      } catch (_) {
+        // Preserve the original scheduling error for the caller.
+      }
+      rethrow;
+    }
+    for (final time in existing.scheduledTimes.toSet().difference(
+      reminder.scheduledTimes.toSet(),
+    )) {
+      final cancelled = await _alarmService.cancelAlarm('${existing.id}_$time');
+      if (!cancelled) {
+        // Restore the prior reminder and its alarms before reporting failure.
+        await saveReminder(existing);
+        for (final newTime in reminder.scheduledTimes.toSet().difference(
+          existing.scheduledTimes.toSet(),
+        )) {
+          await _alarmService.cancelAlarm('${reminder.id}_$newTime');
+        }
+        throw StateError('Jadwal lama belum dapat diperbarui. Coba lagi.');
       }
     }
   }
@@ -50,6 +133,10 @@ class ReminderRepositoryImpl implements IReminderRepository {
   Future<void> toggleReminderActive(String id, bool isActive) async {
     final existing = await _localDataSource.getReminderById(id);
     if (existing == null) return;
+    final patientId = await currentPatientIdProvider?.call();
+    if (currentPatientIdProvider != null && existing.patientId != patientId) {
+      return;
+    }
 
     final updated = existing.copyWith(
       isActive: isActive,
@@ -62,9 +149,20 @@ class ReminderRepositoryImpl implements IReminderRepository {
   @override
   Future<void> deleteReminder(String id) async {
     final existing = await _localDataSource.getReminderById(id);
+    final patientId = await currentPatientIdProvider?.call();
+    if (currentPatientIdProvider != null && existing?.patientId != patientId) {
+      return;
+    }
     if (existing != null) {
       for (final time in existing.scheduledTimes) {
-        await _alarmService.cancelAlarm('${existing.id}_$time');
+        final cancelled = await _alarmService.cancelAlarm(
+          '${existing.id}_$time',
+        );
+        if (!cancelled) {
+          throw StateError(
+            'Alarm $time gagal dibatalkan. Pengingat belum dihapus.',
+          );
+        }
       }
     }
     await _localDataSource.deleteReminder(id);
@@ -72,25 +170,46 @@ class ReminderRepositoryImpl implements IReminderRepository {
 
   @override
   Future<void> recordAdherence(AdherenceLogEntity log) async {
+    final ownedIds = await _ownedReminderIds();
+    if (ownedIds != null && !ownedIds.contains(log.reminderId)) {
+      throw StateError(
+        'Pengingat tidak ditemukan untuk akun yang sedang masuk.',
+      );
+    }
     await _localDataSource.addAdherenceLog(log);
   }
 
   @override
-  Future<List<AdherenceLogEntity>> getAdherenceLogs({String? reminderId}) async {
-    return await _localDataSource.getAdherenceLogs(reminderId: reminderId);
+  Future<List<AdherenceLogEntity>> getAdherenceLogs({
+    String? reminderId,
+  }) async {
+    final logs = await _localDataSource.getAdherenceLogs(
+      reminderId: reminderId,
+    );
+    final ownedIds = await _ownedReminderIds();
+    if (ownedIds == null) return logs;
+    return logs.where((log) => ownedIds.contains(log.reminderId)).toList();
   }
 
   @override
   Future<int> syncWithCloud() async {
-    final unsyncedReminders = await _localDataSource.getUnsyncedReminders();
-    final unsyncedLogs = await _localDataSource.getUnsyncedLogs();
+    final ownedIds = await _ownedReminderIds();
+    if (ownedIds != null && ownedIds.isEmpty) return 0;
+    final unsyncedReminders = (await _localDataSource.getUnsyncedReminders())
+        .where((item) => ownedIds == null || ownedIds.contains(item.id))
+        .toList();
+    final unsyncedLogs = (await _localDataSource.getUnsyncedLogs())
+        .where((item) => ownedIds == null || ownedIds.contains(item.reminderId))
+        .toList();
 
     if (unsyncedReminders.isEmpty && unsyncedLogs.isEmpty) {
       return 0;
     }
 
     try {
-      final payloadReminders = unsyncedReminders.map((r) => r.toJson()).toList();
+      final payloadReminders = unsyncedReminders
+          .map((r) => r.toJson())
+          .toList();
       final payloadLogs = unsyncedLogs.map((l) => l.toJson()).toList();
 
       final res = await _remoteDataSource.syncReminders(
@@ -98,7 +217,10 @@ class ReminderRepositoryImpl implements IReminderRepository {
         adherenceLogs: payloadLogs,
       );
 
-      if (res['status'] == 'success') {
+      if (res['status'] != 'success') {
+        throw StateError('Sinkronisasi pengingat tidak dikonfirmasi server.');
+      }
+      {
         await _localDataSource.markRemindersSynced(
           unsyncedReminders.map((r) => r.id).toList(),
         );
@@ -111,7 +233,8 @@ class ReminderRepositoryImpl implements IReminderRepository {
         if (serverActives is List) {
           for (final item in serverActives) {
             if (item is Map<String, dynamic>) {
-              final parsed = ReminderEntity.fromJson(item).copyWith(synced: true);
+              final parsed = ReminderEntity.fromJson(item)
+                  .copyWith(synced: true);
               await _localDataSource.upsertReminder(parsed);
             }
           }
@@ -121,7 +244,21 @@ class ReminderRepositoryImpl implements IReminderRepository {
       return unsyncedReminders.length + unsyncedLogs.length;
     } catch (_) {
       // Offline-first graceful fallback: tetap tersimpan di lokal
-      return 0;
+      rethrow;
     }
+  }
+
+  /// `null` disables account scoping for injected local/test adapters. An
+  /// empty set means the app has no authenticated patient.
+  Future<Set<String>?> _ownedReminderIds() async {
+    final provider = currentPatientIdProvider;
+    if (provider == null) return null;
+    final patientId = await provider();
+    if (patientId == null) return <String>{};
+    final reminders = await _localDataSource.getAllReminders();
+    return reminders
+        .where((item) => item.patientId == patientId)
+        .map((item) => item.id)
+        .toSet();
   }
 }

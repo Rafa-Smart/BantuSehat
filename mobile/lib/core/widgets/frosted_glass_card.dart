@@ -1,127 +1,110 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import '../theme/app_decorations.dart';
 
-class FrostedGlassCard extends StatefulWidget {
+import 'package:flutter/material.dart';
+
+import '../theme/app_colors.dart';
+
+class FrostedGlassCard extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
   final double radius;
   final bool enableDoubleBezel;
+  final bool enableBackdropBlur;
+  final bool useRepaintBoundary;
   final Color? fillColor;
   final Color? backgroundColor;
   final Color? borderColor;
+  final double? borderWidth;
   final BorderRadiusGeometry? borderRadius;
 
   const FrostedGlassCard({
     super.key,
     required this.child,
     this.onTap,
-    this.padding = const EdgeInsets.all(18.0),
-    this.radius = 28.0,
-    this.enableDoubleBezel = true,
+    this.padding = const EdgeInsets.all(20),
+    this.radius = 24,
+    this.enableDoubleBezel = false,
+    this.enableBackdropBlur = false,
+    this.useRepaintBoundary = true,
     this.fillColor,
     this.backgroundColor,
     this.borderColor,
+    this.borderWidth,
     this.borderRadius,
   });
 
   @override
-  State<FrostedGlassCard> createState() => _FrostedGlassCardState();
-}
-
-class _FrostedGlassCardState extends State<FrostedGlassCard>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 140),
-    );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.98).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _handleTapDown(TapDownDetails _) {
-    if (widget.onTap != null) {
-      HapticFeedback.lightImpact();
-      _controller.forward();
-    }
-  }
-
-  void _handleTapUp(TapUpDetails _) {
-    if (widget.onTap != null) {
-      _controller.reverse();
-      widget.onTap!();
-    }
-  }
-
-  void _handleTapCancel() {
-    if (widget.onTap != null) {
-      _controller.reverse();
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final effectiveRadius = widget.borderRadius is BorderRadius
-        ? (widget.borderRadius as BorderRadius).topLeft.x
-        : widget.radius;
-    final effectiveFill = widget.backgroundColor ?? widget.fillColor;
-
-    final innerCore = ClipRRect(
-      borderRadius: widget.borderRadius ?? BorderRadius.circular(effectiveRadius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 22.0, sigmaY: 22.0),
-        child: Container(
-          decoration: widget.borderColor != null
-              ? BoxDecoration(
-                  color: effectiveFill ?? Colors.white.withValues(alpha: 0.05),
-                  borderRadius: widget.borderRadius ?? BorderRadius.circular(effectiveRadius),
-                  border: Border.all(color: widget.borderColor!),
-                )
-              : AppDecorations.glassInner(
-                  radius: effectiveRadius,
-                  fillColor: effectiveFill,
-                ),
-          padding: widget.padding,
-          child: widget.child,
-        ),
-      ),
+    final corners = (borderRadius ?? BorderRadius.circular(radius)).resolve(
+      Directionality.of(context),
     );
-
-    Widget content = (widget.enableDoubleBezel && widget.borderColor == null)
-        ? Container(
-            decoration: AppDecorations.doubleBezelOuter(radius: effectiveRadius + 4.0),
-            padding: const EdgeInsets.all(3.5),
-            child: innerCore,
-          )
-        : innerCore;
-
-    if (widget.onTap == null) {
-      return content;
-    }
-
-    return GestureDetector(
-      onTapDown: _handleTapDown,
-      onTapUp: _handleTapUp,
-      onTapCancel: _handleTapCancel,
-      child: ScaleTransition(
-        scale: _scaleAnimation,
-        child: content,
+    final highContrast = MediaQuery.highContrastOf(context);
+    final requestedFill =
+        backgroundColor ?? fillColor ?? Colors.white.withValues(alpha: 0.82);
+    final fill = highContrast
+        ? Color.alphaBlend(requestedFill, Colors.white)
+        : requestedFill;
+    final edge =
+        borderColor ??
+        (highContrast ? AppColors.textMain : const Color(0xFFDCEAE9));
+    final edgeWidth = borderWidth ?? (highContrast ? 1.5 : 1);
+    final bezelInset = enableDoubleBezel ? 3.0 : 0.0;
+    Radius insetRadius(Radius radius) => Radius.elliptical(
+      (radius.x - bezelInset).clamp(0.0, double.infinity).toDouble(),
+      (radius.y - bezelInset).clamp(0.0, double.infinity).toDouble(),
+    );
+    final innerCorners = BorderRadius.only(
+      topLeft: insetRadius(corners.topLeft),
+      topRight: insetRadius(corners.topRight),
+      bottomLeft: insetRadius(corners.bottomLeft),
+      bottomRight: insetRadius(corners.bottomRight),
+    );
+    final content = Container(
+      margin: EdgeInsets.all(bezelInset),
+      decoration: BoxDecoration(
+        borderRadius: innerCorners,
+        border: enableDoubleBezel
+            ? Border.all(color: Colors.white.withValues(alpha: 0.6))
+            : null,
       ),
+      padding: padding,
+      child: child,
+    );
+    final card = Material(
+      color: fill,
+      shape: RoundedRectangleBorder(
+        borderRadius: corners,
+        side: BorderSide(color: edge, width: edgeWidth),
+      ),
+      child: onTap == null
+          ? content
+          : InkWell(onTap: onTap, borderRadius: corners, child: content),
+    );
+    final surface = enableBackdropBlur && !highContrast
+        ? BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+            child: card,
+          )
+        : card;
+    final clippedSurface = ClipRRect(borderRadius: corners, child: surface);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: corners,
+        boxShadow: highContrast
+            ? const []
+            : const [
+                BoxShadow(
+                  color: Color(0x0B214F59),
+                  blurRadius: 18,
+                  offset: Offset(0, 7),
+                ),
+              ],
+      ),
+      child: useRepaintBoundary
+          ? RepaintBoundary(child: clippedSurface)
+          : clippedSurface,
     );
   }
 }

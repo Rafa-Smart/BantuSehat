@@ -1,8 +1,9 @@
 import html
 from typing import Optional
 from app.domain.entities.soap_record import SoapMedicalRecord
+from app.domain.repositories.base_medical_document_renderer import BaseMedicalDocumentRenderer
 
-class MedicalDocumentRenderer:
+class MedicalDocumentRenderer(BaseMedicalDocumentRenderer):
     """
     Template Renderer Dokumen Medis Resmi (HTML Print-Ready & PDF Export)
     Mematuhi format RME Permenkes RI No. 24/2022 dan KMK 1186/2022.
@@ -12,14 +13,21 @@ class MedicalDocumentRenderer:
     def render_html_document(cls, record: SoapMedicalRecord) -> str:
         """
         Menghasilkan dokumen HTML responsif dan print-ready (CSS @media print)
-        lengkap dengan Kop Surat, tabel S-O-A-P, QR code verifikasi, dan digital signature hash.
+        dengan tabel S-O-A-P dan fingerprint SHA-256; bukan RME resmi atau tanda tangan digital.
         """
-        allergies_str = ", ".join(record.subjective.allergies) if record.subjective.allergies else "Tidak ada riwayat alergi yang dilaporkan"
-        chronic_str = ", ".join(record.subjective.chronic_conditions) if record.subjective.chronic_conditions else "Tidak ada riwayat komorbid"
+        allergies_str = ", ".join(record.subjective.allergies) if record.subjective.allergies else "Belum tercatat"
+        chronic_str = ", ".join(record.subjective.chronic_conditions) if record.subjective.chronic_conditions else "Belum tercatat"
 
         # Badge Urgensi
-        urgency_color = "#10b981" if record.assessment.triage_urgency == "green" else "#f59e0b" if record.assessment.triage_urgency == "yellow" else "#ef4444"
-        urgency_label = "HIJAU (Non-Kritis)" if record.assessment.triage_urgency == "green" else "KUNING (Prioritas Faskes)" if record.assessment.triage_urgency == "yellow" else "MERAH (KEDARURATAN MEDIS / IGD 119)"
+        urgency_colors = {"green": "#10b981", "yellow": "#f59e0b", "red": "#ef4444"}
+        urgency_labels = {
+            "green": "HIJAU (Non-Kritis)",
+            "yellow": "KUNING (Prioritas Faskes)",
+            "red": "MERAH (KEDARURATAN MEDIS / IGD 119)",
+        }
+        urgency = record.assessment.triage_urgency
+        urgency_color = urgency_colors.get(urgency, "#64748b")
+        urgency_label = urgency_labels.get(urgency, "BELUM DINILAI")
 
         # Lab Findings Table Rows
         lab_rows = ""
@@ -46,19 +54,57 @@ class MedicalDocumentRenderer:
             <div style="background: #f8fafc; border-left: 4px solid #3b82f6; padding: 10px 14px; margin-bottom: 8px; border-radius: 4px;">
                 <strong>🔍 Skrining Kulit (DermaScan):</strong> {html.escape(str(sf.get('predicted_class', '')))} 
                 <span style="background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-size: 11px;">Risiko: {html.escape(str(sf.get('risk_level', '')).upper())}</span>
-                <div style="font-size: 12px; color: #475569; margin-top: 4px;">Evaluasi ABCDE: {html.escape(str(sf.get('abcde_score', 'Simetris & Border Teratur')))}</div>
+                <div style="font-size: 12px; color: #475569; margin-top: 4px;">Evaluasi ABCDE: {html.escape(str(sf.get('abcde_score') or 'Belum tercatat'))}</div>
             </div>
             """
 
         wound_section = ""
         if record.objective.wound_findings:
             wf = record.objective.wound_findings
-            inf_alert = "<span style='color: #ef4444; font-weight: bold;'>⚠️ Tanda Infeksi Purulen Positif</span>" if wf.get("infection_signs") else "<span style='color: #10b981;'>Infeksi Negatif</span>"
+            infection_signs = wf.get("infection_signs")
+            inf_alert = (
+                "<span style='color: #ef4444; font-weight: bold;'>Model melihat kemungkinan tanda infeksi; perlu penilaian tenaga kesehatan</span>"
+                if infection_signs is True else
+                "<span style='color: #64748b;'>Model tidak melihat tanda pada foto; infeksi tidak dapat disingkirkan lewat foto</span>"
+                if infection_signs is False else
+                "<span style='color: #64748b;'>Status infeksi belum tercatat</span>"
+            )
+            raw_phase = wf.get("healing_phase")
+            raw_days = wf.get("estimated_days")
+            healing_phase = (
+                "Belum dapat dinilai dari foto"
+                if raw_phase is None or str(raw_phase).strip().casefold() in {"", "belum dinilai", "belum tercatat"}
+                else raw_phase
+            )
+            estimated_days = (
+                "Belum diketahui"
+                if raw_days is None or str(raw_days).strip().casefold() in {
+                    "", "belum diperkirakan", "belum diketahui", "belum tercatat"
+                }
+                else raw_days
+            )
+            tetanus_risk = wf.get("tetanus_risk")
+            tetanus_text = (
+                "Perlu penilaian tenaga kesehatan berdasarkan riwayat imunisasi dan kondisi luka"
+                if tetanus_risk is True else
+                "Tidak ditandai pada skrining foto; risiko tetanus tidak dapat disingkirkan dari foto"
+                if tetanus_risk is False else
+                "Belum tercatat"
+            )
+            emergency_level = wf.get("emergency_level")
+            emergency_text = (
+                {"green": "Temuan foto tidak menunjukkan tanda prioritas lebih tinggi",
+                 "yellow": "Perlu penilaian tenaga kesehatan",
+                 "red": "Cari pertolongan darurat segera"}.get(emergency_level, "Belum dinilai")
+            )
+            wound_summary = wf.get("clinical_summary")
             wound_section = f"""
             <div style="background: #f8fafc; border-left: 4px solid #f97316; padding: 10px 14px; margin-bottom: 8px; border-radius: 4px;">
                 <strong>🩹 Analisis Luka (WoundScan):</strong> {html.escape(str(wf.get('wound_type', '')))} 
-                (Fase: {html.escape(str(wf.get('healing_phase', ''))).capitalize()}, Est. Sembuh: {wf.get('estimated_days', '3-7')} hari)
+                (Fase: {html.escape(str(healing_phase))}, Waktu pemulihan: {html.escape(str(estimated_days))})
                 <div style="font-size: 12px; margin-top: 4px;">Status Klinis: {inf_alert}</div>
+                <div style="font-size: 12px; margin-top: 4px;">Prioritas skrining: {html.escape(emergency_text)}. Status tetanus: {html.escape(tetanus_text)}.</div>
+                {f'<div style="font-size: 12px; margin-top: 4px;">Ringkasan model: {html.escape(wound_summary.strip())}</div>' if isinstance(wound_summary, str) and wound_summary.strip() else ''}
             </div>
             """
 
@@ -78,21 +124,31 @@ class MedicalDocumentRenderer:
                 </li>
                 """
         else:
-            med_items = "<li style='color: #64748b; font-style: italic;'>Terapi suportif tanpa farmakoterapi oral.</li>"
+            med_items = "<li style='color: #64748b; font-style: italic;'>Belum ada rekomendasi obat yang tercatat.</li>"
 
         # First Aid
-        first_aid_items = "".join([f"<li>{html.escape(step)}</li>" for step in record.plan.first_aid_and_care]) or "<li>Tirah baring dan pantau hidrasi berkala.</li>"
+        first_aid_items = "".join([f"<li>{html.escape(step)}</li>" for step in record.plan.first_aid_and_care]) or "<li>Belum ada instruksi perawatan yang tercatat.</li>"
 
         # Referral Facility Card
         faskes_card = ""
         if record.plan.referral_facility:
             rf = record.plan.referral_facility
+            referral_phone = rf.get("phone") or "Belum tersedia"
+            referral_source = rf.get("source") or "Sumber belum tercatat"
+            emergency_label = (
+                "IGD terverifikasi Kemenkes"
+                if rf.get("is_emergency_room") is True
+                else "Status IGD belum terverifikasi"
+            )
             faskes_card = f"""
             <div style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px 16px; border-radius: 6px; margin-top: 10px;">
                 <div style="font-weight: bold; color: #1e3a8a; font-size: 15px;">🏥 {html.escape(str(rf.get('facility_name', '')))}</div>
                 <div style="font-size: 13px; color: #334155; margin-top: 2px;">{html.escape(str(rf.get('address', '')))}</div>
                 <div style="font-size: 12px; color: #1e40af; margin-top: 4px;">
-                    📞 Telepon: {html.escape(str(rf.get('phone', '119')))} | 📍 Jarak: {rf.get('distance_km', '0.0')} km
+                    📞 Telepon faskes: {html.escape(str(referral_phone))} | 📍 Jarak: {rf.get('distance_km', '0.0')} km
+                </div>
+                <div style="font-size: 12px; color: #475569; margin-top: 4px;">
+                    {html.escape(emergency_label)} · Sumber: {html.escape(str(referral_source))}
                 </div>
                 <div style="margin-top: 8px;">
                     <a href="{html.escape(str(rf.get('google_maps_url', '#')))}" style="background: #2563eb; color: #ffffff; text-decoration: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; display: inline-block;">Buka Rute Google Maps</a>
@@ -189,8 +245,8 @@ class MedicalDocumentRenderer:
         <!-- HEADER KOP SURAT MEDIS -->
         <div class="header">
             <div>
-                <div class="header-title">HEALTY / MEDICORE AI — KLINIK TERPADU</div>
-                <div class="header-subtitle">Rekam Medis Elektronik (RME) & Lembar Rujukan Standar Permenkes No. 24/2022</div>
+                <div class="header-title">HEALTY / MEDICORE AI — PRATINJAU</div>
+                <div class="header-subtitle">Ringkasan klinis otomatis — bukan RME resmi atau surat rujukan</div>
             </div>
             <div style="text-align: right;">
                 <div style="font-weight: bold; font-family: monospace; font-size: 14px; color: #0284c7;">{record.record_number}</div>
@@ -269,20 +325,15 @@ class MedicalDocumentRenderer:
             </div>
         </div>
 
-        <!-- FOOTER & QR CODE VERIFICATION -->
+        <!-- Local integrity fingerprint; no online verification endpoint is implemented. -->
         <div class="footer">
             <div style="max-width: 580px;">
-                <div><strong>Integritas Kriptografis SHA-256:</strong> <code style="background: #f1f5f9; padding: 2px 4px; border-radius: 3px;">{record.integrity_hash_sha256[:32]}...</code></div>
+                <div><strong>Fingerprint SHA-256 lokal (bukan tanda tangan digital):</strong> <code style="background: #f1f5f9; padding: 2px 4px; border-radius: 3px;">{record.integrity_hash_sha256}</code></div>
                 <div style="margin-top: 4px; font-size: 10px; color: #94a3b8;">
                     {html.escape(record.legal_disclaimer)}
                 </div>
             </div>
-            <div style="text-align: center;">
-                <div style="width: 72px; height: 72px; border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: bold; color: #0369a1; text-align: center; border-radius: 6px; background: #f8fafc; padding: 4px; box-sizing: border-box;">
-                    QR VALIDASI RESMI
-                </div>
-                <div style="font-size: 9px; color: #64748b; margin-top: 2px;">Scan Dokter</div>
-            </div>
+            <div style="text-align: center; max-width: 140px; font-size: 10px; color: #64748b;">Belum ada tanda tangan atau verifikasi daring</div>
         </div>
     </div>
 </body>

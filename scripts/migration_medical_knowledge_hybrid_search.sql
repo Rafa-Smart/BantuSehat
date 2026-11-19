@@ -75,7 +75,8 @@ as $$
         order by ts_rank_cd(mk.fts_doc, plainto_tsquery('simple', query_text)) desc
       ) as rank
     from public.medical_knowledge mk
-    where mk.fts_doc @@ plainto_tsquery('simple', query_text)
+    where mk.clinical_review_status = 'approved'
+      and mk.fts_doc @@ plainto_tsquery('simple', query_text)
       and (filter_topic is null or mk.topic_category = filter_topic)
     limit 25
   ),
@@ -84,7 +85,8 @@ as $$
       mk.id,
       row_number() over (order by mk.embedding <=> query_embedding asc) as rank
     from public.medical_knowledge mk
-    where mk.embedding is not null
+    where mk.clinical_review_status = 'approved'
+      and mk.embedding is not null
       and (filter_topic is null or mk.topic_category = filter_topic)
     limit 25
   ),

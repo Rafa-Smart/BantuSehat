@@ -17,6 +17,8 @@ class MainActivity : FlutterActivity() {
     private val channelName = "id.healty.mobile/auth_secure_storage"
     private val preferenceName = "healty_auth_secure_storage"
     private val keyAlias = "healty_auth_session_aes"
+    private var notificationPermissionResult: MethodChannel.Result? = null
+    private val notificationPermissionRequestCode = 7391
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -56,12 +58,45 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "id.healty.mobile/reminders")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "requestNotificationPermission" -> {
+                        if (android.os.Build.VERSION.SDK_INT < 33 ||
+                            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                        ) {
+                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                                val alarmManager = getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
+                                if (!alarmManager.canScheduleExactAlarms()) {
+                                    try {
+                                        startActivity(
+                                            android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                                                data = android.net.Uri.parse("package:$packageName")
+                                            },
+                                        )
+                                    } catch (_: Exception) { }
+                                    result.success(false)
+                                } else {
+                                    result.success(true)
+                                }
+                            } else {
+                                result.success(true)
+                            }
+                        } else if (notificationPermissionResult != null) {
+                            result.success(false)
+                        } else {
+                            notificationPermissionResult = result
+                            requestPermissions(
+                                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                                notificationPermissionRequestCode,
+                            )
+                        }
+                    }
                     "scheduleExactAlarm" -> {
                         val reminderId = call.argument<String>("reminderId") ?: ""
                         val title = call.argument<String>("title") ?: "Pengingat HEALTY"
                         val time = call.argument<String>("time") ?: ""
                         val message = call.argument<String>("message") ?: ""
-                        val scheduled = scheduleExactAlarmNative(reminderId, title, time, message)
+                        val startDate = call.argument<String>("startDate") ?: ""
+                        val endDate = call.argument<String>("endDate") ?: ""
+                        val scheduled = scheduleExactAlarmNative(reminderId, title, time, message, startDate, endDate)
                         result.success(scheduled)
                     }
                     "cancelAlarm" -> {
@@ -115,14 +150,38 @@ class MainActivity : FlutterActivity() {
                     }
                     "getIceProfile" -> {
                         val prefs = getSharedPreferences("healty_ice_prefs", android.content.Context.MODE_PRIVATE)
-                        val json = prefs.getString("ice_profile_json", null)
-                        result.success(json)
+                        try {
+                            val stored = prefs.getString("ice_profile_json", null)
+                            val json = when {
+                                stored == null -> null
+                                stored.trimStart().startsWith("{") -> {
+                                    // Migrate the earlier plaintext representation on read.
+                                    val encrypted = Base64.encodeToString(encrypt(stored), Base64.NO_WRAP)
+                                    if (!prefs.edit().putString("ice_profile_json", encrypted).commit()) {
+                                        throw IllegalStateException("Could not migrate ICE profile storage")
+                                    }
+                                    stored
+                                }
+                                else -> decrypt(stored)
+                            }
+                            result.success(json)
+                        } catch (_: Exception) {
+                            result.error("ice_profile_read_failed", "Data ICE tidak dapat dibuka dengan aman.", null)
+                        }
                     }
                     "saveIceProfile" -> {
                         val json = call.argument<String>("profileJson")
                         val prefs = getSharedPreferences("healty_ice_prefs", android.content.Context.MODE_PRIVATE)
-                        prefs.edit().putString("ice_profile_json", json).apply()
-                        result.success(true)
+                        if (json.isNullOrBlank()) {
+                            result.error("invalid_profile", "Profil ICE kosong.", null)
+                        } else {
+                            try {
+                                val encrypted = Base64.encodeToString(encrypt(json), Base64.NO_WRAP)
+                                result.success(prefs.edit().putString("ice_profile_json", encrypted).commit())
+                            } catch (_: Exception) {
+                                result.error("ice_profile_write_failed", "Profil ICE tidak dapat disimpan dengan aman.", null)
+                            }
+                        }
                     }
                     else -> result.notImplemented()
                 }
@@ -131,6 +190,20 @@ class MainActivity : FlutterActivity() {
 
     private var emergencyTriggered = false
     private var openRemindersTriggered = false
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == notificationPermissionRequestCode) {
+            notificationPermissionResult?.success(
+                grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED,
+            )
+            notificationPermissionResult = null
+        }
+    }
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
@@ -175,88 +248,35 @@ class MainActivity : FlutterActivity() {
         title: String,
         time: String,
         message: String,
+        startDate: String,
+        endDate: String,
     ): Boolean {
-        try {
-            val alarmManager = getSystemService(android.content.Context.ALARM_SERVICE) as? android.app.AlarmManager ?: return false
-            val parts = time.split(":")
-            if (parts.size != 2) return false
-            val hour = parts[0].toIntOrNull() ?: return false
-            val minute = parts[1].toIntOrNull() ?: return false
-
-            val calendar = java.util.Calendar.getInstance().apply {
-                set(java.util.Calendar.HOUR_OF_DAY, hour)
-                set(java.util.Calendar.MINUTE, minute)
-                set(java.util.Calendar.SECOND, 0)
-                set(java.util.Calendar.MILLISECOND, 0)
-                if (before(java.util.Calendar.getInstance())) {
-                    add(java.util.Calendar.DAY_OF_YEAR, 1)
-                }
-            }
-
-            val intent = android.content.Intent(this, MainActivity::class.java).apply {
-                flags = android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("reminder_id", reminderId)
-                putExtra("reminder_title", title)
-                putExtra("reminder_message", message)
-            }
-            val pendingIntent = android.app.PendingIntent.getActivity(
-                this,
-                reminderId.hashCode(),
-                intent,
-                android.app.PendingIntent.FLAG_UPDATE_CURRENT or (if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) android.app.PendingIntent.FLAG_IMMUTABLE else 0)
-            )
-
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                if (alarmManager.canScheduleExactAlarms()) {
-                    alarmManager.setExactAndAllowWhileIdle(
-                        android.app.AlarmManager.RTC_WAKEUP,
-                        calendar.timeInMillis,
-                        pendingIntent
-                    )
-                } else {
-                    alarmManager.set(
-                        android.app.AlarmManager.RTC_WAKEUP,
-                        calendar.timeInMillis,
-                        pendingIntent
-                    )
-                }
-            } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                alarmManager.setExactAndAllowWhileIdle(
-                    android.app.AlarmManager.RTC_WAKEUP,
-                    calendar.timeInMillis,
-                    pendingIntent
-                )
-            } else {
-                alarmManager.setExact(
-                    android.app.AlarmManager.RTC_WAKEUP,
-                    calendar.timeInMillis,
-                    pendingIntent
-                )
-            }
-            return true
-        } catch (_: Exception) {
-            return false
+        val record = org.json.JSONObject().apply {
+            put("id", reminderId)
+            put("title", title)
+            put("time", time)
+            put("message", message)
+            put("start_date", startDate)
+            put("end_date", endDate)
         }
+        return try {
+            val scheduled = ReminderAlarmReceiver.schedule(this, record)
+            if (!scheduled) {
+                false
+            } else if (!ReminderAlarmReceiver.save(this, record)) {
+                ReminderAlarmReceiver.cancel(this, reminderId)
+                false
+            } else {
+                true
+            }
+        } catch (_: Exception) { false }
     }
 
     private fun cancelExactAlarmNative(reminderId: String): Boolean {
-        try {
-            val alarmManager = getSystemService(android.content.Context.ALARM_SERVICE) as? android.app.AlarmManager ?: return false
-            val intent = android.content.Intent(this, MainActivity::class.java)
-            val pendingIntent = android.app.PendingIntent.getActivity(
-                this,
-                reminderId.hashCode(),
-                intent,
-                android.app.PendingIntent.FLAG_NO_CREATE or (if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) android.app.PendingIntent.FLAG_IMMUTABLE else 0)
-            )
-            if (pendingIntent != null) {
-                alarmManager.cancel(pendingIntent)
-                pendingIntent.cancel()
-            }
-            return true
-        } catch (_: Exception) {
-            return false
-        }
+        return try {
+            ReminderAlarmReceiver.cancel(this, reminderId)
+            ReminderAlarmReceiver.remove(this, reminderId)
+        } catch (_: Exception) { false }
     }
 
     private fun showNotificationNative(reminderId: String, title: String, message: String): Boolean {

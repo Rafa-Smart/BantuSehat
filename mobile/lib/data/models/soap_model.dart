@@ -34,12 +34,12 @@ class SoapRecordModel {
   factory SoapRecordModel.fromJson(Map<String, dynamic> json) {
     return SoapRecordModel(
       recordId: json['record_id'] ?? '',
-      recordNumber: json['record_number'] ?? 'RME-2026-0001',
-      patientName: json['patient_name'] ?? 'Pasien Anonim',
-      patientNikMasked: json['patient_nik_masked'] ?? '3171************',
+      recordNumber: json['record_number'] ?? '',
+      patientName: json['patient_name'] ?? 'Belum tercatat',
+      patientNikMasked: json['patient_nik_masked'] ?? 'Belum tersedia',
       patientAge: json['patient_age'],
       patientGender: json['patient_gender'],
-      createdAt: json['created_at'] ?? DateTime.now().toIso8601String(),
+      createdAt: json['created_at'] ?? '',
       subjective: Map<String, dynamic>.from(json['subjective'] ?? {}),
       objective: Map<String, dynamic>.from(json['objective'] ?? {}),
       assessment: Map<String, dynamic>.from(json['assessment'] ?? {}),

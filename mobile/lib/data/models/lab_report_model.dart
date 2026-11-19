@@ -16,13 +16,39 @@ class LabTestItemModel {
   });
 
   factory LabTestItemModel.fromJson(Map<String, dynamic> json) {
+    final value = json['extracted_value'];
+    final refMin = json['ref_min'];
+    final refMax = json['ref_max'];
+    final testName = json['test_name'];
+    final loincCode = json['loinc_code'];
+    final unit = json['unit'];
+    final status = json['status'];
+    if (testName is! String ||
+        testName.trim().isEmpty ||
+        loincCode is! String ||
+        loincCode.trim().isEmpty ||
+        value is! num ||
+        !value.toDouble().isFinite ||
+        refMin is! num ||
+        !refMin.toDouble().isFinite ||
+        refMax is! num ||
+        !refMax.toDouble().isFinite ||
+        refMin > refMax ||
+        unit is! String ||
+        unit.trim().isEmpty ||
+        status is! String ||
+        !{'low', 'normal', 'high', 'panic'}.contains(status)) {
+      throw const FormatException(
+        'Respons LabScan tidak lengkap atau tidak valid.',
+      );
+    }
     return LabTestItemModel(
-      testName: json['test_name'] ?? '',
-      loincCode: json['loinc_code'] ?? '-',
-      extractedValue: (json['extracted_value'] as num?)?.toDouble() ?? 0.0,
-      unit: json['unit'] ?? '',
-      status: json['status'] ?? 'normal',
-      refRange: '${json['ref_min'] ?? '-'} - ${json['ref_max'] ?? '-'} ${json['unit'] ?? ''}',
+      testName: testName,
+      loincCode: loincCode,
+      extractedValue: value.toDouble(),
+      unit: unit,
+      status: status,
+      refRange: '$refMin - $refMax $unit',
     );
   }
 }
@@ -39,10 +65,19 @@ class LabScanResultModel {
   });
 
   factory LabScanResultModel.fromJson(Map<String, dynamic> json) {
-    final rawItems = json['items'] as List<dynamic>? ?? [];
+    final rawItems = json['items'];
+    final summary = json['clinical_summary'];
+    if (rawItems is! List || summary is! String || summary.trim().isEmpty) {
+      throw const FormatException('Respons LabScan tidak lengkap.');
+    }
     return LabScanResultModel(
-      items: rawItems.map((e) => LabTestItemModel.fromJson(e)).toList(),
-      clinicalSummary: json['interpretation'] ?? 'Hasil normal dalam rentang rujukan.',
+      items: rawItems.map((e) {
+        if (e is! Map<String, dynamic>) {
+          throw const FormatException('Item LabScan tidak valid.');
+        }
+        return LabTestItemModel.fromJson(e);
+      }).toList(),
+      clinicalSummary: summary,
       citations: List<String>.from(json['citations'] ?? []),
     );
   }

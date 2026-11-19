@@ -2,6 +2,27 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>id.healty.mobile</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>HEALTY memakai kamera untuk mengambil foto pemeriksaan kulit dan luka.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>HEALTY memakai mikrofon untuk mengubah suara Anda menjadi pesan konsultasi.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>HEALTY memakai foto yang Anda pilih untuk analisis pemeriksaan kesehatan.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>HEALTY memakai pengenalan suara untuk membantu Anda menulis pesan konsultasi.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>HEALTY memakai lokasi Anda untuk menemukan faskes dan apotek terdekat.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

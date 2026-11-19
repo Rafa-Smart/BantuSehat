@@ -46,7 +46,7 @@ Sesuai arahan spesifik pengguna: **Sistem TIDAK langsung menghasilkan berkas PDF
 │  - Pemeriksaan Kulit DermaScan:                                                 │
 │    • Temuan: Lesi Nevi Pigmentasi, Risiko Rendah, ABCDE: Simetris, Border Rata  │
 │  - Pemeriksaan Luka WoundScan:                                                  │
-│    • Temuan: Luka Sayat 2 cm Tepi Rata, Fase Inflamasi, Infeksi (-), Tetanus (-) │
+│    • Temuan: Pola luka sayat; fase pemulihan belum dinilai; status infeksi/tetanus tidak ditetapkan dari foto │
 ├─────────────────────────────────────────────────────────────────────────────────┤
 │ [A] ASSESSMENT (Sintesis Klinis & Diagnosis Banding ICD-10)                     │
 │  - Diagnosis Kerja Utama: Appendicitis Akut Suspek (ICD-10: K35.80)             │

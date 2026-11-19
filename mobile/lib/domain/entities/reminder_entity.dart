@@ -31,6 +31,63 @@ class ReminderEntity {
     this.synced = false,
   });
 
+  static bool isValidScheduledTime(String value) {
+    final parts = value.split(':');
+    if (parts.length != 2) return false;
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    return hour != null &&
+        minute != null &&
+        hour >= 0 &&
+        hour <= 23 &&
+        minute >= 0 &&
+        minute <= 59;
+  }
+
+  /// Returns the next local-time occurrence within this reminder's date range.
+  DateTime? nextOccurrence(DateTime now) {
+    if (!isActive || scheduledTimes.isEmpty) return null;
+
+    DateTime dateOnly(DateTime value) =>
+        DateTime(value.year, value.month, value.day);
+
+    final today = dateOnly(now);
+    final firstDate = dateOnly(startDate);
+    final lastDate = endDate == null ? null : dateOnly(endDate!);
+    if (lastDate != null && lastDate.isBefore(today)) return null;
+
+    var occurrenceDate = today.isBefore(firstDate) ? firstDate : today;
+    DateTime? next;
+    for (final time in scheduledTimes) {
+      if (!isValidScheduledTime(time)) continue;
+      final parts = time.split(':');
+      final hour = int.tryParse(parts[0]);
+      final minute = int.tryParse(parts[1]);
+      if (hour == null || minute == null) continue;
+
+      var candidate = DateTime(
+        occurrenceDate.year,
+        occurrenceDate.month,
+        occurrenceDate.day,
+        hour,
+        minute,
+      );
+      if (!candidate.isAfter(now)) {
+        final nextDay = occurrenceDate.add(const Duration(days: 1));
+        candidate = DateTime(
+          nextDay.year,
+          nextDay.month,
+          nextDay.day,
+          hour,
+          minute,
+        );
+      }
+      if (lastDate != null && dateOnly(candidate).isAfter(lastDate)) continue;
+      if (next == null || candidate.isBefore(next)) next = candidate;
+    }
+    return next;
+  }
+
   ReminderEntity copyWith({
     String? id,
     String? patientId,
@@ -40,6 +97,7 @@ class ReminderEntity {
     List<String>? scheduledTimes,
     DateTime? startDate,
     DateTime? endDate,
+    bool clearEndDate = false,
     bool? isActive,
     ReminderSource? source,
     DateTime? updatedAt,
@@ -53,7 +111,7 @@ class ReminderEntity {
       dosageInstructions: dosageInstructions ?? this.dosageInstructions,
       scheduledTimes: scheduledTimes ?? this.scheduledTimes,
       startDate: startDate ?? this.startDate,
-      endDate: endDate ?? this.endDate,
+      endDate: clearEndDate ? null : endDate ?? this.endDate,
       isActive: isActive ?? this.isActive,
       source: source ?? this.source,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -65,7 +123,9 @@ class ReminderEntity {
     'id': id,
     'patient_id': patientId,
     'title': title,
-    'reminder_type': type == ReminderType.medication ? 'medication' : 'wound_care',
+    'reminder_type': type == ReminderType.medication
+        ? 'medication'
+        : 'wound_care',
     'dosage_instructions': dosageInstructions,
     'scheduled_times': scheduledTimes,
     'start_date': startDate.toIso8601String().substring(0, 10),
@@ -74,8 +134,8 @@ class ReminderEntity {
     'source': source == ReminderSource.triageChat
         ? 'triage_chat'
         : source == ReminderSource.woundScan
-            ? 'wound_scan'
-            : 'manual',
+        ? 'wound_scan'
+        : 'manual',
     'updated_at': updatedAt.toIso8601String(),
     'synced': synced,
   };
@@ -89,11 +149,13 @@ class ReminderEntity {
           ? ReminderType.woundCare
           : ReminderType.medication,
       dosageInstructions: json['dosage_instructions'] as String?,
-      scheduledTimes: (json['scheduled_times'] as List<dynamic>?)
+      scheduledTimes:
+          (json['scheduled_times'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      startDate: DateTime.tryParse(json['start_date'] as String? ?? '') ??
+      startDate:
+          DateTime.tryParse(json['start_date'] as String? ?? '') ??
           DateTime.now(),
       endDate: json['end_date'] != null
           ? DateTime.tryParse(json['end_date'] as String)
@@ -102,9 +164,10 @@ class ReminderEntity {
       source: (json['source'] as String?) == 'triage_chat'
           ? ReminderSource.triageChat
           : (json['source'] as String?) == 'wound_scan'
-              ? ReminderSource.woundScan
-              : ReminderSource.manual,
-      updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? '') ??
+          ? ReminderSource.woundScan
+          : ReminderSource.manual,
+      updatedAt:
+          DateTime.tryParse(json['updated_at'] as String? ?? '') ??
           DateTime.now(),
       synced: json['synced'] as bool? ?? false,
     );

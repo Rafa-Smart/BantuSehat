@@ -3,25 +3,27 @@ title: MediCore AI HEALTY Backend
 emoji: 🏥
 colorFrom: blue
 colorTo: green
-sdk: gradio
-sdk_version: 4.44.0
-app_file: app.py
+sdk: docker
+app_port: 7860
 pinned: false
 ---
 
-# MediCore AI - HEALTY Backend API (FastAPI + Gradio)
+# MediCore AI - HEALTY Backend API (FastAPI + Docker Space)
 
-Backend API Terpadu Layanan Kesehatan Berstandar Nasional Kemenkes RI, BPOM, dan Permenkes No. 24/2022.
+Backend API Terpadu Layanan Kesehatan Berstandar Nasional Kemenkes RI, BPOM, dan Permenkes No. 24/2022. API dijalankan sebagai FastAPI pada port 7860.
 
 ## Fitur Utama
 1. **Pre-LLM Emergency Triage Gate & Anamnesis RAG** (KMK 1186/2022)
-2. **LabScan LOINC Master & Nilai Kritis PIDK Kemenkes**
-3. **DermaScan HAM10000 7-Kelas & Grad-CAM Saliency XAI**
+2. **LabScan LOINC Master & Nilai Kritis PIDK Kemenkes**, termasuk OCR gambar dan PDF hasil scan secara offline (PDF OCR dibatasi 10 halaman)
+3. **DermaScan skrining lesi dengan perkiraan kotak fokus model** (bukan Grad-CAM; belum tervalidasi klinis independen)
 4. **WoundScan 8-Tipe Luka, Derajat Luka Bakar, & P3K DOs/DON'Ts**
 5. **Radar Faskes OpenStreetMap & Katalog Obat BPOM (FTS & Hybrid RRF)**
-6. **Sintesis Lembar SOAP RME Permenkes No. 24/2022 & Surat Rujukan (SHA-256 Stamp)**
+6. **Pratinjau ringkasan SOAP otomatis dengan fingerprint SHA-256 lokal** (bukan RME resmi, tanda tangan digital, atau verifikasi daring)
+
+Hasil visi adalah skrining berbantuan AI dan dapat keliru. Fitur memerlukan kredensial Gemini dan Supabase yang dikonfigurasi di Secrets Space; tanpa provider, analisis gambar mengembalikan layanan tidak tersedia. Data fasilitas OSM adalah data komunitas. Jalankan hanya sebagai prototipe sampai sumber data, akurasi klinis, dan konfigurasi produksi diverifikasi.
 
 ## Endpoint Dokumentasi
 - Swagger UI: `/docs`
 - ReDoc: `/redoc`
 - Healthcheck: `/health`
+- Readiness: `/ready` (HTTP 503 if Supabase/Gemini configuration is missing, Supabase cannot be reached, the required schema contract is incomplete, or OCR tools/language data are unavailable. Gemini is checked for key presence only, not by a provider request.)

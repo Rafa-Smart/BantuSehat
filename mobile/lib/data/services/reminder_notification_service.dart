@@ -1,18 +1,35 @@
 import 'package:flutter/services.dart';
 
-class AndroidAlarmService {
-  static const MethodChannel _channel = MethodChannel('id.healty.mobile/reminders');
+class ReminderNotificationService {
+  static const MethodChannel _channel = MethodChannel(
+    'id.healty.mobile/reminders',
+  );
 
   final MethodChannel channel;
 
-  const AndroidAlarmService({MethodChannel? customChannel})
-      : channel = customChannel ?? _channel;
+  const ReminderNotificationService({MethodChannel? customChannel})
+    : channel = customChannel ?? _channel;
+
+  Future<bool> requestNotificationPermission() async {
+    try {
+      return await channel.invokeMethod<bool>(
+            'requestNotificationPermission',
+          ) ??
+          false;
+    } on MissingPluginException {
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
 
   Future<bool> scheduleExactAlarm({
     required String reminderId,
     required String title,
     required String time, // format "HH:mm"
     required String message,
+    required DateTime startDate,
+    DateTime? endDate,
   }) async {
     try {
       final result = await channel.invokeMethod<bool>('scheduleExactAlarm', {
@@ -20,11 +37,12 @@ class AndroidAlarmService {
         'title': title,
         'time': time,
         'message': message,
+        'startDate': startDate.toIso8601String().substring(0, 10),
+        'endDate': endDate?.toIso8601String().substring(0, 10) ?? '',
       });
-      return result ?? true;
+      return result ?? false;
     } on MissingPluginException {
-      // Graceful fallback saat testing atau platform channel belum ter-wire
-      return true;
+      return false;
     } catch (_) {
       return false;
     }
@@ -35,9 +53,9 @@ class AndroidAlarmService {
       final result = await channel.invokeMethod<bool>('cancelAlarm', {
         'reminderId': reminderId,
       });
-      return result ?? true;
+      return result ?? false;
     } on MissingPluginException {
-      return true;
+      return false;
     } catch (_) {
       return false;
     }
@@ -55,9 +73,9 @@ class AndroidAlarmService {
         'message': message,
         'actions': ['taken', 'snooze'],
       });
-      return result ?? true;
+      return result ?? false;
     } on MissingPluginException {
-      return true;
+      return false;
     } catch (_) {
       return false;
     }
@@ -76,9 +94,9 @@ class AndroidAlarmService {
         'dosage': dosage,
         'type': type,
       });
-      return result ?? true;
+      return result ?? false;
     } on MissingPluginException {
-      return true;
+      return false;
     } catch (_) {
       return false;
     }
@@ -86,7 +104,9 @@ class AndroidAlarmService {
 
   Future<bool> checkOpenRemindersAction() async {
     try {
-      final result = await channel.invokeMethod<bool>('checkOpenRemindersAction');
+      final result = await channel.invokeMethod<bool>(
+        'checkOpenRemindersAction',
+      );
       return result ?? false;
     } on MissingPluginException {
       return false;
