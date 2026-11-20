@@ -117,6 +117,14 @@ class PatientConsentRepositoryImpl implements IPatientConsentRepository {
       final entity = _parseStatus(response);
       if (entity.accepted) {
         await _persistConsent(true, entity.acceptedAt);
+        return entity;
+      }
+      if (_localAccepted) {
+        try {
+          return await accept(entity.noticeVersion);
+        } catch (_) {
+          return entity;
+        }
       }
       return entity;
     } catch (_) {

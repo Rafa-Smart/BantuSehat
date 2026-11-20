@@ -3,12 +3,14 @@ title: MediCore AI HEALTY Backend
 emoji: 🏥
 colorFrom: blue
 colorTo: green
-sdk: docker
-app_port: 7860
+sdk: gradio
+sdk_version: 5.20.0
+app_file: run.py
+python_version: "3.12"
 pinned: false
 ---
 
-# MediCore AI - HEALTY Backend API (FastAPI + Docker Space)
+# MediCore AI - HEALTY Backend API (Gradio + FastAPI)
 
 Backend API Terpadu Layanan Kesehatan Berstandar Nasional Kemenkes RI, BPOM, dan Permenkes No. 24/2022. API dijalankan sebagai FastAPI pada port 7860.
 
@@ -26,4 +28,4 @@ Hasil visi adalah skrining berbantuan AI dan dapat keliru. Fitur memerlukan kred
 - Swagger UI: `/docs`
 - ReDoc: `/redoc`
 - Healthcheck: `/health`
-- Readiness: `/ready` (HTTP 503 if Supabase/Gemini configuration is missing, Supabase cannot be reached, the required schema contract is incomplete, or OCR tools/language data are unavailable. Gemini is checked for key presence only, not by a provider request.)
+- Readiness: `/ready`
