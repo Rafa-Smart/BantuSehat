@@ -1712,6 +1712,44 @@ button:focus-visible,[onclick]:focus-visible,input:focus-visible{outline:3px sol
 .secondary-screen .footer-disclaimer{border-radius:16px}
 @media(max-width:360px){.secondary-screen{padding-left:14px!important;padding-right:14px!important}.secondary-header h1{font-size:24px}.secondary-screen .scanner-seg-btn{font-size:10px}.secondary-screen .lab-table td{padding:8px 3px;font-size:9.5px}}
 
+
+/* Compact frosted-glass home polish — removes wasted vertical space */
+.home-compact{padding-top:5px!important}
+.home-topline{margin-bottom:12px;min-height:39px}
+.home-heading{font-size:22px;letter-spacing:-.65px;margin:0}
+.home-settings{width:34px;height:34px;font-size:16px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(14px)}
+.home-ai-feature{min-height:0;height:153px;padding:16px 18px;border-radius:23px;background:linear-gradient(122deg,rgba(10,59,83,.97),rgba(24,103,137,.92));border:1px solid rgba(195,237,255,.26);box-shadow:0 10px 24px rgba(10,66,91,.13),inset 0 1px 0 rgba(255,255,255,.2)}
+.home-ai-overline{font-size:8.5px;letter-spacing:.8px}
+.home-ai-title{font-size:25px;margin-top:10px}
+.home-ai-description{font-size:11px;margin-top:2px}
+.home-ai-cta{margin-top:10px;padding:7px 12px;font-size:10.5px}
+.home-ai-orbit{width:170px;height:170px;right:-73px;top:-39px;border-width:25px}
+.home-section-heading{margin:15px 1px 9px}
+.home-section-heading h2{font-size:16px}
+.home-exam-grid{gap:7px}
+.home-exam-tile{height:112px;border-radius:17px;padding:10px 9px;background:rgba(255,255,255,.79);border:1px solid rgba(255,255,255,.98);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 4px 13px rgba(13,60,81,.035)}
+.home-tile-icon{width:29px;height:29px;border-radius:10px;font-size:18px}
+.home-tile-title{font-size:11.5px}
+.home-tile-desc{font-size:8.5px;margin-top:2px}
+.home-tile-arrow{top:11px;right:9px;font-size:11px}
+.home-shortcut-heading{margin-top:14px}
+.home-shortcut-grid{gap:7px}
+.home-shortcut{min-height:62px;padding:9px 9px;gap:7px;border-radius:16px;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.98);backdrop-filter:blur(14px)}
+.home-shortcut-icon{flex-basis:29px;width:29px;height:29px;border-radius:10px;font-size:17px}
+.home-shortcut strong{font-size:10px}
+.home-shortcut small{font-size:8.5px;margin-top:2px}
+.home-reminder{margin-top:9px;padding:9px 11px;gap:9px;border-radius:16px;background:rgba(223,242,249,.75);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(12px)}
+.home-reminder-icon{flex-basis:29px;width:29px;height:29px;border-radius:10px;font-size:19px}
+.home-reminder-copy strong{font-size:10.5px}
+.home-reminder-copy small{font-size:8.5px;margin-top:2px}
+.home-emergency{margin-top:8px;padding:9px 11px;gap:9px;border-radius:16px;background:rgba(255,249,248,.8);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(12px)}
+.home-emergency-icon{width:29px;height:29px;border-radius:10px;font-size:16px}
+.home-emergency strong{font-size:10.5px}
+.home-emergency small{font-size:8.5px;margin-top:2px}
+.home-legal{font-size:8.5px;margin:9px 5px 0;line-height:1.4}
+.home-compact .home-exam-tile:hover,.home-compact .home-shortcut:hover{background:rgba(255,255,255,.96);border-color:#d4e9f3}
+@media(max-width:360px){.home-compact{padding-left:15px!important;padding-right:15px!important}.home-exam-grid,.home-shortcut-grid{gap:6px}.home-exam-tile{padding:9px 7px}.home-tile-title{font-size:10.5px}.home-tile-desc{font-size:8px}.home-shortcut{padding:8px 6px}.home-shortcut strong{font-size:9.2px}.home-shortcut small{font-size:8px}}
+
 </style>
 </head>
 <body>
@@ -1847,23 +1885,23 @@ button:focus-visible,[onclick]:focus-visible,input:focus-visible{outline:3px sol
                ================================================================ -->
           <div class="screen-page active home-compact" id="tab0">
   <div class="home-topline">
-    <div><span class="home-kicker">HEALTY / OVERVIEW</span><h1 class="home-heading">Kesehatan Anda<span class="home-heading-dot">.</span></h1></div>
+    <div><h1 class="home-heading">Kesehatan Anda<span class="home-heading-dot">.</span></h1></div>
     <button class="home-settings" onclick="openServerConfigModal()" aria-label="Pengaturan server" title="Pengaturan demo">⚙</button>
   </div>
   <button class="home-ai-feature" onclick="switchMainTab(1)">
     <span class="home-ai-overline"><span class="home-online-dot"></span> ASISTEN KESEHATAN AI <span class="home-demo-chip">DEMO</span></span>
     <span class="home-ai-title">Konsultasi AI <span class="home-ai-arrow">↗</span></span>
-    <span class="home-ai-description">Ceritakan keluhan dan dapatkan panduan awal.</span>
+    <span class="home-ai-description">Tanya kesehatan dengan AI.</span>
     <span class="home-ai-cta">Mulai percakapan <span>→</span></span>
     <span class="home-ai-orbit" aria-hidden="true"></span>
   </button>
-  <div class="home-section-heading"><h2>Pemeriksaan</h2><span>3 layanan</span></div>
+  <div class="home-section-heading"><h2>Pemeriksaan</h2></div>
   <div class="home-exam-grid">
     <button class="home-exam-tile" onclick="openScannerTab(0)"><span class="home-tile-icon">▤</span><span class="home-tile-title">Hasil Lab</span><span class="home-tile-desc">Analisis hasil tes</span><span class="home-tile-arrow">↗</span></button>
     <button class="home-exam-tile" onclick="openScannerTab(1)"><span class="home-tile-icon">◎</span><span class="home-tile-title">Kulit</span><span class="home-tile-desc">Pindai foto kulit</span><span class="home-tile-arrow">↗</span></button>
     <button class="home-exam-tile" onclick="openScannerTab(2)"><span class="home-tile-icon">✚</span><span class="home-tile-title">Luka</span><span class="home-tile-desc">Tinjau kondisi luka</span><span class="home-tile-arrow">↗</span></button>
   </div>
-  <div class="home-section-heading home-shortcut-heading"><h2>Akses cepat</h2><span>Layanan lainnya</span></div>
+  <div class="home-section-heading home-shortcut-heading"><h2>Akses cepat</h2></div>
   <div class="home-shortcut-grid">
     <button class="home-shortcut" onclick="switchMainTab(3)"><span class="home-shortcut-icon">⌖</span><span><strong>Radar Faskes</strong><small>RS, klinik & apotek</small></span><span class="home-shortcut-arrow">↗</span></button>
     <button class="home-shortcut" onclick="switchMainTab(4)"><span class="home-shortcut-icon">▦</span><span><strong>Rekam Medis</strong><small>Catatan kesehatan</small></span><span class="home-shortcut-arrow">↗</span></button>
