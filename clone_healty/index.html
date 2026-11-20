@@ -1618,6 +1618,56 @@ button:focus-visible,[onclick]:focus-visible,input:focus-visible{outline:3px sol
 @media(max-width:480px){body{display:block;min-height:100svh;background:#e7eff5}.desktop-toolbar{display:none}.phone-stage{padding:0;display:block}.phone-chassis{width:100%;height:100dvh;border-radius:0;padding:0;box-shadow:none;background:transparent}.phone-screen{border-radius:0;box-shadow:none}.phone-btn-action,.phone-btn-volume-up,.phone-btn-volume-down,.phone-btn-power{display:none}.status-bar{padding-top:12px}.dynamic-island{display:none}.screen-page{padding-left:22px;padding-right:22px}.floating-nav-dock{bottom:calc(14px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
+
+/* Home compact v2 — editorial layout; scoped to Beranda */
+.home-compact{padding-top:14px!important}
+.home-topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.home-kicker{font-size:9px;letter-spacing:1.8px;font-weight:800;color:#7795a3}
+.home-heading{font-family:Outfit,'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:600;letter-spacing:-.85px;color:#082838;line-height:1.25;margin-top:3px}
+.home-heading-dot{color:#72b7d0}
+.home-settings{border:1px solid #e5edf2;border-radius:50%;background:#fff;color:#476c7d;width:37px;height:37px;font-size:18px;cursor:pointer}
+.home-ai-feature{width:100%;min-height:184px;display:flex;flex-direction:column;align-items:flex-start;position:relative;overflow:hidden;text-align:left;background:linear-gradient(125deg,#0a3548 0%,#0b435a 65%,#195e76 100%);border:0;border-radius:27px;padding:21px;color:#fff;box-shadow:0 14px 28px rgba(8,53,73,.15);cursor:pointer}
+.home-ai-overline{position:relative;z-index:1;display:flex;align-items:center;gap:7px;font-size:9px;letter-spacing:1.1px;font-weight:700;color:#bfe2ee}
+.home-online-dot{width:7px;height:7px;border-radius:50%;background:#a8e2c9;box-shadow:0 0 0 3px rgba(168,226,201,.13)}
+.home-demo-chip{margin-left:5px;border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:3px 7px;font-size:8px;letter-spacing:.5px}
+.home-ai-title{position:relative;z-index:1;font-family:Outfit,'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:600;letter-spacing:-.8px;margin-top:15px}
+.home-ai-arrow{font-size:18px;color:#c6e8f3;margin-left:5px}
+.home-ai-description{position:relative;z-index:1;font-size:11.5px;color:#d2e6ed;max-width:240px;margin-top:3px;line-height:1.5}
+.home-ai-cta{position:relative;z-index:1;margin-top:17px;font-size:11px;font-weight:700;color:#07394c;background:#d6edf6;padding:9px 13px;border-radius:50px}
+.home-ai-cta span{margin-left:14px;font-size:15px}
+.home-ai-orbit{position:absolute;width:220px;height:220px;border:35px solid rgba(209,240,248,.08);border-radius:50%;right:-91px;top:-43px}
+.home-section-heading{display:flex;justify-content:space-between;align-items:baseline;margin:22px 1px 12px}
+.home-section-heading h2{font-family:Outfit,'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:600;letter-spacing:-.35px;color:#082838}
+.home-section-heading>span{font-size:10px;color:#8199a5}
+.home-exam-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.home-exam-tile{min-width:0;height:133px;position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border:1px solid #e7eff3;border-radius:20px;padding:12px 10px;cursor:pointer;box-shadow:0 4px 13px rgba(12,53,70,.035)}
+.home-tile-icon{width:33px;height:33px;border-radius:12px;display:grid;place-items:center;background:#eaf4f8;color:#19536c;font-size:20px;font-weight:600;margin-bottom:auto}
+.home-tile-title{font-size:12px;font-weight:800;color:#0b3042;white-space:nowrap}
+.home-tile-desc{font-size:9px;line-height:1.35;color:#7c94a1;margin-top:3px}
+.home-tile-arrow{position:absolute;top:14px;right:11px;font-size:13px;color:#648a9d}
+.home-shortcut-heading{margin-top:21px}
+.home-shortcut-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.home-shortcut{min-width:0;display:flex;align-items:center;gap:8px;text-align:left;padding:13px 10px;background:#fff;border:1px solid #e7eff3;border-radius:19px;min-height:74px;position:relative;cursor:pointer}
+.home-shortcut-icon{flex:0 0 31px;width:31px;height:31px;border-radius:11px;background:#e9f3f7;color:#14506a;display:grid;place-items:center;font-size:19px}
+.home-shortcut strong{display:block;font-size:10.5px;color:#0c3445;white-space:nowrap}
+.home-shortcut small{display:block;font-size:9px;color:#8198a4;margin-top:3px}
+.home-shortcut-arrow{position:absolute;right:9px;top:8px;font-size:11px;color:#7898a7}
+.home-reminder{display:flex;align-items:center;gap:11px;background:#e5f1f5;border:1px solid #d8e9f0;border-radius:19px;padding:13px;margin-top:12px}
+.home-reminder-icon{flex:0 0 34px;width:34px;height:34px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:23px;color:#225f78}
+.home-reminder-copy{flex:1;min-width:0}
+.home-reminder-copy strong{display:block;font-size:11px;color:#113d50}
+.home-reminder-copy em{font-style:normal;font-size:9px;color:#7997a5;font-weight:500}
+.home-reminder-copy small{display:block;font-size:9px;color:#6d8997;margin-top:3px}
+.home-reminder-time{font-size:11px;font-weight:800;color:#15526b}
+.home-emergency{display:flex;align-items:center;gap:11px;width:100%;position:relative;background:#fff8f7;border:1px solid #f1e3df;border-radius:19px;padding:13px;margin-top:11px;text-align:left;cursor:pointer}
+.home-emergency-icon{width:33px;height:33px;border-radius:12px;background:#fde8e6;color:#b74e47;display:grid;place-items:center;font-size:18px}
+.home-emergency strong{display:block;color:#914c47;font-size:11px}
+.home-emergency small{display:block;color:#a57c79;font-size:9px;margin-top:3px}
+.home-legal{font-size:9px;line-height:1.5;color:#8ba0aa;text-align:center;margin:13px 6px 0}
+.home-compact button:focus-visible{outline:3px solid #69b5d0;outline-offset:3px}
+.home-compact button:active{transform:scale(.985)}
+@media(max-width:360px){.home-compact{padding-left:14px!important;padding-right:14px!important}.home-exam-grid{gap:6px}.home-exam-tile{padding:10px 8px}.home-tile-title{font-size:11px}.home-shortcut{padding:10px 7px;gap:6px}.home-shortcut strong{font-size:9.5px}.home-shortcut-icon{flex-basis:27px;width:27px;height:27px}}
+
 </style>
 </head>
 <body>
@@ -1751,161 +1801,33 @@ button:focus-visible,[onclick]:focus-visible,input:focus-visible{outline:3px sol
           <!-- ================================================================
                SCREEN 0: BERANDA (Home Screen)
                ================================================================ -->
-          <div class="screen-page active" id="tab0">
-            <!-- Server Config Eyebrow Tag -->
-            <div class="eyebrow-pill" onclick="openServerConfigModal()">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              </svg>
-              <span>RUANG KESEHATAN ANDA</span>
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-              </svg>
-            </div>
-
-            <!-- Main Greeting Title -->
-            <h1 class="home-hero-title">Apa yang Anda<br>butuhkan hari ini?</h1>
-            <p class="home-subtitle">Mulai dari keluhan, hasil lab, atau layanan kesehatan di sekitar Anda.</p>
-
-            <!-- Chat Hero Card -->
-            <div class="chat-hero-card" onclick="switchMainTab(1)">
-              <div class="chat-hero-header">
-                <div class="chat-icon-bubble">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
-                  </svg>
-                </div>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2.5"><path d="M7 17 17 7M7 7h10v10"/></svg>
-              </div>
-              <h2 class="chat-hero-h2">Mulai dari yang Anda rasakan</h2>
-              <p class="chat-hero-desc">Ceritakan keluhan dan dapatkan panduan awal yang mudah dipahami.</p>
-              
-              <button class="btn-capsule-cta">
-                <span>Buka konsultasi</span>
-                <div class="trailing-circle">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                </div>
-              </button>
-            </div>
-
-            <!-- Emergency Alert Card -->
-            <div class="emergency-card-home" onclick="openEmergencyModal()">
-              <div class="emergency-icon-pill">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14h-2v-2h2zm0-4h-2V7h2z"/>
-                </svg>
-              </div>
-              <div style="flex:1;">
-                <div class="emergency-info-title">Bantuan darurat & profil ICE</div>
-                <div class="emergency-info-desc">Ambulans 119 dan kontak darurat keluarga</div>
-              </div>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#873d36" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </div>
-
-            <!-- Examination Horizontal Carousel -->
-            <div class="section-row-header">
-              <div>
-                <div class="section-title">Pemeriksaan</div>
-                <div class="section-sub">Pilih jenis yang sesuai</div>
-              </div>
-              <span style="font-size:11.5px; color:var(--text-muted); display:flex; align-items:center; gap:3px;">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8L22 12L18 16"/><path d="M2 12H22"/></svg>
-                Geser
-              </span>
-            </div>
-
-            <div class="exam-cards-track">
-              <!-- Lab Card -->
-              <div class="exam-service-card" onclick="openScannerTab(0)">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                  <div class="exam-icon-circle">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31M14 2v7.31M8.5 2h7M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
-                  </div>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg>
-                </div>
-                <div>
-                  <div class="exam-card-name">Hasil lab</div>
-                  <div class="exam-card-desc">Foto atau dokumen PDF</div>
-                </div>
-              </div>
-
-              <!-- Skin Card -->
-              <div class="exam-service-card" onclick="openScannerTab(1)">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                  <div class="exam-icon-circle">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-                  </div>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg>
-                </div>
-                <div>
-                  <div class="exam-card-name">Kulit</div>
-                  <div class="exam-card-desc">Tinjau foto lesi kulit</div>
-                </div>
-              </div>
-
-              <!-- Wound Card -->
-              <div class="exam-service-card" onclick="openScannerTab(2)">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                  <div class="exam-icon-circle">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5 4 4-11 11H4v-4l11-11zm2-2 2.5 2.5a1.5 1.5 0 0 1 0 2.1L18 9l-4.5-4.5 1.4-1.4a1.5 1.5 0 0 1 2.1 0z"/></svg>
-                  </div>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg>
-                </div>
-                <div>
-                  <div class="exam-card-name">Luka</div>
-                  <div class="exam-card-desc">Pantau kondisi & P3K</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Spatial Radar Quick Strip -->
-            <div class="strip-action-card" onclick="switchMainTab(3)">
-              <div class="strip-icon-box">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-              </div>
-              <div style="flex:1;">
-                <div style="font-size:14px; font-weight:700; color:var(--navy-800); margin-bottom:2px;">Cari layanan kesehatan</div>
-                <div style="font-size:11.5px; color:var(--text-muted);">Puskesmas, RS IGD 24 Jam & Apotek terdekat</div>
-              </div>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--navy-800)" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </div>
-
-            <!-- Reminder Card Widget -->
-            <div class="reminder-home-card">
-              <div class="reminder-badge-head">
-                <div style="font-size:14px; font-weight:700; color:var(--navy-800);">Jadwal Pengingat Aktif</div>
-                <div class="streak-pill">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-                  <span>6 Hari Beruntun</span>
-                </div>
-              </div>
-              <div class="reminder-item-row">
-                <div>
-                  <div style="font-size:13px; font-weight:700; color:var(--navy-800);">Paracetamol 500mg</div>
-                  <div style="font-size:11px; color:var(--text-muted);">1 Tablet setelah makan • Kepatuhan 92%</div>
-                </div>
-                <span class="med-time">13:00</span>
-              </div>
-            </div>
-
-            <!-- SOAP Records Strip -->
-            <div class="records-strip-card" onclick="switchMainTab(4)">
-              <div class="strip-icon-box" style="background:var(--sky-100)">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-              </div>
-              <div style="flex:1;">
-                <div style="font-size:14px; font-weight:700; color:var(--navy-800); margin-bottom:2px;">Catatan kesehatan (RME)</div>
-                <div style="font-size:11.5px; color:var(--text-muted);">Tinjau ringkasan dan dokumen SOAP resmi</div>
-              </div>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
-            </div>
-
-            <!-- Clinical Disclaimer Footer -->
-            <div class="footer-disclaimer">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-              <span>Informasi HEALTY tidak menggantikan pemeriksaan tenaga medis. Jika dalam keadaan darurat medis, segera hubungi 119.</span>
-            </div>
-          </div>
+          <div class="screen-page active home-compact" id="tab0">
+  <div class="home-topline">
+    <div><span class="home-kicker">HEALTY / OVERVIEW</span><h1 class="home-heading">Kesehatan Anda<span class="home-heading-dot">.</span></h1></div>
+    <button class="home-settings" onclick="openServerConfigModal()" aria-label="Pengaturan server" title="Pengaturan demo">⚙</button>
+  </div>
+  <button class="home-ai-feature" onclick="switchMainTab(1)">
+    <span class="home-ai-overline"><span class="home-online-dot"></span> ASISTEN KESEHATAN AI <span class="home-demo-chip">DEMO</span></span>
+    <span class="home-ai-title">Konsultasi AI <span class="home-ai-arrow">↗</span></span>
+    <span class="home-ai-description">Ceritakan keluhan dan dapatkan panduan awal.</span>
+    <span class="home-ai-cta">Mulai percakapan <span>→</span></span>
+    <span class="home-ai-orbit" aria-hidden="true"></span>
+  </button>
+  <div class="home-section-heading"><h2>Pemeriksaan</h2><span>3 layanan</span></div>
+  <div class="home-exam-grid">
+    <button class="home-exam-tile" onclick="openScannerTab(0)"><span class="home-tile-icon">▤</span><span class="home-tile-title">Hasil Lab</span><span class="home-tile-desc">Analisis hasil tes</span><span class="home-tile-arrow">↗</span></button>
+    <button class="home-exam-tile" onclick="openScannerTab(1)"><span class="home-tile-icon">◎</span><span class="home-tile-title">Kulit</span><span class="home-tile-desc">Pindai foto kulit</span><span class="home-tile-arrow">↗</span></button>
+    <button class="home-exam-tile" onclick="openScannerTab(2)"><span class="home-tile-icon">✚</span><span class="home-tile-title">Luka</span><span class="home-tile-desc">Tinjau kondisi luka</span><span class="home-tile-arrow">↗</span></button>
+  </div>
+  <div class="home-section-heading home-shortcut-heading"><h2>Akses cepat</h2><span>Layanan lainnya</span></div>
+  <div class="home-shortcut-grid">
+    <button class="home-shortcut" onclick="switchMainTab(3)"><span class="home-shortcut-icon">⌖</span><span><strong>Radar Faskes</strong><small>RS, klinik & apotek</small></span><span class="home-shortcut-arrow">↗</span></button>
+    <button class="home-shortcut" onclick="switchMainTab(4)"><span class="home-shortcut-icon">▦</span><span><strong>Rekam Medis</strong><small>Catatan kesehatan</small></span><span class="home-shortcut-arrow">↗</span></button>
+  </div>
+  <div class="home-reminder"><span class="home-reminder-icon">◷</span><span class="home-reminder-copy"><strong>Pengingat obat <em>• Contoh</em></strong><small>Paracetamol 500 mg · Setelah makan</small></span><span class="home-reminder-time">13:00</span></div>
+  <button class="home-emergency" onclick="openEmergencyModal()"><span class="home-emergency-icon">✚</span><span><strong>Bantuan darurat</strong><small>119 · Informasi & kontak ICE</small></span><span class="home-shortcut-arrow">↗</span></button>
+  <p class="home-legal">Prototipe demonstrasi. Informasi AI bukan pengganti pemeriksaan medis.</p>
+</div>
 
           <!-- ================================================================
                SCREEN 1: KONSULTASI AI (Chat Screen)
