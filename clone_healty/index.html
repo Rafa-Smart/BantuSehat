@@ -1668,6 +1668,26 @@ button:focus-visible,[onclick]:focus-visible,input:focus-visible{outline:3px sol
 .home-compact button:active{transform:scale(.985)}
 @media(max-width:360px){.home-compact{padding-left:14px!important;padding-right:14px!important}.home-exam-grid{gap:6px}.home-exam-tile{padding:10px 8px}.home-tile-title{font-size:11px}.home-shortcut{padding:10px 7px;gap:6px}.home-shortcut strong{font-size:9.5px}.home-shortcut-icon{flex-basis:27px;width:27px;height:27px}}
 
+
+/* Refined bottom navigation — balanced five-column mobile dock */
+.floating-nav-dock{position:absolute;bottom:17px;left:15px;right:15px;height:72px;padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:3px;border:1px solid rgba(255,255,255,.95);border-radius:25px;background:rgba(255,255,255,.96);box-shadow:0 12px 34px rgba(7,50,71,.12),0 2px 6px rgba(7,50,71,.035);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:400}
+.floating-nav-dock .dock-item{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:100%;min-width:0;height:100%;padding:4px 1px;border:0;border-radius:19px;background:transparent;color:#8199a6;cursor:pointer;transition:background .2s ease,color .2s ease,transform .2s ease}
+.floating-nav-dock .dock-icon-wrap{display:grid;place-items:center;width:31px;height:29px;border-radius:11px;transition:background .2s ease,transform .2s ease}
+.floating-nav-dock .dock-item svg{display:block;width:20px;height:20px;transform:none;transition:none}
+.floating-nav-dock .dock-label{font-size:9.5px;line-height:1.15;font-weight:600;letter-spacing:-.15px;white-space:nowrap;color:inherit}
+.floating-nav-dock .dock-item.active{background:#eaf4f8;color:#0a4259}
+.floating-nav-dock .dock-item.active .dock-icon-wrap{background:#d7eaf3}
+.floating-nav-dock .dock-item.active .dock-label{font-weight:800;color:#0a4259}
+.floating-nav-dock .dock-item.active:after{display:none}
+.floating-nav-dock .dock-item.active svg{transform:none;color:inherit}
+.floating-nav-dock .dock-item:not(.active):hover{background:#f1f7fa;color:#315f73}
+.floating-nav-dock .dock-item:active{transform:scale(.95)}
+.floating-nav-dock .dock-item:focus-visible{outline:2px solid #4299b6;outline-offset:-2px}
+.floating-nav-dock .dock-scan-item:not(.active) .dock-icon-wrap{background:#0a4057;color:#fff;width:34px;height:34px;border-radius:12px}
+.floating-nav-dock .dock-scan-item.active .dock-icon-wrap{background:#0a4057;color:#fff;width:34px;height:34px;border-radius:12px}
+@media(max-width:480px){.floating-nav-dock{left:14px;right:14px;bottom:calc(13px + env(safe-area-inset-bottom));height:70px}.screen-page{padding-bottom:calc(110px + env(safe-area-inset-bottom))}}
+@media(max-width:350px){.floating-nav-dock{left:9px;right:9px;padding:5px;gap:1px}.floating-nav-dock .dock-label{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -2294,28 +2314,13 @@ button:focus-visible,[onclick]:focus-visible,input:focus-visible{outline:3px sol
         </div> <!-- /screen-deck -->
 
         <!-- Universal Floating Frosted Dock (5 Tabs) -->
-        <nav class="floating-nav-dock">
-          <button class="dock-item active" id="dockItem0" onclick="switchMainTab(0)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-            <span class="dock-label">Beranda</span>
-          </button>
-          <button class="dock-item" id="dockItem1" onclick="switchMainTab(1)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-            <span class="dock-label">Chat</span>
-          </button>
-          <button class="dock-item" id="dockItem2" onclick="switchMainTab(2)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-            <span class="dock-label">Pindai</span>
-          </button>
-          <button class="dock-item" id="dockItem3" onclick="switchMainTab(3)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span class="dock-label">Radar</span>
-          </button>
-          <button class="dock-item" id="dockItem4" onclick="switchMainTab(4)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
-            <span class="dock-label">Catatan</span>
-          </button>
-        </nav>
+        <nav class="floating-nav-dock" aria-label="Navigasi utama">
+  <button type="button" class="dock-item active" id="dockItem0" onclick="switchMainTab(0)" aria-label="Beranda" aria-current="page"><span class="dock-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span class="dock-label">Beranda</span></button>
+  <button type="button" class="dock-item" id="dockItem1" onclick="switchMainTab(1)" aria-label="Chat AI"><span class="dock-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.95L3 20l1-4.5a8.5 8.5 0 1 1 16-4z"/><path d="M8 11.5h8M8 15h5"/></svg></span><span class="dock-label">Chat AI</span></button>
+  <button type="button" class="dock-item dock-scan-item" id="dockItem2" onclick="switchMainTab(2)" aria-label="Pindai kesehatan"><span class="dock-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/><path d="M12 8v8M8 12h8"/></svg></span><span class="dock-label">Pindai</span></button>
+  <button type="button" class="dock-item" id="dockItem3" onclick="switchMainTab(3)" aria-label="Radar fasilitas kesehatan"><span class="dock-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5.5-8 11-8 11S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="dock-label">Radar</span></button>
+  <button type="button" class="dock-item" id="dockItem4" onclick="switchMainTab(4)" aria-label="Catatan kesehatan"><span class="dock-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span class="dock-label">Catatan</span></button>
+</nav>
 
         <!-- Home Indicator Bar -->
         <div class="home-indicator-bar"></div>
