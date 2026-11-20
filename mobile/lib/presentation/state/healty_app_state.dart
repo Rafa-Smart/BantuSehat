@@ -308,11 +308,14 @@ class HealtyAppState extends ChangeNotifier {
         _chatEmergencyInstruction = aiMsg.emergencyInstruction;
       }
     } catch (e) {
+      final messageText = e is ApiException
+          ? e.message
+          : 'Maaf, analisis keluhan belum selesai. Periksa koneksi internet lalu coba kirim kembali. Pesan Anda tetap ada di percakapan ini.';
       _chatMessages.add(
         ChatMessageEntity(
           id: DateTime.now().millisecondsSinceEpoch.toString(),
           sender: 'ai',
-          text: 'Maaf, analisis keluhan belum selesai. Periksa koneksi internet lalu coba kirim kembali. Pesan Anda tetap ada di percakapan ini.',
+          text: messageText,
           timestamp: DateTime.now(),
           urgency: TriageUrgencyLevel.unknown,
           isError: true,

@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "MediCore AI"
-    VERSION: str = "1.0.0"
+    VERSION: str = "1.0.2"
     ENVIRONMENT: str = "development"
     
     # Server Binding

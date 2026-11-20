@@ -85,4 +85,52 @@ void main() {
     expect(status.accepted, isTrue);
     expect(status.noticeTitle, 'Remote Title');
   });
+
+  test('syncs consent automatically when local consent exists but remote accepted is false', () async {
+    var consentPostCalled = false;
+    final client = MockClient((request) async {
+      if (request.method == 'GET') {
+        return http.Response(
+          jsonEncode({
+            'accepted': false,
+            'notice_version': '2026-11-11-v2',
+            'accepted_at': null,
+            'notice': {
+              'version': '2026-11-11-v2',
+              'title': 'Remote Title',
+              'sections': [
+                {'heading': 'H1', 'body': 'B1'},
+              ],
+            },
+          }),
+          200,
+        );
+      }
+      if (request.method == 'POST') {
+        consentPostCalled = true;
+        return http.Response(
+          jsonEncode({
+            'accepted': true,
+            'notice_version': '2026-11-11-v2',
+            'accepted_at': '2026-11-11T12:00:00Z',
+            'notice': {
+              'version': '2026-11-11-v2',
+              'title': 'Remote Title',
+              'sections': [
+                {'heading': 'H1', 'body': 'B1'},
+              ],
+            },
+          }),
+          200,
+        );
+      }
+      return http.Response('Not found', 404);
+    });
+    final apiClient = ApiClient(auth: _FakeAuth(), client: client);
+    final repo = PatientConsentRepositoryImpl(apiClient, initialAccepted: true);
+
+    final status = await repo.getStatus();
+    expect(status.accepted, isTrue);
+    expect(consentPostCalled, isTrue);
+  });
 }

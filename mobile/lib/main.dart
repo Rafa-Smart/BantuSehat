@@ -32,10 +32,12 @@ import 'presentation/screens/emergency_sos_screen.dart';
 import 'presentation/screens/reminder_screen.dart';
 import 'data/services/android_emergency_service.dart';
 import 'data/services/reminder_notification_service.dart';
+import 'core/network/api_endpoints.dart';
 import 'presentation/state/healty_app_state.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ApiEndpoints.init();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,

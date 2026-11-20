@@ -12,7 +12,7 @@ if [ -z "$1" ]; then
   echo "  ./deploy/huggingface/push_to_hf.sh <URL_GIT_SPACE_ANDA>"
   echo ""
   echo "Contoh:"
-  echo "  ./deploy/huggingface/push_to_hf.sh https://huggingface.co/spaces/rafasmart/healty-backend"
+  echo "  ./deploy/huggingface/push_to_hf.sh https://huggingface.co/spaces/rafa-smart-ai/healty-backend"
   echo "======================================================================"
   exit 1
 fi

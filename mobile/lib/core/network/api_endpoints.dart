@@ -1,13 +1,15 @@
 import 'dart:io';
+import 'package:path_provider/path_provider.dart';
 
 class ApiEndpoints {
   // Preset Lingkungan Backend
-  // Must match deploy/huggingface/push_to_hf.sh's default Space target:
-  // https://huggingface.co/spaces/rafasmart/healty-backend
+  // Must match Hugging Face Space target:
+  // https://huggingface.co/spaces/rafa-smart-ai/healty-backend
   static const String prodUrl =
-      'https://rafasmart-healty-backend.hf.space/api/v1';
+      'https://rafa-smart-ai-healty-backend.hf.space/api/v1';
   static const String localEmulatorUrl = 'http://10.0.2.2:8000/api/v1';
   static const String localDesktopUrl = 'http://127.0.0.1:8000/api/v1';
+  static const String _configFile = 'healty_server_url.txt';
 
   // Override per build tanpa mengubah source:
   // flutter run --dart-define=HEALTY_API_URL=http://10.0.2.2:8000/api/v1
@@ -20,16 +22,49 @@ class ApiEndpoints {
       return value.endsWith('/') ? value.substring(0, value.length - 1) : value;
     }
 
-    // Debug builds should talk to the backend started by the developer.
-    // Release builds use the deployed Space URL unless overridden above.
-    if (!const bool.fromEnvironment('dart.vm.product')) {
-      return Platform.isAndroid ? localEmulatorUrl : localDesktopUrl;
-    }
+    // Default to the live Hugging Face Space backend
     return prodUrl;
   }
 
+  static Future<void> init() async {
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final file = File('${dir.path}/$_configFile');
+      if (await file.exists()) {
+        final content = (await file.readAsString()).trim();
+        if (content.isNotEmpty) {
+          baseUrl = content.endsWith('/') ? content.substring(0, content.length - 1) : content;
+        }
+      }
+    } catch (_) {
+      // Storage access is best effort; fallback to configured URL
+    }
+  }
+
   static void setBaseUrl(String url) {
-    baseUrl = url;
+    final clean = url.trim();
+    final normalized = clean.endsWith('/') ? clean.substring(0, clean.length - 1) : clean;
+    baseUrl = normalized;
+    _persistUrl(normalized);
+  }
+
+  static void _persistUrl(String url) async {
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final file = File('${dir.path}/$_configFile');
+      await file.writeAsString(url);
+    } catch (_) {}
+  }
+
+  static Future<void> resetToDefault() async {
+    baseUrl = _configuredBaseUrl;
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final file = File('${dir.path}/$_configFile');
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {}
   }
 
   // Feature 1: Clinical Triage & Chatbot RAG

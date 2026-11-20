@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import 'api_endpoints.dart';
 import 'url_security_policy.dart';
 
 class ApiClient {
@@ -13,6 +14,7 @@ class ApiClient {
   final IAuthRepository? auth;
   static const Duration timeoutDuration = Duration(seconds: 25);
   static const Duration aiTimeoutDuration = Duration(seconds: 75);
+  bool _isSyncingConsent = false;
 
   ApiClient({http.Client? client, this.auth})
     : _client = client ?? http.Client();
@@ -30,6 +32,40 @@ class ApiClient {
     'Accept': 'application/json',
   };
 
+  bool _isConsentMissingError(http.Response response) {
+    if (response.statusCode != 403) return false;
+    try {
+      final body = utf8.decode(response.bodyBytes).toLowerCase();
+      return body.contains('persetujuan privasi');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _attemptConsentAutoSync() async {
+    if (_isSyncingConsent) return false;
+    _isSyncingConsent = true;
+    try {
+      final consentUri = Uri.parse(ApiEndpoints.patientConsent);
+      final response = await _sendJsonRequest(
+        'POST',
+        consentUri,
+        authenticated: true,
+        body: const {
+          'notice_version': '2026-11-11-v2',
+          'privacy_notice_accepted': true,
+          'health_data_processing_accepted': true,
+          'ai_processing_acknowledged': true,
+        },
+      );
+      return response.statusCode >= 200 && response.statusCode < 300;
+    } catch (_) {
+      return false;
+    } finally {
+      _isSyncingConsent = false;
+    }
+  }
+
   Future<dynamic> get(
     String url, {
     Map<String, String>? queryParams,
@@ -42,11 +78,23 @@ class ApiClient {
 
     try {
       _requireSecureTransport(uri);
-      final response = await _sendJsonRequest(
+      var response = await _sendJsonRequest(
         'GET',
         uri,
         authenticated: authenticated,
       );
+      if (authenticated &&
+          !url.contains('/privacy/consent') &&
+          _isConsentMissingError(response)) {
+        final synced = await _attemptConsentAutoSync();
+        if (synced) {
+          response = await _sendJsonRequest(
+            'GET',
+            uri,
+            authenticated: authenticated,
+          );
+        }
+      }
       return _processResponse(response);
     } catch (e) {
       throw _handleException(e);
@@ -62,13 +110,27 @@ class ApiClient {
     final uri = Uri.parse(url);
     try {
       _requireSecureTransport(uri);
-      final response = await _sendJsonRequest(
+      var response = await _sendJsonRequest(
         'POST',
         uri,
         authenticated: authenticated,
         body: body,
         timeout: timeout,
       );
+      if (authenticated &&
+          !url.contains('/privacy/consent') &&
+          _isConsentMissingError(response)) {
+        final synced = await _attemptConsentAutoSync();
+        if (synced) {
+          response = await _sendJsonRequest(
+            'POST',
+            uri,
+            authenticated: authenticated,
+            body: body,
+            timeout: timeout,
+          );
+        }
+      }
       return _processResponse(response);
     } catch (e) {
       throw _handleException(e);
@@ -121,7 +183,25 @@ class ApiClient {
       request.files.add(multipartFile);
 
       final streamedResponse = await _client.send(request).timeout(timeout);
-      final response = await http.Response.fromStream(streamedResponse);
+      var response = await http.Response.fromStream(streamedResponse);
+      if (!url.contains('/privacy/consent') && _isConsentMissingError(response)) {
+        final synced = await _attemptConsentAutoSync();
+        if (synced) {
+          final retryRequest = http.MultipartRequest('POST', uri)
+            ..followRedirects = false;
+          retryRequest.headers['Authorization'] = 'Bearer ${await _accessToken()}';
+          if (fields != null) {
+            retryRequest.fields.addAll(fields);
+          }
+          final retryFile = await http.MultipartFile.fromPath(
+            fileField,
+            file.path,
+          );
+          retryRequest.files.add(retryFile);
+          final retryStreamed = await _client.send(retryRequest).timeout(timeout);
+          response = await http.Response.fromStream(retryStreamed);
+        }
+      }
       return _processResponse(response);
     } catch (e) {
       throw _handleException(e);

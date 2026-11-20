@@ -92,3 +92,5 @@ data/extracted_chunks/
 # Staging dataset publik
 data/staging/
 
+# Temporary / clone workspaces
+clone_healty/
