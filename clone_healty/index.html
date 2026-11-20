@@ -1571,7 +1571,54 @@
         height: 100dvh;
       }
     }
-  </style>
+  /* HEALTY — ClinIQ editorial medical redesign, reference docs/design/design.jpg */
+:root{--canvas-bg:#e8eff4;--canvas-grad-start:#f3f7fa;--canvas-grad-end:#dae8f0;--studio-ambient:radial-gradient(circle at 50% 7%,#f7fafc 0%,#deebf3 58%,#c8dbe7 100%);--navy-950:#061d2b;--navy-900:#082838;--navy-800:#07394c;--navy-700:#104d64;--navy-600:#226b86;--navy-500:#4e91ac;--sky-100:#eaf5fa;--sky-200:#d8ebf4;--sky-300:#bde4f1;--sky-400:#9ccde1;--sky-500:#66aecb;--sky-600:#377e99;--text-main:#0b2d3d;--text-body:#294957;--text-muted:#64818d;--text-subtle:#8ba3b0;--surface-off:#f7fafb;--surface-soft:#eaf2f7;--glass-fill:rgba(255,255,255,.85);--glass-fill-dense:rgba(255,255,255,.94);--glass-border:1px solid rgba(255,255,255,.93);--glass-shadow:0 12px 34px rgba(13,60,80,.065);--glass-shadow-soft:0 5px 18px rgba(13,60,80,.055)}
+body{background:var(--studio-ambient)}
+.desktop-toolbar{background:rgba(255,255,255,.8);border:1px solid #fff;box-shadow:0 12px 30px rgba(10,55,75,.08);top:22px;padding:8px 15px}
+.toolbar-brand{color:var(--navy-800)}.toolbar-brand .badge-icon,.toolbar-btn.active{background:var(--navy-800)}
+.phone-chassis{background:#182630;box-shadow:0 20px 60px rgba(9,39,55,.22),0 42px 100px rgba(9,39,55,.15),inset 0 1px 1px #58646d}
+.phone-screen{background:linear-gradient(180deg,#f4f8fb 0%,#e9f2f6 46%,#e3edf4 100%)}
+.healty-appbar{height:66px;padding:0 22px}
+.brand-icon-box{width:35px;height:35px;border-radius:13px;background:var(--navy-800);box-shadow:none}
+.brand-name{font-family:Outfit,'Plus Jakarta Sans',sans-serif;font-size:23px;letter-spacing:-.9px;font-weight:700}
+.icon-action-btn{background:#fff;border:1px solid #f0f4f7;box-shadow:0 4px 12px rgba(14,57,77,.045);width:38px;height:38px}
+.icon-action-btn:hover{background:#e8f4fa}.screen-page{padding:12px 20px 128px}
+.eyebrow-pill{background:var(--sky-200);border:0;color:var(--navy-800);font-size:9.5px;letter-spacing:1px;box-shadow:none}
+.home-hero-title{font-family:Outfit,'Plus Jakarta Sans',sans-serif;font-size:32px;font-weight:600;letter-spacing:-1.25px;line-height:1.16;margin-bottom:8px}
+.home-subtitle{line-height:1.6;margin-bottom:21px;font-size:12.5px}
+.chat-hero-card{min-height:243px;border-radius:32px;background:linear-gradient(145deg,#15516a,#0a3449 75%);padding:23px;border:0;box-shadow:0 18px 38px rgba(7,52,73,.21);margin-bottom:13px}
+.chat-hero-card:before{width:210px;height:210px;right:-65px;top:-70px;background:radial-gradient(circle,rgba(198,235,247,.27),transparent 69%);border:0}
+.chat-hero-card:after{content:'';position:absolute;width:135px;height:135px;right:-23px;bottom:-55px;border:28px solid rgba(200,234,244,.085);border-radius:50%;pointer-events:none}
+.chat-icon-bubble{width:48px;height:48px;border-radius:50%;background:rgba(204,234,247,.2);border:1px solid rgba(255,255,255,.2)}
+.chat-hero-header{margin-bottom:26px}.chat-hero-h2{font-family:Outfit,'Plus Jakarta Sans',sans-serif;font-size:25px;font-weight:600;letter-spacing:-.6px;max-width:240px}
+.chat-hero-desc{max-width:240px;font-size:12.5px;line-height:1.5}
+.chat-hero-card .btn-capsule-cta{background:#d8f0fa;color:var(--navy-900);padding-left:16px;min-height:43px}
+.btn-capsule-cta{min-height:40px;box-shadow:0 5px 14px rgba(8,52,70,.07)}.btn-capsule-cta .trailing-circle{background:#fff}
+.section-row-header{margin-top:23px}.section-title{font-family:Outfit,'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:600;letter-spacing:-.45px}.section-sub{font-size:11.5px}
+.exam-cards-track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:12px;margin-bottom:18px}
+.exam-service-card{min-width:0;height:146px;background:#fff;border:1px solid #e6eff4;border-radius:25px;padding:15px;box-shadow:0 7px 18px rgba(17,67,87,.04)}
+.exam-service-card:nth-child(3){grid-column:1/-1;height:120px;background:var(--navy-800)}
+.exam-service-card:nth-child(3) .exam-icon-circle{background:rgba(255,255,255,.14);color:#fff}
+.exam-service-card:nth-child(3) .exam-card-name,.exam-service-card:nth-child(3) .exam-card-desc,.exam-service-card:nth-child(3) svg{color:#fff}
+.exam-icon-circle{width:42px;height:42px;border-radius:50%;background:#e8f4f8}.exam-card-name{font-family:Outfit,'Plus Jakarta Sans',sans-serif;font-size:17px;font-weight:600}.exam-card-desc{font-size:11px}
+.emergency-card-home{border-radius:23px;background:#fff5f3;border-color:#f5e6e0}
+.strip-action-card,.records-strip-card{background:#fff;border:1px solid #e6eff4;border-radius:23px;box-shadow:0 5px 20px rgba(15,57,74,.04)}
+.reminder-home-card{border-radius:23px}
+.double-bezel{background:rgba(255,255,255,.6);border:1px solid #fff;border-radius:27px;padding:4px;box-shadow:var(--glass-shadow-soft)}.double-bezel-inner{border-radius:23px}
+.glass-card{background:rgba(255,255,255,.95);border:1px solid #e8f0f4;border-radius:24px;box-shadow:var(--glass-shadow-soft)}
+.scanner-segmented-pill{background:#fff;border-color:#ebf2f6;border-radius:19px;padding:5px;gap:5px;box-shadow:none}
+.scanner-seg-btn{border-radius:15px;font-size:11.5px;min-height:39px}.scanner-seg-btn.active{background:var(--navy-800);box-shadow:0 4px 10px rgba(7,57,76,.15)}
+.floating-nav-dock{height:68px;left:15px;right:15px;bottom:17px;background:rgba(255,255,255,.94);border:1px solid #fff;border-radius:24px;box-shadow:0 12px 32px rgba(11,58,79,.12)}
+.dock-item{padding:0 4px;height:53px;border-radius:18px}.dock-item.active{background:#eaf5f9;color:var(--navy-800)}.dock-item.active:after{display:none}.dock-item svg{width:21px;height:21px}.dock-label{font-size:9.5px}
+.bubble-assistant{background:#fff;border:1px solid #e6f1f6;border-radius:23px 23px 23px 7px;box-shadow:var(--glass-shadow-soft)}
+.bubble-user{background:var(--navy-800)}.chat-composer-bar{border-radius:24px}.radar-map-card{border-radius:27px;overflow:hidden}
+.soap-header-card{background:var(--navy-800);border-radius:26px}.soap-section-box{border-color:#e4eef4;border-radius:23px;padding:17px;background:#fff}
+.modal-sheet-content{border-radius:30px 30px 0 0}
+button:focus-visible,[onclick]:focus-visible,input:focus-visible{outline:3px solid #6aafca;outline-offset:3px}
+@media(max-width:480px){body{display:block;min-height:100svh;background:#e7eff5}.desktop-toolbar{display:none}.phone-stage{padding:0;display:block}.phone-chassis{width:100%;height:100dvh;border-radius:0;padding:0;box-shadow:none;background:transparent}.phone-screen{border-radius:0;box-shadow:none}.phone-btn-action,.phone-btn-volume-up,.phone-btn-volume-down,.phone-btn-power{display:none}.status-bar{padding-top:12px}.dynamic-island{display:none}.screen-page{padding-left:22px;padding-right:22px}.floating-nav-dock{bottom:calc(14px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+</style>
 </head>
 <body>
 
