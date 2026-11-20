@@ -1762,6 +1762,67 @@ button:focus-visible,[onclick]:focus-visible,input:focus-visible{outline:3px sol
 .home-compact .home-shortcut-heading{margin-top:10px;margin-bottom:6px}
 @media(max-width:360px){.home-compact .home-exam-tile{height:89px;min-height:89px;padding:7px 6px}.home-compact .home-exam-grid{gap:5px}}
 
+
+/* Medical Scan Studio — intentional component-based mobile layout */
+.scan-studio{padding-top:7px!important}
+.scan-studio-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.scan-studio-kicker,.scan-mini-label{font-size:9px;font-weight:800;letter-spacing:1.15px;color:#789bab}
+.scan-studio-head h1{font:600 25px/1.2 Outfit,'Plus Jakarta Sans',sans-serif;letter-spacing:-.7px;color:#082f43;margin:5px 0 3px}
+.scan-studio-star{font-size:16px;color:#6bb6d2;margin-left:6px}
+.scan-studio-head p{font-size:11px;color:#6e8b99}
+.scan-studio-head-icon{display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;border:1px solid #fff;border-radius:15px;background:rgba(255,255,255,.8);color:#237f9f;font-size:26px;box-shadow:0 5px 15px rgba(9,60,83,.06)}
+.scan-studio .scan-studio-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.75);backdrop-filter:blur(16px);border-radius:18px;margin-bottom:13px}
+.scan-studio-tabs .scanner-seg-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;font-size:11px;border-radius:13px}
+.scan-studio-tabs .scanner-seg-btn span{font-size:17px;line-height:1}
+.scan-upload-panel,.scan-feature-card,.scan-result-panel{padding:16px;border-radius:22px;border:1px solid rgba(255,255,255,.96);background:rgba(255,255,255,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 7px 22px rgba(12,61,86,.055)}
+.scan-panel-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scan-mode-pill{font-size:8px;font-weight:800;letter-spacing:.6px;color:#326c84;background:#e6f4fa;border-radius:999px;padding:5px 8px;white-space:nowrap}
+.scan-upload-heading{display:flex;align-items:center;gap:11px;margin:12px 0 13px}
+.scan-panel-glyph{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#d9f2fb,#eaf8fd);color:#125f80;font-size:22px;flex-shrink:0}
+.scan-upload-heading h2{font-size:15px;line-height:1.25;font-weight:800;color:#0b3448}
+.scan-upload-heading p{font-size:10.5px;line-height:1.4;color:#74909d;margin-top:3px}
+.scan-drop-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:112px;border:1.5px dashed #bddae7;border-radius:17px;background:linear-gradient(145deg,rgba(235,248,253,.8),rgba(250,253,255,.9));text-align:center}
+.scan-drop-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:11px;background:#d9eef7;color:#1a6f91;font-size:22px}
+.scan-drop-zone strong{font-size:11px;color:#17485e}
+.scan-drop-zone small{font-size:9px;color:#7895a4}
+.scan-primary-action{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;min-height:41px;margin-top:11px;border:0;border-radius:13px;background:#0b4057;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer}
+.scan-primary-action span{font-size:16px}
+.scan-results-heading{display:flex;align-items:end;justify-content:space-between;margin:17px 2px 10px}
+.scan-results-heading h3{font-size:15px;color:#0a3448;font-weight:800;margin-top:3px}
+.scan-result-count{font-size:9px;color:#7895a4}
+.scan-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.scan-metric{display:flex;flex-direction:column;gap:7px;min-height:102px;padding:13px;border:1px solid #e2edf3;border-radius:17px;background:rgba(255,255,255,.9)}
+.scan-metric>span{font-size:10px;color:#648493;font-weight:650}
+.scan-metric strong{font:600 23px/1 Outfit,'Plus Jakarta Sans',sans-serif;color:#0c374c;white-space:nowrap}
+.scan-metric strong small{font:500 10px 'Plus Jakarta Sans',sans-serif;color:#7895a4}
+.scan-metric em{font-size:9px;font-style:normal;font-weight:750}
+.scan-normal{color:#268466}.scan-low{color:#bd782f}
+.scan-detail-disclosure{margin-top:11px;border:1px solid #e2edf3;border-radius:16px;background:#fff;overflow:hidden}
+.scan-detail-disclosure summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:13px;font-size:10.5px;font-weight:750;color:#1a536c;cursor:pointer}
+.scan-detail-disclosure summary::-webkit-details-marker{display:none}
+.scan-detail-disclosure[open] summary{border-bottom:1px solid #e8f0f4}
+.scan-table-wrap{overflow-x:auto;padding:7px}
+.scan-detail-disclosure .lab-table{width:100%;font-size:9px}
+.scan-detail-disclosure .lab-table td{padding:8px 4px}
+.scan-disclaimer{font-size:9px;line-height:1.5;color:#8196a2;margin:11px 2px}
+.scan-compare-frame{overflow:hidden;border-radius:17px;background:#dcebf2}
+.scan-compare-frame .comparison-container{margin:0;border-radius:17px}
+.scan-compare-caption{display:flex;justify-content:space-between;gap:8px;margin-top:9px;color:#718d9b;font-size:9px}
+.scan-result-panel{margin-top:11px}
+.scan-result-panel h3{font-size:14px;font-weight:800;color:#103a4e;margin:11px 0 6px}
+.scan-result-panel>p{font-size:11px;color:#668390;line-height:1.6}
+.scan-info-strip{display:flex;align-items:flex-start;gap:9px;padding:11px;border-radius:13px;background:#eaf5fa;color:#315e72;font-size:10px;line-height:1.5;margin-top:12px}
+.scan-info-strip>span:first-child{font-size:17px}
+.scan-wound-zone{min-height:125px}
+.scan-care-list{display:flex;flex-direction:column;gap:8px}
+.scan-care-list>div{display:flex;align-items:flex-start;gap:11px;padding:12px;border:1px solid #e3edf2;border-radius:15px;background:#fff}
+.scan-care-number{flex-shrink:0;display:grid;place-items:center;width:27px;height:27px;border-radius:10px;background:#e5f4fa;color:#1a6a88;font-size:10px;font-weight:800}
+.scan-care-list p{font-size:11px;color:#456777;line-height:1.5;padding-top:4px}
+.scan-warning{margin-top:12px;padding:14px;border:1px solid #f0dbcf;border-radius:17px;background:#fff8f3}
+.scan-warning strong{font-size:11px;color:#9c552e}
+.scan-warning p{font-size:10.5px;color:#876c5d;line-height:1.55;margin-top:5px}
+@media(max-width:360px){.scan-studio-head h1{font-size:23px}.scan-upload-panel,.scan-feature-card,.scan-result-panel{padding:13px}.scan-metric{padding:10px}.scan-metric strong{font-size:21px}.scan-studio-tabs .scanner-seg-btn{font-size:10px;gap:4px}}
+
 </style>
 </head>
 <body>
@@ -2012,45 +2073,23 @@ button:focus-visible,[onclick]:focus-visible,input:focus-visible{outline:3px sol
           <!-- ================================================================
                SCREEN 2: HUB PEMINDAI KLINIS (Scanner Hub Screen)
                ================================================================ -->
-          <div class="screen-page secondary-screen scanner-screen" id="tab2"><div class="secondary-header"><span class="secondary-eyebrow">PEMERIKSAAN DIGITAL</span><h1>Pindai kesehatan<span class="secondary-header-icon">↗</span></h1><p>Pilih pemeriksaan untuk melihat contoh hasil analisis.</p></div>
-            <!-- 3-Segment Switcher -->
-            <div class="scanner-segmented-pill">
-              <button class="scanner-seg-btn active" id="segBtn0" onclick="switchScannerTab(0)">Hasil Lab</button>
-              <button class="scanner-seg-btn" id="segBtn1" onclick="switchScannerTab(1)">Kulit Derma</button>
-              <button class="scanner-seg-btn" id="segBtn2" onclick="switchScannerTab(2)">Foto Luka</button>
-            </div>
-
-            <!-- Tab View 0: LAB SCAN -->
-            <div class="scanner-tab-view active" id="scanView0">
-              <div class="double-bezel" style="margin-bottom:14px;">
-                <div class="double-bezel-inner">
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                    <span style="font-size:14px; font-weight:700; color:var(--navy-800);">Pemindai Lembar Darah</span>
-                    <span style="font-size:11px; background:var(--sky-100); color:var(--sky-600); font-weight:700; padding:3px 8px; border-radius:999px;">OCR LOINC</span>
-                  </div>
-                  <p style="font-size:12px; color:var(--text-muted); line-height:1.45; margin-bottom:14px;">
-                    Unggah foto kertas tes darah atau berkas PDF. Sistem mengekstraksi nilai hematologi dan mencocokkan nilai rujukan Kemenkes.
-                  </p>
-
-                  <div style="display:flex; gap:10px; margin-bottom:14px;">
-                    <button class="btn-capsule-cta" style="flex:1; justify-content:center; background:var(--navy-800); color:#fff;" onclick="loadDemoLabScan()">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                      <span>Muat Contoh Darah</span>
-                    </button>
-                  </div>
-
-                  <!-- Quantitative Lab Table -->
-                  <div style="font-size:12px; font-weight:700; color:var(--navy-800); margin-top:12px;">Hasil Ekstraksi Hematologi Lengkap:</div>
-                  <table class="lab-table">
-                    <thead>
-                      <tr>
-                        <th>Parameter</th>
-                        <th>Nilai</th>
-                        <th>Rujukan</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody id="labTableBody">
+          <div class="screen-page secondary-screen scanner-screen scan-studio" id="tab2">
+  <header class="scan-studio-head"><div><span class="scan-studio-kicker">PEMERIKSAAN DIGITAL</span><h1>Pindai kesehatan<span class="scan-studio-star">✳</span></h1><p>Pilih jenis pemeriksaan untuk mulai.</p></div><span class="scan-studio-head-icon" aria-hidden="true">⌗</span></header>
+  <nav class="scanner-segmented-pill scan-studio-tabs" aria-label="Jenis pemeriksaan">
+    <button class="scanner-seg-btn active" id="segBtn0" onclick="switchScannerTab(0)"><span aria-hidden="true">▤</span> Hasil Lab</button>
+    <button class="scanner-seg-btn" id="segBtn1" onclick="switchScannerTab(1)"><span aria-hidden="true">◎</span> Kulit</button>
+    <button class="scanner-seg-btn" id="segBtn2" onclick="switchScannerTab(2)"><span aria-hidden="true">✚</span> Luka</button>
+  </nav>
+  <div class="scanner-tab-view active" id="scanView0">
+    <section class="scan-upload-panel"><div class="scan-panel-top"><span class="scan-mini-label">01 / ANALISIS LAB</span><span class="scan-mode-pill">CONTOH</span></div><div class="scan-upload-heading"><span class="scan-panel-glyph" aria-hidden="true">▤</span><div><h2>Hasil laboratorium</h2><p>Unggah hasil tes untuk dianalisis.</p></div></div><div class="scan-drop-zone"><span class="scan-drop-icon" aria-hidden="true">↑</span><strong>Dokumen hasil lab</strong><small>Pratinjau UI · unggah belum tersedia</small></div><button class="scan-primary-action" onclick="loadDemoLabScan()">Lihat contoh hasil <span aria-hidden="true">↗</span></button></section>
+    <div class="scan-results-heading"><div><span class="scan-mini-label">DATA SIMULASI</span><h3>Ringkasan biomarker</h3></div><span class="scan-result-count">4 parameter</span></div>
+    <div class="scan-metric-grid">
+      <article class="scan-metric"><span>Hemoglobin</span><strong>13.8 <small>g/dL</small></strong><em class="scan-normal">● Normal</em></article>
+      <article class="scan-metric"><span>Leukosit</span><strong>3.900 <small>/µL</small></strong><em class="scan-low">● Di bawah rujukan</em></article>
+      <article class="scan-metric"><span>Trombosit</span><strong>118k <small>/µL</small></strong><em class="scan-low">● Di bawah rujukan</em></article>
+      <article class="scan-metric"><span>Hematokrit</span><strong>42.1 <small>%</small></strong><em class="scan-normal">● Normal</em></article>
+    </div>
+    <details class="scan-detail-disclosure"><summary>Detail parameter & rentang rujukan <span aria-hidden="true">⌄</span></summary><div class="scan-table-wrap"><table class="lab-table"><thead><tr><th>Parameter</th><th>Nilai</th><th>Rujukan</th><th>Status</th></tr></thead><tbody id="labTableBody">
                       <tr class="lab-row-item">
                         <td><strong>Hemoglobin (Hb)</strong><br><span style="font-size:10px; color:var(--text-muted);">LOINC 718-7</span></td>
                         <td><strong>13.8</strong> g/dL</td>
@@ -2075,26 +2114,11 @@ button:focus-visible,[onclick]:focus-visible,input:focus-visible{outline:3px sol
                         <td style="font-size:11px; color:var(--text-muted);">40.0 - 52.0</td>
                         <td><span class="lab-status-badge normal">Normal</span></td>
                       </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            <!-- Tab View 1: DERMA SCAN -->
-            <div class="scanner-tab-view" id="scanView1">
-              <div class="double-bezel">
-                <div class="double-bezel-inner">
-                  <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <span style="font-size:14px; font-weight:700; color:var(--navy-800);">Evaluasi Lesi Kulit & Grad-CAM</span>
-                    <span style="font-size:11px; background:#e0f2fe; color:var(--sky-600); font-weight:700; padding:3px 8px; border-radius:999px;">HAM10000 7-Class</span>
-                  </div>
-                  <p style="font-size:12px; color:var(--text-muted); margin: 6px 0 10px;">
-                    Geser garis pembatas untuk melihat citra asli foto dermatoskopi vs heatmap Explainable AI (Grad-CAM).
-                  </p>
-
-                  <!-- Draggable Comparison Slider -->
-                  <div class="comparison-container" id="dermaSliderBox">
+                    </tbody></table></div></details>
+    <p class="scan-disclaimer">Nilai hanya contoh. Rentang rujukan dapat berbeda menurut laboratorium dan kondisi pasien.</p>
+  </div>
+  <div class="scanner-tab-view" id="scanView1">
+    <section class="scan-feature-card"><div class="scan-panel-top"><span class="scan-mini-label">02 / ANALISIS KULIT</span><span class="scan-mode-pill">SIMULASI</span></div><div class="scan-upload-heading"><span class="scan-panel-glyph" aria-hidden="true">◎</span><div><h2>Observasi kulit</h2><p>Bandingkan gambar contoh dan visualisasi AI.</p></div></div><div class="scan-compare-frame"><div class="comparison-container" id="dermaSliderBox">
                     <svg class="comparison-image" viewBox="0 0 400 240" preserveAspectRatio="none">
                       <defs>
                         <radialGradient id="heatGlow" cx="50%" cy="50%" r="45%">
@@ -2127,69 +2151,16 @@ button:focus-visible,[onclick]:focus-visible,input:focus-visible{outline:3px sol
                     </div>
                   </div>
 
-                  <div style="background:var(--surface-off); border-radius:14px; padding:12px; margin-top:12px;">
-                    <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-                      <span style="font-size:12.5px; font-weight:700; color:var(--navy-800);">Prediksi: Nevus Melanositik (Tahi Lalat Jinak)</span>
-                      <span style="font-size:11.5px; font-weight:800; color:#17653a;">94.8% Akurasi</span>
-                    </div>
-                    <div style="font-size:11.5px; color:var(--text-muted); line-height:1.45;">
-                      Kriteria ABCDE: Batas tegas, simetris, warna cokelat merata, diameter &lt; 6mm. Tidak ditemukan tanda keganasan melanoma saat ini.
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Tab View 2: WOUND SCAN -->
-            <div class="scanner-tab-view" id="scanView2">
-              <div class="double-bezel">
-                <div class="double-bezel-inner">
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                    <span style="font-size:14px; font-weight:700; color:var(--navy-800);">Analisis Fase Luka & Panduan P3K</span>
-                    <span style="font-size:11px; background:#dff4e8; color:#17653a; font-weight:700; padding:3px 8px; border-radius:999px;">Fase Granulasi</span>
-                  </div>
-
-                  <div style="background:var(--surface-off); border-radius:14px; padding:12px; margin-bottom:12px;">
-                    <div style="font-size:12.5px; font-weight:700; color:var(--navy-800); margin-bottom:4px;">Hasil Analisis Citra:</div>
-                    <ul style="font-size:11.5px; color:var(--text-body); line-height:1.55; margin-left:16px;">
-                      <li><strong>Tipe Luka:</strong> Vulnus Laceratum (Luka Robek Terbuka Ringan)</li>
-                      <li><strong>Infeksi Pus (Nanah):</strong> Negatif (Tidak ada eksudat purulen)</li>
-                      <li><strong>Estimasi Sembuh:</strong> 5 – 7 hari dengan perawatan steril</li>
-                    </ul>
-                  </div>
-
-                  <!-- Anti-Mitos Kemenkes Box -->
-                  <div style="background:#fee2e2; border:1px solid #fca5a5; border-radius:14px; padding:12px; margin-bottom:12px;">
-                    <div style="font-size:12px; font-weight:700; color:#b91c1c; display:flex; align-items:center; gap:6px;">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14h-2v-2h2zm0-4h-2V7h2z"/></svg>
-                      Anti-Mitos Kemenkes RI:
-                    </div>
-                    <div style="font-size:11px; color:#7f1d1d; margin-top:4px; line-height:1.45;">
-                      JANGAN mengoleskan pasta gigi (odol), bubuk kopi, atau minyak tanah pada luka terbuka karena meningkatkan risiko infeksi tetanus fatal.
-                    </div>
-                  </div>
-
-                  <!-- P3K Checklist -->
-                  <div style="font-size:12px; font-weight:700; color:var(--navy-800); margin-bottom:6px;">Langkah Perawatan Mandiri:</div>
-                  <div style="display:flex; flex-direction:column; gap:6px;">
-                    <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-body); cursor:pointer;">
-                      <input type="checkbox" checked style="accent-color:var(--navy-800);">
-                      <span>Bilas luka dengan larutan NaCl 0.9% / air mengalir bersih</span>
-                    </label>
-                    <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-body); cursor:pointer;">
-                      <input type="checkbox" checked style="accent-color:var(--navy-800);">
-                      <span>Oleskan antiseptik povidone-iodine tipis merata</span>
-                    </label>
-                    <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-body); cursor:pointer;">
-                      <input type="checkbox" style="accent-color:var(--navy-800);">
-                      <span>Tutup dengan kasa steril dan ganti 2x sehari</span>
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
+                  </div><div class="scan-compare-caption"><span>← Foto contoh</span><span>Visualisasi AI →</span></div></section>
+    <section class="scan-result-panel"><div class="scan-panel-top"><span class="scan-mini-label">RINGKASAN DEMO</span><span class="scan-mode-pill">BUKAN DIAGNOSIS</span></div><h3>Contoh klasifikasi lesi</h3><p>Pratinjau ilustratif klasifikasi citra kulit. Tampilan ini tidak dapat menentukan apakah suatu lesi jinak atau ganas.</p><div class="scan-info-strip"><span aria-hidden="true">ⓘ</span><span>Perubahan bentuk, warna, ukuran, atau perdarahan pada lesi perlu dievaluasi tenaga medis.</span></div></section>
+  </div>
+  <div class="scanner-tab-view" id="scanView2">
+    <section class="scan-feature-card"><div class="scan-panel-top"><span class="scan-mini-label">03 / OBSERVASI LUKA</span><span class="scan-mode-pill">SIMULASI</span></div><div class="scan-upload-heading"><span class="scan-panel-glyph" aria-hidden="true">✚</span><div><h2>Observasi luka</h2><p>Panduan dasar dan contoh dokumentasi.</p></div></div><div class="scan-drop-zone scan-wound-zone"><span class="scan-drop-icon" aria-hidden="true">＋</span><strong>Foto luka</strong><small>Pratinjau UI · unggah belum tersedia</small></div></section>
+    <div class="scan-results-heading"><div><span class="scan-mini-label">PANDUAN UMUM</span><h3>Perawatan awal</h3></div></div>
+    <section class="scan-care-list"><div><span class="scan-care-number">01</span><p>Bersihkan luka ringan dengan air mengalir bersih.</p></div><div><span class="scan-care-number">02</span><p>Tutup menggunakan balutan bersih sesuai kebutuhan.</p></div><div><span class="scan-care-number">03</span><p>Perhatikan tanda infeksi seperti kemerahan meluas, nanah, atau demam.</p></div></section>
+    <div class="scan-warning"><strong>Perlu pemeriksaan langsung?</strong><p>Segera cari pertolongan medis untuk luka dalam, perdarahan yang tidak berhenti, luka gigitan, atau tanda infeksi berat. Foto saja tidak cukup untuk menentukan tingkat keparahan.</p></div>
+  </div>
+</div>
           <!-- ================================================================
                SCREEN 3: RADAR FASKES & OBAT BPOM (Radar Screen)
                ================================================================ -->
