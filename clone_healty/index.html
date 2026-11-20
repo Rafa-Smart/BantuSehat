@@ -1823,6 +1823,34 @@ button:focus-visible,[onclick]:focus-visible,input:focus-visible{outline:3px sol
 .scan-warning p{font-size:10.5px;color:#876c5d;line-height:1.55;margin-top:5px}
 @media(max-width:360px){.scan-studio-head h1{font-size:23px}.scan-upload-panel,.scan-feature-card,.scan-result-panel{padding:13px}.scan-metric{padding:10px}.scan-metric strong{font-size:21px}.scan-studio-tabs .scanner-seg-btn{font-size:10px;gap:4px}}
 
+
+/* Scan detail: editorial typography and scannable mobile-first records */
+.scan-studio .scan-detail-disclosure{margin-top:12px;border:1px solid #dceaf0;border-radius:18px;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(13,61,81,.035)}
+.scan-studio .scan-detail-disclosure>summary{padding:13px 15px;min-height:62px;gap:12px}
+.scan-detail-summary-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.scan-detail-summary-copy strong{font-size:12px;font-weight:750;color:#143d50}
+.scan-detail-summary-copy small{font-size:10px;line-height:1.4;font-weight:450;color:#718c99}
+.scan-detail-chevron{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:9px;background:#edf6f9;color:#356f86;font-size:17px;transition:transform .2s ease}
+.scan-detail-disclosure[open] .scan-detail-chevron{transform:rotate(180deg)}
+.scan-detail-body{padding:12px}
+.scan-detail-intro{margin:0 2px 12px;font-size:10.5px;line-height:1.6;color:#607f8e}
+.scan-detail-items{display:grid;grid-template-columns:1fr;gap:8px}
+.scan-detail-item{padding:13px 14px;border:1px solid #e3edf2;border-radius:14px;background:#fbfdfe}
+.scan-detail-item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.scan-detail-item-head h4{margin:0;font-size:12px;line-height:1.4;font-weight:750;color:#143d50}
+.scan-detail-item-head h4 span{font-weight:500;color:#78929e}
+.scan-detail-item-head small{display:block;margin-top:3px;font-size:9px;color:#8aa0aa}
+.scan-detail-state{padding:5px 8px;border-radius:999px;white-space:nowrap;font-size:9px;line-height:1.2;font-weight:750}
+.scan-detail-state.is-normal{background:#e6f4ed;color:#287859}
+.scan-detail-state.is-low{background:#fff2e3;color:#9d652a}
+.scan-detail-value{margin:11px 0 10px;font:650 24px/1 Outfit,'Plus Jakarta Sans',sans-serif;letter-spacing:-.4px;color:#0d364a;font-variant-numeric:tabular-nums}
+.scan-detail-value span{font:500 11px 'Plus Jakarta Sans',sans-serif;letter-spacing:0;color:#6f8a98}
+.scan-detail-reference{display:flex;justify-content:space-between;gap:8px;align-items:center;padding-top:9px;border-top:1px solid #e7eff3}
+.scan-detail-reference span{font-size:9.5px;color:#78929e}
+.scan-detail-reference strong{font-size:10px;font-weight:650;color:#456879;font-variant-numeric:tabular-nums;text-align:right}
+@media(min-width:600px){.scan-detail-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.scan-detail-body{padding:9px}.scan-detail-item{padding:11px}.scan-detail-reference strong{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -2089,32 +2117,18 @@ button:focus-visible,[onclick]:focus-visible,input:focus-visible{outline:3px sol
       <article class="scan-metric"><span>Trombosit</span><strong>118k <small>/µL</small></strong><em class="scan-low">● Di bawah rujukan</em></article>
       <article class="scan-metric"><span>Hematokrit</span><strong>42.1 <small>%</small></strong><em class="scan-normal">● Normal</em></article>
     </div>
-    <details class="scan-detail-disclosure"><summary>Detail parameter & rentang rujukan <span aria-hidden="true">⌄</span></summary><div class="scan-table-wrap"><table class="lab-table"><thead><tr><th>Parameter</th><th>Nilai</th><th>Rujukan</th><th>Status</th></tr></thead><tbody id="labTableBody">
-                      <tr class="lab-row-item">
-                        <td><strong>Hemoglobin (Hb)</strong><br><span style="font-size:10px; color:var(--text-muted);">LOINC 718-7</span></td>
-                        <td><strong>13.8</strong> g/dL</td>
-                        <td style="font-size:11px; color:var(--text-muted);">13.0 - 17.0</td>
-                        <td><span class="lab-status-badge normal">Normal</span></td>
-                      </tr>
-                      <tr class="lab-row-item">
-                        <td><strong>Leukosit</strong><br><span style="font-size:10px; color:var(--text-muted);">LOINC 6690-2</span></td>
-                        <td><strong>3.900</strong> /µL</td>
-                        <td style="font-size:11px; color:var(--text-muted);">5.000 - 10.000</td>
-                        <td><span class="lab-status-badge low">Rendah</span></td>
-                      </tr>
-                      <tr class="lab-row-item">
-                        <td><strong>Trombosit</strong><br><span style="font-size:10px; color:var(--text-muted);">LOINC 777-3</span></td>
-                        <td><strong>118.000</strong> /µL</td>
-                        <td style="font-size:11px; color:var(--text-muted);">150.000 - 450.000</td>
-                        <td><span class="lab-status-badge low">Trombositopenia</span></td>
-                      </tr>
-                      <tr class="lab-row-item">
-                        <td><strong>Hematokrit (Ht)</strong><br><span style="font-size:10px; color:var(--text-muted);">LOINC 4544-3</span></td>
-                        <td><strong>42.1</strong> %</td>
-                        <td style="font-size:11px; color:var(--text-muted);">40.0 - 52.0</td>
-                        <td><span class="lab-status-badge normal">Normal</span></td>
-                      </tr>
-                    </tbody></table></div></details>
+    <details class="scan-detail-disclosure">
+      <summary><span class="scan-detail-summary-copy"><strong>Detail pemeriksaan</strong><small>Nilai, satuan, dan rentang rujukan</small></span><span class="scan-detail-chevron" aria-hidden="true">⌄</span></summary>
+      <div class="scan-detail-body">
+        <p class="scan-detail-intro">Hasil berikut merupakan data simulasi untuk menunjukkan cara membaca laporan laboratorium.</p>
+        <div class="scan-detail-items" role="list" aria-label="Parameter laboratorium">
+          <article class="scan-detail-item" role="listitem"><div class="scan-detail-item-head"><div><h4>Hemoglobin <span>(Hb)</span></h4><small>LOINC 718-7</small></div><span class="scan-detail-state is-normal">Normal</span></div><div class="scan-detail-value">13.8 <span>g/dL</span></div><div class="scan-detail-reference"><span>Rentang rujukan</span><strong>13.0–17.0 g/dL</strong></div></article>
+          <article class="scan-detail-item" role="listitem"><div class="scan-detail-item-head"><div><h4>Leukosit</h4><small>LOINC 6690-2</small></div><span class="scan-detail-state is-low">Rendah</span></div><div class="scan-detail-value">3.900 <span>/µL</span></div><div class="scan-detail-reference"><span>Rentang rujukan</span><strong>5.000–10.000 /µL</strong></div></article>
+          <article class="scan-detail-item" role="listitem"><div class="scan-detail-item-head"><div><h4>Trombosit</h4><small>LOINC 777-3</small></div><span class="scan-detail-state is-low">Rendah</span></div><div class="scan-detail-value">118.000 <span>/µL</span></div><div class="scan-detail-reference"><span>Rentang rujukan</span><strong>150.000–450.000 /µL</strong></div></article>
+          <article class="scan-detail-item" role="listitem"><div class="scan-detail-item-head"><div><h4>Hematokrit <span>(Ht)</span></h4><small>LOINC 4544-3</small></div><span class="scan-detail-state is-normal">Normal</span></div><div class="scan-detail-value">42.1 <span>%</span></div><div class="scan-detail-reference"><span>Rentang rujukan</span><strong>40.0–52.0 %</strong></div></article>
+        </div>
+      </div>
+    </details>
     <p class="scan-disclaimer">Nilai hanya contoh. Rentang rujukan dapat berbeda menurut laboratorium dan kondisi pasien.</p>
   </div>
   <div class="scanner-tab-view" id="scanView1">
