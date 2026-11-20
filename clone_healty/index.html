@@ -1750,6 +1750,18 @@ button:focus-visible,[onclick]:focus-visible,input:focus-visible{outline:3px sol
 .home-compact .home-exam-tile:hover,.home-compact .home-shortcut:hover{background:rgba(255,255,255,.96);border-color:#d4e9f3}
 @media(max-width:360px){.home-compact{padding-left:15px!important;padding-right:15px!important}.home-exam-grid,.home-shortcut-grid{gap:6px}.home-exam-tile{padding:9px 7px}.home-tile-title{font-size:10.5px}.home-tile-desc{font-size:8px}.home-shortcut{padding:8px 6px}.home-shortcut strong{font-size:9.2px}.home-shortcut small{font-size:8px}}
 
+
+/* Examination cards: tighter vertical rhythm without shrinking touch targets */
+.home-compact .home-section-heading:not(.home-shortcut-heading){margin-top:10px;margin-bottom:5px}
+.home-compact .home-exam-grid{gap:5px;align-items:stretch}
+.home-compact .home-exam-tile{height:91px;min-height:91px;padding:8px 8px 7px;gap:2px;justify-content:flex-start}
+.home-compact .home-exam-tile .home-tile-icon{width:26px;height:26px;font-size:16px;margin-bottom:3px}
+.home-compact .home-exam-tile .home-tile-title{font-size:11px;line-height:1.2}
+.home-compact .home-exam-tile .home-tile-desc{font-size:8px;line-height:1.2;margin-top:1px}
+.home-compact .home-exam-tile .home-tile-arrow{top:8px;right:8px}
+.home-compact .home-shortcut-heading{margin-top:10px;margin-bottom:6px}
+@media(max-width:360px){.home-compact .home-exam-tile{height:89px;min-height:89px;padding:7px 6px}.home-compact .home-exam-grid{gap:5px}}
+
 </style>
 </head>
 <body>
