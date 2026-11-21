@@ -159,25 +159,25 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('nav-1')));
     await tester.pumpAndSettle();
     expect(find.byType(ChatScreen), findsOneWidget);
-    expect(find.text('Asisten kesehatan'), findsOneWidget);
+    expect(find.text('Chat AI'), findsOneWidget);
 
     // Navigate to Scanner Hub tab (index 2) via floating dock central scanner button
     await tester.tap(find.byKey(const ValueKey('nav-2')));
     await tester.pumpAndSettle();
     expect(find.byType(ScannerHubScreen), findsOneWidget);
-    expect(find.text('Pindai & pahami'), findsOneWidget);
+    expect(find.text('Pindai kesehatan'), findsOneWidget);
 
     // Navigate to Radar tab (index 3) via floating dock icon
     await tester.tap(find.byKey(const ValueKey('nav-3')));
     await tester.pumpAndSettle();
     expect(find.byType(RadarScreen), findsOneWidget);
-    expect(find.text('Layanan di sekitar Anda'), findsOneWidget);
+    expect(find.text('Radar kesehatan'), findsOneWidget);
 
     // Navigate to RME SOAP tab (index 4) via floating dock icon
     await tester.tap(find.byKey(const ValueKey('nav-4')));
     await tester.pumpAndSettle();
     expect(find.byType(SoapRmeScreen), findsOneWidget);
-    expect(find.text('Catatan kesehatan'), findsOneWidget);
+    expect(find.text('Catatan medis'), findsOneWidget);
   });
 
   testWidgets('home screen keeps narrow phone layout within bounds', (

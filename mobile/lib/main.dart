@@ -24,7 +24,7 @@ import 'core/theme/app_typography.dart';
 import 'core/widgets/floating_nav_dock.dart';
 import 'core/widgets/glass_backdrop.dart';
 import 'presentation/screens/chat_screen.dart';
-import 'presentation/screens/home_clone_screen.dart';
+import 'presentation/screens/home_screen.dart';
 import 'presentation/screens/radar_screen.dart';
 import 'presentation/screens/scanner_hub_screen.dart';
 import 'presentation/screens/soap_rme_screen.dart';
@@ -675,7 +675,7 @@ class _MainShellState extends State<_MainShell> with WidgetsBindingObserver {
   Widget _createScreen(int index) {
     final key = ValueKey('main-tab-$_screenGeneration-$index');
     return switch (index) {
-      0 => HomeCloneScreen(key: key, appState: widget.appState),
+      0 => HomeScreen(key: key, appState: widget.appState),
       1 => ChatScreen(key: key, appState: widget.appState),
       2 => ScannerHubScreen(key: key, appState: widget.appState),
       3 => RadarScreen(key: key, appState: widget.appState),
