@@ -19,11 +19,28 @@ class ApiEndpoints {
     const configured = String.fromEnvironment('HEALTY_API_URL');
     final value = configured.trim();
     if (value.isNotEmpty) {
-      return value.endsWith('/') ? value.substring(0, value.length - 1) : value;
+      return normalizeUrl(value);
     }
 
     // Default to the live Hugging Face Space backend
     return prodUrl;
+  }
+
+  static String normalizeUrl(String url) {
+    var clean = url.trim();
+    // Strip trailing /health or /ready if user included it
+    clean = clean.replaceAll(RegExp(r'/(health|ready)/?$'), '');
+    while (clean.endsWith('/')) {
+      clean = clean.substring(0, clean.length - 1);
+    }
+    if (clean.isEmpty) return prodUrl;
+    // If user provided base URL without /api/v1, ensure /api/v1 is appended
+    if (!clean.endsWith('/api/v1') && !clean.endsWith('/api')) {
+      clean = '$clean/api/v1';
+    } else if (clean.endsWith('/api')) {
+      clean = '$clean/v1';
+    }
+    return clean;
   }
 
   static Future<void> init() async {
@@ -33,7 +50,12 @@ class ApiEndpoints {
       if (await file.exists()) {
         final content = (await file.readAsString()).trim();
         if (content.isNotEmpty) {
-          baseUrl = content.endsWith('/') ? content.substring(0, content.length - 1) : content;
+          if (content.contains('rafasmart-healty-backend.hf.space')) {
+            baseUrl = prodUrl;
+            await file.writeAsString(prodUrl);
+          } else {
+            baseUrl = normalizeUrl(content);
+          }
         }
       }
     } catch (_) {
@@ -42,8 +64,7 @@ class ApiEndpoints {
   }
 
   static void setBaseUrl(String url) {
-    final clean = url.trim();
-    final normalized = clean.endsWith('/') ? clean.substring(0, clean.length - 1) : clean;
+    final normalized = normalizeUrl(url);
     baseUrl = normalized;
     _persistUrl(normalized);
   }
@@ -57,7 +78,7 @@ class ApiEndpoints {
   }
 
   static Future<void> resetToDefault() async {
-    baseUrl = _configuredBaseUrl;
+    baseUrl = prodUrl;
     try {
       final dir = await getApplicationDocumentsDirectory();
       final file = File('${dir.path}/$_configFile');
@@ -66,6 +87,7 @@ class ApiEndpoints {
       }
     } catch (_) {}
   }
+
 
   // Feature 1: Clinical Triage & Chatbot RAG
   static String get triageEvaluate => '$baseUrl/triage/evaluate';

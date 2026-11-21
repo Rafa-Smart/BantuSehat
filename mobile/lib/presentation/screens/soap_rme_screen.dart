@@ -125,7 +125,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
               physics: const BouncingScrollPhysics(),
               padding: EdgeInsets.fromLTRB(
                 compactWidth ? 16 : 20,
-                24,
+                10,
                 compactWidth ? 16 : 20,
                 28,
               ),
@@ -180,20 +180,30 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Text(
+                'RINGKASAN KLINIS',
+                style: AppTypography.eyebrow.copyWith(
+                  fontSize: 9,
+                  letterSpacing: 1.5,
+                  color: const Color(0xFF7193A4),
+                ),
+              ),
+              const SizedBox(height: 5),
               Semantics(
                 header: true,
                 child: Text(
-                  'Catatan kesehatan',
-                  style: AppTypography.displayLarge.copyWith(
-                    fontSize: 28,
-                    height: 1.12,
-                    letterSpacing: -0.8,
+                  'Catatan medis',
+                  style: AppTypography.displayMedium.copyWith(
+                    fontSize: 27,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                    letterSpacing: -0.85,
                   ),
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                'Ringkasan pemeriksaan dalam format SOAP',
+                'Ringkasan pemeriksaan dalam format SOAP.',
                 style: AppTypography.bodySmall.copyWith(
                   color: highContrast ? AppColors.textMain : AppColors.sky500,
                   fontSize: 13,

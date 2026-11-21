@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 class AppTypography {
-  static const String _fontFamily = 'Healty Sans';
+  static const String _fontFamily = 'Outfit';
 
   static TextTheme get textTheme => const TextTheme()
       .apply(
@@ -24,7 +24,7 @@ class AppTypography {
       );
 
   static TextStyle get displayLarge => TextStyle(
-    fontFamily: _fontFamily,
+    fontFamily: 'Outfit',
     fontSize: 30.0,
     fontWeight: FontWeight.w800,
     color: AppColors.textMain,
@@ -32,7 +32,7 @@ class AppTypography {
   );
 
   static TextStyle get displayMedium => TextStyle(
-    fontFamily: _fontFamily,
+    fontFamily: 'Outfit',
     fontSize: 24.0,
     fontWeight: FontWeight.w700,
     color: AppColors.textMain,
@@ -40,14 +40,14 @@ class AppTypography {
   );
 
   static TextStyle get headlineMedium => TextStyle(
-    fontFamily: _fontFamily,
+    fontFamily: 'Outfit',
     fontSize: 20.0,
     fontWeight: FontWeight.w700,
     color: AppColors.textMain,
   );
 
   static TextStyle get titleLarge => TextStyle(
-    fontFamily: _fontFamily,
+    fontFamily: 'Outfit',
     fontSize: 18.0,
     fontWeight: FontWeight.w700,
     color: AppColors.textMain,

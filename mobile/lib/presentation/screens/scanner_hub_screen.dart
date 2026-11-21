@@ -20,6 +20,7 @@ import '../../domain/entities/skin_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
 import '../widgets/tab_state_builder.dart';
+import '../widgets/clone_section_header.dart';
 import '../state/healty_app_state.dart';
 
 class ScannerHubScreen extends StatefulWidget {
@@ -221,16 +222,16 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(
                     compactWidth ? 16 : 20,
-                    24,
+                    10,
                     compactWidth ? 16 : 20,
                     0,
                   ),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
                       _buildHeader(),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 13),
                       _buildSegmentedTab(currentTab),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
                       _buildInputPickerSection(currentTab),
                       const SizedBox(height: 24),
                     ]),
@@ -403,40 +404,20 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
   }
 
   Widget _buildHeader() {
-    final highContrast = MediaQuery.highContrastOf(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            'Pindai & pahami',
-            style: AppTypography.displayLarge.copyWith(
-              fontSize: 28,
-              height: 1.12,
-              letterSpacing: -0.8,
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Unggah dokumen atau foto untuk memulai pemeriksaan.',
-          style: AppTypography.caption.copyWith(
-            color: highContrast ? AppColors.textMain : AppColors.textMuted,
-            fontSize: 13,
-            height: 1.45,
-          ),
-        ),
-      ],
+    return const CloneSectionHeader(
+      eyebrow: 'PEMERIKSAAN DIGITAL',
+      title: 'Pindai kesehatan',
+      description: 'Pilih jenis pemeriksaan untuk mulai.',
+      glyph: '⌗',
     );
   }
 
   Widget _buildSegmentedTab(int currentTab) {
     return GlassSegmentedControl(
       items: const [
-        (label: 'LabScan', icon: Icons.description_outlined),
-        (label: 'DermaScan', icon: Icons.fingerprint_rounded),
-        (label: 'WoundScan', icon: Icons.healing_rounded),
+        (label: 'Hasil Lab', icon: Icons.description_outlined),
+        (label: 'Kulit', icon: Icons.fingerprint_rounded),
+        (label: 'Luka', icon: Icons.healing_rounded),
       ],
       selectedIndex: currentTab,
       enabled: !_isPickingInput,
@@ -458,15 +439,15 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
     IconData icon = Icons.upload_file_rounded;
 
     if (currentTab == 0) {
-      title = 'Unggah Hasil Tes Laboratorium Darah';
+      title = 'Hasil laboratorium';
       subtitle = 'Pilih PDF, DOCX, XLSX, PNG, atau JPG yang terbaca jelas. Maksimal 10 MB.';
       icon = Icons.biotech_rounded;
     } else if (currentTab == 1) {
-      title = 'Pindai Tahi Lalat atau Lesi Kulit';
+      title = 'Observasi kulit';
       subtitle = 'Gunakan foto fokus dengan cahaya cukup dan tanpa filter. Maksimal 10 MB.';
       icon = Icons.camera_alt_rounded;
     } else {
-      title = 'Pindai Foto Luka atau Cedera Akut';
+      title = 'Observasi luka';
       subtitle =
           'Ambil foto area luka dengan jelas untuk analisis. Maksimal 10 MB.';
       icon = Icons.healing_rounded;
@@ -474,27 +455,60 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
 
     return FrostedGlassCard(
       enableDoubleBezel: !highContrast,
-      radius: 24,
+      radius: 22,
       borderColor: highContrast ? AppColors.textMain : null,
       borderWidth: highContrast ? 1.5 : 1,
-      padding: EdgeInsets.all(compactWidth ? 16 : 20),
+      padding: EdgeInsets.all(compactWidth ? 13 : 16),
       child: Column(
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                switch (currentTab) {
+                  0 => '01 / ANALISIS LAB',
+                  1 => '02 / ANALISIS KULIT',
+                  _ => '03 / OBSERVASI LUKA',
+                },
+                style: AppTypography.eyebrow.copyWith(
+                  fontSize: 9,
+                  letterSpacing: 1.15,
+                  color: const Color(0xFF789BAB),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE6F4FA),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Text(
+                  'PEMERIKSAAN',
+                  style: AppTypography.eyebrow.copyWith(
+                    fontSize: 8,
+                    letterSpacing: .6,
+                    color: const Color(0xFF326C84),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: highContrast ? Colors.white : AppColors.sky100,
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(13),
                   border: Border.all(
                     color: highContrast ? AppColors.textMain : AppColors.sky200,
                     width: highContrast ? 1.5 : 1,
                   ),
                 ),
-                child: Icon(icon, color: AppColors.navy800, size: 24),
+                child: Icon(icon, color: AppColors.navy800, size: 22),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -504,7 +518,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                       child: Text(
                         title,
                         style: AppTypography.heading2.copyWith(
-                          fontSize: 16,
+                          fontSize: 15,
                           height: 1.25,
                         ),
                       ),
@@ -516,7 +530,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                         color: highContrast
                             ? AppColors.textMain
                             : AppColors.textMuted,
-                        fontSize: 12,
+                        fontSize: 10.5,
                         height: 1.4,
                       ),
                     ),

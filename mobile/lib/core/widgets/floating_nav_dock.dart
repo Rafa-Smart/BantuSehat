@@ -19,9 +19,9 @@ class FloatingNavDock extends StatelessWidget {
   Widget build(BuildContext context) {
     final highContrast = MediaQuery.highContrastOf(context);
     const items = [
-      (Icons.grid_view_rounded, 'Beranda'),
+      (Icons.grid_view_outlined, 'Beranda'),
       (Icons.chat_bubble_outline_rounded, 'Chat'),
-      (Icons.camera_alt_rounded, 'Pindai'),
+      (Icons.camera_alt_outlined, 'Pindai'),
       (Icons.location_on_outlined, 'Radar'),
       (Icons.description_outlined, 'Catatan'),
     ];
@@ -32,34 +32,32 @@ class FloatingNavDock extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+          padding: const EdgeInsets.fromLTRB(15, 8, 15, 14),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(24),
               boxShadow: highContrast
                   ? null
                   : const [
                       BoxShadow(
-                        color: Color(0x12235562),
-                        blurRadius: 24,
-                        offset: Offset(0, 6),
+                        color: Color(0x1F0B3A4F),
+                        blurRadius: 32,
+                        offset: Offset(0, 12),
                       ),
                     ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(24),
               child: Builder(
                 builder: (context) {
                   final dockMaterial = Material(
                     color: highContrast
                         ? Colors.white
-                        : Colors.white.withValues(alpha: 0.88),
+                        : Colors.white.withValues(alpha: 0.94),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(24),
                       side: BorderSide(
-                        color: highContrast
-                            ? AppColors.textMain
-                            : AppColors.sky200,
+                        color: highContrast ? AppColors.textMain : Colors.white,
                         width: highContrast ? 1.5 : 1,
                       ),
                     ),
@@ -149,15 +147,15 @@ class FloatingNavDock extends StatelessWidget {
                 ? Duration.zero
                 : const Duration(milliseconds: 180),
             decoration: BoxDecoration(
-              color: selected ? AppColors.navy800 : Colors.transparent,
-              borderRadius: BorderRadius.circular(22),
+              color: selected ? AppColors.sky100 : Colors.transparent,
+              borderRadius: BorderRadius.circular(18),
             ),
             child: Material(
               color: Colors.transparent,
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(18),
               child: InkWell(
                 key: ValueKey('nav-$index'),
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(18),
                 overlayColor: WidgetStateProperty.resolveWith((states) {
                   if (states.contains(WidgetState.focused)) {
                     return selected
@@ -169,7 +167,7 @@ class FloatingNavDock extends StatelessWidget {
                 onTap: selectTab,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    vertical: 10,
+                    vertical: 7,
                     horizontal: 2,
                   ),
                   child: Column(
@@ -177,24 +175,24 @@ class FloatingNavDock extends StatelessWidget {
                     children: [
                       Icon(
                         item.$1,
-                        size: 22,
+                        size: 21,
                         color: selected
-                            ? Colors.white
+                            ? AppColors.navy800
                             : highContrast
                             ? AppColors.textMain
                             : AppColors.textMuted,
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       Text(
                         item.$2,
                         textAlign: TextAlign.center,
                         style: AppTypography.caption.copyWith(
-                          fontSize: 12,
+                          fontSize: 9.5,
                           fontWeight: selected
                               ? FontWeight.w700
                               : FontWeight.w500,
                           color: selected
-                              ? Colors.white
+                              ? AppColors.navy800
                               : highContrast
                               ? AppColors.textMain
                               : AppColors.textBody,

@@ -13,7 +13,14 @@ class GlassBackdrop extends StatelessWidget {
     }
 
     return DecoratedBox(
-      decoration: const BoxDecoration(color: AppColors.canvasBg),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFF4F8FB), Color(0xFFE9F2F6), Color(0xFFE3EDF4)],
+          stops: [0, 0.46, 1],
+        ),
+      ),
       child: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: RadialGradient(

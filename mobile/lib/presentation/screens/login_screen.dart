@@ -6,6 +6,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
+import '../widgets/server_config_modal.dart';
+
 
 class LoginScreen extends StatefulWidget {
   final IAuthRepository auth;
@@ -187,6 +189,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          Align(
+                            alignment: Alignment.topRight,
+                            child: IconButton(
+                              icon: const Icon(Icons.dns_outlined, size: 20, color: AppColors.navy700),
+                              tooltip: 'Pengaturan Server',
+                              onPressed: () => showServerConfigModal(context),
+                            ),
+                          ),
                           Center(
                             child: Container(
                               width: 58,

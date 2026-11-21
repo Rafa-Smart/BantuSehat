@@ -47,7 +47,7 @@ class FrostedGlassCard extends StatelessWidget {
         : requestedFill;
     final edge =
         borderColor ??
-        (highContrast ? AppColors.textMain : const Color(0xFFDCEAE9));
+        (highContrast ? AppColors.textMain : const Color(0xFFE5EEF3));
     final edgeWidth = borderWidth ?? (highContrast ? 1.5 : 1);
     final bezelInset = enableDoubleBezel ? 3.0 : 0.0;
     Radius insetRadius(Radius radius) => Radius.elliptical(
@@ -96,7 +96,7 @@ class FrostedGlassCard extends StatelessWidget {
             ? const []
             : const [
                 BoxShadow(
-                  color: Color(0x0B214F59),
+                  color: Color(0x0B0A3248),
                   blurRadius: 18,
                   offset: Offset(0, 7),
                 ),
