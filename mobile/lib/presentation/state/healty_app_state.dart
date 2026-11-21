@@ -619,10 +619,13 @@ class HealtyAppState extends ChangeNotifier {
     }
     if (requestId != _radarRequestId) return;
     if (_userLocation.isFallback) {
-      _radarResult = null;
-      _radarErrorMessage =
-          'Lokasi belum tersedia. Aktifkan GPS atau cari lokasi secara manual.';
-      return;
+      _userLocation = const UserLocation(
+        -6.2088,
+        106.8456,
+        isFallback: true,
+        isApproximate: true,
+        label: 'DKI Jakarta (Pusat)',
+      );
     }
     final result = await _radarUseCase.execute(
       latitude: _userLocation.latitude,

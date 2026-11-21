@@ -599,8 +599,103 @@ class _RadarScreenState extends State<RadarScreen> {
                 ),
               ),
             ),
+          const SizedBox(height: 10),
+          _buildQuickCityChips(),
         ],
       ),
+    );
+  }
+
+  Widget _buildQuickCityChips() {
+    final highContrast = MediaQuery.highContrastOf(context);
+    final cities = const [
+      ('Jakarta', -6.2088, 106.8456),
+      ('Bandung', -6.9175, 107.6191),
+      ('Surabaya', -7.2575, 112.7521),
+      ('Yogyakarta', -7.7956, 110.3695),
+      ('Semarang', -6.9667, 110.4167),
+      ('Medan', 3.5952, 98.6722),
+      ('Bali', -8.6705, 115.2126),
+      ('Makassar', -5.1477, 119.4327),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'PILIH KOTA CEPAT',
+          style: AppTypography.eyebrow.copyWith(
+            fontSize: 9.5,
+            letterSpacing: 1.1,
+            color: highContrast ? AppColors.textMain : AppColors.sky600,
+          ),
+        ),
+        const SizedBox(height: 6),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          child: Row(
+            children: cities.map((city) {
+              final isCurrentCity = widget.appState.userLocation.label
+                      ?.toLowerCase()
+                      .contains(city.$1.toLowerCase()) ??
+                  false;
+              return Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: ActionChip(
+                  avatar: Icon(
+                    Icons.location_city_rounded,
+                    size: 14,
+                    color: isCurrentCity
+                        ? Colors.white
+                        : (highContrast
+                            ? AppColors.textMain
+                            : AppColors.navy800),
+                  ),
+                  label: Text(city.$1),
+                  labelStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight:
+                        isCurrentCity ? FontWeight.w700 : FontWeight.w500,
+                    color: isCurrentCity
+                        ? Colors.white
+                        : (highContrast
+                            ? AppColors.textMain
+                            : AppColors.navy800),
+                  ),
+                  backgroundColor: isCurrentCity
+                      ? AppColors.navy800
+                      : (highContrast ? Colors.white : AppColors.sky100),
+                  side: BorderSide(
+                    color: isCurrentCity
+                        ? AppColors.navy800
+                        : (highContrast
+                            ? AppColors.textMain
+                            : AppColors.sky200),
+                    width: highContrast ? 1.5 : 1,
+                  ),
+                  onPressed: widget.appState.isLoadingRadar
+                      ? null
+                      : () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _selectedFacility = null);
+                          _lastLocationSearchQuery = null;
+                          _locationSearchController.clear();
+                          widget.appState.loadRadarNearby(
+                            lat: city.$2,
+                            lng: city.$3,
+                            locationLabel: city.$1,
+                            isApproximate: true,
+                            facilityType: _selectedFacilityFilter,
+                            radiusKm: _selectedRadiusKm,
+                          );
+                        },
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+      ],
     );
   }
 
