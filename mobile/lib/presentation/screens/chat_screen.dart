@@ -15,9 +15,8 @@ import '../../domain/entities/reminder_entity.dart';
 import '../widgets/clinical_markdown_text.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
 import '../widgets/tab_state_builder.dart';
+import '../widgets/clone_section_header.dart';
 import '../state/healty_app_state.dart';
-
-enum _ChatHeaderAction { newConsultation, clinicalParameters }
 
 class ChatScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -519,7 +518,6 @@ class _ChatScreenState extends State<ChatScreen> {
 
         return Scaffold(
           backgroundColor: Colors.transparent,
-          appBar: _buildAppBar(),
           body: LayoutBuilder(
             builder: (context, constraints) => Column(
               children: [
@@ -535,6 +533,32 @@ class _ChatScreenState extends State<ChatScreen> {
                       if (index == 0) {
                         return Column(
                           children: [
+                            const CloneSectionHeader(
+                              eyebrow: 'ASISTEN KESEHATAN',
+                              title: 'Chat AI',
+                              description: 'Diskusikan keluhan kesehatan dengan lebih mudah.',
+                              glyph: '✳',
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                IconButton(
+                                  tooltip:
+                                      'Atur Parameter Klinis (Nyeri & Durasi)',
+                                  onPressed: _showClinicalParameters,
+                                  icon: const Icon(
+                                    Icons.tune_outlined,
+                                    size: 19,
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: isLoading || isLoadingHistory
+                                      ? null
+                                      : _startNewConsultation,
+                                  child: const Text('Konsultasi baru'),
+                                ),
+                              ],
+                            ),
                             _buildClinicalScopeBanner(),
                             if (widget.appState.isLoadingChatHistory)
                               Semantics(
@@ -684,129 +708,6 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
         );
       },
-    );
-  }
-
-  PreferredSizeWidget _buildAppBar() {
-    final highContrast = MediaQuery.highContrastOf(context);
-    final isConversationBusy =
-        widget.appState.isChatLoading || widget.appState.isLoadingChatHistory;
-    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    final useCompactActions =
-        MediaQuery.sizeOf(context).width < 390 || textScale > 1.15;
-    return AppBar(
-      toolbarHeight: 42 + MediaQuery.textScalerOf(context).scale(20),
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      centerTitle: false,
-      title: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: highContrast ? Colors.white : AppColors.sky100,
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(
-                color: highContrast ? AppColors.textMain : AppColors.sky200,
-                width: highContrast ? 1.5 : 1,
-              ),
-            ),
-            child: const Icon(
-              Icons.health_and_safety_rounded,
-              color: AppColors.navy800,
-              size: 21,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    'Asisten kesehatan',
-                    style: AppTypography.heading2.copyWith(fontSize: 17),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Informasi awal · Bahasa Indonesia',
-                  style: AppTypography.caption.copyWith(
-                    color: highContrast
-                        ? AppColors.textMain
-                        : AppColors.textMuted,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        if (useCompactActions)
-          PopupMenuButton<_ChatHeaderAction>(
-            tooltip: 'Opsi konsultasi',
-            onSelected: (action) {
-              switch (action) {
-                case _ChatHeaderAction.newConsultation:
-                  _startNewConsultation();
-                case _ChatHeaderAction.clinicalParameters:
-                  _showClinicalParameters();
-              }
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: _ChatHeaderAction.newConsultation,
-                enabled: !isConversationBusy,
-                child: const Row(
-                  children: [
-                    Icon(Icons.add_comment_outlined, size: 20),
-                    SizedBox(width: 12),
-                    Text('Konsultasi baru'),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: _ChatHeaderAction.clinicalParameters,
-                child: Row(
-                  children: [
-                    Icon(Icons.tune_outlined, size: 20),
-                    SizedBox(width: 12),
-                    Text('Parameter klinis'),
-                  ],
-                ),
-              ),
-            ],
-          )
-        else ...[
-          IconButton(
-            tooltip: 'Mulai konsultasi baru',
-            icon: const Icon(Icons.add_comment_outlined),
-            onPressed: isConversationBusy ? null : _startNewConsultation,
-          ),
-          IconButton(
-            tooltip: 'Atur Parameter Klinis (Nyeri & Durasi)',
-            icon: Icon(
-              Icons.tune_outlined,
-              color: highContrast ? AppColors.textMain : AppColors.textMuted,
-              size: 22,
-            ),
-            onPressed: _showClinicalParameters,
-          ),
-        ],
-        IconButton(
-          tooltip: 'Panggilan Darurat 119',
-          icon: Icon(
-            Icons.emergency_rounded,
-            color: highContrast ? AppColors.textMain : AppColors.rose500,
-            size: 24,
-          ),
-          onPressed: _call119,
-        ),
-      ],
     );
   }
 

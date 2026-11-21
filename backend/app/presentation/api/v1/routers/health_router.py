@@ -158,6 +158,7 @@ def _is_ocr_runtime_ready() -> bool:
     return bool(configured) and all(language in available for language in configured)
 
 @router.get("/health", status_code=status.HTTP_200_OK)
+@router.head("/health", status_code=status.HTTP_200_OK)
 async def check_health():
     settings = get_settings()
     return {

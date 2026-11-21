@@ -60,6 +60,23 @@ app.include_router(privacy_router, prefix="/api/v1")
 app.include_router(reminder_router, prefix="/api/v1")
 
 
+@app.get("/api/v1", tags=["Root"])
+@app.get("/api/v1/", tags=["Root"])
+@app.head("/api/v1", tags=["Root"])
+@app.head("/api/v1/", tags=["Root"])
+async def root_v1():
+    return {
+        "status": "healthy",
+        "service": settings.PROJECT_NAME,
+        "version": settings.VERSION,
+        "environment": settings.ENVIRONMENT,
+        "health": "/api/v1/health",
+        "ready": "/api/v1/ready",
+        "docs": "/docs",
+    }
+
+
+
 
 if __name__ == "__main__":
     import uvicorn

@@ -26,7 +26,6 @@ class GlassSegmentedControl extends StatelessWidget {
         final stacked =
             constraints.maxWidth / items.length <
             MediaQuery.textScalerOf(context).scale(100);
-        final verticalIconLayout = items.length >= 3 && !stacked;
         final buttons = List.generate(items.length, (index) {
           final selected = index == selectedIndex;
           final item = items[index];
@@ -51,10 +50,10 @@ class GlassSegmentedControl extends StatelessWidget {
                       animationDuration: MediaQuery.disableAnimationsOf(context)
                           ? Duration.zero
                           : const Duration(milliseconds: 180),
-                      minimumSize: const Size(0, 48),
+                      minimumSize: const Size(0, 40),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 12,
+                        horizontal: 5,
+                        vertical: 8,
                       ),
                       backgroundColor: selected
                           ? enabled
@@ -69,7 +68,7 @@ class GlassSegmentedControl extends StatelessWidget {
                       textStyle: Theme.of(context).textTheme.bodySmall
                           ?.copyWith(fontWeight: FontWeight.w600),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(13),
                       ),
                     ).copyWith(
                       overlayColor: WidgetStateProperty.resolveWith((states) {
@@ -105,7 +104,7 @@ class GlassSegmentedControl extends StatelessWidget {
                             ? Colors.white
                             : AppColors.navy800;
                         return RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(13),
                           side: focused
                               ? BorderSide(
                                   color: focusColor,
@@ -115,28 +114,16 @@ class GlassSegmentedControl extends StatelessWidget {
                         );
                       }),
                     ),
-                child: verticalIconLayout
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(item.icon, size: 19),
-                          const SizedBox(height: 4),
-                          Text(item.label, textAlign: TextAlign.center),
-                        ],
-                      )
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(item.icon, size: 19),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              item.label,
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ],
-                      ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(item.icon, size: 17),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(item.label, textAlign: TextAlign.center),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -146,10 +133,10 @@ class GlassSegmentedControl extends StatelessWidget {
           decoration: BoxDecoration(
             color: highContrast
                 ? Colors.white
-                : Colors.white.withValues(alpha: 0.8),
-            borderRadius: BorderRadius.circular(20),
+                : Colors.white.withValues(alpha: 0.75),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: highContrast ? AppColors.textMain : AppColors.sky200,
+              color: highContrast ? AppColors.textMain : Colors.white,
               width: highContrast ? 1.5 : 1,
             ),
           ),

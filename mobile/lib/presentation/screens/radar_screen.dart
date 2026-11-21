@@ -17,6 +17,7 @@ import '../state/healty_app_state.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/facility_map_view.dart';
 import '../widgets/tab_state_builder.dart';
+import '../widgets/clone_section_header.dart';
 
 class RadarScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -250,7 +251,7 @@ class _RadarScreenState extends State<RadarScreen> {
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(
                     horizontalGutter,
-                    24,
+                    10,
                     horizontalGutter,
                     0,
                   ),
@@ -386,39 +387,19 @@ class _RadarScreenState extends State<RadarScreen> {
   }
 
   Widget _buildHeader() {
-    final highContrast = MediaQuery.highContrastOf(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            'Layanan di sekitar Anda',
-            style: AppTypography.displayLarge.copyWith(
-              fontSize: 28,
-              height: 1.12,
-              letterSpacing: -0.8,
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Temukan fasilitas kesehatan dan cari informasi obat.',
-          style: AppTypography.caption.copyWith(
-            color: highContrast ? AppColors.textMain : AppColors.textMuted,
-            fontSize: 13,
-            height: 1.45,
-          ),
-        ),
-      ],
+    return const CloneSectionHeader(
+      eyebrow: 'JELAJAHI LAYANAN',
+      title: 'Radar kesehatan',
+      description: 'Temukan fasilitas dan direktori obat.',
+      glyph: '⌖',
     );
   }
 
   Widget _buildSegmentSwitch() {
     return GlassSegmentedControl(
       items: const [
-        (label: 'Faskes & IGD', icon: Icons.local_hospital_outlined),
-        (label: 'Informasi obat', icon: Icons.medication_outlined),
+        (label: 'Radar Faskes', icon: Icons.local_hospital_outlined),
+        (label: 'Direktori Obat', icon: Icons.medication_outlined),
       ],
       selectedIndex: _activeSegment,
       onChanged: (index) {

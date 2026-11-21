@@ -24,7 +24,7 @@ import 'core/theme/app_typography.dart';
 import 'core/widgets/floating_nav_dock.dart';
 import 'core/widgets/glass_backdrop.dart';
 import 'presentation/screens/chat_screen.dart';
-import 'presentation/screens/home_screen.dart';
+import 'presentation/screens/home_clone_screen.dart';
 import 'presentation/screens/radar_screen.dart';
 import 'presentation/screens/scanner_hub_screen.dart';
 import 'presentation/screens/soap_rme_screen.dart';
@@ -375,7 +375,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
         onSurface: AppColors.textMain,
         error: AppColors.triageRed,
       ),
-      fontFamily: 'Healty Sans',
+      fontFamily: 'Outfit',
       textTheme: AppTypography.textTheme,
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -675,7 +675,7 @@ class _MainShellState extends State<_MainShell> with WidgetsBindingObserver {
   Widget _createScreen(int index) {
     final key = ValueKey('main-tab-$_screenGeneration-$index');
     return switch (index) {
-      0 => HomeScreen(key: key, appState: widget.appState),
+      0 => HomeCloneScreen(key: key, appState: widget.appState),
       1 => ChatScreen(key: key, appState: widget.appState),
       2 => ScannerHubScreen(key: key, appState: widget.appState),
       3 => RadarScreen(key: key, appState: widget.appState),
@@ -867,25 +867,25 @@ class _MainShellState extends State<_MainShell> with WidgetsBindingObserver {
                 // Each tab owns a Scaffold that resizes its content for the keyboard.
                 resizeToAvoidBottomInset: false,
                 appBar: AppBar(
-                  toolbarHeight: 56,
+                  toolbarHeight: 66,
                   backgroundColor: Colors.transparent,
-                  titleSpacing: 20,
+                  titleSpacing: 22,
                   title: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: 34,
-                        height: 34,
+                        width: 35,
+                        height: 35,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                             colors: [AppColors.navy700, AppColors.navy800],
                           ),
-                          borderRadius: BorderRadius.circular(11),
+                          borderRadius: BorderRadius.circular(13),
                         ),
                         child: const Icon(
-                          Icons.health_and_safety_rounded,
+                          Icons.health_and_safety_outlined,
                           color: Colors.white,
                           size: 21,
                         ),
@@ -897,8 +897,10 @@ class _MainShellState extends State<_MainShell> with WidgetsBindingObserver {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.titleMedium.copyWith(
-                            letterSpacing: 1.2,
-                            fontWeight: FontWeight.w800,
+                            fontFamily: 'Outfit',
+                            fontSize: 23,
+                            letterSpacing: -0.9,
+                            fontWeight: FontWeight.w700,
                             color: AppColors.navy800,
                           ),
                         ),
