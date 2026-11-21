@@ -10,7 +10,8 @@ logger = logging.getLogger("healty.osm_overpass")
 
 OVERPASS_SERVERS = [
     "https://overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter"
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
 ]
 
 class OsmOverpassGateway(BaseOverpassGateway):
@@ -19,7 +20,7 @@ class OsmOverpassGateway(BaseOverpassGateway):
     Mencari apotek, rumah sakit, dan klinik secara live di sekitar koordinat GPS pengguna.
     """
 
-    def __init__(self, timeout_seconds: float = 12.0):
+    def __init__(self, timeout_seconds: float = 4.0):
         self.timeout_seconds = timeout_seconds
 
     async def search_nearby(

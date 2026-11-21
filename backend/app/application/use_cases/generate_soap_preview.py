@@ -1,5 +1,7 @@
+import asyncio
 import hashlib
 import json
+import logging
 import math
 import uuid
 from dataclasses import asdict
@@ -15,7 +17,8 @@ from app.application.dtos.radar_dtos import RadarQueryInput
 from app.core.errors import ThirdPartyServiceError
 from app.domain.entities.lab_record import LabValueStatus
 from app.domain.entities.skin_record import LesionRiskLevel
-from app.core.errors import ThirdPartyServiceError
+
+logger = logging.getLogger("healty.generate_soap_preview")
 
 class GenerateSoapPreviewUseCase:
     """
@@ -217,29 +220,36 @@ class GenerateSoapPreviewUseCase:
         # 6. Plan (Farmakoterapi BPOM, Tindakan Non-Farmakologi, & Radar Faskes)
         prescribed_meds: List[Dict[str, Any]] = []
 
-        # Ambil Faskes Radar Terdekat
+        # Ambil Faskes Radar Terdekat (Non-blocking & toleran kegagalan)
         referral_facility = None
         if (self.radar_use_case is not None and inp.patient_latitude is not None
                 and inp.patient_longitude is not None):
-            radar_res = await self.radar_use_case.execute(
-                RadarQueryInput(latitude=inp.patient_latitude, longitude=inp.patient_longitude, radius_km=5.0)
-            )
-            suitable_facilities = [f for f in radar_res.facilities if f.type != "pharmacy"]
-            if suitable_facilities:
-                top_fac = suitable_facilities[0]
-                referral_facility = {
-                    "facility_name": top_fac.name,
-                    "type": top_fac.type,
-                    "address": top_fac.address,
-                    "phone": top_fac.phone_number,
-                    "distance_km": top_fac.distance_km,
-                    "google_maps_url": top_fac.google_maps_url,
-                    "is_emergency_room": (
-                        top_fac.has_emergency_room is True
-                        and top_fac.source.startswith("Terverifikasi Kemenkes;")
+            try:
+                radar_res = await asyncio.wait_for(
+                    self.radar_use_case.execute(
+                        RadarQueryInput(latitude=inp.patient_latitude, longitude=inp.patient_longitude, radius_km=5.0)
                     ),
-                    "source": top_fac.source,
-                }
+                    timeout=2.0
+                )
+                suitable_facilities = [f for f in radar_res.facilities if f.type != "pharmacy"]
+                if suitable_facilities:
+                    top_fac = suitable_facilities[0]
+                    referral_facility = {
+                        "facility_name": top_fac.name,
+                        "type": top_fac.type,
+                        "address": top_fac.address,
+                        "phone": top_fac.phone_number,
+                        "distance_km": top_fac.distance_km,
+                        "google_maps_url": top_fac.google_maps_url,
+                        "is_emergency_room": (
+                            top_fac.has_emergency_room is True
+                            and top_fac.source.startswith("Terverifikasi Kemenkes;")
+                        ),
+                        "source": top_fac.source,
+                    }
+            except Exception as exc:
+                # Kegagalan jaringan atau timeout faskes tidak boleh menggagalkan pratinjau SOAP
+                logger.warning("Pencarian faskes rujukan untuk SOAP dilewati (%s).", type(exc).__name__)
 
         plan_data = PlanData(
             prescribed_medications=prescribed_meds,
