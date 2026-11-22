@@ -17,7 +17,8 @@ describe('SEO, Sitemap, and Robots Configuration', () => {
       expect(metadata.description).toContain('KMK 1186');
       expect(metadata.keywords).toBeInstanceOf(Array);
       expect(metadata.openGraph?.siteName).toBe('HEALTY');
-      expect(metadata.twitter?.card).toBe('summary_large_image');
+      const twitter = metadata.twitter as { card?: string } | undefined;
+      expect(twitter?.card).toBe('summary_large_image');
     });
   });
 
