@@ -1,0 +1,121 @@
+import { ApiEndpoints, BFF_BASE } from '@/core/network/api-endpoints';
+
+export interface ScannerClient {
+  uploadLabDocument(file: File, gender: 'male' | 'female', consultationId?: string): Promise<unknown>;
+  uploadSkinLesion(
+    file: File,
+    notes?: string,
+    evolvingSigns?: boolean | null,
+    consultationId?: string,
+  ): Promise<unknown>;
+  uploadWoundImage(file: File, notes?: string, consultationId?: string): Promise<unknown>;
+}
+
+export class DefaultScannerClient implements ScannerClient {
+  async uploadLabDocument(
+    file: File,
+    gender: 'male' | 'female',
+    consultationId?: string,
+  ): Promise<unknown> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('gender', gender);
+    if (consultationId) {
+      formData.append('consultation_id', consultationId);
+    }
+
+    const response = await fetch(`${BFF_BASE}${ApiEndpoints.labUploadDocument}`, {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (!response.ok) {
+      let errorDetail = 'Layanan ekstraksi dokumen laboratorium belum merespons.';
+      try {
+        const body = (await response.json()) as { detail?: string };
+        if (typeof body.detail === 'string') {
+          errorDetail = body.detail;
+        }
+      } catch {
+        // Fallback default message
+      }
+      throw new Error(errorDetail);
+    }
+
+    return response.json();
+  }
+
+  async uploadSkinLesion(
+    file: File,
+    notes?: string,
+    evolvingSigns?: boolean | null,
+    consultationId?: string,
+  ): Promise<unknown> {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (notes) {
+      formData.append('notes', notes);
+    }
+    if (evolvingSigns !== undefined && evolvingSigns !== null) {
+      formData.append('evolving_signs', String(evolvingSigns));
+    }
+    if (consultationId) {
+      formData.append('consultation_id', consultationId);
+    }
+
+    const response = await fetch(`${BFF_BASE}${ApiEndpoints.skinAnalyze}`, {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (!response.ok) {
+      let errorDetail = 'Layanan analisis lesi kulit belum merespons.';
+      try {
+        const body = (await response.json()) as { detail?: string };
+        if (typeof body.detail === 'string') {
+          errorDetail = body.detail;
+        }
+      } catch {
+        // Fallback default message
+      }
+      throw new Error(errorDetail);
+    }
+
+    return response.json();
+  }
+
+  async uploadWoundImage(
+    file: File,
+    notes?: string,
+    consultationId?: string,
+  ): Promise<unknown> {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (notes) {
+      formData.append('notes', notes);
+    }
+    if (consultationId) {
+      formData.append('consultation_id', consultationId);
+    }
+
+    const response = await fetch(`${BFF_BASE}${ApiEndpoints.woundAnalyze}`, {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (!response.ok) {
+      let errorDetail = 'Layanan analisis luka belum merespons.';
+      try {
+        const body = (await response.json()) as { detail?: string };
+        if (typeof body.detail === 'string') {
+          errorDetail = body.detail;
+        }
+      } catch {
+        // Fallback default message
+      }
+      throw new Error(errorDetail);
+    }
+
+    return response.json();
+  }
+}
