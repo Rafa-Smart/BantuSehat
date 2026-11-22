@@ -135,9 +135,12 @@ export function RadarScreen({
 
   // Detect GPS on mount
   useEffect(() => {
+    let isCancelled = false;
+
     if (typeof window !== 'undefined' && 'geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
+          if (isCancelled) return;
           const newCoords = {
             latitude: pos.coords.latitude,
             longitude: pos.coords.longitude,
@@ -155,7 +158,7 @@ export function RadarScreen({
           );
         },
         () => {
-          // Denied or unavailable, fallback to default
+          if (isCancelled) return;
           setIsGpsActive(false);
           loadFacilities(
             DEFAULT_COORDS.latitude,
@@ -169,15 +172,23 @@ export function RadarScreen({
         { enableHighAccuracy: true, timeout: 5000 },
       );
     } else {
-      loadFacilities(
-        DEFAULT_COORDS.latitude,
-        DEFAULT_COORDS.longitude,
-        selectedRadiusKm,
-        selectedCategory,
-        onlyOpen24h,
-        onlyEmergency,
-      );
+      setTimeout(() => {
+        if (!isCancelled) {
+          loadFacilities(
+            DEFAULT_COORDS.latitude,
+            DEFAULT_COORDS.longitude,
+            selectedRadiusKm,
+            selectedCategory,
+            onlyOpen24h,
+            onlyEmergency,
+          );
+        }
+      }, 0);
     }
+
+    return () => {
+      isCancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -305,11 +316,13 @@ export function RadarScreen({
   // Handle medicine reminder scheduling
   const handleScheduleMedicineReminder = (med: BpomMedicine) => {
     if (onScheduleReminder) {
+      const today = new Date().toISOString().split('T')[0] ?? '';
       onScheduleReminder({
         title: `Minum ${med.genericName}`,
-        dosage: med.standardDosage || 'Sesuai anjuran resep/label kemasan',
-        timesPerDay: 3,
-        source: 'radar_medicine',
+        type: 'medication',
+        times: ['08:00', '13:00', '19:00'],
+        startDate: today,
+        instructions: med.standardDosage || 'Sesuai anjuran resep/label kemasan',
       });
     }
   };
