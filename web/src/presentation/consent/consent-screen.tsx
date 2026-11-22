@@ -6,6 +6,7 @@ import {
   FALLBACK_PATIENT_CONSENT,
   PatientConsentRepositoryImpl,
 } from '@/data/patient-consent/patient-consent-repository-impl';
+import { signOutPatient, deletePatientAccount } from '@/data/auth/auth-client';
 import type { PatientConsent } from '@/domain/entities/patient-consent';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
 import { AlertTriangleIcon, CheckIcon, SpinnerIcon } from '../components/icons';
@@ -48,6 +49,7 @@ export function ConsentScreen({
         const repo = new PatientConsentRepositoryImpl();
         await repo.accept(consent.noticeVersion);
         if (typeof window !== 'undefined') {
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           window.location.href = '/app';
         }
       }
@@ -67,8 +69,9 @@ export function ConsentScreen({
       if (onSignOut) {
         await onSignOut();
       } else {
-        await fetch('/api/auth/logout', { method: 'POST' });
+        await signOutPatient();
         if (typeof window !== 'undefined') {
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           window.location.href = '/masuk';
         }
       }
@@ -87,9 +90,9 @@ export function ConsentScreen({
       if (onDeleteAccount) {
         await onDeleteAccount();
       } else {
-        await fetch('/api/healty/auth/me', { method: 'DELETE' });
-        await fetch('/api/auth/logout', { method: 'POST' });
+        await deletePatientAccount();
         if (typeof window !== 'undefined') {
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           window.location.href = '/masuk?notice=Akun dan seluruh data rekam medis telah dimusnahkan secara permanen.';
         }
       }

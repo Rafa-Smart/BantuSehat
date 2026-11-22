@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { signInWithEmail, signUpWithEmail } from '@/data/auth/auth-client';
 import { SpinnerIcon } from '../components/icons';
 
 export interface LoginFormProps {
@@ -50,35 +51,16 @@ export function LoginForm({
     setNotice(null);
 
     try {
-      const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/signup';
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          accept: 'application/json',
-        },
-        body: JSON.stringify({
-          email: trimmedEmail,
-          password,
-        }),
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        const msg = data.detail || data.message || 'Terjadi kesalahan saat memproses permintaan.';
-        setError(msg);
-        return;
-      }
-
       if (mode === 'login') {
+        await signInWithEmail(trimmedEmail, password);
         if (onSuccess) {
           onSuccess();
         } else if (typeof window !== 'undefined') {
           window.location.href = redirectTo;
         }
       } else {
-        if (data.signedIn) {
+        const result = await signUpWithEmail(trimmedEmail, password);
+        if (result.signedIn) {
           if (onSuccess) {
             onSuccess();
           } else if (typeof window !== 'undefined') {
@@ -86,13 +68,15 @@ export function LoginForm({
           }
         } else {
           setNotice(
-            'Pendaftaran berhasil diproses. Instruksi konfirmasi telah dikirim ke email Anda. Silakan periksa kotak masuk atau spam.',
+            result.message ||
+              'Pendaftaran berhasil diproses. Instruksi konfirmasi telah dikirim ke email Anda. Silakan periksa kotak masuk atau spam.',
           );
           setMode('login');
         }
       }
-    } catch {
-      setError('Gagal terhubung ke server autentikasi. Periksa koneksi internet Anda.');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Terjadi kesalahan saat memproses permintaan.';
+      setError(msg);
     } finally {
       setIsLoading(false);
     }
