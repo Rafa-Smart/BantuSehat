@@ -7,6 +7,33 @@
 > [panduan setup autentikasi](security/PATIENT_AUTH_SETUP.md). Evaluasi klinis dan integrasi
 > cloud nyata masih terbuka.
 
+### Web Subsystem: Layar Catatan RME, SOAP & Ekspor Dokumen Medis (/app/catatan, Plan 9) — 23 November 2026
+
+- **Domain Entities, Use Cases & Formatters (`src/domain/entities/soap.ts`, `src/domain/repositories/*`, `src/domain/usecases/*`)**:
+  - `PatientProfile`: Normalisasi profil identitas pasien dengan NIK tersamar (*Masked NIK*, e.g., `3171**********01`) sesuai mandat UU PDP No. 27/2022.
+  - `SoapRecord`: Entitas 4 pilar sintesis klinis Permenkes No. 24/2022 (Subjective, Objective, Assessment, Plan) dilengkapi nomor RME unik, stempel digital kriptografis SHA-256 64-hex, tautan verifikasi SatuSehat, dan penafian hukum UU Kesehatan No. 17/2023.
+  - `GetSoapPreviewUseCase`: Fat usecase pengambilan pratinjau rekam medis SOAP dengan validasi integritas payload, format tanggal Indonesia, dan koordinat GPS pengguna.
+  - `ExportSoapDocumentUseCase`: Fat usecase ekspor dokumen resmi berformat HTML terstandarisasi kop rumah sakit/faskes dengan validasi tipe konten (`<!doctype html`), MIME `text/html`, dan mitigasi path traversal.
+  - Helper & Formatter: `formatSoapDateIndonesian`, `isSha256Valid`, `formatPainScaleLabel`, dan `formatSoapFullText` untuk formatting teks lengkap rekam medis ke clipboard.
+- **Data Layer, Mappers & Network Client (`src/data/soap/*`)**:
+  - `soap-mappers.ts`: Parser respons API BFF (`/api/healty/soap/preview` dan `/api/healty/soap/export`), pemetaan temuan LabScan LOINC, DermaScan ABCDE, dan WoundScan infeksi/tetanus.
+  - `soap-client.ts`: Abstraksi HTTP client BFF terstandar dengan penanganan error terjemahan Bahasa Indonesia.
+  - `soap-repository-impl.ts`: Implementasi `ISoapRepository` murni TypeScript.
+- **Komponen Presentasi Layar SOAP RME (`src/presentation/soap/*`)**:
+  - `SoapHeader`: Header klinis terstandarisasi dengan eyebrow `REKAM MEDIS ELEKTRONIK (RME)`, judul, deskripsi, glyph `⌗`, dan tombol aksi perbarui dengan animasi putar.
+  - `PatientMetaBanner`: Kartu identitas pasien lengkap dengan badge NIK tersamarkan (ikon gembok), status *Pratinjau Otomatis*, nomor RME, usia, jenis kelamin, dan tanggal pembuatan terformat lokal.
+  - `SoapSubjectiveCard` (S): Kartu keluhan utama, durasi keluhan, skala nyeri visual (0-10) dengan label semantik tingkat nyeri, dan ringkasan anamnesis.
+  - `SoapObjectiveCard` (O): Kartu tanda vital/pemeriksaan fisik, temuan LabScan terstandardisasi LOINC, temuan skrining kulit AI (DermaScan), dan analisis luka (WoundScan).
+  - `SoapAssessmentCard` (A): Kartu diagnosis primer, kesan klinis, dan badge klasifikasi pengkodean ICD-10 Kemenkes.
+  - `SoapPlanCard` (P): Kartu rekomendasi rujukan faskes terdekat, tindakan pertolongan pertama/perawatan mandiri, dan panduan obat simtomatik terverifikasi BPOM.
+  - `IntegritySealCard`: Kartu stempel integritas digital SHA-256 dengan tombol salin hash 1-klik, link verifikasi eksternal portal SatuSehat Kemenkes, dan klausul disclaimer hukum Permenkes 24/2022.
+  - `SoapActionToolbar`: Bilah aksi cepat untuk menyalin teks utuh SOAP ke clipboard dengan umpan balik visual dan tombol ekspor dokumen resmi.
+  - `SoapExportModal`: Modal dialog pratinjau dokumen kop resmi rumah sakit dengan tab toggle (Pratinjau Sandboxed iframe & Kode Sumber HTML), tombol salin kode, tombol cetak dokumen (`window.print()`), dan tombol unduh berkas HTML.
+  - `SoapScreen`: Kontainer utama stateful yang mengorkestrasi pemuatan data awal, penanganan geolokasi browser, status skeleton memuat, dan banner peringatan saat terjadi kegagalan jaringan.
+- **Rute Web App Router**:
+  - `/app/catatan`: Terdaftar dalam `AppShell` (tab 4) dengan metadata SEO lengkap, lolos prerendering statis Next.js 16 App Router Turbopack.
+- **Verifikasi**: 391/391 tes vitest lulus (86 test files, bertambah 49 tes baru), `tokens:check` sinkron, `arch:check` bersih (151 files), `lint` bersih (0 error), `typecheck` bersih (0 error), dan `next build` berhasil mem-prerender statis seluruh 25 rute aplikasi.
+
 ### Web Subsystem: Layar Chat Klinis, Wawancara RAG, Sitasi Transparan & Fitur Suara (/app/chat, Plan 6) — 22 November 2026
 
 - **Domain Entities, Use Cases & Data Contract (`src/domain/*`, `src/data/*`)**:
