@@ -1,0 +1,197 @@
+'use client';
+
+import { useState } from 'react';
+import type { ExportedDocument } from '@/domain/entities/soap';
+
+export interface SoapExportModalProps {
+  document: ExportedDocument;
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export function SoapExportModal({
+  document,
+  isOpen,
+  onClose,
+}: SoapExportModalProps) {
+  const [activeTab, setActiveTab] = useState<'preview' | 'source'>('preview');
+  const [copied, setCopied] = useState(false);
+
+  if (!isOpen) return null;
+
+  const handleCopySource = async () => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(document.content);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    } catch {
+      // Fallback silent failure
+    }
+  };
+
+  const handleDownload = () => {
+    try {
+      const blob = new Blob([document.content], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = window.document.createElement('a');
+      a.href = url;
+      a.download = document.filename || 'rekam-medis-soap.html';
+      window.document.body.appendChild(a);
+      a.click();
+      window.document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      // Fallback
+    }
+  };
+
+  const handlePrint = () => {
+    try {
+      const printWindow = window.open('', '_blank');
+      if (printWindow) {
+        printWindow.document.write(document.content);
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+      } else {
+        window.print();
+      }
+    } catch {
+      window.print();
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="soap-export-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-navy900/60 backdrop-blur-sm animate-fade-in"
+    >
+      <div className="relative w-full max-w-4xl max-h-[90vh] flex flex-col bg-surfacePure rounded-3xl border border-sky200 shadow-2xl overflow-hidden">
+        {/* Header */}
+        <div className="p-4 sm:p-6 border-b border-sky100 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div
+              className="w-10 h-10 rounded-2xl bg-sky50 border border-sky200 flex items-center justify-center text-sky600 font-bold text-lg select-none shrink-0"
+              aria-hidden="true"
+            >
+              📄
+            </div>
+            <div>
+              <h2
+                id="soap-export-modal-title"
+                className="text-base sm:text-lg font-bold text-navy900 tracking-tight"
+              >
+                Dokumen Resmi Rekam Medis (RME)
+              </h2>
+              <p className="text-xs text-textMuted mt-0.5">
+                Kop resmi rekam medis terstandarisasi Permenkes No. 24/2022
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup dokumen"
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-textMuted hover:text-navy900 hover:bg-slate-100 transition"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Tab switcher & Security Notice */}
+        <div className="px-4 sm:px-6 py-2.5 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-1 p-1 bg-white rounded-xl border border-slate-200 text-xs">
+            <button
+              type="button"
+              onClick={() => setActiveTab('preview')}
+              className={`px-3 py-1.5 font-bold rounded-lg transition ${
+                activeTab === 'preview'
+                  ? 'bg-sky600 text-white shadow-xs'
+                  : 'text-textMuted hover:text-navy900'
+              }`}
+            >
+              Pratinjau Dokumen
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('source')}
+              className={`px-3 py-1.5 font-bold rounded-lg transition ${
+                activeTab === 'source'
+                  ? 'bg-sky600 text-white shadow-xs'
+                  : 'text-textMuted hover:text-navy900'
+              }`}
+            >
+              Sumber HTML
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 text-xs text-amber800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+            <span aria-hidden="true">🔒</span>
+            <span className="text-[11px] font-medium">Data Terproteksi UU PDP 27/2022</span>
+          </div>
+        </div>
+
+        {/* Main Content Area */}
+        <div className="flex-1 overflow-auto p-4 sm:p-6 bg-slate-100/50 min-h-[300px]">
+          {activeTab === 'preview' ? (
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden h-full min-h-[420px]">
+              <iframe
+                title="Pratinjau Dokumen Rekam Medis SOAP"
+                srcDoc={document.content}
+                sandbox="allow-same-origin"
+                className="w-full h-full min-h-[420px] border-0"
+              />
+            </div>
+          ) : (
+            <div className="p-4 bg-slate-900 rounded-2xl border border-slate-800 text-slate-100 font-mono text-xs overflow-auto max-h-[450px]">
+              <pre className="whitespace-pre-wrap break-all leading-relaxed">
+                {document.content}
+              </pre>
+            </div>
+          )}
+        </div>
+
+        {/* Footer Actions */}
+        <div className="p-4 sm:p-5 bg-surfacePure border-t border-sky100 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs text-textMuted font-mono">
+            {document.filename}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopySource}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-navy800 bg-surfacePure border border-sky200 rounded-xl hover:bg-sky50 active:scale-95 transition"
+            >
+              <span>{copied ? '✓' : '⧉'}</span>
+              <span>{copied ? 'Tersalin' : 'Salin HTML'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handlePrint}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-navy800 bg-surfacePure border border-sky200 rounded-xl hover:bg-sky50 active:scale-95 transition"
+            >
+              <span>🖨</span>
+              <span>Cetak Dokumen</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-sky600 rounded-xl hover:bg-sky700 active:scale-95 transition shadow-xs"
+            >
+              <span>⬇</span>
+              <span>Unduh Berkas</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
