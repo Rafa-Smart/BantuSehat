@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ChatConversationHistory, ChatMessage } from '@/domain/entities/chat';
 import { createWelcomeChatMessage } from '@/domain/entities/chat';
 import type { IChatRepository } from '@/domain/repositories/chat-repository';
@@ -19,14 +19,19 @@ import {
 } from './speech-recognition';
 import { isSpeechSynthesisSupported, plainTextForCopy, speakText } from './speech-synthesis';
 import { StarterPrompts } from './starter-prompts';
+import { ChatRepositoryImpl } from '@/data/chat/chat-repository-impl';
+
+const emptySubscribe = () => () => {};
 
 export interface ChatScreenProps {
-  repository: IChatRepository;
+  repository?: IChatRepository;
   initialHistory?: ChatConversationHistory | null;
 }
 
 export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
-  const [useCase] = useState(() => new ConductClinicalChatUseCase(repository));
+  const [useCase] = useState(
+    () => new ConductClinicalChatUseCase(repository ?? new ChatRepositoryImpl()),
+  );
 
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     if (initialHistory && initialHistory.messages.length > 0) {
@@ -65,8 +70,12 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   // Feedback toast
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  // Suara STT
-  const [isVoiceSupported, setIsVoiceSupported] = useState(false);
+  // Suara STT (Deteksi kemampuan browser reaktif tanpa render bertingkat)
+  const isVoiceSupported = useSyncExternalStore(
+    emptySubscribe,
+    () => isSpeechRecognitionSupported(),
+    () => false,
+  );
   const [isListening, setIsListening] = useState(false);
   const recognizerRef = useRef<SpeechRecognizerController | null>(null);
 
@@ -75,10 +84,6 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   const ttsControllerRef = useRef<{ cancel: () => void } | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setIsVoiceSupported(isSpeechRecognitionSupported());
-  }, []);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });

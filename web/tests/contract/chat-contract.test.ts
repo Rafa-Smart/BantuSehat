@@ -29,7 +29,7 @@ describe('ChatRepositoryImpl contract & network resilience', () => {
     expect(history).not.toBeNull();
     expect(history?.consultationId).toBe('c-test-1');
     expect(history?.messages).toHaveLength(1);
-    expect(history?.messages[0].text).toBe('Halo, ada keluhan?');
+    expect(history?.messages[0]?.text).toBe('Halo, ada keluhan?');
   });
 
   it('returns null when history has no active consultation', async () => {

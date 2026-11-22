@@ -83,6 +83,7 @@ export function createSpeechRecognizer(
 
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const item = event.results[i];
+        if (!item) continue;
         const transcript = item[0]?.transcript ?? '';
         if (item.isFinal) {
           finalTranscript += transcript;
