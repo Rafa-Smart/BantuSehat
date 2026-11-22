@@ -15,6 +15,7 @@ export interface ReminderData {
 export interface ReminderSuggestionDialogProps {
   isOpen: boolean;
   title: string;
+  type?: 'medication' | 'wound_care';
   instructions?: string;
   onClose: () => void;
   onSave: (data: ReminderData) => void;
@@ -23,6 +24,7 @@ export interface ReminderSuggestionDialogProps {
 export function ReminderSuggestionDialog({
   isOpen,
   title,
+  type = 'medication',
   instructions,
   onClose,
   onSave,
@@ -50,7 +52,7 @@ export function ReminderSuggestionDialog({
     if (!reminderTitle.trim()) return;
     onSave({
       title: reminderTitle.trim(),
-      type: 'medication',
+      type,
       times: times.length > 0 ? times : ['08:00'],
       startDate: startDate || new Date().toISOString().slice(0, 10),
       endDate: endDate ? endDate : undefined,
