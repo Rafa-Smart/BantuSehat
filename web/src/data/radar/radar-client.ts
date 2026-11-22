@@ -1,0 +1,108 @@
+import { ApiEndpoints, BFF_BASE } from '@/core/network/api-endpoints';
+
+export interface RadarClient {
+  fetchNearbyFacilities(body: {
+    latitude: number;
+    longitude: number;
+    radius_km?: number;
+    facility_type?: string | null;
+    medicine_keywords?: string[] | null;
+    only_open_24h?: boolean;
+    only_emergency?: boolean;
+  }): Promise<unknown>;
+
+  fetchGeocode(query: string): Promise<unknown>;
+
+  fetchMedicineSearch(query: string, limit?: number, drugClass?: string | null): Promise<unknown>;
+}
+
+export class DefaultRadarClient implements RadarClient {
+  async fetchNearbyFacilities(body: {
+    latitude: number;
+    longitude: number;
+    radius_km?: number;
+    facility_type?: string | null;
+    medicine_keywords?: string[] | null;
+    only_open_24h?: boolean;
+    only_emergency?: boolean;
+  }): Promise<unknown> {
+    const response = await fetch(`${BFF_BASE}${ApiEndpoints.radarNearby}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      let errorDetail = 'Layanan pencarian faskes terdekat sementara tidak tersedia.';
+      try {
+        const json = (await response.json()) as { detail?: string };
+        if (typeof json.detail === 'string') {
+          errorDetail = json.detail;
+        }
+      } catch {
+        // Fallback default message
+      }
+      throw new Error(errorDetail);
+    }
+
+    return response.json();
+  }
+
+  async fetchGeocode(query: string): Promise<unknown> {
+    const url = `${BFF_BASE}${ApiEndpoints.radarGeocode}?q=${encodeURIComponent(query)}`;
+    const response = await fetch(url, {
+      method: 'GET',
+    });
+
+    if (!response.ok) {
+      let errorDetail = 'Lokasi atau alamat tidak ditemukan. Periksa ejaan kota atau daerah.';
+      try {
+        const json = (await response.json()) as { detail?: string };
+        if (typeof json.detail === 'string') {
+          errorDetail = json.detail;
+        }
+      } catch {
+        // Fallback default message
+      }
+      throw new Error(errorDetail);
+    }
+
+    return response.json();
+  }
+
+  async fetchMedicineSearch(
+    query: string,
+    limit = 10,
+    drugClass?: string | null,
+  ): Promise<unknown> {
+    const params = new URLSearchParams({
+      q: query,
+      limit: String(limit),
+    });
+    if (drugClass) {
+      params.set('drug_class', drugClass);
+    }
+
+    const url = `${BFF_BASE}${ApiEndpoints.pharmacySearch}?${params.toString()}`;
+    const response = await fetch(url, {
+      method: 'GET',
+    });
+
+    if (!response.ok) {
+      let errorDetail = 'Katalog obat resmi BPOM sementara tidak tersedia. Coba lagi nanti.';
+      try {
+        const json = (await response.json()) as { detail?: string };
+        if (typeof json.detail === 'string') {
+          errorDetail = json.detail;
+        }
+      } catch {
+        // Fallback default message
+      }
+      throw new Error(errorDetail);
+    }
+
+    return response.json();
+  }
+}
