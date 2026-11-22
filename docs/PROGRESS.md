@@ -610,4 +610,37 @@
   - `build`: 23/23 static pages prerendered sukses.
 - Berikutnya: Plan 8 (Radar Faskes & Apotek BPOM Terdekat `/app/radar`).
 
+## Web (Next.js) — Plan 8 selesai: Layar Radar Faskes & Apotek BPOM Terdekat (`/app/radar`)
+- **Radar Faskes (Pencarian Fasilitas Kesehatan Sekitar)**:
+  - Deteksi geolokasi browser otomatis (`navigator.geolocation.getCurrentPosition`) dengan koordinat awal fallback Monas Jakarta Pusat (`-6.175392, 106.827153`).
+  - Banner status lokasi interaktif (`RadarLocationBanner`) dengan indikator GPS aktif / lokasi manual, tombol deteksi ulang koordinat GPS, dan formulir pencarian manual kota/alamat berbasis geocoding nominatim Kemenkes/OSM.
+  - Segmented control peralihan 2 tab kerja (`Radar Faskes` & `Direktori Obat BPOM`) dengan penghitung jumlah hasil aktif.
+  - Filter choice chips kategori fasilitas kesehatan (`Semua`, `Rumah Sakit`, `Puskesmas`, `Klinik`, `Apotek`) dan selektor radius pencarian bertahap (`5 km`, `10 km`, `25 km`, `50 km`).
+  - Toggle cepat fasilitas siaga `Buka 24 Jam` (ikon bulan) dan `Hanya IGD` (ikon sirene).
+  - Banner gawat darurat khusus (`EmergencyFacilityBanner`) bertema gradien crimson/rose alert dengan tombol panggilan darurat IGD (`tel:...`) dan navigasi rute cepat.
+  - Kartu fasilitas kesehatan (`FacilityCard`) lengkap dengan badge kategori, badge IGD 24 Jam, badge jam buka, jarak dinamis (< 1 km dalam meter, >= 1 km dalam desimal km), perkiraan waktu tempuh, telepon, dan tombol petunjuk arah Google Maps / OpenStreetMap.
+  - Empty state informatif dengan tombol ekspansi radius pencarian otomatis jika tidak ada fasilitas pada radius awal.
+- **Direktori Obat Resmi BPOM**:
+  - Kolom pencarian instan dan debounced (350ms) dengan tombol pembersih kata kunci (`✕`).
+  - Filter klasifikasi golongan obat resmi Kemenkes/BPOM: `Semua Golongan`, `Obat Bebas (Hijau)`, `Bebas Terbatas (Biru)`, `Obat Keras (Merah - K)`.
+  - Kartu katalog obat resmi BPOM (`MedicineCard`) menampilkan:
+    - Nama generik bahan aktif dan daftar merk dagang terdaftar.
+    - Badge warna resmi golongan obat (termasuk lingkaran lambang merah K untuk obat keras).
+    - Badge Nomor Izin Edar resmi (`NIE: DBL...`) dan masa berlaku registrasi BPOM.
+    - Indikasi klinis terdaftar, dosis acuan standar, dan kotak peringatan hati-hati/kontraindikasi.
+    - Label regulasi: `Wajib Resep Dokter` (merah) atau `Bebas Tanpa Resep` (hijau), serta indikator `Tersedia Online (PSEF)` untuk apotek berizin PSEF Kemenkes.
+    - Tombol tautan eksternal rujukan resmi PIONAS BPOM.
+    - Integrasi 1-tap penjadwalan pengingat minum obat harian (`handleScheduleMedicineReminder`).
+- **Rute & Shell Integration**:
+  - Halaman Next.js App Router `/app/radar` terbungkus `AppShell` (`currentPath="/app/radar"`).
+  - Navigasi adaptif desktop side nav dan mobile floating dock (index 3).
+- **Verifikasi Lengkap**:
+  - `tokens:check`: tokens.css sinkron 1:1.
+  - `arch:check`: Arsitektur OK (133 berkas Clean Architecture domain -> data -> presentation terverifikasi).
+  - `lint`: 0 lint errors, 0 lint warnings.
+  - `typecheck`: 0 TypeScript errors (strict mode).
+  - `test`: 342/342 tests lulus (75 test files, bertambah 51 tests untuk radar domain, usecases, mappers, contract, dan komponen UI).
+  - `build`: 24/24 static pages prerendered sukses.
+- Berikutnya: Plan 9 (Layar Catatan RME, SOAP & Ekspor Dokumen Medis `/app/catatan`).
+
 
