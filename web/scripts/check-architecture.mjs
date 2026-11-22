@@ -1,0 +1,75 @@
+// Menegakkan arah dependensi Clean Architecture + batas paket Ponytail.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, posix, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const RUNTIME_ALLOWLIST = ['next', 'react', 'react-dom', 'leaflet'];
+
+const IMPORT_RE = /(?:from\s+|import\s*\(\s*|import\s+)['"]([^'"]+)['"]/g;
+const FETCH_RE = /\bfetch\s*\(/;
+
+function layerOf(path) {
+  const match = /^src\/(domain|data|presentation|core|app)\//.exec(path);
+  return match ? match[1] : null;
+}
+
+export function findViolations(files, pkg) {
+  const out = [];
+  for (const { path, content } of files) {
+    const layer = layerOf(path);
+    if (!layer) continue;
+    for (const match of content.matchAll(IMPORT_RE)) {
+      const spec = match[1];
+      if (layer === 'domain') {
+        if (/^(react|next)(\/|$)/.test(spec) || /^@\/(data|presentation|app)(\/|$)/.test(spec)) {
+          out.push(`${path}: domain tidak boleh mengimpor "${spec}"`);
+        } else if (spec.startsWith('.')) {
+          const resolved = posix.normalize(posix.join(posix.dirname(path), spec));
+          if (!resolved.startsWith('src/domain/')) {
+            out.push(`${path}: domain tidak boleh mengimpor di luar domain ("${spec}")`);
+          }
+        }
+      }
+      if (layer === 'data' && /^@\/(presentation|app)(\/|$)/.test(spec)) {
+        out.push(`${path}: data tidak boleh mengimpor "${spec}"`);
+      }
+    }
+    if ((layer === 'domain' || layer === 'presentation') && FETCH_RE.test(content)) {
+      out.push(`${path}: ${layer} tidak boleh memanggil fetch langsung`);
+    }
+  }
+  for (const dep of Object.keys(pkg?.dependencies ?? {})) {
+    if (!RUNTIME_ALLOWLIST.includes(dep)) {
+      out.push(`package.json: dependensi runtime "${dep}" tidak ada di allow-list Ponytail`);
+    }
+  }
+  return out;
+}
+
+function walk(dir, acc = []) {
+  if (!existsSync(dir)) return acc;
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) walk(full, acc);
+    else if (/\.(ts|tsx)$/.test(name)) acc.push(full);
+  }
+  return acc;
+}
+
+function main() {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const files = walk(join(root, 'src')).map((full) => ({
+    path: relative(root, full).split('\\').join('/'),
+    content: readFileSync(full, 'utf8'),
+  }));
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  const violations = findViolations(files, pkg);
+  if (violations.length > 0) {
+    console.error(violations.join('\n'));
+    return 1;
+  }
+  console.log(`Arsitektur OK (${files.length} berkas diperiksa).`);
+  return 0;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.exit(main());
