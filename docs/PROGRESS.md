@@ -7,6 +7,29 @@
 > [panduan setup autentikasi](security/PATIENT_AUTH_SETUP.md). Evaluasi klinis dan integrasi
 > cloud nyata masih terbuka.
 
+### Web Subsystem: Layar Chat Klinis, Wawancara RAG, Sitasi Transparan & Fitur Suara (/app/chat, Plan 6) — 22 November 2026
+
+- **Domain Entities, Use Cases & Data Contract (`src/domain/*`, `src/data/*`)**:
+  - `TriageUrgencyLevel`: Normalisasi tingkat kegawatdaruratan triase (`unknown`, `green`, `yellow`, `red`) dengan badge warna semantik dan label Bahasa Indonesia.
+  - `ClinicalCitation`: Parsing metadata sitasi transparan terakreditasi (Kemenkes KMK 1186/2022, BPOM PIONAS, WHO, MedlinePlus).
+  - `ConductClinicalChatUseCase`: Fat use case sanitasi input, validasi rentang skala nyeri (0-10) dan durasi keluhan (0-365 hari), serta penanganan riwayat percakapan.
+  - `ChatRepositoryImpl`: Implementasi adapter data terstandar BFF (`/api/healty/triage/chat` dan `/api/healty/triage/chat/history/latest`) dengan graceful fallback offline saat jaringan terputus.
+- **Layanan Suara Native Web Speech API (`src/presentation/chat/*`)**:
+  - `speech-recognition.ts`: Integrasi native browser Web Speech API SpeechRecognition (webkitSpeechRecognition) dengan pembersihan regex asteris Markdown dan penanganan izin mikrofon.
+  - `speech-synthesis.ts`: Text-to-Speech (TTS) natural berbahasa Indonesia (`id-ID`) dengan sanitasi teks Markdown dan tombol batalkan pembacaan.
+- **Komponen Presentasi Layar Chat (`src/presentation/chat/*`)**:
+  - `ClinicalScopeBanner`: Banner penafian medis keputusan klinis CDSS non-diagnosis dengan aksi tutup.
+  - `RedFlagEmergencyNotice`: Banner kegawatdaruratan triase merah dengan tombol panggil darurat 119 (`tel:119`).
+  - `StarterPrompts`: Kartu rekomendasi topik keluhan awal yang responsif.
+  - `ClinicalParametersDialog`: Modal slider skala nyeri 0-10 visual dan durasi keluhan (hari) dengan tombol kontrol step.
+  - `ChatMessageBubble`: Balon percakapan pengguna dan asisten HEALTY dengan badge triase, sitasi akreditasi, tombol salin, tombol TTS suara, dan tombol *Jadwalkan Pengingat*.
+  - `ReminderSuggestionDialog`: Modal 1-tap penjadwalan pengingat minum obat berbasis dosis dan frekuensi harian.
+  - `ChatComposer`: Area input textarea auto-expanding (Enter untuk kirim, Shift+Enter untuk baris baru), shortcut parameter klinis, tombol aktivasi mikrofon suara beranimasi pulsasi, dan tombol kirim.
+  - `ChatScreen`: Kontainer utama stateful dengan scrolling otomatis ke bawah, modal konfirmasi konsultasi baru, penanganan status memuat, dan deteksi kapabilitas suara via `useSyncExternalStore`.
+- **Rute Web App Router**:
+  - `/app/chat`: Rute utama Chat AI Klinis terintegrasi dalam `AppShell`, mendukung Server-Side Rendering awal dan Client-Side interaction.
+- **Verifikasi**: 234/234 tes unit & kontrak lulus (54 test files), `tokens:check` sinkron, `arch:check` bersih (101 files), `lint` bersih (0 error, 0 warning), `typecheck` bersih (0 error), dan `next build` mem-prerender statis 21/21 rute produksi secara sempurna.
+
 ### Web Subsystem: Landing Page Publik, Panduan Pengguna & Regulasi (Plan 3) — 22 November 2026
 
 - **Komponen Presentasi Publik (`src/presentation/landing/*`)**:
