@@ -531,4 +531,18 @@
 - Domain & Data clean architecture: `patient-consent` use cases & `auth-client` BFF integration.
 - Next.js Edge Middleware route protection: guard `/app/*` via cookie `healty_rt` / `healty_at`, redirect unauthenticated ke `/masuk?redirect=...`.
 - Verifikasi lengkap: 176/176 tests lulus (41 test files), build Next.js 19/19 static pages prerendered, 0 lint warnings, 0 type errors.
-- Berikutnya: Plan 5 (Home Dashboard Pasien `/app`).
+
+## Web (Next.js) — Plan 5 selesai: Home Dashboard Pasien (`/app`)
+- Eyebrow badge `RUANG KESEHATAN ANDA` dengan modal status & konfigurasi upstream server (`ServerConfigDialog`).
+- Header utama: `Apa yang Anda butuhkan hari ini?` & panduan awal keluhan.
+- Kartu Chat Hero dengan gradien teal, ambient orb, dan CTA Button-in-Button `Buka konsultasi` (`/app/chat`).
+- Kartu Bantuan Darurat SOS red-tinted (`bg-[#FFF3F1]`) dengan shortcut panggilan 119 & profil ICE (`/sos`).
+- Bagian Pemeriksaan (`ExaminationCarousel`) dengan 3 kartu layanan: `Hasil lab` (`/app/pindai?tab=lab`), `Kulit` (`/app/pindai?tab=derma`), dan `Luka` (`/app/pindai?tab=luka`).
+- Kartu Radar layanan kesehatan faskes & apotek BPOM terdekat (`/app/radar`).
+- Kartu Jadwal Perawatan & Obat (`HomeReminderCard`) dengan kalkulasi pengingat berikutnya dan visualizer kepatuhan 7 hari (`streak.last7Days`).
+- Kartu Catatan Kesehatan SOAP & resume medis (`/app/catatan`).
+- Disclaimer medis resmi UU Kesehatan No. 17/2023 pada footer.
+- Rute terproteksi `/app` terbungkus `AppShell` (`activeTab="home"`) dengan adaptasi responsif mobile bottom dock dan desktop side nav.
+- Verifikasi lengkap: 187/187 tests lulus (47 test files), build Next.js 20/20 static pages prerendered, 0 lint warnings, 0 type errors.
+- Berikutnya: Plan 6 (Chat Klinis, Sitasi RAG & Fitur Suara `/app/chat`).
+

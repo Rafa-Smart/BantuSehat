@@ -1,0 +1,146 @@
+'use client';
+
+import Link from 'next/link';
+import type { DashboardSummary } from '@/domain/entities/home-dashboard';
+import { FrostedGlassCard } from '../components/frosted-glass-card';
+import {
+  AlarmIcon,
+  CheckIcon,
+  NorthEastIcon,
+} from '../components/icons';
+
+export interface HomeReminderCardProps {
+  summary: DashboardSummary;
+  className?: string;
+}
+
+export function HomeReminderCard({
+  summary,
+  className = '',
+}: HomeReminderCardProps) {
+  const { nextReminder, activeRemindersCount, streak } = summary;
+  const hasReminders = activeRemindersCount > 0;
+
+  return (
+    <FrostedGlassCard
+      radius={22}
+      padding="p-4 sm:p-5"
+      enableDoubleBezel
+      className={`space-y-4 text-left ${className}`}
+    >
+      {/* Header: Icon, Titles, Status Badge */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-sky-100 text-navy-800 flex items-center justify-center shrink-0 border border-sky-200/60 shadow-xs">
+            <AlarmIcon size={20} />
+          </div>
+          <div>
+            <h2 className="text-sm sm:text-base font-bold text-navy-800 tracking-tight leading-snug">
+              Jadwal Perawatan &amp; Obat
+            </h2>
+            <p className="text-xs text-text-muted mt-0.5">Obat, perawatan, dan riwayat</p>
+          </div>
+        </div>
+
+        <span
+          className={`shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full border ${
+            hasReminders
+              ? 'bg-sky-100 text-navy-800 border-sky-300'
+              : 'bg-slate-100 text-slate-600 border-slate-200'
+          }`}
+        >
+          {hasReminders ? `${activeRemindersCount} Terjadwal` : 'Belum ada jadwal'}
+        </span>
+      </div>
+
+      {/* Next Reminder Box or Empty State */}
+      {nextReminder ? (
+        <div className="p-3.5 rounded-xl bg-white/70 border border-slate-200/80 shadow-xs space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold uppercase tracking-wider text-sky-700 text-[10px]">
+              Pengingat Berikutnya
+            </span>
+            <span className="font-extrabold text-navy-800 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">
+              {nextReminder.scheduleTime}
+            </span>
+          </div>
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-extrabold text-navy-800">{nextReminder.medicineName}</p>
+            <span className="text-xs font-semibold text-text-muted">{nextReminder.dosage}</span>
+          </div>
+        </div>
+      ) : (
+        <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/60 text-xs text-text-muted leading-relaxed">
+          Atur jadwal obat dan perawatan untuk menjaga kedisiplinan terapi Anda.
+        </div>
+      )}
+
+      {/* 7-Day Adherence Streak Visualizer */}
+      <div className="pt-2 border-t border-slate-100 space-y-2.5">
+        <div className="flex items-center justify-between text-xs">
+          <div className="flex items-center gap-1.5 font-bold text-navy-800">
+            <span>Kepatuhan 7 Hari</span>
+            <span className="text-[11px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">
+              {`${streak.adherencePercentage}%`}
+            </span>
+          </div>
+          <span className="text-[11px] font-bold text-text-body">
+            {streak.currentStreakDays > 0
+              ? `${streak.currentStreakDays} hari berturut-turut 🔥`
+              : 'Mulai kepatuhan hari ini'}
+          </span>
+        </div>
+
+        {/* 7 Day Dots Row */}
+        <div className="grid grid-cols-7 gap-1.5 sm:gap-2 text-center">
+          {streak.last7Days.map((day, idx) => {
+            const isTaken = day.status === 'taken';
+            const isMissed = day.status === 'missed';
+            const isPending = day.status === 'pending';
+
+            return (
+              <div key={idx} className="flex flex-col items-center gap-1">
+                <span className="text-[10px] font-bold text-text-muted">{day.dayLabel}</span>
+                <div
+                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                    isTaken
+                      ? 'bg-emerald-500 text-white shadow-xs'
+                      : isMissed
+                        ? 'bg-rose-100 text-rose-700 border border-rose-300'
+                        : isPending
+                          ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                          : 'bg-slate-100 text-slate-400 border border-slate-200'
+                  }`}
+                  title={`${day.dateIso}: ${day.status}`}
+                >
+                  {isTaken ? (
+                    <CheckIcon size={14} />
+                  ) : isMissed ? (
+                    '✕'
+                  ) : isPending ? (
+                    '⏳'
+                  ) : (
+                    '—'
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Footer Navigation Link */}
+      <div className="pt-1 flex items-center justify-end">
+        <Link
+          href="/app/pengingat"
+          className="inline-flex items-center gap-1 text-xs font-bold text-sky-700 hover:text-navy-800 transition-colors group"
+        >
+          <span>Buka jadwal &amp; alarm</span>
+          <span className="group-hover:translate-x-0.5 transition-transform">
+            <NorthEastIcon size={14} />
+          </span>
+        </Link>
+      </div>
+    </FrostedGlassCard>
+  );
+}
