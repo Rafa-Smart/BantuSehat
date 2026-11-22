@@ -71,53 +71,53 @@ web/
 
 ### Task 1: Domain & Data — Persetujuan Privasi Pasien (Consent)
 
-- [ ] Tulis test di `web/tests/unit/patient-consent-usecases.test.ts`:
+- [x] Tulis test di `web/tests/unit/patient-consent-usecases.test.ts`:
   - Verifikasi pembacaan status consent dari backend dan fallback offline bila backend belum siap.
   - Verifikasi perekaman persetujuan dengan versi notice (`2026-11-11-v2`).
   - Verifikasi penarikan persetujuan (*withdraw*).
-- [ ] Implementasikan `web/src/domain/entities/patient-consent.ts`.
-- [ ] Implementasikan `web/src/domain/repositories/patient-consent-repository.ts`.
-- [ ] Implementasikan `web/src/domain/usecases/get-patient-consent.ts`, `accept-patient-consent.ts`, dan `withdraw-patient-consent.ts`.
-- [ ] Implementasikan `web/src/data/patient-consent/patient-consent-repository-impl.ts`.
-- [ ] Jalankan `npm test tests/unit/patient-consent-usecases.test.ts` hingga PASS.
+- [x] Implementasikan `web/src/domain/entities/patient-consent.ts`.
+- [x] Implementasikan `web/src/domain/repositories/patient-consent-repository.ts`.
+- [x] Implementasikan `web/src/domain/usecases/get-patient-consent.ts`, `accept-patient-consent.ts`, dan `withdraw-patient-consent.ts`.
+- [x] Implementasikan `web/src/data/patient-consent/patient-consent-repository-impl.ts`.
+- [x] Jalankan `npm test tests/unit/patient-consent-usecases.test.ts` hingga PASS.
 
 ### Task 2: Verifikasi BFF Proxy untuk Rute Privasi
 
-- [ ] Pastikan `web/src/core/network/upstream.ts` mengizinkan segmen `privacy/consent` dan `privacy/consent/withdraw`.
-- [ ] Tulis test di `web/tests/unit/privacy-upstream.test.ts`.
-- [ ] Jalankan `npm test tests/unit/privacy-upstream.test.ts` hingga PASS.
+- [x] Pastikan `web/src/core/network/upstream.ts` mengizinkan segmen `privacy/consent` dan `privacy/consent/withdraw`.
+- [x] Tulis test di `web/tests/unit/privacy-upstream.test.ts`.
+- [x] Jalankan `npm test tests/unit/privacy-upstream.test.ts` hingga PASS.
 
 ### Task 3: Komponen Presentasi Form Autentikasi (`LoginForm`)
 
-- [ ] Tulis test di `web/tests/unit/auth/login-form.test.tsx`:
+- [x] Tulis test di `web/tests/unit/auth/login-form.test.tsx`:
   - Input email, input sandi, tombol sembunyikan/lihat sandi.
   - Validasi email berformat benar dan sandi minimal 6 karakter.
   - Pesan error dan notice banner saat autentikasi gagal/berhasil.
   - Tombol CTA masuk / buat akun baru dengan loading spinner.
   - Tautan ke `/lupa-sandi` dan tombol akses darurat 119 (`/sos`).
-- [ ] Implementasikan `web/src/presentation/auth/login-form.tsx`.
-- [ ] Jalankan `npm test tests/unit/auth/login-form.test.tsx` hingga PASS.
+- [x] Implementasikan `web/src/presentation/auth/login-form.tsx`.
+- [x] Jalankan `npm test tests/unit/auth/login-form.test.tsx` hingga PASS.
 
 ### Task 4: Halaman `/masuk` dan `/daftar`
 
-- [ ] Tulis test di `web/tests/unit/auth/auth-pages.test.tsx`:
+- [x] Tulis test di `web/tests/unit/auth/auth-pages.test.tsx`:
   - `/masuk`: render form masuk dalam `FrostedGlassCard` ber-bezel ganda dan kanvas `GlassBackdrop`.
   - `/daftar`: render form pendaftaran akun baru dengan header "Buat akun Anda" dan link kembali ke login.
-- [ ] Implementasikan `web/src/app/masuk/page.tsx` dan `web/src/app/daftar/page.tsx`.
-- [ ] Jalankan `npm test tests/unit/auth/auth-pages.test.tsx` hingga PASS.
+- [x] Implementasikan `web/src/app/masuk/page.tsx` dan `web/src/app/daftar/page.tsx`.
+- [x] Jalankan `npm test tests/unit/auth/auth-pages.test.tsx` hingga PASS.
 
 ### Task 5: Halaman Pemulihan Sandi (`/lupa-sandi` & `/atur-ulang-sandi`)
 
-- [ ] Tulis test di `web/tests/unit/auth/password-recovery.test.tsx`:
+- [x] Tulis test di `web/tests/unit/auth/password-recovery.test.tsx`:
   - Form pemulihan: input email, validasi email, pesan sukses pengiriman instruksi.
   - Form atur ulang: input kata sandi baru dan konfirmasi kata sandi baru.
-- [ ] Implementasikan `web/src/presentation/auth/recover-password-form.tsx` dan `web/src/presentation/auth/reset-password-form.tsx`.
-- [ ] Implementasikan `web/src/app/lupa-sandi/page.tsx` dan `web/src/app/atur-ulang-sandi/page.tsx`.
-- [ ] Jalankan `npm test tests/unit/auth/password-recovery.test.tsx` hingga PASS.
+- [x] Implementasikan `web/src/presentation/auth/recover-password-form.tsx` dan `web/src/presentation/auth/reset-password-form.tsx`.
+- [x] Implementasikan `web/src/app/lupa-sandi/page.tsx` dan `web/src/app/atur-ulang-sandi/page.tsx`.
+- [x] Jalankan `npm test tests/unit/auth/password-recovery.test.tsx` hingga PASS.
 
 ### Task 6: Komponen & Halaman Persetujuan Privasi (`/consent`)
 
-- [ ] Tulis test di `web/tests/unit/consent/consent-screen.test.tsx`:
+- [x] Tulis test di `web/tests/unit/consent/consent-screen.test.tsx`:
   - Menampilkan judul "Pemberitahuan & Persetujuan Privasi", versi notice, dan status badge.
   - Menampilkan 5 pasal pemberitahuan privasi (Data yang diproses, Penyimpanan & penghapusan, Pemrosesan AI, Lokasi Radar, Batasan kesehatan).
   - Gerbang 3 Checkbox Wajib (semua wajib dicentang untuk mengaktifkan tombol *Setujui & Lanjutkan*):
@@ -125,24 +125,24 @@ web/
     2. Menyetujui pemrosesan data kesehatan.
     3. Memahami AI sebagai CDSS dan bukan diagnosis dokter.
   - Tombol aksi: Keluar Akun, dialog Hapus Akun permanen (konfirmasi ketik "HAPUS AKUN"), dan tombol darurat 119 SOS.
-- [ ] Implementasikan `web/src/presentation/consent/consent-screen.tsx`.
-- [ ] Implementasikan `web/src/app/consent/page.tsx`.
-- [ ] Jalankan `npm test tests/unit/consent/consent-screen.test.tsx` hingga PASS.
+- [x] Implementasikan `web/src/presentation/consent/consent-screen.tsx`.
+- [x] Implementasikan `web/src/app/consent/page.tsx`.
+- [x] Jalankan `npm test tests/unit/consent/consent-screen.test.tsx` hingga PASS.
 
 ### Task 7: Next.js Middleware Penjaga Rute (`web/src/middleware.ts`)
 
-- [ ] Tulis test di `web/tests/unit/middleware.test.ts`:
+- [x] Tulis test di `web/tests/unit/middleware.test.ts`:
   - Rute publik (`/`, `/panduan`, `/privasi`, `/disclaimer-medis`, `/sos`, `/masuk`, `/daftar`, `/lupa-sandi`, `/internal/uikit`, static assets) selalu lolos tanpa proteksi.
   - Rute privat `/app/*`: bila cookie sesi tidak ada, lakukan redirect ke `/masuk?redirect=...`.
   - Bila sudah login dan mengunjungi `/masuk` atau `/daftar`, lakukan redirect ke `/app`.
-- [ ] Implementasikan `web/src/middleware.ts`.
-- [ ] Jalankan `npm test tests/unit/middleware.test.ts` hingga PASS.
+- [x] Implementasikan `web/src/middleware.ts`.
+- [x] Jalankan `npm test tests/unit/middleware.test.ts` hingga PASS.
 
 ### Task 8: Verifikasi Menyeluruh & Build Produksi
 
-- [ ] Jalankan seluruh pipeline verifikasi:
+- [x] Jalankan seluruh pipeline verifikasi:
   ```bash
   cd web && npm run verify
   cd web && npm run build
   ```
-- [ ] Pastikan 100% tes unit lulus, ESLint bersih, TypeScript valid, dan rute auth/consent berfungsi optimal.
+- [x] Pastikan 100% tes unit lulus, ESLint bersih, TypeScript valid, dan rute auth/consent berfungsi optimal.

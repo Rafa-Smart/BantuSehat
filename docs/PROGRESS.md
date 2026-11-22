@@ -513,4 +513,22 @@
 ## Web (Next.js) — Plan 1 selesai: Fondasi + Core
 - Proyek `web/` (Next.js 16, TS strict, Tailwind v4, Vitest) dengan penjaga arsitektur & token desain yang dibangkitkan dari mobile.
 - Lapisan jaringan + BFF proxy ke Hugging Face, auth email/kata sandi (Supabase REST) dengan cookie `httpOnly`, CSRF, allow-list path.
-- Berikutnya: Fase 0 (inventaris + tangkapan referensi) lalu Plan 2 (UI Kit & App Shell).
+
+## Web (Next.js) — Plan 2 selesai: UI Kit & App Shell Glassmorphism Medis
+- Token sinkron 1:1 dari `mobile/lib/core/theme/healty_colors.dart` ke `tokens.css`.
+- Komponen visual: `GlassBackdrop`, `FrostedGlassCard` (double bezel), `ButtonInButton`, `BentoTile`, `GlassSegmentedControl`, `FocusOverlayComparisonSlider`, `ClinicalMarkdownText`, `FloatingNavDock`, `AdaptiveSideNav`, dan `AppShell`.
+- Halaman katalog komponen internal `/internal/uikit`.
+
+## Web (Next.js) — Plan 3 selesai: Public Landing Page & Panduan Pasien
+- Landing page `/` (Hero, Problem-Solution, Bento Features, Workflow Stepper 4 langkah, FAQ akordeon, Security & Compliance UU PDP, Public Footer).
+- Panduan Pasien `/panduan` (tab interaktif 6 fitur klinis, alur triase, hotline 119 SOS, FAQ panduan).
+- Rute kebijakan: `/privasi` (UU PDP No. 27/2022) & `/disclaimer-medis` (UU Kesehatan No. 17/2023).
+- SEO & Metadata: `sitemap.xml`, `robots.txt`, OpenGraph/Twitter Card, JSON-LD Schema.org.
+
+## Web (Next.js) — Plan 4 selesai: Layar Autentikasi & Persetujuan Privasi (Consent)
+- Autentikasi: `/masuk`, `/daftar`, `/lupa-sandi`, `/atur-ulang-sandi` dengan validasi email/sandi, toggle visibilitas, status banner, shortcut darurat 119 SOS.
+- Persetujuan Privasi: `/consent` dengan 5 pasal pemberitahuan, 3 checkbox wajib, pemusnahan akun permanen (`HAPUS AKUN`), dan penarikan persetujuan.
+- Domain & Data clean architecture: `patient-consent` use cases & `auth-client` BFF integration.
+- Next.js Edge Middleware route protection: guard `/app/*` via cookie `healty_rt` / `healty_at`, redirect unauthenticated ke `/masuk?redirect=...`.
+- Verifikasi lengkap: 176/176 tests lulus (41 test files), build Next.js 19/19 static pages prerendered, 0 lint warnings, 0 type errors.
+- Berikutnya: Plan 5 (Home Dashboard Pasien `/app`).
