@@ -5,7 +5,6 @@ const ALLOWED_EXACT = new Set(['health', 'auth/me']);
 // Sama dengan batas backend: 10 MB berkas + 1 MB overhead multipart.
 export const MAX_BODY_BYTES = 11 * 1024 * 1024;
 
-// eslint-disable-next-line no-control-regex
 const UNSAFE_SEGMENT = /[\\/?#\u0000-\u001f]/;
 
 export function resolveUpstreamUrl(base: string, segments: string[], search = ''): URL | null {
