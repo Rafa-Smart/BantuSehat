@@ -1,0 +1,138 @@
+import { useState } from 'react';
+
+export interface RadarLocationBannerProps {
+  isGpsActive: boolean;
+  latitude: number;
+  longitude: number;
+  locationName?: string | null;
+  isLocating?: boolean;
+  isSearchingGeocode?: boolean;
+  geocodeError?: string | null;
+  onDetectCurrentLocation: () => void;
+  onSearchManualLocation: (query: string) => void;
+  className?: string;
+}
+
+export function RadarLocationBanner({
+  isGpsActive,
+  latitude,
+  longitude,
+  locationName,
+  isLocating = false,
+  isSearchingGeocode = false,
+  geocodeError,
+  onDetectCurrentLocation,
+  onSearchManualLocation,
+  className = '',
+}: RadarLocationBannerProps) {
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [manualQuery, setManualQuery] = useState('');
+
+  const handleSubmitSearch = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const trimmed = manualQuery.trim();
+    if (trimmed.length >= 2) {
+      onSearchManualLocation(trimmed);
+      setIsSearchOpen(false);
+      setManualQuery('');
+    }
+  };
+
+  const formattedCoords = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+
+  return (
+    <div
+      className={`rounded-2xl border border-slate-200/80 bg-white/70 backdrop-blur-md p-4 shadow-xs transition-all ${className}`}
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        {/* Location Info */}
+        <div className="flex items-start gap-3">
+          <div
+            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+              isGpsActive
+                ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                : 'bg-sky-50 text-sky-600 border border-sky-200'
+            }`}
+          >
+            {isGpsActive ? (
+              <span className="text-base select-none">🧭</span>
+            ) : (
+              <span className="text-base select-none">📍</span>
+            )}
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase ${
+                  isGpsActive
+                    ? 'bg-emerald-100/70 text-emerald-800'
+                    : 'bg-sky-100/70 text-sky-800'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    isGpsActive ? 'bg-emerald-500 animate-pulse' : 'bg-sky-500'
+                  }`}
+                />
+                {isGpsActive ? 'GPS Aktif' : 'Lokasi Manual'}
+              </span>
+              <span className="text-xs font-mono text-textMuted">{formattedCoords}</span>
+            </div>
+
+            <p className="text-sm font-semibold text-navy900 mt-0.5">
+              {locationName || (isGpsActive ? 'Posisi GPS Perangkat Saat Ini' : 'Monas, Jakarta Pusat (Default)')}
+            </p>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex items-center gap-2 self-end sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setIsSearchOpen((prev) => !prev)}
+            className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all cursor-pointer"
+          >
+            {isSearchOpen ? 'Tutup Cari' : 'Cari Kota / Alamat'}
+          </button>
+
+          <button
+            type="button"
+            disabled={isLocating}
+            onClick={onDetectCurrentLocation}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-teal600 hover:bg-teal700 text-white shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <span>{isLocating ? '⏳' : '📡'}</span>
+            <span>{isLocating ? 'Mendeteksi...' : 'Lokasi Saya'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Manual Search Expandable Box */}
+      {isSearchOpen && (
+        <form onSubmit={handleSubmitSearch} className="mt-3 pt-3 border-t border-slate-100">
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={manualQuery}
+              onChange={(e) => setManualQuery(e.target.value)}
+              placeholder="Ketik nama kota, kecamatan, atau alamat (mis: Bandung, Tebet)..."
+              className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white text-navy900 focus:outline-hidden focus:ring-2 focus:ring-teal500"
+              autoFocus
+            />
+            <button
+              type="submit"
+              disabled={isSearchingGeocode || manualQuery.trim().length < 2}
+              className="px-4 py-2 text-xs font-bold rounded-xl bg-navy900 text-white hover:bg-navy800 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isSearchingGeocode ? 'Mencari...' : 'Cari'}
+            </button>
+          </div>
+          {geocodeError && (
+            <p className="text-[11px] text-red-600 mt-1.5 font-medium">{geocodeError}</p>
+          )}
+        </form>
+      )}
+    </div>
+  );
+}
