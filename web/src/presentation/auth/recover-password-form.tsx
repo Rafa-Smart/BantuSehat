@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { requestPasswordRecovery } from '@/data/auth/auth-client';
 import { SpinnerIcon } from '../components/icons';
 
 export interface RecoverPasswordFormProps {
@@ -36,28 +37,14 @@ export function RecoverPasswordForm({
     setNotice(null);
 
     try {
-      const response = await fetch('/api/auth/recover', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          accept: 'application/json',
-        },
-        body: JSON.stringify({ email: trimmedEmail }),
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        setError(data.detail || data.message || 'Permintaan pemulihan belum berhasil. Coba lagi nanti.');
-        return;
-      }
-
+      await requestPasswordRecovery(trimmedEmail);
       setNotice(
         'Jika email terdaftar, instruksi pemulihan telah dikirim. Periksa kotak masuk dan folder spam Anda.',
       );
       if (onSuccess) onSuccess();
-    } catch {
-      setError('Gagal menghubungi server. Periksa koneksi internet Anda.');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal menghubungi server. Periksa koneksi internet Anda.';
+      setError(msg);
     } finally {
       setIsLoading(false);
     }
