@@ -1,0 +1,211 @@
+import Link from 'next/link';
+import type { LabScanResult, LabBiomarker } from '@/domain/entities/scanner';
+import { getBiomarkerStatusLabel } from '@/domain/entities/scanner';
+import { formatClinicalCitation } from '@/domain/entities/chat';
+import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
+import { EmergencyIcon, LocalHospitalIcon, BrokenImageIcon } from '@/presentation/components/icons';
+
+export interface LabResultsViewProps {
+  result: LabScanResult | null;
+  errorMessage?: string | null;
+  isScanning?: boolean;
+  onRetry?: () => void;
+  onNavigateToRadar?: () => void;
+}
+
+function getStatusBadgeClasses(status: LabBiomarker['status']): string {
+  switch (status) {
+    case 'panic':
+      return 'bg-rose-50 text-rose-700 border-rose-300 font-bold';
+    case 'high':
+      return 'bg-orange-50 text-orange-700 border-orange-200';
+    case 'low':
+      return 'bg-amber-50 text-amber-700 border-amber-200';
+    case 'normal':
+    default:
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+  }
+}
+
+export function LabResultsView({
+  result,
+  errorMessage,
+  isScanning = false,
+  onRetry,
+  onNavigateToRadar,
+}: LabResultsViewProps) {
+  if (isScanning) {
+    return (
+      <div className="p-8 text-center" role="status" aria-live="polite">
+        <div className="inline-block w-8 h-8 border-3 border-sky200 border-t-navy800 rounded-full animate-spin mb-3" />
+        <p className="text-xs sm:text-sm font-medium text-navy800">
+          Mengekstrak teks dan mencocokkan hasil dengan kamus LOINC Kemenkes...
+        </p>
+      </div>
+    );
+  }
+
+  if (errorMessage && !result) {
+    return (
+      <div className="p-5 rounded-2xl bg-rose-50/80 border border-rose-200 text-rose-900">
+        <div className="flex items-start gap-3">
+          <BrokenImageIcon className="text-rose-600 shrink-0 mt-0.5" size={20} />
+          <div className="flex-1">
+            <h3 className="font-heading text-sm font-bold">Terjadi Kesalahan Analisis</h3>
+            <p className="text-xs mt-1 text-rose-800 leading-relaxed">{errorMessage}</p>
+            {onRetry && (
+              <button
+                type="button"
+                onClick={onRetry}
+                className="mt-3 px-4 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition-colors"
+              >
+                Coba lagi
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!result) {
+    return null;
+  }
+
+  return (
+    <div className="space-y-4" aria-label="Hasil Analisis Laboratorium">
+      {/* Panic Alert Banner */}
+      {result.hasPanicValues && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="p-4 sm:p-5 rounded-2xl bg-rose-50 border-2 border-rose-400 text-rose-950 shadow-sm"
+        >
+          <div className="flex items-center gap-2 mb-2">
+            <EmergencyIcon className="text-rose-600 shrink-0" size={22} />
+            <h3 className="font-heading text-xs sm:text-sm font-extrabold tracking-wide text-rose-700">
+              PERINGATAN NILAI KRITIS LABORATORIUM
+            </h3>
+          </div>
+          <ul className="space-y-1 mb-3 text-xs sm:text-sm font-semibold text-rose-900">
+            {result.panicAlerts.map((alert, idx) => (
+              <li key={idx} className="flex items-start gap-1.5">
+                <span className="text-rose-500 font-bold">•</span>
+                <span>{alert}</span>
+              </li>
+            ))}
+          </ul>
+          {onNavigateToRadar ? (
+            <button
+              type="button"
+              onClick={onNavigateToRadar}
+              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy800 text-white text-xs sm:text-sm font-semibold hover:bg-navy900 transition-colors"
+            >
+              <LocalHospitalIcon size={18} />
+              <span>Cari fasilitas kesehatan</span>
+            </button>
+          ) : (
+            <Link
+              href="/app/radar"
+              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy800 text-white text-xs sm:text-sm font-semibold hover:bg-navy900 transition-colors"
+            >
+              <LocalHospitalIcon size={18} />
+              <span>Cari fasilitas kesehatan</span>
+            </Link>
+          )}
+        </div>
+      )}
+
+      {/* Summary Card */}
+      <div>
+        <h3 className="font-heading text-xs font-bold text-textMuted uppercase tracking-wider mb-2">
+          Ringkasan skrining laboratorium (bukan diagnosis)
+        </h3>
+        <FrostedGlassCard radius={20} padding="p-4 sm:p-5">
+          <p className="text-xs sm:text-sm text-textBody leading-relaxed whitespace-pre-line">
+            {result.summary}
+          </p>
+        </FrostedGlassCard>
+      </div>
+
+      {/* Clinical Citations */}
+      {result.citations && result.citations.length > 0 && (
+        <div>
+          <h4 className="text-[11px] font-semibold text-textMuted mb-2">
+            Dasar Pedoman &amp; Kepustakaan Klinis:
+          </h4>
+          <div className="flex flex-wrap gap-1.5">
+            {result.citations.map((c, idx) => (
+              <span
+                key={idx}
+                className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-sky100 text-navy800 border border-sky200"
+              >
+                {formatClinicalCitation(c)}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Biomarkers Detected */}
+      {result.biomarkers.length === 0 ? (
+        <FrostedGlassCard radius={20} padding="p-4 sm:p-5">
+          <div className="flex items-start gap-3">
+            <BrokenImageIcon className="text-navy700 shrink-0 mt-0.5" size={20} />
+            <p className="text-xs sm:text-sm text-textBody leading-relaxed">
+              Tidak ada parameter yang berhasil dikenali dari dokumen ini. Hasil kosong bukan berarti
+              hasil laboratorium normal. Periksa keterbacaan dokumen dan pilih file yang lebih jelas
+              untuk mencoba lagi.
+            </p>
+          </div>
+        </FrostedGlassCard>
+      ) : (
+        <div>
+          <h3 className="font-heading text-xs font-bold text-textMuted uppercase tracking-wider mb-2">
+            {`Parameter laboratorium terdeteksi (${result.biomarkers.length})`}
+          </h3>
+          <div className="space-y-2.5">
+            {result.biomarkers.map((b, idx) => {
+              const referenceRange =
+                b.refLow == null && b.refHigh == null
+                  ? 'Rentang rujukan tidak terdeteksi pada dokumen.'
+                  : `Nilai rujukan: ${b.refLow ?? 'batas bawah tidak terdeteksi'} – ${
+                      b.refHigh ?? 'batas atas tidak terdeteksi'
+                    }${b.unit ? ` ${b.unit}` : ''}`;
+
+              return (
+                <FrostedGlassCard key={`${b.testName}-${idx}`} radius={16} padding="p-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <span className="font-heading text-xs sm:text-sm font-bold text-navy900">
+                      {b.testName}
+                    </span>
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border self-start sm:self-auto ${getStatusBadgeClasses(
+                        b.status,
+                      )}`}
+                    >
+                      {getBiomarkerStatusLabel(b.status)}
+                    </span>
+                  </div>
+
+                  <div className="mt-2 flex items-baseline gap-1.5">
+                    <span className="text-base sm:text-lg font-bold text-navy900">{b.value}</span>
+                    <span className="text-xs text-textMuted">{b.unit}</span>
+                  </div>
+
+                  <p className="mt-1.5 text-[11px] sm:text-xs text-textMuted">{referenceRange}</p>
+
+                  {b.loincCode && b.loincCode.trim() !== '' && (
+                    <p className="mt-1 text-[10px] font-mono text-sky600">
+                      {`LOINC: ${b.loincCode}`}
+                    </p>
+                  )}
+                </FrostedGlassCard>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
