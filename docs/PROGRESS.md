@@ -567,5 +567,47 @@
 - Disclaimer medis resmi UU Kesehatan No. 17/2023 pada footer.
 - Rute terproteksi `/app` terbungkus `AppShell` (`activeTab="home"`) dengan adaptasi responsif mobile bottom dock dan desktop side nav.
 - Verifikasi lengkap: 187/187 tests lulus (47 test files), build Next.js 20/20 static pages prerendered, 0 lint warnings, 0 type errors.
-- Berikutnya: Plan 6 (Chat Klinis, Sitasi RAG & Fitur Suara `/app/chat`).
+- Selesai & diverifikasi 100%.
+
+## Web (Next.js) — Plan 6 selesai: Chat Klinis, Sitasi RAG & Fitur Suara (`/app/chat`)
+- Chat AI Klinis berbasis RAG KMK No. 1186/2022 dengan sitasi transparan (`formatClinicalCitation`).
+- Fitur suara dwiarah (Web Speech API STT untuk input suara & SpeechSynthesis TTS untuk membacakan pesan klinis).
+- Deteksi kegawatdaruratan triase merah (Red Flag Emergency) dengan dialer 119 SOS.
+- Dialog penjadwalan pengingat obat 1-tap (`ReminderSuggestionDialog`).
+- Sesi konsultasi tersimpan & history auto-load.
+- Verifikasi lengkap: 230/230 tests lulus (53 test files), build Next.js 21/21 static pages prerendered, 0 lint warnings, 0 type errors.
+
+## Web (Next.js) — Plan 7 selesai: Layar Scanner Hub 3-in-1 (`/app/scan` & `/app/pindai`)
+- **LabScan (OCR & LOINC Kemenkes)**:
+  - Input dropzone unggah dokumen (PDF, DOCX, XLSX, PNG, JPG <= 10MB) dengan semantic file picker.
+  - Choice chips seleksi acuan jenis kelamin (`male`/`female`) untuk rentang rujukan klinis.
+  - Ekstraksi biomarker otomatis, pemetaan kode LOINC Kemenkes, dan perbandingan terhadap batas rujukan.
+  - Banner peringatan nilai kritis (Panic Values) berwarna `rose500` dengan CTA rujukan fasilitas kesehatan (`/app/radar`).
+  - Kartu ringkasan skrining klinis non-diagnosis dan sitasi pedoman terakreditasi (`formatClinicalCitation`).
+- **DermaScan (Grad-CAM XAI / Focus Box)**:
+  - Input foto lesi kulit (JPG, PNG, WEBP <= 10MB) dengan pratinjau thumbnail instan.
+  - Choice chips riwayat evolusi lesi (ABCDE - Evolving signs: `Ya, berubah`, `Tidak berubah`, `Belum tahu`).
+  - Slider interaktif perbandingan citra asli vs overlay kotak fokus (`FocusOverlayComparisonSlider`) dengan validasi PNG magic bytes.
+  - Banner kegawatdaruratan risiko tinggi/segera (`PERLU DINILAI SEGERA` / `DISARANKAN PENILAIAN TENAGA KESEHATAN`).
+  - Penilaian checklist 5 kriteria visual ABCDE (*Asymmetry*, *Border*, *Color*, *Diameter*, *Evolving*) dan penghitung temuan visual terdeteksi.
+  - Bilah distribusi probabilitas model untuk seluruh kelas lesi HAM10000 dengan visual progress bars.
+- **WoundScan (Analisis Pola Luka & First Aid)**:
+  - Input foto luka (JPG, PNG, WEBP <= 10MB) dengan validasi ukuran dan keterangan observasi.
+  - Triase kegawatdaruratan otomatis: Banner darurat merah dengan tombol panggilan darurat 119 (`tel:119`), banner kuning dengan tombol cari faskes (`/app/radar`).
+  - Banner peringatan evaluasi risiko tetanus (*Tetanus Risk*).
+  - Kartu pola luka dengan badge derajat luka bakar (*Burn Degree* 1/2/3).
+  - Panduan pertolongan pertama terstruktur (*Do's & Don'ts* / Anti-Mitos) memisahkan tindakan yang dianjurkan (centang hijau) dan tindakan berbahaya yang harus dihindari (silang merah).
+  - Integrasi 1-tap penjadwalan pengingat perawatan luka harian (`ReminderSuggestionDialog`) dengan tipe `'wound_care'`.
+- **Rute & Shell Integration**:
+  - Halaman Next.js App Router `/app/scan` dan `/app/pindai` terbungkus `AppShell` (`currentPath="/app/scan"` & `currentPath="/app/pindai"`).
+  - Navigasi adaptif desktop side nav dan mobile floating dock (index 2).
+- **Verifikasi Lengkap**:
+  - `tokens:check`: tokens.css sinkron 1:1.
+  - `arch:check`: Arsitektur OK (115 berkas Clean Architecture domain -> data -> presentation terverifikasi).
+  - `lint`: 0 lint errors, 0 lint warnings.
+  - `typecheck`: 0 TypeScript errors (strict mode).
+  - `test`: 291/291 tests lulus (63 test files, termasuk 57 tests spesifik scanner domain, contracts, mappers, usecases, dan presentational components).
+  - `build`: 23/23 static pages prerendered sukses.
+- Berikutnya: Plan 8 (Radar Faskes & Apotek BPOM Terdekat `/app/radar`).
+
 
