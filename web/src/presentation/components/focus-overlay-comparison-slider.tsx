@@ -140,17 +140,13 @@ export function FocusOverlayComparisonSlider({
         {overlayImageUrl ? (
           <div
             className="absolute inset-0 overflow-hidden pointer-events-none"
-            style={{ width: `${percentage}%` }}
+            style={{ clipPath: `inset(0 ${100 - percentage}% 0 0)` }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={overlayImageUrl}
               alt="Deteksi AI"
-              style={{
-                width: containerRef.current?.getBoundingClientRect().width ?? '100%',
-                maxWidth: 'none',
-              }}
-              className="absolute inset-0 h-full object-cover"
+              className="absolute inset-0 w-full h-full object-cover"
             />
           </div>
         ) : (
