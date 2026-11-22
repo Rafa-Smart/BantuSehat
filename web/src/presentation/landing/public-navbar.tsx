@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 
 export interface PublicNavbarProps {
@@ -26,7 +27,7 @@ export function PublicNavbar({
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand Logo */}
-        <a href="/" className="flex items-center gap-2.5 group">
+        <Link href="/" className="flex items-center gap-2.5 group">
           <div className="w-9 h-9 rounded-xl bg-navy-800 text-white font-black text-lg flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform shrink-0">
             H
           </div>
@@ -38,7 +39,7 @@ export function PublicNavbar({
               MediCore AI
             </span>
           </div>
-        </a>
+        </Link>
 
         {/* Desktop Nav Links */}
         <nav aria-label="Navigasi publik" className="hidden md:flex items-center gap-6 text-[13.5px] font-semibold text-text-body">
