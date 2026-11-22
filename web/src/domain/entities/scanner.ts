@@ -1,0 +1,128 @@
+import type { ClinicalCitation } from './chat';
+
+export type { ClinicalCitation };
+
+// --- LabScan Entities ---
+export type BiomarkerStatus = 'normal' | 'low' | 'high' | 'panic';
+
+export function parseBiomarkerStatus(val: string): BiomarkerStatus {
+  switch (val.toLowerCase()) {
+    case 'low':
+      return 'low';
+    case 'high':
+      return 'high';
+    case 'panic':
+    case 'kritis':
+      return 'panic';
+    default:
+      return 'normal';
+  }
+}
+
+export function getBiomarkerStatusLabel(status: BiomarkerStatus): string {
+  switch (status) {
+    case 'normal':
+      return 'NORMAL';
+    case 'low':
+      return 'RENDAH';
+    case 'high':
+      return 'TINGGI';
+    case 'panic':
+      return 'NILAI PANIK (KRITIS)';
+  }
+}
+
+export interface LabBiomarker {
+  testName: string;
+  loincCode: string;
+  value: number;
+  unit: string;
+  status: BiomarkerStatus;
+  refLow?: number;
+  refHigh?: number;
+  panicLow?: number;
+  panicHigh?: number;
+}
+
+export interface LabScanResult {
+  recordId: string | null;
+  biomarkers: LabBiomarker[];
+  hasPanicValues: boolean;
+  panicAlerts: string[];
+  summary: string;
+  citations: ClinicalCitation[];
+  citedGuidelines?: string[];
+}
+
+// --- DermaScan Entities ---
+export interface AbcdeCriteria {
+  asymmetry: boolean;
+  borderIrregularity: boolean;
+  colorVariegation: boolean;
+  diameterGreaterThan6mm: boolean | null;
+  evolving: boolean | null;
+  positiveVisualFindings: number;
+}
+
+export function isAbcdeHighSuspicion(abcde: AbcdeCriteria): boolean {
+  return abcde.positiveVisualFindings >= 3;
+}
+
+export interface HamClassProbability {
+  classCode: string; // mel, nv, bcc, akiec, bkl, df, vasc
+  label: string;
+  probability: number;
+}
+
+export function formatHamPercentage(prob: number): string {
+  return `${(prob * 100).toFixed(1)}%`;
+}
+
+export type SkinRiskCategory = 'unknown' | 'low' | 'moderate' | 'high' | 'urgent';
+
+export interface SkinScanResult {
+  recordId: string;
+  predictedClass: string;
+  label: string;
+  confidence: number;
+  abcde: AbcdeCriteria;
+  classProbabilities: HamClassProbability[];
+  riskCategory: SkinRiskCategory;
+  recommendation: string;
+  focusOverlayBase64?: string | null;
+  citations: ClinicalCitation[];
+}
+
+export function isSkinMalignantRisk(result: SkinScanResult): boolean {
+  return result.riskCategory === 'urgent' || result.riskCategory === 'high';
+}
+
+// --- WoundScan Entities ---
+export interface WoundFirstAidGuidance {
+  dos: string[];
+  donts: string[];
+  immediateCleanInstruction: string;
+}
+
+export type WoundEmergencyLevel = 'green' | 'yellow' | 'red';
+
+export interface WoundScanResult {
+  recordId: string;
+  woundType: string;
+  label: string;
+  burnDegree?: number | null; // 1, 2, 3
+  healingPhase?: string | null;
+  estimatedHealingMinDays?: number | null;
+  estimatedHealingMaxDays?: number | null;
+  estimatedHealingDays?: number | null;
+  isInfected: boolean;
+  tetanusRisk: boolean;
+  emergencyLevel: WoundEmergencyLevel;
+  firstAid: WoundFirstAidGuidance;
+  recommendation: string;
+  citations: ClinicalCitation[];
+}
+
+export function isWoundSevere(result: WoundScanResult): boolean {
+  return result.emergencyLevel !== 'green';
+}
