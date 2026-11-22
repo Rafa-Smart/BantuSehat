@@ -1,0 +1,9 @@
+import type { AuthSession } from '../entities/auth-session';
+
+export interface IAuthRepository {
+  signIn(email: string, password: string): Promise<AuthSession>;
+  /** null = akun dibuat tetapi perlu konfirmasi email (belum ada sesi). */
+  signUp(email: string, password: string): Promise<AuthSession | null>;
+  recoverPassword(email: string): Promise<void>;
+  refresh(refreshToken: string): Promise<AuthSession>;
+}
