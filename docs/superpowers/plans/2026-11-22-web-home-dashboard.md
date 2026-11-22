@@ -54,46 +54,46 @@ web/
 
 ### Task 1: Domain & Data — Ringkasan Dashboard Pasien
 
-- [ ] Tulis test di `web/tests/unit/home/home-usecases.test.ts`:
+- [x] Tulis test di `web/tests/unit/home/home-usecases.test.ts`:
   - Verifikasi pembuatan entitas default ringkasan dashboard saat data lokal kosong.
   - Verifikasi kalkulasi streak kepatuhan dari log pengingat.
   - Verifikasi penentuan pengingat berikutnya (*next occurrence*).
-- [ ] Implementasikan `web/src/domain/entities/home-dashboard.ts`.
-- [ ] Implementasikan `web/src/domain/repositories/home-dashboard-repository.ts`.
-- [ ] Implementasikan `web/src/domain/usecases/get-home-dashboard-summary.ts`.
-- [ ] Implementasikan `web/src/data/home/home-dashboard-repository-impl.ts`.
-- [ ] Jalankan `npm test tests/unit/home/home-usecases.test.ts` hingga PASS.
+- [x] Implementasikan `web/src/domain/entities/home-dashboard.ts`.
+- [x] Implementasikan `web/src/domain/repositories/home-dashboard-repository.ts`.
+- [x] Implementasikan `web/src/domain/usecases/get-home-dashboard-summary.ts`.
+- [x] Implementasikan `web/src/data/home/home-dashboard-repository-impl.ts`.
+- [x] Jalankan `npm test tests/unit/home/home-usecases.test.ts` hingga PASS.
 
 ### Task 2: Komponen Presentasi — Carousel Pemeriksaan (`ExaminationCarousel`)
 
-- [ ] Tulis test di `web/tests/unit/home/examination-carousel.test.tsx`:
+- [x] Tulis test di `web/tests/unit/home/examination-carousel.test.tsx`:
   - Render 3 kartu: `Hasil lab` (Foto atau dokumen), `Kulit` (Tinjau foto kulit), `Luka` (Pantau kondisi luka).
   - Tautan ke rute masing-masing: `/app/pindai?tab=lab`, `/app/pindai?tab=derma`, `/app/pindai?tab=luka`.
   - Double bezel dan ikon yang tepat (`biotech`, `face/skin`, `healing/bandage`).
-- [ ] Implementasikan `web/src/presentation/home/examination-carousel.tsx`.
-- [ ] Jalankan `npm test tests/unit/home/examination-carousel.test.tsx` hingga PASS.
+- [x] Implementasikan `web/src/presentation/home/examination-carousel.tsx`.
+- [x] Jalankan `npm test tests/unit/home/examination-carousel.test.tsx` hingga PASS.
 
 ### Task 3: Komponen Presentasi — Kartu Pengingat & Kepatuhan (`HomeReminderCard`)
 
-- [ ] Tulis test di `web/tests/unit/home/home-reminder-card.test.tsx`:
+- [x] Tulis test di `web/tests/unit/home/home-reminder-card.test.tsx`:
   - Header dengan ikon alarm, judul "Jadwal Perawatan & Obat", subjudul "Obat, perawatan, dan riwayat".
   - Status badge: "Belum ada jadwal" saat kosong, atau "${N} Terjadwal".
   - Tampilan visualizer streak 7 hari dengan indikator kepatuhan.
   - Tautan ke `/app/pengingat`.
-- [ ] Implementasikan `web/src/presentation/home/home-reminder-card.tsx`.
-- [ ] Jalankan `npm test tests/unit/home/home-reminder-card.test.tsx` hingga PASS.
+- [x] Implementasikan `web/src/presentation/home/home-reminder-card.tsx`.
+- [x] Jalankan `npm test tests/unit/home/home-reminder-card.test.tsx` hingga PASS.
 
 ### Task 4: Komponen Presentasi — Dialog Konfigurasi Server (`ServerConfigDialog`)
 
-- [ ] Tulis test di `web/tests/unit/home/server-config-dialog.test.tsx`:
+- [x] Tulis test di `web/tests/unit/home/server-config-dialog.test.tsx`:
   - Render dialog konfigurasi endpoint backend Hugging Face / proxy.
   - Validasi URL dan tombol simpan / tutup.
-- [ ] Implementasikan `web/src/presentation/home/server-config-dialog.tsx`.
-- [ ] Jalankan `npm test tests/unit/home/server-config-dialog.test.tsx` hingga PASS.
+- [x] Implementasikan `web/src/presentation/home/server-config-dialog.tsx`.
+- [x] Jalankan `npm test tests/unit/home/server-config-dialog.test.tsx` hingga PASS.
 
 ### Task 5: Komponen Utama Dashboard (`HomeDashboard`)
 
-- [ ] Tulis test di `web/tests/unit/home/home-dashboard.test.tsx`:
+- [x] Tulis test di `web/tests/unit/home/home-dashboard.test.tsx`:
   - Eyebrow badge `RUANG KESEHATAN ANDA`.
   - Header `Apa yang Anda\nbutuhkan hari ini?`.
   - Kartu Chat Hero teal gradient dengan tombol `Buka konsultasi` -> `/app/chat`.
@@ -103,22 +103,22 @@ web/
   - Kartu `Jadwal Perawatan & Obat` -> `/app/pengingat`.
   - Kartu `Catatan kesehatan` (SOAP) -> `/app/catatan`.
   - Disclaimer medis resmi pada footer.
-- [ ] Implementasikan `web/src/presentation/home/home-dashboard.tsx`.
-- [ ] Jalankan `npm test tests/unit/home/home-dashboard.test.tsx` hingga PASS.
+- [x] Implementasikan `web/src/presentation/home/home-dashboard.tsx`.
+- [x] Jalankan `npm test tests/unit/home/home-dashboard.test.tsx` hingga PASS.
 
 ### Task 6: Rute Terproteksi `/app` (`web/src/app/app/page.tsx`)
 
-- [ ] Tulis test di `web/tests/unit/home/app-page.test.tsx`:
+- [x] Tulis test di `web/tests/unit/home/app-page.test.tsx`:
   - Rute `/app` dirender di dalam `AppShell` dengan `activeTab="home"`.
   - Menampilkan seluruh kartu aksi dan komponen dashboard.
-- [ ] Implementasikan `web/src/app/app/page.tsx`.
-- [ ] Jalankan `npm test tests/unit/home/app-page.test.tsx` hingga PASS.
+- [x] Implementasikan `web/src/app/app/page.tsx`.
+- [x] Jalankan `npm test tests/unit/home/app-page.test.tsx` hingga PASS.
 
 ### Task 7: Verifikasi Menyeluruh & Build Produksi
 
-- [ ] Jalankan seluruh pipeline verifikasi:
+- [x] Jalankan seluruh pipeline verifikasi:
   ```bash
   cd web && npm run verify
   cd web && npm run build
   ```
-- [ ] Pastikan rute `/app` ter-prerender dan terproteksi middleware dengan 100% tes unit lulus.
+- [x] Pastikan rute `/app` ter-prerender dan terproteksi middleware dengan 100% tes unit lulus.
