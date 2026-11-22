@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import AturUlangSandiPage from '@/app/atur-ulang-sandi/page';
+import LupaSandiPage from '@/app/lupa-sandi/page';
+import { RecoverPasswordForm } from '@/presentation/auth/recover-password-form';
+import { ResetPasswordForm } from '@/presentation/auth/reset-password-form';
+import { render } from '../helpers/render';
+
+describe('Password Recovery & Reset Components & Pages', () => {
+  describe('RecoverPasswordForm & /lupa-sandi', () => {
+    it('renders email input and submit recovery CTA in RecoverPasswordForm', () => {
+      const res = render(<RecoverPasswordForm />);
+
+      expect(res.hasText('Pemulihan Kata Sandi')).toBe(true);
+      expect(res.hasText('Alamat Email')).toBe(true);
+      expect(res.hasText('Kirim Tautan Pemulihan')).toBe(true);
+      expect(res.hasText('Kembali ke Halaman Masuk')).toBe(true);
+    });
+
+    it('renders /lupa-sandi page with RecoverPasswordForm inside FrostedGlassCard', () => {
+      const res = render(<LupaSandiPage />);
+
+      expect(res.hasText('HEALTY')).toBe(true);
+      expect(res.hasText('Pemulihan Kata Sandi')).toBe(true);
+      expect(res.hasText('Kirim Tautan Pemulihan')).toBe(true);
+    });
+  });
+
+  describe('ResetPasswordForm & /atur-ulang-sandi', () => {
+    it('renders new password and confirmation inputs in ResetPasswordForm', () => {
+      const res = render(<ResetPasswordForm />);
+
+      expect(res.hasText('Atur Ulang Kata Sandi')).toBe(true);
+      expect(res.hasText('Kata Sandi Baru')).toBe(true);
+      expect(res.hasText('Konfirmasi Kata Sandi Baru')).toBe(true);
+      expect(res.hasText('Simpan Kata Sandi Baru')).toBe(true);
+    });
+
+    it('renders /atur-ulang-sandi page with ResetPasswordForm inside FrostedGlassCard', () => {
+      const res = render(<AturUlangSandiPage />);
+
+      expect(res.hasText('HEALTY')).toBe(true);
+      expect(res.hasText('Atur Ulang Kata Sandi')).toBe(true);
+      expect(res.hasText('Simpan Kata Sandi Baru')).toBe(true);
+    });
+  });
+});
