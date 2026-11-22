@@ -89,4 +89,126 @@ describe('Chat presentation components', () => {
       expect(html).toBe('');
     });
   });
+
+  describe('ChatMessageBubble', () => {
+    const baseMsg: ChatMessage = {
+      id: 'm-ai-1',
+      sender: 'ai',
+      text: 'Minum parasetamol 500mg 3x sehari setelah makan.',
+      timestamp: new Date('2026-11-22T10:30:00Z'),
+      urgency: 'green',
+      isEmergency: false,
+      isError: false,
+      citations: [
+        {
+          sourceTitle: 'PIONAS BPOM RI',
+          sourceChapter: 'Analgesik',
+          pageNumber: 22,
+          sourceUrl: 'https://pionas.pom.go.id',
+        },
+      ],
+    };
+
+    it('renders AI message bubble with Asisten HEALTY, urgency code, and citations', async () => {
+      const { ChatMessageBubble } = await import('@/presentation/chat/chat-message-bubble');
+      const html = renderToString(
+        <ChatMessageBubble
+          message={baseMsg}
+          isSpeaking={false}
+          onSpeak={vi.fn()}
+          onStopSpeak={vi.fn()}
+          onCopy={vi.fn()}
+          onOpenReminderSuggestion={vi.fn()}
+        />,
+      );
+      expect(html).toContain('Asisten HEALTY');
+      expect(html).toContain('KODE HIJAU (STABIL)');
+      expect(html).toContain('Minum parasetamol 500mg');
+      expect(html).toContain('PIONAS BPOM RI');
+      expect(html).toContain('Jadwalkan Pengingat');
+    });
+
+    it('renders User message bubble with right alignment and user text', async () => {
+      const { ChatMessageBubble } = await import('@/presentation/chat/chat-message-bubble');
+      const userMsg: ChatMessage = {
+        id: 'm-user-1',
+        sender: 'user',
+        text: 'Kepala saya pusing berdenyut',
+        timestamp: new Date('2026-11-22T10:29:00Z'),
+        urgency: 'unknown',
+        isEmergency: false,
+        citations: [],
+      };
+      const html = renderToString(
+        <ChatMessageBubble
+          message={userMsg}
+          isSpeaking={false}
+          onSpeak={vi.fn()}
+          onStopSpeak={vi.fn()}
+          onCopy={vi.fn()}
+          onOpenReminderSuggestion={vi.fn()}
+        />,
+      );
+      expect(html).toContain('Kepala saya pusing berdenyut');
+      expect(html).not.toContain('Asisten HEALTY');
+    });
+
+    it('renders emergency styling and instructions on red flag AI message', async () => {
+      const { ChatMessageBubble } = await import('@/presentation/chat/chat-message-bubble');
+      const emergencyMsg: ChatMessage = {
+        id: 'm-ai-emg',
+        sender: 'ai',
+        text: 'Nyeri dada menjalar hebat.',
+        timestamp: new Date('2026-11-22T10:35:00Z'),
+        urgency: 'red',
+        isEmergency: true,
+        emergencyInstruction: 'Segera hubungi 119 atau menuju IGD terdekat.',
+        citations: [],
+      };
+      const html = renderToString(
+        <ChatMessageBubble
+          message={emergencyMsg}
+          isSpeaking={false}
+          onSpeak={vi.fn()}
+          onStopSpeak={vi.fn()}
+          onCopy={vi.fn()}
+          onOpenReminderSuggestion={vi.fn()}
+        />,
+      );
+      expect(html).toContain('Peringatan darurat');
+      expect(html).toContain('KODE MERAH • DARURAT');
+      expect(html).toContain('Segera hubungi 119 atau menuju IGD terdekat.');
+    });
+  });
+
+  describe('ReminderSuggestionDialog', () => {
+    it('renders dialog when isOpen is true', async () => {
+      const { ReminderSuggestionDialog } = await import('@/presentation/chat/reminder-suggestion-dialog');
+      const html = renderToString(
+        <ReminderSuggestionDialog
+          isOpen={true}
+          title="Parasetamol 500mg"
+          onClose={vi.fn()}
+          onSave={vi.fn()}
+        />,
+      );
+      expect(html).toContain('Saran Pengingat');
+      expect(html).toContain('Parasetamol 500mg');
+      expect(html).toContain('Simpan Pengingat');
+    });
+
+    it('returns empty string when isOpen is false', async () => {
+      const { ReminderSuggestionDialog } = await import('@/presentation/chat/reminder-suggestion-dialog');
+      const html = renderToString(
+        <ReminderSuggestionDialog
+          isOpen={false}
+          title="Parasetamol 500mg"
+          onClose={vi.fn()}
+          onSave={vi.fn()}
+        />,
+      );
+      expect(html).toBe('');
+    });
+  });
 });
+
