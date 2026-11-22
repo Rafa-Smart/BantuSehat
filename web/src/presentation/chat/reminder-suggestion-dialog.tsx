@@ -30,7 +30,7 @@ export function ReminderSuggestionDialog({
   const [reminderTitle, setReminderTitle] = useState(title);
   const [times, setTimes] = useState<string[]>(['08:00', '13:00', '19:00']);
   const [newTime, setNewTime] = useState('07:00');
-  const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
+  const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
   const [endDate, setEndDate] = useState('');
   const [customInstructions, setCustomInstructions] = useState(instructions ?? '');
 
@@ -52,7 +52,7 @@ export function ReminderSuggestionDialog({
       title: reminderTitle.trim(),
       type: 'medication',
       times: times.length > 0 ? times : ['08:00'],
-      startDate,
+      startDate: startDate || new Date().toISOString().slice(0, 10),
       endDate: endDate ? endDate : undefined,
       instructions: customInstructions.trim() ? customInstructions.trim() : undefined,
     });

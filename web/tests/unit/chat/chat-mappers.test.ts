@@ -62,7 +62,7 @@ describe('chat data mappers & contract validation', () => {
       expect(msg.consultationId).toBe('c-101');
       expect(msg.conversationPersisted).toBe(true);
       expect(msg.citations).toHaveLength(1);
-      expect(msg.citations[0].sourceTitle).toBe('KMK 1186');
+      expect(msg.citations[0]?.sourceTitle).toBe('KMK 1186');
       expect(msg.timestamp).toEqual(now);
     });
 
@@ -172,10 +172,10 @@ describe('chat data mappers & contract validation', () => {
       expect(history!.urgency).toBe('yellow');
       expect(history!.isEmergency).toBe(false);
       expect(history!.messages).toHaveLength(2);
-      expect(history!.messages[0].sender).toBe('user');
-      expect(history!.messages[0].text).toBe('Saya pusing 2 hari');
-      expect(history!.messages[1].sender).toBe('ai');
-      expect(history!.messages[1].citations).toHaveLength(1);
+      expect(history!.messages[0]?.sender).toBe('user');
+      expect(history!.messages[0]?.text).toBe('Saya pusing 2 hari');
+      expect(history!.messages[1]?.sender).toBe('ai');
+      expect(history!.messages[1]?.citations).toHaveLength(1);
     });
 
     it('rejects history with inconsistent emergency state', () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
+import type { ChatMessage } from '@/domain/entities/chat';
 import { ClinicalScopeBanner } from '@/presentation/chat/clinical-scope-banner';
 import { RedFlagEmergencyNotice } from '@/presentation/chat/red-flag-emergency-notice';
 import { StarterPrompts } from '@/presentation/chat/starter-prompts';
