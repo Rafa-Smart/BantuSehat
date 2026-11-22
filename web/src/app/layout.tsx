@@ -24,8 +24,49 @@ const healtySans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'HEALTY — Asisten Kesehatan Pintar',
-  description: 'Triase klinis, pemindaian laboratorium, kulit, dan luka, radar faskes, serta catatan RME dalam satu aplikasi.',
+  metadataBase: new URL('https://healty.id'),
+  title: {
+    default: 'HEALTY — Asisten Triase & Skrining Klinis AI',
+    template: '%s | HEALTY',
+  },
+  description:
+    'Platform asisten triase dan skrining klinis AI terakreditasi KMK 1186 & BPOM dengan LabScan LOINC, DermaScan Grad-CAM, WoundScan P3K, radar faskes, rekam medis SOAP Permenkes 24/2022, dan darurat 119.',
+  keywords: [
+    'kesehatan',
+    'triase klinis',
+    'KMK 1186',
+    'BPOM PIONAS',
+    'LabScan',
+    'LOINC',
+    'DermaScan',
+    'WoundScan',
+    'rekam medis SOAP',
+    'Permenkes 24/2022',
+    'faskes terdekat',
+    'darurat 119',
+    'Traspac Competition 2027',
+  ],
+  authors: [{ name: 'Tim HEALTY MediCore AI' }],
+  creator: 'HEALTY MediCore AI',
+  publisher: 'Traspac Competition 2027',
+  openGraph: {
+    title: 'HEALTY — Asisten Triase & Skrining Klinis AI',
+    description:
+      'Inovasi kesehatan cerdas terakreditasi KMK 1186 & BPOM untuk faskes primer dan masyarakat.',
+    url: 'https://healty.id',
+    siteName: 'HEALTY',
+    locale: 'id_ID',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'HEALTY — Asisten Triase & Skrining Klinis AI',
+    description:
+      'Inovasi kesehatan cerdas terakreditasi KMK 1186 & BPOM untuk faskes primer dan masyarakat.',
+  },
+  alternates: {
+    canonical: 'https://healty.id',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
