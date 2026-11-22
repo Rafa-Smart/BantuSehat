@@ -7,6 +7,24 @@
 > [panduan setup autentikasi](security/PATIENT_AUTH_SETUP.md). Evaluasi klinis dan integrasi
 > cloud nyata masih terbuka.
 
+### Web Subsystem: UI Kit 1:1 Paritas Mobile & App Shell (Plan 2) — 22 November 2026
+
+- **10 Komponen Inti Porting 1:1 Flutter ke Web (Ponytail Architecture)**:
+  - `GlassBackdrop`: Multi-layer optical gradient (Linear `#F4F8FB` -> `#E9F2F6` -> `#E3EDF4` + 2 radial highlights `#DDF3F0` & `#EAF1FA`) dengan fallback solid high contrast.
+  - `FrostedGlassCard`: Machine-precision double-bezel outer shell (padding 3px, teal 5% fill, border ganda 1px) + inner optical frosted glass (blur 8px, shadow 24px).
+  - `BentoTile`: Micro-press scale (`active:scale-[0.98]`), circular icon container, eyebrow tag pill, title & subtitle Outfit, serta mode `isFeatured` (navy800).
+  - `ButtonInButton`: Island CTA pill dengan lingkaran ikon bersarang 30px, status animasi loading spinner (`aria-live="polite"`), status disabled, dan focus ring aksesibel.
+  - `FloatingNavDock`: Navigasi dock bawah kaca mengambang dengan 5 menu utama (Beranda, Chat, Pindai, Radar, Catatan), highlight tab aktif `bg-sky-100`, semantik `<nav aria-label="Navigasi utama">`, dan dukungan 2 baris untuk layar sempit.
+  - `GlassSegmentedControl`: Tablist taktil dengan role `tablist`/`tab`, navigasi tombol panah keyboard (ArrowLeft/ArrowRight), dan opsi vertikal saat sempit.
+  - `FocusOverlayComparisonSlider`: Split-image comparison slider untuk DermaScan & WoundScan dengan keyboard slider (`role="slider"`, `aria-valuenow`, Arrow/Home/End), drag touch/mouse, dan CSS clip-path murni tanpa layout shifts.
+  - `ClinicalMarkdownText`: Renderer Markdown klinis buatan sendiri (Pure TypeScript regex tokenizer & React node tree builder) tanpa library eksternal, mendukung heading, bold/italic, list, badge sitasi resmi `[KMK No. HK.01.07/MENKES/1186/2022]` & `[BPOM PIONAS]`, serta kotak bahaya darurat `> [!RED_FLAG]`.
+  - `EmptyState`: Status kosong/error klinis dengan penanda tingkat keparahan (neutral, info, warning, error) dan semantik `role="alert"`.
+  - `TabStateBuilder`: Helper manajemen status memuat (`isLoading`), kendala jaringan/server (`error`), data kosong (`isEmpty`), dan konten siap (`children`).
+  - `AdaptiveSideNav`: Sidebar navigasi desktop & tablet (layar `>=1024px`) dengan logo MediCore AI, 5 menu, shortcut SOS, profil akun, dan tombol logout.
+  - `AppShell`: Container tata letak responsif gabungan (sidebar desktop vs mobile header + floating dock bawah).
+- **Galeri Showcase Internal**: Tersedia rute interaktif `/internal/uikit` untuk inspeksi visual dan fungsional berdampingan.
+- **Verifikasi**: 120/120 tes unit lulus (22 test files), `tokens:check` sinkron, `arch:check` bersih (44 files), `lint` bersih (0 error, 0 warning), `typecheck` bersih, dan `next build` menghasilkan 9 rute produksi optimal.
+
 ### Verifikasi lanjutan — 16 November 2026
 
 - Endpoint `/ready` kini memisahkan kesiapan infrastruktur dari inventaris data produk. Probe Supabase melaporkan jumlah chunk RAG yang sudah disetujui, obat dengan provenance aktif, dan fasilitas resmi yang memenuhi syarat; jumlah tersebut bukan bukti cakupan wilayah atau akurasi klinis. Skema lama tanpa `product_data_probe` tetap gagal pada pemeriksaan skema sampai readiness migration diperbarui.
