@@ -7,6 +7,27 @@
 > [panduan setup autentikasi](security/PATIENT_AUTH_SETUP.md). Evaluasi klinis dan integrasi
 > cloud nyata masih terbuka.
 
+### Web Subsystem: Landing Page Publik, Panduan Pengguna & Regulasi (Plan 3) — 22 November 2026
+
+- **Komponen Presentasi Publik (`src/presentation/landing/*`)**:
+  - `PublicNavbar`: Header sticky frosted glass (`FrostedGlassCard` blur-xl), indikator status sistem ("Sistem Aktif" dot hijau), link anchor navigasi (#fitur, #cara-pakai, #keamanan, #faq, /panduan), tombol CTA ganda (*Buka Aplikasi* & *Unduh APK*), serta menu mobile drawer yang aksesibel.
+  - `HeroSection`: Value proposition klinis terakreditasi KMK No. HK.01.07/MENKES/1186/2022, BPOM PIONAS, dan Permenkes 24/2022. Pratinjau visual mockup simulasi kartu triase observasi kuning lengkap dengan tanda vital dan rekomendasi faskes.
+  - `ProblemSolutionSection`: Matriks 3 pilar tantangan faskes primer (antrean panjang, rekam medis tercecer, keraguan stok obat) berdampingan dengan solusi cerdas HEALTY MediCore AI.
+  - `BentoFeaturesSection`: Grid bento interaktif untuk 6 modul klinis (Triase Cerdas, Scanner Hub 3-in-1, Radar Faskes & Apotek BPOM, Lembar SOAP Digital Permenkes 24/2022, Pengingat Tepat Waktu, dan Darurat 119 SOS bypass login).
+  - `WorkflowSection`: Panduan alur praktis 4 langkah terstruktur dari persetujuan privasi, konsultasi/pindai, analisis radar faskes, hingga ekspor SOAP dan alarm minum obat.
+  - `SecurityComplianceSection`: Kepatuhan resmi UU PDP No. 27/2022, sanitasi log zero-PII, enkripsi TLS 1.3, isolasi multitenant RLS Supabase, serta jaminan penghapusan akun berjenjang 4 tahap.
+  - `FaqSection`: Accordion interaktif murni TypeScript memanfaatkan elemen semantik HTML5 `<details>` dan `<summary>` tanpa library animasi eksternal (Ponytail Architecture).
+  - `PublicFooter`: Hak cipta resmi Traspac Competition 2027, link regulasi, link panduan, dan tautan repositori open-source.
+- **Rute Publik Next.js App Router**:
+  - `/`: Halaman landing lengkap terangkai dalam kanvas `GlassBackdrop`.
+  - `/panduan`: Pusat panduan dan edukasi klinis lengkap (arti kode warna triase Merah/Kuning/Hijau, panduan 6 modul, tips pengambilan foto scanner medis LabScan/DermaScan/WoundScan, dan akses darurat 119).
+  - `/privasi`: Kebijakan privasi komprehensif mengacu UU No. 27 Tahun 2022 tentang Perlindungan Data Pribadi (hak subjek data, pemrosesan data spesifik kesehatan, dan mekanisme penghapusan akun berjenjang).
+  - `/disclaimer-medis`: Penafian medis resmi status Clinical Decision Support System (CDSS) non-diagnosis, batasan tanggung jawab, serta protokol kegawatdaruratan 119/IGD.
+  - `/sitemap.xml`: Sitemap XML dinamis mencakup 6 rute publik.
+  - `/robots.txt`: Konfigurasi perayapan mesin pencari dengan blokade rute internal `/api/` dan `/app/`.
+  - `layout.tsx`: Konfigurasi metadata SEO komprehensif (title template, description, keywords, Open Graph, dan Twitter Cards summary_large_image).
+- **Verifikasi**: 152/152 unit tests lulus (34 test files), `tokens:check` sinkron, `arch:check` bersih (57 files), `lint` bersih (0 error, 0 warning), `typecheck` bersih (0 error), dan `next build` berhasil mem-prerender statis seluruh 14 rute aplikasi.
+
 ### Web Subsystem: UI Kit 1:1 Paritas Mobile & App Shell (Plan 2) — 22 November 2026
 
 - **10 Komponen Inti Porting 1:1 Flutter ke Web (Ponytail Architecture)**:

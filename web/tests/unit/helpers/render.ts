@@ -37,7 +37,9 @@ export function render(node: ReactNode): RenderResult {
       return false;
     },
     hasText(text: string): boolean {
-      return html.includes(text);
+      if (html.includes(text)) return true;
+      const encoded = text.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+      return html.includes(encoded);
     },
   };
 }
