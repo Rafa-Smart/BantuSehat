@@ -1,0 +1,86 @@
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { ArrowRightIcon, SpinnerIcon } from './icons';
+
+export interface ButtonInButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  label: string;
+  onClick?: () => void;
+  icon?: ReactNode;
+  trailingIcon?: ReactNode;
+  backgroundColor?: string;
+  textColor?: string;
+  isLoading?: boolean;
+  disabled?: boolean;
+  highContrast?: boolean;
+  className?: string;
+}
+
+export function ButtonInButton({
+  label,
+  onClick,
+  icon,
+  trailingIcon,
+  backgroundColor = '#0A2540',
+  textColor = '#FFFFFF',
+  isLoading = false,
+  disabled = false,
+  highContrast = false,
+  className = '',
+  type = 'button',
+  style,
+  ...props
+}: ButtonInButtonProps) {
+  const isBlocked = disabled || isLoading;
+  const effectiveIcon = icon ?? trailingIcon ?? <ArrowRightIcon size={16} />;
+
+  const innerCircleBg = highContrast
+    ? 'rgba(255, 255, 255, 0.2)'
+    : isBlocked
+    ? 'rgba(255, 255, 255, 0.08)'
+    : 'rgba(255, 255, 255, 0.14)';
+
+  return (
+    <button
+      type={type}
+      onClick={isBlocked ? undefined : onClick}
+      disabled={isBlocked}
+      aria-busy={isLoading ? 'true' : undefined}
+      aria-live={isLoading ? 'polite' : undefined}
+      className={`min-h-[54px] px-[18px] py-3 rounded-[18px] flex items-center justify-between w-full select-none text-[15px] font-semibold transition-all duration-180 ${
+        isBlocked
+          ? 'opacity-60 cursor-not-allowed'
+          : 'cursor-pointer active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-sky-400 focus-visible:outline-offset-2'
+      } ${
+        highContrast ? 'border-[1.5px] border-white' : ''
+      } ${className}`}
+      style={{
+        backgroundColor,
+        color: textColor,
+        ...style,
+      }}
+      {...props}
+    >
+      <span className="truncate flex-1 text-left pr-3">{label}</span>
+
+      {isLoading ? (
+        <span
+          role="status"
+          aria-live="polite"
+          aria-label="Sedang memproses"
+          className="w-[30px] h-[30px] flex items-center justify-center shrink-0"
+        >
+          <SpinnerIcon size={20} className="animate-spin text-current" />
+        </span>
+      ) : (
+        <span
+          className="w-[30px] h-[30px] rounded-full flex items-center justify-center shrink-0 transition-colors"
+          style={{
+            backgroundColor: innerCircleBg,
+            color: textColor,
+          }}
+        >
+          {effectiveIcon}
+        </span>
+      )}
+    </button>
+  );
+}
