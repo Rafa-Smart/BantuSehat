@@ -20,6 +20,7 @@ const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 export interface ScannerFilePickerProps {
   currentTab: number; // 0: Lab, 1: Kulit, 2: Luka
   selectedFile: File | null;
+  previewUrl?: string | null;
   isScanning: boolean;
   labGender: 'male' | 'female' | null;
   onSelectLabGender: (gender: 'male' | 'female') => void;
@@ -38,6 +39,7 @@ export interface ScannerFilePickerProps {
 export function ScannerFilePicker({
   currentTab,
   selectedFile,
+  previewUrl: externalPreviewUrl,
   isScanning,
   labGender,
   onSelectLabGender,
@@ -55,16 +57,15 @@ export function ScannerFilePicker({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [pickerError, setPickerError] = useState<string | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [internalPreviewUrl, setInternalPreviewUrl] = useState<string | null>(null);
+
+  const previewUrl = externalPreviewUrl ?? internalPreviewUrl;
 
   useEffect(() => {
-    if (selectedFile && selectedFile.type.startsWith('image/')) {
-      const url = URL.createObjectURL(selectedFile);
-      setPreviewUrl(url);
-      return () => URL.revokeObjectURL(url);
-    }
-    setPreviewUrl(null);
-  }, [selectedFile]);
+    return () => {
+      if (internalPreviewUrl) URL.revokeObjectURL(internalPreviewUrl);
+    };
+  }, [internalPreviewUrl]);
 
   const handleValidateAndSelect = (file: File) => {
     setPickerError(null);
@@ -78,7 +79,21 @@ export function ScannerFilePicker({
       );
       return;
     }
+    if (file.type.startsWith('image/')) {
+      const url = URL.createObjectURL(file);
+      setInternalPreviewUrl(url);
+    } else {
+      setInternalPreviewUrl(null);
+    }
     onFileSelected(file);
+  };
+
+  const handleClear = () => {
+    if (internalPreviewUrl) {
+      URL.revokeObjectURL(internalPreviewUrl);
+      setInternalPreviewUrl(null);
+    }
+    onClearFile();
   };
 
   const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
@@ -374,6 +389,7 @@ export function ScannerFilePicker({
             {/* Image Preview Thumbnail if photo */}
             {previewUrl && (
               <div className="relative aspect-video max-h-48 rounded-xl overflow-hidden bg-sky100 border border-sky200 flex items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={previewUrl}
                   alt={selectedFile.name}
@@ -402,7 +418,7 @@ export function ScannerFilePicker({
               <button
                 type="button"
                 disabled={isScanning}
-                onClick={onClearFile}
+                onClick={handleClear}
                 aria-label="Hapus pilihan file"
                 className="p-2 rounded-xl text-textMuted hover:text-navy900 hover:bg-sky100 transition-colors disabled:opacity-40"
               >

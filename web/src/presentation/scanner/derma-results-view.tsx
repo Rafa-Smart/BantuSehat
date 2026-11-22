@@ -1,5 +1,10 @@
 import Link from 'next/link';
-import type { SkinScanResult, HamClassProbability } from '@/domain/entities/scanner';
+import {
+  type SkinScanResult,
+  type HamClassProbability,
+  formatHamPercentage,
+  isAbcdeHighSuspicion,
+} from '@/domain/entities/scanner';
 import { formatClinicalCitation } from '@/domain/entities/chat';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { FocusOverlayComparisonSlider } from '@/presentation/components/focus-overlay-comparison-slider';
@@ -80,7 +85,9 @@ function ProbabilityBarItem({ item }: { item: HamClassProbability }) {
         <span className="text-xs font-semibold text-navy900 truncate">
           {`${item.label} (${item.classCode.toUpperCase()})`}
         </span>
-        <span className="text-xs font-bold text-sky600 shrink-0">{item.percentageText}</span>
+        <span className="text-xs font-bold text-sky600 shrink-0">
+          {formatHamPercentage(item.probability)}
+        </span>
       </div>
       <div className="w-full h-1.5 bg-sky100 rounded-full overflow-hidden">
         <div
@@ -288,7 +295,7 @@ export function DermaResultsView({
               </span>
               <span
                 className={`inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-full text-xs font-bold ${
-                  result.abcde.isHighSuspicion
+                  isAbcdeHighSuspicion(result.abcde)
                     ? 'bg-rose-100 text-rose-700 border border-rose-300'
                     : 'bg-emerald-100 text-emerald-700 border border-emerald-300'
                 }`}

@@ -10,7 +10,6 @@ describe('DermaResultsView Component', () => {
     label: 'Melanoma (Kecurigaan Tinggi)',
     confidence: 0.892,
     riskCategory: 'urgent',
-    isMalignantRisk: true,
     recommendation: 'Segera konsultasikan lesi ke dokter spesialis dermatologi untuk biopsi.',
     focusOverlayBase64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
     citations: [
@@ -28,20 +27,17 @@ describe('DermaResultsView Component', () => {
       diameterGreaterThan6mm: false,
       evolving: true,
       positiveVisualFindings: 3,
-      isHighSuspicion: true,
     },
     classProbabilities: [
       {
         classCode: 'mel',
         label: 'Melanoma',
         probability: 0.892,
-        percentageText: '89.2%',
       },
       {
         classCode: 'nv',
         label: 'Melanocytic nevi',
         probability: 0.081,
-        percentageText: '8.1%',
       },
     ],
   };

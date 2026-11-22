@@ -56,8 +56,8 @@ describe('Scanner Contract Mappers', () => {
       expect(result.summary).toContain('Kalium Darah');
       expect(result.citations).toHaveLength(1);
       expect(result.citedGuidelines).toEqual(['KMK 1186/2022']);
-      expect(result.biomarkers[0].status).toBe('normal');
-      expect(result.biomarkers[1].status).toBe('panic');
+      expect(result.biomarkers[0]?.status).toBe('normal');
+      expect(result.biomarkers[1]?.status).toBe('panic');
     });
 
     it('throws error when panic_count is inconsistent with panic items', () => {

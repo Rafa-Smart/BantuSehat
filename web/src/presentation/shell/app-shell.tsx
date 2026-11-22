@@ -24,6 +24,7 @@ const PATH_TO_INDEX: Record<string, number> = {
   '/app': 0,
   '/app/chat': 1,
   '/app/pindai': 2,
+  '/app/scan': 2,
   '/app/radar': 3,
   '/app/catatan': 4,
 };

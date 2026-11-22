@@ -42,7 +42,7 @@ describe('Scanner Contract Tests', () => {
 
     const result = await repo.uploadAndAnalyzeLabDocument({ file, gender: 'male' });
     expect(result.recordId).toBe('rec-lab-999');
-    expect(result.biomarkers[0].testName).toBe('Hemoglobin');
+    expect(result.biomarkers[0]?.testName).toBe('Hemoglobin');
     expect(result.hasPanicValues).toBe(false);
     expect(mockClient.uploadLabDocument).toHaveBeenCalledWith(file, 'male', undefined);
   });

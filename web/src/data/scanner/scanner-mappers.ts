@@ -341,7 +341,8 @@ export function parseWoundScanResponse(res: unknown): WoundScanResult {
   const citations = Array.isArray(rawCitations) ? rawCitations.map(mapClinicalCitation) : [];
 
   const burnMatch = /derajat\s+(\d+)/i.exec(woundType);
-  const burnDegree = burnMatch ? parseInt(burnMatch[1], 10) : null;
+  const burnDegreeStr = burnMatch?.[1];
+  const burnDegree = burnDegreeStr ? parseInt(burnDegreeStr, 10) : null;
 
   return {
     recordId: recordId.trim(),

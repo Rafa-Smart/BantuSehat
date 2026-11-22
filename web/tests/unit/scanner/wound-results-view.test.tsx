@@ -14,7 +14,6 @@ describe('WoundResultsView Component', () => {
     isInfected: true,
     tetanusRisk: true,
     emergencyLevel: 'red',
-    isSevere: true,
     recommendation: 'Luka bakar luas derajat 3 memerlukan penanganan bedah segera di IGD/unit luka bakar.',
     citations: [
       {
@@ -33,6 +32,7 @@ describe('WoundResultsView Component', () => {
         'Jangan mengoleskan pasta gigi, mentega, minyak, atau kecap pada luka.',
         'Jangan memecahkan lepuh luka bakar secara sengaja.',
       ],
+      immediateCleanInstruction: 'Cuci luka dengan air bersih mengalir.',
     },
   };
 
@@ -44,12 +44,12 @@ describe('WoundResultsView Component', () => {
     isInfected: false,
     tetanusRisk: false,
     emergencyLevel: 'yellow',
-    isSevere: false,
     recommendation: 'Luka dapat dibersihkan dan dipantau, periksakan ke faskes jika tidak kunjung membaik.',
     citations: [],
     firstAid: {
       dos: ['Cuci luka dengan air bersih mengalir dan sabun lembut.'],
       donts: ['Hindari menggosok luka terlalu keras.'],
+      immediateCleanInstruction: 'Cuci luka dengan air bersih mengalir.',
     },
   };
 
