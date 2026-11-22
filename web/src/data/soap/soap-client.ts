@@ -1,0 +1,67 @@
+import { ApiEndpoints, BFF_BASE } from '@/core/network/api-endpoints';
+
+export interface SoapClient {
+  fetchSoapPreview(body: {
+    consultation_id?: string;
+    patient_latitude?: number;
+    patient_longitude?: number;
+  }): Promise<unknown>;
+
+  fetchSoapExport(body: { record_id: string; format?: string }): Promise<unknown>;
+}
+
+export class DefaultSoapClient implements SoapClient {
+  async fetchSoapPreview(body: {
+    consultation_id?: string;
+    patient_latitude?: number;
+    patient_longitude?: number;
+  }): Promise<unknown> {
+    const response = await fetch(`${BFF_BASE}${ApiEndpoints.soapPreview}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      let errorDetail = 'Pratinjau rekam medis SOAP belum berhasil dimuat. Coba lagi nanti.';
+      try {
+        const json = (await response.json()) as { detail?: string };
+        if (typeof json.detail === 'string') {
+          errorDetail = json.detail;
+        }
+      } catch {
+        // Fallback default message
+      }
+      throw new Error(errorDetail);
+    }
+
+    return response.json();
+  }
+
+  async fetchSoapExport(body: { record_id: string; format?: string }): Promise<unknown> {
+    const response = await fetch(`${BFF_BASE}${ApiEndpoints.soapExport}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      let errorDetail = 'Dokumen rekam medis SOAP belum dapat diekspor. Coba lagi nanti.';
+      try {
+        const json = (await response.json()) as { detail?: string };
+        if (typeof json.detail === 'string') {
+          errorDetail = json.detail;
+        }
+      } catch {
+        // Fallback default message
+      }
+      throw new Error(errorDetail);
+    }
+
+    return response.json();
+  }
+}
