@@ -1,5 +1,6 @@
 import type { PatientConsent, PrivacyNoticeSection } from '@/domain/entities/patient-consent';
 import type { IPatientConsentRepository } from '@/domain/repositories/patient-consent-repository';
+import { CSRF_HEADER } from '@/core/security/csrf';
 
 export const FALLBACK_PATIENT_CONSENT: PatientConsent = {
   accepted: false,
@@ -61,6 +62,7 @@ export class PatientConsentRepositoryImpl implements IPatientConsentRepository {
       headers: {
         'content-type': 'application/json',
         accept: 'application/json',
+        [CSRF_HEADER]: '1',
       },
       body: JSON.stringify(payload),
     });
@@ -79,6 +81,7 @@ export class PatientConsentRepositoryImpl implements IPatientConsentRepository {
       headers: {
         'content-type': 'application/json',
         accept: 'application/json',
+        [CSRF_HEADER]: '1',
       },
       body: JSON.stringify({}),
     });

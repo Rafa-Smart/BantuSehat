@@ -36,8 +36,12 @@ export class ScreeningRepositoryImpl implements IScreeningRepository {
       string,
       unknown
     >;
-    const isComplete = Boolean(raw.is_complete ?? raw.isComplete ?? false);
-    const question = mapScreeningQuestion(raw.question);
+    const isComplete = Boolean(
+      raw.is_completed ?? raw.isCompleted ?? raw.is_complete ?? raw.isComplete ?? false,
+    );
+    const question = mapScreeningQuestion(
+      raw.next_question ?? raw.nextQuestion ?? raw.question,
+    );
     return { question, isComplete };
   }
 

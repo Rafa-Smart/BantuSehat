@@ -1,4 +1,5 @@
 import { ApiEndpoints, BFF_BASE } from '@/core/network/api-endpoints';
+import { CSRF_HEADER } from '@/core/security/csrf';
 
 export interface RadarClient {
   fetchNearbyFacilities(body: {
@@ -30,6 +31,7 @@ export class DefaultRadarClient implements RadarClient {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        [CSRF_HEADER]: '1',
       },
       body: JSON.stringify(body),
     });

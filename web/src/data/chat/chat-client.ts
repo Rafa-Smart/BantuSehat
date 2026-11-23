@@ -1,4 +1,5 @@
 import { ApiEndpoints, BFF_BASE } from '@/core/network/api-endpoints';
+import { CSRF_HEADER } from '@/core/security/csrf';
 
 export interface PostChatMessagePayload {
   readonly message: string;
@@ -19,6 +20,7 @@ export class DefaultChatClient implements ChatClient {
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
+        [CSRF_HEADER]: '1',
       },
       body: JSON.stringify(payload),
     });
