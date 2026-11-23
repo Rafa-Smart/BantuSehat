@@ -7,6 +7,7 @@ import '../../core/network/api_endpoints.dart';
 
 class MedicalRemoteDataSource {
   final ApiClient _apiClient;
+  ApiClient get apiClient => _apiClient;
 
   MedicalRemoteDataSource({ApiClient? apiClient})
     : _apiClient =

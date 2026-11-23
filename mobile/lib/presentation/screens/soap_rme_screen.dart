@@ -7,6 +7,7 @@ import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/doctor_handshake_dialog.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/tab_state_builder.dart';
 
@@ -20,6 +21,8 @@ class SoapRmeScreen extends StatefulWidget {
 }
 
 class _SoapRmeScreenState extends State<SoapRmeScreen> {
+  bool _isCreatingHandshake = false;
+
   @override
   void initState() {
     super.initState();
@@ -157,7 +160,9 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                     _buildPlanSection(record.plan),
                     const SizedBox(height: 12),
                     _buildIntegrityHashCard(record),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
+                    _buildHandshakeAction(record),
+                    const SizedBox(height: 12),
                     _buildExportAction(),
                   ] else ...[
                     _buildEmptyState(),
@@ -977,6 +982,75 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildHandshakeAction(SoapRecordEntity record) {
+    return SizedBox(
+      width: double.infinity,
+      child: ButtonInButton(
+        label: _isCreatingHandshake
+            ? 'Menyiapkan sesi dokter…'
+            : 'Tunjukkan ke Dokter (Handshake)',
+        icon: Icons.qr_code_2_rounded,
+        onPressed: _isCreatingHandshake ? null : () => _handleHandshake(record),
+        isLoading: _isCreatingHandshake,
+      ),
+    );
+  }
+
+  Future<void> _handleHandshake(SoapRecordEntity record) async {
+    if (_isCreatingHandshake) return;
+    setState(() {
+      _isCreatingHandshake = true;
+    });
+    HapticFeedback.mediumImpact();
+
+    try {
+      final session = await widget.appState.createDoctorHandshake(
+        record.toJsonBundle(),
+      );
+
+      if (!mounted) return;
+
+      showDialog(
+        context: context,
+        barrierDismissible: true,
+        builder: (ctx) => DoctorHandshakeDialog(
+          session: session,
+          patientId: record.patient.maskedNik,
+          statusUseCase: widget.appState.getHandshakeStatusUseCase,
+          autoConvertUseCase: widget.appState.autoConvertPrescriptionsUseCase,
+          onCompleted: (status, reminders) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  reminders.isNotEmpty
+                      ? 'Pemeriksaan selesai! ${reminders.length} resep disahkan dokter & alarm aktif.'
+                      : 'Pemeriksaan selesai! Dokter telah memverifikasi catatan RME Anda.',
+                ),
+                backgroundColor: Colors.green.shade800,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          },
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal membuat sesi dokter: $e'),
+          backgroundColor: AppColors.rose500,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isCreatingHandshake = false;
+        });
+      }
+    }
   }
 
   Widget _buildExportAction() {
