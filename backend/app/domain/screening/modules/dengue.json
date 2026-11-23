@@ -1,0 +1,170 @@
+{
+  "id": "dengue",
+  "title": "Skrining Demam Berdarah Dengue (DBD)",
+  "category": "Penyakit Tular Vektor & Infeksi Akut",
+  "icon": "thermostat_rounded",
+  "version": "1.0.0",
+  "review_status": "draft_unreviewed",
+  "sources": [
+    "Pedoman Diagnosis & Tatalaksana Demam Dengue / DBD Kemenkes RI 2021",
+    "WHO Dengue Guidelines for Diagnosis, Treatment, Prevention and Control",
+    "KMK No. HK.01.07/MENKES/1186/2022"
+  ],
+  "disclaimer": "Hasil skrining ini menilai risiko klinis DBD dan tanda fase kritis, bukan diagnosis medis final. Segera ke faskes bila terdapat tanda bahaya.",
+  "questions": [
+    {
+      "id": "fever_day",
+      "text_doctor_style": "Sudah hari ke berapa demam berlangsung secara mendadak tinggi?",
+      "text_plain": "Berapa hari Anda sudah demam?",
+      "why_asked": "Hari ke 3–5 adalah fase kritis DBD di mana demam sering turun namun risiko kebocoran plasma dan syok meningkat.",
+      "type": "number",
+      "options": []
+    },
+    {
+      "id": "headache_retro_orbital",
+      "text_doctor_style": "Apakah Anda merasakan sakit kepala hebat, terutama rasa nyeri atau pegal di belakang rongga mata?",
+      "text_plain": "Ada rasa sakit di belakang bola mata?",
+      "why_asked": "Nyeri retro-orbital (belakang bola mata) adalah salah satu gejala khas infeksi virus dengue.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada", "points": 0},
+        {"value": "yes", "label": "Ya, nyeri tekan di belakang mata", "points": 2}
+      ]
+    },
+    {
+      "id": "bleeding_signs",
+      "text_doctor_style": "Apakah terlihat tanda perdarahan spontan pada kulit atau mukosa Anda?",
+      "text_plain": "Centang tanda bintik merah atau perdarahan bila ada.",
+      "why_asked": "Penurunan trombosit dan kerapuhan pembuluh kapiler dapat memicu petekie, mimisan, atau gusi berdarah.",
+      "type": "multi",
+      "options": [
+        {"value": "petechiae", "label": "Bintik merah kecil di kulit yang tidak pudar saat ditekan", "points": 3},
+        {"value": "nosebleed_or_gum", "label": "Mimisan spontan atau gusi berdarah", "points": 4},
+        {"value": "vomit_blood_or_black_stool", "label": "Muntah hitam/berdarah atau buang air besar hitam seperti petis", "points": 8}
+      ]
+    },
+    {
+      "id": "critical_phase_warning",
+      "text_doctor_style": "Apakah Anda merasakan ujung tangan atau kaki terasa dingin, lembab, atau lemas luar biasa saat demam mulai mereda?",
+      "text_plain": "Ujung tangan atau kaki terasa dingin dan lemas?",
+      "why_asked": "Akral dingin dan lemas saat demam turun menandakan awal terjadinya sindrom syok dengue (DSS).",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak, terasa hangat biasa", "points": 0},
+        {"value": "yes", "label": "Ya, tangan/kaki dingin dan lemas", "points": 5}
+      ]
+    },
+    {
+      "id": "shock_signs",
+      "text_doctor_style": "Apakah Anda mengalami salah satu tanda bahaya berikut: muntah terus-menerus, nyeri perut hebat, atau gelisah/linglung?",
+      "text_plain": "Ada muntah terus-menerus atau sakit perut hebat?",
+      "why_asked": "Tanda bahaya (warning signs) WHO menandakan perburukan klinis mendesak yang memerlukan resusitasi cairan segera.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada tanda tersebut", "points": 0},
+        {"value": "yes", "label": "Ya, ada muntah terus-menerus / nyeri perut hebat", "points": 8}
+      ]
+    },
+    {
+      "id": "has_lab_hematology",
+      "text_doctor_style": "Apakah Anda memiliki kertas hasil tes darah lengkap laboratorium (Trombosit dan Hematokrit) terbaru?",
+      "text_plain": "Punya hasil lab darah trombosit?",
+      "why_asked": "Nilai trombosit di bawah 100.000/μL atau peningkatan hematokrit ≥ 20% merupakan konfirmasi kunci keparahan DBD.",
+      "type": "single",
+      "handoff": "lab",
+      "options": [
+        {"value": "no", "label": "Belum ada hasil lab", "points": 0},
+        {"value": "yes", "label": "Ya, ada hasil lab", "points": 0}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_dengue_shock_emergency",
+      "when": {
+        "any": [
+          {"question_id": "shock_signs", "equals": "yes"},
+          {"question_id": "critical_phase_warning", "equals": "yes"},
+          {"question_id": "bleeding_signs", "contains": "vomit_blood_or_black_stool"}
+        ]
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdeteksi tanda bahaya syok dengue (Dengue Shock Syndrome) atau perdarahan saluran cerna. Wajib segera ke IGD terdekat!",
+      "handoff": "sos"
+    },
+    {
+      "id": "rule_dengue_critical_phase",
+      "when": {
+        "all": [
+          {"question_id": "fever_day", "greater_than_or_equal": 3},
+          {"question_id": "fever_day", "less_than_or_equal": 5}
+        ]
+      },
+      "points": 4,
+      "explanation": "Demam berada pada rentang hari ke 3–5 (fase kritis kebocoran plasma). Pantau asupan cairan dan tanda syok secara ketat."
+    },
+    {
+      "id": "rule_dengue_bleeding_manifestation",
+      "when": {
+        "question_id": "bleeding_signs",
+        "contains_any": ["petechiae", "nosebleed_or_gum"]
+      },
+      "points": 5,
+      "explanation": "Ditemukan manifestasi perdarahan spontan kapiler khas infeksi dengue."
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [0, 4],
+      "medium": [5, 9],
+      "high": [10, 999]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Risiko DBD Rendah",
+      "message": "Gejala belum mengarah khas ke infeksi dengue. Tetap istirahat cukup, minum air putih minimal 2 liter per hari, dan pantau suhu tubuh.",
+      "next_steps": [
+        "Minum air putih, jus buah, atau cairan elektrolit secukupnya",
+        "Catat suhu tubuh pagi, siang, dan malam",
+        "Bila demam bertahan lebih dari 3 hari, segera lakukan tes darah rutin di faskes"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Waspada Gejala DBD (Risiko Sedang)",
+      "message": "Ditemukan demam dan tanda penyerta khas dengue. Diperlukan pemantauan ketat asupan cairan dan pemeriksaan darah lengkap (trombosit & hematokrit).",
+      "next_steps": [
+        "Lakukan pemeriksaan darah rutin (trombosit & hematokrit) di Puskesmas atau lab terdekat",
+        "Gunakan LabScan HEALTY untuk mengecek tren penurunan trombosit",
+        "Waspadai fase kritis di hari ke 3–5 saat suhu tubuh mulai turun"
+      ],
+      "handoff": ["lab", "handshake"]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Risiko Tinggi Infeksi DBD",
+      "message": "Gejala klinis sangat mencurigakan DBD dengan risiko kebocoran plasma. Pasien membutuhkan pemeriksaan langsung oleh dokter faskes primer.",
+      "next_steps": [
+        "Segera periksakan diri ke Puskesmas atau dokter praktik terdekat hari ini",
+        "Gunakan Doctor Handshake untuk menunjukkan riwayat demam terstruktur ini ke dokter",
+        "Pastikan asupan cairan terus terjaga dan jangan biarkan pasien dehidrasi"
+      ],
+      "handoff": ["lab", "handshake", "radar"]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "DARURAT MEDIS: Tanda Bahaya Syok DBD Terdeteksi",
+      "message": "Terdeteksi tanda syok atau perdarahan hebat yang mengancam keselamatan jiwa. JANGAN TUNDA, bawa pasien ke IGD rumah sakit terdekat sekarang juga!",
+      "next_steps": [
+        "Tekan tombol Panggilan Darurat 119 di HEALTY atau hubungi ambulans faskes terdekat",
+        "Buka Radar IGD untuk rute faskes 24 jam terdekat",
+        "Baringkan pasien dengan posisi kaki lebih tinggi dari kepala bila ujung jari dingin"
+      ],
+      "handoff": ["sos", "radar", "handshake"]
+    }
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "id": "malaria",
+  "title": "Skrining Risiko Malaria",
+  "category": "Penyakit Tular Vektor Parasiter",
+  "icon": "bug_report_outlined",
+  "version": "1.0.0",
+  "review_status": "draft_unreviewed",
+  "sources": [
+    "Buku Saku Tatalaksana Kasus Malaria Kemenkes RI 2020",
+    "WHO Guidelines for Malaria 2023",
+    "KMK No. HK.01.07/MENKES/1186/2022"
+  ],
+  "disclaimer": "Hasil skrining ini menilai kemungkinan infeksi parasit Plasmodium berdasarkan riwayat endemisitas dan trias demam, bukan konfirmasi mikroskopis final.",
+  "questions": [
+    {
+      "id": "travel_endemic",
+      "text_doctor_style": "Dalam 1–4 minggu terakhir, apakah Anda pernah bepergian atau tinggal di daerah endemis malaria (Papua, Papua Barat, NTT, Maluku, atau pedalaman hutan/tambang)?",
+      "text_plain": "Pernah ke daerah endemis malaria dalam 1 bulan terakhir?",
+      "why_asked": "Masa inkubasi parasit malaria umumnya berkisar antara 9–30 hari setelah gigitan nyamuk Anopheles betina di daerah transmisi aktif.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak pernah ke daerah endemis", "points": 0},
+        {"value": "yes", "label": "Ya, pernah berkunjung / tinggal di daerah endemis", "points": 5}
+      ]
+    },
+    {
+      "id": "fever_paroxysm",
+      "text_doctor_style": "Apakah demam Anda memiliki pola siklus khas: menggigil kedinginan hebat, diikuti demam tinggi membara, lalu diakhiri keringat banyak hingga basah?",
+      "text_plain": "Demam bersiklus menggigil, panas tinggi, lalu keringat basah?",
+      "why_asked": "Trias paroksisme malaria (stadium dingin, stadium demam, stadium berkeringat) terjadi akibat pecahnya eritrosit yang terinfeksi secara serentak.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Demam biasa tanpa siklus menggigil", "points": 0},
+        {"value": "yes", "label": "Ya, bersiklus khas menggigil-panas-keringat", "points": 4}
+      ]
+    },
+    {
+      "id": "systemic_symptoms",
+      "text_doctor_style": "Apakah Anda merasakan gejala penyerta sistemik berikut?",
+      "text_plain": "Gejala lain yang Anda rasakan.",
+      "why_asked": "Gejala penyerta seperti sefalgia hebat dan mialgia sering menyertai parasitemia akut.",
+      "type": "multi",
+      "options": [
+        {"value": "headache", "label": "Sakit kepala berat dan berdenyut", "points": 2},
+        {"value": "muscle_pain", "label": "Pegal linu atau nyeri otot dan sendi hebat", "points": 2},
+        {"value": "nausea", "label": "Mual, muntah, atau tidak nafsu makan", "points": 2},
+        {"value": "fatigue", "label": "Lemas berat / pucat", "points": 2}
+      ]
+    },
+    {
+      "id": "severe_signs",
+      "text_doctor_style": "Apakah Anda atau keluarga memperhatikan salah satu tanda bahaya berikut: mata/kulit tampak kuning, kencing berwarna gelap pekat seperti teh, kejang, atau bicara melantur/penurunan kesadaran?",
+      "text_plain": "Mata kuning, kencing seperti teh, atau penurunan kesadaran?",
+      "why_asked": "Tanda-tanda tersebut mengindikasikan komplikasi malaria berat atau malaria serebral yang mengancam jiwa dan membutuhkan artesunat intravena darurat.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada tanda tersebut", "points": 0},
+        {"value": "yes", "label": "Ya, ada mata kuning / kencing gelap / penurunan kesadaran", "points": 10}
+      ]
+    },
+    {
+      "id": "has_rdt_or_blood_smear",
+      "text_doctor_style": "Apakah Anda memiliki kertas hasil tes darah Rapid Diagnostic Test (RDT) Malaria atau sediaan darah tebal/tipis mikroskopis?",
+      "text_plain": "Punya hasil tes lab darah malaria?",
+      "why_asked": "Pemeriksaan mikroskopis tetes tebal atau RDT merupakan baku emas penentuan spesies Plasmodium (falciparum, vivax, dll.).",
+      "type": "single",
+      "handoff": "lab",
+      "options": [
+        {"value": "no", "label": "Belum ada hasil lab", "points": 0},
+        {"value": "yes", "label": "Ya, ada hasil lab", "points": 0}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_malaria_severe_emergency",
+      "when": {
+        "question_id": "severe_signs",
+        "equals": "yes"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdeteksi tanda komplikasi malaria berat / serebral (ikterus, hemoglobinuria, atau ensefalopati). Segera rujuk ke IGD rumah sakit terdekat!",
+      "handoff": "sos"
+    },
+    {
+      "id": "rule_malaria_endemic_classic",
+      "when": {
+        "all": [
+          {"question_id": "travel_endemic", "equals": "yes"},
+          {"question_id": "fever_paroxysm", "equals": "yes"}
+        ]
+      },
+      "risk_level": "high",
+      "explanation": "Kombinasi riwayat bepergian ke daerah endemis dan trias paroksisme demam memiliki indeks kecurigaan sangat tinggi terhadap malaria."
+    },
+    {
+      "id": "rule_malaria_endemic_alone",
+      "when": {
+        "all": [
+          {"question_id": "travel_endemic", "equals": "yes"},
+          {"question_id": "fever_paroxysm", "equals": "no"}
+        ]
+      },
+      "points": 5,
+      "explanation": "Riwayat bepergian ke daerah transmisi malaria dalam masa inkubasi menempatkan demam dalam pengawasan klinis."
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [0, 4],
+      "medium": [5, 8],
+      "high": [9, 999]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Risiko Malaria Rendah",
+      "message": "Tanpa riwayat bepergian ke daerah endemis dan tanpa pola demam khas, kemungkinan malaria saat ini sangat kecil. Jika demam berlanjut, konsultasikan ke dokter untuk kemungkinan infeksi lain.",
+      "next_steps": [
+        "Istirahat cukup dan jaga hidrasi tubuh",
+        "Bila demam bertahan lebih dari 3 hari, periksa ke Puskesmas",
+        "Gunakan kelambu bila tinggal di daerah yang banyak nyamuk"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Perlu Konfirmasi Lab (Risiko Sedang)",
+      "message": "Ditemukan riwayat perjalanan ke daerah endemis atau gejala penyerta yang mencurigakan. Dianjurkan melakukan tes darah tepi mikroskopis atau RDT di faskes.",
+      "next_steps": [
+        "Kunjungi Puskesmas atau klinik terdekat untuk tes darah malaria (RDT / sediaan darah)",
+        "Jangan minum obat antimalaria sembarangan tanpa hasil konfirmasi lab positif",
+        "Gunakan fitur Radar di HEALTY untuk mencari Puskesmas penyedia tes malaria"
+      ],
+      "handoff": ["lab", "handshake", "radar"]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Kecurigaan Kuat Malaria (Risiko Tinggi)",
+      "message": "Riwayat daerah endemis dan siklus menggigil-demam-keringat sangat mengarah pada infeksi malaria akut. Wajib segera konfirmasi mikroskopis dan mendapatkan terapi DHP (Dihydroartemisinin-Piperaquine) dari dokter.",
+      "next_steps": [
+        "Segera temui dokter di Puskesmas atau Rumah Sakit hari ini untuk konfirmasi lab",
+        "Buka Doctor Handshake untuk menyerahkan riwayat perjalanan & siklus demam ini ke dokter",
+        "Bila hasil lab terkonfirmasi, patuhi konsumsi obat ACT sampai habis sesuai anjuran"
+      ],
+      "handoff": ["lab", "handshake", "radar"]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "DARURAT MEDIS: Indikasi Malaria Berat",
+      "message": "Ditemukan tanda komplikasi sistemik malaria berat yang mengancam nyawa. Pasien membutuhkan penanganan rawat inap intensif dan artesunat injeksi segera!",
+      "next_steps": [
+        "Segera bawa pasien ke IGD Rumah Sakit rujukan terdekat",
+        "Gunakan Panggilan Darurat 119 di HEALTY untuk bantuan ambulans darurat",
+        "Informasikan kepada nakes IGD bahwa pasien memiliki riwayat perjalanan daerah endemis"
+      ],
+      "handoff": ["sos", "radar", "handshake"]
+    }
+  }
+}

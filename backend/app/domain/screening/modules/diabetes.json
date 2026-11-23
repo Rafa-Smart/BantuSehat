@@ -1,0 +1,203 @@
+{
+  "id": "diabetes",
+  "title": "Skrining Risiko Diabetes Melitus",
+  "category": "Penyakit Tidak Menular (PTM)",
+  "icon": "water_drop_outlined",
+  "version": "1.0.0",
+  "review_status": "draft_unreviewed",
+  "sources": [
+    "FINDRISC (Finnish Diabetes Risk Score)",
+    "Kemenkes RI - Panduan Posbindu PTM 2022",
+    "KMK No. HK.01.07/MENKES/1186/2022"
+  ],
+  "disclaimer": "Hasil skrining ini menilai faktor risiko klinis dan tanda awal diabetes, bukan diagnosis medis final. Konsultasikan dengan dokter untuk tes gula darah.",
+  "questions": [
+    {
+      "id": "age_group",
+      "text_doctor_style": "Berapa rentang usia Anda saat ini?",
+      "text_plain": "Pilih rentang umur Anda.",
+      "why_asked": "Risiko resistensi insulin meningkat seiring bertambahnya usia, terutama di atas 45 tahun.",
+      "type": "single",
+      "options": [
+        {"value": "under_45", "label": "Kurang dari 45 tahun", "points": 0},
+        {"value": "45_54", "label": "45 - 54 tahun", "points": 2},
+        {"value": "55_64", "label": "55 - 64 tahun", "points": 3},
+        {"value": "65_plus", "label": "65 tahun ke atas", "points": 4}
+      ]
+    },
+    {
+      "id": "waist_circumference",
+      "text_doctor_style": "Bagaimana perkiraan ukuran lingkar perut Anda?",
+      "text_plain": "Pilih ukuran lingkar pinggang Anda.",
+      "why_asked": "Penumpukan lemak perut (obesitas sentral) adalah pemicu utama resistensi insulin.",
+      "type": "single",
+      "options": [
+        {"value": "normal", "label": "Normal (Pria < 90 cm / Wanita < 80 cm)", "points": 0},
+        {"value": "high", "label": "Lebih (Pria ≥ 90 cm / Wanita ≥ 80 cm)", "points": 4}
+      ]
+    },
+    {
+      "id": "physical_activity",
+      "text_doctor_style": "Apakah Anda rutin beraktivitas fisik atau berolahraga minimal 30 menit setiap hari?",
+      "text_plain": "Apakah Anda aktif bergerak setiap hari?",
+      "why_asked": "Aktivitas fisik teratur membantu sel otot menggunakan glukosa secara efisien.",
+      "type": "single",
+      "options": [
+        {"value": "yes", "label": "Ya, rutin minimal 30 menit sehari", "points": 0},
+        {"value": "no", "label": "Tidak rutin / jarang berolahraga", "points": 2}
+      ]
+    },
+    {
+      "id": "family_history",
+      "text_doctor_style": "Apakah ada anggota keluarga kandung yang didiagnosis menderita diabetes?",
+      "text_plain": "Ada riwayat diabetes di keluarga Anda?",
+      "why_asked": "Faktor genetika memainkan peran signifikan dalam kecenderungan terkena diabetes tipe 2.",
+      "type": "single",
+      "options": [
+        {"value": "none", "label": "Tidak ada riwayat keluarga", "points": 0},
+        {"value": "yes_second_degree", "label": "Ada pada kakek/nenek/paman/bibi", "points": 3},
+        {"value": "yes_first_degree", "label": "Ada pada orang tua / saudara kandung / anak", "points": 5}
+      ]
+    },
+    {
+      "id": "trias_symptoms",
+      "text_doctor_style": "Apakah Anda merasakan salah satu atau lebih gejala klasik berikut akhir-akhir ini?",
+      "text_plain": "Centang gejala yang Anda rasakan.",
+      "why_asked": "Trias gejala klasik (sering kencing, sering haus, cepat lapar) menandakan kadar gula darah yang tinggi.",
+      "type": "multi",
+      "options": [
+        {"value": "polyuria", "label": "Sering buang air kecil di malam hari (Poliuria)", "points": 3},
+        {"value": "polydipsia", "label": "Sering merasa sangat haus dan mulut kering (Polidipsia)", "points": 3},
+        {"value": "polyphagia", "label": "Cepat merasa lapar berlebihan meski sudah makan (Polifagia)", "points": 2},
+        {"value": "fatigue", "label": "Cepat lelah dan berat badan turun tanpa sebab jelas", "points": 2}
+      ]
+    },
+    {
+      "id": "has_leg_wound",
+      "text_doctor_style": "Apakah Anda memiliki luka di area kaki atau kulit yang sulit sembuh atau tampak menghitam?",
+      "text_plain": "Ada luka di kaki yang lama kering?",
+      "why_asked": "Neuropati diabetik dan sirkulasi darah yang terganggu membuat luka kaki diabetes rentan infeksi berat.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada luka", "points": 0},
+        {"value": "yes", "label": "Ya, ada luka yang sulit sembuh", "points": 3}
+      ]
+    },
+    {
+      "id": "leg_wound_severity",
+      "text_doctor_style": "Bagaimana kondisi luka kaki Anda saat ini?",
+      "text_plain": "Kondisi luka di kaki Anda saat ini.",
+      "why_asked": "Deteksi ulkus diabetikum stadium dini mencegah komplikasi gangren dan amputasi.",
+      "type": "single",
+      "show_if": {
+        "question_id": "has_leg_wound",
+        "equals": "yes"
+      },
+      "handoff": "wound",
+      "options": [
+        {"value": "slow_healing", "label": "Luka kecil/lecet tapi lama kering", "points": 2},
+        {"value": "infected_or_dark", "label": "Luka bernanah, berbau, atau berwarna gelap/menghitam", "points": 5}
+      ]
+    },
+    {
+      "id": "has_lab_paper",
+      "text_doctor_style": "Apakah Anda memiliki kertas/dokumen hasil tes laboratorium gula darah (GDS / GDP / HbA1c) terbaru?",
+      "text_plain": "Punya hasil tes lab gula darah?",
+      "why_asked": "LabScan dapat membaca berkas lab secara instan dan mengonfirmasi kadar glukosa darah Anda.",
+      "type": "single",
+      "handoff": "lab",
+      "options": [
+        {"value": "no", "label": "Belum punya / belum tes", "points": 0},
+        {"value": "yes", "label": "Ya, ada hasil lab", "points": 0}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_diabetic_foot_emergency",
+      "when": {
+        "all": [
+          {"question_id": "has_leg_wound", "equals": "yes"},
+          {"question_id": "leg_wound_severity", "equals": "infected_or_dark"}
+        ]
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdapat indikasi luka kaki diabetes (ulkus diabetikum) yang mengalami infeksi/nekrosis jaringan. Memerlukan penanganan dokter segera.",
+      "handoff": "wound"
+    },
+    {
+      "id": "rule_trias_classic",
+      "when": {
+        "question_id": "trias_symptoms",
+        "contains_all": ["polyuria", "polydipsia"]
+      },
+      "points": 6,
+      "explanation": "Terdeteksi kombinasi gejala klasik diabetes (Poliuria dan Polidipsia)."
+    },
+    {
+      "id": "rule_family_and_waist",
+      "when": {
+        "all": [
+          {"question_id": "family_history", "equals": "yes_first_degree"},
+          {"question_id": "waist_circumference", "equals": "high"}
+        ]
+      },
+      "points": 4,
+      "explanation": "Riwayat keluarga tingkat pertama dikombinasikan dengan obesitas sentral secara signifikan meningkatkan risiko resistensi insulin."
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [0, 6],
+      "medium": [7, 14],
+      "high": [15, 999]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Risiko Diabetes Rendah",
+      "message": "Profil Anda menunjukkan risiko diabetes saat ini tergolong rendah. Pertahankan pola makan seimbang dan aktivitas fisik rutin.",
+      "next_steps": [
+        "Jaga pola makan rendah gula dan tinggi serat",
+        "Pertahankan aktivitas fisik minimal 150 menit per minggu",
+        "Lakukan skrining ulang secara berkala setiap 1 tahun"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Risiko Diabetes Sedang",
+      "message": "Ditemukan beberapa faktor risiko yang perlu diwaspadai. Dianjurkan melakukan pemeriksaan gula darah sewaktu (GDS) atau puasa (GDP) di Puskesmas atau faskes terdekat.",
+      "next_steps": [
+        "Lakukan pemeriksaan laboratorium gula darah puasa (GDP) atau HbA1c",
+        "Gunakan LabScan HEALTY untuk menganalisis hasil tes darah Anda",
+        "Kurangi konsumsi makanan dan minuman manis serta pantau lingkar perut"
+      ],
+      "handoff": ["lab", "handshake"]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Risiko Diabetes Tinggi",
+      "message": "Skor risiko dan gejala Anda menunjukkan indikasi kuat prediabetes atau diabetes melitus. Sangat disarankan berkonsultasi langsung dengan dokter untuk evaluasi penegakan diagnosis.",
+      "next_steps": [
+        "Konsultasikan ke dokter di Puskesmas atau klinik untuk pemeriksaan fisik dan konfirmasi lab",
+        "Buka Doctor Handshake di HEALTY untuk menyerahkan rangkuman ini ke dokter",
+        "Bila memiliki luka di kaki, periksa luka secara berkala menggunakan WoundScan"
+      ],
+      "handoff": ["wound", "lab", "handshake"]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Tanda Bahaya: Perlu Penanganan Medis Segera",
+      "message": "Ditemukan komplikasi luka kaki diabetes yang berisiko infeksi berat atau penyebaran jaringan nekrotik. Segera temui dokter atau periksa ke IGD faskes terdekat.",
+      "next_steps": [
+        "Segera kunjungi IGD atau klinik terdekat untuk perawatan luka steril",
+        "Jangan mencoba memotong atau mengobati luka bernanah sendiri tanpa instruksi dokter",
+        "Buka Radar Faskes untuk menemukan IGD atau Puskesmas 24 jam terdekat"
+      ],
+      "handoff": ["sos", "radar", "wound", "handshake"]
+    }
+  }
+}

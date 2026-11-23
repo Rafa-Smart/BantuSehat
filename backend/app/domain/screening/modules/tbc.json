@@ -1,0 +1,191 @@
+{
+  "id": "tbc",
+  "title": "Skrining Gejala Tuberkulosis (TBC)",
+  "category": "Penyakit Menular Respiratori",
+  "icon": "air_rounded",
+  "version": "1.0.0",
+  "review_status": "draft_unreviewed",
+  "sources": [
+    "Pedoman Nasional Pelayanan Kedokteran Tata Laksana Tuberkulosis Kemenkes RI 2021",
+    "WHO Consolidated Guidelines on Tuberculosis: Module 2 - Systematic Screening",
+    "KMK No. HK.01.07/MENKES/1186/2022"
+  ],
+  "disclaimer": "Skrining ini membantu mendeteksi gejala terduga TBC (terduga TB) untuk pemeriksaan dahak konfirmasi gratis di Puskesmas, bukan vonis diagnosis final.",
+  "questions": [
+    {
+      "id": "cough_duration",
+      "text_doctor_style": "Sudah berapa lama batuk Anda berlangsung?",
+      "text_plain": "Berapa lama Anda batuk?",
+      "why_asked": "Batuk kronis berdurasi 2 minggu atau lebih adalah gejala utama terduga TBC paru menurut protokol Kemenkes.",
+      "type": "single",
+      "options": [
+        {"value": "less_than_two_weeks", "label": "Kurang dari 2 minggu", "points": 1},
+        {"value": "two_weeks_or_more", "label": "2 minggu atau lebih", "points": 5}
+      ]
+    },
+    {
+      "id": "cough_characteristics",
+      "text_doctor_style": "Bagaimana karakteristik batuk dan dahak yang Anda keluarkan?",
+      "text_plain": "Ciri-ciri batuk dan dahak Anda.",
+      "why_asked": "Dahak purulen atau bercak darah (hemoptisis) menandakan peradangan atau erosi pembuluh darah di jaringan paru.",
+      "type": "single",
+      "options": [
+        {"value": "dry", "label": "Batuk kering biasa", "points": 0},
+        {"value": "phlegm", "label": "Berdahak kental / keruh kuning-kehijauan", "points": 3},
+        {"value": "blood_streaks", "label": "Bercampur bercak darah (batuk darah ringan)", "points": 5},
+        {"value": "massive_hemoptysis", "label": "Batuk darah segar dalam jumlah banyak / bergumpal", "points": 10}
+      ]
+    },
+    {
+      "id": "night_fever",
+      "text_doctor_style": "Apakah Anda sering merasakan demam ringan atau meriang terutama di sore dan malam hari (sumeng-sumeng)?",
+      "text_plain": "Sering demam ringan atau meriang di malam hari?",
+      "why_asked": "Demam subfebris di malam hari adalah reaksi peradangan imun khas infeksi bakteri Mycobacterium tuberculosis.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada", "points": 0},
+        {"value": "yes", "label": "Ya, meriang sore/malam hari", "points": 2}
+      ]
+    },
+    {
+      "id": "night_sweats",
+      "text_doctor_style": "Apakah Anda sering terbangun dengan keringat dingin di malam hari meski cuaca tidak gerah dan tanpa aktivitas fisik?",
+      "text_plain": "Sering berkeringat di malam hari saat tidur?",
+      "why_asked": "Keringat malam tanpa sebab fisik (night sweats) adalah salah satu gejala konstitusional utama tuberkulosis.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada", "points": 0},
+        {"value": "yes", "label": "Ya, sering berkeringat malam", "points": 2}
+      ]
+    },
+    {
+      "id": "weight_loss",
+      "text_doctor_style": "Apakah Anda mengalami penurunan berat badan drastis atau penurunan nafsu makan yang nyata dalam 1–2 bulan terakhir?",
+      "text_plain": "Berat badan atau nafsu makan turun drastis?",
+      "why_asked": "Infeksi TBC meningkatkan laju metabolisme basal dan sitokin inflamasi yang memicu penurunan massa tubuh (kaheksia).",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Berat badan stabil", "points": 0},
+        {"value": "yes", "label": "Ya, turun nyata tanpa sedang diet", "points": 3}
+      ]
+    },
+    {
+      "id": "close_contact",
+      "text_doctor_style": "Apakah ada anggota keluarga serumah, tetangga dekat, atau rekan kerja yang sedang dalam pengobatan TBC atau batuk lama?",
+      "text_plain": "Ada riwayat kontak erat dengan penderita TBC?",
+      "why_asked": "TBC menular melalui droplet udara di ruangan tertutup; kontak erat serumah memiliki risiko penularan tertinggi.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada riwayat kontak", "points": 0},
+        {"value": "yes", "label": "Ya, ada kontak erat serumah / tempat kerja", "points": 4}
+      ]
+    },
+    {
+      "id": "has_chest_xray_or_sputum",
+      "text_doctor_style": "Apakah Anda memiliki berkas rontgen dada (foto thorax) atau hasil tes dahak laboratorium (TCM / BTA)?",
+      "text_plain": "Punya hasil rontgen dada atau tes dahak?",
+      "why_asked": "Tes Cepat Molekuler (TCM) dahak dan rontgen dada adalah baku emas penegakan diagnosis TB di fasilitas kesehatan.",
+      "type": "single",
+      "handoff": "lab",
+      "options": [
+        {"value": "no", "label": "Belum ada berkas", "points": 0},
+        {"value": "yes", "label": "Ya, ada hasil rontgen/lab", "points": 0}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_tbc_massive_blood_emergency",
+      "when": {
+        "question_id": "cough_characteristics",
+        "equals": "massive_hemoptysis"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Batuk darah masif merupakan kegawatdaruratan paru yang berisiko asfiksia dan syok hipovolemik. Segera bawa ke IGD!",
+      "handoff": "sos"
+    },
+    {
+      "id": "rule_tbc_classic_suspicion",
+      "when": {
+        "all": [
+          {"question_id": "cough_duration", "equals": "two_weeks_or_more"},
+          {
+            "any": [
+              {"question_id": "night_sweats", "equals": "yes"},
+              {"question_id": "night_fever", "equals": "yes"},
+              {"question_id": "weight_loss", "equals": "yes"},
+              {"question_id": "close_contact", "equals": "yes"}
+            ]
+          }
+        ]
+      },
+      "risk_level": "high",
+      "explanation": "Kombinasi batuk ≥ 2 minggu dan gejala sistemik konstitusi (keringat malam / demam subfebris / kontak erat) memenuhi kriteria terduga TBC paru menurut PNPK Kemenkes."
+    },
+    {
+      "id": "rule_tbc_close_contact_screening",
+      "when": {
+        "all": [
+          {"question_id": "close_contact", "equals": "yes"},
+          {"question_id": "cough_duration", "equals": "less_than_two_weeks"}
+        ]
+      },
+      "points": 4,
+      "explanation": "Riwayat kontak erat dengan pasien TB aktif memerlukan pemantauan ketat investigasi kontak."
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [0, 4],
+      "medium": [5, 9],
+      "high": [10, 999]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Risiko TBC Rendah",
+      "message": "Gejala batuk saat ini belum mengarah ke tanda khas tuberkulosis. Jaga sirkulasi udara di rumah dan gunakan masker bila beraktivitas di kerumunan.",
+      "next_steps": [
+        "Minum air hangat dan istirahat cukup untuk memulihkan saluran napas",
+        "Bila batuk berlanjut hingga melewati 2 minggu, lakukan skrining ulang",
+        "Gunakan masker medis jika berada di sekitar orang yang rentan"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Perlu Pemantauan (Risiko Sedang)",
+      "message": "Ditemukan beberapa gejala respiratori atau riwayat kontak erat yang perlu dievaluasi lebih lanjut di Puskesmas.",
+      "next_steps": [
+        "Kunjungi Puskesmas terdekat untuk konsultasi investigasi kontak TBC",
+        "Bila batuk disertai dahak, minta petunjuk pemeriksaan dahak mikroskopis / TCM",
+        "Gunakan masker saat berada di rumah agar tidak menularkan anggota keluarga"
+      ],
+      "handoff": ["handshake"]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Terduga TBC Paru (Risiko Tinggi)",
+      "message": "Kombinasi batuk lama dan gejala sistemik memenuhi kriteria terduga TBC. Pemeriksaan dahak Tes Cepat Molekuler (TCM) dan rontgen dada sangat dianjurkan dan disediakan gratis di Puskesmas program TB pemerintah.",
+      "next_steps": [
+        "Segera datangi Poli TB di Puskesmas terdekat untuk pemeriksaan dahak TCM gratis",
+        "Serahkan ringkasan skrining ini langsung ke dokter via fitur Doctor Handshake",
+        "Terapkan etika batuk yang benar dan kenakan masker medis setiap saat"
+      ],
+      "handoff": ["lab", "handshake", "radar"]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "DARURAT MEDIS: Batuk Darah Hebat",
+      "message": "Batuk darah dalam jumlah banyak berisiko menyumbat jalan napas dan mengancam jiwa. Segera ke IGD rumah sakit terdekat!",
+      "next_steps": [
+        "Segera bawa pasien ke IGD terdekat dalam posisi duduk atau miring ke sisi paru yang sakit",
+        "Gunakan tombol Panggilan Darurat 119 di HEALTY bila memerlukan ambulans",
+        "Jangan memberikan makanan atau minuman selama batuk darah aktif"
+      ],
+      "handoff": ["sos", "radar", "handshake"]
+    }
+  }
+}
