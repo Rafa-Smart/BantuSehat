@@ -10,11 +10,26 @@ import '../widgets/tab_state_builder.dart';
 import '../widgets/reminder_card_widget.dart';
 import '../widgets/server_config_modal.dart';
 import 'emergency_sos_screen.dart';
+import 'screening_interview_screen.dart';
 
 
 class HomeScreen extends StatelessWidget {
   final HealtyAppState appState;
   const HomeScreen({super.key, required this.appState});
+
+  void _openScreening(BuildContext context, String moduleId, String title) {
+    HapticFeedback.selectionClick();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ScreeningInterviewScreen(
+          appState: appState,
+          moduleId: moduleId,
+          moduleTitle: title,
+        ),
+      ),
+    );
+  }
 
   void _openScanner(int tab) {
     HapticFeedback.selectionClick();
@@ -207,6 +222,8 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 28),
                   _radarCard(context),
+                  const SizedBox(height: 24),
+                  _screeningHubSection(context),
                   const SizedBox(height: 22),
                   TabStateBuilder(
                     appState: appState,
@@ -784,6 +801,195 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _screeningHubSection(BuildContext context) {
+    final highContrast = MediaQuery.highContrastOf(context);
+
+    final modules = [
+      {
+        'id': 'diabetes',
+        'title': 'Diabetes',
+        'subtitle': 'Skrining risiko metabolik & trias 3P',
+        'fullTitle': 'Skrining Risiko Diabetes',
+        'icon': Icons.water_drop_outlined,
+        'color': const Color(0xFF0284C7),
+      },
+      {
+        'id': 'dengue',
+        'title': 'DBD (Dengue)',
+        'subtitle': 'Pantau hari demam & fase kritis',
+        'fullTitle': 'Skrining Demam Berdarah (DBD)',
+        'icon': Icons.thermostat_rounded,
+        'color': const Color(0xFFE11D48),
+      },
+      {
+        'id': 'tbc',
+        'title': 'TBC Paru',
+        'subtitle': 'Batuk lama & demam malam',
+        'fullTitle': 'Skrining Gejala TBC Paru',
+        'icon': Icons.air_rounded,
+        'color': const Color(0xFF0D9488),
+      },
+      {
+        'id': 'malaria',
+        'title': 'Malaria',
+        'subtitle': 'Riwayat endemis & pola menggigil',
+        'fullTitle': 'Skrining Risiko Malaria',
+        'icon': Icons.bug_report_outlined,
+        'color': const Color(0xFFD97706),
+      },
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.shield_outlined,
+                        size: 18,
+                        color: AppColors.sky600,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Pusat Deteksi Dini',
+                        style: AppTypography.titleLarge.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Mencegah lebih baik daripada mengobati',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: highContrast
+                          ? AppColors.textMain
+                          : AppColors.textMuted,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.sky100,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'Ala Dokter',
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.sky600,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        SizedBox(
+          height: 148,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            itemCount: modules.length,
+            separatorBuilder: (context, _) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final m = modules[index];
+              final modId = m['id'] as String;
+              final title = m['title'] as String;
+              final subtitle = m['subtitle'] as String;
+              final fullTitle = m['fullTitle'] as String;
+              final icon = m['icon'] as IconData;
+              final modColor = m['color'] as Color;
+
+              return SizedBox(
+                width: 165,
+                child: FrostedGlassCard(
+                  useRepaintBoundary: false,
+                  onTap: () => _openScreening(context, modId, fullTitle),
+                  radius: 20,
+                  padding: const EdgeInsets.all(14),
+                  backgroundColor: highContrast
+                      ? Colors.white
+                      : Colors.white.withValues(alpha: 0.85),
+                  borderColor: highContrast
+                      ? AppColors.textMain
+                      : modColor.withValues(alpha: 0.25),
+                  borderWidth: highContrast ? 1.5 : 1,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: modColor.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(icon, color: modColor, size: 22),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 16,
+                            color: modColor,
+                          ),
+                        ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.titleLarge.copyWith(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption.copyWith(
+                              fontSize: 11,
+                              color: highContrast
+                                  ? AppColors.textMain
+                                  : AppColors.textMuted,
+                              height: 1.25,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

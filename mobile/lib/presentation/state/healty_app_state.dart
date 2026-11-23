@@ -45,6 +45,12 @@ import '../../domain/usecases/create_doctor_handshake_usecase.dart';
 import '../../domain/usecases/get_doctor_handshake_status_usecase.dart';
 import '../../domain/usecases/auto_convert_handshake_prescriptions_usecase.dart';
 import '../../data/repositories/doctor_handshake_repository_impl.dart';
+import '../../domain/entities/screening_entities.dart';
+import '../../domain/repositories/i_screening_repository.dart';
+import '../../domain/usecases/get_screening_modules_usecase.dart';
+import '../../domain/usecases/get_next_screening_question_usecase.dart';
+import '../../domain/usecases/evaluate_screening_usecase.dart';
+import '../../data/repositories/screening_repository_impl.dart';
 
 class HealtyAppState extends ChangeNotifier {
   bool _disposed = false;
@@ -84,6 +90,10 @@ class HealtyAppState extends ChangeNotifier {
   final GetDoctorHandshakeStatusUseCase _getHandshakeStatusUseCase;
   late final AutoConvertHandshakePrescriptionsUseCase _autoConvertPrescriptionsUseCase;
   late final IDoctorHandshakeRepository _handshakeRepository;
+  late final IScreeningRepository _screeningRepository;
+  late final GetScreeningModulesUseCase _getScreeningModulesUseCase;
+  late final GetNextScreeningQuestionUseCase _getNextScreeningQuestionUseCase;
+  late final EvaluateScreeningUseCase _evaluateScreeningUseCase;
   final ReminderNotificationService _alarmService;
   final Future<String> Function()? accessTokenProvider;
 
@@ -108,6 +118,10 @@ class HealtyAppState extends ChangeNotifier {
     GetDoctorHandshakeStatusUseCase? getHandshakeStatusUseCase,
     AutoConvertHandshakePrescriptionsUseCase? autoConvertPrescriptionsUseCase,
     IDoctorHandshakeRepository? handshakeRepository,
+    IScreeningRepository? screeningRepository,
+    GetScreeningModulesUseCase? getScreeningModulesUseCase,
+    GetNextScreeningQuestionUseCase? getNextScreeningQuestionUseCase,
+    EvaluateScreeningUseCase? evaluateScreeningUseCase,
     ReminderNotificationService? alarmService,
     this.accessTokenProvider,
   }) : _alarmService = alarmService ?? const ReminderNotificationService(),
@@ -203,6 +217,20 @@ class HealtyAppState extends ChangeNotifier {
     _autoConvertPrescriptionsUseCase =
         autoConvertPrescriptionsUseCase ??
         AutoConvertHandshakePrescriptionsUseCase(_scheduleMedicationUseCase);
+    _screeningRepository =
+        screeningRepository ??
+        ScreeningRepositoryImpl(
+          apiClient: (remoteDataSource ?? MedicalRemoteDataSource()).apiClient,
+        );
+    _getScreeningModulesUseCase =
+        getScreeningModulesUseCase ??
+        GetScreeningModulesUseCase(repository: _screeningRepository);
+    _getNextScreeningQuestionUseCase =
+        getNextScreeningQuestionUseCase ??
+        GetNextScreeningQuestionUseCase(repository: _screeningRepository);
+    _evaluateScreeningUseCase =
+        evaluateScreeningUseCase ??
+        EvaluateScreeningUseCase(repository: _screeningRepository);
     _initDefaultState();
   }
 
@@ -869,6 +897,22 @@ class HealtyAppState extends ChangeNotifier {
   ) async {
     return await _createHandshakeUseCase.execute(soapBundle: soapBundle);
   }
+
+  // --- Feature 9: Guided Screening Cards & Doctor-Style Interview ---
+  IScreeningRepository get screeningRepository => _screeningRepository;
+
+  Future<List<ScreeningModuleEntity>> getScreeningModules() =>
+      _getScreeningModulesUseCase.execute();
+
+  Future<ScreeningQuestionEntity?> getNextScreeningQuestion(
+    String moduleId,
+    Map<String, dynamic> answers,
+  ) => _getNextScreeningQuestionUseCase.execute(moduleId, answers);
+
+  Future<ScreeningEvaluationEntity> evaluateScreening(
+    String moduleId,
+    Map<String, dynamic> answers,
+  ) => _evaluateScreeningUseCase.execute(moduleId, answers);
 
   Future<DoctorHandshakeStatusEntity> pollDoctorHandshakeStatus(
     String handshakeId,
