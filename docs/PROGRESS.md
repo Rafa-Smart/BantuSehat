@@ -668,6 +668,39 @@
   - `typecheck`: 0 TypeScript errors (strict mode).
   - `test`: 342/342 tests lulus (75 test files, bertambah 51 tests untuk radar domain, usecases, mappers, contract, dan komponen UI).
   - `build`: 24/24 static pages prerendered sukses.
-- Berikutnya: Plan 9 (Layar Catatan RME, SOAP & Ekspor Dokumen Medis `/app/catatan`).
+
+## Web (Next.js) — Plan 9 & 10 selesai: Layar Bantuan Darurat SOS 119 (`/sos`) dan Pengingat Obat & Perawatan Luka (`/app/pengingat`)
+- **Layar Darurat 119 SOS & Profil Medis ICE (`/sos`)**:
+  - Panggilan darurat 1-tap Ambulans 119 (`tel:119`) dengan animasi detak sirene crimson/rose.
+  - Deteksi geolokasi GPS presisi tinggi (`navigator.geolocation.getCurrentPosition`) menampilkan koordinat lintang/bujur dan akurasi meter untuk memandu ambulans atau tim evakuasi.
+  - Profil Medis ICE (*In Case of Emergency*) tersimpan persisten di browser (`healty_ice_profile_v1`): golongan darah + rhesus, riwayat alergi, kondisi medis kronis, obat rutin, dan kontak darurat utama dengan tombol panggilan langsung (`tel:...`), WhatsApp darurat otomatis, dan SMS darurat koordinat lokasi.
+  - Dialog interaktif modal pengeditan profil ICE lengkap dengan form input golongan darah, alergi, dan kontak keluarga.
+  - 5 Panduan Pertolongan Pertama Gawat Darurat (P3K) standar Kemenkes/AHA: Resusitasi Jantung Paru (BHD/CPR), Tersedak (*Heimlich Maneuver*), Perdarahan Masif, Syok Anafilaksis, dan Serangan Kejang.
+  - Akses publik tanpa rintangan login (`publicRoutes` di middleware).
+
+- **Layar Pengingat & Adherence Analytics (`/app/pengingat`)**:
+  - Switcher 2 mode pandangan: `Jadwal Pengingat` dan `Statistik Kepatuhan`.
+  - Filter kategori pilihan: `Semua`, `Obat`, `Rawat Luka`, `Pemeriksaan Lab`.
+  - Kartu pengingat harian: status aktif/non-aktif, jam alarm pill, instruksi pemakaian, tombol hapus, dan tombol `Tandai Selesai / Minum` yang mencatat log kepatuhan.
+  - Dialog modal pembuatan pengingat manual baru: nama obat/perawatan, kategori, multiple jam alarm harian (tag pill selector), dan catatan aturan pakai.
+  - Visualizer kepatuhan 7 hari (*7-Day Streak & Adherence Analytics*) dengan dot cards dinamis (status: `taken`, `missed`, `pending`), persentase disiplin terapi, rekor hari berturut-turut (*streak days*), dan riwayat log aktivitas terbaru.
+
+- **Harmonisasi Data & Audit Alur Fitur 100% (Flow Integrity)**:
+  - **Sinkronisasi Penyimpanan**: Penyatuan kunci storage `healty_reminders_v1` dan `healty_adherence_logs_v1` di seluruh subsistem (Chat AI, ScannerHub, Radar Apotek BPOM, Beranda Dashboard, dan Layar Pengingat).
+  - **URL Query Param Sync**:
+    - Scanner Hub (`/app/pindai?tab=...` & `/app/scan?tab=...`): Otomatis beralih ke Tab Lab (`tab=lab`), Tab Kulit (`tab=derma` / `tab=kulit`), atau Tab Luka (`tab=wound` / `tab=luka`) sesuai kartu yang diklik di Beranda.
+    - Radar Screen (`/app/radar?tab=...`): Otomatis beralih ke Tab Faskes (`tab=faskes`) atau Tab Obat BPOM (`tab=obat` / `tab=bpom`).
+  - **Fallback Interaktif Penjadwalan Pengingat**:
+    - WoundScan: Tombol *Atur pengingat rawat luka* langsung menyimpan ke jadwal lokal jika tidak di-inject prop custom.
+    - Radar Apotek BPOM: Tombol *Pasang Pengingat* pada kartu obat resmi langsung menyimpan ke jadwal lokal dan memunculkan toast notifikasi feedback.
+  - **Distribusi Berkas Unduh**: Tautan unduh APK Android di landing page hero & navbar (`/apk/healty.apk`) terhubung langsung ke berkas rilis aplikasi.
+
+- **Verifikasi Menyeluruh Akhir**:
+  - `tokens:check`: tokens.css sinkron 1:1.
+  - `arch:check`: Arsitektur OK (157 berkas Clean Architecture domain -> data -> presentation terverifikasi tanpa pelanggaran batas layer).
+  - `lint`: 0 lint errors, 0 lint warnings (100% clean).
+  - `typecheck`: 0 TypeScript errors (strict mode).
+  - `test`: 397/397 tests lulus (88 test files, termasuk seluruh unit test untuk sos, reminders, radar, scanner, chat, soap, dan home).
+  - `build`: 27/27 static pages prerendered sukses (termasuk `/sos`, `/app/pengingat`, `/app/catatan`, `/app/radar`, `/app/pindai`, `/app/scan`, `/app/chat`, `/app`, `/`, dsb).
 
 
