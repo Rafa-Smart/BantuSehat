@@ -138,6 +138,107 @@ export function HomeDashboard({
         </FrostedGlassCard>
       </Link>
 
+      {/* Pusat Deteksi Dini Hub */}
+      <section className="space-y-3" aria-labelledby="screening-hub-title">
+        <div className="flex items-center justify-between">
+          <div className="space-y-0.5 text-left">
+            <div className="flex items-center gap-1.5">
+              <span className="text-base" aria-hidden="true">🩺</span>
+              <h2 id="screening-hub-title" className="text-sm font-extrabold text-navy-800 uppercase tracking-wider">
+                Pusat Deteksi Dini
+              </h2>
+            </div>
+            <p className="text-xs text-text-muted">
+              Mencegah lebih baik daripada mengobati
+            </p>
+          </div>
+          <Link
+            href="/app/skrining"
+            className="text-xs font-bold text-teal-700 hover:text-teal-800 transition-colors"
+          >
+            Lihat semua &rarr;
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <Link
+            href="/app/skrining?module=diabetes"
+            className="group rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500 active:scale-[0.98] transition-transform"
+          >
+            <FrostedGlassCard
+              radius={18}
+              padding="p-3"
+              className="bg-emerald-50/70 hover:bg-emerald-50 border-emerald-100/80 text-left h-full transition-all"
+            >
+              <span className="text-xl mb-1 block" aria-hidden="true">🩸</span>
+              <h3 className="text-xs font-bold text-emerald-950 truncate">
+                Diabetes Melitus
+              </h3>
+              <p className="text-[11px] text-emerald-800/80 mt-0.5 line-clamp-2 leading-tight">
+                Gula darah &amp; luka kaki
+              </p>
+            </FrostedGlassCard>
+          </Link>
+
+          <Link
+            href="/app/skrining?module=dengue"
+            className="group rounded-2xl focus:outline-none focus:ring-2 focus:ring-rose-500 active:scale-[0.98] transition-transform"
+          >
+            <FrostedGlassCard
+              radius={18}
+              padding="p-3"
+              className="bg-rose-50/70 hover:bg-rose-50 border-rose-100/80 text-left h-full transition-all"
+            >
+              <span className="text-xl mb-1 block" aria-hidden="true">🦟</span>
+              <h3 className="text-xs font-bold text-rose-950 truncate">
+                Demam Berdarah
+              </h3>
+              <p className="text-[11px] text-rose-800/80 mt-0.5 line-clamp-2 leading-tight">
+                Fase kritis &amp; tanda syok
+              </p>
+            </FrostedGlassCard>
+          </Link>
+
+          <Link
+            href="/app/skrining?module=tbc"
+            className="group rounded-2xl focus:outline-none focus:ring-2 focus:ring-amber-500 active:scale-[0.98] transition-transform"
+          >
+            <FrostedGlassCard
+              radius={18}
+              padding="p-3"
+              className="bg-amber-50/70 hover:bg-amber-50 border-amber-100/80 text-left h-full transition-all"
+            >
+              <span className="text-xl mb-1 block" aria-hidden="true">🫁</span>
+              <h3 className="text-xs font-bold text-amber-950 truncate">
+                Tuberkulosis (TBC)
+              </h3>
+              <p className="text-[11px] text-amber-800/80 mt-0.5 line-clamp-2 leading-tight">
+                Batuk lama &amp; keringat malam
+              </p>
+            </FrostedGlassCard>
+          </Link>
+
+          <Link
+            href="/app/skrining?module=malaria"
+            className="group rounded-2xl focus:outline-none focus:ring-2 focus:ring-sky-500 active:scale-[0.98] transition-transform"
+          >
+            <FrostedGlassCard
+              radius={18}
+              padding="p-3"
+              className="bg-sky-50/70 hover:bg-sky-50 border-sky-100/80 text-left h-full transition-all"
+            >
+              <span className="text-xl mb-1 block" aria-hidden="true">🔬</span>
+              <h3 className="text-xs font-bold text-sky-950 truncate">
+                Malaria Tropika
+              </h3>
+              <p className="text-[11px] text-sky-800/80 mt-0.5 line-clamp-2 leading-tight">
+                Riwayat daerah endemis
+              </p>
+            </FrostedGlassCard>
+          </Link>
+        </div>
+      </section>
+
       {/* 5. Examination Section (Lab, Skin, Wound) */}
       <ExaminationCarousel showSwipeHint />
 

@@ -4,6 +4,7 @@ import type {
   HandshakeCompleteResult,
   LabFindingItem,
   PrescriptionItem,
+  ScreeningResultBundle,
 } from '@/domain/entities/handshake';
 import type { IHandshakeRepository } from '@/domain/repositories/handshake-repository';
 import { DefaultHandshakeClient, type HandshakeClient } from './handshake-client';
@@ -20,6 +21,44 @@ function parseLabResults(raw: unknown): LabFindingItem[] {
       isAbnormal: Boolean(obj.is_abnormal ?? obj.isAbnormal ?? false),
     };
   });
+}
+
+function parseScreeningResult(raw: unknown): ScreeningResultBundle | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const obj = raw as Record<string, unknown>;
+  const rulesRaw = Array.isArray(obj.triggered_rules || obj.triggeredRules)
+    ? ((obj.triggered_rules || obj.triggeredRules) as unknown[])
+    : [];
+  const redFlagsRaw = Array.isArray(obj.red_flags || obj.redFlags)
+    ? ((obj.red_flags || obj.redFlags) as unknown[])
+    : [];
+
+  return {
+    moduleId: String(obj.module_id || obj.moduleId || ''),
+    moduleTitle: String(obj.module_title || obj.moduleTitle || 'Modul Skrining'),
+    riskLevel: String(obj.risk_level || obj.riskLevel || 'low'),
+    score: typeof obj.score === 'number' ? obj.score : undefined,
+    title: typeof obj.title === 'string' ? obj.title : undefined,
+    summary: typeof obj.summary === 'string' ? obj.summary : undefined,
+    triggeredRules: rulesRaw.map((r) => {
+      const robj = (r && typeof r === 'object') ? (r as Record<string, unknown>) : {};
+      return {
+        ruleId: String(robj.rule_id || robj.ruleId || ''),
+        description: String(robj.description || ''),
+        scoreImpact:
+          typeof robj.score_impact === 'number'
+            ? robj.score_impact
+            : typeof robj.scoreImpact === 'number'
+              ? robj.scoreImpact
+              : undefined,
+      };
+    }),
+    redFlags: redFlagsRaw.map(String),
+    answers:
+      obj.answers && typeof obj.answers === 'object'
+        ? (obj.answers as Record<string, unknown>)
+        : undefined,
+  };
 }
 
 function parseClinicalBundle(raw: unknown): ClinicalQuickSheetBundle {
@@ -54,6 +93,7 @@ function parseClinicalBundle(raw: unknown): ClinicalQuickSheetBundle {
       : [],
     planRecommendations: Array.isArray(obj.plan_recommendations) ? obj.plan_recommendations.map(String) : [],
     rawSummary: typeof obj.summary === 'string' ? obj.summary : undefined,
+    screeningResult: parseScreeningResult(obj.screening_result || obj.screeningResult),
   };
 }
 

@@ -80,4 +80,29 @@ describe('Doctor Handshake Domain Entities & Formatter', () => {
     expect(text).toContain('[A - ASSESSMENT]');
     expect(text).toContain('[P - PLAN]');
   });
+
+  it('formats screening result into SIMPUS clipboard format when present', () => {
+    const bundle: ClinicalQuickSheetBundle = {
+      patientInitials: 'B. S.',
+      chiefComplaint: 'Sering haus dan kencing malam hari',
+      screeningResult: {
+        moduleId: 'diabetes',
+        moduleTitle: 'Skrining Risiko Diabetes Melitus Tipe 2',
+        riskLevel: 'high',
+        score: 16,
+        title: 'Risiko Tinggi Diabetes Melitus Tipe 2',
+        summary: 'Terdeteksi faktor risiko signifikan.',
+        triggeredRules: [
+          { ruleId: 'trias_3p_present', description: 'Gejala klasik Trias Diabetes', scoreImpact: 5 },
+        ],
+        redFlags: ['Luka kaki tidak kunjung sembuh > 2 minggu'],
+      },
+    };
+
+    const text = formatSimpusSoapSummary(bundle);
+    expect(text).toContain('[SKRINING TERPADU]');
+    expect(text).toContain('Modul: Skrining Risiko Diabetes Melitus Tipe 2 (Risiko: HIGH, Skor: 16)');
+    expect(text).toContain('Tanda Bahaya: Luka kaki tidak kunjung sembuh > 2 minggu');
+    expect(text).toContain('* Gejala klasik Trias Diabetes (+5)');
+  });
 });
