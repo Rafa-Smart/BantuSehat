@@ -62,14 +62,23 @@ export function LoginForm({
           try {
             const consentRepo = new PatientConsentRepositoryImpl();
             const consentStatus = await consentRepo.getStatus();
-            if (!consentStatus.accepted) {
-              router.push(`/consent?redirect=${encodeURIComponent(redirectTo)}`);
+            if (consentStatus.accepted) {
+              if (typeof window !== 'undefined') {
+                window.location.assign(redirectTo);
+              } else {
+                router.push(redirectTo);
+              }
               return;
             }
           } catch {
-            // fallback to default redirect
+            // fallback
           }
-          router.push(redirectTo);
+          if (typeof window !== 'undefined') {
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+            window.location.assign(`/consent?redirect=${encodeURIComponent(redirectTo)}`);
+          } else {
+            router.push(`/consent?redirect=${encodeURIComponent(redirectTo)}`);
+          }
         }
       } else {
         const result = await signUpWithEmail(trimmedEmail, password);
@@ -77,17 +86,12 @@ export function LoginForm({
           if (onSuccess) {
             onSuccess();
           } else {
-            try {
-              const consentRepo = new PatientConsentRepositoryImpl();
-              const consentStatus = await consentRepo.getStatus();
-              if (!consentStatus.accepted) {
-                router.push(`/consent?redirect=${encodeURIComponent(redirectTo)}`);
-                return;
-              }
-            } catch {
-              // fallback to default redirect
+            if (typeof window !== 'undefined') {
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+              window.location.assign(`/consent?redirect=${encodeURIComponent(redirectTo)}`);
+            } else {
+              router.push(`/consent?redirect=${encodeURIComponent(redirectTo)}`);
             }
-            router.push(redirectTo);
           }
         } else {
           setNotice(

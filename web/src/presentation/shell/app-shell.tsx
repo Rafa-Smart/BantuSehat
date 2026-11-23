@@ -58,6 +58,8 @@ export function AppShell({
       .then((status) => {
         if (isMounted && !status.accepted) {
           setNeedsConsent(true);
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+          window.location.assign(`/consent?redirect=${encodeURIComponent(currentPath)}`);
         }
       })
       .catch(() => {});
