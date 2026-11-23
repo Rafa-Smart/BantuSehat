@@ -35,6 +35,7 @@ scripts/migration_patient_api_rate_limits.sql
 scripts/migration_patient_pharmacy_rate_limit.sql
 scripts/migration_patient_privacy_consents.sql
 scripts/migration_patient_reminders.sql
+scripts/migration_patient_doctor_handshake.sql
 scripts/migration_backend_readiness_probe.sql
 ```
 

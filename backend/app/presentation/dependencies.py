@@ -246,3 +246,36 @@ def get_reminder_repository() -> SupabaseReminderRepository:
 async def get_sync_patient_reminders_use_case() -> SyncPatientRemindersUseCase:
     reminder_repo = get_reminder_repository()
     return SyncPatientRemindersUseCase(reminder_repo=reminder_repo)
+
+
+# --- Fitur 8: Doctor Handshake (Zero-Login Ephemeral Handshake) & Dual-View RME ---
+from app.infrastructure.database.supabase_doctor_handshake_repository import SupabaseDoctorHandshakeRepository
+from app.application.use_cases.create_doctor_handshake_session import CreateDoctorHandshakeSessionUseCase
+from app.application.use_cases.claim_doctor_handshake_session import ClaimDoctorHandshakeSessionUseCase
+from app.application.use_cases.complete_doctor_handshake_session import CompleteDoctorHandshakeSessionUseCase
+from app.application.use_cases.get_doctor_handshake_status import GetDoctorHandshakeStatusUseCase
+
+@lru_cache()
+def get_doctor_handshake_repository() -> SupabaseDoctorHandshakeRepository:
+    client = get_supabase_client()
+    return SupabaseDoctorHandshakeRepository(client)
+
+async def get_create_doctor_handshake_use_case() -> CreateDoctorHandshakeSessionUseCase:
+    repo = get_doctor_handshake_repository()
+    return CreateDoctorHandshakeSessionUseCase(handshake_repo=repo)
+
+async def get_claim_doctor_handshake_use_case() -> ClaimDoctorHandshakeSessionUseCase:
+    repo = get_doctor_handshake_repository()
+    settings = get_settings()
+    secret = getattr(settings, "SECRET_KEY", "medicore-ai-handshake-secret-key-2027")
+    return ClaimDoctorHandshakeSessionUseCase(handshake_repo=repo, secret_key=secret)
+
+async def get_complete_doctor_handshake_use_case() -> CompleteDoctorHandshakeSessionUseCase:
+    repo = get_doctor_handshake_repository()
+    settings = get_settings()
+    secret = getattr(settings, "SECRET_KEY", "medicore-ai-handshake-secret-key-2027")
+    return CompleteDoctorHandshakeSessionUseCase(handshake_repo=repo, secret_key=secret)
+
+async def get_doctor_handshake_status_use_case() -> GetDoctorHandshakeStatusUseCase:
+    repo = get_doctor_handshake_repository()
+    return GetDoctorHandshakeStatusUseCase(handshake_repo=repo)
