@@ -123,6 +123,119 @@ export function ClinicalQuickSheet({
         </div>
       </FrostedGlassCard>
 
+      {/* Screening Result Card if Handshake came from Screening */}
+      {bundle.screeningResult && (
+        <FrostedGlassCard
+          radius={20}
+          padding="p-5"
+          className={`border shadow-sm ${
+            bundle.screeningResult.riskLevel === 'emergency'
+              ? 'bg-rose-50/90 border-rose-300'
+              : bundle.screeningResult.riskLevel === 'high'
+                ? 'bg-orange-50/90 border-orange-200'
+                : bundle.screeningResult.riskLevel === 'medium'
+                  ? 'bg-amber-50/90 border-amber-200'
+                  : 'bg-emerald-50/90 border-emerald-200'
+          }`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-gray-200/60">
+            <div className="flex items-center gap-2">
+              <span className="text-xl">🩺</span>
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 block">
+                  Pusat Deteksi Dini • Wawancara Terpandu
+                </span>
+                <h2 className="text-base font-extrabold text-gray-900">
+                  {bundle.screeningResult.moduleTitle}
+                </h2>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {bundle.screeningResult.score !== undefined && (
+                <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-gray-700 border border-gray-200 shadow-xs">
+                  Skor: {bundle.screeningResult.score}
+                </span>
+              )}
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider border shadow-xs ${
+                  bundle.screeningResult.riskLevel === 'emergency'
+                    ? 'bg-rose-600 text-white border-rose-700 animate-pulse'
+                    : bundle.screeningResult.riskLevel === 'high'
+                      ? 'bg-rose-100 text-rose-800 border-rose-300'
+                      : bundle.screeningResult.riskLevel === 'medium'
+                        ? 'bg-amber-100 text-amber-900 border-amber-300'
+                        : 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                }`}
+              >
+                {bundle.screeningResult.riskLevel === 'emergency'
+                  ? '⚠️ Risiko Darurat'
+                  : bundle.screeningResult.riskLevel === 'high'
+                    ? 'Risiko Tinggi'
+                    : bundle.screeningResult.riskLevel === 'medium'
+                      ? 'Risiko Sedang'
+                      : 'Risiko Rendah'}
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-3 text-xs">
+            {bundle.screeningResult.title && (
+              <div>
+                <span className="text-gray-500 font-semibold block text-[11px]">Kesan Skrining:</span>
+                <p className="text-gray-900 font-bold mt-0.5">{bundle.screeningResult.title}</p>
+              </div>
+            )}
+
+            {bundle.screeningResult.summary && (
+              <div>
+                <span className="text-gray-500 font-semibold block text-[11px]">Ringkasan Klinis:</span>
+                <p className="text-gray-800 font-normal mt-0.5 leading-relaxed">{bundle.screeningResult.summary}</p>
+              </div>
+            )}
+
+            {/* Red Flags Alert */}
+            {bundle.screeningResult.redFlags && bundle.screeningResult.redFlags.length > 0 && (
+              <div className="p-3 bg-red-100/90 border border-red-300 rounded-xl">
+                <div className="flex items-center gap-1.5 font-bold text-red-900 mb-1">
+                  <span>🚨</span>
+                  <span>TANDA BAHAYA TERDETEKSI (RED FLAG):</span>
+                </div>
+                <ul className="list-disc list-inside space-y-0.5 text-red-800 font-semibold">
+                  {bundle.screeningResult.redFlags.map((flag, idx) => (
+                    <li key={idx}>{flag}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Triggered Rules */}
+            {bundle.screeningResult.triggeredRules && bundle.screeningResult.triggeredRules.length > 0 && (
+              <div>
+                <span className="text-gray-500 font-semibold block text-[11px] mb-1">
+                  Faktor Risiko / Aturan Medis Terpicu:
+                </span>
+                <div className="space-y-1">
+                  {bundle.screeningResult.triggeredRules.map((rule, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between p-2 rounded-lg bg-white/80 border border-gray-100 text-gray-800"
+                    >
+                      <span className="font-medium">• {rule.description}</span>
+                      {rule.scoreImpact !== undefined && rule.scoreImpact !== 0 && (
+                        <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                          +{rule.scoreImpact}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </FrostedGlassCard>
+      )}
+
       {/* Permenkes 24/2022 SOAP Body */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* [S] SUBJECTIVE CARD */}

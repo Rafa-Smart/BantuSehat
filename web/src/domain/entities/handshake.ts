@@ -18,6 +18,24 @@ export interface Icd10Suggestion {
   name: string;
 }
 
+export interface ScreeningRuleItem {
+  ruleId: string;
+  description: string;
+  scoreImpact?: number;
+}
+
+export interface ScreeningResultBundle {
+  moduleId: string;
+  moduleTitle: string;
+  riskLevel: 'low' | 'medium' | 'high' | 'emergency' | string;
+  score?: number;
+  title?: string;
+  summary?: string;
+  triggeredRules?: ScreeningRuleItem[];
+  redFlags?: string[];
+  answers?: Record<string, unknown>;
+}
+
 export interface ClinicalQuickSheetBundle {
   patientInitials: string;
   ageYears?: number | null;
@@ -34,6 +52,7 @@ export interface ClinicalQuickSheetBundle {
   icd10Suggestions?: Icd10Suggestion[];
   planRecommendations?: string[];
   rawSummary?: string;
+  screeningResult?: ScreeningResultBundle;
 }
 
 export interface PrescriptionItem {
@@ -122,6 +141,24 @@ export function formatSimpusSoapSummary(bundle: ClinicalQuickSheetBundle): strin
     }
   } else {
     lines.push('- Evaluasi klinis dokter & edukasi kepatuhan terapi');
+  }
+
+  if (bundle.screeningResult) {
+    const s = bundle.screeningResult;
+    lines.push('');
+    lines.push('[SKRINING TERPADU]');
+    lines.push(`Modul: ${s.moduleTitle} (Risiko: ${s.riskLevel.toUpperCase()}${s.score !== undefined ? `, Skor: ${s.score}` : ''})`);
+    if (s.title) lines.push(`Kategori: ${s.title}`);
+    if (s.summary) lines.push(`Ringkasan: ${s.summary}`);
+    if (s.redFlags && s.redFlags.length > 0) {
+      lines.push(`Tanda Bahaya: ${s.redFlags.join(', ')}`);
+    }
+    if (s.triggeredRules && s.triggeredRules.length > 0) {
+      lines.push('Faktor Terpicu:');
+      for (const r of s.triggeredRules) {
+        lines.push(`  * ${r.description}${r.scoreImpact ? ` (+${r.scoreImpact})` : ''}`);
+      }
+    }
   }
 
   return lines.join('\n');
