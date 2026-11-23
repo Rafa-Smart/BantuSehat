@@ -10,6 +10,9 @@ export interface ScreeningClient {
     moduleId: string,
     answers: Record<string, unknown>,
   ): Promise<unknown>;
+  createHandshakeSession(
+    soapBundle: Record<string, unknown>,
+  ): Promise<unknown>;
 }
 
 export class DefaultScreeningClient implements ScreeningClient {
@@ -77,6 +80,30 @@ export class DefaultScreeningClient implements ScreeningClient {
 
     if (!response.ok) {
       let detail = 'Gagal mengevaluasi skrining.';
+      try {
+        const json = (await response.json()) as { detail?: string };
+        if (typeof json.detail === 'string') detail = json.detail;
+      } catch {
+        // Fallback
+      }
+      throw new Error(detail);
+    }
+
+    return response.json();
+  }
+
+  async createHandshakeSession(soapBundle: Record<string, unknown>): Promise<unknown> {
+    const url = `${BFF_BASE}${ApiEndpoints.handshakeCreate}`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ soap_bundle: soapBundle }),
+    });
+
+    if (!response.ok) {
+      let detail = 'Gagal membuat sesi Doctor Handshake.';
       try {
         const json = (await response.json()) as { detail?: string };
         if (typeof json.detail === 'string') detail = json.detail;

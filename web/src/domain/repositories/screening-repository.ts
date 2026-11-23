@@ -9,6 +9,13 @@ export interface NextQuestionResult {
   isComplete: boolean;
 }
 
+export interface ScreeningHandshakeSession {
+  handshakeId: string;
+  pin: string;
+  expiresAt: string;
+  webReviewUrl?: string;
+}
+
 export interface IScreeningRepository {
   getModules(): Promise<ScreeningModule[]>;
   getNextQuestion(
@@ -19,4 +26,7 @@ export interface IScreeningRepository {
     moduleId: string,
     answers: Record<string, unknown>,
   ): Promise<ScreeningEvaluation>;
+  createHandshakeSession(
+    soapBundle: Record<string, unknown>,
+  ): Promise<ScreeningHandshakeSession>;
 }
