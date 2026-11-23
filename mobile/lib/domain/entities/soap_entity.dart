@@ -90,4 +90,42 @@ class SoapRecordEntity {
     required this.verificationQrUrl,
     required this.permenkesStandard,
   });
+
+  Map<String, dynamic> toJsonBundle() {
+    return {
+      'record_id': recordId,
+      'created_at': createdAt,
+      'patient': {
+        'full_name': patient.fullName,
+        'masked_nik': patient.maskedNik,
+        'gender': patient.gender,
+        'age_years': patient.ageYears,
+      },
+      'subjective': {
+        'chief_complaint': subjective.chiefComplaint,
+        'duration_days': subjective.durationDays,
+        'pain_scale': subjective.painScale,
+        'consultation_summary': subjective.consultationSummary,
+      },
+      'objective': {
+        'lab_findings': objective.labFindings,
+        'skin_findings': objective.skinFindings,
+        'wound_findings': objective.woundFindings,
+        'summary': objective.summary,
+      },
+      'assessment': {
+        'primary_diagnoses': assessment.primaryDiagnoses,
+        'icd10_codes': assessment.icd10Codes,
+        'clinical_impression': assessment.clinicalImpression,
+      },
+      'plan': {
+        'referral_recommendation': plan.referralRecommendation,
+        'nearest_referral_facility': plan.nearestReferralFacility,
+        'suggested_medications': plan.suggestedMedications,
+        'first_aid_action': plan.firstAidAction,
+      },
+      'digital_signature_sha256': digitalSignatureSha256,
+      'permenkes_standard': permenkesStandard,
+    };
+  }
 }

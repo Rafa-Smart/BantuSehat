@@ -39,6 +39,12 @@ import '../../domain/usecases/get_adherence_logs_usecase.dart';
 import '../../domain/repositories/i_reminder_repository.dart';
 import '../../data/repositories/reminder_repository_impl.dart';
 import '../../data/services/reminder_notification_service.dart';
+import '../../domain/entities/doctor_handshake_entity.dart';
+import '../../domain/repositories/i_doctor_handshake_repository.dart';
+import '../../domain/usecases/create_doctor_handshake_usecase.dart';
+import '../../domain/usecases/get_doctor_handshake_status_usecase.dart';
+import '../../domain/usecases/auto_convert_handshake_prescriptions_usecase.dart';
+import '../../data/repositories/doctor_handshake_repository_impl.dart';
 
 class HealtyAppState extends ChangeNotifier {
   bool _disposed = false;
@@ -74,6 +80,10 @@ class HealtyAppState extends ChangeNotifier {
   late final GetActiveRemindersUseCase _getActiveRemindersUseCase;
   late final GetAdherenceLogsUseCase _getAdherenceLogsUseCase;
   late final IReminderRepository _reminderRepository;
+  final CreateDoctorHandshakeUseCase _createHandshakeUseCase;
+  final GetDoctorHandshakeStatusUseCase _getHandshakeStatusUseCase;
+  late final AutoConvertHandshakePrescriptionsUseCase _autoConvertPrescriptionsUseCase;
+  late final IDoctorHandshakeRepository _handshakeRepository;
   final ReminderNotificationService _alarmService;
   final Future<String> Function()? accessTokenProvider;
 
@@ -94,6 +104,10 @@ class HealtyAppState extends ChangeNotifier {
     GetActiveRemindersUseCase? getActiveRemindersUseCase,
     GetAdherenceLogsUseCase? getAdherenceLogsUseCase,
     IReminderRepository? reminderRepository,
+    CreateDoctorHandshakeUseCase? createHandshakeUseCase,
+    GetDoctorHandshakeStatusUseCase? getHandshakeStatusUseCase,
+    AutoConvertHandshakePrescriptionsUseCase? autoConvertPrescriptionsUseCase,
+    IDoctorHandshakeRepository? handshakeRepository,
     ReminderNotificationService? alarmService,
     this.accessTokenProvider,
   }) : _alarmService = alarmService ?? const ReminderNotificationService(),
@@ -138,6 +152,24 @@ class HealtyAppState extends ChangeNotifier {
            exportSoapUseCase ??
            ExportSoapRecordUseCase(
              SoapRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
+           ),
+       _createHandshakeUseCase =
+           createHandshakeUseCase ??
+           CreateDoctorHandshakeUseCase(
+             handshakeRepository ??
+                 DoctorHandshakeRepositoryImpl(
+                   apiClient:
+                       (remoteDataSource ?? MedicalRemoteDataSource()).apiClient,
+                 ),
+           ),
+       _getHandshakeStatusUseCase =
+           getHandshakeStatusUseCase ??
+           GetDoctorHandshakeStatusUseCase(
+             handshakeRepository ??
+                 DoctorHandshakeRepositoryImpl(
+                   apiClient:
+                       (remoteDataSource ?? MedicalRemoteDataSource()).apiClient,
+                 ),
            ) {
     // All reminder use cases must share one repository (and therefore one
     // local source of truth). Creating one repository per use case silently
@@ -147,6 +179,11 @@ class HealtyAppState extends ChangeNotifier {
         ReminderRepositoryImpl(
           remoteDataSource: remoteDataSource,
           currentPatientIdProvider: _tryGetCurrentPatientId,
+        );
+    _handshakeRepository =
+        handshakeRepository ??
+        DoctorHandshakeRepositoryImpl(
+          apiClient: (remoteDataSource ?? MedicalRemoteDataSource()).apiClient,
         );
     _scheduleMedicationUseCase =
         scheduleMedicationUseCase ??
@@ -163,6 +200,9 @@ class HealtyAppState extends ChangeNotifier {
         GetActiveRemindersUseCase(_reminderRepository);
     _getAdherenceLogsUseCase =
         getAdherenceLogsUseCase ?? GetAdherenceLogsUseCase(_reminderRepository);
+    _autoConvertPrescriptionsUseCase =
+        autoConvertPrescriptionsUseCase ??
+        AutoConvertHandshakePrescriptionsUseCase(_scheduleMedicationUseCase);
     _initDefaultState();
   }
 
@@ -813,6 +853,39 @@ class HealtyAppState extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  // --- Feature 8: Doctor Handshake (Zero-Login Ephemeral Handshake) ---
+  IDoctorHandshakeRepository get handshakeRepository => _handshakeRepository;
+  CreateDoctorHandshakeUseCase get createHandshakeUseCase =>
+      _createHandshakeUseCase;
+  GetDoctorHandshakeStatusUseCase get getHandshakeStatusUseCase =>
+      _getHandshakeStatusUseCase;
+  AutoConvertHandshakePrescriptionsUseCase get autoConvertPrescriptionsUseCase =>
+      _autoConvertPrescriptionsUseCase;
+
+  Future<DoctorHandshakeSessionEntity> createDoctorHandshake(
+    Map<String, dynamic> soapBundle,
+  ) async {
+    return await _createHandshakeUseCase.execute(soapBundle: soapBundle);
+  }
+
+  Future<DoctorHandshakeStatusEntity> pollDoctorHandshakeStatus(
+    String handshakeId,
+  ) async {
+    return await _getHandshakeStatusUseCase.execute(handshakeId: handshakeId);
+  }
+
+  Future<List<ReminderEntity>> applyDoctorHandshakePrescriptions(
+    List<PrescribedMedicationEntity> prescriptions,
+  ) async {
+    final patientId = await _requireCurrentPatientId();
+    final created = await _autoConvertPrescriptionsUseCase.execute(
+      patientId: patientId,
+      prescriptions: prescriptions,
+    );
+    await loadReminders();
+    return created;
   }
 
   // --- Feature 7: Android Native Reminders & Adherence Sync ---

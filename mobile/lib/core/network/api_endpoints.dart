@@ -119,6 +119,10 @@ class ApiEndpoints {
   // Feature 7: Android Native Reminders & Adherence Sync
   static String get reminderSync => '$baseUrl/reminders/sync';
 
+  // Feature 8: Doctor Handshake & Dual-View RME
+  static String get handshakeCreate => '$baseUrl/handshake/create';
+  static String handshakeStatus(String id) => '$baseUrl/handshake/status/$id';
+
   // Account & patient privacy
   static String get deleteMyAccount => '$baseUrl/auth/me';
   static String get patientConsent => '$baseUrl/privacy/consent';
