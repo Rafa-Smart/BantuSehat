@@ -33,25 +33,34 @@ export function ReminderScreen() {
 
   // Load from localStorage on mount
   useEffect(() => {
-    try {
-      const savedReminders = localStorage.getItem(STORAGE_KEY_REMINDERS);
-      if (savedReminders) {
-        const parsed = JSON.parse(savedReminders) as PatientReminder[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setReminders(parsed);
+    let isCancelled = false;
+    const timer = setTimeout(() => {
+      if (isCancelled) return;
+      try {
+        const savedReminders = localStorage.getItem(STORAGE_KEY_REMINDERS);
+        if (savedReminders) {
+          const parsed = JSON.parse(savedReminders) as PatientReminder[];
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setReminders(parsed);
+          }
         }
-      }
 
-      const savedLogs = localStorage.getItem(STORAGE_KEY_ADHERENCE_LOGS);
-      if (savedLogs) {
-        const parsedLogs = JSON.parse(savedLogs) as PatientAdherenceLog[];
-        if (Array.isArray(parsedLogs)) {
-          setAdherenceLogs(parsedLogs);
+        const savedLogs = localStorage.getItem(STORAGE_KEY_ADHERENCE_LOGS);
+        if (savedLogs) {
+          const parsedLogs = JSON.parse(savedLogs) as PatientAdherenceLog[];
+          if (Array.isArray(parsedLogs)) {
+            setAdherenceLogs(parsedLogs);
+          }
         }
+      } catch {
+        // Use defaults
       }
-    } catch {
-      // Use defaults
-    }
+    }, 0);
+
+    return () => {
+      isCancelled = true;
+      clearTimeout(timer);
+    };
   }, []);
 
   const saveRemindersToStorage = (updated: PatientReminder[]) => {

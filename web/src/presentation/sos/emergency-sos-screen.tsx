@@ -24,36 +24,56 @@ export function EmergencySosScreen() {
 
   // Load ICE Profile from localStorage on client
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(LOCAL_STORAGE_ICE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as Partial<EmergencyIceProfile>;
-        setProfile({ ...DEFAULT_ICE_PROFILE, ...parsed });
+    let isCancelled = false;
+    const timer = setTimeout(() => {
+      if (isCancelled) return;
+      try {
+        const saved = localStorage.getItem(LOCAL_STORAGE_ICE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved) as Partial<EmergencyIceProfile>;
+          setProfile({ ...DEFAULT_ICE_PROFILE, ...parsed });
+        }
+      } catch {
+        // Use default profile
       }
-    } catch {
-      // Use default profile
-    }
+    }, 0);
+
+    return () => {
+      isCancelled = true;
+      clearTimeout(timer);
+    };
   }, []);
 
   // Fetch live GPS location
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
-      setIsLocating(true);
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setCoords({
-            latitude: pos.coords.latitude,
-            longitude: pos.coords.longitude,
-            accuracy: Math.round(pos.coords.accuracy),
-          });
-          setIsLocating(false);
-        },
-        () => {
-          setLocationError('Izin lokasi belum diberikan. Aktifkan GPS untuk akurasi posisi ambulans.');
-          setIsLocating(false);
-        },
-        { enableHighAccuracy: true, timeout: 8000 },
-      );
+      let isCancelled = false;
+      const timer = setTimeout(() => {
+        if (isCancelled) return;
+        setIsLocating(true);
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (isCancelled) return;
+            setCoords({
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+              accuracy: Math.round(pos.coords.accuracy),
+            });
+            setIsLocating(false);
+          },
+          () => {
+            if (isCancelled) return;
+            setLocationError('Izin lokasi belum diberikan. Aktifkan GPS untuk akurasi posisi ambulans.');
+            setIsLocating(false);
+          },
+          { enableHighAccuracy: true, timeout: 8000 },
+        );
+      }, 0);
+
+      return () => {
+        isCancelled = true;
+        clearTimeout(timer);
+      };
     }
   }, []);
 
