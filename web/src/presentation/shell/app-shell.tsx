@@ -22,6 +22,7 @@ export interface AppShellProps {
 
 const PATH_TO_INDEX: Record<string, number> = {
   '/app': 0,
+  '/app/skrining': 0,
   '/app/chat': 1,
   '/app/pindai': 2,
   '/app/scan': 2,

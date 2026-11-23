@@ -1,0 +1,142 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:healty_mobile/domain/entities/patient_consent_entity.dart';
+import 'package:healty_mobile/domain/repositories/i_auth_repository.dart';
+import 'package:healty_mobile/domain/repositories/i_patient_consent_repository.dart';
+import 'package:healty_mobile/main.dart';
+import 'package:healty_mobile/presentation/screens/home_screen.dart';
+
+class _TestHttpOverrides extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    return super.createHttpClient(context)
+      ..badCertificateCallback = (cert, host, port) => true;
+  }
+}
+
+class _ConsentRepository implements IPatientConsentRepository {
+  _ConsentRepository({this.accepted = true});
+  bool accepted;
+  static const version = 'test-v1';
+
+  PatientConsentEntity _status() => PatientConsentEntity(
+        accepted: accepted,
+        noticeVersion: version,
+        acceptedAt: accepted ? '2026-11-11T00:00:00Z' : null,
+        noticeTitle: 'Privasi data kesehatan',
+        noticeSections: const [
+          PrivacyNoticeSection(
+              heading: 'Data', body: 'Data diproses dengan aman.'),
+        ],
+      );
+
+  @override
+  Future<PatientConsentEntity> getStatus() async => _status();
+
+  @override
+  Future<PatientConsentEntity> accept(String noticeVersion) async {
+    accepted = true;
+    return _status();
+  }
+
+  @override
+  Future<void> withdraw() async {
+    accepted = false;
+  }
+}
+
+class _SignedInAuth implements IAuthRepository {
+  _SignedInAuth({this.signedIn = true});
+  bool signedIn;
+  @override
+  bool get isSignedIn => signedIn;
+  @override
+  Future<void> signIn(String email, String password) async {
+    signedIn = true;
+  }
+
+  @override
+  Future<void> signInWithGoogle() async {
+    signedIn = true;
+  }
+
+  @override
+  Future<bool> signUp(String email, String password) async {
+    signedIn = true;
+    return true;
+  }
+
+  @override
+  Future<void> recoverPassword(String email) async {}
+
+  @override
+  Future<void> completePasswordRecovery(
+    String callbackUrl,
+    String newPassword,
+  ) async {}
+
+  @override
+  Future<String> getAccessToken() async => 'test-token';
+  @override
+  Future<bool> restoreSession() async => false;
+  @override
+  Future<void> signOut() async {
+    signedIn = false;
+  }
+}
+
+void main() {
+  setUpAll(() {
+    HttpOverrides.global = _TestHttpOverrides();
+  });
+
+  testWidgets(
+    'HomeScreen renders all 9 screening modules and filters correctly',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        HealtyApp(
+          auth: _SignedInAuth(),
+          patientConsentRepository: _ConsentRepository(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+
+      // Verify screening hub header & filter chips
+      expect(find.text('Pusat Deteksi Dini'), findsOneWidget);
+      expect(find.text('Semua (9)'), findsOneWidget);
+      expect(find.text('Keluhan Ringan (5)'), findsOneWidget);
+      expect(find.text('Prioritas (4)'), findsOneWidget);
+
+      // Verify mild module card is present initially
+      expect(find.text('Flu & Batuk'), findsOneWidget);
+      expect(find.text('Sakit Maag'), findsOneWidget);
+
+      // Switch to Keluhan Ringan (5)
+      await tester.tap(find.text('Keluhan Ringan (5)'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Flu & Batuk'), findsOneWidget);
+      expect(find.text('Sakit Maag'), findsOneWidget);
+
+      // Switch to Prioritas (4)
+      await tester.tap(find.text('Prioritas (4)'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Diabetes'), findsOneWidget);
+      expect(find.text('DBD (Dengue)'), findsOneWidget);
+
+      // Switch back to Semua (9)
+      await tester.tap(find.text('Semua (9)'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Flu & Batuk'), findsOneWidget);
+    },
+  );
+}

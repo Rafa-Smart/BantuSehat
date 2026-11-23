@@ -30,7 +30,7 @@ class ScreeningRepositoryImpl implements IScreeningRepository {
       body: {'answers': answers},
     );
     if (response is Map<String, dynamic>) {
-      final nextQ = response['next_question'];
+      final nextQ = response['next_question'] ?? response['nextQuestion'];
       if (nextQ is Map<String, dynamic>) {
         return ScreeningQuestionEntity.fromJson(nextQ);
       }

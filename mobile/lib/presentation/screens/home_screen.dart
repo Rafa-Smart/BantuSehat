@@ -805,42 +805,118 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _screeningHubSection(BuildContext context) {
+    return _ScreeningHubSection(
+      onOpenScreening: _openScreening,
+    );
+  }
+}
+
+class _ScreeningHubSection extends StatefulWidget {
+  final void Function(BuildContext context, String moduleId, String title)
+      onOpenScreening;
+
+  const _ScreeningHubSection({required this.onOpenScreening});
+
+  @override
+  State<_ScreeningHubSection> createState() => _ScreeningHubSectionState();
+}
+
+class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
+  String _selectedCategory = 'all'; // 'all' | 'mild' | 'priority'
+
+  static const List<Map<String, dynamic>> _allModules = [
+    // 5 Keluhan Ringan
+    {
+      'id': 'common_cold',
+      'title': 'Flu & Batuk',
+      'subtitle': 'Batuk, pilek & gejala flu biasa',
+      'fullTitle': 'Skrining Batuk & Pilek (Common Cold)',
+      'category': 'mild',
+      'icon': Icons.masks_outlined,
+      'color': Color(0xFF0284C7),
+    },
+    {
+      'id': 'dyspepsia',
+      'title': 'Sakit Maag',
+      'subtitle': 'Nyeri ulu hati & asam lambung',
+      'fullTitle': 'Skrining Dispepsia & Sakit Maag',
+      'category': 'mild',
+      'icon': Icons.restaurant_outlined,
+      'color': Color(0xFFEA580C),
+    },
+    {
+      'id': 'diarrhea',
+      'title': 'Diare Akut',
+      'subtitle': 'BAB cair & deteksi dehidrasi',
+      'fullTitle': 'Skrining Diare Akut & Dehidrasi',
+      'category': 'mild',
+      'icon': Icons.opacity_outlined,
+      'color': Color(0xFFCA8A04),
+    },
+    {
+      'id': 'tension_headache',
+      'title': 'Sakit Kepala',
+      'subtitle': 'Pusing tegang & leher kaku',
+      'fullTitle': 'Skrining Sakit Kepala Tegang',
+      'category': 'mild',
+      'icon': Icons.psychology_outlined,
+      'color': Color(0xFF7C3AED),
+    },
+    {
+      'id': 'skin_allergy',
+      'title': 'Gatal & Alergi',
+      'subtitle': 'Ruam kulit & biduran',
+      'fullTitle': 'Skrining Alergi Kulit & Dermatitis',
+      'category': 'mild',
+      'icon': Icons.spa_outlined,
+      'color': Color(0xFFDB2777),
+    },
+    // 4 Penyakit Prioritas
+    {
+      'id': 'diabetes',
+      'title': 'Diabetes',
+      'subtitle': 'Skrining risiko metabolik & trias 3P',
+      'fullTitle': 'Skrining Risiko Diabetes',
+      'category': 'priority',
+      'icon': Icons.water_drop_outlined,
+      'color': Color(0xFF0284C7),
+    },
+    {
+      'id': 'dengue',
+      'title': 'DBD (Dengue)',
+      'subtitle': 'Pantau hari demam & fase kritis',
+      'fullTitle': 'Skrining Demam Berdarah (DBD)',
+      'category': 'priority',
+      'icon': Icons.thermostat_rounded,
+      'color': Color(0xFFE11D48),
+    },
+    {
+      'id': 'tbc',
+      'title': 'TBC Paru',
+      'subtitle': 'Batuk lama & demam malam',
+      'fullTitle': 'Skrining Gejala TBC Paru',
+      'category': 'priority',
+      'icon': Icons.air_rounded,
+      'color': Color(0xFF0D9488),
+    },
+    {
+      'id': 'malaria',
+      'title': 'Malaria',
+      'subtitle': 'Riwayat endemis & pola menggigil',
+      'fullTitle': 'Skrining Risiko Malaria',
+      'category': 'priority',
+      'icon': Icons.bug_report_outlined,
+      'color': Color(0xFFD97706),
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
     final highContrast = MediaQuery.highContrastOf(context);
 
-    final modules = [
-      {
-        'id': 'diabetes',
-        'title': 'Diabetes',
-        'subtitle': 'Skrining risiko metabolik & trias 3P',
-        'fullTitle': 'Skrining Risiko Diabetes',
-        'icon': Icons.water_drop_outlined,
-        'color': const Color(0xFF0284C7),
-      },
-      {
-        'id': 'dengue',
-        'title': 'DBD (Dengue)',
-        'subtitle': 'Pantau hari demam & fase kritis',
-        'fullTitle': 'Skrining Demam Berdarah (DBD)',
-        'icon': Icons.thermostat_rounded,
-        'color': const Color(0xFFE11D48),
-      },
-      {
-        'id': 'tbc',
-        'title': 'TBC Paru',
-        'subtitle': 'Batuk lama & demam malam',
-        'fullTitle': 'Skrining Gejala TBC Paru',
-        'icon': Icons.air_rounded,
-        'color': const Color(0xFF0D9488),
-      },
-      {
-        'id': 'malaria',
-        'title': 'Malaria',
-        'subtitle': 'Riwayat endemis & pola menggigil',
-        'fullTitle': 'Skrining Risiko Malaria',
-        'icon': Icons.bug_report_outlined,
-        'color': const Color(0xFFD97706),
-      },
-    ];
+    final filteredModules = _selectedCategory == 'all'
+        ? _allModules
+        : _allModules.where((m) => m['category'] == _selectedCategory).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -902,16 +978,32 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
+        // Filter Chips (Semua, Keluhan Ringan, Prioritas)
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          child: Row(
+            children: [
+              _filterChip('all', 'Semua (9)', highContrast),
+              const SizedBox(width: 8),
+              _filterChip('mild', 'Keluhan Ringan (5)', highContrast),
+              const SizedBox(width: 8),
+              _filterChip('priority', 'Prioritas (4)', highContrast),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
         SizedBox(
           height: 148,
           child: ListView.separated(
+            key: ValueKey(_selectedCategory),
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
-            itemCount: modules.length,
+            itemCount: filteredModules.length,
             separatorBuilder: (context, _) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
-              final m = modules[index];
+              final m = filteredModules[index];
               final modId = m['id'] as String;
               final title = m['title'] as String;
               final subtitle = m['subtitle'] as String;
@@ -923,7 +1015,7 @@ class HomeScreen extends StatelessWidget {
                 width: 165,
                 child: FrostedGlassCard(
                   useRepaintBoundary: false,
-                  onTap: () => _openScreening(context, modId, fullTitle),
+                  onTap: () => widget.onOpenScreening(context, modId, fullTitle),
                   radius: 20,
                   padding: const EdgeInsets.all(14),
                   backgroundColor: highContrast
@@ -990,6 +1082,44 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _filterChip(String category, String label, bool highContrast) {
+    final isSelected = _selectedCategory == category;
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        setState(() {
+          _selectedCategory = category;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? (highContrast ? AppColors.textMain : AppColors.navy800)
+              : (highContrast ? Colors.white : AppColors.sky100),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected
+                ? (highContrast ? AppColors.textMain : AppColors.navy800)
+                : (highContrast ? AppColors.textMain : AppColors.sky200),
+            width: highContrast ? 1.5 : 1,
+          ),
+        ),
+        child: Text(
+          label,
+          style: AppTypography.caption.copyWith(
+            color: isSelected
+                ? Colors.white
+                : (highContrast ? AppColors.textMain : AppColors.navy800),
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+            fontSize: 11,
+          ),
+        ),
+      ),
     );
   }
 }
