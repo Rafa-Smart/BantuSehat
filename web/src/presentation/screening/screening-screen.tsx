@@ -21,6 +21,31 @@ import {
   NearMeIcon,
 } from '../components/icons';
 
+function getModuleIcon(id: string): string {
+  switch (id) {
+    case 'common_cold':
+      return '🤧';
+    case 'dyspepsia':
+      return '🥣';
+    case 'diarrhea':
+      return '💧';
+    case 'tension_headache':
+      return '🤕';
+    case 'skin_allergy':
+      return '🌿';
+    case 'diabetes':
+      return '🩸';
+    case 'dengue':
+      return '🦟';
+    case 'tbc':
+      return '🫁';
+    case 'malaria':
+      return '🦠';
+    default:
+      return '🩺';
+  }
+}
+
 export interface ScreeningScreenProps {
   initialModuleId?: string;
   repository?: IScreeningRepository;
@@ -63,6 +88,39 @@ export function ScreeningScreen({
   const [isGeneratingHandshake, setIsGeneratingHandshake] = useState(false);
   const [handshakeError, setHandshakeError] = useState<string | null>(null);
   const [copiedSessionId, setCopiedSessionId] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'mild' | 'chronic'>('all');
+
+  const MILD_MODULE_IDS = useMemo(
+    () =>
+      new Set([
+        'common_cold',
+        'dyspepsia',
+        'diarrhea',
+        'tension_headache',
+        'skin_allergy',
+      ]),
+    [],
+  );
+
+  const filteredModules = useMemo(() => {
+    if (categoryFilter === 'mild') {
+      return modules.filter((m) => MILD_MODULE_IDS.has(m.id));
+    }
+    if (categoryFilter === 'chronic') {
+      return modules.filter((m) => !MILD_MODULE_IDS.has(m.id));
+    }
+    return modules;
+  }, [modules, categoryFilter, MILD_MODULE_IDS]);
+
+  const mildCount = useMemo(
+    () => modules.filter((m) => MILD_MODULE_IDS.has(m.id)).length,
+    [modules, MILD_MODULE_IDS],
+  );
+
+  const chronicCount = useMemo(
+    () => modules.filter((m) => !MILD_MODULE_IDS.has(m.id)).length,
+    [modules, MILD_MODULE_IDS],
+  );
 
   const startModule = useCallback(
     async (mod: ScreeningModule) => {
@@ -403,8 +461,47 @@ export function ScreeningScreen({
           </div>
         )}
 
+        {/* Category Filter Tabs */}
+        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100/90 rounded-2xl text-xs font-bold w-fit">
+          <button
+            type="button"
+            onClick={() => setCategoryFilter('all')}
+            className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+              categoryFilter === 'all'
+                ? 'bg-white text-navy-800 shadow-xs'
+                : 'text-text-muted hover:text-navy-800'
+            }`}
+          >
+            Semua ({modules.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setCategoryFilter('mild')}
+            className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1 ${
+              categoryFilter === 'mild'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'text-text-muted hover:text-navy-800'
+            }`}
+          >
+            <span>🍃</span>
+            <span>Keluhan Ringan ({mildCount})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setCategoryFilter('chronic')}
+            className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1 ${
+              categoryFilter === 'chronic'
+                ? 'bg-teal-700 text-white shadow-xs'
+                : 'text-text-muted hover:text-navy-800'
+            }`}
+          >
+            <span>🏥</span>
+            <span>Penyakit Prioritas ({chronicCount})</span>
+          </button>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {modules.map((mod) => (
+          {filteredModules.map((mod) => (
             <button
               key={mod.id}
               type="button"
@@ -418,15 +515,7 @@ export function ScreeningScreen({
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-2xl">
-                      {mod.id === 'diabetes'
-                        ? '🩸'
-                        : mod.id === 'dengue'
-                          ? '🦟'
-                          : mod.id === 'tbc'
-                            ? '🫁'
-                            : '🔬'}
-                    </span>
+                    <span className="text-2xl">{getModuleIcon(mod.id)}</span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700">
                       {mod.category}
                     </span>
@@ -742,7 +831,40 @@ export function ScreeningScreen({
             )
           )}
 
-          <div className="grid grid-cols-2 gap-2">
+          {/* Actionable Feature Handoffs */}
+          <div className="space-y-2 pt-1">
+            {evaluation.handoffTriggers.includes('derma') && (
+              <Link
+                href="/app/scan"
+                className="w-full py-3 px-4 bg-teal-50 hover:bg-teal-100 border border-teal-300 text-teal-900 font-extrabold rounded-2xl text-xs flex items-center justify-center gap-2 transition-all shadow-xs"
+              >
+                <span>📷</span>
+                <span>Buka Kamera DermaScan (Pindai Ruam Kulit) &rarr;</span>
+              </Link>
+            )}
+
+            {evaluation.handoffTriggers.includes('lab') && (
+              <Link
+                href="/app/scan"
+                className="w-full py-3 px-4 bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-900 font-extrabold rounded-2xl text-xs flex items-center justify-center gap-2 transition-all shadow-xs"
+              >
+                <span>📄</span>
+                <span>Buka LabScan (Normalisasi & Analisis Hasil Lab) &rarr;</span>
+              </Link>
+            )}
+
+            {evaluation.handoffTriggers.includes('wound') && (
+              <Link
+                href="/app/scan"
+                className="w-full py-3 px-4 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-extrabold rounded-2xl text-xs flex items-center justify-center gap-2 transition-all shadow-xs"
+              >
+                <span>🩹</span>
+                <span>Buka WoundScan (Analisis Infeksi Luka) &rarr;</span>
+              </Link>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <Link
               href="/app/pengingat"
               className="py-3 px-3 bg-white hover:bg-slate-50 border border-slate-200 text-navy-800 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 transition-colors text-center"
@@ -753,8 +875,21 @@ export function ScreeningScreen({
 
             <button
               type="button"
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  window.print();
+                }
+              }}
+              className="py-3 px-3 bg-white hover:bg-slate-50 border border-slate-200 text-navy-800 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-center"
+            >
+              <span>🖨️</span>
+              <span>Cetak Resume</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => startModule(selectedModule)}
-              className="py-3 px-3 bg-white hover:bg-slate-50 border border-slate-200 text-navy-800 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="py-3 px-3 bg-white hover:bg-slate-50 border border-slate-200 text-navy-800 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-center"
             >
               <span>🔄</span>
               <span>Ulangi Skrining</span>
