@@ -163,12 +163,24 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
       }
 
       setMessages((prev) => [...prev, aiReply]);
-    } catch {
+    } catch (err) {
+      const rawMsg =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Pesan belum terkirim. Terjadi gangguan pada koneksi atau server.';
+      const isConsent =
+        rawMsg.toLowerCase().includes('persetujuan') ||
+        rawMsg.toLowerCase().includes('privasi') ||
+        rawMsg.toLowerCase().includes('403') ||
+        rawMsg.toLowerCase().includes('forbidden');
+
       const errorMessage: ChatMessage = {
         id: `err-${Date.now()}`,
         consultationId,
         sender: 'ai',
-        text: 'Pesan belum terkirim. Terjadi gangguan pada koneksi atau server.',
+        text: isConsent
+          ? 'Persetujuan privasi aktif diperlukan sebelum fitur kesehatan digunakan. Silakan buka halaman /consent untuk menyetujui pemrosesan data medis.'
+          : rawMsg,
         timestamp: new Date(),
         urgency: 'unknown',
         isEmergency: false,
