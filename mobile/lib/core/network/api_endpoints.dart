@@ -123,6 +123,13 @@ class ApiEndpoints {
   static String get handshakeCreate => '$baseUrl/handshake/create';
   static String handshakeStatus(String id) => '$baseUrl/handshake/status/$id';
 
+  // Feature 9: Pusat Deteksi Dini (Kartu Skrining & Wawancara Terpandu)
+  static String get screeningModules => '$baseUrl/screening/modules';
+  static String screeningNext(String moduleId) =>
+      '$baseUrl/screening/$moduleId/next';
+  static String screeningEvaluate(String moduleId) =>
+      '$baseUrl/screening/$moduleId/evaluate';
+
   // Account & patient privacy
   static String get deleteMyAccount => '$baseUrl/auth/me';
   static String get patientConsent => '$baseUrl/privacy/consent';

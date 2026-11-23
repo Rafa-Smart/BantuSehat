@@ -55,6 +55,9 @@ class AppColors {
 
   // Modern Color Aliases
   static const Color rose500 = triageRed;
+  static const Color rose600 = Color(0xFFE11D48);
   static const Color amber500 = triageYellow;
+  static const Color amber600 = Color(0xFFD97706);
+  static const Color emerald600 = Color(0xFF059669);
   static const Color darkSurface = navy900;
 }
