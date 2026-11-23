@@ -5,6 +5,7 @@ import type {
 import type {
   IScreeningRepository,
   NextQuestionResult,
+  ScreeningHandshakeSession,
 } from '@/domain/repositories/screening-repository';
 import {
   DefaultScreeningClient,
@@ -46,5 +47,25 @@ export class ScreeningRepositoryImpl implements IScreeningRepository {
   ): Promise<ScreeningEvaluation> {
     const raw = await this.client.evaluate(moduleId, answers);
     return mapScreeningEvaluation(raw);
+  }
+
+  async createHandshakeSession(
+    soapBundle: Record<string, unknown>,
+  ): Promise<ScreeningHandshakeSession> {
+    const raw = (await this.client.createHandshakeSession(soapBundle)) as Record<
+      string,
+      unknown
+    >;
+    return {
+      handshakeId: String(raw.handshake_id ?? raw.handshakeId ?? ''),
+      pin: String(raw.pin ?? ''),
+      expiresAt: String(raw.expires_at ?? raw.expiresAt ?? ''),
+      webReviewUrl:
+        typeof raw.web_review_url === 'string'
+          ? raw.web_review_url
+          : typeof raw.webReviewUrl === 'string'
+            ? raw.webReviewUrl
+            : undefined,
+    };
   }
 }

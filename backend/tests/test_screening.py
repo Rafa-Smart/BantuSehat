@@ -154,3 +154,19 @@ def test_screening_router_api_endpoints():
     assert data_eval["risk_level"] == "low"
     assert "summary" in data_eval
     assert "disclaimer" in data_eval
+
+
+def test_screening_engine_string_containment():
+    engine = ScreeningEngine()
+    # Test contains_any when answer is passed as a string rather than a list
+    cond_any = {"question_id": "bleeding_signs", "contains_any": ["petechiae", "nosebleed_or_gum"]}
+    assert engine.evaluate_condition(cond_any, {"bleeding_signs": "petechiae"}) is True
+    assert engine.evaluate_condition(cond_any, {"bleeding_signs": "vomit"}) is False
+    assert engine.evaluate_condition(cond_any, {"bleeding_signs": ["petechiae"]}) is True
+
+    # Test contains_all when answer is a single string vs list
+    cond_all = {"question_id": "trias_symptoms", "contains_all": ["polyuria"]}
+    assert engine.evaluate_condition(cond_all, {"trias_symptoms": "polyuria"}) is True
+    assert engine.evaluate_condition(cond_all, {"trias_symptoms": ["polyuria"]}) is True
+    assert engine.evaluate_condition(cond_all, {"trias_symptoms": "polydipsia"}) is False
+

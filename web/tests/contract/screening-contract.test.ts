@@ -25,6 +25,7 @@ describe('Screening Contract Tests', () => {
       ]),
       getNextQuestion: vi.fn(),
       evaluate: vi.fn(),
+      createHandshakeSession: vi.fn(),
     };
 
     const repo = new ScreeningRepositoryImpl(mockClient);
@@ -57,6 +58,7 @@ describe('Screening Contract Tests', () => {
         is_complete: false,
       }),
       evaluate: vi.fn(),
+      createHandshakeSession: vi.fn(),
     };
 
     const repo = new ScreeningRepositoryImpl(mockClient);
@@ -98,6 +100,7 @@ describe('Screening Contract Tests', () => {
           'Gunakan masker medis saat berada di dekat orang lain.',
         ],
       }),
+      createHandshakeSession: vi.fn(),
     };
 
     const repo = new ScreeningRepositoryImpl(mockClient);
@@ -116,5 +119,26 @@ describe('Screening Contract Tests', () => {
     expect(evaluation.triggeredRules).toHaveLength(2);
     expect(evaluation.handoffTriggers).toContain('lab_scan');
     expect(evaluation.nextSteps).toHaveLength(2);
+  });
+
+  it('calls client.createHandshakeSession and returns parsed ScreeningHandshakeSession', async () => {
+    const mockClient: ScreeningClient = {
+      getModules: vi.fn(),
+      getNextQuestion: vi.fn(),
+      evaluate: vi.fn(),
+      createHandshakeSession: vi.fn().mockResolvedValue({
+        handshakeId: 'test-session-123',
+        pin: '4821',
+        expiresAt: '2026-11-23T14:30:00Z',
+      }),
+    };
+
+    const repo = new ScreeningRepositoryImpl(mockClient);
+    const session = await repo.createHandshakeSession({ test: 'bundle' });
+
+    expect(mockClient.createHandshakeSession).toHaveBeenCalledWith({ test: 'bundle' });
+    expect(session.handshakeId).toBe('test-session-123');
+    expect(session.pin).toBe('4821');
+    expect(session.expiresAt).toBe('2026-11-23T14:30:00Z');
   });
 });

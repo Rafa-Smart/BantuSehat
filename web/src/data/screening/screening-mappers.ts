@@ -24,6 +24,7 @@ export function mapScreeningQuestion(raw: unknown): ScreeningQuestion | null {
   const optionsRaw = Array.isArray(obj.options) ? obj.options : [];
   return {
     id: String(obj.id || ''),
+    type: typeof obj.type === 'string' ? obj.type : 'single',
     textDoctorStyle: String(obj.text_doctor_style || obj.textDoctorStyle || ''),
     whyAsked: typeof obj.why_asked === 'string' ? obj.why_asked : (typeof obj.whyAsked === 'string' ? obj.whyAsked : undefined),
     options: optionsRaw.map(mapScreeningOption),

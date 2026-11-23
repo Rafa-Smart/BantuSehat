@@ -100,12 +100,16 @@ class ScreeningEngine:
             targets = condition["contains_any"]
             if isinstance(user_val, (list, tuple, set)):
                 return any(t in user_val for t in targets)
+            elif isinstance(user_val, str):
+                return user_val in targets
             return False
 
         if "contains_all" in condition:
             targets = condition["contains_all"]
             if isinstance(user_val, (list, tuple, set)):
                 return all(t in user_val for t in targets)
+            elif isinstance(user_val, str):
+                return len(targets) == 1 and user_val == targets[0]
             return False
 
         if "greater_than_or_equal" in condition:

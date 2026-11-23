@@ -10,6 +10,7 @@ export interface ScreeningOption {
 
 export interface ScreeningQuestion {
   id: string;
+  type?: string;
   textDoctorStyle: string;
   whyAsked?: string;
   options: ScreeningOption[];
