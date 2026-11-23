@@ -84,6 +84,23 @@ export function ScannerHubScreen({
     };
   }, [skinPreviewUrl, woundPreviewUrl]);
 
+  // Sync tab with URL search parameter (?tab=lab | ?tab=derma | ?tab=luka)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab');
+      if (tabParam === 'derma' || tabParam === 'kulit') {
+        setCurrentTab(1);
+      } else if (tabParam === 'wound' || tabParam === 'luka') {
+        setCurrentTab(2);
+      } else if (tabParam === 'lab') {
+        setCurrentTab(0);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
   // Handle Tab Switch
   const handleTabChange = (index: number) => {
     setCurrentTab(index);
@@ -221,6 +238,41 @@ export function ScannerHubScreen({
     }
   };
 
+  // Default Reminder Schedule Handler
+  const handleScheduleReminder = (data: ReminderData) => {
+    if (onScheduleReminder) {
+      onScheduleReminder(data);
+    } else {
+      try {
+        const existingV1 = localStorage.getItem('healty_reminders_v1');
+        const listV1 = existingV1 ? (JSON.parse(existingV1) as unknown[]) : [];
+        listV1.push({
+          id: `rem-${Date.now()}`,
+          title: data.title,
+          type: data.type,
+          times: data.times && data.times.length > 0 ? data.times : ['08:00'],
+          startDate: data.startDate || new Date().toISOString().slice(0, 10),
+          endDate: data.endDate,
+          instructions: data.instructions,
+          enabled: true,
+          createdAtIso: new Date().toISOString(),
+        });
+        localStorage.setItem('healty_reminders_v1', JSON.stringify(listV1));
+
+        const existingLegacy = localStorage.getItem('healty_local_reminders');
+        const listLegacy = existingLegacy ? (JSON.parse(existingLegacy) as unknown[]) : [];
+        listLegacy.push({
+          id: `rem-${Date.now()}`,
+          ...data,
+          createdAt: new Date().toISOString(),
+        });
+        localStorage.setItem('healty_local_reminders', JSON.stringify(listLegacy));
+      } catch {
+        // Storage unavailable
+      }
+    }
+  };
+
   // Selected file and actions based on current tab
   const activeSelectedFile =
     currentTab === 0 ? labFile : currentTab === 1 ? skinFile : woundFile;
@@ -319,7 +371,7 @@ export function ScannerHubScreen({
             isScanning={isScanningWound}
             onRetry={handleAnalyzeWound}
             onNavigateToRadar={handleRadarNavigation}
-            onScheduleReminder={onScheduleReminder}
+            onScheduleReminder={handleScheduleReminder}
           />
         )}
       </div>

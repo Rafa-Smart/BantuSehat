@@ -50,6 +50,31 @@ export function RadarScreen({
   // Tab State: 0 = Faskes, 1 = Obat BPOM
   const [activeTab, setActiveTab] = useState<number>(initialTab);
 
+  // Toast Feedback State
+  const [reminderToast, setReminderToast] = useState<string | null>(null);
+
+  const showReminderToast = (msg: string) => {
+    setReminderToast(msg);
+    setTimeout(() => {
+      setReminderToast(null);
+    }, 3500);
+  };
+
+  // Sync tab with URL search parameter (?tab=obat | ?tab=faskes)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab');
+      if (tabParam === 'obat' || tabParam === 'medicine' || tabParam === 'bpom') {
+        setActiveTab(1);
+      } else if (tabParam === 'faskes' || tabParam === 'fasilitas') {
+        setActiveTab(0);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
   // Location State
   const [coords, setCoords] = useState(initialCoords ?? DEFAULT_COORDS);
   const [isGpsActive, setIsGpsActive] = useState(false);
@@ -315,16 +340,47 @@ export function RadarScreen({
 
   // Handle medicine reminder scheduling
   const handleScheduleMedicineReminder = (med: BpomMedicine) => {
+    const today = new Date().toISOString().split('T')[0] ?? '';
+    const reminderData: ReminderData = {
+      title: `Minum ${med.genericName}`,
+      type: 'medication',
+      times: ['08:00', '13:00', '19:00'],
+      startDate: today,
+      instructions: med.standardDosage || 'Sesuai anjuran resep/label kemasan',
+    };
+
     if (onScheduleReminder) {
-      const today = new Date().toISOString().split('T')[0] ?? '';
-      onScheduleReminder({
-        title: `Minum ${med.genericName}`,
-        type: 'medication',
-        times: ['08:00', '13:00', '19:00'],
-        startDate: today,
-        instructions: med.standardDosage || 'Sesuai anjuran resep/label kemasan',
-      });
+      onScheduleReminder(reminderData);
+    } else {
+      try {
+        const existingV1 = localStorage.getItem('healty_reminders_v1');
+        const listV1 = existingV1 ? (JSON.parse(existingV1) as unknown[]) : [];
+        listV1.push({
+          id: `rem-${Date.now()}`,
+          title: reminderData.title,
+          type: reminderData.type,
+          times: reminderData.times && reminderData.times.length > 0 ? reminderData.times : ['08:00'],
+          startDate: reminderData.startDate || today,
+          endDate: reminderData.endDate,
+          instructions: reminderData.instructions,
+          enabled: true,
+          createdAtIso: new Date().toISOString(),
+        });
+        localStorage.setItem('healty_reminders_v1', JSON.stringify(listV1));
+
+        const existingLegacy = localStorage.getItem('healty_local_reminders');
+        const listLegacy = existingLegacy ? (JSON.parse(existingLegacy) as unknown[]) : [];
+        listLegacy.push({
+          id: `rem-${Date.now()}`,
+          ...reminderData,
+          createdAt: new Date().toISOString(),
+        });
+        localStorage.setItem('healty_local_reminders', JSON.stringify(listLegacy));
+      } catch {
+        // Storage unavailable
+      }
     }
+    showReminderToast(`Pengingat "${reminderData.title}" berhasil ditambahkan ke jadwal.`);
   };
 
   // Cleanup timers on unmount
@@ -342,6 +398,17 @@ export function RadarScreen({
 
   return (
     <div className={`w-full max-w-4xl mx-auto px-4 py-6 sm:py-8 ${className}`}>
+      {/* Toast Feedback */}
+      {reminderToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[#1E293B] text-white text-xs sm:text-sm font-semibold shadow-xl animate-in fade-in slide-in-from-top duration-200"
+        >
+          {reminderToast}
+        </div>
+      )}
+
       {/* Header */}
       <RadarHeader />
 
