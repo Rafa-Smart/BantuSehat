@@ -92,4 +92,7 @@ data/extracted_chunks/
 # Staging dataset publik
 data/staging/
 
+# Web APK downloads
+web/public/apk/*.apk
+
 
