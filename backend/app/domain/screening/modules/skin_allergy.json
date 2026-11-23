@@ -1,0 +1,149 @@
+{
+  "id": "skin_allergy",
+  "title": "Skrining Gatal & Alergi Kulit (Biduran / Urtikaria)",
+  "category": "Penyakit Dermatologi & Alergi Ringan",
+  "icon": "spa",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "sources": [
+    "KMK No. HK.01.07/MENKES/1186/2022 - Panduan Praktik Klinis Dokter di Faskes Primer (Urtikaria & Dermatitis Kontak)",
+    "Panduan Praktis Perhimpunan Dokter Spesialis Kulit dan Kelamin Indonesia (PERDOSKI)",
+    "World Allergy Organization (WAO) Anaphylaxis Guidelines"
+  ],
+  "disclaimer": "Skrining ini ditujukan untuk mengenali gatal kulit biasa atau biduran akibat kontak alergen, terintegrasi dengan DermaScan, serta menyingkirkan tanda darurat syok anafilaksis.",
+  "questions": [
+    {
+      "id": "rash_appearance",
+      "text_doctor_style": "Bagaimana penampakan dan wujud ruam atau bentol gatal di kulit Anda saat ini?",
+      "text_plain": "Bagaimana bentuk gatal atau bentol di kulit Anda?",
+      "why_asked": "Bercak bentol eritematosa batas tegas yang dapat berpindah tempat dalam hitungan jam khas urtikaria (biduran).",
+      "type": "single",
+      "options": [
+        {"value": "wheals_hives_moving", "label": "Bentol-bentol merah tebal seperti digigit nyamuk/ulat yang berpindah-pindah (Biduran)", "points": 2},
+        {"value": "red_papules_eczema", "label": "Bercak merah bersisik/kering atau bruntusan halus di area tertentu", "points": 2},
+        {"value": "blisters_pus_sores", "label": "Luka lepuh berisi nanah atau cairan keruh yang berkerak", "points": 4}
+      ]
+    },
+    {
+      "id": "trigger_exposure",
+      "text_doctor_style": "Apakah keluhan gatal ini muncul setelah terpapar zat pemicu (alergen) dalam beberapa jam terakhir?",
+      "text_plain": "Apakah gatal muncul sehabis kontak dengan sesuatu atau makan makanan tertentu?",
+      "why_asked": "Riwayat paparan alergen makanan (seafood, telur) atau alergen fisik (hawa dingin, detergen, bulu hewan) menegaskan etiologi hipersensitivitas tipe I.",
+      "type": "single",
+      "options": [
+        {"value": "clear_trigger", "label": "Ya, setelah makan seafood/telur, kontak dingin, sabun baru, atau debu", "points": 1},
+        {"value": "unknown_trigger", "label": "Tidak ada pemicu kontak yang disadari, muncul spontan", "points": 1}
+      ]
+    },
+    {
+      "id": "itch_intensity",
+      "text_doctor_style": "Seberapa hebat intensitas rasa gatal yang Anda rasakan?",
+      "text_plain": "Seberapa mengganggu rasa gatal ini?",
+      "why_asked": "Gatal hebat yang mengganggu tidur membutuhkan antihistamin oral yang tepat untuk mencegah ekskoriasi/infeksi kulit sekunder.",
+      "type": "single",
+      "options": [
+        {"value": "mild_tolerable", "label": "Ringan, masih bisa ditahan dan tidak mengganggu tidur", "points": 1},
+        {"value": "moderate_disturbing", "label": "Cukup gatal dan membuat ingin terus menggaruk", "points": 2},
+        {"value": "severe_unbearable", "label": "Sangat gatal hebat hingga tidak bisa tidur atau beraktivitas", "points": 3}
+      ]
+    },
+    {
+      "id": "anaphylaxis_alarm",
+      "text_doctor_style": "Apakah gatal ini disertai pembengkakan pada bibir/lidah/kelopak mata, rasa tercekik di tenggorokan, suara serak, atau sesak napas?",
+      "text_plain": "Apakah bibir/kelopak mata membengkak atau ada sesak napas dan suara serak?",
+      "why_asked": "Angioedema mukosa dan obstruksi saluran napas merupakan tanda reaksi anafilaksis yang mengancam nyawa dalam hitungan menit.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada sama sekali, wajah normal dan napas lega", "points": 0},
+        {"value": "yes", "label": "Ya, bibir bengkak tebal / suara serak / napas terasa sesak tercekik", "points": 10, "red_flag": true}
+      ]
+    },
+    {
+      "id": "has_skin_photo_ready",
+      "text_doctor_style": "Apakah Anda ingin mengambil foto kulit Anda menggunakan kamera DermaScan untuk memeriksa pola lesinya?",
+      "text_plain": "Ingin memotret area kulit gatal dengan kamera?",
+      "why_asked": "Fitur DermaScan AI membantu mendeteksi visual pola inflamasi atau batas tepi ruam kulit.",
+      "type": "single",
+      "handoff": "derma",
+      "options": [
+        {"value": "no", "label": "Tidak, cukup skrining tanya jawab saja", "points": 0},
+        {"value": "yes", "label": "Ya, buka kamera DermaScan setelah ini", "points": 0}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_allergy_anaphylaxis_emergency",
+      "when": {
+        "question_id": "anaphylaxis_alarm",
+        "equals": "yes"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdeteksi tanda anafilaksis sistemik (angioedema saluran napas / sesak napas). Wajib segera ke IGD untuk suntikan Epinefrin!",
+      "handoff": "sos"
+    },
+    {
+      "id": "rule_allergy_pus_secondary_infection",
+      "when": {
+        "question_id": "rash_appearance",
+        "equals": "blisters_pus_sores"
+      },
+      "risk_level": "high",
+      "explanation": "Adanya luka lepuh bernanah menunjukkan infeksi bakteri sekunder (pioderma/impetigo) yang membutuhkan salep antibiotik resep dokter."
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "emergency": [10, 99],
+      "high": [6, 9],
+      "medium": [3, 5],
+      "low": [0, 2]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "title": "Alergi Kulit Ringan / Urtikaria Akut Fungsional",
+      "message": "Keluhan gatal Anda mengarah pada reaksi alergi ringan (biduran/dermatitis kontak) tanpa keterlibatan saluran pernapasan. Pengobatan suportif luar biasanya efektif meredakan bentol.",
+      "next_steps": [
+        "Kompres dingin area yang gatal menggunakan handuk basah dingin untuk menyempitkan pembuluh darah tepi dan mengurangi rasa terbakar.",
+        "Oleskan losion calamine atau bedak kocok antigatal pada kulit yang tidak luka terbuka.",
+        "Hindari menggaruk dengan kuku untuk mencegah luka lecet dan infeksi bakteri sekunder.",
+        "Jauhi zat atau makanan pemicu yang dicurigai (misal udang, kepiting, detergen pakaian).",
+        "Jika sangat mengganggu, obat antihistamin bebas (seperti cetirizine/loratadine) dapat digunakan sesuai aturan pakai kemasan."
+      ],
+      "handoff": ["derma", "reminder"]
+    },
+    "medium": {
+      "title": "Biduran Luas / Alergi Kulit Derajat Sedang",
+      "message": "Bentol atau ruam menyebar di beberapa bagian tubuh dengan rasa gatal yang cukup kuat. Memerlukan penanganan antihistamin teratur dan pelacakan alergen.",
+      "next_steps": [
+        "Gunakan pakaian longgar berbahan katun lembut yang menyerap keringat.",
+        "Pasang Pengingat Obat di HEALTY untuk konsistensi konsumsi antihistamin malam hari.",
+        "Gunakan fitur DermaScan untuk mendokumentasikan ruam kulit Anda.",
+        "Bila biduran tidak mereda dalam 48 jam atau meluas, konsultasikan ke dokter Puskesmas/Klinik."
+      ],
+      "handoff": ["derma", "reminder", "doctor_handshake"]
+    },
+    "high": {
+      "title": "Infeksi Kulit Sekunder / Dermatitis Memerlukan Resep Dokter",
+      "message": "Ditemukan tanda infeksi bakteri sekunder (lepuh bernanah atau eksim basah) yang tidak cukup ditangani dengan losion antigatal biasa.",
+      "next_steps": [
+        "Jaga kebersihan kulit dengan sabun antiseptik lembut tanpa menggosok luka.",
+        "Periksakan ke dokter untuk mendapatkan salep antibiotik atau antiinflamasi yang tepat.",
+        "Gunakan fitur Handshake Dokter untuk menyerahkan riwayat keluhan ke dokter."
+      ],
+      "handoff": ["derma", "doctor_handshake"]
+    },
+    "emergency": {
+      "title": "Tanda Bahaya: Reaksi Anafilaksis Darurat",
+      "message": "Terdeteksi pembengkakan bibir/tenggorokan atau sesak napas. Reaksi alergi telah melibatkan jalan napas dan berpotensi menutup pernapasan.",
+      "next_steps": [
+        "Segera bawa pasien ke IGD rumah sakit terdekat (Penanganan Darurat Anafilaksis).",
+        "Posisikan pasien berbaring dengan kaki sedikit terangkat jika tidak sesak, atau setengah duduk jika sesak.",
+        "Gunakan tombol Darurat SOS jika membutuhkan ambulans 119."
+      ],
+      "handoff": ["sos"]
+    }
+  }
+}

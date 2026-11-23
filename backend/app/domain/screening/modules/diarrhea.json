@@ -1,0 +1,142 @@
+{
+  "id": "diarrhea",
+  "title": "Skrining Diare Akut Ringan (Gastroenteritis)",
+  "category": "Penyakit Gastrointestinal Akut Ringan",
+  "icon": "water",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "sources": [
+    "KMK No. HK.01.07/MENKES/1186/2022 - Panduan Praktik Klinis Dokter di Faskes Primer (Diare Akut)",
+    "Buku Saku Petugas Kesehatan: Lintas Diare Kemenkes RI",
+    "WHO Guidelines for the Treatment of Diarrhoea"
+  ],
+  "disclaimer": "Skrining ini ditujukan untuk evaluasi diare akut tanpa komplikasi, mendeteksi derajat dehidrasi, dan memisahkan diare berdarah (disentri) yang memerlukan antibiotik khusus.",
+  "questions": [
+    {
+      "id": "stool_frequency",
+      "text_doctor_style": "Berapa kali Anda buang air besar cair dalam 24 jam terakhir?",
+      "text_plain": "Berapa kali Anda buang air besar cair hari ini?",
+      "why_asked": "Frekuensi BAB cair lebih dari 3 kali sehari adalah kriteria klinis diare akut. Frekuensi >10 kali meningkatkan risiko dehidrasi berat.",
+      "type": "single",
+      "options": [
+        {"value": "3_to_5_times", "label": "3 – 5 kali (Diare ringan)", "points": 1},
+        {"value": "6_to_10_times", "label": "6 – 10 kali (Diare sedang)", "points": 3},
+        {"value": "more_than_10_times", "label": "Lebih dari 10 kali buang air besar cair terus-menerus", "points": 6}
+      ]
+    },
+    {
+      "id": "stool_nature",
+      "text_doctor_style": "Bagaimana penampakan tinja atau feses yang keluar?",
+      "text_plain": "Bagaimana bentuk dan warna tinja Anda?",
+      "why_asked": "Lendir dan darah (disentri) menandakan invasi bakteri Shigella/Amoeba ke mukosa usus, bukan diare sekretorik biasa.",
+      "type": "single",
+      "options": [
+        {"value": "watery_no_blood", "label": "Cair / lembek tanpa lendir dan tanpa darah", "points": 1},
+        {"value": "mucus_only", "label": "Bercampur sedikit lendir bening", "points": 2},
+        {"value": "bloody_dysentery", "label": "Bercampur lendir kental dan darah merah segar (Disentri)", "points": 8, "red_flag": true}
+      ]
+    },
+    {
+      "id": "dehydration_signs",
+      "text_doctor_style": "Apakah Anda merasakan haus yang luar biasa, mata cekung, atau kencing berwarna sangat pekat dan jarang?",
+      "text_plain": "Apakah Anda merasa sangat haus, lemas, atau air kencing jarang keluar?",
+      "why_asked": "Rasa haus berlebihan dan mata cekung adalah tanda dehidrasi ringan-sedang WHO. Jarang buang air kecil menandakan hipovolemia awal.",
+      "type": "single",
+      "options": [
+        {"value": "no_normal_thirst", "label": "Tidak, masih bisa minum biasa dan buang air kecil lancar", "points": 0},
+        {"value": "moderate_thirst", "label": "Merasa sangat haus, bibir agak kering, masih bisa minum", "points": 3},
+        {"value": "severe_lethargy_no_urine", "label": "Lemas lunglai tidak bertenaga, mata cekung, tidak BAK >6 jam", "points": 8, "red_flag": true}
+      ]
+    },
+    {
+      "id": "vomiting_intolerance",
+      "text_doctor_style": "Apakah diare ini disertai mual atau muntah-muntah berulang yang membuat cairan oralit tidak bisa masuk?",
+      "text_plain": "Apakah ada muntah yang membuat tidak bisa minum?",
+      "why_asked": "Muntah persisten (intoleransi oral) menggagalkan rehidrasi oral dan merupakan indikasi rawat untuk rehidrasi intravena.",
+      "type": "single",
+      "options": [
+        {"value": "no_vomit", "label": "Tidak ada muntah / hanya sedikit mual", "points": 0},
+        {"value": "can_still_drink", "label": "Muntah 1–2 kali tapi masih bisa minum cairan", "points": 2},
+        {"value": "cannot_drink_anything", "label": "Muntah terus-menerus setiap kali minum air/oralit", "points": 7, "red_flag": true}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_diarrhea_severe_dehydration_emergency",
+      "when": {
+        "any": [
+          {"question_id": "dehydration_signs", "equals": "severe_lethargy_no_urine"},
+          {"question_id": "vomiting_intolerance", "equals": "cannot_drink_anything"}
+        ]
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdeteksi tanda dehidrasi berat atau intoleransi rehidrasi oral. Pasien berisiko syok hipovolemik dan memerlukan infus cairan segera di IGD/Puskesmas.",
+      "handoff": "sos"
+    },
+    {
+      "id": "rule_diarrhea_dysentery_high",
+      "when": {
+        "question_id": "stool_nature",
+        "equals": "bloody_dysentery"
+      },
+      "risk_level": "high",
+      "red_flag": true,
+      "explanation": "BAB bercampur darah dan lendir mengarah ke sindrom disentri (bakteri/amoeba). Memerlukan resep antibiotik/antiamuba dari dokter.",
+      "handoff": "doctor_handshake"
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "emergency": [8, 99],
+      "high": [6, 7],
+      "medium": [3, 5],
+      "low": [0, 2]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "title": "Diare Akut Tanpa Dehidrasi (Diare Ringan)",
+      "message": "Diare Anda tergolong ringan tanpa tanda dehidrasi yang mengkhawatirkan. Kunci utama penyembuhan adalah mengganti cairan yang keluar secara tepat.",
+      "next_steps": [
+        "Minum 1 gelas larutan Oralit (200 ml) setiap kali selesai buang air besar cair untuk mencegah dehidrasi.",
+        "Konsumsi tablet Zinc 20 mg sehari sekali selama 10 hari berturut-turut untuk mempercepat pemulihan epitel usus.",
+        "Makan makanan berkuah, bubur lembut, pisang, dan hindari susu, santan, makanan pedas, atau gorengan.",
+        "Pasang Pengingat Minum Oralit di aplikasi HEALTY agar hidrasi terjaga teratur."
+      ],
+      "handoff": ["reminder"]
+    },
+    "medium": {
+      "title": "Diare Akut dengan Dehidrasi Ringan-Sedang",
+      "message": "Frekuensi BAB cair cukup sering dan tubuh mulai mengalami kekurangan cairan. Diperlukan rehidrasi oralit agresif dan pengawasan ketat.",
+      "next_steps": [
+        "Segera minum 2–3 gelas larutan oralit dalam 3 jam pertama dan lanjutkan setiap kali BAB cair.",
+        "Istirahat total dan pantau warna serta frekuensi buang air kecil.",
+        "Bila dalam 24 jam diare belum berkurang atau bertambah lemas, periksakan ke dokter Puskesmas/Klinik.",
+        "Gunakan fitur Handshake Dokter untuk menyiapkan data riwayat diare saat konsultasi."
+      ],
+      "handoff": ["reminder", "doctor_handshake"]
+    },
+    "high": {
+      "title": "Kecurigaan Disentri / Diare Komplikasi",
+      "message": "Adanya darah atau lendir pada tinja mengindikasikan infeksi peradangan dinding usus yang memerlukan pengobatan medis spesifik.",
+      "next_steps": [
+        "Jangan minum obat antidiare penyetop mules (seperti loperamide) karena dapat menahan racun bakteri di dalam usus.",
+        "Kunjungi dokter fasilitas kesehatan primer untuk mendapatkan resep antibiotik yang tepat.",
+        "Tunjukkan riwayat skrining HEALTY kepada dokter pemeriksa."
+      ],
+      "handoff": ["doctor_handshake"]
+    },
+    "emergency": {
+      "title": "Tanda Bahaya: Dehidrasi Berat Mengancam",
+      "message": "Terdeteksi lemas lunglai ekstrem atau muntah terus-menerus yang tidak memungkinkan cairan masuk lewat mulut.",
+      "next_steps": [
+        "Segera bawa pasien ke IGD rumah sakit atau Puskesmas rawat inap terdekat untuk pemasangan infus cairan intravena (Ringer Laktat).",
+        "Basahi bibir pasien dengan sendok air selama dalam perjalanan menuju faskes.",
+        "Gunakan tombol Darurat SOS jika membutuhkan bantuan cepat."
+      ],
+      "handoff": ["sos"]
+    }
+  }
+}
