@@ -1,12 +1,14 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { GlassBackdrop } from '../components/glass-backdrop';
 import {
   DEFAULT_NAV_DESTINATIONS,
   FloatingNavDock,
 } from '../components/floating-nav-dock';
 import { AdaptiveSideNav } from './adaptive-side-nav';
+import { PatientConsentRepositoryImpl } from '@/data/patient-consent/patient-consent-repository-impl';
 
 export interface AppShellProps {
   children: ReactNode;
@@ -43,6 +45,27 @@ export function AppShell({
   className = '',
 }: AppShellProps) {
   const currentIndex = PATH_TO_INDEX[currentPath] ?? 0;
+  const [needsConsent, setNeedsConsent] = useState(false);
+
+  useEffect(() => {
+    if (!showNav || typeof window === 'undefined') return;
+    if (currentPath.startsWith('/consent') || currentPath.startsWith('/sos')) return;
+
+    let isMounted = true;
+    const repo = new PatientConsentRepositoryImpl();
+    repo
+      .getStatus()
+      .then((status) => {
+        if (isMounted && !status.accepted) {
+          setNeedsConsent(true);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+    };
+  }, [currentPath, showNav]);
 
   const handleMobileIndexChanged = (index: number) => {
     const dest = DEFAULT_NAV_DESTINATIONS[index];
@@ -114,6 +137,35 @@ export function AppShell({
                 {title}
               </h1>
             </div>
+          ) : null}
+
+          {needsConsent ? (
+            <aside
+              role="alert"
+              aria-label="Peringatan persetujuan privasi pasien"
+              className="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/90 backdrop-blur-sm shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-amber-900"
+            >
+              <div className="flex items-center gap-3">
+                <div
+                  aria-hidden="true"
+                  className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center shrink-0 text-amber-800 font-bold text-sm"
+                >
+                  !
+                </div>
+                <div className="text-xs sm:text-sm">
+                  <p className="font-bold">Persetujuan Privasi Pasien Belum Lengkap</p>
+                  <p className="text-amber-800/80 text-[11px] sm:text-xs">
+                    Sesuai UU PDP No. 27/2022, persetujuan privasi aktif diperlukan sebelum fitur klinis &amp; AI (Chat, Pindai, Skrining, dsb.) dapat digunakan.
+                  </p>
+                </div>
+              </div>
+              <Link
+                href={`/consent?redirect=${encodeURIComponent(currentPath)}`}
+                className="shrink-0 px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition-colors"
+              >
+                Setujui Sekarang
+              </Link>
+            </aside>
           ) : null}
 
           {children}

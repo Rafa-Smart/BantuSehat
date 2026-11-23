@@ -49,8 +49,9 @@ export function ConsentScreen({
         const repo = new PatientConsentRepositoryImpl();
         await repo.accept(consent.noticeVersion);
         if (typeof window !== 'undefined') {
-          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-          window.location.href = '/app';
+          const params = new URLSearchParams(window.location.search);
+          const target = params.get('redirect') || '/app';
+          window.location.href = target;
         }
       }
     } catch {

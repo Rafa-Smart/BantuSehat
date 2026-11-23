@@ -2,6 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { LoginForm } from '@/presentation/auth/login-form';
 import { render } from '../helpers/render';
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    back: vi.fn(),
+  }),
+}));
+
 describe('LoginForm Component', () => {
   it('renders login mode with email, password fields and emergency SOS shortcut', () => {
     const res = render(<LoginForm initialMode="login" />);

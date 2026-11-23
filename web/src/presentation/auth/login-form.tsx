@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { signInWithEmail, signUpWithEmail } from '@/data/auth/auth-client';
+import { PatientConsentRepositoryImpl } from '@/data/patient-consent/patient-consent-repository-impl';
 import { SpinnerIcon } from '../components/icons';
 
 export interface LoginFormProps {
@@ -20,6 +22,7 @@ export function LoginForm({
   onSuccess,
   className = '',
 }: LoginFormProps) {
+  const router = useRouter();
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -55,16 +58,36 @@ export function LoginForm({
         await signInWithEmail(trimmedEmail, password);
         if (onSuccess) {
           onSuccess();
-        } else if (typeof window !== 'undefined') {
-          window.location.href = redirectTo;
+        } else {
+          try {
+            const consentRepo = new PatientConsentRepositoryImpl();
+            const consentStatus = await consentRepo.getStatus();
+            if (!consentStatus.accepted) {
+              router.push(`/consent?redirect=${encodeURIComponent(redirectTo)}`);
+              return;
+            }
+          } catch {
+            // fallback to default redirect
+          }
+          router.push(redirectTo);
         }
       } else {
         const result = await signUpWithEmail(trimmedEmail, password);
         if (result.signedIn) {
           if (onSuccess) {
             onSuccess();
-          } else if (typeof window !== 'undefined') {
-            window.location.href = redirectTo;
+          } else {
+            try {
+              const consentRepo = new PatientConsentRepositoryImpl();
+              const consentStatus = await consentRepo.getStatus();
+              if (!consentStatus.accepted) {
+                router.push(`/consent?redirect=${encodeURIComponent(redirectTo)}`);
+                return;
+              }
+            } catch {
+              // fallback to default redirect
+            }
+            router.push(redirectTo);
           }
         } else {
           setNotice(

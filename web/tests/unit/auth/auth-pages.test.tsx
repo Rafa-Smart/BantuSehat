@@ -1,7 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import DaftarPage from '@/app/daftar/page';
 import MasukPage from '@/app/masuk/page';
 import { render } from '../helpers/render';
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    back: vi.fn(),
+  }),
+}));
 
 describe('Auth Pages (/masuk & /daftar)', () => {
   it('renders /masuk page with double bezel card and login form', () => {
