@@ -302,6 +302,23 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
         createdAt: new Date().toISOString(),
       });
       localStorage.setItem('healty_local_reminders', JSON.stringify(list));
+
+      // Sinkronisasi dengan penyimpanan healty_reminders_v1 untuk Beranda & /app/pengingat
+      const existingV1 = localStorage.getItem('healty_reminders_v1');
+      const listV1 = existingV1 ? (JSON.parse(existingV1) as unknown[]) : [];
+      listV1.push({
+        id: `rem-${Date.now()}`,
+        title: data.title,
+        type: data.type,
+        times: data.times && data.times.length > 0 ? data.times : ['08:00'],
+        startDate: data.startDate || new Date().toISOString().slice(0, 10),
+        endDate: data.endDate,
+        instructions: data.instructions,
+        enabled: true,
+        createdAtIso: new Date().toISOString(),
+      });
+      localStorage.setItem('healty_reminders_v1', JSON.stringify(listV1));
+
       showToast(`Pengingat ${data.title} berhasil dijadwalkan.`);
     } catch {
       showToast('Pengingat gagal disimpan di penyimpanan browser.');

@@ -1,0 +1,563 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import {
+  INITIAL_DEMO_REMINDERS,
+  STORAGE_KEY_ADHERENCE_LOGS,
+  STORAGE_KEY_REMINDERS,
+  computeAdherenceStats,
+  type PatientAdherenceLog,
+  type PatientReminder,
+  type ReminderCategory,
+} from '@/domain/entities/reminder';
+
+export function ReminderScreen() {
+  const [activeTab, setActiveTab] = useState<'reminders' | 'analytics'>('reminders');
+  const [selectedCategory, setSelectedCategory] = useState<'all' | ReminderCategory>('all');
+  const [reminders, setReminders] = useState<PatientReminder[]>(INITIAL_DEMO_REMINDERS);
+  const [adherenceLogs, setAdherenceLogs] = useState<PatientAdherenceLog[]>([]);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // New Reminder Form State
+  const [newTitle, setNewTitle] = useState('');
+  const [newCategory, setNewCategory] = useState<ReminderCategory>('medication');
+  const [newTime, setNewTime] = useState('08:00');
+  const [newTimes, setNewTimes] = useState<string[]>(['08:00']);
+  const [newInstructions, setNewInstructions] = useState('');
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  // Load from localStorage on mount
+  useEffect(() => {
+    try {
+      const savedReminders = localStorage.getItem(STORAGE_KEY_REMINDERS);
+      if (savedReminders) {
+        const parsed = JSON.parse(savedReminders) as PatientReminder[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setReminders(parsed);
+        }
+      }
+
+      const savedLogs = localStorage.getItem(STORAGE_KEY_ADHERENCE_LOGS);
+      if (savedLogs) {
+        const parsedLogs = JSON.parse(savedLogs) as PatientAdherenceLog[];
+        if (Array.isArray(parsedLogs)) {
+          setAdherenceLogs(parsedLogs);
+        }
+      }
+    } catch {
+      // Use defaults
+    }
+  }, []);
+
+  const saveRemindersToStorage = (updated: PatientReminder[]) => {
+    setReminders(updated);
+    try {
+      localStorage.setItem(STORAGE_KEY_REMINDERS, JSON.stringify(updated));
+    } catch {
+      // Ignore
+    }
+  };
+
+  const saveLogsToStorage = (updated: PatientAdherenceLog[]) => {
+    setAdherenceLogs(updated);
+    try {
+      localStorage.setItem(STORAGE_KEY_ADHERENCE_LOGS, JSON.stringify(updated));
+    } catch {
+      // Ignore
+    }
+  };
+
+  const handleToggleReminder = (id: string) => {
+    const updated = reminders.map((r) =>
+      r.id === id ? { ...r, enabled: !r.enabled } : r,
+    );
+    saveRemindersToStorage(updated);
+  };
+
+  const handleDeleteReminder = (id: string) => {
+    const updated = reminders.filter((r) => r.id !== id);
+    saveRemindersToStorage(updated);
+    showToast('Pengingat telah dihapus.');
+  };
+
+  const handleMarkTaken = (reminder: PatientReminder) => {
+    const now = new Date();
+    const actionDateIso = now.toISOString().slice(0, 10);
+    const actionTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+    const newLog: PatientAdherenceLog = {
+      id: `log-${Date.now()}`,
+      reminderId: reminder.id,
+      reminderTitle: reminder.title,
+      actionDateIso,
+      actionTime,
+      status: 'taken',
+    };
+
+    const updated = [newLog, ...adherenceLogs];
+    saveLogsToStorage(updated);
+    showToast(`Berhasil dicatat: "${reminder.title}" selesai dijalankan!`);
+  };
+
+  const handleAddTimePill = () => {
+    if (newTime && !newTimes.includes(newTime)) {
+      setNewTimes([...newTimes, newTime].sort());
+    }
+  };
+
+  const handleRemoveTimePill = (timeToRemove: string) => {
+    setNewTimes(newTimes.filter((t) => t !== timeToRemove));
+  };
+
+  const handleCreateReminder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim()) return;
+
+    const newReminder: PatientReminder = {
+      id: `rem-${Date.now()}`,
+      title: newTitle.trim(),
+      type: newCategory,
+      times: newTimes.length > 0 ? newTimes : ['08:00'],
+      startDate: new Date().toISOString().slice(0, 10),
+      instructions: newInstructions.trim() || undefined,
+      enabled: true,
+      createdAtIso: new Date().toISOString(),
+    };
+
+    const updated = [newReminder, ...reminders];
+    saveRemindersToStorage(updated);
+    setIsAddModalOpen(false);
+    setNewTitle('');
+    setNewInstructions('');
+    setNewTimes(['08:00']);
+    showToast('Pengingat baru berhasil dijadwalkan!');
+  };
+
+  const filteredReminders = reminders.filter((r) => {
+    if (selectedCategory === 'all') return true;
+    return r.type === selectedCategory;
+  });
+
+  const stats = computeAdherenceStats(adherenceLogs);
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 pb-20 space-y-6 text-left">
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-5 right-5 z-50 bg-navy900 text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-xl border border-sky-400 flex items-center gap-2 animate-fade-in"
+        >
+          <span>✓</span>
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="font-mono text-xs font-bold text-sky600 select-none">⏰</span>
+            <span className="text-[11px] font-bold tracking-wider text-textMuted uppercase">
+              JADWAL TERAPI &amp; ALARM
+            </span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-navy900 tracking-tight">
+            Pengingat &amp; Alarm Medis
+          </h1>
+          <p className="text-xs sm:text-sm text-textMuted mt-1">
+            Disiplin jadwal konsumsi obat, perawatan luka steril, dan pemantauan kepatuhan terapi.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsAddModalOpen(true)}
+          className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-sky600 hover:bg-sky700 rounded-xl active:scale-95 transition shadow-xs cursor-pointer"
+        >
+          <span className="text-sm leading-none font-bold">+</span>
+          <span>Tambah Pengingat</span>
+        </button>
+      </div>
+
+      {/* Mode Switcher Tabs */}
+      <div className="flex items-center gap-1 p-1 bg-surfacePure border border-sky200 rounded-2xl w-fit text-xs font-bold shadow-xs">
+        <button
+          type="button"
+          onClick={() => setActiveTab('reminders')}
+          className={`px-4 py-2 rounded-xl transition ${
+            activeTab === 'reminders'
+              ? 'bg-sky600 text-white shadow-xs'
+              : 'text-textMuted hover:text-navy900'
+          }`}
+        >
+          Jadwal Pengingat ({reminders.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('analytics')}
+          className={`px-4 py-2 rounded-xl transition ${
+            activeTab === 'analytics'
+              ? 'bg-sky600 text-white shadow-xs'
+              : 'text-textMuted hover:text-navy900'
+          }`}
+        >
+          Statistik Kepatuhan
+        </button>
+      </div>
+
+      {/* Tab Content */}
+      {activeTab === 'reminders' ? (
+        <div className="space-y-4">
+          {/* Category Filters */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory('all')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                selectedCategory === 'all'
+                  ? 'bg-navy900 text-white shadow-xs'
+                  : 'bg-surfacePure text-textMuted border border-slate-200 hover:text-navy900'
+              }`}
+            >
+              Semua ({reminders.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedCategory('medication')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                selectedCategory === 'medication'
+                  ? 'bg-navy900 text-white shadow-xs'
+                  : 'bg-surfacePure text-textMuted border border-slate-200 hover:text-navy900'
+              }`}
+            >
+              Obat ({reminders.filter((r) => r.type === 'medication').length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedCategory('wound_care')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                selectedCategory === 'wound_care'
+                  ? 'bg-navy900 text-white shadow-xs'
+                  : 'bg-surfacePure text-textMuted border border-slate-200 hover:text-navy900'
+              }`}
+            >
+              Rawat Luka ({reminders.filter((r) => r.type === 'wound_care').length})
+            </button>
+          </div>
+
+          {/* Reminder Cards Grid */}
+          {filteredReminders.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {filteredReminders.map((rem) => {
+                const isMed = rem.type === 'medication';
+                return (
+                  <div
+                    key={rem.id}
+                    className={`p-5 rounded-2xl border transition shadow-xs flex flex-col justify-between gap-4 ${
+                      rem.enabled
+                        ? 'bg-surfacePure border-sky200'
+                        : 'bg-slate-50/70 border-slate-200 opacity-60'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-3 mb-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg">{isMed ? '💊' : '🩹'}</span>
+                          <span
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider ${
+                              isMed
+                                ? 'bg-sky-50 text-sky-700 border border-sky-200'
+                                : 'bg-amber-50 text-amber-700 border border-amber-200'
+                            }`}
+                          >
+                            {isMed ? 'Obat Rutin' : 'Rawat Luka'}
+                          </span>
+                        </div>
+
+                        {/* Toggle Active Switch */}
+                        <label className="inline-flex items-center cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={rem.enabled}
+                            onChange={() => handleToggleReminder(rem.id)}
+                            className="sr-only peer"
+                          />
+                          <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-600 relative" />
+                        </label>
+                      </div>
+
+                      <h3 className="text-base font-bold text-navy900 leading-snug">
+                        {rem.title}
+                      </h3>
+
+                      {rem.instructions && (
+                        <p className="text-xs text-textMuted mt-1 leading-relaxed">
+                          {rem.instructions}
+                        </p>
+                      )}
+
+                      {/* Scheduled Times */}
+                      <div className="flex flex-wrap items-center gap-1.5 mt-3">
+                        <span className="text-[11px] font-medium text-textMuted">Waktu:</span>
+                        {rem.times.map((t, tIdx) => (
+                          <span
+                            key={tIdx}
+                            className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-navy900 border border-slate-200"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteReminder(rem.id)}
+                        className="text-xs text-rose-600 hover:text-rose-800 font-semibold p-1"
+                      >
+                        Hapus
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleMarkTaken(rem)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition active:scale-95"
+                      >
+                        <span>✓</span>
+                        <span>Sudah Dilakukan</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="p-12 text-center bg-surfacePure border border-sky-200 rounded-3xl shadow-xs">
+              <span className="text-3xl">📅</span>
+              <h3 className="text-sm font-bold text-navy900 mt-2">
+                Belum ada pengingat pada kategori ini
+              </h3>
+              <p className="text-xs text-textMuted mt-1">
+                Jadwalkan pengingat minum obat atau perawatan luka agar terapi berjalan teratur.
+              </p>
+            </div>
+          )}
+        </div>
+      ) : (
+        /* Tab 1: Adherence Analytics */
+        <div className="space-y-6">
+          {/* Summary Stat Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="p-5 rounded-2xl bg-surfacePure border border-sky-200 shadow-xs">
+              <div className="text-[11px] font-bold text-sky600 uppercase tracking-wider">
+                Kepatuhan Terapi
+              </div>
+              <div className="text-3xl font-extrabold text-navy900 mt-1">
+                {stats.percentage}%
+              </div>
+              <p className="text-xs text-textMuted mt-0.5">Berdasarkan konfirmasi minum obat</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-surfacePure border border-emerald-200 shadow-xs">
+              <div className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">
+                Streak Disiplin
+              </div>
+              <div className="text-3xl font-extrabold text-emerald-700 mt-1">
+                {stats.streak} Hari 🔥
+              </div>
+              <p className="text-xs text-textMuted mt-0.5">Hari berturut-turut tanpa terlewat</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-surfacePure border border-slate-200 shadow-xs">
+              <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                Total Selesai Dilakukan
+              </div>
+              <div className="text-3xl font-extrabold text-navy900 mt-1">
+                {stats.takenCount} kali
+              </div>
+              <p className="text-xs text-textMuted mt-0.5">Tercatat dalam riwayat kesehatan</p>
+            </div>
+          </div>
+
+          {/* Activity Log */}
+          <div className="p-5 bg-surfacePure border border-sky200 rounded-2xl shadow-xs space-y-3">
+            <h2 className="text-sm font-bold text-navy900">
+              Riwayat Kepatuhan Terbaru
+            </h2>
+            {adherenceLogs.length > 0 ? (
+              <div className="divide-y divide-slate-100 text-xs">
+                {adherenceLogs.slice(0, 10).map((log) => (
+                  <div key={log.id} className="py-2.5 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
+                        ✓
+                      </span>
+                      <div>
+                        <div className="font-bold text-navy900">{log.reminderTitle}</div>
+                        <div className="text-[11px] text-textMuted">Telah dikonfirmasi diminum/dirawat</div>
+                      </div>
+                    </div>
+                    <div className="text-right text-[11px] font-mono text-textMuted">
+                      <div>{log.actionDateIso}</div>
+                      <div>{log.actionTime} WIB</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-textMuted py-4 text-center">
+                Belum ada aktivitas konfirmasi kepatuhan yang tercatat.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal Form Tambah Pengingat Baru */}
+      {isAddModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div className="w-full max-w-md bg-surfacePure rounded-3xl p-6 border border-sky-200 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-sky-100">
+              <h3 className="text-base font-bold text-navy900">
+                Tambah Pengingat Baru
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsAddModalOpen(false)}
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-textMuted hover:text-navy900"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateReminder} className="space-y-3 text-xs">
+              <div>
+                <label className="block text-navy900 font-semibold mb-1">
+                  Nama Obat / Tindakan Perawatan:
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Misal: Amoxicillin 500mg atau Ganti Kassa Luka"
+                  value={newTitle}
+                  onChange={(e) => setNewTitle(e.target.value)}
+                  className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-navy900 focus:outline-none focus:border-sky-500 font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-navy900 font-semibold mb-1">
+                  Kategori Pengingat:
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setNewCategory('medication')}
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition ${
+                      newCategory === 'medication'
+                        ? 'bg-sky-50 border-sky-500 text-sky-800'
+                        : 'bg-slate-50 border-slate-200 text-textMuted'
+                    }`}
+                  >
+                    💊 Obat Rutin
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNewCategory('wound_care')}
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition ${
+                      newCategory === 'wound_care'
+                        ? 'bg-amber-50 border-amber-500 text-amber-800'
+                        : 'bg-slate-50 border-slate-200 text-textMuted'
+                    }`}
+                  >
+                    🩹 Rawat Luka
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-navy900 font-semibold mb-1">
+                  Jam Konsumsi Harian:
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="time"
+                    value={newTime}
+                    onChange={(e) => setNewTime(e.target.value)}
+                    className="p-2 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs text-navy900"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddTimePill}
+                    className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-navy900 font-bold rounded-xl transition"
+                  >
+                    + Tambah Jam
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {newTimes.map((t, idx) => (
+                    <span
+                      key={idx}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 font-mono text-xs"
+                    >
+                      <span>{t}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveTimePill(t)}
+                        className="text-sky-600 hover:text-sky-900 font-bold"
+                      >
+                        ✕
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-navy900 font-semibold mb-1">
+                  Instruksi / Dosis:
+                </label>
+                <input
+                  type="text"
+                  placeholder="Misal: 1 tablet setelah makan"
+                  value={newInstructions}
+                  onChange={(e) => setNewInstructions(e.target.value)}
+                  className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-navy900 focus:outline-none focus:border-sky-500 font-medium"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-sky-100">
+                <button
+                  type="button"
+                  onClick={() => setIsAddModalOpen(false)}
+                  className="px-4 py-2 rounded-xl text-textMuted hover:text-navy900 bg-slate-100 font-semibold"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl text-white bg-sky600 hover:bg-sky700 font-bold"
+                >
+                  Simpan Pengingat
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
