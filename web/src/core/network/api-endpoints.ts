@@ -18,4 +18,7 @@ export const ApiEndpoints = {
   deleteMyAccount: '/auth/me',
   patientConsent: '/privacy/consent',
   withdrawPatientConsent: '/privacy/consent/withdraw',
+  handshakeClaim: '/handshake/claim',
+  handshakeComplete: '/handshake/complete',
+  handshakeStatus: '/handshake/status',
 } as const;

@@ -12,6 +12,8 @@ export function middleware(request: NextRequest) {
     pathname === '/privasi' ||
     pathname === '/disclaimer-medis' ||
     pathname === '/sos' ||
+    pathname === '/periksa' ||
+    pathname.startsWith('/periksa/') ||
     pathname === '/internal/uikit' ||
     pathname.startsWith('/api/') ||
     pathname.startsWith('/_next') ||
