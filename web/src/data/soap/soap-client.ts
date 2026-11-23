@@ -1,4 +1,5 @@
 import { ApiEndpoints, BFF_BASE } from '@/core/network/api-endpoints';
+import { CSRF_HEADER } from '@/core/security/csrf';
 
 export interface SoapClient {
   fetchSoapPreview(body: {
@@ -20,6 +21,7 @@ export class DefaultSoapClient implements SoapClient {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        [CSRF_HEADER]: '1',
       },
       body: JSON.stringify(body),
     });
@@ -45,6 +47,7 @@ export class DefaultSoapClient implements SoapClient {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        [CSRF_HEADER]: '1',
       },
       body: JSON.stringify(body),
     });

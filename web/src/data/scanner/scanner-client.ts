@@ -1,4 +1,5 @@
 import { ApiEndpoints, BFF_BASE } from '@/core/network/api-endpoints';
+import { CSRF_HEADER } from '@/core/security/csrf';
 
 export interface ScannerClient {
   uploadLabDocument(file: File, gender: 'male' | 'female', consultationId?: string): Promise<unknown>;
@@ -26,6 +27,9 @@ export class DefaultScannerClient implements ScannerClient {
 
     const response = await fetch(`${BFF_BASE}${ApiEndpoints.labUploadDocument}`, {
       method: 'POST',
+      headers: {
+        [CSRF_HEADER]: '1',
+      },
       body: formData,
     });
 
@@ -65,6 +69,9 @@ export class DefaultScannerClient implements ScannerClient {
 
     const response = await fetch(`${BFF_BASE}${ApiEndpoints.skinAnalyze}`, {
       method: 'POST',
+      headers: {
+        [CSRF_HEADER]: '1',
+      },
       body: formData,
     });
 
@@ -100,6 +107,9 @@ export class DefaultScannerClient implements ScannerClient {
 
     const response = await fetch(`${BFF_BASE}${ApiEndpoints.woundAnalyze}`, {
       method: 'POST',
+      headers: {
+        [CSRF_HEADER]: '1',
+      },
       body: formData,
     });
 

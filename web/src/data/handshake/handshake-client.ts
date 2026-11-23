@@ -1,4 +1,5 @@
 import { ApiEndpoints, BFF_BASE } from '@/core/network/api-endpoints';
+import { CSRF_HEADER } from '@/core/security/csrf';
 
 export interface HandshakeClient {
   claimSession(handshakeId: string, pin: string): Promise<unknown>;
@@ -17,6 +18,7 @@ export class DefaultHandshakeClient implements HandshakeClient {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        [CSRF_HEADER]: '1',
       },
       body: JSON.stringify({
         handshake_id: handshakeId,
@@ -50,6 +52,7 @@ export class DefaultHandshakeClient implements HandshakeClient {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        [CSRF_HEADER]: '1',
       },
       body: JSON.stringify({
         handshake_id: handshakeId,

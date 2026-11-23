@@ -1,4 +1,5 @@
 import { ApiEndpoints, BFF_BASE } from '@/core/network/api-endpoints';
+import { CSRF_HEADER } from '@/core/security/csrf';
 
 export interface ScreeningClient {
   getModules(): Promise<unknown>;
@@ -47,6 +48,7 @@ export class DefaultScreeningClient implements ScreeningClient {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        [CSRF_HEADER]: '1',
       },
       body: JSON.stringify({ answers }),
     });
@@ -74,6 +76,7 @@ export class DefaultScreeningClient implements ScreeningClient {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        [CSRF_HEADER]: '1',
       },
       body: JSON.stringify({ answers }),
     });
@@ -98,6 +101,7 @@ export class DefaultScreeningClient implements ScreeningClient {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        [CSRF_HEADER]: '1',
       },
       body: JSON.stringify({ soap_bundle: soapBundle }),
     });

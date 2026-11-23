@@ -71,6 +71,37 @@ describe('Screening Contract Tests', () => {
     expect(result.question?.options[1]?.score).toBe(2);
   });
 
+  it('calls client.getNextQuestion and parses backend response schema (next_question and is_completed)', async () => {
+    const mockClient: ScreeningClient = {
+      getModules: vi.fn(),
+      getNextQuestion: vi.fn().mockResolvedValue({
+        module_id: 'common_cold',
+        next_question: {
+          id: 'fever_check',
+          text_doctor_style: 'Apakah Anda mengalami demam tinggi?',
+          why_asked: 'Demam tinggi membedakan infeksi bakteri dan virus.',
+          is_critical_red_flag: false,
+          options: [
+            { label: 'Ya, di atas 38.5 C', value: 'yes', score: 3, red_flag: false },
+            { label: 'Tidak ada demam', value: 'no', score: 0 },
+          ],
+        },
+        is_completed: false,
+      }),
+      evaluate: vi.fn(),
+      createHandshakeSession: vi.fn(),
+    };
+
+    const repo = new ScreeningRepositoryImpl(mockClient);
+    const result = await repo.getNextQuestion('common_cold', {});
+
+    expect(mockClient.getNextQuestion).toHaveBeenCalledWith('common_cold', {});
+    expect(result.isComplete).toBe(false);
+    expect(result.question?.id).toBe('fever_check');
+    expect(result.question?.options).toHaveLength(2);
+    expect(result.question?.options[0]?.score).toBe(3);
+  });
+
   it('calls client.evaluate and returns parsed ScreeningEvaluation', async () => {
     const mockClient: ScreeningClient = {
       getModules: vi.fn(),

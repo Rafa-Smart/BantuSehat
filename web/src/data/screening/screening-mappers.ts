@@ -37,9 +37,9 @@ export function mapScreeningModule(raw: unknown): ScreeningModule {
   return {
     id: String(obj.id || ''),
     title: String(obj.title || ''),
-    description: String(obj.description || ''),
+    description: String(obj.description || obj.disclaimer || ''),
     category: String(obj.category || 'Skrining Dini'),
-    iconName: String(obj.icon_name || obj.iconName || 'medical_services'),
+    iconName: String(obj.icon || obj.icon_name || obj.iconName || 'medical_services'),
     targetCondition: String(obj.target_condition || obj.targetCondition || ''),
   };
 }
@@ -47,9 +47,9 @@ export function mapScreeningModule(raw: unknown): ScreeningModule {
 export function mapTriggeredRule(raw: unknown): ScreeningTriggeredRule {
   const obj = (raw && typeof raw === 'object') ? (raw as Record<string, unknown>) : {};
   return {
-    ruleId: String(obj.rule_id || obj.ruleId || ''),
-    description: String(obj.description || ''),
-    scoreImpact: Number(obj.score_impact ?? obj.scoreImpact ?? 0),
+    ruleId: String(obj.rule_id || obj.ruleId || obj.id || ''),
+    description: String(obj.description || obj.explanation || ''),
+    scoreImpact: Number(obj.score_impact ?? obj.scoreImpact ?? obj.points ?? 0),
   };
 }
 
