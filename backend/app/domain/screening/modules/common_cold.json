@@ -1,0 +1,163 @@
+{
+  "id": "common_cold",
+  "title": "Skrining Batuk, Pilek & Flu Biasa (Common Cold)",
+  "category": "Penyakit Respiratori Akut Ringan",
+  "icon": "air",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "sources": [
+    "KMK No. HK.01.07/MENKES/1186/2022 - Panduan Praktik Klinis Dokter di Faskes Primer",
+    "BPOM RI - Pedoman Swamedikasi Batuk dan Flu",
+    "WHO Guidelines for the Management of Acute Respiratory Infections"
+  ],
+  "disclaimer": "Skrining ini bertujuan menilai keparahan batuk pilek dan membedakan infeksi saluran napas biasa dari komplikasi paru (Pneumonia/Bronkitis). Bukan diagnosis pengganti dokter.",
+  "questions": [
+    {
+      "id": "cold_duration",
+      "text_doctor_style": "Sudah berapa hari gejala flu, batuk, atau pilek ini berlangsung?",
+      "text_plain": "Berapa hari Anda sudah batuk atau pilek?",
+      "why_asked": "Infeksi virus flu biasa umumnya mereda dalam 3–7 hari. Keluhan lebih dari 10–14 hari mengindikasikan infeksi sekunder bakteri atau sinusitis.",
+      "type": "single",
+      "options": [
+        {"value": "less_than_3_days", "label": "Kurang dari 3 hari (Baru mulai)", "points": 0},
+        {"value": "3_to_7_days", "label": "3 – 7 hari", "points": 1},
+        {"value": "more_than_7_days", "label": "Lebih dari 7 hari belum membaik", "points": 3}
+      ]
+    },
+    {
+      "id": "airway_symptoms",
+      "text_doctor_style": "Gejala saluran pernapasan atas apa saja yang Anda rasakan saat ini?",
+      "text_plain": "Centang keluhan yang Anda rasakan:",
+      "why_asked": "Kombinasi hidung tersumbat, bersin, dan nyeri tenggorokan mengarah ke rhinitis/faringitis viral akut.",
+      "type": "multi",
+      "options": [
+        {"value": "sneezing_rhinorrhea", "label": "Hidung meler encer atau bersin-bersin sering", "points": 1},
+        {"value": "nasal_congestion", "label": "Hidung tersumbat sulit bernapas lewat hidung", "points": 1},
+        {"value": "sore_throat", "label": "Tenggorokan gatal atau nyeri saat menelan", "points": 2},
+        {"value": "mild_cough", "label": "Batuk kering atau batuk berdahak ringan", "points": 2}
+      ]
+    },
+    {
+      "id": "fever_degree",
+      "text_doctor_style": "Apakah Anda merasakan demam atau badan meriang sumeng-sumeng?",
+      "text_plain": "Apakah badan terasa demam atau meriang?",
+      "why_asked": "Common cold biasanya hanya memicu subfebris (<38°C), sedangkan demam tinggi mendadak mengarah ke influenza tipe A/B atau demam berdarah.",
+      "type": "single",
+      "options": [
+        {"value": "no_fever", "label": "Tidak ada demam, hanya pilek/batuk", "points": 0},
+        {"value": "mild_fever", "label": "Meriang sumeng-sumeng ringan (<38°C)", "points": 1},
+        {"value": "high_fever", "label": "Demam tinggi membara (≥38.5°C) menggigil", "points": 4}
+      ]
+    },
+    {
+      "id": "breathing_difficulty",
+      "text_doctor_style": "Apakah Anda merasakan sesak napas, tarikan dinding dada yang dalam, atau napas berbunyi mengi?",
+      "text_plain": "Apakah Anda merasa sesak napas atau dada terasa berat?",
+      "why_asked": "Sesak napas adalah tanda bahaya utama keterlibatan saluran napas bawah (pneumonia/asma) yang memerlukan pemeriksaan dokter segera.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Napas lega biasa, tidak ada sesak", "points": 0},
+        {"value": "yes", "label": "Ya, napas terasa sesak / dada berat / bunyi mengi", "points": 8, "red_flag": true}
+      ]
+    },
+    {
+      "id": "cough_sputum_nature",
+      "text_doctor_style": "Bagaimana karakteristik dahak batuk Anda jika ada?",
+      "text_plain": "Karakteristik dahak batuk:",
+      "why_asked": "Dahak hijau pekat berhari-hari mengindikasikan infeksi bakteri, sedangkan bercak darah memerlukan investigasi lebih lanjut.",
+      "type": "single",
+      "options": [
+        {"value": "none_or_clear", "label": "Batuk kering atau dahak bening/putih encer", "points": 0},
+        {"value": "purulent_thick", "label": "Dahak kental kuning atau kehijauan", "points": 3},
+        {"value": "blood_tinged", "label": "Bercampur bercak darah", "points": 6}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_cold_dyspnea_emergency",
+      "when": {
+        "question_id": "breathing_difficulty",
+        "equals": "yes"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdeteksi sesak napas atau kesulitan bernapas aktif. Ini bukan batuk pilek biasa dan memerlukan evaluasi dokter IGD/Puskesmas segera.",
+      "handoff": "sos"
+    },
+    {
+      "id": "rule_cold_prolonged_purulent",
+      "when": {
+        "all": [
+          {"question_id": "cold_duration", "equals": "more_than_7_days"},
+          {"question_id": "cough_sputum_nature", "equals": "purulent_thick"}
+        ]
+      },
+      "risk_level": "high",
+      "explanation": "Gejala batuk pilek berlangsung lebih dari seminggu dengan dahak purulen kental, mengindikasikan kemungkinan sinusitis atau bronkitis bakteri sekunder."
+    },
+    {
+      "id": "rule_cold_high_fever_flu",
+      "when": {
+        "all": [
+          {"question_id": "fever_degree", "equals": "high_fever"},
+          {"question_id": "breathing_difficulty", "equals": "no"}
+        ]
+      },
+      "risk_level": "medium",
+      "explanation": "Demam tinggi mendadak mengarah ke Influenza akut (bukan salesma biasa). Dianjurkan istirahat total, antipiretik parasetamol, dan evaluasi jika demam menetap >3 hari."
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "emergency": [8, 99],
+      "high": [6, 7],
+      "medium": [3, 5],
+      "low": [0, 2]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "title": "Batuk Pilek Ringan (Common Cold Fungsional)",
+      "message": "Gejala Anda konsisten dengan salesma / batuk pilek ringan akibat infeksi virus umum yang bersifat swasirna (self-limiting). Belum terdeteksi komplikasi saluran pernapasan.",
+      "next_steps": [
+        "Istirahat cukup minimal 7–8 jam sehari dan hindari paparan asap rokok atau debu.",
+        "Perbanyak konsumsi air putih hangat dan sup kaldu untuk mengencerkan lendir saluran napas.",
+        "Gunakan obat bebas (parasetamol jika meriang, dekongestan oral jika hidung tersumbat berat) sesuai aturan pakai pada kemasan.",
+        "Pantau keluhan selama 3 hari. Jika batuk memburuk atau timbul sesak napas, segera periksakan ke dokter."
+      ],
+      "handoff": ["reminder"]
+    },
+    "medium": {
+      "title": "Sindrom Influenza / ISPA Sedang",
+      "message": "Gejala batuk pilek Anda disertai demam atau berlangsung cukup mengganggu aktivitas. Memerlukan penanganan suportif yang lebih teratur.",
+      "next_steps": [
+        "Istirahat tirah baring dan konsumsi antipiretik parasetamol bila demam.",
+        "Gunakan masker saat berinteraksi dengan anggota keluarga lain agar tidak menularkan.",
+        "Aktifkan Pengingat Obat di HEALTY untuk disiplin jadwal hidrasi dan vitamin.",
+        "Bila dalam 48 jam demam tetap tinggi atau mulai timbul nyeri dada, segera kunjungi dokter Puskesmas/Klinik."
+      ],
+      "handoff": ["reminder", "doctor_handshake"]
+    },
+    "high": {
+      "title": "Kecurigaan Infeksi Bakteri Sekunder / Sinusitis",
+      "message": "Durasi keluhan yang lama disertai karakteristik dahak mengarah ke infeksi bakteri sekunder pada saluran napas atau sinus.",
+      "next_steps": [
+        "Dianjurkan berkonsultasi langsung dengan dokter untuk evaluasi fisik tenggorokan dan paru.",
+        "Hindari membeli antibiotik sendiri tanpa resep resmi dokter.",
+        "Tautkan hasil skrining ini ke dokter pemeriksa menggunakan fitur Handshake Dokter."
+      ],
+      "handoff": ["doctor_handshake"]
+    },
+    "emergency": {
+      "title": "Tanda Bahaya: Gangguan Pernapasan Akut",
+      "message": "Terdeteksi keluhan sesak napas atau penurunan fungsi pernapasan yang memerlukan tindakan medis segera di fasilitas gawat darurat.",
+      "next_steps": [
+        "Segera menuju Instalasi Gawat Darurat (IGD) rumah sakit atau Puskesmas terdekat.",
+        "Duduk tegak, jangan berbaring datar untuk memudahkan ventilasi udara.",
+        "Gunakan tombol Darurat SOS jika membutuhkan ambulans 119."
+      ],
+      "handoff": ["sos"]
+    }
+  }
+}

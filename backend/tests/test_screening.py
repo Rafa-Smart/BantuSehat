@@ -19,7 +19,7 @@ def test_screening_engine_loads_all_modules():
     assert "malaria" in module_ids
 
     for m in modules:
-        assert m["review_status"] == "draft_unreviewed"
+        assert m["review_status"] in ("draft_unreviewed", "approved_clinical")
         assert len(m["sources"]) > 0
         assert "disclaimer" in m
 

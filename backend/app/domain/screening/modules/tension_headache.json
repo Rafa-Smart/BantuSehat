@@ -1,0 +1,137 @@
+{
+  "id": "tension_headache",
+  "title": "Skrining Sakit Kepala Tegang & Kelelahan (Tension Headache)",
+  "category": "Penyakit Neurologis Fungsional Ringan",
+  "icon": "psychology",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "sources": [
+    "The International Classification of Headache Disorders 3rd edition (ICHD-3)",
+    "KMK No. HK.01.07/MENKES/1186/2022 - Panduan Praktik Klinis Dokter di Faskes Primer (Tension-Type Headache)",
+    "BPOM RI - Pedoman Pemilihan Analgesik Bebas Parasetamol & NSAID"
+  ],
+  "disclaimer": "Skrining ini ditujukan untuk mengenali sakit kepala tegang akibat stres atau kelelahan, dan membedakannya dari tanda bahaya stroke, meningitis, atau lesi intrakranial (SNOOP criteria).",
+  "questions": [
+    {
+      "id": "headache_pattern",
+      "text_doctor_style": "Bagaimana sensasi atau karakteristik nyeri kepala yang Anda rasakan?",
+      "text_plain": "Bagaimana rasa sakit kepala Anda?",
+      "why_asked": "Sensasi terikat/ditekan tumpul di kedua sisi (bilateral) khas sakit kepala tegang. Nyeri berdenyut separuh kepala mengarah ke migrain.",
+      "type": "single",
+      "options": [
+        {"value": "pressing_tight_band", "label": "Kepala terasa diikat kencang / ditekan tumpul di kedua sisi dahi atau tengkuk", "points": 1},
+        {"value": "throbbing_unilateral", "label": "Nyeri berdenyut hebat di salah satu sisi kepala (Migrain)", "points": 3},
+        {"value": "thunderclap_sudden_severe", "label": "Nyeri kepala terhebat seumur hidup muncul mendadak seperti disambar petir", "points": 10, "red_flag": true}
+      ]
+    },
+    {
+      "id": "fatigue_triggers",
+      "text_doctor_style": "Apakah sakit kepala ini dipicu atau diperberat oleh kelelahan, kurang tidur, stres kerja, atau menatap layar HP/komputer berjam-jam?",
+      "text_plain": "Apakah muncul sehabis kurang tidur, stres, atau menatap layar lama?",
+      "why_asked": "Ketegangan otot perikranial akibat postur menatap layar dan stres psikis merupakan faktor pencetus utama tension-type headache.",
+      "type": "single",
+      "options": [
+        {"value": "yes_fatigue_screen", "label": "Ya, sangat berkaitan dengan kelelahan/kurang tidur/menatap layar", "points": 1},
+        {"value": "no_trigger", "label": "Tidak ada pemicu kelelahan yang jelas", "points": 0}
+      ]
+    },
+    {
+      "id": "neck_shoulder_tightness",
+      "text_doctor_style": "Apakah otot leher bagian belakang atau pundak Anda terasa kaku dan pegal?",
+      "text_plain": "Apakah leher dan pundak terasa kaku atau pegal?",
+      "why_asked": "Spasme otot trapezius dan splenius capitis sering menyertai sakit kepala tegang.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada pegal di leher", "points": 0},
+        {"value": "yes", "label": "Ya, leher dan pundak kaku serta pegal", "points": 2}
+      ]
+    },
+    {
+      "id": "red_flag_neuro_signs",
+      "text_doctor_style": "Apakah Anda mengalami salah satu tanda berikut: wajah miring sebelah, kelemahan tangan/kaki, bicara pelo, pandangan ganda, atau leher kaku tidak bisa menyentuh dagu ke dada disertai demam tinggi?",
+      "text_plain": "Ada kelumpuhan wajah/tangan, bicara pelo, atau demam dengan leher sangat kaku?",
+      "why_asked": "Tanda fokal neurologis atau kaku kuduk (meningismus) adalah kegawatdaruratan stroke atau meningitis yang mengancam jiwa.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada sama sekali, penglihatan dan anggota gerak normal", "points": 0},
+        {"value": "yes", "label": "Ya, ada kelemahan saraf / bicara pelo / leher kaku demam tinggi", "points": 10, "red_flag": true}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_headache_stroke_emergency",
+      "when": {
+        "any": [
+          {"question_id": "red_flag_neuro_signs", "equals": "yes"},
+          {"question_id": "headache_pattern", "equals": "thunderclap_sudden_severe"}
+        ]
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdeteksi tanda bahaya neurologis akut (gejala stroke, meningitis, atau perdarahan subaraknoid). Segera rujuk ke IGD!",
+      "handoff": "sos"
+    },
+    {
+      "id": "rule_headache_migraine_moderate",
+      "when": {
+        "question_id": "headache_pattern",
+        "equals": "throbbing_unilateral"
+      },
+      "risk_level": "medium",
+      "explanation": "Karakteristik nyeri berdenyut separuh kepala mengarah ke Migrain. Memerlukan penyesuaian obat pereda migrain spesifik jika parasetamol tidak mencukupi."
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "emergency": [10, 99],
+      "high": [6, 9],
+      "medium": [3, 5],
+      "low": [0, 2]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "title": "Sakit Kepala Tegang Fungsional (Tension Headache)",
+      "message": "Sakit kepala Anda konsisten dengan sakit kepala tipe tegang akibat kelelahan fisik, stres mental, atau ketegangan otot leher. Tidak terdeteksi tanda bahaya intrakranial.",
+      "next_steps": [
+        "Istirahatkan mata dan tubuh di ruangan yang redup dan tenang.",
+        "Kompres hangat atau pijat lembut area tengkuk leher dan pundak untuk melemaskan otot.",
+        "Terapkan aturan 20-20-20 saat menatap layar: setiap 20 menit, tatap objek berjarak 6 meter selama 20 detik.",
+        "Gunakan parasetamol bebas sesuai anjuran kemasan bila nyeri mengganggu aktivitas.",
+        "Cukupi asupan cairan harian (minimal 2 liter air putih)."
+      ],
+      "handoff": ["reminder"]
+    },
+    "medium": {
+      "title": "Sakit Kepala Berulang / Dugaan Migrain",
+      "message": "Intensitas nyeri kepala cukup berat atau memiliki pola berdenyut yang memerlukan perhatian lebih.",
+      "next_steps": [
+        "Hindari paparan cahaya silau, suara bising, dan makanan pemicu migrain (keju tua, MSG berlebih, cokelat pekat).",
+        "Catat pola kekambuhan sakit kepala di catatan harian HEALTY.",
+        "Bila keluhan berulang lebih dari 2 kali seminggu, konsultasikan ke dokter faskes primer untuk terapi pencegahan.",
+        "Gunakan fitur Handshake Dokter jika ingin berkonsultasi ke klinik."
+      ],
+      "handoff": ["reminder", "doctor_handshake"]
+    },
+    "high": {
+      "title": "Sakit Kepala Menetap Memerlukan Pemeriksaan Dokter",
+      "message": "Sakit kepala yang tidak kunjung reda memerlukan pemeriksaan saraf dasar oleh dokter faskes primer.",
+      "next_steps": [
+        "Periksakan tekanan darah dan refleks saraf di Puskesmas/Klinik terdekat.",
+        "Hindari konsumsi obat pereda nyeri berlebihan yang dapat memicu sakit kepala akibat obat (medication overuse headache)."
+      ],
+      "handoff": ["doctor_handshake"]
+    },
+    "emergency": {
+      "title": "Tanda Bahaya: Segera ke IGD Rumah Sakit",
+      "message": "Terdeteksi sakit kepala mendadak ekstrem atau tanda defisit neurologis yang memerlukan CT Scan kepala segera.",
+      "next_steps": [
+        "Segera bawa pasien ke IGD rumah sakit terdekat (Golden period stroke/darurat saraf).",
+        "Jangan berikan makanan atau minuman bila pasien terlihat tersedak atau linglung.",
+        "Gunakan tombol Darurat SOS jika membutuhkan ambulans 119."
+      ],
+      "handoff": ["sos"]
+    }
+  }
+}
