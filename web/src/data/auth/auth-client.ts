@@ -3,12 +3,15 @@
  * Isolated from presentation to comply with Clean Architecture rules.
  */
 
+import { CSRF_HEADER } from '@/core/security/csrf';
+
 export async function signInWithEmail(email: string, password: string): Promise<{ signedIn: boolean }> {
   const response = await fetch('/api/auth/login', {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
       accept: 'application/json',
+      [CSRF_HEADER]: '1',
     },
     body: JSON.stringify({ email: email.trim(), password }),
   });
@@ -30,6 +33,7 @@ export async function signUpWithEmail(
     headers: {
       'content-type': 'application/json',
       accept: 'application/json',
+      [CSRF_HEADER]: '1',
     },
     body: JSON.stringify({ email: email.trim(), password }),
   });
@@ -51,6 +55,7 @@ export async function requestPasswordRecovery(email: string): Promise<{ ok: bool
     headers: {
       'content-type': 'application/json',
       accept: 'application/json',
+      [CSRF_HEADER]: '1',
     },
     body: JSON.stringify({ email: email.trim() }),
   });
@@ -66,14 +71,20 @@ export async function requestPasswordRecovery(email: string): Promise<{ ok: bool
 export async function signOutPatient(): Promise<void> {
   await fetch('/api/auth/logout', {
     method: 'POST',
-    headers: { accept: 'application/json' },
+    headers: {
+      accept: 'application/json',
+      [CSRF_HEADER]: '1',
+    },
   });
 }
 
 export async function deletePatientAccount(): Promise<void> {
   const deleteResponse = await fetch('/api/healty/auth/me', {
     method: 'DELETE',
-    headers: { accept: 'application/json' },
+    headers: {
+      accept: 'application/json',
+      [CSRF_HEADER]: '1',
+    },
   });
 
   if (!deleteResponse.ok) {
