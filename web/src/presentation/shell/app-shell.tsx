@@ -27,6 +27,7 @@ const PATH_TO_INDEX: Record<string, number> = {
   '/app/scan': 2,
   '/app/radar': 3,
   '/app/catatan': 4,
+  '/app/pengingat': 0,
 };
 
 export function AppShell({
