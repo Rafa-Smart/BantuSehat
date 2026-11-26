@@ -126,6 +126,16 @@ class ScreeningTriggeredRuleEntity {
       redFlag: json['red_flag'] == true,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'explanation': explanation,
+      'points': points,
+      'risk_level': riskLevel,
+      'red_flag': redFlag,
+    };
+  }
 }
 
 class ScreeningEvaluationEntity {
@@ -183,6 +193,150 @@ class ScreeningEvaluationEntity {
       summary: json['summary']?.toString() ?? '',
       nextSteps: ns,
       disclaimer: json['disclaimer']?.toString() ?? '',
+    );
+  }
+}
+
+class ScreeningRecordEntity {
+  final String id;
+  final String userId;
+  final String moduleId;
+  final String moduleTitle;
+  final String category; // 'mild' | 'chronic'
+  final String riskLevel; // 'low' | 'medium' | 'high' | 'emergency'
+  final int score;
+  final Map<String, dynamic> answers;
+  final List<ScreeningTriggeredRuleEntity> triggeredRules;
+  final List<String> redFlags;
+  final List<String> handoffTriggers;
+  final String title;
+  final String summary;
+  final List<String> nextSteps;
+  final String disclaimer;
+  final String createdAt;
+  final String? updatedAt;
+
+  const ScreeningRecordEntity({
+    required this.id,
+    required this.userId,
+    required this.moduleId,
+    required this.moduleTitle,
+    required this.category,
+    required this.riskLevel,
+    required this.score,
+    required this.answers,
+    required this.triggeredRules,
+    required this.redFlags,
+    required this.handoffTriggers,
+    required this.title,
+    required this.summary,
+    required this.nextSteps,
+    required this.disclaimer,
+    required this.createdAt,
+    this.updatedAt,
+  });
+
+  factory ScreeningRecordEntity.fromJson(Map<String, dynamic> json) {
+    final rules = (json['triggered_rules'] as List<dynamic>?)
+            ?.map((e) =>
+                ScreeningTriggeredRuleEntity.fromJson(e as Map<String, dynamic>))
+            .toList() ??
+        const [];
+    final rf = (json['red_flags'] as List<dynamic>?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const [];
+    final ht = (json['handoff_triggers'] as List<dynamic>?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const [];
+    final ns = (json['next_steps'] as List<dynamic>?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const [];
+
+    final rawAnswers = json['answers'];
+    final answersMap = rawAnswers is Map
+        ? rawAnswers.map((k, v) => MapEntry(k.toString(), v))
+        : const <String, dynamic>{};
+
+    return ScreeningRecordEntity(
+      id: json['id']?.toString() ?? '',
+      userId: json['user_id']?.toString() ?? '',
+      moduleId: json['module_id']?.toString() ?? '',
+      moduleTitle: json['module_title']?.toString() ?? '',
+      category: json['category']?.toString() ?? 'mild',
+      riskLevel: json['risk_level']?.toString() ?? 'low',
+      score: (json['score'] as num?)?.toInt() ?? 0,
+      answers: answersMap,
+      triggeredRules: rules,
+      redFlags: rf,
+      handoffTriggers: ht,
+      title: json['title']?.toString() ?? '',
+      summary: json['summary']?.toString() ?? '',
+      nextSteps: ns,
+      disclaimer: json['disclaimer']?.toString() ?? '',
+      createdAt:
+          json['created_at']?.toString() ?? DateTime.now().toIso8601String(),
+      updatedAt: json['updated_at']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'user_id': userId,
+      'module_id': moduleId,
+      'module_title': moduleTitle,
+      'category': category,
+      'risk_level': riskLevel,
+      'score': score,
+      'answers': answers,
+      'triggered_rules': triggeredRules.map((r) => r.toJson()).toList(),
+      'red_flags': redFlags,
+      'handoff_triggers': handoffTriggers,
+      'title': title,
+      'summary': summary,
+      'next_steps': nextSteps,
+      'disclaimer': disclaimer,
+      'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    };
+  }
+}
+
+class ScreeningHistorySummaryEntity {
+  final int totalRecords;
+  final String? latestRiskLevel;
+  final int highOrEmergencyCount;
+  final Map<String, int> byRiskLevel;
+  final Map<String, int> byCategory;
+
+  const ScreeningHistorySummaryEntity({
+    this.totalRecords = 0,
+    this.latestRiskLevel,
+    this.highOrEmergencyCount = 0,
+    this.byRiskLevel = const {},
+    this.byCategory = const {},
+  });
+
+  factory ScreeningHistorySummaryEntity.fromJson(Map<String, dynamic> json) {
+    final byRisk = (json['by_risk_level'] as Map<String, dynamic>?)?.map(
+          (k, v) => MapEntry(k, (v as num).toInt()),
+        ) ??
+        const {};
+    final byCat = (json['by_category'] as Map<String, dynamic>?)?.map(
+          (k, v) => MapEntry(k, (v as num).toInt()),
+        ) ??
+        const {};
+
+    return ScreeningHistorySummaryEntity(
+      totalRecords: (json['total_records'] as num?)?.toInt() ?? 0,
+      latestRiskLevel: json['latest_risk_level']?.toString(),
+      highOrEmergencyCount:
+          (json['high_or_emergency_count'] as num?)?.toInt() ?? 0,
+      byRiskLevel: byRisk,
+      byCategory: byCat,
     );
   }
 }

@@ -12,7 +12,7 @@ class HealtyEmergencyTileService : TileService() {
         super.onStartListening()
         qsTile?.apply {
             state = Tile.STATE_ACTIVE
-            label = "HEALTY SOS 119"
+            label = "BantuSehat SOS 119"
             contentDescription = "Panggilan Cepat Ambulans 119 & Info Medis Darurat"
             updateTile()
         }

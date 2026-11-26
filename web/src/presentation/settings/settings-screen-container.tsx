@@ -85,6 +85,12 @@ export function SettingsScreenContainer() {
       onRemoveAccount={handleRemoveAccount}
       onLogout={handleLogout}
       onLogoutAll={handleLogoutAll}
+      onDeleteAccount={async () => {
+        vault.clearAll();
+        await signOutPatient();
+        router.push('/login');
+        router.refresh();
+      }}
       highContrast={highContrast}
       onToggleHighContrast={() => setHighContrast((prev) => !prev)}
     />

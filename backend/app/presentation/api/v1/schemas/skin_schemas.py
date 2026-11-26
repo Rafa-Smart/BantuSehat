@@ -1,4 +1,4 @@
-from typing import List, Literal, Optional
+from typing import Any, List, Literal, Optional
 from pydantic import BaseModel, Field
 from app.presentation.api.v1.schemas.chat_schemas import CitationSchema
 
@@ -29,3 +29,20 @@ class SkinScanResponse(BaseModel):
     kemenkes_triage_guideline: str
     medical_disclaimer: str
     citations: List[CitationSchema] = Field(default_factory=list)
+
+    @classmethod
+    def from_result(cls, res: Any) -> "SkinScanResponse":
+        return cls(
+            record_id=res.record_id,
+            user_id=res.user_id,
+            predicted_class=res.predicted_class,
+            confidence=res.confidence,
+            risk_level=res.risk_level.value,
+            abcde=ABCDEAssessmentSchema(**res.abcde.__dict__),
+            focus_overlay_base64=res.focus_overlay_base64,
+            visualization_type="approximate_focus_box",
+            gradcam_base64=res.focus_overlay_base64,
+            kemenkes_triage_guideline=res.kemenkes_triage_guideline,
+            medical_disclaimer=res.medical_disclaimer,
+            citations=CitationSchema.from_domain_list(res.citations),
+        )

@@ -1,0 +1,472 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_typography.dart';
+import '../../core/widgets/frosted_glass_card.dart';
+import '../state/healty_app_state.dart';
+import 'clinical_info_screen.dart';
+
+class ProfileSettingsScreen extends StatefulWidget {
+  final HealtyAppState appState;
+  final VoidCallback? onSignOut;
+  final Future<void> Function()? onDeleteAccount;
+  final Future<void> Function()? onSignOutAll;
+
+  const ProfileSettingsScreen({super.key, required this.appState, this.onSignOut, this.onDeleteAccount, this.onSignOutAll});
+
+  @override
+  State<ProfileSettingsScreen> createState() => _ProfileSettingsScreenState();
+}
+
+class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
+  bool _isSwitching = false;
+  bool _showCopySuccess = false;
+  bool _isAddingGoogle = false;
+
+  Future<void> _handleSwitch(String userId) async {
+    setState(() => _isSwitching = true);
+    HapticFeedback.selectionClick();
+    try {
+      await widget.appState.switchAccount(userId);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Berhasil beralih akun keluarga.'),
+            duration: Duration(seconds: 2),
+            backgroundColor: Color(0xFF0F172A),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSwitching = false);
+      }
+    }
+  }
+
+  Future<void> _handleAddGoogle() async {
+    if (_isAddingGoogle) return;
+    HapticFeedback.selectionClick();
+    setState(() => _isAddingGoogle = true);
+    try {
+      await widget.appState.addGoogleAccount();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Akun Google berhasil ditambahkan.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Tidak dapat menambahkan akun Google: $error')));
+    } finally {
+      if (mounted) setState(() => _isAddingGoogle = false);
+    }
+  }
+
+  Future<void> _handleDownloadCopy() async {
+    HapticFeedback.mediumImpact();
+    try {
+      final directory = await getApplicationDocumentsDirectory();
+      final file = File('${directory.path}/healty-rekam-medis-${DateTime.now().toIso8601String().substring(0, 10)}.json');
+      await file.writeAsString(widget.appState.buildMedicalCopyJson());
+      if (mounted) {
+        setState(() => _showCopySuccess = true);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Salinan rekam medis tersimpan: ${file.path}')));
+      }
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal menyimpan salinan rekam medis: $error')));
+    }
+  }
+
+  Future<void> _confirmDeleteAccount() async {
+    final controller = TextEditingController();
+    final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+      title: const Text('Hapus akun dan data?'),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Tindakan ini menghapus akun dan rekam medis terkait secara permanen. Ketik HAPUS AKUN untuk melanjutkan.'),
+        const SizedBox(height: 12),
+        TextField(controller: controller, decoration: const InputDecoration(labelText: 'Konfirmasi')),
+      ]),
+      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Batal')), FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim() == 'HAPUS AKUN'), child: const Text('Hapus permanen'))],
+    ));
+    controller.dispose();
+    if (confirmed != true) return;
+    try {
+      await widget.onDeleteAccount?.call();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Penghapusan akun belum berhasil: $error')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final highContrast = MediaQuery.highContrastOf(context);
+    final active = widget.appState.activeAccount;
+    final accounts = widget.appState.accountRegistry.accounts;
+
+    return Scaffold(
+      backgroundColor: highContrast ? Colors.white : AppColors.surfaceSoft,
+      appBar: AppBar(
+        title: Text(
+          'Profil & Pengaturan',
+          style: AppTypography.titleLarge.copyWith(
+            color: AppColors.navy800,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          color: AppColors.navy800,
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          physics: const BouncingScrollPhysics(),
+          children: [
+            // Card 1: Active Profile Hero Card
+            FrostedGlassCard(
+              radius: 24,
+              padding: const EdgeInsets.all(20),
+              backgroundColor: highContrast
+                  ? Colors.white
+                  : Colors.white.withValues(alpha: 0.9),
+              borderColor: highContrast ? AppColors.textMain : AppColors.sky200,
+              borderWidth: highContrast ? 1.5 : 1,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF10B981),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'SESI PASIEN AKTIF',
+                            style: AppTypography.eyebrow.copyWith(
+                              color: const Color(0xFF065F46),
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.sky100,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: AppColors.sky200),
+                        ),
+                        child: Text(
+                          active?.provider == 'google' ? 'Google Workspace' : 'Email Medis',
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.sky600,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Container(
+                        width: 58,
+                        height: 58,
+                        decoration: BoxDecoration(
+                          color: AppColors.sky100,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: AppColors.sky200),
+                        ),
+                        child: Center(
+                          child: Text(
+                            active != null && active.displayName.isNotEmpty
+                                ? active.displayName[0].toUpperCase()
+                                : 'P',
+                            style: AppTypography.titleLarge.copyWith(
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.navy700,
+                              fontSize: 22,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              active?.displayName ?? 'Pengguna Pasien',
+                              style: AppTypography.titleMedium.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.navy800,
+                                fontSize: 17,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              active?.email ?? 'pasien@bantusehat.id',
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.textMuted,
+                                fontSize: 13,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Data identitas tersimpan aman',
+                              style: AppTypography.caption.copyWith(
+                                color: AppColors.textMuted,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Card 2: Multi-Account Switcher Section
+            Text(
+              'Akun Keluarga di Perangkat',
+              style: AppTypography.titleMedium.copyWith(
+                fontWeight: FontWeight.bold,
+                color: AppColors.navy800,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Beralih instan tanpa logout berulang. Sesi klinis terisolasi penuh.',
+              style: AppTypography.caption.copyWith(color: AppColors.textMuted),
+            ),
+            const SizedBox(height: 14),
+
+            if (accounts.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  'Belum ada akun lain yang tersimpan.',
+                  style: AppTypography.caption.copyWith(color: AppColors.textMuted),
+                ),
+              )
+            else
+              ...accounts.map((acc) {
+                final isCurrent = acc.userId == active?.userId;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: isCurrent
+                          ? AppColors.sky100
+                          : (highContrast ? Colors.white : Colors.white.withValues(alpha: 0.85)),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: isCurrent ? AppColors.sky600 : AppColors.sky200,
+                        width: isCurrent ? 1.5 : 1,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 18,
+                          backgroundColor: AppColors.sky100,
+                          child: Text(
+                            acc.displayName.isNotEmpty
+                                ? acc.displayName[0].toUpperCase()
+                                : 'A',
+                            style: TextStyle(
+                              color: AppColors.navy700,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                acc.displayName,
+                                style: AppTypography.bodySmall.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.navy800,
+                                ),
+                              ),
+                              Text(
+                                acc.email,
+                                style: AppTypography.caption.copyWith(
+                                  color: AppColors.textMuted,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (isCurrent)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFDCFCE7),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              'Aktif',
+                              style: AppTypography.caption.copyWith(
+                                color: const Color(0xFF15803D),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 11,
+                              ),
+                            ),
+                          )
+                        else
+                          TextButton(
+                            onPressed: _isSwitching ? null : () => _handleSwitch(acc.userId),
+                            child: const Text('Beralih', style: TextStyle(fontWeight: FontWeight.bold)),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _isAddingGoogle ? null : _handleAddGoogle,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.navy700,
+                side: const BorderSide(color: AppColors.sky300),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              icon: _isAddingGoogle ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.add_circle_outline_rounded, size: 20),
+              label: const Text(
+                '+ Tambahkan Akun Google',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            const SizedBox(height: 28),
+
+            // Card 3: Aksesibilitas
+            Text(
+              'Aksesibilitas & Tampilan',
+              style: AppTypography.titleMedium.copyWith(
+                fontWeight: FontWeight.bold,
+                color: AppColors.navy800,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: highContrast ? Colors.white : Colors.white.withValues(alpha: 0.85),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: highContrast ? AppColors.textMain : AppColors.sky200),
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: widget.appState.highContrastMode,
+                  onChanged: (_) => setState(widget.appState.toggleHighContrastMode),
+                  title: Text('Mode Kontras Tinggi', style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.bold, color: AppColors.navy800)),
+                  subtitle: Text('Meningkatkan ketebalan font dan garis batas untuk lansia.', style: AppTypography.caption.copyWith(color: AppColors.textMuted)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 28),
+
+            // Card 4: Privasi Pasien UU PDP No. 27/2022
+            Text(
+              'Hak Data Pasien & UU PDP',
+              style: AppTypography.titleMedium.copyWith(
+                fontWeight: FontWeight.bold,
+                color: AppColors.navy800,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0FDF4),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: const Color(0xFF86EFAC)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.shield_outlined, color: Color(0xFF15803D), size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Kepatuhan Permenkes No. 24/2022',
+                        style: AppTypography.bodySmall.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF14532D),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Seluruh rekaman medis dan konsultasi dienkripsi dengan standar kesehatan nasional.',
+                    style: AppTypography.caption.copyWith(color: const Color(0xFF166534)),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: _handleDownloadCopy,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: const Color(0xFF15803D),
+                        elevation: 0,
+                        side: const BorderSide(color: Color(0xFF86EFAC)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      icon: const Icon(Icons.file_download_outlined, size: 18),
+                      label: Text(
+                        _showCopySuccess
+                            ? '✓ Salinan Siap Diunduh'
+                            : 'Unduh Salinan Rekam Medis (JSON)',
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 32),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ClinicalInfoScreen())),
+              icon: const Icon(Icons.menu_book_outlined), label: const Text('Panduan, Privasi, & Disclaimer Medis'),
+            ),
+            const SizedBox(height: 8),
+            TextButton(onPressed: widget.onSignOut, child: const Text('Keluar dari Akun Aktif')),
+            TextButton(onPressed: widget.onSignOutAll == null ? null : () => widget.onSignOutAll!.call(), child: const Text('Keluar dari Semua Akun')),
+            TextButton(onPressed: widget.onDeleteAccount == null ? null : _confirmDeleteAccount, child: const Text('Hapus Akun & Data (HAPUS AKUN)', style: TextStyle(color: Colors.red))),
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+}

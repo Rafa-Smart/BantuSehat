@@ -22,6 +22,29 @@ export function ReminderScreen() {
   const [adherenceLogs, setAdherenceLogs] = useState<PatientAdherenceLog[]>([]);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | 'unsupported'>(() => typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
+
+  const requestNotifications = async () => {
+    if (typeof Notification === 'undefined') { showToast('Notifikasi browser tidak didukung.'); return; }
+    const permission = await Notification.requestPermission();
+    setNotificationPermission(permission);
+    if (permission === 'granted') new Notification('BantuSehat', { body: 'Notifikasi pengingat telah diaktifkan.' });
+  };
+
+  const downloadCalendar = () => {
+    const escape = (value: string) => value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+    const events = reminders.filter((r) => r.enabled).flatMap((reminder) => reminder.times.map((time) => {
+      const [year, month, day] = reminder.startDate.split('-').map(Number);
+      const [hour, minute] = time.split(':').map(Number);
+      const start = new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1, hour ?? 8, minute ?? 0));
+      const end = new Date(start.getTime() + 15 * 60_000);
+      const stamp = (date: Date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+      return `BEGIN:VEVENT\r\nUID:${reminder.id}-${time}@healty\r\nDTSTAMP:${stamp(new Date())}\r\nDTSTART:${stamp(start)}\r\nDTEND:${stamp(end)}\r\nRRULE:FREQ=DAILY${reminder.endDate ? `;UNTIL=${reminder.endDate.replace(/-/g, '')}T235959Z` : ''}\r\nSUMMARY:${escape(reminder.title)}\r\nDESCRIPTION:${escape(reminder.instructions || 'Pengingat dari BantuSehat')}\r\nEND:VEVENT`;
+    }));
+    const blob = new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//BantuSehat//Reminders//ID\r\n${events.join('\r\n')}\r\nEND:VCALENDAR\r\n`], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'healty-pengingat.ics'; anchor.click(); URL.revokeObjectURL(url);
+  };
 
   // New Reminder Form State
   const [newTitle, setNewTitle] = useState('');
@@ -170,6 +193,13 @@ export function ReminderScreen() {
           </p>
         </div>
 
+        <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={downloadCalendar} className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-sky-800 bg-sky-50 border border-sky-200 rounded-xl">
+          Unduh Jadwal (.ics)
+        </button>
+        <button type="button" onClick={requestNotifications} disabled={notificationPermission === 'granted' || notificationPermission === 'unsupported'} className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-navy900 rounded-xl disabled:opacity-60">
+          {notificationPermission === 'granted' ? 'Notifikasi Aktif' : notificationPermission === 'unsupported' ? 'Notifikasi Tidak Didukung' : 'Aktifkan Notifikasi'}
+        </button>
         <button
           type="button"
           onClick={() => setIsAddModalOpen(true)}
@@ -178,6 +208,7 @@ export function ReminderScreen() {
           <span className="text-sm leading-none font-bold">+</span>
           <span>Tambah Pengingat</span>
         </button>
+        </div>
       </div>
 
       {/* Mode Switcher Tabs */}

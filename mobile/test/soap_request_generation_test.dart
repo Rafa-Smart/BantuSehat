@@ -20,6 +20,7 @@ class _UnusedChatRepository implements IChatRepository {
     String? consultationId,
     int? durationDays,
     int? painScale,
+    Map<String, dynamic>? screeningContext,
   }) async => throw UnimplementedError();
 }
 
@@ -32,6 +33,7 @@ class _NewConsultationChatUseCase extends ConductClinicalChatUseCase {
     String? consultationId,
     int? durationDays,
     int? painScale,
+    Map<String, dynamic>? screeningContext,
   }) async => ChatMessageEntity(
     id: 'ai-1',
     consultationId: 'consultation-new',

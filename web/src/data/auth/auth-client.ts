@@ -83,10 +83,8 @@ export async function signOutPatient(): Promise<void> {
 export async function deletePatientAccount(): Promise<void> {
   const deleteResponse = await fetch('/api/healty/auth/me', {
     method: 'DELETE',
-    headers: {
-      accept: 'application/json',
-      [CSRF_HEADER]: '1',
-    },
+    body: JSON.stringify({ confirmation: 'HAPUS AKUN' }),
+    headers: { 'content-type': 'application/json', [CSRF_HEADER]: '1' },
   });
 
   if (!deleteResponse.ok) {

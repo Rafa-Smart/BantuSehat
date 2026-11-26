@@ -16,9 +16,9 @@ import '../../core/widgets/glass_segmented_control.dart';
 import '../../core/widgets/focus_overlay_comparison_slider.dart';
 import '../../domain/entities/lab_entity.dart';
 import '../../domain/entities/clinical_citation_entity.dart';
-import '../../domain/entities/skin_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
+import '../widgets/scanner_result_cards.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/clone_section_header.dart';
 import '../state/healty_app_state.dart';
@@ -100,7 +100,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
     } on PlatformException catch (error) {
       final message = error.code == 'no_available_camera'
           ? 'Kamera tidak tersedia. Coba pilih foto dari galeri.'
-          : 'Tidak dapat membuka kamera atau galeri. Periksa izin foto HEALTY di pengaturan perangkat.';
+          : 'Tidak dapat membuka kamera atau galeri. Periksa izin foto BantuSehat di pengaturan perangkat.';
       _showPickerError(message);
     } catch (_) {
       _showPickerError(
@@ -155,7 +155,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
       _selectLabFile(file);
     } on PlatformException {
       _showPickerError(
-        'Dokumen belum dapat dibuka. Periksa izin file HEALTY dan coba lagi.',
+        'Dokumen belum dapat dibuka. Periksa izin file BantuSehat dan coba lagi.',
       );
     } catch (_) {
       _showPickerError(
@@ -229,6 +229,8 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
                       _buildHeader(),
+                      if (widget.appState.activeJourney?.hasContext == true)
+                        Card(color: AppColors.sky100, child: ListTile(dense: true, leading: const Icon(Icons.timeline_rounded), title: const Text('Perjalanan klinis aktif'), subtitle: Text(widget.appState.activeJourney!.buildSummaryText()))),
                       const SizedBox(height: 13),
                       _buildSegmentedTab(currentTab),
                       const SizedBox(height: 16),
@@ -370,9 +372,44 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           sliver: SliverList.builder(
             itemCount: res.biomarkers.length,
             itemBuilder: (context, index) =>
-                _buildBiomarkerTile(res.biomarkers[index]),
+                ScannerBiomarkerTile(biomarker: res.biomarkers[index]),
           ),
         ),
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+          child: Column(
+            children: [
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.navy800,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  onPressed: () {
+                    final summary =
+                        'Halo Dokter AI, saya baru saja memindai hasil laboratorium dengan LabScan. '
+                        'Ringkasan hasil: ${res.summary}. '
+                        'Parameter terdeteksi: ${res.biomarkers.map((b) => "${b.testName}: ${b.value} ${b.unit} (${b.status.name})").join(", ")}. '
+                        'Mohon evaluasi klinis dan rekomendasi langkah berikutnya.';
+                    widget.appState.prepareChatDraft(summary);
+                  },
+                  icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
+                  label: const Text(
+                    'Konsultasikan Hasil Lab Ini ke Dokter AI',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+        ),
+      ),
       SliverToBoxAdapter(
         child: SizedBox(height: res.biomarkers.isEmpty ? 28 : 18),
       ),
@@ -464,18 +501,24 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                switch (currentTab) {
-                  0 => '01 / ANALISIS LAB',
-                  1 => '02 / ANALISIS KULIT',
-                  _ => '03 / OBSERVASI LUKA',
-                },
-                style: AppTypography.eyebrow.copyWith(
-                  fontSize: 9,
-                  letterSpacing: 1.15,
-                  color: const Color(0xFF789BAB),
+              Expanded(
+                child: Text(
+                  switch (currentTab) {
+                    0 => '01 / ANALISIS LAB',
+                    1 => '02 / ANALISIS KULIT',
+                    _ => '03 / OBSERVASI LUKA',
+                  },
+                  maxLines: 2,
+                  style: AppTypography.eyebrow.copyWith(
+                    fontSize: 9,
+                    letterSpacing: 1.15,
+                    color: highContrast
+                        ? AppColors.textMain
+                        : AppColors.textMuted,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 decoration: BoxDecoration(
@@ -1073,16 +1116,16 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
   // --- Feature 2: Lab Results View ---
   Widget _buildLabResults() {
     if (widget.appState.isScanningLab) {
-      return _buildLoading(
-        'Mengekstrak teks dan mencocokkan hasil dengan kamus LOINC Kemenkes...',
+      return const ScannerLoadingView(
+        message: 'Mengekstrak teks dan mencocokkan hasil dengan kamus LOINC Kemenkes...',
       );
     }
 
     final error = widget.appState.labErrorMessage;
     return error == null
         ? const SizedBox.shrink()
-        : _buildErrorCard(
-            error,
+        : ScannerErrorCard(
+            message: error,
             onRetry: () {
               final gender = _labGender;
               if (gender != null) {
@@ -1169,83 +1212,11 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
     );
   }
 
-  Widget _buildBiomarkerTile(LabBiomarkerEntity b) {
-    final highContrast = MediaQuery.highContrastOf(context);
-    final referenceRange = b.refLow == null && b.refHigh == null
-        ? 'Rentang rujukan tidak terdeteksi pada dokumen.'
-        : 'Nilai rujukan: ${b.refLow?.toString() ?? 'batas bawah tidak terdeteksi'} – ${b.refHigh?.toString() ?? 'batas atas tidak terdeteksi'}${b.unit.isEmpty ? '' : ' ${b.unit}'}';
-    final statusColor = highContrast
-        ? AppColors.textMain
-        : switch (b.status) {
-            BiomarkerStatus.low => const Color(0xFF8C6218),
-            BiomarkerStatus.high => const Color(0xFF9B4D1A),
-            BiomarkerStatus.panic => const Color(0xFFB32B3C),
-            _ => const Color(0xFF28704E),
-          };
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: FrostedGlassCard(
-        useRepaintBoundary: false,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(b.testName, style: AppTypography.titleMedium),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text('${b.value} ${b.unit}', style: AppTypography.titleLarge),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: highContrast
-                        ? Colors.white
-                        : statusColor.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: statusColor,
-                      width: highContrast ? 1.5 : 1,
-                    ),
-                  ),
-                  child: Text(
-                    b.status.label,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: statusColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              referenceRange,
-              style: AppTypography.bodySmall.copyWith(
-                color: highContrast ? AppColors.textMain : null,
-                height: 1.5,
-              ),
-            ),
-            if (b.loincCode.trim().isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text('LOINC: ${b.loincCode}', style: AppTypography.caption),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
   // --- Feature 3: Derma Results View ---
   Widget _buildDermaResults() {
     if (widget.appState.isScanningSkin) {
-      return _buildLoading(
-        'Menganalisis lesi kulit dan memperkirakan area fokus model...',
+      return const ScannerLoadingView(
+        message: 'Menganalisis lesi kulit dan memperkirakan area fokus model...',
       );
     }
 
@@ -1254,8 +1225,8 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
       final error = widget.appState.skinErrorMessage;
       return error == null
           ? const SizedBox.shrink()
-          : _buildErrorCard(
-              error,
+          : ScannerErrorCard(
+              message: error,
               onRetry: () {
                 widget.appState.analyzeSkinLesion(
                   notes: _skinNotesController.text.trim(),
@@ -1365,10 +1336,31 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () {
+                final summary =
+                    'Halo Dokter AI, saya baru saja melakukan observasi kulit dengan DermaScan. '
+                    'Hasil skrining: ${res.label} (Tingkat Risiko: $riskLabel, Keyakinan: ${(res.confidence * 100).toStringAsFixed(1)}%). '
+                    'Rekomendasi sistem: ${res.recommendation}. '
+                    'Mohon evaluasi klinis dan saran tindakan selanjutnya.';
+                widget.appState.prepareChatDraft(summary);
+              },
+              icon: const Icon(Icons.chat_bubble_outline_rounded),
+              label: const Text('Konsultasikan Hasil Kulit Ini ke Dokter AI'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.navy800,
+                minimumSize: const Size.fromHeight(48),
+              ),
+            ),
+          ),
           const SizedBox(height: 14),
         ],
-        _buildScreeningDisclaimer(
-          'Skrining eksperimental. Hasil dan skor AI belum tervalidasi klinis, bukan diagnosis, dan tidak dapat memastikan lesi aman. Periksakan perubahan yang membesar, berdarah, nyeri, atau membuat Anda khawatir.',
+        const ScannerDisclaimerBanner(
+          message:
+              'Skrining eksperimental. Hasil dan skor AI belum tervalidasi klinis, bukan diagnosis, dan tidak dapat memastikan lesi aman. Periksakan perubahan yang membesar, berdarah, nyeri, atau membuat Anda khawatir.',
         ),
         const SizedBox(height: 14),
         if (originalFile != null && focusOverlayBase64 != null) ...[
@@ -1455,253 +1447,22 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           'Checklist ABCDE dari AI (perlu konfirmasi tenaga kesehatan)',
         ),
         const SizedBox(height: 10),
-        _buildAbcdeCard(res.abcde),
+        ScannerAbcdeCard(abcde: res.abcde),
         const SizedBox(height: 16),
         if (res.classProbabilities.isNotEmpty) ...[
           _buildSectionHeader('Distribusi kelas yang dikembalikan layanan'),
           const SizedBox(height: 10),
-          ...res.classProbabilities.map((p) => _buildProbabilityBar(p)),
+          ...res.classProbabilities.map((p) => ScannerProbabilityBar(probability: p)),
         ],
       ],
-    );
-  }
-
-  Widget _buildAbcdeCard(AbcdeCriteriaEntity abcde) {
-    final highContrast = MediaQuery.highContrastOf(context);
-    final findingsColor = highContrast
-        ? AppColors.textMain
-        : abcde.isHighSuspicion
-        ? AppColors.rose500
-        : AppColors.triageGreen;
-    return FrostedGlassCard(
-      child: Column(
-        children: [
-          _buildAbcdeRow('A - Asymmetry (Asimetris)', abcde.asymmetry),
-          _buildAbcdeRow(
-            'B - Border Irregularity (Tepi Tidak Beraturan)',
-            abcde.borderIrregularity,
-          ),
-          _buildAbcdeRow(
-            'C - Color Variegation (Warna Bervariasi)',
-            abcde.colorVariegation,
-          ),
-          _buildAbcdeRow(
-            'D - Diameter > 6mm (perlu skala)',
-            abcde.diameterGreaterThan6mm,
-          ),
-          _buildAbcdeRow(
-            'E - Berubah dari waktu ke waktu (riwayat)',
-            abcde.evolving,
-          ),
-          Divider(
-            color: highContrast ? AppColors.textMain : AppColors.sky200,
-            height: 20,
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Temuan visual terdeteksi',
-                      style: AppTypography.bodyMedium.copyWith(
-                        color: AppColors.textMain,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: highContrast
-                          ? Colors.white
-                          : findingsColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(999),
-                      border: highContrast
-                          ? Border.all(color: findingsColor, width: 1.5)
-                          : null,
-                    ),
-                    child: Text(
-                      '${abcde.positiveVisualFindings}',
-                      style: TextStyle(
-                        color: findingsColor,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 5),
-              Text(
-                'Kriteria yang belum diketahui tidak dihitung sebagai negatif.',
-                style: AppTypography.bodySmall.copyWith(
-                  color: highContrast
-                      ? AppColors.textMain
-                      : AppColors.textMuted,
-                  height: 1.4,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAbcdeRow(String label, bool? isTrue) {
-    final highContrast = MediaQuery.highContrastOf(context);
-    final statusText = isTrue == null
-        ? 'Belum diketahui'
-        : isTrue
-        ? 'Terdeteksi'
-        : 'Tidak terdeteksi';
-    final statusColor = highContrast
-        ? AppColors.textMain
-        : isTrue == true
-        ? AppColors.rose500
-        : AppColors.textMuted;
-    final labelWidget = Text(
-      label,
-      style: TextStyle(
-        color: highContrast ? AppColors.textMain : AppColors.textMuted,
-        fontSize: 12,
-      ),
-    );
-    final statusWidget = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: highContrast || isTrue == null
-            ? Colors.white
-            : statusColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: statusColor, width: highContrast ? 1.5 : 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isTrue == null
-                ? Icons.help_outline_rounded
-                : isTrue
-                ? Icons.check_circle_rounded
-                : Icons.remove_circle_outline_rounded,
-            color: statusColor,
-            size: 15,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            statusText,
-            style: TextStyle(
-              color: statusColor,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Semantics(
-        label: '$label: $statusText${isTrue == null ? '' : ' oleh model'}',
-        child: ExcludeSemantics(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final useStackedLayout =
-                  constraints.maxWidth < 340 ||
-                  MediaQuery.textScalerOf(context).scale(1) > 1.25;
-              if (useStackedLayout) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    labelWidget,
-                    const SizedBox(height: 6),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: statusWidget,
-                    ),
-                  ],
-                );
-              }
-              return Row(
-                children: [
-                  Expanded(child: labelWidget),
-                  const SizedBox(width: 8),
-                  statusWidget,
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildProbabilityBar(HamClassProbabilityEntity p) {
-    final highContrast = MediaQuery.highContrastOf(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      child: FrostedGlassCard(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    '${p.label} (${p.classCode.toUpperCase()})',
-                    style: const TextStyle(
-                      color: AppColors.textMain,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                Text(
-                  p.percentageText,
-                  style:
-                      const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ).copyWith(
-                        color: highContrast
-                            ? AppColors.navy800
-                            : AppColors.sky500,
-                      ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            ExcludeSemantics(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: p.probability,
-                  backgroundColor: highContrast
-                      ? AppColors.surfaceSoft
-                      : AppColors.sky200,
-                  color: highContrast ? AppColors.textMain : AppColors.sky500,
-                  minHeight: 6,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
   // --- Feature 4: Wound Results View ---
   Widget _buildWoundResults() {
     if (widget.appState.isScanningWound) {
-      return _buildLoading(
-        'Memeriksa foto, menilai pola luka, dan menyiapkan panduan awal...',
+      return const ScannerLoadingView(
+        message: 'Memeriksa foto, menilai pola luka, dan menyiapkan panduan awal...',
       );
     }
 
@@ -1710,8 +1471,8 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
       final error = widget.appState.woundErrorMessage;
       return error == null
           ? const SizedBox.shrink()
-          : _buildErrorCard(
-              error,
+          : ScannerErrorCard(
+              message: error,
               onRetry: () {
                 widget.appState.analyzeWound(
                   notes: _woundNotesController.text.trim(),
@@ -1807,8 +1568,9 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           ),
           const SizedBox(height: 14),
         ],
-        _buildScreeningDisclaimer(
-          'Analisis foto luka hanya panduan awal dan belum divalidasi klinis. Perdarahan berat, luka dalam, mati rasa, luka gigitan, luka bakar luas, demam, atau nanah memerlukan pemeriksaan langsung; jangan menunggu hasil aplikasi.',
+        const ScannerDisclaimerBanner(
+          message:
+              'Analisis foto luka hanya panduan awal dan belum divalidasi klinis. Perdarahan berat, luka dalam, mati rasa, luka gigitan, luka bakar luas, demam, atau nanah memerlukan pemeriksaan langsung; jangan menunggu hasil aplikasi.',
         ),
         const SizedBox(height: 14),
         if (res.tetanusRisk) ...[
@@ -1952,7 +1714,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                 ),
                 const SizedBox(height: 4),
                 ...res.firstAid.dos.map(
-                  (d) => _buildFirstAidItem(d, recommended: true),
+                  (d) => ScannerFirstAidItem(instruction: d, recommended: true),
                 ),
               ],
               if (res.firstAid.dos.isNotEmpty && res.firstAid.donts.isNotEmpty)
@@ -1973,7 +1735,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                 ),
                 const SizedBox(height: 4),
                 ...res.firstAid.donts.map(
-                  (d) => _buildFirstAidItem(d, recommended: false),
+                  (d) => ScannerFirstAidItem(instruction: d, recommended: false),
                 ),
               ],
               if (res.firstAid.dos.isEmpty && res.firstAid.donts.isEmpty)
@@ -2072,78 +1834,33 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
             ),
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildFirstAidItem(String instruction, {required bool recommended}) {
-    final color = recommended ? AppColors.kemenkesGreen : AppColors.rose500;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(
-              recommended
-                  ? Icons.check_circle_outline_rounded
-                  : Icons.block_rounded,
-              color: color,
-              size: 18,
-            ),
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Text(
-              instruction,
-              style: AppTypography.bodyMedium.copyWith(
-                color: AppColors.textMain,
-                height: 1.45,
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.navy800,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
               ),
             ),
+            onPressed: () {
+              final summary =
+                  'Halo Dokter AI, saya baru saja melakukan observasi luka dengan WoundScan. '
+                  'Penilaian awal: ${res.woundType} (Tingkat Urgensi: ${res.emergencyLevel.toUpperCase()}, Perlu Penanganan Segera: ${res.emergencyLevel != "green" ? "Ya" : "Tidak"}). '
+                  'Panduan pertolongan pertama terdeteksi: ${res.firstAid.dos.join(", ")}. '
+                  'Mohon evaluasi klinis dan anjuran penanganan lebih lanjut.';
+              widget.appState.prepareChatDraft(summary);
+            },
+            icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
+            label: const Text(
+              'Konsultasikan Kondisi Luka Ini ke Dokter AI',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildScreeningDisclaimer(String message) {
-    final highContrast = MediaQuery.highContrastOf(context);
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: highContrast
-            ? Colors.white
-            : AppColors.triageYellow.withValues(alpha: 0.13),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: highContrast
-              ? AppColors.textMain
-              : AppColors.triageYellow.withValues(alpha: 0.55),
-          width: highContrast ? 1.5 : 1,
         ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.info_outline_rounded,
-            color: highContrast ? AppColors.textMain : AppColors.triageYellow,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message,
-              style: const TextStyle(
-                color: AppColors.textMain,
-                fontSize: 13,
-                height: 1.5,
-              ),
-            ),
-          ),
-        ],
-      ),
+      ],
     );
   }
 
@@ -2225,93 +1942,4 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
     );
   }
 
-  Widget _buildLoading(String msg) {
-    final highContrast = MediaQuery.highContrastOf(context);
-    return Semantics(
-      liveRegion: true,
-      label: msg,
-      child: ExcludeSemantics(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 40),
-            child: Column(
-              children: [
-                CircularProgressIndicator(
-                  color: highContrast ? AppColors.textMain : AppColors.sky500,
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  msg,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: highContrast
-                        ? AppColors.textMain
-                        : AppColors.textMuted,
-                    height: 1.45,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildErrorCard(String message, {VoidCallback? onRetry}) {
-    final highContrast = MediaQuery.highContrastOf(context);
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      child: FrostedGlassCard(
-        backgroundColor: highContrast
-            ? Colors.white
-            : AppColors.rose500.withValues(alpha: 0.12),
-        borderColor: highContrast
-            ? AppColors.textMain
-            : AppColors.rose500.withValues(alpha: 0.45),
-        borderWidth: highContrast ? 1.5 : 1,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Analisis belum berhasil',
-              style: TextStyle(
-                color: highContrast ? AppColors.textMain : AppColors.rose500,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              message,
-              style: AppTypography.bodySmall.copyWith(
-                color: highContrast ? AppColors.textMain : AppColors.textBody,
-                height: 1.45,
-              ),
-            ),
-            if (onRetry != null) ...[
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Coba lagi'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: highContrast
-                      ? AppColors.textMain
-                      : AppColors.navy800,
-                  minimumSize: const Size.fromHeight(48),
-                  side: BorderSide(
-                    color: highContrast
-                        ? AppColors.textMain
-                        : AppColors.navy800,
-                    width: highContrast ? 1.5 : 1,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
 }

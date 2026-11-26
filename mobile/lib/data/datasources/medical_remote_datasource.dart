@@ -18,6 +18,7 @@ class MedicalRemoteDataSource {
     String? consultationId,
     int? durationDays,
     int? painScale,
+    Map<String, dynamic>? screeningContext,
   }) async {
     final payload = <String, dynamic>{
       'message': message,
@@ -25,6 +26,9 @@ class MedicalRemoteDataSource {
     };
     if (durationDays != null) payload['duration_days'] = durationDays;
     if (painScale != null) payload['pain_scale'] = painScale;
+    if (screeningContext != null && screeningContext.isNotEmpty) {
+      payload['screening_context'] = screeningContext;
+    }
     return await _apiClient.post(
       ApiEndpoints.triageChat,
       authenticated: true,

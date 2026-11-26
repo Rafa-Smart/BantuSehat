@@ -25,7 +25,7 @@ LOINC_KEMENKES_MASTER = [
     {
         "canonical_name": "Leukosit",
         "loinc_code": "6690-2",
-        "aliases": ["leukosit", "wbc", "white blood cell", "sel darah putih"],
+        "aliases": ["leukosit", "wbc", "al", "angka leukosit", "white blood cell", "sel darah putih"],
         "unit": "/uL",
         "male_range": (4000.0, 10000.0),
         "female_range": (4000.0, 10000.0),
@@ -36,7 +36,7 @@ LOINC_KEMENKES_MASTER = [
     {
         "canonical_name": "Trombosit",
         "loinc_code": "777-3",
-        "aliases": ["trombosit", "platelet", "plt"],
+        "aliases": ["trombosit", "platelet", "plt", "at", "angka trombosit"],
         "unit": "/uL",
         "male_range": (150000.0, 450000.0),
         "female_range": (150000.0, 450000.0),
@@ -67,6 +67,28 @@ LOINC_KEMENKES_MASTER = [
         "description": "Jumlah sel darah merah dalam darah perifer"
     },
     {
+        "canonical_name": "MCV",
+        "loinc_code": "787-2",
+        "aliases": ["mcv", "mean corpuscular volume"],
+        "unit": "fL",
+        "male_range": (80.0, 100.0),
+        "female_range": (80.0, 100.0),
+        "panic_min": None,
+        "panic_max": None,
+        "description": "Volume rata-rata sel darah merah (penanda mikrositik/makrositik)"
+    },
+    {
+        "canonical_name": "MCH",
+        "loinc_code": "785-6",
+        "aliases": ["mch", "mean corpuscular hemoglobin"],
+        "unit": "pg",
+        "male_range": (27.0, 33.0),
+        "female_range": (27.0, 33.0),
+        "panic_min": None,
+        "panic_max": None,
+        "description": "Kadar rata-rata hemoglobin per sel darah merah"
+    },
+    {
         "canonical_name": "Gula Darah Puasa",
         "loinc_code": "1558-6",
         "aliases": ["gula darah puasa", "gdp", "fasting glucose", "glukosa puasa"],
@@ -91,7 +113,7 @@ LOINC_KEMENKES_MASTER = [
     {
         "canonical_name": "HbA1c",
         "loinc_code": "4548-4",
-        "aliases": ["hba1c", "a1c", "glycated hemoglobin"],
+        "aliases": ["hba1c", "hbalc", "a1c", "glycated hemoglobin"],
         "unit": "%",
         "male_range": (4.0, 5.6),
         "female_range": (4.0, 5.6),
@@ -104,7 +126,7 @@ LOINC_KEMENKES_MASTER = [
     {
         "canonical_name": "Kolesterol Total",
         "loinc_code": "2093-3",
-        "aliases": ["kolesterol total", "total cholesterol", "cholesterol", "chol"],
+        "aliases": ["kolesterol total", "chol total", "total cholesterol", "cholesterol", "chol"],
         "unit": "mg/dL",
         "male_range": (120.0, 200.0),
         "female_range": (120.0, 200.0),
@@ -148,7 +170,7 @@ LOINC_KEMENKES_MASTER = [
     {
         "canonical_name": "Asam Urat",
         "loinc_code": "3084-1",
-        "aliases": ["asam urat", "uric acid", "serum urate"],
+        "aliases": ["asam urat", "uric acid", "serum urate", "au"],
         "unit": "mg/dL",
         "male_range": (3.5, 7.2),
         "female_range": (2.6, 6.0),
@@ -159,7 +181,7 @@ LOINC_KEMENKES_MASTER = [
     {
         "canonical_name": "Ureum",
         "loinc_code": "3094-0",
-        "aliases": ["ureum", "bun", "blood urea nitrogen"],
+        "aliases": ["ureum", "urea", "ur", "bun", "blood urea nitrogen"],
         "unit": "mg/dL",
         "male_range": (8.0, 24.0),
         "female_range": (8.0, 24.0),
@@ -170,7 +192,7 @@ LOINC_KEMENKES_MASTER = [
     {
         "canonical_name": "Kreatinin",
         "loinc_code": "2160-0",
-        "aliases": ["kreatinin", "creatinine", "serum creatinine"],
+        "aliases": ["kreatinin", "kreatinin serum", "creatinine", "serum creatinine", "cr"],
         "unit": "mg/dL",
         "male_range": (0.7, 1.3),
         "female_range": (0.6, 1.1),

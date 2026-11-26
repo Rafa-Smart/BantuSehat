@@ -75,7 +75,7 @@ export function LandingExperience() {
 
       <section id="cara-pakai" aria-labelledby="how-title" className="mx-auto max-w-[1440px] px-4 py-20 sm:px-8 md:py-28 xl:px-14">
         <div className="mb-9 flex flex-wrap items-end justify-between gap-5">
-          <div><span className="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-700">Cara kerja</span><h2 id="how-title" className="mt-4 max-w-[15ch] text-[clamp(2.5rem,4.6vw,4.8rem)] font-bold leading-[1.06] tracking-[-0.06em] text-navy-900">Dari pertanyaan pertama ke langkah berikutnya.</h2></div>
+          <div><span className="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-700">Cara kerja</span><h2 id="how-title" className="mt-4 max-w-[15ch] text-[clamp(2.5rem,4.6vw,4.8rem)] font-bold leading-[1.06] tracking-[-0.06em] text-navy-900">Tiga langkah, tanpa rumit.</h2></div>
           <p className="max-w-sm text-sm leading-[1.75] text-text-body">Anda menentukan titik awalnya. BantuSehat membantu merapikan informasi agar lebih mudah dipahami.</p>
         </div>
         <div className="grid gap-3 rounded-[38px] bg-white/70 p-2 ring-1 ring-white/90 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-8">

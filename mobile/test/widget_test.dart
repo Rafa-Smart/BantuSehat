@@ -14,6 +14,7 @@ import 'package:healty_mobile/presentation/screens/home_screen.dart';
 import 'package:healty_mobile/presentation/screens/radar_screen.dart';
 import 'package:healty_mobile/presentation/screens/scanner_hub_screen.dart';
 import 'package:healty_mobile/presentation/screens/soap_rme_screen.dart';
+import 'package:healty_mobile/core/widgets/bino_mascot.dart';
 
 class _TestHttpOverrides extends HttpOverrides {
   @override
@@ -148,7 +149,7 @@ void main() {
 
     // Verify HomeScreen elements
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('healty'), findsOneWidget);
+    expect(find.text('BantuSehat'), findsOneWidget);
     expect(find.text('Mulai dari yang Anda rasakan'), findsOneWidget);
     expect(find.text('Hasil lab'), findsOneWidget);
     expect(find.text('Kulit'), findsOneWidget);
@@ -195,7 +196,57 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('healty'), findsOneWidget);
+    expect(find.text('BantuSehat'), findsOneWidget);
+    expect(find.byType(BinoMascot), findsWidgets);
+  });
+
+  testWidgets('login and home stay usable at 320 px with larger text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    final auth = _SignedInAuth(signedIn: false);
+    await tester.pumpWidget(
+      HealtyApp(auth: auth, patientConsentRepository: _ConsentRepository()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(BinoMascot), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'patient@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).at(1), 'test-password');
+    tester.testTextInput.hide();
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -550),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+
+    final homeScroll = find.byType(CustomScrollView).first;
+    for (var index = 0; index < 5; index++) {
+      await tester.drag(homeScroll, const Offset(0, -480));
+      await tester.pumpAndSettle();
+    }
+    for (var index = 1; index <= 4; index++) {
+      await tester.tap(find.byKey(ValueKey('nav-$index')));
+      await tester.pumpAndSettle();
+      final scrollable = find.byType(Scrollable);
+      if (scrollable.evaluate().isNotEmpty) {
+        await tester.drag(scrollable.first, const Offset(0, -420));
+        await tester.pumpAndSettle();
+      }
+    }
+    await tester.pump(const Duration(seconds: 30));
   });
 
   testWidgets('clinical shell stays locked until consent is saved', (

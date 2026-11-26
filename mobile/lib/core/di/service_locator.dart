@@ -1,0 +1,118 @@
+import '../../data/datasources/medical_remote_datasource.dart';
+import '../../data/datasources/multi_account_vault.dart';
+import '../../data/repositories/chat_repository_impl.dart';
+import '../../data/repositories/doctor_handshake_repository_impl.dart';
+import '../../data/repositories/emergency_sos_repository_impl.dart';
+import '../../data/repositories/lab_repository_impl.dart';
+import '../../data/repositories/medicine_repository_impl.dart';
+import '../../data/repositories/radar_repository_impl.dart';
+import '../../data/repositories/reminder_repository_impl.dart';
+import '../../data/repositories/screening_repository_impl.dart';
+import '../../data/repositories/server_health_repository_impl.dart';
+import '../../data/repositories/skin_repository_impl.dart';
+import '../../data/repositories/soap_repository_impl.dart';
+import '../../data/repositories/wound_repository_impl.dart';
+import '../../data/services/location_service.dart';
+import '../../data/services/reminder_notification_service.dart';
+import '../../domain/repositories/i_doctor_handshake_repository.dart';
+import '../../domain/repositories/i_emergency_sos_repository.dart';
+import '../../domain/repositories/i_location_service.dart';
+import '../../domain/repositories/i_multi_account_vault.dart';
+import '../../domain/repositories/i_reminder_notification_service.dart';
+import '../../domain/repositories/i_reminder_repository.dart';
+import '../../domain/repositories/i_screening_repository.dart';
+import '../../domain/repositories/i_server_health_repository.dart';
+import '../../domain/usecases/analyze_lab_document_usecase.dart';
+import '../../domain/usecases/analyze_skin_lesion_usecase.dart';
+import '../../domain/usecases/analyze_wound_usecase.dart';
+import '../../domain/usecases/conduct_clinical_chat_usecase.dart';
+import '../../domain/usecases/export_soap_record_usecase.dart';
+import '../../domain/usecases/find_nearby_facilities_usecase.dart';
+import '../../domain/usecases/generate_soap_rme_usecase.dart';
+import '../../domain/usecases/search_medicines_usecase.dart';
+
+/// Composition Root for wiring concrete Data implementations to Domain contracts.
+abstract final class ServiceLocator {
+  static MedicalRemoteDataSource _resolveRemote(Object? remoteDataSource) {
+    if (remoteDataSource is MedicalRemoteDataSource) {
+      return remoteDataSource;
+    }
+    return MedicalRemoteDataSource();
+  }
+
+  static IEmergencySosRepository emergencySosRepository() =>
+      const EmergencySosRepositoryImpl();
+
+  static IServerHealthRepository serverHealthRepository() =>
+      const ServerHealthRepositoryImpl();
+
+  static ILocationService locationService() => LocationService();
+
+  static IMultiAccountVault multiAccountVault() => MultiAccountVault();
+
+  static IReminderNotificationService reminderNotificationService() =>
+      const ReminderNotificationService();
+
+  static ConductClinicalChatUseCase chatUseCase([Object? remoteDataSource]) =>
+      ConductClinicalChatUseCase(
+        ChatRepositoryImpl(_resolveRemote(remoteDataSource)),
+      );
+
+  static AnalyzeLabDocumentUseCase labUseCase([Object? remoteDataSource]) =>
+      AnalyzeLabDocumentUseCase(
+        LabRepositoryImpl(_resolveRemote(remoteDataSource)),
+      );
+
+  static AnalyzeSkinLesionUseCase skinUseCase([Object? remoteDataSource]) =>
+      AnalyzeSkinLesionUseCase(
+        SkinRepositoryImpl(_resolveRemote(remoteDataSource)),
+      );
+
+  static AnalyzeWoundUseCase woundUseCase([Object? remoteDataSource]) =>
+      AnalyzeWoundUseCase(
+        WoundRepositoryImpl(_resolveRemote(remoteDataSource)),
+      );
+
+  static FindNearbyFacilitiesUseCase radarUseCase([Object? remoteDataSource]) =>
+      FindNearbyFacilitiesUseCase(
+        RadarRepositoryImpl(_resolveRemote(remoteDataSource)),
+      );
+
+  static SearchMedicinesUseCase medicineUseCase([Object? remoteDataSource]) =>
+      SearchMedicinesUseCase(
+        MedicineRepositoryImpl(_resolveRemote(remoteDataSource)),
+      );
+
+  static GenerateSoapRmeUseCase soapUseCase([Object? remoteDataSource]) =>
+      GenerateSoapRmeUseCase(
+        SoapRepositoryImpl(_resolveRemote(remoteDataSource)),
+      );
+
+  static ExportSoapRecordUseCase exportSoapUseCase([
+    Object? remoteDataSource,
+  ]) => ExportSoapRecordUseCase(
+    SoapRepositoryImpl(_resolveRemote(remoteDataSource)),
+  );
+
+  static IReminderRepository reminderRepository({
+    Object? remoteDataSource,
+    required Future<String?> Function() currentPatientIdProvider,
+  }) => ReminderRepositoryImpl(
+    remoteDataSource: remoteDataSource is MedicalRemoteDataSource
+        ? remoteDataSource
+        : null,
+    currentPatientIdProvider: currentPatientIdProvider,
+  );
+
+  static IDoctorHandshakeRepository handshakeRepository([
+    Object? remoteDataSource,
+  ]) => DoctorHandshakeRepositoryImpl(
+    apiClient: _resolveRemote(remoteDataSource).apiClient,
+  );
+
+  static IScreeningRepository screeningRepository([
+    Object? remoteDataSource,
+  ]) => ScreeningRepositoryImpl(
+    apiClient: _resolveRemote(remoteDataSource).apiClient,
+  );
+}

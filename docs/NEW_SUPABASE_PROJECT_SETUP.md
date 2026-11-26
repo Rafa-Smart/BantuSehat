@@ -38,6 +38,7 @@ scripts/migration_patient_reminders.sql
 scripts/migration_patient_doctor_handshake.sql
 scripts/migration_backend_readiness_probe.sql
 scripts/migration_clinical_screening_seed.sql
+scripts/migration_patient_screening_records.sql
 ```
 
 Sebagian perubahan baseline memang diulang sebagai migration agar setup baru dan

@@ -31,8 +31,8 @@ class AppColors {
   // Typography Colors
   static const Color textMain = Color(0xFF0B2D3D);
   static const Color textBody = Color(0xFF294957);
-  static const Color textMuted = Color(0xFF64818D);
-  static const Color textSubtle = Color(0xFF8BA3B0);
+  static const Color textMuted = Color(0xFF4D6977);
+  static const Color textSubtle = Color(0xFF526E7B);
 
   // Surfaces
   static const Color surfacePure = Color(0xFFFFFFFF);
@@ -53,11 +53,17 @@ class AppColors {
   static const Color triageYellow = Color(0xFF8A5A00);
   static const Color triageRed = Color(0xFFB42335);
 
-  // Modern Color Aliases
+  // Modern Color Aliases & Accents
   static const Color rose500 = triageRed;
   static const Color rose600 = Color(0xFFE11D48);
   static const Color amber500 = triageYellow;
   static const Color amber600 = Color(0xFFD97706);
   static const Color emerald600 = Color(0xFF059669);
   static const Color darkSurface = navy900;
+
+  // Teal Clinical Handshake Accents
+  static const Color teal50 = Color(0xFFF0FDFA);
+  static const Color teal200 = Color(0xFF99F6E4);
+  static const Color teal700 = Color(0xFF0F766E);
+  static const Color teal800 = Color(0xFF115E59);
 }

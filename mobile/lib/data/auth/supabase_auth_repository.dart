@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../../domain/repositories/i_google_identity_provider.dart';
 import '../../core/network/url_security_policy.dart';
 
+import '../../domain/entities/multi_account_session.dart';
 import '../../domain/repositories/i_auth_repository.dart';
 import 'auth_session_store.dart';
 import 'auth_session_store_stub.dart'
@@ -20,7 +21,7 @@ class InvalidRefreshSession extends StateError {
 
 /// Access/refresh tokens persist only in the platform secure session store.
 /// Passwords are never stored or logged.
-class SupabaseAuthRepository implements IAuthRepository {
+class SupabaseAuthRepository implements IAuthRepository, ISessionVaultAuth {
   static final instance = createDefault();
   final http.Client _client;
   final String _url;
@@ -481,6 +482,73 @@ class SupabaseAuthRepository implements IAuthRepository {
         'Logout belum dapat dipastikan. Periksa koneksi dan coba keluar lagi.',
       );
     }
+  }
+
+  @override
+  StoredAccountSession? get currentAccountSession {
+    final access = _accessToken;
+    final refresh = _refreshToken;
+    if (access == null ||
+        access.isEmpty ||
+        refresh == null ||
+        refresh.isEmpty) {
+      return null;
+    }
+    try {
+      final parts = access.split('.');
+      if (parts.length < 2) return null;
+      final normalized = base64Url.normalize(parts[1]);
+      final decoded = jsonDecode(utf8.decode(base64Url.decode(normalized)));
+      if (decoded is! Map<String, dynamic>) return null;
+      final userId = decoded['sub'] as String? ?? '';
+      if (userId.isEmpty) return null;
+      final email = decoded['email'] as String? ?? '';
+      final userMeta = decoded['user_metadata'];
+      final appMeta = decoded['app_metadata'];
+      var displayName = '';
+      String? avatarUrl;
+      if (userMeta is Map) {
+        final rawName = userMeta['full_name'] ?? userMeta['name'];
+        if (rawName is String) displayName = rawName.trim();
+        final rawAvatar = userMeta['avatar_url'] ?? userMeta['picture'];
+        if (rawAvatar is String && rawAvatar.trim().isNotEmpty) {
+          avatarUrl = rawAvatar.trim();
+        }
+      }
+      if (displayName.isEmpty) {
+        displayName = email.contains('@')
+            ? email.split('@').first
+            : 'Pasien BantuSehat';
+      }
+      var provider = 'email';
+      if (appMeta is Map && appMeta['provider'] is String) {
+        provider = (appMeta['provider'] as String).trim().toLowerCase();
+      }
+      return StoredAccountSession(
+        userId: userId,
+        email: email,
+        displayName: displayName,
+        avatarUrl: avatarUrl,
+        provider: provider.isEmpty ? 'email' : provider,
+        refreshToken: refresh,
+        lastActiveAt: DateTime.now(),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> activateStoredSession({required String refreshToken}) async {
+    final trimmed = refreshToken.trim();
+    if (trimmed.isEmpty) {
+      throw InvalidRefreshSession();
+    }
+    final generation = ++_generation;
+    final data = await _tokenRequest('refresh_token', {
+      'refresh_token': trimmed,
+    });
+    await _acceptSession(data, generation);
   }
 
   void _clearMemorySession() {

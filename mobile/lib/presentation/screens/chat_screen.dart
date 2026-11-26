@@ -17,6 +17,7 @@ import '../widgets/reminder_suggestion_dialog.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/clone_section_header.dart';
 import '../state/healty_app_state.dart';
+import 'emergency_sos_screen.dart';
 
 class ChatScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -511,6 +512,15 @@ class _ChatScreenState extends State<ChatScreen> {
         final isLoading = widget.appState.isChatLoading;
         final isLoadingHistory = widget.appState.isLoadingChatHistory;
 
+        // Auto-consume prefilled context message if set from Screening / Scanner
+        final pendingDraft = widget.appState.consumePendingChatDraft();
+        if (pendingDraft != null && pendingDraft.isNotEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _controller.text = pendingDraft;
+            _composerFocusNode.requestFocus();
+          });
+        }
+
         // Pertahankan peringatan sampai sesi ini ditutup.
         final hasEmergency =
             widget.appState.chatSessionIsEmergency ||
@@ -539,9 +549,51 @@ class _ChatScreenState extends State<ChatScreen> {
                               description: 'Diskusikan keluhan kesehatan dengan lebih mudah.',
                               glyph: '✳',
                             ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
+                            if (widget.appState.activeJourney?.hasContext == true)
+                              Card(
+                                color: AppColors.sky100,
+                                child: ListTile(
+                                  leading: const Icon(Icons.medical_information_outlined),
+                                  title: const Text('Konteks perjalanan klinis aktif'),
+                                  subtitle: Text(widget.appState.activeJourney!.buildSummaryText()),
+                                  trailing: IconButton(tooltip: 'Hapus konteks', icon: const Icon(Icons.close), onPressed: widget.appState.clearActiveJourney),
+                                ),
+                              ),
+                            Wrap(
+                              alignment: WrapAlignment.end,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              runSpacing: 4,
                               children: [
+                                if (messages.length >= 2) ...[
+                                  OutlinedButton.icon(
+                                    onPressed: isLoading || isLoadingHistory
+                                        ? null
+                                        : _completeConsultationAndOpenSoap,
+                                    icon: const Icon(
+                                      Icons.assignment_turned_in_rounded,
+                                      size: 16,
+                                      color: AppColors.navy800,
+                                    ),
+                                    label: const Text(
+                                      'Simpan ke SOAP',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.navy800,
+                                      ),
+                                    ),
+                                    style: OutlinedButton.styleFrom(
+                                      side: const BorderSide(
+                                        color: AppColors.sky300,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 8,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                                 IconButton(
                                   tooltip:
                                       'Atur Parameter Klinis (Nyeri & Durasi)',
@@ -694,7 +746,37 @@ class _ChatScreenState extends State<ChatScreen> {
                         return _buildTypingIndicator();
                       }
                       final msg = messages[messageIndex];
-                      return _buildMessageItem(msg);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildMessageItem(msg),
+                          if (msg.isAi && msg.suggestedActions.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8, bottom: 10),
+                              child: Wrap(spacing: 6, runSpacing: 6, children: msg.suggestedActions.map((action) => ActionChip(
+                                label: Text(action.label),
+                                onPressed: () {
+                                  switch (action.target.toLowerCase()) {
+                                    case 'scanner':
+                                      widget.appState.setScannerTab(switch (action.tab) { 'lab' => 0, 'derma' => 1, 'wound' => 2, _ => 0 });
+                                      widget.appState.setTabIndex(2);
+                                      break;
+                                    case 'radar': widget.appState.setTabIndex(3); break;
+                                    case 'soap': widget.appState.setTabIndex(4); break;
+                                    case 'reminders': widget.appState.setTabIndex(0); break;
+                                    case 'reply':
+                                      _controller.text = action.prompt ?? action.label;
+                                      _composerFocusNode.requestFocus();
+                                      break;
+                                    case 'sos':
+                                      Navigator.of(context).push(MaterialPageRoute(builder: (_) => EmergencySosScreen(appState: widget.appState)));
+                                      break;
+                                  }
+                                },
+                              )).toList()),
+                            ),
+                        ],
+                      );
                     },
                   ),
                 ),
@@ -1223,7 +1305,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             ? 'Pesan belum terkirim'
                             : isEmergency
                             ? 'Peringatan darurat'
-                            : 'Asisten HEALTY',
+                            : 'Asisten BantuSehat',
                         style: AppTypography.eyebrow.copyWith(
                           color: highContrast
                               ? AppColors.textMain
@@ -1279,6 +1361,23 @@ class _ChatScreenState extends State<ChatScreen> {
                   fontSize: 14,
                 ),
               ),
+              if (isAi && !isWelcomeMessage && !isError) ...[
+                Builder(
+                  builder: (context) {
+                    final detectedMeds = _extractDetectedMedicines(msg.text);
+                    if (detectedMeds.isEmpty) return const SizedBox.shrink();
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 8),
+                        ...detectedMeds.map(
+                          (med) => _buildMedicineActionCard(med),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ],
               if (isEmergency &&
                   (msg.emergencyInstruction?.trim().isNotEmpty ?? false)) ...[
                 const SizedBox(height: 10),
@@ -1499,7 +1598,7 @@ class _ChatScreenState extends State<ChatScreen> {
         container: true,
         liveRegion: _messageAnnouncementId == msg.id,
         label: _messageAnnouncementId == msg.id
-            ? 'Jawaban baru dari asisten HEALTY tersedia.'
+            ? 'Jawaban baru dari asisten BantuSehat tersedia.'
             : null,
         child: messageBubble,
       );
@@ -1656,7 +1755,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 liveRegion: true,
                 label: _isInitializingSpeech
                     ? 'Menyiapkan mikrofon.'
-                    : 'Mikrofon aktif. HEALTY sedang mendengarkan. '
+                    : 'Mikrofon aktif. BantuSehat sedang mendengarkan. '
                           'Ketuk tombol berhenti untuk menyelesaikan input suara.',
                 child: ExcludeSemantics(
                   child: Container(
@@ -1918,5 +2017,144 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
       ),
     );
+  }
+
+  static final List<String> _knownBpomMedicines = [
+    'Paracetamol',
+    'Antasida',
+    'Captopril',
+    'Metformin',
+    'Amoxicillin',
+    'Cetirizine',
+    'Ibuprofen',
+    'Oralit',
+    'Omeprazole',
+    'Amlodipine',
+    'Salbutamol',
+    'Dexamethasone',
+    'Asam Mefenamat',
+    'Simvastatin',
+    'Ciprofloxacin',
+  ];
+
+  List<String> _extractDetectedMedicines(String text) {
+    final lower = text.toLowerCase();
+    final detected = <String>[];
+    for (final med in _knownBpomMedicines) {
+      if (lower.contains(med.toLowerCase()) && !detected.contains(med)) {
+        detected.add(med);
+      }
+    }
+    return detected;
+  }
+
+  Widget _buildMedicineActionCard(String medName) {
+    return Container(
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.surfacePure,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.sky200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.medication_rounded,
+                size: 16,
+                color: AppColors.navy800,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Obat Terdeteksi: $medName (Resmi BPOM)',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                    color: AppColors.navy800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 8,
+                    ),
+                    side: const BorderSide(color: AppColors.sky300),
+                  ),
+                  onPressed: () {
+                    widget.appState.setTabIndex(3); // Go to Radar
+                  },
+                  icon: const Icon(Icons.location_on_outlined, size: 14),
+                  label: const Text(
+                    'Cari di Radar Apotek',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 8,
+                    ),
+                    backgroundColor: AppColors.navy800,
+                  ),
+                  onPressed: () {
+                    ReminderSuggestionDialog.show(
+                      context,
+                      appState: widget.appState,
+                      title: 'Minum $medName',
+                      type: ReminderType.medication,
+                      instructions: 'Sesuai anjuran konsultasi kesehatan',
+                      source: ReminderSource.triageChat,
+                    );
+                  },
+                  icon: const Icon(Icons.alarm_add_rounded, size: 14),
+                  label: const Text(
+                    'Pasang Alarm Obat',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _completeConsultationAndOpenSoap() async {
+    HapticFeedback.mediumImpact();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Menyintesis percakapan ke lembar Rekam Medis (SOAP)...'),
+        duration: Duration(seconds: 1),
+      ),
+    );
+    try {
+      await widget.appState.loadSoapPreview();
+      widget.appState.setTabIndex(4);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal membuat SOAP: $e'),
+          backgroundColor: AppColors.rose500,
+        ),
+      );
+    }
   }
 }

@@ -26,7 +26,7 @@ class GlassBackdrop extends StatelessWidget {
           gradient: RadialGradient(
             center: Alignment(1.1, -0.8),
             radius: 1.1,
-            colors: [Color(0xFFDDF3F0), Color(0x00FFFFFF)],
+            colors: [Color(0xFFDFEFF8), Color(0x00FFFFFF)],
           ),
         ),
         child: DecoratedBox(
@@ -34,7 +34,7 @@ class GlassBackdrop extends StatelessWidget {
             gradient: RadialGradient(
               center: Alignment(-1.2, 0.5),
               radius: 0.9,
-              colors: [Color(0xFFEAF1FA), Color(0x00FFFFFF)],
+              colors: [Color(0xFFE6F1FA), Color(0x00FFFFFF)],
             ),
           ),
           child: child,

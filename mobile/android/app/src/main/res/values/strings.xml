@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HEALTY</string>
-    <string name="widget_name">Jadwal Pengingat HEALTY</string>
+    <string name="app_name">BantuSehat</string>
+    <string name="widget_name">Jadwal Pengingat BantuSehat</string>
     <string name="widget_description">Menampilkan jadwal obat dan rawat luka berikutnya di layar beranda.</string>
     <string name="widget_empty_title">Belum ada jadwal aktif</string>
-    <string name="widget_empty_sub">Buka HEALTY untuk atur pengingat</string>
-    <string name="emergency_tile_label">HEALTY SOS 119</string>
+    <string name="widget_empty_sub">Buka BantuSehat untuk atur pengingat</string>
+    <string name="emergency_tile_label">BantuSehat SOS 119</string>
 </resources>

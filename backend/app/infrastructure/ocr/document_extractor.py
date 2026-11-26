@@ -201,6 +201,27 @@ class DocumentExtractor(BaseDocumentExtractor):
         except OSError:
             raise ThirdPartyServiceError("Layanan OCR PDF belum tersedia di server.") from None
 
+    @staticmethod
+    def _preprocess_lab_image_for_ocr(file_path: str, work_dir: str) -> str:
+        """Normalize EXIF orientation, upscale small lab photos, and boost contrast for Tesseract."""
+        try:
+            from PIL import Image, ImageOps, UnidentifiedImageError
+        except ImportError:
+            return file_path
+
+        out_path = os.path.join(work_dir, "ocr_preprocessed.png")
+        try:
+            with Image.open(file_path) as img:
+                img = ImageOps.exif_transpose(img).convert("L")
+                if img.width < 1600:
+                    scale = max(2, (1600 + img.width - 1) // img.width)
+                    img = img.resize((img.width * scale, img.height * scale), Image.Resampling.LANCZOS)
+                img = ImageOps.autocontrast(img, cutoff=1)
+                img.save(out_path, format="PNG")
+            return out_path
+        except (UnidentifiedImageError, OSError, ValueError):
+            return file_path
+
     def _extract_image_text(self, file_path: str) -> str:
         """Run bounded offline OCR for image reports accepted by the upload API."""
         child_env = {
@@ -213,41 +234,43 @@ class DocumentExtractor(BaseDocumentExtractor):
             raise ThirdPartyServiceError("Konfigurasi bahasa OCR tidak valid.")
         process = None
         try:
-            process = subprocess.Popen(
-                ["tesseract", file_path, "stdout", "-l", language, "--psm", "6"],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-                env=child_env,
-            )
-            if process.stdout is None:
-                process.kill()
-                raise ThirdPartyServiceError("Output OCR tidak tersedia.")
-            output = bytearray()
-            output_too_large = threading.Event()
+            with tempfile.TemporaryDirectory(prefix="healty_ocr_") as work_dir:
+                ocr_input_path = self._preprocess_lab_image_for_ocr(file_path, work_dir)
+                process = subprocess.Popen(
+                    ["tesseract", ocr_input_path, "stdout", "-l", language, "--psm", "6"],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL,
+                    env=child_env,
+                )
+                if process.stdout is None:
+                    process.kill()
+                    raise ThirdPartyServiceError("Output OCR tidak tersedia.")
+                output = bytearray()
+                output_too_large = threading.Event()
 
-            def collect_bounded_output() -> None:
-                while True:
-                    chunk = process.stdout.read(16 * 1024)
-                    if not chunk:
-                        return
-                    if len(output) + len(chunk) > MAX_EXTRACTED_MARKDOWN_BYTES:
-                        output_too_large.set()
-                        process.kill()
-                        return
-                    output.extend(chunk)
+                def collect_bounded_output() -> None:
+                    while True:
+                        chunk = process.stdout.read(16 * 1024)
+                        if not chunk:
+                            return
+                        if len(output) + len(chunk) > MAX_EXTRACTED_MARKDOWN_BYTES:
+                            output_too_large.set()
+                            process.kill()
+                            return
+                        output.extend(chunk)
 
-            reader = threading.Thread(target=collect_bounded_output, daemon=True)
-            reader.start()
-            try:
-                return_code = process.wait(timeout=TESSERACT_TIMEOUT_SECONDS)
-            except subprocess.TimeoutExpired as exc:
-                process.kill()
-                process.wait()
+                reader = threading.Thread(target=collect_bounded_output, daemon=True)
+                reader.start()
+                try:
+                    return_code = process.wait(timeout=TESSERACT_TIMEOUT_SECONDS)
+                except subprocess.TimeoutExpired as exc:
+                    process.kill()
+                    process.wait()
+                    reader.join()
+                    process.stdout.close()
+                    raise ThirdPartyServiceError("Pembacaan gambar melewati batas waktu.") from exc
                 reader.join()
                 process.stdout.close()
-                raise ThirdPartyServiceError("Pembacaan gambar melewati batas waktu.") from exc
-            reader.join()
-            process.stdout.close()
             if output_too_large.is_set():
                 raise ValueError("Teks hasil OCR terlalu besar untuk dianalisis.")
             if return_code != 0:
@@ -319,7 +342,7 @@ class DocumentExtractor(BaseDocumentExtractor):
             r"(?:x\s*)?(?:10\s*(?:\^\s*3|\^\s*6|³|⁶|e3)|10\s*\*\s*3)\s*(?:cells?\s*)?\s*/\s*[uµμ]?[lL]|"
             r"10\s*\^\s*6\s*/\s*[uµμ]?[lL]|million\s*/\s*[uµμ]?[lL]|"
             r"cells?\s*/\s*[uµμ]?[lL]|/[uµμ]?[lL]|%|mg\s*/\s*[dD][lL]|"
-            r"(?:IU|mIU|U)\s*/\s*[lL]|[uµμ]?kat\s*/\s*[lL])",
+            r"(?:IU|mIU|U)\s*/\s*[lL]|[uµμ]?kat\s*/\s*[lL]|fL|pg)",
             text,
         )
         return match.group(0).strip() if match else None
@@ -348,16 +371,17 @@ class DocumentExtractor(BaseDocumentExtractor):
         numeric_text = re.sub(re.escape(explicit_unit), " ", result_text, flags=re.IGNORECASE)
         # Exclude interval endpoints (13 - 17) while retaining a preceding result (7 g/dL).
         without_ranges = re.sub(
-            r"(?<![\w.])\d+(?:[.,]\d+)?\s*[-–—]\s*\d+(?:[.,]\d+)?(?![\w.])",
+            r"(?<![\w.])\d+(?:[.,]\d+)?\s*[-–—~=]\s*\d+(?:[.,]\d+)?(?![\w.])",
             " ", numeric_text,
         )
         numeric_tokens = re.findall(r"(?<![\w.])[+-]?\d+(?:[.,]\d+)*(?![\w.])", without_ranges)
         if len(numeric_tokens) != 1:
             return None
         # A single separator followed by exactly three digits is ambiguous
-        # across Indonesian decimal-comma and international grouping formats
-        # (e.g. 1,234 may mean 1.234 or 1234). Never classify that value silently.
-        if re.fullmatch(r"[+-]?\d{1,3}[,.]\d{3}", numeric_tokens[0]):
+        # across Indonesian decimal-comma and international grouping formats,
+        # EXCEPT for integer cell counts in /uL (e.g. Leukosit 3.100 /uL).
+        is_direct_per_ul = entry["unit"] == "/uL" and self._normalize_unit(explicit_unit) in {"/ul", "ul-1", "cells/ul", "cell/ul"}
+        if re.fullmatch(r"[+-]?\d{1,3}[,.]\d{3}", numeric_tokens[0]) and not is_direct_per_ul:
             raise ValueError(
                 f"Format angka untuk {entry['canonical_name']} ambigu. "
                 "Unggah ulang laporan dengan angka tanpa pemisah ribuan "
@@ -369,6 +393,28 @@ class DocumentExtractor(BaseDocumentExtractor):
         normalized = self._normalize_lab_unit(explicit_unit, entry, value)
         return (normalized, entry["unit"]) if normalized is not None else None
 
+    @staticmethod
+    def _merge_multiline_lab_rows(lines: List[str]) -> List[str]:
+        """Merge split OCR rows where a test name is on line N and its value+unit are on line N+1."""
+        merged: List[str] = []
+        idx = 0
+        while idx < len(lines):
+            current = lines[idx].strip()
+            if not current:
+                idx += 1
+                continue
+            entry = find_loinc_entry(current)
+            has_number = bool(re.search(r"\d", current))
+            if entry and not has_number and idx + 1 < len(lines):
+                nxt = lines[idx + 1].strip()
+                if nxt and not find_loinc_entry(nxt) and re.search(r"\d", nxt):
+                    merged.append(f"{current}: {nxt}")
+                    idx += 2
+                    continue
+            merged.append(current)
+            idx += 1
+        return merged
+
     def parse_lab_text(self, raw_text: str, gender: str) -> List[LabTestItem]:
         if gender not in {"male", "female"}:
             raise ValueError("Jenis acuan laboratorium harus dipilih sebagai male atau female.")
@@ -376,7 +422,7 @@ class DocumentExtractor(BaseDocumentExtractor):
         Melakukan parsing baris teks atau tabel Markdown hasil OCR / ekstraksi MarkItDown.
         Mencocokkan nama pemeriksaan dengan kamus LOINC Kemenkes dan mengevaluasi status klinis.
         """
-        lines = raw_text.splitlines()
+        lines = self._merge_multiline_lab_rows(raw_text.splitlines())
         detected_items: List[LabTestItem] = []
         found_loinc_codes = set()
         table_headers: Optional[List[str]] = None

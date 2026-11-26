@@ -5,7 +5,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/widgets/bino_mascot.dart';
 import '../../domain/entities/soap_entity.dart';
+import '../../domain/entities/screening_entities.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/doctor_handshake_dialog.dart';
 import '../widgets/empty_state_card.dart';
@@ -137,6 +139,10 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                 children: [
                   _buildHeader(),
                   const SizedBox(height: 18),
+                  if (widget.appState.activeJourney?.hasContext == true) ...[
+                    Card(color: AppColors.sky100, child: ListTile(leading: const Icon(Icons.timeline_rounded), title: const Text('Konteks perjalanan klinis'), subtitle: Text(widget.appState.activeJourney!.buildSummaryText()))),
+                    const SizedBox(height: 12),
+                  ],
                   if (isLoading) ...[
                     _buildLoadingState(),
                   ] else if (err != null) ...[
@@ -190,7 +196,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                 style: AppTypography.eyebrow.copyWith(
                   fontSize: 9,
                   letterSpacing: 1.5,
-                  color: const Color(0xFF7193A4),
+                  color: AppColors.sky600,
                 ),
               ),
               const SizedBox(height: 5),
@@ -210,13 +216,16 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
               Text(
                 'Ringkasan pemeriksaan dalam format SOAP.',
                 style: AppTypography.bodySmall.copyWith(
-                  color: highContrast ? AppColors.textMain : AppColors.sky500,
+                  color: highContrast
+                      ? AppColors.textMain
+                      : AppColors.textMuted,
                   fontSize: 13,
                 ),
               ),
             ],
           ),
         ),
+        const BinoMascot(pose: BinoPose.checklist, width: 39, height: 43),
         IconButton(
           tooltip: widget.appState.isLoadingSoap
               ? 'Sedang memuat catatan'
@@ -990,15 +999,263 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
       child: ButtonInButton(
         label: _isCreatingHandshake
             ? 'Menyiapkan sesi dokter…'
-            : 'Tunjukkan ke Dokter (Handshake)',
+            : 'Pilih & Tunjukkan ke Dokter (Handshake)',
         icon: Icons.qr_code_2_rounded,
-        onPressed: _isCreatingHandshake ? null : () => _handleHandshake(record),
+        onPressed: _isCreatingHandshake
+            ? null
+            : () => _showSelectiveHandshakeModal(record),
         isLoading: _isCreatingHandshake,
       ),
     );
   }
 
-  Future<void> _handleHandshake(SoapRecordEntity record) async {
+  Future<void> _showSelectiveHandshakeModal(SoapRecordEntity record) async {
+    List<ScreeningRecordEntity> screenings = [];
+    try {
+      screenings = await widget.appState.getScreeningHistory();
+    } catch (_) {
+      screenings = [];
+    }
+    bool includeSoap = true;
+    bool includeScreening = screenings.isNotEmpty;
+    bool includeLab = widget.appState.labResult != null;
+    bool includeSkin = widget.appState.skinResult != null;
+    bool includeWound = widget.appState.woundResult != null;
+
+    if (!mounted) return;
+    final shouldProceed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) {
+          final highContrast = MediaQuery.highContrastOf(ctx);
+          return AlertDialog(
+            title: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.navy800,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.security_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text(
+                    'Pilih Berkas untuk Dokter',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Sesuai UU PDP No. 27/2022, Anda berhak memilih data analitik yang diizinkan untuk dibagikan ke dokter faskes:',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: highContrast
+                          ? AppColors.textMain
+                          : AppColors.textMuted,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  CheckboxListTile(
+                    value: includeSoap,
+                    activeColor: AppColors.navy800,
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text(
+                      'Lembar SOAP Konsultasi Terkini',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(
+                      record.assessment.primaryDiagnoses.isNotEmpty
+                          ? record.assessment.primaryDiagnoses.first
+                          : record.assessment.clinicalImpression,
+                      style: const TextStyle(fontSize: 11),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onChanged: (val) {
+                      setModalState(() => includeSoap = val ?? true);
+                    },
+                  ),
+                  if (screenings.isNotEmpty)
+                    CheckboxListTile(
+                      value: includeScreening,
+                      activeColor: AppColors.navy800,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        'Riwayat Skrining Mandiri PNPK (${screenings.length} data)',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Skrining 9 penyakit Kemenkes',
+                        style: TextStyle(fontSize: 11),
+                      ),
+                      onChanged: (val) {
+                        setModalState(() => includeScreening = val ?? false);
+                      },
+                    ),
+                  if (widget.appState.labResult != null)
+                    CheckboxListTile(
+                      value: includeLab,
+                      activeColor: AppColors.navy800,
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        'Hasil Pindai Lab (LabScan LOINC)',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      subtitle: Text(
+                        '${widget.appState.labResult!.biomarkers.length} parameter terdeteksi',
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                      onChanged: (val) {
+                        setModalState(() => includeLab = val ?? false);
+                      },
+                    ),
+                  if (widget.appState.skinResult != null)
+                    CheckboxListTile(
+                      value: includeSkin,
+                      activeColor: AppColors.navy800,
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        'Hasil Observasi Kulit (DermaScan)',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      subtitle: Text(
+                        widget.appState.skinResult!.label,
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                      onChanged: (val) {
+                        setModalState(() => includeSkin = val ?? false);
+                      },
+                    ),
+                  if (widget.appState.woundResult != null)
+                    CheckboxListTile(
+                      value: includeWound,
+                      activeColor: AppColors.navy800,
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        'Hasil Observasi Luka (WoundScan)',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      subtitle: Text(
+                        widget.appState.woundResult!.woundType,
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                      onChanged: (val) {
+                        setModalState(() => includeWound = val ?? false);
+                      },
+                    ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Batal'),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.navy800,
+                ),
+                onPressed:
+                    (!includeSoap &&
+                        !includeScreening &&
+                        !includeLab &&
+                        !includeSkin &&
+                        !includeWound)
+                    ? null
+                    : () => Navigator.pop(ctx, true),
+                child: const Text('Buat PIN Handshake'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    if (shouldProceed != true) return;
+
+    // Filter payload based on patient selection
+    final bundle = record.toJsonBundle();
+    if (!includeSoap) {
+      bundle['subjective'] = 'Dikecualikan oleh pasien.';
+      bundle['objective'] = 'Dikecualikan oleh pasien.';
+      bundle['assessment'] = 'Dikecualikan oleh pasien.';
+      bundle['plan'] = 'Dikecualikan oleh pasien.';
+    }
+    if (includeScreening && screenings.isNotEmpty) {
+      bundle['screening_records'] = screenings.map((s) => s.toJson()).toList();
+    }
+    if (includeLab && widget.appState.labResult != null) {
+      final lab = widget.appState.labResult!;
+      bundle['lab_records'] = {
+        'summary': lab.summary,
+        'biomarkers': lab.biomarkers
+            .map(
+              (b) => {
+                'test_name': b.testName,
+                'value': b.value,
+                'unit': b.unit,
+                'status': b.status.name,
+                'ref_low': b.refLow,
+                'ref_high': b.refHigh,
+                'loinc_code': b.loincCode,
+              },
+            )
+            .toList(),
+      };
+    }
+    if (includeSkin && widget.appState.skinResult != null) {
+      final skin = widget.appState.skinResult!;
+      bundle['skin_records'] = {
+        'label': skin.label,
+        'confidence': skin.confidence,
+        'recommendation': skin.recommendation,
+        'risk_category': skin.riskCategory,
+      };
+    }
+    if (includeWound && widget.appState.woundResult != null) {
+      final wound = widget.appState.woundResult!;
+      bundle['wound_records'] = {
+        'wound_type': wound.woundType,
+        'emergency_level': wound.emergencyLevel,
+        'first_aid_dos': wound.firstAid.dos,
+        'first_aid_donts': wound.firstAid.donts,
+      };
+    }
+
+    await _executeHandshakeCreation(record, bundle);
+  }
+
+  Future<void> _executeHandshakeCreation(
+    SoapRecordEntity record,
+    Map<String, dynamic> bundle,
+  ) async {
     if (_isCreatingHandshake) return;
     setState(() {
       _isCreatingHandshake = true;
@@ -1006,9 +1263,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
     HapticFeedback.mediumImpact();
 
     try {
-      final session = await widget.appState.createDoctorHandshake(
-        record.toJsonBundle(),
-      );
+      final session = await widget.appState.createDoctorHandshake(bundle);
 
       if (!mounted) return;
 

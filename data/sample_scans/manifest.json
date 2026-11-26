@@ -59,5 +59,127 @@
     "abnormal_parameters": [],
     "panic_alert": false,
     "clinical_guideline": "Pedoman Interpretasi Data Klinik Kemenkes RI Bab II-V"
+  },
+  {
+    "id": "sample_lab_img_dengue",
+    "category": "blood_lab",
+    "title": "Hasil Lab Darah Demam Berdarah Dengue (DBD) (Foto/PNG)",
+    "file_path": "data/sample_scans/sample_lab_dengue.png",
+    "patient_gender": "male",
+    "expected_diagnosis": "Suspek Demam Berdarah Dengue (DBD Fase Kritis)",
+    "abnormal_parameters": [
+      "Trombosit: 38.000 /uL (Trombositopenia)",
+      "Leukosit: 3.100 /uL (Leukopenia)",
+      "Hematokrit: 49.0% (Hemokonsentrasi)"
+    ],
+    "panic_alert": true,
+    "clinical_guideline": "Pedoman Interpretasi Data Klinik Kemenkes RI Bab II Hal. 22 & KMK 1186/2022 Hal. 110"
+  },
+  {
+    "id": "sample_lab_pdf_dengue",
+    "category": "blood_lab",
+    "title": "Hasil Lab Darah Demam Berdarah Dengue (DBD) (PDF Scan)",
+    "file_path": "data/sample_scans/sample_lab_dengue.pdf",
+    "patient_gender": "male",
+    "expected_diagnosis": "Suspek Demam Berdarah Dengue (DBD Fase Kritis)",
+    "abnormal_parameters": [
+      "Trombosit: 38.000 /uL (Trombositopenia)",
+      "Leukosit: 3.100 /uL (Leukopenia)",
+      "Hematokrit: 49.0% (Hemokonsentrasi)"
+    ],
+    "panic_alert": true,
+    "clinical_guideline": "Pedoman Interpretasi Data Klinik Kemenkes RI Bab II Hal. 22 & KMK 1186/2022 Hal. 110"
+  },
+  {
+    "id": "sample_lab_img_anemia",
+    "category": "blood_lab",
+    "title": "Hasil Lab Skrining Anemia Defisiensi Besi (Foto/PNG)",
+    "file_path": "data/sample_scans/sample_lab_anemia.png",
+    "patient_gender": "female",
+    "expected_diagnosis": "Anemia Mikrositik Hipokromik ec Suspek Defisiensi Besi",
+    "abnormal_parameters": [
+      "Hemoglobin: 8.2 g/dL (Rendah)",
+      "Hematokrit: 28.0% (Rendah)",
+      "MCV: 71.5 fL (Mikrositik)",
+      "MCH: 23.0 pg (Hipokromik)"
+    ],
+    "panic_alert": false,
+    "clinical_guideline": "Pedoman Interpretasi Data Klinik Kemenkes RI Bab II Hal. 13 & KMK 1186/2022 Hal. 78"
+  },
+  {
+    "id": "sample_lab_pdf_anemia",
+    "category": "blood_lab",
+    "title": "Hasil Lab Skrining Anemia Defisiensi Besi (PDF Scan)",
+    "file_path": "data/sample_scans/sample_lab_anemia.pdf",
+    "patient_gender": "female",
+    "expected_diagnosis": "Anemia Mikrositik Hipokromik ec Suspek Defisiensi Besi",
+    "abnormal_parameters": [
+      "Hemoglobin: 8.2 g/dL (Rendah)",
+      "Hematokrit: 28.0% (Rendah)",
+      "MCV: 71.5 fL (Mikrositik)",
+      "MCH: 23.0 pg (Hipokromik)"
+    ],
+    "panic_alert": false,
+    "clinical_guideline": "Pedoman Interpretasi Data Klinik Kemenkes RI Bab II Hal. 13 & KMK 1186/2022 Hal. 78"
+  },
+  {
+    "id": "sample_lab_img_metabolik",
+    "category": "blood_lab",
+    "title": "Hasil Lab Sindrom Metabolik, DM & Dislipidemia (Foto/PNG)",
+    "file_path": "data/sample_scans/sample_lab_metabolik.png",
+    "patient_gender": "male",
+    "expected_diagnosis": "Diabetes Melitus Tipe 2 Tidak Terkontrol & Dislipidemia Aterogenik",
+    "abnormal_parameters": [
+      "Glukosa Puasa: 185 mg/dL (Tinggi)",
+      "HbA1c: 8.9% (Tinggi)",
+      "Kolesterol Total: 265 mg/dL (Tinggi)",
+      "Kolesterol LDL: 175 mg/dL (Tinggi)",
+      "Kolesterol HDL: 34 mg/dL (Rendah)",
+      "Trigliserida: 310 mg/dL (Tinggi)",
+      "Asam Urat: 8.8 mg/dL (Tinggi)"
+    ],
+    "panic_alert": false,
+    "clinical_guideline": "Pedoman Interpretasi Data Klinik Kemenkes RI Bab III Hal. 33 & Hal. 41"
+  },
+  {
+    "id": "sample_lab_pdf_metabolik",
+    "category": "blood_lab",
+    "title": "Hasil Lab Sindrom Metabolik, DM & Dislipidemia (PDF Scan)",
+    "file_path": "data/sample_scans/sample_lab_metabolik.pdf",
+    "patient_gender": "male",
+    "expected_diagnosis": "Diabetes Melitus Tipe 2 Tidak Terkontrol & Dislipidemia Aterogenik",
+    "abnormal_parameters": [
+      "Glukosa Puasa: 185 mg/dL (Tinggi)",
+      "HbA1c: 8.9% (Tinggi)",
+      "Kolesterol Total: 265 mg/dL (Tinggi)",
+      "Kolesterol LDL: 175 mg/dL (Tinggi)",
+      "Kolesterol HDL: 34 mg/dL (Rendah)",
+      "Trigliserida: 310 mg/dL (Tinggi)",
+      "Asam Urat: 8.8 mg/dL (Tinggi)"
+    ],
+    "panic_alert": false,
+    "clinical_guideline": "Pedoman Interpretasi Data Klinik Kemenkes RI Bab III Hal. 33 & Hal. 41"
+  },
+  {
+    "id": "sample_lab_img_normal",
+    "category": "blood_lab",
+    "title": "Hasil Lab Medical Check-Up Rutin Normal (Foto/PNG)",
+    "file_path": "data/sample_scans/sample_lab_normal.png",
+    "patient_gender": "female",
+    "expected_diagnosis": "Parameter Laboratorium Darah dalam Batas Rujukan Normal",
+    "abnormal_parameters": [],
+    "panic_alert": false,
+    "clinical_guideline": "Pedoman Interpretasi Data Klinik Kemenkes RI Bab II-V"
+  },
+  {
+    "id": "sample_lab_pdf_normal",
+    "category": "blood_lab",
+    "title": "Hasil Lab Medical Check-Up Rutin Normal (PDF Scan)",
+    "file_path": "data/sample_scans/sample_lab_normal.pdf",
+    "patient_gender": "female",
+    "expected_diagnosis": "Parameter Laboratorium Darah dalam Batas Rujukan Normal",
+    "abnormal_parameters": [],
+    "panic_alert": false,
+    "clinical_guideline": "Pedoman Interpretasi Data Klinik Kemenkes RI Bab II-V"
   }
 ]

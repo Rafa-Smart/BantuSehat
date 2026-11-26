@@ -18,7 +18,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="HEALTY • PENGINGAT"
+            android:text="BANTUSEHAT • PENGINGAT"
             android:textColor="#0E7490"
             android:textSize="11sp"
             android:textStyle="bold" />

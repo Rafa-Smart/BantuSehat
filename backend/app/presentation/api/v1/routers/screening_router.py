@@ -1,25 +1,70 @@
-from typing import List
-from fastapi import APIRouter, HTTPException, status
+import logging
+from typing import List, Optional
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from app.application.usecases.screening.screening_engine import ScreeningEngine
+from app.application.usecases.screening.save_screening_record import SaveScreeningRecordUseCase
+from app.application.usecases.screening.get_screening_history import GetScreeningHistoryUseCase
+from app.application.usecases.screening.delete_screening_record import DeleteScreeningRecordUseCase
+from app.presentation.patient_security import get_current_user_id, get_optional_user_id
+from app.presentation.dependencies import (
+    get_save_screening_record_use_case,
+    get_screening_history_use_case,
+    get_delete_screening_record_use_case,
+    get_screening_repository,
+)
+from app.domain.repositories.base_screening_repository import BaseScreeningRepository
 from app.presentation.api.v1.schemas.screening_schemas import (
     EvaluateScreeningRequest,
     EvaluateScreeningResponse,
     NextQuestionRequest,
     NextQuestionResponse,
     ScreeningModuleSummary,
+    ScreeningRecordItem,
+    ScreeningHistorySummarySchema,
+    ScreeningHistoryResponse,
+    SaveScreeningRecordRequest,
+    DeleteScreeningRecordResponse,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/screening", tags=["Pusat Deteksi Dini"])
 engine = ScreeningEngine()
 
 
+def _to_record_item(r) -> ScreeningRecordItem:
+    return ScreeningRecordItem(
+        id=r.id,
+        user_id=r.user_id,
+        module_id=r.module_id,
+        module_title=r.module_title,
+        category=r.category,
+        risk_level=r.risk_level,
+        score=r.score,
+        answers=r.answers,
+        triggered_rules=r.triggered_rules,
+        red_flags=r.red_flags,
+        handoff_triggers=r.handoff_triggers,
+        title=r.title,
+        summary=r.summary,
+        next_steps=r.next_steps,
+        disclaimer=r.disclaimer,
+        created_at=r.created_at.isoformat() if r.created_at else None,
+        updated_at=r.updated_at.isoformat() if r.updated_at else None,
+    )
+
+
 @router.get("/modules", response_model=List[ScreeningModuleSummary])
 async def list_screening_modules():
+    """Daftar modul skrining mandiri aktif (keluhan ringan & penyakit kronis prioritas)."""
+    await engine.ensure_loaded_from_supabase()
     return engine.list_modules()
 
 
 @router.post("/{module_id}/next", response_model=NextQuestionResponse)
 async def get_next_screening_question(module_id: str, payload: NextQuestionRequest):
+    """Mendapatkan pertanyaan skrining berikutnya secara adaptif."""
+    await engine.ensure_loaded_from_supabase()
     try:
         next_q = engine.next_question(module_id, payload.answers)
         return NextQuestionResponse(
@@ -31,10 +76,151 @@ async def get_next_screening_question(module_id: str, payload: NextQuestionReque
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Modul skrining tidak ditemukan.")
 
 
+async def _auto_save_screening_result(
+    *,
+    save_use_case: SaveScreeningRecordUseCase,
+    authenticated_user: str,
+    module_id: str,
+    answers: dict,
+    result: dict,
+) -> None:
+    try:
+        module_info = next((m for m in engine.list_modules() if m["id"] == module_id), None)
+        module_title = module_info["title"] if module_info else module_id.replace("_", " ").title()
+        saved_record = await save_use_case.execute(
+            user_id=authenticated_user,
+            module_id=module_id,
+            module_title=module_title,
+            risk_level=result.get("risk_level", "low"),
+            score=result.get("score", 0),
+            answers=answers,
+            triggered_rules=result.get("triggered_rules", []),
+            red_flags=result.get("red_flags", []),
+            handoff_triggers=result.get("handoff_triggers", []),
+            title=result.get("title", f"Hasil Skrining {module_title}"),
+            summary=result.get("summary", ""),
+            next_steps=result.get("next_steps", []),
+            disclaimer=result.get("disclaimer", ""),
+        )
+        result["record_id"] = saved_record.id
+    except Exception:
+        logger.warning("Auto-save riwayat skrining %s gagal karena layanan penyimpanan tidak tersedia.", module_id)
+
+
 @router.post("/{module_id}/evaluate", response_model=EvaluateScreeningResponse)
-async def evaluate_screening_session(module_id: str, payload: EvaluateScreeningRequest):
+async def evaluate_screening_session(
+    module_id: str,
+    payload: EvaluateScreeningRequest,
+    authenticated_user: Optional[str] = Depends(get_optional_user_id),
+    save_use_case: SaveScreeningRecordUseCase = Depends(get_save_screening_record_use_case),
+):
+    """Mengevaluasi hasil tanya jawab skrining mandiri. Jika user login, riwayat otomatis disimpan."""
+    await engine.ensure_loaded_from_supabase()
     try:
         result = engine.evaluate_screening(module_id, payload.answers)
-        return EvaluateScreeningResponse(**result)
     except KeyError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Modul skrining tidak ditemukan.")
+
+    if authenticated_user:
+        await _auto_save_screening_result(
+            save_use_case=save_use_case,
+            authenticated_user=authenticated_user,
+            module_id=module_id,
+            answers=payload.answers,
+            result=result,
+        )
+
+    return EvaluateScreeningResponse(**result)
+
+
+@router.get("/history", response_model=ScreeningHistoryResponse)
+async def get_screening_history(
+    module_id: Optional[str] = Query(None, description="Filter berdasarkan ID modul skrining"),
+    category: Optional[str] = Query(None, description="Filter berdasarkan kategori (mild/chronic)"),
+    limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    authenticated_user: str = Depends(get_current_user_id),
+    use_case: GetScreeningHistoryUseCase = Depends(get_screening_history_use_case),
+):
+    """Mengambil riwayat pemeriksaan skrining dan pemantauan risiko kesehatan pasien."""
+    result = await use_case.execute(
+        user_id=authenticated_user,
+        module_id=module_id,
+        category=category,
+        limit=limit,
+        offset=offset,
+    )
+
+    items = [_to_record_item(r) for r in result.records]
+    summary_schema = ScreeningHistorySummarySchema(
+        total_records=result.summary.total_records,
+        latest_risk_level=result.summary.latest_risk_level,
+        high_or_emergency_count=result.summary.high_or_emergency_count,
+        by_risk_level=result.summary.by_risk_level,
+        by_category=result.summary.by_category,
+    )
+
+    return ScreeningHistoryResponse(records=items, summary=summary_schema)
+
+
+@router.get("/history/{record_id}", response_model=ScreeningRecordItem)
+async def get_screening_record_detail(
+    record_id: str,
+    authenticated_user: str = Depends(get_current_user_id),
+    repo: BaseScreeningRepository = Depends(get_screening_repository),
+):
+    """Mengambil rincian lengkap satu sesi skrining historis beserta jawaban dan temuan klinis."""
+    record = await repo.get_record_by_id(record_id, authenticated_user)
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Rekam riwayat skrining tidak ditemukan atau bukan milik Anda.",
+        )
+    return _to_record_item(record)
+
+
+@router.post("/history", response_model=ScreeningRecordItem, status_code=status.HTTP_201_CREATED)
+async def save_screening_record_manual(
+    payload: SaveScreeningRecordRequest,
+    authenticated_user: str = Depends(get_current_user_id),
+    save_use_case: SaveScreeningRecordUseCase = Depends(get_save_screening_record_use_case),
+):
+    """Menyimpan rekam skrining secara manual atau untuk sinkronisasi offline-first."""
+    try:
+        record = await save_use_case.execute(
+            user_id=authenticated_user,
+            module_id=payload.module_id,
+            module_title=payload.module_title,
+            risk_level=payload.risk_level,
+            score=payload.score,
+            answers=payload.answers,
+            triggered_rules=payload.triggered_rules,
+            red_flags=payload.red_flags,
+            handoff_triggers=payload.handoff_triggers,
+            title=payload.title,
+            summary=payload.summary,
+            next_steps=payload.next_steps,
+            disclaimer=payload.disclaimer,
+            category=payload.category,
+        )
+        return _to_record_item(record)
+    except ValueError as val_err:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(val_err)) from val_err
+
+
+@router.delete("/history/{record_id}", response_model=DeleteScreeningRecordResponse)
+async def delete_screening_record(
+    record_id: str,
+    authenticated_user: str = Depends(get_current_user_id),
+    delete_use_case: DeleteScreeningRecordUseCase = Depends(get_delete_screening_record_use_case),
+):
+    """Menghapus satu rekam riwayat skrining pasien (Kepatuhan UU PDP No. 27/2022)."""
+    try:
+        await delete_use_case.execute(record_id, authenticated_user)
+        return DeleteScreeningRecordResponse(
+            success=True,
+            record_id=record_id,
+            message="Rekam riwayat skrining berhasil dihapus.",
+        )
+    except ValueError as val_err:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(val_err)) from val_err

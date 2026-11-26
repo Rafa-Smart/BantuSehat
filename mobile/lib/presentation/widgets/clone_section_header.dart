@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_typography.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/widgets/bino_mascot.dart';
 
 /// Shared header dimensions and copy from clone_healty's secondary screens.
 class CloneSectionHeader extends StatelessWidget {
@@ -28,7 +30,7 @@ class CloneSectionHeader extends StatelessWidget {
         style: AppTypography.eyebrow.copyWith(
           fontSize: 9,
           letterSpacing: 1.5,
-          color: const Color(0xFF7193A4),
+          color: AppColors.sky600,
         ),
       ),
       const SizedBox(height: 5),
@@ -45,17 +47,37 @@ class CloneSectionHeader extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                   letterSpacing: -0.85,
                   height: 1.2,
-                  color: const Color(0xFF092E40),
+                  color: AppColors.navy900,
                 ),
               ),
             ),
           ),
           trailing ??
-              Text(
-                glyph,
-                style: AppTypography.displayMedium.copyWith(
-                  fontSize: 24,
-                  color: const Color(0xFF75B3CC),
+              Container(
+                width: 50,
+                height: 54,
+                alignment: Alignment.bottomCenter,
+                decoration: BoxDecoration(
+                  color: MediaQuery.highContrastOf(context)
+                      ? Colors.white
+                      : AppColors.sky100.withValues(alpha: 0.78),
+                  borderRadius: BorderRadius.circular(17),
+                  border: Border.all(
+                    color: MediaQuery.highContrastOf(context)
+                        ? AppColors.textMain
+                        : Colors.white,
+                  ),
+                ),
+                child: BinoMascot(
+                  pose: title.toLowerCase().contains('chat')
+                      ? BinoPose.chat
+                      : title.toLowerCase().contains('radar')
+                      ? BinoPose.search
+                      : title.toLowerCase().contains('pindai')
+                      ? BinoPose.lab
+                      : BinoPose.happy,
+                  width: 46,
+                  height: 50,
                 ),
               ),
         ],
@@ -66,7 +88,7 @@ class CloneSectionHeader extends StatelessWidget {
         style: AppTypography.bodySmall.copyWith(
           fontSize: 11.5,
           height: 1.5,
-          color: const Color(0xFF6E8B99),
+          color: AppColors.textMuted,
         ),
       ),
     ],

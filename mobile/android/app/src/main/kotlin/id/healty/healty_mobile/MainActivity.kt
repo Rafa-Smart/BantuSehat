@@ -91,7 +91,7 @@ class MainActivity : FlutterActivity() {
                     }
                     "scheduleExactAlarm" -> {
                         val reminderId = call.argument<String>("reminderId") ?: ""
-                        val title = call.argument<String>("title") ?: "Pengingat HEALTY"
+                        val title = call.argument<String>("title") ?: "Pengingat BantuSehat"
                         val time = call.argument<String>("time") ?: ""
                         val message = call.argument<String>("message") ?: ""
                         val startDate = call.argument<String>("startDate") ?: ""
@@ -106,7 +106,7 @@ class MainActivity : FlutterActivity() {
                     }
                     "showNotification" -> {
                         val reminderId = call.argument<String>("reminderId") ?: ""
-                        val title = call.argument<String>("title") ?: "Pengingat HEALTY"
+                        val title = call.argument<String>("title") ?: "Pengingat BantuSehat"
                         val message = call.argument<String>("message") ?: ""
                         val shown = showNotificationNative(reminderId, title, message)
                         result.success(shown)
@@ -230,7 +230,7 @@ class MainActivity : FlutterActivity() {
 
     private fun ensureNotificationChannel() {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            val name = "Pengingat Obat & Perawatan HEALTY"
+            val name = "Pengingat Obat & Perawatan BantuSehat"
             val descriptionText = "Notifikasi interaktif jadwal obat dan rawat luka"
             val importance = android.app.NotificationManager.IMPORTANCE_HIGH
             val channel = android.app.NotificationChannel(reminderChannelId, name, importance).apply {

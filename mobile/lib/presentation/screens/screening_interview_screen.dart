@@ -37,6 +37,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
 
   // Selected value for current question (buffered before next)
   dynamic _selectedAnswer;
+  bool _isSubmittingAnswer = false;
 
   @override
   void initState() {
@@ -88,10 +89,10 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
     }
   }
 
-  void _onAnswerSelected(dynamic value) {
+  void _onAnswerSelected(dynamic value) async {
     HapticFeedback.selectionClick();
     final q = _currentQuestion;
-    if (q == null) return;
+    if (q == null || _isSubmittingAnswer) return;
 
     if (q.type == 'multi') {
       final list = List<String>.from((_selectedAnswer as List<dynamic>?) ?? []);
@@ -107,9 +108,17 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
     } else {
       setState(() {
         _selectedAnswer = value;
+        _isSubmittingAnswer = true;
       });
-      // Auto-submit single choice for elderly-friendly streamlined flow
+      // Auto-submit single choice with 260ms visual feedback delay to prevent accidental taps
+      await Future.delayed(const Duration(milliseconds: 260));
+      if (!mounted) return;
       _commitAnswer(value);
+      if (mounted) {
+        setState(() {
+          _isSubmittingAnswer = false;
+        });
+      }
     }
   }
 
@@ -819,10 +828,13 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           TextButton.icon(
-            onPressed: _onPreviousQuestion,
+            onPressed: _questionIndex > 1 ? _onPreviousQuestion : null,
             icon: const Icon(Icons.arrow_back_rounded, size: 18),
-            label: const Text('Kembali'),
-            style: TextButton.styleFrom(foregroundColor: AppColors.textMuted),
+            label: const Text('Sebelumnya'),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.textMain,
+              disabledForegroundColor: AppColors.textMuted.withValues(alpha: 0.35),
+            ),
           ),
           Row(
             children: [
