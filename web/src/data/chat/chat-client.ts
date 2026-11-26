@@ -1,11 +1,30 @@
 import { ApiEndpoints, BFF_BASE } from '@/core/network/api-endpoints';
 import { CSRF_HEADER } from '@/core/security/csrf';
 
+export interface ScreeningContextPayload {
+  readonly module_id: string;
+  readonly module_title: string;
+  readonly risk_level: string;
+  readonly score: number;
+  readonly summary_highlight: string;
+  readonly recommended_scan_tab?: string;
+  readonly known_duration_days?: number;
+  readonly known_pain_scale?: number;
+  readonly red_flags: readonly string[];
+  readonly triggered_rules: readonly string[];
+  readonly answered_facts: readonly {
+    readonly question_id: string;
+    readonly label?: string;
+    readonly answer_summary: string;
+  }[];
+}
+
 export interface PostChatMessagePayload {
   readonly message: string;
   readonly consultation_id?: string;
   readonly duration_days?: number;
   readonly pain_scale?: number;
+  readonly screening_context?: ScreeningContextPayload;
 }
 
 export interface ChatClient {

@@ -1,4 +1,5 @@
 import type { FacilityType } from '@/domain/entities/radar';
+import { UiGlyph, type GlyphName } from '../components/ui-glyph';
 
 export interface RadarCategoryChipsProps {
   selectedCategory: FacilityType;
@@ -13,12 +14,12 @@ export interface RadarCategoryChipsProps {
   className?: string;
 }
 
-const CATEGORIES: { id: FacilityType; label: string; icon: string }[] = [
-  { id: 'all', label: 'Semua', icon: '✦' },
-  { id: 'hospital', label: 'Rumah Sakit', icon: '🏥' },
-  { id: 'puskesmas', label: 'Puskesmas', icon: '🩺' },
-  { id: 'clinic', label: 'Klinik', icon: '⚕' },
-  { id: 'pharmacy', label: 'Apotek', icon: '💊' },
+const CATEGORIES: { id: FacilityType; label: string; icon: GlyphName }[] = [
+  { id: 'all', label: 'Semua', icon: 'search' },
+  { id: 'hospital', label: 'Rumah Sakit', icon: 'health' },
+  { id: 'puskesmas', label: 'Puskesmas', icon: 'health' },
+  { id: 'clinic', label: 'Klinik', icon: 'health' },
+  { id: 'pharmacy', label: 'Apotek', icon: 'medicine' },
 ];
 
 const RADIUS_OPTIONS = [5, 10, 25, 50];
@@ -58,7 +59,7 @@ export function RadarCategoryChips({
                     : 'bg-white/80 hover:bg-slate-100 text-navy900 border border-slate-200'
                 }`}
               >
-                <span className="text-[11px] select-none">{cat.icon}</span>
+                <UiGlyph name={cat.icon} size={14} />
                 <span>{cat.label}</span>
               </button>
             );
@@ -108,7 +109,7 @@ export function RadarCategoryChips({
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
             }`}
           >
-            <span>🌙</span>
+            <UiGlyph name="moon" size={14} />
             <span>Buka 24 Jam</span>
           </button>
 
@@ -123,7 +124,7 @@ export function RadarCategoryChips({
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
             }`}
           >
-            <span>🚨</span>
+            <UiGlyph name="emergency" size={14} />
             <span>Hanya IGD</span>
           </button>
         </div>

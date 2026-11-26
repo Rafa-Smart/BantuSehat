@@ -1,12 +1,81 @@
 import {
   type ChatConversationHistory,
+  type ChatFollowUpQuestion,
   type ChatMessage,
+  type ChatSuggestedAction,
+  type ChatSuggestedActionKind,
+  type ChatSuggestedActionTone,
   type ClinicalCitation,
   parseTriageUrgencyLevel,
 } from '@/domain/entities/chat';
 
 function isRecord(val: unknown): val is Record<string, unknown> {
   return typeof val === 'object' && val !== null && !Array.isArray(val);
+}
+
+const ALLOWED_ACTION_KINDS = new Set<ChatSuggestedActionKind>([
+  'quick_reply',
+  'navigate',
+  'open_parameters',
+  'emergency_call',
+]);
+
+const ALLOWED_ACTION_TONES = new Set<ChatSuggestedActionTone>([
+  'primary',
+  'secondary',
+  'danger',
+]);
+
+function isSafeActionHref(href: string): boolean {
+  return href.startsWith('/app/') || href === 'tel:119';
+}
+
+export function mapChatSuggestedAction(raw: unknown): ChatSuggestedAction | null {
+  if (!isRecord(raw)) return null;
+  const { id, label, kind, tone, reply_text, patch_pain_scale, patch_duration_days, href } = raw;
+
+  if (
+    typeof id !== 'string' ||
+    id.trim().length === 0 ||
+    typeof label !== 'string' ||
+    label.trim().length === 0 ||
+    typeof kind !== 'string' ||
+    !ALLOWED_ACTION_KINDS.has(kind as ChatSuggestedActionKind)
+  ) {
+    return null;
+  }
+
+  const parsedTone: ChatSuggestedActionTone =
+    typeof tone === 'string' && ALLOWED_ACTION_TONES.has(tone as ChatSuggestedActionTone)
+      ? (tone as ChatSuggestedActionTone)
+      : 'secondary';
+
+  const safeHref =
+    typeof href === 'string' && isSafeActionHref(href.trim()) ? href.trim() : undefined;
+
+  if ((kind === 'navigate' || kind === 'emergency_call') && !safeHref) {
+    return null;
+  }
+
+  return {
+    id: id.trim(),
+    label: label.trim(),
+    kind: kind as ChatSuggestedActionKind,
+    tone: parsedTone,
+    replyText:
+      typeof reply_text === 'string' && reply_text.trim().length > 0
+        ? reply_text.trim()
+        : undefined,
+    patchPainScale:
+      typeof patch_pain_scale === 'number' && Number.isInteger(patch_pain_scale)
+        ? patch_pain_scale
+        : undefined,
+    patchDurationDays:
+      typeof patch_duration_days === 'number' && Number.isInteger(patch_duration_days)
+        ? patch_duration_days
+        : undefined,
+    href: safeHref,
+  };
 }
 
 export function mapClinicalCitation(raw: unknown): ClinicalCitation {
@@ -39,6 +108,38 @@ export function mapClinicalCitation(raw: unknown): ClinicalCitation {
   };
 }
 
+export function mapFollowUpQuestion(raw: unknown): ChatFollowUpQuestion | null {
+  if (!isRecord(raw)) return null;
+  const { id, question, options, allow_custom, custom_placeholder } = raw;
+
+  if (
+    typeof id !== 'string' ||
+    id.trim().length === 0 ||
+    typeof question !== 'string' ||
+    question.trim().length === 0
+  ) {
+    return null;
+  }
+
+  const normalizedOptions = Array.isArray(options)
+    ? options
+        .map((opt) => (typeof opt === 'string' || typeof opt === 'number' ? String(opt).trim() : ''))
+        .filter((opt) => opt.length > 0)
+        .slice(0, 4)
+    : [];
+
+  return {
+    id: id.trim(),
+    question: question.trim(),
+    options: normalizedOptions,
+    allowCustom: typeof allow_custom === 'boolean' ? allow_custom : true,
+    customPlaceholder:
+      typeof custom_placeholder === 'string' && custom_placeholder.trim().length > 0
+        ? custom_placeholder.trim()
+        : undefined,
+  };
+}
+
 export function parseClinicalChatResponse(res: unknown, receivedAt?: Date): ChatMessage {
   if (!isRecord(res)) {
     throw new Error('Respons chatbot tidak lengkap atau tidak valid.');
@@ -50,6 +151,14 @@ export function parseClinicalChatResponse(res: unknown, receivedAt?: Date): Chat
   }
 
   const citations = rawCitations.map(mapClinicalCitation);
+  const rawSuggestedActions = Array.isArray(res.suggested_actions) ? res.suggested_actions : [];
+  const suggestedActions = rawSuggestedActions
+    .map(mapChatSuggestedAction)
+    .filter((action): action is ChatSuggestedAction => action !== null);
+  const rawFollowUpQuestions = Array.isArray(res.follow_up_questions) ? res.follow_up_questions : [];
+  const followUpQuestions = rawFollowUpQuestions
+    .map(mapFollowUpQuestion)
+    .filter((q): q is ChatFollowUpQuestion => q !== null);
   const reply = res.reply;
   const rawUrgency = res.urgency;
   const isEmergency = res.is_emergency;
@@ -101,6 +210,8 @@ export function parseClinicalChatResponse(res: unknown, receivedAt?: Date): Chat
         ? emergencyInstruction.trim()
         : undefined,
     citations,
+    suggestedActions,
+    followUpQuestions,
   };
 }
 

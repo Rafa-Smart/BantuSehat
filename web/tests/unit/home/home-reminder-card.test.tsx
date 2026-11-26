@@ -6,7 +6,7 @@ import { render } from '../helpers/render';
 describe('HomeReminderCard Component', () => {
   it('renders default empty state when there are no reminders', () => {
     const summary: DashboardSummary = {
-      greeting: 'Selamat pagi, Pasien HEALTY',
+      greeting: 'Selamat pagi, Pasien BantuSehat',
       nextReminder: null,
       activeRemindersCount: 0,
       streak: {
@@ -42,7 +42,7 @@ describe('HomeReminderCard Component', () => {
 
   it('renders next scheduled reminder and 7-day adherence streak visualizer', () => {
     const summary: DashboardSummary = {
-      greeting: 'Selamat siang, Pasien HEALTY',
+      greeting: 'Selamat siang, Pasien BantuSehat',
       nextReminder: {
         id: 'rem-1',
         medicineName: 'Amoxicillin 500mg',

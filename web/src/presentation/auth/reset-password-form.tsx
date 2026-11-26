@@ -57,7 +57,7 @@ export function ResetPasswordForm({
           H
         </div>
         <p className="text-xs font-bold tracking-widest text-sky-700 uppercase">
-          HEALTY
+          BantuSehat
         </p>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-800 tracking-tight">
           Atur Ulang Kata Sandi

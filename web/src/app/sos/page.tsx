@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { EmergencySosScreen } from '@/presentation/sos/emergency-sos-screen';
 
 export const metadata: Metadata = {
-  title: 'Layanan Darurat 119 & Profil ICE — HEALTY (MediCore AI)',
+  title: 'Layanan Darurat 119 & Profil ICE — BantuSehat (MediCore AI)',
   description:
     'Layanan bantuan darurat ambulans 119 Kemenkes RI, pelacakan koordinat GPS penjemputan, data medis darurat ICE, dan panduan P3K resusitasi.',
 };

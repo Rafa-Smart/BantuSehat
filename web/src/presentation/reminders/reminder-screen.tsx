@@ -1,20 +1,24 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { UiGlyph } from '../components/ui-glyph';
 import {
-  INITIAL_DEMO_REMINDERS,
-  STORAGE_KEY_ADHERENCE_LOGS,
-  STORAGE_KEY_REMINDERS,
   computeAdherenceStats,
   type PatientAdherenceLog,
   type PatientReminder,
   type ReminderCategory,
 } from '@/domain/entities/reminder';
+import {
+  readAdherenceLogs,
+  readPatientReminders,
+  writeAdherenceLogs,
+  writePatientReminders,
+} from '@/data/reminders/local-reminder-store';
 
 export function ReminderScreen() {
   const [activeTab, setActiveTab] = useState<'reminders' | 'analytics'>('reminders');
   const [selectedCategory, setSelectedCategory] = useState<'all' | ReminderCategory>('all');
-  const [reminders, setReminders] = useState<PatientReminder[]>(INITIAL_DEMO_REMINDERS);
+  const [reminders, setReminders] = useState<PatientReminder[]>([]);
   const [adherenceLogs, setAdherenceLogs] = useState<PatientAdherenceLog[]>([]);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -31,29 +35,18 @@ export function ReminderScreen() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // Load from localStorage on mount
+  // Load persisted reminders & logs on mount via data store
   useEffect(() => {
     let isCancelled = false;
     const timer = setTimeout(() => {
       if (isCancelled) return;
-      try {
-        const savedReminders = localStorage.getItem(STORAGE_KEY_REMINDERS);
-        if (savedReminders) {
-          const parsed = JSON.parse(savedReminders) as PatientReminder[];
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setReminders(parsed);
-          }
-        }
-
-        const savedLogs = localStorage.getItem(STORAGE_KEY_ADHERENCE_LOGS);
-        if (savedLogs) {
-          const parsedLogs = JSON.parse(savedLogs) as PatientAdherenceLog[];
-          if (Array.isArray(parsedLogs)) {
-            setAdherenceLogs(parsedLogs);
-          }
-        }
-      } catch {
-        // Use defaults
+      const savedReminders = readPatientReminders();
+      if (savedReminders.length > 0) {
+        setReminders(savedReminders);
+      }
+      const savedLogs = readAdherenceLogs();
+      if (savedLogs.length > 0) {
+        setAdherenceLogs(savedLogs);
       }
     }, 0);
 
@@ -65,20 +58,12 @@ export function ReminderScreen() {
 
   const saveRemindersToStorage = (updated: PatientReminder[]) => {
     setReminders(updated);
-    try {
-      localStorage.setItem(STORAGE_KEY_REMINDERS, JSON.stringify(updated));
-    } catch {
-      // Ignore
-    }
+    writePatientReminders(updated);
   };
 
   const saveLogsToStorage = (updated: PatientAdherenceLog[]) => {
     setAdherenceLogs(updated);
-    try {
-      localStorage.setItem(STORAGE_KEY_ADHERENCE_LOGS, JSON.stringify(updated));
-    } catch {
-      // Ignore
-    }
+    writeAdherenceLogs(updated);
   };
 
   const handleToggleReminder = (id: string) => {
@@ -155,7 +140,7 @@ export function ReminderScreen() {
   const stats = computeAdherenceStats(adherenceLogs);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 pb-20 space-y-6 text-left">
+    <div className="w-full max-w-5xl mx-auto px-0 sm:px-4 md:px-6 py-4 md:py-8 pb-20 space-y-7 text-left">
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -278,7 +263,7 @@ export function ReminderScreen() {
                     <div>
                       <div className="flex items-start justify-between gap-3 mb-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-lg">{isMed ? '💊' : '🩹'}</span>
+                          <UiGlyph name={isMed ? 'medicine' : 'bandage'} size={18} />
                           <span
                             className={`text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider ${
                               isMed
@@ -351,7 +336,7 @@ export function ReminderScreen() {
             </div>
           ) : (
             <div className="p-12 text-center bg-surfacePure border border-sky-200 rounded-3xl shadow-xs">
-              <span className="text-3xl">📅</span>
+              <UiGlyph name="calendar" size={30} className="mx-auto text-sky-700" />
               <h3 className="text-sm font-bold text-navy900 mt-2">
                 Belum ada pengingat pada kategori ini
               </h3>
@@ -371,9 +356,9 @@ export function ReminderScreen() {
                 Kepatuhan Terapi
               </div>
               <div className="text-3xl font-extrabold text-navy900 mt-1">
-                {stats.percentage}%
+                {stats.totalLogs > 0 ? `${stats.percentage}%` : '—'}
               </div>
-              <p className="text-xs text-textMuted mt-0.5">Berdasarkan konfirmasi minum obat</p>
+              <p className="text-xs text-textMuted mt-0.5">{stats.totalLogs > 0 ? 'Berdasarkan konfirmasi minum obat' : 'Belum ada aktivitas yang dicatat'}</p>
             </div>
 
             <div className="p-5 rounded-2xl bg-surfacePure border border-emerald-200 shadow-xs">
@@ -381,7 +366,7 @@ export function ReminderScreen() {
                 Streak Disiplin
               </div>
               <div className="text-3xl font-extrabold text-emerald-700 mt-1">
-                {stats.streak} Hari 🔥
+                {stats.streak} Hari
               </div>
               <p className="text-xs text-textMuted mt-0.5">Hari berturut-turut tanpa terlewat</p>
             </div>
@@ -481,7 +466,7 @@ export function ReminderScreen() {
                         : 'bg-slate-50 border-slate-200 text-textMuted'
                     }`}
                   >
-                    💊 Obat Rutin
+                    <span className="inline-flex items-center gap-1.5"><UiGlyph name="medicine" size={15} />Obat Rutin</span>
                   </button>
                   <button
                     type="button"
@@ -492,7 +477,7 @@ export function ReminderScreen() {
                         : 'bg-slate-50 border-slate-200 text-textMuted'
                     }`}
                   >
-                    🩹 Rawat Luka
+                    <span className="inline-flex items-center gap-1.5"><UiGlyph name="bandage" size={15} />Rawat Luka</span>
                   </button>
                 </div>
               </div>

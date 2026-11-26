@@ -15,6 +15,10 @@ import { PinVerificationCard } from './pin-verification-card';
 import { ClinicalQuickSheet } from './clinical-quick-sheet';
 import { PrescriptionFormModal } from './prescription-form-modal';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
+import { BinoMascot } from '../components/bino-mascot';
+import { BrandMark } from '../components/brand-mark';
+import { UiGlyph } from '../components/ui-glyph';
+import Link from 'next/link';
 
 export interface HandshakeReviewScreenProps {
   initialSessionId?: string;
@@ -91,92 +95,54 @@ export function HandshakeReviewScreen({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50/50 via-white to-gray-50 text-gray-900 py-8 px-4 sm:px-6 lg:px-8">
-      {/* Top Navbar Brand */}
-      <header className="max-w-4xl mx-auto mb-8 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-xl shadow-md">
-            +
-          </div>
-          <div>
-            <span className="font-black text-lg text-emerald-900 tracking-tight">
-              MediCore AI <span className="text-emerald-600 font-semibold text-sm">/ Periksa</span>
-            </span>
-            <span className="block text-[11px] font-semibold text-gray-500">
-              Dual-View RME & Clinical Handshake (Permenkes No. 24/2022)
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            Mode Nakes Faskes
-          </span>
-        </div>
+    <div className="relative min-h-[100dvh] overflow-hidden bg-[linear-gradient(145deg,#f4f9fc_0%,#e8f3f9_50%,#f7fafc_100%)] px-4 pb-14 pt-4 text-navy-900 sm:px-7 sm:pt-6 lg:px-10">
+      <div aria-hidden className="pointer-events-none absolute -right-32 top-28 h-[420px] w-[420px] rounded-full bg-sky-200/35 blur-[100px]" />
+      <header className="relative z-10 mx-auto flex max-w-[1180px] items-center justify-between gap-4 rounded-[26px] bg-white/80 px-4 py-3 ring-1 ring-white/90 shadow-[0_18px_50px_rgba(24,83,108,0.08)] backdrop-blur-xl sm:px-6">
+        <Link href="/" className="flex min-w-0 items-center gap-3" aria-label="BantuSehat, kembali ke beranda">
+          <BrandMark className="h-11 w-11 ring-1 ring-sky-100" />
+          <span className="min-w-0"><strong className="block truncate text-base font-bold tracking-[-0.05em]">BantuSehat</strong><span className="block text-[11px] font-medium text-text-muted">Portal dokter</span></span>
+        </Link>
+        <span aria-label="Akses sesi terbatas" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-sky-100/80 px-3 py-2 text-[11px] font-bold text-navy-800 ring-1 ring-white/85"><UiGlyph name="lock" size={14} /><span className="max-[360px]:hidden">Akses sesi terbatas</span></span>
       </header>
 
-      {/* Main Flow Content */}
-      <main className="max-w-4xl mx-auto">
+      <main className="relative z-10 mx-auto max-w-[1180px]">
         {step === 'pin_entry' && (
-          <div className="py-6">
-            <PinVerificationCard
-              initialSessionId={initialSessionId}
-              initialPin={initialPin}
-              isLoading={isLoading}
-              errorMessage={errorMessage}
-              onVerify={handleVerifyPin}
-            />
+          <div className="grid gap-8 py-10 lg:min-h-[calc(100dvh-122px)] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-16 lg:py-12">
+            <div className="max-w-xl">
+              <span className="inline-flex items-center rounded-full bg-white/75 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-sky-700 ring-1 ring-white">Pemeriksaan bersama pasien</span>
+              <h1 className="mt-5 text-[clamp(2.4rem,4.4vw,4.4rem)] font-bold leading-[1.05] tracking-[-0.06em]">Lihat yang pasien pilih untuk dibagikan<span className="text-sky-600">.</span></h1>
+              <p className="mt-5 max-w-lg text-sm leading-[1.7] text-text-body sm:text-base">Masukkan ID sesi dan PIN dari ponsel pasien. Ringkasan pemeriksaan akan terbuka untuk ditinjau bersama selama sesi masih aktif.</p>
+              <div className="mt-8 hidden gap-3 lg:grid">
+                {[
+                  ['01', 'Minta ID sesi dan PIN dari pasien'],
+                  ['02', 'Tinjau ringkasan klinis bersama'],
+                  ['03', 'Sahkan keputusan dan resep Anda'],
+                ].map(([number, label]) => <div key={number} className="flex items-center gap-4 border-t border-sky-200/90 py-3"><span className="text-xs font-bold text-sky-700">{number}</span><span className="text-sm font-medium text-navy-800">{label}</span></div>)}
+              </div>
+              <div className="relative mt-5 hidden min-h-[165px] items-center overflow-hidden rounded-[30px] bg-sky-100/70 p-6 ring-1 ring-white/90 lg:flex">
+                <p className="max-w-[16ch] text-lg font-bold leading-snug tracking-[-0.035em] text-navy-800">Data pasien tetap dalam kendali pasien.</p>
+                <BinoMascot pose="doctor" className="absolute bottom-0 right-8 h-[155px] w-auto" sizes="155px" />
+              </div>
+            </div>
+            <PinVerificationCard initialSessionId={initialSessionId} initialPin={initialPin} isLoading={isLoading} errorMessage={errorMessage} onVerify={handleVerifyPin} />
           </div>
         )}
 
         {step === 'reviewing' && soapBundle && (
-          <div className="space-y-6">
-            <ClinicalQuickSheet
-              handshakeId={handshakeId}
-              bundle={soapBundle}
-              expiresAt={expiresAt}
-              onOpenPrescriptionModal={() => setIsPrescriptionModalOpen(true)}
-            />
-
-            <PrescriptionFormModal
-              isOpen={isPrescriptionModalOpen}
-              isSubmitting={isSubmittingPrescription}
-              onClose={() => setIsPrescriptionModalOpen(false)}
-              onSubmit={handleAuthorizePrescriptions}
-            />
+          <div className="py-8 lg:py-10">
+            <ClinicalQuickSheet handshakeId={handshakeId} bundle={soapBundle} expiresAt={expiresAt} onOpenPrescriptionModal={() => setIsPrescriptionModalOpen(true)} />
+            <PrescriptionFormModal isOpen={isPrescriptionModalOpen} isSubmitting={isSubmittingPrescription} onClose={() => setIsPrescriptionModalOpen(false)} onSubmit={handleAuthorizePrescriptions} />
           </div>
         )}
 
         {step === 'completed' && (
-          <div className="py-8 max-w-lg mx-auto">
-            <FrostedGlassCard radius={24} padding="p-8" className="bg-white text-center shadow-xl border border-emerald-100">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-
-              <h2 className="text-xl font-black text-gray-900 tracking-tight">
-                Pemeriksaan Telah Disahkan!
-              </h2>
-              <p className="text-xs text-gray-500 mt-2 leading-relaxed">
-                Lembar pemeriksaan SOAP telah ditutup dan sesi handshake telah hangus otomatis.
-                {authorizedMedications.length > 0 && (
-                  <span className="block mt-1 text-emerald-700 font-semibold">
-                    {authorizedMedications.length} obat resep resmi telah terkirim dan disinkronkan ke jam alarm minum obat di ponsel pasien.
-                  </span>
-                )}
-              </p>
-
-              <div className="mt-6 pt-5 border-t border-gray-100">
-                <button
-                  onClick={handleResetForNextPatient}
-                  className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md transition-all cursor-pointer"
-                >
-                  Periksa Pasien Berikutnya &rarr;
-                </button>
-              </div>
+          <div className="mx-auto max-w-xl py-16 sm:py-24">
+            <FrostedGlassCard radius={30} padding="p-8 sm:p-10" className="bg-white/85 text-center ring-1 ring-white/90">
+              <BinoMascot pose="check" className="mx-auto h-36 w-auto" sizes="144px" />
+              <span className="mt-4 inline-flex rounded-full bg-sky-100 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-sky-700">Sesi selesai</span>
+              <h2 className="mt-4 text-2xl font-bold tracking-[-0.045em] text-navy-900">Pemeriksaan telah disahkan.</h2>
+              <p className="mt-3 text-sm leading-relaxed text-text-body">Lembar SOAP ditutup dan akses sesi berakhir. {authorizedMedications.length > 0 && `${authorizedMedications.length} obat resep telah dikirim untuk pengingat pasien.`}</p>
+              <button onClick={handleResetForNextPatient} className="mt-8 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-navy-900 px-6 text-sm font-bold text-white transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5 active:scale-[0.98]">Periksa pasien berikutnya</button>
             </FrostedGlassCard>
           </div>
         )}

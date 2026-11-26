@@ -117,11 +117,25 @@ export function calculateAdherenceStreak(
     }
   }
 
-  const percentage = totalScheduled > 0 ? Math.round((totalTaken / totalScheduled) * 100) : 100;
+  const takenDates = [...logByDate.entries()]
+    .filter(([, status]) => status === 'taken')
+    .map(([date]) => date)
+    .sort();
+  let longestStreakDays = 0;
+  let run = 0;
+  let previousDay: number | null = null;
+  for (const date of takenDates) {
+    const day = Date.parse(`${date}T00:00:00Z`);
+    run = previousDay !== null && day - previousDay === 86_400_000 ? run + 1 : 1;
+    longestStreakDays = Math.max(longestStreakDays, run);
+    previousDay = day;
+  }
+
+  const percentage = totalScheduled > 0 ? Math.round((totalTaken / totalScheduled) * 100) : 0;
 
   return {
     currentStreakDays: currentStreak,
-    longestStreakDays: Math.max(currentStreak, 3),
+    longestStreakDays,
     totalTaken,
     totalScheduled,
     adherencePercentage: percentage,

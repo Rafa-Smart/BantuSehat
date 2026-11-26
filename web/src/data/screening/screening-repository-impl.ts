@@ -1,6 +1,8 @@
 import type {
   ScreeningEvaluation,
+  ScreeningHistoryResult,
   ScreeningModule,
+  ScreeningRecord,
 } from '@/domain/entities/screening';
 import type {
   IScreeningRepository,
@@ -13,8 +15,10 @@ import {
 } from './screening-client';
 import {
   mapScreeningEvaluation,
+  mapScreeningHistoryResult,
   mapScreeningModule,
   mapScreeningQuestion,
+  mapScreeningRecord,
 } from './screening-mappers';
 
 export class ScreeningRepositoryImpl implements IScreeningRepository {
@@ -71,5 +75,51 @@ export class ScreeningRepositoryImpl implements IScreeningRepository {
             ? raw.webReviewUrl
             : undefined,
     };
+  }
+
+  async getHistory(
+    moduleId?: string,
+    category?: string,
+  ): Promise<ScreeningHistoryResult> {
+    const raw = await this.client.getHistory(moduleId, category);
+    return mapScreeningHistoryResult(raw);
+  }
+
+  async getRecordDetail(recordId: string): Promise<ScreeningRecord | null> {
+    try {
+      const raw = await this.client.getRecordDetail(recordId);
+      return mapScreeningRecord(raw);
+    } catch {
+      return null;
+    }
+  }
+
+  async saveRecord(record: Partial<ScreeningRecord>): Promise<ScreeningRecord> {
+    const payload = {
+      module_id: record.moduleId,
+      module_title: record.moduleTitle,
+      category: record.category,
+      risk_level: record.riskLevel,
+      score: record.score,
+      answers: record.answers,
+      triggered_rules: record.triggeredRules,
+      red_flags: record.redFlags,
+      handoff_triggers: record.handoffTriggers,
+      title: record.title,
+      summary: record.summary,
+      next_steps: record.nextSteps,
+      disclaimer: record.disclaimer,
+    };
+    const raw = await this.client.saveRecord(payload);
+    return mapScreeningRecord(raw);
+  }
+
+  async deleteRecord(recordId: string): Promise<boolean> {
+    try {
+      await this.client.deleteRecord(recordId);
+      return true;
+    } catch {
+      return false;
+    }
   }
 }

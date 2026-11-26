@@ -1,12 +1,16 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { BinoMascot } from '../components/bino-mascot';
+import { BrandMark } from '../components/brand-mark';
 import {
   CameraIcon,
   ChatIcon,
   DocumentIcon,
+  EmergencySirenIcon,
   HomeIcon,
   LocationIcon,
+  SettingsGearIcon,
 } from '../components/icons';
 
 export interface SideNavDestination {
@@ -21,6 +25,7 @@ export const DEFAULT_SIDE_DESTINATIONS: SideNavDestination[] = [
   { label: 'Pindai', icon: CameraIcon, path: '/app/pindai' },
   { label: 'Radar', icon: LocationIcon, path: '/app/radar' },
   { label: 'Catatan', icon: DocumentIcon, path: '/app/catatan' },
+  { label: 'Pengaturan', icon: SettingsGearIcon, path: '/app/pengaturan' },
 ];
 
 export interface AdaptiveSideNavProps {
@@ -30,6 +35,8 @@ export interface AdaptiveSideNavProps {
   userEmail?: string;
   onLogout?: () => void;
   highContrast?: boolean;
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
   className?: string;
 }
 
@@ -40,47 +47,59 @@ export function AdaptiveSideNav({
   userEmail,
   onLogout,
   highContrast = false,
+  collapsed = false,
+  onToggleCollapse,
   className = '',
 }: AdaptiveSideNavProps) {
   return (
     <aside
       role="complementary"
       aria-label="Navigasi samping"
-      className={`w-64 fixed left-0 top-0 bottom-0 z-40 flex flex-col justify-between p-4 select-none ${
+      data-collapsed={collapsed}
+      className={`fixed left-2 top-4 bottom-4 z-40 flex flex-col justify-between p-3 rounded-[28px] select-none overflow-x-hidden overflow-y-auto transition-[width] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed ? 'w-[72px]' : 'w-[216px] xl:w-60'} ${
         highContrast
-          ? 'bg-white border-r-2 border-text-main shadow-none'
-          : 'bg-white/80 backdrop-blur-xl border-r border-slate-200/80 shadow-xs'
+          ? 'bg-white ring-2 ring-text-main shadow-none'
+          : 'bg-white/76 backdrop-blur-xl ring-1 ring-white/90 shadow-[0_18px_65px_rgba(30,87,105,0.10)]'
       } ${className}`}
     >
       {/* Bagian Atas: Brand & Versi */}
       <div>
-        <div className="flex items-center gap-3 px-2 py-3 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-navy-800 text-white flex items-center justify-center font-black text-lg shadow-sm shrink-0">
-            H
+        <div className={`flex items-center gap-3 py-3 mb-2 ${collapsed ? 'justify-center' : 'px-2'}`}>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-sky-100 ring-1 ring-white/90">
+            <BrandMark className="h-9 w-9" />
           </div>
-          <div className="min-w-0 flex-1">
+          <div aria-hidden={collapsed} className={`min-w-0 overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed ? 'max-w-0 opacity-0' : 'max-w-40 opacity-100'}`}>
             <h1 className="text-base font-extrabold text-navy-800 leading-tight tracking-tight">
-              HEALTY
+              BantuSehat
             </h1>
             <p className="text-[11px] font-semibold text-sky-600 truncate">
-              MediCore AI v1.0
+              Ruang kesehatan Anda
             </p>
           </div>
         </div>
 
+        {onToggleCollapse ? (
+          <button type="button" onClick={onToggleCollapse} aria-label={collapsed ? 'Perluas navigasi' : 'Ciutkan navigasi'} title={collapsed ? 'Perluas navigasi' : 'Ciutkan navigasi'} className={`mb-5 flex h-10 items-center rounded-2xl text-text-muted hover:bg-white/80 hover:text-navy-800 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed ? 'w-full justify-center' : 'w-full justify-between px-3'}`}>
+            {!collapsed && <span className="text-[11px] font-semibold uppercase tracking-[0.16em]">Navigasi</span>}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed ? 'rotate-180' : ''}`}><path d="m15 18-6-6 6-6" /></svg>
+          </button>
+        ) : null}
+
         {/* Daftar Tautan Navigasi */}
         <nav aria-label="Menu navigasi desktop" className="space-y-1">
           {destinations.map((dest) => {
-            const isSelected = dest.path === currentPath;
+            const isSelected = dest.path === currentPath || (dest.path === '/app' && ['/app/skrining', '/app/pengingat'].includes(currentPath)) || (dest.path === '/app/pindai' && currentPath === '/app/scan');
             const IconComponent = dest.icon;
 
             return (
               <button
                 key={dest.path}
                 type="button"
+                aria-label={dest.label}
+                title={collapsed ? dest.label : undefined}
                 aria-current={isSelected ? 'page' : undefined}
                 onClick={() => onNavigate?.(dest.path)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[14px] text-sm font-semibold transition-all duration-180 cursor-pointer ${
+                className={`w-full flex items-center gap-3 py-3 rounded-[16px] text-sm font-semibold transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer [&_svg]:stroke-[1.6] ${collapsed ? 'justify-center px-2' : 'px-3.5'} ${
                   isSelected
                     ? 'bg-sky-100 text-navy-800 shadow-xs'
                     : highContrast
@@ -92,7 +111,7 @@ export function AdaptiveSideNav({
                   size={20}
                   className={isSelected ? 'text-navy-800' : 'text-slate-500'}
                 />
-                <span className="truncate">{dest.label}</span>
+                <span aria-hidden={collapsed} className={`overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed ? 'max-w-0 opacity-0' : 'max-w-36 opacity-100'}`}>{dest.label}</span>
               </button>
             );
           })}
@@ -101,22 +120,40 @@ export function AdaptiveSideNav({
 
       {/* Bagian Bawah: Tombol Darurat SOS & Akun Pengguna */}
       <div className="pt-4 border-t border-slate-200/70 space-y-3">
+        {!collapsed && !highContrast ? (
+          <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-sky-100/85 to-white/75 p-3 ring-1 ring-white/90">
+            <div className="flex items-center gap-2.5">
+              <BinoMascot pose="waving" className="h-16 w-14 shrink-0" sizes="56px" />
+              <p className="text-[11px] font-semibold leading-snug text-navy-800">Bino menemani langkah pertama Anda.</p>
+            </div>
+          </div>
+        ) : null}
         {/* Tombol Cepat Darurat SOS */}
         <a
           href="/sos"
-          className="flex items-center justify-between px-3 py-2.5 rounded-[14px] bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold hover:bg-rose-100 transition-colors"
+          aria-label="Darurat 119 SOS"
+          title={collapsed ? 'Darurat 119 SOS' : undefined}
+          className={`flex items-center py-3 rounded-[16px] bg-rose-50 text-rose-800 text-xs font-bold hover:bg-rose-100 transition-colors ${collapsed ? 'justify-center px-2' : 'justify-between px-3'}`}
         >
           <span className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-600 animate-pulse" />
-            Darurat 119 SOS
-          </span>
-          <span className="text-[10px] font-semibold bg-rose-200/60 text-rose-900 px-1.5 py-0.5 rounded">
-            Siaga
+            <EmergencySirenIcon size={19} className="shrink-0 stroke-[1.6]" />
+            {!collapsed && 'Darurat 119 SOS'}
           </span>
         </a>
 
+        {collapsed && userEmail ? (
+          <div className="flex h-11 items-center justify-center text-text-muted" title={`Masuk sebagai ${userEmail}`} aria-label={`Masuk sebagai ${userEmail}`}>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+          </div>
+        ) : null}
+
         {/* Informasi Akun / Profil */}
-        {userEmail || onLogout ? (
+        {collapsed && onLogout ? (
+          <button type="button" onClick={onLogout} aria-label="Keluar" title="Keluar" className="w-full h-11 rounded-2xl flex items-center justify-center text-text-muted hover:bg-white/80 hover:text-rose-700 transition-colors">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9" /></svg>
+          </button>
+        ) : null}
+        {!collapsed && (userEmail || onLogout) ? (
           <div className="flex items-center justify-between px-2 pt-1">
             {userEmail ? (
               <div className="min-w-0 pr-2">

@@ -13,14 +13,14 @@ describe('ReminderScreen Component', () => {
     expect(html).toContain('Statistik Kepatuhan');
   });
 
-  it('renders default category filters and initial demo reminders', () => {
+  it('starts with an honest empty state instead of patient medication examples', () => {
     const html = renderToString(<ReminderScreen />);
     expect(html).toContain('Semua');
     expect(html).toContain('Obat');
     expect(html).toContain('Rawat Luka');
-    expect(html).toContain('Paracetamol 500mg');
-    expect(html).toContain('Perawatan Luka Lecet');
-    expect(html).toContain('Sudah Dilakukan');
+    expect(html).toContain('Belum ada pengingat pada kategori ini');
+    expect(html).not.toContain('Paracetamol 500mg');
+    expect(html).not.toContain('Perawatan Luka Lecet');
   });
 
   it('computes adherence stats correctly from logs', () => {
@@ -48,5 +48,9 @@ describe('ReminderScreen Component', () => {
     expect(stats.takenCount).toBe(1);
     expect(stats.missedCount).toBe(1);
     expect(stats.percentage).toBe(50);
+  });
+
+  it('does not call an empty history perfect adherence', () => {
+    expect(computeAdherenceStats([]).percentage).toBe(0);
   });
 });

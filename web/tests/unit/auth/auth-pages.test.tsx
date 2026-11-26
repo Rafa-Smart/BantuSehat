@@ -15,7 +15,7 @@ describe('Auth Pages (/masuk & /daftar)', () => {
   it('renders /masuk page with double bezel card and login form', () => {
     const res = render(<MasukPage />);
 
-    expect(res.hasText('HEALTY')).toBe(true);
+    expect(res.hasText('BantuSehat')).toBe(true);
     expect(res.hasText('Selamat datang kembali')).toBe(true);
     expect(res.hasText('Masuk ke Akun')).toBe(true);
     expect(res.hasText('Belum punya akun? Daftar di sini')).toBe(true);
@@ -25,7 +25,7 @@ describe('Auth Pages (/masuk & /daftar)', () => {
   it('renders /daftar page with double bezel card and register form', () => {
     const res = render(<DaftarPage />);
 
-    expect(res.hasText('HEALTY')).toBe(true);
+    expect(res.hasText('BantuSehat')).toBe(true);
     expect(res.hasText('Buat akun Anda')).toBe(true);
     expect(res.hasText('Daftar Akun Baru')).toBe(true);
     expect(res.hasText('Sudah punya akun? Masuk di sini')).toBe(true);

@@ -33,6 +33,7 @@ export interface ScreeningTriggeredRule {
 }
 
 export interface ScreeningEvaluation {
+  readonly recordId?: string;
   moduleId: string;
   riskLevel: ScreeningRiskLevel;
   score: number;
@@ -42,4 +43,37 @@ export interface ScreeningEvaluation {
   redFlags: string[];
   handoffTriggers: string[];
   nextSteps: string[];
+}
+
+export interface ScreeningRecord {
+  id: string;
+  userId: string;
+  moduleId: string;
+  moduleTitle: string;
+  category: 'mild' | 'chronic';
+  riskLevel: ScreeningRiskLevel;
+  score: number;
+  answers: Record<string, unknown>;
+  triggeredRules: ScreeningTriggeredRule[];
+  redFlags: string[];
+  handoffTriggers: string[];
+  title: string;
+  summary: string;
+  nextSteps: string[];
+  disclaimer: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface ScreeningHistorySummary {
+  totalRecords: number;
+  latestRiskLevel?: ScreeningRiskLevel | null;
+  highOrEmergencyCount: number;
+  byRiskLevel: Record<string, number>;
+  byCategory: Record<string, number>;
+}
+
+export interface ScreeningHistoryResult {
+  records: ScreeningRecord[];
+  summary: ScreeningHistorySummary;
 }

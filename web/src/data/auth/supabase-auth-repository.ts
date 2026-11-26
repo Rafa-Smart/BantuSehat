@@ -44,6 +44,12 @@ export class SupabaseAuthRepository implements IAuthRepository {
     return this.tokenRequest('refresh_token', { refresh_token: refreshToken });
   }
 
+  exchangeCode(code: string, verifier?: string): Promise<AuthSession> {
+    const body: Record<string, string> = { auth_code: code };
+    if (verifier) body.code_verifier = verifier;
+    return this.tokenRequest('pkce', body);
+  }
+
   async signUp(email: string, password: string): Promise<AuthSession | null> {
     const response = await this.post('/auth/v1/signup', { email: email.trim(), password });
     if (response.status !== 200 && response.status !== 201) {
@@ -80,7 +86,7 @@ export class SupabaseAuthRepository implements IAuthRepository {
     }
   }
 
-  private async tokenRequest(grant: 'password' | 'refresh_token', body: unknown): Promise<AuthSession> {
+  private async tokenRequest(grant: 'password' | 'refresh_token' | 'pkce', body: unknown): Promise<AuthSession> {
     const response = await this.post(`/auth/v1/token?grant_type=${grant}`, body);
     if (response.status === 400 || response.status === 401) {
       if (grant === 'refresh_token') throw new InvalidRefreshSession();

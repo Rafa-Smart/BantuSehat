@@ -1,3 +1,4 @@
+import { UiGlyph } from '../components/ui-glyph';
 import type { SoapPlan } from '@/domain/entities/soap';
 
 export interface SoapPlanCardProps {
@@ -48,7 +49,7 @@ export function SoapPlanCard({ plan }: SoapPlanCardProps) {
 
         {hasFacility && (
           <div className="flex items-center gap-2 p-3 bg-sky-50/80 rounded-xl border border-sky-100">
-            <span aria-hidden="true" className="text-sky600 text-sm">🏥</span>
+            <UiGlyph name="health" size={16} className="text-sky600" />
             <div>
               <div className="text-[11px] font-medium text-textMuted">Fasilitas Rujukan Terdekat:</div>
               <div className="text-xs sm:text-sm font-bold text-sky700">
@@ -77,7 +78,7 @@ export function SoapPlanCard({ plan }: SoapPlanCardProps) {
             <ul className="space-y-1.5 text-xs sm:text-sm text-textBody">
               {plan.suggestedMedications.map((med, idx) => (
                 <li key={idx} className="flex items-start gap-2 p-2 bg-slate-50/70 rounded-lg border border-slate-100">
-                  <span aria-hidden="true" className="text-sky600 select-none">💊</span>
+                  <UiGlyph name="medicine" size={16} className="shrink-0 text-sky600" />
                   <span className="font-medium text-navy900">{med}</span>
                 </li>
               ))}

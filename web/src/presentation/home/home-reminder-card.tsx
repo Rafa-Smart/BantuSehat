@@ -8,6 +8,7 @@ import {
   CheckIcon,
   NorthEastIcon,
 } from '../components/icons';
+import { UiGlyph } from '../components/ui-glyph';
 
 export interface HomeReminderCardProps {
   summary: DashboardSummary;
@@ -80,13 +81,13 @@ export function HomeReminderCard({
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-1.5 font-bold text-navy-800">
             <span>Kepatuhan 7 Hari</span>
-            <span className="text-[11px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">
-              {`${streak.adherencePercentage}%`}
+            <span className="text-[11px] font-extrabold px-1.5 py-0.5 rounded-md bg-sky-100 text-navy-800 border border-sky-200">
+              {streak.totalScheduled > 0 ? `${streak.adherencePercentage}%` : '—'}
             </span>
           </div>
           <span className="text-[11px] font-bold text-text-body">
             {streak.currentStreakDays > 0
-              ? `${streak.currentStreakDays} hari berturut-turut 🔥`
+              ? `${streak.currentStreakDays} hari berturut-turut`
               : 'Mulai kepatuhan hari ini'}
           </span>
         </div>
@@ -104,12 +105,12 @@ export function HomeReminderCard({
                 <div
                   className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
                     isTaken
-                      ? 'bg-emerald-500 text-white shadow-xs'
+                      ? 'bg-sky-500 text-white shadow-xs'
                       : isMissed
                         ? 'bg-rose-100 text-rose-700 border border-rose-300'
                         : isPending
                           ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                          : 'bg-slate-100 text-slate-400 border border-slate-200'
+                          : 'bg-slate-100 text-slate-600 border border-slate-200'
                   }`}
                   title={`${day.dateIso}: ${day.status}`}
                 >
@@ -118,7 +119,7 @@ export function HomeReminderCard({
                   ) : isMissed ? (
                     '✕'
                   ) : isPending ? (
-                    '⏳'
+                    <UiGlyph name="time" size={14} />
                   ) : (
                     '—'
                   )}

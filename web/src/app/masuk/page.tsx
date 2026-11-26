@@ -5,9 +5,9 @@ import { GlassBackdrop } from '@/presentation/components/glass-backdrop';
 import { LoginForm } from '@/presentation/auth/login-form';
 
 export const metadata: Metadata = {
-  title: 'Masuk | HEALTY MediCore AI',
+  title: 'Masuk | BantuSehat MediCore AI',
   description:
-    'Masuk ke akun HEALTY Anda untuk mengakses konsultasi triase klinis, hasil laboratorium, dan rekam medis SOAP elektronik.',
+    'Masuk ke akun BantuSehat Anda untuk mengakses konsultasi triase klinis, hasil laboratorium, dan rekam medis SOAP elektronik.',
 };
 
 export default function MasukPage() {

@@ -8,6 +8,7 @@ import type {
 } from '@/domain/entities/radar';
 import type { IRadarRepository } from '@/domain/repositories/radar-repository';
 import { RadarRepositoryImpl } from '@/data/radar/radar-repository-impl';
+import { scheduleLocalReminder } from '@/data/reminders/local-reminder-store';
 import { FindNearbyFacilitiesUseCase } from '@/domain/usecases/find-nearby-facilities';
 import { SearchBpomMedicinesUseCase } from '@/domain/usecases/search-bpom-medicines';
 import { GeocodeAddressUseCase } from '@/domain/usecases/geocode-address';
@@ -20,6 +21,7 @@ import { FacilityCard } from './facility-card';
 import { MedicineSearchBar, type DrugClassFilter } from './medicine-search-bar';
 import { MedicineCard } from './medicine-card';
 import type { ReminderData } from '@/presentation/chat/reminder-suggestion-dialog';
+import { UiGlyph } from '../components/ui-glyph';
 
 export interface RadarScreenProps {
   repository?: IRadarRepository;
@@ -353,29 +355,7 @@ export function RadarScreen({
       onScheduleReminder(reminderData);
     } else {
       try {
-        const existingV1 = localStorage.getItem('healty_reminders_v1');
-        const listV1 = existingV1 ? (JSON.parse(existingV1) as unknown[]) : [];
-        listV1.push({
-          id: `rem-${Date.now()}`,
-          title: reminderData.title,
-          type: reminderData.type,
-          times: reminderData.times && reminderData.times.length > 0 ? reminderData.times : ['08:00'],
-          startDate: reminderData.startDate || today,
-          endDate: reminderData.endDate,
-          instructions: reminderData.instructions,
-          enabled: true,
-          createdAtIso: new Date().toISOString(),
-        });
-        localStorage.setItem('healty_reminders_v1', JSON.stringify(listV1));
-
-        const existingLegacy = localStorage.getItem('healty_local_reminders');
-        const listLegacy = existingLegacy ? (JSON.parse(existingLegacy) as unknown[]) : [];
-        listLegacy.push({
-          id: `rem-${Date.now()}`,
-          ...reminderData,
-          createdAt: new Date().toISOString(),
-        });
-        localStorage.setItem('healty_local_reminders', JSON.stringify(listLegacy));
+        scheduleLocalReminder(reminderData);
       } catch {
         // Storage unavailable
       }
@@ -397,7 +377,7 @@ export function RadarScreen({
   const recommendedMedicines = facilitiesResult?.recommendedMedicines ?? [];
 
   return (
-    <div className={`w-full max-w-4xl mx-auto px-4 py-6 sm:py-8 ${className}`}>
+    <div className={`w-full max-w-5xl mx-auto px-0 sm:px-4 py-4 md:py-8 ${className}`}>
       {/* Toast Feedback */}
       {reminderToast && (
         <div
@@ -500,7 +480,7 @@ export function RadarScreen({
           {/* Empty State */}
           {!isLoadingFacilities && !facilitiesError && facilities.length === 0 && (
             <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-slate-300 bg-white/60">
-              <span className="text-3xl select-none">🏥</span>
+              <UiGlyph name="health" size={30} className="mx-auto text-sky-700" />
               <h3 className="text-base font-bold text-navy900 mt-2">
                 Tidak ada faskes ditemukan dalam radius ini
               </h3>
@@ -586,7 +566,7 @@ export function RadarScreen({
             medicinesResult.items.length === 0 &&
             medicineQuery.trim().length > 0 && (
               <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-slate-300 bg-white/60">
-                <span className="text-3xl select-none">💊</span>
+                <UiGlyph name="medicine" size={30} className="mx-auto text-sky-700" />
                 <h3 className="text-base font-bold text-navy900 mt-2">
                   Obat tidak ditemukan
                 </h3>
@@ -616,7 +596,7 @@ export function RadarScreen({
                 </div>
               ) : (
                 <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-slate-300 bg-white/60">
-                  <span className="text-3xl select-none">🔍</span>
+                  <UiGlyph name="search" size={30} className="mx-auto text-sky-700" />
                   <h3 className="text-base font-bold text-navy900 mt-2">
                     Pencarian Katalog Obat Resmi BPOM
                   </h3>

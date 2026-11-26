@@ -1,5 +1,7 @@
 'use client';
 
+import { UiGlyph } from '../components/ui-glyph';
+
 import { useState } from 'react';
 import type { SoapRecord } from '@/domain/entities/soap';
 import { formatSoapFullText } from '@/domain/entities/soap';
@@ -80,7 +82,7 @@ export function SoapActionToolbar({
             className={`font-mono text-sm leading-none ${isExporting ? 'animate-spin' : ''}`}
             aria-hidden="true"
           >
-            {isExporting ? '↻' : '📄'}
+            <UiGlyph name={isExporting ? 'refresh' : 'document'} size={16} />
           </span>
           <span>{isExporting ? 'Menyiapkan Dokumen…' : 'Ekspor Dokumen Resmi'}</span>
         </button>

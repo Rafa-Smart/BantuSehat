@@ -1,6 +1,7 @@
 'use client';
 
-import type { ChatMessage } from '@/domain/entities/chat';
+import Link from 'next/link';
+import type { ChatMessage, ChatSuggestedAction } from '@/domain/entities/chat';
 import { getTriageUrgencyDisplayName, formatClinicalCitation } from '@/domain/entities/chat';
 import {
   AlarmIcon,
@@ -8,27 +9,42 @@ import {
   BookmarkOutlineIcon,
   CopyIcon,
   HealthAndSafetyIcon,
+  NearMeIcon,
   StopCircleIcon,
   VolumeUpIcon,
 } from '@/presentation/components/icons';
 import { ClinicalMarkdownText } from '@/presentation/components/clinical-markdown-text';
+import { ChatFollowUpWizard } from './chat-follow-up-wizard';
 
 export interface ChatMessageBubbleProps {
   message: ChatMessage;
+  isLatestAiMessage?: boolean;
+  isSending?: boolean;
   isSpeaking: boolean;
   onSpeak: (message: ChatMessage) => void;
   onStopSpeak: () => void;
   onCopy: (message: ChatMessage) => void;
   onOpenReminderSuggestion: (title: string, instructions?: string) => void;
+  onOpenRadar?: (medicineName: string) => void;
+  onSuggestedAction?: (action: ChatSuggestedAction) => void;
+  onCompleteFollowUpWizard?: (
+    summaryText: string,
+    patches: { durationDays?: number; painScale?: number },
+  ) => void;
 }
 
 export function ChatMessageBubble({
   message,
+  isLatestAiMessage = false,
+  isSending = false,
   isSpeaking,
   onSpeak,
   onStopSpeak,
   onCopy,
   onOpenReminderSuggestion,
+  onOpenRadar,
+  onSuggestedAction,
+  onCompleteFollowUpWizard,
 }: ChatMessageBubbleProps) {
   const isAi = message.sender === 'ai';
   const isEmergency = message.isEmergency;
@@ -73,7 +89,7 @@ export function ChatMessageBubble({
     <div
       className={`w-full flex my-2 ${isAi ? 'justify-start' : 'justify-end'}`}
       role="article"
-      aria-label={`${isAi ? 'Pesan dari Asisten HEALTY' : 'Pesan Anda'}: ${message.text.slice(0, 50)}`}
+      aria-label={`${isAi ? 'Pesan dari Asisten BantuSehat' : 'Pesan Anda'}: ${message.text.slice(0, 50)}`}
     >
       <div
         className={`max-w-[88%] sm:max-w-[78%] rounded-2xl p-4 transition-all shadow-xs ${
@@ -109,7 +125,7 @@ export function ChatMessageBubble({
                   ? 'Pesan belum terkirim'
                   : isEmergency
                   ? 'Peringatan darurat'
-                  : 'Asisten HEALTY'}
+                  : 'Asisten BantuSehat'}
               </span>
             </div>
 
@@ -147,16 +163,117 @@ export function ChatMessageBubble({
           </p>
         )}
 
+        {isAi &&
+          !isError &&
+          isLatestAiMessage &&
+          message.followUpQuestions &&
+          message.followUpQuestions.length > 0 && (
+            <ChatFollowUpWizard
+              questions={message.followUpQuestions}
+              disabled={isSending}
+              onComplete={(summaryText, patches) =>
+                onCompleteFollowUpWizard?.(summaryText, patches)
+              }
+            />
+          )}
+
+        {isAi && !isError && message.suggestedActions && message.suggestedActions.length > 0 && (
+          <div
+            className="mt-3 pt-2.5 border-t border-[#E2E8F0]/70 flex flex-wrap items-center gap-2"
+            aria-label="Pilihan dan langkah lanjutan"
+          >
+            {message.suggestedActions.map((action) => {
+              const toneClass =
+                action.tone === 'danger'
+                  ? 'bg-[#E11D48] hover:bg-[#BE123C] text-white border-[#BE123C]'
+                  : action.tone === 'primary'
+                  ? 'bg-[#0284C7] hover:bg-[#0369A1] text-white border-[#0284C7]'
+                  : 'bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0369A1] border-[#BAE6FD]';
+
+              if (action.kind === 'navigate' && action.href) {
+                return (
+                  <Link
+                    key={action.id}
+                    href={action.href}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all active:scale-[0.98] shadow-2xs ${toneClass}`}
+                  >
+                    <span>{action.label}</span>
+                  </Link>
+                );
+              }
+
+              if (action.kind === 'emergency_call' && action.href) {
+                return (
+                  <a
+                    key={action.id}
+                    href={action.href}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all active:scale-[0.98] shadow-2xs ${toneClass}`}
+                  >
+                    <span>{action.label}</span>
+                  </a>
+                );
+              }
+
+              const isQuickReplyDisabled = action.kind === 'quick_reply' && !isLatestAiMessage;
+              if (isQuickReplyDisabled) {
+                return null;
+              }
+
+              return (
+                <button
+                  key={action.id}
+                  type="button"
+                  onClick={() => onSuggestedAction?.(action)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all active:scale-[0.98] shadow-2xs cursor-pointer ${toneClass}`}
+                >
+                  <span>{action.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {hasMedHint && (
-          <div className="mt-3 pt-2 border-t border-[#F1F5F9]">
-            <button
-              type="button"
-              onClick={() => onOpenReminderSuggestion(extractMedTitle())}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] hover:bg-[#E0F2FE] active:scale-[0.98] text-[#0369A1] text-xs font-bold transition-all shadow-2xs cursor-pointer"
-            >
-              <AlarmIcon size={14} />
-              <span>Jadwalkan Pengingat</span>
-            </button>
+          <div className="mt-3 pt-2.5 border-t border-[#E2E8F0]/70 flex flex-col gap-2">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+              <span className="text-base">💊</span>
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] font-bold text-[#0F172A] truncate">
+                  {extractMedTitle()}
+                </p>
+                <p className="text-[10px] text-[#64748B]">
+                  Terindikasi dalam anjuran terapi klinis
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {onOpenRadar ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenRadar(extractMedTitle())}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] hover:bg-[#E0F2FE] active:scale-[0.98] text-[#0369A1] text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                >
+                  <NearMeIcon size={14} />
+                  <span>Cari di Radar Apotek</span>
+                </button>
+              ) : (
+                <Link
+                  href={`/app/radar?query=${encodeURIComponent(extractMedTitle())}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] hover:bg-[#E0F2FE] active:scale-[0.98] text-[#0369A1] text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                >
+                  <NearMeIcon size={14} />
+                  <span>Cari di Radar Apotek</span>
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={() => onOpenReminderSuggestion(extractMedTitle(), 'Sesuai anjuran konsultasi kesehatan')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] active:scale-[0.98] text-white text-xs font-bold transition-all shadow-2xs cursor-pointer"
+              >
+                <AlarmIcon size={14} />
+                <span>Pasang Alarm Obat</span>
+              </button>
+            </div>
           </div>
         )}
 

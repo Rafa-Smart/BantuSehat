@@ -105,4 +105,31 @@ describe('Patient Consent Domain & Data Layer', () => {
       }),
     );
   });
+
+  it('throws descriptive error when accept fails with 401 or detail message', async () => {
+    const mockFetcher401 = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: async () => ({ detail: 'Silakan masuk untuk mengakses data pasien.' }),
+    });
+
+    const repo401 = new PatientConsentRepositoryImpl(mockFetcher401);
+    await expect(repo401.accept('2026-11-11-v2')).rejects.toThrow(
+      'Silakan masuk untuk mengakses data pasien.',
+    );
+
+    const mockFetcher409 = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: async () => ({
+        detail: 'Pemberitahuan privasi sudah diperbarui. Muat ulang sebelum menyetujui.',
+      }),
+    });
+
+    const repo409 = new PatientConsentRepositoryImpl(mockFetcher409);
+    await expect(repo409.accept('2026-11-11-v1')).rejects.toThrow(
+      'Pemberitahuan privasi sudah diperbarui. Muat ulang sebelum menyetujui.',
+    );
+  });
 });
+

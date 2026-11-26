@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { checkServerHealth } from '@/data/home/health-client';
 import { CheckIcon, SpinnerIcon } from '../components/icons';
+import { UiGlyph } from '../components/ui-glyph';
 
 export interface ServerConfigDialogProps {
   isOpen: boolean;
@@ -42,11 +43,11 @@ export function ServerConfigDialog({
       aria-labelledby="server-config-dialog-title"
       className={`fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 ${className}`}
     >
-      <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl space-y-4 text-left border border-slate-200">
+      <div className="w-full max-w-md rounded-[28px] border border-white/90 bg-white/90 p-6 text-left shadow-[0_28px_70px_rgba(13,53,76,0.18)] backdrop-blur-xl space-y-4">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-navy-800">
-            <span className="text-xl">⚙️</span>
+            <UiGlyph name="settings" size={20} />
             <h2 id="server-config-dialog-title" className="text-base font-extrabold text-navy-800">
               Konfigurasi &amp; Status Server
             </h2>
@@ -77,7 +78,7 @@ export function ServerConfigDialog({
               Konektivitas Web Subsistem
             </p>
             <div className="flex items-center gap-1.5 font-semibold text-sky-900">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-sky-600" />
               <span>BFF Proxy Lokal Aktif</span>
             </div>
             <p className="text-[11px] text-sky-800/80">
@@ -104,7 +105,7 @@ export function ServerConfigDialog({
             </button>
 
             {pingStatus === 'ok' ? (
-              <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
+              <span className="flex items-center gap-1 text-xs font-bold text-sky-700">
                 <CheckIcon size={14} />
                 <span>Terhubung</span>
               </span>

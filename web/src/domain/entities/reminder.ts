@@ -26,34 +26,11 @@ export interface PatientAdherenceLog {
 export const STORAGE_KEY_REMINDERS = 'healty_reminders_v1';
 export const STORAGE_KEY_ADHERENCE_LOGS = 'healty_adherence_logs_v1';
 
-export const INITIAL_DEMO_REMINDERS: PatientReminder[] = [
-  {
-    id: 'rem-demo-01',
-    title: 'Paracetamol 500mg',
-    type: 'medication',
-    times: ['08:00', '14:00', '20:00'],
-    startDate: new Date().toISOString().slice(0, 10),
-    instructions: 'Diminum setelah makan bila demam atau nyeri sendi.',
-    enabled: true,
-    createdAtIso: new Date().toISOString(),
-  },
-  {
-    id: 'rem-demo-02',
-    title: 'Perawatan Luka Lecet (Antiseptik & Kassa)',
-    type: 'wound_care',
-    times: ['07:30', '19:30'],
-    startDate: new Date().toISOString().slice(0, 10),
-    instructions: 'Bersihkan luka dengan NaCl 0.9%, oleskan antiseptik tipis, dan ganti kassa steril.',
-    enabled: true,
-    createdAtIso: new Date().toISOString(),
-  },
-];
-
 export function computeAdherenceStats(logs: PatientAdherenceLog[]) {
   const totalLogs = logs.length;
   const takenCount = logs.filter((l) => l.status === 'taken').length;
   const missedCount = logs.filter((l) => l.status === 'missed').length;
-  const percentage = totalLogs > 0 ? Math.round((takenCount / totalLogs) * 100) : 100;
+  const percentage = totalLogs > 0 ? Math.round((takenCount / totalLogs) * 100) : 0;
 
   // Streak: count unique consecutive days with 'taken' status backwards
   const takenDates = new Set(logs.filter((l) => l.status === 'taken').map((l) => l.actionDateIso));

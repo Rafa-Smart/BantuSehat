@@ -16,7 +16,7 @@ describe('Next.js Route Protection Middleware', () => {
     ];
 
     for (const path of publicPaths) {
-      const req = new NextRequest(new URL(`https://healty.id${path}`));
+      const req = new NextRequest(new URL(`https://bantusehat.id${path}`));
       const res = middleware(req);
       // None of the public routes should be redirected
       expect(res.headers.get('location')).toBeNull();
@@ -25,7 +25,7 @@ describe('Next.js Route Protection Middleware', () => {
   });
 
   it('redirects unauthenticated user accessing /app/* to /masuk with redirect parameter', () => {
-    const req = new NextRequest(new URL('https://healty.id/app/chat?session=123'));
+    const req = new NextRequest(new URL('https://bantusehat.id/app/chat?session=123'));
     const res = middleware(req);
 
     expect(res.status).toBe(307);
@@ -35,7 +35,7 @@ describe('Next.js Route Protection Middleware', () => {
   });
 
   it('allows authenticated user with healty_rt cookie to access /app', () => {
-    const req = new NextRequest(new URL('https://healty.id/app'));
+    const req = new NextRequest(new URL('https://bantusehat.id/app'));
     req.cookies.set('healty_rt', 'valid-refresh-token');
     req.cookies.set('healty_exp', String(Date.now() + 60000));
 
@@ -45,22 +45,22 @@ describe('Next.js Route Protection Middleware', () => {
   });
 
   it('redirects authenticated user accessing /masuk to /app', () => {
-    const req = new NextRequest(new URL('https://healty.id/masuk'));
+    const req = new NextRequest(new URL('https://bantusehat.id/masuk'));
     req.cookies.set('healty_rt', 'valid-refresh-token');
     req.cookies.set('healty_exp', String(Date.now() + 60000));
 
     const res = middleware(req);
     expect(res.status).toBe(307);
-    expect(res.headers.get('location')).toBe('https://healty.id/app');
+    expect(res.headers.get('location')).toBe('https://bantusehat.id/app');
   });
 
   it('redirects authenticated user accessing /daftar to /app', () => {
-    const req = new NextRequest(new URL('https://healty.id/daftar'));
+    const req = new NextRequest(new URL('https://bantusehat.id/daftar'));
     req.cookies.set('healty_rt', 'valid-refresh-token');
     req.cookies.set('healty_exp', String(Date.now() + 60000));
 
     const res = middleware(req);
     expect(res.status).toBe(307);
-    expect(res.headers.get('location')).toBe('https://healty.id/app');
+    expect(res.headers.get('location')).toBe('https://bantusehat.id/app');
   });
 });

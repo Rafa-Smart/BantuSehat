@@ -110,7 +110,7 @@ describe('Chat presentation components', () => {
       ],
     };
 
-    it('renders AI message bubble with Asisten HEALTY, urgency code, and citations', async () => {
+    it('renders AI message bubble with Asisten BantuSehat, urgency code, and citations', async () => {
       const { ChatMessageBubble } = await import('@/presentation/chat/chat-message-bubble');
       const html = renderToString(
         <ChatMessageBubble
@@ -122,11 +122,11 @@ describe('Chat presentation components', () => {
           onOpenReminderSuggestion={vi.fn()}
         />,
       );
-      expect(html).toContain('Asisten HEALTY');
+      expect(html).toContain('Asisten BantuSehat');
       expect(html).toContain('KODE HIJAU (STABIL)');
       expect(html).toContain('Minum parasetamol 500mg');
       expect(html).toContain('PIONAS BPOM RI');
-      expect(html).toContain('Jadwalkan Pengingat');
+      expect(html).toContain('Pasang Alarm Obat');
     });
 
     it('renders User message bubble with right alignment and user text', async () => {
@@ -151,7 +151,7 @@ describe('Chat presentation components', () => {
         />,
       );
       expect(html).toContain('Kepala saya pusing berdenyut');
-      expect(html).not.toContain('Asisten HEALTY');
+      expect(html).not.toContain('Asisten BantuSehat');
     });
 
     it('renders emergency styling and instructions on red flag AI message', async () => {

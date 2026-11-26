@@ -5,9 +5,9 @@ import { GlassBackdrop } from '@/presentation/components/glass-backdrop';
 import { RecoverPasswordForm } from '@/presentation/auth/recover-password-form';
 
 export const metadata: Metadata = {
-  title: 'Pemulihan Kata Sandi | HEALTY MediCore AI',
+  title: 'Pemulihan Kata Sandi | BantuSehat MediCore AI',
   description:
-    'Minta tautan pemulihan kata sandi akun HEALTY Anda untuk mengatur ulang akses rekam medis dan konsultasi klinis.',
+    'Minta tautan pemulihan kata sandi akun BantuSehat Anda untuk mengatur ulang akses rekam medis dan konsultasi klinis.',
 };
 
 export default function LupaSandiPage() {

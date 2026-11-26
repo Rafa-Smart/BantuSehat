@@ -27,13 +27,22 @@ describe('isRequestAllowed', () => {
     expect(isRequestAllowed('POST', missing)).toBe(false);
   });
 
-  it('memakai x-forwarded-host bila ada', () => {
+  it('memakai referer bila origin tidak dikirim oleh browser', () => {
     const h = headers({
       [CSRF_HEADER]: '1',
-      origin: 'https://app.example',
-      host: 'internal:3000',
-      'x-forwarded-host': 'app.example',
+      referer: 'http://localhost:3000/consent',
+      host: 'localhost:3000',
+    });
+    expect(isRequestAllowed('POST', h)).toBe(true);
+  });
+
+  it('mengizinkan mutasi dengan sec-fetch-site same-origin bila origin/referer tidak ada', () => {
+    const h = headers({
+      [CSRF_HEADER]: '1',
+      'sec-fetch-site': 'same-origin',
+      host: 'localhost:3000',
     });
     expect(isRequestAllowed('POST', h)).toBe(true);
   });
 });
+

@@ -4,10 +4,12 @@ import { ChatScreen } from '@/presentation/chat/chat-screen';
 import { AppShell } from '@/presentation/shell/app-shell';
 
 export const metadata: Metadata = {
-  title: 'Chat AI Klinis — HEALTY (MediCore AI)',
+  title: 'Chat AI Klinis — BantuSehat (MediCore AI)',
   description:
     'Wawancara klinis berbasis RAG KMK No. 1186/2022 dengan sitasi transparan dan fitur suara.',
 };
+
+import { Suspense } from 'react';
 
 export default async function ChatPage() {
   const repository = new ChatRepositoryImpl();
@@ -20,7 +22,9 @@ export default async function ChatPage() {
 
   return (
     <AppShell currentPath="/app/chat" title="Chat AI">
-      <ChatScreen initialHistory={initialHistory} />
+      <Suspense fallback={<div className="p-4 text-center text-sm text-[#64748B]">Memuat konsultasi dokter AI...</div>}>
+        <ChatScreen initialHistory={initialHistory} />
+      </Suspense>
     </AppShell>
   );
 }

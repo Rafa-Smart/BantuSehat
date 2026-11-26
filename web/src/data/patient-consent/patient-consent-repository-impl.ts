@@ -34,7 +34,11 @@ export const FALLBACK_PATIENT_CONSENT: PatientConsent = {
 export type Fetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
 export class PatientConsentRepositoryImpl implements IPatientConsentRepository {
-  constructor(private readonly fetcher: Fetcher = fetch) {}
+  private readonly fetcher: Fetcher;
+
+  constructor(fetcher?: Fetcher) {
+    this.fetcher = fetcher ?? ((input, init) => fetch(input, init));
+  }
 
   async getStatus(): Promise<PatientConsent> {
     try {
@@ -68,7 +72,18 @@ export class PatientConsentRepositoryImpl implements IPatientConsentRepository {
     });
 
     if (!response.ok) {
-      throw new Error('Persetujuan privasi belum berhasil disimpan.');
+      const errData = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+      const message =
+        (typeof errData?.detail === 'string' && errData.detail) ||
+        (typeof errData?.message === 'string' && errData.message) ||
+        (response.status === 401
+          ? 'Sesi pasien tidak aktif atau telah berakhir. Silakan masuk kembali.'
+          : response.status === 403
+            ? 'Permintaan ditolak oleh sistem keamanan (CSRF). Silakan muat ulang halaman.'
+            : 'Persetujuan privasi belum berhasil disimpan.');
+      const error = new Error(message);
+      (error as unknown as { status: number }).status = response.status;
+      throw error;
     }
 
     const data = await response.json();

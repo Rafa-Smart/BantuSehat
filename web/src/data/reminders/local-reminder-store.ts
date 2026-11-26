@@ -1,0 +1,122 @@
+import {
+  STORAGE_KEY_ADHERENCE_LOGS,
+  STORAGE_KEY_REMINDERS,
+  type PatientAdherenceLog,
+  type PatientReminder,
+  type ReminderCategory,
+} from '@/domain/entities/reminder';
+
+export const LEGACY_STORAGE_KEY_REMINDERS = 'healty_local_reminders';
+
+export interface ScheduleReminderInput {
+  title: string;
+  type: ReminderCategory;
+  times: string[];
+  startDate?: string;
+  endDate?: string;
+  instructions?: string;
+}
+
+function getStorage(): Storage | null {
+  if (typeof globalThis === 'undefined' || !('localStorage' in globalThis)) {
+    return null;
+  }
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function readPatientReminders(): PatientReminder[] {
+  const storage = getStorage();
+  if (!storage) return [];
+  try {
+    const raw = storage.getItem(STORAGE_KEY_REMINDERS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as PatientReminder[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writePatientReminders(reminders: PatientReminder[]): boolean {
+  const storage = getStorage();
+  if (!storage) return false;
+  try {
+    storage.setItem(STORAGE_KEY_REMINDERS, JSON.stringify(reminders));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function readAdherenceLogs(): PatientAdherenceLog[] {
+  const storage = getStorage();
+  if (!storage) return [];
+  try {
+    const raw = storage.getItem(STORAGE_KEY_ADHERENCE_LOGS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as PatientAdherenceLog[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeAdherenceLogs(logs: PatientAdherenceLog[]): boolean {
+  const storage = getStorage();
+  if (!storage) return false;
+  try {
+    storage.setItem(STORAGE_KEY_ADHERENCE_LOGS, JSON.stringify(logs));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Menjadwalkan pengingat baru ke store standar V1 (`healty_reminders_v1`)
+ * sekaligus menjaga sinkronisasi kunci legacy (`healty_local_reminders`).
+ */
+export function scheduleLocalReminder(input: ScheduleReminderInput): PatientReminder {
+  const nowIso = new Date().toISOString();
+  const id = `rem-${Date.now()}`;
+  const normalizedTimes = input.times && input.times.length > 0 ? input.times : ['08:00'];
+  const startDate = input.startDate || nowIso.slice(0, 10);
+
+  const reminder: PatientReminder = {
+    id,
+    title: input.title,
+    type: input.type,
+    times: normalizedTimes,
+    startDate,
+    endDate: input.endDate,
+    instructions: input.instructions,
+    enabled: true,
+    createdAtIso: nowIso,
+  };
+
+  const storage = getStorage();
+  if (!storage) {
+    throw new Error('Penyimpanan browser tidak tersedia.');
+  }
+
+  const currentV1 = readPatientReminders();
+  storage.setItem(STORAGE_KEY_REMINDERS, JSON.stringify([...currentV1, reminder]));
+
+  const legacyRaw = storage.getItem(LEGACY_STORAGE_KEY_REMINDERS);
+  const legacyList = legacyRaw ? (JSON.parse(legacyRaw) as unknown[]) : [];
+  const safeLegacyList = Array.isArray(legacyList) ? legacyList : [];
+  safeLegacyList.push({
+    id,
+    ...input,
+    times: normalizedTimes,
+    startDate,
+    createdAt: nowIso,
+  });
+  storage.setItem(LEGACY_STORAGE_KEY_REMINDERS, JSON.stringify(safeLegacyList));
+
+  return reminder;
+}

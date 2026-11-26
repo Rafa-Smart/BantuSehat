@@ -11,7 +11,7 @@ export interface EmergencyIceProfile {
 }
 
 export const DEFAULT_ICE_PROFILE: EmergencyIceProfile = {
-  fullName: 'Pasien HEALTY',
+  fullName: 'Pasien BantuSehat',
   bloodType: 'Belum dicatat',
   allergies: 'Tidak ada alergi obat tercatat',
   chronicConditions: 'Tidak ada riwayat penyakit kronis tercatat',

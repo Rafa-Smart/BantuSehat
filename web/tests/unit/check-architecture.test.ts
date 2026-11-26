@@ -53,4 +53,35 @@ describe('check-architecture', () => {
     expect(result).toHaveLength(1);
     expect(result[0]).toContain('axios');
   });
+
+  it('menolak akses localStorage atau sessionStorage langsung di presentation dan domain', () => {
+    const files = [
+      file('src/domain/entities/a.ts', 'localStorage.getItem("k");'),
+      file('src/presentation/chat/b.tsx', 'sessionStorage.setItem("k", "v");'),
+      file('src/data/reminders/local-reminder-store.ts', 'localStorage.getItem("k");'),
+    ];
+    expect(findViolations(files, {})).toHaveLength(2);
+  });
+
+  it('menolak directive use client langsung di src/app', () => {
+    const files = [
+      file('src/app/periksa/page.tsx', "'use client';\nexport default function P() { return null; }"),
+      file('src/app/login/page.tsx', "import { V } from '@/presentation/auth/login-redirect-view';"),
+    ];
+    expect(findViolations(files, {})).toHaveLength(1);
+  });
+
+  it('menolak getSnapshot inline uncached di useSyncExternalStore presentation', () => {
+    const files = [
+      file(
+        'src/presentation/journey/bad.tsx',
+        'const j = useSyncExternalStore(sub, () => readActiveJourney(), () => null);',
+      ),
+      file(
+        'src/presentation/journey/ok.tsx',
+        'const j = useSyncExternalStore(sub, getCachedSnapshot, getServerSnapshot);',
+      ),
+    ];
+    expect(findViolations(files, {})).toHaveLength(1);
+  });
 });

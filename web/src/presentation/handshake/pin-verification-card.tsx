@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useRef, useEffect, type ChangeEvent, type KeyboardEvent } from 'react';
+import { useState, useRef, useEffect, type ChangeEvent, type KeyboardEvent, type ClipboardEvent } from 'react';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
+import { BinoMascot } from '../components/bino-mascot';
 
 export interface PinVerificationCardProps {
   initialSessionId?: string;
@@ -23,12 +24,12 @@ export function PinVerificationCard({
     initialPin && initialPin.length === 4 ? initialPin.split('') : ['', '', '', ''],
   );
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const sessionInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    if (!initialPin) {
-      inputRefs.current[0]?.focus();
-    }
-  }, [initialPin]);
+    if (!initialSessionId) sessionInputRef.current?.focus();
+    else if (!initialPin) inputRefs.current[0]?.focus();
+  }, [initialSessionId, initialPin]);
 
   const handleDigitChange = (index: number, e: ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value.replace(/\D/g, '');
@@ -62,6 +63,17 @@ export function PinVerificationCard({
     }
   };
 
+  const handlePinPaste = (e: ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 4);
+    if (!pasted) return;
+    e.preventDefault();
+    const next = [...digits];
+    pasted.split('').forEach((digit, index) => { next[index] = digit; });
+    setDigits(next);
+    inputRefs.current[Math.min(pasted.length, 3)]?.focus();
+    if (next.join('').length === 4 && sessionId.trim()) onVerify(sessionId.trim(), next.join(''));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const pin = digits.join('');
@@ -71,109 +83,42 @@ export function PinVerificationCard({
   };
 
   return (
-    <FrostedGlassCard
-      radius={24}
-      padding="p-6 md:p-8"
-      className="max-w-md w-full mx-auto shadow-xl border border-emerald-100 bg-white/95"
-    >
-      <div className="text-center mb-6">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 mb-3 border border-emerald-100 shadow-xs">
-          <svg
-            className="w-7 h-7"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-            />
-          </svg>
-        </div>
-        <h2 className="text-xl font-bold text-gray-900 tracking-tight">
-          Doctor Handshake (Zero-Login)
-        </h2>
-        <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-          Masukkan 4-digit PIN dari layar ponsel pasien untuk membuka Lembar RME SOAP Permenkes No. 24/2022 secara langsung.
-        </p>
-      </div>
-
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1.5">
-            ID Sesi Periksa (Handshake ID)
-          </label>
-          <input
-            type="text"
-            value={sessionId}
-            onChange={(e) => setSessionId(e.target.value)}
-            placeholder="Salin atau ketik UUID sesi..."
-            className="w-full px-3.5 py-2.5 text-xs font-mono bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all text-gray-800"
-            required
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2 text-center">
-            4-Digit PIN Pasien
-          </label>
-          <div className="flex justify-center gap-3">
-            {digits.map((digit, idx) => (
-              <input
-                key={idx}
-                ref={(el) => {
-                  inputRefs.current[idx] = el;
-                }}
-                type="text"
-                inputMode="numeric"
-                maxLength={1}
-                value={digit}
-                onChange={(e) => handleDigitChange(idx, e)}
-                onKeyDown={(e) => handleKeyDown(idx, e)}
-                className="w-13 h-14 text-center text-2xl font-bold font-mono bg-white border-2 border-gray-200 rounded-xl focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100 transition-all text-gray-900 shadow-xs"
-              />
-            ))}
+    <FrostedGlassCard radius={32} padding="p-1.5" className="w-full bg-white/70 ring-1 ring-white/95 shadow-[0_30px_80px_rgba(19,73,98,0.12)]">
+      <div className="rounded-[27px] bg-white/90 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] sm:p-8 lg:p-10">
+        <div className="flex items-start justify-between gap-5">
+          <div className="min-w-0">
+            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-sky-700">Langkah 01 / Verifikasi</span>
+            <h2 className="mt-2 text-2xl font-bold leading-tight tracking-[-0.045em] text-navy-900 sm:text-[2rem]">Buka sesi pasien</h2>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-text-body">Gunakan ID sesi dan PIN yang ditunjukkan pasien. Akses ini hanya berlaku selama sesi aktif.</p>
           </div>
+          <span className="hidden h-20 w-20 shrink-0 items-end justify-center rounded-[22px] bg-sky-100/80 ring-1 ring-white sm:flex"><BinoMascot pose="checklist" className="h-[76px] w-auto" sizes="76px" /></span>
         </div>
 
-        {errorMessage && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-start gap-2">
-            <svg className="w-4 h-4 shrink-0 mt-0.5 text-red-500" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-            </svg>
-            <span>{errorMessage}</span>
+        <form onSubmit={handleSubmit} className="mt-8 space-y-6">
+          <div>
+            <label htmlFor="doctor-session-id" className="mb-2 block text-xs font-bold text-navy-800">ID sesi periksa</label>
+            <input id="doctor-session-id" ref={sessionInputRef} type="text" value={sessionId} onChange={(e) => setSessionId(e.target.value)} placeholder="Tempel ID sesi dari pasien" autoComplete="off" className="min-h-12 w-full rounded-2xl bg-sky-50/70 px-4 font-mono text-sm text-navy-900 outline-none ring-1 ring-sky-200/90 transition-[box-shadow,background-color] duration-300 focus:bg-white focus:ring-2 focus:ring-sky-600" required />
+            <p className="mt-2 text-xs text-text-muted">ID tersedia di layar sesi dokter pada ponsel pasien.</p>
           </div>
-        )}
 
-        <button
-          type="submit"
-          disabled={isLoading || !sessionId.trim() || digits.join('').length !== 4}
-          className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
-        >
-          {isLoading ? (
-            <>
-              <svg className="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-              </svg>
-              <span>Memverifikasi PIN...</span>
-            </>
-          ) : (
-            <span>Buka Lembar SOAP Periksa</span>
-          )}
-        </button>
-      </form>
+          <div>
+            <p id="doctor-pin-label" className="mb-2 text-xs font-bold text-navy-800">PIN 4 digit</p>
+            <div role="group" aria-labelledby="doctor-pin-label" className="grid grid-cols-4 gap-2.5 sm:gap-3">
+              {digits.map((digit, idx) => (
+                <input key={idx} ref={(el) => { inputRefs.current[idx] = el; }} aria-label={`Digit PIN ${idx + 1}`} type="text" inputMode="numeric" autoComplete={idx === 0 ? 'one-time-code' : 'off'} maxLength={1} value={digit} onChange={(e) => handleDigitChange(idx, e)} onKeyDown={(e) => handleKeyDown(idx, e)} onPaste={handlePinPaste} className="h-14 min-w-0 w-full rounded-2xl bg-sky-50/70 text-center font-mono text-2xl font-bold text-navy-900 outline-none ring-1 ring-sky-200/90 transition-[box-shadow,background-color] duration-300 focus:bg-white focus:ring-2 focus:ring-sky-600" />
+              ))}
+            </div>
+          </div>
 
-      <div className="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-400">
-        <span className="flex items-center gap-1">
-          <svg className="w-3.5 h-3.5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
-            <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-          </svg>
-          Kepatuhan UU PDP No. 27/2022
-        </span>
-        <span>Maks. 5x percobaan</span>
+          {errorMessage && <div role="alert" className="rounded-2xl bg-rose-50 p-3 text-sm font-medium text-rose-800 ring-1 ring-rose-200">{errorMessage}</div>}
+
+          <button type="submit" disabled={isLoading || !sessionId.trim() || digits.join('').length !== 4} className="group flex min-h-13 w-full items-center justify-between rounded-full bg-navy-900 py-1.5 pl-5 pr-1.5 text-sm font-bold text-white transition-[transform,background-color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5 hover:bg-navy-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0">
+            <span>{isLoading ? 'Memverifikasi sesi...' : 'Buka ringkasan pasien'}</span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 transition-transform duration-500 group-hover:translate-x-0.5" aria-hidden>→</span>
+          </button>
+        </form>
+
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-sky-100 pt-4 text-[11px] text-text-muted"><span>Akses terbatas untuk pemeriksaan bersama</span><span>Maksimal 5 percobaan PIN</span></div>
       </div>
     </FrostedGlassCard>
   );

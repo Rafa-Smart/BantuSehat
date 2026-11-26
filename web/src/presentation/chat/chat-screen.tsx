@@ -1,17 +1,40 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { ChatConversationHistory, ChatMessage } from '@/domain/entities/chat';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import type {
+  ChatConversationHistory,
+  ChatMessage,
+  ChatSuggestedAction,
+} from '@/domain/entities/chat';
 import { createWelcomeChatMessage } from '@/domain/entities/chat';
+import {
+  buildJourneySummaryText,
+  buildScreeningContextForChat,
+  type ClinicalJourney,
+} from '@/domain/entities/clinical-journey';
+import {
+  readActiveJourney,
+  writeActiveJourney,
+} from '@/data/journey/journey-storage';
+import { useActiveJourney } from '@/presentation/journey/use-active-journey';
+import { scheduleLocalReminder } from '@/data/reminders/local-reminder-store';
 import type { IChatRepository } from '@/domain/repositories/chat-repository';
 import { ConductClinicalChatUseCase } from '@/domain/usecases/conduct-clinical-chat';
-import { AlertTriangleIcon, SpinnerIcon, TuneIcon } from '@/presentation/components/icons';
+import {
+  AlertTriangleIcon,
+  DocumentIcon,
+  SpinnerIcon,
+  TuneIcon,
+} from '@/presentation/components/icons';
 import { ChatComposer } from './chat-composer';
 import { ChatMessageBubble } from './chat-message-bubble';
 import { ClinicalParametersDialog } from './clinical-parameters-dialog';
 import { ClinicalScopeBanner } from './clinical-scope-banner';
 import { RedFlagEmergencyNotice } from './red-flag-emergency-notice';
 import { ReminderSuggestionDialog, type ReminderData } from './reminder-suggestion-dialog';
+import { RadarMedicineDrawer } from './radar-medicine-drawer';
 import {
   createSpeechRecognizer,
   isSpeechRecognitionSupported,
@@ -21,7 +44,47 @@ import { isSpeechSynthesisSupported, plainTextForCopy, speakText } from './speec
 import { StarterPrompts } from './starter-prompts';
 import { ChatRepositoryImpl } from '@/data/chat/chat-repository-impl';
 
+export function buildJourneyChatPrompt(journey: ClinicalJourney): string {
+  const summary = buildJourneySummaryText(journey);
+  return `Tolong jelaskan langkah aman berikutnya berdasarkan catatan perjalanan klinis saya:\n${summary}`;
+}
+
+export function ChatJourneyAttachBar({
+  journey,
+  onAttach,
+}: {
+  journey: ClinicalJourney;
+  onAttach: (promptText: string) => void;
+}) {
+  const title = journey.screening?.moduleTitle ?? 'Perjalanan Klinis';
+  return (
+    <div
+      role="region"
+      aria-label="Lampirkan ringkasan perjalanan klinis"
+      className="mb-2 rounded-2xl border border-teal-200 bg-teal-50/85 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+    >
+      <div className="min-w-0">
+        <p className="text-xs font-extrabold text-teal-900 truncate">
+          Lampirkan Ringkasan Perjalanan ({title})
+        </p>
+        <p className="text-[11px] text-text-muted truncate">
+          {buildJourneySummaryText(journey)}
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => onAttach(buildJourneyChatPrompt(journey))}
+        className="min-h-11 shrink-0 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer transition-colors"
+      >
+        Lampirkan ke Chat
+      </button>
+    </div>
+  );
+}
+
 const emptySubscribe = () => () => {};
+const getVoiceSupportedSnapshot = () => isSpeechRecognitionSupported();
+const getVoiceSupportedServerSnapshot = () => false;
 
 export interface ChatScreenProps {
   repository?: IChatRepository;
@@ -29,6 +92,15 @@ export interface ChatScreenProps {
 }
 
 export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
+  const searchParams = useSearchParams();
+  const prefill = searchParams?.get('prefill');
+  const prefillHandled = useRef(false);
+  const activeJourney = useActiveJourney();
+  const [useJourneyContext, setUseJourneyContext] = useState(true);
+  const activeScreeningContext = useJourneyContext
+    ? buildScreeningContextForChat(activeJourney)
+    : undefined;
+
   const [useCase] = useState(
     () => new ConductClinicalChatUseCase(repository ?? new ChatRepositoryImpl()),
   );
@@ -51,6 +123,13 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   );
 
   const [text, setText] = useState('');
+
+  useEffect(() => {
+    if (prefill && !prefillHandled.current) {
+      prefillHandled.current = true;
+      setText(prefill);
+    }
+  }, [prefill]);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
@@ -64,6 +143,20 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   const [reminderTitle, setReminderTitle] = useState('');
   const [isReminderOpen, setIsReminderOpen] = useState(false);
 
+  // Drawer Radar In-Context
+  const [activeRadarMedicine, setActiveRadarMedicine] = useState<string | null>(null);
+  const [isRadarDrawerOpen, setIsRadarDrawerOpen] = useState(false);
+
+  // Sumber rujukan klinis prefill
+  const [clinicalReferralSource, setClinicalReferralSource] = useState<string | null>(() => {
+    if (!prefill) return null;
+    if (prefill.includes('Skrining') || prefill.includes('Kemenkes')) return 'Rujukan Skrining Mandiri Kemenkes';
+    if (prefill.includes('LabScan') || prefill.includes('LOINC')) return 'Rujukan Hasil LabScan';
+    if (prefill.includes('DermaScan')) return 'Rujukan Foto DermaScan (Kulit)';
+    if (prefill.includes('WoundScan')) return 'Rujukan Foto WoundScan (Luka)';
+    return 'Rujukan Data Klinis Terlampir';
+  });
+
   // Dialog konfirmasi konsultasi baru
   const [isNewConsultationConfirmOpen, setIsNewConsultationConfirmOpen] = useState(false);
 
@@ -73,8 +166,8 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   // Suara STT (Deteksi kemampuan browser reaktif tanpa render bertingkat)
   const isVoiceSupported = useSyncExternalStore(
     emptySubscribe,
-    () => isSpeechRecognitionSupported(),
-    () => false,
+    getVoiceSupportedSnapshot,
+    getVoiceSupportedServerSnapshot,
   );
   const [isListening, setIsListening] = useState(false);
   const recognizerRef = useRef<SpeechRecognizerController | null>(null);
@@ -117,9 +210,12 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
     }
   };
 
-  // Kirim pesan
-  const handleSendMessage = async () => {
-    const trimmed = text.trim();
+  const sendClinicalQuery = async (
+    rawMessage: string,
+    overridePainScale?: number | null,
+    overrideDurationDays?: number | null,
+  ) => {
+    const trimmed = rawMessage.trim();
     if (!trimmed || isLoading || isLoadingHistory) return;
 
     if (isListening) {
@@ -127,8 +223,17 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
       setIsListening(false);
     }
 
+    const effectivePainScale =
+      overridePainScale !== undefined
+        ? overridePainScale
+        : (painScale ?? activeScreeningContext?.knownPainScale ?? null);
+    const effectiveDurationDays =
+      overrideDurationDays !== undefined
+        ? overrideDurationDays
+        : (durationDays ?? activeScreeningContext?.knownDurationDays ?? null);
+
     const userMessage: ChatMessage = {
-      id: `u-${Date.now()}`,
+      id: `u-${messages.length + 1}-${trimmed.length}`,
       consultationId,
       sender: 'user',
       text: trimmed,
@@ -147,12 +252,21 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
       const aiReply = await useCase.execute({
         message: trimmed,
         consultationId,
-        painScale: painScale ?? undefined,
-        durationDays: durationDays ?? undefined,
+        painScale: effectivePainScale ?? undefined,
+        durationDays: effectiveDurationDays ?? undefined,
+        screeningContext: activeScreeningContext,
       });
 
       if (aiReply.consultationId) {
         setConsultationId(aiReply.consultationId);
+        const currentJourney = readActiveJourney();
+        if (currentJourney && currentJourney.chatConsultationId !== aiReply.consultationId) {
+          writeActiveJourney({
+            ...currentJourney,
+            chatConsultationId: aiReply.consultationId,
+            updatedAt: new Date().toISOString(),
+          });
+        }
       }
 
       if (aiReply.isEmergency || aiReply.urgency === 'red') {
@@ -175,7 +289,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
         rawMsg.toLowerCase().includes('forbidden');
 
       const errorMessage: ChatMessage = {
-        id: `err-${Date.now()}`,
+        id: `err-${messages.length + 1}`,
         consultationId,
         sender: 'ai',
         text: isConsent
@@ -191,6 +305,34 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
     } finally {
       setIsLoading(false);
       setTimeout(scrollToBottom, 100);
+    }
+  };
+
+  // Kirim pesan
+  const handleSendMessage = async () => {
+    await sendClinicalQuery(text);
+  };
+
+  const handleSuggestedAction = async (action: ChatSuggestedAction) => {
+    if (action.kind === 'open_parameters') {
+      setIsParametersOpen(true);
+      return;
+    }
+
+    const nextPain =
+      action.patchPainScale !== undefined ? action.patchPainScale : painScale;
+    const nextDuration =
+      action.patchDurationDays !== undefined ? action.patchDurationDays : durationDays;
+
+    if (action.patchPainScale !== undefined) {
+      setPainScale(action.patchPainScale);
+    }
+    if (action.patchDurationDays !== undefined) {
+      setDurationDays(action.patchDurationDays);
+    }
+
+    if (action.kind === 'quick_reply' && action.replyText) {
+      await sendClinicalQuery(action.replyText, nextPain, nextDuration);
     }
   };
 
@@ -306,31 +448,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   // Simpan Pengingat Obat
   const handleSaveReminder = (data: ReminderData) => {
     try {
-      const existing = localStorage.getItem('healty_local_reminders');
-      const list = existing ? (JSON.parse(existing) as unknown[]) : [];
-      list.push({
-        id: `rem-${Date.now()}`,
-        ...data,
-        createdAt: new Date().toISOString(),
-      });
-      localStorage.setItem('healty_local_reminders', JSON.stringify(list));
-
-      // Sinkronisasi dengan penyimpanan healty_reminders_v1 untuk Beranda & /app/pengingat
-      const existingV1 = localStorage.getItem('healty_reminders_v1');
-      const listV1 = existingV1 ? (JSON.parse(existingV1) as unknown[]) : [];
-      listV1.push({
-        id: `rem-${Date.now()}`,
-        title: data.title,
-        type: data.type,
-        times: data.times && data.times.length > 0 ? data.times : ['08:00'],
-        startDate: data.startDate || new Date().toISOString().slice(0, 10),
-        endDate: data.endDate,
-        instructions: data.instructions,
-        enabled: true,
-        createdAtIso: new Date().toISOString(),
-      });
-      localStorage.setItem('healty_reminders_v1', JSON.stringify(listV1));
-
+      scheduleLocalReminder(data);
       showToast(`Pengingat ${data.title} berhasil dijadwalkan.`);
     } catch {
       showToast('Pengingat gagal disimpan di penyimpanan browser.');
@@ -338,7 +456,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   };
 
   return (
-    <div className="w-full flex flex-col h-[calc(100vh-100px)] max-w-4xl mx-auto px-3 sm:px-4">
+    <div className="w-full flex flex-col min-h-[600px] h-[calc(100dvh-110px)] md:h-[calc(100dvh-150px)] max-w-5xl mx-auto px-3 sm:px-4 md:px-6 rounded-[28px] md:bg-white/55 md:ring-1 md:ring-white/80 md:shadow-[0_20px_60px_rgba(27,83,101,0.08)]">
       {/* Toast Feedback */}
       {feedback && (
         <div
@@ -363,6 +481,14 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
         </div>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          <Link
+            href="/app/catatan"
+            title="Selesaikan Konsultasi & Masukkan ke Rekam Medis (SOAP)"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold transition-all shadow-2xs cursor-pointer"
+          >
+            <DocumentIcon size={14} />
+            <span className="hidden sm:inline">Simpan ke SOAP</span>
+          </Link>
           <button
             type="button"
             onClick={() => setIsParametersOpen(true)}
@@ -416,26 +542,62 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
           <RedFlagEmergencyNotice instruction={emergencyInstruction} />
         )}
 
+        {/* Lampirkan Ringkasan Perjalanan Aktif (Fase 2) */}
+        {activeJourney &&
+          (activeJourney.screening || activeJourney.scans.length > 0) &&
+          !prefill &&
+          text.trim().length === 0 && (
+            <ChatJourneyAttachBar
+              journey={activeJourney}
+              onAttach={(promptText) => {
+                setText(promptText);
+                setClinicalReferralSource('Konteks Perjalanan Klinis Aktif');
+              }}
+            />
+          )}
+
         {/* Contoh Pertanyaan jika baru ada pesan selamat datang */}
         {messages.length === 1 && !isLoadingHistory && (
           <StarterPrompts onSelectPrompt={(p) => setText(p)} />
         )}
 
         {/* Daftar Gelembung Pesan */}
-        {messages.map((msg) => (
-          <ChatMessageBubble
-            key={msg.id}
-            message={msg}
-            isSpeaking={speakingMessageId === msg.id}
-            onSpeak={handleSpeak}
-            onStopSpeak={handleStopSpeak}
-            onCopy={handleCopy}
-            onOpenReminderSuggestion={(title) => {
-              setReminderTitle(title);
-              setIsReminderOpen(true);
-            }}
-          />
-        ))}
+        {(() => {
+          const latestAiMessageId = [...messages]
+            .reverse()
+            .find((m) => m.sender === 'ai' && !m.isError)?.id;
+
+          return messages.map((msg) => (
+            <ChatMessageBubble
+              key={msg.id}
+              message={msg}
+              isLatestAiMessage={msg.id === latestAiMessageId}
+              isSending={isLoading}
+              isSpeaking={speakingMessageId === msg.id}
+              onSpeak={handleSpeak}
+              onStopSpeak={handleStopSpeak}
+              onCopy={handleCopy}
+              onOpenReminderSuggestion={(title) => {
+                setReminderTitle(title);
+                setIsReminderOpen(true);
+              }}
+              onOpenRadar={(medTitle) => {
+                setActiveRadarMedicine(medTitle);
+                setIsRadarDrawerOpen(true);
+              }}
+              onSuggestedAction={handleSuggestedAction}
+              onCompleteFollowUpWizard={async (summaryText, patches) => {
+                const nextPain =
+                  patches.painScale !== undefined ? patches.painScale : painScale;
+                const nextDuration =
+                  patches.durationDays !== undefined ? patches.durationDays : durationDays;
+                if (patches.painScale !== undefined) setPainScale(patches.painScale);
+                if (patches.durationDays !== undefined) setDurationDays(patches.durationDays);
+                await sendClinicalQuery(summaryText, nextPain, nextDuration);
+              }}
+            />
+          ));
+        })()}
 
         {/* Indikator Mengetik AI */}
         {isLoading && (
@@ -443,7 +605,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
             <div className="flex items-center gap-2 px-4 py-3 rounded-2xl rounded-bl-sm bg-white border border-[#BAE6FD] text-[#0284C7] shadow-xs">
               <SpinnerIcon size={16} className="animate-spin" />
               <span className="text-xs font-semibold text-[#0369A1]">
-                Asisten HEALTY sedang menganalisis gejala Anda...
+                Asisten BantuSehat sedang menganalisis gejala Anda...
               </span>
             </div>
           </div>
@@ -451,6 +613,57 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
 
         <div ref={messagesEndRef} />
       </div>
+
+      {/* Pill Konteks Skrining Aktif (Otomatis terbaca AI) */}
+      {activeScreeningContext && (
+        <div
+          role="status"
+          aria-label="Konteks skrining terhubung ke AI"
+          className="mb-2 flex items-center justify-between gap-2 rounded-2xl bg-teal-50 border border-teal-200 px-4 py-2 text-xs text-teal-900 shadow-2xs"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="h-2 w-2 rounded-full bg-teal-600 shrink-0" />
+            <span className="font-bold truncate">
+              Konteks Aktif: {activeScreeningContext.moduleTitle}
+            </span>
+            <span className="hidden sm:inline text-teal-800/80 text-[11px]">
+              • Jawaban skrining otomatis dibaca AI
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setUseJourneyContext(false)}
+            className="text-xs font-semibold text-teal-800 hover:text-teal-950 hover:underline shrink-0 cursor-pointer"
+          >
+            Lepas Konteks
+          </button>
+        </div>
+      )}
+
+      {/* Chip Atribusi Rujukan Klinis (Zero-Retype) */}
+      {clinicalReferralSource && text.trim().length > 0 && (
+        <div className="mb-2 flex items-center justify-between gap-2 rounded-2xl bg-sky-50 border border-sky-200 px-4 py-2 text-xs text-sky-900 shadow-2xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-base shrink-0">📋</span>
+            <span className="font-bold truncate">
+              {clinicalReferralSource}
+            </span>
+            <span className="hidden sm:inline text-sky-700/80 text-[11px]">
+              • Draf keluhan terstruktur siap dikirim
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setText('');
+              setClinicalReferralSource(null);
+            }}
+            className="text-xs font-semibold text-sky-700 hover:text-sky-900 hover:underline shrink-0 cursor-pointer"
+          >
+            Bersihkan
+          </button>
+        </div>
+      )}
 
       {/* Composer Input Area */}
       <div className="py-2">
@@ -482,6 +695,17 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
         title={reminderTitle}
         onClose={() => setIsReminderOpen(false)}
         onSave={handleSaveReminder}
+      />
+
+      {/* Drawer Radar In-Context */}
+      <RadarMedicineDrawer
+        isOpen={isRadarDrawerOpen}
+        medicineName={activeRadarMedicine}
+        onClose={() => setIsRadarDrawerOpen(false)}
+        onSetReminder={(title) => {
+          setReminderTitle(title);
+          setIsReminderOpen(true);
+        }}
       />
 
       {/* Dialog Konfirmasi Konsultasi Baru */}

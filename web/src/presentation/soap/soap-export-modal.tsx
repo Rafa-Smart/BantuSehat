@@ -1,5 +1,7 @@
 'use client';
 
+import { UiGlyph } from '../components/ui-glyph';
+
 import { useState } from 'react';
 import type { ExportedDocument } from '@/domain/entities/soap';
 
@@ -78,7 +80,7 @@ export function SoapExportModal({
               className="w-10 h-10 rounded-2xl bg-sky50 border border-sky200 flex items-center justify-center text-sky600 font-bold text-lg select-none shrink-0"
               aria-hidden="true"
             >
-              📄
+              <UiGlyph name="document" size={23} />
             </div>
             <div>
               <h2
@@ -131,7 +133,7 @@ export function SoapExportModal({
           </div>
 
           <div className="flex items-center gap-1.5 text-xs text-amber800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
-            <span aria-hidden="true">🔒</span>
+            <UiGlyph name="lock" size={14} />
             <span className="text-[11px] font-medium">Data Terproteksi UU PDP 27/2022</span>
           </div>
         </div>
@@ -177,7 +179,7 @@ export function SoapExportModal({
               onClick={handlePrint}
               className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-navy800 bg-surfacePure border border-sky200 rounded-xl hover:bg-sky50 active:scale-95 transition"
             >
-              <span>🖨</span>
+              <UiGlyph name="print" size={15} />
               <span>Cetak Dokumen</span>
             </button>
 

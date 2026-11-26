@@ -1,5 +1,7 @@
 'use client';
 
+import { UiGlyph } from '../components/ui-glyph';
+
 import { useState } from 'react';
 
 export interface IntegritySealCardProps {
@@ -38,7 +40,7 @@ export function IntegritySealCard({
             className="w-9 h-9 rounded-xl bg-sky50 border border-sky200 flex items-center justify-center text-sky600 font-mono text-base select-none shrink-0"
             aria-hidden="true"
           >
-            🛡
+            <UiGlyph name="shield" size={24} />
           </div>
           <div>
             <h3 className="text-sm font-bold text-navy900">

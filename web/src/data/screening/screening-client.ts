@@ -14,6 +14,38 @@ export interface ScreeningClient {
   createHandshakeSession(
     soapBundle: Record<string, unknown>,
   ): Promise<unknown>;
+  getHistory(
+    moduleId?: string,
+    category?: string,
+  ): Promise<unknown>;
+  getRecordDetail(
+    recordId: string,
+  ): Promise<unknown>;
+  saveRecord(
+    payload: Record<string, unknown>,
+  ): Promise<unknown>;
+  deleteRecord(
+    recordId: string,
+  ): Promise<unknown>;
+}
+
+async function parseScreeningError(response: Response, fallbackMessage: string): Promise<Error> {
+  let detail = fallbackMessage;
+  try {
+    const json = (await response.json()) as { detail?: string };
+    if (typeof json.detail === 'string' && json.detail.trim()) {
+      detail = json.detail.trim();
+    }
+  } catch {
+    // Fallback to default message
+  }
+
+  if (response.status === 404 && (detail.toLowerCase() === 'not found' || detail === fallbackMessage)) {
+    detail =
+      'Layanan Skrining Kesehatan Terpandu belum tersedia di server backend aktif (404). Pastikan backend lokal berjalan atau server produksi telah diperbarui.';
+  }
+
+  return new Error(detail);
 }
 
 export class DefaultScreeningClient implements ScreeningClient {
@@ -26,14 +58,7 @@ export class DefaultScreeningClient implements ScreeningClient {
     });
 
     if (!response.ok) {
-      let detail = 'Gagal memuat modul skrining.';
-      try {
-        const json = (await response.json()) as { detail?: string };
-        if (typeof json.detail === 'string') detail = json.detail;
-      } catch {
-        // Fallback
-      }
-      throw new Error(detail);
+      throw await parseScreeningError(response, 'Gagal memuat modul skrining.');
     }
 
     return response.json();
@@ -54,14 +79,7 @@ export class DefaultScreeningClient implements ScreeningClient {
     });
 
     if (!response.ok) {
-      let detail = 'Gagal memuat pertanyaan berikutnya.';
-      try {
-        const json = (await response.json()) as { detail?: string };
-        if (typeof json.detail === 'string') detail = json.detail;
-      } catch {
-        // Fallback
-      }
-      throw new Error(detail);
+      throw await parseScreeningError(response, 'Gagal memuat pertanyaan berikutnya.');
     }
 
     return response.json();
@@ -82,14 +100,7 @@ export class DefaultScreeningClient implements ScreeningClient {
     });
 
     if (!response.ok) {
-      let detail = 'Gagal mengevaluasi skrining.';
-      try {
-        const json = (await response.json()) as { detail?: string };
-        if (typeof json.detail === 'string') detail = json.detail;
-      } catch {
-        // Fallback
-      }
-      throw new Error(detail);
+      throw await parseScreeningError(response, 'Gagal mengevaluasi skrining.');
     }
 
     return response.json();
@@ -107,14 +118,81 @@ export class DefaultScreeningClient implements ScreeningClient {
     });
 
     if (!response.ok) {
-      let detail = 'Gagal membuat sesi Doctor Handshake.';
-      try {
-        const json = (await response.json()) as { detail?: string };
-        if (typeof json.detail === 'string') detail = json.detail;
-      } catch {
-        // Fallback
-      }
-      throw new Error(detail);
+      throw await parseScreeningError(response, 'Gagal membuat sesi Doctor Handshake.');
+    }
+
+    return response.json();
+  }
+
+  async getHistory(
+    moduleId?: string,
+    category?: string,
+  ): Promise<unknown> {
+    const params = new URLSearchParams();
+    if (moduleId) params.append('module_id', moduleId);
+    if (category) params.append('category', category);
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const url = `${BFF_BASE}${ApiEndpoints.screeningHistory}${query}`;
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      throw await parseScreeningError(response, 'Gagal memuat riwayat skrining.');
+    }
+
+    return response.json();
+  }
+
+  async getRecordDetail(recordId: string): Promise<unknown> {
+    const url = `${BFF_BASE}${ApiEndpoints.screeningHistory}/${encodeURIComponent(recordId)}`;
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      throw await parseScreeningError(response, 'Gagal memuat detail rekam skrining.');
+    }
+
+    return response.json();
+  }
+
+  async saveRecord(payload: Record<string, unknown>): Promise<unknown> {
+    const url = `${BFF_BASE}${ApiEndpoints.screeningHistory}`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        [CSRF_HEADER]: '1',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      throw await parseScreeningError(response, 'Gagal menyimpan rekam skrining.');
+    }
+
+    return response.json();
+  }
+
+  async deleteRecord(recordId: string): Promise<unknown> {
+    const url = `${BFF_BASE}${ApiEndpoints.screeningHistory}/${encodeURIComponent(recordId)}`;
+    const response = await fetch(url, {
+      method: 'DELETE',
+      headers: {
+        [CSRF_HEADER]: '1',
+      },
+    });
+
+    if (!response.ok) {
+      throw await parseScreeningError(response, 'Gagal menghapus rekam riwayat skrining.');
     }
 
     return response.json();

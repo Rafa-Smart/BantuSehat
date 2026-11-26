@@ -1,7 +1,21 @@
 'use client';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import {
+  appendScanToJourney,
+  buildScreeningReturnHref,
+  sanitizeInternalAppHref,
+  type ClinicalJourney,
+  type JourneyScanTab,
+} from '@/domain/entities/clinical-journey';
+import {
+  readActiveJourney,
+  writeActiveJourney,
+} from '@/data/journey/journey-storage';
+import { useActiveJourney } from '@/presentation/journey/use-active-journey';
+import { scheduleLocalReminder } from '@/data/reminders/local-reminder-store';
 import { GlassSegmentedControl, type SegmentItem } from '@/presentation/components/glass-segmented-control';
 import { ScannerHeader } from '@/presentation/scanner/scanner-header';
 import { ScannerFilePicker } from '@/presentation/scanner/scanner-file-picker';
@@ -18,6 +32,72 @@ import {
 } from '@/domain/usecases/scan-medical-document';
 import type { ReminderData } from '@/presentation/chat/reminder-suggestion-dialog';
 
+export function resolveScannerReturnHref(
+  fromParam: string | null | undefined,
+  recordParam: string | null | undefined,
+  journey: ClinicalJourney | null,
+): string | null {
+  if (fromParam === 'screening' && recordParam && recordParam.trim().length > 0) {
+    return sanitizeInternalAppHref(`/app/skrining?record=${encodeURIComponent(recordParam.trim())}`);
+  }
+  if (journey?.screening) {
+    return sanitizeInternalAppHref(buildScreeningReturnHref(journey));
+  }
+  return null;
+}
+
+export function PostScanJourneyCard({
+  returnHref,
+  moduleTitle,
+  scanSummary,
+  journeyId,
+}: {
+  returnHref: string | null;
+  moduleTitle?: string;
+  scanSummary: string;
+  journeyId?: string | null;
+}) {
+  const journeyQuery = journeyId ? `?journey=${encodeURIComponent(journeyId)}` : '';
+  return (
+    <section
+      aria-label="Langkah lanjutan setelah pemindaian"
+      className="mt-5 rounded-3xl border border-teal-200 bg-teal-50/80 p-4 sm:p-5 space-y-3 shadow-xs"
+    >
+      <div className="space-y-1">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white border border-teal-200 text-[11px] font-bold text-teal-800">
+          Pemindaian Tercatat dalam Perjalanan
+        </span>
+        <h3 className="text-sm font-extrabold text-navy-800">
+          {moduleTitle ? `Langkah Lanjutan — ${moduleTitle}` : 'Langkah Lanjutan Anda'}
+        </h3>
+        <p className="text-xs text-text-muted leading-relaxed">{scanSummary}</p>
+      </div>
+      <div className="flex flex-col sm:flex-row flex-wrap gap-2">
+        {returnHref && (
+          <Link
+            href={returnHref}
+            className="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold transition-colors shadow-xs"
+          >
+            &larr; Kembali ke Hasil Skrining
+          </Link>
+        )}
+        <Link
+          href={`/app/chat${journeyQuery}`}
+          className="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-navy-800 text-xs font-bold transition-colors"
+        >
+          Diskusikan di Chat AI
+        </Link>
+        <Link
+          href={`/app/catatan${journeyQuery}`}
+          className="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-navy-800 text-xs font-bold transition-colors"
+        >
+          Buat Ringkasan Dokter (SOAP)
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 export interface ScannerHubScreenProps {
   repository?: IScannerRepository;
   initialTab?: number;
@@ -32,6 +112,9 @@ export function ScannerHubScreen({
   onScheduleReminder,
 }: ScannerHubScreenProps) {
   const router = useRouter();
+  const activeJourney = useActiveJourney();
+  const [arrivalFrom, setArrivalFrom] = useState<string | null>(null);
+  const [arrivalRecordId, setArrivalRecordId] = useState<string | null>(null);
 
   // Lazy initialize use cases with repository default
   const repo = useMemo(() => repository ?? new ScannerRepositoryImpl(), [repository]);
@@ -84,7 +167,7 @@ export function ScannerHubScreen({
     };
   }, [skinPreviewUrl, woundPreviewUrl]);
 
-  // Sync tab with URL search parameter (?tab=lab | ?tab=derma | ?tab=luka)
+  // Sync tab and screening arrival params with URL search parameter
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const timer = setTimeout(() => {
@@ -97,9 +180,23 @@ export function ScannerHubScreen({
       } else if (tabParam === 'lab') {
         setCurrentTab(0);
       }
+      setArrivalFrom(params.get('from'));
+      setArrivalRecordId(params.get('record'));
     }, 0);
     return () => clearTimeout(timer);
   }, []);
+
+  const recordScanProgress = (
+    tab: JourneyScanTab,
+    recordIds: readonly string[],
+    highlight: string,
+  ) => {
+    const current = readActiveJourney();
+    if (!current) return;
+    writeActiveJourney(
+      appendScanToJourney(current, { tab, recordIds, highlight }),
+    );
+  };
 
   // Handle Tab Switch
   const handleTabChange = (index: number) => {
@@ -168,6 +265,12 @@ export function ScannerHubScreen({
         gender: labGender,
       });
       setLabResult(res);
+      const abnormalCount = res.biomarkers.filter((b) => b.status !== 'normal').length;
+      const highlight =
+        abnormalCount > 0
+          ? `${abnormalCount} nilai di luar rentang rujukan`
+          : 'Semua biomarker dalam rentang normal';
+      recordScanProgress('lab', res.recordId ? [res.recordId] : [], highlight);
       scrollToResults();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Terjadi kegagalan saat menganalisis dokumen lab.';
@@ -194,6 +297,11 @@ export function ScannerHubScreen({
         evolvingSigns: skinEvolvingSigns,
       });
       setSkinResult(res);
+      recordScanProgress(
+        'derma',
+        res.recordId ? [res.recordId] : [],
+        `${res.label} (risiko ${res.riskCategory})`,
+      );
       scrollToResults();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Terjadi kegagalan saat menganalisis lesi kulit.';
@@ -219,6 +327,11 @@ export function ScannerHubScreen({
         patientNotes: woundNotes.trim(),
       });
       setWoundResult(res);
+      recordScanProgress(
+        'wound',
+        res.recordId ? [res.recordId] : [],
+        `${res.label} (triase ${res.emergencyLevel})`,
+      );
       scrollToResults();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Terjadi kegagalan saat menganalisis luka.';
@@ -244,29 +357,7 @@ export function ScannerHubScreen({
       onScheduleReminder(data);
     } else {
       try {
-        const existingV1 = localStorage.getItem('healty_reminders_v1');
-        const listV1 = existingV1 ? (JSON.parse(existingV1) as unknown[]) : [];
-        listV1.push({
-          id: `rem-${Date.now()}`,
-          title: data.title,
-          type: data.type,
-          times: data.times && data.times.length > 0 ? data.times : ['08:00'],
-          startDate: data.startDate || new Date().toISOString().slice(0, 10),
-          endDate: data.endDate,
-          instructions: data.instructions,
-          enabled: true,
-          createdAtIso: new Date().toISOString(),
-        });
-        localStorage.setItem('healty_reminders_v1', JSON.stringify(listV1));
-
-        const existingLegacy = localStorage.getItem('healty_local_reminders');
-        const listLegacy = existingLegacy ? (JSON.parse(existingLegacy) as unknown[]) : [];
-        listLegacy.push({
-          id: `rem-${Date.now()}`,
-          ...data,
-          createdAt: new Date().toISOString(),
-        });
-        localStorage.setItem('healty_local_reminders', JSON.stringify(listLegacy));
+        scheduleLocalReminder(data);
       } catch {
         // Storage unavailable
       }
@@ -303,10 +394,54 @@ export function ScannerHubScreen({
     { label: 'Luka' },
   ];
 
+  const screeningReturnHref = resolveScannerReturnHref(
+    arrivalFrom,
+    arrivalRecordId,
+    activeJourney,
+  );
+
+  const activeCompletedScanSummary =
+    currentTab === 0 && labResult
+      ? labResult.biomarkers.filter((b) => b.status !== 'normal').length > 0
+        ? `${labResult.biomarkers.filter((b) => b.status !== 'normal').length} nilai lab di luar rentang rujukan.`
+        : 'Semua biomarker lab dalam rentang normal.'
+      : currentTab === 1 && skinResult
+        ? `Hasil DermaScan: ${skinResult.label} (risiko ${skinResult.riskCategory}).`
+        : currentTab === 2 && woundResult
+          ? `Hasil WoundScan: ${woundResult.label} (triase ${woundResult.emergencyLevel}).`
+          : null;
+
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+    <div className="w-full max-w-5xl mx-auto px-0 sm:px-4 py-4 md:py-8 space-y-7">
       {/* Header */}
       <ScannerHeader />
+
+      {screeningReturnHref && (
+        <div
+          role="region"
+          aria-label="Konteks rujukan dari skrining"
+          className="rounded-2xl border border-sky-200 bg-sky-50/85 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        >
+          <div className="min-w-0">
+            <p className="text-xs font-extrabold text-navy-800">
+              {activeJourney?.screening
+                ? `Konteks Skrining: ${activeJourney.screening.moduleTitle}`
+                : 'Anda datang dari hasil Skrining Kesehatan'}
+            </p>
+            {activeJourney?.screening?.summaryHighlight && (
+              <p className="text-[11px] text-text-muted truncate">
+                {activeJourney.screening.summaryHighlight}
+              </p>
+            )}
+          </div>
+          <Link
+            href={screeningReturnHref}
+            className="min-h-11 shrink-0 inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-white hover:bg-sky-100 border border-sky-300 text-sky-900 text-xs font-bold transition-colors"
+          >
+            &larr; Kembali ke Hasil Skrining
+          </Link>
+        </div>
+      )}
 
       {/* Segmented Control */}
       <div className="mb-4">
@@ -372,6 +507,15 @@ export function ScannerHubScreen({
             onRetry={handleAnalyzeWound}
             onNavigateToRadar={handleRadarNavigation}
             onScheduleReminder={handleScheduleReminder}
+          />
+        )}
+
+        {activeCompletedScanSummary && (
+          <PostScanJourneyCard
+            returnHref={screeningReturnHref}
+            moduleTitle={activeJourney?.screening?.moduleTitle}
+            scanSummary={activeCompletedScanSummary}
+            journeyId={activeJourney?.id}
           />
         )}
       </div>

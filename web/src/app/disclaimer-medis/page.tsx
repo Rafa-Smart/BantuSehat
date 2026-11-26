@@ -5,9 +5,9 @@ import { PublicFooter } from '@/presentation/landing/public-footer';
 import { PublicNavbar } from '@/presentation/landing/public-navbar';
 
 export const metadata = {
-  title: 'Disclaimer Medis & Batas Tanggung Jawab | HEALTY MediCore AI',
+  title: 'Disclaimer Medis & Batas Tanggung Jawab | BantuSehat MediCore AI',
   description:
-    'Pernyataan batas tanggung jawab klinis, status CDSS non-diagnosis, regulasi KMK 1186 & BPOM, dan protokol kegawatdaruratan 119 pada platform HEALTY.',
+    'Pernyataan batas tanggung jawab klinis, status CDSS non-diagnosis, regulasi KMK 1186 & BPOM, dan protokol kegawatdaruratan 119 pada platform BantuSehat.',
 };
 
 export default function DisclaimerMedisPage() {
@@ -15,7 +15,7 @@ export default function DisclaimerMedisPage() {
     <GlassBackdrop className="flex min-h-dvh flex-col">
       <PublicNavbar />
 
-      <main className="flex-1 py-10 lg:py-16">
+      <main className="flex-1 py-20 lg:py-28">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Header Disclaimer */}
           <header className="space-y-4 text-left">
@@ -27,7 +27,7 @@ export default function DisclaimerMedisPage() {
               Disclaimer Medis &amp; Batas Tanggung Jawab
             </h1>
             <p className="text-sm sm:text-base text-text-body leading-relaxed">
-              Mohon membaca pernyataan ini dengan saksama sebelum menggunakan layanan HEALTY (MediCore AI).
+              Mohon membaca pernyataan ini dengan saksama sebelum menggunakan layanan BantuSehat (MediCore AI).
               Penggunaan platform ini tunduk pada batas-batas klinis, etika kedokteran, dan regulasi
               kesehatan yang berlaku di Republik Indonesia.
             </p>
@@ -130,7 +130,7 @@ export default function DisclaimerMedisPage() {
               3. Batasan Tanggung Jawab Hukum
             </h2>
             <p className="text-xs sm:text-sm text-text-body leading-relaxed font-normal">
-              Pengembang platform HEALTY, dewan juri Traspac Competition 2027, dan pihak terafiliasi tidak
+              Pengembang platform BantuSehat, dewan juri Traspac Competition 2027, dan pihak terafiliasi tidak
               bertanggung jawab atas segala kerugian materiil, cedera fisik, perburukan penyakit, atau kematian
               yang disebabkan oleh:
             </p>
@@ -144,7 +144,7 @@ export default function DisclaimerMedisPage() {
 
           {/* Footer Persetujuan */}
           <div className="p-4 rounded-xl bg-slate-100 text-center text-xs text-text-muted">
-            Dengan terus mengakses dan menggunakan layanan HEALTY, Anda menyatakan telah membaca, memahami,
+            Dengan terus mengakses dan menggunakan layanan BantuSehat, Anda menyatakan telah membaca, memahami,
             dan menyetujui seluruh ketentuan dalam Disclaimer Medis ini.
           </div>
         </div>

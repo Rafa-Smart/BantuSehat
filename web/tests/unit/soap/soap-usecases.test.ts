@@ -37,7 +37,7 @@ describe('SOAP & RME Use Cases', () => {
       firstAidAction: 'Istirahat cukup, perbanyak minum air hangat.',
     },
     digitalSignatureSha256: 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90',
-    verificationQrUrl: 'https://healty.id/verify/rec-soap-100',
+    verificationQrUrl: 'https://bantusehat.id/verify/rec-soap-100',
     legalDisclaimer: 'Pratinjau otomatis Permenkes No. 24/2022.',
   };
 

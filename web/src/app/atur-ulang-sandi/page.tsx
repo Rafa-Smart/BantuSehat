@@ -5,8 +5,8 @@ import { GlassBackdrop } from '@/presentation/components/glass-backdrop';
 import { ResetPasswordForm } from '@/presentation/auth/reset-password-form';
 
 export const metadata: Metadata = {
-  title: 'Atur Ulang Kata Sandi | HEALTY MediCore AI',
-  description: 'Atur ulang kata sandi akun HEALTY Anda dengan kata sandi baru yang aman.',
+  title: 'Atur Ulang Kata Sandi | BantuSehat MediCore AI',
+  description: 'Atur ulang kata sandi akun BantuSehat Anda dengan kata sandi baru yang aman.',
 };
 
 export default function AturUlangSandiPage() {
