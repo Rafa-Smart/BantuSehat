@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import { OAuthHashHandler } from '@/presentation/auth/oauth-hash-handler';
 import './globals.css';
 
 const outfit = localFont({
@@ -71,7 +72,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={`${outfit.variable} ${healtySans.variable}`}>
-      <body>{children}</body>
+      <body>
+        <OAuthHashHandler />
+        {children}
+      </body>
     </html>
   );
 }

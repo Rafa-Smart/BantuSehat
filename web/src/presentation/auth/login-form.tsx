@@ -2,15 +2,13 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   buildGoogleOAuthUrl,
   signInWithEmail,
   signUpWithEmail,
-  switchActiveAccountOnServer,
 } from '@/data/auth/auth-client';
 import { PatientConsentRepositoryImpl } from '@/data/patient-consent/patient-consent-repository-impl';
-import { saveOAuthSessionToVault } from '@/data/auth/multi-account-vault';
 import { SpinnerIcon } from '../components/icons';
 import { UiGlyph } from '../components/ui-glyph';
 import { BinoMascot } from '../components/bino-mascot';
@@ -38,56 +36,6 @@ export function LoginForm({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(initialNotice ?? null);
-
-  // Auto-detect and sync Implicit OAuth tokens from window.location.hash
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const rawHash = window.location.hash || '';
-    const hash = rawHash.startsWith('#') ? rawHash.substring(1) : rawHash;
-    if (!hash) return;
-
-    const hashParams = new URLSearchParams(hash);
-    const accessToken = hashParams.get('access_token');
-    const refreshToken = hashParams.get('refresh_token');
-    const expiresAt = hashParams.get('expires_at');
-
-    if (accessToken && refreshToken) {
-      let isMounted = true;
-      const timer = setTimeout(() => {
-        if (!isMounted) return;
-        setIsLoading(true);
-        setError(null);
-        setNotice('Menghubungkan akun Google Anda...');
-
-        switchActiveAccountOnServer(
-          refreshToken,
-          accessToken,
-          expiresAt ? parseInt(expiresAt, 10) * 1000 : undefined,
-        )
-          .then(() => {
-            saveOAuthSessionToVault({
-              accessToken,
-              refreshToken,
-              expiresAtSeconds: expiresAt,
-            });
-            if (isMounted) {
-              window.location.replace(redirectTo || '/app');
-            }
-          })
-          .catch((err) => {
-            if (isMounted) {
-              setIsLoading(false);
-              setError(err instanceof Error ? err.message : 'Gagal menyambungkan sesi Google.');
-            }
-          });
-      }, 0);
-
-      return () => {
-        isMounted = false;
-        clearTimeout(timer);
-      };
-    }
-  }, [redirectTo]);
 
   const isValidEmail = (val: string) =>
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
