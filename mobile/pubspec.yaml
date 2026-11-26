@@ -46,6 +46,7 @@ dependencies:
   google_sign_in: ^6.2.2
   path_provider: ^2.1.6
   qr_flutter: ^4.1.0
+  flutter_svg: ^2.5.0
 
 
 dev_dependencies:
@@ -69,6 +70,13 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/mascot/bino-avatar.png
+    - assets/mascot/bino-waving.png
+    - assets/mascot/bino-checklist.png
+    - assets/mascot/brand-mark.png
+    - assets/mascot/animated/
 
   fonts:
     - family: Outfit

@@ -35,6 +35,18 @@ async def get_current_user_id(
         raise HTTPException(503, "Layanan autentikasi belum tersedia. Coba kembali nanti.") from None
 
 
+async def get_optional_user_id(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+    verifier: SupabaseTokenVerifier = Depends(get_token_verifier),
+) -> str | None:
+    if credentials is None:
+        return None
+    try:
+        return await verifier.verify(credentials.credentials)
+    except Exception:
+        return None
+
+
 async def get_recently_authenticated_user_id(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
     verifier: SupabaseTokenVerifier = Depends(get_token_verifier),

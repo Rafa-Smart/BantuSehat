@@ -10,6 +10,7 @@ import 'emergency_sos_screen.dart';
 import 'radar_screen.dart';
 import 'reminder_screen.dart';
 import 'scanner_hub_screen.dart';
+import 'screening_history_screen.dart';
 
 class ScreeningResultScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -544,41 +545,208 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
 
   Widget _buildActionButtons(ScreeningEvaluationEntity eval) {
     final handoffs = eval.handoffTriggers;
+    final isEmergency = eval.riskLevel == 'emergency';
 
     return Column(
       children: [
-        // Golden Handshake Button (Doctor Handshake)
-        SizedBox(
-          width: double.infinity,
-          height: 54,
-          child: ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFD97706), // Amber-600 golden tone
-              foregroundColor: Colors.white,
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+        if (isEmergency) ...[
+          // Emergency 1-tap Actions
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 52,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.rose600,
+                      foregroundColor: Colors.white,
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    onPressed: _openSos,
+                    icon: const Icon(Icons.phone_in_talk_rounded, size: 20),
+                    label: const Text(
+                      'Panggil 119',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: SizedBox(
+                  height: 52,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.navy800,
+                      foregroundColor: Colors.white,
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    onPressed: _openRadar,
+                    icon: const Icon(Icons.local_hospital_rounded, size: 20),
+                    label: const Text(
+                      'IGD Terdekat',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // Golden Handshake for ER Doctor
+          SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFD97706),
+                foregroundColor: Colors.white,
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              onPressed: _isCreatingHandshake ? null : _handleHandshake,
+              icon: _isCreatingHandshake
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Icon(Icons.handshake_rounded, size: 22),
+              label: Text(
+                _isCreatingHandshake
+                    ? 'Menyiapkan Sesi Dokter...'
+                    : 'Serahkan ke Dokter IGD (Handshake PIN)',
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
               ),
             ),
-            onPressed: _isCreatingHandshake ? null : _handleHandshake,
-            icon: _isCreatingHandshake
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2,
-                    ),
-                  )
-                : const Icon(Icons.handshake_rounded, size: 22),
-            label: Text(
-              _isCreatingHandshake
-                  ? 'Menyiapkan Sesi Dokter...'
-                  : 'Serahkan ke Dokter (Handshake)',
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 12),
+
+          // Companion AI Chat
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: Color(0xFFCBD5E1)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              onPressed: () {
+                final triggeredInfo =
+                    eval.triggeredRules.map((r) => r.explanation).join(', ');
+                widget.appState.startOrUpdateJourneyFromScreening(
+                  moduleId: eval.moduleId,
+                  moduleTitle: widget.moduleTitle,
+                  riskLevel: eval.riskLevel,
+                  score: eval.score,
+                  summaryHighlight: eval.summary,
+                  triggeredRules: eval.triggeredRules.map((r) => r.explanation).toList(),
+                );
+                final summary =
+                    'Halo Dokter AI, saya baru saja melakukan skrining mandiri ${widget.moduleTitle} dengan hasil ${eval.title} (${eval.riskLevel.toUpperCase()}, Skor: ${eval.score}).'
+                    '${triggeredInfo.isNotEmpty ? " Gejala yang terpicu: $triggeredInfo." : ""}'
+                    ' Mohon saran pendamping klinis sambil saya mencari bantuan medis darurat.';
+                widget.appState.prepareChatDraft(summary);
+                Navigator.of(context).popUntil((route) => route.isFirst);
+              },
+              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: AppColors.navy800),
+              label: const Text(
+                'Tanya Dokter AI Sambil Menunggu Bantuan',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.navy800,
+                ),
+              ),
             ),
           ),
-        ),
+          const SizedBox(height: 6),
+          const Center(
+            child: Text(
+              '⚠️ AI hanya pendamping informasi dan tidak menggantikan penanganan IGD.',
+              style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+            ),
+          ),
+        ] else ...[
+          // Primary Consultation Bridge: Send to AI Chat
+          SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.navy800,
+                foregroundColor: Colors.white,
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              onPressed: () {
+                final triggeredInfo =
+                    eval.triggeredRules.map((r) => r.explanation).join(', ');
+                final summary =
+                    'Halo Dokter AI, saya baru saja melakukan skrining mandiri ${widget.moduleTitle} dengan hasil ${eval.title} (${eval.riskLevel.toUpperCase()}, Skor: ${eval.score}).'
+                    '${triggeredInfo.isNotEmpty ? " Gejala yang terpicu: $triggeredInfo." : ""}'
+                    ' Mohon evaluasi klinis dan anjuran penanganan lebih lanjut.';
+                widget.appState.prepareChatDraft(summary);
+                Navigator.of(context).popUntil((route) => route.isFirst);
+              },
+              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
+              label: const Text(
+                'Konsultasikan Hasil Ini ke Dokter AI',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Golden Handshake Button (Doctor Handshake)
+          SizedBox(
+            width: double.infinity,
+            height: 54,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFD97706), // Amber-600 golden tone
+                foregroundColor: Colors.white,
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              onPressed: _isCreatingHandshake ? null : _handleHandshake,
+              icon: _isCreatingHandshake
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Icon(Icons.handshake_rounded, size: 22),
+              label: Text(
+                _isCreatingHandshake
+                    ? 'Menyiapkan Sesi Dokter...'
+                    : 'Serahkan ke Dokter (Handshake)',
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
 
         // Reminder Button
@@ -596,6 +764,40 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
             icon: const Icon(Icons.alarm_add_rounded, color: AppColors.sky600, size: 20),
             label: const Text(
               'Pasang Pengingat Tindak Lanjut',
+              style: TextStyle(
+                color: AppColors.sky600,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // History & Health Risk Tracking Button
+        SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              side: const BorderSide(color: AppColors.sky500, width: 1.5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      ScreeningHistoryScreen(appState: widget.appState),
+                ),
+              );
+            },
+            icon: const Icon(Icons.history_rounded,
+                color: AppColors.sky600, size: 20),
+            label: const Text(
+              'Lihat Riwayat & Tren Risiko',
               style: TextStyle(
                 color: AppColors.sky600,
                 fontSize: 14,

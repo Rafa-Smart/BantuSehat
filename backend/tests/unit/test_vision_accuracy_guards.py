@@ -1,0 +1,125 @@
+from io import BytesIO
+from unittest.mock import AsyncMock, patch
+import pytest
+from PIL import Image
+
+from app.infrastructure.vision.vision_image_utils import (
+    crop_focal_box,
+    normalize_image_for_vision,
+)
+from app.infrastructure.vision.gemini_skin_classifier import GeminiSkinClassifierGateway
+from app.infrastructure.vision.gemini_wound_classifier import GeminiWoundClassifierGateway
+
+
+def _make_jpeg_bytes(width: int = 1600, height: int = 1200) -> bytes:
+    img = Image.new("RGB", (width, height), color=(180, 120, 100))
+    buf = BytesIO()
+    img.save(buf, format="JPEG")
+    return buf.getvalue()
+
+
+def test_normalize_image_for_vision_caps_max_dimension():
+    raw = _make_jpeg_bytes(2000, 1000)
+    normalized = normalize_image_for_vision(raw, max_dim=1024)
+    with Image.open(BytesIO(normalized)) as out:
+        assert max(out.width, out.height) == 1024
+        assert out.format == "JPEG"
+
+
+def test_crop_focal_box_extracts_padded_region():
+    raw = _make_jpeg_bytes(1000, 1000)
+    cropped = crop_focal_box(raw, (200, 200, 600, 600), padding_ratio=0.15)
+    with Image.open(BytesIO(cropped)) as out:
+        assert out.width > 400
+        assert out.height > 400
+        assert out.width <= 1000
+
+
+@pytest.mark.asyncio
+async def test_skin_gateway_runs_second_pass_crop_verification_on_low_confidence():
+    calls = []
+
+    class _FakeResp:
+        def __init__(self, payload):
+            self.status_code = 200
+            self._payload = payload
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            import json
+            return {
+                "candidates": [
+                    {"content": {"parts": [{"text": json.dumps(self._payload)}]}}
+                ]
+            }
+
+    async def fake_post(self, url, **kwargs):
+        calls.append(kwargs)
+        if len(calls) == 1:
+            return _FakeResp({
+                "predicted_class_code": "bkl",
+                "confidence": 0.62,
+                "focal_box": [250, 250, 750, 750],
+                "asymmetry_detected": True,
+                "border_irregular": True,
+                "detected_colors": ["black", "brown"],
+                "clinical_notes": "Lesi berpigmen asimetris dengan tepi tidak rata.",
+            })
+        return _FakeResp({
+            "predicted_class_code": "mel",
+            "confidence": 0.89,
+            "focal_box": [100, 100, 900, 900],
+            "asymmetry_detected": True,
+            "border_irregular": True,
+            "detected_colors": ["black", "dark brown", "gray"],
+            "clinical_notes": "Pigmentasi heterogen khas melanoma.",
+        })
+
+    gw = GeminiSkinClassifierGateway(api_key="test-key")
+    with patch("httpx.AsyncClient.post", new=fake_post):
+        code, conf, risk, box, abcde = await gw.classify_and_locate(_make_jpeg_bytes(800, 800))
+
+    assert len(calls) == 2
+    assert abcde["predicted_class_code"] == "mel"
+    assert "Melanoma" in code
+    assert conf == 0.89
+    assert box == (56, 56, 168, 168)
+
+
+@pytest.mark.asyncio
+async def test_wound_gateway_enforces_infected_wound_sign_consistency():
+    class _FakeResp:
+        status_code = 200
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            import json
+            return {
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [
+                                {
+                                    "text": json.dumps({
+                                        "wound_type_key": "infected_wound",
+                                        "infection_signs": False,
+                                        "tetanus_risk": True,
+                                        "clinical_description": "Tampak eksudat keruh purulen di sekitar tepi luka.",
+                                    })
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+
+    gw = GeminiWoundClassifierGateway(api_key="test-key")
+    with patch("httpx.AsyncClient.post", new=AsyncMock(return_value=_FakeResp())):
+        key, phase, _, _, infection_signs, _, _ = await gw.classify_wound(_make_jpeg_bytes(800, 800))
+
+    assert "Luka Terinfeksi" in key
+    assert infection_signs is True

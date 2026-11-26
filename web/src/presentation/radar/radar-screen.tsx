@@ -22,6 +22,7 @@ import { MedicineSearchBar, type DrugClassFilter } from './medicine-search-bar';
 import { MedicineCard } from './medicine-card';
 import type { ReminderData } from '@/presentation/chat/reminder-suggestion-dialog';
 import { UiGlyph } from '../components/ui-glyph';
+import { FacilityMapView } from './facility-map-view';
 
 export interface RadarScreenProps {
   repository?: IRadarRepository;
@@ -460,6 +461,8 @@ export function RadarScreen({
           {!isLoadingFacilities && emergencyFacility && (
             <EmergencyFacilityBanner facility={emergencyFacility} />
           )}
+
+          {!isLoadingFacilities && <FacilityMapView latitude={coords.latitude} longitude={coords.longitude} facilities={facilities} />}
 
           {/* Facilities List */}
           {!isLoadingFacilities && facilities.length > 0 && (

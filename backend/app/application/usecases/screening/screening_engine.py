@@ -1,13 +1,19 @@
 import json
 import logging
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from app.infrastructure.database.supabase_screening_catalog_repository import (
+    SupabaseScreeningCatalogRepository,
+)
 
 logger = logging.getLogger("healty.screening")
 
 
 class ScreeningEngine:
     """Mesin wawancara terpandu & evaluasi risiko deterministik berbasis aturan medis."""
+
+    CACHE_TTL_SECONDS = 300.0
 
     def __init__(self, modules_dir: Optional[Path] = None):
         if modules_dir:
@@ -20,6 +26,8 @@ class ScreeningEngine:
             self.modules_dir = base_path
 
         self._modules_cache: Dict[str, Dict[str, Any]] = {}
+        self._last_supabase_sync: float = 0.0
+        self._data_source: str = "local_fallback"
         self._load_modules()
 
     def _load_modules(self) -> None:
@@ -35,6 +43,49 @@ class ScreeningEngine:
                     self._modules_cache[mod_id] = data
             except Exception:
                 logger.warning("Failed to load screening module file: %s", json_file.name)
+
+    async def ensure_loaded_from_supabase(
+        self,
+        catalog_repo: Optional[SupabaseScreeningCatalogRepository] = None,
+        force_refresh: bool = False,
+    ) -> bool:
+        """Memuat modul skrining dari Supabase (utama) dengan cache TTL & fallback JSON lokal."""
+        now = time.monotonic()
+        if (
+            not force_refresh
+            and self._data_source == "supabase"
+            and (now - self._last_supabase_sync) < self.CACHE_TTL_SECONDS
+        ):
+            return True
+
+        repo = catalog_repo or SupabaseScreeningCatalogRepository()
+        try:
+            remote_modules = await repo.load_all_modules()
+            if remote_modules:
+                valid_remote = {
+                    mod_id: mod_data
+                    for mod_id, mod_data in remote_modules.items()
+                    if mod_data.get("questions")
+                }
+                incomplete_ids = [
+                    mod_id for mod_id, mod_data in remote_modules.items() if not mod_data.get("questions")
+                ]
+                if incomplete_ids:
+                    logger.warning(
+                        "Modul Supabase berikut belum memiliki pertanyaan (%s); mempertahankan fallback lokal untuk modul tersebut.",
+                        ", ".join(incomplete_ids),
+                    )
+                if valid_remote:
+                    self._modules_cache.update(valid_remote)
+                    self._data_source = "supabase"
+                    self._last_supabase_sync = now
+                    return True
+            logger.info("Supabase screening_modules kosong/belum diseed; menggunakan fallback JSON lokal.")
+        except Exception:
+            logger.warning("Gagal memuat katalog skrining dari Supabase; menggunakan fallback lokal.")
+
+        self._last_supabase_sync = now
+        return False
 
     def list_modules(self) -> List[Dict[str, Any]]:
         """Mengembalikan metadata seluruh modul skrining klinis yang tersedia."""

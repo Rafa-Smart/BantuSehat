@@ -1,5 +1,5 @@
 {
-  "total_samples": 5,
+  "total_samples": 10,
   "source": "Wound Diagnostic Suite (Kemenkes RI Clinical Standards)",
   "samples": [
     {
@@ -46,6 +46,46 @@
       "expected_healing_phase": "inflammatory",
       "infection_signs": true,
       "tetanus_risk": true
+    },
+    {
+      "filename": "ext_burn_degree1.jpg",
+      "key": "burn_degree_1",
+      "expected_type": "Luka Bakar Derajat 1 (Internet Sample)",
+      "expected_emergency": "green",
+      "infection_signs": false,
+      "source": "Wikimedia Commons"
+    },
+    {
+      "filename": "ext_burn_degree2.jpg",
+      "key": "burn_degree_2",
+      "expected_type": "Luka Bakar Derajat 2 Lepuh (Internet Sample)",
+      "expected_emergency": "yellow",
+      "infection_signs": false,
+      "source": "Wikimedia Commons"
+    },
+    {
+      "filename": "ext_burn_degree3.jpg",
+      "key": "burn_degree_3",
+      "expected_type": "Luka Bakar Derajat 3 (Internet Sample)",
+      "expected_emergency": "red",
+      "infection_signs": false,
+      "source": "Wikimedia Commons"
+    },
+    {
+      "filename": "ext_cut_superficial.jpg",
+      "key": "cut_superficial",
+      "expected_type": "Luka Sayat / Laserasi (Internet Sample)",
+      "expected_emergency": "green",
+      "infection_signs": false,
+      "source": "Wikimedia Commons"
+    },
+    {
+      "filename": "ext_infected_wound.jpg",
+      "key": "infected_wound",
+      "expected_type": "Luka Terinfeksi Purulen (Internet Sample)",
+      "expected_emergency": "yellow",
+      "infection_signs": true,
+      "source": "Wikimedia Commons"
     }
   ]
 }

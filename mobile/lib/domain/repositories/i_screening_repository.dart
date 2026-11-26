@@ -12,4 +12,13 @@ abstract class IScreeningRepository {
     String moduleId,
     Map<String, dynamic> answers,
   );
+
+  Future<List<ScreeningRecordEntity>> getScreeningHistory({
+    String? moduleId,
+    String? category,
+  });
+
+  Future<ScreeningRecordEntity?> getScreeningRecordDetail(String recordId);
+
+  Future<bool> deleteScreeningRecord(String recordId);
 }

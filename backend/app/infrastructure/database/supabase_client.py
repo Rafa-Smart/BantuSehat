@@ -51,6 +51,18 @@ class SupabaseClient:
             resp.raise_for_status()
             return resp.json()
 
+    async def delete(
+        self, table: str, params: Dict[str, Any]
+    ) -> List[Dict[str, Any]]:
+        if not self.is_configured:
+            return []
+        url = f"{self.base_url}/rest/v1/{table}"
+        headers = {**self.headers, "Prefer": "return=representation"}
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.delete(url, headers=headers, params=params)
+            resp.raise_for_status()
+            return resp.json()
+
     async def rpc(self, function_name: str, payload: Dict[str, Any]) -> Any:
         if not self.is_configured:
             return []

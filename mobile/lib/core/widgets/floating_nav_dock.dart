@@ -32,7 +32,7 @@ class FloatingNavDock extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(15, 8, 15, 14),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
@@ -41,8 +41,8 @@ class FloatingNavDock extends StatelessWidget {
                   : const [
                       BoxShadow(
                         color: Color(0x1F0B3A4F),
-                        blurRadius: 32,
-                        offset: Offset(0, 12),
+                        blurRadius: 30,
+                        offset: Offset(0, 10),
                       ),
                     ],
             ),
@@ -145,10 +145,22 @@ class FloatingNavDock extends StatelessWidget {
           child: AnimatedContainer(
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
-                : const Duration(milliseconds: 180),
+                : const Duration(milliseconds: 360),
+            curve: Curves.easeOutCubic,
             decoration: BoxDecoration(
-              color: selected ? AppColors.sky100 : Colors.transparent,
+              color: selected
+                  ? AppColors.sky100.withValues(alpha: 0.94)
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(18),
+              boxShadow: selected && !highContrast
+                  ? const [
+                      BoxShadow(
+                        color: Color(0x14377E99),
+                        blurRadius: 12,
+                        offset: Offset(0, 4),
+                      ),
+                    ]
+                  : null,
             ),
             child: Material(
               color: Colors.transparent,
@@ -165,40 +177,47 @@ class FloatingNavDock extends StatelessWidget {
                   return null;
                 }),
                 onTap: selectTab,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 7,
-                    horizontal: 2,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        item.$1,
-                        size: 21,
-                        color: selected
-                            ? AppColors.navy800
-                            : highContrast
-                            ? AppColors.textMain
-                            : AppColors.textMuted,
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        item.$2,
-                        textAlign: TextAlign.center,
-                        style: AppTypography.caption.copyWith(
-                          fontSize: 9.5,
-                          fontWeight: selected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          color: selected
-                              ? AppColors.navy800
-                              : highContrast
-                              ? AppColors.textMain
-                              : AppColors.textBody,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AnimatedScale(
+                          scale: selected ? 1.08 : 1,
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 360),
+                          curve: Curves.easeOutCubic,
+                          child: Icon(
+                            item.$1,
+                            size: 21,
+                            color: selected
+                                ? AppColors.navy800
+                                : highContrast
+                                ? AppColors.textMain
+                                : AppColors.textMuted,
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        Text(
+                          item.$2,
+                          textAlign: TextAlign.center,
+                          style: AppTypography.caption.copyWith(
+                            fontSize: 10,
+                            fontWeight: selected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: selected
+                                ? AppColors.navy800
+                                : highContrast
+                                ? AppColors.textMain
+                                : AppColors.textBody,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

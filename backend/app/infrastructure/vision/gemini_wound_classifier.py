@@ -8,6 +8,11 @@ from app.core.errors import ThirdPartyServiceError
 from app.domain.entities.wound_record import WoundHealingPhase
 from app.domain.repositories.base_wound_classifier_gateway import BaseWoundClassifierGateway
 from app.domain.services.wound_taxonomy import WOUND_TAXONOMY
+from app.infrastructure.vision.vision_image_utils import (
+    WOUND_DIFFERENTIAL_RUBRIC,
+    normalize_image_for_vision,
+)
+
 
 class GeminiWoundClassifierGateway(BaseWoundClassifierGateway):
     """
@@ -18,9 +23,13 @@ class GeminiWoundClassifierGateway(BaseWoundClassifierGateway):
     def __init__(self, api_key: str = None):
         settings = get_settings()
         self.api_key = api_key or settings.GEMINI_API_KEY
+        configured_model = (settings.GEMINI_MODEL or "").strip().removeprefix("models/")
+        self.candidate_models = list(
+            dict.fromkeys([m for m in [configured_model, "gemini-2.5-flash", "gemini-flash-latest"] if m])
+        )
         self.endpoint = (
             "https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{settings.GEMINI_MODEL}:generateContent"
+            f"{self.candidate_models[0]}:generateContent"
         )
 
     async def classify_wound(
@@ -31,20 +40,14 @@ class GeminiWoundClassifierGateway(BaseWoundClassifierGateway):
             raise ThirdPartyServiceError("GEMINI_API_KEY belum dikonfigurasi untuk mode production.")
 
         try:
-            b64_image = base64.b64encode(image_bytes).decode("utf-8")
+            normalized_bytes = normalize_image_for_vision(image_bytes)
+            b64_image = base64.b64encode(normalized_bytes).decode("utf-8")
             prompt = (
                 "Anda adalah asisten klasifikasi visual berbantuan AI, bukan dokter dan tidak menetapkan diagnosis. "
                 "Perkirakan pola visual luka dari foto saja; jangan menyimpulkan kebutuhan obat atau imunisasi. "
                 "Tanda infeksi yang tampak bukan konfirmasi diagnosis. Status tetanus tidak dapat ditentukan "
                 "dari foto dan memerlukan penilaian tenaga kesehatan berdasarkan luka serta riwayat imunisasi.\n"
-                "- wound_type_key: 'burn_degree_1' (Luka bakar superficial eritema), "
-                "'burn_degree_2' (Luka bakar lepuh/bula partial thickness), "
-                "'burn_degree_3' (Luka bakar arang/eschar full thickness), "
-                "'cut_superficial' (Luka sayat dangkal bersih), "
-                "'cut_deep' (pola luka sayat tampak dalam atau menganga), "
-                "'puncture_wound' (Luka tusuk benda tajam/berkarat), "
-                "'infected_wound' (Luka dengan nanah/pus atau selulitis), "
-                "'diabetic_ulcer' (key kompatibilitas untuk pola ulkus kaki kronis; jangan menyimpulkan diabetes/penyebab dari foto).\n"
+                f"{WOUND_DIFFERENTIAL_RUBRIC}\n"
                 "- infection_signs: hanya perkiraan tanda visual, bukan diagnosis infeksi.\n"
                 "- tetanus_risk: true hanya sebagai penanda agar tenaga kesehatan menilai luka; jangan "
                 "menentukan vaksin/imunoglobulin, jadwal, atau status imunisasi dari foto. Foto tidak dapat "
@@ -79,18 +82,24 @@ class GeminiWoundClassifierGateway(BaseWoundClassifierGateway):
             }
 
             async with httpx.AsyncClient(timeout=45.0) as client:
-                res = await client.post(
-                    self.endpoint,
-                    headers={"x-goog-api-key": self.api_key},
-                    json=payload,
-                )
-                if getattr(res, "status_code", 200) == 429:
-                    await asyncio.sleep(2.5)
+                res = None
+                for idx, model_name in enumerate(self.candidate_models):
+                    endpoint = (
+                        self.endpoint
+                        if idx == 0
+                        else f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+                    )
                     res = await client.post(
-                        self.endpoint,
+                        endpoint,
                         headers={"x-goog-api-key": self.api_key},
                         json=payload,
                     )
+                    status = getattr(res, "status_code", 200)
+                    if status in (404, 429, 503):
+                        await asyncio.sleep(1.5 if status == 429 else 0.2)
+                        continue
+                    break
+                assert res is not None
                 res.raise_for_status()
                 data = res.json()
                 raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
@@ -110,6 +119,9 @@ class GeminiWoundClassifierGateway(BaseWoundClassifierGateway):
                 tetanus = parsed["tetanus_risk"]
                 if type(infection) is not bool or type(tetanus) is not bool:
                     raise ValueError("Status infeksi/tetanus bukan nilai boolean.")
+                if key == "infected_wound":
+                    infection = True
+                    parsed["infection_signs"] = True
                 description = parsed["clinical_description"]
                 if not isinstance(description, str) or len(description) > 2000:
                     raise ValueError("Deskripsi klinis vision tidak valid.")

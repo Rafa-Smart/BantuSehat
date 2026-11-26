@@ -43,7 +43,7 @@ class ReminderRepositoryImpl implements IReminderRepository {
       final allowed = await _alarmService.requestNotificationPermission();
       if (!allowed) {
         throw StateError(
-          'Aktifkan izin notifikasi dan alarm HEALTY di pengaturan, lalu coba lagi.',
+          'Aktifkan izin notifikasi dan alarm BantuSehat di pengaturan, lalu coba lagi.',
         );
       }
       final scheduledIds = <String>[];
@@ -57,7 +57,7 @@ class ReminderRepositoryImpl implements IReminderRepository {
           time: time,
           message:
               reminder.dosageInstructions ??
-              'Buka HEALTY untuk detail instruksi.',
+              'Buka BantuSehat untuk detail instruksi.',
           startDate: reminder.startDate,
           endDate: reminder.endDate,
         );

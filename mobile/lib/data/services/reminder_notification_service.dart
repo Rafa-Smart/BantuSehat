@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 
-class ReminderNotificationService {
+import '../../domain/repositories/i_reminder_notification_service.dart';
+
+class ReminderNotificationService implements IReminderNotificationService {
   static const MethodChannel _channel = MethodChannel(
     'id.healty.mobile/reminders',
   );
@@ -10,6 +12,7 @@ class ReminderNotificationService {
   const ReminderNotificationService({MethodChannel? customChannel})
     : channel = customChannel ?? _channel;
 
+  @override
   Future<bool> requestNotificationPermission() async {
     try {
       return await channel.invokeMethod<bool>(
@@ -23,6 +26,7 @@ class ReminderNotificationService {
     }
   }
 
+  @override
   Future<bool> scheduleExactAlarm({
     required String reminderId,
     required String title,
@@ -48,6 +52,7 @@ class ReminderNotificationService {
     }
   }
 
+  @override
   Future<bool> cancelAlarm(String reminderId) async {
     try {
       final result = await channel.invokeMethod<bool>('cancelAlarm', {
@@ -61,6 +66,7 @@ class ReminderNotificationService {
     }
   }
 
+  @override
   Future<bool> showNotificationWithActions({
     required String reminderId,
     required String title,
@@ -81,6 +87,7 @@ class ReminderNotificationService {
     }
   }
 
+  @override
   Future<bool> updateWidget({
     required String title,
     required String time,

@@ -96,12 +96,14 @@ class ChatRepositoryImpl implements IChatRepository {
     String? consultationId,
     int? durationDays,
     int? painScale,
+    Map<String, dynamic>? screeningContext,
   }) async {
     final res = await _remoteDataSource.postChatMessage(
       message: message,
       consultationId: consultationId,
       durationDays: durationDays,
       painScale: painScale,
+      screeningContext: screeningContext,
     );
 
     return parseClinicalChatResponse(res);
@@ -148,6 +150,44 @@ class ChatRepositoryImpl implements IChatRepository {
       throw const FormatException('Status triase chatbot tidak konsisten.');
     }
 
+    final rawActions = res['suggested_actions'];
+    final suggestedActions = <SuggestedActionEntity>[];
+    if (rawActions is List) {
+      for (var i = 0; i < rawActions.length; i++) {
+        final item = rawActions[i];
+        if (item is Map) {
+          final label = (item['label'] ?? '').toString().trim();
+          final href = (item['href'] ?? '').toString().trim().toLowerCase();
+          var target = (item['target'] ?? '').toString().trim().toLowerCase();
+          if (target.isEmpty) {
+            if (href.contains('/radar')) {
+              target = 'radar';
+            } else if (href.contains('/scan')) {
+              target = 'scanner';
+            } else if (href.contains('/catatan') || href.contains('/soap')) {
+              target = 'soap';
+            } else if (href.contains('/sos')) {
+              target = 'sos';
+            } else if ((item['kind'] ?? '').toString() == 'quick_reply') {
+              target = 'reply';
+            }
+          }
+          if (label.isNotEmpty && target.isNotEmpty) {
+            suggestedActions.add(
+              SuggestedActionEntity(
+                id: (item['id'] ?? 'action-$i').toString(),
+                label: label,
+                target: target,
+                tab: item['tab']?.toString() ?? Uri.tryParse(href)?.queryParameters['tab'],
+                prompt: item['prompt']?.toString() ?? item['reply_text']?.toString(),
+                description: item['description']?.toString(),
+              ),
+            );
+          }
+        }
+      }
+    }
+
     return ChatMessageEntity(
       id: (receivedAt ?? DateTime.now()).millisecondsSinceEpoch.toString(),
       consultationId: consultationId as String?,
@@ -159,6 +199,7 @@ class ChatRepositoryImpl implements IChatRepository {
       isEmergency: isEmergency,
       emergencyInstruction: emergencyInstruction as String?,
       citations: citations,
+      suggestedActions: List.unmodifiable(suggestedActions),
     );
   }
 }

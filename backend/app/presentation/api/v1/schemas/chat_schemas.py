@@ -1,5 +1,11 @@
-from typing import List, Optional
+from typing import Any, Iterable, List, Optional
 from pydantic import BaseModel, Field, field_validator
+
+from app.domain.entities.clinical_sources import (
+    OfficialClinicalSource,
+    is_allowed_citation_url,
+)
+
 
 class CitationSchema(BaseModel):
     source_title: str = Field(..., description="Judul dokumen resmi Kemenkes RI")
@@ -7,12 +13,76 @@ class CitationSchema(BaseModel):
     page_number: int = Field(..., description="Nomor halaman fisik dokumen PDF")
     source_url: str = Field(..., description="Tautan unduh/verifikasi dokumen")
 
+    @classmethod
+    def from_domain(cls, citation: Any) -> "CitationSchema":
+        return cls(
+            source_title=citation.source_title,
+            source_chapter=citation.source_chapter or "",
+            page_number=citation.page_number,
+            source_url=citation.source_url or "",
+        )
+
+    @classmethod
+    def from_domain_list(cls, citations: Iterable[Any]) -> List["CitationSchema"]:
+        return [cls.from_domain(c) for c in citations]
+
+class ScreeningAnsweredFactSchema(BaseModel):
+    question_id: str = Field(..., min_length=1, max_length=120)
+    label: Optional[str] = Field(default=None, max_length=240)
+    answer_summary: str = Field(..., min_length=1, max_length=500)
+
+
+class ScreeningContextSchema(BaseModel):
+    module_id: str = Field(..., min_length=1, max_length=80)
+    module_title: str = Field(..., min_length=1, max_length=160)
+    risk_level: str = Field(..., min_length=1, max_length=32)
+    score: int = Field(default=0, ge=0, le=1000)
+    summary_highlight: str = Field(default="", max_length=600)
+    recommended_scan_tab: Optional[str] = Field(default=None, max_length=32)
+    known_duration_days: Optional[int] = Field(default=None, ge=0, le=365)
+    known_pain_scale: Optional[int] = Field(default=None, ge=0, le=10)
+    red_flags: List[str] = Field(default_factory=list, max_length=20)
+    triggered_rules: List[str] = Field(default_factory=list, max_length=20)
+    answered_facts: List[ScreeningAnsweredFactSchema] = Field(default_factory=list, max_length=30)
+
+    def to_dto(self) -> Any:
+        from app.application.dtos.chat_dtos import (
+            ScreeningAnsweredFactDTO,
+            ScreeningContextDTO,
+        )
+
+        return ScreeningContextDTO(
+            module_id=self.module_id.strip(),
+            module_title=self.module_title.strip(),
+            risk_level=self.risk_level.strip(),
+            score=self.score,
+            summary_highlight=self.summary_highlight.strip(),
+            recommended_scan_tab=self.recommended_scan_tab.strip() if self.recommended_scan_tab else None,
+            known_duration_days=self.known_duration_days,
+            known_pain_scale=self.known_pain_scale,
+            red_flags=[item.strip() for item in self.red_flags if item.strip()],
+            triggered_rules=[item.strip() for item in self.triggered_rules if item.strip()],
+            answered_facts=[
+                ScreeningAnsweredFactDTO(
+                    question_id=fact.question_id.strip(),
+                    label=fact.label.strip() if fact.label else None,
+                    answer_summary=fact.answer_summary.strip(),
+                )
+                for fact in self.answered_facts
+            ],
+        )
+
+
 class ChatRequest(BaseModel):
     user_id: Optional[str] = Field(default=None, description="Opsional untuk kompatibilitas; harus sama dengan identitas token")
     message: str = Field(..., min_length=1, max_length=4000, description="Pesan / keluhan pasien saat anamnesis")
     consultation_id: Optional[str] = Field(None, description="ID sesi konsultasi jika multi-turn")
     duration_days: Optional[int] = Field(None, ge=0, le=365, description="Durasi keluhan berlangsung (hari), jika diketahui")
     pain_scale: Optional[int] = Field(None, ge=0, le=10, description="Skala nyeri 0-10, jika dilaporkan")
+    screening_context: Optional[ScreeningContextSchema] = Field(
+        default=None,
+        description="Konteks hasil skrining mandiri aktif (non-PII) agar AI tidak mengulang pertanyaan",
+    )
 
     @field_validator("message")
     @classmethod
@@ -20,6 +90,25 @@ class ChatRequest(BaseModel):
         if not value.strip():
             raise ValueError("Pesan keluhan tidak boleh kosong.")
         return value
+
+class SuggestedActionSchema(BaseModel):
+    id: str
+    label: str
+    kind: str
+    tone: str = "secondary"
+    reply_text: Optional[str] = None
+    patch_pain_scale: Optional[int] = None
+    patch_duration_days: Optional[int] = None
+    href: Optional[str] = None
+
+
+class FollowUpQuestionSchema(BaseModel):
+    id: str
+    question: str
+    options: List[str] = Field(default_factory=list)
+    allow_custom: bool = True
+    custom_placeholder: Optional[str] = None
+
 
 class ChatResponse(BaseModel):
     consultation_id: Optional[str] = None
@@ -29,6 +118,44 @@ class ChatResponse(BaseModel):
     emergency_instruction: Optional[str] = None
     citations: List[CitationSchema] = Field(default_factory=list)
     conversation_persisted: bool = False
+    suggested_actions: List[SuggestedActionSchema] = Field(default_factory=list)
+    follow_up_questions: List[FollowUpQuestionSchema] = Field(default_factory=list)
+
+    @classmethod
+    def from_output(cls, output: Any) -> "ChatResponse":
+        return cls(
+            consultation_id=output.consultation_id,
+            reply=output.reply,
+            urgency=output.urgency.value,
+            is_emergency=output.is_emergency,
+            emergency_instruction=output.emergency_instruction,
+            citations=CitationSchema.from_domain_list(output.citations),
+            conversation_persisted=output.conversation_persisted,
+            suggested_actions=[
+                SuggestedActionSchema(
+                    id=a.id,
+                    label=a.label,
+                    kind=a.kind,
+                    tone=a.tone,
+                    reply_text=a.reply_text,
+                    patch_pain_scale=a.patch_pain_scale,
+                    patch_duration_days=a.patch_duration_days,
+                    href=a.href,
+                )
+                for a in output.suggested_actions
+            ],
+            follow_up_questions=[
+                FollowUpQuestionSchema(
+                    id=q.id,
+                    question=q.question,
+                    options=list(q.options),
+                    allow_custom=q.allow_custom,
+                    custom_placeholder=q.custom_placeholder,
+                )
+                for q in output.follow_up_questions
+            ],
+        )
+
 
 class ChatHistoryMessageSchema(BaseModel):
     id: str
@@ -37,6 +164,7 @@ class ChatHistoryMessageSchema(BaseModel):
     created_at: Optional[str] = None
     citations: List[CitationSchema] = Field(default_factory=list)
 
+
 class ChatHistoryResponse(BaseModel):
     consultation_id: Optional[str] = None
     urgency: str = "unknown"
@@ -44,11 +172,58 @@ class ChatHistoryResponse(BaseModel):
     emergency_instruction: Optional[str] = None
     messages: List[ChatHistoryMessageSchema] = Field(default_factory=list)
 
+    @classmethod
+    def from_history(cls, history: Any) -> "ChatHistoryResponse":
+        if history is None:
+            return cls()
+        messages = []
+        for message in history.messages:
+            citations = []
+            for raw in message.citation_metadata:
+                try:
+                    citation = CitationSchema(**raw)
+                    if is_allowed_citation_url(citation.source_url):
+                        citations.append(citation)
+                except (TypeError, ValueError):
+                    continue
+            messages.append(
+                ChatHistoryMessageSchema(
+                    id=message.id or "",
+                    sender=message.sender,
+                    message_text=message.message_text,
+                    created_at=message.created_at,
+                    citations=citations,
+                )
+            )
+        return cls(
+            consultation_id=history.consultation_id,
+            urgency=history.status.urgency.value,
+            is_emergency=history.status.is_emergency,
+            emergency_instruction=history.status.emergency_instruction,
+            messages=messages,
+        )
+
+
 class OfficialSourceSchema(BaseModel):
     title: str
     description: str
     authority: str
     url: str
 
+
 class OfficialSourcesResponse(BaseModel):
     official_guidelines: List[OfficialSourceSchema]
+
+    @classmethod
+    def from_sources(cls, sources: Iterable[OfficialClinicalSource]) -> "OfficialSourcesResponse":
+        return cls(
+            official_guidelines=[
+                OfficialSourceSchema(
+                    title=src.title,
+                    description=src.description,
+                    authority=src.authority,
+                    url=src.url,
+                )
+                for src in sources
+            ]
+        )

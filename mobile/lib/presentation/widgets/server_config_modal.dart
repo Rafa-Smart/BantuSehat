@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import '../../core/di/service_locator.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/theme/app_colors.dart';
+import '../../domain/repositories/i_server_health_repository.dart';
 
-void showServerConfigModal(BuildContext context, {VoidCallback? onSaved}) {
+void showServerConfigModal(
+  BuildContext context, {
+  VoidCallback? onSaved,
+  IServerHealthRepository? healthRepository,
+}) {
   final controller = TextEditingController(text: ApiEndpoints.baseUrl);
+  final healthRepo = healthRepository ?? ServiceLocator.serverHealthRepository();
   String? statusMessage;
   bool isTesting = false;
 
@@ -147,32 +153,24 @@ void showServerConfigModal(BuildContext context, {VoidCallback? onSaved}) {
                                     statusMessage = 'Menghubungkan ke server...';
                                   });
                                   try {
-                                    final raw = controller.text.trim();
-                                    final normalized = ApiEndpoints.normalizeUrl(raw);
-                                    final uri = Uri.parse('$normalized/health');
-                                    var res = await http.get(uri).timeout(
-                                          const Duration(seconds: 5),
-                                        );
-                                    if (res.statusCode != 200) {
-                                      final rootUri = Uri.parse(
-                                        normalized.replaceAll(RegExp(r'/api/v1/?$'), '/health'),
-                                      );
-                                      res = await http.get(rootUri).timeout(
-                                            const Duration(seconds: 5),
-                                          );
-                                    }
-                                    if (res.statusCode == 200) {
+                                    final normalized = ApiEndpoints.normalizeUrl(
+                                      controller.text.trim(),
+                                    );
+                                    final statusCode = await healthRepo.checkHealth(
+                                      normalized,
+                                    );
+                                    if (statusCode == 200) {
                                       setModalState(() {
                                         statusMessage = '✓ Server terhubung normal (200 OK)';
                                         isTesting = false;
                                       });
                                     } else {
                                       setModalState(() {
-                                        statusMessage = '✕ Respon status: ${res.statusCode}';
+                                        statusMessage = '✕ Respon status: $statusCode';
                                         isTesting = false;
                                       });
                                     }
-                                  } catch (e) {
+                                  } catch (_) {
                                     setModalState(() {
                                       statusMessage = '✕ Tidak dapat terhubung: periksa backend Anda.';
                                       isTesting = false;

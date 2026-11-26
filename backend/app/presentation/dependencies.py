@@ -279,3 +279,41 @@ async def get_complete_doctor_handshake_use_case() -> CompleteDoctorHandshakeSes
 async def get_doctor_handshake_status_use_case() -> GetDoctorHandshakeStatusUseCase:
     repo = get_doctor_handshake_repository()
     return GetDoctorHandshakeStatusUseCase(handshake_repo=repo)
+
+
+# --- Fitur: Screening Mandiri & Pemantauan Risiko Kesehatan ---
+from app.infrastructure.database.supabase_screening_repository import SupabaseScreeningRepository
+from app.application.usecases.screening.save_screening_record import SaveScreeningRecordUseCase
+from app.application.usecases.screening.get_screening_history import GetScreeningHistoryUseCase
+from app.application.usecases.screening.delete_screening_record import DeleteScreeningRecordUseCase
+
+@lru_cache()
+def get_screening_repository() -> SupabaseScreeningRepository:
+    client = get_supabase_client()
+    return SupabaseScreeningRepository(client)
+
+async def get_save_screening_record_use_case() -> SaveScreeningRecordUseCase:
+    repo = get_screening_repository()
+    return SaveScreeningRecordUseCase(repository=repo)
+
+async def get_screening_history_use_case() -> GetScreeningHistoryUseCase:
+    repo = get_screening_repository()
+    return GetScreeningHistoryUseCase(repository=repo)
+
+async def get_delete_screening_record_use_case() -> DeleteScreeningRecordUseCase:
+    repo = get_screening_repository()
+    return DeleteScreeningRecordUseCase(repository=repo)
+
+
+from app.application.use_cases.check_system_readiness import CheckSystemReadinessUseCase
+from app.application.use_cases.get_loinc_dictionary import GetLoincDictionaryUseCase
+from app.infrastructure.standards.loinc_kemenkes_dictionary import LOINC_KEMENKES_MASTER
+
+def get_check_system_readiness_use_case() -> CheckSystemReadinessUseCase:
+    return CheckSystemReadinessUseCase()
+
+
+def get_loinc_dictionary_use_case() -> GetLoincDictionaryUseCase:
+    return GetLoincDictionaryUseCase(entries=LOINC_KEMENKES_MASTER)
+
+

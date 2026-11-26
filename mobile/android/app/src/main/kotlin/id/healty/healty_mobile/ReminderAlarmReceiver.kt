@@ -27,8 +27,8 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             Intent.ACTION_DATE_CHANGED -> rescheduleAll(context)
             ACTION_DELIVER -> {
                 val id = intent.getStringExtra(EXTRA_ID) ?: return
-                val title = intent.getStringExtra(EXTRA_TITLE) ?: "Pengingat HEALTY"
-                val message = intent.getStringExtra(EXTRA_MESSAGE) ?: "Buka HEALTY untuk melihat jadwal."
+                val title = intent.getStringExtra(EXTRA_TITLE) ?: "Pengingat BantuSehat"
+                val message = intent.getStringExtra(EXTRA_MESSAGE) ?: "Buka BantuSehat untuk melihat jadwal."
                 showNotification(context, id, title, message)
                 val stored = findReminder(context, id) ?: return
                 schedule(context, stored, after = System.currentTimeMillis())
@@ -75,8 +75,8 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             val intent = Intent(context, ReminderAlarmReceiver::class.java).apply {
                 action = ACTION_DELIVER
                 putExtra(EXTRA_ID, id)
-                putExtra(EXTRA_TITLE, data.optString("title", "Pengingat HEALTY"))
-                putExtra(EXTRA_MESSAGE, data.optString("message", "Buka HEALTY untuk detail."))
+                putExtra(EXTRA_TITLE, data.optString("title", "Pengingat BantuSehat"))
+                putExtra(EXTRA_MESSAGE, data.optString("message", "Buka BantuSehat untuk detail."))
             }
             val pending = PendingIntent.getBroadcast(
                 context,
@@ -179,7 +179,7 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 manager.createNotificationChannel(NotificationChannel(
-                    CHANNEL_ID, "Pengingat Obat & Perawatan HEALTY", NotificationManager.IMPORTANCE_HIGH,
+                    CHANNEL_ID, "Pengingat Obat & Perawatan BantuSehat", NotificationManager.IMPORTANCE_HIGH,
                 ))
             }
             val openIntent = Intent(context, MainActivity::class.java).apply {

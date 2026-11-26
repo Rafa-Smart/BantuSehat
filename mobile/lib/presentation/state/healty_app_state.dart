@@ -3,54 +3,51 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/di/service_locator.dart';
 import '../../core/network/api_client.dart';
-import '../../data/datasources/medical_remote_datasource.dart';
-import '../../data/repositories/chat_repository_impl.dart';
-import '../../data/repositories/lab_repository_impl.dart';
-import '../../data/repositories/medicine_repository_impl.dart';
-import '../../data/repositories/radar_repository_impl.dart';
-import '../../data/repositories/skin_repository_impl.dart';
-import '../../data/repositories/soap_repository_impl.dart';
-import '../../data/repositories/wound_repository_impl.dart';
-import '../../data/services/location_service.dart';
+import '../../domain/entities/adherence_log_entity.dart';
 import '../../domain/entities/chat_entity.dart';
+import '../../domain/entities/clinical_journey.dart';
+import '../../domain/entities/doctor_handshake_entity.dart';
 import '../../domain/entities/lab_entity.dart';
 import '../../domain/entities/medicine_entity.dart';
+import '../../domain/entities/multi_account_session.dart';
+import '../../domain/entities/reminder_entity.dart';
+import '../../domain/entities/screening_entities.dart';
 import '../../domain/entities/skin_entity.dart';
 import '../../domain/entities/soap_entity.dart';
+import '../../domain/entities/user_location.dart';
 import '../../domain/entities/wound_entity.dart';
+import '../../domain/repositories/i_auth_repository.dart';
+import '../../domain/repositories/i_doctor_handshake_repository.dart';
+import '../../domain/repositories/i_location_service.dart';
+import '../../domain/repositories/i_multi_account_vault.dart';
 import '../../domain/repositories/i_radar_repository.dart';
+import '../../domain/repositories/i_reminder_notification_service.dart';
+import '../../domain/repositories/i_reminder_repository.dart';
+import '../../domain/repositories/i_screening_repository.dart';
 import '../../domain/usecases/analyze_lab_document_usecase.dart';
 import '../../domain/usecases/analyze_skin_lesion_usecase.dart';
 import '../../domain/usecases/analyze_wound_usecase.dart';
+import '../../domain/usecases/auto_convert_handshake_prescriptions_usecase.dart';
 import '../../domain/usecases/conduct_clinical_chat_usecase.dart';
+import '../../domain/usecases/create_doctor_handshake_usecase.dart';
+import '../../domain/usecases/delete_screening_record_usecase.dart';
+import '../../domain/usecases/evaluate_screening_usecase.dart';
 import '../../domain/usecases/export_soap_record_usecase.dart';
 import '../../domain/usecases/find_nearby_facilities_usecase.dart';
 import '../../domain/usecases/generate_soap_rme_usecase.dart';
-import '../../domain/usecases/search_medicines_usecase.dart';
-import '../../domain/entities/reminder_entity.dart';
-import '../../domain/entities/adherence_log_entity.dart';
-import '../../domain/usecases/schedule_medication_reminder_usecase.dart';
-import '../../domain/usecases/schedule_wound_care_reminder_usecase.dart';
-import '../../domain/usecases/record_adherence_usecase.dart';
-import '../../domain/usecases/sync_reminders_usecase.dart';
 import '../../domain/usecases/get_active_reminders_usecase.dart';
 import '../../domain/usecases/get_adherence_logs_usecase.dart';
-import '../../domain/repositories/i_reminder_repository.dart';
-import '../../data/repositories/reminder_repository_impl.dart';
-import '../../data/services/reminder_notification_service.dart';
-import '../../domain/entities/doctor_handshake_entity.dart';
-import '../../domain/repositories/i_doctor_handshake_repository.dart';
-import '../../domain/usecases/create_doctor_handshake_usecase.dart';
 import '../../domain/usecases/get_doctor_handshake_status_usecase.dart';
-import '../../domain/usecases/auto_convert_handshake_prescriptions_usecase.dart';
-import '../../data/repositories/doctor_handshake_repository_impl.dart';
-import '../../domain/entities/screening_entities.dart';
-import '../../domain/repositories/i_screening_repository.dart';
-import '../../domain/usecases/get_screening_modules_usecase.dart';
 import '../../domain/usecases/get_next_screening_question_usecase.dart';
-import '../../domain/usecases/evaluate_screening_usecase.dart';
-import '../../data/repositories/screening_repository_impl.dart';
+import '../../domain/usecases/get_screening_history_usecase.dart';
+import '../../domain/usecases/get_screening_modules_usecase.dart';
+import '../../domain/usecases/record_adherence_usecase.dart';
+import '../../domain/usecases/schedule_medication_reminder_usecase.dart';
+import '../../domain/usecases/schedule_wound_care_reminder_usecase.dart';
+import '../../domain/usecases/search_medicines_usecase.dart';
+import '../../domain/usecases/sync_reminders_usecase.dart';
 
 class HealtyAppState extends ChangeNotifier {
   bool _disposed = false;
@@ -94,11 +91,21 @@ class HealtyAppState extends ChangeNotifier {
   late final GetScreeningModulesUseCase _getScreeningModulesUseCase;
   late final GetNextScreeningQuestionUseCase _getNextScreeningQuestionUseCase;
   late final EvaluateScreeningUseCase _evaluateScreeningUseCase;
-  final ReminderNotificationService _alarmService;
+  late final GetScreeningHistoryUseCase _getScreeningHistoryUseCase;
+  late final DeleteScreeningRecordUseCase _deleteScreeningRecordUseCase;
+  late final IMultiAccountVault _accountVault;
+  late final ILocationService _locationService;
+  final IAuthRepository? _authRepository;
+  MultiAccountRegistry _accountRegistry = MultiAccountRegistry.empty();
+  StoredAccountSession? _activeAccount;
+  bool _highContrastMode = false;
+  ClinicalJourney? _activeJourney;
+  final IReminderNotificationService _alarmService;
   final Future<String> Function()? accessTokenProvider;
 
   HealtyAppState({
-    MedicalRemoteDataSource? remoteDataSource,
+    Object? remoteDataSource,
+    this._authRepository,
     ConductClinicalChatUseCase? chatUseCase,
     AnalyzeLabDocumentUseCase? labUseCase,
     AnalyzeSkinLesionUseCase? skinUseCase,
@@ -122,83 +129,46 @@ class HealtyAppState extends ChangeNotifier {
     GetScreeningModulesUseCase? getScreeningModulesUseCase,
     GetNextScreeningQuestionUseCase? getNextScreeningQuestionUseCase,
     EvaluateScreeningUseCase? evaluateScreeningUseCase,
-    ReminderNotificationService? alarmService,
+    GetScreeningHistoryUseCase? getScreeningHistoryUseCase,
+    DeleteScreeningRecordUseCase? deleteScreeningRecordUseCase,
+    IMultiAccountVault? accountVault,
+    ILocationService? locationService,
+    IReminderNotificationService? alarmService,
     this.accessTokenProvider,
-  }) : _alarmService = alarmService ?? const ReminderNotificationService(),
-       _chatUseCase =
-           chatUseCase ??
-           ConductClinicalChatUseCase(
-             ChatRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
-           ),
-       _labUseCase =
-           labUseCase ??
-           AnalyzeLabDocumentUseCase(
-             LabRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
-           ),
-       _skinUseCase =
-           skinUseCase ??
-           AnalyzeSkinLesionUseCase(
-             SkinRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
-           ),
-       _woundUseCase =
-           woundUseCase ??
-           AnalyzeWoundUseCase(
-             WoundRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
-           ),
-       _radarUseCase =
-           radarUseCase ??
-           FindNearbyFacilitiesUseCase(
-             RadarRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
-           ),
-       _medicineUseCase =
-           medicineUseCase ??
-           SearchMedicinesUseCase(
-             MedicineRepositoryImpl(
-               remoteDataSource ?? MedicalRemoteDataSource(),
-             ),
-           ),
-       _soapUseCase =
-           soapUseCase ??
-           GenerateSoapRmeUseCase(
-             SoapRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
-           ),
+  }) : _alarmService = alarmService ?? ServiceLocator.reminderNotificationService(),
+       _chatUseCase = chatUseCase ?? ServiceLocator.chatUseCase(remoteDataSource),
+       _labUseCase = labUseCase ?? ServiceLocator.labUseCase(remoteDataSource),
+       _skinUseCase = skinUseCase ?? ServiceLocator.skinUseCase(remoteDataSource),
+       _woundUseCase = woundUseCase ?? ServiceLocator.woundUseCase(remoteDataSource),
+       _radarUseCase = radarUseCase ?? ServiceLocator.radarUseCase(remoteDataSource),
+       _medicineUseCase = medicineUseCase ?? ServiceLocator.medicineUseCase(remoteDataSource),
+       _soapUseCase = soapUseCase ?? ServiceLocator.soapUseCase(remoteDataSource),
        _exportSoapUseCase =
-           exportSoapUseCase ??
-           ExportSoapRecordUseCase(
-             SoapRepositoryImpl(remoteDataSource ?? MedicalRemoteDataSource()),
-           ),
+           exportSoapUseCase ?? ServiceLocator.exportSoapUseCase(remoteDataSource),
        _createHandshakeUseCase =
            createHandshakeUseCase ??
            CreateDoctorHandshakeUseCase(
              handshakeRepository ??
-                 DoctorHandshakeRepositoryImpl(
-                   apiClient:
-                       (remoteDataSource ?? MedicalRemoteDataSource()).apiClient,
-                 ),
+                 ServiceLocator.handshakeRepository(remoteDataSource),
            ),
        _getHandshakeStatusUseCase =
            getHandshakeStatusUseCase ??
            GetDoctorHandshakeStatusUseCase(
              handshakeRepository ??
-                 DoctorHandshakeRepositoryImpl(
-                   apiClient:
-                       (remoteDataSource ?? MedicalRemoteDataSource()).apiClient,
-                 ),
+                 ServiceLocator.handshakeRepository(remoteDataSource),
            ) {
     // All reminder use cases must share one repository (and therefore one
     // local source of truth). Creating one repository per use case silently
     // split reminders, adherence logs, and sync queues into separate stores.
     _reminderRepository =
         reminderRepository ??
-        ReminderRepositoryImpl(
+        ServiceLocator.reminderRepository(
           remoteDataSource: remoteDataSource,
           currentPatientIdProvider: _tryGetCurrentPatientId,
         );
     _handshakeRepository =
         handshakeRepository ??
-        DoctorHandshakeRepositoryImpl(
-          apiClient: (remoteDataSource ?? MedicalRemoteDataSource()).apiClient,
-        );
+        ServiceLocator.handshakeRepository(remoteDataSource);
     _scheduleMedicationUseCase =
         scheduleMedicationUseCase ??
         ScheduleMedicationReminderUseCase(_reminderRepository);
@@ -219,9 +189,7 @@ class HealtyAppState extends ChangeNotifier {
         AutoConvertHandshakePrescriptionsUseCase(_scheduleMedicationUseCase);
     _screeningRepository =
         screeningRepository ??
-        ScreeningRepositoryImpl(
-          apiClient: (remoteDataSource ?? MedicalRemoteDataSource()).apiClient,
-        );
+        ServiceLocator.screeningRepository(remoteDataSource);
     _getScreeningModulesUseCase =
         getScreeningModulesUseCase ??
         GetScreeningModulesUseCase(repository: _screeningRepository);
@@ -231,7 +199,202 @@ class HealtyAppState extends ChangeNotifier {
     _evaluateScreeningUseCase =
         evaluateScreeningUseCase ??
         EvaluateScreeningUseCase(repository: _screeningRepository);
+    _getScreeningHistoryUseCase =
+        getScreeningHistoryUseCase ??
+        GetScreeningHistoryUseCase(repository: _screeningRepository);
+    _deleteScreeningRecordUseCase =
+        deleteScreeningRecordUseCase ??
+        DeleteScreeningRecordUseCase(repository: _screeningRepository);
+    _accountVault = accountVault ?? ServiceLocator.multiAccountVault();
+    _locationService = locationService ?? ServiceLocator.locationService();
     _initDefaultState();
+    _initVaultState();
+  }
+
+  // --- Multi-Account Vault & Accessibility State ---
+  IMultiAccountVault get accountVault => _accountVault;
+  MultiAccountRegistry get accountRegistry => _accountRegistry;
+  StoredAccountSession? get activeAccount => _activeAccount;
+  bool get canLoadScreeningCatalog => _authRepository is ISessionVaultAuth;
+  bool get highContrastMode => _highContrastMode;
+  ClinicalJourney? get activeJourney => _activeJourney;
+
+  void toggleHighContrastMode() {
+    _highContrastMode = !_highContrastMode;
+    notifyListeners();
+  }
+
+  Future<void> _initVaultState() async {
+    _accountRegistry = await _accountVault.loadRegistry();
+    _activeAccount = _accountRegistry.getActiveAccount();
+    notifyListeners();
+  }
+
+  Future<void> syncActiveAuthSession([IAuthRepository? authOverride]) async {
+    final auth = authOverride ?? _authRepository;
+    if (auth is ISessionVaultAuth) {
+      final session = (auth as ISessionVaultAuth).currentAccountSession;
+      if (session != null) {
+        await addAccountToVault(session, setActive: true);
+      }
+    }
+  }
+
+  Future<void> addGoogleAccount([IAuthRepository? authOverride]) async {
+    final auth = authOverride ?? _authRepository;
+    if (auth == null) {
+      throw StateError('Layanan autentikasi belum tersedia.');
+    }
+    await auth.signInWithGoogle();
+    if (!auth.isSignedIn) return;
+    _chatMessages.clear();
+    _consultationId = null;
+    _activeJourney = null;
+    _invalidateSoapPreview();
+    await syncActiveAuthSession(auth);
+    await restoreLatestChatHistory();
+    notifyListeners();
+  }
+
+  Future<void> addAccountToVault(
+    StoredAccountSession session, {
+    bool setActive = true,
+  }) async {
+    await _accountVault.addAccount(session, setActive: setActive);
+    _accountRegistry = await _accountVault.loadRegistry();
+    if (setActive) {
+      _activeAccount = session;
+    }
+    notifyListeners();
+  }
+
+  Future<void> removeAccountFromVault(String userId) async {
+    await _accountVault.removeAccount(userId);
+    _accountRegistry = await _accountVault.loadRegistry();
+    _activeAccount = _accountRegistry.getActiveAccount();
+    notifyListeners();
+  }
+
+  Future<void> switchAccount(String targetUserId) async {
+    final target = _accountRegistry.accounts.firstWhere(
+      (a) => a.userId == targetUserId,
+      orElse: () => throw ArgumentError('Akun tidak ditemukan di vault'),
+    );
+
+    // 1. Purge clinical memory state (Permenkes No. 24/2022 & UU PDP No. 27/2022)
+    _chatMessages.clear();
+    _consultationId = null;
+    _activeJourney = null;
+    _invalidateSoapPreview();
+
+    // 2. Activate stored refresh session on Auth repository when available
+    var updatedSession = target;
+    final auth = _authRepository;
+    if (auth is ISessionVaultAuth && target.refreshToken.isNotEmpty) {
+      await (auth as ISessionVaultAuth).activateStoredSession(
+        refreshToken: target.refreshToken,
+      );
+      updatedSession = (auth as ISessionVaultAuth).currentAccountSession ?? target;
+    }
+
+    // 3. Set active account in vault
+    await _accountVault.addAccount(updatedSession, setActive: true);
+    _accountRegistry = await _accountVault.loadRegistry();
+    _activeAccount = updatedSession;
+
+    // 4. Reload latest chat for the newly active account
+    await restoreLatestChatHistory();
+
+    notifyListeners();
+  }
+
+  // --- Active Clinical Journey Context (Screening/Scanner -> Chat -> SOAP) ---
+  void startOrUpdateJourneyFromScreening({
+    required String moduleId,
+    required String moduleTitle,
+    required String riskLevel,
+    required int score,
+    required String summaryHighlight,
+    List<String> triggeredRules = const [],
+    String? recordId,
+  }) {
+    final existingScans = _activeJourney?.scans ?? const <JourneyScanItem>[];
+    _activeJourney = ClinicalJourney(
+      id: _activeJourney?.id ?? 'journey-${DateTime.now().millisecondsSinceEpoch}',
+      status: 'active',
+      screening: JourneyScreeningContext(
+        moduleId: moduleId,
+        moduleTitle: moduleTitle,
+        riskLevel: riskLevel,
+        score: score,
+        summaryHighlight: summaryHighlight,
+        triggeredRules: triggeredRules,
+        recordId: recordId,
+      ),
+      scans: existingScans,
+      updatedAt: DateTime.now(),
+    );
+    notifyListeners();
+  }
+
+  void attachScanToJourney({
+    required String tab,
+    required String label,
+    String? urgency,
+  }) {
+    final current = _activeJourney;
+    final nextScans = [
+      ...(current?.scans ?? const <JourneyScanItem>[]).where((s) => s.tab != tab),
+      JourneyScanItem(
+        tab: tab,
+        label: label,
+        urgency: urgency,
+        recordedAt: DateTime.now(),
+      ),
+    ];
+    _activeJourney = ClinicalJourney(
+      id: current?.id ?? 'journey-${DateTime.now().millisecondsSinceEpoch}',
+      status: 'active',
+      screening: current?.screening,
+      scans: nextScans,
+      updatedAt: DateTime.now(),
+    );
+    notifyListeners();
+  }
+
+  void clearActiveJourney() {
+    _activeJourney = null;
+    notifyListeners();
+  }
+
+  String buildMedicalCopyJson() {
+    final payload = <String, dynamic>{
+      'exported_at': DateTime.now().toUtc().toIso8601String(),
+      'compliance': 'Permenkes No. 24/2022 & UU PDP No. 27/2022',
+      'patient': activeAccount == null
+          ? null
+          : {
+              'user_id': activeAccount!.userId,
+              'display_name': activeAccount!.displayName,
+              'email': activeAccount!.email,
+              'provider': activeAccount!.provider,
+            },
+      'active_journey': _activeJourney?.toScreeningContextPayload(),
+      'consultation_id': _consultationId,
+      'chat_messages': _chatMessages
+          .map(
+            (m) => {
+              'id': m.id,
+              'sender': m.sender,
+              'text': m.text,
+              'urgency': m.urgency.name,
+              'timestamp': m.timestamp.toIso8601String(),
+            },
+          )
+          .toList(growable: false),
+      'soap_record': _soapRecord?.toJsonBundle(),
+    };
+    return const JsonEncoder.withIndent('  ').convert(payload);
   }
 
   // --- Navigation State ---
@@ -252,6 +415,21 @@ class HealtyAppState extends ChangeNotifier {
   // --- Feature 1: Clinical Chat Anamnesis & Emergency Triage ---
   final List<ChatMessageEntity> _chatMessages = [];
   List<ChatMessageEntity> get chatMessages => List.unmodifiable(_chatMessages);
+  String? _pendingChatDraft;
+  String? get pendingChatDraft => _pendingChatDraft;
+
+  void prepareChatDraft(String draftText) {
+    _pendingChatDraft = draftText;
+    setTabIndex(1);
+    notifyListeners();
+  }
+
+  String? consumePendingChatDraft() {
+    final draft = _pendingChatDraft;
+    _pendingChatDraft = null;
+    return draft;
+  }
+
   bool _isChatLoading = false;
   bool get isChatLoading => _isChatLoading;
   bool _isLoadingChatHistory = false;
@@ -366,6 +544,7 @@ class HealtyAppState extends ChangeNotifier {
         consultationId: _consultationId,
         painScale: _painScale,
         durationDays: _durationDays,
+        screeningContext: _activeJourney?.toScreeningContextPayload(),
       );
       _consultationId = aiMsg.consultationId;
       _invalidateSoapPreview();
@@ -469,6 +648,7 @@ class HealtyAppState extends ChangeNotifier {
       );
       if (requestId != _labAnalysisRequestId) return;
       _labResult = result;
+      attachScanToJourney(tab: 'lab', label: result.summary, urgency: result.hasPanicValues ? 'urgent' : null);
     } catch (e) {
       if (requestId != _labAnalysisRequestId) return;
       _labErrorMessage = _scanErrorMessage(
@@ -522,6 +702,7 @@ class HealtyAppState extends ChangeNotifier {
       );
       if (requestId != _skinAnalysisRequestId) return;
       _skinResult = result;
+      attachScanToJourney(tab: 'derma', label: '${result.label} — ${result.recommendation}', urgency: result.riskCategory);
     } catch (e) {
       if (requestId != _skinAnalysisRequestId) return;
       _skinErrorMessage = _scanErrorMessage(
@@ -574,6 +755,7 @@ class HealtyAppState extends ChangeNotifier {
       );
       if (requestId != _woundAnalysisRequestId) return;
       _woundResult = result;
+      attachScanToJourney(tab: 'wound', label: '${result.label} — ${result.recommendation}', urgency: result.emergencyLevel);
     } catch (e) {
       if (requestId != _woundAnalysisRequestId) return;
       _woundErrorMessage = _scanErrorMessage(
@@ -616,7 +798,6 @@ class HealtyAppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  final LocationService _locationService = LocationService();
   UserLocation _userLocation = UserLocation.fallback;
   UserLocation get userLocation => _userLocation;
 
@@ -913,6 +1094,18 @@ class HealtyAppState extends ChangeNotifier {
     String moduleId,
     Map<String, dynamic> answers,
   ) => _evaluateScreeningUseCase.execute(moduleId, answers);
+
+  Future<List<ScreeningRecordEntity>> getScreeningHistory({
+    String? moduleId,
+    String? category,
+  }) =>
+      _getScreeningHistoryUseCase.execute(
+        moduleId: moduleId,
+        category: category,
+      );
+
+  Future<bool> deleteScreeningRecord(String recordId) =>
+      _deleteScreeningRecordUseCase.execute(recordId);
 
   Future<DoctorHandshakeStatusEntity> pollDoctorHandshakeStatus(
     String handshakeId,

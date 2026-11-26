@@ -37,6 +37,24 @@ enum TriageUrgencyLevel {
   }
 }
 
+class SuggestedActionEntity {
+  final String id;
+  final String label;
+  final String target; // 'scanner' | 'radar' | 'sos' | 'soap' | 'reminders'
+  final String? tab; // 'lab' | 'derma' | 'wound'
+  final String? prompt;
+  final String? description;
+
+  const SuggestedActionEntity({
+    required this.id,
+    required this.label,
+    required this.target,
+    this.tab,
+    this.prompt,
+    this.description,
+  });
+}
+
 class ChatMessageEntity {
   final String id;
   final String? consultationId;
@@ -49,6 +67,7 @@ class ChatMessageEntity {
   final bool isError;
   final String? emergencyInstruction;
   final List<ClinicalCitationEntity> citations;
+  final List<SuggestedActionEntity> suggestedActions;
 
   const ChatMessageEntity({
     required this.id,
@@ -62,6 +81,7 @@ class ChatMessageEntity {
     this.isError = false,
     this.emergencyInstruction,
     this.citations = const [],
+    this.suggestedActions = const [],
   });
 
   bool get isAi => sender == 'ai';

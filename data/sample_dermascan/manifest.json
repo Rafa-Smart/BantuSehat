@@ -1,5 +1,5 @@
 {
-  "total_samples": 5,
+  "total_samples": 11,
   "source": "HAM10000 / ISIC Standard Clinical Benchmarks (Synthetic Diagnostic Suite)",
   "samples": [
     {
@@ -54,6 +54,48 @@
         "asymmetry": false,
         "border_irregular": false
       }
+    },
+    {
+      "filename": "ext_melanoma.jpg",
+      "code": "mel",
+      "expected_class": "Melanoma Maligna (Internet Clinical Sample)",
+      "expected_risk": "high",
+      "source": "Wikimedia Commons"
+    },
+    {
+      "filename": "ext_bcc.jpg",
+      "code": "bcc",
+      "expected_class": "Karsinoma Sel Basal (Internet Clinical Sample)",
+      "expected_risk": "high",
+      "source": "Wikimedia Commons"
+    },
+    {
+      "filename": "ext_akiec.jpg",
+      "code": "akiec",
+      "expected_class": "Keratosis Aktinik (Internet Clinical Sample)",
+      "expected_risk": "moderate",
+      "source": "Wikimedia Commons"
+    },
+    {
+      "filename": "ext_bkl.jpg",
+      "code": "bkl",
+      "expected_class": "Keratosis Seboroik (Internet Clinical Sample)",
+      "expected_risk": "low",
+      "source": "Wikimedia Commons"
+    },
+    {
+      "filename": "ext_nevi.jpg",
+      "code": "nv",
+      "expected_class": "Nevus Melanositik (Internet Clinical Sample)",
+      "expected_risk": "low",
+      "source": "Wikimedia Commons"
+    },
+    {
+      "filename": "ext_vasc.jpg",
+      "code": "vasc",
+      "expected_class": "Lesi Vaskular / Cherry Angioma (Internet Clinical Sample)",
+      "expected_risk": "low",
+      "source": "Wikimedia Commons"
     }
   ]
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { CSRF_HEADER } from '@/core/security/csrf';
 import type { StoredAccountSession } from '@/domain/entities/multi-account';
 import {
   SettingsGearIcon,
@@ -18,6 +19,7 @@ export interface SettingsScreenProps {
   onRemoveAccount?: (userId: string) => void;
   onLogout?: () => void;
   onLogoutAll?: () => void;
+  onDeleteAccount?: () => Promise<void> | void;
   highContrast?: boolean;
   onToggleHighContrast?: () => void;
 }
@@ -30,6 +32,7 @@ export function SettingsScreen({
   onRemoveAccount,
   onLogout,
   onLogoutAll,
+  onDeleteAccount,
   highContrast = false,
   onToggleHighContrast,
 }: SettingsScreenProps) {
@@ -48,9 +51,38 @@ export function SettingsScreen({
     }
   };
 
-  const handleDownloadCopy = () => {
-    setDownloadSuccess(true);
-    setTimeout(() => setDownloadSuccess(false), 3000);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const handleDownloadCopy = async () => {
+    try {
+      const [chat, screening] = await Promise.all([
+        fetch('/api/healty/chat/history', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch('/api/healty/screening/history', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).catch(() => null),
+      ]);
+      const payload = { exported_at: new Date().toISOString(), patient: activeAccount ? { user_id: activeAccount.userId, email: activeAccount.email, display_name: activeAccount.displayName } : null, chat_history: chat, screening_history: screening };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `healty-rekam-medis-${new Date().toISOString().slice(0, 10)}.json`;
+      anchor.click();
+      URL.revokeObjectURL(url);
+      setDownloadSuccess(true);
+      setTimeout(() => setDownloadSuccess(false), 3000);
+    } catch {
+      setDeleteError('Salinan rekam medis belum dapat dibuat. Periksa koneksi lalu coba lagi.');
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (window.prompt('Ketik HAPUS AKUN untuk menghapus akun dan data medis secara permanen.') !== 'HAPUS AKUN') return;
+    setDeleteError(null);
+    try {
+      const response = await fetch('/api/account/delete', { method: 'DELETE', headers: { 'content-type': 'application/json', [CSRF_HEADER]: '1' }, body: JSON.stringify({ confirmation: 'HAPUS AKUN' }) });
+      if (!response.ok) throw new Error('Penghapusan akun belum berhasil.');
+      await onDeleteAccount?.();
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : 'Penghapusan akun belum berhasil.');
+    }
   };
 
   return (
@@ -336,6 +368,12 @@ export function SettingsScreen({
           </div>
 
           <div className="pt-4 border-t border-slate-100 mt-6 flex flex-wrap items-center justify-between gap-3">
+            <div className="w-full rounded-2xl border border-rose-200 bg-rose-50 p-4">
+              <h4 className="text-sm font-bold text-rose-800">Hapus Akun &amp; Data</h4>
+              <p className="mt-1 text-xs text-rose-700">Penghapusan permanen mencakup akun dan rekam medis yang terkait.</p>
+              {deleteError ? <p role="alert" className="mt-2 text-xs font-semibold text-rose-800">{deleteError}</p> : null}
+              <button type="button" onClick={handleDeleteAccount} className="mt-3 rounded-xl bg-rose-700 px-4 py-2 text-xs font-bold text-white hover:bg-rose-800">HAPUS AKUN</button>
+            </div>
             {onLogout ? (
               <button
                 type="button"

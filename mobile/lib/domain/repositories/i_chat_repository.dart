@@ -6,6 +6,7 @@ abstract class IChatRepository {
     String? consultationId,
     int? durationDays,
     int? painScale,
+    Map<String, dynamic>? screeningContext,
   });
 
   Future<ChatConversationHistoryEntity?> loadLatestHistory();

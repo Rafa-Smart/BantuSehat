@@ -1,21 +1,82 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/widgets/bino_mascot.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/reminder_card_widget.dart';
 import '../widgets/server_config_modal.dart';
+import '../widgets/doctor_handshake_dialog.dart';
 import 'emergency_sos_screen.dart';
 import 'screening_interview_screen.dart';
-
+import 'screening_history_screen.dart';
+import 'profile_settings_screen.dart';
+import '../../domain/entities/screening_entities.dart';
 
 class HomeScreen extends StatelessWidget {
   final HealtyAppState appState;
-  const HomeScreen({super.key, required this.appState});
+  final VoidCallback? onSignOut;
+  final Future<void> Function()? onDeleteAccount;
+  final Future<void> Function()? onSignOutAll;
+  const HomeScreen({super.key, required this.appState, this.onSignOut, this.onDeleteAccount, this.onSignOutAll});
+
+  void _openDoctorHandshake(BuildContext context) async {
+    HapticFeedback.mediumImpact();
+    try {
+      final session = await appState.createDoctorHandshake({
+        'note': 'Kunjungan Langsung Faskes',
+        'timestamp': DateTime.now().toIso8601String(),
+      });
+      if (!context.mounted) return;
+      showDialog(
+        context: context,
+        barrierDismissible: true,
+        builder: (ctx) => DoctorHandshakeDialog(
+          session: session,
+          patientId: appState.activeAccount?.displayName ?? 'Pasien',
+          statusUseCase: appState.getHandshakeStatusUseCase,
+          autoConvertUseCase: appState.autoConvertPrescriptionsUseCase,
+          onCompleted: (status, reminders) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  reminders.isNotEmpty
+                      ? 'Pemeriksaan selesai! ${reminders.length} resep disahkan dokter & alarm aktif.'
+                      : 'Pemeriksaan selesai! Dokter telah memverifikasi catatan RME Anda.',
+                ),
+                backgroundColor: Colors.green.shade800,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          },
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal membuat PIN sesi dokter: $e'),
+          backgroundColor: AppColors.rose600,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  void _openProfileSettings(BuildContext context) {
+    HapticFeedback.selectionClick();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ProfileSettingsScreen(appState: appState, onSignOut: onSignOut, onDeleteAccount: onDeleteAccount, onSignOutAll: onSignOutAll),
+      ),
+    );
+  }
 
   void _openScreening(BuildContext context, String moduleId, String title) {
     HapticFeedback.selectionClick();
@@ -27,6 +88,16 @@ class HomeScreen extends StatelessWidget {
           moduleId: moduleId,
           moduleTitle: title,
         ),
+      ),
+    );
+  }
+
+  void _openScreeningHistory(BuildContext context) {
+    HapticFeedback.selectionClick();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ScreeningHistoryScreen(appState: appState),
       ),
     );
   }
@@ -59,15 +130,14 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-
   @override
   Widget build(BuildContext context) {
     final highContrast = MediaQuery.highContrastOf(context);
     final compactWidth = MediaQuery.sizeOf(context).width < 380;
     final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
     final serviceScale = textScale.clamp(1.0, 5.0).toDouble();
-    final serviceCardHeight = 154 + (serviceScale - 1) * 72;
-    final serviceCardWidth = 150 + (serviceScale - 1) * 32;
+    final serviceCardHeight = 154 + (serviceScale - 1) * 160;
+    final serviceCardWidth = 150 + (serviceScale - 1) * 80;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -86,61 +156,154 @@ class HomeScreen extends StatelessWidget {
               sliver: SliverList.list(
                 children: [
                   const SizedBox(height: 4),
-                  GestureDetector(
-                    onTap: () => _showServerConfigSheet(context),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: highContrast
-                            ? Colors.white
-                            : Colors.white.withValues(alpha: 0.72),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                          color: highContrast
-                              ? AppColors.textMain
-                              : AppColors.sky200,
-                          width: highContrast ? 1.5 : 1,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.health_and_safety_outlined,
-                            size: 14,
-                            color: highContrast
-                                ? AppColors.textMain
-                                : AppColors.sky600,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      GestureDetector(
+                        onTap: () => _showServerConfigSheet(context),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 7,
                           ),
-                          const SizedBox(width: 7),
-                          Flexible(
-                            child: Text(
-                              'RUANG KESEHATAN ANDA',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.eyebrow.copyWith(
-                                fontSize: compactWidth ? 10.5 : 11.5,
-                                letterSpacing: compactWidth ? 0.35 : 0.85,
+                          decoration: BoxDecoration(
+                            color: highContrast
+                                ? Colors.white
+                                : Colors.white.withValues(alpha: 0.72),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: highContrast
+                                  ? AppColors.textMain
+                                  : AppColors.sky200,
+                              width: highContrast ? 1.5 : 1,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.health_and_safety_outlined,
+                                size: 14,
                                 color: highContrast
                                     ? AppColors.textMain
                                     : AppColors.sky600,
                               ),
-                            ),
+                              const SizedBox(width: 7),
+                              Text(
+                                compactWidth ? 'RUANG ANDA' : 'RUANG KESEHATAN',
+                                style: AppTypography.eyebrow.copyWith(
+                                  fontSize: compactWidth ? 10.5 : 11.5,
+                                  letterSpacing: compactWidth ? 0.35 : 0.85,
+                                  color: highContrast
+                                      ? AppColors.textMain
+                                      : AppColors.sky600,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Icon(
+                                Icons.tune_rounded,
+                                size: 13,
+                                color: highContrast
+                                    ? AppColors.textMain
+                                    : AppColors.sky600.withValues(alpha: 0.75),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 6),
-                          Icon(
-                            Icons.tune_rounded,
-                            size: 13,
-                            color: highContrast
-                                ? AppColors.textMain
-                                : AppColors.sky600.withValues(alpha: 0.75),
+                        ),
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (!compactWidth) ...[
+                            Semantics(
+                              button: true,
+                              label: 'Tunjukkan PIN Sesi Dokter Handshake',
+                              child: GestureDetector(
+                                onTap: () => _openDoctorHandshake(context),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 7,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: highContrast
+                                        ? Colors.white
+                                        : AppColors.teal50,
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: highContrast
+                                          ? AppColors.textMain
+                                          : AppColors.teal200,
+                                      width: highContrast ? 1.5 : 1,
+                                    ),
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.handshake_outlined,
+                                        size: 15,
+                                        color: AppColors.teal700,
+                                      ),
+                                      SizedBox(width: 5),
+                                      Text(
+                                        'PIN Dokter',
+                                        style: TextStyle(
+                                          color: AppColors.teal800,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 11.5,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          Semantics(
+                            button: true,
+                            label: 'Buka Profil dan Pengaturan Akun',
+                            child: GestureDetector(
+                              onTap: () => _openProfileSettings(context),
+                              child: Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: highContrast
+                                      ? Colors.white
+                                      : AppColors.sky100.withValues(alpha: 0.9),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: highContrast
+                                        ? AppColors.textMain
+                                        : AppColors.sky200,
+                                    width: highContrast ? 1.5 : 1,
+                                  ),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    appState.activeAccount != null &&
+                                            appState
+                                                .activeAccount!
+                                                .displayName
+                                                .isNotEmpty
+                                        ? appState.activeAccount!.displayName[0]
+                                              .toUpperCase()
+                                        : 'P',
+                                    style: TextStyle(
+                                      color: AppColors.navy700,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ],
                       ),
-                    ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   Semantics(
@@ -183,38 +346,21 @@ class HomeScreen extends StatelessWidget {
                           const SizedBox(height: 14),
                           SizedBox(
                             height: serviceCardHeight,
-                            child: ListView(
-                              scrollDirection: Axis.horizontal,
-                              physics: const BouncingScrollPhysics(),
-                              children: [
-                                _serviceCard(
-                                  context,
-                                  width: serviceCardWidth,
-                                  title: 'Hasil lab',
-                                  detail: 'Foto atau dokumen',
-                                  icon: Icons.biotech_rounded,
-                                  onTap: () => _openScanner(0),
-                                ),
-                                const SizedBox(width: 12),
-                                _serviceCard(
-                                  context,
-                                  width: serviceCardWidth,
-                                  title: 'Kulit',
-                                  detail: 'Tinjau foto kulit',
-                                  icon: Icons.face_retouching_natural_rounded,
-                                  onTap: () => _openScanner(1),
-                                ),
-                                const SizedBox(width: 12),
-                                _serviceCard(
-                                  context,
-                                  width: serviceCardWidth,
-                                  title: 'Luka',
-                                  detail: 'Pantau kondisi luka',
-                                  icon: Icons.healing_rounded,
-                                  onTap: () => _openScanner(2),
-                                ),
-                              ],
-                            ),
+                            child: serviceCardsNeedSwipe
+                                ? ListView(
+                                    scrollDirection: Axis.horizontal,
+                                    physics: const BouncingScrollPhysics(),
+                                    children: _buildServiceCards(
+                                      context,
+                                      serviceCardWidth,
+                                    ),
+                                  )
+                                : Row(
+                                    children: _buildServiceCards(
+                                      context,
+                                      (constraints.maxWidth - 24) / 3,
+                                    ),
+                                  ),
                           ),
                         ],
                       );
@@ -232,6 +378,8 @@ class HomeScreen extends StatelessWidget {
                         ReminderCardWidget(appState: appState),
                   ),
                   const SizedBox(height: 22),
+                  _doctorHandshakeCard(context),
+                  const SizedBox(height: 14),
                   _recordsCard(context),
                   const SizedBox(height: 20),
                   Row(
@@ -247,7 +395,7 @@ class HomeScreen extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Informasi HEALTY tidak menggantikan pemeriksaan tenaga medis. Jika keadaan darurat, hubungi 119.',
+                          'Informasi BantuSehat tidak menggantikan pemeriksaan tenaga medis. Jika keadaan darurat, hubungi 119.',
                           style: AppTypography.caption.copyWith(
                             color: highContrast
                                 ? AppColors.textMain
@@ -267,6 +415,35 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  List<Widget> _buildServiceCards(BuildContext context, double width) => [
+    _serviceCard(
+      context,
+      width: width,
+      title: 'Hasil lab',
+      detail: 'Foto atau dokumen',
+      icon: Icons.biotech_rounded,
+      onTap: () => _openScanner(0),
+    ),
+    const SizedBox(width: 12),
+    _serviceCard(
+      context,
+      width: width,
+      title: 'Kulit',
+      detail: 'Tinjau foto kulit',
+      icon: Icons.face_retouching_natural_rounded,
+      onTap: () => _openScanner(1),
+    ),
+    const SizedBox(width: 12),
+    _serviceCard(
+      context,
+      width: width,
+      title: 'Luka',
+      detail: 'Pantau kondisi luka',
+      icon: Icons.healing_rounded,
+      onTap: () => _openScanner(2),
+    ),
+  ];
+
   Widget _chatHero(BuildContext context) => Semantics(
     button: true,
     label: 'Mulai konsultasi kesehatan melalui chat',
@@ -284,7 +461,7 @@ class HomeScreen extends StatelessWidget {
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF1B6470), Color(0xFF124755)],
+                colors: [Color(0xFF0B3448), Color(0xFF267B9A)],
               ),
               borderRadius: BorderRadius.circular(28),
               border: Border.all(
@@ -346,9 +523,10 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ),
                             const Spacer(),
-                            Icon(
-                              Icons.north_east_rounded,
-                              color: Colors.white.withValues(alpha: 0.82),
+                            const BinoMascot(
+                              pose: BinoPose.chat,
+                              width: 76,
+                              height: 84,
                             ),
                           ],
                         ),
@@ -428,6 +606,84 @@ class HomeScreen extends StatelessWidget {
       ),
     ),
   );
+
+  Widget _doctorHandshakeCard(BuildContext context) {
+    final highContrast = MediaQuery.highContrastOf(context);
+
+    return Semantics(
+      button: true,
+      label: 'Doctor Handshake PIN Sesi',
+      hint: 'Tunjukkan PIN sesi ke dokter di faskes untuk membuka rekam medis.',
+      onTap: _openRecords,
+      child: ExcludeSemantics(
+        child: FrostedGlassCard(
+          useRepaintBoundary: false,
+          onTap: _openRecords,
+          enableDoubleBezel: !highContrast,
+          radius: 18,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          backgroundColor: highContrast
+              ? Colors.white
+              : const Color(0xFFE8F3FA).withValues(alpha: 0.9),
+          borderColor: highContrast
+              ? AppColors.textMain
+              : Colors.white.withValues(alpha: 0.9),
+          borderWidth: highContrast ? 1.5 : 1,
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: highContrast ? Colors.white : AppColors.sky100,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: highContrast ? AppColors.textMain : AppColors.sky200,
+                    width: highContrast ? 1.5 : 1,
+                  ),
+                ),
+                child: const Icon(
+                  Icons.health_and_safety_rounded,
+                  size: 22,
+                  color: AppColors.sky600,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Sedang bersama dokter?',
+                      style: AppTypography.titleMedium.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13.5,
+                        color: AppColors.navy800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Tunjukkan PIN sesi untuk berbagi ringkasan kesehatan.',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.textBody,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 14,
+                color: Color(0xFF15803D),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _sectionHeading(
     BuildContext context,
@@ -807,15 +1063,26 @@ class HomeScreen extends StatelessWidget {
   Widget _screeningHubSection(BuildContext context) {
     return _ScreeningHubSection(
       onOpenScreening: _openScreening,
+      onOpenHistory: () => _openScreeningHistory(context),
+      loadModules: appState.canLoadScreeningCatalog ? appState.getScreeningModules : null,
+      activeJourneySummary: appState.activeJourney?.hasContext == true ? appState.activeJourney!.buildSummaryText() : null,
     );
   }
 }
 
 class _ScreeningHubSection extends StatefulWidget {
   final void Function(BuildContext context, String moduleId, String title)
-      onOpenScreening;
+  onOpenScreening;
+  final VoidCallback onOpenHistory;
+  final Future<List<ScreeningModuleEntity>> Function()? loadModules;
+  final String? activeJourneySummary;
 
-  const _ScreeningHubSection({required this.onOpenScreening});
+  const _ScreeningHubSection({
+    required this.onOpenScreening,
+    required this.onOpenHistory,
+    this.loadModules,
+    required this.activeJourneySummary,
+  });
 
   @override
   State<_ScreeningHubSection> createState() => _ScreeningHubSectionState();
@@ -823,6 +1090,22 @@ class _ScreeningHubSection extends StatefulWidget {
 
 class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
   String _selectedCategory = 'all'; // 'all' | 'mild' | 'priority'
+  List<ScreeningModuleEntity> _catalogModules = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    final loadModules = widget.loadModules;
+    if (loadModules == null) return;
+    Future<void>(() async {
+      try {
+        final modules = await loadModules();
+        if (mounted && modules.isNotEmpty) setState(() => _catalogModules = modules);
+      } catch (_) {
+        // Keep the built-in catalog available offline.
+      }
+    });
+  }
 
   static const List<Map<String, dynamic>> _allModules = [
     // 5 Keluhan Ringan
@@ -833,7 +1116,6 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
       'fullTitle': 'Skrining Batuk & Pilek (Common Cold)',
       'category': 'mild',
       'icon': Icons.masks_outlined,
-      'color': Color(0xFF0284C7),
     },
     {
       'id': 'dyspepsia',
@@ -842,7 +1124,6 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
       'fullTitle': 'Skrining Dispepsia & Sakit Maag',
       'category': 'mild',
       'icon': Icons.restaurant_outlined,
-      'color': Color(0xFFEA580C),
     },
     {
       'id': 'diarrhea',
@@ -851,7 +1132,6 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
       'fullTitle': 'Skrining Diare Akut & Dehidrasi',
       'category': 'mild',
       'icon': Icons.opacity_outlined,
-      'color': Color(0xFFCA8A04),
     },
     {
       'id': 'tension_headache',
@@ -860,7 +1140,6 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
       'fullTitle': 'Skrining Sakit Kepala Tegang',
       'category': 'mild',
       'icon': Icons.psychology_outlined,
-      'color': Color(0xFF7C3AED),
     },
     {
       'id': 'skin_allergy',
@@ -869,7 +1148,6 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
       'fullTitle': 'Skrining Alergi Kulit & Dermatitis',
       'category': 'mild',
       'icon': Icons.spa_outlined,
-      'color': Color(0xFFDB2777),
     },
     // 4 Penyakit Prioritas
     {
@@ -879,7 +1157,6 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
       'fullTitle': 'Skrining Risiko Diabetes',
       'category': 'priority',
       'icon': Icons.water_drop_outlined,
-      'color': Color(0xFF0284C7),
     },
     {
       'id': 'dengue',
@@ -888,7 +1165,6 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
       'fullTitle': 'Skrining Demam Berdarah (DBD)',
       'category': 'priority',
       'icon': Icons.thermostat_rounded,
-      'color': Color(0xFFE11D48),
     },
     {
       'id': 'tbc',
@@ -897,7 +1173,6 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
       'fullTitle': 'Skrining Gejala TBC Paru',
       'category': 'priority',
       'icon': Icons.air_rounded,
-      'color': Color(0xFF0D9488),
     },
     {
       'id': 'malaria',
@@ -906,17 +1181,34 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
       'fullTitle': 'Skrining Risiko Malaria',
       'category': 'priority',
       'icon': Icons.bug_report_outlined,
-      'color': Color(0xFFD97706),
     },
   ];
 
   @override
   Widget build(BuildContext context) {
     final highContrast = MediaQuery.highContrastOf(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final cardScale = textScale.clamp(1.0, 3.0);
+    final cardHeight = 148 + (cardScale - 1) * 58;
+    final cardWidth = 165 + (cardScale - 1) * 38;
 
+    final modules = _catalogModules.isEmpty ? _allModules : _catalogModules.map((module) {
+      final matches = _allModules.where((m) => m['id'] == module.id).toList();
+      final fallback = matches.isEmpty ? null : matches.first;
+      final isMild = module.category.toLowerCase().contains('mild') || module.category.toLowerCase().contains('ringan');
+      return <String, dynamic>{
+        ...?fallback,
+        'id': module.id,
+        'title': module.title,
+        'subtitle': fallback?['subtitle'] ?? '${module.questionCount} pertanyaan · ${module.reviewStatus}',
+        'fullTitle': module.title,
+        'category': isMild ? 'mild' : 'priority',
+        'icon': fallback?['icon'] ?? Icons.medical_services_outlined,
+      };
+    }).toList();
     final filteredModules = _selectedCategory == 'all'
-        ? _allModules
-        : _allModules.where((m) => m['category'] == _selectedCategory).toList();
+        ? modules
+        : modules.where((m) => m['category'] == _selectedCategory).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -936,25 +1228,27 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
                         color: AppColors.sky600,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        'Pusat Deteksi Dini',
-                        style: AppTypography.titleLarge.copyWith(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: Text(
+                          'Pusat Deteksi Dini',
+                          maxLines: 2,
+                          style: AppTypography.titleLarge.copyWith(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    'Mencegah lebih baik daripada mengobati',
+                    'Pilih topik yang sesuai dengan kondisi Anda',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.bodySmall.copyWith(
                       color: highContrast
                           ? AppColors.textMain
                           : AppColors.textMuted,
-                      fontStyle: FontStyle.italic,
                     ),
                   ),
                 ],
@@ -968,7 +1262,7 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                'Ala Dokter',
+                '9 topik',
                 style: AppTypography.caption.copyWith(
                   color: AppColors.sky600,
                   fontWeight: FontWeight.bold,
@@ -979,7 +1273,7 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
           ],
         ),
         const SizedBox(height: 12),
-        // Filter Chips (Semua, Keluhan Ringan, Prioritas)
+        // Filter Chips (Semua, Keluhan Ringan, Prioritas, Riwayat)
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
@@ -990,12 +1284,29 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
               _filterChip('mild', 'Keluhan Ringan (5)', highContrast),
               const SizedBox(width: 8),
               _filterChip('priority', 'Prioritas (4)', highContrast),
+              const SizedBox(width: 8),
+              ActionChip(
+                avatar: const Icon(
+                  Icons.history_rounded,
+                  size: 16,
+                  color: AppColors.sky600,
+                ),
+                label: const Text('Riwayat Skrining'),
+                labelStyle: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: highContrast ? AppColors.textMain : AppColors.sky600,
+                ),
+                backgroundColor: AppColors.sky100,
+                side: const BorderSide(color: AppColors.sky300),
+                onPressed: widget.onOpenHistory,
+              ),
             ],
           ),
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 148,
+          height: cardHeight,
           child: ListView.separated(
             key: ValueKey(_selectedCategory),
             scrollDirection: Axis.horizontal,
@@ -1009,21 +1320,31 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
               final subtitle = m['subtitle'] as String;
               final fullTitle = m['fullTitle'] as String;
               final icon = m['icon'] as IconData;
-              final modColor = m['color'] as Color;
 
               return SizedBox(
-                width: 165,
+                width: cardWidth,
                 child: FrostedGlassCard(
                   useRepaintBoundary: false,
-                  onTap: () => widget.onOpenScreening(context, modId, fullTitle),
+                  onTap: () async {
+                    if (widget.activeJourneySummary != null) {
+                      final proceed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+                        title: const Text('Perjalanan klinis masih aktif'),
+                        content: Text('${widget.activeJourneySummary}\n\nMulai modul skrining baru? Konteks sebelumnya akan tetap tersimpan di percakapan.'),
+                        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Kembali')), FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Lanjutkan'))],
+                      ));
+                      if (proceed != true || !context.mounted) return;
+                    }
+                    widget.onOpenScreening(context, modId, fullTitle);
+                  },
+                  enableDoubleBezel: !highContrast,
                   radius: 20,
                   padding: const EdgeInsets.all(14),
                   backgroundColor: highContrast
                       ? Colors.white
-                      : Colors.white.withValues(alpha: 0.85),
+                      : Colors.white.withValues(alpha: 0.82),
                   borderColor: highContrast
                       ? AppColors.textMain
-                      : modColor.withValues(alpha: 0.25),
+                      : Colors.white.withValues(alpha: 0.9),
                   borderWidth: highContrast ? 1.5 : 1,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1035,15 +1356,19 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: modColor.withValues(alpha: 0.12),
+                              color: AppColors.sky100,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Icon(icon, color: modColor, size: 22),
+                            child: Icon(
+                              icon,
+                              color: AppColors.sky600,
+                              size: 22,
+                            ),
                           ),
                           Icon(
                             Icons.arrow_forward_rounded,
                             size: 16,
-                            color: modColor,
+                            color: AppColors.sky600,
                           ),
                         ],
                       ),
@@ -1087,36 +1412,49 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
 
   Widget _filterChip(String category, String label, bool highContrast) {
     final isSelected = _selectedCategory == category;
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        setState(() {
-          _selectedCategory = category;
-        });
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? (highContrast ? AppColors.textMain : AppColors.navy800)
-              : (highContrast ? Colors.white : AppColors.sky100),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected
-                ? (highContrast ? AppColors.textMain : AppColors.navy800)
-                : (highContrast ? AppColors.textMain : AppColors.sky200),
-            width: highContrast ? 1.5 : 1,
-          ),
-        ),
-        child: Text(
-          label,
-          style: AppTypography.caption.copyWith(
-            color: isSelected
-                ? Colors.white
-                : (highContrast ? AppColors.textMain : AppColors.navy800),
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-            fontSize: 11,
+    void select() {
+      HapticFeedback.selectionClick();
+      setState(() => _selectedCategory = category);
+    }
+
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      onTap: select,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          onTap: select,
+          child: AnimatedContainer(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 320),
+            curve: Curves.easeOutCubic,
+            constraints: const BoxConstraints(minHeight: 44),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? (highContrast ? AppColors.textMain : AppColors.navy800)
+                  : (highContrast ? Colors.white : AppColors.sky100),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: isSelected
+                    ? (highContrast ? AppColors.textMain : AppColors.navy800)
+                    : (highContrast ? AppColors.textMain : AppColors.sky200),
+                width: highContrast ? 1.5 : 1,
+              ),
+            ),
+            child: Text(
+              label,
+              style: AppTypography.caption.copyWith(
+                color: isSelected
+                    ? Colors.white
+                    : (highContrast ? AppColors.textMain : AppColors.navy800),
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                fontSize: 11,
+              ),
+            ),
           ),
         ),
       ),

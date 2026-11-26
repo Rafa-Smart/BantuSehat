@@ -3,32 +3,13 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
-/// Posisi pengguna. [isFallback] true bila GPS/izin tidak tersedia.
-class UserLocation {
-  final double latitude;
-  final double longitude;
-  final bool isFallback;
-  final bool isApproximate;
-  final String? label;
+import '../../domain/entities/user_location.dart';
+import '../../domain/repositories/i_location_service.dart';
 
-  const UserLocation(
-    this.latitude,
-    this.longitude, {
-    this.isFallback = false,
-    this.isApproximate = false,
-    this.label,
-  });
+export '../../domain/entities/user_location.dart';
 
-  /// Sentinel only; callers must not send it as a real location.
-  static const fallback = UserLocation(
-    0,
-    0,
-    isFallback: true,
-    label: 'Lokasi belum tersedia',
-  );
-}
-
-class LocationService {
+class LocationService implements ILocationService {
+  @override
   Future<UserLocation> getCurrent() async {
     // Di lingkungan unit/widget test, platform channel geolocator tidak terhubung
     if (!kIsWeb && Platform.environment.containsKey('FLUTTER_TEST')) {

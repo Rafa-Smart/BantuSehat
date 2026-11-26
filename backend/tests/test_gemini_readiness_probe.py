@@ -6,7 +6,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.presentation.api.v1.routers.health_router import _is_gemini_runtime_ready
+from app.application.use_cases.check_system_readiness import _is_gemini_runtime_ready
 
 
 class _Response:
@@ -50,7 +50,7 @@ class GeminiReadinessProbeTests(unittest.IsolatedAsyncioTestCase):
             {"name": "models/gemini-embedding-001", "supportedGenerationMethods": ["embedContent"]},
         ]})
         with patch(
-            "app.presentation.api.v1.routers.health_router.httpx.AsyncClient",
+            "app.application.use_cases.check_system_readiness.httpx.AsyncClient",
             _Client,
         ):
             self.assertTrue(await _is_gemini_runtime_ready("private-gemini-key"))
@@ -65,7 +65,7 @@ class GeminiReadinessProbeTests(unittest.IsolatedAsyncioTestCase):
     async def test_rejects_invalid_key_or_malformed_model_list(self):
         _Client.response = _Response({"models": []}, status_code=403)
         with patch(
-            "app.presentation.api.v1.routers.health_router.httpx.AsyncClient",
+            "app.application.use_cases.check_system_readiness.httpx.AsyncClient",
             _Client,
         ):
             self.assertFalse(await _is_gemini_runtime_ready("configured-key"))

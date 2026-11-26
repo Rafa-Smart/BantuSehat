@@ -16,8 +16,7 @@ class _TestHttpOverrides extends HttpOverrides {
 }
 
 class _ConsentRepository implements IPatientConsentRepository {
-  _ConsentRepository({this.accepted = true});
-  bool accepted;
+  bool accepted = true;
   static const version = 'test-v1';
 
   PatientConsentEntity _status() => PatientConsentEntity(
@@ -47,8 +46,7 @@ class _ConsentRepository implements IPatientConsentRepository {
 }
 
 class _SignedInAuth implements IAuthRepository {
-  _SignedInAuth({this.signedIn = true});
-  bool signedIn;
+  bool signedIn = true;
   @override
   bool get isSignedIn => signedIn;
   @override
@@ -96,7 +94,10 @@ void main() {
     (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.0;
-      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
 
       await tester.pumpWidget(
         HealtyApp(
@@ -107,6 +108,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(HomeScreen), findsOneWidget);
+
+      // Scroll down to reveal screening hub fully
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+      await tester.pumpAndSettle();
 
       // Verify screening hub header & filter chips
       expect(find.text('Pusat Deteksi Dini'), findsOneWidget);

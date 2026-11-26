@@ -23,6 +23,7 @@ import 'core/theme/app_colors.dart';
 import 'core/theme/app_typography.dart';
 import 'core/widgets/floating_nav_dock.dart';
 import 'core/widgets/glass_backdrop.dart';
+import 'core/widgets/brand_mark.dart';
 import 'presentation/screens/chat_screen.dart';
 import 'presentation/screens/home_screen.dart';
 import 'presentation/screens/radar_screen.dart';
@@ -97,6 +98,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
           PatientConsentRepositoryImpl(_apiClient),
     );
     _appState = HealtyAppState(
+      authRepository: _auth,
       remoteDataSource: _remoteDataSource,
       accessTokenProvider: _auth.getAccessToken,
     );
@@ -109,6 +111,9 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
       restored = await _auth.restoreSession();
     } catch (_) {
       // Auth repository converts invalid/unavailable stored sessions to signed out.
+    }
+    if (restored || _auth.isSignedIn) {
+      await _appState.syncActiveAuthSession(_auth);
     }
     if (!mounted) return;
     setState(() => _authInitialized = true);
@@ -179,6 +184,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
     setState(() {
       _appState.dispose();
       _appState = HealtyAppState(
+        authRepository: _auth,
         remoteDataSource: _remoteDataSource,
         accessTokenProvider: _auth.getAccessToken,
       );
@@ -191,6 +197,17 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
 
   Future<void> _handleDeleteAccount() async {
     await _deleteMyAccount.execute();
+    await _handleSignOut();
+  }
+
+  Future<void> _handleSignOutAll() async {
+    await _appState.accountVault.clearAll();
+    await _handleSignOut();
+  }
+
+  Future<void> _handleSignOutActive() async {
+    final active = _appState.activeAccount;
+    if (active != null) await _appState.removeAccountFromVault(active.userId);
     await _handleSignOut();
   }
 
@@ -220,6 +237,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
   }
 
   void _handleSignedIn() {
+    unawaited(_appState.syncActiveAuthSession(_auth));
     setState(() {
       _consentChecked = false;
       _consentStatus = null;
@@ -258,7 +276,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    Text('HEALTY', style: AppTypography.titleLarge),
+                    Text('BantuSehat', style: AppTypography.titleLarge),
                     const SizedBox(height: 18),
                     const SizedBox(
                       width: 24,
@@ -303,9 +321,10 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
     }
     return _MainShell(
       appState: _appState,
-      onSignOut: () => unawaited(_handleSignOut()),
+      onSignOut: () => unawaited(_handleSignOutActive()),
       onDeleteAccount: _handleDeleteAccount,
       onWithdrawConsent: _withdrawPrivacyNotice,
+      onSignOutAll: _handleSignOutAll,
     );
   }
 
@@ -512,7 +531,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
 
     return MaterialApp(
       navigatorKey: _navigatorKey,
-      title: 'HEALTY — Asisten kesehatan',
+      title: 'BantuSehat — Asisten kesehatan',
       debugShowCheckedModeBanner: false,
       locale: const Locale('id', 'ID'),
       supportedLocales: const [Locale('id', 'ID'), Locale('en', 'US')],
@@ -628,9 +647,15 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
         ),
       ),
       builder: (context, child) {
-        return ScrollConfiguration(
-          behavior: const _BouncingScrollBehavior(),
-          child: child ?? const SizedBox.shrink(),
+        return AnimatedBuilder(
+          animation: _appState,
+          builder: (context, _) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(highContrast: _appState.highContrastMode || MediaQuery.highContrastOf(context)),
+            child: ScrollConfiguration(
+              behavior: const _BouncingScrollBehavior(),
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
         );
       },
       onGenerateInitialRoutes: (initialRoute) => [_routeFor(initialRoute)],
@@ -654,12 +679,14 @@ class _MainShell extends StatefulWidget {
   final VoidCallback onSignOut;
   final Future<void> Function() onDeleteAccount;
   final Future<void> Function() onWithdrawConsent;
+  final Future<void> Function() onSignOutAll;
 
   const _MainShell({
     required this.appState,
     required this.onSignOut,
     required this.onDeleteAccount,
     required this.onWithdrawConsent,
+    required this.onSignOutAll,
   });
 
   @override
@@ -675,7 +702,7 @@ class _MainShellState extends State<_MainShell> with WidgetsBindingObserver {
   Widget _createScreen(int index) {
     final key = ValueKey('main-tab-$_screenGeneration-$index');
     return switch (index) {
-      0 => HomeScreen(key: key, appState: widget.appState),
+      0 => HomeScreen(key: key, appState: widget.appState, onSignOut: widget.onSignOut, onDeleteAccount: widget.onDeleteAccount, onSignOutAll: widget.onSignOutAll),
       1 => ChatScreen(key: key, appState: widget.appState),
       2 => ScannerHubScreen(key: key, appState: widget.appState),
       3 => RadarScreen(key: key, appState: widget.appState),
@@ -874,26 +901,19 @@ class _MainShellState extends State<_MainShell> with WidgetsBindingObserver {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: 35,
-                        height: 35,
+                        width: 38,
+                        height: 38,
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [AppColors.navy700, AppColors.navy800],
-                          ),
+                          color: AppColors.sky100,
                           borderRadius: BorderRadius.circular(13),
+                          border: Border.all(color: Colors.white),
                         ),
-                        child: const Icon(
-                          Icons.health_and_safety_outlined,
-                          color: Colors.white,
-                          size: 21,
-                        ),
+                        child: const BrandMark(size: 36),
                       ),
                       const SizedBox(width: 10),
                       Flexible(
                         child: Text(
-                          'healty',
+                          'BantuSehat',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.titleMedium.copyWith(

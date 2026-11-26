@@ -1,6 +1,9 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Iterable
+from typing import AsyncIterator, Iterable, Optional
 import io
+import os
+import tempfile
 import warnings
 import zipfile
 
@@ -169,4 +172,60 @@ def validate_image_signature(data: bytes, extension: str) -> None:
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
             detail="Isi berkas gambar rusak atau tidak didukung.",
         ) from exc
+
+
+async def read_validated_image_upload(file: UploadFile) -> bytes:
+    """Validate upload metadata, bounded byte length, and decoded image container."""
+    extension = validate_upload_metadata(
+        file,
+        allowed_extensions={".jpg", ".jpeg", ".png", ".webp"},
+        allowed_content_types={"image/jpeg", "image/png", "image/webp"},
+    )
+    image_bytes = await file.read(MAX_MEDICAL_UPLOAD_BYTES + 1)
+    validate_upload_size(len(image_bytes))
+    validate_image_signature(image_bytes, extension)
+    return image_bytes
+
+
+@asynccontextmanager
+async def validated_medical_document_tempfile(file: UploadFile) -> AsyncIterator[str]:
+    """Stream an uploaded medical document to a validated temporary file and clean up."""
+    suffix = validate_upload_metadata(
+        file,
+        allowed_extensions={".pdf", ".docx", ".xlsx", ".png", ".jpg", ".jpeg"},
+        allowed_content_types={
+            "application/pdf",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "image/png",
+            "image/jpeg",
+        },
+    )
+    tmp_path: Optional[str] = None
+    total_size = 0
+    prefix = bytearray()
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+            tmp_path = tmp.name
+            while True:
+                chunk = await file.read(1024 * 1024)
+                if not chunk:
+                    break
+                total_size += len(chunk)
+                if total_size > MAX_MEDICAL_UPLOAD_BYTES:
+                    raise HTTPException(
+                        status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+                        detail="Ukuran berkas medis maksimal 10 MB.",
+                    )
+                if len(prefix) < 16:
+                    prefix.extend(chunk[: 16 - len(prefix)])
+                tmp.write(chunk)
+        validate_upload_size(total_size)
+        # Lab reports may be image scans; enforce pixel and archive bounds before parsing.
+        validate_medical_document_file(tmp_path, bytes(prefix), suffix)
+        yield tmp_path
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            os.remove(tmp_path)
+
 

@@ -2,27 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/di/service_locator.dart';
 import '../../core/network/phone_uri.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
-import '../../data/datasources/local_emergency_datasource.dart';
-import '../../data/services/android_emergency_service.dart';
 import '../../domain/entities/emergency_ice_profile_entity.dart';
+import '../../domain/repositories/i_emergency_sos_repository.dart';
 import '../state/healty_app_state.dart';
 
 class EmergencySosScreen extends StatefulWidget {
   final HealtyAppState appState;
+  final IEmergencySosRepository? emergencyRepository;
 
-  const EmergencySosScreen({super.key, required this.appState});
+  const EmergencySosScreen({
+    super.key,
+    required this.appState,
+    this.emergencyRepository,
+  });
 
   @override
   State<EmergencySosScreen> createState() => _EmergencySosScreenState();
 }
 
 class _EmergencySosScreenState extends State<EmergencySosScreen> {
-  final _emergencyDataSource = const LocalEmergencyDataSource();
-  final _emergencyService = const AndroidEmergencyService();
+  late final IEmergencySosRepository _emergencyRepo =
+      widget.emergencyRepository ?? ServiceLocator.emergencySosRepository();
 
   EmergencyIceProfile _profile = const EmergencyIceProfile();
   bool _isLoading = true;
@@ -36,7 +41,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
 
   Future<void> _loadIceProfile() async {
     try {
-      final profile = await _emergencyDataSource.getProfile();
+      final profile = await _emergencyRepo.getProfile();
       if (mounted) {
         setState(() {
           _profile = profile;
@@ -57,7 +62,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
   Future<void> _callAmbulance119() async {
     HapticFeedback.selectionClick();
     try {
-      if (await _emergencyService.dialEmergency119()) return;
+      if (await _emergencyRepo.dialEmergency119()) return;
     } catch (_) {
       // Fall back to the platform phone handler below.
     }
@@ -419,7 +424,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                                       notes: notesController.text.trim(),
                                     );
                                     try {
-                                      await _emergencyDataSource.saveProfile(
+                                      await _emergencyRepo.saveProfile(
                                         updated,
                                       );
                                       if (mounted) {

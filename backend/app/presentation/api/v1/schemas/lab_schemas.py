@@ -1,4 +1,4 @@
-from typing import List, Optional, Tuple, Literal
+from typing import Any, List, Literal, Optional, Sequence, Tuple
 from pydantic import BaseModel, Field
 
 class LabScanTextRequest(BaseModel):
@@ -35,6 +35,34 @@ class LabScanResponse(BaseModel):
     record_ids: List[str] = Field(default_factory=list)
     citations: List[CitationSchema] = Field(default_factory=list)
 
+    @classmethod
+    def from_result(cls, res: Any) -> "LabScanResponse":
+        return cls(
+            user_id=res.user_id,
+            consultation_id=res.consultation_id,
+            items=[
+                LabTestItemSchema(
+                    test_name=it.test_name,
+                    loinc_code=it.loinc_code,
+                    extracted_value=it.extracted_value,
+                    unit=it.unit,
+                    ref_min=it.ref_min,
+                    ref_max=it.ref_max,
+                    status=it.status.value,
+                    is_panic=it.is_panic,
+                    original_line=it.original_line,
+                )
+                for it in res.items
+            ],
+            total_tests=res.total_tests,
+            abnormal_count=res.abnormal_count,
+            panic_count=res.panic_count,
+            has_panic_alert=res.has_panic_alert,
+            clinical_summary=res.clinical_summary,
+            record_ids=res.record_ids,
+            citations=CitationSchema.from_domain_list(res.citations),
+        )
+
 
 class LoincDictionaryItemSchema(BaseModel):
     canonical_name: str
@@ -54,3 +82,23 @@ class LoincDictionaryItemSchema(BaseModel):
 class LoincDictionaryResponse(BaseModel):
     total_standard_tests: int
     tests: List[LoincDictionaryItemSchema]
+
+    @classmethod
+    def from_entries(cls, entries: Sequence[dict[str, Any]]) -> "LoincDictionaryResponse":
+        return cls(
+            total_standard_tests=len(entries),
+            tests=[
+                LoincDictionaryItemSchema(
+                    canonical_name=entry["canonical_name"],
+                    loinc_code=entry["loinc_code"],
+                    aliases=entry["aliases"],
+                    unit=entry["unit"],
+                    male_range=entry["male_range"],
+                    female_range=entry["female_range"],
+                    panic_min=entry["panic_min"],
+                    panic_max=entry["panic_max"],
+                    description=entry["description"],
+                )
+                for entry in entries
+            ],
+        )

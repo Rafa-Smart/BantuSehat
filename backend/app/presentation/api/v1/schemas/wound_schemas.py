@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Any, List, Optional
 from pydantic import BaseModel, Field
 from app.presentation.api.v1.schemas.chat_schemas import CitationSchema
 
@@ -24,3 +24,22 @@ class WoundScanResponse(BaseModel):
     anti_myth_warnings: List[str]
     medical_disclaimer: str
     citations: List[CitationSchema] = Field(default_factory=list)
+
+    @classmethod
+    def from_result(cls, res: Any) -> "WoundScanResponse":
+        return cls(
+            record_id=res.record_id,
+            user_id=res.user_id,
+            wound_type=res.wound_type,
+            healing_phase=res.healing_phase.value if res.healing_phase else None,
+            estimated_healing_min_days=res.estimated_healing_min_days,
+            estimated_healing_max_days=res.estimated_healing_max_days,
+            infection_signs=res.infection_signs,
+            tetanus_risk=res.tetanus_risk,
+            emergency_level=res.emergency_level,
+            clinical_summary=res.clinical_summary,
+            first_aid_steps=[FirstAidStepSchema(**s.__dict__) for s in res.first_aid_steps],
+            anti_myth_warnings=res.anti_myth_warnings,
+            medical_disclaimer=res.medical_disclaimer,
+            citations=CitationSchema.from_domain_list(res.citations),
+        )

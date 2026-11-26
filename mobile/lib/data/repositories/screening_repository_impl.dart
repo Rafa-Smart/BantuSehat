@@ -52,4 +52,64 @@ class ScreeningRepositoryImpl implements IScreeningRepository {
     }
     throw const FormatException('Respons evaluasi skrining tidak valid.');
   }
+
+  @override
+  Future<List<ScreeningRecordEntity>> getScreeningHistory({
+    String? moduleId,
+    String? category,
+  }) async {
+    final Map<String, String> queryParams = {};
+    if (moduleId != null && moduleId.isNotEmpty && moduleId != 'all') {
+      queryParams['module_id'] = moduleId;
+    }
+    if (category != null && category.isNotEmpty && category != 'all') {
+      queryParams['category'] = category;
+    }
+
+    final response = await apiClient.get(
+      ApiEndpoints.screeningHistory,
+      queryParams: queryParams.isNotEmpty ? queryParams : null,
+      authenticated: true,
+    );
+
+    if (response is Map<String, dynamic>) {
+      final records = response['records'];
+      if (records is List) {
+        return records
+            .whereType<Map<String, dynamic>>()
+            .map((item) => ScreeningRecordEntity.fromJson(item))
+            .toList();
+      }
+    } else if (response is List) {
+      return response
+          .whereType<Map<String, dynamic>>()
+          .map((item) => ScreeningRecordEntity.fromJson(item))
+          .toList();
+    }
+    return const [];
+  }
+
+  @override
+  Future<ScreeningRecordEntity?> getScreeningRecordDetail(String recordId) async {
+    final response = await apiClient.get(
+      ApiEndpoints.screeningHistoryDetail(recordId),
+      authenticated: true,
+    );
+    if (response is Map<String, dynamic>) {
+      return ScreeningRecordEntity.fromJson(response);
+    }
+    return null;
+  }
+
+  @override
+  Future<bool> deleteScreeningRecord(String recordId) async {
+    final response = await apiClient.delete(
+      ApiEndpoints.screeningHistoryDetail(recordId),
+      authenticated: true,
+    );
+    if (response is Map<String, dynamic>) {
+      return response['deleted'] == true;
+    }
+    return true;
+  }
 }

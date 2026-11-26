@@ -6,8 +6,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
+import '../../core/widgets/bino_mascot.dart';
 import '../widgets/server_config_modal.dart';
-
 
 class LoginScreen extends StatefulWidget {
   final IAuthRepository auth;
@@ -96,7 +96,12 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } catch (e) {
       if (mounted) {
-        final message = e is StateError ? e.message : e.toString().replaceFirst(RegExp(r'^(Exception|StateError):\s*'), '');
+        final message = e is StateError
+            ? e.message
+            : e.toString().replaceFirst(
+                RegExp(r'^(Exception|StateError):\s*'),
+                '',
+              );
         setState(
           () => _error = message.isNotEmpty && !message.contains('Instance of')
               ? message
@@ -172,210 +177,393 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: Colors.transparent,
       body: GlassBackdrop(
         child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
               padding: EdgeInsets.symmetric(
                 horizontal: compactWidth ? 16 : 24,
                 vertical: 24,
               ),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: FrostedGlassCard(
-                  enableDoubleBezel: !highContrast,
-                  padding: EdgeInsets.all(compactWidth ? 20 : 24),
-                  child: AutofillGroup(
-                    child: Form(
-                      key: _form,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Align(
-                            alignment: Alignment.topRight,
-                            child: IconButton(
-                              icon: const Icon(Icons.dns_outlined, size: 20, color: AppColors.navy700),
-                              tooltip: 'Pengaturan Server',
-                              onPressed: () => showServerConfigModal(context),
-                            ),
-                          ),
-                          Center(
-                            child: Container(
-                              width: 58,
-                              height: 58,
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    AppColors.navy700,
-                                    AppColors.navy800,
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(19),
-                                boxShadow: highContrast
-                                    ? const []
-                                    : const [
-                                        BoxShadow(
-                                          color: Color(0x24155365),
-                                          blurRadius: 18,
-                                          offset: Offset(0, 8),
-                                        ),
-                                      ],
-                              ),
-                              child: const Icon(
-                                Icons.health_and_safety_rounded,
-                                color: Colors.white,
-                                size: 31,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          Text(
-                            'HEALTY',
-                            textAlign: TextAlign.center,
-                            style: AppTypography.eyebrow.copyWith(
-                              color: AppColors.navy700,
-                              letterSpacing: 1.6,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              _creatingAccount
-                                  ? 'Buat akun Anda'
-                                  : 'Selamat datang kembali',
-                              textAlign: TextAlign.center,
-                              style: AppTypography.displayMedium.copyWith(
-                                height: 1.15,
-                                letterSpacing: -0.65,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            _creatingAccount
-                                ? 'Simpan riwayat kesehatan Anda dalam satu tempat.'
-                                : 'Masuk untuk melanjutkan ke ruang kesehatan Anda.',
-                            textAlign: TextAlign.center,
-                            style: AppTypography.bodyMedium.copyWith(
-                              color: highContrast
-                                  ? AppColors.textMain
-                                  : AppColors.textMuted,
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          OutlinedButton.icon(
-                            onPressed: widget.onEmergency,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: highContrast
-                                  ? AppColors.textMain
-                                  : AppColors.rose500,
-                              minimumSize: const Size.fromHeight(52),
-                              side: BorderSide(
-                                color: highContrast
-                                    ? AppColors.textMain
-                                    : AppColors.rose500.withValues(alpha: 0.65),
-                                width: highContrast ? 1.5 : 1,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                            ),
-                            icon: const Icon(Icons.emergency_rounded),
-                            label: const Text('Buka bantuan darurat'),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Akses panggilan 119 dan kartu medis ICE tanpa masuk.',
-                            textAlign: TextAlign.center,
-                            style: AppTypography.caption.copyWith(
-                              color: highContrast
-                                  ? AppColors.textMain
-                                  : AppColors.textMuted,
-                            ),
-                          ),
-                          const SizedBox(height: 22),
-                          TextFormField(
-                            controller: _email,
-                            enabled: !_loading,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.next,
-                            autocorrect: false,
-                            enableSuggestions: false,
-                            autofillHints: const [
-                              AutofillHints.email,
-                              AutofillHints.username,
-                            ],
-                            onChanged: _onCredentialChanged,
-                            onFieldSubmitted: (_) =>
-                                FocusScope.of(context).nextFocus(),
-                            decoration: const InputDecoration(
-                              labelText: 'Alamat email',
-                              prefixIcon: Icon(Icons.mail_outline_rounded),
-                            ),
-                            validator: (value) =>
-                                value == null || !_isValidEmail(value)
-                                ? 'Masukkan email yang valid.'
-                                : null,
-                          ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _password,
-                            enabled: !_loading,
-                            obscureText: _obscurePassword,
-                            textInputAction: TextInputAction.done,
-                            autocorrect: false,
-                            enableSuggestions: false,
-                            autofillHints: _creatingAccount
-                                ? const [AutofillHints.newPassword]
-                                : const [AutofillHints.password],
-                            onChanged: _onCredentialChanged,
-                            decoration: InputDecoration(
-                              labelText: 'Kata sandi',
-                              prefixIcon: const Icon(
-                                Icons.lock_outline_rounded,
-                              ),
-                              suffixIcon: IconButton(
-                                tooltip: _obscurePassword
-                                    ? 'Tampilkan kata sandi'
-                                    : 'Sembunyikan kata sandi',
-                                onPressed: _loading
-                                    ? null
-                                    : () => setState(
-                                        () => _obscurePassword =
-                                            !_obscurePassword,
-                                      ),
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight - 48,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: FrostedGlassCard(
+                      enableDoubleBezel: !highContrast,
+                      padding: EdgeInsets.all(compactWidth ? 20 : 24),
+                      child: AutofillGroup(
+                        child: Form(
+                          key: _form,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Align(
+                                alignment: Alignment.topRight,
+                                child: IconButton(
+                                  icon: const Icon(
+                                    Icons.dns_outlined,
+                                    size: 20,
+                                    color: AppColors.navy700,
+                                  ),
+                                  tooltip: 'Pengaturan Server',
+                                  onPressed: () =>
+                                      showServerConfigModal(context),
                                 ),
                               ),
-                            ),
-                            onFieldSubmitted: (_) => _submit(),
-                            validator: (value) => value == null || value.isEmpty
-                                ? 'Masukkan kata sandi.'
-                                : _creatingAccount && value.length < 8
-                                ? 'Kata sandi harus terdiri dari minimal 8 karakter.'
-                                : null,
-                          ),
-                          if (_creatingAccount)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 12, top: 6),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Icon(
-                                    Icons.info_outline_rounded,
-                                    size: 16,
+                              Center(
+                                child: Container(
+                                  width: compactWidth ? 112 : 128,
+                                  height: compactWidth ? 112 : 128,
+                                  decoration: BoxDecoration(
+                                    color: highContrast
+                                        ? Colors.white
+                                        : AppColors.sky100.withValues(
+                                            alpha: 0.74,
+                                          ),
+                                    borderRadius: BorderRadius.circular(32),
+                                    border: Border.all(
+                                      color: highContrast
+                                          ? AppColors.textMain
+                                          : Colors.white,
+                                    ),
+                                  ),
+                                  child: BinoMascot(
+                                    pose: BinoPose.happy,
+                                    width: compactWidth ? 100 : 116,
+                                    height: compactWidth ? 100 : 116,
+                                    semanticLabel: 'Bino menyambut Anda',
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              Text(
+                                'BantuSehat',
+                                textAlign: TextAlign.center,
+                                style: AppTypography.eyebrow.copyWith(
+                                  color: AppColors.navy700,
+                                  letterSpacing: 1.6,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  _creatingAccount
+                                      ? 'Buat akun Anda'
+                                      : 'Selamat datang kembali',
+                                  textAlign: TextAlign.center,
+                                  style: AppTypography.displayMedium.copyWith(
+                                    height: 1.15,
+                                    letterSpacing: -0.65,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                _creatingAccount
+                                    ? 'Simpan riwayat kesehatan Anda dalam satu tempat.'
+                                    : 'Masuk untuk melanjutkan ke ruang kesehatan Anda.',
+                                textAlign: TextAlign.center,
+                                style: AppTypography.bodyMedium.copyWith(
+                                  color: highContrast
+                                      ? AppColors.textMain
+                                      : AppColors.textMuted,
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              OutlinedButton.icon(
+                                onPressed: widget.onEmergency,
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: highContrast
+                                      ? AppColors.textMain
+                                      : AppColors.rose500,
+                                  minimumSize: const Size.fromHeight(52),
+                                  side: BorderSide(
                                     color: highContrast
                                         ? AppColors.textMain
-                                        : AppColors.textMuted,
+                                        : AppColors.rose500.withValues(
+                                            alpha: 0.65,
+                                          ),
+                                    width: highContrast ? 1.5 : 1,
                                   ),
-                                  const SizedBox(width: 6),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.emergency_rounded),
+                                label: const Text('Buka bantuan darurat'),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Akses panggilan 119 dan kartu medis ICE tanpa masuk.',
+                                textAlign: TextAlign.center,
+                                style: AppTypography.caption.copyWith(
+                                  color: highContrast
+                                      ? AppColors.textMain
+                                      : AppColors.textMuted,
+                                ),
+                              ),
+                              const SizedBox(height: 22),
+                              TextFormField(
+                                controller: _email,
+                                enabled: !_loading,
+                                keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.next,
+                                autocorrect: false,
+                                enableSuggestions: false,
+                                autofillHints: const [
+                                  AutofillHints.email,
+                                  AutofillHints.username,
+                                ],
+                                onChanged: _onCredentialChanged,
+                                onFieldSubmitted: (_) =>
+                                    FocusScope.of(context).nextFocus(),
+                                decoration: const InputDecoration(
+                                  labelText: 'Alamat email',
+                                  prefixIcon: Icon(Icons.mail_outline_rounded),
+                                ),
+                                validator: (value) =>
+                                    value == null || !_isValidEmail(value)
+                                    ? 'Masukkan email yang valid.'
+                                    : null,
+                              ),
+                              const SizedBox(height: 16),
+                              TextFormField(
+                                controller: _password,
+                                enabled: !_loading,
+                                obscureText: _obscurePassword,
+                                textInputAction: TextInputAction.done,
+                                autocorrect: false,
+                                enableSuggestions: false,
+                                autofillHints: _creatingAccount
+                                    ? const [AutofillHints.newPassword]
+                                    : const [AutofillHints.password],
+                                onChanged: _onCredentialChanged,
+                                decoration: InputDecoration(
+                                  labelText: 'Kata sandi',
+                                  prefixIcon: const Icon(
+                                    Icons.lock_outline_rounded,
+                                  ),
+                                  suffixIcon: IconButton(
+                                    tooltip: _obscurePassword
+                                        ? 'Tampilkan kata sandi'
+                                        : 'Sembunyikan kata sandi',
+                                    onPressed: _loading
+                                        ? null
+                                        : () => setState(
+                                            () => _obscurePassword =
+                                                !_obscurePassword,
+                                          ),
+                                    icon: Icon(
+                                      _obscurePassword
+                                          ? Icons.visibility_outlined
+                                          : Icons.visibility_off_outlined,
+                                    ),
+                                  ),
+                                ),
+                                onFieldSubmitted: (_) => _submit(),
+                                validator: (value) =>
+                                    value == null || value.isEmpty
+                                    ? 'Masukkan kata sandi.'
+                                    : _creatingAccount && value.length < 8
+                                    ? 'Kata sandi harus terdiri dari minimal 8 karakter.'
+                                    : null,
+                              ),
+                              if (_creatingAccount)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    left: 12,
+                                    top: 6,
+                                  ),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Icon(
+                                        Icons.info_outline_rounded,
+                                        size: 16,
+                                        color: highContrast
+                                            ? AppColors.textMain
+                                            : AppColors.textMuted,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          'Gunakan minimal 8 karakter untuk kata sandi.',
+                                          style: AppTypography.caption.copyWith(
+                                            color: highContrast
+                                                ? AppColors.textMain
+                                                : AppColors.textMuted,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              if (!_creatingAccount)
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: TextButton(
+                                    onPressed: _loading
+                                        ? null
+                                        : _recoverPassword,
+                                    child: const Text('Lupa kata sandi?'),
+                                  ),
+                                ),
+                              if (_error != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 16),
+                                  child: Semantics(
+                                    liveRegion: true,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: highContrast
+                                            ? Colors.white
+                                            : const Color(0xFFFFEEEE),
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: highContrast
+                                              ? AppColors.textMain
+                                              : const Color(0xFFF3CACA),
+                                          width: highContrast ? 1.5 : 1,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Icon(
+                                            Icons.error_outline_rounded,
+                                            size: 19,
+                                            color: highContrast
+                                                ? AppColors.textMain
+                                                : Theme.of(context)
+                                                      .colorScheme
+                                                      .error,
+                                          ),
+                                          const SizedBox(width: 9),
+                                          Expanded(
+                                            child: Text(
+                                              _error!,
+                                              style: AppTypography.bodySmall
+                                                  .copyWith(
+                                                    color: highContrast
+                                                        ? AppColors.textMain
+                                                        : const Color(
+                                                            0xFF9B3333,
+                                                          ),
+                                                  ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              if (_notice != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 16),
+                                  child: Semantics(
+                                    liveRegion: true,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: highContrast
+                                            ? Colors.white
+                                            : AppColors.sky100,
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: highContrast
+                                              ? AppColors.navy800
+                                              : AppColors.sky200,
+                                          width: highContrast ? 1.5 : 1,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Icon(
+                                            Icons.mark_email_read_outlined,
+                                            size: 19,
+                                            color: highContrast
+                                                ? AppColors.textMain
+                                                : AppColors.navy800,
+                                          ),
+                                          const SizedBox(width: 9),
+                                          Expanded(
+                                            child: Text(
+                                              _notice!,
+                                              style: AppTypography.bodySmall
+                                                  .copyWith(
+                                                    color: AppColors.textMain,
+                                                  ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              const SizedBox(height: 24),
+                              FilledButton(
+                                onPressed: _loading ? null : _submit,
+                                style: FilledButton.styleFrom(
+                                  disabledBackgroundColor: AppColors.navy800,
+                                  disabledForegroundColor: Colors.white,
+                                  minimumSize: const Size.fromHeight(52),
+                                ),
+                                child: _loading
+                                    ? Semantics(
+                                        liveRegion: true,
+                                        label: 'Memproses permintaan akun.',
+                                        child: ExcludeSemantics(
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const SizedBox(
+                                                height: 18,
+                                                width: 18,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color: Colors.white,
+                                                    ),
+                                              ),
+                                              const SizedBox(width: 10),
+                                              Text(
+                                                'Memproses…',
+                                                style: AppTypography.button,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      )
+                                    : Text(
+                                        _creatingAccount
+                                            ? 'Buat akun'
+                                            : 'Masuk',
+                                      ),
+                              ),
+                              const SizedBox(height: 18),
+                              Row(
+                                children: [
                                   Expanded(
+                                    child: Divider(
+                                      color: highContrast
+                                          ? AppColors.textMain
+                                          : AppColors.sky200,
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
                                     child: Text(
-                                      'Gunakan minimal 8 karakter untuk kata sandi.',
+                                      'atau',
                                       style: AppTypography.caption.copyWith(
                                         color: highContrast
                                             ? AppColors.textMain
@@ -383,213 +571,50 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-                          if (!_creatingAccount)
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: TextButton(
-                                onPressed: _loading ? null : _recoverPassword,
-                                child: const Text('Lupa kata sandi?'),
-                              ),
-                            ),
-                          if (_error != null)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 16),
-                              child: Semantics(
-                                liveRegion: true,
-                                child: Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: highContrast
-                                        ? Colors.white
-                                        : const Color(0xFFFFEEEE),
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
+                                  Expanded(
+                                    child: Divider(
                                       color: highContrast
                                           ? AppColors.textMain
-                                          : const Color(0xFFF3CACA),
-                                      width: highContrast ? 1.5 : 1,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Icon(
-                                        Icons.error_outline_rounded,
-                                        size: 19,
-                                        color: highContrast
-                                            ? AppColors.textMain
-                                            : Theme.of(context)
-                                                  .colorScheme
-                                                  .error,
-                                      ),
-                                      const SizedBox(width: 9),
-                                      Expanded(
-                                        child: Text(
-                                          _error!,
-                                          style: AppTypography.bodySmall
-                                              .copyWith(
-                                                color: highContrast
-                                                    ? AppColors.textMain
-                                                    : const Color(0xFF9B3333),
-                                              ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          if (_notice != null)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 16),
-                              child: Semantics(
-                                liveRegion: true,
-                                child: Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: highContrast
-                                        ? Colors.white
-                                        : AppColors.sky100,
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
-                                      color: highContrast
-                                          ? AppColors.navy800
                                           : AppColors.sky200,
-                                      width: highContrast ? 1.5 : 1,
                                     ),
                                   ),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Icon(
-                                        Icons.mark_email_read_outlined,
-                                        size: 19,
-                                        color: highContrast
-                                            ? AppColors.textMain
-                                            : AppColors.navy800,
-                                      ),
-                                      const SizedBox(width: 9),
-                                      Expanded(
-                                        child: Text(
-                                          _notice!,
-                                          style: AppTypography.bodySmall
-                                              .copyWith(
-                                                color: AppColors.textMain,
-                                              ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                                ],
                               ),
-                            ),
-                          const SizedBox(height: 24),
-                          FilledButton(
-                            onPressed: _loading ? null : _submit,
-                            style: FilledButton.styleFrom(
-                              disabledBackgroundColor: AppColors.navy800,
-                              disabledForegroundColor: Colors.white,
-                              minimumSize: const Size.fromHeight(52),
-                            ),
-                            child: _loading
-                                ? Semantics(
-                                    liveRegion: true,
-                                    label: 'Memproses permintaan akun.',
-                                    child: ExcludeSemantics(
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const SizedBox(
-                                            height: 18,
-                                            width: 18,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          Text(
-                                            'Memproses…',
-                                            style: AppTypography.button,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  )
-                                : Text(
-                                    _creatingAccount ? 'Buat akun' : 'Masuk',
-                                  ),
-                          ),
-                          const SizedBox(height: 18),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Divider(
-                                  color: highContrast
-                                      ? AppColors.textMain
-                                      : AppColors.sky200,
-                                ),
+                              const SizedBox(height: 14),
+                              OutlinedButton.icon(
+                                onPressed: _loading ? null : _signInWithGoogle,
+                                icon: const Icon(Icons.g_mobiledata, size: 28),
+                                label: const Text('Lanjutkan dengan Google'),
                               ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ),
+                              const SizedBox(height: 4),
+                              TextButton(
+                                onPressed: _loading
+                                    ? null
+                                    : () => setState(() {
+                                        _creatingAccount = !_creatingAccount;
+                                        _error = null;
+                                        _notice = null;
+                                      }),
                                 child: Text(
-                                  'atau',
-                                  style: AppTypography.caption.copyWith(
-                                    color: highContrast
-                                        ? AppColors.textMain
-                                        : AppColors.textMuted,
-                                  ),
+                                  _creatingAccount
+                                      ? 'Sudah punya akun? Masuk'
+                                      : 'Belum punya akun? Daftar',
                                 ),
                               ),
-                              Expanded(
-                                child: Divider(
+                              const SizedBox(height: 12),
+                              Text(
+                                'Gunakan email yang dapat Anda akses. Jika diminta, konfirmasi email sebelum masuk. Sesi disimpan di perangkat dan mungkin perlu diperbarui setelah berakhir.',
+                                textAlign: TextAlign.center,
+                                style: AppTypography.caption.copyWith(
                                   color: highContrast
                                       ? AppColors.textMain
-                                      : AppColors.sky200,
+                                      : AppColors.textMuted,
+                                  height: 1.45,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 14),
-                          OutlinedButton.icon(
-                            onPressed: _loading ? null : _signInWithGoogle,
-                            icon: const Icon(Icons.g_mobiledata, size: 28),
-                            label: const Text('Lanjutkan dengan Google'),
-                          ),
-                          const SizedBox(height: 4),
-                          TextButton(
-                            onPressed: _loading
-                                ? null
-                                : () => setState(() {
-                                    _creatingAccount = !_creatingAccount;
-                                    _error = null;
-                                    _notice = null;
-                                  }),
-                            child: Text(
-                              _creatingAccount
-                                  ? 'Sudah punya akun? Masuk'
-                                  : 'Belum punya akun? Daftar',
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Gunakan email yang dapat Anda akses. Jika diminta, konfirmasi email sebelum masuk. Sesi disimpan di perangkat dan mungkin perlu diperbarui setelah berakhir.',
-                            textAlign: TextAlign.center,
-                            style: AppTypography.caption.copyWith(
-                              color: highContrast
-                                  ? AppColors.textMain
-                                  : AppColors.textMuted,
-                              height: 1.45,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),

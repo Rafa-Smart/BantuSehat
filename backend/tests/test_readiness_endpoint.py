@@ -43,13 +43,13 @@ def settings(*, url="https://project.supabase.co", key="sb_secret_test-secret", 
 class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         checker = patch(
-            "app.presentation.api.v1.routers.health_router._is_ocr_runtime_ready",
+            "app.application.use_cases.check_system_readiness._is_ocr_runtime_ready",
             return_value=True,
         )
         checker.start()
         self.addCleanup(checker.stop)
         gemini = patch(
-            "app.presentation.api.v1.routers.health_router._is_gemini_runtime_ready",
+            "app.application.use_cases.check_system_readiness._is_gemini_runtime_ready",
             return_value=True,
         )
         gemini.start()
@@ -237,7 +237,7 @@ class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
     async def test_missing_ocr_runtime_prevents_readiness(self):
         supabase = FakeSupabase(result=COMPLETE_SCHEMA)
         with patch(
-            "app.presentation.api.v1.routers.health_router._is_ocr_runtime_ready",
+            "app.application.use_cases.check_system_readiness._is_ocr_runtime_ready",
             return_value=False,
         ):
             response = await check_readiness(settings(), supabase=supabase)
@@ -258,6 +258,23 @@ class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
             (await check_readiness(production, supabase=supabase)).status_code, 503
         )
         self.assertFalse(supabase.called)
+
+    async def test_use_case_injects_custom_probes_cleanly(self):
+        from app.application.use_cases.check_system_readiness import CheckSystemReadinessUseCase
+
+        async def ok_gemini(_key: str, _model: str) -> bool:
+            return True
+
+        use_case = CheckSystemReadinessUseCase(
+            ocr_probe=lambda: True,
+            gemini_probe=ok_gemini,
+        )
+        evaluation = await use_case.execute(
+            settings=settings(),
+            supabase=FakeSupabase(result={**COMPLETE_SCHEMA, "approved_rag_chunks": 3, "verified_medicine_count": 2, "verified_facility_count": 4}),
+        )
+        self.assertTrue(evaluation.is_ready)
+        self.assertEqual(evaluation.payload["data_readiness"]["status"], "records_present")
 
 
 if __name__ == "__main__":

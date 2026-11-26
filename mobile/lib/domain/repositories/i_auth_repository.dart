@@ -1,3 +1,5 @@
+import '../entities/multi_account_session.dart';
+
 abstract class IAuthRepository {
   bool get isSignedIn;
   Future<void> signIn(String email, String password);
@@ -12,3 +14,9 @@ abstract class IAuthRepository {
   Future<bool> restoreSession();
   Future<void> signOut();
 }
+
+abstract interface class ISessionVaultAuth {
+  StoredAccountSession? get currentAccountSession;
+  Future<void> activateStoredSession({required String refreshToken});
+}
+

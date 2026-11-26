@@ -14,6 +14,7 @@ class ConductClinicalChatUseCase {
     String? consultationId,
     int? durationDays,
     int? painScale,
+    Map<String, dynamic>? screeningContext,
   }) async {
     final trimmed = message.trim();
     if (trimmed.isEmpty) {
@@ -29,6 +30,7 @@ class ConductClinicalChatUseCase {
       consultationId: consultationId,
       durationDays: sanitizedDuration,
       painScale: sanitizedPain,
+      screeningContext: screeningContext,
     );
   }
 }

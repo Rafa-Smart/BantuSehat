@@ -15,7 +15,15 @@ from app.core.config import get_settings
 from app.core.errors import ThirdPartyServiceError
 from app.domain.entities.medical_knowledge import MedicalKnowledgeChunk
 from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
-from app.infrastructure.ai.gemini_clinical_service import GeminiClinicalService, CLINICAL_SYSTEM_PROMPT
+from app.infrastructure.ai.gemini_clinical_service import (
+    CLINICAL_SYSTEM_PROMPT,
+    GeminiClinicalService,
+    format_screening_context_block,
+)
+from app.infrastructure.ai.groq_key_pool import (
+    parse_groq_api_keys,
+    post_groq_sync_with_round_robin,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +36,9 @@ class GroqClinicalService(BaseClinicalAIService):
 
     def __init__(self, api_key: Optional[str] = None):
         settings = get_settings()
-        self.api_key = api_key or getattr(settings, "GROQ_API_KEY", "")
+        raw_keys = api_key if api_key is not None else getattr(settings, "GROQ_API_KEY", "")
+        self.api_keys = parse_groq_api_keys(raw_keys)
+        self.api_key = self.api_keys[0] if self.api_keys else ""
         self.model = getattr(settings, "GROQ_CHAT_MODEL", "qwen/qwen3.8-27b")
         self.gemini_fallback = GeminiClinicalService()
 
@@ -43,23 +53,31 @@ class GroqClinicalService(BaseClinicalAIService):
         self,
         user_message: str,
         context_chunks: List[MedicalKnowledgeChunk],
-        history: Optional[List[dict]] = None
+        history: Optional[List[dict]] = None,
+        screening_context: Optional[dict] = None,
     ) -> str:
         """Menghasilkan respon anamnesis terstruktur dengan rujukan KMK 1186 via Groq LPU."""
         if not self.api_key:
-            return self.gemini_fallback.generate_clinical_response(user_message, context_chunks, history)
+            return self.gemini_fallback.generate_clinical_response(
+                user_message, context_chunks, history, screening_context=screening_context
+            )
 
         try:
-            return self._call_groq_chat(user_message, context_chunks, history)
+            return self._call_groq_chat(
+                user_message, context_chunks, history, screening_context=screening_context
+            )
         except Exception as exc:
             logger.warning("Inferensi Groq gagal (%s); beralih ke Gemini fallback.", type(exc).__name__)
-            return self.gemini_fallback.generate_clinical_response(user_message, context_chunks, history)
+            return self.gemini_fallback.generate_clinical_response(
+                user_message, context_chunks, history, screening_context=screening_context
+            )
 
     def _call_groq_chat(
         self,
         user_message: str,
         context_chunks: List[MedicalKnowledgeChunk],
-        history: Optional[List[dict]] = None
+        history: Optional[List[dict]] = None,
+        screening_context: Optional[dict] = None,
     ) -> str:
         context_items = []
         if context_chunks:
@@ -94,8 +112,10 @@ class GroqClinicalService(BaseClinicalAIService):
             "- Jika REFERENSI resmi di atas kosong atau tidak cukup mendukung klaim, katakan secara eksplisit bahwa bukti rujukan belum memadai dan arahkan pasien untuk konsultasi langsung."
         )
 
+        screening_block = format_screening_context_block(screening_context)
         user_content = (
             f"{context_text}\n\n{citation_rule}\n\n"
+            f"{screening_block}"
             f"{history_text}KELUHAN PASIEN SAAT INI:\n{user_message}"
         )
 
@@ -110,23 +130,14 @@ class GroqClinicalService(BaseClinicalAIService):
         }
 
         endpoint = "https://api.groq.com/openai/v1/chat/completions"
-        req = urllib.request.Request(
-            endpoint,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {self.api_key}",
-                "User-Agent": "HEALTY-Clinical/1.0",
-            },
-            method="POST"
-        )
         try:
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                reply = data["choices"][0]["message"]["content"]
-                if reply and reply.strip():
-                    return reply.strip()
-                raise ValueError("Groq mengembalikan respons kosong.")
+            data = post_groq_sync_with_round_robin(
+                endpoint, payload=payload, api_keys=self.api_keys, timeout=15.0
+            )
+            reply = data["choices"][0]["message"]["content"]
+            if reply and reply.strip():
+                return reply.strip()
+            raise ValueError("Groq mengembalikan respons kosong.")
         except urllib.error.HTTPError as e:
             raise ThirdPartyServiceError(f"Groq API error (HTTP {e.code})") from e
 
@@ -138,7 +149,7 @@ class GroqClinicalService(BaseClinicalAIService):
         """Interpretasi lab abnormal via Groq dengan fallback ke Gemini."""
         if not abnormal_items:
             return "Semua parameter laboratorium darah berada dalam rentang rujukan normal."
-        if not self.api_key:
+        if not self.api_keys:
             return self.gemini_fallback.generate_lab_interpretation(abnormal_items, context_chunks)
 
         try:
@@ -156,19 +167,13 @@ class GroqClinicalService(BaseClinicalAIService):
                 "temperature": 0.2,
                 "max_tokens": 300
             }
-            req = urllib.request.Request(
+            data = post_groq_sync_with_round_robin(
                 "https://api.groq.com/openai/v1/chat/completions",
-                data=json.dumps(payload).encode("utf-8"),
-                headers={
-                    "Content-Type": "application/json",
-                    "Authorization": f"Bearer {self.api_key}",
-                    "User-Agent": "HEALTY-Clinical/1.0",
-                },
-                method="POST"
+                payload=payload,
+                api_keys=self.api_keys,
+                timeout=12.0,
             )
-            with urllib.request.urlopen(req, timeout=12) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                return data["choices"][0]["message"]["content"].strip()
+            return data["choices"][0]["message"]["content"].strip()
         except Exception as e:
             logger.info("Groq lab interpretation gagal (%s); fallback ke Gemini.", type(e).__name__)
             return self.gemini_fallback.generate_lab_interpretation(abnormal_items, context_chunks)

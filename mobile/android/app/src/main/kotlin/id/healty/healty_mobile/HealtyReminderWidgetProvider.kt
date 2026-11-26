@@ -39,7 +39,7 @@ class HealtyReminderWidgetProvider : AppWidgetProvider() {
             prefs.edit()
                 .putString(KEY_TITLE, title)
                 .putString(KEY_TIME, time)
-                .putString(KEY_DOSAGE, dosage ?: "Buka HEALTY untuk instruksi lengkap")
+                .putString(KEY_DOSAGE, dosage ?: "Buka BantuSehat untuk instruksi lengkap")
                 .putString(KEY_TYPE, type ?: "medication")
                 .apply()
 
@@ -59,7 +59,7 @@ class HealtyReminderWidgetProvider : AppWidgetProvider() {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val title = prefs.getString(KEY_TITLE, "Belum ada jadwal aktif") ?: "Belum ada jadwal aktif"
             val time = prefs.getString(KEY_TIME, "--:--") ?: "--:--"
-            val dosage = prefs.getString(KEY_DOSAGE, "Buka HEALTY untuk atur jadwal") ?: "Buka HEALTY untuk atur jadwal"
+            val dosage = prefs.getString(KEY_DOSAGE, "Buka BantuSehat untuk atur jadwal") ?: "Buka BantuSehat untuk atur jadwal"
             val type = prefs.getString(KEY_TYPE, "medication")
 
             val views = RemoteViews(context.packageName, R.layout.healty_reminder_widget)
