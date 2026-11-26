@@ -23,4 +23,5 @@ export const ApiEndpoints = {
   handshakeComplete: '/handshake/complete',
   handshakeStatus: '/handshake/status',
   screeningModules: '/screening/modules',
+  screeningHistory: '/screening/history',
 } as const;

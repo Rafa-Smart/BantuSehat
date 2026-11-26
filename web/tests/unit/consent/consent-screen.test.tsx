@@ -33,7 +33,7 @@ describe('ConsentScreen Component & /consent Page', () => {
     ).toBe(true);
     expect(
       res.hasText(
-        'Saya menyetujui pemrosesan data kesehatan (keluhan, hasil lab, foto medis) semata-mata untuk layanan klinis HEALTY.',
+        'Saya menyetujui pemrosesan data kesehatan (keluhan, hasil lab, foto medis) semata-mata untuk layanan klinis BantuSehat.',
       ),
     ).toBe(true);
     expect(
@@ -56,4 +56,39 @@ describe('ConsentScreen Component & /consent Page', () => {
     expect(res.hasText('Pemberitahuan & Persetujuan Privasi')).toBe(true);
     expect(res.hasText('Setujui & Lanjutkan')).toBe(true);
   });
+
+  it('renders active consent badge and continue button when already consented', () => {
+    const consentedState = {
+      ...FALLBACK_PATIENT_CONSENT,
+      accepted: true,
+      acceptedAt: '2026-11-23T10:00:00Z',
+    };
+
+    const res = render(
+      <ConsentScreen
+        initialConsent={consentedState}
+        onAccept={async () => {}}
+        onSignOut={async () => {}}
+        onDeleteAccount={async () => {}}
+      />,
+    );
+
+    expect(res.hasText('Persetujuan Aktif')).toBe(true);
+    expect(res.hasText('Lanjutkan ke Aplikasi')).toBe(true);
+  });
+
+  it('renders submit button and actions correctly with onAccept handler', () => {
+    const res = render(
+      <ConsentScreen
+        initialConsent={FALLBACK_PATIENT_CONSENT}
+        onAccept={async () => {}}
+      />,
+    );
+
+    expect(res.hasText('Setujui & Lanjutkan')).toBe(true);
+    expect(res.hasText('Keluar Akun')).toBe(true);
+  });
 });
+
+
+

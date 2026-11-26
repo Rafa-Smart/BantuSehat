@@ -6,4 +6,5 @@ export interface IAuthRepository {
   signUp(email: string, password: string): Promise<AuthSession | null>;
   recoverPassword(email: string): Promise<void>;
   refresh(refreshToken: string): Promise<AuthSession>;
+  exchangeCode?(code: string, verifier?: string): Promise<AuthSession>;
 }

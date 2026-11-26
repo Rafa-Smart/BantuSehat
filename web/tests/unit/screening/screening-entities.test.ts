@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   mapScreeningEvaluation,
+  mapScreeningHistoryResult,
   mapScreeningModule,
   mapScreeningOption,
   mapScreeningQuestion,
+  mapScreeningRecord,
 } from '@/data/screening/screening-mappers';
 
 describe('Screening Domain Mappers & Entities', () => {
@@ -63,6 +65,7 @@ describe('Screening Domain Mappers & Entities', () => {
 
   it('maps evaluation with triggered rules, red flags, and next steps', () => {
     const raw = {
+      record_id: 'rec-dengue-1',
       module_id: 'dengue',
       risk_level: 'emergency',
       score: 18,
@@ -89,6 +92,7 @@ describe('Screening Domain Mappers & Entities', () => {
     };
 
     const evaluation = mapScreeningEvaluation(raw);
+    expect(evaluation.recordId).toBe('rec-dengue-1');
     expect(evaluation.moduleId).toBe('dengue');
     expect(evaluation.riskLevel).toBe('emergency');
     expect(evaluation.score).toBe(18);
@@ -114,5 +118,53 @@ describe('Screening Domain Mappers & Entities', () => {
     expect(emptyEval.score).toBe(0);
     expect(emptyEval.triggeredRules).toEqual([]);
     expect(emptyEval.redFlags).toEqual([]);
+  });
+
+  it('maps screening record and history result correctly', () => {
+    const rawRecord = {
+      id: 'rec-001',
+      user_id: 'user-abc',
+      module_id: 'hipertensi',
+      module_title: 'Skrining Hipertensi',
+      category: 'chronic',
+      risk_level: 'high',
+      score: 18,
+      answers: { systolic: 160 },
+      triggered_rules: [{ rule_id: 'r1', description: 'Tensi Tinggi', score_impact: 10 }],
+      red_flags: ['Nyeri dada'],
+      handoff_triggers: ['emergency_sos'],
+      title: 'Hipertensi Grade 2',
+      summary: 'Ditemukan tekanan darah tinggi.',
+      next_steps: ['Rujuk faskes'],
+      disclaimer: 'Disclaimer klinis',
+      created_at: '2026-11-24T08:00:00Z',
+    };
+
+    const record = mapScreeningRecord(rawRecord);
+    expect(record.id).toBe('rec-001');
+    expect(record.userId).toBe('user-abc');
+    expect(record.category).toBe('chronic');
+    expect(record.riskLevel).toBe('high');
+    expect(record.score).toBe(18);
+    expect(record.triggeredRules).toHaveLength(1);
+    expect(record.redFlags).toEqual(['Nyeri dada']);
+    expect(record.createdAt).toBe('2026-11-24T08:00:00Z');
+
+    const rawHistory = {
+      records: [rawRecord],
+      summary: {
+        total_records: 1,
+        latest_risk_level: 'high',
+        high_or_emergency_count: 1,
+        by_risk_level: { high: 1 },
+        by_category: { chronic: 1 },
+      },
+    };
+
+    const historyResult = mapScreeningHistoryResult(rawHistory);
+    expect(historyResult.records).toHaveLength(1);
+    expect(historyResult.summary.totalRecords).toBe(1);
+    expect(historyResult.summary.latestRiskLevel).toBe('high');
+    expect(historyResult.summary.highOrEmergencyCount).toBe(1);
   });
 });

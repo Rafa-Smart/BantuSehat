@@ -58,13 +58,13 @@ export function RecoverPasswordForm({
           H
         </div>
         <p className="text-xs font-bold tracking-widest text-sky-700 uppercase">
-          HEALTY
+          BantuSehat
         </p>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-800 tracking-tight">
           Pemulihan Kata Sandi
         </h1>
         <p className="text-xs sm:text-sm text-text-body font-normal max-w-xs mx-auto">
-          Masukkan alamat email Anda untuk menerima instruksi pemulihan kata sandi akun HEALTY.
+          Masukkan alamat email Anda untuk menerima instruksi pemulihan kata sandi akun BantuSehat.
         </p>
       </div>
 

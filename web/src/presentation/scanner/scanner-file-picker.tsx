@@ -371,12 +371,22 @@ export function ScannerFilePicker({
                 <UploadFileIcon size={24} />
               </div>
               <p className="text-xs sm:text-sm font-semibold text-navy900">
-                Tarik & letakkan berkas di sini, atau{' '}
+                Tarik &amp; letakkan berkas di sini, atau{' '}
                 <span className="text-sky500 underline underline-offset-2">pilih berkas</span>
               </p>
               <p className="text-[11px] text-textMuted">
                 {tabConfig.subtitle}
               </p>
+              <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-[11px] font-semibold text-sky-800 border border-sky-200">
+                <span>🎯</span>
+                <span>
+                  {currentTab === 0
+                    ? 'Tips: Foto tegak lurus sejajar kertas lab, pastikan nilai rujukan terbaca'
+                    : currentTab === 1
+                    ? 'Tips: Posisikan tahi lalat/lesi kulit di tengah target oval dengan cahaya cukup'
+                    : 'Tips: Posisikan area tepi & dasar luka dalam bingkai fokus tanpa filter'}
+                </span>
+              </div>
             </div>
           </div>
         ) : (
@@ -386,15 +396,38 @@ export function ScannerFilePicker({
             role="region"
             aria-label={`Berkas terpilih: ${selectedFile.name}`}
           >
-            {/* Image Preview Thumbnail if photo */}
+            {/* Image Preview Thumbnail with Viewfinder Guide Overlay */}
             {previewUrl && (
-              <div className="relative aspect-video max-h-48 rounded-xl overflow-hidden bg-sky100 border border-sky200 flex items-center justify-center">
+              <div className="relative aspect-video max-h-56 rounded-2xl overflow-hidden bg-slate-900/90 border border-sky200 flex items-center justify-center group">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={previewUrl}
                   alt={selectedFile.name}
                   className="w-full h-full object-contain"
                 />
+
+                {/* Viewfinder Framing Overlay */}
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-3">
+                  {currentTab === 0 ? (
+                    <div className="w-4/5 h-4/5 rounded-xl border-2 border-dashed border-sky-400/80 bg-sky-950/10 flex flex-col justify-between p-2 shadow-inner">
+                      <span className="text-[10px] font-bold text-sky-100 bg-sky-900/80 px-2 py-0.5 rounded-md self-start">
+                        Area Dokumen Lab LOINC
+                      </span>
+                      <span className="text-[9px] text-sky-100/90 bg-sky-900/80 px-2 py-0.5 rounded-md self-end">
+                        Pastikan Nilai Uji &amp; Rujukan Berada di Dalam
+                      </span>
+                    </div>
+                  ) : currentTab === 1 ? (
+                    <div className="w-36 h-36 rounded-full border-2 border-dashed border-teal-400/90 bg-teal-950/10 flex items-center justify-center shadow-inner">
+                      <div className="w-2.5 h-2.5 rounded-full bg-teal-400 animate-ping opacity-75" />
+                    </div>
+                  ) : (
+                    <div className="w-44 h-32 rounded-xl border-2 border-dashed border-rose-400/90 bg-rose-950/10 flex items-center justify-center relative">
+                      <div className="absolute w-5 h-0.5 bg-rose-400" />
+                      <div className="absolute h-5 w-0.5 bg-rose-400" />
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 

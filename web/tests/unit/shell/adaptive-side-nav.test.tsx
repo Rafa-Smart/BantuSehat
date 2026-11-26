@@ -3,25 +3,25 @@ import { AdaptiveSideNav } from '@/presentation/shell/adaptive-side-nav';
 import { render } from '../helpers/render';
 
 describe('AdaptiveSideNav (Navigasi Desktop >= 1024px)', () => {
-  it('merender logo MediCore AI, 5 menu destinasi, dan tombol SOS', () => {
+  it('merender identitas BantuSehat, menu destinasi, dan tombol SOS', () => {
     const handleNavigate = vi.fn();
     const res = render(
       <AdaptiveSideNav
         currentPath="/app"
         onNavigate={handleNavigate}
-        userEmail="pasien@healty.id"
+        userEmail="pasien@bantusehat.id"
       />
     );
 
-    expect(res.hasText('HEALTY')).toBe(true);
-    expect(res.hasText('MediCore AI')).toBe(true);
+    expect(res.hasText('BantuSehat')).toBe(true);
+    expect(res.hasText('Ruang kesehatan Anda')).toBe(true);
     expect(res.hasText('Beranda')).toBe(true);
     expect(res.hasText('Chat')).toBe(true);
     expect(res.hasText('Pindai')).toBe(true);
     expect(res.hasText('Radar')).toBe(true);
     expect(res.hasText('Catatan')).toBe(true);
     expect(res.hasText('Darurat 119 SOS')).toBe(true);
-    expect(res.hasText('pasien@healty.id')).toBe(true);
+    expect(res.hasText('pasien@bantusehat.id')).toBe(true);
     expect(res.hasRole('complementary')).toBe(true); // <aside>
   });
 
@@ -49,5 +49,14 @@ describe('AdaptiveSideNav (Navigasi Desktop >= 1024px)', () => {
     );
 
     expect(res.hasText('Keluar')).toBe(true);
+  });
+
+  it('menyembunyikan label visual saat diciutkan sambil menjaga nama aksesibel', () => {
+    const res = render(<AdaptiveSideNav collapsed onToggleCollapse={() => {}} currentPath="/app/chat" />);
+    expect(res.html).toContain('data-collapsed="true"');
+    expect(res.hasAria('label', 'Perluas navigasi')).toBe(true);
+    expect(res.hasAria('label', 'Chat')).toBe(true);
+    expect(res.hasAria('label', 'Darurat 119 SOS')).toBe(true);
+    expect(res.html).toContain('max-w-0 opacity-0');
   });
 });

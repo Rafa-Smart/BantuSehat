@@ -4,7 +4,7 @@ import { HomeDashboard } from '@/presentation/home/home-dashboard';
 import { render } from '../helpers/render';
 
 const MOCK_SUMMARY: DashboardSummary = {
-  greeting: 'Selamat pagi, Pasien HEALTY',
+  greeting: 'Selamat pagi, Pasien BantuSehat',
   nextReminder: {
     id: 'rem-1',
     medicineName: 'Amoxicillin 500mg',
@@ -54,6 +54,7 @@ describe('HomeDashboard Component', () => {
     ).toBe(true);
     expect(res.hasText('Buka konsultasi')).toBe(true);
     expect(res.html).toContain('href="/app/chat"');
+    expect(res.html).toContain('/mascot/animated/chat.svg');
 
     // 4. Emergency SOS Card
     expect(res.hasText('Bantuan darurat & profil ICE')).toBe(true);
@@ -83,7 +84,7 @@ describe('HomeDashboard Component', () => {
     // 9. Disclaimer Footer
     expect(
       res.hasText(
-        'Informasi HEALTY tidak menggantikan pemeriksaan tenaga medis. Jika keadaan darurat, hubungi 119.',
+        'Informasi BantuSehat tidak menggantikan pemeriksaan tenaga medis. Jika keadaan darurat, hubungi 119.',
       ),
     ).toBe(true);
   });

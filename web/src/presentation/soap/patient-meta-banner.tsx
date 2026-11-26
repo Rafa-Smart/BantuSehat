@@ -1,3 +1,4 @@
+import { UiGlyph } from '../components/ui-glyph';
 import type { PatientProfile } from '@/domain/entities/soap';
 import { formatSoapDateIndonesian } from '@/domain/entities/soap';
 
@@ -51,7 +52,7 @@ export function PatientMetaBanner({
           </h2>
 
           <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-navy800 bg-sky50 border border-sky200 rounded-lg">
-            <span aria-hidden="true" className="text-navy700 text-xs">🔒</span>
+            <UiGlyph name="lock" size={13} className="text-navy700" />
             <span>NIK ditampilkan tersamarkan</span>
           </div>
         </div>

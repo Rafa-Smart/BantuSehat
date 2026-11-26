@@ -17,8 +17,8 @@
   --color-sky-600: #377e99;
   --color-text-main: #0b2d3d;
   --color-text-body: #294957;
-  --color-text-muted: #64818d;
-  --color-text-subtle: #8ba3b0;
+  --color-text-muted: #4d6977;
+  --color-text-subtle: #526e7b;
   --color-surface-pure: #ffffff;
   --color-surface-off: #f7fafb;
   --color-surface-soft: #eaf2f7;
@@ -33,6 +33,10 @@
   --color-rose-600: #e11d48;
   --color-amber-600: #d97706;
   --color-emerald-600: #059669;
+  --color-teal-50: #f0fdfa;
+  --color-teal-200: #99f6e4;
+  --color-teal-700: #0f766e;
+  --color-teal-800: #115e59;
   --color-rose-500: #b42335;
   --color-amber-500: #8a5a00;
   --color-dark-surface: #082838;

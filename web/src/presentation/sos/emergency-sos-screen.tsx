@@ -1,5 +1,7 @@
 'use client';
 
+import { UiGlyph } from '../components/ui-glyph';
+
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -7,8 +9,7 @@ import {
   EMERGENCY_FIRST_AID_GUIDES,
   type EmergencyIceProfile,
 } from '@/domain/entities/emergency-ice';
-
-const LOCAL_STORAGE_ICE_KEY = 'healty_ice_profile';
+import { readIceProfile, saveIceProfile } from '@/data/sos/ice-profile-store';
 
 export function EmergencySosScreen() {
   const [profile, setProfile] = useState<EmergencyIceProfile>(DEFAULT_ICE_PROFILE);
@@ -22,20 +23,12 @@ export function EmergencySosScreen() {
   const [copiedCoords, setCopiedCoords] = useState(false);
   const [activeGuideId, setActiveGuideId] = useState<string | null>('cpr');
 
-  // Load ICE Profile from localStorage on client
+  // Load ICE Profile via data store on client
   useEffect(() => {
     let isCancelled = false;
     const timer = setTimeout(() => {
       if (isCancelled) return;
-      try {
-        const saved = localStorage.getItem(LOCAL_STORAGE_ICE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved) as Partial<EmergencyIceProfile>;
-          setProfile({ ...DEFAULT_ICE_PROFILE, ...parsed });
-        }
-      } catch {
-        // Use default profile
-      }
+      setProfile(readIceProfile());
     }, 0);
 
     return () => {
@@ -84,16 +77,8 @@ export function EmergencySosScreen() {
 
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
-    const updated: EmergencyIceProfile = {
-      ...editForm,
-      updatedAtIso: new Date().toISOString(),
-    };
+    const updated = saveIceProfile(editForm);
     setProfile(updated);
-    try {
-      localStorage.setItem(LOCAL_STORAGE_ICE_KEY, JSON.stringify(updated));
-    } catch {
-      // Ignore
-    }
     setIsEditingProfile(false);
   };
 
@@ -141,8 +126,8 @@ export function EmergencySosScreen() {
 
         {/* 1. Header Hero */}
         <div className="text-center space-y-2 pt-2">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-rose-600/20 border-2 border-rose-500 text-3xl shadow-lg shadow-rose-950/50 select-none animate-bounce">
-            🚨
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-rose-600/20 border-2 border-rose-500 text-3xl shadow-[0_16px_40px_rgba(160,27,53,0.18)] select-none">
+            <UiGlyph name="emergency" size={32} />
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             Layanan Darurat 119 &amp; ICE
@@ -161,7 +146,7 @@ export function EmergencySosScreen() {
           >
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
-                📞
+                <UiGlyph name="phone" size={24} />
               </div>
               <div className="text-left">
                 <div className="text-xs font-bold uppercase tracking-wider text-rose-100">
@@ -188,7 +173,7 @@ export function EmergencySosScreen() {
             >
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center justify-center text-lg shrink-0">
-                  📱
+                  <UiGlyph name="phone" size={20} />
                 </div>
                 <div className="text-left">
                   <div className="text-[11px] font-bold text-sky-400 uppercase tracking-wider">
@@ -213,7 +198,7 @@ export function EmergencySosScreen() {
         <div className="p-4 sm:p-5 rounded-3xl bg-slate-800/90 border border-slate-700 space-y-3 text-left">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-base">📍</span>
+              <UiGlyph name="pin" size={17} />
               <h2 className="text-sm font-bold text-white">
                 Koordinat Lokasi Penjemputan GPS
               </h2>
@@ -258,7 +243,7 @@ export function EmergencySosScreen() {
                   rel="noreferrer noopener"
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition active:scale-95"
                 >
-                  <span>💬</span>
+                  <UiGlyph name="phone" size={15} />
                   <span>Bagikan ke WhatsApp</span>
                 </a>
 
@@ -282,7 +267,7 @@ export function EmergencySosScreen() {
         <div className="p-4 sm:p-5 rounded-3xl bg-slate-800/90 border border-slate-700 space-y-4 text-left">
           <div className="flex items-center justify-between pb-2 border-b border-slate-700/80">
             <div className="flex items-center gap-2">
-              <span className="text-base">🪪</span>
+              <UiGlyph name="user" size={17} />
               <div>
                 <h2 className="text-sm font-bold text-white">
                   Profil Medis Darurat (ICE)
@@ -333,7 +318,7 @@ export function EmergencySosScreen() {
         {/* 5. Panduan P3K Pertolongan Pertama Gawat Darurat */}
         <div className="p-4 sm:p-5 rounded-3xl bg-slate-800/90 border border-slate-700 space-y-4 text-left">
           <div className="flex items-center gap-2 pb-2 border-b border-slate-700/80">
-            <span className="text-base">🩹</span>
+            <UiGlyph name="bandage" size={17} />
             <div>
               <h2 className="text-sm font-bold text-white">
                 Panduan P3K Pertolongan Pertama Darurat

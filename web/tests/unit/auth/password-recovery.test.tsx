@@ -19,7 +19,7 @@ describe('Password Recovery & Reset Components & Pages', () => {
     it('renders /lupa-sandi page with RecoverPasswordForm inside FrostedGlassCard', () => {
       const res = render(<LupaSandiPage />);
 
-      expect(res.hasText('HEALTY')).toBe(true);
+      expect(res.hasText('BantuSehat')).toBe(true);
       expect(res.hasText('Pemulihan Kata Sandi')).toBe(true);
       expect(res.hasText('Kirim Tautan Pemulihan')).toBe(true);
     });
@@ -38,7 +38,7 @@ describe('Password Recovery & Reset Components & Pages', () => {
     it('renders /atur-ulang-sandi page with ResetPasswordForm inside FrostedGlassCard', () => {
       const res = render(<AturUlangSandiPage />);
 
-      expect(res.hasText('HEALTY')).toBe(true);
+      expect(res.hasText('BantuSehat')).toBe(true);
       expect(res.hasText('Atur Ulang Kata Sandi')).toBe(true);
       expect(res.hasText('Simpan Kata Sandi Baru')).toBe(true);
     });

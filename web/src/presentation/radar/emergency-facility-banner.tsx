@@ -1,3 +1,4 @@
+import { UiGlyph } from '../components/ui-glyph';
 import {
   type RadarFacility,
   formatDistance,
@@ -29,7 +30,7 @@ export function EmergencyFacilityBanner({
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/20 backdrop-blur-xs text-xs select-none">
-              🚨
+              <UiGlyph name="emergency" size={14} />
             </span>
             <span className="text-[11px] font-black uppercase tracking-wider text-red-100">
               IGD 24 Jam Siaga Terdekat
@@ -55,7 +56,7 @@ export function EmergencyFacilityBanner({
               href={phoneHref}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-red-700 font-bold text-xs shadow-xs hover:bg-red-50 transition-all cursor-pointer"
             >
-              <span>📞</span>
+              <UiGlyph name="phone" size={15} />
               <span>Hubungi IGD</span>
             </a>
           )}
@@ -66,7 +67,7 @@ export function EmergencyFacilityBanner({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-900/40 hover:bg-red-900/60 text-white font-bold text-xs border border-white/20 transition-all cursor-pointer"
           >
-            <span>🧭</span>
+            <UiGlyph name="directions" size={15} />
             <span>Rute Cepat</span>
           </a>
         </div>

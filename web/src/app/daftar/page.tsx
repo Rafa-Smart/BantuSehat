@@ -5,9 +5,9 @@ import { GlassBackdrop } from '@/presentation/components/glass-backdrop';
 import { LoginForm } from '@/presentation/auth/login-form';
 
 export const metadata: Metadata = {
-  title: 'Daftar Akun Baru | HEALTY MediCore AI',
+  title: 'Daftar Akun Baru | BantuSehat MediCore AI',
   description:
-    'Buat akun HEALTY baru untuk layanan konsultasi klinis, skrining mandiri, dan integrasi rekam medis digital berstandar Kemenkes RI.',
+    'Buat akun BantuSehat baru untuk layanan konsultasi klinis, skrining mandiri, dan integrasi rekam medis digital berstandar Kemenkes RI.',
 };
 
 export default function DaftarPage() {

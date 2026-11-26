@@ -1,6 +1,13 @@
 'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import Link from 'next/link';
+import {
+  buildJourneySummaryText,
+  buildScreeningReturnHref,
+  type ClinicalJourney,
+} from '@/domain/entities/clinical-journey';
+import { useActiveJourney } from '@/presentation/journey/use-active-journey';
 import type { ExportedDocument, SoapRecord } from '@/domain/entities/soap';
 import type { ISoapRepository } from '@/domain/repositories/soap-repository';
 import { SoapRepositoryImpl } from '@/data/soap/soap-repository-impl';
@@ -15,6 +22,43 @@ import { SoapPlanCard } from './soap-plan-card';
 import { IntegritySealCard } from './integrity-seal-card';
 import { SoapActionToolbar } from './soap-action-toolbar';
 import { SoapExportModal } from './soap-export-modal';
+
+export function SoapJourneyContextCard({ journey }: { journey: ClinicalJourney }) {
+  const returnHref = buildScreeningReturnHref(journey);
+  const summary = buildJourneySummaryText(journey);
+
+  return (
+    <section
+      aria-label="Konteks perjalanan aktif"
+      className="rounded-2xl border border-teal-200 bg-teal-50/75 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+    >
+      <div className="min-w-0 space-y-1">
+        <p className="text-xs font-extrabold text-teal-900">
+          Konteks Perjalanan Aktif
+        </p>
+        <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed">
+          {summary}
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2 shrink-0">
+        {journey.screening && (
+          <Link
+            href={returnHref}
+            className="min-h-11 inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-white hover:bg-teal-100/70 border border-teal-300 text-teal-900 text-xs font-bold transition-colors"
+          >
+            &larr; Kembali ke Hasil Skrining
+          </Link>
+        )}
+        <Link
+          href={`/app/chat?journey=${encodeURIComponent(journey.id)}`}
+          className="min-h-11 inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition-colors"
+        >
+          Diskusikan di Chat AI
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 export interface SoapScreenProps {
   repository?: ISoapRepository;
@@ -32,6 +76,7 @@ export function SoapScreen({
   initialCoords,
   className = '',
 }: SoapScreenProps) {
+  const activeJourney = useActiveJourney();
   const repo = useMemo(() => repository ?? new SoapRepositoryImpl(), [repository]);
   const previewUseCase = useMemo(() => new GetSoapPreviewUseCase(repo), [repo]);
   const exportUseCase = useMemo(() => new ExportSoapDocumentUseCase(repo), [repo]);
@@ -122,12 +167,16 @@ export function SoapScreen({
   };
 
   return (
-    <div className={`max-w-5xl mx-auto px-4 sm:px-6 py-6 pb-20 space-y-6 ${className}`}>
+    <div className={`w-full max-w-6xl mx-auto px-0 sm:px-4 md:px-6 py-4 md:py-8 pb-20 space-y-7 ${className}`}>
       {/* Header */}
       <SoapHeader
         isLoading={isLoading}
         onRefresh={loadRecord}
       />
+
+      {activeJourney && (activeJourney.screening || activeJourney.scans.length > 0) && (
+        <SoapJourneyContextCard journey={activeJourney} />
+      )}
 
       {/* Loading State */}
       {isLoading && (

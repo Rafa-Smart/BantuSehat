@@ -1,8 +1,10 @@
 import type {
   ScreeningEvaluation,
+  ScreeningHistoryResult,
   ScreeningModule,
   ScreeningOption,
   ScreeningQuestion,
+  ScreeningRecord,
   ScreeningRiskLevel,
   ScreeningTriggeredRule,
 } from '@/domain/entities/screening';
@@ -60,7 +62,12 @@ export function mapScreeningEvaluation(raw: unknown): ScreeningEvaluation {
   const handoffsRaw = Array.isArray(obj.handoff_triggers || obj.handoffTriggers) ? (obj.handoff_triggers || obj.handoffTriggers) as unknown[] : [];
   const nextStepsRaw = Array.isArray(obj.next_steps || obj.nextSteps) ? (obj.next_steps || obj.nextSteps) as unknown[] : [];
 
+  const rawRecordId = obj.record_id ?? obj.recordId;
   return {
+    recordId:
+      typeof rawRecordId === 'string' && rawRecordId.trim().length > 0
+        ? rawRecordId.trim()
+        : undefined,
     moduleId: String(obj.module_id || obj.moduleId || ''),
     riskLevel: (obj.risk_level || obj.riskLevel || 'low') as ScreeningRiskLevel,
     score: Number(obj.score ?? 0),
@@ -70,5 +77,58 @@ export function mapScreeningEvaluation(raw: unknown): ScreeningEvaluation {
     redFlags: redFlagsRaw.map(String),
     handoffTriggers: handoffsRaw.map(String),
     nextSteps: nextStepsRaw.map(String),
+  };
+}
+
+export function mapScreeningRecord(raw: unknown): ScreeningRecord {
+  const obj = (raw && typeof raw === 'object') ? (raw as Record<string, unknown>) : {};
+  const rulesRaw = Array.isArray(obj.triggered_rules || obj.triggeredRules)
+    ? ((obj.triggered_rules || obj.triggeredRules) as unknown[])
+    : [];
+  const redFlagsRaw = Array.isArray(obj.red_flags || obj.redFlags)
+    ? ((obj.red_flags || obj.redFlags) as unknown[])
+    : [];
+  const handoffsRaw = Array.isArray(obj.handoff_triggers || obj.handoffTriggers)
+    ? ((obj.handoff_triggers || obj.handoffTriggers) as unknown[])
+    : [];
+  const nextStepsRaw = Array.isArray(obj.next_steps || obj.nextSteps)
+    ? ((obj.next_steps || obj.nextSteps) as unknown[])
+    : [];
+
+  return {
+    id: String(obj.id || ''),
+    userId: String(obj.user_id || obj.userId || ''),
+    moduleId: String(obj.module_id || obj.moduleId || ''),
+    moduleTitle: String(obj.module_title || obj.moduleTitle || ''),
+    category: obj.category === 'chronic' ? 'chronic' : 'mild',
+    riskLevel: (obj.risk_level || obj.riskLevel || 'low') as ScreeningRiskLevel,
+    score: Number(obj.score ?? 0),
+    answers: (obj.answers && typeof obj.answers === 'object') ? (obj.answers as Record<string, unknown>) : {},
+    triggeredRules: rulesRaw.map(mapTriggeredRule),
+    redFlags: redFlagsRaw.map(String),
+    handoffTriggers: handoffsRaw.map(String),
+    title: String(obj.title || ''),
+    summary: String(obj.summary || ''),
+    nextSteps: nextStepsRaw.map(String),
+    disclaimer: String(obj.disclaimer || ''),
+    createdAt: String(obj.created_at || obj.createdAt || new Date().toISOString()),
+    updatedAt: typeof obj.updated_at === 'string' ? obj.updated_at : (typeof obj.updatedAt === 'string' ? obj.updatedAt : undefined),
+  };
+}
+
+export function mapScreeningHistoryResult(raw: unknown): ScreeningHistoryResult {
+  const obj = (raw && typeof raw === 'object') ? (raw as Record<string, unknown>) : {};
+  const recordsRaw = Array.isArray(obj.records) ? obj.records : [];
+  const sumObj = (obj.summary && typeof obj.summary === 'object') ? (obj.summary as Record<string, unknown>) : {};
+
+  return {
+    records: recordsRaw.map(mapScreeningRecord),
+    summary: {
+      totalRecords: Number(sumObj.total_records ?? sumObj.totalRecords ?? recordsRaw.length),
+      latestRiskLevel: (sumObj.latest_risk_level || sumObj.latestRiskLevel || null) as ScreeningRiskLevel | null,
+      highOrEmergencyCount: Number(sumObj.high_or_emergency_count ?? sumObj.highOrEmergencyCount ?? 0),
+      byRiskLevel: (sumObj.by_risk_level || sumObj.byRiskLevel || {}) as Record<string, number>,
+      byCategory: (sumObj.by_category || sumObj.byCategory || {}) as Record<string, number>,
+    },
   };
 }

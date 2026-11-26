@@ -32,8 +32,8 @@ export function BentoTile({
     <FrostedGlassCard
       onClick={onClick}
       fillColor={isFeatured ? '#0A2540' : undefined}
-      padding="p-4"
-      className={`active:scale-[0.98] transition-transform duration-180 flex flex-col justify-between text-left select-none ${isFeatured ? 'bg-navy-800 text-white' : ''} ${className}`}
+      padding="p-6 xl:p-8"
+      className={`active:scale-[0.98] transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col justify-between text-left select-none ${isFeatured ? 'bg-navy-800 text-white' : ''} ${className}`}
       aria-label={`${title}, ${tag}, ${subtitle}`}
     >
       <div className="flex items-start justify-between w-full gap-2">
@@ -55,12 +55,12 @@ export function BentoTile({
 
       <div className="mt-3.5 flex flex-col">
         <h3
-          className={`text-[16px] font-bold leading-tight truncate ${isFeatured ? 'text-white' : 'text-text-main'}`}
+          className={`text-lg xl:text-xl font-bold leading-tight ${isFeatured ? 'text-white' : 'text-text-main'}`}
         >
           {title}
         </h3>
         <p
-          className={`mt-1 text-[13px] font-normal leading-snug line-clamp-2 ${isFeatured ? 'text-white/80' : 'text-text-body'}`}
+          className={`mt-2 text-sm font-normal leading-relaxed ${isFeatured ? 'text-white/80' : 'text-text-body'}`}
         >
           {subtitle}
         </p>

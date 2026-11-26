@@ -1,10 +1,24 @@
-import { describe, expect, it, vi } from 'vitest';
-import type { ScreeningClient } from '@/data/screening/screening-client';
+import { describe, expect, it, vi, afterEach } from 'vitest';
+import { DefaultScreeningClient, type ScreeningClient } from '@/data/screening/screening-client';
 import { ScreeningRepositoryImpl } from '@/data/screening/screening-repository-impl';
+
+function createMockClient(overrides: Partial<ScreeningClient> = {}): ScreeningClient {
+  return {
+    getModules: vi.fn(),
+    getNextQuestion: vi.fn(),
+    evaluate: vi.fn(),
+    createHandshakeSession: vi.fn(),
+    getHistory: vi.fn().mockResolvedValue({ records: [], summary: {} }),
+    getRecordDetail: vi.fn().mockResolvedValue(null),
+    saveRecord: vi.fn().mockResolvedValue({}),
+    deleteRecord: vi.fn().mockResolvedValue(true),
+    ...overrides,
+  };
+}
 
 describe('Screening Contract Tests', () => {
   it('calls client.getModules and returns parsed ScreeningModule list', async () => {
-    const mockClient: ScreeningClient = {
+    const mockClient = createMockClient({
       getModules: vi.fn().mockResolvedValue([
         {
           id: 'diabetes',
@@ -23,10 +37,7 @@ describe('Screening Contract Tests', () => {
           target_condition: 'Demam Berdarah Dengue',
         },
       ]),
-      getNextQuestion: vi.fn(),
-      evaluate: vi.fn(),
-      createHandshakeSession: vi.fn(),
-    };
+    });
 
     const repo = new ScreeningRepositoryImpl(mockClient);
     const modules = await repo.getModules();
@@ -40,8 +51,7 @@ describe('Screening Contract Tests', () => {
   });
 
   it('calls client.getNextQuestion and parses question and completeness', async () => {
-    const mockClient: ScreeningClient = {
-      getModules: vi.fn(),
+    const mockClient = createMockClient({
       getNextQuestion: vi.fn().mockResolvedValue({
         question: {
           id: 'age_group',
@@ -57,9 +67,7 @@ describe('Screening Contract Tests', () => {
         },
         is_complete: false,
       }),
-      evaluate: vi.fn(),
-      createHandshakeSession: vi.fn(),
-    };
+    });
 
     const repo = new ScreeningRepositoryImpl(mockClient);
     const result = await repo.getNextQuestion('diabetes', {});
@@ -72,8 +80,7 @@ describe('Screening Contract Tests', () => {
   });
 
   it('calls client.getNextQuestion and parses backend response schema (next_question and is_completed)', async () => {
-    const mockClient: ScreeningClient = {
-      getModules: vi.fn(),
+    const mockClient = createMockClient({
       getNextQuestion: vi.fn().mockResolvedValue({
         module_id: 'common_cold',
         next_question: {
@@ -88,9 +95,7 @@ describe('Screening Contract Tests', () => {
         },
         is_completed: false,
       }),
-      evaluate: vi.fn(),
-      createHandshakeSession: vi.fn(),
-    };
+    });
 
     const repo = new ScreeningRepositoryImpl(mockClient);
     const result = await repo.getNextQuestion('common_cold', {});
@@ -103,9 +108,7 @@ describe('Screening Contract Tests', () => {
   });
 
   it('calls client.evaluate and returns parsed ScreeningEvaluation', async () => {
-    const mockClient: ScreeningClient = {
-      getModules: vi.fn(),
-      getNextQuestion: vi.fn(),
+    const mockClient = createMockClient({
       evaluate: vi.fn().mockResolvedValue({
         module_id: 'tbc',
         risk_level: 'high',
@@ -131,8 +134,7 @@ describe('Screening Contract Tests', () => {
           'Gunakan masker medis saat berada di dekat orang lain.',
         ],
       }),
-      createHandshakeSession: vi.fn(),
-    };
+    });
 
     const repo = new ScreeningRepositoryImpl(mockClient);
     const evaluation = await repo.evaluate('tbc', {
@@ -153,16 +155,13 @@ describe('Screening Contract Tests', () => {
   });
 
   it('calls client.createHandshakeSession and returns parsed ScreeningHandshakeSession', async () => {
-    const mockClient: ScreeningClient = {
-      getModules: vi.fn(),
-      getNextQuestion: vi.fn(),
-      evaluate: vi.fn(),
+    const mockClient = createMockClient({
       createHandshakeSession: vi.fn().mockResolvedValue({
         handshakeId: 'test-session-123',
         pin: '4821',
         expiresAt: '2026-11-23T14:30:00Z',
       }),
-    };
+    });
 
     const repo = new ScreeningRepositoryImpl(mockClient);
     const session = await repo.createHandshakeSession({ test: 'bundle' });
@@ -171,5 +170,80 @@ describe('Screening Contract Tests', () => {
     expect(session.handshakeId).toBe('test-session-123');
     expect(session.pin).toBe('4821');
     expect(session.expiresAt).toBe('2026-11-23T14:30:00Z');
+  });
+
+  it('calls client.getHistory and returns mapped records and summary', async () => {
+    const mockClient = createMockClient({
+      getHistory: vi.fn().mockResolvedValue({
+        records: [
+          {
+            id: 'rec-1',
+            user_id: 'user-1',
+            module_id: 'hipertensi',
+            module_title: 'Skrining Hipertensi',
+            category: 'chronic',
+            risk_level: 'high',
+            score: 18,
+            answers: { systolic: 160 },
+            triggered_rules: [],
+            red_flags: [],
+            handoff_triggers: [],
+            title: 'Hipertensi',
+            summary: 'Risiko tinggi',
+            next_steps: [],
+            disclaimer: '',
+            created_at: '2026-11-24T08:00:00Z',
+          },
+        ],
+        summary: {
+          total_records: 1,
+          latest_risk_level: 'high',
+          high_or_emergency_count: 1,
+          by_risk_level: { high: 1 },
+          by_category: { chronic: 1 },
+        },
+      }),
+    });
+
+    const repo = new ScreeningRepositoryImpl(mockClient);
+    const result = await repo.getHistory('hipertensi', 'chronic');
+
+    expect(mockClient.getHistory).toHaveBeenCalledWith('hipertensi', 'chronic');
+    expect(result.records).toHaveLength(1);
+    expect(result.records[0]?.id).toBe('rec-1');
+    expect(result.summary.totalRecords).toBe(1);
+    expect(result.summary.latestRiskLevel).toBe('high');
+  });
+
+  it('calls client.deleteRecord and returns true', async () => {
+    const mockClient = createMockClient({
+      deleteRecord: vi.fn().mockResolvedValue({ success: true }),
+    });
+
+    const repo = new ScreeningRepositoryImpl(mockClient);
+    const result = await repo.deleteRecord('rec-1');
+
+    expect(mockClient.deleteRecord).toHaveBeenCalledWith('rec-1');
+    expect(result).toBe(true);
+  });
+});
+
+describe('DefaultScreeningClient error translation', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('translates 404 Not Found into a clear Indonesian error message', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ detail: 'Not Found' }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    const client = new DefaultScreeningClient();
+    await expect(client.getModules()).rejects.toThrow(
+      'Layanan Skrining Kesehatan Terpandu belum tersedia di server backend aktif (404). Pastikan backend lokal berjalan atau server produksi telah diperbarui.',
+    );
   });
 });

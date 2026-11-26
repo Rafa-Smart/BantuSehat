@@ -2,13 +2,26 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { GlassBackdrop } from '../components/glass-backdrop';
 import {
   DEFAULT_NAV_DESTINATIONS,
   FloatingNavDock,
 } from '../components/floating-nav-dock';
 import { AdaptiveSideNav } from './adaptive-side-nav';
+import { ActiveJourneyBanner } from '../journey/active-journey-banner';
+import {
+  JourneyContextGuardModal,
+  buildJourneyCarryHref,
+  resolveJourneyTargetLabel,
+  shouldPromptJourneyContextGuard,
+} from '../journey/journey-context-guard-modal';
+import { useActiveJourney } from '../journey/use-active-journey';
+import { clearActiveJourney } from '@/data/journey/journey-storage';
+import { BrandMark } from '../components/brand-mark';
+import { BinoMascot, type BinoPose } from '../components/bino-mascot';
 import { PatientConsentRepositoryImpl } from '@/data/patient-consent/patient-consent-repository-impl';
+import { readNavCollapsed, writeNavCollapsed } from '@/data/shell/nav-preferences';
 
 export interface AppShellProps {
   children: ReactNode;
@@ -33,6 +46,13 @@ const PATH_TO_INDEX: Record<string, number> = {
   '/app/pengingat': 0,
 };
 
+const PAGE_POSE: Record<string, BinoPose> = {
+  '/app/chat': 'chat', '/app/pindai': 'lab', '/app/scan': 'lab',
+  '/app/radar': 'search', '/app/catatan': 'clipboard',
+  '/app/pengingat': 'check', '/app/skrining': 'doctor',
+  '/app/pengaturan': 'smile',
+};
+
 export function AppShell({
   children,
   title,
@@ -44,8 +64,31 @@ export function AppShell({
   highContrast = false,
   className = '',
 }: AppShellProps) {
+  const router = useRouter();
+  const activeJourney = useActiveJourney();
   const currentIndex = PATH_TO_INDEX[currentPath] ?? 0;
+  const pagePose = PAGE_POSE[currentPath] ?? 'happy';
   const [needsConsent, setNeedsConsent] = useState(false);
+  const [isNavCollapsed, setIsNavCollapsed] = useState(false);
+  const [pendingNavGuard, setPendingNavGuard] = useState<{
+    path: string;
+    index: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const restore = window.setTimeout(() => {
+      setIsNavCollapsed(readNavCollapsed());
+    }, 0);
+    return () => window.clearTimeout(restore);
+  }, []);
+
+  const toggleNav = () => {
+    setIsNavCollapsed((current) => {
+      const next = !current;
+      writeNavCollapsed(next);
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!showNav || typeof window === 'undefined') return;
@@ -69,75 +112,92 @@ export function AppShell({
     };
   }, [currentPath, showNav]);
 
+  const executeNavigation = (path: string, index: number) => {
+    if (onNavigate) onNavigate(path, index);
+    else router.push(path);
+  };
+
+  const navigateWithGuard = (path: string, index: number) => {
+    if (shouldPromptJourneyContextGuard(currentPath, path, activeJourney)) {
+      setPendingNavGuard({ path, index });
+      return;
+    }
+    executeNavigation(path, index);
+  };
+
   const handleMobileIndexChanged = (index: number) => {
     const dest = DEFAULT_NAV_DESTINATIONS[index];
-    if (dest?.path && onNavigate) {
-      onNavigate(dest.path, index);
+    if (dest?.path) {
+      navigateWithGuard(dest.path, index);
     }
   };
 
   const handleDesktopNavigate = (path: string) => {
     const idx = PATH_TO_INDEX[path] ?? 0;
-    if (onNavigate) {
-      onNavigate(path, idx);
-    }
+    navigateWithGuard(path, idx);
   };
 
   return (
-    <GlassBackdrop highContrast={highContrast} className="flex min-h-screen">
+    <GlassBackdrop highContrast={highContrast} className="flex min-h-dvh">
       {/* Sidebar Desktop (>= 1024px) */}
       {showNav ? (
-        <div className="lg:block hidden shrink-0">
+        <div className="md:block hidden shrink-0">
           <AdaptiveSideNav
             currentPath={currentPath}
             onNavigate={handleDesktopNavigate}
             userEmail={userEmail}
             onLogout={onLogout}
             highContrast={highContrast}
+            collapsed={isNavCollapsed}
+            onToggleCollapse={toggleNav}
           />
         </div>
       ) : null}
 
       {/* Kontainer Konten Utama */}
-      <div className={`flex-1 flex flex-col min-w-0 ${showNav ? 'lg:pl-64' : ''}`}>
-        {/* Header Mobile (< 1024px) */}
-        <header className="lg:hidden flex items-center justify-between px-4 py-3 bg-white/80 backdrop-blur-md border-b border-white/80 sticky top-0 z-30">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-navy-800 text-white flex items-center justify-center font-bold text-sm shadow-xs">
-              H
-            </div>
-            <div>
-              <span className="block text-xs font-bold text-navy-800 leading-tight">
-                HEALTY
-              </span>
-              {title ? (
-                <span className="block text-[11px] font-medium text-text-muted leading-none">
-                  {title}
+      <div className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${showNav ? (isNavCollapsed ? 'md:pl-[88px]' : 'md:pl-[224px] xl:pl-64') : ''}`}>
+        {/* Header ponsel */}
+        <header className="md:hidden sticky top-0 z-30 px-3 pt-3 pb-2 sm:px-5">
+          <div className="flex min-h-[60px] items-center justify-between gap-3 rounded-[24px] bg-white/88 px-3.5 shadow-[0_10px_35px_rgba(16,72,86,0.08)] ring-1 ring-white/90 backdrop-blur-xl">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-sky-100 ring-1 ring-white/90">
+                <BrandMark className="h-8 w-8" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-xs font-bold text-navy-800 leading-tight">
+                  BantuSehat
                 </span>
-              ) : null}
+                {title ? (
+                  <span className="block max-w-[38vw] truncate text-[11px] font-medium text-text-muted leading-none">
+                    {title}
+                  </span>
+                ) : null}
+              </div>
             </div>
-          </div>
 
-          <a
-            href="/sos"
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold"
-          >
-            <span className="w-2 h-2 rounded-full bg-rose-600 animate-pulse" />
-            119 SOS
-          </a>
+            <a
+              href="/sos"
+              aria-label="Buka bantuan darurat dan panggilan 119"
+              className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-rose-50 px-3.5 text-rose-800 ring-1 ring-rose-200/80 text-xs font-bold transition-[background-color,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-rose-500"
+            >
+              <span className="h-2 w-2 rounded-full bg-rose-600" />
+              119 SOS
+            </a>
+          </div>
         </header>
 
         {/* Area Utama */}
         <main
-          className={`flex-1 w-full max-w-5xl mx-auto p-4 md:p-6 lg:p-8 ${
-            showNav ? 'pb-28 lg:pb-8' : ''
+          className={`flex-1 w-full max-w-[1480px] mx-auto p-4 md:px-7 md:py-8 xl:px-12 2xl:px-16 ${
+            showNav ? 'pb-28 md:pb-10' : ''
           } ${className}`}
         >
-          {title ? (
-            <div className="hidden lg:block mb-6">
-              <h1 className="text-2xl font-extrabold text-navy-800 tracking-tight">
+          {title && currentPath !== '/app' ? (
+            <div className="mb-8 hidden items-center justify-between gap-4 rounded-[26px] bg-white/55 px-5 py-3 ring-1 ring-white/90 md:flex">
+              <h1 className="text-[clamp(1.5rem,2vw,2rem)] font-bold text-navy-800 tracking-tight">
                 {title}
               </h1>
+              <BinoMascot pose={pagePose} className="h-14 w-auto shrink-0" sizes="56px" />
             </div>
           ) : null}
 
@@ -170,12 +230,21 @@ export function AppShell({
             </aside>
           ) : null}
 
+          <ActiveJourneyBanner currentPath={currentPath} />
+
+          {title && currentPath !== '/app' ? (
+            <div className="mb-4 flex items-center justify-between gap-3 rounded-[22px] bg-white/65 px-4 py-2 ring-1 ring-white/90 md:hidden">
+              <span className="min-w-0 truncate text-sm font-bold text-navy-800">{title}</span>
+              <BinoMascot pose={pagePose} className="h-11 w-auto shrink-0" sizes="44px" />
+            </div>
+          ) : null}
+
           {children}
         </main>
 
         {/* Dock Bawah Mobile (< 1024px) */}
         {showNav ? (
-          <div className="lg:hidden">
+          <div className="md:hidden">
             <FloatingNavDock
               currentIndex={currentIndex}
               onIndexChanged={handleMobileIndexChanged}
@@ -183,6 +252,29 @@ export function AppShell({
             />
           </div>
         ) : null}
+
+        <JourneyContextGuardModal
+          open={Boolean(pendingNavGuard && activeJourney?.screening)}
+          journeyTitle={activeJourney?.screening?.moduleTitle ?? 'Pemeriksaan Klinis'}
+          riskLevel={activeJourney?.screening?.riskLevel}
+          targetLabel={pendingNavGuard ? resolveJourneyTargetLabel(pendingNavGuard.path) : ''}
+          onContinueContext={() => {
+            if (!pendingNavGuard || !activeJourney) return;
+            const target = buildJourneyCarryHref(pendingNavGuard.path, activeJourney.id);
+            const idx = pendingNavGuard.index;
+            setPendingNavGuard(null);
+            executeNavigation(target, idx);
+          }}
+          onStartFresh={() => {
+            if (!pendingNavGuard) return;
+            const target = pendingNavGuard.path;
+            const idx = pendingNavGuard.index;
+            clearActiveJourney();
+            setPendingNavGuard(null);
+            executeNavigation(target, idx);
+          }}
+          onCancel={() => setPendingNavGuard(null)}
+        />
       </div>
     </GlassBackdrop>
   );

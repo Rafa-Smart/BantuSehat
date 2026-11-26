@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { UiGlyph } from '../components/ui-glyph';
 import {
   type BpomMedicine,
   formatBrandNames,
@@ -49,7 +51,7 @@ export function MedicineCard({
 
           {medicine.bpomRegistrationNumber && (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
-              <span className="select-none">🛡️</span>
+              <UiGlyph name="shield" size={13} />
               <span>{`NIE: ${medicine.bpomRegistrationNumber}`}</span>
             </span>
           )}
@@ -116,7 +118,7 @@ export function MedicineCard({
 
           {medicine.canPurchaseOnline && (
             <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">
-              <span>🛒</span>
+              <UiGlyph name="medicine" size={13} />
               <span>Tersedia Online (PSEF)</span>
             </span>
           )}
@@ -124,7 +126,7 @@ export function MedicineCard({
 
         {/* Action Buttons: PIONAS & Reminder */}
         <div className="flex items-center gap-2">
-          {onScheduleReminder && (
+          {onScheduleReminder ? (
             <button
               type="button"
               onClick={() => onScheduleReminder(medicine)}
@@ -133,6 +135,14 @@ export function MedicineCard({
               <span>⏰</span>
               <span>Pasang Pengingat</span>
             </button>
+          ) : (
+            <Link
+              href={`/app/pengingat?title=${encodeURIComponent(medicine.genericName)}&dosage=${encodeURIComponent(medicine.standardDosage || '')}`}
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition-all cursor-pointer no-underline"
+            >
+              <span>⏰</span>
+              <span>Pasang Pengingat</span>
+            </Link>
           )}
 
           {medicine.sourceUrl && (

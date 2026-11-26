@@ -20,7 +20,7 @@ export function FrostedGlassCard({
   radius = 24,
   padding = 'p-5',
   enableDoubleBezel = false,
-  enableBackdropBlur = true,
+  enableBackdropBlur = false,
   fillColor,
   backgroundColor,
   borderColor,

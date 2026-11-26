@@ -20,6 +20,7 @@ describe('LoginForm Component', () => {
     expect(res.hasText('Lupa kata sandi?')).toBe(true);
     expect(res.hasText('Belum punya akun? Daftar di sini')).toBe(true);
     expect(res.hasText('Darurat Medis? Panggil 119')).toBe(true);
+    expect(res.html).toContain('/mascot/animated/wave.svg');
   });
 
   it('renders register mode with create account header and submit label', () => {

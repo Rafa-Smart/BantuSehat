@@ -69,6 +69,8 @@ export async function requestPasswordRecovery(email: string): Promise<{ ok: bool
 }
 
 export async function signOutPatient(): Promise<void> {
+  const { clearAllClinicalJourneys } = await import('@/data/journey/journey-storage');
+  clearAllClinicalJourneys();
   await fetch('/api/auth/logout', {
     method: 'POST',
     headers: {
@@ -94,3 +96,39 @@ export async function deletePatientAccount(): Promise<void> {
 
   await signOutPatient();
 }
+
+export async function switchActiveAccountOnServer(
+  refreshToken: string,
+  accessToken?: string,
+  expiresAt?: number,
+): Promise<{ switched: boolean; accessToken?: string; refreshToken?: string; expiresAt?: number }> {
+  const response = await fetch('/api/auth/switch-account', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json',
+      [CSRF_HEADER]: '1',
+    },
+    body: JSON.stringify({ refreshToken, accessToken, expiresAt }),
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.detail || data.message || data.error || 'Gagal beralih akun.');
+  }
+
+  return {
+    switched: Boolean(data.switched),
+    accessToken: typeof data.accessToken === 'string' ? data.accessToken : undefined,
+    refreshToken: typeof data.refreshToken === 'string' ? data.refreshToken : undefined,
+    expiresAt: typeof data.expiresAt === 'number' ? data.expiresAt : undefined,
+  };
+}
+
+export function buildGoogleOAuthUrl(nextPath = '/app/pengaturan'): string {
+  if (typeof window === 'undefined') return '/login';
+  const callbackUrl = `${window.location.origin}/api/auth/callback?next=${encodeURIComponent(nextPath)}`;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ygmrbyoebraipdptwloi.supabase.co';
+  return `${supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(callbackUrl)}&prompt=select_account`;
+}
+

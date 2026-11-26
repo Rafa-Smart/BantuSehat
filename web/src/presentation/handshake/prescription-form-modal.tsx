@@ -78,25 +78,22 @@ export function PrescriptionFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-xs">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <FrostedGlassCard radius={24} padding="p-6 md:p-8" className="bg-white shadow-2xl border border-gray-100">
-          <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/50 p-2 backdrop-blur-md sm:p-4">
+      <div className="max-h-[94dvh] w-full max-w-3xl overflow-y-auto rounded-[30px]">
+        <FrostedGlassCard radius={30} padding="p-5 sm:p-8" className="bg-white/95 ring-1 ring-white/90">
+          <div className="flex items-start justify-between gap-4 border-b border-sky-100 pb-5">
             <div>
-              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 text-sm font-black">
-                  Rx
-                </span>
-                Resep Resmi Dokter & Sahkan Pemeriksaan
-              </h3>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Resep yang disahkan akan otomatis tersinkronisasi menjadi jam alarm minum obat di HP pasien.
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-sky-700">Langkah terakhir</span>
+              <h3 className="mt-1 text-xl font-bold tracking-[-0.04em] text-navy-900 sm:text-2xl">Sahkan pemeriksaan dan resep</h3>
+              <p className="mt-2 max-w-xl text-xs leading-relaxed text-text-body">
+                Resep yang disahkan akan masuk ke pengingat minum obat pasien.
               </p>
             </div>
             <button
               onClick={onClose}
               disabled={isSubmitting}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+              aria-label="Tutup formulir resep"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-50 text-navy-800 transition-colors hover:bg-sky-100"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -113,7 +110,7 @@ export function PrescriptionFormModal({
                 <button
                   type="button"
                   onClick={handleAddItem}
-                  className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-semibold text-sky-700 hover:text-navy-800 flex items-center gap-1 cursor-pointer"
                 >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -128,7 +125,7 @@ export function PrescriptionFormModal({
                     <button
                       type="button"
                       onClick={() => handleRemoveItem(idx)}
-                      className="absolute top-3 right-3 text-gray-400 hover:text-red-500 transition-colors"
+                      className="absolute top-3 right-3 text-text-muted hover:text-red-500 transition-colors"
                     >
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -146,7 +143,7 @@ export function PrescriptionFormModal({
                         placeholder="cth: Paracetamol 500mg"
                         value={item.medicineName}
                         onChange={(e) => handleChangeItem(idx, 'medicineName', e.target.value)}
-                        className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-gray-800"
+                        className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 font-medium text-gray-800"
                         required
                       />
                     </div>
@@ -159,7 +156,7 @@ export function PrescriptionFormModal({
                         placeholder="cth: 500 mg / 1 tablet"
                         value={item.dosage}
                         onChange={(e) => handleChangeItem(idx, 'dosage', e.target.value)}
-                        className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-gray-800"
+                        className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 font-medium text-gray-800"
                       />
                     </div>
                   </div>
@@ -174,7 +171,7 @@ export function PrescriptionFormModal({
                         placeholder="cth: 3x1 sehari sesudah makan"
                         value={item.frequency}
                         onChange={(e) => handleChangeItem(idx, 'frequency', e.target.value)}
-                        className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-gray-800"
+                        className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 font-medium text-gray-800"
                       />
                     </div>
                     <div>
@@ -186,7 +183,7 @@ export function PrescriptionFormModal({
                         placeholder="07:00, 13:00, 19:00"
                         value={item.scheduledTimes.join(', ')}
                         onChange={(e) => handleTimesChange(idx, e.target.value)}
-                        className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-gray-800"
+                        className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 font-mono text-gray-800"
                       />
                     </div>
                     <div>
@@ -199,7 +196,7 @@ export function PrescriptionFormModal({
                         max={30}
                         value={item.durationDays}
                         onChange={(e) => handleChangeItem(idx, 'durationDays', Number(e.target.value) || 3)}
-                        className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-gray-800"
+                        className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 font-medium text-gray-800"
                       />
                     </div>
                   </div>
@@ -213,7 +210,7 @@ export function PrescriptionFormModal({
                       placeholder="cth: Diminum bila demam > 38°C, hentikan jika mual"
                       value={item.notes || ''}
                       onChange={(e) => handleChangeItem(idx, 'notes', e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-gray-700"
+                      className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 text-gray-700"
                     />
                   </div>
                 </div>
@@ -229,11 +226,11 @@ export function PrescriptionFormModal({
                 placeholder="cth: Istirahat tirah baring 2 hari, hidrasi cukup, kontrol ulang bila demam tidak turun dalam 3 hari..."
                 value={doctorNotes}
                 onChange={(e) => setDoctorNotes(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all text-gray-800"
+                className="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all text-gray-800"
               />
             </div>
 
-            <div className="pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
+            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-sky-100 pt-4">
               <button
                 type="button"
                 onClick={onClose}
@@ -245,7 +242,7 @@ export function PrescriptionFormModal({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer"
+                className="flex min-h-11 items-center gap-2 rounded-full bg-navy-900 px-5 text-xs font-semibold text-white transition-[transform,background-color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5 hover:bg-navy-800 disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>

@@ -15,7 +15,7 @@ import { PublicFooter } from '@/presentation/landing/public-footer';
 import { PublicNavbar } from '@/presentation/landing/public-navbar';
 
 export const metadata = {
-  title: 'Panduan Penggunaan HEALTY | MediCore AI',
+  title: 'Panduan Penggunaan BantuSehat | MediCore AI',
   description:
     'Panduan lengkap cara pakai 6 modul klinis HEALTY, panduan pengambilan foto scanner medis, pemahaman arti kode warna triase, dan akses darurat 119.',
 };
@@ -25,15 +25,15 @@ export default function PanduanPage() {
     <GlassBackdrop className="flex min-h-dvh flex-col">
       <PublicNavbar />
 
-      <main className="flex-1 py-10 lg:py-16">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <main className="flex-1 py-20 lg:py-28">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 space-y-20">
           {/* Header Panduan */}
           <header className="text-center space-y-4 max-w-3xl mx-auto">
             <span className="inline-block text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-3 py-1 rounded-full">
               Pusat Panduan &amp; Edukasi Klinis
             </span>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-navy-800 tracking-tight leading-tight">
-              Panduan Penggunaan HEALTY
+            <h1 className="text-[clamp(2.7rem,5vw,4.8rem)] font-bold text-navy-800 tracking-[-0.05em] leading-[1.08]">
+              Panduan Penggunaan BantuSehat
             </h1>
             <p className="text-sm sm:text-base text-text-body leading-relaxed">
               Pelajari langkah praktis penggunaan 6 modul klinis, standar pengambilan foto

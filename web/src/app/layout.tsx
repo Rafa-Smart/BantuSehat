@@ -24,13 +24,13 @@ const healtySans = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://healty.id'),
+  metadataBase: new URL('https://bantusehat.id'),
   title: {
-    default: 'HEALTY — Asisten Triase & Skrining Klinis AI',
-    template: '%s | HEALTY',
+    default: 'BantuSehat — Mulai dari yang Anda rasakan',
+    template: '%s | BantuSehat',
   },
   description:
-    'Platform asisten triase dan skrining klinis AI terakreditasi KMK 1186 & BPOM dengan LabScan LOINC, DermaScan Grad-CAM, WoundScan P3K, radar faskes, rekam medis SOAP Permenkes 24/2022, dan darurat 119.',
+    'BantuSehat membantu Anda memahami keluhan, membaca hasil pemeriksaan, dan menemukan layanan kesehatan. Panduan awal tidak menggantikan tenaga kesehatan.',
   keywords: [
     'kesehatan',
     'triase klinis',
@@ -44,28 +44,27 @@ export const metadata: Metadata = {
     'Permenkes 24/2022',
     'faskes terdekat',
     'darurat 119',
-    'Traspac Competition 2027',
   ],
-  authors: [{ name: 'Tim HEALTY MediCore AI' }],
-  creator: 'HEALTY MediCore AI',
-  publisher: 'Traspac Competition 2027',
+  authors: [{ name: 'Tim BantuSehat MediCore AI' }],
+  creator: 'BantuSehat MediCore AI',
+  publisher: 'BantuSehat',
   openGraph: {
-    title: 'HEALTY — Asisten Triase & Skrining Klinis AI',
+    title: 'BantuSehat — Mulai dari yang Anda rasakan',
     description:
-      'Inovasi kesehatan cerdas terakreditasi KMK 1186 & BPOM untuk faskes primer dan masyarakat.',
-    url: 'https://healty.id',
-    siteName: 'HEALTY',
+      'Panduan awal untuk keluhan, hasil pemeriksaan, dan layanan kesehatan di sekitar Anda.',
+    url: 'https://bantusehat.id',
+    siteName: 'BantuSehat',
     locale: 'id_ID',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'HEALTY — Asisten Triase & Skrining Klinis AI',
+    title: 'BantuSehat — Mulai dari yang Anda rasakan',
     description:
-      'Inovasi kesehatan cerdas terakreditasi KMK 1186 & BPOM untuk faskes primer dan masyarakat.',
+      'Panduan awal untuk keluhan, hasil pemeriksaan, dan layanan kesehatan di sekitar Anda.',
   },
   alternates: {
-    canonical: 'https://healty.id',
+    canonical: 'https://bantusehat.id',
   },
 };
 

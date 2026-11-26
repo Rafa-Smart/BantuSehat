@@ -30,6 +30,7 @@ export class ConductClinicalChatUseCase {
       consultationId: params.consultationId,
       durationDays: sanitizedDuration,
       painScale: sanitizedPain,
+      screeningContext: params.screeningContext,
     });
   }
 }

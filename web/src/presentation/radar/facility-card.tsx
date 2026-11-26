@@ -1,3 +1,4 @@
+import { UiGlyph } from '../components/ui-glyph';
 import {
   type RadarFacility,
   formatDistance,
@@ -48,14 +49,14 @@ export function FacilityCard({
 
           {facility.hasEmergency && (
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 border border-red-200 flex items-center gap-1">
-              <span>🚨</span>
+              <UiGlyph name="emergency" size={13} />
               <span>IGD 24 Jam</span>
             </span>
           )}
 
           {facility.isOpen24h && (
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 flex items-center gap-1">
-              <span>🌙</span>
+              <UiGlyph name="moon" size={13} />
               <span>Buka 24 Jam</span>
             </span>
           )}
@@ -74,7 +75,7 @@ export function FacilityCard({
 
       {/* Address */}
       <div className="flex items-start gap-1.5 text-xs text-textMuted mt-1.5">
-        <span className="text-slate-400 select-none mt-0.5">📍</span>
+        <UiGlyph name="pin" size={14} className="mt-0.5 shrink-0 text-slate-400" />
         <p className="line-clamp-2">
           {facility.address}
           {facility.city ? `, ${facility.city}` : ''}
@@ -85,14 +86,14 @@ export function FacilityCard({
       <div className="flex flex-wrap items-center gap-3 text-xs text-textMuted mt-2.5 pt-2 border-t border-slate-100">
         {typeof facility.estimatedDurationMins === 'number' && (
           <div className="flex items-center gap-1">
-            <span>🚗</span>
+            <UiGlyph name="car" size={14} />
             <span className="font-medium">{`± ${facility.estimatedDurationMins} menit`}</span>
           </div>
         )}
 
         {facility.phoneNumber && (
           <div className="flex items-center gap-1">
-            <span>📞</span>
+            <UiGlyph name="phone" size={14} />
             <span className="font-mono text-slate-700">{facility.phoneNumber}</span>
           </div>
         )}
@@ -107,7 +108,7 @@ export function FacilityCard({
           onClick={(e) => e.stopPropagation()}
           className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition-all cursor-pointer"
         >
-          <span>🧭</span>
+          <UiGlyph name="directions" size={15} />
           <span>Petunjuk Arah</span>
         </a>
 
@@ -117,7 +118,7 @@ export function FacilityCard({
             onClick={(e) => e.stopPropagation()}
             className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition-all cursor-pointer"
           >
-            <span>📞</span>
+            <UiGlyph name="phone" size={15} />
             <span>Hubungi</span>
           </a>
         )}

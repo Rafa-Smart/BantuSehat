@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 import { AppShell } from '@/presentation/shell/app-shell';
 import { render } from '../helpers/render';
 
@@ -6,12 +7,12 @@ describe('AppShell (Kerangka Responsif Aplikasi)', () => {
   it('merender judul halaman dan konten child di dalam kanvas', () => {
     const res = render(
       <AppShell title="Beranda Pasien">
-        <div data-testid="app-content">Selamat datang di HEALTY</div>
+        <div data-testid="app-content">Selamat datang di BantuSehat</div>
       </AppShell>
     );
 
     expect(res.hasText('Beranda Pasien')).toBe(true);
-    expect(res.hasText('Selamat datang di HEALTY')).toBe(true);
+    expect(res.hasText('Selamat datang di BantuSehat')).toBe(true);
     expect(res.html).toContain('data-testid="app-content"');
   });
 
@@ -21,7 +22,7 @@ describe('AppShell (Kerangka Responsif Aplikasi)', () => {
       <AppShell
         currentPath="/app"
         onNavigate={handleNavigate}
-        userEmail="pasien@healty.id"
+        userEmail="pasien@bantusehat.id"
       >
         <div>Konten</div>
       </AppShell>

@@ -1,3 +1,4 @@
+import { UiGlyph } from '../components/ui-glyph';
 import { useState } from 'react';
 
 export interface RadarLocationBannerProps {
@@ -55,9 +56,9 @@ export function RadarLocationBanner({
             }`}
           >
             {isGpsActive ? (
-              <span className="text-base select-none">🧭</span>
+              <UiGlyph name="directions" size={19} />
             ) : (
-              <span className="text-base select-none">📍</span>
+              <UiGlyph name="pin" size={19} />
             )}
           </div>
 
@@ -102,7 +103,7 @@ export function RadarLocationBanner({
             onClick={onDetectCurrentLocation}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-teal600 hover:bg-teal700 text-white shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <span>{isLocating ? '⏳' : '📡'}</span>
+            <UiGlyph name={isLocating ? 'time' : 'pin'} size={15} />
             <span>{isLocating ? 'Mendeteksi...' : 'Lokasi Saya'}</span>
           </button>
         </div>

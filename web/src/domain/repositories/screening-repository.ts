@@ -1,7 +1,9 @@
 import type {
   ScreeningEvaluation,
+  ScreeningHistoryResult,
   ScreeningModule,
   ScreeningQuestion,
+  ScreeningRecord,
 } from '../entities/screening';
 
 export interface NextQuestionResult {
@@ -29,4 +31,11 @@ export interface IScreeningRepository {
   createHandshakeSession(
     soapBundle: Record<string, unknown>,
   ): Promise<ScreeningHandshakeSession>;
+  getHistory(
+    moduleId?: string,
+    category?: string,
+  ): Promise<ScreeningHistoryResult>;
+  getRecordDetail(recordId: string): Promise<ScreeningRecord | null>;
+  saveRecord(record: Partial<ScreeningRecord>): Promise<ScreeningRecord>;
+  deleteRecord(recordId: string): Promise<boolean>;
 }

@@ -23,8 +23,8 @@ describe('GlassBackdrop (Paritas Mobile 1:1)', () => {
 
     expect(res.html).toContain('linear-gradient');
     expect(res.html).toContain('#F4F8FB');
-    expect(res.html).toContain('#DDF3F0');
-    expect(res.html).toContain('#EAF1FA');
+    expect(res.html).toContain('#DFEFF8');
+    expect(res.html).toContain('#E6F1FA');
   });
 
   it('menerapkan fallback warna kanvas solid saat mode high contrast diaktifkan', () => {
@@ -35,6 +35,6 @@ describe('GlassBackdrop (Paritas Mobile 1:1)', () => {
     );
 
     expect(res.html).toContain('bg-canvas-bg');
-    expect(res.html).not.toContain('#DDF3F0');
+    expect(res.html).not.toContain('#DFEFF8');
   });
 });

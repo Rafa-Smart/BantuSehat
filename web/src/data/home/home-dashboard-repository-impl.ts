@@ -69,7 +69,19 @@ export class HomeDashboardRepositoryImpl implements IHomeDashboardRepository {
       const raw = window.localStorage.getItem(LOCAL_STORAGE_ADHERENCE_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed.flatMap((item: Record<string, unknown>) => {
+        if (typeof item.scheduledAt === 'string') return [item as unknown as AdherenceLogItem];
+        if (typeof item.actionDateIso !== 'string' || typeof item.actionTime !== 'string') return [];
+        const scheduledAt = `${item.actionDateIso}T${item.actionTime}:00`;
+        return [{
+          id: typeof item.id === 'string' ? item.id : scheduledAt,
+          reminderId: typeof item.reminderId === 'string' ? item.reminderId : '',
+          scheduledAt,
+          takenAt: item.status === 'taken' ? scheduledAt : null,
+          status: item.status === 'missed' ? 'missed' as const : 'taken' as const,
+        }];
+      });
     } catch {
       return [];
     }
@@ -95,7 +107,7 @@ export class HomeDashboardRepositoryImpl implements IHomeDashboardRepository {
     const activeReminders = reminders.filter((r) => r.enabled);
     const nextReminder = computeNextReminder(reminders, now);
     const streak = calculateAdherenceStreak(logs, now);
-    const greeting = `${generateGreeting(now)}, Pasien HEALTY`;
+    const greeting = `${generateGreeting(now)}, Pasien BantuSehat`;
 
     return {
       greeting,

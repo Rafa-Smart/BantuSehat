@@ -4,7 +4,7 @@ import { HomeDashboard } from '@/presentation/home/home-dashboard';
 import { AppShell } from '@/presentation/shell/app-shell';
 
 export const metadata: Metadata = {
-  title: 'Beranda — HEALTY (MediCore AI)',
+  title: 'Beranda — BantuSehat (MediCore AI)',
   description:
     'Dashboard ruang kesehatan Anda untuk konsultasi klinis, pemeriksaan lab, kulit, luka, dan radar fasilitas kesehatan.',
 };

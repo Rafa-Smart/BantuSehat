@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   FALLBACK_PATIENT_CONSENT,
   PatientConsentRepositoryImpl,
@@ -10,6 +10,7 @@ import { signOutPatient, deletePatientAccount } from '@/data/auth/auth-client';
 import type { PatientConsent } from '@/domain/entities/patient-consent';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
 import { AlertTriangleIcon, CheckIcon, SpinnerIcon } from '../components/icons';
+import { UiGlyph } from '../components/ui-glyph';
 
 export interface ConsentScreenProps {
   initialConsent?: PatientConsent;
@@ -26,16 +27,36 @@ export function ConsentScreen({
   onDeleteAccount,
   className = '',
 }: ConsentScreenProps) {
-  const [consent] = useState<PatientConsent>(initialConsent);
-  const [noticeRead, setNoticeRead] = useState(false);
-  const [healthDataAccepted, setHealthDataAccepted] = useState(false);
-  const [aiProcessingAcknowledged, setAiProcessingAcknowledged] = useState(false);
+  const [consent, setConsent] = useState<PatientConsent>(initialConsent);
+  const [noticeRead, setNoticeRead] = useState(initialConsent.accepted);
+  const [healthDataAccepted, setHealthDataAccepted] = useState(initialConsent.accepted);
+  const [aiProcessingAcknowledged, setAiProcessingAcknowledged] = useState(initialConsent.accepted);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteInput, setDeleteInput] = useState('');
 
   const canAccept = noticeRead && healthDataAccepted && aiProcessingAcknowledged;
+
+  useEffect(() => {
+    let isMounted = true;
+    const repo = new PatientConsentRepositoryImpl();
+    repo
+      .getStatus()
+      .then((status) => {
+        if (!isMounted) return;
+        setConsent(status);
+        if (status.accepted) {
+          setNoticeRead(true);
+          setHealthDataAccepted(true);
+          setAiProcessingAcknowledged(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleAccept = async () => {
     if (!canAccept || isBusy) return;
@@ -51,13 +72,34 @@ export function ConsentScreen({
         if (typeof window !== 'undefined') {
           const params = new URLSearchParams(window.location.search);
           const target = params.get('redirect') || '/app';
-          window.location.href = target;
+          window.location.assign(target);
         }
       }
-    } catch {
-      setError(
-        'Persetujuan belum tersimpan. Fitur kesehatan tetap terkunci; periksa koneksi lalu coba lagi.',
-      );
+    } catch (err: unknown) {
+      const status = (err as { status?: number })?.status;
+      const rawMessage = err instanceof Error ? err.message : '';
+      if (
+        status === 401 ||
+        rawMessage.includes('Silakan masuk') ||
+        rawMessage.includes('Sesi') ||
+        rawMessage.includes('sesi')
+      ) {
+        setError('Sesi login telah berakhir atau belum aktif. Mengalihkan ke halaman masuk...');
+        if (typeof window !== 'undefined') {
+          setTimeout(() => {
+            const redirectParam = encodeURIComponent(window.location.pathname + window.location.search);
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+            window.location.assign(
+              `/masuk?redirect=${redirectParam}&notice=${encodeURIComponent('Silakan masuk terlebih dahulu untuk menyimpan persetujuan privasi.')}`,
+            );
+          }, 1200);
+        }
+      } else {
+        setError(
+          rawMessage ||
+            'Persetujuan belum tersimpan. Fitur kesehatan tetap terkunci; periksa koneksi lalu coba lagi.',
+        );
+      }
     } finally {
       setIsBusy(false);
     }
@@ -110,7 +152,7 @@ export function ConsentScreen({
       {/* Header Kartu */}
       <div className="text-center space-y-2">
         <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-700 to-navy-800 text-white font-black text-2xl flex items-center justify-center mx-auto shadow-md">
-          🛡️
+          <UiGlyph name="shield" size={26} />
         </div>
         <p className="text-xs font-bold tracking-widest text-sky-700 uppercase">
           PERLINDUNGAN DATA PRIBADI
@@ -184,7 +226,7 @@ export function ConsentScreen({
               className="w-4 h-4 rounded mt-0.5 text-sky-600 focus:ring-sky-500 cursor-pointer"
             />
             <span className="text-xs font-semibold text-text-main group-hover:text-navy-800 leading-snug">
-              Saya menyetujui pemrosesan data kesehatan (keluhan, hasil lab, foto medis) semata-mata untuk layanan klinis HEALTY.
+              Saya menyetujui pemrosesan data kesehatan (keluhan, hasil lab, foto medis) semata-mata untuk layanan klinis BantuSehat.
             </span>
           </label>
 
@@ -215,10 +257,13 @@ export function ConsentScreen({
                 <SpinnerIcon size={18} />
                 <span>Memproses...</span>
               </>
+            ) : consent.accepted ? (
+              <span>Lanjutkan ke Aplikasi</span>
             ) : (
               <span>Setujui &amp; Lanjutkan</span>
             )}
           </button>
+
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <button
@@ -248,7 +293,7 @@ export function ConsentScreen({
           href="/sos"
           className="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-600 hover:text-rose-700 hover:underline"
         >
-          <span>🚨</span>
+          <UiGlyph name="emergency" size={16} />
           <span>Darurat Medis? Panggil 119</span>
         </Link>
       </div>

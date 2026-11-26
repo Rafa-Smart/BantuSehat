@@ -4,7 +4,7 @@ import { GlassBackdrop } from '@/presentation/components/glass-backdrop';
 import { ConsentScreen } from '@/presentation/consent/consent-screen';
 
 export const metadata: Metadata = {
-  title: 'Pemberitahuan & Persetujuan Privasi | HEALTY MediCore AI',
+  title: 'Pemberitahuan & Persetujuan Privasi | BantuSehat MediCore AI',
   description:
     'Persetujuan eksplisit pemrosesan data medis pasien dan integrasi CDSS AI sesuai UU PDP No. 27/2022.',
 };

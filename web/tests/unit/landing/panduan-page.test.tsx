@@ -8,7 +8,7 @@ describe('PanduanPage (Comprehensive User Guide)', () => {
 
     // Navbar & Breadcrumb/Title
     expect(res.hasRole('banner')).toBe(true);
-    expect(res.hasText('Panduan Penggunaan HEALTY')).toBe(true);
+    expect(res.hasText('Panduan Penggunaan BantuSehat')).toBe(true);
 
     // Section Triase & Kode Warna
     expect(res.hasText('Arti Kode Warna Triase')).toBe(true);

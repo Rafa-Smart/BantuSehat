@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { HomeDashboardRepositoryImpl } from '@/data/home/home-dashboard-repository-impl';
 import {
   calculateAdherenceStreak,
@@ -25,6 +25,28 @@ describe('Home Dashboard Domain & Use Cases', () => {
     expect(streak.totalTaken).toBe(3);
     expect(streak.totalScheduled).toBe(4);
     expect(streak.adherencePercentage).toBe(75);
+  });
+
+  it('does not invent an adherence streak when no activity exists', () => {
+    const streak = calculateAdherenceStreak([], new Date('2026-11-22T10:00:00Z'));
+    expect(streak.adherencePercentage).toBe(0);
+    expect(streak.longestStreakDays).toBe(0);
+  });
+
+  it('reads saved reminder activity in the format written by the web screen', async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const storage = new Map([
+      ['healty_reminders_v1', '[]'],
+      ['healty_adherence_logs_v1', JSON.stringify([{ id: 'log-1', reminderId: 'r1', reminderTitle: 'Obat', actionDateIso: today, actionTime: '08:00', status: 'taken' }])],
+    ]);
+    vi.stubGlobal('window', { localStorage: { getItem: (key: string) => storage.get(key) ?? null } });
+    try {
+      const summary = await new HomeDashboardRepositoryImpl().getSummary();
+      expect(summary.streak.totalTaken).toBe(1);
+      expect(summary.streak.adherencePercentage).toBe(100);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('computes next upcoming reminder occurrence correctly', () => {
@@ -82,6 +104,6 @@ describe('Home Dashboard Domain & Use Cases', () => {
     expect(summary.streak.currentStreakDays).toBe(0);
     expect(summary.streak.last7Days).toHaveLength(7);
     expect(summary.greeting).toMatch(/(Selamat pagi|Selamat siang|Selamat sore|Selamat malam)/);
-    expect(summary.greeting).toContain('Pasien HEALTY');
+    expect(summary.greeting).toContain('Pasien BantuSehat');
   });
 });

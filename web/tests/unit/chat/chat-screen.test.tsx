@@ -84,7 +84,7 @@ describe('ChatComposer and ChatScreen components', () => {
       expect(html).toContain('ASISTEN KESEHATAN');
       expect(html).toContain('Chat AI');
       expect(html).toContain('Konsultasi baru');
-      expect(html).toContain('Asisten HEALTY');
+      expect(html).toContain('Asisten BantuSehat');
       expect(html).toContain('KMK No. 1186/2022');
       expect(html).toContain('Ketik keluhan atau pertanyaan Anda...');
     });

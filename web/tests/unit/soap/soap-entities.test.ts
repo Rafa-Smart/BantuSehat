@@ -79,7 +79,7 @@ describe('SOAP Domain Entities & Helpers', () => {
         firstAidAction: 'Tirah baring, kompres air hangat, rehidrasi cairan oral adekuat.',
       },
       digitalSignatureSha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-      verificationQrUrl: 'https://healty.id/verify/rec-soap-100',
+      verificationQrUrl: 'https://bantusehat.id/verify/rec-soap-100',
       legalDisclaimer: 'Pratinjau otomatis Permenkes No. 24/2022; bukan rekam medis definitif tanpa verifikasi dokter.',
     };
 

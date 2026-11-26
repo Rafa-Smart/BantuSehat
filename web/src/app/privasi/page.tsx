@@ -5,9 +5,9 @@ import { PublicFooter } from '@/presentation/landing/public-footer';
 import { PublicNavbar } from '@/presentation/landing/public-navbar';
 
 export const metadata = {
-  title: 'Kebijakan Privasi | HEALTY MediCore AI',
+  title: 'Kebijakan Privasi | BantuSehat MediCore AI',
   description:
-    'Kebijakan perlindungan data pribadi dan data kesehatan pasien sesuai UU PDP No. 27/2022 pada platform HEALTY.',
+    'Kebijakan perlindungan data pribadi dan data kesehatan pasien sesuai UU PDP No. 27/2022 pada platform BantuSehat.',
 };
 
 export default function PrivasiPage() {
@@ -15,7 +15,7 @@ export default function PrivasiPage() {
     <GlassBackdrop className="flex min-h-dvh flex-col">
       <PublicNavbar />
 
-      <main className="flex-1 py-10 lg:py-16">
+      <main className="flex-1 py-20 lg:py-28">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Header Regulasi */}
           <header className="space-y-4 text-left">
@@ -23,13 +23,13 @@ export default function PrivasiPage() {
               <span className="w-2 h-2 rounded-full bg-sky-500" />
               <span>Regulasi Resmi UU PDP No. 27/2022</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-navy-800 tracking-tight leading-tight">
+            <h1 className="text-[clamp(2.7rem,5vw,4.8rem)] font-bold text-navy-800 tracking-[-0.05em] leading-[1.08]">
               Kebijakan Privasi
             </h1>
             <p className="text-sm sm:text-base text-text-body leading-relaxed">
-              Platform HEALTY (MediCore AI) berkomitmen penuh melindungi hak asasi dan privasi data
-              pribadi serta data spesifik kesehatan seluruh pengguna sesuai amanat Undang-Undang Republik
-              Indonesia Nomor 27 Tahun 2022 tentang Perlindungan Data Pribadi (UU PDP No. 27/2022).
+              Halaman ini menjelaskan informasi kesehatan yang dipakai HEALTY, alasan pemrosesannya,
+              dan pilihan yang tersedia bagi Anda. Data kesehatan termasuk data pribadi yang perlu
+              ditangani dengan hati-hati.
             </p>
           </header>
 
@@ -51,17 +51,17 @@ export default function PrivasiPage() {
                   <span>Sanitasi Log Zero-PII</span>
                 </div>
                 <p className="text-xs text-text-muted leading-relaxed">
-                  Semua koordinat GPS, NIK, dan keluhan teks otomatis disanitasi sebelum dicatat dalam log server sistem.
+                  Log aplikasi dibatasi agar tidak memuat isi keluhan, NIK, atau koordinat mentah.
                 </p>
               </FrostedGlassCard>
 
               <FrostedGlassCard padding="p-5" className="space-y-2">
                 <div className="flex items-center gap-2 text-emerald-700 font-bold text-sm">
                   <CheckIcon size={16} />
-                  <span>Enkripsi Transit TLS 1.3</span>
+                  <span>Koneksi HTTPS</span>
                 </div>
                 <p className="text-xs text-text-muted leading-relaxed">
-                  Seluruh transmisi data antara browser, aplikasi mobile, dan backend dilindungi enkripsi standar militer TLS 1.3.
+                  Saat situs diakses melalui HTTPS, data dikirim melalui koneksi terenkripsi. Periksa alamat dan ikon keamanan browser sebelum mengirim informasi kesehatan.
                 </p>
               </FrostedGlassCard>
             </div>
@@ -168,7 +168,7 @@ export default function PrivasiPage() {
             <p className="text-xs text-text-muted leading-relaxed font-normal">
               Untuk menyampaikan pertanyaan, permohonan ekspor data, atau pengaduan pelanggaran privasi data,
               Anda dapat menghubungi tim legal dan kepatuhan privasi kami melalui email:
-              <strong className="text-navy-800"> privasi@healty.id</strong> atau melalui menu Pengaturan di aplikasi.
+              <strong className="text-navy-800"> privasi@bantusehat.id</strong> atau melalui menu Pengaturan di aplikasi.
             </p>
           </div>
         </div>

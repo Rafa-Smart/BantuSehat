@@ -42,6 +42,33 @@ export function formatClinicalCitation(citation: ClinicalCitation): string {
   return `${citation.sourceTitle} (${citation.sourceChapter}, Hal. ${citation.pageNumber})`;
 }
 
+export type ChatSuggestedActionKind =
+  | 'quick_reply'
+  | 'navigate'
+  | 'open_parameters'
+  | 'emergency_call';
+
+export type ChatSuggestedActionTone = 'primary' | 'secondary' | 'danger';
+
+export interface ChatSuggestedAction {
+  readonly id: string;
+  readonly label: string;
+  readonly kind: ChatSuggestedActionKind;
+  readonly tone: ChatSuggestedActionTone;
+  readonly replyText?: string;
+  readonly patchPainScale?: number;
+  readonly patchDurationDays?: number;
+  readonly href?: string;
+}
+
+export interface ChatFollowUpQuestion {
+  readonly id: string;
+  readonly question: string;
+  readonly options: readonly string[];
+  readonly allowCustom: boolean;
+  readonly customPlaceholder?: string;
+}
+
 export interface ChatMessage {
   readonly id: string;
   readonly consultationId?: string;
@@ -54,6 +81,8 @@ export interface ChatMessage {
   readonly isError?: boolean;
   readonly emergencyInstruction?: string;
   readonly citations: ClinicalCitation[];
+  readonly suggestedActions?: readonly ChatSuggestedAction[];
+  readonly followUpQuestions?: readonly ChatFollowUpQuestion[];
 }
 
 export interface ChatConversationHistory {

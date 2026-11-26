@@ -17,3 +17,41 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+section[id] { scroll-margin-top: 7rem; }
+
+::selection { background: #bde4f1; color: #082838; }
+
+@keyframes landing-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.landing-enter,
+.landing-enter-delayed { animation: landing-rise 900ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+.landing-enter-delayed { animation-delay: 140ms; }
+
+@keyframes bino-hello {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  28% { transform: translateY(-9px) rotate(2deg); }
+  55% { transform: translateY(-3px) rotate(-1deg); }
+  76% { transform: translateY(-8px) rotate(2deg); }
+}
+
+.bino-hero-wave { animation: bino-hello 4.6s cubic-bezier(0.32, 0.72, 0, 1) infinite; transform-origin: 50% 90%; }
+
+:focus-visible { outline: 2px solid #377e99; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .landing-enter, .landing-enter-delayed { animation: none; }
+  .bino-hero-wave { animation: none; }
+}

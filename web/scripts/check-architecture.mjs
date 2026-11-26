@@ -7,6 +7,8 @@ export const RUNTIME_ALLOWLIST = ['next', 'react', 'react-dom', 'leaflet'];
 
 const IMPORT_RE = /(?:from\s+|import\s*\(\s*|import\s+)['"]([^'"]+)['"]/g;
 const FETCH_RE = /\bfetch\s*\(/;
+const STORAGE_RE = /\b(?:localStorage|sessionStorage)\b/;
+const UNSAFE_SYNC_SNAPSHOT_RE = /useSyncExternalStore\s*\([^,]+,\s*\(\s*\)\s*=>\s*(?:(?:\(\s*)?[\{\[]|(?:JSON\.parse|(?:read|load|parse)[A-Za-z0-9_]*)\s*\()/;
 
 function layerOf(path) {
   const match = /^src\/(domain|data|presentation|core|app)\//.exec(path);
@@ -36,6 +38,15 @@ export function findViolations(files, pkg) {
     }
     if ((layer === 'domain' || layer === 'presentation') && FETCH_RE.test(content)) {
       out.push(`${path}: ${layer} tidak boleh memanggil fetch langsung`);
+    }
+    if ((layer === 'domain' || layer === 'presentation') && STORAGE_RE.test(content)) {
+      out.push(`${path}: ${layer} tidak boleh mengakses localStorage/sessionStorage langsung (gunakan @/data/*)`);
+    }
+    if (layer === 'presentation' && UNSAFE_SYNC_SNAPSHOT_RE.test(content)) {
+      out.push(`${path}: useSyncExternalStore harus memakai fungsi snapshot ter-cache (bukan inline factory / read* uncached)`);
+    }
+    if (layer === 'app' && /(?:^|\n)\s*['"]use client['"]/.test(content)) {
+      out.push(`${path}: rute Next.js App Router harus tetap Server Component (pindahkan 'use client' ke presentation/)`);
     }
   }
   for (const dep of Object.keys(pkg?.dependencies ?? {})) {

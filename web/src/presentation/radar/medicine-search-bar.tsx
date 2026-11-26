@@ -1,3 +1,4 @@
+import { UiGlyph } from '../components/ui-glyph';
 export type DrugClassFilter = 'Bebas' | 'Bebas Terbatas' | 'Keras' | null;
 
 export interface MedicineSearchBarProps {
@@ -29,7 +30,7 @@ export function MedicineSearchBar({
       {/* Search Input Bar */}
       <div className="relative flex items-center">
         <span className="absolute left-3.5 text-slate-400 select-none text-sm">
-          {isSearching ? '⏳' : '🔍'}
+          <UiGlyph name={isSearching ? 'time' : 'search'} size={17} />
         </span>
         <input
           type="text"
