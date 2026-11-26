@@ -125,9 +125,48 @@ export async function switchActiveAccountOnServer(
   };
 }
 
+const OAUTH_NEXT_STORAGE_KEY = 'bantusehat_oauth_next';
+
+export function sanitizeRelativeRedirectPath(
+  path: string | null | undefined,
+  fallback = '/app',
+): string {
+  const trimmed = (path ?? '').trim();
+  if (!trimmed || !trimmed.startsWith('/') || trimmed.startsWith('//')) {
+    return fallback;
+  }
+  return trimmed;
+}
+
+export function rememberOAuthNextPath(nextPath: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const safePath = sanitizeRelativeRedirectPath(nextPath, '/app');
+    window.sessionStorage.setItem(OAUTH_NEXT_STORAGE_KEY, safePath);
+  } catch {
+    // Ignore storage errors in restricted/private browser contexts.
+  }
+}
+
+export function consumeOAuthNextPath(fallback = '/app'): string {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const stored = window.sessionStorage.getItem(OAUTH_NEXT_STORAGE_KEY);
+    if (stored) {
+      window.sessionStorage.removeItem(OAUTH_NEXT_STORAGE_KEY);
+      return sanitizeRelativeRedirectPath(stored, fallback);
+    }
+  } catch {
+    // Ignore storage errors in restricted/private browser contexts.
+  }
+  return fallback;
+}
+
 export function buildGoogleOAuthUrl(nextPath = '/app/pengaturan'): string {
   if (typeof window === 'undefined') return '/login';
-  const callbackUrl = `${window.location.origin}/api/auth/callback?next=${encodeURIComponent(nextPath)}`;
+  const safeNext = sanitizeRelativeRedirectPath(nextPath, '/app');
+  rememberOAuthNextPath(safeNext);
+  const callbackUrl = `${window.location.origin}/api/auth/callback?next=${encodeURIComponent(safeNext)}`;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ygmrbyoebraipdptwloi.supabase.co';
   return `${supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(callbackUrl)}&prompt=select_account`;
 }
