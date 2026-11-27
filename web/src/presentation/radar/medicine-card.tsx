@@ -58,20 +58,20 @@ export function MedicineCard({
         </div>
 
         {medicine.registrationExpiresAt && (
-          <span className="text-[10px] text-textMuted font-medium">
+          <span className="text-[10px] text-text-muted font-medium">
             {`Izin s/d ${medicine.registrationExpiresAt}`}
           </span>
         )}
       </div>
 
       {/* Main Generic Name */}
-      <h3 className="text-base sm:text-lg font-bold text-navy900 tracking-tight leading-snug">
+      <h3 className="text-base sm:text-lg font-bold text-navy-900 tracking-tight leading-snug">
         {medicine.genericName}
       </h3>
 
       {/* Brand Names */}
       {brandNamesFormatted !== '-' && (
-        <p className="text-xs text-textMuted mt-1">
+        <p className="text-xs text-text-muted mt-1">
           <span className="font-semibold text-slate-700">Merk Dagang: </span>
           <span>{brandNamesFormatted}</span>
         </p>
@@ -80,7 +80,7 @@ export function MedicineCard({
       {/* Indication */}
       {medicine.indication && (
         <div className="mt-2.5 text-xs text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-          <span className="font-bold text-navy900 block mb-0.5">Indikasi Klinis:</span>
+          <span className="font-bold text-navy-900 block mb-0.5">Indikasi Klinis:</span>
           <p className="leading-relaxed">{medicine.indication}</p>
         </div>
       )}

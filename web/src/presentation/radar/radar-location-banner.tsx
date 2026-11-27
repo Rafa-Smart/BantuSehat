@@ -78,10 +78,10 @@ export function RadarLocationBanner({
                 />
                 {isGpsActive ? 'GPS Aktif' : 'Lokasi Manual'}
               </span>
-              <span className="text-xs font-mono text-textMuted">{formattedCoords}</span>
+              <span className="text-xs font-mono text-text-muted">{formattedCoords}</span>
             </div>
 
-            <p className="text-sm font-semibold text-navy900 mt-0.5">
+            <p className="text-sm font-semibold text-navy-900 mt-0.5">
               {locationName || (isGpsActive ? 'Posisi GPS Perangkat Saat Ini' : 'Monas, Jakarta Pusat (Default)')}
             </p>
           </div>
@@ -101,7 +101,7 @@ export function RadarLocationBanner({
             type="button"
             disabled={isLocating}
             onClick={onDetectCurrentLocation}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-teal600 hover:bg-teal700 text-white shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-teal-600 hover:bg-teal-700 text-white shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <UiGlyph name={isLocating ? 'time' : 'pin'} size={15} />
             <span>{isLocating ? 'Mendeteksi...' : 'Lokasi Saya'}</span>
@@ -118,13 +118,13 @@ export function RadarLocationBanner({
               value={manualQuery}
               onChange={(e) => setManualQuery(e.target.value)}
               placeholder="Ketik nama kota, kecamatan, atau alamat (mis: Bandung, Tebet)..."
-              className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white text-navy900 focus:outline-hidden focus:ring-2 focus:ring-teal500"
+              className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white text-navy-900 focus:outline-hidden focus:ring-2 focus:ring-teal-500"
               autoFocus
             />
             <button
               type="submit"
               disabled={isSearchingGeocode || manualQuery.trim().length < 2}
-              className="px-4 py-2 text-xs font-bold rounded-xl bg-navy900 text-white hover:bg-navy800 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-xs font-bold rounded-xl bg-navy-900 text-white hover:bg-navy-800 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSearchingGeocode ? 'Mencari...' : 'Cari'}
             </button>

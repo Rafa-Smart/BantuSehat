@@ -11,3 +11,8 @@ abstract class IChatRepository {
 
   Future<ChatConversationHistoryEntity?> loadLatestHistory();
 }
+
+abstract interface class IChatHistoryRepository {
+  Future<List<ChatConversationSummaryEntity>> loadConversationList();
+  Future<ChatConversationHistoryEntity?> loadConversation(String consultationId);
+}

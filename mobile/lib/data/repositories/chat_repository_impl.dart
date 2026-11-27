@@ -1,9 +1,10 @@
 import '../../domain/entities/chat_entity.dart';
 import '../../domain/repositories/i_chat_repository.dart';
+import '../../domain/repositories/i_chat_repository.dart' as chat_contract;
 import '../mappers/clinical_citation_mapper.dart';
 import '../datasources/medical_remote_datasource.dart';
 
-class ChatRepositoryImpl implements IChatRepository {
+class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryRepository {
   final MedicalRemoteDataSource _remoteDataSource;
 
   ChatRepositoryImpl(this._remoteDataSource);
@@ -11,6 +12,36 @@ class ChatRepositoryImpl implements IChatRepository {
   @override
   Future<ChatConversationHistoryEntity?> loadLatestHistory() async {
     final response = await _remoteDataSource.getLatestChatHistory();
+    return parseClinicalChatHistoryResponse(response);
+  }
+
+  @override
+  Future<List<ChatConversationSummaryEntity>> loadConversationList() async {
+    final response = await _remoteDataSource.getChatHistoryList();
+    final raw = response['conversations'];
+    if (raw is! List) throw const FormatException('Daftar riwayat chat tidak valid.');
+    return raw.map((item) {
+      if (item is! Map) throw const FormatException('Ringkasan percakapan tidak valid.');
+      final id = item['consultation_id'];
+      final createdAt = item['created_at'];
+      final title = item['title'];
+      final urgency = item['urgency'];
+      if (id is! String || id.isEmpty || createdAt is! String ||
+          DateTime.tryParse(createdAt) == null || title is! String || urgency is! String) {
+        throw const FormatException('Ringkasan percakapan tidak lengkap.');
+      }
+      return ChatConversationSummaryEntity(
+        consultationId: id,
+        createdAt: createdAt,
+        title: title,
+        urgency: urgency,
+      );
+    }).toList(growable: false);
+  }
+
+  @override
+  Future<ChatConversationHistoryEntity?> loadConversation(String consultationId) async {
+    final response = await _remoteDataSource.getChatHistory(consultationId);
     return parseClinicalChatHistoryResponse(response);
   }
 

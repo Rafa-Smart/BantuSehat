@@ -11,7 +11,7 @@ describe('ButtonInButton (Paritas Mobile 1:1)', () => {
     );
 
     expect(res.hasText('Mulai Konsultasi')).toBe(true);
-    expect(res.html).toContain('rounded-[18px]');
+    expect(res.html).toContain('rounded-full');
     expect(res.html).toContain('w-[30px]'); // inner circle
     expect(res.html).toContain('h-[30px]');
     expect(res.html).not.toContain('disabled');

@@ -102,3 +102,17 @@ class ChatConversationHistoryEntity {
     this.emergencyInstruction,
   });
 }
+
+class ChatConversationSummaryEntity {
+  final String consultationId;
+  final String createdAt;
+  final String title;
+  final String urgency;
+
+  const ChatConversationSummaryEntity({
+    required this.consultationId,
+    required this.createdAt,
+    required this.title,
+    required this.urgency,
+  });
+}

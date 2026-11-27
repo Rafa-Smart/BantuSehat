@@ -40,8 +40,8 @@ export function WoundResultsView({
   if (isScanning) {
     return (
       <div className="p-8 text-center" role="status" aria-live="polite">
-        <div className="inline-block w-8 h-8 border-3 border-sky200 border-t-navy800 rounded-full animate-spin mb-3" />
-        <p className="text-xs sm:text-sm font-medium text-navy800">
+        <div className="inline-block w-8 h-8 border-3 border-sky-200 border-t-navy800 rounded-full animate-spin mb-3" />
+        <p className="text-xs sm:text-sm font-medium text-navy-800">
           Memeriksa foto, menilai pola luka, dan menyiapkan panduan awal...
         </p>
       </div>
@@ -131,7 +131,7 @@ export function WoundResultsView({
             <button
               type="button"
               onClick={onNavigateToRadar}
-              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy800 text-white text-xs sm:text-sm font-semibold hover:bg-navy900 transition-colors"
+              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy-800 text-white text-xs sm:text-sm font-semibold hover:bg-navy-900 transition-colors"
             >
               <LocalHospitalIcon size={18} />
               <span>Cari fasilitas kesehatan</span>
@@ -139,7 +139,7 @@ export function WoundResultsView({
           ) : (
             <Link
               href="/app/radar"
-              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy800 text-white text-xs sm:text-sm font-semibold hover:bg-navy900 transition-colors"
+              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy-800 text-white text-xs sm:text-sm font-semibold hover:bg-navy-900 transition-colors"
             >
               <LocalHospitalIcon size={18} />
               <span>Cari fasilitas kesehatan</span>
@@ -175,7 +175,7 @@ export function WoundResultsView({
 
       {/* Wound Pattern Card */}
       <div>
-        <h3 className="font-heading text-xs font-bold text-textMuted uppercase tracking-wider mb-2">
+        <h3 className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider mb-2">
           Pola luka yang tampak pada skrining
         </h3>
         <FrostedGlassCard radius={20} padding="p-4 sm:p-5">
@@ -185,17 +185,17 @@ export function WoundResultsView({
                 {`Derajat ${result.burnDegree}`}
               </span>
             )}
-            <span className="font-heading text-sm sm:text-base font-bold text-navy900">
+            <span className="font-heading text-sm sm:text-base font-bold text-navy-900">
               {result.label}
             </span>
           </div>
 
-          <p className="text-xs text-textMuted mb-2">
+          <p className="text-xs text-text-muted mb-2">
             Fase dan lama pemulihan belum dapat dinilai dari satu foto. Pantau perubahan dan minta
             penilaian tenaga kesehatan bila luka memburuk.
           </p>
 
-          <p className="text-xs sm:text-sm text-textBody leading-relaxed whitespace-pre-line">
+          <p className="text-xs sm:text-sm text-text-body leading-relaxed whitespace-pre-line">
             {result.recommendation}
           </p>
         </FrostedGlassCard>
@@ -204,14 +204,14 @@ export function WoundResultsView({
       {/* Clinical Citations */}
       {result.citations && result.citations.length > 0 && (
         <div>
-          <h4 className="text-[11px] font-semibold text-textMuted mb-2">
+          <h4 className="text-[11px] font-semibold text-text-muted mb-2">
             Dasar Pedoman &amp; Kepustakaan Klinis:
           </h4>
           <div className="flex flex-wrap gap-1.5">
             {result.citations.map((c, idx) => (
               <span
                 key={idx}
-                className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-sky100 text-navy800 border border-sky200"
+                className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-sky-100 text-navy-800 border border-sky-200"
               >
                 {formatClinicalCitation(c)}
               </span>
@@ -222,7 +222,7 @@ export function WoundResultsView({
 
       {/* First Aid Guidance Card */}
       <div>
-        <h3 className="font-heading text-xs font-bold text-textMuted uppercase tracking-wider mb-2">
+        <h3 className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider mb-2">
           Panduan pertolongan pertama
         </h3>
         <FrostedGlassCard radius={20} padding="p-4 sm:p-5">
@@ -235,7 +235,7 @@ export function WoundResultsView({
               </h4>
               <ul className="space-y-2">
                 {result.firstAid.dos.map((step, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-textBody">
+                  <li key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-text-body">
                     <span className="text-emerald-600 font-bold mt-0.5">•</span>
                     <span>{step}</span>
                   </li>
@@ -269,7 +269,7 @@ export function WoundResultsView({
 
           {(!result.firstAid.dos || result.firstAid.dos.length === 0) &&
             (!result.firstAid.donts || result.firstAid.donts.length === 0) && (
-              <p className="text-xs sm:text-sm text-textBody">
+              <p className="text-xs sm:text-sm text-text-body">
                 Panduan khusus belum tersedia untuk hasil ini. Minta arahan tenaga kesehatan sebelum
                 merawat luka.
               </p>
@@ -284,14 +284,14 @@ export function WoundResultsView({
           onClick={() => setShowReminderDialog(true)}
           className="w-full p-4 rounded-2xl bg-sky-50 hover:bg-sky-100/80 border border-sky-200 transition-all text-left flex items-center gap-3 group"
         >
-          <div className="p-2.5 rounded-xl bg-navy800 text-white shrink-0 group-hover:scale-105 transition-transform">
+          <div className="p-2.5 rounded-xl bg-navy-800 text-white shrink-0 group-hover:scale-105 transition-transform">
             <AlarmIcon size={20} />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-heading text-xs sm:text-sm font-bold text-navy900">
+            <h4 className="font-heading text-xs sm:text-sm font-bold text-navy-900">
               Atur pengingat rawat luka
             </h4>
-            <p className="text-[11px] sm:text-xs text-textMuted mt-0.5">
+            <p className="text-[11px] sm:text-xs text-text-muted mt-0.5">
               Jadwalkan alarm harian untuk membersihkan luka atau mengganti perban tepat waktu.
             </p>
           </div>

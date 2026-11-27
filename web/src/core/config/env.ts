@@ -19,7 +19,13 @@ type EnvSource = Record<string, string | undefined>;
 export function loadServerEnv(source: EnvSource = process.env): ServerEnv {
   const isProduction = source.NODE_ENV === 'production';
   const allowLocalHttp = !isProduction;
-  const apiUrl = normalizeBaseUrl(source.HEALTY_API_URL?.trim() || DEFAULT_API_URL, allowLocalHttp);
+  // Keep the server-side BFF pointed at the same API configured for the local
+  // app. Otherwise localhost:3000 silently proxies to the production backend,
+  // which may not yet expose newly added endpoints such as chat history.
+  const configuredApiUrl = source.HEALTY_API_URL?.trim() ||
+    (!isProduction ? source.NEXT_PUBLIC_HEALTY_API_URL?.trim() : undefined) ||
+    DEFAULT_API_URL;
+  const apiUrl = normalizeBaseUrl(configuredApiUrl, allowLocalHttp);
   const supabaseUrl = normalizeBaseUrl(source.SUPABASE_URL?.trim() || DEFAULT_SUPABASE_URL, allowLocalHttp);
   if (!apiUrl) throw new Error('HEALTY_API_URL tidak valid atau tidak aman. Gunakan HTTPS.');
   if (!supabaseUrl) throw new Error('SUPABASE_URL tidak valid atau tidak aman. Gunakan HTTPS.');

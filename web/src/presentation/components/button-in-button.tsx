@@ -45,7 +45,7 @@ export function ButtonInButton({
       disabled={isBlocked}
       aria-busy={isLoading ? 'true' : undefined}
       aria-live={isLoading ? 'polite' : undefined}
-      className={`min-h-[54px] px-[18px] py-3 rounded-[18px] flex items-center justify-between w-full select-none text-[15px] font-semibold transition-all duration-180 ${
+      className={`group min-w-0 min-h-[54px] px-[18px] py-3 rounded-full flex items-center justify-between w-full select-none text-[15px] font-semibold transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
         isBlocked
           ? 'opacity-60 cursor-not-allowed'
           : 'cursor-pointer active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-sky-400 focus-visible:outline-offset-2'
@@ -59,7 +59,7 @@ export function ButtonInButton({
       }}
       {...props}
     >
-      <span className="truncate flex-1 text-left pr-3">{label}</span>
+      <span className="min-w-0 break-words flex-1 text-left pr-3">{label}</span>
 
       {isLoading ? (
         <span
@@ -72,7 +72,7 @@ export function ButtonInButton({
         </span>
       ) : (
         <span
-          className="w-[30px] h-[30px] rounded-full flex items-center justify-center shrink-0 transition-colors"
+          className="w-[30px] h-[30px] rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-1"
           style={{
             backgroundColor: innerCircleBg,
             color: textColor,

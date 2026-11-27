@@ -462,6 +462,49 @@ class _ChatScreenState extends State<ChatScreen> {
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
   }
 
+  Future<void> _showChatHistory() async {
+    unawaited(widget.appState.loadChatHistoryList());
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AnimatedBuilder(
+        animation: widget.appState,
+        builder: (context, _) => AlertDialog(
+          title: const Text('Riwayat Chat'),
+          content: SizedBox(
+            width: 420,
+            child: widget.appState.isLoadingChatHistory
+                ? const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
+                : widget.appState.chatHistoryErrorMessage != null
+                    ? Text(widget.appState.chatHistoryErrorMessage!)
+                    : widget.appState.chatHistoryItems.isEmpty
+                        ? const Text('Belum ada percakapan tersimpan.')
+                        : ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: widget.appState.chatHistoryItems.length,
+                            separatorBuilder: (_, _) => const Divider(height: 1),
+                            itemBuilder: (context, index) {
+                              final item = widget.appState.chatHistoryItems[index];
+                              final date = DateTime.parse(item.createdAt).toLocal();
+                              final dateLabel = MaterialLocalizations.of(context).formatMediumDate(date);
+                              final timeLabel = MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(date));
+                              return ListTile(
+                                title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                subtitle: Text('$dateLabel · $timeLabel'),
+                                onTap: () {
+                                  Navigator.pop(dialogContext);
+                                  unawaited(widget.appState.openChatConversation(item.consultationId));
+                                },
+                              );
+                            },
+                          ),
+          ),
+          actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Tutup'))],
+        ),
+      ),
+    );
+  }
+
   Future<void> _call119() async {
     final uri = safePhoneUri('119');
     try {
@@ -514,10 +557,16 @@ class _ChatScreenState extends State<ChatScreen> {
 
         // Auto-consume prefilled context message if set from Screening / Scanner
         final pendingDraft = widget.appState.consumePendingChatDraft();
+        final shouldSendPendingDraft =
+            pendingDraft != null && widget.appState.consumePendingChatDraftSendFlag();
         if (pendingDraft != null && pendingDraft.isNotEmpty) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             _controller.text = pendingDraft;
-            _composerFocusNode.requestFocus();
+            if (shouldSendPendingDraft) {
+              unawaited(widget.appState.sendChatMessage(pendingDraft));
+            } else {
+              _composerFocusNode.requestFocus();
+            }
           });
         }
 
@@ -565,6 +614,11 @@ class _ChatScreenState extends State<ChatScreen> {
                               spacing: 8,
                               runSpacing: 4,
                               children: [
+                                IconButton(
+                                  tooltip: 'Riwayat Chat',
+                                  onPressed: isLoading || isLoadingHistory ? null : _showChatHistory,
+                                  icon: const Icon(Icons.history_rounded),
+                                ),
                                 if (messages.length >= 2) ...[
                                   OutlinedButton.icon(
                                     onPressed: isLoading || isLoadingHistory

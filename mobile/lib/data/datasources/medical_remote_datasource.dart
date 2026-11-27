@@ -44,6 +44,22 @@ class MedicalRemoteDataSource {
     );
   }
 
+  Future<Map<String, dynamic>> getChatHistoryList() async {
+    final response = await _apiClient.get(
+      '${ApiEndpoints.triageChat}/history', authenticated: true,
+    );
+    if (response is Map<String, dynamic>) return response;
+    throw const FormatException('Respons daftar riwayat chat tidak valid.');
+  }
+
+  Future<Map<String, dynamic>> getChatHistory(String consultationId) async {
+    final response = await _apiClient.get(
+      '${ApiEndpoints.triageChat}/history/$consultationId', authenticated: true,
+    );
+    if (response is Map<String, dynamic>) return response;
+    throw const FormatException('Respons riwayat chat tidak valid.');
+  }
+
   Future<Map<String, dynamic>> uploadLabDocument({
     required File file,
     required String gender,
@@ -159,6 +175,18 @@ class MedicalRemoteDataSource {
       body: payload,
       authenticated: true,
     );
+  }
+
+  Future<Map<String, dynamic>> getSoapHistory() async {
+    return await _apiClient.get(ApiEndpoints.soapHistory, authenticated: true)
+        as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> getSavedSoapRecord(String recordId) async {
+    return await _apiClient.get(
+      ApiEndpoints.soapHistoryRecord(recordId),
+      authenticated: true,
+    ) as Map<String, dynamic>;
   }
 
   Future<Map<String, dynamic>> exportSoap({

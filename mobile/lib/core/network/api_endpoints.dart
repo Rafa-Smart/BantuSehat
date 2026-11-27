@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:path_provider/path_provider.dart';
 
 class ApiEndpoints {
@@ -88,7 +89,6 @@ class ApiEndpoints {
     } catch (_) {}
   }
 
-
   // Feature 1: Clinical Triage & Chatbot RAG
   static String get triageEvaluate => '$baseUrl/triage/evaluate';
   static String get triageChat => '$baseUrl/triage/chat';
@@ -115,6 +115,8 @@ class ApiEndpoints {
   // Feature 6: Auto-Generated RME & SOAP Permenkes No. 24/2022
   static String get soapPreview => '$baseUrl/soap/preview';
   static String get soapExport => '$baseUrl/soap/export';
+  static String get soapHistory => '$baseUrl/soap/history';
+  static String soapHistoryRecord(String id) => '$baseUrl/soap/history/$id';
 
   // Feature 7: Android Native Reminders & Adherence Sync
   static String get reminderSync => '$baseUrl/reminders/sync';
@@ -132,6 +134,10 @@ class ApiEndpoints {
   static String get screeningHistory => '$baseUrl/screening/history';
   static String screeningHistoryDetail(String id) =>
       '$baseUrl/screening/history/$id';
+
+  // Device measurements have typed results and a lifecycle separate from questionnaires.
+  static String get measurements => '$baseUrl/measurements';
+  static String measurementDetail(String id) => '$baseUrl/measurements/$id';
 
   // Account & patient privacy
   static String get deleteMyAccount => '$baseUrl/auth/me';

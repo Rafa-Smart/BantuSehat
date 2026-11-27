@@ -42,4 +42,20 @@ describe('loadServerEnv', () => {
     const env = loadServerEnv({ NODE_ENV: 'development', HEALTY_API_URL: 'http://localhost:8000/api/v1' });
     expect(env.apiUrl).toBe('http://localhost:8000/api/v1');
   });
+
+  it('memakai URL API publik lokal untuk proxy server ketika URL server belum disetel', () => {
+    const env = loadServerEnv({
+      NODE_ENV: 'development',
+      NEXT_PUBLIC_HEALTY_API_URL: 'http://localhost:8000/api/v1',
+    });
+    expect(env.apiUrl).toBe('http://localhost:8000/api/v1');
+  });
+
+  it('tidak memakai URL API publik sebagai override di production', () => {
+    const env = loadServerEnv({
+      NODE_ENV: 'production',
+      NEXT_PUBLIC_HEALTY_API_URL: 'http://localhost:8000/api/v1',
+    });
+    expect(env.apiUrl).toBe(DEFAULT_API_URL);
+  });
 });

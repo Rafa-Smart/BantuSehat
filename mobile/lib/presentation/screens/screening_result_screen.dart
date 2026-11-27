@@ -89,13 +89,6 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
       final answersDesc = widget.answers.entries.map((e) => '- ${e.key}: ${e.value}').join('\n');
 
       final soapBundle = {
-        'patient': {
-          'id': 'patient_mobile_screening',
-          'name': 'Pasien Skrining Terpadu',
-          'masked_nik': '3201************',
-          'age': 35,
-          'gender': 'Unknown',
-        },
         'subjective':
             'Hasil Skrining Wawancara Terpandu: ${widget.moduleTitle}\nJawaban Pasien:\n$answersDesc',
         'objective':
@@ -116,7 +109,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
         barrierDismissible: true,
         builder: (ctx) => DoctorHandshakeDialog(
           session: session,
-          patientId: 'Pasien Terverifikasi',
+          patientId: widget.appState.activeAccount?.displayName ?? 'Pasien',
           statusUseCase: widget.appState.getHandshakeStatusUseCase,
           autoConvertUseCase: widget.appState.autoConvertPrescriptionsUseCase,
           onCompleted: (status, reminders) {
@@ -660,7 +653,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                     'Halo Dokter AI, saya baru saja melakukan skrining mandiri ${widget.moduleTitle} dengan hasil ${eval.title} (${eval.riskLevel.toUpperCase()}, Skor: ${eval.score}).'
                     '${triggeredInfo.isNotEmpty ? " Gejala yang terpicu: $triggeredInfo." : ""}'
                     ' Mohon saran pendamping klinis sambil saya mencari bantuan medis darurat.';
-                widget.appState.prepareChatDraft(summary);
+                widget.appState.prepareChatDraft(summary, sendImmediately: true);
                 Navigator.of(context).popUntil((route) => route.isFirst);
               },
               icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: AppColors.navy800),
@@ -678,7 +671,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
           const Center(
             child: Text(
               '⚠️ AI hanya pendamping informasi dan tidak menggantikan penanganan IGD.',
-              style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+              style: TextStyle(fontSize: 12, color: AppColors.textMuted),
             ),
           ),
         ] else ...[
@@ -698,11 +691,19 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
               onPressed: () {
                 final triggeredInfo =
                     eval.triggeredRules.map((r) => r.explanation).join(', ');
+                widget.appState.startOrUpdateJourneyFromScreening(
+                  moduleId: eval.moduleId,
+                  moduleTitle: widget.moduleTitle,
+                  riskLevel: eval.riskLevel,
+                  score: eval.score,
+                  summaryHighlight: eval.summary,
+                  triggeredRules: eval.triggeredRules.map((r) => r.explanation).toList(),
+                );
                 final summary =
                     'Halo Dokter AI, saya baru saja melakukan skrining mandiri ${widget.moduleTitle} dengan hasil ${eval.title} (${eval.riskLevel.toUpperCase()}, Skor: ${eval.score}).'
                     '${triggeredInfo.isNotEmpty ? " Gejala yang terpicu: $triggeredInfo." : ""}'
                     ' Mohon evaluasi klinis dan anjuran penanganan lebih lanjut.';
-                widget.appState.prepareChatDraft(summary);
+                widget.appState.prepareChatDraft(summary, sendImmediately: true);
                 Navigator.of(context).popUntil((route) => route.isFirst);
               },
               icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
@@ -867,7 +868,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
         ),
         subtitle: Text(
           subtitle,
-          style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+          style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
         ),
         trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
         onTap: onTap,

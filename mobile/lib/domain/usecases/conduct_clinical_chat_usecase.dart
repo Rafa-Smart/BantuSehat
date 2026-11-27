@@ -8,6 +8,14 @@ class ConductClinicalChatUseCase {
 
   Future<ChatConversationHistoryEntity?> loadLatestHistory() =>
       _repository.loadLatestHistory();
+  Future<List<ChatConversationSummaryEntity>> loadConversationList() =>
+      _repository is IChatHistoryRepository
+          ? (_repository as IChatHistoryRepository).loadConversationList()
+          : Future.value(const <ChatConversationSummaryEntity>[]);
+  Future<ChatConversationHistoryEntity?> loadConversation(String id) =>
+      _repository is IChatHistoryRepository
+          ? (_repository as IChatHistoryRepository).loadConversation(id)
+          : Future.value(null);
 
   Future<ChatMessageEntity> execute({
     required String message,

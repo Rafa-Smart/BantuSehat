@@ -2,7 +2,7 @@ import '../../domain/entities/soap_entity.dart';
 import '../../domain/repositories/i_soap_repository.dart';
 import '../datasources/medical_remote_datasource.dart';
 
-class SoapRepositoryImpl implements ISoapRepository {
+class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
   final MedicalRemoteDataSource _remoteDataSource;
 
   SoapRepositoryImpl(this._remoteDataSource);
@@ -166,6 +166,85 @@ class SoapRepositoryImpl implements ISoapRepository {
       permenkesStandard:
           res['legal_disclaimer'] ??
           'Pratinjau otomatis; bukan rekam medis resmi.',
+    );
+  }
+
+  @override
+  Future<List<SoapHistoryItemEntity>> listSoapHistory() async {
+    final response = await _remoteDataSource.getSoapHistory();
+    final rawRecords = response['records'];
+    if (rawRecords is! List) {
+      throw const FormatException('Daftar riwayat SOAP tidak valid.');
+    }
+    return rawRecords.map((raw) {
+      if (raw is! Map<String, dynamic>) {
+        throw const FormatException('Ringkasan riwayat SOAP tidak valid.');
+      }
+      final recordId = raw['record_id'];
+      final recordNumber = raw['record_number'];
+      final createdAt = raw['created_at'];
+      final chiefComplaint = raw['chief_complaint'];
+      final clinicalSummary = raw['clinical_summary'];
+      if (recordId is! String || recordId.isEmpty ||
+          recordNumber is! String || recordNumber.isEmpty ||
+          createdAt is! String || DateTime.tryParse(createdAt) == null ||
+          chiefComplaint is! String || clinicalSummary is! String) {
+        throw const FormatException('Data riwayat SOAP tidak lengkap.');
+      }
+      return SoapHistoryItemEntity(
+        recordId: recordId,
+        recordNumber: recordNumber,
+        createdAt: createdAt,
+        chiefComplaint: chiefComplaint,
+        clinicalSummary: clinicalSummary,
+      );
+    }).toList(growable: false);
+  }
+
+  @override
+  Future<SoapRecordEntity> loadSavedSoapRecord(String recordId) async {
+    final response = await _remoteDataSource.getSavedSoapRecord(recordId);
+    validatePreviewResponse(response);
+    final rawPatient = response['patient'] as Map<String, dynamic>? ?? const {};
+    final subjective = response['subjective'] as Map<String, dynamic>;
+    final objective = response['objective'] as Map<String, dynamic>;
+    final assessment = response['assessment'] as Map<String, dynamic>;
+    final plan = response['plan'] as Map<String, dynamic>;
+    return SoapRecordEntity(
+      recordId: response['record_id'] as String,
+      createdAt: response['created_at'] as String,
+      patient: PatientProfileEntity(
+        fullName: rawPatient['full_name'] ?? response['patient_name'] ?? 'Belum tercatat',
+        maskedNik: rawPatient['masked_nik'] ?? response['patient_nik_masked'] ?? 'Belum tersedia',
+        gender: rawPatient['gender'] ?? response['patient_gender'] ?? 'Belum tercatat',
+        ageYears: (rawPatient['age_years'] as num?)?.toInt() ?? (response['patient_age'] as num?)?.toInt(),
+      ),
+      subjective: SoapSubjectiveEntity(
+        chiefComplaint: subjective['chief_complaint']?.toString() ?? 'Belum tercatat',
+        durationDays: (subjective['duration_days'] as num?)?.toInt(),
+        painScale: (subjective['pain_scale'] as num?)?.toInt(),
+        consultationSummary: subjective['history_of_present_illness']?.toString(),
+      ),
+      objective: SoapObjectiveEntity(
+        labFindings: _stringifyFindings(objective['lab_findings']),
+        skinFindings: summarizeSkinFindings(objective['skin_findings']),
+        woundFindings: summarizeWoundFindings(objective['wound_findings']),
+        summary: objective['vital_signs']?.toString() ?? '',
+      ),
+      assessment: SoapAssessmentEntity(
+        primaryDiagnoses: _diagnosisNames(assessment['primary_diagnosis']),
+        icd10Codes: _diagnosisCodes(assessment['primary_diagnosis']),
+        clinicalImpression: assessment['clinical_summary']?.toString() ?? '',
+      ),
+      plan: SoapPlanEntity(
+        referralRecommendation: plan['doctor_instructions']?.toString() ?? '',
+        nearestReferralFacility: _facilityName(plan['referral_facility']),
+        suggestedMedications: _stringifyFindings(plan['prescribed_medications']),
+        firstAidAction: _stringifyFindings(plan['first_aid_and_care']).join('\n'),
+      ),
+      digitalSignatureSha256: response['integrity_hash_sha256'] as String,
+      verificationQrUrl: response['verification_url']?.toString() ?? '',
+      permenkesStandard: response['legal_disclaimer']?.toString() ?? '',
     );
   }
 

@@ -2,6 +2,8 @@ import '../../data/datasources/medical_remote_datasource.dart';
 import '../../data/datasources/multi_account_vault.dart';
 import '../../data/repositories/chat_repository_impl.dart';
 import '../../data/repositories/doctor_handshake_repository_impl.dart';
+import '../../data/repositories/heart_rate_repository_impl.dart';
+import '../../data/repositories/health_measurement_repository_impl.dart';
 import '../../data/repositories/emergency_sos_repository_impl.dart';
 import '../../data/repositories/lab_repository_impl.dart';
 import '../../data/repositories/medicine_repository_impl.dart';
@@ -15,6 +17,8 @@ import '../../data/repositories/wound_repository_impl.dart';
 import '../../data/services/location_service.dart';
 import '../../data/services/reminder_notification_service.dart';
 import '../../domain/repositories/i_doctor_handshake_repository.dart';
+import '../../domain/repositories/i_heart_rate_repository.dart';
+import '../../domain/repositories/i_health_measurement_repository.dart';
 import '../../domain/repositories/i_emergency_sos_repository.dart';
 import '../../domain/repositories/i_location_service.dart';
 import '../../domain/repositories/i_multi_account_vault.dart';
@@ -40,8 +44,8 @@ abstract final class ServiceLocator {
     return MedicalRemoteDataSource();
   }
 
-  static IEmergencySosRepository emergencySosRepository() =>
-      const EmergencySosRepositoryImpl();
+  static IEmergencySosRepository emergencySosRepository({String? patientId}) =>
+      EmergencySosRepositoryImpl(patientId: patientId);
 
   static IServerHealthRepository serverHealthRepository() =>
       const ServerHealthRepositoryImpl();
@@ -110,9 +114,19 @@ abstract final class ServiceLocator {
     apiClient: _resolveRemote(remoteDataSource).apiClient,
   );
 
-  static IScreeningRepository screeningRepository([
+  static IScreeningRepository screeningRepository([Object? remoteDataSource]) =>
+      ScreeningRepositoryImpl(
+        apiClient: _resolveRemote(remoteDataSource).apiClient,
+      );
+
+  static IHeartRateRepository heartRateRepository([Object? remoteDataSource]) =>
+      HeartRateRepositoryImpl(
+        apiClient: _resolveRemote(remoteDataSource).apiClient,
+      );
+
+  static IHealthMeasurementRepository healthMeasurementRepository([
     Object? remoteDataSource,
-  ]) => ScreeningRepositoryImpl(
+  ]) => HealthMeasurementRepositoryImpl(
     apiClient: _resolveRemote(remoteDataSource).apiClient,
   );
 }

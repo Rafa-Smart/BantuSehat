@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { AppShell } from '@/presentation/shell/app-shell';
 import { SoapScreen } from '@/presentation/soap/soap-screen';
 
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 export default function CatatanPage() {
   return (
     <AppShell currentPath="/app/catatan" title="Catatan Medis S-O-A-P">
-      <SoapScreen />
+      <Suspense fallback={<div className="p-6 text-sm text-text-muted">Memuat catatan medis…</div>}>
+        <SoapScreen />
+      </Suspense>
     </AppShell>
   );
 }

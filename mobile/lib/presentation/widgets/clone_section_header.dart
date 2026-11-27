@@ -28,7 +28,7 @@ class CloneSectionHeader extends StatelessWidget {
       Text(
         eyebrow,
         style: AppTypography.eyebrow.copyWith(
-          fontSize: 9,
+          fontSize: 12,
           letterSpacing: 1.5,
           color: AppColors.sky600,
         ),
@@ -41,7 +41,7 @@ class CloneSectionHeader extends StatelessWidget {
               header: true,
               child: Text(
                 title,
-                maxLines: 2,
+                softWrap: true,
                 style: AppTypography.displayMedium.copyWith(
                   fontSize: 27,
                   fontWeight: FontWeight.w600,
@@ -86,7 +86,7 @@ class CloneSectionHeader extends StatelessWidget {
       Text(
         description,
         style: AppTypography.bodySmall.copyWith(
-          fontSize: 11.5,
+          fontSize: 14,
           height: 1.5,
           color: AppColors.textMuted,
         ),

@@ -319,8 +319,14 @@ export function LoginForm({
         )}
       </div>
 
-      {/* Emergency SOS Bypass */}
-      <div className="pt-4 border-t border-slate-200/80 text-center">
+      {/* Bino Introduction Shortcut & Emergency SOS Bypass */}
+      <div className="pt-4 border-t border-slate-200/80 flex flex-col items-center gap-2.5 text-center">
+        <Link
+          href="/perkenalan"
+          className="text-xs font-bold text-sky-700 hover:text-sky-900 hover:underline"
+        >
+          Baru di sini? Kenalan dengan Bino dulu →
+        </Link>
         <Link
           href="/sos"
           className="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-600 hover:text-rose-700 hover:underline"

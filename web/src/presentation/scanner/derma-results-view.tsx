@@ -65,7 +65,7 @@ function AbcdeRow({ label, isDetected }: AbcdeRowProps) {
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-2 border-b border-sky-100/60 last:border-b-0 gap-1.5 sm:gap-2">
-      <span className="text-xs text-textMuted sm:text-textBody">{label}</span>
+      <span className="text-xs text-text-muted sm:text-text-body">{label}</span>
       <span
         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] border self-start sm:self-auto ${badgeClasses}`}
       >
@@ -82,16 +82,16 @@ function ProbabilityBarItem({ item }: { item: HamClassProbability }) {
   return (
     <FrostedGlassCard radius={14} padding="p-3" className="mb-2">
       <div className="flex items-center justify-between gap-2 mb-1.5">
-        <span className="text-xs font-semibold text-navy900 truncate">
+        <span className="text-xs font-semibold text-navy-900 truncate">
           {`${item.label} (${item.classCode.toUpperCase()})`}
         </span>
-        <span className="text-xs font-bold text-sky600 shrink-0">
+        <span className="text-xs font-bold text-sky-600 shrink-0">
           {formatHamPercentage(item.probability)}
         </span>
       </div>
-      <div className="w-full h-1.5 bg-sky100 rounded-full overflow-hidden">
+      <div className="w-full h-1.5 bg-sky-100 rounded-full overflow-hidden">
         <div
-          className="h-full bg-sky500 rounded-full transition-all duration-300"
+          className="h-full bg-sky-500 rounded-full transition-all duration-300"
           style={{ width: `${percent}%` }}
         />
       </div>
@@ -110,8 +110,8 @@ export function DermaResultsView({
   if (isScanning) {
     return (
       <div className="p-8 text-center" role="status" aria-live="polite">
-        <div className="inline-block w-8 h-8 border-3 border-sky200 border-t-navy800 rounded-full animate-spin mb-3" />
-        <p className="text-xs sm:text-sm font-medium text-navy800">
+        <div className="inline-block w-8 h-8 border-3 border-sky-200 border-t-navy800 rounded-full animate-spin mb-3" />
+        <p className="text-xs sm:text-sm font-medium text-navy-800">
           Menganalisis lesi kulit dan memperkirakan area fokus model...
         </p>
       </div>
@@ -174,7 +174,7 @@ export function DermaResultsView({
             <button
               type="button"
               onClick={onNavigateToRadar}
-              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy800 text-white text-xs sm:text-sm font-semibold hover:bg-navy900 transition-colors"
+              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy-800 text-white text-xs sm:text-sm font-semibold hover:bg-navy-900 transition-colors"
             >
               <LocalHospitalIcon size={18} />
               <span>Cari fasilitas kesehatan</span>
@@ -182,7 +182,7 @@ export function DermaResultsView({
           ) : (
             <Link
               href="/app/radar"
-              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy800 text-white text-xs sm:text-sm font-semibold hover:bg-navy900 transition-colors"
+              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy-800 text-white text-xs sm:text-sm font-semibold hover:bg-navy-900 transition-colors"
             >
               <LocalHospitalIcon size={18} />
               <span>Cari fasilitas kesehatan</span>
@@ -204,7 +204,7 @@ export function DermaResultsView({
       {/* Focus Overlay Comparison Slider */}
       {originalImageUrl && result.focusOverlayBase64 && (
         <div>
-          <h3 className="font-heading text-xs font-bold text-textMuted uppercase tracking-wider mb-2">
+          <h3 className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider mb-2">
             Perkiraan area fokus model
           </h3>
           <FocusOverlayComparisonSlider
@@ -218,7 +218,7 @@ export function DermaResultsView({
 
       {/* AI Screening Summary Card */}
       <div>
-        <h3 className="font-heading text-xs font-bold text-textMuted uppercase tracking-wider mb-2">
+        <h3 className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider mb-2">
           Hasil skrining berbantuan AI
         </h3>
         <FrostedGlassCard radius={20} padding="p-4 sm:p-5">
@@ -228,16 +228,16 @@ export function DermaResultsView({
             >
               {riskBadge.label}
             </span>
-            <span className="font-heading text-sm sm:text-base font-bold text-navy900">
+            <span className="font-heading text-sm sm:text-base font-bold text-navy-900">
               {result.label}
             </span>
           </div>
 
-          <p className="text-xs text-textMuted mb-2">
+          <p className="text-xs text-text-muted mb-2">
             {`Skor keyakinan yang diberikan model: ${(result.confidence * 100).toFixed(1)}% (bukan probabilitas klinis)`}
           </p>
 
-          <p className="text-xs sm:text-sm text-textBody leading-relaxed whitespace-pre-line">
+          <p className="text-xs sm:text-sm text-text-body leading-relaxed whitespace-pre-line">
             {result.recommendation}
           </p>
         </FrostedGlassCard>
@@ -246,14 +246,14 @@ export function DermaResultsView({
       {/* Clinical Citations */}
       {result.citations && result.citations.length > 0 && (
         <div>
-          <h4 className="text-[11px] font-semibold text-textMuted mb-2">
+          <h4 className="text-[11px] font-semibold text-text-muted mb-2">
             Dasar Pedoman &amp; Kepustakaan Klinis:
           </h4>
           <div className="flex flex-wrap gap-1.5">
             {result.citations.map((c, idx) => (
               <span
                 key={idx}
-                className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-sky100 text-navy800 border border-sky200"
+                className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-sky-100 text-navy-800 border border-sky-200"
               >
                 {formatClinicalCitation(c)}
               </span>
@@ -264,7 +264,7 @@ export function DermaResultsView({
 
       {/* ABCDE Checklist Card */}
       <div>
-        <h3 className="font-heading text-xs font-bold text-textMuted uppercase tracking-wider mb-2">
+        <h3 className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider mb-2">
           Checklist ABCDE dari AI (perlu konfirmasi tenaga kesehatan)
         </h3>
         <FrostedGlassCard radius={20} padding="p-4 sm:p-5">
@@ -290,7 +290,7 @@ export function DermaResultsView({
 
           <div className="mt-4 pt-3 border-t border-sky-100">
             <div className="flex items-center justify-between">
-              <span className="text-xs sm:text-sm font-bold text-navy900">
+              <span className="text-xs sm:text-sm font-bold text-navy-900">
                 Temuan visual terdeteksi
               </span>
               <span
@@ -303,7 +303,7 @@ export function DermaResultsView({
                 {result.abcde.positiveVisualFindings}
               </span>
             </div>
-            <p className="text-[11px] text-textMuted mt-1">
+            <p className="text-[11px] text-text-muted mt-1">
               Kriteria yang belum diketahui tidak dihitung sebagai negatif.
             </p>
           </div>
@@ -313,7 +313,7 @@ export function DermaResultsView({
       {/* Class Probabilities Distribution */}
       {result.classProbabilities && result.classProbabilities.length > 0 && (
         <div>
-          <h3 className="font-heading text-xs font-bold text-textMuted uppercase tracking-wider mb-2">
+          <h3 className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider mb-2">
             Distribusi kelas yang dikembalikan layanan
           </h3>
           <div className="space-y-1">

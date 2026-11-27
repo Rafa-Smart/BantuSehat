@@ -510,7 +510,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                   },
                   maxLines: 2,
                   style: AppTypography.eyebrow.copyWith(
-                    fontSize: 9,
+                    fontSize: 12,
                     letterSpacing: 1.15,
                     color: highContrast
                         ? AppColors.textMain
@@ -573,7 +573,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                         color: highContrast
                             ? AppColors.textMain
                             : AppColors.textMuted,
-                        fontSize: 10.5,
+                        fontSize: 12,
                         height: 1.4,
                       ),
                     ),

@@ -37,7 +37,7 @@ describe('ScannerFilePicker Component', () => {
     );
 
     expect(html).toContain('Acuan laki-laki');
-    expect(html).toContain('bg-navy800 text-white');
+    expect(html).toContain('bg-navy-800 text-white');
   });
 
   it('renders DermaScan tab with evolving signs and notes textarea', () => {

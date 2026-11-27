@@ -63,7 +63,7 @@ class ButtonInButton extends StatelessWidget {
         minimumSize: const Size(0, 54),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(999),
           side: highContrast
               ? BorderSide(
                   color: isUnavailable ? AppColors.textMain : Colors.white,

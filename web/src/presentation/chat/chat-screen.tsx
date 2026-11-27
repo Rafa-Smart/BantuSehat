@@ -20,6 +20,7 @@ import {
 } from '@/data/journey/journey-storage';
 import { useActiveJourney } from '@/presentation/journey/use-active-journey';
 import { scheduleLocalReminder } from '@/data/reminders/local-reminder-store';
+import { syncRemindersWithCloud } from '@/data/reminders/reminder-cloud-sync';
 import type { IChatRepository } from '@/domain/repositories/chat-repository';
 import { ConductClinicalChatUseCase } from '@/domain/usecases/conduct-clinical-chat';
 import {
@@ -43,6 +44,7 @@ import {
 import { isSpeechSynthesisSupported, plainTextForCopy, speakText } from './speech-synthesis';
 import { StarterPrompts } from './starter-prompts';
 import { ChatRepositoryImpl } from '@/data/chat/chat-repository-impl';
+import { parseClinicalChatHistoryResponse } from '@/data/chat/chat-mappers';
 
 export function buildJourneyChatPrompt(journey: ClinicalJourney): string {
   const summary = buildJourneySummaryText(journey);
@@ -94,7 +96,9 @@ export interface ChatScreenProps {
 export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   const searchParams = useSearchParams();
   const prefill = searchParams?.get('prefill');
+  const shouldSendPrefill = searchParams?.get('send') === '1';
   const prefillHandled = useRef(false);
+  const autoSendHandled = useRef(false);
   const activeJourney = useActiveJourney();
   const [useJourneyContext, setUseJourneyContext] = useState(true);
   const activeScreeningContext = useJourneyContext
@@ -133,6 +137,10 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [conversationHistory, setConversationHistory] = useState<Array<{
+    consultation_id: string; created_at: string; title: string; urgency: string; is_emergency: boolean;
+  }>>([]);
 
   // Parameter klinis
   const [painScale, setPainScale] = useState<number | null>(null);
@@ -209,6 +217,51 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
       setIsLoadingHistory(false);
     }
   };
+
+  const loadConversationList = async () => {
+    setIsHistoryOpen(true);
+    setIsLoadingHistory(true);
+    setHistoryError(null);
+    try {
+      const response = await fetch('/api/healty/triage/chat/history', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Riwayat percakapan belum dapat dimuat.');
+      const payload = (await response.json()) as { conversations?: unknown };
+      if (!Array.isArray(payload.conversations)) throw new Error('Format riwayat percakapan tidak valid.');
+      setConversationHistory(payload.conversations as typeof conversationHistory);
+    } catch (error) {
+      setHistoryError(error instanceof Error ? error.message : 'Riwayat percakapan belum dapat dimuat.');
+    } finally {
+      setIsLoadingHistory(false);
+    }
+  };
+
+  const openConversation = async (id: string) => {
+    setIsLoadingHistory(true);
+    setHistoryError(null);
+    try {
+      const response = await fetch(`/api/healty/triage/chat/history/${encodeURIComponent(id)}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error('Percakapan ini tidak dapat dimuat.');
+      const history = parseClinicalChatHistoryResponse(await response.json());
+      if (!history) throw new Error('Percakapan ini tidak memiliki pesan tersimpan.');
+      setMessages(history.messages);
+      setConsultationId(history.consultationId);
+      setHasEmergency(history.isEmergency || history.urgency === 'red');
+      setEmergencyInstruction(history.emergencyInstruction);
+      setIsHistoryOpen(false);
+    } catch (error) {
+      setHistoryError(error instanceof Error ? error.message : 'Percakapan ini tidak dapat dimuat.');
+    } finally {
+      setIsLoadingHistory(false);
+    }
+  };
+
+  useEffect(() => {
+    if (initialHistory || shouldSendPrefill) return;
+    const timer = window.setTimeout(() => void reloadHistory(), 0);
+    return () => window.clearTimeout(timer);
+    // Load the account's real latest server conversation once on entry.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialHistory, shouldSendPrefill]);
 
   const sendClinicalQuery = async (
     rawMessage: string,
@@ -307,6 +360,17 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
       setTimeout(scrollToBottom, 100);
     }
   };
+
+  useEffect(() => {
+    if (!shouldSendPrefill || !prefill || autoSendHandled.current) return;
+    autoSendHandled.current = true;
+    void (async () => {
+      await reloadHistory();
+      await sendClinicalQuery(prefill);
+    })();
+    // Sending is intentionally one-shot for this screening handoff URL.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefill, shouldSendPrefill]);
 
   // Kirim pesan
   const handleSendMessage = async () => {
@@ -449,6 +513,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   const handleSaveReminder = (data: ReminderData) => {
     try {
       scheduleLocalReminder(data);
+      void syncRemindersWithCloud();
       showToast(`Pengingat ${data.title} berhasil dijadwalkan.`);
     } catch {
       showToast('Pengingat gagal disimpan di penyimpanan browser.');
@@ -456,7 +521,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   };
 
   return (
-    <div className="w-full flex flex-col min-h-[600px] h-[calc(100dvh-110px)] md:h-[calc(100dvh-150px)] max-w-5xl mx-auto px-3 sm:px-4 md:px-6 rounded-[28px] md:bg-white/55 md:ring-1 md:ring-white/80 md:shadow-[0_20px_60px_rgba(27,83,101,0.08)]">
+    <div className="w-full flex flex-col min-h-[360px] h-[calc(100dvh-190px)] md:h-[calc(100dvh-150px)] max-w-5xl mx-auto px-3 sm:px-4 md:px-6 rounded-[28px] md:bg-white/55 md:ring-1 md:ring-white/80 md:shadow-[0_20px_60px_rgba(27,83,101,0.08)]">
       {/* Toast Feedback */}
       {feedback && (
         <div
@@ -481,8 +546,16 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
         </div>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          <button
+            type="button"
+            onClick={loadConversationList}
+            disabled={isLoading || isLoadingHistory}
+            className="px-3 py-1.5 rounded-xl border border-[#CBD5E1] text-[#0369A1] hover:bg-[#F0F9FF] text-xs font-bold transition-colors disabled:opacity-40"
+          >
+            Riwayat
+          </button>
           <Link
-            href="/app/catatan"
+            href={consultationId ? `/app/catatan?consultation_id=${encodeURIComponent(consultationId)}` : '/app/catatan'}
             title="Selesaikan Konsultasi & Masukkan ke Rekam Medis (SOAP)"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold transition-all shadow-2xs cursor-pointer"
           >
@@ -508,8 +581,27 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
         </div>
       </div>
 
+      {isHistoryOpen && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4" role="presentation">
+          <section role="dialog" aria-modal="true" aria-labelledby="chat-history-title" className="w-full max-w-lg max-h-[80dvh] overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 p-4">
+              <div><h2 id="chat-history-title" className="font-bold text-slate-900">Riwayat Chat</h2><p className="text-xs text-slate-500">Percakapan tersimpan di akun Anda</p></div>
+              <button type="button" onClick={() => setIsHistoryOpen(false)} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Tutup</button>
+            </div>
+            <div className="max-h-[65dvh] space-y-2 overflow-y-auto p-4">
+              {isLoadingHistory ? <div role="status" className="flex items-center justify-center gap-2 py-10 text-sm text-slate-500"><SpinnerIcon size={18} className="animate-spin" />Memuat riwayat chat…</div> : historyError ? <p role="alert" className="py-8 text-center text-sm text-rose-700">{historyError}</p> : conversationHistory.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">Belum ada percakapan tersimpan.</p> : conversationHistory.map((item) => (
+                <button key={item.consultation_id} type="button" onClick={() => void openConversation(item.consultation_id)} className="w-full rounded-xl border border-slate-200 p-3 text-left hover:border-sky-400 hover:bg-sky-50">
+                  <span className="block truncate text-sm font-semibold text-slate-800">{item.title || 'Konsultasi kesehatan'}</span>
+                  <span className="mt-1 block text-xs text-slate-500">{new Date(item.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} · {new Date(item.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
       {/* Area Pesan Scrollable */}
-      <div className="flex-1 overflow-y-auto py-3 space-y-2">
+      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto py-3 space-y-2">
         <ClinicalScopeBanner />
 
         {/* Loading Riwayat */}

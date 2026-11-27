@@ -7,10 +7,11 @@ class EmergencySosRepositoryImpl implements IEmergencySosRepository {
   final LocalEmergencyDataSource _dataSource;
   final AndroidEmergencyService _service;
 
-  const EmergencySosRepositoryImpl({
+  EmergencySosRepositoryImpl({
     LocalEmergencyDataSource? dataSource,
     AndroidEmergencyService? service,
-  }) : _dataSource = dataSource ?? const LocalEmergencyDataSource(),
+    String? patientId,
+  }) : _dataSource = dataSource ?? LocalEmergencyDataSource(patientId: patientId),
        _service = service ?? const AndroidEmergencyService();
 
   @override

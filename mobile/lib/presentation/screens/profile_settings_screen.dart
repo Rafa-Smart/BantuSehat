@@ -154,7 +154,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                             'SESI PASIEN AKTIF',
                             style: AppTypography.eyebrow.copyWith(
                               color: const Color(0xFF065F46),
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -172,7 +172,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                           style: AppTypography.caption.copyWith(
                             color: AppColors.sky600,
                             fontWeight: FontWeight.bold,
-                            fontSize: 11,
+                            fontSize: 12,
                           ),
                         ),
                       ),
@@ -208,7 +208,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              active?.displayName ?? 'Pengguna Pasien',
+                              active?.nickname.isNotEmpty == true
+                                  ? active!.nickname
+                                  : active?.displayName ?? 'Pengguna Pasien',
                               style: AppTypography.titleMedium.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.navy800,
@@ -228,7 +230,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                               'Data identitas tersimpan aman',
                               style: AppTypography.caption.copyWith(
                                 color: AppColors.textMuted,
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -304,7 +306,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                acc.displayName,
+                                acc.nickname.isNotEmpty ? acc.nickname : acc.displayName,
                                 style: AppTypography.bodySmall.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.navy800,
@@ -314,11 +316,16 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                 acc.email,
                                 style: AppTypography.caption.copyWith(
                                   color: AppColors.textMuted,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                 ),
                               ),
                             ],
                           ),
+                        ),
+                        IconButton(
+                          tooltip: 'Beri atau ubah nama panggilan',
+                          onPressed: () => _editAccountNickname(acc.userId, acc.nickname),
+                          icon: const Icon(Icons.edit_outlined, size: 19),
                         ),
                         if (isCurrent)
                           Container(
@@ -332,7 +339,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                               style: AppTypography.caption.copyWith(
                                 color: const Color(0xFF15803D),
                                 fontWeight: FontWeight.bold,
-                                fontSize: 11,
+                                fontSize: 12,
                               ),
                             ),
                           )
@@ -468,5 +475,32 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _editAccountNickname(String userId, String currentNickname) async {
+    final controller = TextEditingController(text: currentNickname);
+    final nickname = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Nama akun keluarga'),
+        content: TextField(
+          controller: controller,
+          maxLength: 32,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(labelText: 'Contoh: Ayah, Ibu, atau Anak'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Batal')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Simpan')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (nickname == null) return;
+    try {
+      await widget.appState.setAccountNickname(userId, nickname);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Nama akun belum dapat disimpan: $error')));
+    }
   }
 }

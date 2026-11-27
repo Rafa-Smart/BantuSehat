@@ -41,7 +41,13 @@ class _ReminderScreenState extends State<ReminderScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    widget.appState.loadReminders();
+    unawaited(
+      widget.appState
+          .loadReminders()
+          .then((_) => widget.appState.syncReminders())
+          .then<void>((_) {})
+          .catchError((Object _) {}),
+    );
     _syncClockRefreshTimer();
   }
 

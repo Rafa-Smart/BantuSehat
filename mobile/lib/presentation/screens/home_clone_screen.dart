@@ -269,7 +269,7 @@ class HomeCloneScreen extends StatelessWidget {
                     Text(
                       'Tanya kesehatan dengan AI.',
                       style: AppTypography.bodySmall.copyWith(
-                        fontSize: 11,
+                        fontSize: 12,
                         color: const Color(0xFFD2E6ED),
                       ),
                     ),
@@ -286,7 +286,7 @@ class HomeCloneScreen extends StatelessWidget {
                       child: Text(
                         'Mulai percakapan   →',
                         style: AppTypography.button.copyWith(
-                          fontSize: 10.5,
+                          fontSize: 12,
                           color: const Color(0xFF07394C),
                         ),
                       ),
@@ -329,7 +329,7 @@ class HomeCloneScreen extends StatelessWidget {
                       Text(
                         '↗',
                         style: AppTypography.caption.copyWith(
-                          fontSize: 11,
+                          fontSize: 12,
                           color: const Color(0xFF648A9D),
                         ),
                       ),
@@ -340,7 +340,7 @@ class HomeCloneScreen extends StatelessWidget {
                     title,
                     maxLines: 1,
                     style: AppTypography.titleMedium.copyWith(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -388,7 +388,7 @@ class HomeCloneScreen extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.titleMedium.copyWith(
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -408,7 +408,7 @@ class HomeCloneScreen extends StatelessWidget {
               Text(
                 '↗',
                 style: AppTypography.caption.copyWith(
-                  fontSize: 10,
+                  fontSize: 12,
                   color: const Color(0xFF7898A7),
                 ),
               ),
@@ -485,7 +485,7 @@ class HomeCloneScreen extends StatelessWidget {
                     title,
                     maxLines: 1,
                     style: AppTypography.titleMedium.copyWith(
-                      fontSize: 10.5,
+                      fontSize: 12,
                       color: titleColor,
                     ),
                   ),
@@ -506,7 +506,7 @@ class HomeCloneScreen extends StatelessWidget {
               Text(
                 trailing,
                 style: AppTypography.caption.copyWith(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w800,
                   color: titleColor,
                 ),

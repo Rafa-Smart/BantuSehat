@@ -44,7 +44,9 @@ export function SettingsScreenContainer() {
       const updated = vault.addAccount(target, true);
       setAccounts(updated.accounts);
       setActiveAccount(vault.getActiveAccount());
-      router.refresh();
+      // Drop mounted client state (chat, screening and SOAP) before rendering
+      // under the newly activated patient session.
+      window.location.assign('/app');
     } catch {
       window.location.href = buildGoogleOAuthUrl('/app/pengaturan');
     }
@@ -83,6 +85,13 @@ export function SettingsScreenContainer() {
       onSwitchAccount={handleSwitchAccount}
       onAddGoogleAccount={handleAddGoogleAccount}
       onRemoveAccount={handleRemoveAccount}
+      onSetAccountNickname={(userId, nickname) => {
+        const account = accounts.find((item) => item.userId === userId);
+        if (!account) return;
+        const updated = vault.addAccount({ ...account, nickname }, userId === activeAccount?.userId);
+        setAccounts(updated.accounts);
+        setActiveAccount(vault.getActiveAccount());
+      }}
       onLogout={handleLogout}
       onLogoutAll={handleLogoutAll}
       onDeleteAccount={async () => {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -31,7 +33,8 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
           widget.appState.soapRecord == null &&
-          !widget.appState.isLoadingSoap) {
+          !widget.appState.isLoadingSoap &&
+          widget.appState.hasSoapSource) {
         widget.appState.loadSoapPreview();
       }
     });
@@ -111,6 +114,63 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
     }
   }
 
+  Future<void> _showSoapHistory() async {
+    unawaited(widget.appState.loadSoapHistory());
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheetContext) => AnimatedBuilder(
+        animation: widget.appState,
+        builder: (context, _) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: SizedBox(
+            height: MediaQuery.sizeOf(context).height * 0.65,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Riwayat SOAP', style: AppTypography.titleLarge),
+                const SizedBox(height: 4),
+                const Text('Dokumen yang benar-benar tersimpan pada akun Anda.'),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: widget.appState.isLoadingSoapHistory
+                      ? const Center(child: CircularProgressIndicator())
+                      : widget.appState.soapHistoryErrorMessage != null
+                          ? Center(child: Text(widget.appState.soapHistoryErrorMessage!))
+                          : widget.appState.soapHistoryItems.isEmpty
+                              ? const Center(child: Text('Belum ada dokumen SOAP tersimpan.'))
+                              : ListView.separated(
+                                  itemCount: widget.appState.soapHistoryItems.length,
+                                  separatorBuilder: (_, _) => const Divider(height: 1),
+                                  itemBuilder: (context, index) {
+                                    final item = widget.appState.soapHistoryItems[index];
+                                    final date = DateTime.parse(item.createdAt).toLocal();
+                                    final dateLabel = MaterialLocalizations.of(context).formatMediumDate(date);
+                                    final timeLabel = MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(date));
+                                    return ListTile(
+                                      leading: const Icon(Icons.description_outlined),
+                                      title: Text(item.chiefComplaint, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                      subtitle: Text('$dateLabel · $timeLabel\n${item.clinicalSummary.isEmpty ? item.recordNumber : item.clinicalSummary}', maxLines: 2, overflow: TextOverflow.ellipsis),
+                                      isThreeLine: true,
+                                      onTap: () {
+                                        Navigator.pop(sheetContext);
+                                        unawaited(widget.appState.openSavedSoapRecord(item.recordId));
+                                      },
+                                    );
+                                  },
+                                ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return TabStateBuilder(
@@ -172,6 +232,16 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                     _buildExportAction(),
                   ] else ...[
                     _buildEmptyState(),
+                    const SizedBox(height: 8),
+                    Center(
+                      child: OutlinedButton.icon(
+                        onPressed: widget.appState.isLoadingSoap
+                            ? null
+                            : widget.appState.loadSoapPreview,
+                        icon: const Icon(Icons.auto_awesome_outlined),
+                        label: const Text('Buat dari skrining/pemindaian tersimpan'),
+                      ),
+                    ),
                   ],
                 ],
               ),
@@ -194,7 +264,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
               Text(
                 'RINGKASAN KLINIS',
                 style: AppTypography.eyebrow.copyWith(
-                  fontSize: 9,
+                  fontSize: 12,
                   letterSpacing: 1.5,
                   color: AppColors.sky600,
                 ),
@@ -226,6 +296,11 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
           ),
         ),
         const BinoMascot(pose: BinoPose.checklist, width: 39, height: 43),
+        IconButton(
+          tooltip: 'Riwayat SOAP',
+          onPressed: _showSoapHistory,
+          icon: const Icon(Icons.history_rounded),
+        ),
         IconButton(
           tooltip: widget.appState.isLoadingSoap
               ? 'Sedang memuat catatan'
@@ -283,7 +358,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
             child: Text(
               'Identitas pasien',
               style: AppTypography.eyebrow.copyWith(
-                fontSize: 11,
+                fontSize: 12,
                 letterSpacing: 0.8,
                 color: highContrast ? AppColors.textMain : AppColors.sky600,
               ),
@@ -414,7 +489,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                 Text(
                   'PRATINJAU OTOMATIS',
                   style: AppTypography.caption.copyWith(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.45,
                     color: highContrast

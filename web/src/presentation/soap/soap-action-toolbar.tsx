@@ -35,20 +35,20 @@ export function SoapActionToolbar({
   return (
     <div
       aria-label="Aksi Cepat Rekam Medis"
-      className="p-4 sm:p-5 bg-surfacePure border border-sky200 rounded-2xl shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
+      className="p-4 sm:p-5 bg-surface-pure border border-sky-200 rounded-2xl shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
     >
       <div className="flex items-center gap-3">
         <div
-          className="w-10 h-10 rounded-xl bg-sky50 border border-sky200 flex items-center justify-center text-sky600 font-bold text-base shrink-0 select-none"
+          className="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 font-bold text-base shrink-0 select-none"
           aria-hidden="true"
         >
           ⚡
         </div>
         <div>
-          <div className="text-xs sm:text-sm font-bold text-navy900">
+          <div className="text-xs sm:text-sm font-bold text-navy-900">
             Aksi Cepat Dokumen SOAP
           </div>
-          <p className="text-xs text-textMuted mt-0.5">
+          <p className="text-xs text-text-muted mt-0.5">
             Salin teks lengkap rekam medis atau ekspor dokumen bertanda tangan resmi.
           </p>
         </div>
@@ -63,7 +63,7 @@ export function SoapActionToolbar({
               ? 'Catatan SOAP berhasil disalin ke clipboard'
               : 'Salin teks lengkap catatan SOAP'
           }
-          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-navy800 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 active:scale-95 transition shadow-xs"
+          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-navy-800 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 active:scale-95 transition shadow-xs"
         >
           <span aria-hidden="true" className="font-mono text-sm leading-none">
             {copiedText ? '✓' : '⧉'}
@@ -76,7 +76,7 @@ export function SoapActionToolbar({
           onClick={onExport}
           disabled={isExporting}
           aria-label={isExporting ? 'Menyiapkan dokumen HTML' : 'Ekspor dokumen resmi HTML'}
-          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-sky600 rounded-xl hover:bg-sky700 active:scale-95 transition shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
+          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-sky-600 rounded-xl hover:bg-sky-700 active:scale-95 transition shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
         >
           <span
             className={`font-mono text-sm leading-none ${isExporting ? 'animate-spin' : ''}`}

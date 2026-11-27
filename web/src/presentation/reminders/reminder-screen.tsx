@@ -14,6 +14,7 @@ import {
   writeAdherenceLogs,
   writePatientReminders,
 } from '@/data/reminders/local-reminder-store';
+import { syncRemindersWithCloud } from '@/data/reminders/reminder-cloud-sync';
 
 export function ReminderScreen() {
   const [activeTab, setActiveTab] = useState<'reminders' | 'analytics'>('reminders');
@@ -26,9 +27,18 @@ export function ReminderScreen() {
 
   const requestNotifications = async () => {
     if (typeof Notification === 'undefined') { showToast('Notifikasi browser tidak didukung.'); return; }
-    const permission = await Notification.requestPermission();
-    setNotificationPermission(permission);
-    if (permission === 'granted') new Notification('BantuSehat', { body: 'Notifikasi pengingat telah diaktifkan.' });
+    try {
+      const permission = await Notification.requestPermission();
+      setNotificationPermission(permission);
+      if (permission === 'granted') {
+        new Notification('BantuSehat', { body: 'Notifikasi aktif selama BantuSehat terbuka di browser ini.' });
+        showToast('Notifikasi aktif. Buka BantuSehat agar jadwal dapat dipantau browser.');
+      } else {
+        showToast('Izin notifikasi belum diberikan. Periksa pengaturan izin situs di browser.');
+      }
+    } catch {
+      showToast('Browser tidak dapat mengaktifkan notifikasi.');
+    }
   };
 
   const downloadCalendar = () => {
@@ -64,13 +74,14 @@ export function ReminderScreen() {
     const timer = setTimeout(() => {
       if (isCancelled) return;
       const savedReminders = readPatientReminders();
-      if (savedReminders.length > 0) {
-        setReminders(savedReminders);
-      }
+      setReminders(savedReminders);
       const savedLogs = readAdherenceLogs();
       if (savedLogs.length > 0) {
         setAdherenceLogs(savedLogs);
       }
+      void syncRemindersWithCloud().then((cloudReminders) => {
+        if (!isCancelled && cloudReminders) setReminders(cloudReminders);
+      });
     }, 0);
 
     return () => {
@@ -80,8 +91,13 @@ export function ReminderScreen() {
   }, []);
 
   const saveRemindersToStorage = (updated: PatientReminder[]) => {
-    setReminders(updated);
-    writePatientReminders(updated);
+    const timestamp = new Date().toISOString();
+    const normalized = updated.map((item) => ({ ...item, updatedAtIso: timestamp }));
+    setReminders(normalized);
+    writePatientReminders(normalized);
+    void syncRemindersWithCloud().then((cloudReminders) => {
+      if (cloudReminders) setReminders(cloudReminders);
+    });
   };
 
   const saveLogsToStorage = (updated: PatientAdherenceLog[]) => {
@@ -91,13 +107,13 @@ export function ReminderScreen() {
 
   const handleToggleReminder = (id: string) => {
     const updated = reminders.map((r) =>
-      r.id === id ? { ...r, enabled: !r.enabled } : r,
+      r.id === id ? { ...r, enabled: !r.enabled, deletedAtIso: undefined } : r,
     );
     saveRemindersToStorage(updated);
   };
 
   const handleDeleteReminder = (id: string) => {
-    const updated = reminders.filter((r) => r.id !== id);
+    const updated = reminders.map((r) => r.id === id ? { ...r, enabled: false, deletedAtIso: new Date().toISOString() } : r);
     saveRemindersToStorage(updated);
     showToast('Pengingat telah dihapus.');
   };
@@ -144,6 +160,8 @@ export function ReminderScreen() {
       instructions: newInstructions.trim() || undefined,
       enabled: true,
       createdAtIso: new Date().toISOString(),
+      updatedAtIso: new Date().toISOString(),
+      source: 'manual',
     };
 
     const updated = [newReminder, ...reminders];
@@ -155,7 +173,8 @@ export function ReminderScreen() {
     showToast('Pengingat baru berhasil dijadwalkan!');
   };
 
-  const filteredReminders = reminders.filter((r) => {
+  const visibleReminders = reminders.filter((reminder) => !reminder.deletedAtIso);
+  const filteredReminders = visibleReminders.filter((r) => {
     if (selectedCategory === 'all') return true;
     return r.type === selectedCategory;
   });
@@ -169,7 +188,7 @@ export function ReminderScreen() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-5 right-5 z-50 bg-navy900 text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-xl border border-sky-400 flex items-center gap-2 animate-fade-in"
+          className="fixed top-5 right-5 z-50 bg-navy-900 text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-xl border border-sky-400 flex items-center gap-2 animate-fade-in"
         >
           <span>✓</span>
           <span>{toastMessage}</span>
@@ -180,15 +199,15 @@ export function ReminderScreen() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="font-mono text-xs font-bold text-sky600 select-none">⏰</span>
-            <span className="text-[11px] font-bold tracking-wider text-textMuted uppercase">
+            <span className="font-mono text-xs font-bold text-sky-600 select-none">⏰</span>
+            <span className="text-[11px] font-bold tracking-wider text-text-muted uppercase">
               JADWAL TERAPI &amp; ALARM
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-navy900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">
             Pengingat &amp; Alarm Medis
           </h1>
-          <p className="text-xs sm:text-sm text-textMuted mt-1">
+          <p className="text-xs sm:text-sm text-text-muted mt-1">
             Disiplin jadwal konsumsi obat, perawatan luka steril, dan pemantauan kepatuhan terapi.
           </p>
         </div>
@@ -197,13 +216,13 @@ export function ReminderScreen() {
         <button type="button" onClick={downloadCalendar} className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-sky-800 bg-sky-50 border border-sky-200 rounded-xl">
           Unduh Jadwal (.ics)
         </button>
-        <button type="button" onClick={requestNotifications} disabled={notificationPermission === 'granted' || notificationPermission === 'unsupported'} className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-navy900 rounded-xl disabled:opacity-60">
-          {notificationPermission === 'granted' ? 'Notifikasi Aktif' : notificationPermission === 'unsupported' ? 'Notifikasi Tidak Didukung' : 'Aktifkan Notifikasi'}
+        <button type="button" onClick={requestNotifications} disabled={notificationPermission === 'granted' || notificationPermission === 'unsupported'} className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-navy-900 rounded-xl disabled:opacity-60">
+          {notificationPermission === 'granted' ? 'Notifikasi Aktif' : notificationPermission === 'unsupported' ? 'Notifikasi Tidak Didukung' : notificationPermission === 'denied' ? 'Izin Notifikasi Ditolak' : 'Aktifkan Notifikasi'}
         </button>
         <button
           type="button"
           onClick={() => setIsAddModalOpen(true)}
-          className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-sky600 hover:bg-sky700 rounded-xl active:scale-95 transition shadow-xs cursor-pointer"
+          className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl active:scale-95 transition shadow-xs cursor-pointer"
         >
           <span className="text-sm leading-none font-bold">+</span>
           <span>Tambah Pengingat</span>
@@ -211,26 +230,30 @@ export function ReminderScreen() {
         </div>
       </div>
 
+      <p className="max-w-3xl rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900">
+        Pengingat browser berjalan saat BantuSehat terbuka. Browser biasa tidak menjamin notifikasi terkirim ketika situs ditutup; gunakan Unduh Jadwal (.ics) untuk menambahkan jadwal ke kalender perangkat.
+      </p>
+
       {/* Mode Switcher Tabs */}
-      <div className="flex items-center gap-1 p-1 bg-surfacePure border border-sky200 rounded-2xl w-fit text-xs font-bold shadow-xs">
+      <div className="flex items-center gap-1 p-1 bg-surface-pure border border-sky-200 rounded-2xl w-fit text-xs font-bold shadow-xs">
         <button
           type="button"
           onClick={() => setActiveTab('reminders')}
           className={`px-4 py-2 rounded-xl transition ${
             activeTab === 'reminders'
-              ? 'bg-sky600 text-white shadow-xs'
-              : 'text-textMuted hover:text-navy900'
+              ? 'bg-sky-600 text-white shadow-xs'
+              : 'text-text-muted hover:text-navy-900'
           }`}
         >
-          Jadwal Pengingat ({reminders.length})
+          Jadwal Pengingat ({visibleReminders.length})
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('analytics')}
           className={`px-4 py-2 rounded-xl transition ${
             activeTab === 'analytics'
-              ? 'bg-sky600 text-white shadow-xs'
-              : 'text-textMuted hover:text-navy900'
+              ? 'bg-sky-600 text-white shadow-xs'
+              : 'text-text-muted hover:text-navy-900'
           }`}
         >
           Statistik Kepatuhan
@@ -247,33 +270,33 @@ export function ReminderScreen() {
               onClick={() => setSelectedCategory('all')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                 selectedCategory === 'all'
-                  ? 'bg-navy900 text-white shadow-xs'
-                  : 'bg-surfacePure text-textMuted border border-slate-200 hover:text-navy900'
+                  ? 'bg-navy-900 text-white shadow-xs'
+                  : 'bg-surface-pure text-text-muted border border-slate-200 hover:text-navy-900'
               }`}
             >
-              Semua ({reminders.length})
+              Semua ({visibleReminders.length})
             </button>
             <button
               type="button"
               onClick={() => setSelectedCategory('medication')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                 selectedCategory === 'medication'
-                  ? 'bg-navy900 text-white shadow-xs'
-                  : 'bg-surfacePure text-textMuted border border-slate-200 hover:text-navy900'
+                  ? 'bg-navy-900 text-white shadow-xs'
+                  : 'bg-surface-pure text-text-muted border border-slate-200 hover:text-navy-900'
               }`}
             >
-              Obat ({reminders.filter((r) => r.type === 'medication').length})
+              Obat ({visibleReminders.filter((r) => r.type === 'medication').length})
             </button>
             <button
               type="button"
               onClick={() => setSelectedCategory('wound_care')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                 selectedCategory === 'wound_care'
-                  ? 'bg-navy900 text-white shadow-xs'
-                  : 'bg-surfacePure text-textMuted border border-slate-200 hover:text-navy900'
+                  ? 'bg-navy-900 text-white shadow-xs'
+                  : 'bg-surface-pure text-text-muted border border-slate-200 hover:text-navy-900'
               }`}
             >
-              Rawat Luka ({reminders.filter((r) => r.type === 'wound_care').length})
+              Rawat Luka ({visibleReminders.filter((r) => r.type === 'wound_care').length})
             </button>
           </div>
 
@@ -287,7 +310,7 @@ export function ReminderScreen() {
                     key={rem.id}
                     className={`p-5 rounded-2xl border transition shadow-xs flex flex-col justify-between gap-4 ${
                       rem.enabled
-                        ? 'bg-surfacePure border-sky200'
+                        ? 'bg-surface-pure border-sky-200'
                         : 'bg-slate-50/70 border-slate-200 opacity-60'
                     }`}
                   >
@@ -318,23 +341,23 @@ export function ReminderScreen() {
                         </label>
                       </div>
 
-                      <h3 className="text-base font-bold text-navy900 leading-snug">
+                      <h3 className="text-base font-bold text-navy-900 leading-snug">
                         {rem.title}
                       </h3>
 
                       {rem.instructions && (
-                        <p className="text-xs text-textMuted mt-1 leading-relaxed">
+                        <p className="text-xs text-text-muted mt-1 leading-relaxed">
                           {rem.instructions}
                         </p>
                       )}
 
                       {/* Scheduled Times */}
                       <div className="flex flex-wrap items-center gap-1.5 mt-3">
-                        <span className="text-[11px] font-medium text-textMuted">Waktu:</span>
+                        <span className="text-[11px] font-medium text-text-muted">Waktu:</span>
                         {rem.times.map((t, tIdx) => (
                           <span
                             key={tIdx}
-                            className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-navy900 border border-slate-200"
+                            className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-navy-900 border border-slate-200"
                           >
                             {t}
                           </span>
@@ -366,12 +389,12 @@ export function ReminderScreen() {
               })}
             </div>
           ) : (
-            <div className="p-12 text-center bg-surfacePure border border-sky-200 rounded-3xl shadow-xs">
+            <div className="p-12 text-center bg-surface-pure border border-sky-200 rounded-3xl shadow-xs">
               <UiGlyph name="calendar" size={30} className="mx-auto text-sky-700" />
-              <h3 className="text-sm font-bold text-navy900 mt-2">
+              <h3 className="text-sm font-bold text-navy-900 mt-2">
                 Belum ada pengingat pada kategori ini
               </h3>
-              <p className="text-xs text-textMuted mt-1">
+              <p className="text-xs text-text-muted mt-1">
                 Jadwalkan pengingat minum obat atau perawatan luka agar terapi berjalan teratur.
               </p>
             </div>
@@ -382,40 +405,40 @@ export function ReminderScreen() {
         <div className="space-y-6">
           {/* Summary Stat Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-5 rounded-2xl bg-surfacePure border border-sky-200 shadow-xs">
-              <div className="text-[11px] font-bold text-sky600 uppercase tracking-wider">
+            <div className="p-5 rounded-2xl bg-surface-pure border border-sky-200 shadow-xs">
+              <div className="text-[11px] font-bold text-sky-600 uppercase tracking-wider">
                 Kepatuhan Terapi
               </div>
-              <div className="text-3xl font-extrabold text-navy900 mt-1">
+              <div className="text-3xl font-extrabold text-navy-900 mt-1">
                 {stats.totalLogs > 0 ? `${stats.percentage}%` : '—'}
               </div>
-              <p className="text-xs text-textMuted mt-0.5">{stats.totalLogs > 0 ? 'Berdasarkan konfirmasi minum obat' : 'Belum ada aktivitas yang dicatat'}</p>
+              <p className="text-xs text-text-muted mt-0.5">{stats.totalLogs > 0 ? 'Berdasarkan konfirmasi minum obat' : 'Belum ada aktivitas yang dicatat'}</p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-surfacePure border border-emerald-200 shadow-xs">
+            <div className="p-5 rounded-2xl bg-surface-pure border border-emerald-200 shadow-xs">
               <div className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">
                 Streak Disiplin
               </div>
               <div className="text-3xl font-extrabold text-emerald-700 mt-1">
                 {stats.streak} Hari
               </div>
-              <p className="text-xs text-textMuted mt-0.5">Hari berturut-turut tanpa terlewat</p>
+              <p className="text-xs text-text-muted mt-0.5">Hari berturut-turut tanpa terlewat</p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-surfacePure border border-slate-200 shadow-xs">
+            <div className="p-5 rounded-2xl bg-surface-pure border border-slate-200 shadow-xs">
               <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Total Selesai Dilakukan
               </div>
-              <div className="text-3xl font-extrabold text-navy900 mt-1">
+              <div className="text-3xl font-extrabold text-navy-900 mt-1">
                 {stats.takenCount} kali
               </div>
-              <p className="text-xs text-textMuted mt-0.5">Tercatat dalam riwayat kesehatan</p>
+              <p className="text-xs text-text-muted mt-0.5">Tercatat dalam riwayat kesehatan</p>
             </div>
           </div>
 
           {/* Activity Log */}
-          <div className="p-5 bg-surfacePure border border-sky200 rounded-2xl shadow-xs space-y-3">
-            <h2 className="text-sm font-bold text-navy900">
+          <div className="p-5 bg-surface-pure border border-sky-200 rounded-2xl shadow-xs space-y-3">
+            <h2 className="text-sm font-bold text-navy-900">
               Riwayat Kepatuhan Terbaru
             </h2>
             {adherenceLogs.length > 0 ? (
@@ -427,11 +450,11 @@ export function ReminderScreen() {
                         ✓
                       </span>
                       <div>
-                        <div className="font-bold text-navy900">{log.reminderTitle}</div>
-                        <div className="text-[11px] text-textMuted">Telah dikonfirmasi diminum/dirawat</div>
+                        <div className="font-bold text-navy-900">{log.reminderTitle}</div>
+                        <div className="text-[11px] text-text-muted">Telah dikonfirmasi diminum/dirawat</div>
                       </div>
                     </div>
-                    <div className="text-right text-[11px] font-mono text-textMuted">
+                    <div className="text-right text-[11px] font-mono text-text-muted">
                       <div>{log.actionDateIso}</div>
                       <div>{log.actionTime} WIB</div>
                     </div>
@@ -439,7 +462,7 @@ export function ReminderScreen() {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-textMuted py-4 text-center">
+              <p className="text-xs text-text-muted py-4 text-center">
                 Belum ada aktivitas konfirmasi kepatuhan yang tercatat.
               </p>
             )}
@@ -454,15 +477,15 @@ export function ReminderScreen() {
           aria-modal="true"
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
         >
-          <div className="w-full max-w-md bg-surfacePure rounded-3xl p-6 border border-sky-200 shadow-2xl space-y-4">
+          <div className="w-full max-w-md bg-surface-pure rounded-3xl p-6 border border-sky-200 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-sky-100">
-              <h3 className="text-base font-bold text-navy900">
+              <h3 className="text-base font-bold text-navy-900">
                 Tambah Pengingat Baru
               </h3>
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-textMuted hover:text-navy900"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-navy-900"
               >
                 ✕
               </button>
@@ -470,7 +493,7 @@ export function ReminderScreen() {
 
             <form onSubmit={handleCreateReminder} className="space-y-3 text-xs">
               <div>
-                <label className="block text-navy900 font-semibold mb-1">
+                <label className="block text-navy-900 font-semibold mb-1">
                   Nama Obat / Tindakan Perawatan:
                 </label>
                 <input
@@ -479,12 +502,12 @@ export function ReminderScreen() {
                   placeholder="Misal: Amoxicillin 500mg atau Ganti Kassa Luka"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-navy900 focus:outline-none focus:border-sky-500 font-medium"
+                  className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-navy-900 focus:outline-none focus:border-sky-500 font-medium"
                 />
               </div>
 
               <div>
-                <label className="block text-navy900 font-semibold mb-1">
+                <label className="block text-navy-900 font-semibold mb-1">
                   Kategori Pengingat:
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -494,7 +517,7 @@ export function ReminderScreen() {
                     className={`py-2 px-3 rounded-xl border text-xs font-bold transition ${
                       newCategory === 'medication'
                         ? 'bg-sky-50 border-sky-500 text-sky-800'
-                        : 'bg-slate-50 border-slate-200 text-textMuted'
+                        : 'bg-slate-50 border-slate-200 text-text-muted'
                     }`}
                   >
                     <span className="inline-flex items-center gap-1.5"><UiGlyph name="medicine" size={15} />Obat Rutin</span>
@@ -505,7 +528,7 @@ export function ReminderScreen() {
                     className={`py-2 px-3 rounded-xl border text-xs font-bold transition ${
                       newCategory === 'wound_care'
                         ? 'bg-amber-50 border-amber-500 text-amber-800'
-                        : 'bg-slate-50 border-slate-200 text-textMuted'
+                        : 'bg-slate-50 border-slate-200 text-text-muted'
                     }`}
                   >
                     <span className="inline-flex items-center gap-1.5"><UiGlyph name="bandage" size={15} />Rawat Luka</span>
@@ -514,7 +537,7 @@ export function ReminderScreen() {
               </div>
 
               <div>
-                <label className="block text-navy900 font-semibold mb-1">
+                <label className="block text-navy-900 font-semibold mb-1">
                   Jam Konsumsi Harian:
                 </label>
                 <div className="flex gap-2">
@@ -522,12 +545,12 @@ export function ReminderScreen() {
                     type="time"
                     value={newTime}
                     onChange={(e) => setNewTime(e.target.value)}
-                    className="p-2 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs text-navy900"
+                    className="p-2 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs text-navy-900"
                   />
                   <button
                     type="button"
                     onClick={handleAddTimePill}
-                    className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-navy900 font-bold rounded-xl transition"
+                    className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold rounded-xl transition"
                   >
                     + Tambah Jam
                   </button>
@@ -552,7 +575,7 @@ export function ReminderScreen() {
               </div>
 
               <div>
-                <label className="block text-navy900 font-semibold mb-1">
+                <label className="block text-navy-900 font-semibold mb-1">
                   Instruksi / Dosis:
                 </label>
                 <input
@@ -560,7 +583,7 @@ export function ReminderScreen() {
                   placeholder="Misal: 1 tablet setelah makan"
                   value={newInstructions}
                   onChange={(e) => setNewInstructions(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-navy900 focus:outline-none focus:border-sky-500 font-medium"
+                  className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-navy-900 focus:outline-none focus:border-sky-500 font-medium"
                 />
               </div>
 
@@ -568,13 +591,13 @@ export function ReminderScreen() {
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-textMuted hover:text-navy900 bg-slate-100 font-semibold"
+                  className="px-4 py-2 rounded-xl text-text-muted hover:text-navy-900 bg-slate-100 font-semibold"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-white bg-sky600 hover:bg-sky700 font-bold"
+                  className="px-5 py-2 rounded-xl text-white bg-sky-600 hover:bg-sky-700 font-bold"
                 >
                   Simpan Pengingat
                 </button>

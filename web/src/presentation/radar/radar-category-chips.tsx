@@ -40,7 +40,7 @@ export function RadarCategoryChips({
     <div className={`space-y-3 mb-6 ${className}`}>
       {/* Category Choice Chips */}
       <div>
-        <label className="block text-[11px] font-bold uppercase tracking-wider text-textMuted mb-1.5">
+        <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1.5">
           Kategori Fasilitas
         </label>
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
@@ -55,8 +55,8 @@ export function RadarCategoryChips({
                 aria-pressed={isSelected}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   isSelected
-                    ? 'bg-teal600 text-white shadow-xs'
-                    : 'bg-white/80 hover:bg-slate-100 text-navy900 border border-slate-200'
+                    ? 'bg-teal-600 text-white shadow-xs'
+                    : 'bg-white/80 hover:bg-slate-100 text-navy-900 border border-slate-200'
                 }`}
               >
                 <UiGlyph name={cat.icon} size={14} />
@@ -71,7 +71,7 @@ export function RadarCategoryChips({
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
         {/* Radius selector */}
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-bold text-textMuted uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
             Radius:
           </span>
           <div className="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
@@ -85,8 +85,8 @@ export function RadarCategoryChips({
                   onClick={() => onSelectRadiusKm(r)}
                   className={`px-2 py-0.5 text-[11px] font-bold rounded-md transition-all cursor-pointer disabled:opacity-50 ${
                     isSelected
-                      ? 'bg-white text-navy900 shadow-xs'
-                      : 'text-textMuted hover:text-navy900'
+                      ? 'bg-white text-navy-900 shadow-xs'
+                      : 'text-text-muted hover:text-navy-900'
                   }`}
                 >
                   {`${r} km`}

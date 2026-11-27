@@ -10,6 +10,9 @@ export interface PatientReminder {
   instructions?: string;
   enabled: boolean;
   createdAtIso: string;
+  updatedAtIso?: string;
+  source?: 'manual' | 'triage_chat' | 'wound_scan';
+  deletedAtIso?: string;
 }
 
 export type AdherenceActionType = 'taken' | 'missed';
