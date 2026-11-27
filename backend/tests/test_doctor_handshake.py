@@ -35,9 +35,111 @@ from app.presentation.dependencies import (
 from unittest.mock import AsyncMock
 
 
+from app.domain.repositories.base_doctor_handshake_repository import BaseDoctorHandshakeRepository
+
+
+class _InMemoryDoctorHandshakeRepository(BaseDoctorHandshakeRepository):
+    def __init__(self):
+        self._store: dict[str, DoctorHandshakeSession] = {}
+
+    async def create_session(self, session: DoctorHandshakeSession) -> DoctorHandshakeSession:
+        self._store[session.id] = session
+        return session
+
+    async def get_session_by_id(self, session_id: str) -> DoctorHandshakeSession | None:
+        return self._store.get(session_id)
+
+    async def record_failed_attempt(
+        self, session_id: str, new_count: int, auto_burn: bool = False
+    ) -> DoctorHandshakeSession | None:
+        existing = self._store.get(session_id)
+        if not existing:
+            return None
+        updated = DoctorHandshakeSession(
+            id=existing.id,
+            patient_id=existing.patient_id,
+            pin_hash=existing.pin_hash,
+            pin_salt=existing.pin_salt,
+            encrypted_soap_payload=existing.encrypted_soap_payload,
+            failed_attempts=new_count,
+            prescribed_medications=existing.prescribed_medications,
+            doctor_notes=existing.doctor_notes,
+            status=HandshakeStatus.EXPIRED if auto_burn else existing.status,
+            created_at=existing.created_at,
+            expires_at=existing.expires_at,
+        )
+        self._store[session_id] = updated
+        return updated
+
+    async def claim_session(self, session_id: str) -> DoctorHandshakeSession | None:
+        existing = self._store.get(session_id)
+        if not existing:
+            return None
+        updated = DoctorHandshakeSession(
+            id=existing.id,
+            patient_id=existing.patient_id,
+            pin_hash=existing.pin_hash,
+            pin_salt=existing.pin_salt,
+            encrypted_soap_payload=existing.encrypted_soap_payload,
+            failed_attempts=existing.failed_attempts,
+            prescribed_medications=existing.prescribed_medications,
+            doctor_notes=existing.doctor_notes,
+            status=HandshakeStatus.CLAIMED,
+            created_at=existing.created_at,
+            expires_at=existing.expires_at,
+        )
+        self._store[session_id] = updated
+        return updated
+
+    async def complete_session(
+        self,
+        session_id: str,
+        prescribed_medications: list[dict],
+        doctor_notes: str | None = None,
+    ) -> DoctorHandshakeSession | None:
+        existing = self._store.get(session_id)
+        if not existing:
+            return None
+        updated = DoctorHandshakeSession(
+            id=existing.id,
+            patient_id=existing.patient_id,
+            pin_hash=existing.pin_hash,
+            pin_salt=existing.pin_salt,
+            encrypted_soap_payload=existing.encrypted_soap_payload,
+            failed_attempts=existing.failed_attempts,
+            prescribed_medications=prescribed_medications,
+            doctor_notes=doctor_notes,
+            status=HandshakeStatus.COMPLETED,
+            created_at=existing.created_at,
+            expires_at=existing.expires_at,
+        )
+        self._store[session_id] = updated
+        return updated
+
+    async def mark_expired(self, session_id: str) -> DoctorHandshakeSession | None:
+        existing = self._store.get(session_id)
+        if not existing:
+            return None
+        updated = DoctorHandshakeSession(
+            id=existing.id,
+            patient_id=existing.patient_id,
+            pin_hash=existing.pin_hash,
+            pin_salt=existing.pin_salt,
+            encrypted_soap_payload=existing.encrypted_soap_payload,
+            failed_attempts=existing.failed_attempts,
+            prescribed_medications=existing.prescribed_medications,
+            doctor_notes=existing.doctor_notes,
+            status=HandshakeStatus.EXPIRED,
+            created_at=existing.created_at,
+            expires_at=existing.expires_at,
+        )
+        self._store[session_id] = updated
+        return updated
+
+
 class DoctorHandshakeTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.repo = SupabaseDoctorHandshakeRepository()
+        self.repo = _InMemoryDoctorHandshakeRepository()
         self.secret_key = "test-secret-key-traspac-2027"
         self.create_use_case = CreateDoctorHandshakeSessionUseCase(self.repo)
         self.claim_use_case = ClaimDoctorHandshakeSessionUseCase(self.repo, self.secret_key)
@@ -193,7 +295,7 @@ class DoctorHandshakeTests(unittest.IsolatedAsyncioTestCase):
 class HandshakeRouterApiIntegrationTests(unittest.TestCase):
     def setUp(self):
         self.old_overrides = app.dependency_overrides.copy()
-        self.repo = SupabaseDoctorHandshakeRepository()
+        self.repo = _InMemoryDoctorHandshakeRepository()
         self.secret_key = "test-secret-key-traspac-2027"
 
         create_uc = CreateDoctorHandshakeSessionUseCase(self.repo)

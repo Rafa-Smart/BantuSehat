@@ -1,129 +1,100 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { BinoMascot, type BinoPose } from '../components/bino-mascot';
-import { FrostedGlassCard } from '../components/frosted-glass-card';
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Lottie } from "lottie-react";
+import { BinoMascot, type BinoPose } from "../components/bino-mascot";
+import { FrostedGlassCard } from "../components/frosted-glass-card";
 
 export interface OnboardingStep {
   id: string;
   stepLabel: string;
   title: string;
-  subtitle: string;
   description: string;
   pose: BinoPose;
   accentClass: string;
   badgeClass: string;
-  highlights: string[];
+  lottieAsset: string;
 }
 
 export const BINO_ONBOARDING_STEPS: OnboardingStep[] = [
   {
-    id: 'welcome',
-    stepLabel: '01 / Kenalan',
-    title: 'Halo, aku Bino!',
-    subtitle: 'Pendamping Kesehatan Awal',
-    description:
-      'Bino membantumu memahami keluhan sejak dini, menyiapkan informasi penting sebelum ke dokter, dan mendampingi perawatan harian.',
-    pose: 'waving',
-    accentClass: 'from-sky-100/90 via-white to-cyan-50/80',
-    badgeClass: 'bg-sky-100 text-sky-800 border-sky-200',
-    highlights: [
-      'Bahasa ramah, jelas, dan mudah dipahami',
-      'Berbasis panduan klinis Kemenkes RI & KMK 1186',
-      'Tersedia di Web & Aplikasi Android',
-    ],
+    id: "welcome",
+    stepLabel: "01 / Kenalan",
+    title: "Halo, aku Bino!",
+    description: "Teman untuk memahami langkah kesehatan berikutnya.",
+    pose: "waving",
+    accentClass: "from-sky-100/90 via-white to-cyan-50/80",
+    badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+    lottieAsset: "welcome_health.json",
   },
   {
-    id: 'triage',
-    stepLabel: '02 / Triase & Skrining',
-    title: 'Ceritakan Keluhanmu',
-    subtitle: 'Dokter AI & Skrining Mandiri',
-    description:
-      'Lakukan skrining mandiri risiko penyakit prioritas atau langsung konsultasi keluhan. Konteks hasil skrining otomatis terbawa ke Chat AI.',
-    pose: 'doctor',
-    accentClass: 'from-emerald-100/80 via-white to-teal-50/70',
-    badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    highlights: [
-      'Deteksi dini tanda bahaya (Red Flag)',
-      'Saran langkah lanjutan kontekstual',
-      'Riwayat skrining tersimpan rapi',
-    ],
+    id: "triage",
+    stepLabel: "02 / Triase & Skrining",
+    title: "Ceritakan Keluhanmu",
+    description: "Ceritakan gejala atau mulai skrining mandiri.",
+    pose: "doctor",
+    accentClass: "from-emerald-100/80 via-white to-teal-50/70",
+    badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    lottieAsset: "doctor_patient.json",
   },
   {
-    id: 'scanner',
-    stepLabel: '03 / Pindai Cerdas',
-    title: 'Baca Lab, Kulit & Luka',
-    subtitle: 'Scanner 3-in-1 + PPG Android',
-    description:
-      'Unggah hasil laboratorium (LOINC), foto lesi kulit, atau foto luka untuk ringkasan awal. Untuk cek detak jantung via kamera + flash, gunakan aplikasi Android.',
-    pose: 'lab',
-    accentClass: 'from-rose-100/70 via-white to-orange-50/70',
-    badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
-    highlights: [
-      'Normalisasi otomatis parameter lab LOINC',
-      'Observasi visual kulit & perawatan luka',
-      'Contact PPG Detak Jantung di Android',
-    ],
+    id: "scanner",
+    stepLabel: "03 / Pindai Cerdas",
+    title: "Baca Lab, Kulit & Luka",
+    description: "Bawa hasil pemeriksaan ke satu tempat.",
+    pose: "lab",
+    accentClass: "from-rose-100/70 via-white to-orange-50/70",
+    badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
+    lottieAsset: "scanner_lab.json",
   },
   {
-    id: 'radar',
-    stepLabel: '04 / Faskes & Darurat',
-    title: 'Siap Saat Dibutuhkan',
-    subtitle: 'Radar Faskes, SOAP RME & 119',
-    description:
-      'Temukan puskesmas, rumah sakit, atau apotek terdekat, buat ringkasan medis SOAP untuk dokter, dan akses panduan darurat 119 tanpa login.',
-    pose: 'search',
-    accentClass: 'from-amber-100/80 via-white to-yellow-50/70',
-    badgeClass: 'bg-amber-100 text-amber-900 border-amber-200',
-    highlights: [
-      'Peta faskes & informasi obat BPOM',
-      'Ekspor lembar SOAP RME Permenkes 24/2022',
-      'Tombol Darurat SOS 119 selalu terbuka',
-    ],
+    id: "radar",
+    stepLabel: "04 / Faskes & Darurat",
+    title: "Siap Saat Dibutuhkan",
+    description: "Cari bantuan dan siapkan ringkasan untuk dokter.",
+    pose: "first-aid",
+    accentClass: "from-amber-100/80 via-white to-yellow-50/70",
+    badgeClass: "bg-amber-100 text-amber-900 border-amber-200",
+    lottieAsset: "emergency_ambulance.json",
   },
   {
-    id: 'privacy',
-    stepLabel: '05 / Privasi & Aman',
-    title: 'Data Aman & Terkendali',
-    subtitle: 'Kepatuhan UU PDP No. 27/2022',
-    description:
-      'Seluruh rekam medis dan konsultasi terenkripsi dengan isolasi multi-akun keluarga. Teknologi membantu langkah awal, tenaga medis tetap utama.',
-    pose: 'clipboard',
-    accentClass: 'from-indigo-100/80 via-white to-sky-50/80',
-    badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-    highlights: [
-      'Beralih akun keluarga tanpa bocor data',
-      'Hak unduh salinan & hapus akun permanen',
-      'Bukan pengganti diagnosis dokter',
-    ],
+    id: "privacy",
+    stepLabel: "05 / Privasi & Aman",
+    title: "Data Aman & Terkendali",
+    description: "Kamu mengatur data. Dokter tetap jadi andalan.",
+    pose: "clipboard",
+    accentClass: "from-indigo-100/80 via-white to-sky-50/80",
+    badgeClass: "bg-indigo-100 text-indigo-800 border-indigo-200",
+    lottieAsset: "privacy_security.json",
   },
 ];
 
-const ONBOARDING_STORAGE_KEY = 'bantusehat_onboarding_seen_v1';
+const ONBOARDING_STORAGE_KEY = "bantusehat_onboarding_seen_v1";
 
 export function BinoOnboardingExperience() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const current = BINO_ONBOARDING_STEPS[activeIndex] ?? BINO_ONBOARDING_STEPS[0]!;
+  const current =
+    BINO_ONBOARDING_STEPS[activeIndex] ?? BINO_ONBOARDING_STEPS[0]!;
   const isLast = activeIndex === BINO_ONBOARDING_STEPS.length - 1;
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
         setActiveIndex((prev) =>
           Math.min(BINO_ONBOARDING_STEPS.length - 1, prev + 1),
         );
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
         setActiveIndex((prev) => Math.max(0, prev - 1));
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   const markSeen = () => {
     try {
-      window.localStorage.setItem(ONBOARDING_STORAGE_KEY, '1');
+      window.localStorage.setItem(ONBOARDING_STORAGE_KEY, "1");
     } catch {
       // Ignore storage errors in private browsing.
     }
@@ -160,32 +131,11 @@ export function BinoOnboardingExperience() {
             </span>
           </div>
 
-          {/* Center Mascot Stage with Ambient Pulse SVG */}
-          <div className="relative my-auto flex flex-col items-center justify-center py-8">
-            <div
-              className="pointer-events-none absolute h-[360px] w-[360px] rounded-full border-2 border-sky-400/25 animate-ping"
-              style={{ animationDuration: '3.2s' }}
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute h-[300px] w-[300px] rounded-full bg-white/75 blur-xl"
-              aria-hidden="true"
-            />
-            <BinoMascot
-              pose={current.pose}
-              alt={`Karakter Bino: ${current.title}`}
-              preload
-              className="relative z-10 h-[330px] xl:h-[380px] w-auto drop-shadow-[0_24px_26px_rgba(15,52,72,0.14)] transition-all duration-500"
-              sizes="380px"
-            />
-            <div className="relative z-10 mt-6 rounded-2xl border border-white/80 bg-white/85 px-6 py-3 backdrop-blur-md shadow-sm text-center">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-700">
-                {current.subtitle}
-              </p>
-              <p className="mt-1 text-xs text-text-muted">
-                Gunakan klik langkah di samping atau tombol panah keyboard ← / →
-              </p>
-            </div>
+          {/* Illustrated story stage: a complete Lottie scene with Bino as guide */}
+          <div
+            className={`onboarding-scene relative my-auto flex min-h-[460px] flex-col items-center justify-center overflow-hidden rounded-[2.5rem] bg-gradient-to-br ${current.accentClass} py-8`}
+          >
+            <OnboardingScene step={current} variant="desktop" />
           </div>
 
           <div className="flex items-center justify-between text-xs text-text-muted">
@@ -228,22 +178,12 @@ export function BinoOnboardingExperience() {
               </p>
             </div>
 
-            <ul className="space-y-2.5">
-              {current.highlights.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-center gap-2.5 text-sm font-semibold text-navy-800"
-                >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700 text-xs font-black">
-                    ✓
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-
             {/* Interactive Stepper */}
-            <div className="space-y-2 pt-2" role="tablist" aria-label="Tahap perkenalan Bino">
+            <div
+              className="flex gap-2 pt-1"
+              role="tablist"
+              aria-label="Tahap perkenalan Bino"
+            >
               {BINO_ONBOARDING_STEPS.map((step, idx) => {
                 const selected = idx === activeIndex;
                 return (
@@ -253,26 +193,11 @@ export function BinoOnboardingExperience() {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => setActiveIndex(idx)}
-                    className={`w-full flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition-all cursor-pointer ${
-                      selected
-                        ? 'border-navy-800 bg-sky-50/90 shadow-xs'
-                        : 'border-slate-200/80 bg-white hover:bg-slate-50'
+                    aria-label={`${idx + 1}. ${step.title}`}
+                    className={`h-2.5 flex-1 rounded-full transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer ${
+                      selected ? "bg-navy-800" : "bg-slate-200 hover:bg-sky-300"
                     }`}
-                  >
-                    <div>
-                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">
-                        {step.stepLabel}
-                      </p>
-                      <p className="text-sm font-bold text-navy-900">
-                        {step.title}
-                      </p>
-                    </div>
-                    <span
-                      className={`h-2.5 w-2.5 rounded-full ${
-                        selected ? 'bg-navy-800' : 'bg-slate-200'
-                      }`}
-                    />
-                  </button>
+                  ></button>
                 );
               })}
             </div>
@@ -323,7 +248,10 @@ export function BinoOnboardingExperience() {
       >
         {/* Sticky Compact Mobile Web Topbar */}
         <header className="sticky top-0 z-20 flex items-center justify-between border-b border-sky-100/80 bg-white/85 px-4 py-3 backdrop-blur-md">
-          <Link href="/" className="flex items-center gap-2 font-extrabold text-navy-900 text-sm">
+          <Link
+            href="/"
+            className="flex items-center gap-2 font-extrabold text-navy-900 text-sm"
+          >
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-navy-800 text-white text-xs font-black">
               BS
             </span>
@@ -362,39 +290,19 @@ export function BinoOnboardingExperience() {
             className="border border-sky-200/80 shadow-lg space-y-4"
           >
             <div
-              className={`relative flex items-center justify-center rounded-2xl bg-gradient-to-br ${current.accentClass} py-4`}
+              className={`onboarding-scene relative flex h-[248px] items-center justify-center overflow-hidden rounded-[2rem] bg-gradient-to-br ${current.accentClass}`}
             >
-              <BinoMascot
-                pose={current.pose}
-                alt={`Karakter Bino: ${current.title}`}
-                className="h-[155px] w-auto"
-                sizes="155px"
-              />
+              <OnboardingScene step={current} variant="mobile" />
             </div>
 
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-sky-700">
-                {current.subtitle}
-              </p>
-              <h2 className="mt-1 text-xl font-extrabold text-navy-900">
+              <h2 className="text-xl font-extrabold text-navy-900">
                 {current.title}
               </h2>
-              <p className="mt-2 text-xs text-text-body leading-relaxed">
+              <p className="mt-2 text-sm text-text-body leading-relaxed">
                 {current.description}
               </p>
             </div>
-
-            <ul className="space-y-1.5">
-              {current.highlights.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-center gap-2 text-xs font-semibold text-navy-800"
-                >
-                  <span className="text-sky-600 font-black">✓</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
           </FrostedGlassCard>
 
           {/* Subtle Android App Promo for Mobile Web Users */}
@@ -457,5 +365,51 @@ export function BinoOnboardingExperience() {
         </footer>
       </div>
     </div>
+  );
+}
+
+function OnboardingScene({
+  step,
+  variant,
+}: {
+  step: OnboardingStep;
+  variant: "desktop" | "mobile";
+}) {
+  const [motionAllowed, setMotionAllowed] = useState(false);
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => setMotionAllowed(!preference.matches);
+    syncMotion();
+    preference.addEventListener("change", syncMotion);
+    return () => preference.removeEventListener("change", syncMotion);
+  }, []);
+
+  return (
+    <>
+      <div
+        className="onboarding-scene-orbit onboarding-scene-orbit-outer"
+        aria-hidden="true"
+      />
+      <div
+        className="onboarding-scene-orbit onboarding-scene-orbit-inner"
+        aria-hidden="true"
+      />
+      <div className="onboarding-scene-art" role="img" aria-label={step.title}>
+        <Lottie
+          key={`${step.id}-${motionAllowed}`}
+          src={`/lottie/introduction/${step.lottieAsset}`}
+          autoplay={motionAllowed}
+          loop
+          className="h-full w-full"
+        />
+      </div>
+      <BinoMascot
+        pose={step.pose}
+        alt={`Karakter Bino: ${step.title}`}
+        preload
+        className={`bino-hero-wave onboarding-scene-bino onboarding-scene-bino-${variant}`}
+        sizes={variant === "desktop" ? "230px" : "145px"}
+      />
+    </>
   );
 }

@@ -10,6 +10,7 @@ from app.core.errors import ThirdPartyServiceError
 from app.domain.entities.clinical_sources import OFFICIAL_CLINICAL_SOURCES
 from app.presentation.api.v1.schemas.chat_schemas import (
     ChatHistoryResponse,
+    ChatConversationListResponse,
     ChatRequest,
     ChatResponse,
     OfficialSourcesResponse,
@@ -123,6 +124,45 @@ async def latest_clinical_chat_history(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Riwayat percakapan belum dapat dimuat saat ini.",
         ) from exc
+    return ChatHistoryResponse.from_history(history)
+
+
+@router.get(
+    "/chat/history",
+    response_model=ChatConversationListResponse,
+    dependencies=[Depends(require_patient_consent)],
+)
+async def clinical_chat_history_list(
+    authenticated_user: str = Depends(get_current_user_id),
+    use_case: LoadLatestClinicalChatHistoryUseCase = Depends(
+        get_load_latest_clinical_chat_history_use_case
+    ),
+):
+    try:
+        conversations = await use_case.list_conversations(authenticated_user)
+    except ThirdPartyServiceError as exc:
+        raise HTTPException(status_code=503, detail="Riwayat percakapan belum dapat dimuat saat ini.") from exc
+    return ChatConversationListResponse(conversations=conversations)
+
+
+@router.get(
+    "/chat/history/{consultation_id}",
+    response_model=ChatHistoryResponse,
+    dependencies=[Depends(require_patient_consent)],
+)
+async def clinical_chat_history_by_id(
+    consultation_id: str,
+    authenticated_user: str = Depends(get_current_user_id),
+    use_case: LoadLatestClinicalChatHistoryUseCase = Depends(
+        get_load_latest_clinical_chat_history_use_case
+    ),
+):
+    try:
+        history = await use_case.execute(authenticated_user, consultation_id)
+    except ThirdPartyServiceError as exc:
+        raise HTTPException(status_code=503, detail="Riwayat percakapan belum dapat dimuat saat ini.") from exc
+    if history is None:
+        raise HTTPException(status_code=404, detail="Percakapan tidak ditemukan.")
     return ChatHistoryResponse.from_history(history)
 
 

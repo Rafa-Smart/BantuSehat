@@ -8,8 +8,13 @@ class LoadLatestClinicalChatHistoryUseCase:
     def __init__(self, knowledge_repository: BaseKnowledgeRepository):
         self._knowledge_repository = knowledge_repository
 
-    async def execute(self, user_id: str) -> Optional[ClinicalChatHistoryOutput]:
-        consultation_id = await self._knowledge_repository.get_latest_consultation_id(user_id)
+    async def list_conversations(self, user_id: str) -> list[dict]:
+        return await self._knowledge_repository.list_user_consultations(user_id)
+
+    async def execute(
+        self, user_id: str, consultation_id: Optional[str] = None
+    ) -> Optional[ClinicalChatHistoryOutput]:
+        consultation_id = consultation_id or await self._knowledge_repository.get_latest_consultation_id(user_id)
         if consultation_id is None:
             return None
         messages = await self._knowledge_repository.get_consultation_messages(consultation_id)

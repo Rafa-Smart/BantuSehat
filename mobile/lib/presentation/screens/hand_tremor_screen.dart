@@ -33,34 +33,43 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
   String? _saveError;
   TremorAnalysis? _analysis;
   String? _measurementId;
+  String _posture = 'istirahat';
   StreamSubscription<UserAccelerometerEvent>? _subscription;
+  StreamSubscription<GyroscopeEvent>? _gyroSubscription;
   Timer? _timer;
   final List<TremorSample> _samples = [];
+  final List<TremorSample> _gyroSamples = [];
 
   @override
   void dispose() {
     _timer?.cancel();
     _subscription?.cancel();
+    _gyroSubscription?.cancel();
     super.dispose();
   }
 
   Future<void> _startCapture() async {
     if (!_consent || _captureState == _CaptureState.capturing) return;
     await _subscription?.cancel();
+    await _gyroSubscription?.cancel();
     _timer?.cancel();
     _samples.clear();
+    _gyroSamples.clear();
     _measurementId = null;
     setState(() {
       _captureState = _CaptureState.capturing;
       _analysis = null;
       _saveError = null;
       _progress = 0;
-      _message = 'Mengambil data akselerometer… tahan posisi dengan nyaman.';
+      _message = 'Mengambil data akselerometer & giroskop… tahan posisi dengan nyaman.';
     });
     _startMicros = DateTime.now().microsecondsSinceEpoch;
     _subscription = userAccelerometerEventStream(
       samplingPeriod: SensorInterval.gameInterval,
     ).listen(_onSensorEvent, onError: _onSensorError, cancelOnError: true);
+    _gyroSubscription = gyroscopeEventStream(
+      samplingPeriod: SensorInterval.gameInterval,
+    ).listen(_onGyroEvent, onError: (_) {}, cancelOnError: false);
     _timer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
       if (!mounted || _captureState != _CaptureState.capturing) {
         timer.cancel();
@@ -87,6 +96,15 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
     );
   }
 
+  void _onGyroEvent(GyroscopeEvent event) {
+    if (!mounted || _captureState != _CaptureState.capturing) return;
+    final micros = event.timestamp.microsecondsSinceEpoch;
+    if (_gyroSamples.isNotEmpty && micros <= _gyroSamples.last.timestampMicros) return;
+    _gyroSamples.add(
+      TremorSample(timestampMicros: micros, x: event.x, y: event.y, z: event.z),
+    );
+  }
+
   void _onSensorError(Object error) {
     _timer?.cancel();
     _subscription?.cancel();
@@ -100,8 +118,12 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
 
   Future<void> _finishCapture() async {
     await _subscription?.cancel();
+    await _gyroSubscription?.cancel();
     if (!mounted) return;
-    final analysis = TremorSignalProcessor.analyze(_samples);
+    final analysis = TremorSignalProcessor.analyze(
+      _samples,
+      gyroSamples: _gyroSamples,
+    );
     setState(() {
       _analysis = analysis;
       _captureState = analysis.valid
@@ -117,6 +139,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
   Future<void> _stopCapture() async {
     _timer?.cancel();
     await _subscription?.cancel();
+    await _gyroSubscription?.cancel();
     if (!mounted) return;
     setState(() {
       _captureState = _CaptureState.rejected;
@@ -132,7 +155,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
     widget.appState.attachScanToJourney(
       tab: 'hand_tremor',
       label:
-          'Metrik gerakan eksploratif: RMS ${analysis.rmsAcceleration.toStringAsFixed(3)} m/s², puncak ${analysis.dominantFrequencyHz.toStringAsFixed(1)} Hz',
+          'Metrik gerakan eksploratif ($_posture): RMS ${analysis.rmsAcceleration.toStringAsFixed(3)} m/s², puncak ${analysis.dominantFrequencyHz.toStringAsFixed(1)} Hz',
     );
     try {
       await widget.appState.saveHealthMeasurement(
@@ -142,17 +165,22 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
           sourceType: 'accelerometer',
           measuredAt: DateTime.now(),
           qualityStatus: 'indicative',
-          protocolVersion: 'hand-motion-0.1',
-          algorithmVersion: 'axis-rms-dft-0.1',
+          protocolVersion: 'hand-motion-0.2',
+          algorithmVersion: 'accel-gyro-dft-0.2',
           result: {
             'rms_acceleration_m_s2': analysis.rmsAcceleration,
             'dominant_frequency_hz': analysis.dominantFrequencyHz,
+            'band_power_4_12_ratio': analysis.bandPower4To12Ratio,
+            if (analysis.gyroRmsRadPerSec != null)
+              'gyro_rms_rad_s': analysis.gyroRmsRadPerSec,
+            'posture': _posture,
             'sample_count': analysis.sampleCount,
           },
           metadata: {
             'platform': 'android',
             'mean_sample_hz': analysis.meanSampleHz,
             'sample_jitter_ratio': analysis.sampleJitterRatio,
+            'gyro_sample_count': _gyroSamples.length,
             'protocol_note':
                 'Metrik gerakan eksploratif, bukan klasifikasi klinis.',
           },
@@ -309,6 +337,27 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      ChoiceChip(
+                        label: const Text('Istirahat'),
+                        selected: _posture == 'istirahat',
+                        onSelected: isCapturing ? null : (_) => setState(() => _posture = 'istirahat'),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Postural'),
+                        selected: _posture == 'postural',
+                        onSelected: isCapturing ? null : (_) => setState(() => _posture = 'postural'),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Kinetik'),
+                        selected: _posture == 'kinetik',
+                        onSelected: isCapturing ? null : (_) => setState(() => _posture = 'kinetik'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     value: _consent,
@@ -391,6 +440,13 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                     Text(
                       'Frekuensi dominan: ${_analysis!.dominantFrequencyHz.toStringAsFixed(1)} Hz',
                     ),
+                    Text(
+                      'Rasio daya pita 4–12 Hz: ${(_analysis!.bandPower4To12Ratio * 100).toStringAsFixed(0)}% · Postur: $_posture',
+                    ),
+                    if (_analysis!.gyroRmsRadPerSec != null)
+                      Text(
+                        'RMS giroskop: ${_analysis!.gyroRmsRadPerSec!.toStringAsFixed(3)} rad/s',
+                      ),
                     Text(
                       'Sampel: ${_analysis!.sampleCount} · rata-rata ${_analysis!.meanSampleHz.toStringAsFixed(1)} Hz',
                     ),

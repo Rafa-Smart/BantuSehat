@@ -14,6 +14,7 @@ from app.presentation.api.v1.routers.privacy_router import router as privacy_rou
 from app.presentation.api.v1.routers.reminder_router import router as reminder_router
 from app.presentation.api.v1.routers.handshake_router import router as handshake_router
 from app.presentation.api.v1.routers.screening_router import router as screening_router
+from app.presentation.api.v1.routers.measurement_router import router as measurement_router
 from app.presentation.api.v1.upload_validation import MAX_MEDICAL_REQUEST_BODY_BYTES
 from app.presentation.request_body_limit import RequestBodyLimitMiddleware
 
@@ -62,6 +63,7 @@ app.include_router(privacy_router, prefix="/api/v1")
 app.include_router(reminder_router, prefix="/api/v1")
 app.include_router(handshake_router, prefix="/api/v1")
 app.include_router(screening_router, prefix="/api/v1")
+app.include_router(measurement_router, prefix="/api/v1")
 
 
 @app.get("/api/v1", tags=["Root"])

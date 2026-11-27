@@ -1,0 +1,169 @@
+import unittest
+from datetime import datetime, timezone
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.domain.repositories.base_measurement_repository import BaseMeasurementRepository
+from app.application.use_cases.manage_measurements import ManageMeasurementsUseCase
+from app.presentation.dependencies import get_manage_measurements_use_case
+from app.presentation.patient_security import get_current_user_id
+
+
+class _InMemoryMeasurementRepo(BaseMeasurementRepository):
+    def __init__(self) -> None:
+        self.rows: dict[str, dict] = {}
+
+    async def save_measurement(self, user_id: str, record_id: str, row: dict) -> dict:
+        saved = {**row, "created_at": datetime.now(timezone.utc).isoformat()}
+        self.rows[record_id] = saved
+        return saved
+
+    async def list_measurements(
+        self,
+        user_id: str,
+        *,
+        instrument_id: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[dict]:
+        items = [r for r in self.rows.values() if r["user_id"] == user_id]
+        if instrument_id:
+            items = [r for r in items if r["instrument_id"] == instrument_id]
+        items.sort(key=lambda r: r["measured_at"], reverse=True)
+        return items[offset : offset + limit]
+
+    async def delete_measurement(self, user_id: str, record_id: str) -> bool:
+        existing = self.rows.get(record_id)
+        if not existing or existing["user_id"] != user_id:
+            return False
+        del self.rows[record_id]
+        return True
+
+
+class MeasurementRouterTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.old_overrides = app.dependency_overrides.copy()
+        self.repo = _InMemoryMeasurementRepo()
+        uc = ManageMeasurementsUseCase(self.repo)
+        app.dependency_overrides[get_manage_measurements_use_case] = lambda: uc
+        app.dependency_overrides[get_current_user_id] = lambda: "00000000-0000-0000-0000-000000000099"
+        self.client = TestClient(app)
+
+    def tearDown(self) -> None:
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(self.old_overrides)
+
+    def test_save_list_and_delete_astigmatism_measurement(self) -> None:
+        payload = {
+            "instrument_id": "astigmatism",
+            "source_type": "astigmatic_dial_response",
+            "measured_at": "2026-11-27T06:00:00Z",
+            "protocol_version": "astigmatism-dial-0.1",
+            "algorithm_version": "astigmatism-report-0.1",
+            "quality_status": "indicative",
+            "result": {
+                "right_uniform": False,
+                "right_darker_axes": [3, 9],
+                "left_uniform": True,
+                "left_darker_axes": [],
+                "uses_corrective_lens": False,
+            },
+            "metadata": {"platform": "android"},
+        }
+        create_res = self.client.post("/api/v1/measurements", json=payload)
+        self.assertEqual(create_res.status_code, 201)
+        record_id = create_res.json()["id"]
+
+        list_res = self.client.get("/api/v1/measurements?instrument_id=astigmatism")
+        self.assertEqual(list_res.status_code, 200)
+        self.assertEqual(len(list_res.json()["records"]), 1)
+
+        del_res = self.client.delete(f"/api/v1/measurements/{record_id}")
+        self.assertEqual(del_res.status_code, 200)
+        self.assertTrue(del_res.json()["deleted"])
+
+    def test_rejects_uniform_astigmatism_with_darker_axes(self) -> None:
+        payload = {
+            "instrument_id": "astigmatism",
+            "source_type": "astigmatic_dial_response",
+            "measured_at": "2026-11-27T06:00:00Z",
+            "quality_status": "indicative",
+            "result": {
+                "right_uniform": True,
+                "right_darker_axes": [12],
+                "left_uniform": True,
+                "left_darker_axes": [],
+                "uses_corrective_lens": True,
+            },
+        }
+        res = self.client.post("/api/v1/measurements", json=payload)
+        self.assertEqual(res.status_code, 422)
+
+    def _post(self, instrument_id: str, source_type: str, result: dict) -> int:
+        return self.client.post("/api/v1/measurements", json={
+            "instrument_id": instrument_id,
+            "source_type": source_type,
+            "measured_at": "2026-11-27T06:00:00Z",
+            "quality_status": "indicative",
+            "result": result,
+        }).status_code
+
+    def test_color_vision_validation(self) -> None:
+        ok = {"plates_total": 10, "plates_correct": 8, "control_passed": True}
+        self.assertEqual(self._post("color_vision", "color_plate_response", ok), 201)
+        bad = {**ok, "plates_correct": 11}
+        self.assertEqual(self._post("color_vision", "color_plate_response", bad), 422)
+        self.assertEqual(self._post("color_vision", "manual", ok), 422)
+
+    def test_hearing_validation_requires_uncalibrated_and_known_frequencies(self) -> None:
+        ok = {"right_heard_hz": [500, 1000], "left_heard_hz": [], "calibrated": False}
+        self.assertEqual(self._post("hearing_screening", "pure_tone_response", ok), 201)
+        self.assertEqual(self._post("hearing_screening", "pure_tone_response", {**ok, "calibrated": True}), 422)
+        self.assertEqual(self._post("hearing_screening", "pure_tone_response", {**ok, "right_heard_hz": [3000]}), 422)
+
+    def test_cognitive_validation_per_task(self) -> None:
+        reaction = {"task": "reaction", "median_ms": 320, "lapses": 1, "trials": 10}
+        self.assertEqual(self._post("cognitive_screening", "cognitive_task_response", reaction), 201)
+        recall = {"task": "recall", "words_total": 3, "words_recalled": 4}
+        self.assertEqual(self._post("cognitive_screening", "cognitive_task_response", recall), 422)
+        self.assertEqual(self._post("cognitive_screening", "cognitive_task_response", {"task": "x"}), 422)
+
+    def test_journey_summary_returns_latest_per_instrument(self) -> None:
+        self.assertEqual(
+            self._post("color_vision", "color_plate_response", {"plates_total": 8, "plates_correct": 7, "control_passed": True}),
+            201,
+        )
+        self.assertEqual(
+            self._post("cognitive_screening", "cognitive_task_response", {"task": "recall", "words_total": 3, "words_recalled": 3}),
+            201,
+        )
+        res = self.client.get("/api/v1/measurements/summary")
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        instruments = {item["instrument_id"] for item in body["summaries"]}
+        self.assertEqual(instruments, {"color_vision", "cognitive_screening"})
+        self.assertIn("indikatif/non-diagnostik", body["disclaimer"])
+
+    def test_v3_vision_motor_cognitive_and_tinnitus_validation(self) -> None:
+        cases = [
+            ("contrast_sensitivity", "contrast_plate_response", {"right_log_cs": 1.65, "left_log_cs": 1.50}),
+            ("amsler_grid", "amsler_grid_response", {"right_normal": True, "left_normal": False, "left_distorted_cells": ["9,9"]}),
+            ("near_vision_jaeger", "jaeger_response", {"right_best_j": 2, "left_best_j": 3}),
+            ("duochrome_balance", "duochrome_response", {"right_preference": "equal", "left_preference": "red"}),
+            ("visual_field_screening", "visual_field_response", {"right_missed": 0, "left_missed": 2}),
+            ("spiral_drawing", "touch_spiral", {"mean_radial_error_px": 8.4, "duration_ms": 6200}),
+            ("finger_tapping", "touch_tapping", {"right_taps": 48, "left_taps": 44}),
+            ("balance_romberg", "imu_balance", {"eyes_open_rms": 0.12, "eyes_closed_rms": 0.24}),
+            ("tinnitus_screening", "tinnitus_matching", {"has_tinnitus": True, "matched_hz": 4000, "thi_score": 18}),
+            ("hearing_screening", "pure_tone_response", {"right_heard_hz": [250, 6000, 8000], "left_heard_hz": [500], "calibrated": False}),
+            ("cognitive_screening", "cognitive_task_response", {"task": "tmt_b", "completion_ms": 14500, "errors": 1}),
+            ("cognitive_screening", "cognitive_task_response", {"task": "stroop", "congruent_median_ms": 620, "incongruent_median_ms": 890, "accuracy_pct": 92}),
+            ("cognitive_screening", "cognitive_task_response", {"task": "digit_span", "max_forward": 7, "max_backward": 5}),
+            ("cognitive_screening", "cognitive_task_response", {"task": "sdmt", "correct_count": 32, "attempts": 35}),
+        ]
+        for inst, src, res in cases:
+            self.assertEqual(self._post(inst, src, res), 201, msg=f"Failed {inst}: {res}")
+
+        self.assertEqual(self._post("contrast_sensitivity", "contrast_plate_response", {"right_log_cs": -0.5, "left_log_cs": 1.0}), 422)
+        self.assertEqual(self._post("duochrome_balance", "duochrome_response", {"right_preference": "blue", "left_preference": "equal"}), 422)
+        self.assertEqual(self._post("cognitive_screening", "cognitive_task_response", {"task": "sdmt", "correct_count": 40, "attempts": 30}), 422)

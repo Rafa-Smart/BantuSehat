@@ -176,6 +176,50 @@ class SupabaseKnowledgeRepository(BaseKnowledgeRepository):
         except (ValueError, TypeError, AttributeError):
             raise ThirdPartyServiceError("ID konsultasi pada riwayat tidak valid.") from None
 
+    async def list_user_consultations(self, user_id: str) -> List[dict]:
+        if not getattr(self._client, "is_configured", True):
+            raise ThirdPartyServiceError("Penyimpanan riwayat percakapan belum dikonfigurasi.")
+        try:
+            patient_uuid = str(UUID(user_id))
+        except (ValueError, TypeError, AttributeError):
+            raise ValueError("Identitas pasien tidak valid.") from None
+        rows = await self._client.get(
+            "consultation_messages",
+            params={
+                "select": "consultation_id,consultations!inner(id,created_at,chief_complaint,urgency,is_emergency,user_id)",
+                "consultations.user_id": f"eq.{patient_uuid}",
+                "order": "created_at.desc",
+                "limit": "500",
+            },
+        )
+        if not isinstance(rows, list):
+            raise ThirdPartyServiceError("Format indeks riwayat percakapan tidak valid.")
+        result = []
+        seen = set()
+        for row in rows:
+            consultation = row.get("consultations") if isinstance(row, dict) else None
+            if not isinstance(consultation, dict) or consultation.get("user_id") != patient_uuid:
+                raise ThirdPartyServiceError("Pemilik percakapan pada indeks riwayat tidak valid.")
+            try:
+                consultation_id = str(UUID(consultation.get("id")))
+                created_at = consultation.get("created_at")
+                datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+            except (ValueError, TypeError, AttributeError):
+                raise ThirdPartyServiceError("Data ringkasan riwayat percakapan tidak valid.") from None
+            if consultation_id in seen:
+                continue
+            seen.add(consultation_id)
+            result.append({
+                "consultation_id": consultation_id,
+                "created_at": created_at,
+                "title": str(consultation.get("chief_complaint") or "Konsultasi kesehatan").strip()[:180],
+                "urgency": consultation.get("urgency") or "unknown",
+                "is_emergency": consultation.get("is_emergency") is True,
+            })
+            if len(result) == 50:
+                break
+        return result
+
     async def get_consultation_status(
         self, consultation_id: str, user_id: str
     ) -> Optional[ClinicalChatSessionStatus]:

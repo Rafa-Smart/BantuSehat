@@ -42,6 +42,10 @@ class BaseSoapRepository(ABC):
         """Ambil riwayat pemeriksaan luka WoundScan pasien."""
         pass
 
+    async def get_latest_screening_record(self, user_id: str) -> Optional[Dict[str, Any]]:
+        """Ambil hasil skrining terbaru milik pasien bila tersedia."""
+        return None
+
     @abstractmethod
     async def save_soap_record(self, record: SoapMedicalRecord) -> str:
         """Simpan dokumen SOAP yang telah diverifikasi ke basis data."""
@@ -50,3 +54,7 @@ class BaseSoapRepository(ABC):
     async def get_soap_record(self, record_id: str) -> Optional[SoapMedicalRecord]:
         """Ambil dokumen SOAP untuk proses render/export."""
         return None
+
+    async def list_soap_records(self, user_id: str, limit: int = 50) -> List[SoapMedicalRecord]:
+        """Ambil dokumen SOAP tersimpan milik pasien, terbaru lebih dahulu."""
+        raise NotImplementedError

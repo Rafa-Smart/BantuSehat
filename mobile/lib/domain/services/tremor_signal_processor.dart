@@ -19,6 +19,8 @@ class TremorAnalysis {
   final String? rejectionReason;
   final double rmsAcceleration;
   final double dominantFrequencyHz;
+  final double bandPower4To12Ratio;
+  final double? gyroRmsRadPerSec;
   final double meanSampleHz;
   final double sampleJitterRatio;
   final int sampleCount;
@@ -28,6 +30,8 @@ class TremorAnalysis {
     this.rejectionReason,
     required this.rmsAcceleration,
     required this.dominantFrequencyHz,
+    this.bandPower4To12Ratio = 0,
+    this.gyroRmsRadPerSec,
     required this.meanSampleHz,
     required this.sampleJitterRatio,
     required this.sampleCount,
@@ -42,7 +46,10 @@ abstract final class TremorSignalProcessor {
   static const double minSampleHz = 25;
   static const double maxJitterRatio = 0.35;
 
-  static TremorAnalysis analyze(List<TremorSample> samples) {
+  static TremorAnalysis analyze(
+    List<TremorSample> samples, {
+    List<TremorSample>? gyroSamples,
+  }) {
     if (samples.length < minSamples || samples.length > maxSamples) {
       return _reject(
         samples.length,
@@ -87,38 +94,55 @@ abstract final class TremorSignalProcessor {
       );
     }
 
-    final axes = [
-      samples.map((sample) => sample.x).toList(growable: false),
-      samples.map((sample) => sample.y).toList(growable: false),
-      samples.map((sample) => sample.z).toList(growable: false),
-    ];
-    final centeredAxes = axes.map(_center).toList(growable: false);
+    final centeredAxes = _centerAxes(samples);
     final dominantAxis = centeredAxes.reduce(
       (a, b) => _variance(a) >= _variance(b) ? a : b,
     );
+    final rms = _rmsFromCentered(centeredAxes, samples.length);
+    final spectral = _spectralSummary(dominantAxis, sampleHz);
+    if (!rms.isFinite || !spectral.dominantHz.isFinite) {
+      return _reject(samples.length, 'Sinyal sensor tidak dapat diringkas.');
+    }
+
+    double? gyroRms;
+    if (gyroSamples != null && gyroSamples.length >= 60) {
+      final centeredGyro = _centerAxes(gyroSamples);
+      final gRms = _rmsFromCentered(centeredGyro, gyroSamples.length);
+      if (gRms.isFinite) gyroRms = gRms;
+    }
+
+    return TremorAnalysis(
+      valid: true,
+      rmsAcceleration: rms,
+      dominantFrequencyHz: spectral.dominantHz,
+      bandPower4To12Ratio: spectral.bandPowerRatio,
+      gyroRmsRadPerSec: gyroRms,
+      meanSampleHz: sampleHz,
+      sampleJitterRatio: jitter,
+      sampleCount: samples.length,
+    );
+  }
+
+  static List<List<double>> _centerAxes(List<TremorSample> samples) {
+    final axes = [
+      samples.map((s) => s.x).toList(growable: false),
+      samples.map((s) => s.y).toList(growable: false),
+      samples.map((s) => s.z).toList(growable: false),
+    ];
+    return axes.map(_center).toList(growable: false);
+  }
+
+  static double _rmsFromCentered(List<List<double>> centeredAxes, int count) {
     final vectorMeanSquare =
-        List<double>.generate(samples.length, (i) {
+        List<double>.generate(count, (i) {
           return centeredAxes.fold<double>(
                 0,
                 (sum, axis) => sum + axis[i] * axis[i],
               ) /
               3;
         }, growable: false).reduce((a, b) => a + b) /
-        samples.length;
-    final rms = math.sqrt(vectorMeanSquare);
-    final frequency = _dominantFrequency(dominantAxis, sampleHz);
-    if (!rms.isFinite || !frequency.isFinite) {
-      return _reject(samples.length, 'Sinyal sensor tidak dapat diringkas.');
-    }
-
-    return TremorAnalysis(
-      valid: true,
-      rmsAcceleration: rms,
-      dominantFrequencyHz: frequency,
-      meanSampleHz: sampleHz,
-      sampleJitterRatio: jitter,
-      sampleCount: samples.length,
-    );
+        count;
+    return math.sqrt(vectorMeanSquare);
   }
 
   static List<double> _center(List<double> values) {
@@ -130,14 +154,25 @@ abstract final class TremorSignalProcessor {
       values.fold<double>(0, (sum, value) => sum + value * value) /
       values.length;
 
-  static double _dominantFrequency(List<double> signal, double sampleHz) {
+  static ({double dominantHz, double bandPowerRatio}) _spectralSummary(
+    List<double> signal,
+    double sampleHz,
+  ) {
     final n = signal.length;
-    final minBin = math.max(1, (3 * n / sampleHz).ceil());
-    final maxBin = math.min(n ~/ 2, (12 * n / sampleHz).floor());
-    if (maxBin < minBin) return 0;
+    final minAllBin = math.max(1, (1 * n / sampleHz).ceil());
+    final maxAllBin = math.min(n ~/ 2, (20 * n / sampleHz).floor());
+    final minTremorBin = math.max(1, (3 * n / sampleHz).ceil());
+    final maxTremorBin = math.min(n ~/ 2, (12 * n / sampleHz).floor());
+    if (maxTremorBin < minTremorBin) {
+      return (dominantHz: 0, bandPowerRatio: 0);
+    }
+
     var bestPower = -1.0;
     var bestFrequency = 0.0;
-    for (var bin = minBin; bin <= maxBin; bin++) {
+    var totalPower = 0.0;
+    var band4To12Power = 0.0;
+
+    for (var bin = minAllBin; bin <= maxAllBin; bin++) {
       var real = 0.0;
       var imaginary = 0.0;
       for (var i = 0; i < n; i++) {
@@ -146,12 +181,18 @@ abstract final class TremorSignalProcessor {
         imaginary -= signal[i] * math.sin(angle);
       }
       final power = real * real + imaginary * imaginary;
-      if (power > bestPower) {
+      totalPower += power;
+      final freq = bin * sampleHz / n;
+      if (freq >= 4.0 && freq <= 12.0) {
+        band4To12Power += power;
+      }
+      if (bin >= minTremorBin && bin <= maxTremorBin && power > bestPower) {
         bestPower = power;
-        bestFrequency = bin * sampleHz / n;
+        bestFrequency = freq;
       }
     }
-    return bestFrequency;
+    final ratio = totalPower > 0 ? (band4To12Power / totalPower).clamp(0.0, 1.0) : 0.0;
+    return (dominantHz: bestFrequency, bandPowerRatio: ratio);
   }
 
   static TremorAnalysis _reject(int sampleCount, String reason) =>
@@ -160,6 +201,7 @@ abstract final class TremorSignalProcessor {
         rejectionReason: reason,
         rmsAcceleration: 0,
         dominantFrequencyHz: 0,
+        bandPower4To12Ratio: 0,
         meanSampleHz: 0,
         sampleJitterRatio: 1,
         sampleCount: sampleCount,

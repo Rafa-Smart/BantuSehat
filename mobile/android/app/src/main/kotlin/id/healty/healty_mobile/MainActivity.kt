@@ -18,6 +18,7 @@ class MainActivity : FlutterActivity() {
     private val preferenceName = "healty_auth_secure_storage"
     private val keyAlias = "healty_auth_session_aes"
     private var notificationPermissionResult: MethodChannel.Result? = null
+    private var exactAlarmPermissionResult: MethodChannel.Result? = null
     private val notificationPermissionRequestCode = 7391
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -59,28 +60,12 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "requestNotificationPermission" -> {
-                        if (android.os.Build.VERSION.SDK_INT < 33 ||
+                        if (notificationPermissionResult != null || exactAlarmPermissionResult != null) {
+                            result.success(false)
+                        } else if (android.os.Build.VERSION.SDK_INT < 33 ||
                             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
                         ) {
-                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                                val alarmManager = getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
-                                if (!alarmManager.canScheduleExactAlarms()) {
-                                    try {
-                                        startActivity(
-                                            android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-                                                data = android.net.Uri.parse("package:$packageName")
-                                            },
-                                        )
-                                    } catch (_: Exception) { }
-                                    result.success(false)
-                                } else {
-                                    result.success(true)
-                                }
-                            } else {
-                                result.success(true)
-                            }
-                        } else if (notificationPermissionResult != null) {
-                            result.success(false)
+                            requestExactAlarmAccess(result)
                         } else {
                             notificationPermissionResult = result
                             requestPermissions(
@@ -150,14 +135,16 @@ class MainActivity : FlutterActivity() {
                     }
                     "getIceProfile" -> {
                         val prefs = getSharedPreferences("healty_ice_prefs", android.content.Context.MODE_PRIVATE)
+                        val patientId = call.argument<String>("patientId")?.takeIf { it.isNotBlank() } ?: "guest"
+                        val profileKey = "ice_profile_json_$patientId"
                         try {
-                            val stored = prefs.getString("ice_profile_json", null)
+                            val stored = prefs.getString(profileKey, null)
                             val json = when {
                                 stored == null -> null
                                 stored.trimStart().startsWith("{") -> {
                                     // Migrate the earlier plaintext representation on read.
                                     val encrypted = Base64.encodeToString(encrypt(stored), Base64.NO_WRAP)
-                                    if (!prefs.edit().putString("ice_profile_json", encrypted).commit()) {
+                                    if (!prefs.edit().putString(profileKey, encrypted).remove("ice_profile_json").commit()) {
                                         throw IllegalStateException("Could not migrate ICE profile storage")
                                     }
                                     stored
@@ -171,17 +158,38 @@ class MainActivity : FlutterActivity() {
                     }
                     "saveIceProfile" -> {
                         val json = call.argument<String>("profileJson")
+                        val patientId = call.argument<String>("patientId")?.takeIf { it.isNotBlank() } ?: "guest"
+                        val profileKey = "ice_profile_json_$patientId"
                         val prefs = getSharedPreferences("healty_ice_prefs", android.content.Context.MODE_PRIVATE)
                         if (json.isNullOrBlank()) {
                             result.error("invalid_profile", "Profil ICE kosong.", null)
                         } else {
                             try {
                                 val encrypted = Base64.encodeToString(encrypt(json), Base64.NO_WRAP)
-                                result.success(prefs.edit().putString("ice_profile_json", encrypted).commit())
+                                result.success(prefs.edit().putString(profileKey, encrypted).commit())
                             } catch (_: Exception) {
                                 result.error("ice_profile_write_failed", "Profil ICE tidak dapat disimpan dengan aman.", null)
                             }
                         }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "id.healty.mobile/audio_tone")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "playTone" -> {
+                        val freq = (call.argument<Number>("frequencyHz")?.toDouble() ?: 1000.0).coerceIn(125.0, 8000.0)
+                        val ear = call.argument<String>("ear") ?: "both"
+                        val amp = (call.argument<Number>("amplitude")?.toDouble() ?: 0.15).coerceIn(0.01, 0.35)
+                        val durationMs = (call.argument<Number>("durationMs")?.toInt() ?: 800).coerceIn(200, 1500)
+                        playPureTone(freq, ear, amp, durationMs)
+                        result.success(true)
+                    }
+                    "stopTone" -> {
+                        stopPureTone()
+                        result.success(true)
                     }
                     else -> result.notImplemented()
                 }
@@ -198,11 +206,46 @@ class MainActivity : FlutterActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == notificationPermissionRequestCode) {
-            notificationPermissionResult?.success(
-                grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED,
-            )
+            val permissionResult = notificationPermissionResult
             notificationPermissionResult = null
+            if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED && permissionResult != null) {
+                requestExactAlarmAccess(permissionResult)
+            } else {
+                permissionResult?.success(false)
+            }
         }
+    }
+
+    private fun requestExactAlarmAccess(result: MethodChannel.Result) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) {
+            result.success(true)
+            return
+        }
+        val alarmManager = getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
+        if (alarmManager.canScheduleExactAlarms()) {
+            result.success(true)
+            return
+        }
+        exactAlarmPermissionResult = result
+        try {
+            startActivity(
+                android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                    data = android.net.Uri.parse("package:$packageName")
+                },
+            )
+        } catch (_: Exception) {
+            exactAlarmPermissionResult = null
+            result.success(false)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val pendingResult = exactAlarmPermissionResult ?: return
+        exactAlarmPermissionResult = null
+        val allowed = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S ||
+            (getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager).canScheduleExactAlarms()
+        pendingResult.success(allowed)
     }
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
@@ -358,5 +401,67 @@ class MainActivity : FlutterActivity() {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, getSecretKey(), GCMParameterSpec(128, iv))
         return String(cipher.doFinal(encrypted), Charsets.UTF_8)
+    }
+
+    private var activeAudioTrack: android.media.AudioTrack? = null
+
+    private fun stopPureTone() {
+        try {
+            activeAudioTrack?.stop()
+        } catch (_: Exception) {
+        }
+        try {
+            activeAudioTrack?.release()
+        } catch (_: Exception) {
+        }
+        activeAudioTrack = null
+    }
+
+    private fun playPureTone(frequencyHz: Double, ear: String, amplitude: Double, durationMs: Int) {
+        stopPureTone()
+        val sampleRate = 44100
+        val numFrames = (sampleRate * durationMs) / 1000
+        if (numFrames <= 0) return
+
+        val fadeFrames = (sampleRate * 25) / 1000 // 25ms cosine fade-in/out to prevent clicks
+        val pcm = ShortArray(numFrames * 2) // Stereo: L, R interleaved
+        val leftGain = if (ear == "right") 0.0 else 1.0
+        val rightGain = if (ear == "left") 0.0 else 1.0
+
+        for (i in 0 until numFrames) {
+            var env = 1.0
+            if (i < fadeFrames) {
+                env = 0.5 * (1.0 - kotlin.math.cos(kotlin.math.PI * i / fadeFrames))
+            } else if (i > numFrames - fadeFrames) {
+                val rem = numFrames - 1 - i
+                env = 0.5 * (1.0 - kotlin.math.cos(kotlin.math.PI * rem / fadeFrames))
+            }
+            val sample = kotlin.math.sin(2.0 * kotlin.math.PI * frequencyHz * i / sampleRate) * amplitude * env
+            val s16 = (sample * Short.MAX_VALUE).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+            pcm[i * 2] = (s16 * leftGain).toInt().toShort()
+            pcm[i * 2 + 1] = (s16 * rightGain).toInt().toShort()
+        }
+
+        val track = android.media.AudioTrack.Builder()
+            .setAudioAttributes(
+                android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_TONE)
+                    .build()
+            )
+            .setAudioFormat(
+                android.media.AudioFormat.Builder()
+                    .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(sampleRate)
+                    .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_STEREO)
+                    .build()
+            )
+            .setBufferSizeInBytes(pcm.size * 2)
+            .setTransferMode(android.media.AudioTrack.MODE_STATIC)
+            .build()
+
+        track.write(pcm, 0, pcm.size)
+        track.play()
+        activeAudioTrack = track
     }
 }

@@ -15,7 +15,7 @@ class _OnboardingSlideData {
   final BinoPose pose;
   final Color accentBg;
   final Color accentColor;
-  final List<String> highlights;
+  final String lottieAsset;
 
   const _OnboardingSlideData({
     required this.eyebrow,
@@ -24,7 +24,7 @@ class _OnboardingSlideData {
     required this.pose,
     required this.accentBg,
     required this.accentColor,
-    required this.highlights,
+    required this.lottieAsset,
   });
 }
 
@@ -32,67 +32,47 @@ const _slides = <_OnboardingSlideData>[
   _OnboardingSlideData(
     eyebrow: '01 / KENALAN DENGAN BINO',
     title: 'Halo, aku Bino!',
-    description:
-        'Teman pendamping kesehatanmu di BantuSehat. Aku siap membantumu memahami keluhan awal dan menyiapkan konsultasi dokter.',
+    description: 'Teman untuk memahami langkah kesehatan berikutnya.',
     pose: BinoPose.waving,
     accentBg: Color(0xFFE0F2FE),
     accentColor: AppColors.sky600,
-    highlights: [
-      'Bahasa ramah dan mudah dipahami',
-      'Berbasis panduan klinis Kemenkes RI',
-    ],
+    lottieAsset: 'welcome_health.json',
   ),
   _OnboardingSlideData(
     eyebrow: '02 / TRIASE & SKRINING',
     title: 'Ceritakan Keluhanmu',
-    description:
-        'Diskusikan gejala bersama Dokter AI atau ikuti skrining mandiri risiko penyakit prioritas sebelum berangkat ke faskes.',
+    description: 'Ceritakan gejala atau mulai skrining mandiri.',
     pose: BinoPose.doctor,
     accentBg: Color(0xFFDCFCE7),
     accentColor: Color(0xFF15803D),
-    highlights: [
-      'Deteksi tanda bahaya otomatis',
-      'Konteks skrining terbawa ke Chat AI',
-    ],
+    lottieAsset: 'doctor_patient.json',
   ),
   _OnboardingSlideData(
     eyebrow: '03 / PINDAI & DETAK JANTUNG',
     title: 'Pindai Lebih Cerdas',
-    description:
-        'Foto hasil lab, kondisi kulit, atau luka untuk ringkasan cepat—plus ukur detak jantung istirahat lewat kamera + flash.',
+    description: 'Bawa hasil pemeriksaan ke satu tempat.',
     pose: BinoPose.lab,
     accentBg: Color(0xFFFFE4E6),
     accentColor: AppColors.rose600,
-    highlights: [
-      'LabScan LOINC, DermaScan, WoundScan',
-      'Cek Detak Jantung Contact PPG',
-    ],
+    lottieAsset: 'scanner_lab.json',
   ),
   _OnboardingSlideData(
     eyebrow: '04 / FASKES, RME & DARURAT',
     title: 'Siap Saat Dibutuhkan',
-    description:
-        'Cari klinik atau apotek terdekat di peta, buat ringkasan medis SOAP untuk dokter, dan akses panduan darurat 119 kapan saja.',
-    pose: BinoPose.search,
+    description: 'Cari bantuan dan siapkan ringkasan untuk dokter.',
+    pose: BinoPose.firstAid,
     accentBg: Color(0xFFFEF3C7),
     accentColor: Color(0xFFB45309),
-    highlights: [
-      'Peta faskes & informasi obat BPOM',
-      'Akses Darurat 119 bahkan tanpa login',
-    ],
+    lottieAsset: 'emergency_ambulance.json',
   ),
   _OnboardingSlideData(
     eyebrow: '05 / PRIVASI & BATASAN MEDIS',
     title: 'Aman & Terkendali',
-    description:
-        'Data medismu terenkripsi sesuai UU PDP No. 27/2022. BantuSehat membantu langkah awal, sementara tenaga kesehatan tetap yang utama.',
+    description: 'Kamu mengatur data. Dokter tetap jadi andalan.',
     pose: BinoPose.checklist,
     accentBg: Color(0xFFE0E7FF),
     accentColor: Color(0xFF3730A3),
-    highlights: [
-      'Multi-akun keluarga terisolasi aman',
-      'Hak unduh & hapus data kapan saja',
-    ],
+    lottieAsset: 'privacy_security.json',
   ),
 ];
 
@@ -205,41 +185,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       padding: const EdgeInsets.fromLTRB(22, 8, 22, 12),
                       child: Column(
                         children: [
-                          // Mascot Stage + Lottie Ambient Pulse
-                          SizedBox(
-                            height: 225,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                if (widget.enableLottie &&
-                                    !disableAnimations &&
-                                    !highContrast)
-                                  SizedBox(
-                                    width: 220,
-                                    height: 220,
-                                    child: Lottie.asset(
-                                      'assets/lottie/pulse_ring.json',
-                                      repeat: true,
-                                      fit: BoxFit.contain,
-                                    ),
-                                  )
-                                else
-                                  Container(
-                                    width: 170,
-                                    height: 170,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: slide.accentBg,
-                                    ),
-                                  ),
-                                BinoMascot(
-                                  pose: slide.pose,
-                                  height: 195,
-                                  semanticLabel:
-                                      'Karakter Bino: ${slide.title}',
-                                ),
-                              ],
-                            ),
+                          _OnboardingIllustration(
+                            slide: slide,
+                            enableLottie: widget.enableLottie,
+                            highContrast: highContrast,
                           ),
                           const SizedBox(height: 12),
                           FrostedGlassCard(
@@ -292,31 +241,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 14),
-                                ...slide.highlights.map(
-                                  (point) => Padding(
-                                    padding: const EdgeInsets.only(bottom: 6),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          Icons.check_circle_rounded,
-                                          size: 16,
-                                          color: slide.accentColor,
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: Text(
-                                            point,
-                                            style: AppTypography.caption
-                                                .copyWith(
-                                                  color: AppColors.navy800,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
                               ],
                             ),
                           ),
@@ -403,6 +327,110 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _OnboardingIllustration extends StatelessWidget {
+  final _OnboardingSlideData slide;
+  final bool enableLottie;
+  final bool highContrast;
+
+  const _OnboardingIllustration({
+    required this.slide,
+    required this.enableLottie,
+    required this.highContrast,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).height < 760;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final stageHeight = compact ? 205.0 : 238.0;
+    return SizedBox(
+      height: stageHeight,
+      child: Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.hardEdge,
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: highContrast ? Colors.white : slide.accentBg,
+                borderRadius: BorderRadius.circular(34),
+                gradient: highContrast
+                    ? null
+                    : LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          slide.accentBg,
+                          Colors.white,
+                          slide.accentBg.withValues(alpha: .72),
+                        ],
+                      ),
+              ),
+            ),
+          ),
+          if (!highContrast) ...[
+            Positioned(
+              left: -35,
+              top: -56,
+              child: Container(
+                width: 180,
+                height: 180,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: .48),
+                ),
+              ),
+            ),
+            Positioned(
+              right: -40,
+              bottom: -85,
+              child: Container(
+                width: 210,
+                height: 210,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: slide.accentColor.withValues(alpha: .08),
+                ),
+              ),
+            ),
+          ],
+          if (enableLottie)
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 68, 8),
+                child: Lottie.asset(
+                  'assets/lottie/introduction/${slide.lottieAsset}',
+                  repeat: !reduceMotion,
+                  animate: !reduceMotion,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+          Positioned(
+            right: 4,
+            bottom: compact ? 1 : 4,
+            child: BinoMascot(
+              pose: slide.pose,
+              height: compact ? 126 : 146,
+              semanticLabel: 'Karakter Bino: ${slide.title}',
+            ),
+          ),
+          if (highContrast)
+            Positioned(
+              top: 10,
+              left: 12,
+              child: Icon(
+                Icons.health_and_safety_rounded,
+                color: AppColors.textMain,
+                size: 22,
+              ),
+            ),
+        ],
       ),
     );
   }
