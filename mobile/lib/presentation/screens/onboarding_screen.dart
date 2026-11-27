@@ -36,15 +36,15 @@ const _slides = <_OnboardingSlideData>[
     pose: BinoPose.waving,
     accentBg: Color(0xFFE0F2FE),
     accentColor: AppColors.sky600,
-    lottieAsset: 'welcome_health.json',
+    lottieAsset: 'health_welcome.json',
   ),
   _OnboardingSlideData(
     eyebrow: '02 / TRIASE & SKRINING',
     title: 'Ceritakan Keluhanmu',
     description: 'Ceritakan gejala atau mulai skrining mandiri.',
     pose: BinoPose.doctor,
-    accentBg: Color(0xFFDCFCE7),
-    accentColor: Color(0xFF15803D),
+    accentBg: Color(0xFFE0F2FE),
+    accentColor: AppColors.sky600,
     lottieAsset: 'doctor_patient.json',
   ),
   _OnboardingSlideData(
@@ -54,7 +54,7 @@ const _slides = <_OnboardingSlideData>[
     pose: BinoPose.lab,
     accentBg: Color(0xFFFFE4E6),
     accentColor: AppColors.rose600,
-    lottieAsset: 'scanner_lab.json',
+    lottieAsset: 'document_scan.json',
   ),
   _OnboardingSlideData(
     eyebrow: '04 / FASKES, RME & DARURAT',

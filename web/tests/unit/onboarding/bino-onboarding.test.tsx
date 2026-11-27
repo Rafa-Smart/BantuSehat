@@ -12,7 +12,7 @@ describe('Web BinoOnboardingExperience', () => {
       'waving',
       'doctor',
       'lab',
-      'search',
+      'first-aid',
       'clipboard',
     ]);
   });
@@ -23,7 +23,7 @@ describe('Web BinoOnboardingExperience', () => {
     expect(res.html).toContain('data-testid="onboarding-desktop"');
     expect(res.html).toContain('data-testid="onboarding-mobile-web"');
     expect(res.hasText('Halo, aku Bino!')).toBe(true);
-    expect(res.html).toContain('/mascot/animated/wave.svg');
+    expect(res.html).toContain('/mascot/onboarding-static/wave.svg');
     expect(res.html).toContain('/masuk');
     expect(res.html).toContain('/sos');
   });

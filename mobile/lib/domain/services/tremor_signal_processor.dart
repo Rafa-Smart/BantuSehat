@@ -24,6 +24,7 @@ class TremorAnalysis {
   final double meanSampleHz;
   final double sampleJitterRatio;
   final int sampleCount;
+  final List<({double freqHz, double power})> spectrumBins;
 
   const TremorAnalysis({
     required this.valid,
@@ -35,6 +36,7 @@ class TremorAnalysis {
     required this.meanSampleHz,
     required this.sampleJitterRatio,
     required this.sampleCount,
+    this.spectrumBins = const [],
   });
 }
 
@@ -120,6 +122,7 @@ abstract final class TremorSignalProcessor {
       meanSampleHz: sampleHz,
       sampleJitterRatio: jitter,
       sampleCount: samples.length,
+      spectrumBins: spectral.bins,
     );
   }
 
@@ -154,7 +157,11 @@ abstract final class TremorSignalProcessor {
       values.fold<double>(0, (sum, value) => sum + value * value) /
       values.length;
 
-  static ({double dominantHz, double bandPowerRatio}) _spectralSummary(
+  static ({
+    double dominantHz,
+    double bandPowerRatio,
+    List<({double freqHz, double power})> bins,
+  }) _spectralSummary(
     List<double> signal,
     double sampleHz,
   ) {
@@ -164,25 +171,35 @@ abstract final class TremorSignalProcessor {
     final minTremorBin = math.max(1, (3 * n / sampleHz).ceil());
     final maxTremorBin = math.min(n ~/ 2, (12 * n / sampleHz).floor());
     if (maxTremorBin < minTremorBin) {
-      return (dominantHz: 0, bandPowerRatio: 0);
+      return (dominantHz: 0, bandPowerRatio: 0, bins: const []);
     }
+
+    // Apply Hann window to minimize spectral leakage across frequency bins.
+    final windowed = List<double>.generate(n, (i) {
+      final w = 0.5 * (1.0 - math.cos(2 * math.pi * i / (n - 1)));
+      return signal[i] * w;
+    }, growable: false);
 
     var bestPower = -1.0;
     var bestFrequency = 0.0;
     var totalPower = 0.0;
     var band4To12Power = 0.0;
+    final spectrum = <({double freqHz, double power})>[];
 
     for (var bin = minAllBin; bin <= maxAllBin; bin++) {
       var real = 0.0;
       var imaginary = 0.0;
       for (var i = 0; i < n; i++) {
         final angle = 2 * math.pi * bin * i / n;
-        real += signal[i] * math.cos(angle);
-        imaginary -= signal[i] * math.sin(angle);
+        real += windowed[i] * math.cos(angle);
+        imaginary -= windowed[i] * math.sin(angle);
       }
       final power = real * real + imaginary * imaginary;
       totalPower += power;
       final freq = bin * sampleHz / n;
+      if (freq <= 15.0) {
+        spectrum.add((freqHz: freq, power: power));
+      }
       if (freq >= 4.0 && freq <= 12.0) {
         band4To12Power += power;
       }
@@ -192,7 +209,7 @@ abstract final class TremorSignalProcessor {
       }
     }
     final ratio = totalPower > 0 ? (band4To12Power / totalPower).clamp(0.0, 1.0) : 0.0;
-    return (dominantHz: bestFrequency, bandPowerRatio: ratio);
+    return (dominantHz: bestFrequency, bandPowerRatio: ratio, bins: spectrum);
   }
 
   static TremorAnalysis _reject(int sampleCount, String reason) =>

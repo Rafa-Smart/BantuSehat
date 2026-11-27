@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   appendScanToJourney,
   createJourneyFromScreening,
@@ -42,6 +42,8 @@ describe('ClinicalJourney domain & storage', () => {
   const originalWindow = globalThis.window;
 
   beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-25T12:00:00.000Z'));
     const localStorage = createMemoryStorage();
     const sessionStorage = createMemoryStorage();
     Object.defineProperty(globalThis, 'window', {
@@ -58,6 +60,7 @@ describe('ClinicalJourney domain & storage', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     Object.defineProperty(globalThis, 'window', {
       configurable: true,
       writable: true,

@@ -25,7 +25,7 @@ void main() {
     expect(find.text('Langkah 1/2 · Tutup Mata Kiri (Uji Mata Kanan)'), findsOneWidget);
     await tester.tap(find.text('Ada garis lebih gelap'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('3'));
+    await tester.tap(find.widgetWithText(FilterChip, '3'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Lanjut ke Mata Kiri'));
@@ -37,7 +37,7 @@ void main() {
 
     expect(find.text('Hasil Indikatif Astigmatisme'), findsOneWidget);
     expect(find.textContaining('pemeriksaan refraksi'), findsWidgets);
-    expect(find.text('Mata kanan: Lebih gelap di jam 3'), findsOneWidget);
-    expect(find.text('Mata kiri: Seragam'), findsOneWidget);
+    expect(find.textContaining('Mata kanan: Lebih gelap di jam 3'), findsOneWidget);
+    expect(find.textContaining('Mata kiri: Seragam'), findsOneWidget);
   });
 }

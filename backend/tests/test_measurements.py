@@ -167,3 +167,46 @@ class MeasurementRouterTests(unittest.TestCase):
         self.assertEqual(self._post("contrast_sensitivity", "contrast_plate_response", {"right_log_cs": -0.5, "left_log_cs": 1.0}), 422)
         self.assertEqual(self._post("duochrome_balance", "duochrome_response", {"right_preference": "blue", "left_preference": "equal"}), 422)
         self.assertEqual(self._post("cognitive_screening", "cognitive_task_response", {"task": "sdmt", "correct_count": 40, "attempts": 30}), 422)
+
+    def test_v4_digits_in_noise_thi25_staircase_and_metadata_preservation(self) -> None:
+        din_ok = {"srt_rel_db": -5.5, "trials": 12, "correct_triplets": 8, "calibrated": False}
+        self.assertEqual(self._post("digits_in_noise", "digits_in_noise_response", din_ok), 201)
+        self.assertEqual(self._post("digits_in_noise", "digits_in_noise_response", {**din_ok, "calibrated": True}), 422)
+        self.assertEqual(self._post("digits_in_noise", "digits_in_noise_response", {**din_ok, "correct_triplets": 13}), 422)
+
+        # THI-25 full score (0..100) and matched_hz up to 12000 Hz
+        self.assertEqual(
+            self._post("tinnitus_screening", "tinnitus_matching", {"has_tinnitus": True, "matched_hz": 10000, "thi_score": 68}),
+            201,
+        )
+        self.assertEqual(
+            self._post("tinnitus_screening", "tinnitus_matching", {"has_tinnitus": True, "thi_score": 104}),
+            422,
+        )
+
+        # Visual acuity adaptive staircase >30 trials up to 60
+        va_ok = {"right_correct": 34, "right_trials": 42, "left_correct": 31, "left_trials": 38}
+        self.assertEqual(self._post("visual_acuity", "tumbling_e_response", va_ok), 201)
+
+        # Metadata preservation for reliability, calibration, and demographics
+        res = self.client.post("/api/v1/measurements", json={
+            "instrument_id": "hearing_screening",
+            "source_type": "pure_tone_response",
+            "measured_at": "2026-11-27T07:00:00Z",
+            "quality_status": "indicative",
+            "result": {"right_heard_hz": [500, 1000, 2000], "left_heard_hz": [500, 1000], "calibrated": False, "false_positive_rate": 0.1},
+            "metadata": {
+                "platform": "android",
+                "headphone_confirmed": True,
+                "quiet_room_confirmed": True,
+                "stereo_check_passed": True,
+                "reliability_grade": "high",
+                "false_positive_rate": 0.1,
+                "raw_audio_blob": "should_be_stripped",
+            },
+        })
+        self.assertEqual(res.status_code, 201)
+        meta = res.json()["metadata"]
+        self.assertEqual(meta.get("reliability_grade"), "high")
+        self.assertTrue(meta.get("stereo_check_passed"))
+        self.assertNotIn("raw_audio_blob", meta)

@@ -11,7 +11,7 @@ void main() {
     expect(countReactionLapses([240, 500, 520, 290]), 2);
   });
 
-  testWidgets('CognitiveScreeningScreen enforces non-diagnostic disclaimer and runs recall task', (tester) async {
+  testWidgets('CognitiveScreeningScreen enforces non-diagnostic disclaimer and renders all 8 upgraded tasks', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -25,55 +25,61 @@ void main() {
     expect(find.textContaining('Bukan instrumen Mini-Cog'), findsOneWidget);
 
     await tester.tap(find.text('Saya berusia ≥18 tahun dan memahami ini bukan alat diagnosis'));
-    await tester.tap(find.text('Ingat 3 Kata'));
+    await tester.tap(find.text('Memori 5 Kata'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Mulai Tugas Ingat Kata'));
+    await tester.tap(find.text('Mulai Tugas Ingat 5 Kata'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sudah Hafal, Lanjut'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('13'));
+    await tester.tap(find.text('Sudah Hafal, Lanjut Pengalih'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Meja'));
-    await tester.tap(find.text('Melati'));
-    await tester.tap(find.text('Sepeda'));
+    // Answer the 3 math distractors (pick the first choice each time)
+    for (var i = 0; i < 3; i++) {
+      final buttons = find.byType(FilledButton);
+      await tester.tap(buttons.first);
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('Simpan Jawaban Memori'), findsOneWidget);
+    await tester.tap(find.text('Simpan Jawaban Memori'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Simpan Jawaban Kata'));
-    await tester.pumpAndSettle();
+    expect(find.text('Ringkasan Tugas Kognitif · Memori 5 Kata'), findsOneWidget);
 
-    expect(find.text('Ringkasan Tugas Kognitif'), findsOneWidget);
-    expect(find.textContaining('Mengingat 3 dari 3 kata'), findsOneWidget);
-
-    await tester.tap(find.text('TMT-B (1-A-2-B)'));
+    await tester.tap(find.text('TMT-A (15)'));
     await tester.pumpAndSettle();
-    expect(find.text('Trail Making Part B (1-A-2-B-3-C-4-D)'), findsOneWidget);
+    expect(find.text('Trail Making Part A Spasial (1–15)'), findsOneWidget);
 
-    await tester.tap(find.text('Stroop'));
+    await tester.tap(find.text('TMT-B (16)'));
     await tester.pumpAndSettle();
-    expect(find.text('Tes Stroop (Warna Tinta, Bukan Teks)'), findsOneWidget);
+    expect(find.text('Trail Making Part B Spasial (1–A–2–B ... 8–H)'), findsOneWidget);
+
+    await tester.tap(find.text('Stroop (24)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tes Stroop 24 Trial (Pilih WARNA TINTA, Bukan Teks)'), findsOneWidget);
 
     await tester.tap(find.text('Digit Span'));
     await tester.pumpAndSettle();
-    expect(find.text('Digit Span (Maju & Mundur)'), findsOneWidget);
+    expect(find.text('Digit Span WAIS (Maju & Mundur · 1 Angka/Detik)'), findsOneWidget);
 
-    await tester.tap(find.text('SDMT (60s)'));
+    await tester.tap(find.text('SDMT (90s)'));
     await tester.pumpAndSettle();
-    expect(find.text('Symbol-Digit Modalities Test (60s)'), findsOneWidget);
+    expect(find.text('Symbol-Digit Modalities Test (9 Simbol · 90 Detik)'), findsOneWidget);
 
     await tester.tap(find.text('Gambar Jam'));
     await tester.pumpAndSettle();
-    expect(find.text('Menggambar Jam (Pukul 11:10)'), findsOneWidget);
+    expect(find.text('Menggambar Jam Digital (Pukul 11:10)'), findsOneWidget);
   });
 
   test('summarizeStroop computes congruent/incongruent medians and accuracy', () {
     final s = summarizeStroop(
+      neutralRtsMs: [280, 320, 360],
       congruentRtsMs: [300, 400, 500],
       incongruentRtsMs: [600, 700, 800],
       correctCount: 7,
       totalTrials: 8,
     );
+    expect(s.neutralMedianMs, 320);
     expect(s.congruentMedianMs, 400);
     expect(s.incongruentMedianMs, 700);
     expect(s.interferenceMs, 300);

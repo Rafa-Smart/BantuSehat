@@ -24,6 +24,7 @@ import 'visual_acuity_screen.dart';
 import 'vision_suite_screen.dart';
 import 'hand_tremor_screen.dart';
 import 'motor_screening_screen.dart';
+import 'early_detection_hub_screen.dart';
 import 'profile_settings_screen.dart';
 import '../../domain/entities/screening_entities.dart';
 
@@ -1173,6 +1174,7 @@ class HomeScreen extends StatelessWidget {
 
   Widget _screeningHubSection(BuildContext context) {
     return _ScreeningHubSection(
+      appState: appState,
       onOpenScreening: _openScreening,
       onOpenVisualAcuity: _openVisualAcuity,
       onOpenAstigmatism: _openAstigmatism,
@@ -1194,6 +1196,7 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _ScreeningHubSection extends StatefulWidget {
+  final HealtyAppState appState;
   final void Function(BuildContext context, String moduleId, String title)
   onOpenScreening;
   final void Function(BuildContext context) onOpenVisualAcuity;
@@ -1209,6 +1212,7 @@ class _ScreeningHubSection extends StatefulWidget {
   final String? activeJourneySummary;
 
   const _ScreeningHubSection({
+    required this.appState,
     required this.onOpenScreening,
     required this.onOpenVisualAcuity,
     required this.onOpenAstigmatism,
@@ -1422,157 +1426,122 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
           ],
         ),
         const SizedBox(height: 12),
-        Semantics(
-          button: true,
-          label: 'Tes ketajaman penglihatan Tumbling E, pemeriksaan indikatif',
-          child: OutlinedButton.icon(
-            onPressed: () => widget.onOpenVisualAcuity(context),
-            icon: const Icon(Icons.visibility_outlined),
-            label: const Text('Tes ketajaman penglihatan · Tumbling E'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-              foregroundColor: highContrast
-                  ? AppColors.textMain
-                  : AppColors.navy800,
-              side: BorderSide(
-                color: highContrast ? AppColors.textMain : AppColors.sky300,
-              ),
-              alignment: Alignment.centerLeft,
+        // Modern 2x2 Domain Bento Grid for Early-Detection Self-Screenings
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.9),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: highContrast ? AppColors.textMain : AppColors.sky200,
             ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Semantics(
-          button: true,
-          label: 'Tes astigmatisme Astigmatic Clock Dial, pemeriksaan indikatif',
-          child: OutlinedButton.icon(
-            onPressed: () => widget.onOpenAstigmatism(context),
-            icon: const Icon(Icons.radar_rounded),
-            label: const Text('Tes astigmatisme · Astigmatic Dial'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-              foregroundColor: highContrast
-                  ? AppColors.textMain
-                  : AppColors.navy800,
-              side: BorderSide(
-                color: highContrast ? AppColors.textMain : AppColors.sky300,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      'SKRINING MANDIRI TERSTANDAR',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.eyebrow.copyWith(fontSize: 11),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      '4 Domain · Non-Diagnostik',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption,
+                    ),
+                  ),
+                ],
               ),
-              alignment: Alignment.centerLeft,
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Semantics(
-          button: true,
-          label: 'Skrining persepsi warna indikatif, bukan plat Ishihara',
-          child: OutlinedButton.icon(
-            onPressed: () => widget.onOpenColorVision(context),
-            icon: const Icon(Icons.palette_rounded),
-            label: const Text('Skrining warna · Plat warna'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-              foregroundColor: highContrast
-                  ? AppColors.textMain
-                  : AppColors.navy800,
-              side: BorderSide(
-                color: highContrast ? AppColors.textMain : AppColors.sky300,
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _domainBentoTile(
+                      icon: Icons.visibility_rounded,
+                      accent: const Color(0xFF0284C7),
+                      title: 'Penglihatan',
+                      meta: '8 tes · Staircase & Amsler',
+                      highContrast: highContrast,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => EarlyDetectionHubScreen(
+                            appState: widget.appState,
+                            initialDomain: EarlyDetectionDomain.vision,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _domainBentoTile(
+                      icon: Icons.hearing_rounded,
+                      accent: const Color(0xFF0F766E),
+                      title: 'Pendengaran',
+                      meta: 'HW · DIN · THI-25',
+                      highContrast: highContrast,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => EarlyDetectionHubScreen(
+                            appState: widget.appState,
+                            initialDomain: EarlyDetectionDomain.hearing,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              alignment: Alignment.centerLeft,
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Semantics(
-          button: true,
-          label: 'Skrining pendengaran pure-tone indikatif, tidak terkalibrasi dB HL',
-          child: OutlinedButton.icon(
-            onPressed: () => widget.onOpenHearingScreening(context),
-            icon: const Icon(Icons.hearing_rounded),
-            label: const Text('Skrining pendengaran · Pure-Tone'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-              foregroundColor: highContrast
-                  ? AppColors.textMain
-                  : AppColors.navy800,
-              side: BorderSide(
-                color: highContrast ? AppColors.textMain : AppColors.sky300,
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: _domainBentoTile(
+                      icon: Icons.psychology_rounded,
+                      accent: const Color(0xFF4F46E5),
+                      title: 'Kognitif',
+                      meta: '8 tugas · Spasial & Stroop',
+                      highContrast: highContrast,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => EarlyDetectionHubScreen(
+                            appState: widget.appState,
+                            initialDomain: EarlyDetectionDomain.cognitive,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _domainBentoTile(
+                      icon: Icons.gesture_rounded,
+                      accent: const Color(0xFFD97706),
+                      title: 'Motorik',
+                      meta: 'Spiral FFT · Romberg 2D',
+                      highContrast: highContrast,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => EarlyDetectionHubScreen(
+                            appState: widget.appState,
+                            initialDomain: EarlyDetectionDomain.motor,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              alignment: Alignment.centerLeft,
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Semantics(
-          button: true,
-          label: 'Latihan dan pemantauan kognitif non-diagnostik',
-          child: OutlinedButton.icon(
-            onPressed: () => widget.onOpenCognitiveScreening(context),
-            icon: const Icon(Icons.psychology_rounded),
-            label: const Text('Pemantauan kognitif · Non-diagnostik'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-              foregroundColor: highContrast
-                  ? AppColors.textMain
-                  : AppColors.navy800,
-              side: BorderSide(
-                color: highContrast ? AppColors.textMain : AppColors.sky300,
-              ),
-              alignment: Alignment.centerLeft,
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Semantics(
-          button: true,
-          label: 'Tes penglihatan lanjutan kontras, Amsler, Jaeger, duokrom, dan lapang pandang',
-          child: OutlinedButton.icon(
-            onPressed: () => widget.onOpenVisionSuite(context),
-            icon: const Icon(Icons.remove_red_eye_rounded),
-            label: const Text('Penglihatan lanjutan · Kontras, Amsler, Jaeger'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-              foregroundColor: highContrast
-                  ? AppColors.textMain
-                  : AppColors.navy800,
-              side: BorderSide(
-                color: highContrast ? AppColors.textMain : AppColors.sky300,
-              ),
-              alignment: Alignment.centerLeft,
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Semantics(
-          button: true,
-          label: 'Skrining motorik spiral, finger tapping, dan keseimbangan Romberg',
-          child: OutlinedButton.icon(
-            onPressed: () => widget.onOpenMotorScreening(context),
-            icon: const Icon(Icons.gesture_rounded),
-            label: const Text('Motorik & keseimbangan · Spiral, Tapping, Romberg'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-              foregroundColor: highContrast
-                  ? AppColors.textMain
-                  : AppColors.navy800,
-              side: BorderSide(
-                color: highContrast ? AppColors.textMain : AppColors.sky300,
-              ),
-              alignment: Alignment.centerLeft,
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Semantics(
-          button: true,
-          label: 'Ringkasan gerakan tangan memakai sensor akselerometer, fitur eksploratif',
-          child: OutlinedButton.icon(
-            onPressed: () => widget.onOpenHandTremor(context),
-            icon: const Icon(Icons.sensors_rounded),
-            label: const Text('Gerakan tangan · sensor akselerometer'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-              alignment: Alignment.centerLeft,
-            ),
+            ],
           ),
         ),
         const SizedBox(height: 12),
@@ -1726,6 +1695,75 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _domainBentoTile({
+    required IconData icon,
+    required Color accent,
+    required String title,
+    required String meta,
+    required bool highContrast,
+    required VoidCallback onTap,
+  }) {
+    return Semantics(
+      button: true,
+      label: '$title, $meta',
+      child: Material(
+        color: highContrast ? Colors.white : accent.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            padding: const EdgeInsets.all(11),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: highContrast
+                    ? AppColors.textMain
+                    : accent.withValues(alpha: 0.25),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: accent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Icon(icon, size: 18, color: accent),
+                    ),
+                    Icon(Icons.arrow_forward_ios_rounded, size: 12, color: accent),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.titleMedium.copyWith(fontSize: 13.5),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  meta,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
