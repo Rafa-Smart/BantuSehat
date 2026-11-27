@@ -29,6 +29,19 @@ class SoapPreviewResponse(BaseModel):
     verification_url: str
     legal_disclaimer: str
 
+
+class SoapHistoryItemResponse(BaseModel):
+    record_id: str
+    record_number: str
+    created_at: str
+    consultation_id: Optional[str] = None
+    chief_complaint: str
+    clinical_summary: str
+
+
+class SoapHistoryResponse(BaseModel):
+    records: List[SoapHistoryItemResponse]
+
 class SoapExportRequest(BaseModel):
     record_id: str = Field(..., description="ID Dokumen Rekam Medis dari hasil preview")
     format: Literal["html"] = Field(default="html", description="Format dokumen yang tersedia")

@@ -50,3 +50,7 @@ class BaseKnowledgeRepository(ABC):
     ) -> Optional[ClinicalChatSessionStatus]:
         """Mengambil status triase sesi setelah memverifikasi pemiliknya."""
         pass
+
+    async def list_user_consultations(self, user_id: str) -> List[dict]:
+        """Daftar ringkasan konsultasi milik pasien tanpa isi pesan klinis."""
+        raise NotImplementedError

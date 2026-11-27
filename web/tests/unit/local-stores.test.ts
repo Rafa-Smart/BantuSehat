@@ -96,7 +96,7 @@ describe('local-reminder-store & ice-profile-store', () => {
       bloodType: 'O (Rhesus +)',
     });
     expect(saved.fullName).toBe('Budi Santoso');
-    expect(backing.has(LOCAL_STORAGE_ICE_KEY)).toBe(true);
+    expect(backing.has(`${LOCAL_STORAGE_ICE_KEY}:guest`)).toBe(true);
     expect(readIceProfile().bloodType).toBe('O (Rhesus +)');
   });
 });

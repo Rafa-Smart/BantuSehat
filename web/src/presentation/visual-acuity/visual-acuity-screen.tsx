@@ -42,7 +42,28 @@ function TumblingE({ direction, size }: { direction: Direction; size: number }) 
   );
 }
 
+function LandoltC({ direction, size }: { direction: Direction; size: number }) {
+  const angle = { right: 0, down: 90, left: 180, up: 270 }[direction];
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-label="Simbol Landolt C" role="img">
+      <g transform={`rotate(${angle} 50 50)`}>
+        <circle
+          cx="50"
+          cy="50"
+          r="40"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="20"
+          strokeDasharray="226 30"
+          strokeDashoffset="-15"
+        />
+      </g>
+    </svg>
+  );
+}
+
 export function VisualAcuityScreen() {
+  const [optotype, setOptotype] = useState<'tumbling_e' | 'landolt_c'>('tumbling_e');
   const [calibrationFraction, setCalibrationFraction] = useState(0.42);
   const [calibrationPxPerMm, setCalibrationPxPerMm] = useState<number | null>(null);
   const calibrationLineRef = useRef<HTMLDivElement>(null);
@@ -98,6 +119,7 @@ export function VisualAcuityScreen() {
           },
           metadata: {
             platform: 'web',
+            optotype,
             display_calibration_mm: 85.6,
             pixels_per_mm: calibrationPxPerMm,
             test_distance_mm: 2000,
@@ -213,9 +235,27 @@ export function VisualAcuityScreen() {
         <div className="flex items-start gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-navy-800" aria-hidden="true">◉</span>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-sky-700">Tumbling E · indikatif</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-sky-700">
+              {optotype === 'landolt_c' ? 'Landolt C' : 'Tumbling E'} · indikatif
+            </p>
             <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-navy-800">Tes ketajaman penglihatan</h1>
             <p className="mt-2 text-sm leading-relaxed text-text-body">Respons arah dicatat terpisah untuk mata kanan dan kiri. Tes ini belum divalidasi untuk menggantikan pemeriksaan mata dan tidak menentukan penyebab gangguan.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setOptotype('tumbling_e')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${optotype === 'tumbling_e' ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-navy-800 border-slate-200'}`}
+              >
+                Tumbling E
+              </button>
+              <button
+                type="button"
+                onClick={() => setOptotype('landolt_c')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${optotype === 'landolt_c' ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-navy-800 border-slate-200'}`}
+              >
+                Landolt C
+              </button>
+            </div>
           </div>
         </div>
         <ul className="mt-5 grid gap-2 text-sm text-text-body sm:grid-cols-3">
@@ -266,7 +306,13 @@ export function VisualAcuityScreen() {
           ) : (
             <>
               <div className="flex items-center justify-between gap-3"><h2 className="font-bold text-navy-800">Mata {eye === 'right' ? 'kanan' : 'kiri'}</h2><p className="text-xs text-text-muted">Tahap {level + 1}/{levels.length} · {trial + 1}/5</p></div>
-              <div className="my-8 flex min-h-44 items-center justify-center overflow-hidden text-navy-800" aria-live="polite"><TumblingE direction={direction} size={optotypeSize} /></div>
+              <div className="my-8 flex min-h-44 items-center justify-center overflow-hidden text-navy-800" aria-live="polite">
+                {optotype === 'landolt_c' ? (
+                  <LandoltC direction={direction} size={optotypeSize} />
+                ) : (
+                  <TumblingE direction={direction} size={optotypeSize} />
+                )}
+              </div>
               <p className="text-center text-sm font-medium text-text-body">Ke arah mana bukaan simbol menghadap?</p>
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {dirs.map((item) => <button type="button" key={item} onClick={() => void answer(item)} className="min-h-12 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold capitalize text-navy-800 hover:border-sky-400 hover:bg-sky-50">{item === 'up' ? 'Atas' : item === 'right' ? 'Kanan' : item === 'down' ? 'Bawah' : 'Kiri'}</button>)}

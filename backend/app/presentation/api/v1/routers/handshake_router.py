@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from app.core.errors import ThirdPartyServiceError
 from app.presentation.patient_security import get_current_user_id
 from app.presentation.patient_consent_security import require_patient_consent
 from app.presentation.rate_limiting import patient_rate_limit
@@ -46,7 +47,10 @@ async def create_handshake_session(
 ):
     """Membuat sesi handshake baru (QR + PIN 4-digit) untuk ditunjukkan ke dokter."""
     dto = CreateHandshakeDTO(patient_id=authenticated_user, soap_bundle=payload.soap_bundle)
-    res = await use_case.execute(dto)
+    try:
+        res = await use_case.execute(dto)
+    except ThirdPartyServiceError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
     return CreateHandshakeResponse(
         handshake_id=res.handshake_id,
         pin=res.pin,
@@ -75,6 +79,8 @@ async def claim_handshake_session(
     )
     try:
         res = await use_case.execute(dto)
+    except ThirdPartyServiceError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
     except ValueError as e:
         msg = str(e)
         if "Batas" in msg or "dibatalkan" in msg:
@@ -110,6 +116,8 @@ async def complete_handshake_session(
     )
     try:
         res = await use_case.execute(dto)
+    except ThirdPartyServiceError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from None
 
@@ -133,6 +141,8 @@ async def get_handshake_status(
     """Mengecek status sesi handshake secara live (polling / SSE listener)."""
     try:
         res = await use_case.execute(session_id)
+    except ThirdPartyServiceError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from None
 

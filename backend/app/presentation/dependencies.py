@@ -24,6 +24,8 @@ from app.infrastructure.database.supabase_patient_rate_limit_repository import S
 from app.infrastructure.database.supabase_patient_consent_repository import SupabasePatientConsentRepository
 from app.infrastructure.ocr.document_extractor import DocumentExtractor
 from app.application.use_cases.normalize_lab_report import NormalizeLabReportUseCase
+from app.infrastructure.database.supabase_measurement_repository import SupabaseMeasurementRepository
+from app.application.use_cases.manage_measurements import ManageMeasurementsUseCase
 
 @lru_cache()
 def get_supabase_client() -> SupabaseClient:
@@ -55,6 +57,12 @@ def get_knowledge_repository() -> SupabaseKnowledgeRepository:
 def get_lab_repository() -> SupabaseLabRepository:
     client = get_supabase_client()
     return SupabaseLabRepository(client)
+
+def get_measurement_repository() -> SupabaseMeasurementRepository:
+    return SupabaseMeasurementRepository(get_supabase_client())
+
+def get_manage_measurements_use_case() -> ManageMeasurementsUseCase:
+    return ManageMeasurementsUseCase(get_measurement_repository())
 
 def get_medical_scan_storage() -> SupabaseMedicalScanStorage:
     return SupabaseMedicalScanStorage(get_supabase_client())

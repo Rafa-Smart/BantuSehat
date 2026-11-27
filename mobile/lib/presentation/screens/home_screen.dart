@@ -16,8 +16,14 @@ import 'emergency_sos_screen.dart';
 import 'heart_rate_screen.dart';
 import 'screening_interview_screen.dart';
 import 'screening_history_screen.dart';
+import 'astigmatism_screen.dart';
+import 'color_vision_screen.dart';
+import 'hearing_screening_screen.dart';
+import 'cognitive_screening_screen.dart';
 import 'visual_acuity_screen.dart';
+import 'vision_suite_screen.dart';
 import 'hand_tremor_screen.dart';
+import 'motor_screening_screen.dart';
 import 'profile_settings_screen.dart';
 import '../../domain/entities/screening_entities.dart';
 
@@ -140,6 +146,62 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  void _openAstigmatism(BuildContext context) {
+    HapticFeedback.selectionClick();
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => AstigmatismScreen(appState: appState)),
+    );
+  }
+
+  void _openColorVision(BuildContext context) {
+    HapticFeedback.selectionClick();
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => ColorVisionScreen(appState: appState)),
+    );
+  }
+
+  void _openHearingScreening(BuildContext context) {
+    HapticFeedback.selectionClick();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HearingScreeningScreen(appState: appState),
+      ),
+    );
+  }
+
+  void _openCognitiveScreening(BuildContext context) {
+    HapticFeedback.selectionClick();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CognitiveScreeningScreen(appState: appState),
+      ),
+    );
+  }
+
+  void _openVisionSuite(BuildContext context) {
+    HapticFeedback.selectionClick();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => VisionSuiteScreen(appState: appState),
+      ),
+    );
+  }
+
+  void _openMotorScreening(BuildContext context) {
+    HapticFeedback.selectionClick();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => MotorScreeningScreen(appState: appState),
+      ),
+    );
+  }
+
   void _openHandTremor(BuildContext context) {
     HapticFeedback.selectionClick();
     Navigator.push(
@@ -176,8 +238,8 @@ class HomeScreen extends StatelessWidget {
     final compactWidth = MediaQuery.sizeOf(context).width < 380;
     final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
     final serviceScale = textScale.clamp(1.0, 5.0).toDouble();
-    final serviceCardHeight = 154 + (serviceScale - 1) * 160;
-    final serviceCardWidth = 150 + (serviceScale - 1) * 80;
+    final serviceCardHeight = 176 + (serviceScale - 1) * 160;
+    final serviceCardWidth = 156 + (serviceScale - 1) * 80;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -374,7 +436,7 @@ class HomeScreen extends StatelessWidget {
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final serviceCardsNeedSwipe =
-                          serviceCardWidth * 3 + 24 > constraints.maxWidth;
+                          serviceCardWidth * 4 + 36 > constraints.maxWidth;
                       return Column(
                         children: [
                           _sectionHeading(
@@ -398,7 +460,7 @@ class HomeScreen extends StatelessWidget {
                                 : Row(
                                     children: _buildServiceCards(
                                       context,
-                                      (constraints.maxWidth - 24) / 3,
+                                      (constraints.maxWidth - 36) / 4,
                                     ),
                                   ),
                           ),
@@ -1113,6 +1175,12 @@ class HomeScreen extends StatelessWidget {
     return _ScreeningHubSection(
       onOpenScreening: _openScreening,
       onOpenVisualAcuity: _openVisualAcuity,
+      onOpenAstigmatism: _openAstigmatism,
+      onOpenColorVision: _openColorVision,
+      onOpenHearingScreening: _openHearingScreening,
+      onOpenCognitiveScreening: _openCognitiveScreening,
+      onOpenVisionSuite: _openVisionSuite,
+      onOpenMotorScreening: _openMotorScreening,
       onOpenHandTremor: _openHandTremor,
       onOpenHistory: () => _openScreeningHistory(context),
       loadModules: appState.canLoadScreeningCatalog
@@ -1129,6 +1197,12 @@ class _ScreeningHubSection extends StatefulWidget {
   final void Function(BuildContext context, String moduleId, String title)
   onOpenScreening;
   final void Function(BuildContext context) onOpenVisualAcuity;
+  final void Function(BuildContext context) onOpenAstigmatism;
+  final void Function(BuildContext context) onOpenColorVision;
+  final void Function(BuildContext context) onOpenHearingScreening;
+  final void Function(BuildContext context) onOpenCognitiveScreening;
+  final void Function(BuildContext context) onOpenVisionSuite;
+  final void Function(BuildContext context) onOpenMotorScreening;
   final void Function(BuildContext context) onOpenHandTremor;
   final VoidCallback onOpenHistory;
   final Future<List<ScreeningModuleEntity>> Function()? loadModules;
@@ -1137,6 +1211,12 @@ class _ScreeningHubSection extends StatefulWidget {
   const _ScreeningHubSection({
     required this.onOpenScreening,
     required this.onOpenVisualAcuity,
+    required this.onOpenAstigmatism,
+    required this.onOpenColorVision,
+    required this.onOpenHearingScreening,
+    required this.onOpenCognitiveScreening,
+    required this.onOpenVisionSuite,
+    required this.onOpenMotorScreening,
     required this.onOpenHandTremor,
     required this.onOpenHistory,
     this.loadModules,
@@ -1349,6 +1429,126 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
             onPressed: () => widget.onOpenVisualAcuity(context),
             icon: const Icon(Icons.visibility_outlined),
             label: const Text('Tes ketajaman penglihatan · Tumbling E'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              foregroundColor: highContrast
+                  ? AppColors.textMain
+                  : AppColors.navy800,
+              side: BorderSide(
+                color: highContrast ? AppColors.textMain : AppColors.sky300,
+              ),
+              alignment: Alignment.centerLeft,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Semantics(
+          button: true,
+          label: 'Tes astigmatisme Astigmatic Clock Dial, pemeriksaan indikatif',
+          child: OutlinedButton.icon(
+            onPressed: () => widget.onOpenAstigmatism(context),
+            icon: const Icon(Icons.radar_rounded),
+            label: const Text('Tes astigmatisme · Astigmatic Dial'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              foregroundColor: highContrast
+                  ? AppColors.textMain
+                  : AppColors.navy800,
+              side: BorderSide(
+                color: highContrast ? AppColors.textMain : AppColors.sky300,
+              ),
+              alignment: Alignment.centerLeft,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Semantics(
+          button: true,
+          label: 'Skrining persepsi warna indikatif, bukan plat Ishihara',
+          child: OutlinedButton.icon(
+            onPressed: () => widget.onOpenColorVision(context),
+            icon: const Icon(Icons.palette_rounded),
+            label: const Text('Skrining warna · Plat warna'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              foregroundColor: highContrast
+                  ? AppColors.textMain
+                  : AppColors.navy800,
+              side: BorderSide(
+                color: highContrast ? AppColors.textMain : AppColors.sky300,
+              ),
+              alignment: Alignment.centerLeft,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Semantics(
+          button: true,
+          label: 'Skrining pendengaran pure-tone indikatif, tidak terkalibrasi dB HL',
+          child: OutlinedButton.icon(
+            onPressed: () => widget.onOpenHearingScreening(context),
+            icon: const Icon(Icons.hearing_rounded),
+            label: const Text('Skrining pendengaran · Pure-Tone'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              foregroundColor: highContrast
+                  ? AppColors.textMain
+                  : AppColors.navy800,
+              side: BorderSide(
+                color: highContrast ? AppColors.textMain : AppColors.sky300,
+              ),
+              alignment: Alignment.centerLeft,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Semantics(
+          button: true,
+          label: 'Latihan dan pemantauan kognitif non-diagnostik',
+          child: OutlinedButton.icon(
+            onPressed: () => widget.onOpenCognitiveScreening(context),
+            icon: const Icon(Icons.psychology_rounded),
+            label: const Text('Pemantauan kognitif · Non-diagnostik'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              foregroundColor: highContrast
+                  ? AppColors.textMain
+                  : AppColors.navy800,
+              side: BorderSide(
+                color: highContrast ? AppColors.textMain : AppColors.sky300,
+              ),
+              alignment: Alignment.centerLeft,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Semantics(
+          button: true,
+          label: 'Tes penglihatan lanjutan kontras, Amsler, Jaeger, duokrom, dan lapang pandang',
+          child: OutlinedButton.icon(
+            onPressed: () => widget.onOpenVisionSuite(context),
+            icon: const Icon(Icons.remove_red_eye_rounded),
+            label: const Text('Penglihatan lanjutan · Kontras, Amsler, Jaeger'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              foregroundColor: highContrast
+                  ? AppColors.textMain
+                  : AppColors.navy800,
+              side: BorderSide(
+                color: highContrast ? AppColors.textMain : AppColors.sky300,
+              ),
+              alignment: Alignment.centerLeft,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Semantics(
+          button: true,
+          label: 'Skrining motorik spiral, finger tapping, dan keseimbangan Romberg',
+          child: OutlinedButton.icon(
+            onPressed: () => widget.onOpenMotorScreening(context),
+            icon: const Icon(Icons.gesture_rounded),
+            label: const Text('Motorik & keseimbangan · Spiral, Tapping, Romberg'),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
               foregroundColor: highContrast

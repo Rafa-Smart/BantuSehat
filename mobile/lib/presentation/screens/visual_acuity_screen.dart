@@ -25,6 +25,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
 
   double _calibrationFraction = 0.42;
   double? _logicalPixelsPerMm;
+  String _optotype = 'tumbling_e'; // tumbling_e | landolt_c
   int _eye = 0; // 0 right, 1 left, 2 complete
   bool _eyeStarted = false;
   int _level = 0;
@@ -166,6 +167,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
           },
           metadata: {
             'platform': 'android',
+            'optotype': _optotype,
             'display_calibration_mm': _referenceCardWidthMm,
             'protocol_note':
                 'Kartu fisik diukur manual; hasil indikatif non-diagnostik.',
@@ -345,6 +347,26 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                         icon: Icons.visibility_off_outlined,
                         text: 'Uji satu mata bergantian; tutup mata lain tanpa menekannya.',
                       ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          ChoiceChip(
+                            label: const Text('Tumbling E'),
+                            selected: _optotype == 'tumbling_e',
+                            onSelected: _testing
+                                ? null
+                                : (_) => setState(() => _optotype = 'tumbling_e'),
+                          ),
+                          ChoiceChip(
+                            label: const Text('Landolt C'),
+                            selected: _optotype == 'landolt_c',
+                            onSelected: _testing
+                                ? null
+                                : (_) => setState(() => _optotype = 'landolt_c'),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -443,10 +465,15 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                                     .clamp(1.0, constraints.maxWidth * 0.58)
                                     .toDouble(),
                               ),
-                              painter: _TumblingEPainter(
-                                direction: _currentDirection,
-                                color: AppColors.navy800,
-                              ),
+                              painter: _optotype == 'landolt_c'
+                                  ? _LandoltCPainter(
+                                      direction: _currentDirection,
+                                      color: AppColors.navy800,
+                                    )
+                                  : _TumblingEPainter(
+                                      direction: _currentDirection,
+                                      color: AppColors.navy800,
+                                    ),
                             ),
                           ),
                           const SizedBox(height: 18),
@@ -646,5 +673,46 @@ class _TumblingEPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TumblingEPainter oldDelegate) =>
+      oldDelegate.direction != direction || oldDelegate.color != color;
+}
+
+class _LandoltCPainter extends CustomPainter {
+  final String direction;
+  final Color color;
+
+  const _LandoltCPainter({required this.direction, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = size.shortestSide / 5;
+    final radius = (size.shortestSide - stroke) / 2;
+    if (radius <= 0) return;
+
+    final gapAngle = 2 * asin((stroke / 2) / radius).clamp(0.0, 1.0);
+    final centerAngle = switch (direction) {
+      'right' => 0.0,
+      'down' => pi / 2,
+      'left' => pi,
+      'up' => 3 * pi / 2,
+      _ => 0.0,
+    };
+
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.butt;
+
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset(size.width / 2, size.height / 2), radius: radius),
+      centerAngle + gapAngle,
+      2 * pi - 2 * gapAngle,
+      false,
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _LandoltCPainter oldDelegate) =>
       oldDelegate.direction != direction || oldDelegate.color != color;
 }

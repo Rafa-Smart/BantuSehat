@@ -173,6 +173,37 @@ class SupabaseSoapRepository(BaseSoapRepository):
 
         return []
 
+    async def get_latest_screening_record(self, user_id: str) -> Optional[Dict[str, Any]]:
+        if self.supabase is None:
+            return None
+        rows = await self._read_rows(
+            "patient_screening_records",
+            {
+                "user_id": f"eq.{user_id}",
+                "select": "id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at",
+                "order": "created_at.desc",
+                "limit": "1",
+            },
+        )
+        if not rows:
+            return None
+        record = rows[0]
+        if (
+            record.get("user_id") != user_id
+            or not isinstance(record.get("id"), str)
+            or not isinstance(record.get("module_title"), str)
+            or not isinstance(record.get("risk_level"), str)
+            or record.get("risk_level") not in {"low", "medium", "high", "emergency"}
+            or type(record.get("score")) is not int
+            or not isinstance(record.get("title"), str)
+            or not isinstance(record.get("summary"), str)
+            or not isinstance(record.get("answers"), dict)
+            or not isinstance(record.get("triggered_rules"), list)
+            or not isinstance(record.get("red_flags"), list)
+        ):
+            raise ThirdPartyServiceError("Hasil skrining tersimpan tidak valid atau bukan milik pasien.")
+        return record
+
     async def save_soap_record(self, record: SoapMedicalRecord) -> str:
         if self.supabase is None:
             # Explicit in-memory adapter for unit tests; app dependencies always inject Supabase.
@@ -236,6 +267,45 @@ class SupabaseSoapRepository(BaseSoapRepository):
             self.local_soap_records[record.id] = record
             return record
         return None
+
+    async def list_soap_records(self, user_id: str, limit: int = 50) -> List[SoapMedicalRecord]:
+        if not isinstance(limit, int) or not 1 <= limit <= 100:
+            raise ValueError("Batas riwayat SOAP tidak valid.")
+        rows = await self._read_rows(
+            "soap_records",
+            {
+                "user_id": f"eq.{user_id}",
+                "select": "id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at",
+                "order": "created_at.desc",
+                "limit": str(limit),
+            },
+        )
+        records: List[SoapMedicalRecord] = []
+        for row in rows:
+            payload = row.get("record_payload")
+            try:
+                if not isinstance(payload, dict):
+                    raise ValueError
+                record = self._from_jsonable(payload)
+                stored_hash = row.get("integrity_hash_sha256")
+                if (
+                    str(row.get("user_id")) != user_id
+                    or record.user_id != user_id
+                    or str(row.get("id")) != record.id
+                    or row.get("record_number") != record.record_number
+                    or row.get("consultation_id") != record.consultation_id
+                    or row.get("verification_url") != record.verification_url
+                    or stored_hash != record.integrity_hash_sha256
+                    or not isinstance(stored_hash, str)
+                    or not re.fullmatch(r"[a-fA-F0-9]{64}", stored_hash)
+                    or not hmac.compare_digest(stored_hash, self._calculate_integrity_hash(record))
+                ):
+                    raise ValueError
+            except (KeyError, TypeError, ValueError):
+                raise ThirdPartyServiceError("Riwayat SOAP tersimpan tidak valid atau gagal verifikasi integritas.") from None
+            self.local_soap_records[record.id] = record
+            records.append(record)
+        return records
 
     def _to_jsonable(self, value: Any) -> Any:
         if isinstance(value, Enum):

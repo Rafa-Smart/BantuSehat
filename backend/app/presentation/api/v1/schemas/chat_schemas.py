@@ -204,6 +204,18 @@ class ChatHistoryResponse(BaseModel):
         )
 
 
+class ChatConversationSummarySchema(BaseModel):
+    consultation_id: str
+    created_at: str
+    title: str
+    urgency: str
+    is_emergency: bool
+
+
+class ChatConversationListResponse(BaseModel):
+    conversations: List[ChatConversationSummarySchema]
+
+
 class OfficialSourceSchema(BaseModel):
     title: str
     description: str

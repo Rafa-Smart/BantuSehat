@@ -54,6 +54,8 @@ class GenerateSoapPreviewUseCase:
         is_emergency: Optional[bool] = None
         cited_sources: List[str] = []
         history_present = "Belum tercatat"
+        cons = None
+        screening_record = None
 
         if inp.consultation_id:
             cons = await self.soap_repo.get_consultation_data(inp.user_id, inp.consultation_id)
@@ -86,6 +88,24 @@ class GenerateSoapPreviewUseCase:
         else:
             duration_days = None
             pain_scale = None
+
+        if inp.consultation_id is None:
+            screening_record = await self.soap_repo.get_latest_screening_record(inp.user_id)
+            if screening_record:
+                chief_complaint = (
+                    screening_record.get("title")
+                    or screening_record.get("module_title")
+                    or chief_complaint
+                )
+                screening_parts = [
+                    f"Skrining {screening_record['module_title']} — risiko {screening_record['risk_level']}, skor {screening_record['score']}.",
+                    screening_record["summary"],
+                ]
+                if screening_record.get("red_flags"):
+                    screening_parts.append("Tanda bahaya: " + "; ".join(screening_record["red_flags"]))
+                history_present = " ".join(part.strip() for part in screening_parts if part and part.strip())[:8000]
+                urgency = "red" if screening_record["risk_level"] == "emergency" else "unknown"
+                is_emergency = screening_record["risk_level"] == "emergency"
 
         if history_present == "Belum tercatat" and chief_complaint != "Belum tercatat":
             history_present = chief_complaint
@@ -192,6 +212,9 @@ class GenerateSoapPreviewUseCase:
                 "emergency_level": top_wound.get("emergency_level"),
                 "clinical_summary": top_wound.get("clinical_summary"),
             }
+
+        if inp.require_clinical_data and not (cons or screening_record or lab_records or skin_records or wound_records):
+            raise ValueError("Belum ada hasil skrining, pemindaian, atau konsultasi untuk disusun menjadi SOAP.")
 
         objective_data = ObjectiveData(
             vital_signs={},

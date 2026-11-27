@@ -6,6 +6,9 @@ import 'package:healty_mobile/presentation/state/healty_app_state.dart';
 
 void main() {
   testWidgets('HeartRateScreen renders PPG instructions, disclaimer, and manual BPM input', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     final appState = HealtyAppState(
       accountVault: MultiAccountVault(storage: InMemoryVaultStorage()),
     );

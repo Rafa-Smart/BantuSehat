@@ -39,7 +39,9 @@ describe('Home Dashboard Domain & Use Cases', () => {
       ['healty_reminders_v1', '[]'],
       ['healty_adherence_logs_v1', JSON.stringify([{ id: 'log-1', reminderId: 'r1', reminderTitle: 'Obat', actionDateIso: today, actionTime: '08:00', status: 'taken' }])],
     ]);
-    vi.stubGlobal('window', { localStorage: { getItem: (key: string) => storage.get(key) ?? null } });
+    const mockLocalStorage = { getItem: (key: string) => storage.get(key) ?? null };
+    vi.stubGlobal('localStorage', mockLocalStorage);
+    vi.stubGlobal('window', { localStorage: mockLocalStorage });
     try {
       const summary = await new HomeDashboardRepositoryImpl().getSummary();
       expect(summary.streak.totalTaken).toBe(1);
