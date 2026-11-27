@@ -13,8 +13,11 @@ import '../widgets/reminder_card_widget.dart';
 import '../widgets/server_config_modal.dart';
 import '../widgets/doctor_handshake_dialog.dart';
 import 'emergency_sos_screen.dart';
+import 'heart_rate_screen.dart';
 import 'screening_interview_screen.dart';
 import 'screening_history_screen.dart';
+import 'visual_acuity_screen.dart';
+import 'hand_tremor_screen.dart';
 import 'profile_settings_screen.dart';
 import '../../domain/entities/screening_entities.dart';
 
@@ -23,7 +26,13 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback? onSignOut;
   final Future<void> Function()? onDeleteAccount;
   final Future<void> Function()? onSignOutAll;
-  const HomeScreen({super.key, required this.appState, this.onSignOut, this.onDeleteAccount, this.onSignOutAll});
+  const HomeScreen({
+    super.key,
+    required this.appState,
+    this.onSignOut,
+    this.onDeleteAccount,
+    this.onSignOutAll,
+  });
 
   void _openDoctorHandshake(BuildContext context) async {
     HapticFeedback.mediumImpact();
@@ -73,7 +82,12 @@ class HomeScreen extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ProfileSettingsScreen(appState: appState, onSignOut: onSignOut, onDeleteAccount: onDeleteAccount, onSignOutAll: onSignOutAll),
+        builder: (context) => ProfileSettingsScreen(
+          appState: appState,
+          onSignOut: onSignOut,
+          onDeleteAccount: onDeleteAccount,
+          onSignOutAll: onSignOutAll,
+        ),
       ),
     );
   }
@@ -106,6 +120,32 @@ class HomeScreen extends StatelessWidget {
     HapticFeedback.selectionClick();
     appState.setScannerTab(tab);
     appState.setTabIndex(2);
+  }
+
+  void _openHeartRate(BuildContext context) {
+    HapticFeedback.selectionClick();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => HeartRateScreen(appState: appState),
+      ),
+    );
+  }
+
+  void _openVisualAcuity(BuildContext context) {
+    HapticFeedback.selectionClick();
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => VisualAcuityScreen(appState: appState)),
+    );
+  }
+
+  void _openHandTremor(BuildContext context) {
+    HapticFeedback.selectionClick();
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => HandTremorScreen(appState: appState)),
+    );
   }
 
   void _openChat() {
@@ -251,7 +291,7 @@ class HomeScreen extends StatelessWidget {
                                         style: TextStyle(
                                           color: AppColors.teal800,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 11.5,
+                                          fontSize: 12,
                                         ),
                                       ),
                                     ],
@@ -441,6 +481,15 @@ class HomeScreen extends StatelessWidget {
       detail: 'Pantau kondisi luka',
       icon: Icons.healing_rounded,
       onTap: () => _openScanner(2),
+    ),
+    const SizedBox(width: 12),
+    _serviceCard(
+      context,
+      width: width,
+      title: 'Detak jantung',
+      detail: 'Kamera PPG + Flash',
+      icon: Icons.monitor_heart_rounded,
+      onTap: () => _openHeartRate(context),
     ),
   ];
 
@@ -666,7 +715,7 @@ class HomeScreen extends StatelessWidget {
                       'Tunjukkan PIN sesi untuk berbagi ringkasan kesehatan.',
                       style: AppTypography.caption.copyWith(
                         color: AppColors.textBody,
-                        fontSize: 11.5,
+                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -1063,9 +1112,15 @@ class HomeScreen extends StatelessWidget {
   Widget _screeningHubSection(BuildContext context) {
     return _ScreeningHubSection(
       onOpenScreening: _openScreening,
+      onOpenVisualAcuity: _openVisualAcuity,
+      onOpenHandTremor: _openHandTremor,
       onOpenHistory: () => _openScreeningHistory(context),
-      loadModules: appState.canLoadScreeningCatalog ? appState.getScreeningModules : null,
-      activeJourneySummary: appState.activeJourney?.hasContext == true ? appState.activeJourney!.buildSummaryText() : null,
+      loadModules: appState.canLoadScreeningCatalog
+          ? appState.getScreeningModules
+          : null,
+      activeJourneySummary: appState.activeJourney?.hasContext == true
+          ? appState.activeJourney!.buildSummaryText()
+          : null,
     );
   }
 }
@@ -1073,12 +1128,16 @@ class HomeScreen extends StatelessWidget {
 class _ScreeningHubSection extends StatefulWidget {
   final void Function(BuildContext context, String moduleId, String title)
   onOpenScreening;
+  final void Function(BuildContext context) onOpenVisualAcuity;
+  final void Function(BuildContext context) onOpenHandTremor;
   final VoidCallback onOpenHistory;
   final Future<List<ScreeningModuleEntity>> Function()? loadModules;
   final String? activeJourneySummary;
 
   const _ScreeningHubSection({
     required this.onOpenScreening,
+    required this.onOpenVisualAcuity,
+    required this.onOpenHandTremor,
     required this.onOpenHistory,
     this.loadModules,
     required this.activeJourneySummary,
@@ -1100,7 +1159,9 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
     Future<void>(() async {
       try {
         final modules = await loadModules();
-        if (mounted && modules.isNotEmpty) setState(() => _catalogModules = modules);
+        if (mounted && modules.isNotEmpty) {
+          setState(() => _catalogModules = modules);
+        }
       } catch (_) {
         // Keep the built-in catalog available offline.
       }
@@ -1192,20 +1253,28 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
     final cardHeight = 148 + (cardScale - 1) * 58;
     final cardWidth = 165 + (cardScale - 1) * 38;
 
-    final modules = _catalogModules.isEmpty ? _allModules : _catalogModules.map((module) {
-      final matches = _allModules.where((m) => m['id'] == module.id).toList();
-      final fallback = matches.isEmpty ? null : matches.first;
-      final isMild = module.category.toLowerCase().contains('mild') || module.category.toLowerCase().contains('ringan');
-      return <String, dynamic>{
-        ...?fallback,
-        'id': module.id,
-        'title': module.title,
-        'subtitle': fallback?['subtitle'] ?? '${module.questionCount} pertanyaan · ${module.reviewStatus}',
-        'fullTitle': module.title,
-        'category': isMild ? 'mild' : 'priority',
-        'icon': fallback?['icon'] ?? Icons.medical_services_outlined,
-      };
-    }).toList();
+    final modules = _catalogModules.isEmpty
+        ? _allModules
+        : _catalogModules.map((module) {
+            final matches = _allModules
+                .where((m) => m['id'] == module.id)
+                .toList();
+            final fallback = matches.isEmpty ? null : matches.first;
+            final isMild =
+                module.category.toLowerCase().contains('mild') ||
+                module.category.toLowerCase().contains('ringan');
+            return <String, dynamic>{
+              ...?fallback,
+              'id': module.id,
+              'title': module.title,
+              'subtitle':
+                  fallback?['subtitle'] ??
+                  '${module.questionCount} pertanyaan · ${module.reviewStatus}',
+              'fullTitle': module.title,
+              'category': isMild ? 'mild' : 'priority',
+              'icon': fallback?['icon'] ?? Icons.medical_services_outlined,
+            };
+          }).toList();
     final filteredModules = _selectedCategory == 'all'
         ? modules
         : modules.where((m) => m['category'] == _selectedCategory).toList();
@@ -1266,11 +1335,45 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
                 style: AppTypography.caption.copyWith(
                   color: AppColors.sky600,
                   fontWeight: FontWeight.bold,
-                  fontSize: 11,
+                  fontSize: 12,
                 ),
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 12),
+        Semantics(
+          button: true,
+          label: 'Tes ketajaman penglihatan Tumbling E, pemeriksaan indikatif',
+          child: OutlinedButton.icon(
+            onPressed: () => widget.onOpenVisualAcuity(context),
+            icon: const Icon(Icons.visibility_outlined),
+            label: const Text('Tes ketajaman penglihatan · Tumbling E'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              foregroundColor: highContrast
+                  ? AppColors.textMain
+                  : AppColors.navy800,
+              side: BorderSide(
+                color: highContrast ? AppColors.textMain : AppColors.sky300,
+              ),
+              alignment: Alignment.centerLeft,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Semantics(
+          button: true,
+          label: 'Ringkasan gerakan tangan memakai sensor akselerometer, fitur eksploratif',
+          child: OutlinedButton.icon(
+            onPressed: () => widget.onOpenHandTremor(context),
+            icon: const Icon(Icons.sensors_rounded),
+            label: const Text('Gerakan tangan · sensor akselerometer'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              alignment: Alignment.centerLeft,
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         // Filter Chips (Semua, Keluhan Ringan, Prioritas, Riwayat)
@@ -1327,11 +1430,27 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
                   useRepaintBoundary: false,
                   onTap: () async {
                     if (widget.activeJourneySummary != null) {
-                      final proceed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
-                        title: const Text('Perjalanan klinis masih aktif'),
-                        content: Text('${widget.activeJourneySummary}\n\nMulai modul skrining baru? Konteks sebelumnya akan tetap tersimpan di percakapan.'),
-                        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Kembali')), FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Lanjutkan'))],
-                      ));
+                      final proceed = await showDialog<bool>(
+                        context: context,
+                        builder: (dialogContext) => AlertDialog(
+                          title: const Text('Perjalanan klinis masih aktif'),
+                          content: Text(
+                            '${widget.activeJourneySummary}\n\nMulai modul skrining baru? Konteks sebelumnya akan tetap tersimpan di percakapan.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () =>
+                                  Navigator.pop(dialogContext, false),
+                              child: const Text('Kembali'),
+                            ),
+                            FilledButton(
+                              onPressed: () =>
+                                  Navigator.pop(dialogContext, true),
+                              child: const Text('Lanjutkan'),
+                            ),
+                          ],
+                        ),
+                      );
                       if (proceed != true || !context.mounted) return;
                     }
                     widget.onOpenScreening(context, modId, fullTitle);
@@ -1390,7 +1509,7 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.caption.copyWith(
-                              fontSize: 11,
+                              fontSize: 12,
                               color: highContrast
                                   ? AppColors.textMain
                                   : AppColors.textMuted,
@@ -1452,7 +1571,7 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
                     ? Colors.white
                     : (highContrast ? AppColors.textMain : AppColors.navy800),
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                fontSize: 11,
+                fontSize: 12,
               ),
             ),
           ),

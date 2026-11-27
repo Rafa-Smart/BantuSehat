@@ -27,7 +27,9 @@ class EmergencySosScreen extends StatefulWidget {
 
 class _EmergencySosScreenState extends State<EmergencySosScreen> {
   late final IEmergencySosRepository _emergencyRepo =
-      widget.emergencyRepository ?? ServiceLocator.emergencySosRepository();
+      widget.emergencyRepository ?? ServiceLocator.emergencySosRepository(
+        patientId: widget.appState.activeAccount?.userId,
+      );
 
   EmergencyIceProfile _profile = const EmergencyIceProfile();
   bool _isLoading = true;

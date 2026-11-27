@@ -1,5 +1,6 @@
 import {
   calculateAdherenceStreak,
+  computeUpcomingReminders,
   computeNextReminder,
   generateGreeting,
   type AdherenceLogItem,
@@ -7,15 +8,14 @@ import {
   type ReminderItem,
 } from '@/domain/entities/home-dashboard';
 import type { IHomeDashboardRepository } from '@/domain/repositories/home-dashboard-repository';
+import { syncRemindersWithCloud } from '@/data/reminders/reminder-cloud-sync';
+import { readAdherenceLogs, readPatientReminders } from '@/data/reminders/local-reminder-store';
 
 export interface HomeDashboardDataSource {
   getReminders: () => Promise<ReminderItem[]>;
   getAdherenceLogs: () => Promise<AdherenceLogItem[]>;
   getLastSoapRecordDate?: () => Promise<string | null>;
 }
-
-const LOCAL_STORAGE_REMINDERS_KEY = 'healty_reminders_v1';
-const LOCAL_STORAGE_ADHERENCE_KEY = 'healty_adherence_logs_v1';
 
 export class HomeDashboardRepositoryImpl implements IHomeDashboardRepository {
   private readonly dataSource: HomeDashboardDataSource;
@@ -31,33 +31,19 @@ export class HomeDashboardRepositoryImpl implements IHomeDashboardRepository {
   private async defaultGetReminders(): Promise<ReminderItem[]> {
     if (typeof window === 'undefined') return [];
     try {
-      const raw = window.localStorage.getItem(LOCAL_STORAGE_REMINDERS_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return [];
-      return parsed.map((item: Record<string, unknown>) => {
-        if (typeof item.timeOfDay === 'string') {
-          return item as unknown as ReminderItem;
-        }
-        const firstTime =
-          Array.isArray(item.times) && item.times.length > 0 && typeof item.times[0] === 'string'
-            ? item.times[0]
-            : '08:00';
-        return {
-          id: typeof item.id === 'string' ? item.id : `rem-${Date.now()}`,
-          title: typeof item.title === 'string' ? item.title : 'Pengingat Terapi',
-          dosage:
-            typeof item.instructions === 'string'
-              ? item.instructions
-              : typeof item.dosage === 'string'
-                ? item.dosage
-                : 'Sesuai anjuran',
-          timeOfDay: firstTime,
-          daysOfWeek: Array.isArray(item.daysOfWeek) ? (item.daysOfWeek as number[]) : [0, 1, 2, 3, 4, 5, 6],
-          enabled: item.enabled !== false,
-          type: item.type === 'wound_care' ? 'wound_care' : 'medicine',
-        };
-      });
+      await syncRemindersWithCloud();
+      return readPatientReminders().map((item) => ({
+        id: item.id,
+        title: item.title,
+        dosage: item.instructions ?? 'Sesuai anjuran',
+        timeOfDay: item.times[0] ?? '08:00',
+        times: item.times,
+        startDate: item.startDate,
+        endDate: item.endDate,
+        daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
+        enabled: item.enabled,
+        type: item.type === 'wound_care' ? 'wound_care' : 'medicine',
+      }));
     } catch {
       return [];
     }
@@ -66,21 +52,15 @@ export class HomeDashboardRepositoryImpl implements IHomeDashboardRepository {
   private async defaultGetAdherenceLogs(): Promise<AdherenceLogItem[]> {
     if (typeof window === 'undefined') return [];
     try {
-      const raw = window.localStorage.getItem(LOCAL_STORAGE_ADHERENCE_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return [];
-      return parsed.flatMap((item: Record<string, unknown>) => {
-        if (typeof item.scheduledAt === 'string') return [item as unknown as AdherenceLogItem];
-        if (typeof item.actionDateIso !== 'string' || typeof item.actionTime !== 'string') return [];
+      return readAdherenceLogs().map((item) => {
         const scheduledAt = `${item.actionDateIso}T${item.actionTime}:00`;
-        return [{
-          id: typeof item.id === 'string' ? item.id : scheduledAt,
-          reminderId: typeof item.reminderId === 'string' ? item.reminderId : '',
+        return {
+          id: item.id,
+          reminderId: item.reminderId,
           scheduledAt,
           takenAt: item.status === 'taken' ? scheduledAt : null,
           status: item.status === 'missed' ? 'missed' as const : 'taken' as const,
-        }];
+        };
       });
     } catch {
       return [];
@@ -105,13 +85,15 @@ export class HomeDashboardRepositoryImpl implements IHomeDashboardRepository {
     ]);
 
     const activeReminders = reminders.filter((r) => r.enabled);
-    const nextReminder = computeNextReminder(reminders, now);
+    const upcomingReminders = computeUpcomingReminders(reminders, now);
+    const nextReminder = upcomingReminders[0] ?? computeNextReminder(reminders, now);
     const streak = calculateAdherenceStreak(logs, now);
     const greeting = `${generateGreeting(now)}, Pasien BantuSehat`;
 
     return {
       greeting,
       nextReminder,
+      upcomingReminders,
       activeRemindersCount: activeReminders.length,
       streak,
       lastSoapRecordDate: lastSoapDate,

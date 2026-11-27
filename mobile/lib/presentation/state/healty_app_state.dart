@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -9,6 +10,8 @@ import '../../domain/entities/adherence_log_entity.dart';
 import '../../domain/entities/chat_entity.dart';
 import '../../domain/entities/clinical_journey.dart';
 import '../../domain/entities/doctor_handshake_entity.dart';
+import '../../domain/entities/heart_rate_entity.dart';
+import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/entities/lab_entity.dart';
 import '../../domain/entities/medicine_entity.dart';
 import '../../domain/entities/multi_account_session.dart';
@@ -20,6 +23,8 @@ import '../../domain/entities/user_location.dart';
 import '../../domain/entities/wound_entity.dart';
 import '../../domain/repositories/i_auth_repository.dart';
 import '../../domain/repositories/i_doctor_handshake_repository.dart';
+import '../../domain/repositories/i_heart_rate_repository.dart';
+import '../../domain/repositories/i_health_measurement_repository.dart';
 import '../../domain/repositories/i_location_service.dart';
 import '../../domain/repositories/i_multi_account_vault.dart';
 import '../../domain/repositories/i_radar_repository.dart';
@@ -85,9 +90,12 @@ class HealtyAppState extends ChangeNotifier {
   late final IReminderRepository _reminderRepository;
   final CreateDoctorHandshakeUseCase _createHandshakeUseCase;
   final GetDoctorHandshakeStatusUseCase _getHandshakeStatusUseCase;
-  late final AutoConvertHandshakePrescriptionsUseCase _autoConvertPrescriptionsUseCase;
+  late final AutoConvertHandshakePrescriptionsUseCase
+  _autoConvertPrescriptionsUseCase;
   late final IDoctorHandshakeRepository _handshakeRepository;
   late final IScreeningRepository _screeningRepository;
+  late final IHeartRateRepository _heartRateRepository;
+  late final IHealthMeasurementRepository _healthMeasurementRepository;
   late final GetScreeningModulesUseCase _getScreeningModulesUseCase;
   late final GetNextScreeningQuestionUseCase _getNextScreeningQuestionUseCase;
   late final EvaluateScreeningUseCase _evaluateScreeningUseCase;
@@ -126,6 +134,8 @@ class HealtyAppState extends ChangeNotifier {
     AutoConvertHandshakePrescriptionsUseCase? autoConvertPrescriptionsUseCase,
     IDoctorHandshakeRepository? handshakeRepository,
     IScreeningRepository? screeningRepository,
+    IHeartRateRepository? heartRateRepository,
+    IHealthMeasurementRepository? healthMeasurementRepository,
     GetScreeningModulesUseCase? getScreeningModulesUseCase,
     GetNextScreeningQuestionUseCase? getNextScreeningQuestionUseCase,
     EvaluateScreeningUseCase? evaluateScreeningUseCase,
@@ -135,16 +145,24 @@ class HealtyAppState extends ChangeNotifier {
     ILocationService? locationService,
     IReminderNotificationService? alarmService,
     this.accessTokenProvider,
-  }) : _alarmService = alarmService ?? ServiceLocator.reminderNotificationService(),
-       _chatUseCase = chatUseCase ?? ServiceLocator.chatUseCase(remoteDataSource),
+  }) : _alarmService =
+           alarmService ?? ServiceLocator.reminderNotificationService(),
+       _chatUseCase =
+           chatUseCase ?? ServiceLocator.chatUseCase(remoteDataSource),
        _labUseCase = labUseCase ?? ServiceLocator.labUseCase(remoteDataSource),
-       _skinUseCase = skinUseCase ?? ServiceLocator.skinUseCase(remoteDataSource),
-       _woundUseCase = woundUseCase ?? ServiceLocator.woundUseCase(remoteDataSource),
-       _radarUseCase = radarUseCase ?? ServiceLocator.radarUseCase(remoteDataSource),
-       _medicineUseCase = medicineUseCase ?? ServiceLocator.medicineUseCase(remoteDataSource),
-       _soapUseCase = soapUseCase ?? ServiceLocator.soapUseCase(remoteDataSource),
+       _skinUseCase =
+           skinUseCase ?? ServiceLocator.skinUseCase(remoteDataSource),
+       _woundUseCase =
+           woundUseCase ?? ServiceLocator.woundUseCase(remoteDataSource),
+       _radarUseCase =
+           radarUseCase ?? ServiceLocator.radarUseCase(remoteDataSource),
+       _medicineUseCase =
+           medicineUseCase ?? ServiceLocator.medicineUseCase(remoteDataSource),
+       _soapUseCase =
+           soapUseCase ?? ServiceLocator.soapUseCase(remoteDataSource),
        _exportSoapUseCase =
-           exportSoapUseCase ?? ServiceLocator.exportSoapUseCase(remoteDataSource),
+           exportSoapUseCase ??
+           ServiceLocator.exportSoapUseCase(remoteDataSource),
        _createHandshakeUseCase =
            createHandshakeUseCase ??
            CreateDoctorHandshakeUseCase(
@@ -190,6 +208,12 @@ class HealtyAppState extends ChangeNotifier {
     _screeningRepository =
         screeningRepository ??
         ServiceLocator.screeningRepository(remoteDataSource);
+    _heartRateRepository =
+        heartRateRepository ??
+        ServiceLocator.heartRateRepository(remoteDataSource);
+    _healthMeasurementRepository =
+        healthMeasurementRepository ??
+        ServiceLocator.healthMeasurementRepository(remoteDataSource);
     _getScreeningModulesUseCase =
         getScreeningModulesUseCase ??
         GetScreeningModulesUseCase(repository: _screeningRepository);
@@ -275,17 +299,48 @@ class HealtyAppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setAccountNickname(String userId, String nickname) async {
+    final normalized = nickname.trim();
+    if (normalized.length > 32) {
+      throw ArgumentError('Nama panggilan maksimal 32 karakter.');
+    }
+    final account = _accountRegistry.accounts.firstWhere(
+      (entry) => entry.userId == userId,
+      orElse: () => throw ArgumentError('Akun tidak ditemukan di perangkat.'),
+    );
+    final updated = account.copyWith(nickname: normalized);
+    await _accountVault.addAccount(
+      updated,
+      setActive: userId == _activeAccount?.userId,
+    );
+    _accountRegistry = await _accountVault.loadRegistry();
+    if (userId == _activeAccount?.userId) _activeAccount = updated;
+    notifyListeners();
+  }
+
   Future<void> switchAccount(String targetUserId) async {
     final target = _accountRegistry.accounts.firstWhere(
       (a) => a.userId == targetUserId,
       orElse: () => throw ArgumentError('Akun tidak ditemukan di vault'),
     );
 
-    // 1. Purge clinical memory state (Permenkes No. 24/2022 & UU PDP No. 27/2022)
+    if (targetUserId == _activeAccount?.userId) return;
+    // Purge all patient scoped in-memory state before activating another session.
     _chatMessages.clear();
+    _chatHistoryItems = const [];
     _consultationId = null;
+    _chatSessionIsEmergency = false;
+    _chatEmergencyInstruction = null;
+    _painScale = null;
+    _durationDays = null;
     _activeJourney = null;
     _invalidateSoapPreview();
+    _soapHistoryItems = const [];
+    _soapHistoryErrorMessage = null;
+    _reminders = const [];
+    _adherenceLogs = const [];
+    _remindersLoadRequestId++;
+    _updateNativeWidgetWithNextReminder();
 
     // 2. Activate stored refresh session on Auth repository when available
     var updatedSession = target;
@@ -294,7 +349,8 @@ class HealtyAppState extends ChangeNotifier {
       await (auth as ISessionVaultAuth).activateStoredSession(
         refreshToken: target.refreshToken,
       );
-      updatedSession = (auth as ISessionVaultAuth).currentAccountSession ?? target;
+      updatedSession =
+          (auth as ISessionVaultAuth).currentAccountSession ?? target;
     }
 
     // 3. Set active account in vault
@@ -304,6 +360,8 @@ class HealtyAppState extends ChangeNotifier {
 
     // 4. Reload latest chat for the newly active account
     await restoreLatestChatHistory();
+    await loadReminders();
+    await syncReminders();
 
     notifyListeners();
   }
@@ -320,7 +378,9 @@ class HealtyAppState extends ChangeNotifier {
   }) {
     final existingScans = _activeJourney?.scans ?? const <JourneyScanItem>[];
     _activeJourney = ClinicalJourney(
-      id: _activeJourney?.id ?? 'journey-${DateTime.now().millisecondsSinceEpoch}',
+      id:
+          _activeJourney?.id ??
+          'journey-${DateTime.now().millisecondsSinceEpoch}',
       status: 'active',
       screening: JourneyScreeningContext(
         moduleId: moduleId,
@@ -344,7 +404,9 @@ class HealtyAppState extends ChangeNotifier {
   }) {
     final current = _activeJourney;
     final nextScans = [
-      ...(current?.scans ?? const <JourneyScanItem>[]).where((s) => s.tab != tab),
+      ...(current?.scans ?? const <JourneyScanItem>[]).where(
+        (s) => s.tab != tab,
+      ),
       JourneyScanItem(
         tab: tab,
         label: label,
@@ -410,6 +472,9 @@ class HealtyAppState extends ChangeNotifier {
       _currentTabIndexNotifier.value = index;
       notifyListeners();
     }
+    if (index == 4 && _soapRecord == null && !_isLoadingSoap && hasSoapSource) {
+      unawaited(loadSoapPreview());
+    }
   }
 
   // --- Feature 1: Clinical Chat Anamnesis & Emergency Triage ---
@@ -417,9 +482,11 @@ class HealtyAppState extends ChangeNotifier {
   List<ChatMessageEntity> get chatMessages => List.unmodifiable(_chatMessages);
   String? _pendingChatDraft;
   String? get pendingChatDraft => _pendingChatDraft;
+  bool _pendingChatDraftShouldSend = false;
 
-  void prepareChatDraft(String draftText) {
+  void prepareChatDraft(String draftText, {bool sendImmediately = false}) {
     _pendingChatDraft = draftText;
+    _pendingChatDraftShouldSend = sendImmediately;
     setTabIndex(1);
     notifyListeners();
   }
@@ -430,12 +497,21 @@ class HealtyAppState extends ChangeNotifier {
     return draft;
   }
 
+  bool consumePendingChatDraftSendFlag() {
+    final shouldSend = _pendingChatDraftShouldSend;
+    _pendingChatDraftShouldSend = false;
+    return shouldSend;
+  }
+
   bool _isChatLoading = false;
   bool get isChatLoading => _isChatLoading;
   bool _isLoadingChatHistory = false;
   bool get isLoadingChatHistory => _isLoadingChatHistory;
   String? _chatHistoryErrorMessage;
   String? get chatHistoryErrorMessage => _chatHistoryErrorMessage;
+  List<ChatConversationSummaryEntity> _chatHistoryItems = const [];
+  List<ChatConversationSummaryEntity> get chatHistoryItems =>
+      List.unmodifiable(_chatHistoryItems);
   String? _consultationId;
   String? get consultationId => _consultationId;
   bool _chatSessionIsEmergency = false;
@@ -488,6 +564,44 @@ class HealtyAppState extends ChangeNotifier {
       }
     } catch (_) {
       _chatHistoryErrorMessage = 'Riwayat percakapan belum dapat dimuat. Pesan lama belum dipulihkan; coba lagi saat koneksi tersedia.';
+    } finally {
+      _isLoadingChatHistory = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadChatHistoryList() async {
+    _isLoadingChatHistory = true;
+    _chatHistoryErrorMessage = null;
+    notifyListeners();
+    try {
+      _chatHistoryItems = await _chatUseCase.loadConversationList();
+    } catch (_) {
+      _chatHistoryErrorMessage = 'Riwayat percakapan belum dapat dimuat.';
+    } finally {
+      _isLoadingChatHistory = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> openChatConversation(String consultationId) async {
+    if (_isChatLoading || _isLoadingChatHistory) return;
+    _isLoadingChatHistory = true;
+    _chatHistoryErrorMessage = null;
+    notifyListeners();
+    try {
+      final history = await _chatUseCase.loadConversation(consultationId);
+      if (history == null || history.messages.isEmpty) {
+        throw StateError('Percakapan tidak memiliki pesan tersimpan.');
+      }
+      _consultationId = history.consultationId;
+      _chatSessionIsEmergency = history.isEmergency;
+      _chatEmergencyInstruction = history.emergencyInstruction;
+      _chatMessages
+        ..clear()
+        ..addAll(history.messages);
+    } catch (_) {
+      _chatHistoryErrorMessage = 'Percakapan ini belum dapat dimuat.';
     } finally {
       _isLoadingChatHistory = false;
       notifyListeners();
@@ -648,7 +762,11 @@ class HealtyAppState extends ChangeNotifier {
       );
       if (requestId != _labAnalysisRequestId) return;
       _labResult = result;
-      attachScanToJourney(tab: 'lab', label: result.summary, urgency: result.hasPanicValues ? 'urgent' : null);
+      attachScanToJourney(
+        tab: 'lab',
+        label: result.summary,
+        urgency: result.hasPanicValues ? 'urgent' : null,
+      );
     } catch (e) {
       if (requestId != _labAnalysisRequestId) return;
       _labErrorMessage = _scanErrorMessage(
@@ -702,7 +820,11 @@ class HealtyAppState extends ChangeNotifier {
       );
       if (requestId != _skinAnalysisRequestId) return;
       _skinResult = result;
-      attachScanToJourney(tab: 'derma', label: '${result.label} — ${result.recommendation}', urgency: result.riskCategory);
+      attachScanToJourney(
+        tab: 'derma',
+        label: '${result.label} — ${result.recommendation}',
+        urgency: result.riskCategory,
+      );
     } catch (e) {
       if (requestId != _skinAnalysisRequestId) return;
       _skinErrorMessage = _scanErrorMessage(
@@ -755,7 +877,11 @@ class HealtyAppState extends ChangeNotifier {
       );
       if (requestId != _woundAnalysisRequestId) return;
       _woundResult = result;
-      attachScanToJourney(tab: 'wound', label: '${result.label} — ${result.recommendation}', urgency: result.emergencyLevel);
+      attachScanToJourney(
+        tab: 'wound',
+        label: '${result.label} — ${result.recommendation}',
+        urgency: result.emergencyLevel,
+      );
     } catch (e) {
       if (requestId != _woundAnalysisRequestId) return;
       _woundErrorMessage = _scanErrorMessage(
@@ -986,6 +1112,15 @@ class HealtyAppState extends ChangeNotifier {
   bool get isLoadingSoap => _isLoadingSoap;
   String? _soapErrorMessage;
   String? get soapErrorMessage => _soapErrorMessage;
+  List<SoapHistoryItemEntity> _soapHistoryItems = const [];
+  List<SoapHistoryItemEntity> get soapHistoryItems =>
+      List.unmodifiable(_soapHistoryItems);
+  bool _isLoadingSoapHistory = false;
+  bool get isLoadingSoapHistory => _isLoadingSoapHistory;
+  String? _soapHistoryErrorMessage;
+  String? get soapHistoryErrorMessage => _soapHistoryErrorMessage;
+  bool get hasSoapSource =>
+      _consultationId != null || _activeJourney?.hasContext == true;
   String? _exportedHtml;
   String? get exportedHtml => _exportedHtml;
   bool _isExportingSoap = false;
@@ -1034,6 +1169,34 @@ class HealtyAppState extends ChangeNotifier {
     }
   }
 
+  Future<void> loadSoapHistory() async {
+    _isLoadingSoapHistory = true;
+    _soapHistoryErrorMessage = null;
+    notifyListeners();
+    try {
+      _soapHistoryItems = await _soapUseCase.loadHistory();
+    } catch (_) {
+      _soapHistoryErrorMessage = 'Riwayat SOAP belum dapat dimuat.';
+    } finally {
+      _isLoadingSoapHistory = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> openSavedSoapRecord(String recordId) async {
+    _isLoadingSoap = true;
+    _soapErrorMessage = null;
+    notifyListeners();
+    try {
+      _soapRecord = await _soapUseCase.loadSavedRecord(recordId);
+    } catch (_) {
+      _soapErrorMessage = 'Dokumen SOAP ini belum dapat dibuka.';
+    } finally {
+      _isLoadingSoap = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> exportSoapRecord() async {
     final record = _soapRecord;
     if (record == null || _isExportingSoap) return;
@@ -1070,8 +1233,8 @@ class HealtyAppState extends ChangeNotifier {
       _createHandshakeUseCase;
   GetDoctorHandshakeStatusUseCase get getHandshakeStatusUseCase =>
       _getHandshakeStatusUseCase;
-  AutoConvertHandshakePrescriptionsUseCase get autoConvertPrescriptionsUseCase =>
-      _autoConvertPrescriptionsUseCase;
+  AutoConvertHandshakePrescriptionsUseCase
+  get autoConvertPrescriptionsUseCase => _autoConvertPrescriptionsUseCase;
 
   Future<DoctorHandshakeSessionEntity> createDoctorHandshake(
     Map<String, dynamic> soapBundle,
@@ -1098,11 +1261,10 @@ class HealtyAppState extends ChangeNotifier {
   Future<List<ScreeningRecordEntity>> getScreeningHistory({
     String? moduleId,
     String? category,
-  }) =>
-      _getScreeningHistoryUseCase.execute(
-        moduleId: moduleId,
-        category: category,
-      );
+  }) => _getScreeningHistoryUseCase.execute(
+    moduleId: moduleId,
+    category: category,
+  );
 
   Future<bool> deleteScreeningRecord(String recordId) =>
       _deleteScreeningRecordUseCase.execute(recordId);
@@ -1238,6 +1400,7 @@ class HealtyAppState extends ChangeNotifier {
       source: source,
     );
     await loadReminders();
+    _syncRemindersInBackground();
     return reminder;
   }
 
@@ -1262,6 +1425,7 @@ class HealtyAppState extends ChangeNotifier {
       source: source,
     );
     await loadReminders();
+    _syncRemindersInBackground();
     return reminder;
   }
 
@@ -1272,6 +1436,7 @@ class HealtyAppState extends ChangeNotifier {
       _reminders[index] = _reminders[index].copyWith(isActive: isActive);
       notifyListeners();
       _updateNativeWidgetWithNextReminder();
+      _syncRemindersInBackground();
     }
   }
 
@@ -1281,6 +1446,7 @@ class HealtyAppState extends ChangeNotifier {
     if (index != -1) _reminders[index] = reminder;
     notifyListeners();
     _updateNativeWidgetWithNextReminder();
+    _syncRemindersInBackground();
   }
 
   Future<void> deleteReminder(String id) async {
@@ -1288,6 +1454,7 @@ class HealtyAppState extends ChangeNotifier {
     _reminders.removeWhere((r) => r.id == id);
     notifyListeners();
     _updateNativeWidgetWithNextReminder();
+    _syncRemindersInBackground();
   }
 
   Future<void> recordAdherence({
@@ -1304,6 +1471,11 @@ class HealtyAppState extends ChangeNotifier {
     );
     _adherenceLogs = [..._adherenceLogs, log];
     notifyListeners();
+    _syncRemindersInBackground();
+  }
+
+  void _syncRemindersInBackground() {
+    unawaited(syncReminders().then<void>((_) {}).catchError((Object _) {}));
   }
 
   Future<int> syncReminders() async {
@@ -1347,4 +1519,58 @@ class HealtyAppState extends ChangeNotifier {
       return null;
     }
   }
+
+  // --- Feature: Contact PPG Heart Rate State ---
+  HeartRateResult? _latestHeartRate;
+  HeartRateResult? get latestHeartRate => _latestHeartRate;
+
+  void recordHeartRateResult(HeartRateResult result) {
+    _latestHeartRate = result;
+    _heartRateHistoryError = null;
+    attachScanToJourney(
+      tab: 'ppg',
+      label:
+          '${result.bpm} BPM (${result.isManualEntry ? 'input manual' : 'kamera PPG'})',
+    );
+    notifyListeners();
+    unawaited(_persistHeartRateResult(result));
+  }
+
+  Future<void> _persistHeartRateResult(HeartRateResult result) async {
+    try {
+      final saved = await _heartRateRepository.save(result);
+      _latestHeartRate = saved;
+      _heartRateHistoryError = null;
+      notifyListeners();
+    } catch (_) {
+      _heartRateHistoryError = 'Hasil ditampilkan, tetapi belum tersimpan ke riwayat. Periksa koneksi dan coba lagi.';
+      notifyListeners();
+    }
+  }
+
+  String? _heartRateHistoryError;
+  String? get heartRateHistoryError => _heartRateHistoryError;
+
+  Future<List<HeartRateResult>> getHeartRateHistory({int limit = 50}) async {
+    return _heartRateRepository.getHistory(limit: limit);
+  }
+
+  Future<bool> deleteHeartRateRecord(String id) async {
+    return _heartRateRepository.delete(id);
+  }
+
+  Future<HealthMeasurementEntity> saveHealthMeasurement(
+    HealthMeasurementEntity measurement,
+  ) => _healthMeasurementRepository.save(measurement);
+
+  Future<List<HealthMeasurementEntity>> getHealthMeasurementHistory({
+    required String instrumentId,
+    int limit = 50,
+  }) => _healthMeasurementRepository.getHistory(
+    instrumentId: instrumentId,
+    limit: limit,
+  );
+
+  Future<bool> deleteHealthMeasurement(String id) =>
+      _healthMeasurementRepository.delete(id);
 }

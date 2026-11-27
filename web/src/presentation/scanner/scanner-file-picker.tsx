@@ -134,7 +134,7 @@ export function ScannerFilePicker({
       title: 'Hasil laboratorium',
       subtitle: 'Pilih PDF, DOCX, XLSX, PNG, atau JPG yang terbaca jelas. Maksimal 10 MB.',
       accept: '.pdf,.docx,.xlsx,.png,.jpg,.jpeg',
-      icon: <BiotechIcon size={22} className="text-navy800" />,
+      icon: <BiotechIcon size={22} className="text-navy-800" />,
       buttonLabel: 'Pilih dokumen PDF, DOCX, XLSX, atau gambar',
       analyzeLabel: 'Analisis hasil laboratorium',
     },
@@ -142,7 +142,7 @@ export function ScannerFilePicker({
       title: 'Observasi kulit',
       subtitle: 'Gunakan foto fokus dengan cahaya cukup dan tanpa filter. Maksimal 10 MB.',
       accept: 'image/png,image/jpeg,image/webp',
-      icon: <CameraIcon size={22} className="text-navy800" />,
+      icon: <CameraIcon size={22} className="text-navy-800" />,
       buttonLabel: 'Pilih atau ambil foto lesi kulit',
       analyzeLabel: 'Analisis foto kulit',
     },
@@ -150,7 +150,7 @@ export function ScannerFilePicker({
       title: 'Observasi luka',
       subtitle: 'Gunakan foto luka dengan pencahayaan baik dan fokus tajam. Maksimal 10 MB.',
       accept: 'image/png,image/jpeg,image/webp',
-      icon: <HealingIcon size={22} className="text-navy800" />,
+      icon: <HealingIcon size={22} className="text-navy-800" />,
       buttonLabel: 'Pilih atau ambil foto luka',
       analyzeLabel: 'Analisis foto luka',
     },
@@ -158,7 +158,7 @@ export function ScannerFilePicker({
     title: 'Pemeriksaan',
     subtitle: 'Maksimal 10 MB.',
     accept: '*/*',
-    icon: <UploadFileIcon size={22} className="text-navy800" />,
+    icon: <UploadFileIcon size={22} className="text-navy-800" />,
     buttonLabel: 'Pilih file',
     analyzeLabel: 'Analisis file',
   };
@@ -172,14 +172,14 @@ export function ScannerFilePicker({
     <FrostedGlassCard className="p-4 sm:p-5">
       {/* Header Info */}
       <div className="flex items-start gap-3">
-        <div className="p-2.5 rounded-xl bg-sky100 border border-sky200 shrink-0">
+        <div className="p-2.5 rounded-xl bg-sky-100 border border-sky-200 shrink-0">
           {tabConfig.icon}
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-sm sm:text-base font-bold text-navy900">
+          <h2 className="font-heading text-sm sm:text-base font-bold text-navy-900">
             {tabConfig.title}
           </h2>
-          <p className="text-xs text-textMuted mt-0.5 leading-relaxed">
+          <p className="text-xs text-text-muted mt-0.5 leading-relaxed">
             {tabConfig.subtitle}
           </p>
         </div>
@@ -197,8 +197,8 @@ export function ScannerFilePicker({
 
       {/* Tab 0: Lab Gender Reference Selector */}
       {currentTab === 0 && (
-        <div className="mt-4 pt-3 border-t border-sky100">
-          <label className="block text-xs font-semibold text-navy800 mb-2">
+        <div className="mt-4 pt-3 border-t border-sky-100">
+          <label className="block text-xs font-semibold text-navy-800 mb-2">
             Jenis rentang rujukan pada hasil lab
           </label>
           <div className="flex flex-wrap gap-2">
@@ -211,8 +211,8 @@ export function ScannerFilePicker({
               }}
               className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold border transition-all ${
                 labGender === 'male'
-                  ? 'bg-navy800 text-white border-navy800 shadow-xs'
-                  : 'bg-white text-textBody border-sky200 hover:border-sky300'
+                  ? 'bg-navy-800 text-white border-navy-800 shadow-xs'
+                  : 'bg-white text-text-body border-sky-200 hover:border-sky-300'
               } disabled:opacity-50`}
             >
               Acuan laki-laki
@@ -226,14 +226,14 @@ export function ScannerFilePicker({
               }}
               className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold border transition-all ${
                 labGender === 'female'
-                  ? 'bg-navy800 text-white border-navy800 shadow-xs'
-                  : 'bg-white text-textBody border-sky200 hover:border-sky300'
+                  ? 'bg-navy-800 text-white border-navy-800 shadow-xs'
+                  : 'bg-white text-text-body border-sky-200 hover:border-sky-300'
               } disabled:opacity-50`}
             >
               Acuan perempuan
             </button>
           </div>
-          <p className="text-[11px] text-textMuted mt-2 leading-relaxed">
+          <p className="text-[11px] text-text-muted mt-2 leading-relaxed">
             Pilih jenis rentang yang tercantum pada hasil lab, bukan berdasarkan tebakan.
             Rentang yang tercetak tetap menjadi rujukan utama; tanyakan ke laboratorium jika tidak yakin.
           </p>
@@ -242,9 +242,9 @@ export function ScannerFilePicker({
 
       {/* Tab 1: Derma Evolving signs & Notes */}
       {currentTab === 1 && (
-        <div className="mt-4 pt-3 border-t border-sky100 space-y-3">
+        <div className="mt-4 pt-3 border-t border-sky-100 space-y-3">
           <div>
-            <label className="block text-xs font-semibold text-navy800 mb-2">
+            <label className="block text-xs font-semibold text-navy-800 mb-2">
               Apakah lesi berubah dari waktu ke waktu?
             </label>
             <div className="flex flex-wrap gap-2">
@@ -254,8 +254,8 @@ export function ScannerFilePicker({
                 onClick={() => onSelectSkinEvolution(true)}
                 className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
                   skinEvolvingSigns === true
-                    ? 'bg-navy800 text-white border-navy800 shadow-xs'
-                    : 'bg-white text-textBody border-sky200 hover:border-sky300'
+                    ? 'bg-navy-800 text-white border-navy-800 shadow-xs'
+                    : 'bg-white text-text-body border-sky-200 hover:border-sky-300'
                 } disabled:opacity-50`}
               >
                 Ya, berubah
@@ -266,8 +266,8 @@ export function ScannerFilePicker({
                 onClick={() => onSelectSkinEvolution(false)}
                 className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
                   skinEvolvingSigns === false
-                    ? 'bg-navy800 text-white border-navy800 shadow-xs'
-                    : 'bg-white text-textBody border-sky200 hover:border-sky300'
+                    ? 'bg-navy-800 text-white border-navy-800 shadow-xs'
+                    : 'bg-white text-text-body border-sky-200 hover:border-sky-300'
                 } disabled:opacity-50`}
               >
                 Tidak berubah
@@ -278,8 +278,8 @@ export function ScannerFilePicker({
                 onClick={() => onSelectSkinEvolution(null)}
                 className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
                   skinEvolutionAnswered && skinEvolvingSigns === null
-                    ? 'bg-navy800 text-white border-navy800 shadow-xs'
-                    : 'bg-white text-textBody border-sky200 hover:border-sky300'
+                    ? 'bg-navy-800 text-white border-navy-800 shadow-xs'
+                    : 'bg-white text-text-body border-sky-200 hover:border-sky-300'
                 } disabled:opacity-50`}
               >
                 Belum tahu
@@ -289,7 +289,7 @@ export function ScannerFilePicker({
           <div>
             <label
               htmlFor="skin-notes-input"
-              className="block text-xs font-semibold text-navy800 mb-1"
+              className="block text-xs font-semibold text-navy-800 mb-1"
             >
               Catatan tambahan (opsional)
             </label>
@@ -301,9 +301,9 @@ export function ScannerFilePicker({
               rows={2}
               onChange={(e) => onChangeSkinNotes(e.target.value)}
               placeholder="Contoh: kapan mulai berubah, gatal, nyeri, atau berdarah"
-              className="w-full text-xs p-2.5 rounded-xl border border-sky200 focus:outline-none focus:ring-2 focus:ring-navy800 focus:border-navy800 bg-white/80 resize-none disabled:opacity-60"
+              className="w-full text-xs p-2.5 rounded-xl border border-sky-200 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-navy-800 bg-white/80 resize-none disabled:opacity-60"
             />
-            <p className="text-[11px] text-textMuted mt-1">
+            <p className="text-[11px] text-text-muted mt-1">
               Catatan ini berlaku untuk foto terpilih dan akan dihapus saat foto diganti.
             </p>
           </div>
@@ -312,10 +312,10 @@ export function ScannerFilePicker({
 
       {/* Tab 2: Wound Notes & Tetanus Notice */}
       {currentTab === 2 && (
-        <div className="mt-4 pt-3 border-t border-sky100 space-y-2">
+        <div className="mt-4 pt-3 border-t border-sky-100 space-y-2">
           <label
             htmlFor="wound-notes-input"
-            className="block text-xs font-semibold text-navy800 mb-1"
+            className="block text-xs font-semibold text-navy-800 mb-1"
           >
             Keterangan luka (opsional)
           </label>
@@ -327,9 +327,9 @@ export function ScannerFilePicker({
             rows={2}
             onChange={(e) => onChangeWoundNotes(e.target.value)}
             placeholder="Contoh: kapan terjadi, penyebab, terkena tanah/kotoran"
-            className="w-full text-xs p-2.5 rounded-xl border border-sky200 focus:outline-none focus:ring-2 focus:ring-navy800 focus:border-navy800 bg-white/80 resize-none disabled:opacity-60"
+            className="w-full text-xs p-2.5 rounded-xl border border-sky-200 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-navy-800 bg-white/80 resize-none disabled:opacity-60"
           />
-          <p className="text-[11px] text-textMuted">
+          <p className="text-[11px] text-text-muted">
             Keterangan ini berlaku untuk foto terpilih dan akan dihapus saat foto diganti.
           </p>
           <p className="text-[11px] text-amber-700 font-medium">
@@ -362,19 +362,19 @@ export function ScannerFilePicker({
             onClick={openFileDialog}
             className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
               isDragging
-                ? 'border-navy800 bg-sky100/60 scale-[1.01]'
-                : 'border-sky200 hover:border-sky300 hover:bg-sky50/40 bg-white/40'
+                ? 'border-navy-800 bg-sky-100/60 scale-[1.01]'
+                : 'border-sky-200 hover:border-sky-300 hover:bg-sky-50/40 bg-white/40'
             } ${isScanning ? 'pointer-events-none opacity-50' : ''}`}
           >
             <div className="flex flex-col items-center gap-2">
-              <div className="p-3 rounded-full bg-sky100 text-navy800">
+              <div className="p-3 rounded-full bg-sky-100 text-navy-800">
                 <UploadFileIcon size={24} />
               </div>
-              <p className="text-xs sm:text-sm font-semibold text-navy900">
+              <p className="text-xs sm:text-sm font-semibold text-navy-900">
                 Tarik &amp; letakkan berkas di sini, atau{' '}
-                <span className="text-sky500 underline underline-offset-2">pilih berkas</span>
+                <span className="text-sky-500 underline underline-offset-2">pilih berkas</span>
               </p>
-              <p className="text-[11px] text-textMuted">
+              <p className="text-[11px] text-text-muted">
                 {tabConfig.subtitle}
               </p>
               <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-[11px] font-semibold text-sky-800 border border-sky-200">
@@ -392,13 +392,13 @@ export function ScannerFilePicker({
         ) : (
           /* Selected File Preview Card */
           <div
-            className="p-3.5 rounded-2xl bg-sky100/50 border border-sky200 text-navy900 space-y-3"
+            className="p-3.5 rounded-2xl bg-sky-100/50 border border-sky-200 text-navy-900 space-y-3"
             role="region"
             aria-label={`Berkas terpilih: ${selectedFile.name}`}
           >
             {/* Image Preview Thumbnail with Viewfinder Guide Overlay */}
             {previewUrl && (
-              <div className="relative aspect-video max-h-56 rounded-2xl overflow-hidden bg-slate-900/90 border border-sky200 flex items-center justify-center group">
+              <div className="relative aspect-video max-h-56 rounded-2xl overflow-hidden bg-slate-900/90 border border-sky-200 flex items-center justify-center group">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={previewUrl}
@@ -433,17 +433,17 @@ export function ScannerFilePicker({
 
             <div className="flex items-center gap-3">
               {currentTab === 0 ? (
-                <div className="w-10 h-10 rounded-xl bg-sky100 border border-sky200 flex items-center justify-center shrink-0">
-                  <DocumentIcon size={20} className="text-navy800" />
+                <div className="w-10 h-10 rounded-xl bg-sky-100 border border-sky-200 flex items-center justify-center shrink-0">
+                  <DocumentIcon size={20} className="text-navy-800" />
                 </div>
               ) : (
                 <CheckCircleIcon size={20} className="text-kemenkesGreen shrink-0" />
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-xs sm:text-sm font-semibold text-navy900 truncate">
+                <p className="text-xs sm:text-sm font-semibold text-navy-900 truncate">
                   {selectedFile.name}
                 </p>
-                <p className="text-[11px] text-textMuted">
+                <p className="text-[11px] text-text-muted">
                   {(selectedFile.size / 1024).toFixed(1)} KB ·{' '}
                   {isScanning ? 'Sedang dianalisis…' : 'Siap dianalisis · belum dikirim'}
                 </p>
@@ -453,19 +453,19 @@ export function ScannerFilePicker({
                 disabled={isScanning}
                 onClick={handleClear}
                 aria-label="Hapus pilihan file"
-                className="p-2 rounded-xl text-textMuted hover:text-navy900 hover:bg-sky100 transition-colors disabled:opacity-40"
+                className="p-2 rounded-xl text-text-muted hover:text-navy-900 hover:bg-sky-100 transition-colors disabled:opacity-40"
               >
                 <CloseIcon size={18} />
               </button>
             </div>
 
             {/* Analyze CTA button */}
-            <div className="pt-2 border-t border-sky200/60">
+            <div className="pt-2 border-t border-sky-200/60">
               <button
                 type="button"
                 disabled={isAnalyzeDisabled}
                 onClick={onAnalyze}
-                className="w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-navy800 hover:bg-navy900 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isScanning ? (
                   <>
@@ -476,7 +476,7 @@ export function ScannerFilePicker({
                   <span>{tabConfig.analyzeLabel}</span>
                 )}
               </button>
-              <p className="text-[11px] text-textMuted text-center mt-1.5">
+              <p className="text-[11px] text-text-muted text-center mt-1.5">
                 File hanya dikirim setelah Anda menekan tombol analisis.
               </p>
             </div>

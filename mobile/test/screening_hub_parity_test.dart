@@ -124,6 +124,8 @@ void main() {
       expect(find.text('Sakit Maag'), findsOneWidget);
 
       // Switch to Keluhan Ringan (5)
+      await tester.ensureVisible(find.text('Keluhan Ringan (5)'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Keluhan Ringan (5)'));
       await tester.pumpAndSettle();
 
@@ -131,6 +133,8 @@ void main() {
       expect(find.text('Sakit Maag'), findsOneWidget);
 
       // Switch to Prioritas (4)
+      await tester.ensureVisible(find.text('Prioritas (4)'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Prioritas (4)'));
       await tester.pumpAndSettle();
 
@@ -138,6 +142,8 @@ void main() {
       expect(find.text('DBD (Dengue)'), findsOneWidget);
 
       // Switch back to Semua (9)
+      await tester.ensureVisible(find.text('Semua (9)'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Semua (9)'));
       await tester.pumpAndSettle();
 

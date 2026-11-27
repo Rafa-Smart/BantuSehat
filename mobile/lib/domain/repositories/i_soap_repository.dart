@@ -12,3 +12,8 @@ abstract class ISoapRepository {
     String format = 'html',
   });
 }
+
+abstract interface class ISoapHistoryRepository {
+  Future<List<SoapHistoryItemEntity>> listSoapHistory();
+  Future<SoapRecordEntity> loadSavedSoapRecord(String recordId);
+}

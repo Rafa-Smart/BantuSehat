@@ -22,6 +22,8 @@ import { BrandMark } from '../components/brand-mark';
 import { BinoMascot, type BinoPose } from '../components/bino-mascot';
 import { PatientConsentRepositoryImpl } from '@/data/patient-consent/patient-consent-repository-impl';
 import { readNavCollapsed, writeNavCollapsed } from '@/data/shell/nav-preferences';
+import { notifyDueBrowserReminders } from '@/data/reminders/browser-reminder-notifications';
+import { syncRemindersWithCloud } from '@/data/reminders/reminder-cloud-sync';
 
 export interface AppShellProps {
   children: ReactNode;
@@ -80,6 +82,25 @@ export function AppShell({
       setIsNavCollapsed(readNavCollapsed());
     }, 0);
     return () => window.clearTimeout(restore);
+  }, []);
+
+  useEffect(() => {
+    let disposed = false;
+    const checkReminders = () => {
+      if (disposed || document.visibilityState !== 'visible') return;
+      notifyDueBrowserReminders();
+    };
+    const interval = window.setInterval(checkReminders, 20_000);
+    window.addEventListener('focus', checkReminders);
+    document.addEventListener('visibilitychange', checkReminders);
+    void syncRemindersWithCloud();
+    checkReminders();
+    return () => {
+      disposed = true;
+      window.clearInterval(interval);
+      window.removeEventListener('focus', checkReminders);
+      document.removeEventListener('visibilitychange', checkReminders);
+    };
   }, []);
 
   const toggleNav = () => {
@@ -188,7 +209,7 @@ export function AppShell({
 
         {/* Area Utama */}
         <main
-          className={`flex-1 w-full max-w-[1480px] mx-auto p-4 md:px-7 md:py-8 xl:px-12 2xl:px-16 ${
+          className={`min-w-0 flex-1 w-full max-w-[1480px] mx-auto p-4 md:px-7 md:py-8 xl:px-12 2xl:px-16 ${
             showNav ? 'pb-28 md:pb-10' : ''
           } ${className}`}
         >
@@ -205,7 +226,7 @@ export function AppShell({
             <aside
               role="alert"
               aria-label="Peringatan persetujuan privasi pasien"
-              className="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/90 backdrop-blur-sm shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-amber-900"
+              className="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/90 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-amber-900"
             >
               <div className="flex items-center gap-3">
                 <div

@@ -34,10 +34,18 @@ export function HomeDashboard({
 
   useEffect(() => {
     let active = true;
-    new HomeDashboardRepositoryImpl().getSummary().then((next) => {
+    const repository = new HomeDashboardRepositoryImpl();
+    const refresh = () => repository.getSummary().then((next) => {
       if (active) setSummary(next);
     }).catch(() => {});
-    return () => { active = false; };
+    void refresh();
+    window.addEventListener('healty:reminders-updated', refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      active = false;
+      window.removeEventListener('healty:reminders-updated', refresh);
+      window.removeEventListener('storage', refresh);
+    };
   }, []);
 
   return (

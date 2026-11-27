@@ -269,7 +269,7 @@ export function ScreeningResultView({
 
             <div className="pt-1">
               <Link
-                href={`/app/chat?prefill=${prefillPrompt}`}
+                href={`/app/chat?prefill=${prefillPrompt}&send=1`}
                 className="w-full py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer no-underline border border-slate-200"
               >
                 <ChatIcon size={16} />
@@ -286,7 +286,7 @@ export function ScreeningResultView({
               type="button"
               onClick={() =>
                 setPendingGuard({
-                  continueHref: `/app/chat?prefill=${prefillPrompt}${
+                  continueHref: `/app/chat?prefill=${prefillPrompt}&send=1${
                     activeJourney ? `&journey=${encodeURIComponent(activeJourney.id)}` : ''
                   }`,
                   freshHref: '/app/chat',

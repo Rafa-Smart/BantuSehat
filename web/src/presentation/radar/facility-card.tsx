@@ -63,18 +63,18 @@ export function FacilityCard({
         </div>
 
         {/* Distance Badge */}
-        <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-100 text-navy900 border border-slate-200">
+        <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-100 text-navy-900 border border-slate-200">
           {formatDistance(facility.distanceKm)}
         </span>
       </div>
 
       {/* Facility Name */}
-      <h3 className="text-base sm:text-lg font-bold text-navy900 tracking-tight leading-snug">
+      <h3 className="text-base sm:text-lg font-bold text-navy-900 tracking-tight leading-snug">
         {facility.name}
       </h3>
 
       {/* Address */}
-      <div className="flex items-start gap-1.5 text-xs text-textMuted mt-1.5">
+      <div className="flex items-start gap-1.5 text-xs text-text-muted mt-1.5">
         <UiGlyph name="pin" size={14} className="mt-0.5 shrink-0 text-slate-400" />
         <p className="line-clamp-2">
           {facility.address}
@@ -83,7 +83,7 @@ export function FacilityCard({
       </div>
 
       {/* Meta: Travel duration & Phone */}
-      <div className="flex flex-wrap items-center gap-3 text-xs text-textMuted mt-2.5 pt-2 border-t border-slate-100">
+      <div className="flex flex-wrap items-center gap-3 text-xs text-text-muted mt-2.5 pt-2 border-t border-slate-100">
         {typeof facility.estimatedDurationMins === 'number' && (
           <div className="flex items-center gap-1">
             <UiGlyph name="car" size={14} />

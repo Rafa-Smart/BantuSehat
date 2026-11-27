@@ -32,21 +32,21 @@ export function IntegritySealCard({
   return (
     <div
       aria-label="Verifikasi Integritas Rekam Medis Elektronik"
-      className="p-5 bg-surfacePure border border-sky200 rounded-2xl shadow-xs"
+      className="p-5 bg-surface-pure border border-sky-200 rounded-2xl shadow-xs"
     >
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex items-start gap-3">
           <div
-            className="w-9 h-9 rounded-xl bg-sky50 border border-sky200 flex items-center justify-center text-sky600 font-mono text-base select-none shrink-0"
+            className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 font-mono text-base select-none shrink-0"
             aria-hidden="true"
           >
             <UiGlyph name="shield" size={24} />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-navy900">
+            <h3 className="text-sm font-bold text-navy-900">
               Verifikasi Integritas Dokumen RME
             </h3>
-            <p className="text-xs text-textMuted mt-0.5">
+            <p className="text-xs text-text-muted mt-0.5">
               Stempel kriptografis SHA-256 untuk membuktikan catatan asli dan belum diubah.
             </p>
           </div>
@@ -56,7 +56,7 @@ export function IntegritySealCard({
           type="button"
           onClick={handleCopy}
           aria-label={copied ? 'Kode SHA-256 berhasil disalin' : 'Salin kode integritas SHA-256'}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-navy800 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 active:scale-95 transition shrink-0"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-navy-800 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 active:scale-95 transition shrink-0"
         >
           <span aria-hidden="true" className="font-mono text-xs">
             {copied ? '✓' : '⧉'}
@@ -66,10 +66,10 @@ export function IntegritySealCard({
       </div>
 
       <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80 mb-3">
-        <div className="text-[11px] font-medium text-textMuted mb-1">
+        <div className="text-[11px] font-medium text-text-muted mb-1">
           Digital Signature Hash (SHA-256):
         </div>
-        <div className="font-mono text-xs text-navy900 break-all select-all leading-relaxed">
+        <div className="font-mono text-xs text-navy-900 break-all select-all leading-relaxed">
           {digitalSignatureSha256}
         </div>
       </div>
@@ -80,7 +80,7 @@ export function IntegritySealCard({
             href={verificationQrUrl}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky600 hover:text-sky700 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 hover:text-sky-700 hover:underline"
           >
             <span>Verifikasi di Portal SatuSehat Kemenkes</span>
             <span aria-hidden="true">↗</span>
@@ -89,8 +89,8 @@ export function IntegritySealCard({
       )}
 
       {legalDisclaimer && legalDisclaimer.trim().length > 0 && (
-        <div className="pt-3 border-t border-sky100 flex items-start gap-2 text-xs text-textMuted">
-          <span aria-hidden="true" className="text-sky600 shrink-0 mt-0.5">ℹ</span>
+        <div className="pt-3 border-t border-sky-100 flex items-start gap-2 text-xs text-text-muted">
+          <span aria-hidden="true" className="text-sky-600 shrink-0 mt-0.5">ℹ</span>
           <p className="leading-relaxed">{legalDisclaimer}</p>
         </div>
       )}

@@ -55,3 +55,24 @@ section[id] { scroll-margin-top: 7rem; }
   .landing-enter, .landing-enter-delayed { animation: none; }
   .bino-hero-wave { animation: none; }
 }
+
+/* Shared reading and layout constraints, without masking page overflow. */
+@layer base {
+  :where(h1, h2, h3, p, label, button, a) { overflow-wrap: anywhere; }
+  :where(input, select, textarea) { min-width: 0; max-width: 100%; }
+  :where(button, input, select, textarea) { font: inherit; }
+  :where(img, video, canvas) { max-width: 100%; }
+  :where(dialog, [role="dialog"]:not(.fixed)) {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@layer base {
+  :where(.fixed[role="dialog"] > div) {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}

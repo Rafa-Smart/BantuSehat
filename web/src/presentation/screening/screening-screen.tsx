@@ -541,13 +541,6 @@ export function ScreeningScreen({
       .join('\n');
 
     const soapBundle = {
-      patient: {
-        id: 'patient_web_screening',
-        name: 'Pasien Skrining Terpadu',
-        masked_nik: '3201************',
-        age: 35,
-        gender: 'Unknown',
-      },
       subjective: `Hasil Skrining Wawancara Terpandu: ${selectedModule.title}\nJawaban Pasien:\n${answersDesc}`,
       objective: `Tingkat Risiko: ${evaluation.riskLevel.toUpperCase()} (Skor: ${evaluation.score})\nFaktor Terpicu:\n${triggeredDesc || 'Tidak ada aturan risiko khusus terpicu.'}`,
       assessment: `Terduga/Skrining Risiko: ${evaluation.title}\nRingkasan Klinis: ${evaluation.summary}`,
@@ -580,20 +573,13 @@ export function ScreeningScreen({
       });
       setShowHandshakeSuccess(true);
     } catch (err: unknown) {
-      // In case of unauthenticated guest user or network fallback, generate structured demo session
-      const fallbackPin = Math.floor(1000 + Math.random() * 9000).toString();
-      const fallbackId = `demo-${Date.now()}`;
-      setHandshakeSession({
-        handshakeId: fallbackId,
-        pin: fallbackPin,
-        expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
-      });
-      setShowHandshakeSuccess(true);
-      if (err instanceof Error && err.message.toLowerCase().includes('masuk')) {
-        setHandshakeError(
-          'Catatan: Anda sedang dalam mode tamu. Untuk integrasi resep dan RME resmi faskes, silakan masuk ke akun Anda.',
-        );
-      }
+      setHandshakeSession(null);
+      setShowHandshakeSuccess(false);
+      setHandshakeError(
+        err instanceof Error
+          ? err.message
+          : 'Sesi dokter gagal dibuat. Periksa koneksi dan status akun, lalu coba lagi.',
+      );
     } finally {
       setIsGeneratingHandshake(false);
     }

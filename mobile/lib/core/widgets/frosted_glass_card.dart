@@ -24,7 +24,7 @@ class FrostedGlassCard extends StatelessWidget {
     this.onTap,
     this.padding = const EdgeInsets.all(20),
     this.radius = 24,
-    this.enableDoubleBezel = false,
+    this.enableDoubleBezel = true,
     this.enableBackdropBlur = false,
     this.useRepaintBoundary = true,
     this.fillColor,
@@ -41,7 +41,7 @@ class FrostedGlassCard extends StatelessWidget {
     );
     final highContrast = MediaQuery.highContrastOf(context);
     final requestedFill =
-        backgroundColor ?? fillColor ?? Colors.white.withValues(alpha: 0.82);
+        backgroundColor ?? fillColor ?? Colors.white.withValues(alpha: 0.96);
     final fill = highContrast
         ? Color.alphaBlend(requestedFill, Colors.white)
         : requestedFill;

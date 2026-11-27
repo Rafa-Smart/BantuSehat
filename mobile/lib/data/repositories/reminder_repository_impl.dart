@@ -164,8 +164,14 @@ class ReminderRepositoryImpl implements IReminderRepository {
           );
         }
       }
+      await _localDataSource.upsertReminder(
+        existing.copyWith(
+          isActive: false,
+          updatedAt: DateTime.now(),
+          synced: false,
+        ),
+      );
     }
-    await _localDataSource.deleteReminder(id);
   }
 
   @override
@@ -193,18 +199,15 @@ class ReminderRepositoryImpl implements IReminderRepository {
 
   @override
   Future<int> syncWithCloud() async {
+    final currentPatientId = await currentPatientIdProvider?.call();
+    if (currentPatientIdProvider != null && currentPatientId == null) return 0;
     final ownedIds = await _ownedReminderIds();
-    if (ownedIds != null && ownedIds.isEmpty) return 0;
     final unsyncedReminders = (await _localDataSource.getUnsyncedReminders())
         .where((item) => ownedIds == null || ownedIds.contains(item.id))
         .toList();
     final unsyncedLogs = (await _localDataSource.getUnsyncedLogs())
         .where((item) => ownedIds == null || ownedIds.contains(item.reminderId))
         .toList();
-
-    if (unsyncedReminders.isEmpty && unsyncedLogs.isEmpty) {
-      return 0;
-    }
 
     try {
       final payloadReminders = unsyncedReminders
@@ -230,11 +233,34 @@ class ReminderRepositoryImpl implements IReminderRepository {
 
         // Merge active reminders returned by server
         final serverActives = res['active_reminders'];
+        final patientId = currentPatientId;
         if (serverActives is List) {
           for (final item in serverActives) {
             if (item is Map<String, dynamic>) {
               final parsed = ReminderEntity.fromJson(item)
-                  .copyWith(synced: true);
+                  .copyWith(patientId: patientId ?? '', synced: true);
+              final previous = await _localDataSource.getReminderById(parsed.id);
+              if (previous != null) {
+                for (final oldTime in previous.scheduledTimes.toSet().difference(
+                  parsed.scheduledTimes.toSet(),
+                )) {
+                  await _alarmService.cancelAlarm('${parsed.id}_$oldTime');
+                }
+              }
+              if (parsed.isActive) {
+                for (final time in parsed.scheduledTimes) {
+                  await _alarmService.scheduleExactAlarm(
+                    reminderId: '${parsed.id}_$time',
+                    title: parsed.type == ReminderType.medication
+                        ? 'Waktunya Minum Obat: ${parsed.title}'
+                        : 'Jadwal Rawat Luka: ${parsed.title}',
+                    time: time,
+                    message: parsed.dosageInstructions ?? 'Buka BantuSehat untuk detail instruksi.',
+                    startDate: parsed.startDate,
+                    endDate: parsed.endDate,
+                  );
+                }
+              }
               await _localDataSource.upsertReminder(parsed);
             }
           }

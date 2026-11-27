@@ -10,8 +10,10 @@ import {
   type EmergencyIceProfile,
 } from '@/domain/entities/emergency-ice';
 import { readIceProfile, saveIceProfile } from '@/data/sos/ice-profile-store';
+import { MultiAccountVault } from '@/data/auth/multi-account-vault';
 
 export function EmergencySosScreen() {
+  const [patientKey, setPatientKey] = useState<string | null>(null);
   const [profile, setProfile] = useState<EmergencyIceProfile>(DEFAULT_ICE_PROFILE);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [editForm, setEditForm] = useState<EmergencyIceProfile>(DEFAULT_ICE_PROFILE);
@@ -28,7 +30,9 @@ export function EmergencySosScreen() {
     let isCancelled = false;
     const timer = setTimeout(() => {
       if (isCancelled) return;
-      setProfile(readIceProfile());
+      const userId = new MultiAccountVault().getActiveAccount()?.userId ?? null;
+      setPatientKey(userId);
+      setProfile(readIceProfile(userId));
     }, 0);
 
     return () => {
@@ -77,7 +81,7 @@ export function EmergencySosScreen() {
 
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
-    const updated = saveIceProfile(editForm);
+    const updated = saveIceProfile(editForm, patientKey);
     setProfile(updated);
     setIsEditingProfile(false);
   };
@@ -104,13 +108,13 @@ export function EmergencySosScreen() {
   const smsUrl = `sms:?body=${encodeURIComponent(emergencyShareMessage)}`;
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 px-4 py-6 sm:py-8 font-sans">
+    <div className="min-h-dvh bg-canvas-bg text-text-body px-4 py-6 sm:py-8 font-sans">
       <div className="max-w-2xl mx-auto space-y-6">
         {/* Navigation Bar */}
-        <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+        <div className="flex flex-wrap gap-3 items-center justify-between pb-2 border-b border-sky-200">
           <Link
             href="/app"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-text-body hover:text-text-main bg-surface-pure hover:bg-sky-100 px-3 py-1.5 rounded-xl border border-sky-200 transition"
           >
             <span>←</span>
             <span>Kembali ke Beranda</span>
@@ -118,7 +122,7 @@ export function EmergencySosScreen() {
 
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-rose-400">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-rose-700">
               MODE GAWAT DARURAT
             </span>
           </div>
@@ -129,10 +133,10 @@ export function EmergencySosScreen() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-rose-600/20 border-2 border-rose-500 text-3xl shadow-[0_16px_40px_rgba(160,27,53,0.18)] select-none">
             <UiGlyph name="emergency" size={32} />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-main tracking-tight">
             Layanan Darurat 119 &amp; ICE
           </h1>
-          <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm text-text-body max-w-md mx-auto leading-relaxed">
             Akses langsung ambulans Kemenkes 119, koordinat penjemputan GPS, dan data medis darurat pasien.
           </p>
         </div>
@@ -142,7 +146,7 @@ export function EmergencySosScreen() {
           <a
             href="tel:119"
             aria-label="Panggil Ambulans 119 sekarang"
-            className="group relative flex items-center justify-between p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-rose-600 via-rose-500 to-rose-600 text-white shadow-xl shadow-rose-950/60 border-2 border-rose-400 hover:scale-[1.01] active:scale-[0.98] transition-all"
+            className="group relative flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-rose-600 via-rose-500 to-rose-600 text-white shadow-[0_12px_32px_rgba(160,27,53,0.12)] border-2 border-rose-400 hover:scale-[1.01] active:scale-[0.98] transition-all"
           >
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
@@ -169,25 +173,25 @@ export function EmergencySosScreen() {
             <a
               href={`tel:${profile.emergencyContactPhone}`}
               aria-label={`Hubungi kontak darurat ${profile.emergencyContactName}`}
-              className="flex items-center justify-between p-4 rounded-2xl bg-slate-800 border border-slate-700 text-slate-100 hover:bg-slate-700/80 active:scale-[0.99] transition"
+              className="flex items-center justify-between p-4 rounded-2xl bg-surface-pure border border-sky-200 text-text-body hover:bg-sky-100 active:scale-[0.99] transition"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center justify-center text-lg shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-700 border border-sky-500/30 flex items-center justify-center text-lg shrink-0">
                   <UiGlyph name="phone" size={20} />
                 </div>
                 <div className="text-left">
-                  <div className="text-[11px] font-bold text-sky-400 uppercase tracking-wider">
+                  <div className="text-xs font-bold text-sky-700 uppercase tracking-wider">
                     Kontak Darurat Keluarga (ICE)
                   </div>
-                  <div className="text-sm font-bold text-white">
+                  <div className="text-sm font-bold text-text-main">
                     {profile.emergencyContactName} ({profile.emergencyContactRelation})
                   </div>
-                  <div className="text-xs text-slate-300 font-mono">
+                  <div className="text-xs text-text-body font-mono">
                     {profile.emergencyContactPhone}
                   </div>
                 </div>
               </div>
-              <span className="text-xs font-bold text-sky-400 bg-sky-950 px-2.5 py-1 rounded-lg border border-sky-800">
+              <span className="text-xs font-bold text-sky-700 bg-sky-100 text-navy-800 px-2.5 py-1 rounded-lg border border-sky-200">
                 Panggil ICE
               </span>
             </a>
@@ -195,16 +199,16 @@ export function EmergencySosScreen() {
         </div>
 
         {/* 3. Live Emergency GPS Locator */}
-        <div className="p-4 sm:p-5 rounded-3xl bg-slate-800/90 border border-slate-700 space-y-3 text-left">
+        <div className="p-4 sm:p-5 rounded-3xl bg-surface-pure border border-sky-200 space-y-3 text-left">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <UiGlyph name="pin" size={17} />
-              <h2 className="text-sm font-bold text-white">
+              <h2 className="text-sm font-bold text-text-main">
                 Koordinat Lokasi Penjemputan GPS
               </h2>
             </div>
             {isLocating && (
-              <span className="text-[11px] text-amber-400 animate-pulse font-medium">
+              <span className="text-xs text-amber-700 animate-pulse font-medium">
                 Mencari satelit…
               </span>
             )}
@@ -212,16 +216,16 @@ export function EmergencySosScreen() {
 
           {coords ? (
             <div className="space-y-3">
-              <div className="flex items-baseline justify-between p-3 rounded-2xl bg-slate-900 border border-slate-800 font-mono text-xs">
+              <div className="flex items-baseline justify-between p-3 rounded-2xl bg-surface-pure border border-sky-200 font-mono text-xs">
                 <div>
-                  <div className="text-[10px] text-slate-400 uppercase">Lintang &amp; Bujur</div>
-                  <div className="text-emerald-400 font-bold text-sm sm:text-base mt-0.5 select-all">
+                  <div className="text-xs text-text-muted uppercase">Lintang &amp; Bujur</div>
+                  <div className="text-emerald-700 font-bold text-sm sm:text-base mt-0.5 select-all">
                     {coords.latitude.toFixed(6)}, {coords.longitude.toFixed(6)}
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] text-slate-400 uppercase">Akurasi GPS</div>
-                  <div className="text-slate-200 font-semibold mt-0.5">
+                  <div className="text-xs text-text-muted uppercase">Akurasi GPS</div>
+                  <div className="text-text-body font-semibold mt-0.5">
                     ±{coords.accuracy} meter
                   </div>
                 </div>
@@ -231,7 +235,7 @@ export function EmergencySosScreen() {
                 <button
                   type="button"
                   onClick={handleCopyCoords}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white transition active:scale-95"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-xs font-semibold text-white transition active:scale-95"
                 >
                   <span>{copiedCoords ? '✓' : '⧉'}</span>
                   <span>{copiedCoords ? 'Koordinat Tersalin' : 'Salin Koordinat'}</span>
@@ -241,7 +245,7 @@ export function EmergencySosScreen() {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition active:scale-95"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-xs font-bold text-white transition active:scale-95"
                 >
                   <UiGlyph name="phone" size={15} />
                   <span>Bagikan ke WhatsApp</span>
@@ -249,7 +253,7 @@ export function EmergencySosScreen() {
 
                 <a
                   href={smsUrl}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white transition active:scale-95"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-xs font-bold text-white transition active:scale-95"
                 >
                   <span>✉️</span>
                   <span>Kirim SMS Darurat</span>
@@ -257,22 +261,22 @@ export function EmergencySosScreen() {
               </div>
             </div>
           ) : (
-            <div className="text-xs text-slate-400 py-1">
+            <div className="text-xs text-text-muted py-1">
               {locationError || 'Mendeteksi posisi perangkat untuk tim medis ambulans…'}
             </div>
           )}
         </div>
 
         {/* 4. Profil Medis Darurat (ICE) */}
-        <div className="p-4 sm:p-5 rounded-3xl bg-slate-800/90 border border-slate-700 space-y-4 text-left">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-700/80">
+        <div className="p-4 sm:p-5 rounded-3xl bg-surface-pure border border-sky-200 space-y-4 text-left">
+          <div className="flex flex-wrap gap-3 items-center justify-between pb-2 border-b border-sky-200/80">
             <div className="flex items-center gap-2">
               <UiGlyph name="user" size={17} />
               <div>
-                <h2 className="text-sm font-bold text-white">
+                <h2 className="text-sm font-bold text-text-main">
                   Profil Medis Darurat (ICE)
                 </h2>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-xs text-text-muted">
                   Data vital untuk dokter IGD &amp; paramedis ambulans
                 </p>
               </div>
@@ -281,49 +285,49 @@ export function EmergencySosScreen() {
             <button
               type="button"
               onClick={handleOpenEdit}
-              className="text-xs font-bold text-sky-400 hover:text-sky-300 bg-sky-950/60 border border-sky-800 px-3 py-1.5 rounded-xl transition"
+              className="text-xs font-bold text-sky-700 hover:text-navy-900 bg-sky-100 border border-sky-200 px-3 py-1.5 rounded-xl transition"
             >
               Ubah Data ICE
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="p-3 rounded-2xl bg-slate-900 border border-slate-800">
-              <div className="text-[10px] font-bold text-slate-400 uppercase">Nama Lengkap Pasien</div>
-              <div className="text-white font-bold text-sm mt-0.5">{profile.fullName}</div>
+            <div className="p-3 rounded-2xl bg-surface-pure border border-sky-200">
+              <div className="text-xs font-bold text-text-muted uppercase">Nama Lengkap Pasien</div>
+              <div className="text-text-main font-bold text-sm mt-0.5">{profile.fullName}</div>
             </div>
 
-            <div className="p-3 rounded-2xl bg-slate-900 border border-slate-800">
-              <div className="text-[10px] font-bold text-rose-400 uppercase">Golongan Darah &amp; Rhesus</div>
-              <div className="text-rose-200 font-black text-sm mt-0.5">{profile.bloodType}</div>
+            <div className="p-3 rounded-2xl bg-surface-pure border border-sky-200">
+              <div className="text-xs font-bold text-rose-700 uppercase">Golongan Darah &amp; Rhesus</div>
+              <div className="text-rose-800 font-black text-sm mt-0.5">{profile.bloodType}</div>
             </div>
 
-            <div className="p-3 rounded-2xl bg-slate-900 border border-slate-800">
-              <div className="text-[10px] font-bold text-amber-400 uppercase">Alergi Obat / Makanan</div>
-              <div className="text-amber-200 font-semibold mt-0.5">{profile.allergies}</div>
+            <div className="p-3 rounded-2xl bg-surface-pure border border-sky-200">
+              <div className="text-xs font-bold text-amber-700 uppercase">Alergi Obat / Makanan</div>
+              <div className="text-amber-900 font-semibold mt-0.5">{profile.allergies}</div>
             </div>
 
-            <div className="p-3 rounded-2xl bg-slate-900 border border-slate-800">
-              <div className="text-[10px] font-bold text-sky-400 uppercase">Riwayat Penyakit Kronis / Komorbid</div>
-              <div className="text-sky-200 font-semibold mt-0.5">{profile.chronicConditions}</div>
+            <div className="p-3 rounded-2xl bg-surface-pure border border-sky-200">
+              <div className="text-xs font-bold text-sky-700 uppercase">Riwayat Penyakit Kronis / Komorbid</div>
+              <div className="text-navy-800 font-semibold mt-0.5">{profile.chronicConditions}</div>
             </div>
           </div>
 
-          <div className="p-3 rounded-2xl bg-slate-900 border border-slate-800 text-xs">
-            <div className="text-[10px] font-bold text-slate-400 uppercase">Catatan Penanganan Medis Tambahan</div>
-            <div className="text-slate-200 mt-1 leading-relaxed">{profile.additionalNotes}</div>
+          <div className="p-3 rounded-2xl bg-surface-pure border border-sky-200 text-xs">
+            <div className="text-xs font-bold text-text-muted uppercase">Catatan Penanganan Medis Tambahan</div>
+            <div className="text-text-body mt-1 leading-relaxed">{profile.additionalNotes}</div>
           </div>
         </div>
 
         {/* 5. Panduan P3K Pertolongan Pertama Gawat Darurat */}
-        <div className="p-4 sm:p-5 rounded-3xl bg-slate-800/90 border border-slate-700 space-y-4 text-left">
-          <div className="flex items-center gap-2 pb-2 border-b border-slate-700/80">
+        <div className="p-4 sm:p-5 rounded-3xl bg-surface-pure border border-sky-200 space-y-4 text-left">
+          <div className="flex items-center gap-2 pb-2 border-b border-sky-200/80">
             <UiGlyph name="bandage" size={17} />
             <div>
-              <h2 className="text-sm font-bold text-white">
+              <h2 className="text-sm font-bold text-text-main">
                 Panduan P3K Pertolongan Pertama Darurat
               </h2>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-text-muted">
                 Langkah tindakan penyelamatan nyawa sebelum tim medis 119 tiba
               </p>
             </div>
@@ -335,36 +339,36 @@ export function EmergencySosScreen() {
               return (
                 <div
                   key={guide.id}
-                  className="rounded-2xl border border-slate-700 overflow-hidden bg-slate-900 transition"
+                  className="rounded-2xl border border-sky-200 overflow-hidden bg-surface-pure transition"
                 >
                   <button
                     type="button"
                     onClick={() => setActiveGuideId(isOpen ? null : guide.id)}
-                    className="w-full flex items-center justify-between p-3.5 text-left hover:bg-slate-800/80 transition"
+                    className="w-full flex items-center justify-between p-3.5 text-left hover:bg-sky-100 transition"
                   >
                     <div>
-                      <div className="text-xs font-bold text-white flex items-center gap-2">
+                      <div className="text-xs font-bold text-text-main flex items-center gap-2">
                         <span>{guide.title}</span>
                         {guide.urgency === 'critical' && (
-                          <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800">
+                          <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-950 text-rose-700 border border-rose-800">
                             Kritis
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">{guide.subtitle}</div>
+                      <div className="text-xs text-text-muted mt-0.5">{guide.subtitle}</div>
                     </div>
-                    <span className="text-slate-400 text-xs font-mono">{isOpen ? '▲' : '▼'}</span>
+                    <span className="text-text-muted text-xs font-mono">{isOpen ? '▲' : '▼'}</span>
                   </button>
 
                   {isOpen && (
-                    <div className="p-4 pt-1 border-t border-slate-800 space-y-3 text-xs">
-                      <ol className="space-y-1.5 text-slate-200 list-decimal pl-4 leading-relaxed">
+                    <div className="p-4 pt-1 border-t border-sky-200 space-y-3 text-xs">
+                      <ol className="space-y-1.5 text-text-body list-decimal pl-4 leading-relaxed">
                         {guide.steps.map((step, sIdx) => (
                           <li key={sIdx}>{step}</li>
                         ))}
                       </ol>
 
-                      <div className="p-2.5 rounded-xl bg-amber-950/40 border border-amber-800/70 text-amber-200 text-[11px] leading-relaxed">
+                      <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
                         ⚠️ <strong>Peringatan Khusus:</strong> {guide.warningNote}
                       </div>
                     </div>
@@ -391,17 +395,19 @@ export function EmergencySosScreen() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+          aria-labelledby="ice-edit-title"
+          className="fixed inset-0 z-50 bg-navy-950/55 flex items-center justify-center p-4 overflow-y-auto"
         >
-          <div className="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-3xl p-5 sm:p-6 text-left space-y-4 shadow-2xl my-8">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-              <h3 className="text-base font-bold text-white">
+          <div className="w-full max-w-lg bg-surface-pure border border-sky-200 rounded-3xl p-5 sm:p-6 text-left space-y-4 shadow-[0_18px_50px_rgba(8,40,56,0.14)] my-8">
+            <div className="flex flex-wrap gap-3 items-center justify-between pb-2 border-b border-sky-200">
+              <h3 id="ice-edit-title" className="text-base font-bold text-text-main">
                 Perbarui Profil Medis ICE
               </h3>
               <button
                 type="button"
                 onClick={() => setIsEditingProfile(false)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800"
+                aria-label="Tutup profil ICE"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-main hover:bg-sky-100"
               >
                 ✕
               </button>
@@ -409,7 +415,7 @@ export function EmergencySosScreen() {
 
             <form onSubmit={handleSaveEdit} className="space-y-3 text-xs">
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
+                <label className="block text-text-body font-semibold mb-1">
                   Nama Lengkap Pasien:
                 </label>
                 <input
@@ -417,18 +423,18 @@ export function EmergencySosScreen() {
                   required
                   value={editForm.fullName}
                   onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
-                  className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                  className="w-full p-2.5 rounded-xl bg-surface-pure border border-sky-200 text-text-main focus:outline-none focus:border-sky-500"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
+                <label className="block text-text-body font-semibold mb-1">
                   Golongan Darah &amp; Rhesus:
                 </label>
                 <select
                   value={editForm.bloodType}
                   onChange={(e) => setEditForm({ ...editForm, bloodType: e.target.value })}
-                  className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                  className="w-full p-2.5 rounded-xl bg-surface-pure border border-sky-200 text-text-main focus:outline-none focus:border-sky-500"
                 >
                   <option value="Belum dicatat">Belum dicatat</option>
                   <option value="A (Rhesus +)">A (Rhesus +)</option>
@@ -443,7 +449,7 @@ export function EmergencySosScreen() {
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
+                <label className="block text-text-body font-semibold mb-1">
                   Alergi Obat / Makanan:
                 </label>
                 <input
@@ -451,12 +457,12 @@ export function EmergencySosScreen() {
                   placeholder="Misal: Penisilin, Parasetamol, Seafood"
                   value={editForm.allergies}
                   onChange={(e) => setEditForm({ ...editForm, allergies: e.target.value })}
-                  className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                  className="w-full p-2.5 rounded-xl bg-surface-pure border border-sky-200 text-text-main focus:outline-none focus:border-sky-500"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
+                <label className="block text-text-body font-semibold mb-1">
                   Riwayat Penyakit Kronis / Komorbid:
                 </label>
                 <input
@@ -464,13 +470,13 @@ export function EmergencySosScreen() {
                   placeholder="Misal: Asma, Hipertensi, Diabetes"
                   value={editForm.chronicConditions}
                   onChange={(e) => setEditForm({ ...editForm, chronicConditions: e.target.value })}
-                  className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                  className="w-full p-2.5 rounded-xl bg-surface-pure border border-sky-200 text-text-main focus:outline-none focus:border-sky-500"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div className="sm:col-span-1">
-                  <label className="block text-slate-300 font-semibold mb-1">
+                  <label className="block text-text-body font-semibold mb-1">
                     Hubungan ICE:
                   </label>
                   <input
@@ -478,11 +484,11 @@ export function EmergencySosScreen() {
                     placeholder="Istri / Suami / Ayah"
                     value={editForm.emergencyContactRelation}
                     onChange={(e) => setEditForm({ ...editForm, emergencyContactRelation: e.target.value })}
-                    className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                    className="w-full p-2.5 rounded-xl bg-surface-pure border border-sky-200 text-text-main focus:outline-none focus:border-sky-500"
                   />
                 </div>
                 <div className="sm:col-span-1">
-                  <label className="block text-slate-300 font-semibold mb-1">
+                  <label className="block text-text-body font-semibold mb-1">
                     Nama Kontak ICE:
                   </label>
                   <input
@@ -490,11 +496,11 @@ export function EmergencySosScreen() {
                     placeholder="Nama kontak"
                     value={editForm.emergencyContactName}
                     onChange={(e) => setEditForm({ ...editForm, emergencyContactName: e.target.value })}
-                    className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                    className="w-full p-2.5 rounded-xl bg-surface-pure border border-sky-200 text-text-main focus:outline-none focus:border-sky-500"
                   />
                 </div>
                 <div className="sm:col-span-1">
-                  <label className="block text-slate-300 font-semibold mb-1">
+                  <label className="block text-text-body font-semibold mb-1">
                     No. Telp ICE:
                   </label>
                   <input
@@ -502,13 +508,13 @@ export function EmergencySosScreen() {
                     placeholder="08123456789"
                     value={editForm.emergencyContactPhone}
                     onChange={(e) => setEditForm({ ...editForm, emergencyContactPhone: e.target.value })}
-                    className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                    className="w-full p-2.5 rounded-xl bg-surface-pure border border-sky-200 text-text-main focus:outline-none focus:border-sky-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
+                <label className="block text-text-body font-semibold mb-1">
                   Catatan Medis Darurat Tambahan:
                 </label>
                 <textarea
@@ -516,15 +522,15 @@ export function EmergencySosScreen() {
                   placeholder="Instruksi khusus jika pasien tidak sadar..."
                   value={editForm.additionalNotes}
                   onChange={(e) => setEditForm({ ...editForm, additionalNotes: e.target.value })}
-                  className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-sky-500 resize-none"
+                  className="w-full p-2.5 rounded-xl bg-surface-pure border border-sky-200 text-text-main focus:outline-none focus:border-sky-500 resize-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-sky-200">
                 <button
                   type="button"
                   onClick={() => setIsEditingProfile(false)}
-                  className="px-4 py-2 rounded-xl text-slate-400 hover:text-white bg-slate-800 font-semibold"
+                  className="px-4 py-2 rounded-xl text-text-muted hover:text-text-main bg-surface-pure font-semibold"
                 >
                   Batal
                 </button>

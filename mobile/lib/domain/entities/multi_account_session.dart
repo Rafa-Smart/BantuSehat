@@ -4,6 +4,7 @@ class StoredAccountSession {
   final String userId;
   final String email;
   final String displayName;
+  final String nickname;
   final String? avatarUrl;
   final String provider;
   final String refreshToken;
@@ -13,6 +14,7 @@ class StoredAccountSession {
     required this.userId,
     required this.email,
     required this.displayName,
+    this.nickname = '',
     this.avatarUrl,
     this.provider = 'google',
     required this.refreshToken,
@@ -23,6 +25,7 @@ class StoredAccountSession {
         'userId': userId,
         'email': email,
         'displayName': displayName,
+        'nickname': nickname,
         'avatarUrl': avatarUrl,
         'provider': provider,
         'refreshToken': refreshToken,
@@ -34,6 +37,7 @@ class StoredAccountSession {
       userId: json['userId'] as String? ?? '',
       email: json['email'] as String? ?? '',
       displayName: json['displayName'] as String? ?? '',
+      nickname: json['nickname'] as String? ?? '',
       avatarUrl: json['avatarUrl'] as String?,
       provider: json['provider'] as String? ?? 'google',
       refreshToken: json['refreshToken'] as String? ?? '',
@@ -47,6 +51,7 @@ class StoredAccountSession {
     String? userId,
     String? email,
     String? displayName,
+    String? nickname,
     String? avatarUrl,
     String? provider,
     String? refreshToken,
@@ -56,6 +61,7 @@ class StoredAccountSession {
       userId: userId ?? this.userId,
       email: email ?? this.email,
       displayName: displayName ?? this.displayName,
+      nickname: nickname ?? this.nickname,
       avatarUrl: avatarUrl ?? this.avatarUrl,
       provider: provider ?? this.provider,
       refreshToken: refreshToken ?? this.refreshToken,

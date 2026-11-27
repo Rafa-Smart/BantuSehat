@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'core/network/api_client.dart';
 import 'data/datasources/medical_remote_datasource.dart';
+import 'data/datasources/onboarding_preferences.dart';
 import 'data/auth/supabase_auth_repository.dart';
 import 'data/auth/native_google_identity_provider.dart';
 import 'data/repositories/account_repository_impl.dart';
@@ -12,6 +13,7 @@ import 'domain/usecases/accept_patient_privacy_notice_usecase.dart';
 import 'domain/entities/patient_consent_entity.dart';
 import 'domain/repositories/i_patient_consent_repository.dart';
 import 'presentation/screens/login_screen.dart';
+import 'presentation/screens/onboarding_screen.dart';
 import 'presentation/screens/password_reset_screen.dart';
 import 'presentation/screens/privacy_consent_screen.dart';
 
@@ -54,7 +56,13 @@ void main() async {
 class HealtyApp extends StatefulWidget {
   final IAuthRepository? auth;
   final IPatientConsentRepository? patientConsentRepository;
-  const HealtyApp({super.key, this.auth, this.patientConsentRepository});
+  final IOnboardingPreferences? onboardingPreferences;
+  const HealtyApp({
+    super.key,
+    this.auth,
+    this.patientConsentRepository,
+    this.onboardingPreferences,
+  });
 
   @override
   State<HealtyApp> createState() => _HealtyAppState();
@@ -66,11 +74,13 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
 
   late HealtyAppState _appState;
   late final IAuthRepository _auth;
+  late final IOnboardingPreferences _onboardingPreferences;
   late final ApiClient _apiClient;
   late final MedicalRemoteDataSource _remoteDataSource;
   late final DeleteMyAccountUseCase _deleteMyAccount;
   late final AcceptPatientPrivacyNoticeUseCase _patientConsent;
   bool _authInitialized = false;
+  bool _onboardingCompleted = false;
   bool _consentChecked = false;
   PatientConsentEntity? _consentStatus;
   String? _consentError;
@@ -88,6 +98,11 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
         SupabaseAuthRepository.createDefault(
           googleIdentityProvider: NativeGoogleIdentityProvider(),
         );
+    _onboardingPreferences =
+        widget.onboardingPreferences ??
+        (widget.auth != null
+            ? InMemoryOnboardingPreferences(completed: true)
+            : FileOnboardingPreferences());
     _apiClient = ApiClient(auth: _auth);
     _remoteDataSource = MedicalRemoteDataSource(apiClient: _apiClient);
     _deleteMyAccount = DeleteMyAccountUseCase(
@@ -107,6 +122,10 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
 
   Future<void> _initializeAuth() async {
     var restored = false;
+    var onboardingDone = false;
+    try {
+      onboardingDone = await _onboardingPreferences.hasCompletedOnboarding();
+    } catch (_) {}
     try {
       restored = await _auth.restoreSession();
     } catch (_) {
@@ -116,7 +135,10 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
       await _appState.syncActiveAuthSession(_auth);
     }
     if (!mounted) return;
-    setState(() => _authInitialized = true);
+    setState(() {
+      _onboardingCompleted = onboardingDone;
+      _authInitialized = true;
+    });
     if (restored || _auth.isSignedIn) {
       await _refreshConsent(restoreHistory: restored);
     } else {
@@ -301,6 +323,15 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
       );
     }
     if (!_auth.isSignedIn) {
+      if (!_onboardingCompleted) {
+        return OnboardingScreen(
+          onFinished: () {
+            unawaited(_onboardingPreferences.markOnboardingCompleted());
+            setState(() => _onboardingCompleted = true);
+          },
+          onEmergency: _openEmergencySos,
+        );
+      }
       return LoginScreen(
         auth: _auth,
         onSignedIn: _handleSignedIn,
@@ -389,7 +420,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
         primary: AppColors.navy800,
         onPrimary: Colors.white,
         secondary: AppColors.sky500,
-        onSecondary: Colors.white,
+        onSecondary: AppColors.navy950,
         surface: AppColors.surfacePure,
         onSurface: AppColors.textMain,
         error: AppColors.triageRed,
@@ -457,7 +488,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
           textStyle: AppTypography.button,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(999),
           ),
         ),
       ),
@@ -470,7 +501,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
           textStyle: AppTypography.button.copyWith(color: AppColors.navy800),
           side: const BorderSide(color: AppColors.sky200),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(999),
           ),
         ),
       ),
@@ -496,7 +527,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
           textStyle: AppTypography.button,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(999),
           ),
         ),
       ),

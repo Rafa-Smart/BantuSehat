@@ -107,6 +107,7 @@ export function RadarScreen({
   const [medicinesError, setMedicinesError] = useState<string | null>(null);
 
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const medicineTabInitialized = useRef(false);
 
   // Fetch facilities
   const loadFacilities = useCallback(
@@ -160,6 +161,15 @@ export function RadarScreen({
     },
     [searchMedicinesUseCase],
   );
+
+  // The BPOM directory needs a non-empty query. Start with a real common
+  // medicine search when the user opens the tab so it never looks broken/blank.
+  useEffect(() => {
+    if (activeTab !== 1 || medicineTabInitialized.current) return;
+    medicineTabInitialized.current = true;
+    setMedicineQuery('paracetamol');
+    void searchMedicines('paracetamol', selectedDrugClass);
+  }, [activeTab, searchMedicines, selectedDrugClass]);
 
   // Detect GPS on mount
   useEffect(() => {
@@ -467,7 +477,7 @@ export function RadarScreen({
           {/* Facilities List */}
           {!isLoadingFacilities && facilities.length > 0 && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs text-textMuted px-1">
+              <div className="flex items-center justify-between text-xs text-text-muted px-1">
                 <span className="font-bold uppercase tracking-wider">
                   {`Ditemukan ${facilities.length} Fasilitas Kesehatan`}
                 </span>
@@ -484,10 +494,10 @@ export function RadarScreen({
           {!isLoadingFacilities && !facilitiesError && facilities.length === 0 && (
             <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-slate-300 bg-white/60">
               <UiGlyph name="health" size={30} className="mx-auto text-sky-700" />
-              <h3 className="text-base font-bold text-navy900 mt-2">
+              <h3 className="text-base font-bold text-navy-900 mt-2">
                 Tidak ada faskes ditemukan dalam radius ini
               </h3>
-              <p className="text-xs text-textMuted mt-1 max-w-md mx-auto">
+              <p className="text-xs text-text-muted mt-1 max-w-md mx-auto">
                 {`Belum ada fasilitas kesehatan terdaftar pada radius ${selectedRadiusKm} km dari koordinat Anda. Coba perluas radius pencarian.`}
               </p>
               {selectedRadiusKm < 50 && (
@@ -546,7 +556,7 @@ export function RadarScreen({
           {/* Search Results List */}
           {!isSearchingMedicines && medicinesResult && medicinesResult.items.length > 0 && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs text-textMuted px-1">
+              <div className="flex items-center justify-between text-xs text-text-muted px-1">
                 <span className="font-bold uppercase tracking-wider">
                   {`Ditemukan ${medicinesResult.totalFound} Obat Terdaftar BPOM`}
                 </span>
@@ -570,10 +580,10 @@ export function RadarScreen({
             medicineQuery.trim().length > 0 && (
               <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-slate-300 bg-white/60">
                 <UiGlyph name="medicine" size={30} className="mx-auto text-sky-700" />
-                <h3 className="text-base font-bold text-navy900 mt-2">
+                <h3 className="text-base font-bold text-navy-900 mt-2">
                   Obat tidak ditemukan
                 </h3>
-                <p className="text-xs text-textMuted mt-1 max-w-md mx-auto">
+                <p className="text-xs text-text-muted mt-1 max-w-md mx-auto">
                   {`Tidak ada obat terdaftar BPOM yang cocok dengan kata kunci "${medicineQuery}". Periksa ejaan atau cari nama generik bahan aktifnya.`}
                 </p>
               </div>
@@ -585,7 +595,7 @@ export function RadarScreen({
               {recommendedMedicines.length > 0 ? (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 px-1 mb-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-textMuted">
+                    <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
                       Obat &amp; Suplemen Terverifikasi dari Faskes Sekitar
                     </span>
                   </div>
@@ -600,10 +610,10 @@ export function RadarScreen({
               ) : (
                 <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-slate-300 bg-white/60">
                   <UiGlyph name="search" size={30} className="mx-auto text-sky-700" />
-                  <h3 className="text-base font-bold text-navy900 mt-2">
+                  <h3 className="text-base font-bold text-navy-900 mt-2">
                     Pencarian Katalog Obat Resmi BPOM
                   </h3>
-                  <p className="text-xs text-textMuted mt-1 max-w-md mx-auto">
+                  <p className="text-xs text-text-muted mt-1 max-w-md mx-auto">
                     Ketik nama obat, merk dagang, atau indikasi pada kolom pencarian di atas untuk memeriksa legalitas Nomor Izin Edar (NIE), golongan obat, dan dosis acuan resmi.
                   </p>
                 </div>

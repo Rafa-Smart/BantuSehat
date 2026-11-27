@@ -129,3 +129,19 @@ class SoapRecordEntity {
     };
   }
 }
+
+class SoapHistoryItemEntity {
+  final String recordId;
+  final String recordNumber;
+  final String createdAt;
+  final String chiefComplaint;
+  final String clinicalSummary;
+
+  const SoapHistoryItemEntity({
+    required this.recordId,
+    required this.recordNumber,
+    required this.createdAt,
+    required this.chiefComplaint,
+    required this.clinicalSummary,
+  });
+}

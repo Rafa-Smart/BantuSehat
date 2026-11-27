@@ -5,10 +5,12 @@ import '../services/android_emergency_service.dart';
 
 class LocalEmergencyDataSource {
   final EmergencyIceProfile? initialProfile;
+  final String? patientId;
   final AndroidEmergencyService _service;
 
   const LocalEmergencyDataSource({
     this.initialProfile,
+    this.patientId,
     AndroidEmergencyService? service,
   }) : _service = service ?? const AndroidEmergencyService();
 
@@ -16,7 +18,7 @@ class LocalEmergencyDataSource {
     if (initialProfile != null) {
       return initialProfile!;
     }
-    final raw = await _service.getSavedIceProfileJson();
+    final raw = await _service.getSavedIceProfileJson(patientId);
     if (raw != null && raw.isNotEmpty) {
       try {
         final decoded = jsonDecode(raw);
@@ -34,7 +36,7 @@ class LocalEmergencyDataSource {
   Future<void> saveProfile(EmergencyIceProfile profile) async {
     try {
       final jsonStr = jsonEncode(profile.toJson());
-      final saved = await _service.saveIceProfileJson(jsonStr);
+      final saved = await _service.saveIceProfileJson(jsonStr, patientId);
       if (!saved) throw StateError('Penyimpanan aman profil ICE gagal.');
     } catch (error) {
       throw StateError('Profil ICE gagal disimpan: $error');

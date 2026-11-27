@@ -596,7 +596,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                 Text(
                   subtitle,
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     color: Color(0xFF15803D),
                   ),
                 ),

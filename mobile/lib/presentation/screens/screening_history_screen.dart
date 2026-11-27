@@ -249,7 +249,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                             riskLabel,
                             style: TextStyle(
                               color: riskColor,
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -388,7 +388,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                                     child: Text(
                                       '${i + 1}',
                                       style: const TextStyle(
-                                        fontSize: 10,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.bold,
                                         color: AppColors.sky600,
                                       ),
@@ -555,7 +555,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
               children: [
                 const Text(
                   'Total Selesai',
-                  style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -581,7 +581,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
               children: [
                 const Text(
                   'Risiko Terakhir',
-                  style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -609,7 +609,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
               children: [
                 const Text(
                   'Perlu Atensi',
-                  style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -684,7 +684,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
             ),
             Text(
               'Pemantauan Risiko & Rekam Medis',
-              style: TextStyle(fontSize: 11, color: AppColors.textMuted.withValues(alpha: 0.8)),
+              style: TextStyle(fontSize: 12, color: AppColors.textMuted.withValues(alpha: 0.8)),
             ),
           ],
         ),
@@ -844,7 +844,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                 child: Text(
                   record.category == 'chronic' ? 'Penyakit Kronis' : 'Keluhan Ringan',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: record.category == 'chronic'
                         ? AppColors.sky600
@@ -854,7 +854,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
               ),
               Text(
                 _formatDate(record.createdAt),
-                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
               ),
             ],
           ),
@@ -890,7 +890,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                     Text(
                       riskLabel,
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
                         color: riskColor,
                       ),
@@ -930,7 +930,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                       Text(
                         '${record.redFlags.length} Tanda Bahaya',
                         style: const TextStyle(
-                          fontSize: 10,
+                          fontSize: 12,
                           fontWeight: FontWeight.bold,
                           color: AppColors.rose600,
                         ),

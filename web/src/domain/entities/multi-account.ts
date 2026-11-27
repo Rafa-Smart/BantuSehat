@@ -4,6 +4,7 @@ export interface StoredAccountSession {
   userId: string;
   email: string;
   displayName: string;
+  nickname?: string;
   avatarUrl?: string;
   provider: 'google' | 'email';
   refreshToken: string;

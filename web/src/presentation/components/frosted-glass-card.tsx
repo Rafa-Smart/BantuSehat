@@ -32,7 +32,7 @@ export function FrostedGlassCard({
   ...props
 }: FrostedGlassCardProps) {
   const isInteractive = typeof onClick === 'function';
-  const effectiveFill = backgroundColor ?? fillColor ?? 'rgba(255, 255, 255, 0.82)';
+  const effectiveFill = backgroundColor ?? fillColor ?? 'rgba(255, 255, 255, 0.96)';
 
   const handleKeyDown = isInteractive
     ? (e: KeyboardEvent<HTMLDivElement>) => {
@@ -61,7 +61,7 @@ export function FrostedGlassCard({
       };
 
   const interactiveClasses = isInteractive
-    ? 'cursor-pointer select-none active:scale-[0.99] transition-transform duration-180 focus-visible:outline-2 focus-visible:outline-sky-500 focus-visible:outline-offset-2'
+    ? 'cursor-pointer select-none active:scale-[0.99] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline-2 focus-visible:outline-sky-500 focus-visible:outline-offset-2'
     : '';
 
   const contrastClasses = highContrast
@@ -78,7 +78,7 @@ export function FrostedGlassCard({
         tabIndex={isInteractive ? 0 : undefined}
         onClick={onClick}
         onKeyDown={handleKeyDown}
-        className={`p-[3px] ${interactiveClasses} ${className}`}
+        className={`min-w-0 p-[3px] ${interactiveClasses} ${className}`}
         style={{
           borderRadius: `${radius}px`,
           backgroundColor: 'rgba(42, 143, 152, 0.05)',
@@ -87,7 +87,7 @@ export function FrostedGlassCard({
         {...props}
       >
         <div
-          className={`${padding} ${contrastClasses} ${enableBackdropBlur && !highContrast ? 'backdrop-blur-[8px]' : ''}`}
+          className={`min-w-0 ${padding} ${contrastClasses} ${enableBackdropBlur && !highContrast ? 'backdrop-blur-[8px]' : ''}`}
           style={{
             ...baseSurfaceStyle,
             borderRadius: `${innerRadius}px`,
@@ -106,7 +106,7 @@ export function FrostedGlassCard({
       tabIndex={isInteractive ? 0 : undefined}
       onClick={onClick}
       onKeyDown={handleKeyDown}
-      className={`${padding} ${contrastClasses} ${interactiveClasses} ${enableBackdropBlur && !highContrast ? 'backdrop-blur-[8px]' : ''} ${className}`}
+      className={`min-w-0 ${padding} ${contrastClasses} ${interactiveClasses} ${enableBackdropBlur && !highContrast ? 'backdrop-blur-[8px]' : ''} ${className}`}
       style={baseSurfaceStyle}
       {...props}
     >

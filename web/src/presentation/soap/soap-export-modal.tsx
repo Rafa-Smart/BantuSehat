@@ -70,14 +70,14 @@ export function SoapExportModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="soap-export-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-navy900/60 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-navy-900/60 backdrop-blur-sm animate-fade-in"
     >
-      <div className="relative w-full max-w-4xl max-h-[90vh] flex flex-col bg-surfacePure rounded-3xl border border-sky200 shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-4xl max-h-[90vh] flex flex-col bg-surface-pure rounded-3xl border border-sky-200 shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="p-4 sm:p-6 border-b border-sky100 flex items-center justify-between gap-4">
+        <div className="p-4 sm:p-6 border-b border-sky-100 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div
-              className="w-10 h-10 rounded-2xl bg-sky50 border border-sky200 flex items-center justify-center text-sky600 font-bold text-lg select-none shrink-0"
+              className="w-10 h-10 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 font-bold text-lg select-none shrink-0"
               aria-hidden="true"
             >
               <UiGlyph name="document" size={23} />
@@ -85,11 +85,11 @@ export function SoapExportModal({
             <div>
               <h2
                 id="soap-export-modal-title"
-                className="text-base sm:text-lg font-bold text-navy900 tracking-tight"
+                className="text-base sm:text-lg font-bold text-navy-900 tracking-tight"
               >
                 Dokumen Resmi Rekam Medis (RME)
               </h2>
-              <p className="text-xs text-textMuted mt-0.5">
+              <p className="text-xs text-text-muted mt-0.5">
                 Kop resmi rekam medis terstandarisasi Permenkes No. 24/2022
               </p>
             </div>
@@ -99,7 +99,7 @@ export function SoapExportModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup dokumen"
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-textMuted hover:text-navy900 hover:bg-slate-100 transition"
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-text-muted hover:text-navy-900 hover:bg-slate-100 transition"
           >
             ✕
           </button>
@@ -113,8 +113,8 @@ export function SoapExportModal({
               onClick={() => setActiveTab('preview')}
               className={`px-3 py-1.5 font-bold rounded-lg transition ${
                 activeTab === 'preview'
-                  ? 'bg-sky600 text-white shadow-xs'
-                  : 'text-textMuted hover:text-navy900'
+                  ? 'bg-sky-600 text-white shadow-xs'
+                  : 'text-text-muted hover:text-navy-900'
               }`}
             >
               Pratinjau Dokumen
@@ -124,15 +124,15 @@ export function SoapExportModal({
               onClick={() => setActiveTab('source')}
               className={`px-3 py-1.5 font-bold rounded-lg transition ${
                 activeTab === 'source'
-                  ? 'bg-sky600 text-white shadow-xs'
-                  : 'text-textMuted hover:text-navy900'
+                  ? 'bg-sky-600 text-white shadow-xs'
+                  : 'text-text-muted hover:text-navy-900'
               }`}
             >
               Sumber HTML
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-amber800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+          <div className="flex items-center gap-1.5 text-xs text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
             <UiGlyph name="lock" size={14} />
             <span className="text-[11px] font-medium">Data Terproteksi UU PDP 27/2022</span>
           </div>
@@ -159,8 +159,8 @@ export function SoapExportModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 sm:p-5 bg-surfacePure border-t border-sky100 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-textMuted font-mono">
+        <div className="p-4 sm:p-5 bg-surface-pure border-t border-sky-100 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs text-text-muted font-mono">
             {document.filename}
           </div>
 
@@ -168,7 +168,7 @@ export function SoapExportModal({
             <button
               type="button"
               onClick={handleCopySource}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-navy800 bg-surfacePure border border-sky200 rounded-xl hover:bg-sky50 active:scale-95 transition"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-navy-800 bg-surface-pure border border-sky-200 rounded-xl hover:bg-sky-50 active:scale-95 transition"
             >
               <span>{copied ? '✓' : '⧉'}</span>
               <span>{copied ? 'Tersalin' : 'Salin HTML'}</span>
@@ -177,7 +177,7 @@ export function SoapExportModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-navy800 bg-surfacePure border border-sky200 rounded-xl hover:bg-sky50 active:scale-95 transition"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-navy-800 bg-surface-pure border border-sky-200 rounded-xl hover:bg-sky-50 active:scale-95 transition"
             >
               <UiGlyph name="print" size={15} />
               <span>Cetak Dokumen</span>
@@ -186,7 +186,7 @@ export function SoapExportModal({
             <button
               type="button"
               onClick={handleDownload}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-sky600 rounded-xl hover:bg-sky700 active:scale-95 transition shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-sky-600 rounded-xl hover:bg-sky-700 active:scale-95 transition shadow-xs"
             >
               <span>⬇</span>
               <span>Unduh Berkas</span>

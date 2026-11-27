@@ -17,6 +17,7 @@ export interface SettingsScreenProps {
   onSwitchAccount?: (userId: string) => Promise<void> | void;
   onAddGoogleAccount?: () => void;
   onRemoveAccount?: (userId: string) => void;
+  onSetAccountNickname?: (userId: string, nickname: string) => void;
   onLogout?: () => void;
   onLogoutAll?: () => void;
   onDeleteAccount?: () => Promise<void> | void;
@@ -30,6 +31,7 @@ export function SettingsScreen({
   onSwitchAccount,
   onAddGoogleAccount,
   onRemoveAccount,
+  onSetAccountNickname,
   onLogout,
   onLogoutAll,
   onDeleteAccount,
@@ -157,7 +159,7 @@ export function SettingsScreen({
 
               <div className="space-y-1.5 flex-1 min-w-0">
                 <h2 id="active-profile-heading" className="text-2xl font-black text-navy-800 tracking-tight truncate">
-                  {activeAccount?.displayName || 'Pengguna Pasien'}
+                  {activeAccount?.nickname || activeAccount?.displayName || 'Pengguna Pasien'}
                 </h2>
                 <p className="text-sm font-semibold text-slate-600 truncate">
                   {activeAccount?.email || 'pasien@bantusehat.id'}
@@ -224,7 +226,7 @@ export function SettingsScreen({
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-navy-800 truncate">
-                          {acc.displayName}
+                          {acc.nickname || acc.displayName}
                         </p>
                         <p className="text-[11px] text-slate-500 truncate">
                           {acc.email}
@@ -232,13 +234,23 @@ export function SettingsScreen({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
                       {isActive ? (
                         <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200">
                           Sedang Digunakan
                         </span>
                       ) : (
                         <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nickname = window.prompt('Nama panggilan akun, misalnya Ayah: ', acc.nickname ?? '');
+                              if (nickname !== null) onSetAccountNickname?.(acc.userId, nickname.trim().slice(0, 32));
+                            }}
+                            className="min-h-10 rounded-lg px-2.5 py-1 text-xs font-semibold text-navy-700 hover:bg-sky-50"
+                          >
+                            {acc.nickname ? 'Ubah nama' : 'Beri nama'}
+                          </button>
                           <button
                             type="button"
                             disabled={isSwitching}
@@ -252,7 +264,7 @@ export function SettingsScreen({
                               type="button"
                               onClick={() => onRemoveAccount(acc.userId)}
                               title="Hapus akun dari perangkat ini"
-                              aria-label={`Hapus ${acc.displayName}`}
+                              aria-label={`Hapus ${acc.nickname || acc.displayName}`}
                               className="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition-colors cursor-pointer"
                             >
                               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6 6 18M6 6l12 12" /></svg>

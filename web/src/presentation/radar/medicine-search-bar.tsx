@@ -37,7 +37,7 @@ export function MedicineSearchBar({
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           placeholder="Cari obat resmi BPOM (nama generik, merk, atau indikasi)..."
-          className="w-full pl-10 pr-10 py-2.5 text-xs sm:text-sm rounded-2xl border border-slate-200/90 bg-white/90 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-teal500 text-navy900 placeholder:text-textMuted"
+          className="w-full pl-10 pr-10 py-2.5 text-xs sm:text-sm rounded-2xl border border-slate-200/90 bg-white/90 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-teal-500 text-navy-900 placeholder:text-text-muted"
         />
         {query.length > 0 && (
           <button
@@ -53,7 +53,7 @@ export function MedicineSearchBar({
 
       {/* Drug Classification Filter Pills */}
       <div>
-        <label className="block text-[11px] font-bold uppercase tracking-wider text-textMuted mb-1.5">
+        <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1.5">
           Golongan Obat Resmi BPOM
         </label>
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
@@ -73,7 +73,7 @@ export function MedicineSearchBar({
                         ? 'bg-sky-600 text-white shadow-xs'
                         : item.color === 'red'
                           ? 'bg-red-600 text-white shadow-xs'
-                          : 'bg-navy900 text-white shadow-xs'
+                          : 'bg-navy-900 text-white shadow-xs'
                     : 'bg-white/80 hover:bg-slate-100 text-slate-700 border border-slate-200'
                 }`}
               >

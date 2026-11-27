@@ -13,6 +13,9 @@ export interface ReminderItem {
   daysOfWeek: number[]; // 0=Sunday, 1=Monday, ..., 6=Saturday
   enabled: boolean;
   type: ReminderType;
+  times?: string[];
+  startDate?: string;
+  endDate?: string;
 }
 
 export type AdherenceStatus = 'taken' | 'missed' | 'pending' | 'none';
@@ -52,9 +55,42 @@ export interface AdherenceStreak {
 export interface DashboardSummary {
   greeting: string;
   nextReminder: NextReminder | null;
+  upcomingReminders?: NextReminder[];
   activeRemindersCount: number;
   streak: AdherenceStreak;
   lastSoapRecordDate: string | null;
+}
+
+export function computeUpcomingReminders(
+  reminders: ReminderItem[],
+  now: Date = new Date(),
+  limit = 3,
+): NextReminder[] {
+  const occurrences: NextReminder[] = [];
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  for (const reminder of reminders) {
+    if (!reminder.enabled) continue;
+    const times = reminder.times?.length ? reminder.times : [reminder.timeOfDay];
+    const start = reminder.startDate ? new Date(`${reminder.startDate}T00:00:00`) : today;
+    const end = reminder.endDate ? new Date(`${reminder.endDate}T23:59:59`) : null;
+    for (const time of times) {
+      const [hour, minute] = time.split(':').map(Number);
+      if (hour === undefined || minute === undefined || !Number.isInteger(hour) || !Number.isInteger(minute)) continue;
+      let date = new Date(Math.max(today.getTime(), start.getTime()));
+      date.setHours(hour, minute, 0, 0);
+      if (date <= now) date.setDate(date.getDate() + 1);
+      if (end && date > end) continue;
+      occurrences.push({
+        id: reminder.id,
+        medicineName: reminder.title,
+        dosage: reminder.dosage,
+        scheduleTime: time,
+        type: reminder.type,
+        scheduledDateTimeIso: date.toISOString(),
+      });
+    }
+  }
+  return occurrences.sort((a, b) => Date.parse(a.scheduledDateTimeIso) - Date.parse(b.scheduledDateTimeIso)).slice(0, limit);
 }
 
 const INDONESIAN_DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];

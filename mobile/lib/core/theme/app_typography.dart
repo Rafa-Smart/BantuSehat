@@ -64,7 +64,7 @@ class AppTypography {
 
   static TextStyle get bodyLarge => TextStyle(
     fontFamily: _fontFamily,
-    fontSize: 14.0,
+    fontSize: 16.0,
     fontWeight: FontWeight.w500,
     color: AppColors.textBody,
     height: 1.45,
@@ -72,7 +72,7 @@ class AppTypography {
 
   static TextStyle get bodyMedium => TextStyle(
     fontFamily: _fontFamily,
-    fontSize: 13.0,
+    fontSize: 14.0,
     fontWeight: FontWeight.w400,
     color: AppColors.textBody,
     height: 1.4,
@@ -104,7 +104,7 @@ class AppTypography {
     fontSize: 12.0,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.7,
-    color: AppColors.sky500,
+    color: AppColors.sky600,
   );
 
   // Compact labels stay readable at common display scales.

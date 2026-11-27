@@ -37,8 +37,8 @@ export function LabResultsView({
   if (isScanning) {
     return (
       <div className="p-8 text-center" role="status" aria-live="polite">
-        <div className="inline-block w-8 h-8 border-3 border-sky200 border-t-navy800 rounded-full animate-spin mb-3" />
-        <p className="text-xs sm:text-sm font-medium text-navy800">
+        <div className="inline-block w-8 h-8 border-3 border-sky-200 border-t-navy800 rounded-full animate-spin mb-3" />
+        <p className="text-xs sm:text-sm font-medium text-navy-800">
           Mengekstrak teks dan mencocokkan hasil dengan kamus LOINC Kemenkes...
         </p>
       </div>
@@ -99,7 +99,7 @@ export function LabResultsView({
             <button
               type="button"
               onClick={onNavigateToRadar}
-              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy800 text-white text-xs sm:text-sm font-semibold hover:bg-navy900 transition-colors"
+              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy-800 text-white text-xs sm:text-sm font-semibold hover:bg-navy-900 transition-colors"
             >
               <LocalHospitalIcon size={18} />
               <span>Cari fasilitas kesehatan</span>
@@ -107,7 +107,7 @@ export function LabResultsView({
           ) : (
             <Link
               href="/app/radar"
-              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy800 text-white text-xs sm:text-sm font-semibold hover:bg-navy900 transition-colors"
+              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy-800 text-white text-xs sm:text-sm font-semibold hover:bg-navy-900 transition-colors"
             >
               <LocalHospitalIcon size={18} />
               <span>Cari fasilitas kesehatan</span>
@@ -118,11 +118,11 @@ export function LabResultsView({
 
       {/* Summary Card */}
       <div>
-        <h3 className="font-heading text-xs font-bold text-textMuted uppercase tracking-wider mb-2">
+        <h3 className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider mb-2">
           Ringkasan skrining laboratorium (bukan diagnosis)
         </h3>
         <FrostedGlassCard radius={20} padding="p-4 sm:p-5">
-          <p className="text-xs sm:text-sm text-textBody leading-relaxed whitespace-pre-line">
+          <p className="text-xs sm:text-sm text-text-body leading-relaxed whitespace-pre-line">
             {result.summary}
           </p>
         </FrostedGlassCard>
@@ -131,14 +131,14 @@ export function LabResultsView({
       {/* Clinical Citations */}
       {result.citations && result.citations.length > 0 && (
         <div>
-          <h4 className="text-[11px] font-semibold text-textMuted mb-2">
+          <h4 className="text-[11px] font-semibold text-text-muted mb-2">
             Dasar Pedoman &amp; Kepustakaan Klinis:
           </h4>
           <div className="flex flex-wrap gap-1.5">
             {result.citations.map((c, idx) => (
               <span
                 key={idx}
-                className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-sky100 text-navy800 border border-sky200"
+                className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-sky-100 text-navy-800 border border-sky-200"
               >
                 {formatClinicalCitation(c)}
               </span>
@@ -151,8 +151,8 @@ export function LabResultsView({
       {result.biomarkers.length === 0 ? (
         <FrostedGlassCard radius={20} padding="p-4 sm:p-5">
           <div className="flex items-start gap-3">
-            <BrokenImageIcon className="text-navy700 shrink-0 mt-0.5" size={20} />
-            <p className="text-xs sm:text-sm text-textBody leading-relaxed">
+            <BrokenImageIcon className="text-navy-700 shrink-0 mt-0.5" size={20} />
+            <p className="text-xs sm:text-sm text-text-body leading-relaxed">
               Tidak ada parameter yang berhasil dikenali dari dokumen ini. Hasil kosong bukan berarti
               hasil laboratorium normal. Periksa keterbacaan dokumen dan pilih file yang lebih jelas
               untuk mencoba lagi.
@@ -161,7 +161,7 @@ export function LabResultsView({
         </FrostedGlassCard>
       ) : (
         <div>
-          <h3 className="font-heading text-xs font-bold text-textMuted uppercase tracking-wider mb-2">
+          <h3 className="font-heading text-xs font-bold text-text-muted uppercase tracking-wider mb-2">
             {`Parameter laboratorium terdeteksi (${result.biomarkers.length})`}
           </h3>
           <div className="space-y-2.5">
@@ -176,7 +176,7 @@ export function LabResultsView({
               return (
                 <FrostedGlassCard key={`${b.testName}-${idx}`} radius={16} padding="p-4">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <span className="font-heading text-xs sm:text-sm font-bold text-navy900">
+                    <span className="font-heading text-xs sm:text-sm font-bold text-navy-900">
                       {b.testName}
                     </span>
                     <span
@@ -189,14 +189,14 @@ export function LabResultsView({
                   </div>
 
                   <div className="mt-2 flex items-baseline gap-1.5">
-                    <span className="text-base sm:text-lg font-bold text-navy900">{b.value}</span>
-                    <span className="text-xs text-textMuted">{b.unit}</span>
+                    <span className="text-base sm:text-lg font-bold text-navy-900">{b.value}</span>
+                    <span className="text-xs text-text-muted">{b.unit}</span>
                   </div>
 
-                  <p className="mt-1.5 text-[11px] sm:text-xs text-textMuted">{referenceRange}</p>
+                  <p className="mt-1.5 text-[11px] sm:text-xs text-text-muted">{referenceRange}</p>
 
                   {b.loincCode && b.loincCode.trim() !== '' && (
-                    <p className="mt-1 text-[10px] font-mono text-sky600">
+                    <p className="mt-1 text-[10px] font-mono text-sky-600">
                       {`LOINC: ${b.loincCode}`}
                     </p>
                   )}

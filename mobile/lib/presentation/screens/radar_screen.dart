@@ -625,7 +625,7 @@ class _RadarScreenState extends State<RadarScreen> {
         Text(
           'PILIH KOTA CEPAT',
           style: AppTypography.eyebrow.copyWith(
-            fontSize: 9.5,
+            fontSize: 12,
             letterSpacing: 1.1,
             color: highContrast ? AppColors.textMain : AppColors.sky600,
           ),

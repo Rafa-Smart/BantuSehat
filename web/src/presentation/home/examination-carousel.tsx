@@ -45,6 +45,27 @@ const SERVICE_CARDS: ServiceCardItem[] = [
     href: '/app/pindai?tab=luka',
     icon: HealingIcon,
   },
+  {
+    id: 'heart-rate',
+    title: 'Detak jantung',
+    detail: 'Khusus Aplikasi Android 🔒',
+    href: '/app/detak-jantung',
+    icon: BiotechIcon,
+  },
+  {
+    id: 'visual-acuity',
+    title: 'Penglihatan',
+    detail: 'Tumbling E · kalibrasi layar',
+    href: '/app/tes-penglihatan',
+    icon: BiotechIcon,
+  },
+  {
+    id: 'hand-tremor',
+    title: 'Gerakan tangan',
+    detail: 'Sensor Android · riwayat',
+    href: '/app/gerakan-tangan',
+    icon: BiotechIcon,
+  },
 ];
 
 export function ExaminationCarousel({
