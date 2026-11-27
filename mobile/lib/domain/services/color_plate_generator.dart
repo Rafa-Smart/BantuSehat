@@ -1,7 +1,8 @@
-import 'dart:math';
+// Deterministic pseudo-isochromatic plate generator (own implementation, NOT Ishihara).
+// Supports legacy 8-plate session and extended 12-plate multi-axis (Protan/Deutan/Tritan + 2 Controls).
+// Screening aid only: non-diagnostic and display-dependent.
 
-/// Deterministic pseudo-isochromatic plate generator (own implementation, NOT Ishihara).
-/// Screening aid only: thresholds are heuristic and not clinically validated.
+import 'dart:math';
 
 class PlateDot {
   final double x;
@@ -11,7 +12,7 @@ class PlateDot {
   const PlateDot(this.x, this.y, this.r, this.rgb);
 }
 
-enum PlateKind { control, redGreen }
+enum PlateKind { control, redGreen, protan, deutan, tritan }
 
 class ColorPlate {
   final int digit;
@@ -24,17 +25,33 @@ class ColorScreeningScore {
   final int testCorrect;
   final int testTotal;
   final bool controlPassed;
+  final int controlCorrect;
+  final int controlTotal;
+  final int protanCorrect;
+  final int protanTotal;
+  final int deutanCorrect;
+  final int deutanTotal;
+  final int tritanCorrect;
+  final int tritanTotal;
   final String outcome; // invalid_control | no_indication | possible_indication
 
   const ColorScreeningScore({
     required this.testCorrect,
     required this.testTotal,
     required this.controlPassed,
+    this.controlCorrect = 1,
+    this.controlTotal = 1,
+    this.protanCorrect = 0,
+    this.protanTotal = 0,
+    this.deutanCorrect = 0,
+    this.deutanTotal = 0,
+    this.tritanCorrect = 0,
+    this.tritanTotal = 0,
     required this.outcome,
   });
 
-  int get platesTotal => testTotal + 1;
-  int get platesCorrect => testCorrect + (controlPassed ? 1 : 0);
+  int get platesTotal => testTotal + controlTotal;
+  int get platesCorrect => testCorrect + controlCorrect;
 }
 
 const _segmentsByDigit = <int, String>{
@@ -85,9 +102,15 @@ bool digitContains(int digit, double x, double y) {
 
 const _controlFigure = [0x1E4696, 0x2858A8, 0x163C82, 0x3264B4];
 const _controlBackground = [0xE6C882, 0xEBD296, 0xDCBE78, 0xF0D7A0];
-// Red-green confusion pairs: figure greens/olives vs background reds/oranges.
-const _testFigure = [0x8CA03C, 0x789646, 0xA5AA50, 0x648C3C, 0x94A244];
-const _testBackground = [0xD26E46, 0xBE7850, 0xE18C5A, 0xC85F3C, 0xD7855A];
+// Red-green / Deutan confusion pairs (greens/olives vs warm oranges/reds)
+const _deutanFigure = [0x8CA03C, 0x789646, 0xA5AA50, 0x648C3C, 0x94A244];
+const _deutanBackground = [0xD26E46, 0xBE7850, 0xE18C5A, 0xC85F3C, 0xD7855A];
+// Protan confusion pairs (muted crimson/rose vs teal-gray/olive)
+const _protanFigure = [0xC9565E, 0xB84E5A, 0xD4686A, 0xA94A54, 0xC25E64];
+const _protanBackground = [0x6E8E7E, 0x7D9682, 0x658476, 0x869A88, 0x728A7C];
+// Tritan confusion pairs (blue-violet vs yellow-green)
+const _tritanFigure = [0x6D79C9, 0x5E6EBD, 0x7D85D2, 0x5664B2, 0x757FC6];
+const _tritanBackground = [0x9EA856, 0xABB262, 0x929E4E, 0xB4BA6C, 0x98A252];
 
 int _scaleRgb(int rgb, double k) {
   int c(int v) => (v * k).round().clamp(0, 255);
@@ -96,8 +119,24 @@ int _scaleRgb(int rgb, double k) {
 
 ColorPlate generateColorPlate(int digit, PlateKind kind, int seed) {
   final rnd = Random(seed);
-  final fig = kind == PlateKind.control ? _controlFigure : _testFigure;
-  final bg = kind == PlateKind.control ? _controlBackground : _testBackground;
+  final List<int> fig;
+  final List<int> bg;
+  switch (kind) {
+    case PlateKind.control:
+      fig = _controlFigure;
+      bg = _controlBackground;
+    case PlateKind.protan:
+      fig = _protanFigure;
+      bg = _protanBackground;
+    case PlateKind.tritan:
+      fig = _tritanFigure;
+      bg = _tritanBackground;
+    case PlateKind.redGreen:
+    case PlateKind.deutan:
+      fig = _deutanFigure;
+      bg = _deutanBackground;
+  }
+
   final dots = <PlateDot>[];
   for (var attempt = 0; attempt < 7000; attempt++) {
     final r = 0.028 + rnd.nextDouble() * 0.036;
@@ -119,14 +158,16 @@ ColorPlate generateColorPlate(int digit, PlateKind kind, int seed) {
     final inside = digitContains(digit, x, y);
     final palette = inside ? fig : bg;
     final base = palette[rnd.nextInt(palette.length)];
-    // Random luminance jitter removes brightness as a cue in red-green plates.
-    final k = kind == PlateKind.redGreen ? 0.8 + rnd.nextDouble() * 0.4 : 0.95 + rnd.nextDouble() * 0.1;
+    // Random luminance jitter removes brightness as a cue in test plates.
+    final k = kind == PlateKind.control
+        ? 0.95 + rnd.nextDouble() * 0.1
+        : 0.8 + rnd.nextDouble() * 0.4;
     dots.add(PlateDot(x, y, r, _scaleRgb(base, k)));
   }
   return ColorPlate(digit, kind, dots);
 }
 
-/// Control plate first, then 7 distinct red-green test plates (all 8 digits distinct).
+/// Legacy 8-plate session (1 control + 7 red-green plates, all distinct digits).
 List<ColorPlate> buildColorSession(int seed) {
   final rnd = Random(seed);
   final digits = [...supportedDigits]..shuffle(rnd);
@@ -139,27 +180,99 @@ List<ColorPlate> buildColorSession(int seed) {
   return plates;
 }
 
-/// answers[i] is the digit chosen for plate i, or null for "cannot see".
+/// Extended 12-plate multi-axis session: 2 Controls (#1 & #7), 4 Protan, 4 Deutan, 2 Tritan.
+List<ColorPlate> buildExtendedColorSession(int seed) {
+  final rnd = Random(seed);
+  int pickDigit(int idx) => supportedDigits[(idx + rnd.nextInt(supportedDigits.length)) % supportedDigits.length];
+  final d1 = [...supportedDigits]..shuffle(rnd);
+  final d2 = [...supportedDigits]..shuffle(rnd);
+  final kinds = <PlateKind>[
+    PlateKind.control,
+    PlateKind.protan,
+    PlateKind.deutan,
+    PlateKind.protan,
+    PlateKind.tritan,
+    PlateKind.deutan,
+    PlateKind.control,
+    PlateKind.deutan,
+    PlateKind.protan,
+    PlateKind.tritan,
+    PlateKind.deutan,
+    PlateKind.protan,
+  ];
+  final plates = <ColorPlate>[];
+  for (var i = 0; i < kinds.length; i++) {
+    final digit = i < d1.length ? d1[i] : (i - d1.length < d2.length ? d2[i - d1.length] : pickDigit(i));
+    plates.add(generateColorPlate(digit, kinds[i], seed + 17 + i * 31));
+  }
+  return plates;
+}
+
+/// Generates 4 distinct digit choices (from supportedDigits) containing [targetDigit].
+List<int> buildColorDigitChoices(int targetDigit, int seed) {
+  final rnd = Random(seed);
+  final distractors = supportedDigits.where((d) => d != targetDigit).toList()
+    ..shuffle(rnd);
+  return <int>[targetDigit, ...distractors.take(3)]..shuffle(rnd);
+}
+
+/// Scores both legacy 8-plate and extended 12-plate color sessions cleanly.
 ColorScreeningScore scoreColorSession(List<ColorPlate> plates, List<int?> answers) {
   assert(plates.length == answers.length && plates.isNotEmpty);
-  final controlPassed = answers.first == plates.first.digit;
-  var correct = 0;
-  for (var i = 1; i < plates.length; i++) {
-    if (answers[i] == plates[i].digit) correct++;
+  var controlTotal = 0;
+  var controlCorrect = 0;
+  var testTotal = 0;
+  var testCorrect = 0;
+  var protanTotal = 0;
+  var protanCorrect = 0;
+  var deutanTotal = 0;
+  var deutanCorrect = 0;
+  var tritanTotal = 0;
+  var tritanCorrect = 0;
+
+  for (var i = 0; i < plates.length; i++) {
+    final plate = plates[i];
+    final ok = answers[i] == plate.digit;
+    if (plate.kind == PlateKind.control) {
+      controlTotal++;
+      if (ok) controlCorrect++;
+    } else {
+      testTotal++;
+      if (ok) testCorrect++;
+      if (plate.kind == PlateKind.protan) {
+        protanTotal++;
+        if (ok) protanCorrect++;
+      } else if (plate.kind == PlateKind.deutan || plate.kind == PlateKind.redGreen) {
+        deutanTotal++;
+        if (ok) deutanCorrect++;
+      } else if (plate.kind == PlateKind.tritan) {
+        tritanTotal++;
+        if (ok) tritanCorrect++;
+      }
+    }
   }
-  final total = plates.length - 1;
+
+  final controlPassed = controlTotal > 0 && controlCorrect == controlTotal;
   final String outcome;
   if (!controlPassed) {
     outcome = 'invalid_control';
-  } else if (correct >= total - 1) {
+  } else if (testCorrect >= testTotal - 1) {
     outcome = 'no_indication';
   } else {
     outcome = 'possible_indication';
   }
   return ColorScreeningScore(
-    testCorrect: correct,
-    testTotal: total,
+    testCorrect: testCorrect,
+    testTotal: testTotal,
     controlPassed: controlPassed,
+    controlCorrect: controlCorrect,
+    controlTotal: controlTotal,
+    protanCorrect: protanCorrect,
+    protanTotal: protanTotal,
+    deutanCorrect: deutanCorrect,
+    deutanTotal: deutanTotal,
+    tritanCorrect: tritanCorrect,
+    tritanTotal: tritanTotal,
     outcome: outcome,
   );
 }

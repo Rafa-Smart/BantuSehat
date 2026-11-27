@@ -33,7 +33,7 @@ def validate_instrument_result(
                 or not isinstance(trials, int)
                 or isinstance(trials, bool)
                 or trials < 1
-                or trials > 30
+                or trials > 60
                 or correct < 0
                 or correct > trials
             ):
@@ -113,8 +113,26 @@ def _validate_hearing(source_type: str, result: dict[str, Any]) -> None:
             raise MeasurementValidationError("Frekuensi skrining pendengaran tidak didukung.")
     if result.get("calibrated") is not False:
         raise MeasurementValidationError("Skrining pendengaran ini tidak terkalibrasi (calibrated harus false).")
+    if "false_positive_rate" in result and not _is_num(result.get("false_positive_rate"), 0.0, 1.0):
+        raise MeasurementValidationError("Rasio false positive pendengaran tidak valid.")
     if source_type != "pure_tone_response":
         raise MeasurementValidationError("Sumber skrining pendengaran tidak sesuai.")
+
+
+def _validate_digits_in_noise(source_type: str, result: dict[str, Any]) -> None:
+    trials = result.get("trials")
+    correct = result.get("correct_triplets")
+    if (
+        not _is_num(result.get("srt_rel_db"), -20.0, 20.0)
+        or not _is_int(trials, 6, 30)
+        or not _is_int(correct, 0, 30)
+        or correct > trials
+    ):
+        raise MeasurementValidationError("Ringkasan skrining Digits-in-Noise tidak valid.")
+    if result.get("calibrated") is not False:
+        raise MeasurementValidationError("Skrining Digits-in-Noise ini tidak terkalibrasi (calibrated harus false).")
+    if source_type != "digits_in_noise_response":
+        raise MeasurementValidationError("Sumber skrining Digits-in-Noise tidak sesuai.")
 
 
 def _validate_cognitive(source_type: str, result: dict[str, Any]) -> None:
@@ -122,17 +140,19 @@ def _validate_cognitive(source_type: str, result: dict[str, Any]) -> None:
     if task == "reaction":
         valid = _is_int(result.get("median_ms"), 100, 3000) and _is_int(result.get("lapses"), 0, 50) and _is_int(result.get("trials"), 3, 50)
     elif task == "recall":
-        valid = _is_int(result.get("words_total"), 1, 10) and _is_int(result.get("words_recalled"), 0, 10) and result["words_recalled"] <= result["words_total"]
+        valid = _is_int(result.get("words_total"), 1, 15) and _is_int(result.get("words_recalled"), 0, 15) and result["words_recalled"] <= result["words_total"]
     elif task in {"trail", "tmt_b"}:
         valid = _is_int(result.get("completion_ms"), 1000, 600000) and _is_int(result.get("errors"), 0, 100)
     elif task == "stroop":
-        valid = _is_int(result.get("congruent_median_ms"), 100, 5000) and _is_int(result.get("incongruent_median_ms"), 100, 5000) and _is_int(result.get("accuracy_pct"), 0, 100)
+        valid = _is_int(result.get("congruent_median_ms"), 0, 5000) and _is_int(result.get("incongruent_median_ms"), 0, 5000) and _is_int(result.get("accuracy_pct"), 0, 100)
     elif task == "digit_span":
         valid = _is_int(result.get("max_forward"), 0, 12) and _is_int(result.get("max_backward"), 0, 12)
     elif task == "sdmt":
-        valid = _is_int(result.get("correct_count"), 0, 150) and _is_int(result.get("attempts"), 0, 150) and result["correct_count"] <= result["attempts"]
+        valid = _is_int(result.get("correct_count"), 0, 200) and _is_int(result.get("attempts"), 0, 200) and result["correct_count"] <= result["attempts"]
     elif task == "clock_drawing":
         valid = _is_int(result.get("stroke_count"), 1, 500) and _is_int(result.get("completion_ms"), 1000, 600000)
+        if valid and "rubric_score" in result:
+            valid = _is_int(result.get("rubric_score"), 0, 5)
     else:
         valid = False
     if not valid:
@@ -171,7 +191,7 @@ def _validate_duochrome(source_type: str, result: dict[str, Any]) -> None:
 
 
 def _validate_visual_field(source_type: str, result: dict[str, Any]) -> None:
-    if not _is_int(result.get("right_missed"), 0, 40) or not _is_int(result.get("left_missed"), 0, 40):
+    if not _is_int(result.get("right_missed"), 0, 60) or not _is_int(result.get("left_missed"), 0, 60):
         raise MeasurementValidationError("Ringkasan lapang pandang tidak valid.")
     if source_type != "visual_field_response":
         raise MeasurementValidationError("Sumber tes lapang pandang tidak sesuai.")
@@ -180,6 +200,8 @@ def _validate_visual_field(source_type: str, result: dict[str, Any]) -> None:
 def _validate_spiral(source_type: str, result: dict[str, Any]) -> None:
     if not _is_num(result.get("mean_radial_error_px"), 0.0, 500.0) or not _is_int(result.get("duration_ms"), 500, 120000):
         raise MeasurementValidationError("Ringkasan gambar spiral tidak valid.")
+    if "dominant_tremor_hz" in result and not _is_num(result.get("dominant_tremor_hz"), 0.0, 25.0):
+        raise MeasurementValidationError("Frekuensi tremor spiral tidak valid.")
     if source_type != "touch_spiral":
         raise MeasurementValidationError("Sumber tes spiral tidak sesuai.")
 
@@ -201,6 +223,10 @@ def _validate_balance(source_type: str, result: dict[str, Any]) -> None:
 def _validate_tinnitus(source_type: str, result: dict[str, Any]) -> None:
     if not isinstance(result.get("has_tinnitus"), bool):
         raise MeasurementValidationError("Status skrining tinnitus tidak valid.")
+    if "thi_score" in result and not _is_int(result.get("thi_score"), 0, 100):
+        raise MeasurementValidationError("Skor THI tinnitus harus 0–100.")
+    if "matched_hz" in result and not _is_int(result.get("matched_hz"), 125, 16000):
+        raise MeasurementValidationError("Frekuensi tinnitus harus 125–16000 Hz.")
     if source_type != "tinnitus_matching":
         raise MeasurementValidationError("Sumber skrining tinnitus tidak sesuai.")
 
@@ -208,6 +234,7 @@ def _validate_tinnitus(source_type: str, result: dict[str, Any]) -> None:
 _EXTRA_VALIDATORS = {
     "color_vision": _validate_color_vision,
     "hearing_screening": _validate_hearing,
+    "digits_in_noise": _validate_digits_in_noise,
     "cognitive_screening": _validate_cognitive,
     "contrast_sensitivity": _validate_contrast_sensitivity,
     "amsler_grid": _validate_amsler_grid,
@@ -292,12 +319,14 @@ class ManageMeasurementsUseCase:
         for row in rows:
             inst = row.get("instrument_id")
             if isinstance(inst, str) and inst not in latest_by_instrument:
+                meta = row.get("metadata", {}) if isinstance(row.get("metadata"), dict) else {}
                 latest_by_instrument[inst] = {
                     "instrument_id": inst,
                     "source_type": row.get("source_type"),
                     "measured_at": row.get("measured_at"),
                     "quality_status": row.get("quality_status"),
                     "protocol_version": row.get("protocol_version"),
+                    "reliability_grade": meta.get("reliability_grade"),
                     "result": row.get("result", {}),
                 }
         return {

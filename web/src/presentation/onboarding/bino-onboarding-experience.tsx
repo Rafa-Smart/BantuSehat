@@ -26,7 +26,7 @@ export const BINO_ONBOARDING_STEPS: OnboardingStep[] = [
     pose: "waving",
     accentClass: "from-sky-100/90 via-white to-cyan-50/80",
     badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
-    lottieAsset: "welcome_health.json",
+    lottieAsset: "health_welcome.json",
   },
   {
     id: "triage",
@@ -34,8 +34,8 @@ export const BINO_ONBOARDING_STEPS: OnboardingStep[] = [
     title: "Ceritakan Keluhanmu",
     description: "Ceritakan gejala atau mulai skrining mandiri.",
     pose: "doctor",
-    accentClass: "from-emerald-100/80 via-white to-teal-50/70",
-    badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    accentClass: "from-sky-100/85 via-white to-cyan-50/75",
+    badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
     lottieAsset: "doctor_patient.json",
   },
   {
@@ -46,7 +46,7 @@ export const BINO_ONBOARDING_STEPS: OnboardingStep[] = [
     pose: "lab",
     accentClass: "from-rose-100/70 via-white to-orange-50/70",
     badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
-    lottieAsset: "scanner_lab.json",
+    lottieAsset: "document_scan.json",
   },
   {
     id: "radar",
@@ -407,7 +407,8 @@ function OnboardingScene({
         pose={step.pose}
         alt={`Karakter Bino: ${step.title}`}
         preload
-        className={`bino-hero-wave onboarding-scene-bino onboarding-scene-bino-${variant}`}
+        staticPose
+        className={`onboarding-scene-bino onboarding-scene-bino-${variant}`}
         sizes={variant === "desktop" ? "230px" : "145px"}
       />
     </>

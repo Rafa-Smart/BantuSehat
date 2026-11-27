@@ -1,48 +1,43 @@
 'use client';
 
-import { useState } from 'react';
-import { CSRF_HEADER } from '@/core/security/csrf';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
-  buildColorSession,
-  ColorPlate,
-  ColorScreeningScore,
+  createUuidV4,
+  deleteMeasurementRecord,
+  listMeasurementRecords,
+  saveMeasurementRecord,
+  type MeasurementRecordDto,
+} from '@/data/measurements/measurement-client';
+import {
+  buildColorDigitChoices,
+  buildExtendedColorSession,
   rgbToHex,
   scoreColorSession,
+  type ColorPlate,
+  type ColorScreeningScore,
 } from '@/domain/services/color-plate-generator';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
+import { BarComparisonChart } from '@/presentation/components/screening-charts';
+import {
+  ScreeningResultCard,
+  ScreeningStageStepper,
+  type MethodologyReference,
+  type ScreeningStage,
+} from '@/presentation/components/screening-flow-shell';
 
-interface ColorVisionRecordItem {
-  id: string;
-  measured_at: string;
-  result: {
-    plates_total?: number;
-    plates_correct?: number;
-    control_passed?: boolean;
-    screen_outcome?: string;
-  };
-}
+const METHODOLOGY: MethodologyReference = {
+  title: 'Skrining Persepsi Warna 12-Plat Multi-Sumbu (Non-Ishihara)',
+  protocolSummary:
+    '12 plat pseudo-isokromatik prosedural dengan luminance jitter: 2 plat kontrol (#1 & #7), ' +
+    '4 plat Protan, 4 plat Deutan, dan 2 plat Tritan dengan pilihan 4-AFC + "Tidak terlihat".',
+  metricNotes: 'Valid bila kedua plat kontrol benar. Skor diuraikan per sumbu warna.',
+  citations: ['Birch J. Diagnosis of Defective Colour Vision — Confusion Axis Testing.'],
+  limitations: 'Bukan plat Ishihara resmi; warna monitor/filter layar dapat memengaruhi hasil.',
+};
 
-function PlateCanvas({ plate }: { plate: ColorPlate }) {
-  return (
-    <svg
-      width="260"
-      height="260"
-      viewBox="-1 -1 2 2"
-      role="img"
-      aria-label="Plat titik berwarna skrining persepsi warna"
-      className="mx-auto"
-    >
-      {plate.dots.map((dot, idx) => (
-        <circle
-          key={idx}
-          cx={dot.x}
-          cy={-dot.y}
-          r={dot.r}
-          fill={rgbToHex(dot.rgb)}
-        />
-      ))}
-    </svg>
-  );
+function createSeed(): number {
+  return Date.now() % 1000000;
 }
 
 export function ColorVisionScreen() {
@@ -53,222 +48,255 @@ export function ColorVisionScreen() {
   const [score, setScore] = useState<ColorScreeningScore | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [history, setHistory] = useState<ColorVisionRecordItem[] | null>(null);
-  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [history, setHistory] = useState<MeasurementRecordDto[]>([]);
 
   const loadHistory = async () => {
-    setHistoryError(null);
     try {
-      const response = await fetch('/api/healty/measurements?instrument_id=color_vision');
-      if (!response.ok) throw new Error('Riwayat skrining warna belum dapat dimuat.');
-      const data = await response.json();
-      setHistory(Array.isArray(data.records) ? data.records : []);
-    } catch (error) {
-      setHistoryError(error instanceof Error ? error.message : 'Gagal memuat riwayat.');
+      const rows = await listMeasurementRecords('color_vision', 15);
+      setHistory(rows);
+    } catch {
+      // Ignore unauthenticated history load.
     }
   };
 
-  const startTest = () => {
-    const nextSeed = Date.now() % 1000000;
+  useEffect(() => {
+    let cancelled = false;
+    listMeasurementRecords('color_vision', 15)
+      .then((rows) => {
+        if (!cancelled) setHistory(rows);
+      })
+      .catch(() => {
+        // Ignore unauthenticated history load.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const start = () => {
+    const nextSeed = createSeed();
     setSeed(nextSeed);
-    setPlates(buildColorSession(nextSeed));
+    setPlates(buildExtendedColorSession(nextSeed));
     setAnswers([]);
     setScore(null);
     setSaveError(null);
     setStarted(true);
   };
 
-  const saveResult = async (finalScore: ColorScreeningScore, usedSeed: number) => {
+  const persistScore = async (s: ColorScreeningScore, usedSeed: number) => {
     setSaving(true);
     setSaveError(null);
     try {
-      const response = await fetch('/api/healty/measurements', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          [CSRF_HEADER]: '1',
+      await saveMeasurementRecord({
+        id: createUuidV4(),
+        instrument_id: 'color_vision',
+        source_type: 'color_plate_response',
+        measured_at: new Date().toISOString(),
+        protocol_version: 'color-plates-12-2.0',
+        algorithm_version: 'color-multiaxis-2.0',
+        quality_status: 'indicative',
+        result: {
+          plates_total: s.platesTotal,
+          plates_correct: s.platesCorrect,
+          control_passed: s.controlPassed,
+          test_total: s.testTotal,
+          test_correct: s.testCorrect,
+          protan_correct: s.protanCorrect,
+          protan_total: s.protanTotal,
+          deutan_correct: s.deutanCorrect,
+          deutan_total: s.deutanTotal,
+          tritan_correct: s.tritanCorrect,
+          tritan_total: s.tritanTotal,
+          screen_outcome: s.outcome,
         },
-        body: JSON.stringify({
-          id: crypto.randomUUID(),
-          instrument_id: 'color_vision',
-          source_type: 'color_plate_response',
-          measured_at: new Date().toISOString(),
-          protocol_version: 'color-plates-0.1',
-          algorithm_version: 'color-screen-0.1',
-          quality_status: 'indicative',
-          result: {
-            plates_total: finalScore.platesTotal,
-            plates_correct: finalScore.platesCorrect,
-            control_passed: finalScore.controlPassed,
-            test_total: finalScore.testTotal,
-            test_correct: finalScore.testCorrect,
-            screen_outcome: finalScore.outcome,
-          },
-          metadata: { platform: 'web', seed: usedSeed, plate_type: 'procedural_red_green' },
-        }),
+        metadata: {
+          platform: 'web',
+          seed: usedSeed,
+          plate_type: 'procedural_multiaxis_12',
+          reliability_grade: s.controlPassed ? 'high' : 'low',
+        },
       });
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error(body.detail ?? 'Gagal menyimpan hasil skrining warna.');
-      }
       await loadHistory();
-    } catch (error) {
-      setSaveError(error instanceof Error ? error.message : 'Gagal menyimpan hasil skrining.');
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Gagal menyimpan hasil.');
     } finally {
       setSaving(false);
     }
   };
 
-  const answerPlate = async (digit: number | null) => {
+  const answer = async (digit: number | null) => {
     const nextAnswers = [...answers, digit];
     setAnswers(nextAnswers);
     if (nextAnswers.length < plates.length) return;
-    const finalScore = scoreColorSession(plates, nextAnswers);
-    setScore(finalScore);
-    if (finalScore.controlPassed) {
-      await saveResult(finalScore, seed);
+    const computed = scoreColorSession(plates, nextAnswers);
+    setScore(computed);
+    if (computed.controlPassed) {
+      await persistScore(computed, seed);
     }
   };
 
-  const deleteHistoryItem = async (recordId: string) => {
-    try {
-      const response = await fetch(`/api/healty/measurements/${recordId}`, {
-        method: 'DELETE',
-        headers: { [CSRF_HEADER]: '1' },
-      });
-      if (response.ok) {
-        setHistory((prev) => (prev ? prev.filter((item) => item.id !== recordId) : prev));
-      }
-    } catch {
-      setHistoryError('Gagal menghapus riwayat.');
-    }
-  };
-
-  const outcomeText = (s: ColorScreeningScore) => {
-    if (s.outcome === 'no_indication') {
-      return `Tidak ada indikasi gangguan persepsi warna merah-hijau pada skrining ini (${s.testCorrect}/${s.testTotal} plat uji benar). Hasil ini bukan jaminan.`;
-    }
-    if (s.outcome === 'possible_indication') {
-      return `Ada kemungkinan gangguan persepsi warna merah-hijau (${s.testCorrect}/${s.testTotal} plat uji benar). Ini bukan diagnosis; konsultasikan dengan dokter mata untuk pemeriksaan baku.`;
-    }
-    return 'Plat kontrol tidak terjawab benar, sehingga hasil tidak valid dan tidak disimpan. Naikkan kecerahan layar, matikan filter warna/mode malam, lalu ulangi.';
-  };
+  const stage: ScreeningStage = !started ? 'prepare' : score ? 'result' : 'active';
+  const activePlate = plates[answers.length];
+  const choices = activePlate ? buildColorDigitChoices(activePlate.digit, seed + answers.length * 19) : [];
 
   return (
-    <div className="max-w-3xl mx-auto space-y-5 py-4">
-      <FrostedGlassCard className="p-5 space-y-3">
-        <h1 className="text-xl font-bold text-navy-800">Skrining Persepsi Warna (Indikatif)</h1>
-        <p className="text-sm text-text-muted leading-relaxed">
-          Plat titik berwarna buatan BantuSehat (bukan plat Ishihara) untuk melihat apakah angka
-          tersembunyi terbaca. Bukan alat diagnosis dan tidak menentukan jenis atau derajat buta
-          warna. Tampilan dan kalibrasi layar dapat memengaruhi hasil.
-        </p>
-        <p className="text-xs text-text-muted">
-          Siapkan: kecerahan layar maksimal, matikan filter cahaya biru / mode malam / mode gelap,
-          ruangan terang, dan gunakan kedua mata (pakai kacamata bila biasa dipakai).
-        </p>
-      </FrostedGlassCard>
+    <main className="mx-auto max-w-3xl space-y-5 px-4 py-8">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-sky-700">
+            Penglihatan · 12 Plat Multi-Sumbu
+          </p>
+          <h1 className="text-2xl font-bold text-navy-800">
+            Skrining Persepsi Warna (Indikatif)
+          </h1>
+        </div>
+        <Link
+          href="/app/deteksi-dini"
+          className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-navy-800 hover:bg-slate-50"
+        >
+          Katalog Tes
+        </Link>
+      </div>
+
+      <ScreeningStageStepper current={stage} methodology={METHODOLOGY} includePractice={false} />
 
       {!started ? (
-        <button
-          type="button"
-          onClick={startTest}
-          className="px-5 py-3 rounded-2xl bg-sky-600 text-white font-semibold text-sm hover:bg-sky-700 transition"
-        >
-          Mulai Skrining Warna
-        </button>
-      ) : score == null ? (
-        <FrostedGlassCard className="p-5 space-y-4">
-          <div className="text-center space-y-1">
-            <h2 className="text-base font-bold text-navy-800">
-              Plat {answers.length + 1} dari {plates.length}
-            </h2>
-            <p className="text-xs text-text-muted">Angka berapa yang terlihat pada lingkaran titik?</p>
+        <FrostedGlassCard padding="p-6" className="space-y-4">
+          <p className="text-sm text-text-body">
+            Plat titik berwarna prosedural BantuSehat (bukan plat Ishihara) mencakup 2 plat kontrol serta sumbu Protan (merah), Deutan (hijau), dan Tritan (biru-kuning). Bukan alat diagnosis.
+          </p>
+          <div className="rounded-xl bg-sky-50 p-3 text-xs font-medium text-navy-800">
+            Checklist Layar: Kecerahan optimal · Matikan Night Light / True Tone · Ruangan terang · Kedua mata terbuka.
           </div>
-
-          {plates[answers.length] ? <PlateCanvas plate={plates[answers.length]!} /> : null}
-
-          <div className="flex flex-wrap justify-center gap-2">
-            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
+          <button
+            type="button"
+            onClick={start}
+            className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700"
+          >
+            Mulai Skrining Warna
+          </button>
+        </FrostedGlassCard>
+      ) : !score && activePlate ? (
+        <FrostedGlassCard padding="p-6" className="space-y-4 text-center">
+          <div className="flex items-center justify-between text-xs font-bold text-navy-800">
+            <span>
+              Plat {answers.length + 1} dari {plates.length}
+            </span>
+            <span>{Math.round(((answers.length + 1) / plates.length) * 100)}%</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-sky-100">
+            <div
+              className="h-full rounded-full bg-sky-600 transition-all"
+              style={{ width: `${Math.round(((answers.length + 1) / plates.length) * 100)}%` }}
+            />
+          </div>
+          <div className="mx-auto inline-block rounded-2xl bg-slate-800 p-4">
+            <svg viewBox="-1 -1 2 2" className="h-60 w-60" role="img" aria-label={`Plat warna ${answers.length + 1}`}>
+              {activePlate.dots.map((d, idx) => (
+                <circle key={idx} cx={d.x} cy={d.y} r={d.r} fill={rgbToHex(d.rgb)} />
+              ))}
+            </svg>
+          </div>
+          <p className="text-xs text-text-muted">Pilih angka yang terlihat pada plat:</p>
+          <div className="mx-auto grid max-w-sm grid-cols-4 gap-2">
+            {choices.map((d) => (
               <button
                 key={d}
                 type="button"
-                onClick={() => answerPlate(d)}
-                className="w-11 h-11 rounded-xl border border-slate-200 bg-white/80 text-sm font-semibold text-navy-800 hover:border-sky-500 transition"
+                onClick={() => void answer(d)}
+                className="h-12 rounded-xl border border-sky-200 bg-white text-lg font-extrabold text-navy-800 hover:bg-sky-50"
               >
                 {d}
               </button>
             ))}
-            <button
-              type="button"
-              onClick={() => answerPlate(null)}
-              className="px-3.5 h-11 rounded-xl border border-slate-200 bg-white/80 text-xs font-semibold text-text-muted hover:border-sky-500 transition"
-            >
-              Tidak terlihat
-            </button>
           </div>
-        </FrostedGlassCard>
-      ) : (
-        <FrostedGlassCard className="p-5 space-y-3">
-          <h2 className="text-base font-bold text-navy-800">Hasil Indikatif Skrining Warna</h2>
-          <p className="text-sm text-navy-800 leading-relaxed">{outcomeText(score)}</p>
-          <p className="text-xs text-text-muted">
-            {!score.controlPassed
-              ? 'Tidak disimpan.'
-              : saving
-                ? 'Menyimpan hasil...'
-                : saveError ?? 'Tersimpan ke riwayat pengukuran akun.'}
-          </p>
           <button
             type="button"
-            onClick={startTest}
-            className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-navy-800 hover:bg-slate-50"
+            onClick={() => void answer(null)}
+            className="text-xs font-semibold text-text-muted hover:text-navy-800"
           >
-            Ulangi Skrining
+            Tidak terlihat
           </button>
         </FrostedGlassCard>
-      )}
+      ) : score ? (
+        <ScreeningResultCard
+          title="Hasil Indikatif Skrining Warna"
+          status={
+            !score.controlPassed
+              ? 'monitor'
+              : score.outcome === 'no_indication'
+                ? 'normal'
+                : 'consult'
+          }
+          reliability={score.controlPassed ? 'high' : 'low'}
+          reliabilityNote={`Plat kontrol: ${score.controlCorrect}/${score.controlTotal}`}
+          metrics={[
+            { label: 'Skor Total', value: `${score.testCorrect}/${score.testTotal}`, sublabel: 'Plat uji' },
+            { label: 'Protan / Deutan', value: `${score.protanCorrect}/${score.protanTotal} · ${score.deutanCorrect}/${score.deutanTotal}`, sublabel: 'Merah · Hijau' },
+            { label: 'Tritan', value: `${score.tritanCorrect}/${score.tritanTotal}`, sublabel: 'Biru-Kuning' },
+          ]}
+          chart={
+            <BarComparisonChart
+              title="Akurasi Per Sumbu Warna"
+              items={[
+                { label: 'Plat Kontrol', value: score.controlCorrect, maxValue: score.controlTotal, valueText: `${score.controlCorrect}/${score.controlTotal}`, colorClass: 'bg-navy-800' },
+                { label: 'Sumbu Protan (Merah)', value: score.protanCorrect, maxValue: score.protanTotal, valueText: `${score.protanCorrect}/${score.protanTotal}`, colorClass: 'bg-rose-600' },
+                { label: 'Sumbu Deutan (Hijau)', value: score.deutanCorrect, maxValue: score.deutanTotal, valueText: `${score.deutanCorrect}/${score.deutanTotal}`, colorClass: 'bg-emerald-600' },
+                { label: 'Sumbu Tritan (Biru-Kuning)', value: score.tritanCorrect, maxValue: score.tritanTotal, valueText: `${score.tritanCorrect}/${score.tritanTotal}`, colorClass: 'bg-sky-600' },
+              ]}
+            />
+          }
+          interpretation={
+            !score.controlPassed
+              ? 'Plat kontrol tidak terbaca benar sehingga hasil tidak disimpan. Naikkan kecerahan layar dan matikan filter warna lalu ulangi.'
+              : score.outcome === 'no_indication'
+                ? 'Tidak ada indikasi gangguan persepsi warna pada skrining 12 plat ini. Hasil bukan jaminan klinis.'
+                : 'Ada indikasi perbedaan persepsi warna pada sebagian sumbu. Disarankan pemeriksaan buku Ishihara/anomaloskop di dokter mata.'
+          }
+          whenToSeeDoctor="Untuk tes resmi pendidikan/pekerjaan atau keluhan perubahan warna mendadak, periksakan ke dokter spesialis mata."
+          shareableSummary={
+            score.controlPassed
+              ? `Skrining Warna 12-Plat (Non-Ishihara): ${score.testCorrect}/${score.testTotal} benar (Protan ${score.protanCorrect}/${score.protanTotal}, Deutan ${score.deutanCorrect}/${score.deutanTotal}, Tritan ${score.tritanCorrect}/${score.tritanTotal}).`
+              : undefined
+          }
+          saving={saving}
+          saveError={!score.controlPassed ? 'Tidak disimpan.' : saveError}
+          onRetrySave={score.controlPassed ? () => void persistScore(score, seed) : undefined}
+          onRetake={start}
+        />
+      ) : null}
 
-      <FrostedGlassCard className="p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-bold text-navy-800">Riwayat Skrining Warna</h2>
-          <button
-            type="button"
-            onClick={loadHistory}
-            className="text-xs font-semibold text-sky-700 hover:underline"
-          >
-            Muat riwayat
-          </button>
-        </div>
-        {historyError ? <p className="text-xs text-rose-600">{historyError}</p> : null}
-        {history == null ? (
-          <p className="text-xs text-text-muted">Klik &ldquo;Muat riwayat&rdquo; untuk melihat hasil tersimpan.</p>
-        ) : history.length === 0 ? (
-          <p className="text-xs text-text-muted">Belum ada riwayat skrining warna.</p>
-        ) : (
-          <ul className="divide-y divide-slate-200/70">
-            {history.slice(0, 5).map((item) => (
-              <li key={item.id} className="py-2 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-medium text-navy-800">
-                    {item.result.screen_outcome === 'possible_indication'
-                      ? 'Kemungkinan gangguan persepsi warna (indikatif)'
-                      : 'Tidak ada indikasi pada skrining (indikatif)'}
-                  </p>
-                  <p className="text-xs text-text-muted">{item.measured_at.slice(0, 16).replace('T', ' ')}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => deleteHistoryItem(item.id)}
-                  className="text-xs text-rose-600 hover:underline"
-                >
-                  Hapus
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </FrostedGlassCard>
-    </div>
+      {history.length > 0 ? (
+        <FrostedGlassCard padding="p-5" className="space-y-2">
+          <h3 className="text-sm font-bold text-navy-800">Riwayat Skrining Warna</h3>
+          {history.slice(0, 5).map((item) => (
+            <div
+              key={item.id}
+              className="flex items-center justify-between border-b border-slate-100 py-2 text-xs last:border-0"
+            >
+              <div>
+                <p className="font-semibold text-navy-800">
+                  {item.result.screen_outcome === 'possible_indication'
+                    ? 'Kemungkinan perbedaan persepsi warna'
+                    : 'Tidak ada indikasi'}{' '}
+                  ({String(item.result.plates_correct ?? '-')}/{String(item.result.plates_total ?? '-')})
+                </p>
+                <p className="text-text-muted">{item.measured_at.slice(0, 16).replace('T', ' ')}</p>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  await deleteMeasurementRecord(item.id);
+                  await loadHistory();
+                }}
+                className="text-rose-600 hover:underline"
+              >
+                Hapus
+              </button>
+            </div>
+          ))}
+        </FrostedGlassCard>
+      ) : null}
+    </main>
   );
 }

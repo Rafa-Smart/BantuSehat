@@ -3,14 +3,17 @@ import { ExaminationCarousel } from '@/presentation/home/examination-carousel';
 import { render } from '../helpers/render';
 
 describe('ExaminationCarousel Component', () => {
-  it('renders section title, subtitle, and all 3 examination service cards', () => {
+  it('renders section title, subtitle, early detection hub link, and examination service cards', () => {
     const res = render(<ExaminationCarousel />);
 
     // Heading
-    expect(res.hasText('Pemeriksaan')).toBe(true);
-    expect(res.hasText('Pilih jenis yang sesuai')).toBe(true);
+    expect(res.hasText('Pemeriksaan & Deteksi Dini')).toBe(true);
+    expect(res.hasText('Pilih instrumen skrining terstandar atau buka katalog 4 domain')).toBe(
+      true,
+    );
 
-    // 3 Cards
+    // Core Hub & 3 Scanner Cards + Domain Modules
+    expect(res.hasText('Lab Deteksi Dini')).toBe(true);
     expect(res.hasText('Hasil lab')).toBe(true);
     expect(res.hasText('Foto atau dokumen')).toBe(true);
 
@@ -20,11 +23,13 @@ describe('ExaminationCarousel Component', () => {
     expect(res.hasText('Luka')).toBe(true);
     expect(res.hasText('Pantau kondisi luka')).toBe(true);
 
-    // Links to scanner tabs
+    // Links to hub & scanner tabs
     const html = res.html;
+    expect(html).toContain('href="/app/deteksi-dini"');
     expect(html).toContain('href="/app/pindai?tab=lab"');
     expect(html).toContain('href="/app/pindai?tab=derma"');
     expect(html).toContain('href="/app/pindai?tab=luka"');
+    expect(html).toContain('href="/app/tes-pendengaran"');
   });
 
   it('provides accessible aria labels and swipe hints', () => {
@@ -32,6 +37,7 @@ describe('ExaminationCarousel Component', () => {
 
     expect(res.hasText('Geser')).toBe(true);
     const html = res.html;
+    expect(html).toContain('aria-label="Lab Deteksi Dini. 4 Domain · 22 modul psikometrik"');
     expect(html).toContain('aria-label="Hasil lab. Foto atau dokumen"');
     expect(html).toContain('aria-label="Kulit. Tinjau foto kulit"');
     expect(html).toContain('aria-label="Luka. Pantau kondisi luka"');

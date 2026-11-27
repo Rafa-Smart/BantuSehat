@@ -1,34 +1,64 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { CSRF_HEADER } from '@/core/security/csrf';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import {
+  REFERENCE_CARD_WIDTH_MM,
+  readDisplayCalibration,
+  saveDisplayCalibration,
+} from '@/data/measurements/display-calibration-store';
+import {
+  createUuidV4,
+  listMeasurementRecords,
+  saveMeasurementRecord,
+  type MeasurementRecordDto,
+} from '@/data/measurements/measurement-client';
+import {
+  VisualAcuityStaircase,
+  type AcuityDirection,
+  type VisualAcuityEyeSummary,
+} from '@/domain/services/visual-acuity-staircase';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
+import {
+  BarComparisonChart,
+  SparklineTrendChart,
+} from '@/presentation/components/screening-charts';
+import {
+  ScreeningPracticeBanner,
+  ScreeningResultCard,
+  ScreeningStageStepper,
+  type IndicativeStatus,
+  type MethodologyReference,
+  type ReliabilityGrade,
+  type ScreeningStage,
+} from '@/presentation/components/screening-flow-shell';
 
-const levels = [1, 0.8, 0.6, 0.4, 0.2, 0];
-const dirs = ['up', 'right', 'down', 'left'] as const;
-type Direction = (typeof dirs)[number];
-type Eye = 'right' | 'left';
+const DIRS: readonly AcuityDirection[] = ['up', 'right', 'down', 'left'];
 
-interface RecordItem {
-  id: string;
-  measured_at: string;
-  result: Record<string, number>;
+const METHODOLOGY: MethodologyReference = {
+  title: 'Ketajaman Penglihatan Adaptif (Tumbling E / Landolt C)',
+  protocolSummary:
+    'Menggunakan algoritma Adaptive Staircase 1-up 2-down (step 0,1 logMAR dari 1,0 hingga -0,1), ' +
+    '2 percobaan latihan, kalibrasi kartu ISO 85,6 mm, crowding bars, dan opsi "Buram/Tidak Jelas".',
+  metricNotes:
+    'Ambang logMAR dirata-ratakan dari 4 titik reversal terakhir lalu dikonversi ke ekuivalen Snellen (6/4,8–6/60).',
+  citations: [
+    'Bastawrous A, et al. Peek Acuity Validation Study. JAMA Ophthalmology. 2015.',
+    'Ferris FL, et al. ETDRS Visual Acuity Chart Standard. Am J Ophthalmol. 1982.',
+  ],
+  limitations:
+    'Bersifat indikatif non-diagnostik. Perbedaan layar, jarak aktual, dan pencahayaan dapat memengaruhi hasil.',
+};
+
+function randomDirection(avoid?: AcuityDirection): AcuityDirection {
+  let next = DIRS[Math.floor(Math.random() * DIRS.length)] ?? 'right';
+  if (avoid && next === avoid) {
+    next = DIRS[Math.floor(Math.random() * DIRS.length)] ?? 'up';
+  }
+  return next;
 }
 
-interface ResultSummary {
-  rightCorrect: number;
-  rightTrials: number;
-  leftCorrect: number;
-  leftTrials: number;
-  rightBest: number | null;
-  leftBest: number | null;
-}
-
-function randomDirection(): Direction {
-  return dirs[Math.floor(Math.random() * dirs.length)] ?? 'up';
-}
-
-function TumblingE({ direction, size }: { direction: Direction; size: number }) {
+function TumblingE({ direction, size }: { direction: AcuityDirection; size: number }) {
   const angle = { up: -90, right: 0, down: 90, left: 180 }[direction];
   return (
     <svg width={size} height={size} viewBox="0 0 5 5" aria-label="Simbol Tumbling E" role="img">
@@ -42,7 +72,7 @@ function TumblingE({ direction, size }: { direction: Direction; size: number }) 
   );
 }
 
-function LandoltC({ direction, size }: { direction: Direction; size: number }) {
+function LandoltC({ direction, size }: { direction: AcuityDirection; size: number }) {
   const angle = { right: 0, down: 90, left: 180, up: 270 }[direction];
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-label="Simbol Landolt C" role="img">
@@ -62,274 +92,570 @@ function LandoltC({ direction, size }: { direction: Direction; size: number }) {
   );
 }
 
+function OptotypeDisplay({
+  sizePx,
+  crowdingBars,
+  optotype,
+  direction,
+}: {
+  sizePx: number;
+  crowdingBars: boolean;
+  optotype: 'tumbling_e' | 'landolt_c';
+  direction: AcuityDirection;
+}) {
+  const barThickness = Math.max(2, Math.min(10, Math.round(sizePx / 5)));
+  const gap = Math.max(4, Math.min(24, Math.round(sizePx * 0.5)));
+  return (
+    <div className="flex h-52 items-center justify-center rounded-2xl border-2 border-sky-200 bg-white text-navy-950">
+      <div className="flex flex-col items-center">
+        {crowdingBars ? (
+          <span
+            className="block bg-navy-900"
+            style={{ width: sizePx, height: barThickness, marginBottom: gap }}
+          />
+        ) : null}
+        <div className="flex items-center">
+          {crowdingBars ? (
+            <span
+              className="block bg-navy-900"
+              style={{ width: barThickness, height: sizePx, marginRight: gap }}
+            />
+          ) : null}
+          {optotype === 'landolt_c' ? (
+            <LandoltC direction={direction} size={sizePx} />
+          ) : (
+            <TumblingE direction={direction} size={sizePx} />
+          )}
+          {crowdingBars ? (
+            <span
+              className="block bg-navy-900"
+              style={{ width: barThickness, height: sizePx, marginLeft: gap }}
+            />
+          ) : null}
+        </div>
+        {crowdingBars ? (
+          <span
+            className="block bg-navy-900"
+            style={{ width: sizePx, height: barThickness, marginTop: gap }}
+          />
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function AcuityDpad({
+  onSelect,
+  allowUnsure,
+}: {
+  onSelect: (dir: AcuityDirection | null) => void;
+  allowUnsure: boolean;
+}) {
+  return (
+    <div className="mx-auto flex max-w-xs flex-col items-center gap-2">
+      <button
+        type="button"
+        onClick={() => onSelect('up')}
+        className="h-12 w-24 rounded-xl border border-sky-300 bg-white text-sm font-bold text-navy-800 hover:bg-sky-50"
+      >
+        ↑ Atas
+      </button>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => onSelect('left')}
+          className="h-12 w-24 rounded-xl border border-sky-300 bg-white text-sm font-bold text-navy-800 hover:bg-sky-50"
+        >
+          ← Kiri
+        </button>
+        {allowUnsure ? (
+          <button
+            type="button"
+            onClick={() => onSelect(null)}
+            className="h-12 w-20 rounded-xl bg-sky-100 text-xs font-bold text-navy-800 hover:bg-sky-200"
+          >
+            Buram
+          </button>
+        ) : (
+          <div className="w-20" />
+        )}
+        <button
+          type="button"
+          onClick={() => onSelect('right')}
+          className="h-12 w-24 rounded-xl border border-sky-300 bg-white text-sm font-bold text-navy-800 hover:bg-sky-50"
+        >
+          Kanan →
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={() => onSelect('down')}
+        className="h-12 w-24 rounded-xl border border-sky-300 bg-white text-sm font-bold text-navy-800 hover:bg-sky-50"
+      >
+        ↓ Bawah
+      </button>
+    </div>
+  );
+}
+
 export function VisualAcuityScreen() {
+  const [stage, setStage] = useState<ScreeningStage>('prepare');
   const [optotype, setOptotype] = useState<'tumbling_e' | 'landolt_c'>('tumbling_e');
-  const [calibrationFraction, setCalibrationFraction] = useState(0.42);
-  const [calibrationPxPerMm, setCalibrationPxPerMm] = useState<number | null>(null);
-  const calibrationLineRef = useRef<HTMLDivElement>(null);
-  const [eye, setEye] = useState<Eye | 'done'>('right');
-  const [eyeStarted, setEyeStarted] = useState(false);
-  const [level, setLevel] = useState(0);
-  const [trial, setTrial] = useState(0);
-  const [levelCorrect, setLevelCorrect] = useState(0);
-  const [rightCorrect, setRightCorrect] = useState(0);
-  const [leftCorrect, setLeftCorrect] = useState(0);
-  const [rightTrials, setRightTrials] = useState(0);
-  const [leftTrials, setLeftTrials] = useState(0);
-  const [rightBest, setRightBest] = useState<number | null>(null);
-  const [leftBest, setLeftBest] = useState<number | null>(null);
-  const [direction, setDirection] = useState<Direction>(randomDirection);
+  const [crowdingBars, setCrowdingBars] = useState(true);
+  const [usesLens, setUsesLens] = useState(false);
+
+  const [calibrationWidthPx, setCalibrationWidthPx] = useState(320);
+  const [pixelsPerMm, setPixelsPerMm] = useState<number | null>(null);
+  const [showRecalibrate, setShowRecalibrate] = useState(false);
+
+  const [practiceDone, setPracticeDone] = useState(0);
+  const [practiceFeedback, setPracticeFeedback] = useState<string | null>(null);
+
+  const [eye, setEye] = useState<'right' | 'left'>('right');
+  const [eyeReady, setEyeReady] = useState(false);
+  const rightStairRef = useRef<VisualAcuityStaircase>(new VisualAcuityStaircase());
+  const leftStairRef = useRef<VisualAcuityStaircase>(new VisualAcuityStaircase());
+  const [stairView, setStairView] = useState({
+    currentLogMar: 0.8,
+    trialCount: 0,
+    reversalCount: 0,
+    progressFraction: 0.02,
+  });
+  const [direction, setDirection] = useState<AcuityDirection>('right');
+  const [rightSummary, setRightSummary] = useState<VisualAcuityEyeSummary | null>(null);
+  const [leftSummary, setLeftSummary] = useState<VisualAcuityEyeSummary | null>(null);
+
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [measurementId, setMeasurementId] = useState<string | null>(null);
-  const [history, setHistory] = useState<RecordItem[] | null>(null);
-  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [history, setHistory] = useState<MeasurementRecordDto[]>([]);
 
-  const optotypeSize = calibrationPxPerMm === null
-    ? 0
-    : Math.max(1, Math.min(240, 2000 * 0.001454441 * 10 ** (levels[level] ?? 1) * calibrationPxPerMm));
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      const saved = readDisplayCalibration();
+      if (!cancelled && saved) setPixelsPerMm(saved.pixelsPerMm);
+    });
+    listMeasurementRecords('visual_acuity', 15)
+      .then((rows) => {
+        if (!cancelled) setHistory(rows);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  const saveResult = async (summary?: ResultSummary) => {
-    if (calibrationPxPerMm === null) return;
+  const syncStairView = (sc: VisualAcuityStaircase) => {
+    setStairView({
+      currentLogMar: sc.currentLogMar,
+      trialCount: sc.trialCount,
+      reversalCount: sc.reversalCount,
+      progressFraction: sc.progressFraction,
+    });
+  };
+
+  const currentLogMar = stairView.currentLogMar;
+  const optotypePx = Math.max(
+    6,
+    Math.min(200, 2000 * 0.001454441 * 10 ** currentLogMar * (pixelsPerMm ?? 3.8)),
+  );
+
+  const handleSaveCalibration = () => {
+    const saved = saveDisplayCalibration(calibrationWidthPx / REFERENCE_CARD_WIDTH_MM);
+    setPixelsPerMm(saved.pixelsPerMm);
+    setShowRecalibrate(false);
+  };
+
+  const startPractice = () => {
+    setStage('practice');
+    setPracticeDone(0);
+    setPracticeFeedback(null);
+    setDirection(randomDirection());
+  };
+
+  const startActive = () => {
+    const freshRight = new VisualAcuityStaircase();
+    rightStairRef.current = freshRight;
+    leftStairRef.current = new VisualAcuityStaircase();
+    setEye('right');
+    setEyeReady(false);
+    setRightSummary(null);
+    setLeftSummary(null);
+    setMeasurementId(null);
+    setSaveError(null);
+    setDirection(randomDirection());
+    syncStairView(freshRight);
+    setStage('active');
+  };
+
+  const handlePracticeAnswer = (dir: AcuityDirection | null) => {
+    if (dir !== direction) {
+      setPracticeFeedback('Belum tepat — cocokkan arah bukaan simbol dengan panah.');
+      return;
+    }
+    const next = practiceDone + 1;
+    if (next >= 2) {
+      startActive();
+    } else {
+      setPracticeDone(next);
+      setPracticeFeedback('Tepat! Satu percobaan latihan lagi.');
+      setDirection(randomDirection(direction));
+    }
+  };
+
+  const persistResult = async (r: VisualAcuityEyeSummary, l: VisualAcuityEyeSummary) => {
     setSaving(true);
     setSaveError(null);
-    const id = measurementId ?? crypto.randomUUID();
-    if (!measurementId) setMeasurementId(id);
-    const values = summary ?? { rightCorrect, rightTrials, leftCorrect, leftTrials, rightBest, leftBest };
+    const id = measurementId ?? createUuidV4();
+    setMeasurementId(id);
+    const rel: ReliabilityGrade =
+      r.reliabilityGrade === 'low' || l.reliabilityGrade === 'low'
+        ? 'low'
+        : r.reliabilityGrade === 'medium' || l.reliabilityGrade === 'medium'
+          ? 'medium'
+          : 'high';
     try {
-      const response = await fetch('/api/healty/measurements', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', [CSRF_HEADER]: '1' },
-        body: JSON.stringify({
-          id,
-          instrument_id: 'visual_acuity',
-          source_type: 'tumbling_e_response',
-          measured_at: new Date().toISOString(),
-          protocol_version: 'visual-acuity-0.1',
-          algorithm_version: 'tumbling-e-count-0.1',
-          quality_status: 'indicative',
-          result: {
-            right_correct: values.rightCorrect,
-            right_trials: values.rightTrials,
-            left_correct: values.leftCorrect,
-            left_trials: values.leftTrials,
-            ...(values.rightBest === null ? {} : { right_logmar_estimate: values.rightBest }),
-            ...(values.leftBest === null ? {} : { left_logmar_estimate: values.leftBest }),
-            test_distance_mm: 2000,
-          },
-          metadata: {
-            platform: 'web',
-            optotype,
-            display_calibration_mm: 85.6,
-            pixels_per_mm: calibrationPxPerMm,
-            test_distance_mm: 2000,
-            protocol_note: 'Kartu fisik diukur manual; hasil indikatif non-diagnostik.',
-          },
-        }),
+      await saveMeasurementRecord({
+        id,
+        instrument_id: 'visual_acuity',
+        source_type: 'tumbling_e_response',
+        measured_at: new Date().toISOString(),
+        protocol_version: 'visual-acuity-staircase-2.0',
+        algorithm_version: 'peek-1up2down-logmar-2.0',
+        quality_status: rel === 'low' ? 'fair' : 'indicative',
+        result: {
+          right_correct: r.correct,
+          right_trials: r.trials,
+          left_correct: l.correct,
+          left_trials: l.trials,
+          right_logmar_estimate: r.estimatedLogMar,
+          left_logmar_estimate: l.estimatedLogMar,
+          right_snellen: r.snellenEquivalent,
+          left_snellen: l.snellenEquivalent,
+          right_reversals: r.reversals,
+          left_reversals: l.reversals,
+          uses_corrective_lens: usesLens,
+          test_distance_mm: 2000,
+        },
+        metadata: {
+          platform: 'web',
+          optotype,
+          crowding_bars: crowdingBars,
+          display_calibration_mm: REFERENCE_CARD_WIDTH_MM,
+          pixels_per_mm: pixelsPerMm ?? 3.8,
+          reliability_grade: rel,
+          protocol_note: 'Adaptive staircase 1-up 2-down; hasil indikatif non-diagnostik.',
+        },
       });
-      if (!response.ok) throw new Error('Hasil belum tersimpan. Pastikan Anda masuk dan koneksi tersedia.');
-    } catch (cause) {
-      setSaveError(cause instanceof Error ? cause.message : 'Hasil belum tersimpan.');
+      const rows = await listMeasurementRecords('visual_acuity', 15);
+      setHistory(rows);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Gagal menyimpan hasil.');
     } finally {
       setSaving(false);
     }
   };
 
-  const finishEye = async (nextEye: Eye | 'done', summary?: ResultSummary) => {
-    setEye(nextEye);
-    setEyeStarted(false);
-    setLevel(0);
-    setTrial(0);
-    setLevelCorrect(0);
-    if (nextEye === 'done') await saveResult(summary);
-  };
-
-  const answer = async (response: Direction) => {
-    if (eye === 'done') return;
-    const correct = response === direction;
-    const currentEye = eye;
-    const nextLevelCorrect = levelCorrect + (correct ? 1 : 0);
-    if (currentEye === 'right') {
-      setRightTrials((value) => value + 1);
-      if (correct) setRightCorrect((value) => value + 1);
-    } else {
-      setLeftTrials((value) => value + 1);
-      if (correct) setLeftCorrect((value) => value + 1);
-    }
-    if (trial < 4) {
-      setTrial((value) => value + 1);
-      setLevelCorrect(nextLevelCorrect);
-      setDirection(randomDirection());
+  const handleActiveAnswer = async (dir: AcuityDirection | null) => {
+    const sc = eye === 'right' ? rightStairRef.current : leftStairRef.current;
+    sc.recordResponse(direction, dir);
+    if (!sc.isFinished) {
+      syncStairView(sc);
+      setDirection(randomDirection(direction));
       return;
     }
-    const passed = nextLevelCorrect >= 4;
-    if (passed) {
-      if (currentEye === 'right') setRightBest(levels[level] ?? 1);
-      else setLeftBest(levels[level] ?? 1);
-    }
-    if (passed && level < levels.length - 1) {
-      setLevel((value) => value + 1);
-      setTrial(0);
-      setLevelCorrect(0);
+    if (eye === 'right') {
+      setRightSummary(sc.summarize());
+      setEye('left');
+      setEyeReady(false);
       setDirection(randomDirection());
+      syncStairView(leftStairRef.current);
       return;
     }
-    if (currentEye === 'right') await finishEye('left');
-    else await finishEye('done', {
-      rightCorrect,
-      rightTrials,
-      leftCorrect: leftCorrect + (correct ? 1 : 0),
-      leftTrials: leftTrials + 1,
-      rightBest,
-      leftBest: passed ? levels[level] ?? 1 : leftBest,
-    });
+    const r = rightSummary ?? rightStairRef.current.summarize();
+    const l = sc.summarize();
+    setRightSummary(r);
+    setLeftSummary(l);
+    setStage('result');
+    await persistResult(r, l);
   };
 
-  const resetSession = () => {
-    setEye('right');
-    setEyeStarted(false);
-    setLevel(0);
-    setTrial(0);
-    setLevelCorrect(0);
-    setRightCorrect(0);
-    setLeftCorrect(0);
-    setRightTrials(0);
-    setLeftTrials(0);
-    setRightBest(null);
-    setLeftBest(null);
-    setMeasurementId(null);
-    setSaveError(null);
-  };
-
-  const openHistory = async () => {
-    setHistoryError(null);
-    try {
-      const response = await fetch('/api/healty/measurements?instrument_id=visual_acuity&limit=30', {
-        headers: { Accept: 'application/json' },
-        cache: 'no-store',
-      });
-      if (!response.ok) throw new Error('Riwayat belum dapat dimuat. Pastikan Anda masuk dan coba lagi.');
-      const body = (await response.json()) as { records?: RecordItem[] };
-      setHistory(Array.isArray(body.records) ? body.records : []);
-    } catch (cause) {
-      setHistoryError(cause instanceof Error ? cause.message : 'Riwayat belum dapat dimuat.');
-    }
-  };
-
-  const deleteHistoryRecord = async (id: string) => {
-    try {
-      const response = await fetch(`/api/healty/measurements/${encodeURIComponent(id)}`, {
-        method: 'DELETE',
-        headers: { [CSRF_HEADER]: '1' },
-      });
-      if (!response.ok) throw new Error();
-      setHistory((items) => (items ?? []).filter((item) => item.id !== id));
-    } catch {
-      setHistoryError('Catatan belum dapat dihapus. Coba lagi.');
-    }
-  };
+  const calibrated = pixelsPerMm !== null && !showRecalibrate;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <FrostedGlassCard padding="p-5 sm:p-7" className="border border-sky-200/80">
-        <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-navy-800" aria-hidden="true">◉</span>
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-sky-700">
-              {optotype === 'landolt_c' ? 'Landolt C' : 'Tumbling E'} · indikatif
-            </p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-navy-800">Tes ketajaman penglihatan</h1>
-            <p className="mt-2 text-sm leading-relaxed text-text-body">Respons arah dicatat terpisah untuk mata kanan dan kiri. Tes ini belum divalidasi untuk menggantikan pemeriksaan mata dan tidak menentukan penyebab gangguan.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => setOptotype('tumbling_e')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${optotype === 'tumbling_e' ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-navy-800 border-slate-200'}`}
-              >
-                Tumbling E
-              </button>
-              <button
-                type="button"
-                onClick={() => setOptotype('landolt_c')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${optotype === 'landolt_c' ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-navy-800 border-slate-200'}`}
-              >
-                Landolt C
-              </button>
-            </div>
-          </div>
+    <main className="mx-auto max-w-3xl space-y-5 px-4 py-8">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-sky-700">
+            Penglihatan · Adaptive Staircase
+          </p>
+          <h1 className="text-2xl font-bold text-navy-800">Tes Ketajaman Penglihatan</h1>
         </div>
-        <ul className="mt-5 grid gap-2 text-sm text-text-body sm:grid-cols-3">
-          <li className="rounded-xl bg-slate-50 p-3">Ukur jarak layar ke mata: <strong>2 meter</strong>.</li>
-          <li className="rounded-xl bg-slate-50 p-3">Kalibrasi memakai kartu bank lebar <strong>85,6 mm</strong>.</li>
-          <li className="rounded-xl bg-slate-50 p-3">Tutup mata bergantian tanpa menekannya.</li>
-        </ul>
-      </FrostedGlassCard>
+        <Link
+          href="/app/deteksi-dini"
+          className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-navy-800 hover:bg-slate-50"
+        >
+          Katalog Tes
+        </Link>
+      </div>
 
-      {calibrationPxPerMm === null ? (
-        <FrostedGlassCard padding="p-5 sm:p-7" className="border border-sky-100">
-          <h2 className="text-lg font-bold text-navy-800">Kalibrasi ukuran layar</h2>
-          <p className="mt-1 text-sm text-text-muted">Tempatkan kartu fisik pada garis dan geser sampai panjangnya sama.</p>
-          <div ref={calibrationLineRef} className="mt-7 flex h-10 items-center px-2" aria-label="Area kalibrasi kartu">
-            <div className="h-1 rounded-full bg-sky-600" style={{ width: `${calibrationFraction * 100}%` }} />
-          </div>
-          <label className="mt-3 block text-xs font-semibold text-navy-800" htmlFor="card-calibration">Sesuaikan panjang garis dengan kartu</label>
-          <input id="card-calibration" type="range" min="0.25" max="0.82" step="0.001" value={calibrationFraction} onChange={(event) => setCalibrationFraction(Number(event.target.value))} className="mt-2 w-full accent-sky-600" />
-          <button type="button" onClick={() => {
-            const referenceWidth = calibrationLineRef.current?.clientWidth ?? 0;
-            if (referenceWidth > 0) {
-              resetSession();
-              setCalibrationPxPerMm(referenceWidth * calibrationFraction / 85.6);
-            }
-          }} className="mt-3 rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700">Simpan kalibrasi</button>
-        </FrostedGlassCard>
-      ) : eye === 'done' ? (
-        <FrostedGlassCard padding="p-5 sm:p-7" className="border border-sky-100">
-          <h2 className="text-xl font-extrabold text-navy-800">Respons tes tersimpan di layar</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl bg-sky-50 p-4"><p className="text-xs text-text-muted">Mata kanan</p><p className="mt-1 text-lg font-bold text-navy-800">{rightCorrect}/{rightTrials} arah benar</p>{rightBest !== null && <p className="mt-1 text-xs text-text-muted">Tahap terkecil konsisten: {rightBest.toFixed(1)} logMAR (estimasi)</p>}</div>
-            <div className="rounded-2xl bg-sky-50 p-4"><p className="text-xs text-text-muted">Mata kiri</p><p className="mt-1 text-lg font-bold text-navy-800">{leftCorrect}/{leftTrials} arah benar</p>{leftBest !== null && <p className="mt-1 text-xs text-text-muted">Tahap terkecil konsisten: {leftBest.toFixed(1)} logMAR (estimasi)</p>}</div>
-          </div>
-          <p className="mt-4 text-sm leading-relaxed text-text-body">Estimasi ini bukan nilai pemeriksaan resmi atau diagnosis. Ukuran layar, pencahayaan, jarak, koreksi lensa, dan kondisi mata dapat mengubah hasil.</p>
-          {saving && <p className="mt-3 text-sm text-sky-700" role="status">Menyimpan hasil…</p>}
-          {saveError && <div className="mt-3"><p className="text-sm text-rose-700" role="alert">{saveError}</p><button type="button" onClick={() => void saveResult()} className="mt-2 text-sm font-bold text-sky-700 underline">Coba simpan lagi</button></div>}
-          <a href={`/app/chat?prompt=${encodeURIComponent(`Saya mengisi tes Tumbling E indikatif. Respons arah benar: mata kanan ${rightCorrect}/${rightTrials}, mata kiri ${leftCorrect}/${leftTrials}. Estimasi ini bukan diagnosis dan bukan nilai pemeriksaan resmi. Tolong jelaskan keterbatasan dan kapan saya perlu memeriksakan mata ke tenaga kesehatan.`)}`} className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-sky-800">Bawa ringkasan ke Chat AI</a>
-          <button type="button" onClick={() => { setCalibrationPxPerMm(null); resetSession(); }} className="mt-5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-navy-800">Ulangi pemeriksaan</button>
-        </FrostedGlassCard>
-      ) : (
-        <FrostedGlassCard padding="p-5 sm:p-7" className="border border-sky-100">
-          {!eyeStarted ? (
-            <div>
-              <h2 className="text-lg font-bold text-navy-800">Siapkan mata {eye === 'right' ? 'kanan' : 'kiri'}</h2>
-              <p className="mt-2 text-sm text-text-body">Tetap pada jarak 2 meter dan tutup mata {eye === 'right' ? 'kiri' : 'kanan'} tanpa menekan.</p>
-              <button type="button" onClick={() => { setTrial(0); setLevel(0); setLevelCorrect(0); setDirection(randomDirection()); setEyeStarted(true); }} className="mt-4 rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white">Mulai tes mata {eye === 'right' ? 'kanan' : 'kiri'}</button>
+      <ScreeningStageStepper current={stage} methodology={METHODOLOGY} />
+
+      {stage === 'prepare' ? (
+        <div className="space-y-4">
+          <FrostedGlassCard padding="p-6" className="space-y-4">
+            <h2 className="text-lg font-bold text-navy-800">Persiapan Pengukuran (2 Meter)</h2>
+            <ul className="space-y-1.5 text-sm text-text-body">
+              <li>• Jaga jarak sekitar 2 meter dari layar dengan ruangan terang tanpa silau.</li>
+              <li>• Uji mata kanan dan kiri bergantian; tutup mata lain tanpa menekan kelopak.</li>
+              <li>• Gunakan tombol <strong>Buram</strong> bila simbol tidak jelas (hindari menebak acak).</li>
+            </ul>
+            <div className="flex flex-wrap gap-2">
+              {(['tumbling_e', 'landolt_c'] as const).map((op) => (
+                <button
+                  key={op}
+                  type="button"
+                  onClick={() => setOptotype(op)}
+                  className={`rounded-xl px-4 py-2 text-sm font-semibold ${
+                    optotype === op
+                      ? 'bg-navy-800 text-white'
+                      : 'border border-sky-200 bg-white text-navy-800'
+                  }`}
+                >
+                  {op === 'tumbling_e' ? 'Tumbling E' : 'Landolt C'}
+                </button>
+              ))}
             </div>
-          ) : (
-            <>
-              <div className="flex items-center justify-between gap-3"><h2 className="font-bold text-navy-800">Mata {eye === 'right' ? 'kanan' : 'kiri'}</h2><p className="text-xs text-text-muted">Tahap {level + 1}/{levels.length} · {trial + 1}/5</p></div>
-              <div className="my-8 flex min-h-44 items-center justify-center overflow-hidden text-navy-800" aria-live="polite">
-                {optotype === 'landolt_c' ? (
-                  <LandoltC direction={direction} size={optotypeSize} />
-                ) : (
-                  <TumblingE direction={direction} size={optotypeSize} />
-                )}
-              </div>
-              <p className="text-center text-sm font-medium text-text-body">Ke arah mana bukaan simbol menghadap?</p>
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {dirs.map((item) => <button type="button" key={item} onClick={() => void answer(item)} className="min-h-12 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold capitalize text-navy-800 hover:border-sky-400 hover:bg-sky-50">{item === 'up' ? 'Atas' : item === 'right' ? 'Kanan' : item === 'down' ? 'Bawah' : 'Kiri'}</button>)}
-              </div>
-              <p className="mt-3 text-center text-xs text-text-muted">Jawaban benar pada tahap ini: {levelCorrect} dari 5</p>
-            </>
-          )}
-        </FrostedGlassCard>
-      )}
+            <div className="flex flex-wrap gap-4 text-sm text-navy-800">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={crowdingBars}
+                  onChange={(e) => setCrowdingBars(e.target.checked)}
+                />
+                Aktifkan Crowding Bars (standar klinis)
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={usesLens}
+                  onChange={(e) => setUsesLens(e.target.checked)}
+                />
+                Menggunakan kacamata / lensa kontak
+              </label>
+            </div>
+          </FrostedGlassCard>
 
-      <FrostedGlassCard padding="p-5" className="border border-slate-200">
-        <div className="flex items-center justify-between gap-3"><div><h2 className="font-bold text-navy-800">Riwayat tes penglihatan</h2><p className="mt-1 text-xs text-text-muted">Tersimpan di akun dan bisa dihapus.</p></div><button type="button" onClick={() => void openHistory()} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-navy-800">Muat riwayat</button></div>
-        {historyError && <p role="alert" className="mt-3 text-sm text-rose-700">{historyError}</p>}
-        {history && history.length === 0 && <p className="mt-3 text-sm text-text-muted">Belum ada catatan tersimpan.</p>}
-        <ul className="mt-2 divide-y divide-slate-100">{history?.map((record) => <li key={record.id} className="flex items-center justify-between gap-3 py-3"><div><p className="text-sm font-semibold text-navy-800">Kanan {record.result.right_correct}/{record.result.right_trials} · Kiri {record.result.left_correct}/{record.result.left_trials}</p><time className="text-xs text-text-muted" dateTime={record.measured_at}>{new Date(record.measured_at).toLocaleString('id-ID')}</time></div><button type="button" onClick={() => void deleteHistoryRecord(record.id)} className="text-xs font-semibold text-rose-700 hover:underline">Hapus</button></li>)}</ul>
-      </FrostedGlassCard>
-      <p className="text-xs leading-relaxed text-text-muted">Hentikan jika tidak nyaman. Perubahan penglihatan mendadak atau nyeri mata perlu diperiksa tenaga kesehatan.</p>
-    </div>
+          <FrostedGlassCard padding="p-6" className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-navy-800">Kalibrasi Kartu Standar (85,6 mm)</h3>
+              {calibrated ? (
+                <button
+                  type="button"
+                  onClick={() => setShowRecalibrate(true)}
+                  className="text-xs font-bold text-sky-700 hover:underline"
+                >
+                  Kalibrasi Ulang
+                </button>
+              ) : null}
+            </div>
+            {calibrated ? (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
+                  Layar terkalibrasi ({pixelsPerMm.toFixed(2)} px/mm) &amp; tersimpan untuk semua tes mata.
+                </div>
+                <button
+                  type="button"
+                  onClick={startPractice}
+                  className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700"
+                >
+                  Lanjut ke Latihan Singkat (2x)
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-xs text-text-muted">
+                  Tempelkan kartu ATM/KTP (85,6 mm) ke layar, lalu geser slider sampai kotak sama lebar.
+                </p>
+                <div
+                  style={{ width: `${calibrationWidthPx}px` }}
+                  className="mx-auto flex h-11 items-center justify-center rounded-xl border-2 border-navy-800 bg-sky-100 text-xs font-extrabold text-navy-800"
+                >
+                  85,6 mm
+                </div>
+                <input
+                  type="range"
+                  min={180}
+                  max={520}
+                  value={calibrationWidthPx}
+                  onChange={(e) => setCalibrationWidthPx(Number(e.target.value))}
+                  className="w-full"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveCalibration}
+                  className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700"
+                >
+                  Simpan Kalibrasi Layar
+                </button>
+              </div>
+            )}
+          </FrostedGlassCard>
+        </div>
+      ) : null}
+
+      {stage === 'practice' ? (
+        <div className="space-y-4">
+          <ScreeningPracticeBanner
+            message={`Percobaan ${practiceDone + 1}/2: Pilih arah bukaan simbol di layar.`}
+            onSkip={startActive}
+          />
+          <FrostedGlassCard padding="p-6" className="space-y-4">
+            <OptotypeDisplay
+              sizePx={84}
+              crowdingBars={crowdingBars}
+              optotype={optotype}
+              direction={direction}
+            />
+            {practiceFeedback ? (
+              <p className="text-center text-sm font-semibold text-navy-800">{practiceFeedback}</p>
+            ) : null}
+            <AcuityDpad onSelect={handlePracticeAnswer} allowUnsure={false} />
+          </FrostedGlassCard>
+        </div>
+      ) : null}
+
+      {stage === 'active' ? (
+        !eyeReady ? (
+          <FrostedGlassCard padding="p-6" className="space-y-4">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-sky-700">
+              Langkah {eye === 'right' ? '1' : '2'} dari 2
+            </p>
+            <h2 className="text-xl font-bold text-navy-800">
+              Siapkan {eye === 'right' ? 'Mata Kanan' : 'Mata Kiri'}
+            </h2>
+            <p className="text-sm text-text-body">
+              Tutup mata {eye === 'right' ? 'kiri' : 'kanan'} tanpa menekan kelopak. Jaga jarak 2 meter.
+            </p>
+            <button
+              type="button"
+              onClick={() => setEyeReady(true)}
+              className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700"
+            >
+              Mulai Uji {eye === 'right' ? 'Mata Kanan' : 'Mata Kiri'}
+            </button>
+          </FrostedGlassCard>
+        ) : (
+          <FrostedGlassCard padding="p-6" className="space-y-4">
+            <div className="flex items-center justify-between text-xs font-bold text-navy-800">
+              <span>
+                {eye === 'right' ? 'Mata Kanan' : 'Mata Kiri'} · {currentLogMar.toFixed(1)} logMAR
+              </span>
+              <span className="text-text-muted">
+                Uji #{stairView.trialCount + 1} · Reversal {stairView.reversalCount}/4
+              </span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-sky-100">
+              <div
+                className="h-full rounded-full bg-sky-600 transition-all"
+                style={{ width: `${Math.round(stairView.progressFraction * 100)}%` }}
+              />
+            </div>
+            <OptotypeDisplay
+              sizePx={optotypePx}
+              crowdingBars={crowdingBars}
+              optotype={optotype}
+              direction={direction}
+            />
+            <AcuityDpad onSelect={(d) => void handleActiveAnswer(d)} allowUnsure />
+          </FrostedGlassCard>
+        )
+      ) : null}
+
+      {stage === 'result' && rightSummary && leftSummary ? (
+        (() => {
+          const worst = Math.max(rightSummary.estimatedLogMar, leftSummary.estimatedLogMar);
+          const status: IndicativeStatus =
+            worst <= 0.15 ? 'normal' : worst <= 0.45 ? 'monitor' : 'consult';
+          const rel: ReliabilityGrade =
+            rightSummary.reliabilityGrade === 'low' || leftSummary.reliabilityGrade === 'low'
+              ? 'low'
+              : rightSummary.reliabilityGrade === 'medium' || leftSummary.reliabilityGrade === 'medium'
+                ? 'medium'
+                : 'high';
+          const trend = history
+            .map((h) => Number(h.result.right_logmar_estimate))
+            .filter((v) => Number.isFinite(v))
+            .reverse();
+          return (
+            <ScreeningResultCard
+              title="Hasil Ketajaman Penglihatan Adaptif"
+              status={status}
+              reliability={rel}
+              reliabilityNote={`Reversal Ka ${rightSummary.reversals}/4 · Ki ${leftSummary.reversals}/4`}
+              metrics={[
+                {
+                  label: 'Mata Kanan',
+                  value: rightSummary.snellenEquivalent,
+                  sublabel: `${rightSummary.estimatedLogMar.toFixed(2)} logMAR`,
+                },
+                {
+                  label: 'Mata Kiri',
+                  value: leftSummary.snellenEquivalent,
+                  sublabel: `${leftSummary.estimatedLogMar.toFixed(2)} logMAR`,
+                },
+                {
+                  label: 'Total Uji',
+                  value: String(rightSummary.trials + leftSummary.trials),
+                  sublabel: `Buram: ${rightSummary.unsureCount + leftSummary.unsureCount}`,
+                },
+              ]}
+              chart={
+                <div className="space-y-3">
+                  <BarComparisonChart
+                    title="Ketajaman Relatif Kanan vs Kiri"
+                    items={[
+                      {
+                        label: `Mata Kanan (${rightSummary.snellenEquivalent})`,
+                        value: Math.max(0.1, 1.1 - rightSummary.estimatedLogMar),
+                        maxValue: 1.2,
+                        valueText: `${rightSummary.estimatedLogMar.toFixed(2)} logMAR`,
+                        colorClass: 'bg-sky-600',
+                      },
+                      {
+                        label: `Mata Kiri (${leftSummary.snellenEquivalent})`,
+                        value: Math.max(0.1, 1.1 - leftSummary.estimatedLogMar),
+                        maxValue: 1.2,
+                        valueText: `${leftSummary.estimatedLogMar.toFixed(2)} logMAR`,
+                        colorClass: 'bg-navy-800',
+                      },
+                    ]}
+                  />
+                  <SparklineTrendChart
+                    title="Tren logMAR Mata Kanan"
+                    values={trend}
+                    unit="logMAR"
+                  />
+                </div>
+              }
+              interpretation={
+                worst <= 0.15
+                  ? 'Estimasi ketajaman kedua mata berada dalam batas wajar indikatif.'
+                  : worst <= 0.45
+                    ? 'Ada indikasi penurunan ketajaman ringan; pertimbangkan cek refraksi resmi.'
+                    : 'Indikasi penurunan ketajaman cukup bermakna; disarankan periksa dokter spesialis mata.'
+              }
+              whenToSeeDoctor="Segera periksa medis bila penglihatan turun mendadak, disertai nyeri mata, kilatan cahaya, atau pandangan ganda."
+              shareableSummary={`Ketajaman Penglihatan (Indikatif): Ka ${rightSummary.snellenEquivalent} (${rightSummary.estimatedLogMar} logMAR) · Ki ${leftSummary.snellenEquivalent} (${leftSummary.estimatedLogMar} logMAR)`}
+              saving={saving}
+              saveError={saveError}
+              onRetrySave={() => void persistResult(rightSummary, leftSummary)}
+              onRetake={() => setStage('prepare')}
+            />
+          );
+        })()
+      ) : null}
+    </main>
   );
 }

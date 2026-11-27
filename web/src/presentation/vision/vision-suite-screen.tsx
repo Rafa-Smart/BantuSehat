@@ -2,41 +2,72 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { CSRF_HEADER } from '@/core/security/csrf';
 import {
+  REFERENCE_CARD_WIDTH_MM,
+  readDisplayCalibration,
+} from '@/data/measurements/display-calibration-store';
+import {
+  createUuidV4,
+  listMeasurementRecords,
+  saveMeasurementRecord,
+} from '@/data/measurements/measurement-client';
+import {
+  AMSLER_GRID_DIMENSION,
   CONTRAST_LOG_CS_LEVELS,
   JAEGER_LEVELS,
+  JAEGER_PASSAGES,
+  SLOAN_CONTRAST_LETTERS,
+  buildContrastLetterChoices,
+  buildVisualFieldSchedule,
+  computePelliRobsonLogCs,
   contrastGrayChannel,
   jaegerFontSizePx,
+  summarizeAmslerGrid,
+  summarizeDuochromeTrials,
   summarizeVisualField,
-  type VisionQuadrant,
+  type AmslerMarkType,
+  type DuochromePref,
+  type VisualFieldScheduleItem,
+  type VisualFieldSummary,
   type VisualFieldTrial,
 } from '@/domain/services/vision-suite';
+import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
+import {
+  BarComparisonChart,
+  QuadrantHeatmapChart,
+} from '@/presentation/components/screening-charts';
+import {
+  ScreeningResultCard,
+  ScreeningStageStepper,
+  type MethodologyReference,
+} from '@/presentation/components/screening-flow-shell';
 
 type VisionTab = 'contrast' | 'amsler' | 'jaeger' | 'duochrome' | 'visual_field';
 
-const CONTRAST_LETTERS = ['C', 'D', 'H', 'K', 'N', 'O', 'R', 'S', 'V', 'Z'] as const;
-const QUADRANTS: readonly VisionQuadrant[] = [
-  'upper_left',
-  'upper_right',
-  'lower_left',
-  'lower_right',
-];
+const METHODOLOGY: MethodologyReference = {
+  title: 'Suite Penglihatan Lanjutan (5 Tes Klinis Indikatif)',
+  protocolSummary:
+    'Kontras Pelli-Robson Forced-Choice Triplet (6-AFC + koreksi gamma sRGB), Amsler Grid 20×20 dengan 3 tipe distorsi & Ghost Overlay, ' +
+    'Jaeger 4-AFC anti-hafalan, Duokrom 3-trial acak, dan Lapang Pandang 20-trial + Fixation Check.',
+  metricNotes: 'Fractional logCS (+0,05/huruf) dan indeks reliabilitas false positive / fixation loss.',
+  citations: [
+    'Pelli DG, Robson JG. Clin Vision Sci. 1988.',
+    'Amsler M. Br J Ophthalmol. 1953.',
+  ],
+  limitations: 'Indikatif non-diagnostik; luminansi monitor tidak terkalibrasi fotometer (85 cd/m²).',
+};
 
 function nowMs(): number {
   return Date.now();
 }
 
-function pickRandomLetter(): string {
-  const idx = Math.floor(Math.random() * CONTRAST_LETTERS.length);
-  return CONTRAST_LETTERS[idx] ?? 'C';
+function pickRandomSloan(): string {
+  const idx = Math.floor(Math.random() * SLOAN_CONTRAST_LETTERS.length);
+  return SLOAN_CONTRAST_LETTERS[idx] ?? 'C';
 }
 
-function createMeasurementId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return `m_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+function randomSeed(): number {
+  return Math.floor(Math.random() * 100000);
 }
 
 export function VisionSuiteScreen() {
@@ -45,90 +76,114 @@ export function VisionSuiteScreen() {
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  // Contrast Sensitivity
+  // Contrast (Pelli-Robson 6-AFC Triplets)
   const [csEye, setCsEye] = useState<0 | 1>(0);
-  const [csLevelIdx, setCsLevelIdx] = useState(0);
+  const [csTripletIdx, setCsTripletIdx] = useState(0);
+  const [csLetterPos, setCsLetterPos] = useState(0);
+  const [csTripletCorrect, setCsTripletCorrect] = useState(0);
+  const [csRightTriplets, setCsRightTriplets] = useState<number[]>([]);
+  const [csLeftTriplets, setCsLeftTriplets] = useState<number[]>([]);
   const [csLetter, setCsLetter] = useState('C');
+  const [csChoices, setCsChoices] = useState<string[]>(['C', 'D', 'H', 'K', 'N', 'R']);
   const [csRightLogCs, setCsRightLogCs] = useState(0);
   const [csLeftLogCs, setCsLeftLogCs] = useState(0);
   const [csDone, setCsDone] = useState(false);
 
-  // Amsler Grid
+  // Amsler 20x20
   const [amslerEye, setAmslerEye] = useState<0 | 1>(0);
   const [amslerUsesLens, setAmslerUsesLens] = useState(false);
-  const [amslerRightCells, setAmslerRightCells] = useState<string[]>([]);
-  const [amslerLeftCells, setAmslerLeftCells] = useState<string[]>([]);
+  const [amslerInverted, setAmslerInverted] = useState(false);
+  const [amslerShowGhost, setAmslerShowGhost] = useState(true);
+  const [amslerBrush, setAmslerBrush] = useState<AmslerMarkType>('wavy');
+  const [amslerRightMarks, setAmslerRightMarks] = useState<Record<string, AmslerMarkType>>({});
+  const [amslerLeftMarks, setAmslerLeftMarks] = useState<Record<string, AmslerMarkType>>({});
+  const [amslerGhostRight, setAmslerGhostRight] = useState<string[]>([]);
+  const [amslerGhostLeft, setAmslerGhostLeft] = useState<string[]>([]);
 
-  // Jaeger Near Vision
-  const [calibrationWidthPx, setCalibrationWidthPx] = useState(260);
-  const [jaegerRight, setJaegerRight] = useState<number>(5);
-  const [jaegerLeft, setJaegerLeft] = useState<number>(5);
-  const pixelsPerMm = calibrationWidthPx / 85.6;
+  // Jaeger 4-AFC
+  const [calibrationWidthPx, setCalibrationWidthPx] = useState(320);
+  const [savedPpm, setSavedPpm] = useState<number | null>(null);
+  const [jaegerEye, setJaegerEye] = useState<0 | 1>(0);
+  const [jaegerStepIdx, setJaegerStepIdx] = useState(0);
+  const [jaegerRight, setJaegerRight] = useState(14);
+  const [jaegerLeft, setJaegerLeft] = useState(14);
+  const [jaegerDone, setJaegerDone] = useState(false);
 
-  // Duochrome
-  const [duoRight, setDuoRight] = useState<'red' | 'green' | 'equal'>('equal');
-  const [duoLeft, setDuoLeft] = useState<'red' | 'green' | 'equal'>('equal');
+  // Duochrome 3-Trial
+  const [duoRightTrials, setDuoRightTrials] = useState<DuochromePref[]>([]);
+  const [duoLeftTrials, setDuoLeftTrials] = useState<DuochromePref[]>([]);
+  const [duoSwapped, setDuoSwapped] = useState(false);
 
-  // Visual Field
+  // Visual Field 20-Trial
   const [vfEye, setVfEye] = useState<0 | 1>(0);
   const [vfRunning, setVfRunning] = useState(false);
   const [vfDone, setVfDone] = useState(false);
   const [vfTrialIdx, setVfTrialIdx] = useState(0);
-  const [vfActiveQuadrant, setVfActiveQuadrant] = useState<VisionQuadrant | null>(null);
-  const [vfRightMissed, setVfRightMissed] = useState(0);
-  const [vfLeftMissed, setVfLeftMissed] = useState(0);
-  const [vfRightFp, setVfRightFp] = useState(0);
-  const [vfLeftFp, setVfLeftFp] = useState(0);
+  const [vfCurrentItem, setVfCurrentItem] = useState<VisualFieldScheduleItem | null>(null);
+  const [vfFixFlash, setVfFixFlash] = useState(false);
+  const [vfRightSummary, setVfRightSummary] = useState<VisualFieldSummary | null>(null);
+  const [vfLeftSummary, setVfLeftSummary] = useState<VisualFieldSummary | null>(null);
 
+  const vfScheduleRef = useRef<VisualFieldScheduleItem[]>([]);
   const vfTrialsRef = useRef<VisualFieldTrial[]>([]);
   const vfShownAtRef = useRef<number>(0);
-  const vfCatchRef = useRef<boolean>(false);
   const vfRespondedRef = useRef<boolean>(false);
+  const vfFpRef = useRef<number>(0);
+  const vfFixLossRef = useRef<number>(0);
   const vfTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const vfHideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      const cal = readDisplayCalibration();
+      if (!cancelled && cal) setSavedPpm(cal.pixelsPerMm);
+    });
+    listMeasurementRecords('amsler_grid', 1)
+      .then((rows) => {
+        if (cancelled) return;
+        const first = rows[0];
+        if (!first) return;
+        const rCells = first.result.right_distorted_cells;
+        const lCells = first.result.left_distorted_cells;
+        if (Array.isArray(rCells)) setAmslerGhostRight(rCells.map(String));
+        if (Array.isArray(lCells)) setAmslerGhostLeft(lCells.map(String));
+      })
+      .catch(() => {});
     return () => {
+      cancelled = true;
       if (vfTimeoutRef.current) clearTimeout(vfTimeoutRef.current);
       if (vfHideTimeoutRef.current) clearTimeout(vfHideTimeoutRef.current);
     };
   }, []);
 
-  const saveMeasurement = async (
+  const persistMeasurement = async (
     instrumentId: string,
     sourceType: string,
     result: Record<string, unknown>,
     label: string,
+    extraMeta?: Record<string, unknown>,
+    qualityStatus: 'indicative' | 'fair' = 'indicative',
   ) => {
     setSaving(true);
     setSaveMessage(null);
     setSaveError(null);
     try {
-      const response = await fetch('/api/healty/measurements', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          [CSRF_HEADER]: '1',
+      await saveMeasurementRecord({
+        id: createUuidV4(),
+        instrument_id: instrumentId,
+        source_type: sourceType,
+        measured_at: new Date().toISOString(),
+        protocol_version: 'vision-suite-v2.0',
+        algorithm_version: 'vision-psychometric-2.0',
+        quality_status: qualityStatus,
+        result,
+        metadata: {
+          platform: 'web',
+          protocol_note: 'Pemeriksaan penglihatan lanjutan v2 bersifat indikatif non-diagnostik.',
+          ...extraMeta,
         },
-        body: JSON.stringify({
-          id: createMeasurementId(),
-          instrument_id: instrumentId,
-          source_type: sourceType,
-          measured_at: new Date().toISOString(),
-          protocol_version: 'vision-suite-non-diagnostic-0.1',
-          algorithm_version: 'vision-suite-0.1',
-          quality_status: 'indicative',
-          result,
-          metadata: {
-            platform: 'web',
-            protocol_note: 'Pemeriksaan penglihatan lanjutan bersifat indikatif non-diagnostik.',
-          },
-        }),
       });
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error(body.detail ?? 'Gagal menyimpan hasil.');
-      }
       setSaveMessage(`Hasil ${label} tersimpan.`);
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Gagal menyimpan hasil.');
@@ -138,128 +193,250 @@ export function VisionSuiteScreen() {
   };
 
   // Contrast handlers
-  const handleContrastAnswer = (readable: boolean) => {
-    const level = CONTRAST_LOG_CS_LEVELS[csLevelIdx] ?? 0;
-    if (readable) {
-      if (csEye === 0) setCsRightLogCs(level);
-      else setCsLeftLogCs(level);
+  const nextContrastPrompt = () => {
+    const letter = pickRandomSloan();
+    setCsLetter(letter);
+    setCsChoices(buildContrastLetterChoices(letter, randomSeed()));
+  };
 
-      if (csLevelIdx + 1 < CONTRAST_LOG_CS_LEVELS.length) {
-        setCsLevelIdx(csLevelIdx + 1);
-        setCsLetter(pickRandomLetter());
-        return;
-      }
-    }
-    if (csEye === 0) {
+  const finishContrastEye = (
+    eye: 0 | 1,
+    rightList: number[],
+    leftList: number[],
+  ) => {
+    if (eye === 0) {
+      setCsRightLogCs(computePelliRobsonLogCs(rightList));
       setCsEye(1);
-      setCsLevelIdx(0);
-      setCsLetter(pickRandomLetter());
+      setCsTripletIdx(0);
+      setCsLetterPos(0);
+      setCsTripletCorrect(0);
+      nextContrastPrompt();
     } else {
+      const rLog = computePelliRobsonLogCs(rightList);
+      const lLog = computePelliRobsonLogCs(leftList);
+      setCsRightLogCs(rLog);
+      setCsLeftLogCs(lLog);
       setCsDone(true);
+      void persistMeasurement(
+        'contrast_sensitivity',
+        'contrast_plate_response',
+        { right_log_cs: rLog, left_log_cs: lLog },
+        'Sensitivitas Kontras',
+        { gamma_corrected: true, protocol_mode: 'pelli_robson_6afc' },
+      );
+    }
+  };
+
+  const handleContrastChoice = (chosen: string | null) => {
+    if (chosen === null) {
+      const nextRight = csEye === 0 ? [...csRightTriplets, csTripletCorrect] : csRightTriplets;
+      const nextLeft = csEye === 1 ? [...csLeftTriplets, csTripletCorrect] : csLeftTriplets;
+      setCsRightTriplets(nextRight);
+      setCsLeftTriplets(nextLeft);
+      finishContrastEye(csEye, nextRight, nextLeft);
+      return;
+    }
+    const nextCorrect = csTripletCorrect + (chosen === csLetter ? 1 : 0);
+    if (csLetterPos < 2) {
+      setCsTripletCorrect(nextCorrect);
+      setCsLetterPos(csLetterPos + 1);
+      nextContrastPrompt();
+      return;
+    }
+    const nextRight = csEye === 0 ? [...csRightTriplets, nextCorrect] : csRightTriplets;
+    const nextLeft = csEye === 1 ? [...csLeftTriplets, nextCorrect] : csLeftTriplets;
+    setCsRightTriplets(nextRight);
+    setCsLeftTriplets(nextLeft);
+    setCsLetterPos(0);
+    setCsTripletCorrect(0);
+    if (nextCorrect >= 2 && csTripletIdx + 1 < CONTRAST_LOG_CS_LEVELS.length) {
+      setCsTripletIdx(csTripletIdx + 1);
+      nextContrastPrompt();
+    } else {
+      finishContrastEye(csEye, nextRight, nextLeft);
     }
   };
 
   const resetContrast = () => {
     setCsEye(0);
-    setCsLevelIdx(0);
+    setCsTripletIdx(0);
+    setCsLetterPos(0);
+    setCsTripletCorrect(0);
+    setCsRightTriplets([]);
+    setCsLeftTriplets([]);
     setCsRightLogCs(0);
     setCsLeftLogCs(0);
     setCsDone(false);
-    setCsLetter(pickRandomLetter());
+    nextContrastPrompt();
   };
 
-  // Amsler handler
+  // Amsler toggle
   const toggleAmslerCell = (key: string) => {
-    const setter = amslerEye === 0 ? setAmslerRightCells : setAmslerLeftCells;
-    setter((prev) =>
-      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
-    );
+    const setter = amslerEye === 0 ? setAmslerRightMarks : setAmslerLeftMarks;
+    setter((prev) => {
+      const next = { ...prev };
+      if (next[key]) delete next[key];
+      else next[key] = amslerBrush;
+      return next;
+    });
   };
 
-  // Visual Field runner
-  const runVfTrial = (eye: 0 | 1, idx: number, fpCount: number) => {
-    if (idx >= 8) {
-      const summary = summarizeVisualField(vfTrialsRef.current, fpCount);
+  // Jaeger 4-AFC
+  const pixelsPerMm = savedPpm ?? calibrationWidthPx / REFERENCE_CARD_WIDTH_MM;
+  const handleJaegerOption = (option: string | null) => {
+    const j = JAEGER_LEVELS[jaegerStepIdx] ?? 14;
+    const passage = JAEGER_PASSAGES[j];
+    const ok = option !== null && passage !== undefined && option === passage.keyword;
+    let nextRight = jaegerRight;
+    let nextLeft = jaegerLeft;
+    if (ok) {
+      if (jaegerEye === 0) {
+        nextRight = j;
+        setJaegerRight(j);
+      } else {
+        nextLeft = j;
+        setJaegerLeft(j);
+      }
+      if (jaegerStepIdx + 1 < JAEGER_LEVELS.length) {
+        setJaegerStepIdx(jaegerStepIdx + 1);
+        return;
+      }
+    }
+    if (jaegerEye === 0) {
+      setJaegerEye(1);
+      setJaegerStepIdx(0);
+    } else {
+      setJaegerDone(true);
+      void persistMeasurement(
+        'near_vision_jaeger',
+        'jaeger_response',
+        {
+          right_best_j: nextRight,
+          left_best_j: nextLeft,
+          pixels_per_mm: Number(pixelsPerMm.toFixed(2)),
+        },
+        'Baca Dekat Jaeger',
+      );
+    }
+  };
+
+  // Visual Field 20-trial
+  const runVfTrial = (eye: 0 | 1, idx: number) => {
+    const schedule = vfScheduleRef.current;
+    if (idx >= schedule.length) {
+      const summary = summarizeVisualField(
+        vfTrialsRef.current,
+        vfFpRef.current,
+        vfFixLossRef.current,
+      );
       setVfRunning(false);
-      setVfActiveQuadrant(null);
+      setVfCurrentItem(null);
+      setVfFixFlash(false);
       if (eye === 0) {
-        setVfRightMissed(summary.missedCount);
+        setVfRightSummary(summary);
         setVfEye(1);
       } else {
-        setVfLeftMissed(summary.missedCount);
+        setVfLeftSummary(summary);
         setVfDone(true);
       }
       return;
     }
+    const item = schedule[idx];
+    if (!item) return;
 
     vfTimeoutRef.current = setTimeout(() => {
-      const isCatch = idx === 3;
-      const q = QUADRANTS[idx % QUADRANTS.length] ?? 'upper_left';
-      vfCatchRef.current = isCatch;
       vfRespondedRef.current = false;
       vfShownAtRef.current = nowMs();
-      setVfActiveQuadrant(isCatch ? null : q);
+      setVfCurrentItem(item);
+      setVfFixFlash(item.kind === 'fixation_catch');
 
       vfHideTimeoutRef.current = setTimeout(() => {
-        if (!vfCatchRef.current && !vfRespondedRef.current) {
-          vfTrialsRef.current.push({ quadrant: q, seen: false, rtMs: null });
+        if (!vfRespondedRef.current) {
+          if (item.kind === 'stimulus' && item.quadrant) {
+            vfTrialsRef.current.push({ quadrant: item.quadrant, seen: false, rtMs: null });
+          } else if (item.kind === 'fixation_catch') {
+            vfFixLossRef.current += 1;
+          }
         }
-        setVfActiveQuadrant(null);
+        setVfCurrentItem(null);
+        setVfFixFlash(false);
         setVfTrialIdx(idx + 1);
-        runVfTrial(eye, idx + 1, fpCount);
-      }, 1100);
-    }, 850);
+        runVfTrial(eye, idx + 1);
+      }, 1150);
+    }, item.delayMs);
   };
 
   const startVisualField = (eye: 0 | 1) => {
     if (vfTimeoutRef.current) clearTimeout(vfTimeoutRef.current);
     if (vfHideTimeoutRef.current) clearTimeout(vfHideTimeoutRef.current);
+    vfScheduleRef.current = buildVisualFieldSchedule(randomSeed());
     vfTrialsRef.current = [];
+    vfFpRef.current = 0;
+    vfFixLossRef.current = 0;
     setVfEye(eye);
     setVfDone(false);
     setVfRunning(true);
     setVfTrialIdx(0);
-    setVfActiveQuadrant(null);
-    if (eye === 0) setVfRightFp(0);
-    else setVfLeftFp(0);
-    runVfTrial(eye, 0, 0);
+    setVfCurrentItem(null);
+    setVfFixFlash(false);
+    runVfTrial(eye, 0);
   };
 
-  const tapVisualFieldSeen = () => {
+  const tapVisualField = (fixationBtn: boolean) => {
     if (!vfRunning || vfRespondedRef.current) return;
     vfRespondedRef.current = true;
-    if (vfCatchRef.current || !vfActiveQuadrant) {
-      if (vfEye === 0) setVfRightFp((v) => v + 1);
-      else setVfLeftFp((v) => v + 1);
+    const item = vfCurrentItem;
+    if (!item || item.kind === 'blank_catch') {
+      vfFpRef.current += 1;
       return;
     }
-    const rt = Math.max(50, nowMs() - vfShownAtRef.current);
-    vfTrialsRef.current.push({ quadrant: vfActiveQuadrant, seen: true, rtMs: rt });
-    setVfActiveQuadrant(null);
+    if (item.kind === 'fixation_catch') {
+      if (!fixationBtn) vfFixLossRef.current += 1;
+      setVfFixFlash(false);
+      return;
+    }
+    if (item.quadrant) {
+      const rt = Math.max(50, nowMs() - vfShownAtRef.current);
+      vfTrialsRef.current.push({ quadrant: item.quadrant, seen: true, rtMs: rt });
+      setVfCurrentItem(null);
+    }
   };
 
-  const currentLogCs = CONTRAST_LOG_CS_LEVELS[csLevelIdx] ?? 0;
+  const currentLogCs = CONTRAST_LOG_CS_LEVELS[csTripletIdx] ?? 0;
   const currentGray = contrastGrayChannel(currentLogCs);
-  const activeAmsler = amslerEye === 0 ? amslerRightCells : amslerLeftCells;
+  const activeAmsler = amslerEye === 0 ? amslerRightMarks : amslerLeftMarks;
+  const activeGhost = amslerEye === 0 ? amslerGhostRight : amslerGhostLeft;
+  const rightAmslerSum = summarizeAmslerGrid(amslerRightMarks);
+  const leftAmslerSum = summarizeAmslerGrid(amslerLeftMarks);
+
+  const currentJaegerLevel = JAEGER_LEVELS[jaegerStepIdx] ?? 14;
+  const currentPassage = JAEGER_PASSAGES[currentJaegerLevel] ?? JAEGER_PASSAGES[14]!;
+
+  const rightDuoSum = summarizeDuochromeTrials(
+    duoRightTrials.length === 0 ? ['equal'] : duoRightTrials,
+  );
+  const leftDuoSum = summarizeDuochromeTrials(
+    duoLeftTrials.length === 0 ? ['equal'] : duoLeftTrials,
+  );
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+    <main className="mx-auto max-w-3xl space-y-5 px-4 py-8">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Tes Penglihatan Lanjutan
-          </h1>
-          <p className="text-sm text-slate-600">
-            Suite skrining indikatif non-diagnostik (Kontras, Amsler, Jaeger, Duokrom, Lapang Pandang).
+          <p className="text-xs font-extrabold uppercase tracking-wider text-sky-700">
+            Penglihatan Lanjutan · 5 Modul Psikometrik
           </p>
+          <h1 className="text-2xl font-bold text-navy-800">Tes Penglihatan Lanjutan</h1>
         </div>
         <Link
-          href="/app"
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          href="/app/deteksi-dini"
+          className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-navy-800 hover:bg-slate-50"
         >
-          Kembali
+          Katalog Tes
         </Link>
       </div>
+
+      <ScreeningStageStepper current="active" methodology={METHODOLOGY} includePractice={false} />
 
       <div className="flex flex-wrap gap-2">
         {(
@@ -279,10 +456,10 @@ export function VisionSuiteScreen() {
               setSaveMessage(null);
               setSaveError(null);
             }}
-            className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+            className={`rounded-full px-4 py-2 text-xs font-bold transition ${
               activeTab === tabId
-                ? 'bg-sky-700 text-white'
-                : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'bg-navy-800 text-white'
+                : 'border border-sky-200 bg-white text-navy-800 hover:bg-sky-50'
             }`}
           >
             {label}
@@ -290,388 +467,524 @@ export function VisionSuiteScreen() {
         ))}
       </div>
 
-      {saveMessage && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
+      {saveMessage ? (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
           {saveMessage}
         </div>
-      )}
-      {saveError && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900">
+      ) : null}
+      {saveError ? (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800">
           {saveError}
         </div>
-      )}
+      ) : null}
 
-      {activeTab === 'contrast' && (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Sensitivitas Kontras (Pelli-Robson Style)
-          </h2>
-          <p className="text-sm text-slate-600">
-            {csDone
-              ? `Selesai! Kanan: ${csRightLogCs.toFixed(2)} logCS · Kiri: ${csLeftLogCs.toFixed(2)} logCS`
-              : `Mata ${csEye === 0 ? 'Kanan' : 'Kiri'} · Tingkat ${currentLogCs.toFixed(2)} logCS`}
-          </p>
-
-          {!csDone ? (
-            <>
-              <div className="flex h-36 items-center justify-center rounded-xl border border-slate-200 bg-white">
-                <span
-                  style={{
-                    fontSize: '72px',
-                    fontWeight: 700,
-                    color: `rgb(${currentGray}, ${currentGray}, ${currentGray})`,
-                  }}
-                >
-                  {csLetter}
-                </span>
-              </div>
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => handleContrastAnswer(false)}
-                  className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
-                >
-                  Tidak Terlihat
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleContrastAnswer(true)}
-                  className="flex-1 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-sky-800"
-                >
-                  Terbaca Jelas
-                </button>
-              </div>
-            </>
-          ) : (
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={resetContrast}
-                className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
+      {activeTab === 'contrast' ? (
+        csDone ? (
+          <ScreeningResultCard
+            title="Sensitivitas Kontras (Pelli-Robson 6-AFC)"
+            status={Math.min(csRightLogCs, csLeftLogCs) >= 1.5 ? 'normal' : 'monitor'}
+            reliability="high"
+            reliabilityNote="6-AFC Triplet + Koreksi Gamma sRGB"
+            metrics={[
+              { label: 'Mata Kanan', value: `${csRightLogCs.toFixed(2)} logCS` },
+              { label: 'Mata Kiri', value: `${csLeftLogCs.toFixed(2)} logCS` },
+            ]}
+            chart={
+              <BarComparisonChart
+                title="Perbandingan Skor logCS Kanan vs Kiri"
+                items={[
+                  { label: 'Mata Kanan', value: csRightLogCs, maxValue: 2.1, valueText: `${csRightLogCs.toFixed(2)} logCS`, colorClass: 'bg-sky-600' },
+                  { label: 'Mata Kiri', value: csLeftLogCs, maxValue: 2.1, valueText: `${csLeftLogCs.toFixed(2)} logCS`, colorClass: 'bg-navy-800' },
+                ]}
+              />
+            }
+            interpretation={
+              Math.min(csRightLogCs, csLeftLogCs) >= 1.5
+                ? 'Sensitivitas kontras berada pada rentang baik indikatif (≥1,50 logCS).'
+                : 'Terdeteksi indikasi penurunan sensitivitas kontras. Pastikan tidak ada silau/Night Light lalu ulangi, atau konsultasikan ke dokter mata.'
+            }
+            whenToSeeDoctor="Periksakan ke dokter mata jika penglihatan terasa berkabut, silau di malam hari, atau warna pudar."
+            saving={saving}
+            saveError={saveError}
+            onRetake={resetContrast}
+          />
+        ) : (
+          <FrostedGlassCard padding="p-6" className="space-y-4">
+            <h2 className="text-lg font-bold text-navy-800">
+              Sensitivitas Kontras (Pelli-Robson 6-AFC Gamma sRGB)
+            </h2>
+            <p className="text-xs font-semibold text-sky-700">
+              Mata {csEye === 0 ? 'Kanan' : 'Kiri'} · Tingkat {currentLogCs.toFixed(2)} logCS · Huruf {csLetterPos + 1}/3
+            </p>
+            <div className="flex h-40 items-center justify-center rounded-2xl border border-sky-200 bg-white">
+              <span
+                style={{
+                  fontSize: '76px',
+                  fontWeight: 800,
+                  color: `rgb(${currentGray}, ${currentGray}, ${currentGray})`,
+                }}
               >
-                Ulangi
-              </button>
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() =>
-                  saveMeasurement(
-                    'contrast_sensitivity',
-                    'contrast_plate_response',
-                    { right_log_cs: csRightLogCs, left_log_cs: csLeftLogCs },
-                    'Sensitivitas Kontras',
-                  )
-                }
-                className="flex-1 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-sky-800 disabled:opacity-50"
-              >
-                Simpan Hasil Kontras
-              </button>
+                {csLetter}
+              </span>
             </div>
-          )}
-        </section>
-      )}
+            <div className="grid grid-cols-3 gap-2">
+              {csChoices.map((ch) => (
+                <button
+                  key={ch}
+                  type="button"
+                  onClick={() => handleContrastChoice(ch)}
+                  className="h-12 rounded-xl border border-sky-200 bg-white text-lg font-extrabold text-navy-800 hover:bg-sky-50"
+                >
+                  {ch}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => handleContrastChoice(null)}
+              className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+            >
+              Tidak Terlihat (Akhiri Mata Ini)
+            </button>
+          </FrostedGlassCard>
+        )
+      ) : null}
 
-      {activeTab === 'amsler' && (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Amsler Grid (Makula Sentral)
-          </h2>
-          <p className="text-sm text-slate-600">
-            Fokus pada titik tengah dengan satu mata (~30 cm). Klik kotak jika garis tampak bergelombang atau hilang.
+      {activeTab === 'amsler' ? (
+        <FrostedGlassCard padding="p-6" className="space-y-4">
+          <h2 className="text-lg font-bold text-navy-800">Amsler Grid (Makula Sentral) · 20×20</h2>
+          <p className="text-xs text-text-muted">
+            Fokus pada titik merah tepat di pusat grid pada jarak ~30 cm. Tandai area yang tampak bergelombang, hilang, atau buram.
           </p>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {([0, 1] as const).map((e) => (
+              <button
+                key={e}
+                type="button"
+                onClick={() => setAmslerEye(e)}
+                className={`rounded-xl px-3 py-1.5 text-xs font-bold ${
+                  amslerEye === e ? 'bg-navy-800 text-white' : 'border border-sky-200 bg-white text-navy-800'
+                }`}
+              >
+                {e === 0 ? 'Mata Kanan' : 'Mata Kiri'}
+              </button>
+            ))}
             <button
               type="button"
-              onClick={() => setAmslerEye(0)}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                amslerEye === 0 ? 'bg-sky-700 text-white' : 'border border-slate-300 text-slate-700'
-              }`}
+              onClick={() => setAmslerInverted((v) => !v)}
+              className="rounded-xl border border-sky-200 bg-white px-3 py-1.5 text-xs font-bold text-navy-800"
             >
-              Mata Kanan
+              {amslerInverted ? 'Mode Putih' : 'Mode Inverted Gelap'}
             </button>
-            <button
-              type="button"
-              onClick={() => setAmslerEye(1)}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                amslerEye === 1 ? 'bg-sky-700 text-white' : 'border border-slate-300 text-slate-700'
-              }`}
-            >
-              Mata Kiri
-            </button>
-            <label className="flex items-center gap-2 text-sm text-slate-700">
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ['wavy', 'Bergelombang'],
+                ['scotoma', 'Bercak Hilang'],
+                ['blur', 'Buram/Mengecil'],
+              ] as const
+            ).map(([b, lbl]) => (
+              <button
+                key={b}
+                type="button"
+                onClick={() => setAmslerBrush(b)}
+                className={`rounded-full px-3 py-1 text-xs font-bold ${
+                  amslerBrush === b ? 'bg-sky-700 text-white' : 'border border-sky-200 bg-white text-navy-800'
+                }`}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-4 text-xs text-navy-800">
+            <label className="flex items-center gap-1.5">
               <input
                 type="checkbox"
                 checked={amslerUsesLens}
                 onChange={(e) => setAmslerUsesLens(e.target.checked)}
               />
-              Menggunakan kacamata koreksi
+              Memakai kacamata koreksi
             </label>
+            {activeGhost.length > 0 ? (
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={amslerShowGhost}
+                  onChange={(e) => setAmslerShowGhost(e.target.checked)}
+                />
+                Ghost Overlay riwayat ({activeGhost.length} sel)
+              </label>
+            ) : null}
           </div>
-          <div className="mx-auto grid w-64 grid-cols-10 border border-slate-700">
-            {Array.from({ length: 100 }, (_, idx) => {
-              const r = Math.floor(idx / 10);
-              const c = idx % 10;
-              const key = `R${r}C${c}`;
-              const distorted = activeAmsler.includes(key);
-              const isCenter = r === 4 && c === 4;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  aria-label={`Sel ${key}`}
-                  onClick={() => toggleAmslerCell(key)}
-                  className={`flex h-6 w-6 items-center justify-center border border-slate-400 ${
-                    distorted ? 'bg-amber-300' : 'bg-white'
-                  }`}
-                >
-                  {isCenter && <span className="h-2 w-2 rounded-full bg-black" />}
-                </button>
-              );
-            })}
+          <div className="relative mx-auto w-[300px]">
+            <div
+              className="grid border border-slate-700"
+              style={{ gridTemplateColumns: `repeat(${AMSLER_GRID_DIMENSION}, minmax(0, 1fr))` }}
+            >
+              {Array.from({ length: AMSLER_GRID_DIMENSION * AMSLER_GRID_DIMENSION }, (_, idx) => {
+                const r = Math.floor(idx / AMSLER_GRID_DIMENSION);
+                const c = idx % AMSLER_GRID_DIMENSION;
+                const key = `R${r}C${c}`;
+                const mark = activeAmsler[key];
+                const isGhost = amslerShowGhost && activeGhost.includes(key);
+                const bg =
+                  mark === 'wavy'
+                    ? 'bg-amber-400'
+                    : mark === 'scotoma'
+                      ? 'bg-rose-500'
+                      : mark === 'blur'
+                        ? 'bg-slate-400'
+                        : isGhost
+                          ? 'bg-purple-200'
+                          : amslerInverted
+                            ? 'bg-black'
+                            : 'bg-white';
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-label={`Sel ${key}`}
+                    onClick={() => toggleAmslerCell(key)}
+                    className={`h-[15px] w-[15px] border ${amslerInverted ? 'border-slate-600' : 'border-slate-400/70'} ${bg}`}
+                  />
+                );
+              })}
+            </div>
+            <span className="pointer-events-none absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white bg-rose-600" />
           </div>
+          <p className="text-xs font-semibold text-navy-800">
+            Kanan: {rightAmslerSum.isNormal ? 'Normal' : `${rightAmslerSum.markedCount} sel (${rightAmslerSum.affectedPct}%)`} · Kiri:{' '}
+            {leftAmslerSum.isNormal ? 'Normal' : `${leftAmslerSum.markedCount} sel (${leftAmslerSum.affectedPct}%)`}
+          </p>
           <button
             type="button"
             disabled={saving}
             onClick={() =>
-              saveMeasurement(
+              void persistMeasurement(
                 'amsler_grid',
                 'amsler_grid_response',
                 {
-                  right_normal: amslerRightCells.length === 0,
-                  left_normal: amslerLeftCells.length === 0,
-                  right_distorted_cells: amslerRightCells,
-                  left_distorted_cells: amslerLeftCells,
+                  right_normal: rightAmslerSum.isNormal,
+                  left_normal: leftAmslerSum.isNormal,
+                  right_distorted_cells: Object.keys(amslerRightMarks),
+                  left_distorted_cells: Object.keys(amslerLeftMarks),
+                  right_marks_by_type: rightAmslerSum.marksByType,
+                  left_marks_by_type: leftAmslerSum.marksByType,
                   uses_corrective_lens: amslerUsesLens,
                 },
-                'Amsler Grid',
+                'Amsler Grid 20×20',
+                { viewing_distance_cm: 30, protocol_mode: 'amsler_20x20' },
               )
             }
-            className="w-full rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-sky-800 disabled:opacity-50"
+            className="w-full rounded-xl bg-navy-800 px-4 py-3 text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-50"
           >
             Simpan Hasil Amsler
           </button>
-        </section>
-      )}
+        </FrostedGlassCard>
+      ) : null}
 
-      {activeTab === 'jaeger' && (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Tes Baca Dekat (Jaeger)
-          </h2>
-          <p className="text-sm text-slate-600">
-            Sesuaikan kotak biru dengan lebar kartu standar (85,6 mm), lalu pilih level teks terkecil yang terbaca jelas pada jarak ~35 cm.
-          </p>
-          <div className="space-y-2">
-            <div
-              style={{ width: `${calibrationWidthPx}px` }}
-              className="mx-auto flex h-9 items-center justify-center rounded-lg border border-sky-600 bg-sky-50 text-xs font-medium text-sky-900"
-            >
-              Kartu 85,6 mm
-            </div>
-            <input
-              type="range"
-              min={150}
-              max={420}
-              value={calibrationWidthPx}
-              onChange={(e) => setCalibrationWidthPx(Number(e.target.value))}
-              className="w-full"
-            />
-          </div>
-          <div className="space-y-2">
-            {JAEGER_LEVELS.map((j) => (
-              <div key={j} className="rounded-lg border border-slate-200 p-2">
-                <span className="text-xs font-semibold text-slate-500">J{j}</span>
-                <p style={{ fontSize: `${jaegerFontSizePx(j, pixelsPerMm)}px` }}>
-                  Kesehatan mata terjaga dengan pemeriksaan rutin.
-                </p>
-              </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <label className="text-sm">
-              <span className="mb-1 block font-medium text-slate-700">Terbaik Kanan</span>
-              <select
-                value={jaegerRight}
-                onChange={(e) => setJaegerRight(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 p-2"
-              >
-                {JAEGER_LEVELS.map((j) => (
-                  <option key={j} value={j}>
-                    J{j}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="text-sm">
-              <span className="mb-1 block font-medium text-slate-700">Terbaik Kiri</span>
-              <select
-                value={jaegerLeft}
-                onChange={(e) => setJaegerLeft(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 p-2"
-              >
-                {JAEGER_LEVELS.map((j) => (
-                  <option key={j} value={j}>
-                    J{j}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() =>
-              saveMeasurement(
-                'near_vision_jaeger',
-                'jaeger_response',
-                {
-                  right_best_j: jaegerRight,
-                  left_best_j: jaegerLeft,
-                  pixels_per_mm: Number(pixelsPerMm.toFixed(2)),
-                },
-                'Baca Dekat Jaeger',
-              )
+      {activeTab === 'jaeger' ? (
+        jaegerDone ? (
+          <ScreeningResultCard
+            title="Hasil Tes Baca Dekat (Jaeger Terverifikasi)"
+            status={Math.max(jaegerRight, jaegerLeft) <= 2 ? 'normal' : 'monitor'}
+            reliability="high"
+            reliabilityNote="Verifikasi frasa 4-AFC anti-hafalan"
+            metrics={[
+              { label: 'Mata Kanan', value: `J${jaegerRight}`, sublabel: JAEGER_PASSAGES[jaegerRight]?.mEquivalent },
+              { label: 'Mata Kiri', value: `J${jaegerLeft}`, sublabel: JAEGER_PASSAGES[jaegerLeft]?.mEquivalent },
+            ]}
+            interpretation={
+              Math.max(jaegerRight, jaegerLeft) <= 2
+                ? 'Kemampuan membaca jarak dekat dalam batas wajar indikatif (J1–J2 @ 35 cm).'
+                : 'Teks cetak kecil mulai sulit terbaca; pertimbangkan evaluasi kacamata baca/presbiopia.'
             }
-            className="w-full rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-sky-800 disabled:opacity-50"
-          >
-            Simpan Hasil Jaeger
-          </button>
-        </section>
-      )}
+            whenToSeeDoctor="Konsultasikan ke dokter mata jika membaca jarak dekat menyebabkan mata cepat lelah atau buram."
+            saving={saving}
+            saveError={saveError}
+            onRetake={() => {
+              setJaegerEye(0);
+              setJaegerStepIdx(0);
+              setJaegerRight(14);
+              setJaegerLeft(14);
+              setJaegerDone(false);
+            }}
+          />
+        ) : (
+          <FrostedGlassCard padding="p-6" className="space-y-4">
+            <h2 className="text-lg font-bold text-navy-800">Tes Baca Dekat (Jaeger) · Verifikasi 4-AFC</h2>
+            <p className="text-xs font-semibold text-sky-700">
+              Mata {jaegerEye === 0 ? 'Kanan' : 'Kiri'} · Tingkat J{currentJaegerLevel} ({currentPassage.mEquivalent}) @ ~35 cm
+            </p>
+            {savedPpm === null ? (
+              <div className="space-y-1">
+                <p className="text-xs text-text-muted">Kalibrasi lebar kartu 85,6 mm:</p>
+                <input
+                  type="range"
+                  min={180}
+                  max={480}
+                  value={calibrationWidthPx}
+                  onChange={(e) => setCalibrationWidthPx(Number(e.target.value))}
+                  className="w-full"
+                />
+              </div>
+            ) : null}
+            <div className="rounded-xl border border-sky-200 bg-white p-4">
+              <p
+                style={{ fontSize: `${jaegerFontSizePx(currentJaegerLevel, pixelsPerMm)}px` }}
+                className="leading-relaxed text-navy-950"
+              >
+                {currentPassage.sentence}
+              </p>
+            </div>
+            <p className="text-xs font-bold text-navy-800">
+              Verifikasi: Frasa mana yang ada di kalimat di atas?
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {currentPassage.options.map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => handleJaegerOption(opt)}
+                  className="rounded-xl border border-sky-200 bg-white px-3 py-2.5 text-xs font-bold text-navy-800 hover:bg-sky-50"
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => handleJaegerOption(null)}
+              className="w-full text-xs font-semibold text-text-muted hover:text-navy-800"
+            >
+              Teks terlalu kecil / tidak terbaca
+            </button>
+          </FrostedGlassCard>
+        )
+      ) : null}
 
-      {activeTab === 'duochrome' && (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Tes Duokrom (Keseimbangan Merah-Hijau)
-          </h2>
-          <div className="grid grid-cols-2 overflow-hidden rounded-xl">
-            <div className="flex h-28 items-center justify-center bg-red-600 text-3xl font-extrabold text-black">
-              O E
-            </div>
-            <div className="flex h-28 items-center justify-center bg-green-600 text-3xl font-extrabold text-black">
-              O E
-            </div>
+      {activeTab === 'duochrome' ? (
+        <FrostedGlassCard padding="p-6" className="space-y-4">
+          <h2 className="text-lg font-bold text-navy-800">Tes Duokrom (3 Trial Acak)</h2>
+          <p className="text-xs text-text-muted">
+            Catat sisi mana yang tampak lebih tegas hingga 3 kali per mata (posisi Merah/Hijau ditukar otomatis untuk cek konsistensi).
+          </p>
+          <div className="grid grid-cols-2 overflow-hidden rounded-2xl">
+            {duoSwapped ? (
+              <>
+                <div className="flex h-32 items-center justify-center bg-green-700 text-3xl font-extrabold text-black">
+                  ◎ E
+                </div>
+                <div className="flex h-32 items-center justify-center bg-red-600 text-3xl font-extrabold text-black">
+                  ◎ E
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex h-32 items-center justify-center bg-red-600 text-3xl font-extrabold text-black">
+                  ◎ E
+                </div>
+                <div className="flex h-32 items-center justify-center bg-green-700 text-3xl font-extrabold text-black">
+                  ◎ E
+                </div>
+              </>
+            )}
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <p className="mb-1 text-sm font-medium text-slate-700">Mata Kanan</p>
-              <select
-                aria-label="Preferensi Duokrom Kanan"
-                value={duoRight}
-                onChange={(e) =>
-                  setDuoRight(e.target.value as 'red' | 'green' | 'equal')
-                }
-                className="w-full rounded-lg border border-slate-300 p-2 text-sm"
-              >
-                <option value="red">Merah Lebih Jelas</option>
-                <option value="equal">Sama Jelas</option>
-                <option value="green">Hijau Lebih Jelas</option>
-              </select>
+          {(
+            [
+              ['Mata Kanan', duoRightTrials, setDuoRightTrials, rightDuoSum],
+              ['Mata Kiri', duoLeftTrials, setDuoLeftTrials, leftDuoSum],
+            ] as const
+          ).map(([title, list, setter, sum]) => (
+            <div key={title} className="space-y-1.5">
+              <p className="text-xs font-bold text-navy-800">
+                {title} ({list.length}/3 · {sum.consistent ? 'Konsisten' : 'Catat ≥2x'})
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    ['red', 'Merah Lebih Jelas'],
+                    ['equal', 'Sama Jelas'],
+                    ['green', 'Hijau Lebih Jelas'],
+                  ] as const
+                ).map(([val, lbl]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => {
+                      setter((prev) => (prev.length >= 3 ? [val] : [...prev, val]));
+                      setDuoSwapped((s) => !s);
+                    }}
+                    className={`rounded-full px-3 py-1.5 text-xs font-bold ${
+                      list[list.length - 1] === val
+                        ? 'bg-navy-800 text-white'
+                        : 'border border-sky-200 bg-white text-navy-800'
+                    }`}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div>
-              <p className="mb-1 text-sm font-medium text-slate-700">Mata Kiri</p>
-              <select
-                aria-label="Preferensi Duokrom Kiri"
-                value={duoLeft}
-                onChange={(e) =>
-                  setDuoLeft(e.target.value as 'red' | 'green' | 'equal')
-                }
-                className="w-full rounded-lg border border-slate-300 p-2 text-sm"
-              >
-                <option value="red">Merah Lebih Jelas</option>
-                <option value="equal">Sama Jelas</option>
-                <option value="green">Hijau Lebih Jelas</option>
-              </select>
-            </div>
-          </div>
+          ))}
           <button
             type="button"
             disabled={saving}
-            onClick={() =>
-              saveMeasurement(
+            onClick={() => {
+              const rPref =
+                duoRightTrials.length === 1 ? duoRightTrials[0] ?? 'equal' : rightDuoSum.preference;
+              const lPref =
+                duoLeftTrials.length === 1 ? duoLeftTrials[0] ?? 'equal' : leftDuoSum.preference;
+              void persistMeasurement(
                 'duochrome_balance',
                 'duochrome_response',
-                { right_preference: duoRight, left_preference: duoLeft },
+                {
+                  right_preference: rPref,
+                  left_preference: lPref,
+                  right_consistent: rightDuoSum.consistent,
+                  left_consistent: leftDuoSum.consistent,
+                },
                 'Duokrom',
-              )
-            }
-            className="w-full rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-sky-800 disabled:opacity-50"
+                {
+                  reliability_grade:
+                    rightDuoSum.consistent && leftDuoSum.consistent ? 'high' : 'medium',
+                },
+              );
+            }}
+            className="w-full rounded-xl bg-navy-800 px-4 py-3 text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-50"
           >
             Simpan Hasil Duokrom
           </button>
-        </section>
-      )}
+        </FrostedGlassCard>
+      ) : null}
 
-      {activeTab === 'visual_field' && (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Skrining Lapang Pandang Sentral (4 Kuadran)
-          </h2>
-          <p className="text-sm text-slate-600">
-            Fokus pada tanda + di tengah. Klik tombol &quot;Terlihat!&quot; saat titik kuning muncul di sudut layar.
-          </p>
-          <div className="relative h-56 rounded-xl bg-slate-900">
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-2xl font-bold text-white">
-              +
-            </span>
-            {vfActiveQuadrant === 'upper_left' && (
-              <span className="absolute left-6 top-6 h-4 w-4 rounded-full bg-amber-300" />
-            )}
-            {vfActiveQuadrant === 'upper_right' && (
-              <span className="absolute right-6 top-6 h-4 w-4 rounded-full bg-amber-300" />
-            )}
-            {vfActiveQuadrant === 'lower_left' && (
-              <span className="absolute bottom-6 left-6 h-4 w-4 rounded-full bg-amber-300" />
-            )}
-            {vfActiveQuadrant === 'lower_right' && (
-              <span className="absolute bottom-6 right-6 h-4 w-4 rounded-full bg-amber-300" />
-            )}
-          </div>
-          {!vfRunning && !vfDone ? (
-            <button
-              type="button"
-              onClick={() => startVisualField(vfEye)}
-              className="w-full rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-sky-800"
-            >
-              {vfEye === 0 ? 'Mulai Mata Kanan' : 'Lanjut Mata Kiri'}
-            </button>
-          ) : vfRunning ? (
-            <button
-              type="button"
-              onClick={tapVisualFieldSeen}
-              className="w-full rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-400"
-            >
-              Terlihat! ({vfTrialIdx + 1}/8)
-            </button>
-          ) : (
-            <div className="space-y-3">
-              <p className="text-sm text-slate-700">
-                Terlewat: Kanan {vfRightMissed} · Kiri {vfLeftMissed} (False Positive: Ka {vfRightFp}, Ki {vfLeftFp})
-              </p>
+      {activeTab === 'visual_field' ? (
+        vfDone && vfRightSummary && vfLeftSummary ? (
+          <ScreeningResultCard
+            title="Hasil Lapang Pandang Sentral (20-Trial/Mata)"
+            status={vfRightSummary.missedCount + vfLeftSummary.missedCount === 0 ? 'normal' : 'monitor'}
+            reliability={
+              vfRightSummary.reliabilityGrade === 'low' || vfLeftSummary.reliabilityGrade === 'low'
+                ? 'low'
+                : vfRightSummary.reliabilityGrade === 'medium' || vfLeftSummary.reliabilityGrade === 'medium'
+                  ? 'medium'
+                  : 'high'
+            }
+            reliabilityNote={`FP Ka ${vfRightSummary.falsePositives}/Ki ${vfLeftSummary.falsePositives} · Fixation Loss Ka ${vfRightSummary.fixationLosses}/Ki ${vfLeftSummary.fixationLosses}`}
+            metrics={[
+              { label: 'Terlewat Kanan', value: `${vfRightSummary.missedCount}/${vfRightSummary.totalTrials}`, sublabel: `RT ${vfRightSummary.medianRtMs ?? 0} ms` },
+              { label: 'Terlewat Kiri', value: `${vfLeftSummary.missedCount}/${vfLeftSummary.totalTrials}`, sublabel: `RT ${vfLeftSummary.medianRtMs ?? 0} ms` },
+            ]}
+            chart={
+              <QuadrantHeatmapChart
+                title="Peta Persentase Terlihat Per Kuadran"
+                rightSeenRatio={vfRightSummary.seenRatioByQuadrant}
+                leftSeenRatio={vfLeftSummary.seenRatioByQuadrant}
+              />
+            }
+            interpretation={
+              vfRightSummary.missedCount + vfLeftSummary.missedCount === 0
+                ? 'Seluruh stimulus di 4 kuadran terlihat pada kedua mata.'
+                : 'Sebagian stimulus kuadran terlewat. Pertimbangkan pemeriksaan perimetri otomatis di dokter mata.'
+            }
+            whenToSeeDoctor="Segera periksa dokter mata bila lapang pandang terasa menyempit atau memiliki riwayat glaukoma."
+            saving={saving}
+            saveError={saveError}
+            onRetrySave={() =>
+              void persistMeasurement(
+                'visual_field_screening',
+                'visual_field_response',
+                {
+                  right_missed: vfRightSummary.missedCount,
+                  left_missed: vfLeftSummary.missedCount,
+                  right_false_positives: vfRightSummary.falsePositives,
+                  left_false_positives: vfLeftSummary.falsePositives,
+                  right_fixation_losses: vfRightSummary.fixationLosses,
+                  left_fixation_losses: vfLeftSummary.fixationLosses,
+                },
+                'Lapang Pandang',
+              )
+            }
+            onRetake={() => startVisualField(0)}
+          />
+        ) : (
+          <FrostedGlassCard padding="p-6" className="space-y-4">
+            <h2 className="text-lg font-bold text-navy-800">
+              Skrining Lapang Pandang Sentral (20 Trial · 4 Kuadran)
+            </h2>
+            <p className="text-xs text-text-muted">
+              Fokus pada tanda + di tengah. Klik &quot;Kilat Terlihat!&quot; saat titik muncul di sudut, atau &quot;Tanda + Biru&quot; jika tanda + pusat berkedip biru.
+            </p>
+            <div className="relative h-60 rounded-2xl bg-slate-900">
+              <span
+                className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl font-bold transition ${
+                  vfFixFlash ? 'scale-125 text-cyan-300' : 'text-white'
+                }`}
+              >
+                +
+              </span>
+              {vfCurrentItem?.kind === 'stimulus' && vfCurrentItem.quadrant ? (
+                <span
+                  className={`absolute h-4 w-4 rounded-full bg-amber-300 ${
+                    vfCurrentItem.dimStimulus ? 'opacity-55' : 'opacity-100'
+                  }`}
+                  style={{
+                    top: vfCurrentItem.quadrant.startsWith('upper')
+                      ? vfCurrentItem.outerRing
+                        ? '18px'
+                        : '54px'
+                      : undefined,
+                    bottom: vfCurrentItem.quadrant.startsWith('lower')
+                      ? vfCurrentItem.outerRing
+                        ? '18px'
+                        : '54px'
+                      : undefined,
+                    left: vfCurrentItem.quadrant.endsWith('left')
+                      ? vfCurrentItem.outerRing
+                        ? '22px'
+                        : '64px'
+                      : undefined,
+                    right: vfCurrentItem.quadrant.endsWith('right')
+                      ? vfCurrentItem.outerRing
+                        ? '22px'
+                        : '64px'
+                      : undefined,
+                  }}
+                />
+              ) : null}
+            </div>
+            {!vfRunning ? (
               <button
                 type="button"
-                disabled={saving}
-                onClick={() =>
-                  saveMeasurement(
-                    'visual_field_screening',
-                    'visual_field_response',
-                    {
-                      right_missed: vfRightMissed,
-                      left_missed: vfLeftMissed,
-                      right_false_positives: vfRightFp,
-                      left_false_positives: vfLeftFp,
-                    },
-                    'Lapang Pandang',
-                  )
-                }
-                className="w-full rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-sky-800 disabled:opacity-50"
+                onClick={() => startVisualField(vfEye)}
+                className="w-full rounded-xl bg-navy-800 px-4 py-3 text-sm font-bold text-white hover:bg-navy-700"
               >
-                Simpan Hasil Lapang Pandang
+                {vfEye === 0
+                  ? 'Mulai Mata Kanan (20 Trial)'
+                  : `Lanjut Mata Kiri (Kanan terlewat ${vfRightSummary?.missedCount ?? 0})`}
               </button>
-            </div>
-          )}
-        </section>
-      )}
+            ) : (
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => tapVisualField(false)}
+                  className="col-span-2 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300"
+                >
+                  Kilat Terlihat! ({vfTrialIdx + 1}/20)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => tapVisualField(true)}
+                  className="rounded-xl border border-cyan-400 bg-cyan-50 px-3 py-3 text-xs font-bold text-cyan-900 hover:bg-cyan-100"
+                >
+                  Tanda + Biru
+                </button>
+              </div>
+            )}
+          </FrostedGlassCard>
+        )
+      ) : null}
     </main>
   );
 }

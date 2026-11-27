@@ -1,12 +1,41 @@
+// Adaptive Staircase Visual Acuity Screening (Tumbling E & Landolt C).
+// Inspired by Peek Acuity (Bastawrous et al., JAMA Ophthalmology) & ETDRS fractional scoring.
+// Non-diagnostic indicative self-screening with shared 85.6 mm screen calibration.
+
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../core/services/display_calibration_store.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
+import '../../domain/services/visual_acuity_staircase.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/screening_charts.dart';
+import '../widgets/screening_flow_shell.dart';
+
+const _visualAcuityMethodology = MethodologyReference(
+  title: 'Ketajaman Penglihatan Adaptif (Tumbling E / Landolt C)',
+  protocolSummary:
+      'Menggunakan algoritma Adaptive Staircase 1-up 2-down (step 0,1 logMAR dari 1,0 hingga -0,1) '
+      'dengan 2 trial latihan awal, kalibrasi kartu standar ISO/IEC 7810 (85,6 mm), opsi crowding bars, '
+      'serta tombol "Buram/Tidak Jelas" untuk mengurangi bias tebakan acak 25%.',
+  metricNotes:
+      'Ambang logMAR dihitung dari rata-rata 4 titik pembalikan (reversals) terakhir, '
+      'lalu dikonversi ke ekuivalen Snellen metrik (6/4,8 s.d. 6/60) sebagai acuan edukatif.',
+  citations: [
+    'Bastawrous A, et al. Development and Validation of a Smartphone-Based Visual Acuity Test (Peek Acuity). JAMA Ophthalmology. 2015.',
+    'Ferris FL, et al. New visual acuity charts for clinical research (ETDRS). Am J Ophthalmol. 1982.',
+    'WHO World Report on Vision — Distance Visual Impairment Screening Reference Bands.',
+  ],
+  limitations:
+      'Bukan pemeriksaan refraksi resmi. Silau layar, kecerahan, jarak aktual di bawah/atas 2 meter, '
+      'dan ukuran piksel fisik dapat memengaruhi estimasi logMAR.',
+);
 
 class VisualAcuityScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -18,167 +47,233 @@ class VisualAcuityScreen extends StatefulWidget {
 }
 
 class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
-  static const double _referenceCardWidthMm = 85.6;
   static const double _testDistanceMm = 2000;
-  static const List<double> _logMarLevels = [1.0, 0.8, 0.6, 0.4, 0.2, 0.0];
   static const List<String> _directions = ['up', 'right', 'down', 'left'];
 
-  double _calibrationFraction = 0.42;
+  ScreeningStage _stage = ScreeningStage.prepare;
+  double _calibrationFraction = 0.44;
   double? _logicalPixelsPerMm;
-  String _optotype = 'tumbling_e'; // tumbling_e | landolt_c
-  int _eye = 0; // 0 right, 1 left, 2 complete
-  bool _eyeStarted = false;
-  int _level = 0;
-  int _trial = 0;
-  int _levelCorrect = 0;
-  int _rightCorrect = 0;
-  int _leftCorrect = 0;
-  int _rightTrials = 0;
-  int _leftTrials = 0;
-  double? _rightBestLogMar;
-  double? _leftBestLogMar;
-  String _currentDirection = 'up';
+  bool _showRecalibrate = false;
+  String _optotype = 'tumbling_e';
+  bool _crowdingBars = true;
+  bool _usesLens = false;
+
+  // Practice stage
+  int _practiceDone = 0;
+  String? _practiceFeedback;
+
+  // Active staircase per eye
+  int _eye = 0; // 0 right, 1 left
+  bool _eyeReady = false;
+  VisualAcuityStaircase _rightStaircase = VisualAcuityStaircase();
+  VisualAcuityStaircase _leftStaircase = VisualAcuityStaircase();
+  VisualAcuityEyeSummary? _rightSummary;
+  VisualAcuityEyeSummary? _leftSummary;
+  String _currentDirection = 'right';
+
   bool _saving = false;
   String? _saveError;
   String? _measurementId;
+  List<HealthMeasurementEntity> _history = const [];
 
-  bool get _testing => _logicalPixelsPerMm != null && _eye < 2;
+  @override
+  void initState() {
+    super.initState();
+    _initCalibrationAndHistory();
+  }
+
+  Future<void> _initCalibrationAndHistory() async {
+    final saved = await DisplayCalibrationStore.load();
+    if (mounted && saved != null) {
+      setState(() => _logicalPixelsPerMm = saved.pixelsPerMm);
+    }
+    try {
+      final rows = await widget.appState.getHealthMeasurementHistory(
+        instrumentId: 'visual_acuity',
+        limit: 15,
+      );
+      if (mounted) setState(() => _history = rows);
+    } catch (_) {}
+  }
+
+  VisualAcuityStaircase get _activeStaircase =>
+      _eye == 0 ? _rightStaircase : _leftStaircase;
 
   double _optotypeHeightDp(double logMar) {
-    // A 5 arc-minute optotype at 2 m, scaled by the requested logMAR level.
     final heightMm = _testDistanceMm * 0.001454441 * pow(10, logMar);
-    return heightMm * (_logicalPixelsPerMm ?? 0);
+    return heightMm * (_logicalPixelsPerMm ?? 4.0);
   }
 
-  void _calibrate(double availableWidth) {
+  String _pickNextDirection([String? avoid]) {
+    final rng = Random.secure();
+    var next = _directions[rng.nextInt(_directions.length)];
+    if (avoid != null && next == avoid) {
+      next = _directions[rng.nextInt(_directions.length)];
+    }
+    return next;
+  }
+
+  Future<void> _saveCalibration(double availableWidth) async {
     final referenceLengthDp = availableWidth * _calibrationFraction;
-    if (referenceLengthDp < 80) return;
+    if (referenceLengthDp < 70) return;
+    final ppm = referenceLengthDp / DisplayCalibrationStore.referenceCardWidthMm;
+    await DisplayCalibrationStore.save(ppm);
+    if (!mounted) return;
     setState(() {
-      _logicalPixelsPerMm = referenceLengthDp / _referenceCardWidthMm;
+      _logicalPixelsPerMm = ppm;
+      _showRecalibrate = false;
+    });
+  }
+
+  void _startPractice() {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _stage = ScreeningStage.practice;
+      _practiceDone = 0;
+      _practiceFeedback = null;
+      _currentDirection = _pickNextDirection();
+    });
+  }
+
+  void _startActiveSession() {
+    HapticFeedback.mediumImpact();
+    setState(() {
+      _stage = ScreeningStage.active;
       _eye = 0;
-      _eyeStarted = false;
-      _level = 0;
-      _trial = 0;
-      _levelCorrect = 0;
-      _rightCorrect = 0;
-      _leftCorrect = 0;
-      _rightTrials = 0;
-      _leftTrials = 0;
-      _rightBestLogMar = null;
-      _leftBestLogMar = null;
+      _eyeReady = false;
+      _rightStaircase = VisualAcuityStaircase();
+      _leftStaircase = VisualAcuityStaircase();
+      _rightSummary = null;
+      _leftSummary = null;
       _measurementId = null;
       _saveError = null;
+      _currentDirection = _pickNextDirection();
     });
   }
 
-  void _beginEye(int eye) {
-    setState(() {
-      _eye = eye;
-      _eyeStarted = true;
-      _level = 0;
-      _trial = 0;
-      _levelCorrect = 0;
-      _currentDirection =
-          _directions[Random.secure().nextInt(_directions.length)];
-    });
-  }
-
-  void _answer(String answer) {
-    if (!_testing) return;
-    final isCorrect = answer == _currentDirection;
-    if (_eye == 0) {
-      _rightTrials++;
-      if (isCorrect) _rightCorrect++;
+  void _handlePracticeAnswer(String? dir) {
+    HapticFeedback.selectionClick();
+    final ok = dir == _currentDirection;
+    if (!ok) {
+      setState(() {
+        _practiceFeedback =
+            'Belum tepat — lihat arah bukaan simbol lalu tekan panah yang sama.';
+      });
+      return;
+    }
+    final nextCount = _practiceDone + 1;
+    if (nextCount >= 2) {
+      _startActiveSession();
     } else {
-      _leftTrials++;
-      if (isCorrect) _leftCorrect++;
-    }
-    _levelCorrect += isCorrect ? 1 : 0;
-
-    final nextTrial = _trial + 1;
-    if (nextTrial < 5) {
       setState(() {
-        _trial = nextTrial;
-        _currentDirection =
-            _directions[Random.secure().nextInt(_directions.length)];
+        _practiceDone = nextCount;
+        _practiceFeedback = 'Tepat! Satu percobaan latihan lagi.';
+        _currentDirection = _pickNextDirection(_currentDirection);
       });
-      return;
     }
+  }
 
-    final passed = _levelCorrect >= 4;
-    if (passed && _eye == 0) _rightBestLogMar = _logMarLevels[_level];
-    if (passed && _eye == 1) _leftBestLogMar = _logMarLevels[_level];
-    final nextLevel = _level + 1;
-    if (passed && nextLevel < _logMarLevels.length) {
+  void _handleActiveAnswer(String? responseDirection) {
+    HapticFeedback.selectionClick();
+    final sc = _activeStaircase;
+    sc.recordResponse(
+      expectedDirection: _currentDirection,
+      responseDirection: responseDirection,
+    );
+
+    if (!sc.isFinished) {
       setState(() {
-        _level = nextLevel;
-        _trial = 0;
-        _levelCorrect = 0;
-        _currentDirection =
-            _directions[Random.secure().nextInt(_directions.length)];
+        _currentDirection = _pickNextDirection(_currentDirection);
       });
       return;
     }
 
     if (_eye == 0) {
       setState(() {
+        _rightSummary = sc.summarize();
         _eye = 1;
-        _eyeStarted = false;
+        _eyeReady = false;
+        _currentDirection = _pickNextDirection();
       });
     } else {
+      final rSum = _rightSummary ?? _rightStaircase.summarize();
+      final lSum = sc.summarize();
       setState(() {
-        _eye = 2;
-        _eyeStarted = false;
+        _rightSummary = rSum;
+        _leftSummary = lSum;
+        _stage = ScreeningStage.result;
       });
-      _saveResult();
+      _saveResult(rSum, lSum);
     }
   }
 
-  Future<void> _saveResult() async {
+  Future<void> _saveResult(
+    VisualAcuityEyeSummary right,
+    VisualAcuityEyeSummary left,
+  ) async {
     setState(() {
       _saving = true;
       _saveError = null;
     });
-    final id = _measurementId ??= _createId();
-    final pixelsPerMm = _logicalPixelsPerMm ?? 0;
+    final id = _measurementId ??= generateUuidV4();
+    final rel = (right.reliabilityGrade == 'low' || left.reliabilityGrade == 'low')
+        ? 'low'
+        : (right.reliabilityGrade == 'medium' || left.reliabilityGrade == 'medium')
+            ? 'medium'
+            : 'high';
+
     widget.appState.attachScanToJourney(
       tab: 'visual_acuity',
       label:
-          'Tumbling E: kanan $_rightCorrect/$_rightTrials, kiri $_leftCorrect/$_leftTrials',
+          'Ketajaman Mata: Ka ${right.snellenEquivalent} (${right.estimatedLogMar} logMAR) · Ki ${left.snellenEquivalent} (${left.estimatedLogMar} logMAR)',
     );
+
     try {
       await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
           id: id,
           instrumentId: 'visual_acuity',
           sourceType: 'tumbling_e_response',
-          measuredAt: DateTime.now(),
-          qualityStatus: 'indicative',
+          measuredAt: DateTime.now().toUtc(),
+          protocolVersion: 'visual-acuity-staircase-2.0',
+          algorithmVersion: 'peek-1up2down-logmar-2.0',
+          qualityStatus: rel == 'low' ? 'fair' : 'indicative',
           result: {
-            'right_correct': _rightCorrect,
-            'right_trials': _rightTrials,
-            'left_correct': _leftCorrect,
-            'left_trials': _leftTrials,
-            if (_rightBestLogMar != null)
-              'right_logmar_estimate': _rightBestLogMar,
-            if (_leftBestLogMar != null)
-              'left_logmar_estimate': _leftBestLogMar,
+            'right_correct': right.correct,
+            'right_trials': right.trials,
+            'left_correct': left.correct,
+            'left_trials': left.trials,
+            'right_logmar_estimate': right.estimatedLogMar,
+            'left_logmar_estimate': left.estimatedLogMar,
+            'right_snellen': right.snellenEquivalent,
+            'left_snellen': left.snellenEquivalent,
+            'right_reversals': right.reversals,
+            'left_reversals': left.reversals,
+            'uses_corrective_lens': _usesLens,
             'test_distance_mm': _testDistanceMm,
           },
           metadata: {
             'platform': 'android',
             'optotype': _optotype,
-            'display_calibration_mm': _referenceCardWidthMm,
+            'crowding_bars': _crowdingBars,
+            'display_calibration_mm': DisplayCalibrationStore.referenceCardWidthMm,
+            'pixels_per_mm': double.parse((_logicalPixelsPerMm ?? 4.0).toStringAsFixed(3)),
+            'reliability_grade': rel,
             'protocol_note':
-                'Kartu fisik diukur manual; hasil indikatif non-diagnostik.',
-            'pixels_per_mm': pixelsPerMm,
+                'Adaptive staircase 1-up 2-down; hasil indikatif non-diagnostik.',
           },
         ),
       );
+      final rows = await widget.appState.getHealthMeasurementHistory(
+        instrumentId: 'visual_acuity',
+        limit: 15,
+      );
+      if (mounted) setState(() => _history = rows);
     } catch (_) {
       if (mounted) {
         setState(
-          () => _saveError = 'Hasil tampil, tetapi belum tersimpan. Periksa koneksi, lalu coba simpan lagi.',
+          () => _saveError =
+              'Hasil tampil, tetapi belum tersimpan. Periksa koneksi lalu coba simpan ulang.',
         );
       }
     } finally {
@@ -186,458 +281,544 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
     }
   }
 
-  String _createId() {
-    final bytes = List<int>.generate(16, (_) => Random.secure().nextInt(256));
-    bytes[6] = (bytes[6] & 0x0f) | 0x40;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    final hex = bytes.map((v) => v.toRadixString(16).padLeft(2, '0')).join();
-    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
-  }
-
-  void _showHistory() {
-    final history = widget.appState.getHealthMeasurementHistory(
-      instrumentId: 'visual_acuity',
-      limit: 30,
-    );
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: SizedBox(
-          height: MediaQuery.sizeOf(sheetContext).height * 0.7,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                child: Text(
-                  'Riwayat tes penglihatan',
-                  style: AppTypography.titleLarge.copyWith(
-                    color: AppColors.navy800,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              Expanded(
-                child: FutureBuilder<List<HealthMeasurementEntity>>(
-                  future: history,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    if (snapshot.hasError) {
-                      return const Center(
-                        child: Text(
-                          'Riwayat belum dapat dimuat. Periksa koneksi dan masuk ke akun Anda.',
-                        ),
-                      );
-                    }
-                    final records =
-                        snapshot.data ?? const <HealthMeasurementEntity>[];
-                    if (records.isEmpty) {
-                      return const Center(
-                        child: Text('Belum ada hasil yang tersimpan.'),
-                      );
-                    }
-                    return ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: records.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (context, index) {
-                        final record = records[index];
-                        final rightCorrect =
-                            record.result['right_correct'] ?? 0;
-                        final rightTrials = record.result['right_trials'] ?? 0;
-                        final leftCorrect = record.result['left_correct'] ?? 0;
-                        final leftTrials = record.result['left_trials'] ?? 0;
-                        final time = record.measuredAt;
-                        return ListTile(
-                          leading: const CircleAvatar(
-                            child: Icon(Icons.visibility_outlined),
-                          ),
-                          title: Text(
-                            'Kanan $rightCorrect/$rightTrials · Kiri $leftCorrect/$leftTrials',
-                          ),
-                          subtitle: Text(
-                            '${time.day.toString().padLeft(2, '0')}/${time.month.toString().padLeft(2, '0')}/${time.year} ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')} · hasil indikatif',
-                          ),
-                          trailing: IconButton(
-                            tooltip: 'Hapus catatan',
-                            icon: const Icon(Icons.delete_outline_rounded),
-                            onPressed: () async {
-                              final deleted = await widget.appState
-                                  .deleteHealthMeasurement(record.id);
-                              if (!sheetContext.mounted) return;
-                              Navigator.pop(sheetContext);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    deleted
-                                        ? 'Catatan dihapus.'
-                                        : 'Catatan belum dapat dihapus.',
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  String get _eyeLabel => _eye == 0 ? 'Mata kanan' : 'Mata kiri';
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surfaceSoft,
+      backgroundColor: AppColors.canvasBg,
       appBar: AppBar(
         title: Text(
-          'Tes ketajaman penglihatan',
-          style: AppTypography.titleLarge.copyWith(
-            color: AppColors.navy800,
-            fontWeight: FontWeight.bold,
-          ),
+          'Ketajaman Penglihatan',
+          style: AppTypography.titleLarge.copyWith(color: AppColors.navy800),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+      body: Container(
+        decoration: const BoxDecoration(gradient: AppColors.canvasGradient),
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => ListView(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
               children: [
-                FrostedGlassCard(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                ScreeningStageStepper(
+                  current: _stage,
+                  methodology: _visualAcuityMethodology,
+                ),
+                const SizedBox(height: 14),
+                if (_stage == ScreeningStage.prepare)
+                  _buildPrepareStage(constraints.maxWidth)
+                else if (_stage == ScreeningStage.practice)
+                  _buildPracticeStage(constraints.maxWidth)
+                else if (_stage == ScreeningStage.active)
+                  _buildActiveStage(constraints.maxWidth)
+                else
+                  _buildResultStage(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPrepareStage(double maxWidth) {
+    final calibrated = _logicalPixelsPerMm != null && !_showRecalibrate;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FrostedGlassCard(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('TUMBLING E & LANDOLT C · ADAPTIVE STAIRCASE', style: AppTypography.eyebrow),
+              const SizedBox(height: 4),
+              Text('Persiapan Pengukuran (Jarak 2 Meter)', style: AppTypography.titleLarge),
+              const SizedBox(height: 8),
+              const _PrepBullet(
+                icon: Icons.straighten_rounded,
+                text: 'Posisikan mata sekitar 2 meter dari layar (atau 2 langkah dewasa).',
+              ),
+              const _PrepBullet(
+                icon: Icons.wb_sunny_outlined,
+                text: 'Atur kecerahan layar tinggi dan hindari pantulan lampu langsung.',
+              ),
+              const _PrepBullet(
+                icon: Icons.visibility_off_outlined,
+                text: 'Uji mata kanan dan kiri bergantian; tutup mata lain tanpa menekannya.',
+              ),
+              const SizedBox(height: 12),
+              Text('Pilihan Optotype', style: AppTypography.titleMedium),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: const Text('Tumbling E'),
+                    selected: _optotype == 'tumbling_e',
+                    onSelected: (_) => setState(() => _optotype = 'tumbling_e'),
+                  ),
+                  ChoiceChip(
+                    label: const Text('Landolt C'),
+                    selected: _optotype == 'landolt_c',
+                    onSelected: (_) => setState(() => _optotype = 'landolt_c'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                value: _crowdingBars,
+                onChanged: (v) => setState(() => _crowdingBars = v),
+                title: const Text('Aktifkan Crowding Bars (standar klinis)'),
+                subtitle: const Text('Bingkai pengapit mencegah over-estimasi ketajaman.'),
+              ),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                value: _usesLens,
+                onChanged: (v) => setState(() => _usesLens = v),
+                title: const Text('Memakai kacamata / lensa kontak saat tes'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        FrostedGlassCard(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Kalibrasi Kartu 85,6 mm', style: AppTypography.titleMedium),
+                  if (calibrated)
+                    TextButton(
+                      onPressed: () => setState(() => _showRecalibrate = true),
+                      child: const Text('Kalibrasi Ulang'),
+                    ),
+                ],
+              ),
+              if (calibrated) ...[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.triageGreen.withValues(alpha: 0.3)),
+                  ),
+                  child: Row(
                     children: [
-                      const Text(
-                        'Tumbling E · pemeriksaan indikatif',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18,
-                          color: AppColors.navy800,
+                      const Icon(Icons.verified_rounded, color: AppColors.triageGreen, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Layar terkalibrasi (${_logicalPixelsPerMm!.toStringAsFixed(2)} dp/mm) & tersimpan otomatis untuk semua tes mata.',
+                          style: AppTypography.bodySmall.copyWith(color: AppColors.triageGreen),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Gunakan hanya sebagai pemeriksaan awal. Tes ini belum divalidasi sebagai pengganti pemeriksaan mata profesional dan tidak menentukan penyebab gangguan penglihatan.',
-                      ),
-                      const SizedBox(height: 14),
-                      const _InstructionLine(
-                        icon: Icons.straighten_rounded,
-                        text: 'Ukur jarak 2 meter dari layar ke mata.',
-                      ),
-                      const _InstructionLine(
-                        icon: Icons.credit_card_rounded,
-                        text: 'Kalibrasi layar menggunakan kartu bank standar (lebar 85,6 mm).',
-                      ),
-                      const _InstructionLine(
-                        icon: Icons.visibility_off_outlined,
-                        text: 'Uji satu mata bergantian; tutup mata lain tanpa menekannya.',
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          ChoiceChip(
-                            label: const Text('Tumbling E'),
-                            selected: _optotype == 'tumbling_e',
-                            onSelected: _testing
-                                ? null
-                                : (_) => setState(() => _optotype = 'tumbling_e'),
-                          ),
-                          ChoiceChip(
-                            label: const Text('Landolt C'),
-                            selected: _optotype == 'landolt_c',
-                            onSelected: _testing
-                                ? null
-                                : (_) => setState(() => _optotype = 'landolt_c'),
-                          ),
-                        ],
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 14),
-                if (_logicalPixelsPerMm == null) ...[
-                  FrostedGlassCard(
-                    padding: const EdgeInsets.all(18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          'Kalibrasi ukuran layar',
-                          style: AppTypography.titleMedium.copyWith(
-                            color: AppColors.navy800,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Tempelkan kartu fisik pada layar. Geser kontrol sampai panjang garis biru sama dengan lebar kartu.',
-                        ),
-                        const SizedBox(height: 20),
-                        Center(
-                          child: Container(
-                            width: constraints.maxWidth * _calibrationFraction,
-                            height: 4,
-                            decoration: BoxDecoration(
-                              color: AppColors.sky600,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                        ),
-                        Slider(
-                          value: _calibrationFraction,
-                          min: 0.25,
-                          max: 0.82,
-                          onChanged: (value) =>
-                              setState(() => _calibrationFraction = value),
-                        ),
-                        ElevatedButton.icon(
-                          onPressed: () => _calibrate(constraints.maxWidth),
-                          icon: const Icon(Icons.check_circle_outline_rounded),
-                          label: const Text('Simpan kalibrasi'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ] else if (_eye < 2) ...[
-                  FrostedGlassCard(
-                    padding: const EdgeInsets.all(18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (!_eyeStarted) ...[
-                          Text(
-                            'Siapkan $_eyeLabel',
-                            style: AppTypography.titleLarge.copyWith(
-                              color: AppColors.navy800,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Tetap pada jarak 2 meter. Tutup mata ${_eye == 0 ? 'kiri' : 'kanan'} tanpa menekan, lalu tandai arah bukaan E.',
-                          ),
-                          const SizedBox(height: 16),
-                          ElevatedButton(
-                            onPressed: () => _beginEye(_eye),
-                            child: const Text('Mulai pemeriksaan mata ini'),
-                          ),
-                        ] else ...[
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                _eyeLabel,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.navy800,
-                                ),
-                              ),
-                              Text(
-                                'Tahap ${_level + 1}/${_logMarLevels.length} · ${_trial + 1}/5',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.textMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-                          Center(
-                            child: CustomPaint(
-                              size: Size.square(
-                                _optotypeHeightDp(_logMarLevels[_level])
-                                    .clamp(1.0, constraints.maxWidth * 0.58)
-                                    .toDouble(),
-                              ),
-                              painter: _optotype == 'landolt_c'
-                                  ? _LandoltCPainter(
-                                      direction: _currentDirection,
-                                      color: AppColors.navy800,
-                                    )
-                                  : _TumblingEPainter(
-                                      direction: _currentDirection,
-                                      color: AppColors.navy800,
-                                    ),
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          const Text(
-                            'Pilih arah bukaan pada simbol:',
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 12),
-                          Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: 10,
-                            runSpacing: 10,
-                            children: [
-                              _directionButton(
-                                'up',
-                                Icons.keyboard_arrow_up_rounded,
-                                'Atas',
-                              ),
-                              _directionButton(
-                                'right',
-                                Icons.keyboard_arrow_right_rounded,
-                                'Kanan',
-                              ),
-                              _directionButton(
-                                'down',
-                                Icons.keyboard_arrow_down_rounded,
-                                'Bawah',
-                              ),
-                              _directionButton(
-                                'left',
-                                Icons.keyboard_arrow_left_rounded,
-                                'Kiri',
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Jawaban benar pada tahap ini: $_levelCorrect dari 5',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ] else ...[
-                  FrostedGlassCard(
-                    padding: const EdgeInsets.all(18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          Icons.fact_check_outlined,
-                          color: AppColors.sky600,
-                          size: 34,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Respons tercatat',
-                          style: AppTypography.titleLarge.copyWith(
-                            color: AppColors.navy800,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Mata kanan: $_rightCorrect dari $_rightTrials arah benar${_rightBestLogMar == null ? '' : ' · tahap terkecil konsisten ${_rightBestLogMar!.toStringAsFixed(1)} logMAR (estimasi)'}',
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Mata kiri: $_leftCorrect dari $_leftTrials arah benar${_leftBestLogMar == null ? '' : ' · tahap terkecil konsisten ${_leftBestLogMar!.toStringAsFixed(1)} logMAR (estimasi)'}',
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Estimasi ukuran optotype ini bukan nilai pemeriksaan resmi atau diagnosis. Perbedaan layar, pencahayaan, jarak, koreksi lensa, dan kondisi mata dapat mengubah hasil.',
-                        ),
-                        if (_saving)
-                          const Padding(
-                            padding: EdgeInsets.only(top: 12),
-                            child: LinearProgressIndicator(),
-                          ),
-                        if (_saveError != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _saveError!,
-                                  style: const TextStyle(
-                                    color: AppColors.rose600,
-                                  ),
-                                ),
-                                TextButton.icon(
-                                  onPressed: _saving ? null : _saveResult,
-                                  icon: const Icon(Icons.cloud_upload_outlined),
-                                  label: const Text('Coba simpan lagi'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        const SizedBox(height: 14),
-                        OutlinedButton.icon(
-                          onPressed: () {
-                            setState(() {
-                              _logicalPixelsPerMm = null;
-                              _eyeStarted = false;
-                            });
-                          },
-                          icon: const Icon(Icons.replay_rounded),
-                          label: const Text('Ulangi tes'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                const Text(
-                  'Hentikan tes jika terasa tidak nyaman. Jika penglihatan mendadak berubah atau disertai nyeri, cari pemeriksaan medis segera.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                FilledButton.icon(
+                  onPressed: _startPractice,
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: const Text('Lanjut ke Latihan Singkat (2x)'),
                 ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: _showHistory,
-                  icon: const Icon(Icons.history_rounded),
-                  label: const Text('Riwayat tes penglihatan'),
+              ] else ...[
+                Text(
+                  'Tempelkan kartu ATM/KTP (lebar 85,6 mm) ke layar, lalu geser slider sampai kotak biru sama panjang.',
+                  style: AppTypography.bodySmall,
+                ),
+                const SizedBox(height: 14),
+                Center(
+                  child: Container(
+                    width: (maxWidth - 68) * _calibrationFraction,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.sky100,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.navy700, width: 2),
+                    ),
+                    child: Text(
+                      '85,6 mm',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.navy800,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+                Slider(
+                  value: _calibrationFraction,
+                  min: 0.28,
+                  max: 0.92,
+                  onChanged: (v) => setState(() => _calibrationFraction = v),
+                ),
+                FilledButton.icon(
+                  onPressed: () => _saveCalibration(maxWidth - 68),
+                  icon: const Icon(Icons.check_circle_outline_rounded),
+                  label: const Text('Simpan Kalibrasi Layar'),
                 ),
               ],
-            );
-          },
+            ],
+          ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildPracticeStage(double maxWidth) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ScreeningPracticeBanner(
+          message: 'Percobaan ${_practiceDone + 1}/2: Pilih arah bukaan simbol di bawah.',
+          onSkip: _startActiveSession,
+        ),
+        const SizedBox(height: 12),
+        FrostedGlassCard(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              _optotypeCanvas(sizeDp: 82, showCrowding: _crowdingBars),
+              if (_practiceFeedback != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  _practiceFeedback!,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.navy800,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              _directionPad(onSelect: _handlePracticeAnswer, allowUnsure: false),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActiveStage(double maxWidth) {
+    final eyeName = _eye == 0 ? 'Mata Kanan' : 'Mata Kiri';
+    final coverEye = _eye == 0 ? 'kiri' : 'kanan';
+
+    if (!_eyeReady) {
+      return FrostedGlassCard(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('LANGKAH ${_eye + 1} DARI 2', style: AppTypography.eyebrow),
+            const SizedBox(height: 4),
+            Text('Siapkan $eyeName', style: AppTypography.headlineMedium),
+            const SizedBox(height: 8),
+            Text(
+              'Tetap pada jarak 2 meter. Tutup mata $coverEye dengan telapak tangan tanpa menekan kelopak mata. '
+              'Jika simbol terlihat buram/tidak jelas, tekan tombol "Buram" di tengah — jangan menebak.',
+              style: AppTypography.bodyMedium,
+            ),
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              onPressed: () => setState(() => _eyeReady = true),
+              icon: const Icon(Icons.visibility_rounded),
+              label: Text('Mulai Uji $eyeName'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final sc = _activeStaircase;
+    final optSize = _optotypeHeightDp(sc.currentLogMar)
+        .clamp(6.0, (maxWidth - 110).clamp(60.0, 200.0))
+        .toDouble();
+
+    return FrostedGlassCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '$eyeName · ${sc.currentLogMar.toStringAsFixed(1)} logMAR',
+                style: AppTypography.titleMedium.copyWith(color: AppColors.navy800),
+              ),
+              Text(
+                'Uji #${sc.trialCount + 1} · Rev ${sc.reversalCount}/4',
+                style: AppTypography.caption,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: sc.progressFraction,
+              minHeight: 7,
+              backgroundColor: AppColors.sky100,
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.sky600),
+            ),
+          ),
+          const SizedBox(height: 18),
+          _optotypeCanvas(sizeDp: optSize, showCrowding: _crowdingBars),
+          const SizedBox(height: 18),
+          _directionPad(onSelect: _handleActiveAnswer, allowUnsure: true),
+        ],
       ),
     );
   }
 
-  Widget _directionButton(String direction, IconData icon, String label) =>
-      OutlinedButton.icon(
-        onPressed: () => _answer(direction),
-        icon: Icon(icon),
-        label: Text(label),
-      );
+  Widget _optotypeCanvas({required double sizeDp, required bool showCrowding}) {
+    final barThickness = (sizeDp / 5).clamp(1.5, 10.0);
+    final gap = (sizeDp * 0.5).clamp(4.0, 26.0);
+    return Container(
+      height: 196,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.sky200, width: 1.5),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (showCrowding)
+            Container(
+              width: sizeDp,
+              height: barThickness,
+              margin: EdgeInsets.only(bottom: gap),
+              color: AppColors.navy800,
+            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (showCrowding)
+                Container(
+                  width: barThickness,
+                  height: sizeDp,
+                  margin: EdgeInsets.only(right: gap),
+                  color: AppColors.navy800,
+                ),
+              CustomPaint(
+                size: Size.square(sizeDp),
+                painter: _optotype == 'landolt_c'
+                    ? _LandoltCPainter(
+                        direction: _currentDirection,
+                        color: AppColors.navy950,
+                      )
+                    : _TumblingEPainter(
+                        direction: _currentDirection,
+                        color: AppColors.navy950,
+                      ),
+              ),
+              if (showCrowding)
+                Container(
+                  width: barThickness,
+                  height: sizeDp,
+                  margin: EdgeInsets.only(left: gap),
+                  color: AppColors.navy800,
+                ),
+            ],
+          ),
+          if (showCrowding)
+            Container(
+              width: sizeDp,
+              height: barThickness,
+              margin: EdgeInsets.only(top: gap),
+              color: AppColors.navy800,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _directionPad({
+    required void Function(String? dir) onSelect,
+    required bool allowUnsure,
+  }) {
+    Widget padBtn(String dir, IconData icon, String label) => SizedBox(
+          width: 96,
+          height: 52,
+          child: OutlinedButton(
+            onPressed: () => onSelect(dir),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.navy800,
+              side: const BorderSide(color: AppColors.sky300, width: 1.5),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 22),
+                Text(label, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ),
+        );
+
+    return Column(
+      children: [
+        padBtn('up', Icons.keyboard_arrow_up_rounded, 'Atas'),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            padBtn('left', Icons.keyboard_arrow_left_rounded, 'Kiri'),
+            const SizedBox(width: 8),
+            if (allowUnsure)
+              SizedBox(
+                width: 84,
+                height: 52,
+                child: FilledButton.tonal(
+                  onPressed: () => onSelect(null),
+                  style: FilledButton.styleFrom(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    padding: EdgeInsets.zero,
+                  ),
+                  child: const Text(
+                    'Buram',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              )
+            else
+              const SizedBox(width: 84),
+            const SizedBox(width: 8),
+            padBtn('right', Icons.keyboard_arrow_right_rounded, 'Kanan'),
+          ],
+        ),
+        const SizedBox(height: 8),
+        padBtn('down', Icons.keyboard_arrow_down_rounded, 'Bawah'),
+      ],
+    );
+  }
+
+  Widget _buildResultStage() {
+    final r = _rightSummary ?? _rightStaircase.summarize();
+    final l = _leftSummary ?? _leftStaircase.summarize();
+    final worst = max(r.estimatedLogMar, l.estimatedLogMar);
+    final status = worst <= 0.15
+        ? IndicativeStatus.normal
+        : (worst <= 0.45 ? IndicativeStatus.monitor : IndicativeStatus.consult);
+    final rel = (r.reliabilityGrade == 'low' || l.reliabilityGrade == 'low')
+        ? ReliabilityGrade.low
+        : (r.reliabilityGrade == 'medium' || l.reliabilityGrade == 'medium')
+            ? ReliabilityGrade.medium
+            : ReliabilityGrade.high;
+
+    final trendValues = _history
+        .map((e) => (e.result['right_logmar_estimate'] as num?)?.toDouble())
+        .whereType<double>()
+        .toList()
+        .reversed
+        .toList();
+
+    final summaryText =
+        'BantuSehat · Ketajaman Penglihatan (Indikatif Non-Diagnostik)\n'
+        'Mata Kanan: ${r.snellenEquivalent} (${r.estimatedLogMar.toStringAsFixed(2)} logMAR, ${r.reversals} reversal)\n'
+        'Mata Kiri: ${l.snellenEquivalent} (${l.estimatedLogMar.toStringAsFixed(2)} logMAR, ${l.reversals} reversal)\n'
+        'Optotype: $_optotype · Crowding bars: ${_crowdingBars ? "Ya" : "Tidak"}';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ScreeningResultCard(
+          title: 'Hasil Ketajaman Penglihatan Adaptif',
+          status: status,
+          reliability: rel,
+          reliabilityNote: 'Reversal Ka ${r.reversals}/4 · Ki ${l.reversals}/4',
+          metrics: [
+            ScreeningMetricTile(
+              label: 'Mata Kanan',
+              value: r.snellenEquivalent,
+              sublabel: '${r.estimatedLogMar.toStringAsFixed(2)} logMAR',
+            ),
+            ScreeningMetricTile(
+              label: 'Mata Kiri',
+              value: l.snellenEquivalent,
+              sublabel: '${l.estimatedLogMar.toStringAsFixed(2)} logMAR',
+            ),
+            ScreeningMetricTile(
+              label: 'Total Percobaan',
+              value: '${r.trials + l.trials}',
+              sublabel: 'Buram: ${r.unsureCount + l.unsureCount}',
+            ),
+          ],
+          chart: Column(
+            children: [
+              BarComparisonChart(
+                title: 'Perbandingan Ketajaman Relatif (Semakin tinggi semakin tajam)',
+                items: [
+                  BarChartItem(
+                    label: 'Mata Kanan (${r.snellenEquivalent})',
+                    value: (1.1 - r.estimatedLogMar).clamp(0.1, 1.2),
+                    maxValue: 1.2,
+                    valueText: '${r.estimatedLogMar.toStringAsFixed(2)} logMAR',
+                    color: AppColors.sky600,
+                  ),
+                  BarChartItem(
+                    label: 'Mata Kiri (${l.snellenEquivalent})',
+                    value: (1.1 - l.estimatedLogMar).clamp(0.1, 1.2),
+                    maxValue: 1.2,
+                    valueText: '${l.estimatedLogMar.toStringAsFixed(2)} logMAR',
+                    color: AppColors.navy700,
+                  ),
+                ],
+              ),
+              if (trendValues.length >= 2) ...[
+                const SizedBox(height: 10),
+                SparklineTrendChart(
+                  title: 'Tren Estimasi logMAR Mata Kanan (lebih rendah lebih tajam)',
+                  values: trendValues,
+                  unit: 'logMAR',
+                ),
+              ],
+            ],
+          ),
+          interpretation: worst <= 0.15
+              ? 'Estimasi ketajaman penglihatan kedua mata berada dalam rentang wajar indikatif (mendekati 6/6). Tetap jaga kesehatan mata dan istirahat layar berkala.'
+              : (worst <= 0.45
+                  ? 'Terdeteksi indikasi penurunan ketajaman ringan pada salah satu atau kedua mata. Pertimbangkan pemeriksaan refraksi di optometri/dokter mata.'
+                  : 'Terdeteksi indikasi penurunan ketajaman cukup bermakna (>0,45 logMAR). Disarankan menjalani pemeriksaan mata resmi oleh dokter spesialis mata.'),
+          whenToSeeDoctor:
+              'Segera periksa ke dokter mata bila pandangan buram mendadak, muncul kilatan cahaya/tirai gelap, nyeri mata, atau penglihatan ganda.',
+          shareableSummary: summaryText,
+          saving: _saving,
+          saveError: _saveError,
+          onRetrySave: () => _saveResult(r, l),
+          onRetake: () => setState(() => _stage = ScreeningStage.prepare),
+        ),
+      ],
+    );
+  }
 }
 
-class _InstructionLine extends StatelessWidget {
+class _PrepBullet extends StatelessWidget {
   final IconData icon;
   final String text;
 
-  const _InstructionLine({required this.icon, required this.text});
+  const _PrepBullet({required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 6),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 18, color: AppColors.sky600),
-        const SizedBox(width: 8),
-        Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
-      ],
-    ),
-  );
+        padding: const EdgeInsets.only(top: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 17, color: AppColors.sky600),
+            const SizedBox(width: 8),
+            Expanded(child: Text(text, style: AppTypography.bodySmall)),
+          ],
+        ),
+      );
 }
 
 class _TumblingEPainter extends CustomPainter {
@@ -650,8 +831,6 @@ class _TumblingEPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final cell = size.shortestSide / 5;
     final paint = Paint()..color = color;
-    final base = Rect.fromLTWH(0, 0, cell, size.height);
-    final bars = [0, 2, 4];
     canvas.save();
     final angle = switch (direction) {
       'up' => 3 * pi / 2,
@@ -663,9 +842,8 @@ class _TumblingEPainter extends CustomPainter {
     canvas.translate(size.width / 2, size.height / 2);
     canvas.rotate(angle);
     canvas.translate(-size.width / 2, -size.height / 2);
-    // Repaint in the rotated coordinate system to keep the optotype square.
-    canvas.drawRect(base, paint);
-    for (final row in bars) {
+    canvas.drawRect(Rect.fromLTWH(0, 0, cell, size.height), paint);
+    for (final row in const [0, 2, 4]) {
       canvas.drawRect(Rect.fromLTWH(0, row * cell, size.width, cell), paint);
     }
     canvas.restore();
@@ -704,7 +882,10 @@ class _LandoltCPainter extends CustomPainter {
       ..strokeCap = StrokeCap.butt;
 
     canvas.drawArc(
-      Rect.fromCircle(center: Offset(size.width / 2, size.height / 2), radius: radius),
+      Rect.fromCircle(
+        center: Offset(size.width / 2, size.height / 2),
+        radius: radius,
+      ),
       centerAngle + gapAngle,
       2 * pi - 2 * gapAngle,
       false,

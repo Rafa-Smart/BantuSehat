@@ -1,71 +1,105 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { CSRF_HEADER } from '@/core/security/csrf';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import {
+  createUuidV4,
+  deleteMeasurementRecord,
+  listMeasurementRecords,
+  saveMeasurementRecord,
+  type MeasurementRecordDto,
+} from '@/data/measurements/measurement-client';
 import {
   analyzeArchimedesSpiral,
   analyzeFingerTapping,
+  computeAsymmetryPct,
   type SpiralPoint,
   type SpiralSummary,
   type TappingSummary,
 } from '@/domain/services/motor-assessment';
+import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
+import { BarComparisonChart } from '@/presentation/components/screening-charts';
+import {
+  ScreeningResultCard,
+  ScreeningStageStepper,
+  type MethodologyReference,
+  type ScreeningStage,
+} from '@/presentation/components/screening-flow-shell';
 
 type MotorTab = 'spiral' | 'tapping';
 
-function nowMs(): number {
-  return Date.now();
-}
+const METHODOLOGY: MethodologyReference = {
+  title: 'Suite Skrining Motorik (Spiral FFT · Dual-Pad Finger Tapping)',
+  protocolSummary:
+    'Spiral Archimedes memakai proyeksi putaran terdekat + resampling 40 Hz Hann-windowed DFT (3–12 Hz) ' +
+    'untuk mendeteksi tremor kinetik per tangan dengan kode warna simpangan lokal. ' +
+    'Finger Tapping memakai dua pad bergantian selama 10 detik untuk mengukur laju, kurva kelelahan 5-bin, dan hesitasi.',
+  metricNotes:
+    'Mean/RMS radial error, puncak Hz tremor, CV kecepatan, kemiringan kelelahan 5-bin, dan persentase asimetri kanan/kiri.',
+  citations: [
+    'Pullman SL (1998). Spiral analysis for quantifying tremor.',
+    'Goetz CG, et al. (2008). MDS-UPDRS Finger Tapping evaluation.',
+  ],
+  limitations:
+    'Bersifat indikatif non-diagnostik. Untuk Posturografi 2D Modified Romberg berbasis sensor IMU, gunakan aplikasi Android BantuSehat.',
+};
 
-function createMeasurementId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
+const CANVAS_SIZE = 264;
+
+function instantSpiralErr(x: number, y: number, cx: number, cy: number): number {
+  const dx = x - cx;
+  const dy = y - cy;
+  const rActual = Math.hypot(dx, dy);
+  let angle = Math.atan2(dy, dx);
+  if (angle < 0) angle += 2 * Math.PI;
+  let best = Infinity;
+  for (let k = 0; k <= 5; k += 1) {
+    const rIdeal = 8 + 6 * (angle + 2 * Math.PI * k);
+    best = Math.min(best, Math.abs(rActual - rIdeal));
   }
-  return `m_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+  return best;
 }
-
-const CANVAS_SIZE = 260;
 
 export function MotorScreeningScreen() {
-  const [activeTab, setActiveTab] = useState<MotorTab>('spiral');
+  const [tab, setTab] = useState<MotorTab>('spiral');
   const [saving, setSaving] = useState(false);
-  const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [history, setHistory] = useState<MeasurementRecordDto[] | null>(null);
+  const [historyError, setHistoryError] = useState<string | null>(null);
 
-  // Spiral Drawing
+  // Spiral state
+  const [spiralHand, setSpiralHand] = useState<'right' | 'left'>('right');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const isDrawingRef = useRef(false);
-  const spiralPointsRef = useRef<SpiralPoint[]>([]);
-  const [spiralSummary, setSpiralSummary] = useState<SpiralSummary | null>(null);
+  const pointsRef = useRef<SpiralPoint[]>([]);
+  const drawingRef = useRef(false);
+  const [pointCount, setPointCount] = useState(0);
+  const [spiralRight, setSpiralRight] = useState<SpiralSummary | null>(null);
+  const [spiralLeft, setSpiralLeft] = useState<SpiralSummary | null>(null);
 
-  // Finger Tapping
+  // Dual-pad Finger Tapping state
   const [tapHand, setTapHand] = useState<'right' | 'left'>('right');
   const [tapRunning, setTapRunning] = useState(false);
-  const [tapSecondsLeft, setTapSecondsLeft] = useState(10);
-  const [rightCount, setRightCount] = useState(0);
-  const [leftCount, setLeftCount] = useState(0);
-  const [rightSummary, setRightSummary] = useState<TappingSummary | null>(null);
-  const [leftSummary, setLeftSummary] = useState<TappingSummary | null>(null);
-  const rightTapsRef = useRef<number[]>([]);
-  const leftTapsRef = useRef<number[]>([]);
-  const tapIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [tapRemaining, setTapRemaining] = useState(10);
+  const [expectedPad, setExpectedPad] = useState<0 | 1>(0);
+  const [tapCount, setTapCount] = useState(0);
+  const tapTimestampsRef = useRef<number[]>([]);
+  const tapTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [tapRight, setTapRight] = useState<TappingSummary | null>(null);
+  const [tapLeft, setTapLeft] = useState<TappingSummary | null>(null);
 
-  const drawSpiralCanvas = (points: readonly SpiralPoint[]) => {
+  const drawSpiralCanvas = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-
-    ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
     const cx = CANVAS_SIZE / 2;
     const cy = CANVAS_SIZE / 2;
+    ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
 
-    // Reference Archimedes spiral
-    ctx.beginPath();
-    ctx.strokeStyle = '#cbd5e1';
+    ctx.strokeStyle = '#7dd3fc';
     ctx.lineWidth = 2;
-    for (let i = 0; i <= 120; i++) {
-      const theta = i * 0.15;
+    ctx.beginPath();
+    for (let i = 0; i <= 220; i += 1) {
+      const theta = i * ((6 * Math.PI) / 220);
       const r = 8 + 6 * theta;
       const x = cx + r * Math.cos(theta);
       const y = cy + r * Math.sin(theta);
@@ -74,351 +108,568 @@ export function MotorScreeningScreen() {
     }
     ctx.stroke();
 
-    // User trace
-    if (points.length >= 2) {
-      const first = points[0];
-      if (!first) return;
+    ctx.fillStyle = '#0284c7';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    const pts = pointsRef.current;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    for (let i = 1; i < pts.length; i += 1) {
+      const p0 = pts[i - 1]!;
+      const p1 = pts[i]!;
+      const err = instantSpiralErr(p1.x, p1.y, cx, cy);
+      ctx.strokeStyle = err <= 6 ? '#16a34a' : err <= 14 ? '#d97706' : '#e11d48';
       ctx.beginPath();
-      ctx.strokeStyle = '#0369a1';
-      ctx.lineWidth = 3;
-      ctx.lineCap = 'round';
-      ctx.moveTo(first.x, first.y);
-      for (let i = 1; i < points.length; i++) {
-        const pt = points[i];
-        if (pt) ctx.lineTo(pt.x, pt.y);
-      }
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
       ctx.stroke();
     }
   };
 
   useEffect(() => {
-    if (activeTab === 'spiral') {
-      drawSpiralCanvas(spiralPointsRef.current);
-    }
-  }, [activeTab]);
-
-  useEffect(() => {
+    drawSpiralCanvas();
     return () => {
-      if (tapIntervalRef.current) clearInterval(tapIntervalRef.current);
+      if (tapTimerRef.current) clearInterval(tapTimerRef.current);
     };
-  }, []);
+  }, [tab, spiralHand]);
 
-  const getPointerPos = (e: React.PointerEvent<HTMLCanvasElement>): SpiralPoint => {
+  const loadHistory = async () => {
+    setHistoryError(null);
+    try {
+      const [sp, tp] = await Promise.all([
+        listMeasurementRecords('spiral_drawing', 6),
+        listMeasurementRecords('finger_tapping', 6),
+      ]);
+      const merged = [...sp, ...tp].sort((a, b) => b.measured_at.localeCompare(a.measured_at));
+      setHistory(merged);
+    } catch (err) {
+      setHistoryError(err instanceof Error ? err.message : 'Gagal memuat riwayat.');
+    }
+  };
+
+  const handleDeleteHistory = async (id: string) => {
+    try {
+      await deleteMeasurementRecord(id);
+      setHistory((prev) => (prev ? prev.filter((item) => item.id !== id) : prev));
+    } catch {
+      setHistoryError('Gagal menghapus riwayat.');
+    }
+  };
+
+  const handlePointerDown = (e: PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    return {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-      timestampMs: nowMs(),
-    };
+    const x = ((e.clientX - rect.left) / rect.width) * CANVAS_SIZE;
+    const y = ((e.clientY - rect.top) / rect.height) * CANVAS_SIZE;
+    drawingRef.current = true;
+    pointsRef.current = [{ x, y, timestampMs: Date.now() }];
+    setPointCount(1);
+    drawSpiralCanvas();
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    isDrawingRef.current = true;
-    const pt = getPointerPos(e);
-    spiralPointsRef.current = [pt];
-    setSpiralSummary(null);
-    drawSpiralCanvas(spiralPointsRef.current);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!isDrawingRef.current) return;
-    const pt = getPointerPos(e);
-    spiralPointsRef.current.push(pt);
-    drawSpiralCanvas(spiralPointsRef.current);
+  const handlePointerMove = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (!drawingRef.current) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * CANVAS_SIZE;
+    const y = ((e.clientY - rect.top) / rect.height) * CANVAS_SIZE;
+    pointsRef.current.push({ x, y, timestampMs: Date.now() });
+    setPointCount(pointsRef.current.length);
+    drawSpiralCanvas();
   };
 
   const handlePointerUp = () => {
-    if (!isDrawingRef.current) return;
-    isDrawingRef.current = false;
-    setSpiralSummary(
-      analyzeArchimedesSpiral(spiralPointsRef.current, CANVAS_SIZE / 2, CANVAS_SIZE / 2),
+    drawingRef.current = false;
+  };
+
+  const analyzeAndSaveSpiral = async () => {
+    if (pointsRef.current.length < 10) return;
+    const summary = analyzeArchimedesSpiral(
+      pointsRef.current,
+      CANVAS_SIZE / 2,
+      CANVAS_SIZE / 2,
     );
-  };
+    const nextRight = spiralHand === 'right' ? summary : spiralRight;
+    const nextLeft = spiralHand === 'left' ? summary : spiralLeft;
+    if (spiralHand === 'right') setSpiralRight(summary);
+    else setSpiralLeft(summary);
 
-  const clearSpiral = () => {
-    spiralPointsRef.current = [];
-    setSpiralSummary(null);
-    drawSpiralCanvas([]);
-  };
+    const asym =
+      nextRight && nextLeft
+        ? computeAsymmetryPct(nextRight.meanRadialErrorPx, nextLeft.meanRadialErrorPx)
+        : null;
 
-  const startTapping = (hand: 'right' | 'left') => {
-    if (tapIntervalRef.current) clearInterval(tapIntervalRef.current);
-    setTapHand(hand);
-    setTapRunning(true);
-    setTapSecondsLeft(10);
-    if (hand === 'right') {
-      rightTapsRef.current = [];
-      setRightCount(0);
-      setRightSummary(null);
-    } else {
-      leftTapsRef.current = [];
-      setLeftCount(0);
-      setLeftSummary(null);
-    }
-
-    tapIntervalRef.current = setInterval(() => {
-      setTapSecondsLeft((prev) => {
-        if (prev <= 1) {
-          if (tapIntervalRef.current) clearInterval(tapIntervalRef.current);
-          setTapRunning(false);
-          if (hand === 'right') {
-            setRightSummary(analyzeFingerTapping(rightTapsRef.current));
-          } else {
-            setLeftSummary(analyzeFingerTapping(leftTapsRef.current));
-          }
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  };
-
-  const recordTap = () => {
-    if (!tapRunning) return;
-    const ts = nowMs();
-    if (tapHand === 'right') {
-      rightTapsRef.current.push(ts);
-      setRightCount(rightTapsRef.current.length);
-    } else {
-      leftTapsRef.current.push(ts);
-      setLeftCount(leftTapsRef.current.length);
-    }
-  };
-
-  const saveMeasurement = async (
-    instrumentId: string,
-    sourceType: string,
-    result: Record<string, unknown>,
-    label: string,
-  ) => {
     setSaving(true);
-    setSaveMessage(null);
     setSaveError(null);
     try {
-      const response = await fetch('/api/healty/measurements', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          [CSRF_HEADER]: '1',
+      await saveMeasurementRecord({
+        id: createUuidV4(),
+        instrument_id: 'spiral_drawing',
+        source_type: 'spiral_touch_trace',
+        measured_at: new Date().toISOString(),
+        protocol_version: 'motor-suite-v2.0',
+        algorithm_version: 'motor-kinematics-2.0',
+        quality_status: 'indicative',
+        result: {
+          hand_side: spiralHand,
+          mean_radial_error_px: summary.meanRadialErrorPx,
+          rms_radial_error_px: summary.rmsRadialErrorPx,
+          max_radial_error_px: summary.maxRadialErrorPx,
+          duration_ms: summary.durationMs,
+          mean_speed_px_s: summary.meanSpeedPxPerSec,
+          speed_cv_pct: summary.speedCvPct,
+          dominant_tremor_hz: summary.dominantTremorHz,
+          tremor_band_ratio: summary.tremorBandRatio,
+          ...(asym != null ? { asymmetry_pct: asym } : {}),
         },
-        body: JSON.stringify({
-          id: createMeasurementId(),
-          instrument_id: instrumentId,
-          source_type: sourceType,
-          measured_at: new Date().toISOString(),
-          protocol_version: 'motor-non-diagnostic-0.1',
-          algorithm_version: 'motor-screen-0.1',
-          quality_status: 'indicative',
-          result,
-          metadata: {
-            platform: 'web',
-            protocol_note: 'Pemeriksaan motorik bersifat indikatif non-diagnostik.',
-          },
-        }),
+        metadata: {
+          platform: 'web',
+          hand_side: spiralHand,
+          point_count: pointsRef.current.length,
+          reliability_grade: pointsRef.current.length >= 40 ? 'high' : 'medium',
+        },
       });
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error(body.detail ?? 'Gagal menyimpan hasil.');
-      }
-      setSaveMessage(`Hasil ${label} tersimpan.`);
+      await loadHistory();
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Gagal menyimpan hasil.');
+      setSaveError(err instanceof Error ? err.message : 'Gagal menyimpan hasil spiral.');
     } finally {
       setSaving(false);
     }
   };
 
+  const finishTapping = async () => {
+    if (tapTimerRef.current) clearInterval(tapTimerRef.current);
+    setTapRunning(false);
+    const summary = analyzeFingerTapping(tapTimestampsRef.current, 10);
+    const nextRight = tapHand === 'right' ? summary : tapRight;
+    const nextLeft = tapHand === 'left' ? summary : tapLeft;
+    if (tapHand === 'right') setTapRight(summary);
+    else setTapLeft(summary);
+
+    const asym =
+      nextRight && nextLeft
+        ? computeAsymmetryPct(nextRight.totalTaps, nextLeft.totalTaps)
+        : null;
+
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await saveMeasurementRecord({
+        id: createUuidV4(),
+        instrument_id: 'finger_tapping',
+        source_type: 'finger_tap_sequence',
+        measured_at: new Date().toISOString(),
+        protocol_version: 'motor-suite-v2.0',
+        algorithm_version: 'motor-kinematics-2.0',
+        quality_status: 'indicative',
+        result: {
+          hand_side: tapHand,
+          total_taps: summary.totalTaps,
+          frequency_hz: summary.frequencyHz,
+          mean_iti_ms: summary.meanItiMs,
+          iti_cv_pct: summary.itiCvPct,
+          fatigue_ratio: summary.fatigueRatio,
+          fatigue_slope_per_bin: summary.fatigueSlopePerBin,
+          hesitation_count: summary.hesitationCount,
+          bin_counts_5: summary.binCounts5,
+          ...(asym != null ? { asymmetry_pct: asym } : {}),
+        },
+        metadata: {
+          platform: 'web',
+          hand_side: tapHand,
+          reliability_grade: summary.totalTaps >= 12 ? 'high' : 'medium',
+        },
+      });
+      await loadHistory();
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Gagal menyimpan hasil finger tapping.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const startTapping = () => {
+    if (tapTimerRef.current) clearInterval(tapTimerRef.current);
+    tapTimestampsRef.current = [];
+    setTapCount(0);
+    setTapRemaining(10);
+    setExpectedPad(0);
+    setTapRunning(true);
+    setSaveError(null);
+    let rem = 10;
+    tapTimerRef.current = setInterval(() => {
+      rem -= 1;
+      setTapRemaining(rem);
+      if (rem <= 0) {
+        void finishTapping();
+      }
+    }, 1000);
+  };
+
+  const recordTap = (pad: 0 | 1) => {
+    if (!tapRunning) return;
+    tapTimestampsRef.current.push(Date.now());
+    setTapCount(tapTimestampsRef.current.length);
+    setExpectedPad(pad === 0 ? 1 : 0);
+  };
+
+  const activeSpiral = spiralHand === 'right' ? spiralRight : spiralLeft;
+  const spiralAsym =
+    spiralRight && spiralLeft
+      ? computeAsymmetryPct(spiralRight.meanRadialErrorPx, spiralLeft.meanRadialErrorPx)
+      : null;
+  const activeTap = tapHand === 'right' ? tapRight : tapLeft;
+  const tapAsym =
+    tapRight && tapLeft ? computeAsymmetryPct(tapRight.totalTaps, tapLeft.totalTaps) : null;
+
+  const currentStage: ScreeningStage =
+    tab === 'spiral'
+      ? activeSpiral
+        ? 'result'
+        : pointCount > 0
+          ? 'active'
+          : 'prepare'
+      : tapRunning
+        ? 'active'
+        : activeTap
+          ? 'result'
+          : 'prepare';
+
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Skrining Motorik (Spiral &amp; Finger Tapping)
-          </h1>
-          <p className="text-sm text-slate-600">
-            Pemantauan koordinasi gerak &amp; kecepatan ketukan jari non-diagnostik.
-          </p>
-        </div>
-        <Link
-          href="/app"
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-        >
-          Kembali
-        </Link>
-      </div>
+    <div className="mx-auto max-w-3xl space-y-5 py-4">
+      <ScreeningStageStepper
+        current={currentStage}
+        methodology={METHODOLOGY}
+        includePractice={false}
+      />
 
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setActiveTab('spiral')}
-          className={`rounded-full px-4 py-2 text-sm font-medium ${
-            activeTab === 'spiral'
-              ? 'bg-sky-700 text-white'
-              : 'border border-slate-300 bg-white text-slate-700'
-          }`}
-        >
-          Spiral Archimedes
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('tapping')}
-          className={`rounded-full px-4 py-2 text-sm font-medium ${
-            activeTab === 'tapping'
-              ? 'bg-sky-700 text-white'
-              : 'border border-slate-300 bg-white text-slate-700'
-          }`}
-        >
-          Finger Tapping (10s)
-        </button>
-      </div>
-
-      {saveMessage && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
-          {saveMessage}
-        </div>
-      )}
-      {saveError && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900">
-          {saveError}
-        </div>
-      )}
-
-      {activeTab === 'spiral' && (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Gambar Spiral Archimedes
-          </h2>
-          <p className="text-sm text-slate-600">
-            Telusuri garis spiral dari titik tengah keluar dengan mouse atau sentuhan tanpa melepas klik.
-          </p>
-          <div className="flex justify-center">
-            <canvas
-              ref={canvasRef}
-              width={CANVAS_SIZE}
-              height={CANVAS_SIZE}
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              className="touch-none rounded-xl border border-slate-300 bg-white"
-            />
-          </div>
-          {spiralSummary && (
-            <p className="text-sm text-slate-700">
-              Error radial rata-rata: {spiralSummary.meanRadialErrorPx} px · Durasi:{' '}
-              {spiralSummary.durationMs} ms
-            </p>
-          )}
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={clearSpiral}
-              className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700"
-            >
-              Hapus
-            </button>
-            <button
-              type="button"
-              disabled={saving || !spiralSummary}
-              onClick={() =>
-                spiralSummary &&
-                saveMeasurement(
-                  'spiral_drawing',
-                  'touch_spiral',
-                  {
-                    mean_radial_error_px: spiralSummary.meanRadialErrorPx,
-                    max_radial_error_px: spiralSummary.maxRadialErrorPx,
-                    duration_ms: spiralSummary.durationMs,
-                    mean_speed_px_per_sec: spiralSummary.meanSpeedPxPerSec,
-                  },
-                  'Spiral Archimedes',
-                )
-              }
-              className="flex-1 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
-            >
-              Simpan Spiral
-            </button>
-          </div>
-        </section>
-      )}
-
-      {activeTab === 'tapping' && (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Finger Tapping Test (10 Detik)
-          </h2>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              disabled={tapRunning}
-              onClick={() => setTapHand('right')}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                tapHand === 'right'
-                  ? 'bg-sky-700 text-white'
-                  : 'border border-slate-300 text-slate-700'
-              }`}
-            >
-              Tangan Kanan
-            </button>
-            <button
-              type="button"
-              disabled={tapRunning}
-              onClick={() => setTapHand('left')}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                tapHand === 'left'
-                  ? 'bg-sky-700 text-white'
-                  : 'border border-slate-300 text-slate-700'
-              }`}
-            >
-              Tangan Kiri
-            </button>
-          </div>
-          {!tapRunning ? (
-            <button
-              type="button"
-              onClick={() => startTapping(tapHand)}
-              className="w-full rounded-lg border border-sky-700 px-4 py-3 text-sm font-semibold text-sky-800 hover:bg-sky-50"
-            >
-              Mulai 10 Detik ({tapHand === 'right' ? 'Kanan' : 'Kiri'})
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={recordTap}
-              className="h-28 w-full rounded-xl bg-sky-700 text-xl font-bold text-white hover:bg-sky-800"
-            >
-              KETUK! ({tapHand === 'right' ? rightCount : leftCount}) · {tapSecondsLeft}s
-            </button>
-          )}
-          <p className="text-sm text-slate-700">
-            Kanan: {rightSummary?.totalTaps ?? rightCount} ketukan · Kiri:{' '}
-            {leftSummary?.totalTaps ?? leftCount} ketukan
-          </p>
+      <FrostedGlassCard padding="p-6" className="space-y-3">
+        <h1 className="text-xl font-bold text-navy-800">
+          Skrining Motorik &amp; Koordinasi (Indikatif)
+        </h1>
+        <p className="text-sm leading-relaxed text-text-muted">
+          Mengukur kestabilan gerak halus via Spiral Archimedes v2 (analisis spektral FFT 3–12 Hz)
+          dan kecepatan ritme jari via Dual-Pad Finger Tapping 10 detik. Bersifat indikatif
+          non-diagnostik. Untuk tes keseimbangan Romberg 2D berbasis sensor IMU, gunakan aplikasi Android.
+        </p>
+        <div className="flex flex-wrap gap-2 pt-1">
           <button
             type="button"
-            disabled={saving || !rightSummary || !leftSummary}
-            onClick={() =>
-              rightSummary &&
-              leftSummary &&
-              saveMeasurement(
-                'finger_tapping',
-                'touch_tapping',
-                {
-                  right_taps: rightSummary.totalTaps,
-                  left_taps: leftSummary.totalTaps,
-                  right_iti_cv_pct: rightSummary.itiCvPct,
-                  left_iti_cv_pct: leftSummary.itiCvPct,
-                  right_fatigue_ratio: rightSummary.fatigueRatio,
-                  left_fatigue_ratio: leftSummary.fatigueRatio,
-                },
-                'Finger Tapping',
-              )
-            }
-            className="w-full rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+            onClick={() => setTab('spiral')}
+            className={`rounded-xl border px-4 py-2 text-xs font-bold ${
+              tab === 'spiral'
+                ? 'border-navy-800 bg-navy-800 text-white'
+                : 'border-sky-200 bg-white text-navy-800'
+            }`}
           >
-            Simpan Hasil Tapping
+            Spiral Archimedes
           </button>
-        </section>
+          <button
+            type="button"
+            onClick={() => setTab('tapping')}
+            className={`rounded-xl border px-4 py-2 text-xs font-bold ${
+              tab === 'tapping'
+                ? 'border-navy-800 bg-navy-800 text-white'
+                : 'border-sky-200 bg-white text-navy-800'
+            }`}
+          >
+            Finger Tapping (10s)
+          </button>
+        </div>
+      </FrostedGlassCard>
+
+      {tab === 'spiral' ? (
+        <div className="space-y-4">
+          <FrostedGlassCard padding="p-6" className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-navy-800">
+                Gambar Spiral Archimedes (Kode Warna Error &amp; FFT)
+              </h2>
+              <div className="flex gap-2">
+                {(['right', 'left'] as const).map((h) => (
+                  <button
+                    key={h}
+                    type="button"
+                    onClick={() => {
+                      setSpiralHand(h);
+                      pointsRef.current = [];
+                      setPointCount(0);
+                    }}
+                    className={`rounded-lg border px-3 py-1 text-xs font-semibold ${
+                      spiralHand === h
+                        ? 'border-sky-600 bg-sky-600 text-white'
+                        : 'border-slate-200 bg-white text-navy-800'
+                    }`}
+                  >
+                    {h === 'right'
+                      ? spiralRight
+                        ? 'Kanan ✓'
+                        : 'Tangan Kanan'
+                      : spiralLeft
+                        ? 'Kiri ✓'
+                        : 'Tangan Kiri'}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="text-xs text-text-muted">
+              Ikuti garis spiral dari pusat ke luar dalam satu tarikan halus. Hijau (&lt;6 px),
+              kuning (6–14 px), merah (&gt;14 px).
+            </p>
+            <div className="flex justify-center">
+              <canvas
+                ref={canvasRef}
+                width={CANVAS_SIZE}
+                height={CANVAS_SIZE}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerLeave={handlePointerUp}
+                className="touch-none rounded-2xl border-2 border-sky-200 bg-white shadow-xs"
+              />
+            </div>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                disabled={pointCount === 0}
+                onClick={() => {
+                  pointsRef.current = [];
+                  setPointCount(0);
+                  drawSpiralCanvas();
+                }}
+                className="flex-1 rounded-xl border border-slate-300 py-2.5 text-xs font-bold text-navy-800 disabled:opacity-40"
+              >
+                Ulangi Gambar
+              </button>
+              <button
+                type="button"
+                disabled={pointCount < 10}
+                onClick={() => void analyzeAndSaveSpiral()}
+                className="flex-1 rounded-xl bg-sky-600 py-2.5 text-xs font-bold text-white disabled:opacity-40"
+              >
+                Analisis &amp; Simpan
+              </button>
+            </div>
+          </FrostedGlassCard>
+
+          {activeSpiral ? (
+            <ScreeningResultCard
+              title={`Hasil Spiral Archimedes (${spiralHand === 'right' ? 'Tangan Kanan' : 'Tangan Kiri'})`}
+              status={activeSpiral.meanRadialErrorPx <= 12 ? 'normal' : 'monitor'}
+              reliability={pointCount >= 40 ? 'high' : 'medium'}
+              reliabilityNote="Proyeksi putaran terdekat + Hann DFT 40 Hz (3–12 Hz)"
+              metrics={[
+                {
+                  label: 'Error Radial',
+                  value: `${activeSpiral.meanRadialErrorPx} px`,
+                  sublabel: `RMS ${activeSpiral.rmsRadialErrorPx} px`,
+                },
+                {
+                  label: 'Tremor Dominan',
+                  value: activeSpiral.dominantTremorHz > 0 ? `${activeSpiral.dominantTremorHz} Hz` : '—',
+                  sublabel: 'Pita 3–12 Hz',
+                },
+                {
+                  label: 'CV Kecepatan',
+                  value: `${activeSpiral.speedCvPct}%`,
+                  sublabel: `${activeSpiral.meanSpeedPxPerSec} px/dtk`,
+                },
+                ...(spiralAsym != null
+                  ? [
+                      {
+                        label: 'Asimetri Ka/Ki',
+                        value: `${spiralAsym}%`,
+                        tone: (spiralAsym > 25 ? 'amber' : 'green') as 'amber' | 'green',
+                      },
+                    ]
+                  : []),
+              ]}
+              interpretation={`Simpangan radial rerata ${activeSpiral.meanRadialErrorPx} px (RMS ${activeSpiral.rmsRadialErrorPx} px) dengan puncak osilasi ${activeSpiral.dominantTremorHz} Hz.`}
+              whenToSeeDoctor="Konsultasikan ke dokter saraf bila getaran tangan mengganggu aktivitas harian seperti menulis atau memegang gelas."
+              shareableSummary={`BantuSehat · Spiral (${spiralHand}): Error ${activeSpiral.meanRadialErrorPx} px, Tremor ${activeSpiral.dominantTremorHz} Hz`}
+              saving={saving}
+              saveError={saveError}
+              onRetake={() => {
+                pointsRef.current = [];
+                setPointCount(0);
+                drawSpiralCanvas();
+              }}
+            />
+          ) : null}
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <FrostedGlassCard padding="p-6" className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-navy-800">
+                Finger Tapping Test (10 Detik · Dual-Pad)
+              </h2>
+              <div className="flex gap-2">
+                {(['right', 'left'] as const).map((h) => (
+                  <button
+                    key={h}
+                    type="button"
+                    disabled={tapRunning}
+                    onClick={() => setTapHand(h)}
+                    className={`rounded-lg border px-3 py-1 text-xs font-semibold ${
+                      tapHand === h
+                        ? 'border-sky-600 bg-sky-600 text-white'
+                        : 'border-slate-200 bg-white text-navy-800'
+                    }`}
+                  >
+                    {h === 'right'
+                      ? tapRight
+                        ? 'Kanan ✓'
+                        : 'Tangan Kanan'
+                      : tapLeft
+                        ? 'Kiri ✓'
+                        : 'Tangan Kiri'}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="text-xs text-text-muted">
+              Klik PAD KIRI dan PAD KANAN secara bergantian secepat dan stabil mungkin selama 10 detik.
+            </p>
+            {!tapRunning ? (
+              <button
+                type="button"
+                onClick={startTapping}
+                className="w-full rounded-xl bg-sky-600 py-3 text-sm font-bold text-white hover:bg-sky-700"
+              >
+                Mulai Tapping 10 Detik ({tapHand === 'right' ? 'Kanan' : 'Kiri'})
+              </button>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex justify-between text-sm font-bold">
+                  <span className="text-rose-600">Sisa: {tapRemaining} detik</span>
+                  <span className="text-navy-800">Total: {tapCount} ketukan</span>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => recordTap(0)}
+                    className={`h-32 rounded-2xl text-base font-extrabold text-white transition ${
+                      expectedPad === 0 ? 'bg-sky-600 ring-4 ring-sky-200' : 'bg-navy-800'
+                    }`}
+                  >
+                    PAD KIRI
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => recordTap(1)}
+                    className={`h-32 rounded-2xl text-base font-extrabold text-white transition ${
+                      expectedPad === 1 ? 'bg-teal-600 ring-4 ring-teal-200' : 'bg-navy-800'
+                    }`}
+                  >
+                    PAD KANAN
+                  </button>
+                </div>
+              </div>
+            )}
+          </FrostedGlassCard>
+
+          {activeTap ? (
+            <ScreeningResultCard
+              title={`Hasil Finger Tapping (${tapHand === 'right' ? 'Tangan Kanan' : 'Tangan Kiri'})`}
+              status={
+                activeTap.fatigueRatio <= 1.25 && activeTap.hesitationCount <= 1
+                  ? 'normal'
+                  : 'monitor'
+              }
+              reliability={activeTap.totalTaps >= 12 ? 'high' : 'medium'}
+              reliabilityNote="5-bin tempo 2 detik · regresi kelelahan & hesitasi"
+              metrics={[
+                {
+                  label: 'Total & Laju',
+                  value: `${activeTap.totalTaps} tap`,
+                  sublabel: `${activeTap.frequencyHz} Hz`,
+                },
+                {
+                  label: 'Variabilitas ITI',
+                  value: `${activeTap.itiCvPct}%`,
+                  sublabel: `Rerata ${activeTap.meanItiMs} ms`,
+                },
+                {
+                  label: 'Slope Kelelahan',
+                  value: `${activeTap.fatigueSlopePerBin}`,
+                  sublabel: `${activeTap.hesitationCount} hesitasi`,
+                },
+                ...(tapAsym != null
+                  ? [
+                      {
+                        label: 'Asimetri Ka/Ki',
+                        value: `${tapAsym}%`,
+                        tone: (tapAsym > 20 ? 'amber' : 'green') as 'amber' | 'green',
+                      },
+                    ]
+                  : []),
+              ]}
+              chart={
+                <BarComparisonChart
+                  title="Distribusi Tempo Ketukan per 2 Detik"
+                  items={activeTap.binCounts5.map((cnt, idx) => ({
+                    label: `${idx * 2}–${(idx + 1) * 2} detik`,
+                    value: cnt,
+                    maxValue: Math.max(10, ...activeTap.binCounts5),
+                    valueText: `${cnt} tap`,
+                    colorClass: idx < 2 ? 'bg-sky-600' : idx < 4 ? 'bg-teal-600' : 'bg-navy-800',
+                  }))}
+                />
+              }
+              interpretation={`Mencapai ${activeTap.totalTaps} ketukan dalam 10 detik (${activeTap.frequencyHz} Hz), rasio kelelahan ${activeTap.fatigueRatio}×, dan ${activeTap.hesitationCount} hesitasi.`}
+              whenToSeeDoctor="Konsultasikan ke dokter saraf bila gerakan jari terasa kaku, melambat progresif, atau sangat tidak seimbang kiri vs kanan."
+              shareableSummary={`BantuSehat · Finger Tapping (${tapHand}): ${activeTap.totalTaps} tap (${activeTap.frequencyHz} Hz)`}
+              saving={saving}
+              saveError={saveError}
+              onRetake={startTapping}
+            />
+          ) : null}
+        </div>
       )}
-    </main>
+
+      <FrostedGlassCard padding="p-5" className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-navy-800">Riwayat Skrining Motorik</h2>
+          <button
+            type="button"
+            onClick={() => void loadHistory()}
+            className="text-xs font-semibold text-sky-700 hover:underline"
+          >
+            Muat riwayat
+          </button>
+        </div>
+        {historyError ? <p className="text-xs text-rose-600">{historyError}</p> : null}
+        {history == null ? (
+          <p className="text-xs text-text-muted">
+            Klik &ldquo;Muat riwayat&rdquo; untuk melihat hasil spiral &amp; finger tapping tersimpan.
+          </p>
+        ) : history.length === 0 ? (
+          <p className="text-xs text-text-muted">Belum ada riwayat skrining motorik.</p>
+        ) : (
+          <ul className="divide-y divide-slate-200/70">
+            {history.slice(0, 6).map((item) => (
+              <li key={item.id} className="flex items-center justify-between gap-3 py-2">
+                <div>
+                  <p className="text-sm font-medium text-navy-800">
+                    {item.instrument_id} · {String(item.result.hand_side ?? 'motorik')}
+                  </p>
+                  <p className="text-xs text-text-muted">
+                    {item.measured_at.slice(0, 16).replace('T', ' ')}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleDeleteHistory(item.id)}
+                  className="text-xs text-rose-600 hover:underline"
+                >
+                  Hapus
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </FrostedGlassCard>
+    </div>
   );
 }

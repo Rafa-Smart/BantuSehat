@@ -1,162 +1,149 @@
 'use client';
 
-import { useState } from 'react';
-import { CSRF_HEADER } from '@/core/security/csrf';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import {
+  createUuidV4,
+  deleteMeasurementRecord,
+  listMeasurementRecords,
+  saveMeasurementRecord,
+  type MeasurementRecordDto,
+} from '@/data/measurements/measurement-client';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
+import {
+  ScreeningResultCard,
+  ScreeningStageStepper,
+  type MethodologyReference,
+  type ScreeningStage,
+} from '@/presentation/components/screening-flow-shell';
 
-type Eye = 'right' | 'left';
+const METHODOLOGY: MethodologyReference = {
+  title: 'Astigmatic Clock Dial + Konfirmasi Ortogonal 90°',
+  protocolSummary:
+    'Mengamati 12 garis radial (posisi jam 1–12) tiap mata pada jarak 40–50 cm, mengetuk arah yang tampak lebih gelap, ' +
+    'dan mengonfirmasi perbandingannya terhadap aksis tegak lurus (+90°).',
+  metricNotes: 'Memetakan arah jam ke perkiraan orientasi meridian (0°–180°) non-diagnostik.',
+  citations: [
+    'Benjamin WJ. Borish’s Clinical Refraction (2nd Ed.) — Astigmatic Dial Screening.',
+  ],
+  limitations: 'Bukan alat refraksi resmi dan tidak mengukur kekuatan silinder (diopter).',
+};
 
-interface AstigmatismRecordItem {
-  id: string;
-  measured_at: string;
-  result: {
-    right_uniform?: boolean;
-    right_darker_axes?: number[];
-    left_uniform?: boolean;
-    left_darker_axes?: number[];
-    uses_corrective_lens?: boolean;
-  };
-}
-
-function AstigmaticClockDial({ selectedHours }: { selectedHours: number[] }) {
-  const hours = Array.from({ length: 12 }, (_, idx) => idx + 1);
-  return (
-    <svg
-      width="240"
-      height="240"
-      viewBox="0 0 240 240"
-      role="img"
-      aria-label="Astigmatic Clock Dial 12 arah"
-      className="mx-auto text-navy-800"
-    >
-      {hours.map((hour) => {
-        const angle = ((hour * 30 - 90) * Math.PI) / 180;
-        const x1 = 120 + Math.cos(angle) * 18;
-        const y1 = 120 + Math.sin(angle) * 18;
-        const x2 = 120 + Math.cos(angle) * 96;
-        const y2 = 120 + Math.sin(angle) * 96;
-        const lx = 120 + Math.cos(angle) * 110;
-        const ly = 120 + Math.sin(angle) * 110;
-        const isSelected = selectedHours.includes(hour);
-        return (
-          <g key={hour}>
-            <line
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              stroke={isSelected ? '#0B6B8A' : 'currentColor'}
-              strokeWidth={isSelected ? 3.5 : 2}
-              strokeLinecap="round"
-            />
-            <text
-              x={lx}
-              y={ly}
-              textAnchor="middle"
-              dominantBaseline="central"
-              fontSize="11"
-              fontWeight={isSelected ? '700' : '500'}
-              fill={isSelected ? '#0B6B8A' : '#334E68'}
-            >
-              {hour}
-            </text>
-          </g>
-        );
-      })}
-      <circle cx="120" cy="120" r="4" fill="currentColor" />
-    </svg>
-  );
+function hourToDeg(hour: number): number {
+  const normalized = hour % 6;
+  return (90 - normalized * 30 + 180) % 180;
 }
 
 export function AstigmatismScreen() {
-  const [usesCorrectiveLens, setUsesCorrectiveLens] = useState(false);
+  const [usesLens, setUsesLens] = useState(false);
   const [started, setStarted] = useState(false);
-  const [eye, setEye] = useState<Eye | 'done'>('right');
+  const [eye, setEye] = useState<0 | 1 | 2>(0);
   const [rightUniform, setRightUniform] = useState(true);
   const [leftUniform, setLeftUniform] = useState(true);
   const [rightAxes, setRightAxes] = useState<number[]>([]);
   const [leftAxes, setLeftAxes] = useState<number[]>([]);
+  const [rightOrtho, setRightOrtho] = useState(true);
+  const [leftOrtho, setLeftOrtho] = useState(true);
+
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [measurementId, setMeasurementId] = useState<string | null>(null);
-  const [history, setHistory] = useState<AstigmatismRecordItem[] | null>(null);
-  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [history, setHistory] = useState<MeasurementRecordDto[]>([]);
 
-  const currentUniform = eye === 'right' ? rightUniform : leftUniform;
-  const currentAxes = eye === 'right' ? rightAxes : leftAxes;
+  const loadHistory = async () => {
+    try {
+      const rows = await listMeasurementRecords('astigmatism', 15);
+      setHistory(rows);
+    } catch {
+      // Ignore unauthenticated history fetch errors.
+    }
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    listMeasurementRecords('astigmatism', 15)
+      .then((rows) => {
+        if (!cancelled) setHistory(rows);
+      })
+      .catch(() => {
+        // Ignore unauthenticated history fetch errors.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const currentUniform = eye === 0 ? rightUniform : leftUniform;
+  const currentAxes = eye === 0 ? rightAxes : leftAxes;
+  const currentOrtho = eye === 0 ? rightOrtho : leftOrtho;
+  const stage: ScreeningStage = !started ? 'prepare' : eye < 2 ? 'active' : 'result';
 
   const startTest = () => {
     setStarted(true);
-    setEye('right');
+    setEye(0);
     setRightUniform(true);
     setLeftUniform(true);
     setRightAxes([]);
     setLeftAxes([]);
+    setRightOrtho(true);
+    setLeftOrtho(true);
     setMeasurementId(null);
     setSaveError(null);
   };
 
-  const toggleAxis = (hour: number) => {
-    if (eye === 'right') {
+  const toggleHour = (h: number) => {
+    if (eye === 0) {
       setRightUniform(false);
-      setRightAxes((prev) =>
-        prev.includes(hour) ? prev.filter((item) => item !== hour) : [...prev, hour].sort((a, b) => a - b),
-      );
-    } else if (eye === 'left') {
+      setRightAxes((prev) => (prev.includes(h) ? prev.filter((x) => x !== h) : [...prev, h].sort((a, b) => a - b)));
+    } else {
       setLeftUniform(false);
-      setLeftAxes((prev) =>
-        prev.includes(hour) ? prev.filter((item) => item !== hour) : [...prev, hour].sort((a, b) => a - b),
-      );
+      setLeftAxes((prev) => (prev.includes(h) ? prev.filter((x) => x !== h) : [...prev, h].sort((a, b) => a - b)));
     }
   };
 
-  const setUniformChoice = (uniform: boolean) => {
-    if (eye === 'right') {
+  const setUniform = (uniform: boolean) => {
+    if (eye === 0) {
       setRightUniform(uniform);
       if (uniform) setRightAxes([]);
-    } else if (eye === 'left') {
+    } else {
       setLeftUniform(uniform);
       if (uniform) setLeftAxes([]);
     }
   };
 
-  const saveResult = async () => {
+  const persistResult = async () => {
+    const id = measurementId ?? createUuidV4();
+    setMeasurementId(id);
     setSaving(true);
     setSaveError(null);
-    const id = measurementId ?? crypto.randomUUID();
-    if (!measurementId) setMeasurementId(id);
+    const consistent = (rightUniform || rightOrtho) && (leftUniform || leftOrtho);
     try {
-      const response = await fetch('/api/healty/measurements', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          [CSRF_HEADER]: '1',
+      await saveMeasurementRecord({
+        id,
+        instrument_id: 'astigmatism',
+        source_type: 'astigmatic_dial_response',
+        measured_at: new Date().toISOString(),
+        protocol_version: 'astigmatism-dial-2.0',
+        algorithm_version: 'astigmatism-ortho-2.0',
+        quality_status: consistent ? 'indicative' : 'fair',
+        result: {
+          right_uniform: rightUniform,
+          right_darker_axes: rightUniform ? [] : rightAxes,
+          left_uniform: leftUniform,
+          left_darker_axes: leftUniform ? [] : leftAxes,
+          right_ortho_confirmed: rightUniform ? true : rightOrtho,
+          left_ortho_confirmed: leftUniform ? true : leftOrtho,
+          uses_corrective_lens: usesLens,
         },
-        body: JSON.stringify({
-          id,
-          instrument_id: 'astigmatism',
-          source_type: 'astigmatic_dial_response',
-          measured_at: new Date().toISOString(),
-          protocol_version: 'astigmatism-dial-0.1',
-          algorithm_version: 'astigmatism-report-0.1',
-          quality_status: 'indicative',
-          result: {
-            right_uniform: rightUniform,
-            right_darker_axes: rightUniform ? [] : rightAxes,
-            left_uniform: leftUniform,
-            left_darker_axes: leftUniform ? [] : leftAxes,
-            uses_corrective_lens: usesCorrectiveLens,
-          },
-          metadata: { platform: 'web', viewing_distance_cm: 45 },
-        }),
+        metadata: {
+          platform: 'web',
+          viewing_distance_cm: 45,
+          reliability_grade: consistent ? 'high' : 'medium',
+        },
       });
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error(body.detail ?? 'Gagal menyimpan hasil tes astigmatisme.');
-      }
       await loadHistory();
-    } catch (error) {
-      setSaveError(error instanceof Error ? error.message : 'Gagal menyimpan hasil tes.');
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Gagal menyimpan hasil.');
     } finally {
       setSaving(false);
     }
@@ -164,222 +151,251 @@ export function AstigmatismScreen() {
 
   const confirmEyeStep = async () => {
     if (!currentUniform && currentAxes.length === 0) {
-      setSaveError('Pilih minimal satu arah jam yang tampak lebih gelap/tegas, atau pilih semua garis seragam.');
+      setSaveError('Pilih minimal satu arah jam yang lebih gelap, atau pilih semua garis seragam.');
       return;
     }
     setSaveError(null);
-    if (eye === 'right') {
-      setEye('left');
+    if (eye === 0) {
+      setEye(1);
       return;
     }
-    setEye('done');
-    await saveResult();
+    setEye(2);
+    await persistResult();
   };
 
-  const loadHistory = async () => {
-    setHistoryError(null);
-    try {
-      const response = await fetch('/api/healty/measurements?instrument_id=astigmatism');
-      if (!response.ok) throw new Error('Riwayat tes astigmatisme belum dapat dimuat.');
-      const data = await response.json();
-      setHistory(Array.isArray(data.records) ? data.records : []);
-    } catch (error) {
-      setHistoryError(error instanceof Error ? error.message : 'Gagal memuat riwayat.');
-    }
-  };
-
-  const deleteHistoryItem = async (recordId: string) => {
-    try {
-      const response = await fetch(`/api/healty/measurements/${recordId}`, {
-        method: 'DELETE',
-        headers: { [CSRF_HEADER]: '1' },
-      });
-      if (response.ok) {
-        setHistory((prev) => (prev ? prev.filter((item) => item.id !== recordId) : prev));
-      }
-    } catch {
-      setHistoryError('Gagal menghapus riwayat.');
-    }
-  };
-
-  const hasDifference = !rightUniform || !leftUniform;
+  const primaryHour = currentAxes[0];
+  const orthoHour = primaryHour !== undefined ? ((primaryHour + 2) % 12) + 1 : undefined;
+  const hasDiff = !rightUniform || !leftUniform;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-5 py-4">
-      <FrostedGlassCard className="p-5 space-y-3">
-        <h1 className="text-xl font-bold text-navy-800">Tes Astigmatisme (Astigmatic Clock Dial)</h1>
-        <p className="text-sm text-text-muted leading-relaxed">
-          Skrining indikatif untuk melihat apakah sebagian garis radial tampak lebih gelap atau tegas.
-          Bukan alat diagnosis, tidak menghitung ukuran silinder atau diopter, dan tidak menggantikan
-          pemeriksaan refraksi oleh optometris atau dokter mata.
-        </p>
-        <label className="flex items-center gap-2.5 text-sm text-navy-800 pt-1">
-          <input
-            type="checkbox"
-            checked={usesCorrectiveLens}
-            disabled={started}
-            onChange={(e) => setUsesCorrectiveLens(e.target.checked)}
-            className="rounded border-slate-300"
-          />
-          <span>Menggunakan kacamata / lensa kontak biasa saat tes (jarak pandang ±40–50 cm)</span>
-        </label>
-      </FrostedGlassCard>
+    <main className="mx-auto max-w-3xl space-y-5 px-4 py-8">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-sky-700">
+            Penglihatan · Clock Dial
+          </p>
+          <h1 className="text-2xl font-bold text-navy-800">
+            Tes Astigmatisme (Astigmatic Clock Dial)
+          </h1>
+        </div>
+        <Link
+          href="/app/deteksi-dini"
+          className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-navy-800 hover:bg-slate-50"
+        >
+          Katalog Tes
+        </Link>
+      </div>
+
+      <ScreeningStageStepper current={stage} methodology={METHODOLOGY} includePractice={false} />
 
       {!started ? (
-        <button
-          type="button"
-          onClick={startTest}
-          className="px-5 py-3 rounded-2xl bg-sky-600 text-white font-semibold text-sm hover:bg-sky-700 transition"
-        >
-          Mulai Tes Mata Kanan
-        </button>
-      ) : eye !== 'done' ? (
-        <FrostedGlassCard className="p-5 space-y-4">
-          <div className="text-center space-y-1">
-            <h2 className="text-base font-bold text-navy-800">
-              {eye === 'right'
-                ? 'Langkah 1/2 · Tutup Mata Kiri (Uji Mata Kanan)'
-                : 'Langkah 2/2 · Tutup Mata Kanan (Uji Mata Kiri)'}
-            </h2>
-            <p className="text-xs text-text-muted">
-              Fokus pada titik tengah. Apakah semua garis tampak sama gelap & tegas, atau ada arah jam yang lebih pekat?
-            </p>
-          </div>
-
-          <AstigmaticClockDial selectedHours={currentAxes} />
-
+        <FrostedGlassCard padding="p-6" className="space-y-4">
+          <p className="text-sm text-text-body">
+            Skrining indikatif untuk melihat apakah sebagian garis radial tampak lebih gelap atau tegas.
+            Bukan alat diagnosis, tidak menghitung diopter/silinder, dan tidak menggantikan pemeriksaan refraksi.
+          </p>
+          <label className="flex items-center gap-2 text-sm font-medium text-navy-800">
+            <input
+              type="checkbox"
+              checked={usesLens}
+              onChange={(e) => setUsesLens(e.target.checked)}
+            />
+            Menggunakan kacamata / lensa kontak (jarak nyaman ±40–50 cm)
+          </label>
+          <button
+            type="button"
+            onClick={startTest}
+            className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700"
+          >
+            Mulai Tes Mata Kanan
+          </button>
+        </FrostedGlassCard>
+      ) : eye < 2 ? (
+        <FrostedGlassCard padding="p-6" className="space-y-4 text-center">
+          <h2 className="text-base font-bold text-navy-800">
+            {eye === 0
+              ? 'Langkah 1/2 · Tutup Mata Kiri (Uji Mata Kanan)'
+              : 'Langkah 2/2 · Tutup Mata Kanan (Uji Mata Kiri)'}
+          </h2>
+          <p className="text-xs text-text-muted">
+            Fokus pada titik tengah. Klik langsung garis yang tampak lebih pekat atau pilih angka jam.
+          </p>
+          <svg
+            viewBox="0 0 240 240"
+            className="mx-auto h-64 w-64 rounded-full border border-sky-200 bg-white"
+            role="img"
+            aria-label="Astigmatic Clock Dial"
+          >
+            {Array.from({ length: 12 }, (_, idx) => {
+              const h = idx + 1;
+              const angle = ((h * 30 - 90) * Math.PI) / 180;
+              const x1 = 120 + Math.cos(angle) * 20;
+              const y1 = 120 + Math.sin(angle) * 20;
+              const x2 = 120 + Math.cos(angle) * 96;
+              const y2 = 120 + Math.sin(angle) * 96;
+              const lx = 120 + Math.cos(angle) * 109;
+              const ly = 120 + Math.sin(angle) * 109 + 4;
+              const selected = currentAxes.includes(h);
+              return (
+                <g key={h} onClick={() => toggleHour(h)} className="cursor-pointer">
+                  <line
+                    x1={x1}
+                    y1={y1}
+                    x2={x2}
+                    y2={y2}
+                    stroke={selected ? '#e11d48' : '#061d2b'}
+                    strokeWidth={selected ? 4 : 2.4}
+                    strokeLinecap="round"
+                  />
+                  <text
+                    x={lx}
+                    y={ly}
+                    textAnchor="middle"
+                    fontSize={11}
+                    fontWeight={selected ? 800 : 600}
+                    fill={selected ? '#e11d48' : '#4d6977'}
+                  >
+                    {h}
+                  </text>
+                </g>
+              );
+            })}
+            <circle cx={120} cy={120} r={4} fill="#07394c" />
+          </svg>
           <div className="flex flex-wrap justify-center gap-2">
             <button
               type="button"
-              onClick={() => setUniformChoice(true)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+              onClick={() => setUniform(true)}
+              className={`rounded-full px-4 py-2 text-xs font-bold ${
                 currentUniform
-                  ? 'bg-sky-600 text-white border-sky-600'
-                  : 'bg-white/80 text-navy-800 border-slate-200'
+                  ? 'bg-navy-800 text-white'
+                  : 'border border-sky-200 bg-white text-navy-800'
               }`}
             >
               Semua garis sama tegas
             </button>
             <button
               type="button"
-              onClick={() => setUniformChoice(false)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+              onClick={() => setUniform(false)}
+              className={`rounded-full px-4 py-2 text-xs font-bold ${
                 !currentUniform
-                  ? 'bg-sky-600 text-white border-sky-600'
-                  : 'bg-white/80 text-navy-800 border-slate-200'
+                  ? 'bg-rose-600 text-white'
+                  : 'border border-sky-200 bg-white text-navy-800'
               }`}
             >
               Ada garis lebih gelap
             </button>
           </div>
-
-          {!currentUniform && (
-            <div className="space-y-2 text-center">
-              <p className="text-xs text-text-muted">Pilih posisi jam yang tampak lebih gelap/tegas:</p>
+          {!currentUniform ? (
+            <div className="space-y-3">
               <div className="flex flex-wrap justify-center gap-1.5">
-                {Array.from({ length: 12 }, (_, idx) => idx + 1).map((hour) => {
-                  const active = currentAxes.includes(hour);
+                {Array.from({ length: 12 }, (_, idx) => {
+                  const h = idx + 1;
+                  const sel = currentAxes.includes(h);
                   return (
                     <button
-                      key={hour}
+                      key={h}
                       type="button"
-                      onClick={() => toggleAxis(hour)}
-                      className={`w-9 h-9 rounded-xl text-xs font-semibold border transition ${
-                        active
-                          ? 'bg-sky-600 text-white border-sky-600'
-                          : 'bg-white/80 text-navy-800 border-slate-200'
+                      onClick={() => toggleHour(h)}
+                      className={`h-9 w-9 rounded-lg text-xs font-bold ${
+                        sel
+                          ? 'bg-rose-600 text-white'
+                          : 'border border-sky-200 bg-white text-navy-800'
                       }`}
                     >
-                      {hour}
+                      {h}
                     </button>
                   );
                 })}
               </div>
+              {primaryHour !== undefined && orthoHour !== undefined ? (
+                <label className="flex items-center justify-center gap-2 rounded-xl bg-sky-50 p-3 text-xs font-semibold text-navy-800">
+                  <input
+                    type="checkbox"
+                    checked={currentOrtho}
+                    onChange={(e) =>
+                      eye === 0 ? setRightOrtho(e.target.checked) : setLeftOrtho(e.target.checked)
+                    }
+                  />
+                  Konfirmasi 90°: Garis jam {primaryHour} lebih pekat daripada jam {orthoHour}
+                </label>
+              ) : null}
             </div>
-          )}
-
-          {saveError && <p className="text-xs text-red-600 text-center">{saveError}</p>}
-
+          ) : null}
+          {saveError ? <p className="text-xs font-semibold text-rose-700">{saveError}</p> : null}
           <button
             type="button"
-            onClick={confirmEyeStep}
-            disabled={saving}
-            className="w-full py-3 rounded-2xl bg-sky-600 text-white font-semibold text-sm hover:bg-sky-700 transition disabled:opacity-50"
+            onClick={() => void confirmEyeStep()}
+            className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700"
           >
-            {eye === 'right' ? 'Lanjut ke Mata Kiri' : 'Lihat Hasil Indikatif'}
+            {eye === 0 ? 'Lanjut ke Mata Kiri' : 'Lihat Hasil Indikatif'}
           </button>
         </FrostedGlassCard>
       ) : (
-        <FrostedGlassCard className="p-5 space-y-3">
-          <h2 className="text-base font-bold text-navy-800">Hasil Indikatif Astigmatisme</h2>
-          <p className="text-sm text-navy-800">
-            {hasDifference
-              ? 'Persepsi garis berbeda terdeteksi pada salah satu atau kedua mata; pemeriksaan refraksi oleh optometris/dokter mata dianjurkan.'
-              : 'Semua garis dilaporkan tampak seragam pada kedua mata (indikatif). Tetap lakukan pemeriksaan mata berkala.'}
-          </p>
-          <div className="text-xs text-text-muted space-y-1">
-            <p>Mata kanan: {rightUniform ? 'Seragam' : `Lebih gelap di jam ${rightAxes.join(', ')}`}</p>
-            <p>Mata kiri: {leftUniform ? 'Seragam' : `Lebih gelap di jam ${leftAxes.join(', ')}`}</p>
-          </div>
-          {saveError ? (
-            <p className="text-xs text-red-600">{saveError}</p>
-          ) : (
-            <p className="text-xs text-text-muted">
-              {saving ? 'Menyimpan hasil...' : 'Hasil indikatif tersimpan di riwayat akun.'}
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={startTest}
-            className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-navy-800 hover:bg-slate-50"
-          >
-            Ulangi Tes
-          </button>
-        </FrostedGlassCard>
+        <ScreeningResultCard
+          title="Hasil Indikatif Astigmatisme"
+          status={hasDiff ? 'monitor' : 'normal'}
+          reliability={(rightUniform || rightOrtho) && (leftUniform || leftOrtho) ? 'high' : 'medium'}
+          reliabilityNote="Konfirmasi sudut ortogonal 90° tercatat"
+          metrics={[
+            {
+              label: 'Mata Kanan',
+              value: rightUniform ? 'Seragam' : `Jam ${rightAxes.join(', ')}`,
+              sublabel: rightUniform
+                ? 'Semua garis sama'
+                : `~${hourToDeg(rightAxes[0] ?? 12)}° (indikatif)`,
+            },
+            {
+              label: 'Mata Kiri',
+              value: leftUniform ? 'Seragam' : `Jam ${leftAxes.join(', ')}`,
+              sublabel: leftUniform
+                ? 'Semua garis sama'
+                : `~${hourToDeg(leftAxes[0] ?? 12)}° (indikatif)`,
+            },
+          ]}
+          interpretation={
+            hasDiff
+              ? 'Sebagian arah garis tampak lebih pekat/tegas. Pertimbangkan pemeriksaan refraksi oleh optometris atau dokter mata.'
+              : 'Semua garis radial tampak seragam pada kedua mata. Hasil ini bersifat indikatif dan bukan pengganti pemeriksaan refraksi.'
+          }
+          whenToSeeDoctor="Konsultasikan ke dokter mata jika sering sakit kepala saat membaca, silau di malam hari, atau huruf tampak berbayang."
+          shareableSummary={`Astigmatisme (Indikatif): Ka ${rightUniform ? 'Seragam' : `Jam ${rightAxes.join(',')}`} · Ki ${leftUniform ? 'Seragam' : `Jam ${leftAxes.join(',')}`}`}
+          saving={saving}
+          saveError={saveError}
+          onRetrySave={() => void persistResult()}
+          onRetake={startTest}
+        />
       )}
 
-      <FrostedGlassCard className="p-5 space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-navy-800">Riwayat Tes Astigmatisme</h2>
-          <button
-            type="button"
-            onClick={loadHistory}
-            className="text-xs font-semibold text-sky-700 hover:underline"
-          >
-            Muat Riwayat
-          </button>
-        </div>
-        {historyError && <p className="text-xs text-red-600">{historyError}</p>}
-        {history === null ? (
-          <p className="text-xs text-text-muted">Klik Muat Riwayat untuk melihat catatan tersimpan.</p>
-        ) : history.length === 0 ? (
-          <p className="text-xs text-text-muted">Belum ada riwayat tes astigmatisme.</p>
-        ) : (
-          <ul className="divide-y divide-slate-200/70">
-            {history.map((item) => (
-              <li key={item.id} className="py-2.5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-medium text-navy-800">
-                    {item.result.right_uniform && item.result.left_uniform
-                      ? 'Seragam pada kedua mata (indikatif)'
-                      : 'Persepsi garis berbeda (indikatif)'}
-                  </p>
-                  <p className="text-xs text-text-muted">
-                    {new Date(item.measured_at).toLocaleString('id-ID')}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => deleteHistoryItem(item.id)}
-                  className="text-xs text-red-600 hover:underline"
-                >
-                  Hapus
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </FrostedGlassCard>
-    </div>
+      {history.length > 0 ? (
+        <FrostedGlassCard padding="p-5" className="space-y-2">
+          <h3 className="text-sm font-bold text-navy-800">Riwayat Astigmatisme</h3>
+          {history.slice(0, 5).map((item) => (
+            <div
+              key={item.id}
+              className="flex items-center justify-between border-b border-slate-100 py-2 text-xs last:border-0"
+            >
+              <div>
+                <p className="font-semibold text-navy-800">
+                  Ka: {item.result.right_uniform === true ? 'Seragam' : `Jam ${Array.isArray(item.result.right_darker_axes) ? item.result.right_darker_axes.join(',') : '-'}`} · Ki:{' '}
+                  {item.result.left_uniform === true ? 'Seragam' : `Jam ${Array.isArray(item.result.left_darker_axes) ? item.result.left_darker_axes.join(',') : '-'}`}
+                </p>
+                <p className="text-text-muted">{item.measured_at.slice(0, 16).replace('T', ' ')}</p>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  await deleteMeasurementRecord(item.id);
+                  await loadHistory();
+                }}
+                className="text-rose-600 hover:underline"
+              >
+                Hapus
+              </button>
+            </div>
+          ))}
+        </FrostedGlassCard>
+      ) : null}
+    </main>
   );
 }

@@ -23,11 +23,11 @@ void main() {
 
     await tester.tap(find.text('Finger Tapping'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Finger Tapping Test (10 Detik)'), findsOneWidget);
+    expect(find.textContaining('Finger Tapping Test (10 Detik'), findsOneWidget);
 
     await tester.tap(find.text('Keseimbangan (Romberg)'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Keseimbangan Statis (Modified Romberg)'),
+    expect(find.textContaining('Keseimbangan Statis (Modified Romberg'),
         findsOneWidget);
   });
 }

@@ -1,6 +1,6 @@
 /**
  * Deterministic pseudo-isochromatic plate generator (own implementation, NOT Ishihara).
- * Screening aid only: thresholds are heuristic and not clinically validated.
+ * Supports legacy 8-plate session and extended 12-plate multi-axis (Protan/Deutan/Tritan + 2 Controls).
  */
 
 export interface PlateDot {
@@ -10,7 +10,7 @@ export interface PlateDot {
   rgb: number;
 }
 
-export type PlateKind = 'control' | 'redGreen';
+export type PlateKind = 'control' | 'redGreen' | 'protan' | 'deutan' | 'tritan';
 
 export interface ColorPlate {
   digit: number;
@@ -22,6 +22,14 @@ export interface ColorScreeningScore {
   testCorrect: number;
   testTotal: number;
   controlPassed: boolean;
+  controlCorrect: number;
+  controlTotal: number;
+  protanCorrect: number;
+  protanTotal: number;
+  deutanCorrect: number;
+  deutanTotal: number;
+  tritanCorrect: number;
+  tritanTotal: number;
   outcome: 'invalid_control' | 'no_indication' | 'possible_indication';
   platesTotal: number;
   platesCorrect: number;
@@ -88,9 +96,12 @@ export function digitContains(digit: number, x: number, y: number): boolean {
 
 const CONTROL_FIGURE = [0x1e4696, 0x2858a8, 0x163c82, 0x3264b4];
 const CONTROL_BACKGROUND = [0xe6c882, 0xebd296, 0xdcbe78, 0xf0d7a0];
-// Red-green confusion pairs: figure greens/olives vs background reds/oranges.
-const TEST_FIGURE = [0x8ca03c, 0x789646, 0xa5aa50, 0x648c3c, 0x94a244];
-const TEST_BACKGROUND = [0xd26e46, 0xbe7850, 0xe18c5a, 0xc85f3c, 0xd7855a];
+const DEUTAN_FIGURE = [0x8ca03c, 0x789646, 0xa5aa50, 0x648c3c, 0x94a244];
+const DEUTAN_BACKGROUND = [0xd26e46, 0xbe7850, 0xe18c5a, 0xc85f3c, 0xd7855a];
+const PROTAN_FIGURE = [0xc9565e, 0xb84e5a, 0xd4686a, 0xa94a54, 0xc25e64];
+const PROTAN_BACKGROUND = [0x6e8e7e, 0x7d9682, 0x658476, 0x869a88, 0x728a7c];
+const TRITAN_FIGURE = [0x6d79c9, 0x5e6ebd, 0x7d85d2, 0x5664b2, 0x757fc6];
+const TRITAN_BACKGROUND = [0x9ea856, 0xabb262, 0x929e4e, 0xb4ba6c, 0x98a252];
 
 function scaleRgb(rgb: number, k: number): number {
   const c = (v: number) => Math.max(0, Math.min(255, Math.round(v * k)));
@@ -103,8 +114,22 @@ export function rgbToHex(rgb: number): string {
 
 export function generateColorPlate(digit: number, kind: PlateKind, seed: number): ColorPlate {
   const rnd = createMulberry32(seed);
-  const fig = kind === 'control' ? CONTROL_FIGURE : TEST_FIGURE;
-  const bg = kind === 'control' ? CONTROL_BACKGROUND : TEST_BACKGROUND;
+  const fig =
+    kind === 'control'
+      ? CONTROL_FIGURE
+      : kind === 'protan'
+        ? PROTAN_FIGURE
+        : kind === 'tritan'
+          ? TRITAN_FIGURE
+          : DEUTAN_FIGURE;
+  const bg =
+    kind === 'control'
+      ? CONTROL_BACKGROUND
+      : kind === 'protan'
+        ? PROTAN_BACKGROUND
+        : kind === 'tritan'
+          ? TRITAN_BACKGROUND
+          : DEUTAN_BACKGROUND;
   const dots: PlateDot[] = [];
 
   for (let attempt = 0; attempt < 7000; attempt += 1) {
@@ -129,22 +154,30 @@ export function generateColorPlate(digit: number, kind: PlateKind, seed: number)
     const inside = digitContains(digit, x, y);
     const palette = inside ? fig : bg;
     const base = palette[Math.floor(rnd() * palette.length)] ?? palette[0] ?? 0;
-    const k = kind === 'redGreen' ? 0.8 + rnd() * 0.4 : 0.95 + rnd() * 0.1;
+    const k = kind === 'control' ? 0.95 + rnd() * 0.1 : 0.8 + rnd() * 0.4;
     dots.push({ x, y, r, rgb: scaleRgb(base, k) });
   }
 
   return { digit, kind, dots };
 }
 
+function shuffleNumbers(list: readonly number[], rnd: () => number): number[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rnd() * (i + 1));
+    const a = out[i];
+    const b = out[j];
+    if (a !== undefined && b !== undefined) {
+      out[i] = b;
+      out[j] = a;
+    }
+  }
+  return out;
+}
+
 export function buildColorSession(seed: number): ColorPlate[] {
   const rnd = createMulberry32(seed);
-  const digits: number[] = [...SUPPORTED_DIGITS];
-  for (let i = digits.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rnd() * (i + 1));
-    const tmp = digits[i]!;
-    digits[i] = digits[j]!;
-    digits[j] = tmp;
-  }
+  const digits = shuffleNumbers(SUPPORTED_DIGITS, rnd);
   const plates: ColorPlate[] = [generateColorPlate(digits[0] ?? 2, 'control', seed + 1)];
   for (let i = 1; i < digits.length; i += 1) {
     plates.push(generateColorPlate(digits[i] ?? 2, 'redGreen', seed + 1 + i));
@@ -152,29 +185,100 @@ export function buildColorSession(seed: number): ColorPlate[] {
   return plates;
 }
 
-export function scoreColorSession(plates: ColorPlate[], answers: Array<number | null>): ColorScreeningScore {
-  const firstPlate = plates[0];
-  const controlPassed = firstPlate !== undefined && answers[0] === firstPlate.digit;
-  let correct = 0;
-  for (let i = 1; i < plates.length; i += 1) {
+export function buildExtendedColorSession(seed: number): ColorPlate[] {
+  const rnd = createMulberry32(seed);
+  const d1 = shuffleNumbers(SUPPORTED_DIGITS, rnd);
+  const d2 = shuffleNumbers(SUPPORTED_DIGITS, rnd);
+  const kinds: readonly PlateKind[] = [
+    'control',
+    'protan',
+    'deutan',
+    'protan',
+    'tritan',
+    'deutan',
+    'control',
+    'deutan',
+    'protan',
+    'tritan',
+    'deutan',
+    'protan',
+  ];
+  return kinds.map((kind, i) => {
+    const digit = d1[i] ?? d2[i - d1.length] ?? 5;
+    return generateColorPlate(digit, kind, seed + 17 + i * 31);
+  });
+}
+
+export function buildColorDigitChoices(targetDigit: number, seed: number): number[] {
+  const rnd = createMulberry32(seed);
+  const distractors = shuffleNumbers(
+    SUPPORTED_DIGITS.filter((d) => d !== targetDigit),
+    rnd,
+  );
+  return shuffleNumbers([targetDigit, ...distractors.slice(0, 3)], rnd);
+}
+
+export function scoreColorSession(
+  plates: ColorPlate[],
+  answers: Array<number | null>,
+): ColorScreeningScore {
+  let controlTotal = 0;
+  let controlCorrect = 0;
+  let testTotal = 0;
+  let testCorrect = 0;
+  let protanTotal = 0;
+  let protanCorrect = 0;
+  let deutanTotal = 0;
+  let deutanCorrect = 0;
+  let tritanTotal = 0;
+  let tritanCorrect = 0;
+
+  for (let i = 0; i < plates.length; i += 1) {
     const plate = plates[i];
-    if (plate !== undefined && answers[i] === plate.digit) correct += 1;
+    if (!plate) continue;
+    const ok = answers[i] === plate.digit;
+    if (plate.kind === 'control') {
+      controlTotal += 1;
+      if (ok) controlCorrect += 1;
+    } else {
+      testTotal += 1;
+      if (ok) testCorrect += 1;
+      if (plate.kind === 'protan') {
+        protanTotal += 1;
+        if (ok) protanCorrect += 1;
+      } else if (plate.kind === 'deutan' || plate.kind === 'redGreen') {
+        deutanTotal += 1;
+        if (ok) deutanCorrect += 1;
+      } else if (plate.kind === 'tritan') {
+        tritanTotal += 1;
+        if (ok) tritanCorrect += 1;
+      }
+    }
   }
-  const total = plates.length - 1;
+
+  const controlPassed = controlTotal > 0 && controlCorrect === controlTotal;
   let outcome: ColorScreeningScore['outcome'];
   if (!controlPassed) {
     outcome = 'invalid_control';
-  } else if (correct >= total - 1) {
+  } else if (testCorrect >= testTotal - 1) {
     outcome = 'no_indication';
   } else {
     outcome = 'possible_indication';
   }
   return {
-    testCorrect: correct,
-    testTotal: total,
+    testCorrect,
+    testTotal,
     controlPassed,
+    controlCorrect,
+    controlTotal,
+    protanCorrect,
+    protanTotal,
+    deutanCorrect,
+    deutanTotal,
+    tritanCorrect,
+    tritanTotal,
     outcome,
-    platesTotal: total + 1,
-    platesCorrect: correct + (controlPassed ? 1 : 0),
+    platesTotal: testTotal + controlTotal,
+    platesCorrect: testCorrect + controlCorrect,
   };
 }

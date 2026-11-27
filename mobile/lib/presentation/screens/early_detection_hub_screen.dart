@@ -1,0 +1,360 @@
+// Unified Early Detection Hub Screen for BantuSehat Mobile.
+// Organizes all non-diagnostic self-screening instruments into 4 clinical domains
+// (Vision, Hearing & Tinnitus, Cognitive, Motor & Balance) with duration tags & methodology context.
+
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_typography.dart';
+import '../../core/widgets/frosted_glass_card.dart';
+import '../state/healty_app_state.dart';
+import 'astigmatism_screen.dart';
+import 'cognitive_screening_screen.dart';
+import 'color_vision_screen.dart';
+import 'hand_tremor_screen.dart';
+import 'hearing_screening_screen.dart';
+import 'motor_screening_screen.dart';
+import 'vision_suite_screen.dart';
+import 'visual_acuity_screen.dart';
+
+enum EarlyDetectionDomain { vision, hearing, cognitive, motor }
+
+class EarlyDetectionHubScreen extends StatefulWidget {
+  final HealtyAppState appState;
+  final EarlyDetectionDomain initialDomain;
+
+  const EarlyDetectionHubScreen({
+    super.key,
+    required this.appState,
+    this.initialDomain = EarlyDetectionDomain.vision,
+  });
+
+  @override
+  State<EarlyDetectionHubScreen> createState() => _EarlyDetectionHubScreenState();
+}
+
+class _EarlyDetectionHubScreenState extends State<EarlyDetectionHubScreen> {
+  late EarlyDetectionDomain _selectedDomain;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDomain = widget.initialDomain;
+  }
+
+  void _push(Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.canvasBg,
+      appBar: AppBar(
+        title: Text(
+          'Laboratorium Deteksi Dini',
+          style: AppTypography.titleLarge.copyWith(color: AppColors.navy800),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+      ),
+      body: Container(
+        decoration: const BoxDecoration(gradient: AppColors.canvasGradient),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+          children: [
+            FrostedGlassCard(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.navy800,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(
+                          Icons.biotech_rounded,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('SKRINING MANDIRI TERSTANDAR', style: AppTypography.eyebrow),
+                            Text(
+                              '4 Domain · 22 Modul Uji Psikometrik',
+                              style: AppTypography.titleLarge,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Setiap pemeriksaan dilengkapi panduan persiapan, mode latihan, indikator reliabilitas, dan visualisasi hasil. Bersifat indikatif non-diagnostik.',
+                    style: AppTypography.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _domainTab(
+                    EarlyDetectionDomain.vision,
+                    'Penglihatan',
+                    Icons.visibility_rounded,
+                    const Color(0xFF0284C7),
+                  ),
+                  const SizedBox(width: 8),
+                  _domainTab(
+                    EarlyDetectionDomain.hearing,
+                    'Pendengaran',
+                    Icons.hearing_rounded,
+                    const Color(0xFF0F766E),
+                  ),
+                  const SizedBox(width: 8),
+                  _domainTab(
+                    EarlyDetectionDomain.cognitive,
+                    'Kognitif',
+                    Icons.psychology_rounded,
+                    const Color(0xFF4F46E5),
+                  ),
+                  const SizedBox(width: 8),
+                  _domainTab(
+                    EarlyDetectionDomain.motor,
+                    'Motorik',
+                    Icons.gesture_rounded,
+                    const Color(0xFFD97706),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            ..._buildDomainCards(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _domainTab(
+    EarlyDetectionDomain domain,
+    String label,
+    IconData icon,
+    Color accent,
+  ) {
+    final active = _selectedDomain == domain;
+    return InkWell(
+      onTap: () => setState(() => _selectedDomain = domain),
+      borderRadius: BorderRadius.circular(16),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: active ? accent : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: active ? accent : AppColors.sky200,
+          ),
+          boxShadow: active
+              ? [
+                  BoxShadow(
+                    color: accent.withValues(alpha: 0.25),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18, color: active ? Colors.white : accent),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: active ? Colors.white : AppColors.navy800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildDomainCards() {
+    return switch (_selectedDomain) {
+      EarlyDetectionDomain.vision => [
+          _moduleCard(
+            icon: Icons.visibility_rounded,
+            accent: const Color(0xFF0284C7),
+            title: 'Ketajaman Penglihatan (Adaptive Staircase)',
+            subtitle: 'Tumbling E & Landolt C · 1-up 2-down logMAR · konversi Snellen & crowding bars',
+            duration: '±2 mnt',
+            badge: 'Peek Acuity Style',
+            onTap: () => _push(VisualAcuityScreen(appState: widget.appState)),
+          ),
+          _moduleCard(
+            icon: Icons.remove_red_eye_rounded,
+            accent: const Color(0xFF0369A1),
+            title: 'Suite Penglihatan Lanjutan (5 Tes)',
+            subtitle: 'Kontras Pelli-Robson (Gamma sRGB), Amsler 20×20, Jaeger Verifikasi, Duokrom 3-Trial, Lapang Pandang 20-Trial',
+            duration: '±2–5 mnt',
+            badge: '5 Sub-Tes Klinis',
+            onTap: () => _push(VisionSuiteScreen(appState: widget.appState)),
+          ),
+          _moduleCard(
+            icon: Icons.radar_rounded,
+            accent: const Color(0xFF0284C7),
+            title: 'Astigmatisme (Clock Dial + Konfirmasi Ortogonal)',
+            subtitle: 'Ketuk langsung garis radial jam 1–12 & verifikasi konsistensi sudut 90°',
+            duration: '±1 mnt',
+            badge: 'Cross-Check Aksis',
+            onTap: () => _push(AstigmatismScreen(appState: widget.appState)),
+          ),
+          _moduleCard(
+            icon: Icons.palette_rounded,
+            accent: const Color(0xFF0EA5E9),
+            title: 'Skrining Persepsi Warna (12 Plat Multi-Sumbu)',
+            subtitle: '2 plat kontrol + sumbu Protan, Deutan, dan Tritan dengan 4-AFC',
+            duration: '±2 mnt',
+            badge: 'Protan · Deutan · Tritan',
+            onTap: () => _push(ColorVisionScreen(appState: widget.appState)),
+          ),
+        ],
+      EarlyDetectionDomain.hearing => [
+          _moduleCard(
+            icon: Icons.hearing_rounded,
+            accent: const Color(0xFF0F766E),
+            title: 'Pendengaran Nada Murni (Hughson-Westlake)',
+            subtitle: 'Cek stereo L/R, 7 level logaritmik 250–8000 Hz, catch trials, & kurva audiogram relatif',
+            duration: '±3 mnt',
+            badge: 'Modified HW + Catch',
+            onTap: () => _push(HearingScreeningScreen(appState: widget.appState)),
+          ),
+          _moduleCard(
+            icon: Icons.graphic_eq_rounded,
+            accent: const Color(0xFF0D9488),
+            title: 'Digits-in-Noise & Tinnitus THI-25 (FKUI-RSCM)',
+            subtitle: 'Uji angka dalam kebisingan adaptif (WHO hearWHO style) & kuesioner penuh 25 item THI',
+            duration: '±3–5 mnt',
+            badge: 'DIN SNR + THI-25',
+            onTap: () => _push(HearingScreeningScreen(appState: widget.appState)),
+          ),
+        ],
+      EarlyDetectionDomain.cognitive => [
+          _moduleCard(
+            icon: Icons.psychology_rounded,
+            accent: const Color(0xFF4F46E5),
+            title: 'Baterai Kognitif Lengkap (8 Tugas)',
+            subtitle: 'PVT Reaksi (10 trial), Memori 5-Kata Tertunda, TMT-A/B Spasial 2D, Stroop 24-Trial, Digit Span WAIS, SDMT 9-Simbol, Clock Drawing Digital',
+            duration: '±2–8 mnt',
+            badge: 'Konteks Usia & Latihan',
+            onTap: () => _push(CognitiveScreeningScreen(appState: widget.appState)),
+          ),
+        ],
+      EarlyDetectionDomain.motor => [
+          _moduleCard(
+            icon: Icons.gesture_rounded,
+            accent: const Color(0xFFD97706),
+            title: 'Spiral Archimedes FFT, Finger Tapping, & Romberg 2D',
+            subtitle: 'Color-coded spiral + frekuensi tremor 3–12 Hz, Dual-Pad tapping fatigue slope, & Statokinesigram 15s + audio cue',
+            duration: '±2–4 mnt',
+            badge: 'FFT + Statokinesigram',
+            onTap: () => _push(MotorScreeningScreen(appState: widget.appState)),
+          ),
+          _moduleCard(
+            icon: Icons.sensors_rounded,
+            accent: const Color(0xFFB45309),
+            title: 'Analisis Gerakan Tangan IMU (Akselerometer + Giroskop)',
+            subtitle: 'Countdown 3 detik, 3 postur (Istirahat/Postural/Aksi), Hann-windowed PSD 1–15 Hz',
+            duration: '±1 mnt',
+            badge: 'IMU 50Hz + Spektrum',
+            onTap: () => _push(HandTremorScreen(appState: widget.appState)),
+          ),
+        ],
+    };
+  }
+
+  Widget _moduleCard({
+    required IconData icon,
+    required Color accent,
+    required String title,
+    required String subtitle,
+    required String duration,
+    required String badge,
+    required VoidCallback onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: FrostedGlassCard(
+        onTap: onTap,
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: accent.withValues(alpha: 0.25)),
+              ),
+              child: Icon(icon, color: accent, size: 24),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          badge,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: accent,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(duration, style: AppTypography.caption),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(title, style: AppTypography.titleMedium),
+                  const SizedBox(height: 3),
+                  Text(subtitle, style: AppTypography.bodySmall),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            Icon(Icons.chevron_right_rounded, color: accent),
+          ],
+        ),
+      ),
+    );
+  }
+}

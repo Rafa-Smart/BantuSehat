@@ -180,11 +180,18 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "playTone" -> {
-                        val freq = (call.argument<Number>("frequencyHz")?.toDouble() ?: 1000.0).coerceIn(125.0, 8000.0)
+                        val freq = (call.argument<Number>("frequencyHz")?.toDouble() ?: 1000.0).coerceIn(125.0, 12000.0)
                         val ear = call.argument<String>("ear") ?: "both"
-                        val amp = (call.argument<Number>("amplitude")?.toDouble() ?: 0.15).coerceIn(0.01, 0.35)
-                        val durationMs = (call.argument<Number>("durationMs")?.toInt() ?: 800).coerceIn(200, 1500)
+                        val amp = (call.argument<Number>("amplitude")?.toDouble() ?: 0.15).coerceIn(0.004, 0.38)
+                        val durationMs = (call.argument<Number>("durationMs")?.toInt() ?: 800).coerceIn(120, 2000)
                         playPureTone(freq, ear, amp, durationMs)
+                        result.success(true)
+                    }
+                    "playNoise" -> {
+                        val ear = call.argument<String>("ear") ?: "both"
+                        val amp = (call.argument<Number>("amplitude")?.toDouble() ?: 0.10).coerceIn(0.004, 0.30)
+                        val durationMs = (call.argument<Number>("durationMs")?.toInt() ?: 3200).coerceIn(300, 6000)
+                        playSpeechShapedNoise(ear, amp, durationMs)
                         result.success(true)
                     }
                     "stopTone" -> {
@@ -404,6 +411,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private var activeAudioTrack: android.media.AudioTrack? = null
+    private var activeNoiseTrack: android.media.AudioTrack? = null
 
     private fun stopPureTone() {
         try {
@@ -415,6 +423,15 @@ class MainActivity : FlutterActivity() {
         } catch (_: Exception) {
         }
         activeAudioTrack = null
+        try {
+            activeNoiseTrack?.stop()
+        } catch (_: Exception) {
+        }
+        try {
+            activeNoiseTrack?.release()
+        } catch (_: Exception) {
+        }
+        activeNoiseTrack = null
     }
 
     private fun playPureTone(frequencyHz: Double, ear: String, amplitude: Double, durationMs: Int) {
@@ -463,5 +480,72 @@ class MainActivity : FlutterActivity() {
         track.write(pcm, 0, pcm.size)
         track.play()
         activeAudioTrack = track
+    }
+
+    private fun playSpeechShapedNoise(ear: String, amplitude: Double, durationMs: Int) {
+        try {
+            activeNoiseTrack?.stop()
+            activeNoiseTrack?.release()
+        } catch (_: Exception) {
+        }
+        activeNoiseTrack = null
+
+        val sampleRate = 22050
+        val numFrames = (sampleRate * durationMs) / 1000
+        if (numFrames <= 0) return
+
+        val fadeFrames = (sampleRate * 80) / 1000
+        val pcm = ShortArray(numFrames * 2)
+        val leftGain = if (ear == "right") 0.0 else 1.0
+        val rightGain = if (ear == "left") 0.0 else 1.0
+        val rng = java.util.Random()
+
+        // Paul Kellet pink-noise approximation + gentle speech-band smoothing (300-3500 Hz)
+        var b0 = 0.0
+        var b1 = 0.0
+        var b2 = 0.0
+        var prevLp = 0.0
+        for (i in 0 until numFrames) {
+            val white = rng.nextDouble() * 2.0 - 1.0
+            b0 = 0.99765 * b0 + white * 0.0990460
+            b1 = 0.96300 * b1 + white * 0.2965164
+            b2 = 0.57000 * b2 + white * 1.0526913
+            val pink = (b0 + b1 + b2 + white * 0.1848) * 0.18
+            prevLp = 0.68 * prevLp + 0.32 * pink
+
+            var env = 1.0
+            if (i < fadeFrames) {
+                env = 0.5 * (1.0 - kotlin.math.cos(kotlin.math.PI * i / fadeFrames))
+            } else if (i > numFrames - fadeFrames) {
+                val rem = numFrames - 1 - i
+                env = 0.5 * (1.0 - kotlin.math.cos(kotlin.math.PI * rem / fadeFrames))
+            }
+            val sample = (prevLp * amplitude * env).coerceIn(-0.95, 0.95)
+            val s16 = (sample * Short.MAX_VALUE).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+            pcm[i * 2] = (s16 * leftGain).toInt().toShort()
+            pcm[i * 2 + 1] = (s16 * rightGain).toInt().toShort()
+        }
+
+        val track = android.media.AudioTrack.Builder()
+            .setAudioAttributes(
+                android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            .setAudioFormat(
+                android.media.AudioFormat.Builder()
+                    .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(sampleRate)
+                    .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_STEREO)
+                    .build()
+            )
+            .setBufferSizeInBytes(pcm.size * 2)
+            .setTransferMode(android.media.AudioTrack.MODE_STATIC)
+            .build()
+
+        track.write(pcm, 0, pcm.size)
+        track.play()
+        activeNoiseTrack = track
     }
 }

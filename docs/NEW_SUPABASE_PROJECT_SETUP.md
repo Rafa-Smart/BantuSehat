@@ -42,6 +42,7 @@ scripts/migration_patient_screening_records.sql
 scripts/migration_patient_measurement_records.sql
 scripts/migration_patient_measurement_records_v2.sql
 scripts/migration_patient_measurement_records_v3.sql
+scripts/migration_patient_measurement_records_v4.sql
 ```
 
 Sebagian perubahan baseline memang diulang sebagai migration agar setup baru dan
