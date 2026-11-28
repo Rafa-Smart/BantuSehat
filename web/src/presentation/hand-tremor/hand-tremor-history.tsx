@@ -7,6 +7,7 @@ import {
   type MeasurementRecordDto,
 } from '@/data/measurements/measurement-client';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
+import { AndroidFeatureLockBanner } from '@/presentation/components/android-feature-lock-banner';
 
 export function HandTremorHistory() {
   const [records, setRecords] = useState<MeasurementRecordDto[] | null>(null);
@@ -38,17 +39,26 @@ export function HandTremorHistory() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
+      <AndroidFeatureLockBanner
+        variant="locked"
+        title="Pengukuran Sensor Tremor Tangan Khusus Aplikasi Android"
+        description="Perekaman sensor IMU 3 postur (Istirahat, Postural, Aksi) dengan analisis spektrum Hann DFT 1–15 Hz memerlukan akses akselerometer dan giroskop langsung di perangkat Android. Install aplikasi BantuSehat untuk melakukan pengukuran baru, lalu pantau riwayatnya di halaman ini."
+        highlights={[
+          'Akselerometer & Giroskop Real-time',
+          'Analisis Hann DFT 1–15 Hz',
+          'Sinkron Otomatis ke Akun Web',
+        ]}
+      />
+
       <FrostedGlassCard padding="p-5 sm:p-7" className="border border-sky-200/80">
         <p className="text-xs font-bold uppercase tracking-wider text-sky-700">
           Sensor IMU Android · eksploratif
         </p>
         <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-navy-800">
-          Gerakan tangan (Akselerometer &amp; Giroskop)
+          Riwayat Gerakan Tangan
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-text-body">
-          Pengambilan data 3 postur (Istirahat / Postural / Aksi) dengan hitung mundur 3 detik dan
-          analisis Hann DFT 1–15 Hz dijalankan pada aplikasi Android BantuSehat. Halaman web ini
-          menampilkan dan mengelola riwayat tersimpan pada akun Anda. Ringkasan sinyal bukan diagnosis.
+          Halaman web ini menampilkan dan mengelola riwayat ringkasan sensor gerakan yang sudah direkam melalui aplikasi Android BantuSehat pada akun Anda. Ringkasan sinyal bersifat eksploratif dan bukan diagnosis medis.
         </p>
         <button
           type="button"

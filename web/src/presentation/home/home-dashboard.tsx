@@ -171,23 +171,23 @@ export function HomeDashboard({
 
       {/* Pusat Deteksi Dini Hub */}
       <section className="space-y-3 md:col-span-2 xl:col-span-5" aria-labelledby="screening-hub-title">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div className="space-y-0.5 text-left">
             <div className="flex items-center gap-1.5">
               <UiGlyph name="health" size={18} className="text-sky-700" />
               <h2 id="screening-hub-title" className="text-sm font-extrabold text-navy-800 uppercase tracking-wider">
-                Pusat Deteksi Dini
+                Pusat Deteksi Dini (14 Modul)
               </h2>
             </div>
             <p className="text-xs text-text-muted">
-              Pilih topik yang sesuai dengan kondisi Anda
+              Skrining penyakit klinis, tes panca indra, kognitif, motorik, &amp; sensor
             </p>
           </div>
           <Link
             href="/app/skrining"
-            className="text-xs font-bold text-sky-700 hover:text-navy-800 transition-colors"
+            className="text-xs font-bold text-sky-700 hover:text-navy-800 transition-colors shrink-0"
           >
-            Lihat semua &rarr;
+            Semua 14 modul &rarr;
           </Link>
         </div>
 
@@ -266,6 +266,34 @@ export function HomeDashboard({
                 Riwayat daerah endemis
               </p>
             </FrostedGlassCard>
+          </Link>
+        </div>
+
+        {/* Pintasan Paritas Mobile: Deteksi Dini, Riwayat Skrining, & Sensor Android */}
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Link
+            href="/app/deteksi-dini"
+            className="inline-flex items-center gap-1.5 min-h-10 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-bold text-sky-800 transition-colors"
+          >
+            <span>Tes Mata, Telinga, Kognitif &amp; Motorik</span>
+          </Link>
+          <Link
+            href="/app/skrining?tab=history"
+            className="inline-flex items-center gap-1.5 min-h-10 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-navy-800 transition-colors"
+          >
+            <span>Riwayat Skrining</span>
+          </Link>
+          <Link
+            href="/app/detak-jantung"
+            className="inline-flex items-center gap-1.5 min-h-10 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition-colors"
+          >
+            <span>Detak Jantung (Android)</span>
+          </Link>
+          <Link
+            href="/app/gerakan-tangan"
+            className="inline-flex items-center gap-1.5 min-h-10 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition-colors"
+          >
+            <span>Tremor IMU (Android)</span>
           </Link>
         </div>
       </section>

@@ -15,6 +15,7 @@ import '../../domain/entities/reminder_entity.dart';
 import '../widgets/chat_clarification_card.dart';
 import '../widgets/chat_thinking_steps_widget.dart';
 import '../widgets/clinical_markdown_text.dart';
+import '../widgets/radar_medicine_sheet.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/clone_section_header.dart';
@@ -2204,7 +2205,11 @@ class _ChatScreenState extends State<ChatScreen> {
                     side: const BorderSide(color: AppColors.sky300),
                   ),
                   onPressed: () {
-                    widget.appState.setTabIndex(3); // Go to Radar
+                    RadarMedicineSheet.show(
+                      context,
+                      appState: widget.appState,
+                      medicineName: medName,
+                    );
                   },
                   icon: const Icon(Icons.location_on_outlined, size: 14),
                   label: const Text(
