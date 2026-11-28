@@ -1,6 +1,8 @@
+import json
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import StreamingResponse
 
-from app.application.dtos.chat_dtos import ClinicalChatInput
+from app.application.dtos.chat_dtos import ChatClarificationAnswer, ClinicalChatInput
 from app.application.dtos.triage_dtos import TriageEvaluationInput
 from app.application.use_cases.authorize_patient_access import AuthorizePatientAccessUseCase
 from app.application.use_cases.conduct_clinical_chat import ConductClinicalChatUseCase
@@ -14,6 +16,7 @@ from app.presentation.api.v1.schemas.chat_schemas import (
     ChatRequest,
     ChatResponse,
     OfficialSourcesResponse,
+    ThinkingStepSchema,
 )
 from app.presentation.api.v1.schemas.triage_schemas import TriageRequest, TriageResponse
 from app.presentation.dependencies import (
@@ -30,6 +33,29 @@ from app.presentation.patient_security import (
 from app.presentation.rate_limiting import patient_rate_limit
 
 router = APIRouter(prefix="/triage", tags=["Clinical Triage & Chatbot"])
+
+
+def _build_chat_input(payload: ChatRequest, authenticated_user: str) -> ClinicalChatInput:
+    return ClinicalChatInput(
+        user_id=authenticated_user,
+        message=payload.message,
+        consultation_id=payload.consultation_id,
+        duration_days=payload.duration_days,
+        pain_scale=payload.pain_scale,
+        screening_context=(
+            payload.screening_context.to_dto() if payload.screening_context else None
+        ),
+        mode=payload.mode,
+        deepen_round=payload.deepen_round,
+        clarification_answers=[
+            ChatClarificationAnswer(
+                question_id=item.question_id.strip(),
+                question=item.question.strip() if item.question else None,
+                answer=item.answer.strip(),
+            )
+            for item in payload.clarification_answers
+        ],
+    )
 
 
 @router.post(
@@ -86,16 +112,7 @@ async def clinical_chat(
 ):
     """Wawancara klinis RAG KMK 1186/2022 dengan sitasi transparan (<40 baris)."""
     await authorize_patient(access, authenticated_user, payload.user_id, payload.consultation_id)
-    inp = ClinicalChatInput(
-        user_id=authenticated_user,
-        message=payload.message,
-        consultation_id=payload.consultation_id,
-        duration_days=payload.duration_days,
-        pain_scale=payload.pain_scale,
-        screening_context=(
-            payload.screening_context.to_dto() if payload.screening_context else None
-        ),
-    )
+    inp = _build_chat_input(payload, authenticated_user)
     try:
         output = await use_case.execute(inp)
     except ValueError as exc:
@@ -103,6 +120,63 @@ async def clinical_chat(
     except ThirdPartyServiceError as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
     return ChatResponse.from_output(output)
+
+
+async def _ndjson_chat_stream(
+    use_case: ConductClinicalChatUseCase,
+    inp: ClinicalChatInput,
+):
+    try:
+        async for event in use_case.execute_stream(inp):
+            if event["type"] == "step":
+                step = event["step"]
+                line = {
+                    "type": "step",
+                    "step": ThinkingStepSchema(
+                        id=step.id,
+                        label=step.label,
+                        status=step.status,
+                        detail=step.detail,
+                    ).model_dump(),
+                }
+                yield json.dumps(line, ensure_ascii=False) + "\n"
+            elif event["type"] == "final":
+                line = {
+                    "type": "final",
+                    "data": ChatResponse.from_output(event["output"]).model_dump(),
+                }
+                yield json.dumps(line, ensure_ascii=False) + "\n"
+    except ValueError as exc:
+        yield json.dumps({"type": "error", "detail": str(exc)}, ensure_ascii=False) + "\n"
+    except Exception as exc:
+        yield json.dumps(
+            {"type": "error", "detail": str(exc) or "Layanan AI sementara tidak tersedia."},
+            ensure_ascii=False,
+        ) + "\n"
+
+
+@router.post(
+    "/chat/stream",
+    status_code=status.HTTP_200_OK,
+    dependencies=[
+        Depends(require_patient_consent),
+        Depends(patient_rate_limit("clinical_chat", per_minute=12, per_hour=120)),
+    ],
+)
+async def clinical_chat_stream(
+    payload: ChatRequest,
+    authenticated_user: str = Depends(get_current_user_id),
+    access: AuthorizePatientAccessUseCase = Depends(get_patient_access),
+    use_case: ConductClinicalChatUseCase = Depends(get_clinical_chat_use_case),
+):
+    """Streaming NDJSON langkah berpikir bertahap + respons akhir wawancara klinis (<20 baris)."""
+    await authorize_patient(access, authenticated_user, payload.user_id, payload.consultation_id)
+    inp = _build_chat_input(payload, authenticated_user)
+    return StreamingResponse(
+        _ndjson_chat_stream(use_case, inp),
+        media_type="application/x-ndjson",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @router.get(

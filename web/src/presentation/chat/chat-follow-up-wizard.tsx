@@ -29,10 +29,12 @@ export function inferClinicalPatches(entries: readonly FollowUpAnswerEntry[]): {
     }
 
     if (idLower.includes('pain') || qLower.includes('nyeri')) {
+      const numericMatch = ansLower.match(/\b(10|[0-9])\b/);
       if (ansLower.includes('tidak ada nyeri') || ansLower.includes('(0)')) painScale = 0;
       else if (ansLower.includes('ringan')) painScale = 2;
       else if (ansLower.includes('sedang')) painScale = 5;
       else if (ansLower.includes('berat')) painScale = 8;
+      else if (numericMatch) painScale = Number(numericMatch[1]);
     }
   }
 
@@ -57,10 +59,12 @@ export function ChatFollowUpWizard({
   onComplete: (
     summaryText: string,
     patches: { durationDays?: number; painScale?: number },
+    entries?: readonly FollowUpAnswerEntry[],
   ) => void;
 }) {
   const [step, setStep] = useState(0);
   const [collected, setCollected] = useState<FollowUpAnswerEntry[]>([]);
+  const [selectedMulti, setSelectedMulti] = useState<string[]>([]);
   const [isCustomOpen, setIsCustomOpen] = useState(false);
   const [customValue, setCustomValue] = useState('');
   const [isFinished, setIsFinished] = useState(false);
@@ -73,13 +77,16 @@ export function ChatFollowUpWizard({
         role="status"
         className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs font-bold text-emerald-900"
       >
-        ✓ Detail pertanyaan lanjutan telah dikirim ({collected.length} jawaban).
+        ✓ Detail klarifikasi telah dikirim ({collected.length} jawaban).
       </div>
     );
   }
 
   const current = questions[step];
   if (!current) return null;
+
+  const isMulti = current.inputType === 'multi';
+  const isScaleWithoutOptions = current.inputType === 'scale' && current.options.length === 0;
 
   const commitStepAnswer = (answerText: string | null) => {
     if (disabled) return;
@@ -95,6 +102,7 @@ export function ChatFollowUpWizard({
           ]
         : collected;
 
+    setSelectedMulti([]);
     setIsCustomOpen(false);
     setCustomValue('');
 
@@ -109,6 +117,13 @@ export function ChatFollowUpWizard({
     onComplete(
       formatFollowUpWizardSummary(nextCollected),
       inferClinicalPatches(nextCollected),
+      nextCollected,
+    );
+  };
+
+  const toggleMultiOption = (opt: string) => {
+    setSelectedMulti((prev) =>
+      prev.includes(opt) ? prev.filter((item) => item !== opt) : [...prev, opt],
     );
   };
 
@@ -120,6 +135,7 @@ export function ChatFollowUpWizard({
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-extrabold uppercase tracking-wide text-[#0284C7]">
           {`Pertanyaan ${step + 1} dari ${questions.length}`}
+          {isMulti ? ' · Pilih bisa lebih dari 1' : ''}
         </span>
         <button
           type="button"
@@ -135,7 +151,23 @@ export function ChatFollowUpWizard({
         {current.question}
       </p>
 
-      {current.options.length > 0 && (
+      {isScaleWithoutOptions && (
+        <div className="flex flex-wrap gap-1.5">
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+            <button
+              key={num}
+              type="button"
+              disabled={disabled}
+              onClick={() => commitStepAnswer(`Skala ${num}/10`)}
+              className="min-w-9 min-h-10 px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#E0F2FE] border border-[#BAE6FD] text-[#0369A1] text-xs font-bold transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
+            >
+              {num}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {current.options.length > 0 && !isMulti && (
         <div className="flex flex-wrap gap-2">
           {current.options.map((opt) => (
             <button
@@ -148,6 +180,44 @@ export function ChatFollowUpWizard({
               {opt}
             </button>
           ))}
+        </div>
+      )}
+
+      {current.options.length > 0 && isMulti && (
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap gap-2">
+            {current.options.map((opt) => {
+              const active = selectedMulti.includes(opt);
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  disabled={disabled}
+                  aria-pressed={active}
+                  onClick={() => toggleMultiOption(opt)}
+                  className={`min-h-11 px-3.5 py-2 rounded-xl border text-xs font-bold transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50 ${
+                    active
+                      ? 'bg-[#0284C7] border-[#0284C7] text-white'
+                      : 'bg-white hover:bg-[#E0F2FE] border-[#BAE6FD] text-[#0369A1]'
+                  }`}
+                >
+                  {active ? `✓ ${opt}` : opt}
+                </button>
+              );
+            })}
+          </div>
+          {selectedMulti.length > 0 && (
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => commitStepAnswer(selectedMulti.join(', '))}
+              className="min-h-11 px-4 py-2 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold cursor-pointer disabled:opacity-50 transition-colors"
+            >
+              {step + 1 < questions.length
+                ? `Lanjut (${selectedMulti.length} dipilih)`
+                : `Kirim Jawaban (${selectedMulti.length} dipilih)`}
+            </button>
+          )}
         </div>
       )}
 

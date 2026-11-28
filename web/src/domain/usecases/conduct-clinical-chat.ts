@@ -1,4 +1,8 @@
-import type { ChatMessage, ChatConversationHistory } from '../entities/chat';
+import type {
+  ChatConversationHistory,
+  ChatConversationSummary,
+  ChatMessage,
+} from '../entities/chat';
 import type { IChatRepository, SendClinicalMessageParams } from '../repositories/chat-repository';
 
 export class ConductClinicalChatUseCase {
@@ -6,6 +10,16 @@ export class ConductClinicalChatUseCase {
 
   async loadLatestHistory(): Promise<ChatConversationHistory | null> {
     return this.repository.loadLatestHistory();
+  }
+
+  async listConversations(): Promise<ChatConversationSummary[]> {
+    if (!this.repository.listConversations) return [];
+    return this.repository.listConversations();
+  }
+
+  async loadConversationById(consultationId: string): Promise<ChatConversationHistory | null> {
+    if (!this.repository.loadConversationById) return null;
+    return this.repository.loadConversationById(consultationId);
   }
 
   async execute(params: SendClinicalMessageParams): Promise<ChatMessage> {
@@ -31,6 +45,10 @@ export class ConductClinicalChatUseCase {
       durationDays: sanitizedDuration,
       painScale: sanitizedPain,
       screeningContext: params.screeningContext,
+      mode: params.mode,
+      deepenRound: params.deepenRound,
+      clarificationAnswers: params.clarificationAnswers,
+      onThinkingStep: params.onThinkingStep,
     });
   }
 }

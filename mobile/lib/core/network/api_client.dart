@@ -137,6 +137,88 @@ class ApiClient {
     }
   }
 
+  /// Sends a POST request expecting an `application/x-ndjson` stream and invokes
+  /// [onEvent] for each decoded JSON object line. Returns null if the server
+  /// returns 404/405 so callers can fall back to standard POST.
+  Future<bool> postNdjsonStream(
+    String url, {
+    Map<String, dynamic>? body,
+    Duration timeout = aiTimeoutDuration,
+    bool authenticated = true,
+    required void Function(Map<String, dynamic> event) onEvent,
+  }) async {
+    final uri = Uri.parse(url);
+    try {
+      _requireSecureTransport(uri);
+      final request = http.Request('POST', uri)..followRedirects = false;
+      request.headers.addAll({
+        ..._headers,
+        'Accept': 'application/x-ndjson, application/json',
+        if (authenticated) 'Authorization': 'Bearer ${await _accessToken()}',
+      });
+      if (body != null) request.body = jsonEncode(body);
+      final streamed = await _client.send(request).timeout(timeout);
+      if (streamed.statusCode == 404 || streamed.statusCode == 405) {
+        await streamed.stream.drain<void>();
+        return false;
+      }
+      if (streamed.statusCode < 200 || streamed.statusCode >= 300) {
+        final response = await http.Response.fromStream(streamed);
+        _processResponse(response);
+      }
+      await for (final line in streamed.stream
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .timeout(timeout)) {
+        final trimmed = line.trim();
+        if (trimmed.isEmpty) continue;
+        final decoded = jsonDecode(trimmed);
+        if (decoded is Map<String, dynamic>) {
+          onEvent(decoded);
+        }
+      }
+      return true;
+    } catch (e) {
+      throw _handleException(e);
+    }
+  }
+
+  Future<dynamic> put(
+    String url, {
+    Map<String, dynamic>? body,
+    Duration timeout = timeoutDuration,
+    bool authenticated = true,
+  }) async {
+    final uri = Uri.parse(url);
+    try {
+      _requireSecureTransport(uri);
+      var response = await _sendJsonRequest(
+        'PUT',
+        uri,
+        authenticated: authenticated,
+        body: body,
+        timeout: timeout,
+      );
+      if (authenticated &&
+          !url.contains('/privacy/consent') &&
+          _isConsentMissingError(response)) {
+        final synced = await _attemptConsentAutoSync();
+        if (synced) {
+          response = await _sendJsonRequest(
+            'PUT',
+            uri,
+            authenticated: authenticated,
+            body: body,
+            timeout: timeout,
+          );
+        }
+      }
+      return _processResponse(response);
+    } catch (e) {
+      throw _handleException(e);
+    }
+  }
+
   Future<dynamic> delete(
     String url, {
     Map<String, dynamic>? body,

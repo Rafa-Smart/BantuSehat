@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     SATUSEHAT_CLIENT_SECRET: str = ""
     SATUSEHAT_ORGANIZATION_ID: str = ""
 
+    # Telegram Bot (@BantuSehatBot) untuk notifikasi pengingat obat & perawatan luka
+    TELEGRAM_BOT_TOKEN: str = ""
+    TELEGRAM_BOT_USERNAME: str = "BantuSehatBot"
+    TELEGRAM_DISPATCH_SECRET: str = ""
+
     class Config:
         # Menemukan .env baik saat dijalankan dari project root maupun backend/
         env_file = (

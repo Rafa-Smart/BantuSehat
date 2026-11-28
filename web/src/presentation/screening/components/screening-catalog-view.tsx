@@ -16,13 +16,18 @@ function getModuleIcon(id: string): GlyphName {
     case 'dyspepsia':
     case 'tension_headache':
     case 'tbc':
+    case 'asthma':
+    case 'hypertension':
       return 'health';
     case 'diarrhea':
     case 'diabetes':
+    case 'uti':
+    case 'anemia':
       return 'drop';
     case 'skin_allergy':
       return 'leaf';
     case 'dengue':
+    case 'typhoid':
       return 'alert';
     case 'malaria':
       return 'lab';

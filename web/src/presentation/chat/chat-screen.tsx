@@ -4,9 +4,12 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import type {
+  ChatClarificationAnswer,
   ChatConversationHistory,
+  ChatConversationSummary,
   ChatMessage,
   ChatSuggestedAction,
+  ChatThinkingStep,
 } from '@/domain/entities/chat';
 import { createWelcomeChatMessage } from '@/domain/entities/chat';
 import {
@@ -31,6 +34,7 @@ import {
 } from '@/presentation/components/icons';
 import { ChatComposer } from './chat-composer';
 import { ChatMessageBubble } from './chat-message-bubble';
+import { ChatThinkingSteps } from './chat-thinking-steps';
 import { ClinicalParametersDialog } from './clinical-parameters-dialog';
 import { ClinicalScopeBanner } from './clinical-scope-banner';
 import { RedFlagEmergencyNotice } from './red-flag-emergency-notice';
@@ -44,7 +48,6 @@ import {
 import { isSpeechSynthesisSupported, plainTextForCopy, speakText } from './speech-synthesis';
 import { StarterPrompts } from './starter-prompts';
 import { ChatRepositoryImpl } from '@/data/chat/chat-repository-impl';
-import { parseClinicalChatHistoryResponse } from '@/data/chat/chat-mappers';
 
 export function buildJourneyChatPrompt(journey: ClinicalJourney): string {
   const summary = buildJourneySummaryText(journey);
@@ -135,12 +138,11 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
     }
   }, [prefill]);
   const [isLoading, setIsLoading] = useState(false);
+  const [activeThinkingSteps, setActiveThinkingSteps] = useState<ChatThinkingStep[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const [conversationHistory, setConversationHistory] = useState<Array<{
-    consultation_id: string; created_at: string; title: string; urgency: string; is_emergency: boolean;
-  }>>([]);
+  const [conversationHistory, setConversationHistory] = useState<ChatConversationSummary[]>([]);
 
   // Parameter klinis
   const [painScale, setPainScale] = useState<number | null>(null);
@@ -197,37 +199,14 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
     }, 3500);
   };
 
-  // Muat riwayat bila belum dioper via initialHistory
-  const reloadHistory = async () => {
-    setIsLoadingHistory(true);
-    setHistoryError(null);
-    try {
-      const history = await useCase.loadLatestHistory();
-      if (history && history.messages.length > 0) {
-        setMessages(history.messages);
-        setConsultationId(history.consultationId);
-        if (history.isEmergency || history.urgency === 'red') {
-          setHasEmergency(true);
-          setEmergencyInstruction(history.emergencyInstruction);
-        }
-      }
-    } catch {
-      setHistoryError('Riwayat percakapan belum dapat dimuat saat ini.');
-    } finally {
-      setIsLoadingHistory(false);
-    }
-  };
-
+  // Riwayat dimuat secara lazy HANYA saat pengguna menekan tombol Riwayat.
   const loadConversationList = async () => {
     setIsHistoryOpen(true);
     setIsLoadingHistory(true);
     setHistoryError(null);
     try {
-      const response = await fetch('/api/healty/triage/chat/history', { cache: 'no-store' });
-      if (!response.ok) throw new Error('Riwayat percakapan belum dapat dimuat.');
-      const payload = (await response.json()) as { conversations?: unknown };
-      if (!Array.isArray(payload.conversations)) throw new Error('Format riwayat percakapan tidak valid.');
-      setConversationHistory(payload.conversations as typeof conversationHistory);
+      const list = await useCase.listConversations();
+      setConversationHistory(list);
     } catch (error) {
       setHistoryError(error instanceof Error ? error.message : 'Riwayat percakapan belum dapat dimuat.');
     } finally {
@@ -239,9 +218,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
     setIsLoadingHistory(true);
     setHistoryError(null);
     try {
-      const response = await fetch(`/api/healty/triage/chat/history/${encodeURIComponent(id)}`, { cache: 'no-store' });
-      if (!response.ok) throw new Error('Percakapan ini tidak dapat dimuat.');
-      const history = parseClinicalChatHistoryResponse(await response.json());
+      const history = await useCase.loadConversationById(id);
       if (!history) throw new Error('Percakapan ini tidak memiliki pesan tersimpan.');
       setMessages(history.messages);
       setConsultationId(history.consultationId);
@@ -255,18 +232,25 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
     }
   };
 
-  useEffect(() => {
-    if (initialHistory || shouldSendPrefill) return;
-    const timer = window.setTimeout(() => void reloadHistory(), 0);
-    return () => window.clearTimeout(timer);
-    // Load the account's real latest server conversation once on entry.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialHistory, shouldSendPrefill]);
+  const upsertThinkingStep = (step: ChatThinkingStep) => {
+    setActiveThinkingSteps((prev) => {
+      const idx = prev.findIndex((item) => item.id === step.id);
+      if (idx === -1) return [...prev, step];
+      const next = [...prev];
+      next[idx] = step;
+      return next;
+    });
+  };
 
   const sendClinicalQuery = async (
     rawMessage: string,
     overridePainScale?: number | null,
     overrideDurationDays?: number | null,
+    options?: {
+      mode?: 'standard' | 'deepen';
+      deepenRound?: number;
+      clarificationAnswers?: readonly ChatClarificationAnswer[];
+    },
   ) => {
     const trimmed = rawMessage.trim();
     if (!trimmed || isLoading || isLoadingHistory) return;
@@ -299,6 +283,14 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
     setMessages((prev) => [...prev, userMessage]);
     setText('');
     setIsLoading(true);
+    setActiveThinkingSteps([
+      {
+        id: 'context',
+        label: 'Membaca konteks keluhan & hasil skrining',
+        status: 'active',
+        detail: 'Menyiapkan data klinis agar tidak mengulang pertanyaan.',
+      },
+    ]);
     setTimeout(scrollToBottom, 50);
 
     try {
@@ -308,6 +300,10 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
         painScale: effectivePainScale ?? undefined,
         durationDays: effectiveDurationDays ?? undefined,
         screeningContext: activeScreeningContext,
+        mode: options?.mode,
+        deepenRound: options?.deepenRound,
+        clarificationAnswers: options?.clarificationAnswers,
+        onThinkingStep: upsertThinkingStep,
       });
 
       if (aiReply.consultationId) {
@@ -357,6 +353,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
+      setActiveThinkingSteps([]);
       setTimeout(scrollToBottom, 100);
     }
   };
@@ -364,10 +361,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   useEffect(() => {
     if (!shouldSendPrefill || !prefill || autoSendHandled.current) return;
     autoSendHandled.current = true;
-    void (async () => {
-      await reloadHistory();
-      await sendClinicalQuery(prefill);
-    })();
+    void sendClinicalQuery(prefill);
     // Sending is intentionally one-shot for this screening handoff URL.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefill, shouldSendPrefill]);
@@ -396,7 +390,11 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
     }
 
     if (action.kind === 'quick_reply' && action.replyText) {
-      await sendClinicalQuery(action.replyText, nextPain, nextDuration);
+      const isDeepen = action.id === 'deepen_symptoms';
+      await sendClinicalQuery(action.replyText, nextPain, nextDuration, {
+        mode: isDeepen ? 'deepen' : 'standard',
+        deepenRound: isDeepen ? (action.deepenRound ?? 1) : undefined,
+      });
     }
   };
 
@@ -590,9 +588,9 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
             </div>
             <div className="max-h-[65dvh] space-y-2 overflow-y-auto p-4">
               {isLoadingHistory ? <div role="status" className="flex items-center justify-center gap-2 py-10 text-sm text-slate-500"><SpinnerIcon size={18} className="animate-spin" />Memuat riwayat chat…</div> : historyError ? <p role="alert" className="py-8 text-center text-sm text-rose-700">{historyError}</p> : conversationHistory.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">Belum ada percakapan tersimpan.</p> : conversationHistory.map((item) => (
-                <button key={item.consultation_id} type="button" onClick={() => void openConversation(item.consultation_id)} className="w-full rounded-xl border border-slate-200 p-3 text-left hover:border-sky-400 hover:bg-sky-50">
+                <button key={item.consultationId} type="button" onClick={() => void openConversation(item.consultationId)} className="w-full rounded-xl border border-slate-200 p-3 text-left hover:border-sky-400 hover:bg-sky-50">
                   <span className="block truncate text-sm font-semibold text-slate-800">{item.title || 'Konsultasi kesehatan'}</span>
-                  <span className="mt-1 block text-xs text-slate-500">{new Date(item.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} · {new Date(item.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
+                  <span className="mt-1 block text-xs text-slate-500">{new Date(item.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} · {new Date(item.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
                 </button>
               ))}
             </div>
@@ -605,7 +603,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
         <ClinicalScopeBanner />
 
         {/* Loading Riwayat */}
-        {isLoadingHistory && (
+        {isLoadingHistory && !isHistoryOpen && (
           <div className="w-full flex items-center justify-center gap-2 py-3 text-xs text-[#0284C7]">
             <SpinnerIcon size={18} className="animate-spin" />
             <span>Memuat riwayat percakapan...</span>
@@ -613,7 +611,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
         )}
 
         {/* Error Riwayat */}
-        {historyError && (
+        {historyError && !isHistoryOpen && (
           <div className="w-full flex items-center justify-between p-3 rounded-xl bg-[#FFFBEB] border border-[#F59E0B] text-xs text-[#92400E]">
             <div className="flex items-center gap-2">
               <AlertTriangleIcon size={18} className="text-[#D97706] shrink-0" />
@@ -621,7 +619,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
             </div>
             <button
               type="button"
-              onClick={reloadHistory}
+              onClick={loadConversationList}
               className="font-bold underline hover:text-[#B45309] cursor-pointer"
             >
               Coba lagi
@@ -678,27 +676,34 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
                 setIsRadarDrawerOpen(true);
               }}
               onSuggestedAction={handleSuggestedAction}
-              onCompleteFollowUpWizard={async (summaryText, patches) => {
+              onCompleteFollowUpWizard={async (summaryText, patches, entries) => {
                 const nextPain =
                   patches.painScale !== undefined ? patches.painScale : painScale;
                 const nextDuration =
                   patches.durationDays !== undefined ? patches.durationDays : durationDays;
                 if (patches.painScale !== undefined) setPainScale(patches.painScale);
                 if (patches.durationDays !== undefined) setDurationDays(patches.durationDays);
-                await sendClinicalQuery(summaryText, nextPain, nextDuration);
+                await sendClinicalQuery(summaryText, nextPain, nextDuration, {
+                  clarificationAnswers: entries?.map((e) => ({
+                    questionId: e.questionId,
+                    question: e.question,
+                    answer: e.answer,
+                  })),
+                });
               }}
             />
           ));
         })()}
 
-        {/* Indikator Mengetik AI */}
+        {/* Progres Tahapan Berpikir AI (ala ChatGPT, bisa di-expand) */}
         {isLoading && (
           <div className="flex justify-start my-2">
-            <div className="flex items-center gap-2 px-4 py-3 rounded-2xl rounded-bl-sm bg-white border border-[#BAE6FD] text-[#0284C7] shadow-xs">
-              <SpinnerIcon size={16} className="animate-spin" />
-              <span className="text-xs font-semibold text-[#0369A1]">
-                Asisten BantuSehat sedang menganalisis gejala Anda...
-              </span>
+            <div className="w-full max-w-[88%] sm:max-w-[78%] rounded-2xl rounded-bl-sm bg-white border border-[#BAE6FD] p-3.5 shadow-xs">
+              <ChatThinkingSteps steps={activeThinkingSteps} isStreaming={true} />
+              <div className="flex items-center gap-2 text-[11px] text-[#64748B]">
+                <SpinnerIcon size={13} className="animate-spin text-[#0284C7]" />
+                <span>Menyusun panduan klinis yang aman untuk Anda…</span>
+              </div>
             </div>
           </div>
         )}

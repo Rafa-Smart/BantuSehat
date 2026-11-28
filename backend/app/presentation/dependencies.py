@@ -325,3 +325,28 @@ def get_loinc_dictionary_use_case() -> GetLoincDictionaryUseCase:
     return GetLoincDictionaryUseCase(entries=LOINC_KEMENKES_MASTER)
 
 
+from app.infrastructure.database.supabase_telegram_profile_repository import (
+    SupabaseTelegramProfileRepository,
+)
+from app.infrastructure.notifications.telegram_bot_client import TelegramBotClient
+from app.application.use_cases.manage_telegram_notifications import (
+    ManageTelegramNotificationsUseCase,
+)
+
+
+def get_telegram_profile_repository() -> SupabaseTelegramProfileRepository:
+    return SupabaseTelegramProfileRepository(get_supabase_client())
+
+
+def get_telegram_notifications_use_case() -> ManageTelegramNotificationsUseCase:
+    settings = get_settings()
+    bot_token = getattr(settings, "TELEGRAM_BOT_TOKEN", "")
+    bot_username = getattr(settings, "TELEGRAM_BOT_USERNAME", "BantuSehatBot")
+    return ManageTelegramNotificationsUseCase(
+        repo=get_telegram_profile_repository(),
+        bot_client=TelegramBotClient(bot_token=bot_token),
+        bot_token=bot_token,
+        bot_username=bot_username,
+    )
+
+

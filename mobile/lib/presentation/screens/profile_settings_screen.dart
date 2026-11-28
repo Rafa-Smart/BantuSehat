@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../core/network/api_endpoints.dart';
+import '../../core/services/telegram_notification_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
@@ -24,6 +27,140 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   bool _isSwitching = false;
   bool _showCopySuccess = false;
   bool _isAddingGoogle = false;
+
+  late final TelegramNotificationService _telegramService;
+  final TextEditingController _phoneController = TextEditingController();
+  TelegramNotificationStatus _telegramStatus = const TelegramNotificationStatus();
+  String _selectedTimezone = 'Asia/Jakarta';
+  bool _isLoadingTelegram = false;
+  bool _isSavingPhone = false;
+  bool _isSendingTelegramTest = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _telegramService = TelegramNotificationService(auth: widget.appState.authRepository);
+    _loadTelegramStatus();
+  }
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadTelegramStatus() async {
+    if (!mounted) return;
+    setState(() => _isLoadingTelegram = true);
+    try {
+      final status = await _telegramService.fetchStatus();
+      if (!mounted) return;
+      setState(() {
+        _telegramStatus = status;
+        if (status.phoneNumber != null && status.phoneNumber!.isNotEmpty) {
+          _phoneController.text = status.phoneNumber!;
+        }
+        _selectedTimezone = status.timezone;
+      });
+    } catch (_) {
+      // Tetap tampilkan form offline secara aman tanpa mengganggu layar pengaturan.
+    } finally {
+      if (mounted) setState(() => _isLoadingTelegram = false);
+    }
+  }
+
+  Future<void> _handleSavePhone() async {
+    final raw = _phoneController.text.trim();
+    if (raw.length < 8) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Masukkan nomor HP yang valid terlebih dahulu.')),
+      );
+      return;
+    }
+    setState(() => _isSavingPhone = true);
+    try {
+      final updated = await _telegramService.savePhone(raw, timezone: _selectedTimezone);
+      if (!mounted) return;
+      setState(() {
+        _telegramStatus = updated;
+        if (updated.phoneNumber != null) {
+          _phoneController.text = updated.phoneNumber!;
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nomor HP tersimpan. Sekarang Anda dapat menghubungkan Telegram.')),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal menyimpan nomor HP: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSavingPhone = false);
+    }
+  }
+
+  Future<void> _openTelegramWebConnect() async {
+    final uri = Uri.parse(ApiEndpoints.webSettingsTelegramUrl);
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Buka browser ke ${ApiEndpoints.webSettingsTelegramUrl}')),
+      );
+    }
+  }
+
+  Future<void> _handleToggleTelegram(bool nextValue) async {
+    try {
+      final updated = await _telegramService.setEnabled(nextValue);
+      if (mounted) setState(() => _telegramStatus = updated);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal mengubah notifikasi Telegram: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _handleSendTelegramTest() async {
+    setState(() => _isSendingTelegramTest = true);
+    try {
+      await _telegramService.sendTestNotification();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Pesan tes berhasil dikirim ke Telegram Anda.')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal mengirim pesan tes: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSendingTelegramTest = false);
+    }
+  }
+
+  Future<void> _handleUnlinkTelegram() async {
+    try {
+      final updated = await _telegramService.unlink();
+      if (mounted) {
+        setState(() => _telegramStatus = updated);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Tautan Telegram diputuskan.')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal memutuskan tautan: $e')),
+        );
+      }
+    }
+  }
 
   Future<void> _handleSwitch(String userId) async {
     setState(() => _isSwitching = true);
@@ -408,7 +545,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 color: AppColors.navy800,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
+            _buildTelegramReminderCard(highContrast),
+            const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -502,5 +641,168 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Nama akun belum dapat disimpan: $error')));
     }
+  }
+
+  Widget _buildTelegramReminderCard(bool highContrast) {
+    final hasPhone = _telegramStatus.hasPhoneNumber &&
+        (_telegramStatus.phoneNumber?.isNotEmpty ?? false);
+    final isLinked = _telegramStatus.isLinked;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: highContrast ? Colors.white : const Color(0xFFF0F9FF),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: highContrast ? Colors.black : const Color(0xFFBAE6FD),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.send_rounded, color: Color(0xFF0284C7), size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Pengingat via Telegram (@${_telegramStatus.botUsername})',
+                  style: AppTypography.bodySmall.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.navy800,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Muat ulang status Telegram',
+                onPressed: _isLoadingTelegram ? null : _loadTelegramStatus,
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+              ),
+            ],
+          ),
+          Text(
+            'Simpan Nomor HP terlebih dahulu untuk menautkan bot pengingat Telegram tanpa mengetik /start.',
+            style: AppTypography.caption.copyWith(color: AppColors.textMuted),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _phoneController,
+            keyboardType: TextInputType.phone,
+            decoration: InputDecoration(
+              labelText: 'Nomor HP (08xxx / +628xxx)',
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  initialValue: _selectedTimezone,
+                  decoration: InputDecoration(
+                    labelText: 'Zona Waktu',
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    isDense: true,
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'Asia/Jakarta', child: Text('WIB (Jakarta)')),
+                    DropdownMenuItem(value: 'Asia/Makassar', child: Text('WITA (Makassar)')),
+                    DropdownMenuItem(value: 'Asia/Jayapura', child: Text('WIT (Jayapura)')),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => _selectedTimezone = v);
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: _isSavingPhone ? null : _handleSavePhone,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.navy800,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                child: Text(_isSavingPhone ? '...' : 'Simpan'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (!hasPhone)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFBEB),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFFDE68A)),
+              ),
+              child: Text(
+                'Simpan Nomor HP terlebih dahulu untuk memunculkan tombol Hubungkan Telegram.',
+                style: AppTypography.caption.copyWith(
+                  color: const Color(0xFF92400E),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            )
+          else if (!isLinked)
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _openTelegramWebConnect,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0284C7),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                icon: const Icon(Icons.login_rounded, size: 18),
+                label: const Text(
+                  'Login with Telegram (via Browser)',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
+                ),
+              ),
+            )
+          else ...[
+            Material(
+              type: MaterialType.transparency,
+              child: SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  'Terhubung ${_telegramStatus.telegramUsername != null ? '(@${_telegramStatus.telegramUsername})' : ''}',
+                  style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text(
+                  _telegramStatus.notificationsEnabled
+                      ? 'Notifikasi pengingat Telegram aktif'
+                      : 'Notifikasi pengingat Telegram dijeda',
+                  style: AppTypography.caption,
+                ),
+                value: _telegramStatus.notificationsEnabled,
+                onChanged: _handleToggleTelegram,
+              ),
+            ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _isSendingTelegramTest ? null : _handleSendTelegramTest,
+                  icon: const Icon(Icons.notifications_active_outlined, size: 16),
+                  label: Text(_isSendingTelegramTest ? 'Mengirim...' : 'Tes Notifikasi'),
+                ),
+                TextButton(
+                  onPressed: _handleUnlinkTelegram,
+                  child: const Text('Putuskan', style: TextStyle(color: Colors.red)),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }

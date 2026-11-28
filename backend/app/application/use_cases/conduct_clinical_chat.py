@@ -1,38 +1,52 @@
+import asyncio
+import inspect
 import json
 import logging
 import re
-import asyncio
-from typing import List, Tuple
+from typing import AsyncIterator, Dict, List, Optional, Set, Tuple
+
 from app.application.dtos.chat_dtos import (
     ChatFollowUpQuestion,
     ChatSuggestedAction,
+    ChatThinkingStep,
     ClinicalChatInput,
     ClinicalChatOutput,
 )
 from app.application.dtos.triage_dtos import TriageEvaluationInput
 from app.application.use_cases.evaluate_triage import EvaluateTriageUseCase
 from app.domain.entities.medical_knowledge import ClinicalCitation, MedicalKnowledgeChunk
-from app.domain.entities.triage import TriageFinding, TriageUrgency
+from app.domain.entities.triage import TriageUrgency
+from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
 from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
 from app.domain.repositories.base_triage_repository import BaseTriageRepository
-from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
+from app.domain.services.clinical_context_pack import (
+    detect_fact_keys,
+    filter_unknown_questions,
+    text_similarity,
+)
 
 logger = logging.getLogger(__name__)
+
+_ALLOWED_INPUT_TYPES = {"single", "multi", "scale", "duration", "text"}
+
 
 class ConductClinicalChatUseCase:
     """
     Fat Use Case: Mengorkestrasi anamnesis klinis multi-turn terpercaya:
-    1. Pre-LLM Emergency Gate: Intersepsi tanda bahaya vital (Ambulans 119) tanpa latensi LLM.
-    2. Hybrid RAG Retrieval: Mencari referensi panduan praktik klinis KMK 1186/2022.
-    3. Grounded LLM Generation: Memberikan rekomendasi medis empatik dengan sitasi bab & halaman.
-    4. Audit Trail Persistence: Menyimpan riwayat percakapan ke Supabase.
+    1. Context Pack & Dedup: Menggabungkan hasil skrining, klarifikasi sebelumnya, dan riwayat chat.
+    2. Pre-LLM Emergency Gate: Intersepsi tanda bahaya vital (Ambulans 119) tanpa latensi LLM.
+    3. Hybrid RAG Retrieval: Mencari referensi panduan praktik klinis KMK 1186/2022 (threshold bertahap).
+    4. Grounded LLM Generation: Memberikan rekomendasi medis empatik, mode Dalami (anti-ulang),
+       dan pertanyaan klarifikasi interaktif tanpa pernah menolak "data belum cukup".
+    5. Progressive Thinking Steps & Audit Trail Persistence.
     """
+
     def __init__(
         self,
         triage_use_case: EvaluateTriageUseCase,
         knowledge_repo: BaseKnowledgeRepository,
         triage_repo: BaseTriageRepository,
-        gemini_service: BaseClinicalAIService
+        gemini_service: BaseClinicalAIService,
     ):
         self._triage_use_case = triage_use_case
         self._knowledge_repo = knowledge_repo
@@ -40,16 +54,42 @@ class ConductClinicalChatUseCase:
         self._gemini_service = gemini_service
 
     async def execute(self, inp: ClinicalChatInput) -> ClinicalChatOutput:
+        final_output: Optional[ClinicalChatOutput] = None
+        async for event in self.execute_stream(inp):
+            if event["type"] == "final":
+                final_output = event["output"]
+        if final_output is None:
+            raise RuntimeError("Alur chat klinis selesai tanpa menghasilkan output.")
+        return final_output
+
+    async def execute_stream(self, inp: ClinicalChatInput) -> AsyncIterator[Dict]:
+        """Menjalankan alur anamnesis klinis sambil memancarkan progres langkah berpikir."""
         if not inp.message.strip():
             raise ValueError("Pesan keluhan tidak boleh kosong.")
         if len(inp.message) > 4000:
             raise ValueError("Pesan keluhan maksimal 4.000 karakter.")
 
-        effective_duration, effective_pain = self._resolve_effective_parameters(inp)
+        completed_steps: List[ChatThinkingStep] = []
 
-        # Load prior turns first so multi-turn follow-ups (e.g. "Dalami Gejala Lagi")
-        # retain the patient's original complaint for both triage and RAG retrieval.
-        history = []
+        def _make_step(step_id: str, label: str, status: str, detail: Optional[str] = None) -> Dict:
+            step = ChatThinkingStep(id=step_id, label=label, status=status, detail=detail)
+            if status == "done":
+                completed_steps.append(step)
+            return {"type": "step", "step": step}
+
+        is_deepen = inp.mode == "deepen" or self._is_deepen_message(inp.message)
+        next_deepen_round = max(1, inp.deepen_round) if is_deepen else 0
+
+        # LANGKAH 1: KONTEKS KELUHAN & SKRINING
+        yield _make_step(
+            "context",
+            "Membaca konteks keluhan & hasil skrining",
+            "active",
+            "Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.",
+        )
+
+        effective_duration, effective_pain = self._resolve_effective_parameters(inp)
+        history: List[dict] = []
         history_loaded_ok = True
         if inp.consultation_id:
             try:
@@ -67,9 +107,41 @@ class ConductClinicalChatUseCase:
                 logger.warning("Riwayat chat tidak tersedia (%s).", type(exc).__name__)
                 history_loaded_ok = False
 
-        combined_complaint = self._build_triage_complaint(inp, history)
+        known_keys, asked_keys, known_texts = self._collect_known_context(
+            inp, history, effective_duration, effective_pain
+        )
+        previous_ai_reply = self._last_ai_reply(history)
 
-        # 1. PRE-LLM EMERGENCY GATE (Pencegahan Risiko Kematian Pasien)
+        context_parts = []
+        if inp.screening_context is not None:
+            context_parts.append(
+                f"Skrining {inp.screening_context.module_title} (risiko {inp.screening_context.risk_level})"
+            )
+        if inp.clarification_answers:
+            context_parts.append(f"{len(inp.clarification_answers)} jawaban klarifikasi")
+        if history:
+            context_parts.append(f"{len(history)} pesan sebelumnya")
+        context_detail = (
+            ", ".join(context_parts)
+            if context_parts
+            else "Keluhan baru dari pasien siap dianalisis."
+        )
+        yield _make_step(
+            "context",
+            "Membaca konteks keluhan & hasil skrining",
+            "done",
+            context_detail,
+        )
+
+        # LANGKAH 2: PRE-LLM EMERGENCY GATE
+        yield _make_step(
+            "triage",
+            "Memeriksa tanda bahaya & triase awal",
+            "active",
+            "Mengecek gejala gawat darurat secara deterministik sebelum analisis AI.",
+        )
+
+        combined_complaint = self._build_triage_complaint(inp, history)
         triage_input = TriageEvaluationInput(
             user_id=inp.user_id,
             chief_complaint=combined_complaint,
@@ -88,14 +160,19 @@ class ConductClinicalChatUseCase:
                     consultation_id=consultation_id,
                     sender="user",
                     message_text=inp.message,
-                    citation_metadata=[]
+                    citation_metadata=[],
                 )
             except Exception as exc:
                 logger.warning("Pesan pasien gagal disimpan ke audit trail (%s).", type(exc).__name__)
                 conversation_persisted = False
 
         if triage_res.is_emergency:
-            # Short-circuit: Langsung berikan peringatan darurat medis 119
+            yield _make_step(
+                "triage",
+                "Memeriksa tanda bahaya & triase awal",
+                "done",
+                "Terdeteksi tanda kedaruratan medis (Kode Merah) — langsung ke protokol 119.",
+            )
             emergency_reply = (
                 "🚨 **PERINGATAN KEDARURATAN MEDIS (KODE MERAH)** 🚨\n\n"
                 f"{triage_res.emergency_instruction}\n\n"
@@ -103,158 +180,233 @@ class ConductClinicalChatUseCase:
                 "⚠️ *Jangan menunda atau menunggu keluhan bertambah berat. Segera hubungi fasilitas darurat terdekat.*"
             )
             citations: List[ClinicalCitation] = []
-            # Audit persistence must never block a safety response. The patient
-            # still needs the emergency instruction if Supabase is unavailable.
             if consultation_id:
                 try:
                     await self._knowledge_repo.save_chat_message(
                         consultation_id=consultation_id,
                         sender="ai",
                         message_text=emergency_reply,
-                        citation_metadata=[{"source": c.source_title, "chapter": c.source_chapter} for c in citations]
+                        citation_metadata=[],
                     )
                 except Exception as exc:
                     logger.warning("Respons darurat gagal disimpan ke audit trail (%s).", type(exc).__name__)
                     conversation_persisted = False
-            return ClinicalChatOutput(
-                consultation_id=consultation_id,
-                reply=emergency_reply,
-                urgency=TriageUrgency.RED,
-                is_emergency=True,
-                emergency_instruction=triage_res.emergency_instruction,
-                citations=citations,
-                conversation_persisted=conversation_persisted,
-                suggested_actions=[
-                    ChatSuggestedAction(
-                        id="call_119",
-                        label="Hubungi 119 / IGD",
-                        kind="emergency_call",
-                        tone="danger",
-                        href="tel:119",
-                    ),
-                    ChatSuggestedAction(
-                        id="open_radar_igd",
-                        label="Cari Faskes / IGD Terdekat",
-                        kind="navigate",
-                        tone="secondary",
-                        href="/app/radar",
-                    ),
-                ],
-            )
+            yield {
+                "type": "final",
+                "output": ClinicalChatOutput(
+                    consultation_id=consultation_id,
+                    reply=emergency_reply,
+                    urgency=TriageUrgency.RED,
+                    is_emergency=True,
+                    emergency_instruction=triage_res.emergency_instruction,
+                    citations=citations,
+                    conversation_persisted=conversation_persisted,
+                    suggested_actions=[
+                        ChatSuggestedAction(
+                            id="call_119",
+                            label="Hubungi 119 / IGD",
+                            kind="emergency_call",
+                            tone="danger",
+                            href="tel:119",
+                        ),
+                        ChatSuggestedAction(
+                            id="open_radar_igd",
+                            label="Cari Faskes / IGD Terdekat",
+                            kind="navigate",
+                            tone="secondary",
+                            href="/app/radar",
+                        ),
+                    ],
+                    thinking_steps=list(completed_steps),
+                    deepen_round=next_deepen_round,
+                ),
+            }
+            return
 
-        # 2. RETRIEVAL PENGETAHUAN KLINIS (RAG KMK 1186/2022)
-        rag_query = self._build_rag_query(inp, history)
+        urgency_desc = {
+            TriageUrgency.GREEN: "Risiko awal rendah (pemantauan mandiri).",
+            TriageUrgency.YELLOW: "Perlu perhatian / evaluasi dokter bila menetap.",
+            TriageUrgency.UNKNOWN: "Tidak ada tanda darurat; menggali detail gejala.",
+        }.get(triage_res.urgency, "Tidak ditemukan tanda gawat darurat.")
+        yield _make_step(
+            "triage",
+            "Memeriksa tanda bahaya & triase awal",
+            "done",
+            urgency_desc,
+        )
+
+        # LANGKAH 3: RETRIEVAL PENGETAHUAN KLINIS (RAG KMK 1186/2022)
+        yield _make_step(
+            "knowledge",
+            "Mencari rujukan klinis Kemenkes & WHO",
+            "active",
+            "Menyelaraskan keluhan dengan panduan praktik klinis resmi.",
+        )
+
+        rag_query = self._build_rag_query(inp, history, is_deepen=is_deepen)
+        matched_chunks: List[MedicalKnowledgeChunk] = []
         retrieval_unavailable = False
         try:
             query_vec = await asyncio.to_thread(self._gemini_service.generate_embedding, rag_query)
             matched_chunks = await self._knowledge_repo.match_guidelines(
                 query_embedding=query_vec,
                 match_threshold=0.65,
-                match_count=4
+                match_count=4,
             )
+            if not matched_chunks:
+                matched_chunks = await self._knowledge_repo.match_guidelines(
+                    query_embedding=query_vec,
+                    match_threshold=0.50,
+                    match_count=4,
+                )
         except Exception as exc:
             logger.warning("Rujukan klinis gagal dimuat (%s).", type(exc).__name__)
             matched_chunks = []
             retrieval_unavailable = True
 
-        # 3. GENERASI RESPON KLINIS DENGAN GROUNDING GEMINI / ACTIVE INTERVIEWER.
-        # Meski rujukan RAG belum cocok (mis. keluhan masih terlalu umum atau user klik
-        # "Dalami Gejala Lagi"), tetap panggil AI untuk menggali data via pertanyaan klik.
+        knowledge_detail = (
+            f"Menemukan {len(matched_chunks)} rujukan klinis yang relevan."
+            if matched_chunks
+            else "Belum ada rujukan spesifik; menyusun panduan triase aman & pertanyaan klarifikasi."
+        )
+        yield _make_step(
+            "knowledge",
+            "Mencari rujukan klinis Kemenkes & WHO",
+            "done",
+            knowledge_detail,
+        )
+
+        # LANGKAH 4: GENERASI RESPON KLINIS (+ ANTI-REPETISI MODE DALAMI)
+        analysis_label = (
+            f"Mendalami analisis & kemungkinan diferensial (ronde {next_deepen_round})"
+            if is_deepen
+            else "Menganalisis keluhan & menyusun panduan aman"
+        )
+        yield _make_step(
+            "analysis",
+            analysis_label,
+            "active",
+            "Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.",
+        )
+
         screening_payload = self._serialize_screening_context(inp)
+        clinical_context_payload = {
+            "mode": "deepen" if is_deepen else "standard",
+            "deepen_round": next_deepen_round,
+            "known_facts": sorted(known_keys),
+            "clarification_answers": [
+                {
+                    "question_id": ca.question_id,
+                    "question": ca.question,
+                    "answer": ca.answer,
+                }
+                for ca in inp.clarification_answers
+            ],
+            "previous_ai_reply": previous_ai_reply if is_deepen else None,
+        }
+
+        ai_reply = ""
+        extracted_questions: List[ChatFollowUpQuestion] = []
+        used_chunks: List[MedicalKnowledgeChunk] = []
+
         try:
-            ai_kwargs = {
-                "user_message": inp.message,
-                "context_chunks": matched_chunks,
-                "history": history,
-            }
-            if screening_payload is not None:
-                ai_kwargs["screening_context"] = screening_payload
-            ai_reply = await asyncio.to_thread(
-                self._gemini_service.generate_clinical_response,
-                **ai_kwargs,
+            raw_ai_reply = await self._invoke_ai_service(
+                user_message=inp.message,
+                context_chunks=matched_chunks,
+                history=history,
+                screening_context=screening_payload,
+                clinical_context=clinical_context_payload,
             )
-            # The model is never allowed to invent clickable source URLs.
-            allowed_urls = {citation.source_url for citation in matched_chunks}
-            ai_reply = re.sub(
-                r"\[([^\]]+)\]\((https?://[^)]+)\)",
-                lambda match: match.group(1) if match.group(2) not in allowed_urls else match.group(1),
-                ai_reply,
-            )
-            ai_reply = re.sub(r"https?://\S+", "", ai_reply).strip()
+            if is_deepen and previous_ai_reply and text_similarity(raw_ai_reply, previous_ai_reply) >= 0.60:
+                retry_context = dict(clinical_context_payload)
+                retry_context["novelty_retry"] = True
+                try:
+                    retried = await self._invoke_ai_service(
+                        user_message=inp.message,
+                        context_chunks=matched_chunks,
+                        history=history,
+                        screening_context=screening_payload,
+                        clinical_context=retry_context,
+                    )
+                    if retried and retried.strip():
+                        raw_ai_reply = retried
+                except Exception as retry_exc:
+                    logger.info("Retry novelty Dalami dilewati (%s).", type(retry_exc).__name__)
 
-            if matched_chunks:
-                cited_indices = []
-                for raw_index in re.findall(r"\[R(\d+)\]", ai_reply):
-                    index = int(raw_index) - 1
-                    if 0 <= index < len(matched_chunks) and index not in cited_indices:
-                        cited_indices.append(index)
-                if not ai_reply or not cited_indices:
-                    ai_reply = self._build_safe_fallback_reply(
-                        inp.message,
-                        triage_res,
-                        "Jawaban AI tidak menyertakan rujukan yang dapat diverifikasi.",
-                    )
-                    matched_chunks = []
-                else:
-                    citation_numbers = {
-                        original_index + 1: display_index + 1
-                        for display_index, original_index in enumerate(cited_indices)
-                    }
-                    ai_reply = re.sub(
-                        r"\[R(\d+)\]",
-                        lambda match: (
-                            f"[R{citation_numbers[int(match.group(1))]}]"
-                            if int(match.group(1)) in citation_numbers
-                            else ""
-                        ),
-                        ai_reply,
-                    )
-                    matched_chunks = [matched_chunks[index] for index in cited_indices]
-            else:
-                # Mode klarifikasi aktif tanpa chunk RAG: hapus marker [R#] liar jika ada.
-                ai_reply = re.sub(r"\[R\d+\]", "", ai_reply).strip()
-                if not ai_reply:
-                    limitation = (
-                        "Rujukan klinis belum dapat dimuat saat ini."
-                        if retrieval_unavailable
-                        else "Saya membutuhkan sedikit informasi tambahan agar dapat membantu menganalisis keluhan Anda."
-                    )
-                    ai_reply = self._build_safe_fallback_reply(inp.message, triage_res, limitation)
+            parsed_text, extracted_questions = self._parse_ai_reply_and_questions(raw_ai_reply)
+            ai_reply, used_chunks = self._sanitize_and_bind_citations(parsed_text, matched_chunks)
+            if not ai_reply:
+                limitation = (
+                    "Rujukan klinis belum dapat dimuat saat ini."
+                    if retrieval_unavailable
+                    else "Panduan sementara disusun dari data triase yang tersedia."
+                )
+                ai_reply = self._build_safe_fallback_reply(inp, triage_res, limitation)
+                used_chunks = []
         except Exception as exc:
-            logger.info("Jawaban berbasis sumber tidak tersedia (%s).", type(exc).__name__)
+            logger.info("Jawaban berbasis AI tidak tersedia (%s); memakai panduan triase aman.", type(exc).__name__)
             limitation = (
-                "Rujukan klinis yang telah disetujui belum tersedia untuk keluhan ini."
-                if not matched_chunks and not retrieval_unavailable
-                else "Layanan AI sedang tidak tersedia."
+                "Layanan analisis AI sedang sibuk; berikut panduan triase awal yang tetap aman untuk Anda ikuti."
             )
-            ai_reply = self._build_safe_fallback_reply(
-                inp.message,
-                triage_res,
-                limitation,
-            )
-            matched_chunks = []
+            ai_reply = self._build_safe_fallback_reply(inp, triage_res, limitation)
+            used_chunks = []
+            extracted_questions = []
 
-        ai_reply, extracted_questions = self._extract_follow_up_questions(ai_reply)
-        follow_up_questions = self._augment_follow_up_questions(
+        yield _make_step(
+            "analysis",
+            analysis_label,
+            "done",
+            f"Jawaban selesai disusun dengan {len(used_chunks)} sitasi terverifikasi."
+            if used_chunks
+            else "Penilaian awal, langkah aman di rumah, dan tanda bahaya siap.",
+        )
+
+        # LANGKAH 5: KLARIFIKASI DEDUPLIKASI & LANGKAH LANJUTAN
+        yield _make_step(
+            "clarification",
+            "Menyiapkan klarifikasi interaktif & langkah lanjutan",
+            "active",
+            "Menyaring pertanyaan agar tidak mengulang data skrining/chat yang sudah diketahui.",
+        )
+
+        follow_up_questions = self._augment_and_dedup_follow_up_questions(
             inp,
             extracted_questions,
+            known_keys=known_keys,
+            asked_keys=asked_keys,
+            known_texts=known_texts,
             effective_duration=effective_duration,
             effective_pain=effective_pain,
             triage_urgency=triage_res.urgency,
         )
-        suggested_actions = self._build_suggested_actions(inp)
+        suggested_actions = self._build_suggested_actions(
+            inp,
+            current_deepen_round=next_deepen_round,
+        )
 
-        # 4. PARSING & FORMATTING SITASI
+        clarif_detail = (
+            f"Menyiapkan {len(follow_up_questions)} pertanyaan klarifikasi cepat (tanpa duplikasi)."
+            if follow_up_questions
+            else "Data sudah memadai; rekomendasi tindak lanjut siap."
+        )
+        yield _make_step(
+            "clarification",
+            "Menyiapkan klarifikasi interaktif & langkah lanjutan",
+            "done",
+            clarif_detail,
+        )
+
+        # PARSING & FORMATTING SITASI
         citations: List[ClinicalCitation] = [
             ClinicalCitation(
                 source_title=c.source_title,
                 source_chapter=c.source_chapter,
                 page_number=c.page_number,
-                source_url=c.source_url
+                source_url=c.source_url,
             )
-            for c in matched_chunks
+            for c in used_chunks
         ]
-        # Simpan pesan AI ke audit trail database (resilient)
+
         if consultation_id:
             try:
                 await self._knowledge_repo.save_chat_message(
@@ -266,29 +418,163 @@ class ConductClinicalChatUseCase:
                             "source_title": c.source_title,
                             "source_chapter": c.source_chapter,
                             "page_number": c.page_number,
-                            "source_url": c.source_url
+                            "source_url": c.source_url,
                         }
                         for c in citations
-                    ]
+                    ],
                 )
             except Exception as exc:
                 logger.warning("Respons asisten gagal disimpan ke audit trail (%s).", type(exc).__name__)
                 conversation_persisted = False
 
-        return ClinicalChatOutput(
-            consultation_id=consultation_id,
-            reply=ai_reply,
-            urgency=triage_res.urgency,
-            is_emergency=False,
-            emergency_instruction=None,
-            citations=citations,
-            conversation_persisted=conversation_persisted,
-            suggested_actions=suggested_actions,
-            follow_up_questions=follow_up_questions,
-        )
+        yield {
+            "type": "final",
+            "output": ClinicalChatOutput(
+                consultation_id=consultation_id,
+                reply=ai_reply,
+                urgency=triage_res.urgency,
+                is_emergency=False,
+                emergency_instruction=None,
+                citations=citations,
+                conversation_persisted=conversation_persisted,
+                suggested_actions=suggested_actions,
+                follow_up_questions=follow_up_questions,
+                thinking_steps=list(completed_steps),
+                deepen_round=next_deepen_round,
+            ),
+        }
+
+    async def _invoke_ai_service(
+        self,
+        user_message: str,
+        context_chunks: List[MedicalKnowledgeChunk],
+        history: List[dict],
+        screening_context: Optional[dict],
+        clinical_context: Optional[dict],
+    ) -> str:
+        fn = self._gemini_service.generate_clinical_response
+        sig = inspect.signature(fn)
+        params = sig.parameters
+        has_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+
+        ai_kwargs: Dict = {
+            "user_message": user_message,
+            "context_chunks": context_chunks,
+            "history": history,
+        }
+        if screening_context is not None and (has_var_kw or "screening_context" in params):
+            ai_kwargs["screening_context"] = screening_context
+        if clinical_context is not None and (has_var_kw or "clinical_context" in params):
+            ai_kwargs["clinical_context"] = clinical_context
+
+        return await asyncio.to_thread(fn, **ai_kwargs)
 
     @staticmethod
+    def _sanitize_and_bind_citations(
+        text: str,
+        matched_chunks: List[MedicalKnowledgeChunk],
+    ) -> Tuple[str, List[MedicalKnowledgeChunk]]:
+        # The model is never allowed to invent clickable source URLs.
+        allowed_urls = {c.source_url for c in matched_chunks}
+        cleaned = re.sub(
+            r"\[([^\]]+)\]\((https?://[^)]+)\)",
+            lambda m: m.group(1) if m.group(2) not in allowed_urls else m.group(1),
+            text,
+        )
+        cleaned = re.sub(r"https?://\S+", "", cleaned).strip()
+
+        if not matched_chunks:
+            return re.sub(r"\[R\d+\]", "", cleaned).strip(), []
+
+        cited_indices: List[int] = []
+        for raw_index in re.findall(r"\[R(\d+)\]", cleaned):
+            idx = int(raw_index) - 1
+            if 0 <= idx < len(matched_chunks) and idx not in cited_indices:
+                cited_indices.append(idx)
+
+        if not cited_indices:
+            # Pertahankan jawaban AI yang baik, tapi JANGAN klaim sitasi yang tidak dirujuk.
+            return re.sub(r"\[R\d+\]", "", cleaned).strip(), []
+
+        citation_numbers = {
+            original_index + 1: display_index + 1
+            for display_index, original_index in enumerate(cited_indices)
+        }
+        renumbered = re.sub(
+            r"\[R(\d+)\]",
+            lambda m: (
+                f"[R{citation_numbers[int(m.group(1))]}]"
+                if int(m.group(1)) in citation_numbers
+                else ""
+            ),
+            cleaned,
+        )
+        return renumbered.strip(), [matched_chunks[i] for i in cited_indices]
+
+    @classmethod
+    def _parse_ai_reply_and_questions(
+        cls,
+        raw_reply: str,
+    ) -> Tuple[str, List[ChatFollowUpQuestion]]:
+        """Mendukung 2 format: JSON terstruktur penuh atau teks + blok [FOLLOW_UP_JSON]."""
+        stripped = (raw_reply or "").strip()
+        if not stripped:
+            return "", []
+
+        # Cek apakah seluruh output adalah JSON terstruktur (mis. {"answer_markdown": ..., "missing_info": [...]})
+        json_candidate = re.sub(r"^```(?:json)?\s*|\s*```$", "", stripped).strip()
+        if json_candidate.startswith("{") and json_candidate.endswith("}"):
+            try:
+                parsed = json.loads(json_candidate)
+                if isinstance(parsed, dict) and (
+                    "answer_markdown" in parsed or "reply" in parsed
+                ):
+                    answer = str(parsed.get("answer_markdown") or parsed.get("reply") or "").strip()
+                    raw_items = parsed.get("missing_info") or parsed.get("follow_up_questions") or []
+                    questions = cls._parse_question_list(raw_items)
+                    return answer, questions
+            except ValueError:
+                pass
+
+        return cls._extract_follow_up_questions(stripped)
+
+    @staticmethod
+    def _parse_question_list(data: object) -> List[ChatFollowUpQuestion]:
+        if not isinstance(data, list):
+            return []
+        parsed_questions: List[ChatFollowUpQuestion] = []
+        for idx, item in enumerate(data):
+            if not isinstance(item, dict):
+                continue
+            q_text = str(item.get("question", "")).strip()
+            if not q_text:
+                continue
+            raw_opts = item.get("options") or []
+            options = [
+                str(opt).strip()
+                for opt in raw_opts
+                if isinstance(opt, (str, int, float)) and str(opt).strip()
+            ][:4]
+            q_id = str(item.get("id", f"fq_{idx + 1}")).strip() or f"fq_{idx + 1}"
+            allow_custom = bool(item.get("allow_custom", True))
+            raw_type = str(item.get("input_type", "single")).strip().lower()
+            input_type = raw_type if raw_type in _ALLOWED_INPUT_TYPES else "single"
+            parsed_questions.append(
+                ChatFollowUpQuestion(
+                    id=q_id[:48],
+                    question=q_text[:240],
+                    options=options,
+                    allow_custom=allow_custom,
+                    input_type=input_type,
+                )
+            )
+            if len(parsed_questions) >= 4:
+                break
+        return parsed_questions
+
+    @classmethod
     def _extract_follow_up_questions(
+        cls,
         raw_reply: str,
     ) -> Tuple[str, List[ChatFollowUpQuestion]]:
         """Memisahkan blok [FOLLOW_UP_JSON]...[/FOLLOW_UP_JSON] dari teks jawaban."""
@@ -304,41 +590,61 @@ class ConductClinicalChatUseCase:
         raw_json = match.group(1).strip()
         raw_json = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_json).strip()
 
-        parsed_questions: List[ChatFollowUpQuestion] = []
         try:
             data = json.loads(raw_json)
         except ValueError:
             return clean_reply, []
 
-        if not isinstance(data, list):
-            return clean_reply, []
+        return clean_reply, cls._parse_question_list(data)
 
-        for idx, item in enumerate(data):
-            if not isinstance(item, dict):
-                continue
-            q_text = str(item.get("question", "")).strip()
-            if not q_text:
-                continue
-            raw_opts = item.get("options") or []
-            options = [
-                str(opt).strip()
-                for opt in raw_opts
-                if isinstance(opt, (str, int, float)) and str(opt).strip()
-            ][:4]
-            q_id = str(item.get("id", f"fq_{idx + 1}")).strip() or f"fq_{idx + 1}"
-            allow_custom = bool(item.get("allow_custom", True))
-            parsed_questions.append(
-                ChatFollowUpQuestion(
-                    id=q_id[:48],
-                    question=q_text[:240],
-                    options=options,
-                    allow_custom=allow_custom,
-                )
-            )
-            if len(parsed_questions) >= 4:
-                break
+    @staticmethod
+    def _is_deepen_message(message: str) -> bool:
+        lowered = (message or "").strip().lower()
+        return lowered.startswith("saya ingin mendalami penyebab keluhan ini") or lowered.startswith(
+            "dalami analisis"
+        )
 
-        return clean_reply, parsed_questions
+    @staticmethod
+    def _last_ai_reply(history: List[dict]) -> Optional[str]:
+        for item in reversed(history):
+            if item.get("role") == "model" and str(item.get("text", "")).strip():
+                return str(item["text"]).strip()
+        return None
+
+    @staticmethod
+    def _collect_known_context(
+        inp: ClinicalChatInput,
+        history: List[dict],
+        effective_duration: Optional[int],
+        effective_pain: Optional[int],
+    ) -> Tuple[Set[str], Set[str], List[str]]:
+        fact_texts: List[str] = []
+        known_texts: List[str] = []
+        asked_keys: Set[str] = set()
+
+        if effective_duration is not None:
+            fact_texts.append("durasi")
+        if effective_pain is not None:
+            fact_texts.append("skala nyeri")
+
+        if inp.screening_context is not None:
+            for fact in inp.screening_context.answered_facts:
+                fact_texts.append(f"{fact.question_id} {fact.label or ''} {fact.answer_summary}")
+                if fact.label:
+                    known_texts.append(fact.label)
+
+        for ca in inp.clarification_answers:
+            fact_texts.append(f"{ca.question_id} {ca.question or ''} {ca.answer}")
+            asked_keys.add(ca.question_id.lower())
+            if ca.question:
+                known_texts.append(ca.question)
+
+        for msg in history:
+            if msg.get("role") == "user":
+                fact_texts.append(str(msg.get("text", "")))
+
+        known_keys = detect_fact_keys(fact_texts)
+        return known_keys, asked_keys, known_texts
 
     @staticmethod
     def _resolve_effective_parameters(inp: ClinicalChatInput) -> Tuple[int | None, int | None]:
@@ -360,10 +666,10 @@ class ConductClinicalChatUseCase:
             for item in history
             if item.get("role") == "user" and str(item.get("text", "")).strip()
         ]
-        # Ignore generic deepen-prompt boilerplate when looking for real symptom context
         meaningful = [
             t for t in patient_turns
             if not t.lower().startswith("saya ingin mendalami penyebab keluhan ini")
+            and not t.lower().startswith("dalami analisis")
         ]
         selected = meaningful[-3:] if meaningful else patient_turns[-2:]
         return " | ".join(selected)
@@ -371,12 +677,16 @@ class ConductClinicalChatUseCase:
     @staticmethod
     def _build_triage_complaint(inp: ClinicalChatInput, history: List[dict] | None = None) -> str:
         history_summary = ConductClinicalChatUseCase._extract_patient_history_summary(history)
-        if not history_summary:
-            return inp.message
-        return f"{history_summary} | {inp.message}"[:4000]
+        clarif = "; ".join(f"{ca.question_id}: {ca.answer}" for ca in inp.clarification_answers)
+        parts = [p for p in [history_summary, inp.message, clarif] if p]
+        return " | ".join(parts)[:4000]
 
     @staticmethod
-    def _build_rag_query(inp: ClinicalChatInput, history: List[dict] | None = None) -> str:
+    def _build_rag_query(
+        inp: ClinicalChatInput,
+        history: List[dict] | None = None,
+        is_deepen: bool = False,
+    ) -> str:
         ctx = inp.screening_context
         history_summary = ConductClinicalChatUseCase._extract_patient_history_summary(history)
         parts: List[str] = []
@@ -388,7 +698,11 @@ class ConductClinicalChatUseCase:
                 parts.append(ctx.summary_highlight)
         if history_summary:
             parts.append(history_summary)
+        if inp.clarification_answers:
+            parts.append("; ".join(ca.answer for ca in inp.clarification_answers))
         parts.append(inp.message)
+        if is_deepen:
+            parts.append("diagnosis banding tanda bahaya tatalaksana awal")
         return ". ".join(part.strip() for part in parts if part and part.strip())[:4000]
 
     @staticmethod
@@ -418,34 +732,27 @@ class ConductClinicalChatUseCase:
         }
 
     @staticmethod
-    def _screening_has_fact(inp: ClinicalChatInput, pattern: str) -> bool:
-        ctx = inp.screening_context
-        if ctx is None:
-            return False
-        combined = " ".join(
-            f"{fact.question_id} {fact.label or ''} {fact.answer_summary}".lower()
-            for fact in ctx.answered_facts
-        )
-        return bool(re.search(pattern, combined))
-
-    @staticmethod
-    def _augment_follow_up_questions(
+    def _augment_and_dedup_follow_up_questions(
         inp: ClinicalChatInput,
         extracted: List[ChatFollowUpQuestion],
+        known_keys: Set[str],
+        asked_keys: Set[str],
+        known_texts: List[str],
         effective_duration: int | None = None,
         effective_pain: int | None = None,
         triage_urgency: TriageUrgency | None = None,
     ) -> List[ChatFollowUpQuestion]:
-        """Menambahkan pertanyaan klik-opsi bila data triase/skrining belum lengkap."""
-        questions = list(extracted)
+        """Menyaring pertanyaan duplikat terhadap konteks skrining/riwayat dan melengkapi celah penting."""
+        questions = filter_unknown_questions(
+            extracted,
+            known_keys=known_keys,
+            asked_keys=asked_keys,
+            known_texts=known_texts,
+        )
         existing_text = " ".join(q.question.lower() for q in questions)
         has_screening = inp.screening_context is not None
-        duration_known = effective_duration is not None or ConductClinicalChatUseCase._screening_has_fact(
-            inp, r"\b(durasi|duration|lama|sejak|hari|minggu|onset)\b"
-        )
-        pain_known = effective_pain is not None or ConductClinicalChatUseCase._screening_has_fact(
-            inp, r"\b(nyeri|pain|sakit)\b"
-        )
+        duration_known = effective_duration is not None or "duration" in known_keys
+        pain_known = effective_pain is not None or "pain" in known_keys
 
         has_duration_question = bool(
             re.search(r"\b(berapa lama|durasi|sejak kapan|hari)\b", existing_text)
@@ -463,6 +770,7 @@ class ConductClinicalChatUseCase:
                         "≥ 1 minggu",
                     ],
                     allow_custom=True,
+                    input_type="duration",
                 ),
             )
 
@@ -481,7 +789,8 @@ class ConductClinicalChatUseCase:
                         "Nyeri berat (7–10)",
                     ],
                     allow_custom=True,
-                )
+                    input_type="scale",
+                ),
             )
 
         if triage_urgency == TriageUrgency.UNKNOWN and not questions:
@@ -496,13 +805,17 @@ class ConductClinicalChatUseCase:
                         "Pusing / lemas / nyeri kepala",
                     ],
                     allow_custom=True,
-                )
+                    input_type="single",
+                ),
             )
 
         return questions[:2] if has_screening else questions[:4]
 
     @staticmethod
-    def _build_suggested_actions(inp: ClinicalChatInput) -> List[ChatSuggestedAction]:
+    def _build_suggested_actions(
+        inp: ClinicalChatInput,
+        current_deepen_round: int = 0,
+    ) -> List[ChatSuggestedAction]:
         """Menghasilkan tombol aksi cabang niat (kontekstual terhadap skrining aktif, maks 4 tombol)."""
         actions: List[ChatSuggestedAction] = []
         ctx = inp.screening_context
@@ -530,6 +843,7 @@ class ConductClinicalChatUseCase:
                 if not active_module or screening_action.id != f"screening_{active_module}":
                     actions.append(screening_action)
 
+        next_round = current_deepen_round + 1
         actions.append(
             ChatSuggestedAction(
                 id="deepen_symptoms",
@@ -540,6 +854,7 @@ class ConductClinicalChatUseCase:
                     "Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, "
                     "dan tanda bahaya yang perlu saya waspadai."
                 ),
+                deepen_round=next_round,
             )
         )
 
@@ -577,6 +892,11 @@ class ConductClinicalChatUseCase:
             (("gatal", "ruam", "bentol", "alergi"), "skin_allergy", "Skrining Alergi Kulit"),
             (("malaria", "menggigil"), "malaria", "Skrining Malaria"),
             (("sering haus", "sering kencing", "diabetes", "gula darah"), "diabetes", "Skrining Diabetes"),
+            (("tensi", "darah tinggi", "hipertensi", "tengkuk"), "hypertension", "Skrining Hipertensi"),
+            (("anyang-anyangan", "nyeri kencing", "kencing perih", "isk"), "uti", "Skrining ISK"),
+            (("mengi", "asma", "napas berbunyi"), "asthma", "Skrining Asma"),
+            (("tifus", "tipes", "tifoid", "demam sore", "lidah kotor"), "typhoid", "Skrining Tifoid"),
+            (("anemia", "kurang darah", "pucat", "kunang-kunang"), "anemia", "Skrining Anemia"),
         ]
         for keywords, module_id, label in keyword_routes:
             if any(kw in msg_lower for kw in keywords):
@@ -584,25 +904,38 @@ class ConductClinicalChatUseCase:
                     id=f"screening_{module_id}",
                     label=label,
                     kind="navigate",
-                    tone="primary" if len(keywords) > 0 else "secondary",
+                    tone="primary",
                     href=f"/app/skrining?module={module_id}",
                 )
         return None
 
     @staticmethod
-    def _build_safe_fallback_reply(message: str, triage_res, limitation: str) -> str:
-        """Panduan triase aman saat rujukan atau provider generatif tidak tersedia."""
+    def _build_safe_fallback_reply(inp: ClinicalChatInput, triage_res, limitation: str) -> str:
+        """Panduan triase aman dan tetap actionable saat provider AI sedang tidak tersedia."""
         urgency_label = {
-            TriageUrgency.GREEN: "pemantauan mandiri dengan perhatian",
-            TriageUrgency.YELLOW: "evaluasi dokter dalam 24 jam",
-            TriageUrgency.UNKNOWN: "belum dapat ditentukan (butuh info singkat tambahan)",
-            TriageUrgency.RED: "darurat; hubungi 119 atau menuju IGD sekarang",
-        }.get(triage_res.urgency, "belum dapat ditentukan")
+            TriageUrgency.GREEN: "Pemantauan mandiri dengan perhatian",
+            TriageUrgency.YELLOW: "Evaluasi dokter dalam 24 jam bila keluhan menetap/memburuk",
+            TriageUrgency.UNKNOWN: "Pemantauan awal (lengkapi pertanyaan singkat di bawah agar analisis lebih tepat)",
+            TriageUrgency.RED: "Darurat; segera hubungi 119 atau menuju IGD",
+        }.get(triage_res.urgency, "Pemantauan awal")
+
+        screening_line = ""
+        if inp.screening_context is not None:
+            screening_line = (
+                f"**Konteks Skrining Aktif:** {inp.screening_context.module_title} "
+                f"(Risiko: {inp.screening_context.risk_level})\n"
+            )
+
         return (
             f"Terima kasih sudah menceritakan keluhan Anda. {limitation}\n\n"
-            f"Keluhan yang dicatat: {message.strip()}\n"
-            f"Status triase awal: {urgency_label}.\n\n"
-            "Jika muncul sesak napas berat, nyeri dada, penurunan kesadaran, "
-            "kejang, atau perdarahan hebat, segera hubungi 119 atau menuju IGD.\n\n"
-            "Panduan ini bukan diagnosis dan tidak menggantikan pemeriksaan dokter."
+            f"{screening_line}"
+            f"**Keluhan yang dicatat:** {inp.message.strip()}\n"
+            f"**Status triase awal:** {urgency_label}\n\n"
+            "**Langkah aman sementara di rumah:**\n"
+            "- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n"
+            "- Catat perkembangan gejala (suhu tubuh, frekuensi, dan pemicu) untuk ditunjukkan ke dokter.\n"
+            "- Hindari mengonsumsi antibiotik atau obat keras tanpa resep dokter.\n\n"
+            "**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, "
+            "penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n\n"
+            "*Panduan ini bersifat indikatif, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*"
         )

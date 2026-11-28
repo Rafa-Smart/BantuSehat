@@ -14,7 +14,8 @@ class BaseClinicalAIService(ABC):
     def generate_clinical_response(
         self, user_message: str, context_chunks: List[MedicalKnowledgeChunk],
         history: Optional[List[dict]] = None,
-        screening_context: Optional[dict] = None
+        screening_context: Optional[dict] = None,
+        clinical_context: Optional[dict] = None,
     ) -> str: ...
 
     @abstractmethod

@@ -1,149 +1,269 @@
 {
   "id": "skin_allergy",
-  "title": "Skrining Gatal & Alergi Kulit (Biduran / Urtikaria)",
+  "title": "Skrining Alergi Kulit, Biduran & Tanda Anafilaksis (WAO & PERDOSKI)",
   "category": "Penyakit Dermatologi & Alergi Ringan",
-  "icon": "spa",
-  "version": "1.0.0",
+  "icon": "spa_outlined",
+  "version": "2.0.0",
   "review_status": "approved_clinical",
   "sources": [
-    "KMK No. HK.01.07/MENKES/1186/2022 - Panduan Praktik Klinis Dokter di Faskes Primer (Urtikaria & Dermatitis Kontak)",
-    "Panduan Praktis Perhimpunan Dokter Spesialis Kulit dan Kelamin Indonesia (PERDOSKI)",
-    "World Allergy Organization (WAO) Anaphylaxis Guidelines"
+    "World Allergy Organization (WAO) Anaphylaxis Guidance 2020",
+    "EAACI/GA²LEN/EuroGuiDerm Urticaria Guideline & Panduan Praktis PERDOSKI",
+    "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (Urtikaria & Dermatitis Kontak)"
   ],
-  "disclaimer": "Skrining ini ditujukan untuk mengenali gatal kulit biasa atau biduran akibat kontak alergen, terintegrasi dengan DermaScan, serta menyingkirkan tanda darurat syok anafilaksis.",
+  "disclaimer": "Hasil skrining ini menilai pola alergi kulit dan menapis tanda bahaya anafilaksis maupun reaksi obat berat (SJS/TEN) secara indikatif, bukan diagnosis medis final.",
   "questions": [
     {
       "id": "rash_appearance",
-      "text_doctor_style": "Bagaimana penampakan dan wujud ruam atau bentol gatal di kulit Anda saat ini?",
-      "text_plain": "Bagaimana bentuk gatal atau bentol di kulit Anda?",
-      "why_asked": "Bercak bentol eritematosa batas tegas yang dapat berpindah tempat dalam hitungan jam khas urtikaria (biduran).",
+      "text_doctor_style": "Bagaimana tampilan ruam atau kelainan kulit yang muncul?",
+      "text_plain": "Seperti apa bentuk ruam/gatal di kulit Anda?",
+      "why_asked": "Bentol menimbul (wheal) khas urtikaria, bercak bersisik/berair khas dermatitis kontak/eksim, sedangkan lepuh meluas berisiko reaksi obat berat.",
       "type": "single",
       "options": [
-        {"value": "wheals_hives_moving", "label": "Bentol-bentol merah tebal seperti digigit nyamuk/ulat yang berpindah-pindah (Biduran)", "points": 2},
-        {"value": "red_papules_eczema", "label": "Bercak merah bersisik/kering atau bruntusan halus di area tertentu", "points": 2},
-        {"value": "blisters_pus_sores", "label": "Luka lepuh berisi nanah atau cairan keruh yang berkerak", "points": 4}
+        {"value": "hives_wheals", "label": "Bentol-bentol merah/pucat menimbul seperti pulau (biduran/urtikaria)", "points": 2},
+        {"value": "red_dry_eczema", "label": "Bercak merah gatal, kering/bersisik, atau bintil kecil di area kontak tertentu", "points": 1},
+        {"value": "swelling_eyes_lips", "label": "Pembengkakan jaringan lunak di kelopak mata atau bibir (angioedema ringan tanpa sesak)", "points": 5},
+        {"value": "blisters_peeling", "label": "Lepuh berisi cairan meluas, kulit mengelupas nyeri, atau bercak keunguan", "points": 10}
+      ]
+    },
+    {
+      "id": "wheal_duration_migration",
+      "text_doctor_style": "Bila muncul bentol/ruam, apakah satu titik bentol menghilang dalam <24 jam lalu berpindah tempat, atau menetap di lokasi sama >24 jam meninggalkan bekas lebam?",
+      "text_plain": "Apakah bentol cepat hilang/berpindah dalam 24 jam?",
+      "why_asked": "Sesuai pedoman EAACI/PERDOSKI, urtikaria biasa berpindah <24 jam tanpa bekas; lesi menetap >24 jam dan nyeri/lebam perlu menyingkirkan vaskulitis urtikaria.",
+      "type": "single",
+      "options": [
+        {"value": "migratory_under_24h", "label": "Cepat hilang/berpindah dalam <24 jam tanpa bekas gelap", "points": 1},
+        {"value": "persistent_same_spot", "label": "Menetap di titik yang sama >24 jam (seperti eksim/dermatitis)", "points": 2},
+        {"value": "fixed_painful_bruised", "label": "Menetap >24 jam, terasa perih/panas, dan meninggalkan bekas keunguan/lebam", "points": 5}
       ]
     },
     {
       "id": "trigger_exposure",
-      "text_doctor_style": "Apakah keluhan gatal ini muncul setelah terpapar zat pemicu (alergen) dalam beberapa jam terakhir?",
-      "text_plain": "Apakah gatal muncul sehabis kontak dengan sesuatu atau makan makanan tertentu?",
-      "why_asked": "Riwayat paparan alergen makanan (seafood, telur) atau alergen fisik (hawa dingin, detergen, bulu hewan) menegaskan etiologi hipersensitivitas tipe I.",
+      "text_doctor_style": "Apakah ada paparan pemicu baru dalam beberapa menit hingga 14 hari sebelum ruam muncul?",
+      "text_plain": "Apa kemungkinan pemicu alergi kulit Anda?",
+      "why_asked": "Identifikasi pencetus (obat baru, makanan, sengatan, kosmetik/logam) sangat penting untuk menghentikan paparan dan menilai risiko reaksi obat berat.",
       "type": "single",
       "options": [
-        {"value": "clear_trigger", "label": "Ya, setelah makan seafood/telur, kontak dingin, sabun baru, atau debu", "points": 1},
-        {"value": "unknown_trigger", "label": "Tidak ada pemicu kontak yang disadari, muncul spontan", "points": 1}
+        {"value": "unknown", "label": "Tidak diketahui / muncul tiba-tiba", "points": 1},
+        {"value": "contact_cosmetic_dust", "label": "Kontak sabun/kosmetik/deterjen/logam, debu, atau cuaca dingin", "points": 1},
+        {"value": "food_or_insect", "label": "Makanan laut, kacang, telur, atau gigitan/sengatan serangga", "points": 3},
+        {"value": "new_medication", "label": "Baru mengonsumsi obat baru (antibiotik, obat nyeri NSAID, obat kejang, allopurinol, dll.)", "points": 5}
+      ]
+    },
+    {
+      "id": "medication_reaction_timing",
+      "text_doctor_style": "Berapa lama setelah minum obat baru tersebut ruam mulai muncul?",
+      "text_plain": "Kapan ruam muncul setelah minum obat?",
+      "why_asked": "Reaksi cepat (<1–2 jam) berisiko anafilaksis tipe I; reaksi lambat (3–21 hari) disertai demam perlu mewaspadai DRESS atau SJS/TEN.",
+      "type": "single",
+      "show_if": {
+        "question_id": "trigger_exposure",
+        "equals": "new_medication"
+      },
+      "options": [
+        {"value": "within_hours", "label": "Dalam hitungan menit hingga <6 jam setelah minum obat", "points": 4},
+        {"value": "days_to_weeks", "label": "1 – 21 hari setelah mulai obat baru", "points": 3}
       ]
     },
     {
       "id": "itch_intensity",
-      "text_doctor_style": "Seberapa hebat intensitas rasa gatal yang Anda rasakan?",
-      "text_plain": "Seberapa mengganggu rasa gatal ini?",
-      "why_asked": "Gatal hebat yang mengganggu tidur membutuhkan antihistamin oral yang tepat untuk mencegah ekskoriasi/infeksi kulit sekunder.",
+      "text_doctor_style": "Seberapa berat rasa gatal atau luas penyebaran ruam pada tubuh Anda?",
+      "text_plain": "Seberapa parah gatal dan luas ruamnya?",
+      "why_asked": "Ruam yang menyebar luas (>50% tubuh) atau sangat mengganggu tidur membutuhkan evaluasi medis dan terapi antihistamin/kortikosteroid terukur.",
       "type": "single",
       "options": [
-        {"value": "mild_tolerable", "label": "Ringan, masih bisa ditahan dan tidak mengganggu tidur", "points": 1},
-        {"value": "moderate_disturbing", "label": "Cukup gatal dan membuat ingin terus menggaruk", "points": 2},
-        {"value": "severe_unbearable", "label": "Sangat gatal hebat hingga tidak bisa tidur atau beraktivitas", "points": 3}
+        {"value": "mild_localized", "label": "Ringan dan terbatas di 1–2 area kecil", "points": 0},
+        {"value": "moderate", "label": "Cukup mengganggu aktivitas atau menyebar di beberapa bagian tubuh", "points": 2},
+        {"value": "severe_widespread", "label": "Sangat gatal/panas, menyebar hampir seluruh tubuh, hingga tidak bisa tidur", "points": 4}
+      ]
+    },
+    {
+      "id": "atopy_allergy_history",
+      "text_doctor_style": "Apakah Anda memiliki riwayat alergi sebelumnya (asma, rhinitis alergi, eksim atopik, atau alergi obat/makanan)?",
+      "text_plain": "Punya riwayat alergi obat, makanan, atau asma sebelumnya?",
+      "why_asked": "Riwayat atopi dan riwayat reaksi alergi berat sebelumnya meningkatkan kemungkinan kekambuhan reaksi sistemik.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada riwayat alergi", "points": 0},
+        {"value": "mild_atopy", "label": "Ya, riwayat alergi ringan/eksim/rhinitis", "points": 1},
+        {"value": "prior_severe_reaction", "label": "Ya, pernah mengalami reaksi alergi berat/bengkak saluran napas sebelumnya", "points": 4}
       ]
     },
     {
       "id": "anaphylaxis_alarm",
-      "text_doctor_style": "Apakah gatal ini disertai pembengkakan pada bibir/lidah/kelopak mata, rasa tercekik di tenggorokan, suara serak, atau sesak napas?",
-      "text_plain": "Apakah bibir/kelopak mata membengkak atau ada sesak napas dan suara serak?",
-      "why_asked": "Angioedema mukosa dan obstruksi saluran napas merupakan tanda reaksi anafilaksis yang mengancam nyawa dalam hitungan menit.",
+      "text_doctor_style": "DARURAT ANAFILAKSIS: Apakah muncul sesak napas/mengi, suara serak atau tenggorokan terasa tercekik, lidah membengkak, pusing mau pingsan, atau muntah/kram perut mendadak?",
+      "text_plain": "Ada sesak napas, tenggorokan tercekik, bengkak lidah, atau mau pingsan?",
+      "why_asked": "Kriteria WAO Anaphylaxis: keterlibatan kulit disertai gangguan jalan napas atau penurunan tekanan darah adalah kegawatdaruratan yang membutuhkan epinefrin segera.",
       "type": "single",
       "options": [
-        {"value": "no", "label": "Tidak ada sama sekali, wajah normal dan napas lega", "points": 0},
-        {"value": "yes", "label": "Ya, bibir bengkak tebal / suara serak / napas terasa sesak tercekik", "points": 10, "red_flag": true}
+        {"value": "no", "label": "Tidak ada tanda bahaya tersebut", "points": 0},
+        {"value": "yes", "label": "Ya, terdapat satu atau lebih tanda bahaya anafilaksis tersebut", "points": 12}
+      ]
+    },
+    {
+      "id": "sjs_ten_mucocutaneous_alarm",
+      "text_doctor_style": "DARURAT REAKSI OBAT BERAT (SJS/TEN): Apakah ruam disertai demam, sariawan/luka nyeri di bibir & mulut, mata merah berair/perih, atau lepuh kulit yang mudah terkelupas?",
+      "text_plain": "Ada demam disertai luka di mulut, mata merah perih, atau kulit melepuh?",
+      "why_asked": "Keterlibatan mukosa (mulut, mata, kelamin) + demam + lepuh kulit adalah tanda khas Sindrom Stevens-Johnson (SJS/TEN) yang mengancam jiwa.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada", "points": 0},
+        {"value": "yes", "label": "Ya, ada demam disertai luka mukosa mulut/mata atau kulit melepuh", "points": 12}
+      ]
+    },
+    {
+      "id": "secondary_infection_signs",
+      "text_doctor_style": "Apakah area kulit yang digaruk/merah tampak mengeluarkan nanah, berkerak kuning madu, bengkak makin meluas, terasa sangat hangat, atau disertai demam?",
+      "text_plain": "Apakah ruam bernanah, bengkak panas, atau berkerak kuning?",
+      "why_asked": "Infeksi bakteri sekunder (impetigo/selulitis) akibat garukan memerlukan terapi antibiotik yang tepat dari dokter.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada tanda infeksi nanah", "points": 0},
+        {"value": "yes", "label": "Ya, ada nanah, kerak kuning, atau bengkak panas meluas", "points": 4}
       ]
     },
     {
       "id": "has_skin_photo_ready",
-      "text_doctor_style": "Apakah Anda ingin mengambil foto kulit Anda menggunakan kamera DermaScan untuk memeriksa pola lesinya?",
-      "text_plain": "Ingin memotret area kulit gatal dengan kamera?",
-      "why_asked": "Fitur DermaScan AI membantu mendeteksi visual pola inflamasi atau batas tepi ruam kulit.",
+      "text_doctor_style": "Apakah Anda ingin mengambil foto area ruam kulit menggunakan DermaScan untuk mendokumentasikan pola lesi bagi dokter?",
+      "text_plain": "Ingin memotret ruam kulit dengan DermaScan?",
+      "why_asked": "Urtikaria sering menghilang sebelum pasien tiba di ruang dokter; foto klinis sangat membantu dokter menegakkan evaluasi.",
       "type": "single",
       "handoff": "derma",
       "options": [
-        {"value": "no", "label": "Tidak, cukup skrining tanya jawab saja", "points": 0},
-        {"value": "yes", "label": "Ya, buka kamera DermaScan setelah ini", "points": 0}
+        {"value": "no", "label": "Belum perlu saat ini", "points": 0},
+        {"value": "yes", "label": "Ya, saya siap memotret ruam kulit", "points": 0}
       ]
     }
   ],
   "rules": [
     {
-      "id": "rule_allergy_anaphylaxis_emergency",
+      "id": "rule_anaphylaxis_emergency",
       "when": {
         "question_id": "anaphylaxis_alarm",
         "equals": "yes"
       },
       "risk_level": "emergency",
       "red_flag": true,
-      "explanation": "Terdeteksi tanda anafilaksis sistemik (angioedema saluran napas / sesak napas). Wajib segera ke IGD untuk suntikan Epinefrin!",
-      "handoff": "sos"
+      "explanation": "Terdeteksi tanda bahaya Anafilaksis (WAO). Memerlukan suntikan epinefrin dan stabilisasi jalan napas di IGD SEKARANG JUGA!",
+      "handoff": ["sos", "radar", "handshake"]
     },
     {
-      "id": "rule_allergy_pus_secondary_infection",
+      "id": "rule_sjs_ten_emergency",
       "when": {
-        "question_id": "rash_appearance",
-        "equals": "blisters_pus_sores"
+        "any": [
+          {"question_id": "sjs_ten_mucocutaneous_alarm", "equals": "yes"},
+          {"question_id": "rash_appearance", "equals": "blisters_peeling"}
+        ]
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdeteksi kecurigaan reaksi kulit obat berat (SJS/TEN: lepuh meluas, kulit mengelupas, atau luka mukosa mulut/mata). Hentikan obat terduga & segera ke IGD!",
+      "handoff": ["sos", "radar", "handshake"]
+    },
+    {
+      "id": "rule_angioedema_medication_high",
+      "when": {
+        "all": [
+          {"question_id": "rash_appearance", "equals": "swelling_eyes_lips"},
+          {"question_id": "trigger_exposure", "in": ["new_medication", "food_or_insect"]}
+        ]
       },
       "risk_level": "high",
-      "explanation": "Adanya luka lepuh bernanah menunjukkan infeksi bakteri sekunder (pioderma/impetigo) yang membutuhkan salep antibiotik resep dokter."
+      "points": 4,
+      "explanation": "Pembengkakan bibir/kelopak mata (angioedema) pascapaparan obat/makanan berisiko berkembang ke jalan napas; segera evaluasi ke dokter hari ini.",
+      "handoff": ["derma", "handshake", "radar"]
+    },
+    {
+      "id": "rule_vasculitis_or_infection_high",
+      "when": {
+        "any": [
+          {"question_id": "wheal_duration_migration", "equals": "fixed_painful_bruised"},
+          {"question_id": "secondary_infection_signs", "equals": "yes"}
+        ]
+      },
+      "risk_level": "high",
+      "points": 3,
+      "explanation": "Lesi menetap >24 jam dengan nyeri/lebam (kecurigaan vaskulitis) atau tanda infeksi bakteri sekunder memerlukan pemeriksaan dokter.",
+      "handoff": ["derma", "handshake"]
+    },
+    {
+      "id": "rule_widespread_urticaria_high",
+      "when": {
+        "all": [
+          {"question_id": "rash_appearance", "equals": "hives_wheals"},
+          {"question_id": "itch_intensity", "equals": "severe_widespread"}
+        ]
+      },
+      "risk_level": "medium",
+      "points": 3,
+      "explanation": "Urtikaria luas yang sangat gatal hingga mengganggu tidur memerlukan evaluasi dokter untuk terapi antihistamin terukur.",
+      "handoff": ["derma", "handshake"]
+    },
+    {
+      "id": "rule_prior_severe_with_new_med",
+      "when": {
+        "all": [
+          {"question_id": "trigger_exposure", "equals": "new_medication"},
+          {"question_id": "atopy_allergy_history", "equals": "prior_severe_reaction"}
+        ]
+      },
+      "risk_level": "high",
+      "points": 3,
+      "explanation": "Paparan obat baru pada pasien dengan riwayat alergi sistemik berat harus segera dikonsultasikan ke dokter.",
+      "handoff": ["handshake", "radar"]
     }
   ],
   "scoring": {
     "thresholds": {
-      "emergency": [10, 99],
-      "high": [6, 9],
-      "medium": [3, 5],
-      "low": [0, 2]
+      "low": [0, 4],
+      "medium": [5, 8],
+      "high": [9, 999]
     }
   },
   "outcomes": {
     "low": {
-      "title": "Alergi Kulit Ringan / Urtikaria Akut Fungsional",
-      "message": "Keluhan gatal Anda mengarah pada reaksi alergi ringan (biduran/dermatitis kontak) tanpa keterlibatan saluran pernapasan. Pengobatan suportif luar biasanya efektif meredakan bentol.",
+      "risk_level": "low",
+      "title": "Alergi Kulit / Biduran Ringan (Risiko Rendah)",
+      "message": "Tidak ditemukan tanda bahaya anafilaksis maupun reaksi obat berat. Fokus awal adalah menghindari pencetus dan menenangkan kulit.",
       "next_steps": [
-        "Kompres dingin area yang gatal menggunakan handuk basah dingin untuk menyempitkan pembuluh darah tepi dan mengurangi rasa terbakar.",
-        "Oleskan losion calamine atau bedak kocok antigatal pada kulit yang tidak luka terbuka.",
-        "Hindari menggaruk dengan kuku untuk mencegah luka lecet dan infeksi bakteri sekunder.",
-        "Jauhi zat atau makanan pemicu yang dicurigai (misal udang, kepiting, detergen pakaian).",
-        "Jika sangat mengganggu, obat antihistamin bebas (seperti cetirizine/loratadine) dapat digunakan sesuai aturan pakai kemasan."
+        "Hentikan kontak dengan produk/makanan yang dicurigai sebagai pencetus dan hindari menggaruk keras",
+        "Kompres dingin lembut atau gunakan losion pelembab hipoalergenik/calamine untuk mengurangi gatal",
+        "Foto ruam dengan DermaScan untuk dokumentasi; periksa ke dokter bila ruam menetap >3 hari atau meluas"
       ],
-      "handoff": ["derma", "reminder"]
+      "handoff": ["derma"]
     },
     "medium": {
-      "title": "Biduran Luas / Alergi Kulit Derajat Sedang",
-      "message": "Bentol atau ruam menyebar di beberapa bagian tubuh dengan rasa gatal yang cukup kuat. Memerlukan penanganan antihistamin teratur dan pelacakan alergen.",
+      "risk_level": "medium",
+      "title": "Alergi Kulit Sedang — Disarankan Evaluasi Dokter",
+      "message": "Ruam cukup luas, sangat gatal, atau berkaitan dengan pemicu makanan/obat. Konsultasi dokter membantu memastikan pilihan antihistamin/salep yang aman.",
       "next_steps": [
-        "Gunakan pakaian longgar berbahan katun lembut yang menyerap keringat.",
-        "Pasang Pengingat Obat di HEALTY untuk konsistensi konsumsi antihistamin malam hari.",
-        "Gunakan fitur DermaScan untuk mendokumentasikan ruam kulit Anda.",
-        "Bila biduran tidak mereda dalam 48 jam atau meluas, konsultasikan ke dokter Puskesmas/Klinik."
+        "Konsultasikan ke dokter Puskesmas/klinik dan catat daftar obat/makanan yang dikonsumsi dalam 24 jam terakhir",
+        "Ambil foto ruam menggunakan DermaScan saat lesi masih terlihat jelas",
+        "Segera ke IGD bila mendadak muncul sesak napas, suara serak, atau bengkak bibir/lidah"
       ],
-      "handoff": ["derma", "reminder", "doctor_handshake"]
+      "handoff": ["derma", "handshake"]
     },
     "high": {
-      "title": "Infeksi Kulit Sekunder / Dermatitis Memerlukan Resep Dokter",
-      "message": "Ditemukan tanda infeksi bakteri sekunder (lepuh bernanah atau eksim basah) yang tidak cukup ditangani dengan losion antigatal biasa.",
+      "risk_level": "high",
+      "title": "Risiko Tinggi Reaksi Alergi Kulit / Infeksi Sekunder",
+      "message": "Ditemukan angioedema wajah, kecurigaan reaksi obat, vaskulitis, atau infeksi kulit sekunder. Segera periksakan diri ke dokter hari ini.",
       "next_steps": [
-        "Jaga kebersihan kulit dengan sabun antiseptik lembut tanpa menggosok luka.",
-        "Periksakan ke dokter untuk mendapatkan salep antibiotik atau antiinflamasi yang tepat.",
-        "Gunakan fitur Handshake Dokter untuk menyerahkan riwayat keluhan ke dokter."
+        "Segera kunjungi Puskesmas, klinik, atau dokter kulit hari ini; bawa kemasan obat baru yang dicurigai",
+        "Jangan menghentikan obat kronis penting (jantung/kejang) tanpa arahan dokter kecuali muncul tanda darurat",
+        "Pantau ketat pernapasan dan gunakan Doctor Handshake untuk ringkasan riwayat paparan"
       ],
-      "handoff": ["derma", "doctor_handshake"]
+      "handoff": ["derma", "handshake", "radar"]
     },
     "emergency": {
-      "title": "Tanda Bahaya: Reaksi Anafilaksis Darurat",
-      "message": "Terdeteksi pembengkakan bibir/tenggorokan atau sesak napas. Reaksi alergi telah melibatkan jalan napas dan berpotensi menutup pernapasan.",
+      "risk_level": "emergency",
+      "title": "DARURAT MEDIS: Suspek Anafilaksis / Reaksi Obat Berat (SJS/TEN)",
+      "message": "Terdeteksi tanda bahaya anafilaksis (jalan napas/syok) atau reaksi mukokutaneus berat (SJS/TEN). Kondisi ini mengancam jiwa — segera menuju IGD!",
       "next_steps": [
-        "Segera bawa pasien ke IGD rumah sakit terdekat (Penanganan Darurat Anafilaksis).",
-        "Posisikan pasien berbaring dengan kaki sedikit terangkat jika tidak sesak, atau setengah duduk jika sesak.",
-        "Gunakan tombol Darurat SOS jika membutuhkan ambulans 119."
+        "Hubungi 119 atau segera bawa pasien ke IGD rumah sakit terdekat SEKARANG JUGA",
+        "Hentikan paparan pemicu/obat yang dicurigai dan bawa kemasan obat tersebut ke IGD",
+        "Baringkan pasien dengan tungkai sedikit ditinggikan bila pusing/lemas (atau posisi duduk bila sesak)"
       ],
-      "handoff": ["sos"]
+      "handoff": ["sos", "radar", "handshake"]
     }
   }
 }

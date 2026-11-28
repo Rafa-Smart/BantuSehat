@@ -10,6 +10,7 @@ import {
   HealthAndSafetyIcon,
   TuneIcon,
 } from '../components/icons';
+import { TelegramReminderCard } from './telegram-reminder-card';
 
 export interface SettingsScreenProps {
   initialAccount?: StoredAccountSession | null;
@@ -406,6 +407,9 @@ export function SettingsScreen({
             ) : null}
           </div>
         </section>
+
+        {/* Card 5: Notifikasi Pengingat Telegram (Span 12) */}
+        <TelegramReminderCard />
       </div>
     </div>
   );

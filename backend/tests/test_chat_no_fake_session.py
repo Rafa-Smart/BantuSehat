@@ -60,7 +60,7 @@ class ChatNoFakeSessionTests(unittest.IsolatedAsyncioTestCase):
             result = await use_case.execute(ClinicalChatInput(user_id="patient", message="Demam"))
 
         self.assertEqual(result.citations, [])
-        self.assertIn("tidak menyertakan rujukan yang dapat diverifikasi", result.reply)
+        self.assertIn("Jawaban tanpa ID sumber.", result.reply)
         assistant_record = knowledge.save_chat_message.await_args_list[-1].kwargs
         self.assertEqual(assistant_record["citation_metadata"], [])
 
@@ -207,7 +207,8 @@ class ChatNoFakeSessionTests(unittest.IsolatedAsyncioTestCase):
         result = await use_case.execute(ClinicalChatInput(user_id="user", message="Saya demam"))
         self.assertIsNone(result.consultation_id)
         self.assertFalse(result.conversation_persisted)
-        self.assertIn("Rujukan klinis yang telah disetujui belum tersedia", result.reply)
+        self.assertIn("panduan triase awal", result.reply)
+        self.assertIn("Langkah aman sementara di rumah", result.reply)
         self.assertNotIn("Model AI sedang tidak tersedia", result.reply)
         knowledge.save_chat_message.assert_not_awaited()
 

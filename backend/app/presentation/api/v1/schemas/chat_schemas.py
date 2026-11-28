@@ -73,6 +73,19 @@ class ScreeningContextSchema(BaseModel):
         )
 
 
+class ClarificationAnswerSchema(BaseModel):
+    question_id: str = Field(..., min_length=1, max_length=120)
+    question: Optional[str] = Field(default=None, max_length=240)
+    answer: str = Field(..., min_length=1, max_length=500)
+
+
+class ThinkingStepSchema(BaseModel):
+    id: str
+    label: str
+    status: str = "done"
+    detail: Optional[str] = None
+
+
 class ChatRequest(BaseModel):
     user_id: Optional[str] = Field(default=None, description="Opsional untuk kompatibilitas; harus sama dengan identitas token")
     message: str = Field(..., min_length=1, max_length=4000, description="Pesan / keluhan pasien saat anamnesis")
@@ -83,6 +96,9 @@ class ChatRequest(BaseModel):
         default=None,
         description="Konteks hasil skrining mandiri aktif (non-PII) agar AI tidak mengulang pertanyaan",
     )
+    mode: str = Field(default="standard", pattern="^(standard|deepen)$")
+    deepen_round: int = Field(default=0, ge=0, le=10)
+    clarification_answers: List[ClarificationAnswerSchema] = Field(default_factory=list, max_length=20)
 
     @field_validator("message")
     @classmethod
@@ -100,6 +116,7 @@ class SuggestedActionSchema(BaseModel):
     patch_pain_scale: Optional[int] = None
     patch_duration_days: Optional[int] = None
     href: Optional[str] = None
+    deepen_round: Optional[int] = None
 
 
 class FollowUpQuestionSchema(BaseModel):
@@ -108,6 +125,7 @@ class FollowUpQuestionSchema(BaseModel):
     options: List[str] = Field(default_factory=list)
     allow_custom: bool = True
     custom_placeholder: Optional[str] = None
+    input_type: str = "single"
 
 
 class ChatResponse(BaseModel):
@@ -120,6 +138,8 @@ class ChatResponse(BaseModel):
     conversation_persisted: bool = False
     suggested_actions: List[SuggestedActionSchema] = Field(default_factory=list)
     follow_up_questions: List[FollowUpQuestionSchema] = Field(default_factory=list)
+    thinking_steps: List[ThinkingStepSchema] = Field(default_factory=list)
+    deepen_round: int = 0
 
     @classmethod
     def from_output(cls, output: Any) -> "ChatResponse":
@@ -141,6 +161,7 @@ class ChatResponse(BaseModel):
                     patch_pain_scale=a.patch_pain_scale,
                     patch_duration_days=a.patch_duration_days,
                     href=a.href,
+                    deepen_round=getattr(a, "deepen_round", None),
                 )
                 for a in output.suggested_actions
             ],
@@ -151,9 +172,20 @@ class ChatResponse(BaseModel):
                     options=list(q.options),
                     allow_custom=q.allow_custom,
                     custom_placeholder=q.custom_placeholder,
+                    input_type=getattr(q, "input_type", "single"),
                 )
                 for q in output.follow_up_questions
             ],
+            thinking_steps=[
+                ThinkingStepSchema(
+                    id=s.id,
+                    label=s.label,
+                    status=s.status,
+                    detail=s.detail,
+                )
+                for s in getattr(output, "thinking_steps", [])
+            ],
+            deepen_round=getattr(output, "deepen_round", 0),
         )
 
 

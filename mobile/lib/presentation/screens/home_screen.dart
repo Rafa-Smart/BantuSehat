@@ -1327,6 +1327,46 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
       'category': 'priority',
       'icon': Icons.bug_report_outlined,
     },
+    {
+      'id': 'hypertension',
+      'title': 'Hipertensi',
+      'subtitle': 'Risiko tekanan darah & tanda krisis',
+      'fullTitle': 'Skrining Risiko Hipertensi (PERHI)',
+      'category': 'priority',
+      'icon': Icons.monitor_heart_outlined,
+    },
+    {
+      'id': 'uti',
+      'title': 'ISK (Saluran Kemih)',
+      'subtitle': 'Sistitis vs infeksi ginjal (ACSS)',
+      'fullTitle': 'Skrining Infeksi Saluran Kemih (ISK)',
+      'category': 'priority',
+      'icon': Icons.water_damage_outlined,
+    },
+    {
+      'id': 'asthma',
+      'title': 'Asma & Napas',
+      'subtitle': 'Kontrol gejala 4 minggu (GINA)',
+      'fullTitle': 'Skrining Asma Bronkial (GINA)',
+      'category': 'priority',
+      'icon': Icons.air_outlined,
+    },
+    {
+      'id': 'typhoid',
+      'title': 'Demam Tifoid',
+      'subtitle': 'Pola demam sore-malam & Nelwan',
+      'fullTitle': 'Skrining Demam Tifoid / Tipes',
+      'category': 'priority',
+      'icon': Icons.device_thermostat,
+    },
+    {
+      'id': 'anemia',
+      'title': 'Anemia (5L)',
+      'subtitle': 'Gejala 5L, pucat & defisiensi besi',
+      'fullTitle': 'Skrining Risiko Anemia (WHO)',
+      'category': 'priority',
+      'icon': Icons.bloodtype_outlined,
+    },
   ];
 
   @override

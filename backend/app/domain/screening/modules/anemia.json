@@ -1,0 +1,249 @@
+{
+  "id": "anemia",
+  "title": "Skrining Risiko Anemia & Kekurangan Zat Besi (WHO & Kemenkes)",
+  "category": "Penyakit Hematologi & Gizi Primer",
+  "icon": "bloodtype_outlined",
+  "version": "2.0.0",
+  "review_status": "approved_clinical",
+  "sources": [
+    "WHO Guideline on Haemoglobin Cutoffs to Define Anaemia in Individuals and Populations (2024)",
+    "Kemenkes RI — Pedoman Pencegahan dan Penanggulangan Anemia pada Remaja Putri & Ibu Hamil",
+    "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (Anemia Defisiensi Besi)"
+  ],
+  "disclaimer": "Hasil skrining ini menilai gejala klinis 5L dan faktor risiko anemia secara indikatif, bukan diagnosis medis final. Penegakan anemia wajib melalui pemeriksaan Hemoglobin (Hb) darah lengkap di faskes.",
+  "questions": [
+    {
+      "id": "fatigue_5l_symptoms",
+      "text_doctor_style": "Apakah Anda sering merasakan gejala 5L (Lemah, Letih, Lesu, Lelah, Lunglai) yang menetap meski sudah cukup tidur dalam 2 minggu terakhir?",
+      "text_plain": "Sering merasa lemah, letih, lesu, dan cepat lelah meski cukup tidur?",
+      "why_asked": "Penurunan kapasitas angkut oksigen oleh hemoglobin menyebabkan kelelahan kronis dan penurunan daya tahan fisik (Kemenkes RI).",
+      "type": "single",
+      "options": [
+        {"value": "none", "label": "Tidak, energi harian normal", "points": 0},
+        {"value": "mild", "label": "Sesekali terasa lesu atau kurang bertenaga", "points": 2},
+        {"value": "persistent_severe", "label": "Ya, hampir setiap hari lemas dan sangat mengganggu aktivitas", "points": 4}
+      ]
+    },
+    {
+      "id": "dizziness_concentration",
+      "text_doctor_style": "Apakah Anda sering mengalami pusing, mata berkunang-kunang saat bangun dari duduk/jongkok, atau sulit berkonsentrasi?",
+      "text_plain": "Sering pusing berkunang-kunang saat berdiri atau sulit fokus?",
+      "why_asked": "Pusing ortostatik dan penurunan konsentrasi muncul akibat pasokan oksigen serebral yang berkurang.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak", "points": 0},
+        {"value": "yes", "label": "Ya, sering berkunang-kunang atau sulit fokus", "points": 2}
+      ]
+    },
+    {
+      "id": "visible_pallor_iron_signs",
+      "text_doctor_style": "Apakah terlihat tanda fisik kekurangan darah/zat besi berikut pada tubuh Anda?",
+      "text_plain": "Centang tanda fisik pucat atau kekurangan zat besi bila ada.",
+      "why_asked": "Konjungtiva kelopak mata bawah dan telapak tangan pucat adalah tanda klinis klasik anemia; kuku rapuh/pica khas defisiensi besi.",
+      "type": "multi",
+      "options": [
+        {"value": "none", "label": "Tidak tampak tanda berikut", "points": 0},
+        {"value": "pale_conjunctiva_palms", "label": "Bagian dalam kelopak mata bawah, bibir, atau telapak tangan tampak pucat", "points": 4},
+        {"value": "brittle_nails_hair_loss", "label": "Kuku tipis rapuh/cekung, rambut mudah rontok, atau sudut bibir sering pecah", "points": 2},
+        {"value": "pica_craving", "label": "Keinginan aneh mengunyah es batu berlebihan atau benda non-makanan (pica)", "points": 2}
+      ]
+    },
+    {
+      "id": "exertional_dyspnea_palpitation",
+      "text_doctor_style": "Apakah napas terasa cepat terengah-engah atau jantung berdebar kencang hanya saat melakukan aktivitas ringan (seperti naik 1 lantai tangga atau jalan cepat)?",
+      "text_plain": "Cepat ngos-ngosan atau jantung berdebar saat aktivitas ringan?",
+      "why_asked": "Kompensasi jantung (takikardia) dan sesak saat aktivitas ringan menandakan derajat anemia yang mulai bermakna secara hemodinamik.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak, napas dan detak jantung normal saat beraktivitas", "points": 0},
+        {"value": "yes", "label": "Ya, mudah terengah-engah dan berdebar saat aktivitas ringan", "points": 3}
+      ]
+    },
+    {
+      "id": "reproductive_menstrual_risk",
+      "text_doctor_style": "Faktor Risiko Reproduksi & Kehamilan: Apakah Anda mengalami salah satu kondisi berikut?",
+      "text_plain": "Centang bila mengalami haid sangat deras/lama atau sedang hamil.",
+      "why_asked": "Menstruasi berat (>7 hari atau gumpalan besar) dan kehamilan merupakan penyebab tersering anemia defisiensi besi pada wanita usia subur di Indonesia.",
+      "type": "single",
+      "options": [
+        {"value": "not_applicable_or_normal", "label": "Tidak berlaku (pria) atau siklus haid normal", "points": 0},
+        {"value": "pregnant_or_postpartum", "label": "Sedang hamil atau menyusui/pascapersalinan (<6 bulan)", "points": 4},
+        {"value": "heavy_prolonged_menses", "label": "Haid sangat banyak (ganti pembalut <2–3 jam / banyak gumpalan) atau berlangsung >7 hari", "points": 4}
+      ]
+    },
+    {
+      "id": "dietary_iron_habits",
+      "text_doctor_style": "Bagaimana pola konsumsi sumber zat besi (daging merah, hati, ikan, telur, sayuran hijau) dan kebiasaan minum teh/kopi Anda?",
+      "text_plain": "Jarang makan daging/ikan/sayur hijau atau sering minum teh/kopi pasca makan?",
+      "why_asked": "Asupan zat besi heme rendah serta tanin dalam teh/kopi yang diminum langsung setelah makan menghambat penyerapan zat besi usus hingga >50%.",
+      "type": "single",
+      "options": [
+        {"value": "balanced", "label": "Cukup konsumsi protein hewani & sayur hijau secara rutin", "points": 0},
+        {"value": "low_iron_or_tea_after_meal", "label": "Jarang makan protein hewani atau rutin minum teh/kopi tepat setelah makan", "points": 2}
+      ]
+    },
+    {
+      "id": "chronic_blood_loss_risk",
+      "text_doctor_style": "Apakah ada riwayat sumber kehilangan darah tersembunyi atau kronis berikut?",
+      "text_plain": "Centang bila ada riwayat wasir berdarah, BAB hitam, atau konsumsi obat nyeri rutin.",
+      "why_asked": "Pada pria dewasa dan wanita pascamenopause, anemia defisiensi besi wajib menyingkirkan perdarahan saluran cerna kronis (wasir, tukak NSAID, kecacingan).",
+      "type": "multi",
+      "options": [
+        {"value": "none", "label": "Tidak ada", "points": 0},
+        {"value": "hemorrhoids_or_gi_bleed", "label": "Wasir (ambeien) sering berdarah atau pernah BAB berwarna gelap/hitam", "points": 4},
+        {"value": "chronic_nsaid_or_ckd", "label": "Konsumsi rutin obat nyeri NSAID/aspirin atau riwayat penyakit ginjal kronis", "points": 3},
+        {"value": "hookworm_barefoot_risk", "label": "Sering kontak tanah tanpa alas kaki (risiko cacing tambang) atau belum pernah minum obat cacing", "points": 1}
+      ]
+    },
+    {
+      "id": "prior_hb_history",
+      "text_doctor_style": "Apakah Anda pernah dinyatakan memiliki kadar Hemoglobin (Hb) rendah atau riwayat talasemia/kelainan darah di keluarga?",
+      "text_plain": "Pernah tercatat Hb rendah atau ada riwayat talasemia di keluarga?",
+      "why_asked": "Riwayat anemia sebelumnya meningkatkan risiko kekambuhan; riwayat talasemia penting agar pasien tidak asal minum suplementasi besi tanpa cek ferritin.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak pernah / tidak tahu", "points": 0},
+        {"value": "prior_low_hb", "label": "Ya, pernah tercatat Hb rendah sebelumnya", "points": 2},
+        {"value": "family_thalassemia", "label": "Ya, ada riwayat pembawa sifat/pasien talasemia di keluarga", "points": 3}
+      ]
+    },
+    {
+      "id": "severe_anemia_decompensation_alarm",
+      "text_doctor_style": "DARURAT ANEMIA BERAT: Apakah Anda mengalami pingsan (sinkop), nyeri dada seperti tertindih, sesak napas bahkan saat duduk istirahat, bengkak kedua kaki, atau perdarahan aktif sangat banyak saat ini?",
+      "text_plain": "Ada pingsan, nyeri dada, sesak saat istirahat, atau perdarahan aktif banyak?",
+      "why_asked": "Anemia berat (umumnya Hb <7 g/dL) dengan tanda dekompensasi jantung atau perdarahan aktif memerlukan penanganan IGD dan evaluasi transfusi darah segera.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada tanda darurat tersebut", "points": 0},
+        {"value": "yes", "label": "Ya, terdapat satu atau lebih tanda bahaya berat tersebut", "points": 12}
+      ]
+    },
+    {
+      "id": "has_cbc_hb_lab",
+      "text_doctor_style": "Apakah Anda sudah memiliki hasil laboratorium Darah Lengkap (Hemoglobin / MCV / Ferritin) terbaru?",
+      "text_plain": "Punya hasil tes lab Hemoglobin (Hb)?",
+      "why_asked": "Pemeriksaan Hb adalah standar wajib WHO untuk memastikan anemia dan menentukan dosis terapi Tablet Tambah Darah (TTD).",
+      "type": "single",
+      "handoff": "lab",
+      "options": [
+        {"value": "no", "label": "Belum punya", "points": 0},
+        {"value": "yes", "label": "Ya, ada hasil lab darah", "points": 0}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_anemia_decompensation_emergency",
+      "when": {
+        "question_id": "severe_anemia_decompensation_alarm",
+        "equals": "yes"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdeteksi tanda bahaya Anemia Berat / Dekompensasi Kardiopulmoner atau perdarahan aktif masif (pingsan, nyeri dada, sesak istirahat). Segera ke IGD!",
+      "handoff": ["sos", "radar", "handshake"]
+    },
+    {
+      "id": "rule_anemia_pregnant_pallor_high",
+      "when": {
+        "all": [
+          {"question_id": "reproductive_menstrual_risk", "equals": "pregnant_or_postpartum"},
+          {"question_id": "visible_pallor_iron_signs", "contains": "pale_conjunctiva_palms"}
+        ]
+      },
+      "risk_level": "high",
+      "points": 4,
+      "explanation": "Ibu hamil/nifas dengan tanda pucat klinis berisiko tinggi anemia gestasional yang membahayakan ibu dan janin; wajib cek Hb segera.",
+      "handoff": ["lab", "handshake", "radar"]
+    },
+    {
+      "id": "rule_anemia_gi_bleed_high",
+      "when": {
+        "all": [
+          {"question_id": "chronic_blood_loss_risk", "contains": "hemorrhoids_or_gi_bleed"},
+          {"question_id": "fatigue_5l_symptoms", "not_equals": "none"}
+        ]
+      },
+      "risk_level": "high",
+      "points": 4,
+      "explanation": "Gejala 5L disertai riwayat perdarahan saluran cerna/wasir berdarah memerlukan pemeriksaan Hb dan evaluasi sumber perdarahan oleh dokter.",
+      "handoff": ["lab", "handshake"]
+    },
+    {
+      "id": "rule_anemia_classic_pallor_exertion",
+      "when": {
+        "all": [
+          {"question_id": "visible_pallor_iron_signs", "contains": "pale_conjunctiva_palms"},
+          {"question_id": "exertional_dyspnea_palpitation", "equals": "yes"}
+        ]
+      },
+      "risk_level": "high",
+      "points": 4,
+      "explanation": "Kombinasi pucat konjungtiva/telapak tangan dengan sesak/berdebar saat aktivitas ringan sangat mencurigakan anemia derajat sedang-berat.",
+      "handoff": ["lab", "handshake"]
+    },
+    {
+      "id": "rule_anemia_thalassemia_caution",
+      "when": {
+        "question_id": "prior_hb_history",
+        "equals": "family_thalassemia"
+      },
+      "risk_level": "medium",
+      "points": 2,
+      "explanation": "Adanya riwayat talasemia di keluarga memerlukan pemeriksaan indeks eritrosit (MCV/MCH) dan ferritin oleh dokter sebelum mengonsumsi suplemen zat besi."
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [0, 4],
+      "medium": [5, 10],
+      "high": [11, 999]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Risiko Anemia Rendah",
+      "message": "Gejala 5L dan faktor risiko kekurangan zat besi Anda saat ini tergolong rendah. Pertahankan asupan gizi kaya zat besi dan vitamin C.",
+      "next_steps": [
+        "Konsumsi sumber zat besi seimbang (daging, ikan, hati, telur, bayam) disertai buah kaya vitamin C",
+        "Beri jeda minimal 1–2 jam sebelum minum teh atau kopi setelah makan",
+        "Remaja putri dan ibu hamil tetap dianjurkan mengikuti program Tablet Tambah Darah (TTD) Puskesmas"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Risiko Anemia Sedang — Dianjurkan Cek Hemoglobin (Hb)",
+      "message": "Ditemukan gejala 5L atau faktor risiko defisiensi besi. Lakukan pemeriksaan kadar Hemoglobin (Hb) sederhana di Puskesmas atau laboratorium.",
+      "next_steps": [
+        "Lakukan pemeriksaan darah rutin (Hemoglobin / MCV) di Puskesmas atau laboratorium terdekat",
+        "Gunakan LabScan BantuSehat untuk membantu memahami hasil Hb dan indeks sel darah merah Anda",
+        "Konsultasikan pilihan suplementasi zat besi dengan dokter (terutama bila ada riwayat talasemia)"
+      ],
+      "handoff": ["lab", "handshake"]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Risiko Tinggi Anemia — Wajib Cek Darah Lengkap & Konsultasi Dokter",
+      "message": "Kombinasi gejala pucat, mudah lelah/berdebar, atau sumber kehilangan darah sangat mengarah pada anemia bermakna. Segera periksa Hb dan penyebab dasarnya bersama dokter.",
+      "next_steps": [
+        "Segera periksakan diri ke Puskesmas atau klinik untuk cek Darah Lengkap (Hb, Hematokrit, MCV, MCH)",
+        "Tunjukkan rangkuman Doctor Handshake agar dokter menelusuri sumber kehilangan darah (haid berat, wasir, atau lambung)",
+        "Hindari aktivitas fisik berat sementara dan segera ke IGD bila muncul pingsan atau sesak saat istirahat"
+      ],
+      "handoff": ["lab", "handshake", "radar"]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "DARURAT MEDIS: Suspek Anemia Berat / Perdarahan Aktif",
+      "message": "Terdeteksi tanda dekompensasi jantung-paru (pingsan, nyeri dada, sesak saat istirahat) atau perdarahan aktif berat. Bawa pasien ke IGD sekarang juga!",
+      "next_steps": [
+        "Hubungi 119 atau segera bawa pasien ke IGD rumah sakit terdekat untuk pemeriksaan Hb darurat dan evaluasi transfusi",
+        "Baringkan pasien dengan posisi nyaman dan jangan memaksakan berjalan sendiri",
+        "Buka Radar Faskes untuk rute IGD 24 jam terdekat"
+      ],
+      "handoff": ["sos", "radar", "handshake"]
+    }
+  }
+}

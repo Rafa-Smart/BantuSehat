@@ -14,7 +14,8 @@ import {
   VolumeUpIcon,
 } from '@/presentation/components/icons';
 import { ClinicalMarkdownText } from '@/presentation/components/clinical-markdown-text';
-import { ChatFollowUpWizard } from './chat-follow-up-wizard';
+import { ChatFollowUpWizard, type FollowUpAnswerEntry } from './chat-follow-up-wizard';
+import { ChatThinkingSteps } from './chat-thinking-steps';
 
 export interface ChatMessageBubbleProps {
   message: ChatMessage;
@@ -30,6 +31,7 @@ export interface ChatMessageBubbleProps {
   onCompleteFollowUpWizard?: (
     summaryText: string,
     patches: { durationDays?: number; painScale?: number },
+    entries?: readonly FollowUpAnswerEntry[],
   ) => void;
 }
 
@@ -141,6 +143,10 @@ export function ChatMessageBubble({
           </div>
         )}
 
+        {isAi && !isError && message.thinkingSteps && message.thinkingSteps.length > 0 && (
+          <ChatThinkingSteps steps={message.thinkingSteps} isStreaming={false} />
+        )}
+
         <div className="text-xs sm:text-sm leading-relaxed">
           <ClinicalMarkdownText
             content={message.text}
@@ -171,8 +177,8 @@ export function ChatMessageBubble({
             <ChatFollowUpWizard
               questions={message.followUpQuestions}
               disabled={isSending}
-              onComplete={(summaryText, patches) =>
-                onCompleteFollowUpWizard?.(summaryText, patches)
+              onComplete={(summaryText, patches, entries) =>
+                onCompleteFollowUpWizard?.(summaryText, patches, entries)
               }
             />
           )}

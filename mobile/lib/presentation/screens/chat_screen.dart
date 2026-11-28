@@ -12,6 +12,8 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/chat_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
+import '../widgets/chat_clarification_card.dart';
+import '../widgets/chat_thinking_steps_widget.dart';
 import '../widgets/clinical_markdown_text.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
 import '../widgets/tab_state_builder.dart';
@@ -800,10 +802,37 @@ class _ChatScreenState extends State<ChatScreen> {
                         return _buildTypingIndicator();
                       }
                       final msg = messages[messageIndex];
+                      final isLatestAi =
+                          msg.isAi &&
+                          !msg.isError &&
+                          messageIndex ==
+                              messages.lastIndexWhere(
+                                (m) => m.isAi && !m.isError,
+                              );
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _buildMessageItem(msg),
+                          if (isLatestAi && msg.followUpQuestions.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                left: 8,
+                                right: 8,
+                                bottom: 10,
+                              ),
+                              child: ChatClarificationCard(
+                                questions: msg.followUpQuestions,
+                                disabled: isLoading,
+                                onComplete: (summaryText, answers) {
+                                  unawaited(
+                                    widget.appState.sendChatMessage(
+                                      summaryText,
+                                      clarificationAnswers: answers,
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
                           if (msg.isAi && msg.suggestedActions.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(left: 8, bottom: 10),
@@ -819,8 +848,20 @@ class _ChatScreenState extends State<ChatScreen> {
                                     case 'soap': widget.appState.setTabIndex(4); break;
                                     case 'reminders': widget.appState.setTabIndex(0); break;
                                     case 'reply':
-                                      _controller.text = action.prompt ?? action.label;
-                                      _composerFocusNode.requestFocus();
+                                      final isDeepen = action.id == 'deepen_symptoms';
+                                      final promptText = action.prompt ?? action.label;
+                                      if (isDeepen) {
+                                        unawaited(
+                                          widget.appState.sendChatMessage(
+                                            promptText,
+                                            mode: 'deepen',
+                                            deepenRound: action.deepenRound ?? 1,
+                                          ),
+                                        );
+                                      } else {
+                                        _controller.text = promptText;
+                                        _composerFocusNode.requestFocus();
+                                      }
                                       break;
                                     case 'sos':
                                       Navigator.of(context).push(MaterialPageRoute(builder: (_) => EmergencySosScreen(appState: widget.appState)));
@@ -1403,6 +1444,11 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                 ],
               ],
+              if (isAi && !isError && msg.thinkingSteps.isNotEmpty)
+                ChatThinkingStepsWidget(
+                  steps: msg.thinkingSteps,
+                  isStreaming: false,
+                ),
               ClinicalMarkdownText(
                 data: msg.text,
                 style: AppTypography.bodyMedium.copyWith(
@@ -1737,30 +1783,41 @@ class _ChatScreenState extends State<ChatScreen> {
                   width: highContrast ? 1.5 : 1,
                 ),
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: highContrast
-                          ? AppColors.textMain
-                          : AppColors.sky500,
+                  if (widget.appState.activeThinkingSteps.isNotEmpty)
+                    ChatThinkingStepsWidget(
+                      steps: widget.appState.activeThinkingSteps,
+                      isStreaming: true,
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Menelusuri panduan klinis dan triase...',
-                      style: AppTypography.caption.copyWith(
-                        color: highContrast
-                            ? AppColors.textMain
-                            : AppColors.textMuted,
-                        fontSize: 12,
-                        fontStyle: FontStyle.italic,
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: highContrast
+                              ? AppColors.textMain
+                              : AppColors.sky500,
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Menyusun panduan klinis yang aman untuk Anda...',
+                          style: AppTypography.caption.copyWith(
+                            color: highContrast
+                                ? AppColors.textMain
+                                : AppColors.textMuted,
+                            fontSize: 12,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
