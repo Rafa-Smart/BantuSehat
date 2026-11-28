@@ -5,6 +5,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/screening_entities.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/screening_trend_chart.dart';
 import 'screening_result_screen.dart';
 
 class ScreeningHistoryScreen extends StatefulWidget {
@@ -712,6 +713,12 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
             // Category Filter Chips
             _buildFilterChips(),
             const SizedBox(height: 16),
+
+            // Score Trend Chart (>= 2 records)
+            if (!_isLoading && _errorMessage == null && _records.length >= 2) ...[
+              ScreeningTrendChart(records: _records),
+              const SizedBox(height: 16),
+            ],
 
             // Loading State
             if (_isLoading)

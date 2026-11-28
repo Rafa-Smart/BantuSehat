@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { AndroidFeatureLockBanner } from '@/presentation/components/android-feature-lock-banner';
 import { UiGlyph } from '../components/ui-glyph';
 import {
   computeAdherenceStats,
@@ -233,6 +234,21 @@ export function ReminderScreen() {
       <p className="max-w-3xl rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900">
         Pengingat browser berjalan saat BantuSehat terbuka. Browser biasa tidak menjamin notifikasi terkirim ketika situs ditutup; gunakan Unduh Jadwal (.ics) untuk menambahkan jadwal ke kalender perangkat.
       </p>
+
+      <AndroidFeatureLockBanner
+        variant="companion"
+        title="Alarm Obat Presisi & Widget Layar Utama Tersedia di Aplikasi Android"
+        description="Untuk alarm obat otomatis yang tetap berbunyi saat layar terkunci serta widget jadwal langsung di Home Screen, install aplikasi BantuSehat Android. Di Web, Anda tetap dapat mengaktifkan notifikasi otomatis lewat Bot Telegram."
+        highlights={[
+          'Exact Alarm Native (AlarmManager)',
+          'Widget Layar Utama Android',
+          'Sinkronisasi Jadwal Otomatis',
+        ]}
+        secondaryAction={{
+          label: 'Aktifkan Pengingat Telegram',
+          href: '/app/pengaturan',
+        }}
+      />
 
       {/* Mode Switcher Tabs */}
       <div className="flex items-center gap-1 p-1 bg-surface-pure border border-sky-200 rounded-2xl w-fit text-xs font-bold shadow-xs">

@@ -410,6 +410,43 @@ export function SettingsScreen({
 
         {/* Card 5: Notifikasi Pengingat Telegram (Span 12) */}
         <TelegramReminderCard />
+
+        {/* Card 6: Informasi Klinis & Kebijakan (Span 12, Paritas ClinicalInfoScreen Mobile) */}
+        <section
+          aria-labelledby="clinical-info-heading"
+          className="lg:col-span-12 bg-white/80 backdrop-blur-xl border border-sky-100 rounded-3xl p-6 shadow-sm"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 id="clinical-info-heading" className="text-base font-bold text-navy-800">
+                Informasi Klinis, Panduan &amp; Kebijakan
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Rujukan standar Kemenkes RI (KMK 1186/2022), panduan penggunaan BantuSehat, kebijakan privasi UU PDP, dan batasan medis.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href="/panduan"
+                className="inline-flex items-center min-h-10 px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-bold text-sky-800 transition-colors"
+              >
+                Panduan Pengguna
+              </a>
+              <a
+                href="/privasi"
+                className="inline-flex items-center min-h-10 px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-bold text-sky-800 transition-colors"
+              >
+                Kebijakan Privasi
+              </a>
+              <a
+                href="/disclaimer-medis"
+                className="inline-flex items-center min-h-10 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold text-amber-900 transition-colors"
+              >
+                Disclaimer Medis
+              </a>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

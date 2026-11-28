@@ -1,5 +1,6 @@
 'use client';
 
+import { AndroidFeatureLockBanner } from '@/presentation/components/android-feature-lock-banner';
 import { UiGlyph } from '../components/ui-glyph';
 
 import { useState, useEffect } from 'react';
@@ -140,6 +141,17 @@ export function EmergencySosScreen() {
             Akses langsung ambulans Kemenkes 119, koordinat penjemputan GPS, dan data medis darurat pasien.
           </p>
         </div>
+
+        <AndroidFeatureLockBanner
+          variant="companion"
+          title="Quick Settings Tile SOS & Akses Layar Kunci Khusus Android"
+          description="Di aplikasi Android BantuSehat, Anda dapat menambahkan tombol SOS ke panel Quick Settings agar panggilan 119 & kartu ICE dapat dibuka seketika tanpa membuka browser."
+          highlights={[
+            'Quick Settings Tile 1-Ketuk',
+            'Bypass Layar Login saat Darurat',
+            'Kartu ICE Tersimpan Lokal',
+          ]}
+        />
 
         {/* 2. Direct Calling Actions (119 Ambulans & ICE Contact) */}
         <div className="space-y-3">
