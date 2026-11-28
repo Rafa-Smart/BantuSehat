@@ -170,3 +170,210 @@ def test_screening_engine_string_containment():
     assert engine.evaluate_condition(cond_all, {"trias_symptoms": ["polyuria"]}) is True
     assert engine.evaluate_condition(cond_all, {"trias_symptoms": "polydipsia"}) is False
 
+
+def test_screening_engine_explicit_rule_never_downgrades_threshold_risk(tmp_path):
+    import json
+
+    mod = {
+        "id": "monotonic_test",
+        "title": "Monotonic Test",
+        "category": "Test",
+        "icon": "health",
+        "version": "2.0.0",
+        "review_status": "approved_clinical",
+        "sources": ["WHO"],
+        "disclaimer": "Test",
+        "questions": [
+            {
+                "id": "q1",
+                "text_doctor_style": "Q1",
+                "text_plain": "Q1",
+                "why_asked": "Test",
+                "type": "single",
+                "options": [{"value": "yes", "label": "Ya", "points": 12}],
+            }
+        ],
+        "rules": [
+            {
+                "id": "r_med",
+                "when": {"question_id": "q1", "equals": "yes"},
+                "risk_level": "medium",
+                "points": 0,
+                "explanation": "Medium factor",
+            }
+        ],
+        "scoring": {"thresholds": {"low": [0, 4], "medium": [5, 9], "high": [10, 999]}},
+        "outcomes": {
+            "low": {"title": "L", "message": "L", "next_steps": []},
+            "medium": {"title": "M", "message": "M", "next_steps": []},
+            "high": {"title": "H", "message": "H", "next_steps": []},
+            "emergency": {"title": "E", "message": "E", "next_steps": []},
+        },
+    }
+    (tmp_path / "monotonic_test.json").write_text(json.dumps(mod), encoding="utf-8")
+    engine = ScreeningEngine(modules_dir=tmp_path)
+    res = engine.evaluate_screening("monotonic_test", {"q1": "yes"})
+    assert res["risk_level"] == "high"
+
+
+def _extract_condition_question_ids(cond):
+    if not cond:
+        return []
+    ids = []
+    if "question_id" in cond:
+        ids.append(cond["question_id"])
+    for key in ("all", "any"):
+        for sub in cond.get(key, []):
+            ids.extend(_extract_condition_question_ids(sub))
+    if "not" in cond:
+        ids.extend(_extract_condition_question_ids(cond["not"]))
+    return ids
+
+
+def test_all_14_screening_modules_v2_schema_and_referential_integrity():
+    engine = ScreeningEngine()
+    modules = engine.list_modules()
+    expected_ids = {
+        "common_cold",
+        "dengue",
+        "diabetes",
+        "diarrhea",
+        "dyspepsia",
+        "malaria",
+        "skin_allergy",
+        "tbc",
+        "tension_headache",
+        "hypertension",
+        "uti",
+        "asthma",
+        "typhoid",
+        "anemia",
+    }
+    actual_ids = {m["id"] for m in modules}
+    assert expected_ids.issubset(actual_ids)
+    assert len(modules) == 14
+
+    for mod_id in expected_ids:
+        mod = engine.get_module(mod_id)
+        assert mod["version"] == "2.0.0", mod_id
+        assert mod["review_status"] == "approved_clinical", mod_id
+        assert len(mod["sources"]) >= 3, mod_id
+        assert len(mod["questions"]) >= 10, mod_id
+        assert len(mod["rules"]) >= 5, mod_id
+        assert set(mod["outcomes"].keys()) == {"low", "medium", "high", "emergency"}, mod_id
+
+        q_ids = [q["id"] for q in mod["questions"]]
+        assert len(q_ids) == len(set(q_ids)), f"Duplicate question id in {mod_id}"
+        q_id_set = set(q_ids)
+
+        for q in mod["questions"]:
+            assert q.get("text_doctor_style"), f"{mod_id}.{q['id']}"
+            assert q.get("text_plain"), f"{mod_id}.{q['id']}"
+            assert q.get("why_asked"), f"{mod_id}.{q['id']}"
+            if q.get("type") in ("single", "multi"):
+                opt_vals = [o["value"] for o in q.get("options", [])]
+                assert len(opt_vals) >= 2, f"{mod_id}.{q['id']}"
+                assert len(opt_vals) == len(set(opt_vals)), f"Duplicate option in {mod_id}.{q['id']}"
+            if q.get("show_if"):
+                for ref_q in _extract_condition_question_ids(q["show_if"]):
+                    assert ref_q in q_id_set, f"Invalid show_if ref {ref_q} in {mod_id}.{q['id']}"
+
+        for r in mod["rules"]:
+            for ref_q in _extract_condition_question_ids(r.get("when", {})):
+                assert ref_q in q_id_set, f"Invalid rule ref {ref_q} in {mod_id}.{r['id']}"
+
+
+def test_new_five_primary_care_modules_clinical_scenarios():
+    engine = ScreeningEngine()
+
+    # 1. Hypertension: crisis emergency vs low risk
+    ht_em = engine.evaluate_screening(
+        "hypertension",
+        {"last_bp_reading": "crisis_180_120", "hypertensive_emergency_signs": "yes"},
+    )
+    assert ht_em["risk_level"] == "emergency"
+    assert "sos" in ht_em["handoff_triggers"]
+
+    ht_low = engine.evaluate_screening(
+        "hypertension",
+        {
+            "age_bracket": "under_40",
+            "last_bp_reading": "normal_under_130",
+            "known_hypertension_meds": "no",
+            "family_hypertension_cvd": "no",
+            "sodium_smoking_lifestyle": ["none"],
+            "metabolic_comorbidities": ["none"],
+            "target_organ_warning_symptoms": ["none"],
+            "hypertensive_emergency_signs": "no",
+        },
+    )
+    assert ht_low["risk_level"] == "low"
+
+    # 2. UTI: pyelonephritis high vs urosepsis emergency
+    uti_pyelo = engine.evaluate_screening(
+        "uti",
+        {
+            "dysuria_pain": "moderate_severe",
+            "frequency_urgency": "severe",
+            "pyelonephritis_upper_signs": ["fever_chills", "flank_back_pain"],
+            "urosepsis_or_retention_alarm": "no",
+        },
+    )
+    assert uti_pyelo["risk_level"] == "high"
+    assert "lab" in uti_pyelo["handoff_triggers"]
+
+    uti_em = engine.evaluate_screening("uti", {"urosepsis_or_retention_alarm": "yes"})
+    assert uti_em["risk_level"] == "emergency"
+
+    # 3. Asthma: GINA uncontrolled high vs acute life-threatening emergency
+    asthma_high = engine.evaluate_screening(
+        "asthma",
+        {
+            "recurrent_wheeze_tightness": "recurrent_clear",
+            "gina_daytime_symptoms": "yes",
+            "gina_night_waking": "yes",
+            "gina_reliever_use": "yes",
+            "gina_activity_limitation": "yes",
+            "acute_severe_asthma_alarm": "no",
+        },
+    )
+    assert asthma_high["risk_level"] == "high"
+
+    asthma_em = engine.evaluate_screening("asthma", {"acute_severe_asthma_alarm": "yes"})
+    assert asthma_em["risk_level"] == "emergency"
+
+    # 4. Typhoid: classic Nelwan high vs perforation emergency
+    typhoid_high = engine.evaluate_screening(
+        "typhoid",
+        {
+            "fever_duration_days": "7_plus_days",
+            "fever_step_ladder": "evening_step_ladder",
+            "gi_symptoms_nelwan": ["constipation_or_diarrhea", "nausea_anorexia"],
+            "coated_tongue_mouth": "yes",
+            "typhoid_complication_alarm": "no",
+        },
+    )
+    assert typhoid_high["risk_level"] == "high"
+    assert "lab" in typhoid_high["handoff_triggers"]
+
+    typhoid_em = engine.evaluate_screening("typhoid", {"typhoid_complication_alarm": "yes"})
+    assert typhoid_em["risk_level"] == "emergency"
+
+    # 5. Anemia: pregnant + pallor high vs decompensation emergency
+    anemia_high = engine.evaluate_screening(
+        "anemia",
+        {
+            "fatigue_5l_symptoms": "persistent_severe",
+            "visible_pallor_iron_signs": ["pale_conjunctiva_palms"],
+            "reproductive_menstrual_risk": "pregnant_or_postpartum",
+            "exertional_dyspnea_palpitation": "yes",
+            "severe_anemia_decompensation_alarm": "no",
+        },
+    )
+    assert anemia_high["risk_level"] == "high"
+    assert "lab" in anemia_high["handoff_triggers"]
+
+    anemia_em = engine.evaluate_screening(
+        "anemia", {"severe_anemia_decompensation_alarm": "yes"}
+    )
+    assert anemia_em["risk_level"] == "emergency"

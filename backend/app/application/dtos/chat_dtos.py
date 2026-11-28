@@ -28,6 +28,21 @@ class ScreeningContextDTO:
 
 
 @dataclass(frozen=True)
+class ChatClarificationAnswer:
+    question_id: str
+    answer: str
+    question: Optional[str] = None
+
+
+@dataclass(frozen=True)
+class ChatThinkingStep:
+    id: str
+    label: str
+    status: str  # 'pending' | 'active' | 'done'
+    detail: Optional[str] = None
+
+
+@dataclass(frozen=True)
 class ClinicalChatInput:
     user_id: str
     message: str
@@ -35,17 +50,21 @@ class ClinicalChatInput:
     duration_days: Optional[int] = None
     pain_scale: Optional[int] = None
     screening_context: Optional[ScreeningContextDTO] = None
+    mode: str = "standard"  # 'standard' | 'deepen'
+    deepen_round: int = 0
+    clarification_answers: List[ChatClarificationAnswer] = field(default_factory=list)
 
 @dataclass(frozen=True)
 class ChatSuggestedAction:
     id: str
     label: str
-    kind: str  # 'quick_reply' | 'navigate' | 'open_parameters' | 'emergency_call'
+    kind: str  # 'quick_reply' | 'deepen' | 'navigate' | 'open_parameters' | 'emergency_call'
     tone: str = "secondary"  # 'primary' | 'secondary' | 'danger'
     reply_text: Optional[str] = None
     patch_pain_scale: Optional[int] = None
     patch_duration_days: Optional[int] = None
     href: Optional[str] = None
+    deepen_round: Optional[int] = None
 
 
 @dataclass(frozen=True)
@@ -55,6 +74,7 @@ class ChatFollowUpQuestion:
     options: List[str] = field(default_factory=list)
     allow_custom: bool = True
     custom_placeholder: Optional[str] = None
+    input_type: str = "single"  # 'single' | 'multi' | 'scale' | 'duration' | 'text'
 
 
 @dataclass(frozen=True)
@@ -68,6 +88,8 @@ class ClinicalChatOutput:
     conversation_persisted: bool = False
     suggested_actions: List[ChatSuggestedAction] = field(default_factory=list)
     follow_up_questions: List[ChatFollowUpQuestion] = field(default_factory=list)
+    thinking_steps: List[ChatThinkingStep] = field(default_factory=list)
+    deepen_round: int = 0
 
 
 @dataclass(frozen=True)

@@ -118,8 +118,21 @@ class ApiEndpoints {
   static String get soapHistory => '$baseUrl/soap/history';
   static String soapHistoryRecord(String id) => '$baseUrl/soap/history/$id';
 
-  // Feature 7: Android Native Reminders & Adherence Sync
+  // Feature 7: Android Native Reminders & Adherence Sync + Telegram Bot
   static String get reminderSync => '$baseUrl/reminders/sync';
+  static String get telegramStatus => '$baseUrl/telegram/status';
+  static String get telegramPhone => '$baseUrl/telegram/phone';
+  static String get telegramPreferences => '$baseUrl/telegram/preferences';
+  static String get telegramLink => '$baseUrl/telegram/link';
+  static String get telegramTest => '$baseUrl/telegram/test';
+
+  static String get webSettingsTelegramUrl {
+    const configured = String.fromEnvironment('HEALTY_WEB_URL');
+    final base = configured.trim().isNotEmpty
+        ? configured.trim().replaceAll(RegExp(r'/+$'), '')
+        : 'https://bantusehat.vercel.app';
+    return '$base/app/pengaturan#telegram';
+  }
 
   // Feature 8: Doctor Handshake & Dual-View RME
   static String get handshakeCreate => '$baseUrl/handshake/create';

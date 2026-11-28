@@ -1,0 +1,246 @@
+{
+  "id": "asthma",
+  "title": "Skrining Asma Bronkial & Kontrol Gejala (GINA 2024)",
+  "category": "Penyakit Respiratori Kronis",
+  "icon": "air_outlined",
+  "version": "2.0.0",
+  "review_status": "approved_clinical",
+  "sources": [
+    "Global Initiative for Asthma (GINA 2024) — Symptom Control Assessment & Exacerbation Criteria",
+    "Perhimpunan Dokter Paru Indonesia (PDPI) — Pedoman Diagnosis dan Penatalaksanaan Asma di Indonesia",
+    "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (Asma Bronkial)"
+  ],
+  "disclaimer": "Hasil skrining ini menilai pola gejala asma, tingkat kontrol 4 minggu (GINA), serta tanda bahaya serangan asma akut secara indikatif, bukan diagnosis medis final. Konfirmasi asma memerlukan pemeriksaan spirometri/APE oleh dokter.",
+  "questions": [
+    {
+      "id": "recurrent_wheeze_tightness",
+      "text_doctor_style": "Apakah Anda sering mengalami episode sesak napas berulang, dada terasa berat/terikat, batuk lama malam hari, atau napas berbunyi 'ngik-ngik' (mengi)?",
+      "text_plain": "Sering sesak napas berulang, dada berat, atau napas berbunyi mengi?",
+      "why_asked": "Variabilitas gejala saluran napas (mengi, sesak, dada terikat, batuk) yang hilang-timbul adalah ciri khas asma bronkial (GINA).",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak pernah", "points": 0},
+        {"value": "occasional", "label": "Sesekali saat kelelahan atau terpapar pemicu", "points": 2},
+        {"value": "recurrent_clear", "label": "Ya, sering berulang terutama malam atau dini hari", "points": 4}
+      ]
+    },
+    {
+      "id": "gina_daytime_symptoms",
+      "text_doctor_style": "Kriteria Kontrol GINA (4 Minggu Terakhir): Apakah gejala asma/sesak muncul di siang hari LEBIH DARI 2 kali per minggu?",
+      "text_plain": "Dalam 4 minggu terakhir, gejala muncul >2 kali per minggu?",
+      "why_asked": "Salah satu dari 4 indikator resmi GINA Symptom Control Tool untuk menilai apakah asma terkontrol baik, sebagian, atau tidak terkontrol.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak (≤ 2 kali per minggu atau tidak pernah)", "points": 0},
+        {"value": "yes", "label": "Ya, lebih dari 2 kali per minggu", "points": 3}
+      ]
+    },
+    {
+      "id": "gina_night_waking",
+      "text_doctor_style": "Kriteria Kontrol GINA (4 Minggu Terakhir): Apakah Anda pernah terbangun di malam hari karena batuk, mengi, atau sesak napas?",
+      "text_plain": "Pernah terbangun malam hari karena batuk atau sesak?",
+      "why_asked": "Gejala nokturnal menandakan inflamasi saluran napas aktif dan meningkatkan risiko eksaserbasi berat (GINA 2024).",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak pernah terbangun karena sesak/batuk", "points": 0},
+        {"value": "yes", "label": "Ya, pernah terbangun di malam hari", "points": 3}
+      ]
+    },
+    {
+      "id": "gina_reliever_use",
+      "text_doctor_style": "Kriteria Kontrol GINA (4 Minggu Terakhir): Apakah Anda menggunakan obat pelega napas (inhaler/nebulizer SABA seperti salbutamol) LEBIH DARI 2 kali per minggu?",
+      "text_plain": "Pakai inhaler pelega napas >2 kali per minggu?",
+      "why_asked": "Ketergantungan berlebih pada SABA (>2x/minggu) merupakan prediktor kuat serangan asma berat dan perlunya inhaler pengontrol (ICS).",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak / belum menggunakan / ≤ 2 kali per minggu", "points": 0},
+        {"value": "yes", "label": "Ya, lebih dari 2 kali per minggu", "points": 3}
+      ]
+    },
+    {
+      "id": "gina_activity_limitation",
+      "text_doctor_style": "Kriteria Kontrol GINA (4 Minggu Terakhir): Apakah gejala sesak atau batuk membatasi aktivitas harian, olahraga, atau pekerjaan Anda?",
+      "text_plain": "Apakah gejala membatasi aktivitas atau olahraga Anda?",
+      "why_asked": "Keterbatasan aktivitas adalah indikator keempat GINA Symptom Control untuk menentukan langkah penyesuaian terapi.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak membatasi aktivitas", "points": 0},
+        {"value": "yes", "label": "Ya, membatasi aktivitas harian/olahraga", "points": 3}
+      ]
+    },
+    {
+      "id": "asthma_triggers",
+      "text_doctor_style": "Faktor pemicu apa saja yang kerap mencetuskan sesak atau batuk Anda?",
+      "text_plain": "Centang pemicu yang sering membuat napas Anda sesak.",
+      "why_asked": "Hiperresponsivitas bronkus terhadap alergen, udara dingin, asap, dan olahraga menguatkan kecurigaan asma bronkial.",
+      "type": "multi",
+      "options": [
+        {"value": "none", "label": "Tidak ada pemicu spesifik", "points": 0},
+        {"value": "dust_cold_pollen", "label": "Debu rumah, tungau, bulu hewan, atau udara dingin/AC", "points": 1},
+        {"value": "smoke_pollution", "label": "Asap rokok, polusi udara, atau bau menyengat", "points": 1},
+        {"value": "exercise_infection", "label": "Olahraga/aktivitas fisik atau setelah terserang flu", "points": 1}
+      ]
+    },
+    {
+      "id": "atopy_and_smoking_history",
+      "text_doctor_style": "Apakah Anda memiliki riwayat alergi/asma keluarga atau paparan asap rokok jangka panjang?",
+      "text_plain": "Centang riwayat keluarga alergi/asma atau kebiasaan merokok.",
+      "why_asked": "Riwayat atopi mendukung asma alergik; riwayat merokok lama (>10 bungkus-tahun pada usia >40 tahun) perlu mengevaluasi tumpang tindih PPOK.",
+      "type": "multi",
+      "options": [
+        {"value": "none", "label": "Tidak ada", "points": 0},
+        {"value": "family_asthma_atopy", "label": "Riwayat asma, rhinitis alergi, atau eksim pada diri sendiri/keluarga", "points": 2},
+        {"value": "chronic_smoker_biomass", "label": "Perokok aktif jangka panjang atau paparan asap kayu/polusi berat", "points": 2}
+      ]
+    },
+    {
+      "id": "prior_er_hospitalization",
+      "text_doctor_style": "Dalam 12 bulan terakhir, apakah Anda pernah masuk IGD, dirawat inap, atau mendapat steroid oral karena serangan sesak napas?",
+      "text_plain": "Pernah ke IGD atau dirawat karena serangan sesak dalam setahun terakhir?",
+      "why_asked": "Riwayat eksaserbasi berat dalam 1 tahun terakhir adalah faktor risiko independen terkuat untuk serangan asma berat berikutnya (GINA 2024).",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak pernah", "points": 0},
+        {"value": "yes", "label": "Ya, pernah ke IGD/rawat inap/steroid oral dalam 12 bulan terakhir", "points": 4}
+      ]
+    },
+    {
+      "id": "acute_severe_asthma_alarm",
+      "text_doctor_style": "DARURAT SERANGAN ASMA BERAT: Saat ini juga, apakah Anda sulit berbicara dalam kalimat penuh (terputus-putus per kata), napas sangat cepat dengan tarikan otot leher/iga, bibir/kuku kebiruan, sangat mengantuk/gelisah, atau inhaler pelega tidak memberi perbaikan?",
+      "text_plain": "Saat ini sulit bicara penuh, bibir kebiruan, atau inhaler tidak mempan?",
+      "why_asked": "Tanda serangan asma berat/mengancam jiwa memerlukan oksigen, nebulisasi bronkodilator, dan kortikosteroid sistemik segera di IGD.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada tanda serangan berat saat ini", "points": 0},
+        {"value": "yes", "label": "Ya, saya sedang mengalami tanda serangan sesak berat tersebut sekarang", "points": 12}
+      ]
+    },
+    {
+      "id": "has_controller_plan",
+      "text_doctor_style": "Apakah Anda sudah memiliki rencana aksi asma tertulis dan obat pengontrol harian dari dokter?",
+      "text_plain": "Sudah punya rencana aksi asma atau inhaler pengontrol harian?",
+      "why_asked": "GINA 2024 merekomendasikan inhaler pengontrol berbasis ICS bagi seluruh pasien asma dewasa/remaja untuk mencegah serangan fatal.",
+      "type": "single",
+      "options": [
+        {"value": "yes", "label": "Ya, sudah punya rencana aksi & obat pengontrol", "points": 0},
+        {"value": "no", "label": "Belum punya", "points": 1}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_asthma_life_threatening_emergency",
+      "when": {
+        "question_id": "acute_severe_asthma_alarm",
+        "equals": "yes"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdeteksi tanda Serangan Asma Berat / Mengancam Jiwa (sulit bicara penuh, tarikan otot napas, sianosis, atau gagal respons pelega). Segera ke IGD!",
+      "handoff": ["sos", "radar", "handshake"]
+    },
+    {
+      "id": "rule_asthma_uncontrolled_gina",
+      "when": {
+        "all": [
+          {"question_id": "gina_daytime_symptoms", "equals": "yes"},
+          {"question_id": "gina_night_waking", "equals": "yes"},
+          {"question_id": "gina_reliever_use", "equals": "yes"}
+        ]
+      },
+      "risk_level": "high",
+      "points": 4,
+      "explanation": "Memenuhi kriteria GINA Tidak Terkontrol (≥3 indikator positif dalam 4 minggu). Wajib evaluasi dokter untuk peningkatan terapi pengontrol (ICS).",
+      "handoff": ["handshake", "radar"]
+    },
+    {
+      "id": "rule_asthma_high_exacerbation_risk",
+      "when": {
+        "all": [
+          {"question_id": "prior_er_hospitalization", "equals": "yes"},
+          {"question_id": "gina_reliever_use", "equals": "yes"}
+        ]
+      },
+      "risk_level": "high",
+      "points": 4,
+      "explanation": "Riwayat IGD dalam 12 bulan terakhir disertai pemakaian pelega >2x/minggu menandakan risiko sangat tinggi serangan berulang.",
+      "handoff": ["handshake", "radar"]
+    },
+    {
+      "id": "rule_asthma_partly_controlled",
+      "when": {
+        "any": [
+          {"question_id": "gina_night_waking", "equals": "yes"},
+          {"question_id": "gina_activity_limitation", "equals": "yes"}
+        ]
+      },
+      "risk_level": "medium",
+      "points": 2,
+      "explanation": "Adanya terbangun malam atau keterbatasan aktivitas menunjukkan asma belum terkontrol penuh (GINA Partly Controlled)."
+    },
+    {
+      "id": "rule_asthma_copd_overlap_note",
+      "when": {
+        "all": [
+          {"question_id": "recurrent_wheeze_tightness", "equals": "recurrent_clear"},
+          {"question_id": "atopy_and_smoking_history", "contains": "chronic_smoker_biomass"}
+        ]
+      },
+      "points": 2,
+      "explanation": "Gejala mengi/sesak kronis disertai paparan asap rokok jangka panjang perlu dievaluasi spirometri oleh dokter untuk membedakan asma dan PPOK."
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [0, 4],
+      "medium": [5, 10],
+      "high": [11, 999]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Risiko Asma Rendah / Gejala Terkontrol Baik (GINA)",
+      "message": "Tidak ditemukan tanda serangan akut maupun gangguan kontrol 4 minggu yang bermakna. Tetap hindari pemicu dan jaga kepatuhan obat bila sudah terdiagnosis.",
+      "next_steps": [
+        "Hindari paparan asap rokok, debu rumah, dan pemicu alergi yang Anda kenali",
+        "Bila sudah memiliki inhaler pengontrol dari dokter, lanjutkan pemakaian sesuai jadwal",
+        "Lakukan evaluasi berkala setiap 3–6 bulan di faskes primer"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Kecurigaan Asma / Terkontrol Sebagian (GINA)",
+      "message": "Terdapat 1–2 indikator gangguan kontrol GINA atau pola mengi berulang. Jadwalkan konsultasi dokter untuk pemeriksaan spirometri/APE dan penataan obat pengontrol.",
+      "next_steps": [
+        "Konsultasikan ke dokter Puskesmas/klinik paru untuk evaluasi teknik inhaler dan rencana aksi asma",
+        "Catat frekuensi pemakaian inhaler pelega dan pemicu serangan",
+        "Bawa rangkuman Doctor Handshake saat kontrol"
+      ],
+      "handoff": ["handshake"]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Asma Tidak Terkontrol / Risiko Tinggi Serangan (GINA)",
+      "message": "Gejala harian/malam hari atau ketergantungan inhaler pelega menunjukkan peradangan saluran napas aktif yang berisiko serangan berat. Periksa ke dokter segera.",
+      "next_steps": [
+        "Segera konsultasikan ke dokter Puskesmas atau dokter spesialis paru dalam 24–48 jam",
+        "Evaluasi kebutuhan inhaler pengontrol berbasis kortikosteroid inhalasi (ICS) sesuai pedoman GINA 2024",
+        "Segera menuju IGD bila sesak memberat atau inhaler pelega tidak memberi perbaikan"
+      ],
+      "handoff": ["handshake", "radar"]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "DARURAT MEDIS: Serangan Asma Berat / Mengancam Jiwa",
+      "message": "Terdeteksi tanda serangan asma akut berat yang dapat menyebabkan gagal napas. Segera menuju IGD untuk oksigen dan nebulisasi sekarang juga!",
+      "next_steps": [
+        "Hubungi 119 atau segera bawa pasien ke IGD rumah sakit/Puskesmas 24 jam terdekat",
+        "Posisikan pasien duduk tegak bersandar ke depan; berikan inhaler pelega SABA sesuai rencana aksi darurat sambil menuju IGD",
+        "Buka Radar Faskes untuk rute IGD terdekat"
+      ],
+      "handoff": ["sos", "radar", "handshake"]
+    }
+  }
+}

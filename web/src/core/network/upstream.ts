@@ -1,5 +1,5 @@
 // Allow-list path yang boleh diteruskan BFF ke backend Hugging Face.
-const ALLOWED_PREFIXES = ['triage', 'lab', 'skin', 'wound', 'radar', 'pharmacy', 'soap', 'privacy', 'reminders', 'handshake', 'screening'];
+const ALLOWED_PREFIXES = ['triage', 'lab', 'skin', 'wound', 'radar', 'pharmacy', 'soap', 'privacy', 'reminders', 'handshake', 'screening', 'telegram'];
 const ALLOWED_EXACT = new Set(['health', 'auth/me']);
 
 // Sama dengan batas backend: 10 MB berkas + 1 MB overhead multipart.

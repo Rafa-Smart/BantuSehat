@@ -37,13 +37,64 @@ enum TriageUrgencyLevel {
   }
 }
 
+class ChatThinkingStepEntity {
+  final String id;
+  final String label;
+  final String status; // 'pending' | 'active' | 'done'
+  final String? detail;
+
+  const ChatThinkingStepEntity({
+    required this.id,
+    required this.label,
+    required this.status,
+    this.detail,
+  });
+}
+
+class ChatFollowUpQuestionEntity {
+  final String id;
+  final String question;
+  final List<String> options;
+  final bool allowCustom;
+  final String? customPlaceholder;
+  final String inputType; // 'single' | 'multi' | 'scale' | 'duration' | 'text'
+
+  const ChatFollowUpQuestionEntity({
+    required this.id,
+    required this.question,
+    this.options = const [],
+    this.allowCustom = true,
+    this.customPlaceholder,
+    this.inputType = 'single',
+  });
+}
+
+class ChatClarificationAnswerEntity {
+  final String questionId;
+  final String? question;
+  final String answer;
+
+  const ChatClarificationAnswerEntity({
+    required this.questionId,
+    required this.answer,
+    this.question,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'question_id': questionId,
+        if (question != null && question!.isNotEmpty) 'question': question,
+        'answer': answer,
+      };
+}
+
 class SuggestedActionEntity {
   final String id;
   final String label;
-  final String target; // 'scanner' | 'radar' | 'sos' | 'soap' | 'reminders'
+  final String target; // 'scanner' | 'radar' | 'sos' | 'soap' | 'reminders' | 'reply'
   final String? tab; // 'lab' | 'derma' | 'wound'
   final String? prompt;
   final String? description;
+  final int? deepenRound;
 
   const SuggestedActionEntity({
     required this.id,
@@ -52,6 +103,7 @@ class SuggestedActionEntity {
     this.tab,
     this.prompt,
     this.description,
+    this.deepenRound,
   });
 }
 
@@ -68,6 +120,9 @@ class ChatMessageEntity {
   final String? emergencyInstruction;
   final List<ClinicalCitationEntity> citations;
   final List<SuggestedActionEntity> suggestedActions;
+  final List<ChatFollowUpQuestionEntity> followUpQuestions;
+  final List<ChatThinkingStepEntity> thinkingSteps;
+  final int deepenRound;
 
   const ChatMessageEntity({
     required this.id,
@@ -82,6 +137,9 @@ class ChatMessageEntity {
     this.emergencyInstruction,
     this.citations = const [],
     this.suggestedActions = const [],
+    this.followUpQuestions = const [],
+    this.thinkingSteps = const [],
+    this.deepenRound = 0,
   });
 
   bool get isAi => sender == 'ai';

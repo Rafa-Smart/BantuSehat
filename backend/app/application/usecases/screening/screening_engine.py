@@ -276,19 +276,21 @@ class ScreeningEngine:
                     else:
                         handoff_triggers.add(r_h)
 
-        # 3. Tentukan risk_level final
+        # 3. Tentukan risk_level final secara monotonik (aturan eksplisit tidak boleh menurunkan skor ambang)
+        threshold_risk = "low"
+        for r_level in ["emergency", "high", "medium", "low"]:
+            if r_level in thresholds:
+                min_val, max_val = thresholds[r_level]
+                if min_val <= total_score <= max_val:
+                    threshold_risk = r_level
+                    break
+
         if red_flags or explicit_risk_level == "emergency":
             final_risk = "emergency"
-        elif explicit_risk_level:
+        elif explicit_risk_level and severity_rank.get(explicit_risk_level, 0) > severity_rank.get(threshold_risk, 0):
             final_risk = explicit_risk_level
         else:
-            final_risk = "low"
-            for r_level in ["emergency", "high", "medium", "low"]:
-                if r_level in thresholds:
-                    min_val, max_val = thresholds[r_level]
-                    if min_val <= total_score <= max_val:
-                        final_risk = r_level
-                        break
+            final_risk = threshold_risk
 
         # 4. Ambil muatan outcome
         outcome = outcomes.get(final_risk, outcomes.get("low", {}))

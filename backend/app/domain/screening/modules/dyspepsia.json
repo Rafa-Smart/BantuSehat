@@ -1,89 +1,152 @@
 {
   "id": "dyspepsia",
-  "title": "Skrining Sakit Maag & Asam Lambung (Dispepsia)",
+  "title": "Skrining Dispepsia, Sakit Maag & GERD (Rome IV & PGI)",
   "category": "Penyakit Gastrointestinal Fungsional Ringan",
-  "icon": "restaurant",
-  "version": "1.0.0",
+  "icon": "restaurant_outlined",
+  "version": "2.0.0",
   "review_status": "approved_clinical",
   "sources": [
-    "Konsensus Nasional Penatalaksanaan Dispepsia dan Infeksi Helicobacter pylori di Indonesia (PGI)",
-    "KMK No. HK.01.07/MENKES/1186/2022 - Panduan Praktik Klinis Dokter di Faskes Primer",
-    "BPOM RI - Panduan Penggunaan Antasida dan Penekan Asam Lambung Bebas"
+    "Konsensus Nasional Penatalaksanaan Dispepsia & Infeksi Helicobacter pylori Indonesia (PGI)",
+    "Rome IV Functional Dyspepsia Criteria & GERD-Q Screening Framework",
+    "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer"
   ],
-  "disclaimer": "Skrining ini membantu mengidentifikasi dispepsia fungsional ringan dan GERD pemula, serta mendeteksi tanda bahaya (alarm symptoms) pendarahan saluran cerna.",
+  "disclaimer": "Hasil skrining ini menilai pola dispepsia/GERD dan menapis tanda bahaya (alarm signs) saluran cerna maupun jantung secara indikatif, bukan diagnosis medis final.",
   "questions": [
     {
       "id": "pain_location",
-      "text_doctor_style": "Di area perut mana rasa perih, nyeri, atau tidak nyaman paling terasa?",
-      "text_plain": "Bagian perut mana yang paling terasa perih atau sakit?",
-      "why_asked": "Nyeri terlokalisasi di epigastrium (ulu hati) merupakan ciri khas dispepsia lambung, sedangkan kuadran kanan bawah mengarah ke apendisitis akut.",
+      "text_doctor_style": "Di bagian mana letak nyeri atau rasa tidak nyaman paling dominan yang Anda rasakan?",
+      "text_plain": "Di mana lokasi sakit perut atau ulu hati Anda?",
+      "why_asked": "Nyeri ulu hati (epigastrium) khas dispepsia, sedangkan nyeri perut kanan bawah/kanan atas atau seluruh perut mengarah ke kondisi bedah/bilier lain.",
       "type": "single",
       "options": [
-        {"value": "epigastrium_upper", "label": "Area ulu hati / perut tengah atas di bawah tulang dada", "points": 2},
-        {"value": "general_cramps", "label": "Kram melilit di seluruh perut sekitar pusar", "points": 1},
-        {"value": "right_lower_quadrant", "label": "Nyeri tajam menusuk di perut kanan bawah saat ditekan/jalan", "points": 6, "red_flag": true}
+        {"value": "epigastric", "label": "Tepat di ulu hati (tengah atas perut di bawah tulang dada)", "points": 2},
+        {"value": "retrosternal_burning", "label": "Rasa panas terbakar naik dari ulu hati ke belakang tulang dada (heartburn)", "points": 2},
+        {"value": "right_upper_or_lower", "label": "Nyeri tajam di perut kanan atas atau kanan bawah", "points": 4},
+        {"value": "diffuse_severe", "label": "Nyeri hebat di seluruh perut hingga perut terasa keras seperti papan", "points": 12}
       ]
     },
     {
       "id": "symptom_characteristics",
-      "text_doctor_style": "Karakteristik sensasi apa saja yang Anda rasakan di lambung atau dada?",
-      "text_plain": "Pilih sensasi yang Anda rasakan:",
-      "why_asked": "Regurgitasi asam dan rasa panas di dada (heartburn) mengarah ke GERD, sedangkan begah dan cepat kenyang khas dispepsia tipe dismotilitas.",
+      "text_doctor_style": "Gejala lambung atau refluks asam apa saja yang sering Anda alami dalam 2–4 minggu terakhir?",
+      "text_plain": "Centang keluhan maag/GERD yang Anda rasakan.",
+      "why_asked": "Membedakan sindrom distres pascamakan (cepat kenyang/begah), nyeri epigastrik, dan GERD (rasa asam naik ke kerongkongan).",
       "type": "multi",
       "options": [
-        {"value": "epigastric_burning", "label": "Rasa perih menyengat atau panas di ulu hati", "points": 2},
-        {"value": "bloating_burping", "label": "Perut terasa kembung, begah, dan sering bersendawa", "points": 1},
-        {"value": "early_satiety", "label": "Cepat merasa kenyang berlebihan meski makan sedikit", "points": 1},
-        {"value": "acid_reflux_mouth", "label": "Cairan asam atau pahit naik ke tenggorokan/mulut (GERD)", "points": 2}
+        {"value": "epigastric_pain_burn", "label": "Nyeri perih atau terasa terbakar di ulu hati", "points": 2},
+        {"value": "early_satiety_fullness", "label": "Cepat merasa kenyang saat makan atau begah lama setelah makan", "points": 2},
+        {"value": "acid_regurgitation", "label": "Cairan asam/pahit terasa naik ke tenggorokan atau mulut (regurgitasi)", "points": 2},
+        {"value": "nausea_bloating", "label": "Mual, sering bersendawa, atau perut kembung", "points": 1}
       ]
     },
     {
       "id": "trigger_pattern",
-      "text_doctor_style": "Kapan keluhan perih lambung ini biasanya terasa paling memberat?",
-      "text_plain": "Kapan rasa sakit maag ini paling sering kambuh?",
-      "why_asked": "Nyeri saat lambung kosong yang membaik setelah makan mengarah ke ulkus duodenum, sedangkan nyeri memberat setelah makan khas ulkus gaster/gastritis.",
+      "text_doctor_style": "Kapan keluhan maag/asam lambung Anda paling sering muncul atau memberat?",
+      "text_plain": "Apa pemicu utama keluhan lambung Anda?",
+      "why_asked": "Nyeri yang memberat saat berbaring setelah makan khas GERD; nyeri saat perut kosong yang membaik dengan makan dapat menandakan tukak duodenum.",
       "type": "single",
       "options": [
-        {"value": "empty_stomach_fasting", "label": "Saat perut kosong, terlambat makan, atau bangun tidur", "points": 2},
-        {"value": "after_spicy_coffee", "label": "Setelah mengonsumsi makanan pedas, asam, santan, atau kopi", "points": 2},
-        {"value": "no_clear_pattern", "label": "Muncul sewaktu-waktu tanpa pola makan yang jelas", "points": 1}
+        {"value": "irregular_meals_spicy", "label": "Saat telat makan, stres, atau setelah makan pedas/asam/berlemak/kopi", "points": 1},
+        {"value": "lying_down_night", "label": "Saat berbaring setelah makan atau terbangun malam hari karena rasa panas/asam", "points": 2},
+        {"value": "fasting_relieved_by_food", "label": "Nyeri tajam saat perut kosong (sering malam hari) yang mereda sebentar setelah makan", "points": 3}
+      ]
+    },
+    {
+      "id": "nsaid_substance_exposure",
+      "text_doctor_style": "Apakah Anda rutin mengonsumsi obat pereda nyeri (NSAID seperti ibuprofen, asam mefenamat, natrium diklofenak, aspirin, atau jamu pegal linu) maupun merokok/alkohol?",
+      "text_plain": "Rutin minum obat pereda nyeri, jamu pegal linu, atau merokok?",
+      "why_asked": "Penggunaan NSAID/aspirin/jamu steroid merupakan penyebab tersering gastropati erosif dan tukak lambung berdarah di Indonesia.",
+      "type": "single",
+      "options": [
+        {"value": "none", "label": "Tidak pernah / sangat jarang", "points": 0},
+        {"value": "occasional_or_smoke", "label": "Merokok / konsumsi kafein berlebih / obat nyeri sesekali", "points": 2},
+        {"value": "regular_nsaid_jamu", "label": "Ya, rutin minum obat nyeri NSAID, aspirin, atau jamu pegal linu/rematik", "points": 4}
+      ]
+    },
+    {
+      "id": "dyspepsia_duration_response",
+      "text_doctor_style": "Sudah berapa lama keluhan ini berlangsung, dan apakah membaik dengan obat lambung bebas (antasida)?",
+      "text_plain": "Sudah berapa lama keluhan berlangsung dan apakah membaik dengan obat maag?",
+      "why_asked": "Dispepsia yang menetap >2–4 minggu atau tidak membaik dengan terapi empiris memerlukan evaluasi H. pylori atau endoskopi oleh dokter.",
+      "type": "single",
+      "options": [
+        {"value": "acute_responsive", "label": "Baru beberapa hari dan membaik dengan antasida/perbaikan pola makan", "points": 0},
+        {"value": "recurrent_weeks", "label": "Berulang 2 – 4 minggu terakhir namun masih cukup terkendali", "points": 2},
+        {"value": "persistent_unresponsive", "label": "Menetap >4 minggu atau tidak membaik walau sudah minum obat lambung rutin", "points": 4}
+      ]
+    },
+    {
+      "id": "age_new_onset",
+      "text_doctor_style": "Apakah Anda berusia ≥50 tahun dan keluhan dispepsia/sakit maag ini baru pertama kali muncul (onset baru)?",
+      "text_plain": "Berusia 50 tahun ke atas dengan keluhan maag baru pertama kali?",
+      "why_asked": "Konsensus PGI & ACG menetapkan onset baru dispepsia pada usia ≥45–55 tahun sebagai indikasi evaluasi endoskopi untuk menyingkirkan kelainan organik.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak (usia <50 tahun atau sudah lama memiliki riwayat serupa)", "points": 0},
+        {"value": "yes", "label": "Ya, usia ≥50 tahun dengan keluhan lambung baru muncul", "points": 4}
       ]
     },
     {
       "id": "alarm_signs_bleeding",
-      "text_doctor_style": "Apakah Anda mengalami muntah hitam/darah, buang air besar hitam seperti aspal, atau berat badan turun drastis?",
-      "text_plain": "Ada muntah hitam/darah atau buang air besar berwarna hitam pekat?",
-      "why_asked": "Hematemesis atau melena adalah tanda pendarahan saluran cerna atas yang membutuhkan tindakan endoskopi dan resusitasi segera.",
+      "text_doctor_style": "Apakah Anda mengalami tanda perdarahan saluran cerna: muntah darah segar, muntah berwarna gelap seperti ampas kopi, atau BAB hitam pekat lengket seperti aspal/petis (melena)?",
+      "text_plain": "Ada muntah darah/hitam atau BAB hitam seperti aspal?",
+      "why_asked": "Hematemesis dan melena adalah tanda bahaya perdarahan saluran cerna atas akut yang memerlukan penanganan IGD segera.",
       "type": "single",
       "options": [
-        {"value": "no", "label": "Tidak ada tanda tersebut, warna feses biasa", "points": 0},
-        {"value": "yes", "label": "Ya, ada muntah darah/hitam atau BAB hitam seperti aspal", "points": 10, "red_flag": true}
+        {"value": "no", "label": "Tidak ada", "points": 0},
+        {"value": "yes", "label": "Ya, mengalami muntah darah/hitam atau BAB hitam pekat", "points": 12}
+      ]
+    },
+    {
+      "id": "pgi_alarm_signs_other",
+      "text_doctor_style": "Apakah Anda mengalami tanda bahaya (Alarm Signs Konsensus PGI) berikut?",
+      "text_plain": "Centang tanda bahaya saluran cerna bila ada.",
+      "why_asked": "Disfagia progresif, muntah persisten, penurunan berat badan drastis, dan anemia merupakan indikasi mutlak evaluasi dokter/endoskopi segera.",
+      "type": "multi",
+      "options": [
+        {"value": "none", "label": "Tidak ada tanda bahaya berikut", "points": 0},
+        {"value": "dysphagia", "label": "Sulit menelan atau makanan terasa tersangkut di dada (disfagia)", "points": 6},
+        {"value": "persistent_vomiting", "label": "Muntah berulang terus-menerus setiap habis makan/minum", "points": 6},
+        {"value": "unexplained_weight_loss", "label": "Berat badan turun drastis tanpa sebab jelas dalam beberapa bulan terakhir", "points": 6},
+        {"value": "anemia_pallor", "label": "Tampak sangat pucat, cepat lemas, atau hasil Hb rendah", "points": 5}
       ]
     },
     {
       "id": "chest_pain_differentiation",
-      "text_doctor_style": "Apakah rasa panas ulu hati menjalar ke lengan kiri atau leher dengan keringat dingin dan dada seperti ditindih beban berat?",
-      "text_plain": "Ada nyeri dada menjalar ke lengan kiri disertai keringat dingin?",
-      "why_asked": "Iskemia jantung (angina) sering keliru dianggap sebagai sakit maag. Nyeri dada menjalar ke lengan kiri adalah kegawatdaruratan kardiologi.",
+      "text_doctor_style": "PENTING (Pembeda Serangan Jantung): Apakah nyeri ulu hati/dada terasa berat seperti tertindih beban, menjalar ke rahang/leher/lengan kiri/punggung, disertai keringat dingin atau sesak napas?",
+      "text_plain": "Nyeri terasa seperti ditindih, menjalar ke lengan kiri, atau disertai keringat dingin?",
+      "why_asked": "Sindrom Koroner Akut (serangan jantung) sering menyerupai sakit maag/GERD pada penderita diabetes, lansia, dan wanita.",
       "type": "single",
       "options": [
-        {"value": "no", "label": "Hanya rasa perih lambung biasa, tidak menjalar", "points": 0},
-        {"value": "yes", "label": "Ya, dada tertekan berat menjalar ke leher/lengan kiri dengan keringat dingin", "points": 10, "red_flag": true}
+        {"value": "no", "label": "Tidak, nyeri hanya perih lokal di ulu hati tanpa keringat dingin/sesak", "points": 0},
+        {"value": "yes", "label": "Ya, dada/ulu hati terasa tertekan berat, menjalar, atau disertai keringat dingin/sesak", "points": 12}
+      ]
+    },
+    {
+      "id": "sleep_quality_impact",
+      "text_doctor_style": "Seberapa sering gejala lambung/refluks mengganggu tidur malam atau aktivitas kerja Anda dalam seminggu terakhir?",
+      "text_plain": "Seberapa sering keluhan ini mengganggu tidur atau aktivitas?",
+      "why_asked": "Frekuensi gangguan tidur (parameter GERD-Q) membantu menentukan tingkat keparahan dan perlunya terapi penekan asam dari dokter.",
+      "type": "single",
+      "options": [
+        {"value": "never", "label": "Tidak pernah mengganggu tidur", "points": 0},
+        {"value": "1_to_2_days", "label": "1 – 2 hari per minggu", "points": 1},
+        {"value": "3_or_more_days", "label": "3 hari atau lebih per minggu", "points": 3}
+      ]
+    },
+    {
+      "id": "has_prior_endoscopy_or_lab",
+      "text_doctor_style": "Apakah Anda memiliki hasil lab darah (Hb) atau riwayat pemeriksaan lambung sebelumnya?",
+      "text_plain": "Punya hasil lab atau riwayat pemeriksaan lambung?",
+      "why_asked": "Membantu dokter mengevaluasi anemia tersamar atau kekambuhan tukak lambung.",
+      "type": "single",
+      "handoff": "lab",
+      "options": [
+        {"value": "no", "label": "Belum punya", "points": 0},
+        {"value": "yes", "label": "Ya, ada hasil lab/pemeriksaan", "points": 0}
       ]
     }
   ],
   "rules": [
-    {
-      "id": "rule_dyspepsia_gi_bleed_emergency",
-      "when": {
-        "question_id": "alarm_signs_bleeding",
-        "equals": "yes"
-      },
-      "risk_level": "emergency",
-      "red_flag": true,
-      "explanation": "Terdeteksi tanda pendarahan aktif saluran cerna bagian atas (hematemesis/melena). Segera rujuk ke IGD untuk penanganan darurat!",
-      "handoff": "sos"
-    },
     {
       "id": "rule_dyspepsia_cardiac_emergency",
       "when": {
@@ -92,70 +155,121 @@
       },
       "risk_level": "emergency",
       "red_flag": true,
-      "explanation": "Karakteristik nyeri dada menjalar ke lengan kiri dengan keringat dingin mengarah ke sindrom koroner akut (serangan jantung). Segera ke IGD!",
-      "handoff": "sos"
+      "explanation": "Nyeri ulu hati/dada seperti tertindih beban, menjalar, atau disertai keringat dingin berisiko Serangan Jantung (Sindrom Koroner Akut). Segera ke IGD untuk EKG!",
+      "handoff": ["sos", "radar", "handshake"]
     },
     {
-      "id": "rule_dyspepsia_appendicitis_suspicion",
+      "id": "rule_dyspepsia_gi_bleed_or_perforation_emergency",
       "when": {
-        "question_id": "pain_location",
-        "equals": "right_lower_quadrant"
+        "any": [
+          {"question_id": "alarm_signs_bleeding", "equals": "yes"},
+          {"question_id": "pain_location", "equals": "diffuse_severe"}
+        ]
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdeteksi tanda bahaya perdarahan saluran cerna atas (hematemesis/melena) atau kecurigaan akut abdomen/perforasi. Segera menuju IGD!",
+      "handoff": ["sos", "radar", "handshake"]
+    },
+    {
+      "id": "rule_dyspepsia_pgi_alarm_high",
+      "when": {
+        "question_id": "pgi_alarm_signs_other",
+        "contains_any": ["dysphagia", "persistent_vomiting", "unexplained_weight_loss", "anemia_pallor"]
       },
       "risk_level": "high",
-      "explanation": "Nyeri perut kanan bawah tajam lebih mengarah ke radang usus buntu (apendisitis) daripada sakit maag. Perlu evaluasi dokter bedah/umum."
+      "points": 5,
+      "explanation": "Ditemukan Alarm Signs Konsensus PGI (sulit menelan, muntah persisten, berat badan turun, atau pucat/anemia) yang mewajibkan pemeriksaan dokter/evaluasi endoskopi.",
+      "handoff": ["lab", "handshake", "radar"]
+    },
+    {
+      "id": "rule_dyspepsia_nsaid_ulcer_risk",
+      "when": {
+        "all": [
+          {"question_id": "nsaid_substance_exposure", "equals": "regular_nsaid_jamu"},
+          {"question_id": "symptom_characteristics", "contains": "epigastric_pain_burn"}
+        ]
+      },
+      "risk_level": "high",
+      "points": 3,
+      "explanation": "Nyeri ulu hati pada pengguna rutin NSAID/aspirin/jamu pegal linu berisiko tinggi tukak lambung erosif; evaluasi obat bersama dokter.",
+      "handoff": ["handshake"]
+    },
+    {
+      "id": "rule_dyspepsia_older_new_onset",
+      "when": {
+        "question_id": "age_new_onset",
+        "equals": "yes"
+      },
+      "risk_level": "high",
+      "points": 3,
+      "explanation": "Dispepsia onset baru pada usia ≥50 tahun memerlukan evaluasi organik langsung oleh dokter sesuai Konsensus PGI.",
+      "handoff": ["handshake"]
+    },
+    {
+      "id": "rule_gerd_nocturnal_pattern",
+      "when": {
+        "all": [
+          {"question_id": "symptom_characteristics", "contains": "acid_regurgitation"},
+          {"question_id": "sleep_quality_impact", "equals": "3_or_more_days"}
+        ]
+      },
+      "risk_level": "medium",
+      "points": 3,
+      "explanation": "Pola refluks asam yang sering mengganggu tidur malam mengarah pada GERD yang memerlukan terapi penekan asam terarah dari dokter."
     }
   ],
   "scoring": {
     "thresholds": {
-      "emergency": [10, 99],
-      "high": [6, 9],
-      "medium": [3, 5],
-      "low": [0, 2]
+      "low": [0, 4],
+      "medium": [5, 9],
+      "high": [10, 999]
     }
   },
   "outcomes": {
     "low": {
-      "title": "Dispepsia Fungsional Ringan (Iritasi Asam Lambung Ringan)",
-      "message": "Keluhan Anda konsisten dengan gangguan asam lambung ringan tanpa tanda bahaya. Pola makan teratur dan antasida kunyah biasanya dapat meredakan keluhan dengan cepat.",
+      "risk_level": "low",
+      "title": "Dispepsia / Maag Fungsional Ringan (Risiko Rendah)",
+      "message": "Tidak ditemukan tanda bahaya saluran cerna maupun jantung. Perbaikan pola makan dan gaya hidup umumnya efektif meredakan keluhan.",
       "next_steps": [
-        "Makan tepat waktu dengan porsi kecil tapi sering (small frequent feeding) setiap 3–4 jam.",
-        "Batasi makanan yang merangsang asam lambung: cabai/pedas ekstrem, kopi, soda, santan kental, dan cokelat.",
-        "Gunakan antasida kunyah (antasida bebas) 1–2 jam setelah makan atau saat terasa perih sesuai petunjuk kemasan.",
-        "Hindari langsung berbaring dalam waktu 2 jam setelah makan untuk mencegah refluks asam lambung.",
-        "Gunakan fitur Pengingat Obat di HEALTY untuk mengatur jadwal makan dan antasida."
+        "Makan porsi kecil namun teratur; hindari berbaring minimal 2–3 jam setelah makan",
+        "Kurangi kopi pekat, makanan terlalu pedas/asam/berlemak, soda, dan kelola stres",
+        "Antasida bebas dapat digunakan sementara sesuai aturan pakai BPOM; periksa ke dokter bila keluhan menetap >2 minggu"
       ],
-      "handoff": ["reminder"]
+      "handoff": []
     },
     "medium": {
-      "title": "Sindrom Dispepsia / GERD Derajat Sedang",
-      "message": "Gejala asam lambung Anda cukup intens dan mungkin disertai refluks ke kerongkongan. Membutuhkan modifikasi pola hidup dan penanganan medis terencana.",
+      "risk_level": "medium",
+      "title": "Dispepsia / GERD Sedang — Perlu Konsultasi Dokter",
+      "message": "Keluhan cukup sering berulang atau mengganggu tidur. Konsultasi dokter dianjurkan untuk menentukan terapi penekan asam (PPI/H2RA) yang tepat.",
       "next_steps": [
-        "Terapkan diet lambung lunak dan hindari makan malam mendekati waktu tidur.",
-        "Bila keluhan perih lambung tidak reda dengan antasida bebas dalam 3 hari, konsultasikan ke dokter untuk pertimbangan terapi penekan asam lambung (H2-blocker atau PPI).",
-        "Catat makanan pemicu pada fitur catatan harian HEALTY.",
-        "Hubungkan hasil skrining ini ke dokter jika merencanakan pemeriksaan ke Puskesmas/Klinik."
+        "Konsultasikan ke dokter Puskesmas/klinik agar mendapat terapi lambung yang sesuai dan aman",
+        "Tinggikan posisi kepala saat tidur 15–20 cm bila sering mengalami rasa panas/asam naik di malam hari",
+        "Hindari mengonsumsi obat nyeri NSAID atau jamu pegal linu tanpa pengawasan dokter"
       ],
-      "handoff": ["reminder", "doctor_handshake"]
+      "handoff": ["handshake"]
     },
     "high": {
-      "title": "Nyeri Perut Memerlukan Evaluasi Fisik Dokter",
-      "message": "Lokasi atau intensitas nyeri perut memerlukan pemeriksaan fisik langsung oleh dokter untuk menyingkirkan kelainan radang peritoneum atau organ sekitar.",
+      "risk_level": "high",
+      "title": "Dispepsia Risiko Tinggi / Alarm Signs Terdeteksi",
+      "message": "Ditemukan tanda bahaya Konsensus PGI, penggunaan NSAID berisiko tukak, atau onset baru usia ≥50 tahun. Evaluasi dokter langsung sangat dianjurkan.",
       "next_steps": [
-        "Hindari mengompres perut dengan kompres panas atau minum obat pereda nyeri NSAID (seperti asam mefenamat/ibuprofen) karena dapat memperparah lambung.",
-        "Kunjungi dokter fasilitas kesehatan primer untuk perabaan dinding perut.",
-        "Bawa resume hasil skrining HEALTY saat berobat."
+        "Segera periksakan ke dokter Puskesmas atau dokter spesialis penyakit dalam untuk evaluasi lanjut (cek Hb, H. pylori, atau pertimbangan endoskopi)",
+        "Hentikan sementara konsumsi jamu pegal linu/NSAID non-resep sambil berkonsultasi ke dokter",
+        "Bawa rangkuman Doctor Handshake ini saat berkonsultasi"
       ],
-      "handoff": ["doctor_handshake"]
+      "handoff": ["lab", "handshake", "radar"]
     },
     "emergency": {
-      "title": "Tanda Bahaya: Segera ke IGD",
-      "message": "Terdeteksi tanda bahaya pendarahan saluran cerna atau nyeri dada khas kardiologi yang membutuhkan penanganan medis tanpa penundaan.",
+      "risk_level": "emergency",
+      "title": "DARURAT MEDIS: Tanda Bahaya Jantung / Perdarahan Lambung",
+      "message": "Terdeteksi gejala yang mengarah pada ancaman Serangan Jantung (Sindrom Koroner Akut), perdarahan saluran cerna aktif, atau akut abdomen. Segera ke IGD!",
       "next_steps": [
-        "Segera bawa pasien ke IGD rumah sakit terdekat.",
-        "Jangan berikan makanan padat atau cairan berlebih bila pasien mengalami muntah darah.",
-        "Hubungi ambulans 119 bila tidak ada transportasi aman."
+        "Hubungi 119 atau segera menuju IGD rumah sakit terdekat untuk pemeriksaan EKG dan stabilisasi",
+        "Jangan mengemudi sendiri dan jangan menunda dengan hanya minum obat maag biasa",
+        "Buka Radar Faskes untuk rute IGD 24 jam terdekat"
       ],
-      "handoff": ["sos"]
+      "handoff": ["sos", "radar", "handshake"]
     }
   }
 }

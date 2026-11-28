@@ -1,0 +1,252 @@
+{
+  "id": "uti",
+  "title": "Skrining Infeksi Saluran Kemih (ISK — ACSS: Sistitis vs Pielonefritis)",
+  "category": "Penyakit Saluran Kemih & Infeksi Primer",
+  "icon": "water_damage_outlined",
+  "version": "2.0.0",
+  "review_status": "approved_clinical",
+  "sources": [
+    "Acute Cystitis Symptom Score (ACSS) Validated Primary-Care Questionnaire",
+    "Ikatan Ahli Urologi Indonesia (IAUI) — Panduan Penatalaksanaan Infeksi Saluran Kemih & IDSA/EAU Guidelines",
+    "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (ISK)"
+  ],
+  "disclaimer": "Hasil skrining ini membantu membedakan kemungkinan ISK bawah (sistitis) dari infeksi ginjal atas (pielonefritis) secara indikatif, bukan diagnosis medis final. Pengobatan antibiotik hanya boleh berdasarkan resep dokter.",
+  "questions": [
+    {
+      "id": "dysuria_pain",
+      "text_doctor_style": "Apakah Anda merasakan nyeri, perih, atau sensasi panas terbakar saat buang air kecil (disuria)?",
+      "text_plain": "Apakah terasa perih atau panas saat buang air kecil?",
+      "why_asked": "Disuria adalah gejala paling sensitif pada Acute Cystitis Symptom Score (ACSS) untuk mendeteksi infeksi saluran kemih bawah.",
+      "type": "single",
+      "options": [
+        {"value": "none", "label": "Tidak ada rasa perih/panas", "points": 0},
+        {"value": "mild", "label": "Sedikit tidak nyaman atau perih ringan", "points": 2},
+        {"value": "moderate_severe", "label": "Nyeri perih atau panas terbakar yang jelas saat berkemih", "points": 4}
+      ]
+    },
+    {
+      "id": "frequency_urgency",
+      "text_doctor_style": "Apakah Anda merasa jauh lebih sering ingin buang air kecil (anyang-anyangan) namun hanya keluar sedikit-sedikit, atau sulit menahan kencing?",
+      "text_plain": "Sering ingin kencing tapi keluar sedikit-sedikit (anyang-anyangan)?",
+      "why_asked": "Frekuensi dan urgensi berkemih akibat iritasi mukosa kandung kemih adalah komponen utama ACSS.",
+      "type": "single",
+      "options": [
+        {"value": "none", "label": "Tidak, pola buang air kecil normal", "points": 0},
+        {"value": "mild", "label": "Agak lebih sering dari biasanya", "points": 2},
+        {"value": "severe", "label": "Sangat sering / terus terasa tidak tuntas (anyang-anyangan berat)", "points": 4}
+      ]
+    },
+    {
+      "id": "suprapubic_discomfort",
+      "text_doctor_style": "Apakah terasa nyeri tekan, pegal, atau rasa penuh di perut bagian bawah tepat di atas tulang kemaluan (suprapubik)?",
+      "text_plain": "Ada rasa nyeri atau tertekan di perut paling bawah?",
+      "why_asked": "Nyeri suprapubik mengonfirmasi peradangan lokal kandung kemih (sistitis).",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada", "points": 0},
+        {"value": "yes", "label": "Ya, perut bagian bawah terasa nyeri/penuh", "points": 2}
+      ]
+    },
+    {
+      "id": "urine_appearance",
+      "text_doctor_style": "Bagaimana tampilan warna dan bau urin Anda saat ini?",
+      "text_plain": "Apakah urin keruh, berbau menyengat, atau tampak kemerahan/berdarah?",
+      "why_asked": "Urin keruh berbau menyengat atau hematuria (darah dalam urin) meningkatkan kecurigaan klinis ISK.",
+      "type": "single",
+      "options": [
+        {"value": "clear_normal", "label": "Jernih atau kuning muda normal", "points": 0},
+        {"value": "cloudy_foul", "label": "Keruh, pekat, atau berbau tajam menyengat", "points": 2},
+        {"value": "visible_blood", "label": "Tampak merah muda, kemerahan, atau ada bercak darah (hematuria)", "points": 4}
+      ]
+    },
+    {
+      "id": "differential_discharge",
+      "text_doctor_style": "Pembeda Klinis (ACSS): Apakah keluhan disertai keputihan tidak normal/gatal vagina hebat (pada wanita) atau keluar cairan nanah dari ujung saluran kemih (pada pria)?",
+      "text_plain": "Ada keputihan gatal hebat atau cairan tidak normal dari area kelamin?",
+      "why_asked": "Pada ACSS & IDSA, adanya duh vagina/uretra menurunkan probabilitas sistitis sederhana dan mengarahkan dokter memeriksa vaginitis atau uretritis.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada keputihan abnormal maupun cairan uretra", "points": 1},
+        {"value": "yes", "label": "Ya, disertai keputihan gatal hebat atau cairan abnormal", "points": 0}
+      ]
+    },
+    {
+      "id": "uti_duration",
+      "text_doctor_style": "Sudah berapa hari gejala gangguan berkemih ini berlangsung?",
+      "text_plain": "Sudah berapa hari keluhan berkemih dirasakan?",
+      "why_asked": "Gejala >3–5 hari yang tidak membaik meningkatkan risiko penyebaran infeksi naik ke saluran kemih atas.",
+      "type": "single",
+      "options": [
+        {"value": "1_to_2_days", "label": "1 – 2 hari", "points": 1},
+        {"value": "3_to_5_days", "label": "3 – 5 hari", "points": 2},
+        {"value": "over_5_days", "label": "Lebih dari 5 hari", "points": 3}
+      ]
+    },
+    {
+      "id": "complicated_host_factors",
+      "text_doctor_style": "Apakah Anda memiliki salah satu faktor risiko ISK komplikata berikut?",
+      "text_plain": "Centang kondisi penyerta berikut bila berlaku.",
+      "why_asked": "ISK pada ibu hamil, pria, penderita diabetes, batu ginjal, pemakai kateter, atau ISK berulang diklasifikasikan sebagai ISK komplikata yang memerlukan penanganan khusus dokter.",
+      "type": "multi",
+      "options": [
+        {"value": "none", "label": "Tidak ada kondisi berikut", "points": 0},
+        {"value": "pregnant", "label": "Sedang hamil", "points": 5},
+        {"value": "male_patient", "label": "Berjenis kelamin pria", "points": 3},
+        {"value": "diabetes_or_kidney_stone", "label": "Diabetes melitus, riwayat batu ginjal, atau memakai selang kateter", "points": 4},
+        {"value": "recurrent_uti", "label": "Sudah mengalami ISK ≥2 kali dalam 6 bulan terakhir", "points": 3}
+      ]
+    },
+    {
+      "id": "pyelonephritis_upper_signs",
+      "text_doctor_style": "Penapisan Infeksi Ginjal Atas (Pielonefritis): Apakah keluhan disertai demam tinggi (>38°C), menggigil, nyeri pinggang belakang (satu atau dua sisi), atau mual-muntah?",
+      "text_plain": "Ada demam, menggigil, nyeri pinggang belakang, atau mual muntah?",
+      "why_asked": "Demam + nyeri sudut kostovertebra (pinggang) membedakan pielonefritis akut dari sistitis biasa dan membutuhkan terapi antibiotik sistemik segera.",
+      "type": "multi",
+      "options": [
+        {"value": "none", "label": "Tidak ada keluhan berikut", "points": 0},
+        {"value": "fever_chills", "label": "Demam (>38°C) atau menggigil", "points": 6},
+        {"value": "flank_back_pain", "label": "Nyeri pinggang belakang/samping (area ginjal)", "points": 6},
+        {"value": "nausea_vomiting", "label": "Mual hebat atau muntah", "points": 4}
+      ]
+    },
+    {
+      "id": "urosepsis_or_retention_alarm",
+      "text_doctor_style": "DARURAT UROLOGI / UROSEPSIS: Apakah Anda sama sekali tidak bisa mengeluarkan urin meski kandung kemih terasa penuh sakit (retensi urin), atau mengalami demam tinggi disertai linglung, lemas berat, dan napas cepat?",
+      "text_plain": "Tidak bisa kencing sama sekali atau demam tinggi disertai linglung/lemas berat?",
+      "why_asked": "Retensi urin akut dan urosepsis adalah kegawatdaruratan medis yang memerlukan pemasangan kateter/antibiotik intravena segera di IGD.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada tanda darurat tersebut", "points": 0},
+        {"value": "yes", "label": "Ya, tidak bisa kencing sama sekali atau ada tanda urosepsis berat", "points": 12}
+      ]
+    },
+    {
+      "id": "has_urinalysis_lab",
+      "text_doctor_style": "Apakah Anda sudah memiliki hasil pemeriksaan urinalisis (tes urin rutin: leukosit esterase/nitrit)?",
+      "text_plain": "Punya hasil tes laboratorium urin?",
+      "why_asked": "Urinalisis mengonfirmasi piuria/bakteriuria dan dapat dibaca dengan bantuan LabScan BantuSehat.",
+      "type": "single",
+      "handoff": "lab",
+      "options": [
+        {"value": "no", "label": "Belum punya", "points": 0},
+        {"value": "yes", "label": "Ya, ada hasil tes urin", "points": 0}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_uti_urosepsis_retention_emergency",
+      "when": {
+        "question_id": "urosepsis_or_retention_alarm",
+        "equals": "yes"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdeteksi tanda bahaya Retensi Urin Akut atau Urosepsis (demam + linglung/lemas berat). Wajib segera ke IGD!",
+      "handoff": ["sos", "radar", "handshake"]
+    },
+    {
+      "id": "rule_uti_pyelonephritis_emergency_or_high",
+      "when": {
+        "all": [
+          {"question_id": "pyelonephritis_upper_signs", "contains": "fever_chills"},
+          {"question_id": "pyelonephritis_upper_signs", "contains": "flank_back_pain"}
+        ]
+      },
+      "risk_level": "high",
+      "points": 5,
+      "explanation": "Kombinasi demam/menggigil dan nyeri pinggang belakang sangat mencurigakan Pielonefritis Akut (infeksi ginjal atas). Segera evaluasi dokter hari ini!",
+      "handoff": ["lab", "handshake", "radar"]
+    },
+    {
+      "id": "rule_uti_pregnant_complicated_high",
+      "when": {
+        "all": [
+          {"question_id": "complicated_host_factors", "contains": "pregnant"},
+          {"question_id": "dysuria_pain", "not_equals": "none"}
+        ]
+      },
+      "risk_level": "high",
+      "points": 4,
+      "explanation": "Gejala ISK pada ibu hamil harus segera diperiksa dokter dan dikonfirmasi urinalisis untuk mencegah infeksi ginjal dan persalinan prematur.",
+      "handoff": ["lab", "handshake", "radar"]
+    },
+    {
+      "id": "rule_uti_classic_acss_cystitis",
+      "when": {
+        "all": [
+          {"question_id": "dysuria_pain", "equals": "moderate_severe"},
+          {"question_id": "frequency_urgency", "equals": "severe"},
+          {"question_id": "differential_discharge", "equals": "no"}
+        ]
+      },
+      "risk_level": "medium",
+      "points": 3,
+      "explanation": "Memenuhi profil klasik Acute Cystitis Symptom Score (disuria + anyang-anyangan tanpa duh kelamin) yang sangat mengarah ke sistitis akut."
+    },
+    {
+      "id": "rule_uti_hematuria_high",
+      "when": {
+        "question_id": "urine_appearance",
+        "equals": "visible_blood"
+      },
+      "risk_level": "high",
+      "points": 3,
+      "explanation": "Adanya darah tampak jelas dalam urin (hematuria makroskopik) memerlukan pemeriksaan urinalisis dan evaluasi dokter segera.",
+      "handoff": ["lab", "handshake"]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [0, 4],
+      "medium": [5, 10],
+      "high": [11, 999]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Risiko ISK Rendah",
+      "message": "Gejala belum mengarah khas pada infeksi saluran kemih aktif. Cukupi hidrasi dan jangan menahan buang air kecil.",
+      "next_steps": [
+        "Minum air putih minimal 2 liter per hari dan hindari kebiasaan menahan kencing",
+        "Jaga kebersihan area intim (membilas dari arah depan ke belakang)",
+        "Periksa ke faskes bila muncul perih saat kencing, urin keruh, atau demam"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Kecurigaan ISK Bawah / Sistitis (Risiko Sedang)",
+      "message": "Gejala khas saluran kemih bawah (disuria/anyang-anyangan) terdeteksi tanpa tanda infeksi ginjal. Konsultasikan ke dokter Puskesmas/klinik untuk urinalisis dan terapi antibiotik yang tepat.",
+      "next_steps": [
+        "Kunjungi Puskesmas atau klinik untuk pemeriksaan urin rutin dan resep antibiotik yang sesuai pola resistensi lokal",
+        "Jangan membeli antibiotik sendiri tanpa resep agar infeksi tidak kebal dan kambuh",
+        "Perbanyak minum air putih dan segera ke IGD bila muncul demam tinggi atau nyeri pinggang"
+      ],
+      "handoff": ["lab", "handshake"]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Risiko Tinggi: Suspek Pielonefritis / ISK Komplikata",
+      "message": "Ditemukan tanda infeksi saluran kemih atas (demam/nyeri pinggang), hematuria, atau faktor ISK komplikata (hamil/pria/DM/batu ginjal). Wajib periksa dokter hari ini.",
+      "next_steps": [
+        "Segera periksakan diri ke Puskesmas, dokter, atau IGD hari ini untuk urinalisis dan terapi medis terarah",
+        "Bawa rangkuman Doctor Handshake agar dokter segera melihat tanda pielonefritis atau status kehamilan Anda",
+        "Jangan menunda pemeriksaan bila disertai mual muntah atau menggigil"
+      ],
+      "handoff": ["lab", "handshake", "radar"]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "DARURAT MEDIS: Retensi Urin Akut / Suspek Urosepsis",
+      "message": "Terdeteksi kegawatdaruratan urologi (tidak bisa kencing sama sekali atau demam tinggi disertai linglung/lemas berat). Segera menuju IGD rumah sakit!",
+      "next_steps": [
+        "Hubungi 119 atau segera bawa pasien ke IGD rumah sakit terdekat SEKARANG JUGA",
+        "Buka Radar Faskes untuk rute IGD 24 jam terdekat",
+        "Jangan minum obat pereda nyeri sembarangan sebelum evaluasi dokter IGD"
+      ],
+      "handoff": ["sos", "radar", "handshake"]
+    }
+  }
+}

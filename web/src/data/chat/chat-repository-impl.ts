@@ -1,7 +1,15 @@
-import type { ChatConversationHistory, ChatMessage } from '@/domain/entities/chat';
+import type {
+  ChatConversationHistory,
+  ChatConversationSummary,
+  ChatMessage,
+} from '@/domain/entities/chat';
 import type { IChatRepository, SendClinicalMessageParams } from '@/domain/repositories/chat-repository';
-import { type ChatClient, DefaultChatClient } from './chat-client';
-import { parseClinicalChatHistoryResponse, parseClinicalChatResponse } from './chat-mappers';
+import { type ChatClient, DefaultChatClient, type PostChatMessagePayload } from './chat-client';
+import {
+  parseChatConversationListResponse,
+  parseClinicalChatHistoryResponse,
+  parseClinicalChatResponse,
+} from './chat-mappers';
 
 export class ChatRepositoryImpl implements IChatRepository {
   constructor(private readonly client: ChatClient = new DefaultChatClient()) {}
@@ -11,14 +19,36 @@ export class ChatRepositoryImpl implements IChatRepository {
     return parseClinicalChatHistoryResponse(raw);
   }
 
+  async listConversations(): Promise<ChatConversationSummary[]> {
+    if (!this.client.listChatHistory) return [];
+    const raw = await this.client.listChatHistory();
+    return parseChatConversationListResponse(raw);
+  }
+
+  async loadConversationById(consultationId: string): Promise<ChatConversationHistory | null> {
+    if (!this.client.getChatHistoryById) return null;
+    const raw = await this.client.getChatHistoryById(consultationId);
+    return parseClinicalChatHistoryResponse(raw);
+  }
+
   async sendClinicalMessage(params: SendClinicalMessageParams): Promise<ChatMessage> {
     try {
       const sc = params.screeningContext;
-      const raw = await this.client.postChatMessage({
+      const payload: PostChatMessagePayload = {
         message: params.message,
         consultation_id: params.consultationId,
         duration_days: params.durationDays,
         pain_scale: params.painScale,
+        mode: params.mode,
+        deepen_round: params.deepenRound,
+        clarification_answers:
+          params.clarificationAnswers && params.clarificationAnswers.length > 0
+            ? params.clarificationAnswers.map((item) => ({
+                question_id: item.questionId,
+                question: item.question,
+                answer: item.answer,
+              }))
+            : undefined,
         screening_context: sc
           ? {
               module_id: sc.moduleId,
@@ -38,7 +68,12 @@ export class ChatRepositoryImpl implements IChatRepository {
               })),
             }
           : undefined,
-      });
+      };
+
+      const raw =
+        params.onThinkingStep && this.client.postChatMessageStream
+          ? await this.client.postChatMessageStream(payload, params.onThinkingStep)
+          : await this.client.postChatMessage(payload);
 
       return parseClinicalChatResponse(raw);
     } catch (error) {

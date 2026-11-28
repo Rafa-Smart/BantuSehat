@@ -1,0 +1,246 @@
+{
+  "id": "typhoid",
+  "title": "Skrining Demam Tifoid / Tipes (Skor Nelwan & Kemenkes)",
+  "category": "Penyakit Infeksi Akut & Pencernaan",
+  "icon": "device_thermostat",
+  "version": "2.0.0",
+  "review_status": "approved_clinical",
+  "sources": [
+    "Nelwan Clinical Scoring System for Typhoid Fever in Indonesian Primary Care (PLOS ONE / FKUI-RSCM)",
+    "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (Demam Tifoid)",
+    "WHO Guidelines for the Diagnosis, Treatment and Prevention of Typhoid Fever"
+  ],
+  "disclaimer": "Hasil skrining ini menilai probabilitas klinis demam tifoid (terinspirasi Skor Nelwan) dan tanda komplikasi secara indikatif, bukan diagnosis medis final. Konfirmasi memerlukan pemeriksaan dokter dan tes laboratorium.",
+  "questions": [
+    {
+      "id": "fever_duration_days",
+      "text_doctor_style": "Sudah berapa hari demam berlangsung hingga hari ini?",
+      "text_plain": "Sudah berapa hari Anda mengalami demam?",
+      "why_asked": "Demam tifoid khas berlangsung subakut (≥5–7 hari) dan makin tinggi dari hari ke hari, membedakannya dari virus akut 2–3 hari.",
+      "type": "single",
+      "options": [
+        {"value": "under_4_days", "label": "1 – 3 hari", "points": 1},
+        {"value": "4_to_6_days", "label": "4 – 6 hari", "points": 3},
+        {"value": "7_plus_days", "label": "7 hari atau lebih", "points": 5}
+      ]
+    },
+    {
+      "id": "fever_step_ladder",
+      "text_doctor_style": "Bagaimana pola kenaikan suhu demam Anda sepanjang hari?",
+      "text_plain": "Apakah demam terasa lebih tinggi di sore hingga malam hari?",
+      "why_asked": "Pola demam bertahap (step-ladder) yang cenderung meningkat pada sore–malam hari adalah ciri klasik demam tifoid (KMK 1186/2022).",
+      "type": "single",
+      "options": [
+        {"value": "sudden_all_day", "label": "Mendadak tinggi sepanjang hari tanpa pola sore-malam", "points": 1},
+        {"value": "evening_step_ladder", "label": "Naik bertahap dan terasa makin panas di sore hingga malam hari", "points": 4}
+      ]
+    },
+    {
+      "id": "gi_symptoms_nelwan",
+      "text_doctor_style": "Gejala saluran pencernaan apa saja yang menyertai demam Anda (parameter Skor Nelwan)?",
+      "text_plain": "Centang gangguan perut/pencernaan yang dirasakan.",
+      "why_asked": "Infeksi Salmonella enterica serovar Typhi menyerang plak Peyer usus sehingga menimbulkan nyeri perut, mual, anoreksia, serta konstipasi atau diare.",
+      "type": "multi",
+      "options": [
+        {"value": "none", "label": "Tidak ada gangguan pencernaan", "points": 0},
+        {"value": "constipation_or_diarrhea", "label": "Susah BAB (konstipasi) atau justru diare ringan", "points": 2},
+        {"value": "abdominal_pain_bloating", "label": "Nyeri perut, begah, atau perut terasa tidak nyaman", "points": 2},
+        {"value": "nausea_anorexia", "label": "Mual, muntah sesekali, atau nafsu makan hilang total", "points": 2}
+      ]
+    },
+    {
+      "id": "coated_tongue_mouth",
+      "text_doctor_style": "Apakah lidah Anda tampak berselaput putih kotor di bagian tengah dengan tepi kemerahan (coated tongue) atau mulut terasa sangat pahit?",
+      "text_plain": "Lidah tampak putih kotor dan mulut terasa pahit?",
+      "why_asked": "Lidah kotor (typhoid tongue) merupakan salah satu komponen fisik dengan bobot penting dalam Skor Nelwan Indonesia.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak tampak / normal", "points": 0},
+        {"value": "yes", "label": "Ya, lidah tampak berselaput putih kotor atau mulut terasa pahit", "points": 3}
+      ]
+    },
+    {
+      "id": "systemic_headache_malaise",
+      "text_doctor_style": "Apakah demam disertai sakit kepala berat di dahi, pegal otot seluruh tubuh, dan badan terasa sangat lemas?",
+      "text_plain": "Disertai sakit kepala berat dan badan lemas sekali?",
+      "why_asked": "Gejala bakteremia sistemik (sefalalgia, malaise, mialgia) menyertai >80% kasus demam tifoid minggu pertama.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak / ringan saja", "points": 0},
+        {"value": "yes", "label": "Ya, sakit kepala berat dan sangat lemas", "points": 2}
+      ]
+    },
+    {
+      "id": "sanitation_food_exposure",
+      "text_doctor_style": "Dalam 1–3 minggu terakhir, apakah ada riwayat konsumsi makanan/minuman yang kurang higienis, es/air mentah, atau kontak dengan penderita tipes di sekitar Anda?",
+      "text_plain": "Ada riwayat makanan/minuman kurang higienis atau kontak tipes?",
+      "why_asked": "Penularan Salmonella typhi terjadi secara fekal-oral dengan masa inkubasi 7–21 hari.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada / tidak tahu", "points": 0},
+        {"value": "yes", "label": "Ya, sering jajan/air kurang terjamin atau ada kontak penderita tipes", "points": 2}
+      ]
+    },
+    {
+      "id": "prior_self_antibiotic",
+      "text_doctor_style": "Apakah Anda sudah minum antibiotik sendiri tanpa resep dokter sejak demam mulai?",
+      "text_plain": "Sudah minum antibiotik sendiri untuk demam ini?",
+      "why_asked": "Antibiotik yang tidak tepat dapat menyamarkan hasil kultur/serologi dan memicu resistensi Salmonella typhi.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Belum (hanya parasetamol/kompres atau belum minum obat)", "points": 0},
+        {"value": "yes", "label": "Ya, sudah minum antibiotik sendiri tanpa resep", "points": 1}
+      ]
+    },
+    {
+      "id": "vulnerable_typhoid_host",
+      "text_doctor_style": "Apakah pasien adalah anak-anak, ibu hamil, atau lansia (≥65 tahun)?",
+      "text_plain": "Apakah pasien anak, ibu hamil, atau lansia?",
+      "why_asked": "Pemilihan antibiotik pada anak dan ibu hamil memerlukan penyesuaian khusus dokter serta pemantauan komplikasi lebih ketat.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Bukan kelompok tersebut", "points": 0},
+        {"value": "yes", "label": "Ya, anak-anak / ibu hamil / lansia", "points": 2}
+      ]
+    },
+    {
+      "id": "typhoid_complication_alarm",
+      "text_doctor_style": "DARURAT KOMPLIKASI TIFOID: Apakah muncul nyeri perut hebat mendadak dengan perut keras seperti papan (kecurigaan perforasi usus), BAB berdarah/hitam, muntah terus-menerus tak bisa minum, atau mengigau/linglung/penurunan kesadaran (ensefalopati tifoid)?",
+      "text_plain": "Ada nyeri perut hebat mendadak, BAB berdarah/hitam, muntah terus, atau mengigau/linglung?",
+      "why_asked": "Perforasi ileum, perdarahan saluran cerna, dan tifoid ensefalopati merupakan komplikasi mematikan minggu ke-2–3 yang wajib ditangani di IGD rumah sakit.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada tanda komplikasi tersebut", "points": 0},
+        {"value": "yes", "label": "Ya, terdapat satu atau lebih tanda bahaya komplikasi tersebut", "points": 12}
+      ]
+    },
+    {
+      "id": "has_typhoid_lab",
+      "text_doctor_style": "Apakah Anda sudah memiliki hasil lab darah lengkap atau uji serologi cepat (IgM anti-Salmonella typhi / Tubex / Widal)?",
+      "text_plain": "Punya hasil tes lab darah atau Tubex/IgM tifoid?",
+      "why_asked": "Pemeriksaan darah lengkap & IgM anti-S. typhi membantu dokter FKTP membedakan tifoid dari DBD atau malaria (KMK 1186/2022).",
+      "type": "single",
+      "handoff": "lab",
+      "options": [
+        {"value": "no", "label": "Belum punya", "points": 0},
+        {"value": "yes", "label": "Ya, sudah punya hasil lab", "points": 0}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_typhoid_complication_emergency",
+      "when": {
+        "question_id": "typhoid_complication_alarm",
+        "equals": "yes"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdeteksi tanda bahaya komplikasi Demam Tifoid (kecurigaan perforasi usus, perdarahan saluran cerna, atau ensefalopati/delirium). Wajib segera ke IGD!",
+      "handoff": ["sos", "radar", "handshake"]
+    },
+    {
+      "id": "rule_typhoid_classic_nelwan_high",
+      "when": {
+        "all": [
+          {"question_id": "fever_duration_days", "equals": "7_plus_days"},
+          {"question_id": "fever_step_ladder", "equals": "evening_step_ladder"},
+          {"question_id": "gi_symptoms_nelwan", "contains_any": ["constipation_or_diarrhea", "abdominal_pain_bloating", "nausea_anorexia"]}
+        ]
+      },
+      "risk_level": "high",
+      "points": 4,
+      "explanation": "Demam ≥7 hari berpola sore-malam disertai gangguan pencernaan memenuhi profil kuat Skor Nelwan untuk suspek Demam Tifoid; wajib pemeriksaan dokter & lab hari ini.",
+      "handoff": ["lab", "handshake"]
+    },
+    {
+      "id": "rule_typhoid_coated_tongue_fever",
+      "when": {
+        "all": [
+          {"question_id": "coated_tongue_mouth", "equals": "yes"},
+          {"question_id": "fever_duration_days", "in": ["4_to_6_days", "7_plus_days"]}
+        ]
+      },
+      "risk_level": "high",
+      "points": 3,
+      "explanation": "Demam ≥4 hari disertai lidah berselaput kotor khas tifoid memerlukan pemeriksaan darah lengkap dan uji serologi cepat IgM S. typhi.",
+      "handoff": ["lab", "handshake"]
+    },
+    {
+      "id": "rule_typhoid_prolonged_fever_differential",
+      "when": {
+        "question_id": "fever_duration_days",
+        "equals": "7_plus_days"
+      },
+      "risk_level": "high",
+      "points": 2,
+      "explanation": "Setiap demam yang berlangsung ≥7 hari memerlukan evaluasi laboratorium dokter untuk membedakan tifoid, DBD, malaria, atau infeksi bakteri lain.",
+      "handoff": ["lab", "handshake"]
+    },
+    {
+      "id": "rule_typhoid_vulnerable_fever",
+      "when": {
+        "all": [
+          {"question_id": "vulnerable_typhoid_host", "equals": "yes"},
+          {"question_id": "fever_duration_days", "in": ["4_to_6_days", "7_plus_days"]}
+        ]
+      },
+      "risk_level": "medium",
+      "points": 2,
+      "explanation": "Demam berkepanjangan pada anak, ibu hamil, atau lansia memerlukan evaluasi dokter lebih dini untuk keamanan terapi."
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [0, 5],
+      "medium": [6, 11],
+      "high": [12, 999]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Risiko Demam Tifoid Rendah",
+      "message": "Pola demam saat ini belum mengarah kuat ke demam tifoid. Tetap istirahat, jaga hidrasi, dan pantau bila demam bertahan hingga hari ke-4 atau lebih.",
+      "next_steps": [
+        "Istirahat cukup, minum air matang yang cukup, dan konsumsi makanan lunak bersih",
+        "Catat suhu tubuh pagi dan malam; periksa ke faskes bila demam menetap >3 hari",
+        "Biasakan cuci tangan pakai sabun sebelum makan dan setelah dari toilet"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Waspada Suspek Demam Tifoid (Risiko Sedang)",
+      "message": "Ditemukan pola demam sore-malam atau keluhan pencernaan yang patut dikonfirmasi melalui pemeriksaan dokter dan laboratorium (darah lengkap & IgM S. typhi).",
+      "next_steps": [
+        "Kunjungi Puskesmas atau klinik untuk pemeriksaan fisik dan tes darah/IgM anti-Salmonella typhi",
+        "Hindari minum antibiotik tanpa resep dokter agar diagnosis tidak tersamarkan",
+        "Konsumsi makanan lunak rendah serat sementara dan cukupi cairan"
+      ],
+      "handoff": ["lab", "handshake"]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Risiko Tinggi Suspek Demam Tifoid — Perlu Evaluasi Dokter & Lab",
+      "message": "Profil klinis Anda sangat mengarah pada suspek demam tifoid sesuai Skor Nelwan & KMK 1186/2022. Evaluasi dokter dan terapi antibiotik terarah sangat dianjurkan.",
+      "next_steps": [
+        "Segera periksakan diri ke dokter Puskesmas/klinik hari ini untuk konfirmasi lab dan rencana terapi",
+        "Tirah baring cukup, diet lunak rendah serat, dan minum cairan elektrolit/air matang",
+        "Tunjukkan rangkuman Doctor Handshake dan segera ke IGD bila muncul nyeri perut hebat atau BAB hitam"
+      ],
+      "handoff": ["lab", "handshake", "radar"]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "DARURAT MEDIS: Tanda Bahaya Komplikasi Demam Tifoid",
+      "message": "Terdeteksi tanda bahaya komplikasi berat tifoid (kecurigaan perforasi usus, perdarahan saluran cerna, atau ensefalopati). Bawa pasien ke IGD rumah sakit sekarang juga!",
+      "next_steps": [
+        "Hubungi 119 atau segera menuju IGD rumah sakit dengan fasilitas bedah & rawat inap",
+        "Jangan memberi makanan/minuman bila pasien nyeri perut hebat seperti papan atau tampak mengigau/linglung",
+        "Buka Radar Faskes untuk rute IGD 24 jam terdekat"
+      ],
+      "handoff": ["sos", "radar", "handshake"]
+    }
+  }
+}

@@ -23,6 +23,10 @@ class ConductClinicalChatUseCase {
     int? durationDays,
     int? painScale,
     Map<String, dynamic>? screeningContext,
+    String mode = 'standard',
+    int deepenRound = 0,
+    List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
+    void Function(ChatThinkingStepEntity step)? onThinkingStep,
   }) async {
     final trimmed = message.trim();
     if (trimmed.isEmpty) {
@@ -39,6 +43,10 @@ class ConductClinicalChatUseCase {
       durationDays: sanitizedDuration,
       painScale: sanitizedPain,
       screeningContext: screeningContext,
+      mode: mode,
+      deepenRound: deepenRound,
+      clarificationAnswers: clarificationAnswers,
+      onThinkingStep: onThinkingStep,
     );
   }
 }

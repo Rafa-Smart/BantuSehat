@@ -128,16 +128,60 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
     int? durationDays,
     int? painScale,
     Map<String, dynamic>? screeningContext,
+    String mode = 'standard',
+    int deepenRound = 0,
+    List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
+    void Function(ChatThinkingStepEntity step)? onThinkingStep,
   }) async {
-    final res = await _remoteDataSource.postChatMessage(
-      message: message,
-      consultationId: consultationId,
-      durationDays: durationDays,
-      painScale: painScale,
-      screeningContext: screeningContext,
-    );
+    final serializedClarifications = clarificationAnswers
+        .map((item) => item.toJson())
+        .toList(growable: false);
+
+    final res = onThinkingStep != null
+        ? await _remoteDataSource.postChatMessageStream(
+            message: message,
+            consultationId: consultationId,
+            durationDays: durationDays,
+            painScale: painScale,
+            screeningContext: screeningContext,
+            mode: mode,
+            deepenRound: deepenRound,
+            clarificationAnswers: serializedClarifications,
+            onStep: (rawStep) {
+              final parsed = parseThinkingStep(rawStep);
+              if (parsed != null) onThinkingStep(parsed);
+            },
+          )
+        : await _remoteDataSource.postChatMessage(
+            message: message,
+            consultationId: consultationId,
+            durationDays: durationDays,
+            painScale: painScale,
+            screeningContext: screeningContext,
+            mode: mode,
+            deepenRound: deepenRound,
+            clarificationAnswers: serializedClarifications,
+          );
 
     return parseClinicalChatResponse(res);
+  }
+
+  static ChatThinkingStepEntity? parseThinkingStep(Object? raw) {
+    if (raw is! Map) return null;
+    final id = (raw['id'] ?? '').toString().trim();
+    final label = (raw['label'] ?? '').toString().trim();
+    if (id.isEmpty || label.isEmpty) return null;
+    final rawStatus = (raw['status'] ?? 'done').toString().trim();
+    final status = (rawStatus == 'pending' || rawStatus == 'active' || rawStatus == 'done')
+        ? rawStatus
+        : 'done';
+    final detail = raw['detail']?.toString().trim();
+    return ChatThinkingStepEntity(
+      id: id,
+      label: label,
+      status: status,
+      detail: (detail != null && detail.isNotEmpty) ? detail : null,
+    );
   }
 
   static ChatMessageEntity parseClinicalChatResponse(
@@ -204,6 +248,7 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
             }
           }
           if (label.isNotEmpty && target.isNotEmpty) {
+            final rawDeepen = item['deepen_round'];
             suggestedActions.add(
               SuggestedActionEntity(
                 id: (item['id'] ?? 'action-$i').toString(),
@@ -212,12 +257,59 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
                 tab: item['tab']?.toString() ?? Uri.tryParse(href)?.queryParameters['tab'],
                 prompt: item['prompt']?.toString() ?? item['reply_text']?.toString(),
                 description: item['description']?.toString(),
+                deepenRound: rawDeepen is int ? rawDeepen : null,
               ),
             );
           }
         }
       }
     }
+
+    final rawQuestions = res['follow_up_questions'];
+    final followUpQuestions = <ChatFollowUpQuestionEntity>[];
+    if (rawQuestions is List) {
+      for (var i = 0; i < rawQuestions.length; i++) {
+        final item = rawQuestions[i];
+        if (item is Map) {
+          final qId = (item['id'] ?? 'fq_$i').toString().trim();
+          final qText = (item['question'] ?? '').toString().trim();
+          if (qId.isEmpty || qText.isEmpty) continue;
+          final rawOpts = item['options'];
+          final opts = rawOpts is List
+              ? rawOpts
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .take(4)
+                  .toList(growable: false)
+              : const <String>[];
+          final rawType = (item['input_type'] ?? 'single').toString().trim().toLowerCase();
+          final inputType = const {'single', 'multi', 'scale', 'duration', 'text'}.contains(rawType)
+              ? rawType
+              : 'single';
+          followUpQuestions.add(
+            ChatFollowUpQuestionEntity(
+              id: qId,
+              question: qText,
+              options: opts,
+              allowCustom: item['allow_custom'] is bool ? item['allow_custom'] as bool : true,
+              customPlaceholder: item['custom_placeholder']?.toString(),
+              inputType: inputType,
+            ),
+          );
+        }
+      }
+    }
+
+    final rawSteps = res['thinking_steps'];
+    final thinkingSteps = <ChatThinkingStepEntity>[];
+    if (rawSteps is List) {
+      for (final rawStep in rawSteps) {
+        final parsed = parseThinkingStep(rawStep);
+        if (parsed != null) thinkingSteps.add(parsed);
+      }
+    }
+
+    final deepenRound = res['deepen_round'] is int ? res['deepen_round'] as int : 0;
 
     return ChatMessageEntity(
       id: (receivedAt ?? DateTime.now()).millisecondsSinceEpoch.toString(),
@@ -231,6 +323,9 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
       emergencyInstruction: emergencyInstruction as String?,
       citations: citations,
       suggestedActions: List.unmodifiable(suggestedActions),
+      followUpQuestions: List.unmodifiable(followUpQuestions),
+      thinkingSteps: List.unmodifiable(thinkingSteps),
+      deepenRound: deepenRound,
     );
   }
 }

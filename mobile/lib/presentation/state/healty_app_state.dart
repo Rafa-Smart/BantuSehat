@@ -239,6 +239,7 @@ class HealtyAppState extends ChangeNotifier {
   IMultiAccountVault get accountVault => _accountVault;
   MultiAccountRegistry get accountRegistry => _accountRegistry;
   StoredAccountSession? get activeAccount => _activeAccount;
+  IAuthRepository? get authRepository => _authRepository;
   bool get canLoadScreeningCatalog => _authRepository is ISessionVaultAuth;
   bool get highContrastMode => _highContrastMode;
   ClinicalJourney? get activeJourney => _activeJourney;
@@ -634,7 +635,28 @@ class HealtyAppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> sendChatMessage(String message) async {
+  List<ChatThinkingStepEntity> _activeThinkingSteps = const [];
+  List<ChatThinkingStepEntity> get activeThinkingSteps =>
+      List.unmodifiable(_activeThinkingSteps);
+
+  void _upsertThinkingStep(ChatThinkingStepEntity step) {
+    final next = List<ChatThinkingStepEntity>.from(_activeThinkingSteps);
+    final idx = next.indexWhere((s) => s.id == step.id);
+    if (idx == -1) {
+      next.add(step);
+    } else {
+      next[idx] = step;
+    }
+    _activeThinkingSteps = next;
+    notifyListeners();
+  }
+
+  Future<bool> sendChatMessage(
+    String message, {
+    String mode = 'standard',
+    int deepenRound = 0,
+    List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
+  }) async {
     final trimmed = message.trim();
     if (trimmed.isEmpty || _isChatLoading || _isLoadingChatHistory) {
       return false;
@@ -649,6 +671,14 @@ class HealtyAppState extends ChangeNotifier {
     );
     _chatMessages.add(userMsg);
     _isChatLoading = true;
+    _activeThinkingSteps = const [
+      ChatThinkingStepEntity(
+        id: 'context',
+        label: 'Membaca konteks keluhan & hasil skrining',
+        status: 'active',
+        detail: 'Menyiapkan data klinis agar tidak mengulang pertanyaan.',
+      ),
+    ];
     notifyListeners();
     var sent = false;
 
@@ -659,6 +689,10 @@ class HealtyAppState extends ChangeNotifier {
         painScale: _painScale,
         durationDays: _durationDays,
         screeningContext: _activeJourney?.toScreeningContextPayload(),
+        mode: mode,
+        deepenRound: deepenRound,
+        clarificationAnswers: clarificationAnswers,
+        onThinkingStep: _upsertThinkingStep,
       );
       _consultationId = aiMsg.consultationId;
       _invalidateSoapPreview();
@@ -684,6 +718,7 @@ class HealtyAppState extends ChangeNotifier {
       );
     } finally {
       _isChatLoading = false;
+      _activeThinkingSteps = const [];
       notifyListeners();
     }
     return sent;

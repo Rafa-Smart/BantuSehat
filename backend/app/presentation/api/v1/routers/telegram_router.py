@@ -1,0 +1,133 @@
+import hmac
+from typing import Optional
+from fastapi import APIRouter, Depends, Header, HTTPException, status
+from pydantic import BaseModel, Field
+
+from app.application.use_cases.manage_telegram_notifications import (
+    ManageTelegramNotificationsUseCase,
+)
+from app.core.config import get_settings
+from app.presentation.dependencies import get_telegram_notifications_use_case
+from app.presentation.patient_security import get_current_user_id
+from app.presentation.rate_limiting import patient_rate_limit
+
+router = APIRouter(prefix="/telegram", tags=["Telegram Reminder Notifications"])
+
+
+class UpdatePhoneRequest(BaseModel):
+    phone_number: str = Field(min_length=8, max_length=24)
+    timezone: Optional[str] = Field(default="Asia/Jakarta", max_length=40)
+
+
+class TelegramWidgetAuthRequest(BaseModel):
+    id: int = Field(gt=0)
+    first_name: Optional[str] = Field(default=None, max_length=128)
+    last_name: Optional[str] = Field(default=None, max_length=128)
+    username: Optional[str] = Field(default=None, max_length=128)
+    photo_url: Optional[str] = Field(default=None, max_length=512)
+    auth_date: int = Field(gt=0)
+    hash: str = Field(min_length=32, max_length=128)
+
+
+class TelegramPreferencesRequest(BaseModel):
+    enabled: bool
+
+
+@router.get("/status")
+async def get_telegram_status(
+    user_id: str = Depends(get_current_user_id),
+    use_case: ManageTelegramNotificationsUseCase = Depends(get_telegram_notifications_use_case),
+):
+    return await use_case.get_status(user_id)
+
+
+@router.put(
+    "/phone",
+    dependencies=[Depends(patient_rate_limit("telegram_phone", per_minute=15, per_hour=60))],
+)
+async def update_telegram_phone(
+    payload: UpdatePhoneRequest,
+    user_id: str = Depends(get_current_user_id),
+    use_case: ManageTelegramNotificationsUseCase = Depends(get_telegram_notifications_use_case),
+):
+    try:
+        return await use_case.update_phone(
+            user_id=user_id,
+            phone_number=payload.phone_number,
+            user_timezone=payload.timezone,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from None
+
+
+@router.post(
+    "/link",
+    dependencies=[Depends(patient_rate_limit("telegram_link", per_minute=10, per_hour=30))],
+)
+async def link_telegram_account(
+    payload: TelegramWidgetAuthRequest,
+    user_id: str = Depends(get_current_user_id),
+    use_case: ManageTelegramNotificationsUseCase = Depends(get_telegram_notifications_use_case),
+):
+    try:
+        return await use_case.link_telegram(
+            user_id=user_id,
+            widget_payload=payload.model_dump(exclude_none=True),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from None
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from None
+    except RuntimeError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from None
+
+
+@router.put("/preferences")
+@router.patch("/preferences")
+async def update_telegram_preferences(
+    payload: TelegramPreferencesRequest,
+    user_id: str = Depends(get_current_user_id),
+    use_case: ManageTelegramNotificationsUseCase = Depends(get_telegram_notifications_use_case),
+):
+    try:
+        return await use_case.set_notifications_enabled(user_id=user_id, enabled=payload.enabled)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from None
+
+
+@router.delete("/link")
+async def unlink_telegram_account(
+    user_id: str = Depends(get_current_user_id),
+    use_case: ManageTelegramNotificationsUseCase = Depends(get_telegram_notifications_use_case),
+):
+    return await use_case.unlink_telegram(user_id=user_id)
+
+
+@router.post(
+    "/test",
+    dependencies=[Depends(patient_rate_limit("telegram_test", per_minute=3, per_hour=15))],
+)
+async def send_telegram_test(
+    user_id: str = Depends(get_current_user_id),
+    use_case: ManageTelegramNotificationsUseCase = Depends(get_telegram_notifications_use_case),
+):
+    try:
+        return await use_case.send_test_notification(user_id=user_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from None
+    except RuntimeError as exc:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from None
+
+
+@router.post("/dispatch-due")
+async def dispatch_due_telegram_reminders(
+    window_minutes: int = 5,
+    x_cron_secret: Optional[str] = Header(default=None, alias="X-Cron-Secret"),
+    use_case: ManageTelegramNotificationsUseCase = Depends(get_telegram_notifications_use_case),
+):
+    """Endpoint cron terproteksi secret header untuk mengirim pengingat obat/luka yang jatuh tempo."""
+    expected_secret = (get_settings().TELEGRAM_DISPATCH_SECRET or "").strip()
+    if not expected_secret or not x_cron_secret or not hmac.compare_digest(expected_secret, x_cron_secret.strip()):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cron secret tidak valid.")
+    bounded_window = max(1, min(int(window_minutes), 15))
+    return await use_case.dispatch_due_reminders(window_minutes=bounded_window)

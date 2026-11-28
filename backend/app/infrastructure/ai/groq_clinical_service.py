@@ -18,6 +18,7 @@ from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIServi
 from app.infrastructure.ai.gemini_clinical_service import (
     CLINICAL_SYSTEM_PROMPT,
     GeminiClinicalService,
+    format_clinical_context_block,
     format_screening_context_block,
 )
 from app.infrastructure.ai.groq_key_pool import (
@@ -55,21 +56,34 @@ class GroqClinicalService(BaseClinicalAIService):
         context_chunks: List[MedicalKnowledgeChunk],
         history: Optional[List[dict]] = None,
         screening_context: Optional[dict] = None,
+        clinical_context: Optional[dict] = None,
     ) -> str:
         """Menghasilkan respon anamnesis terstruktur dengan rujukan KMK 1186 via Groq LPU."""
         if not self.api_key:
             return self.gemini_fallback.generate_clinical_response(
-                user_message, context_chunks, history, screening_context=screening_context
+                user_message,
+                context_chunks,
+                history,
+                screening_context=screening_context,
+                clinical_context=clinical_context,
             )
 
         try:
             return self._call_groq_chat(
-                user_message, context_chunks, history, screening_context=screening_context
+                user_message,
+                context_chunks,
+                history,
+                screening_context=screening_context,
+                clinical_context=clinical_context,
             )
         except Exception as exc:
             logger.warning("Inferensi Groq gagal (%s); beralih ke Gemini fallback.", type(exc).__name__)
             return self.gemini_fallback.generate_clinical_response(
-                user_message, context_chunks, history, screening_context=screening_context
+                user_message,
+                context_chunks,
+                history,
+                screening_context=screening_context,
+                clinical_context=clinical_context,
             )
 
     def _call_groq_chat(
@@ -78,6 +92,7 @@ class GroqClinicalService(BaseClinicalAIService):
         context_chunks: List[MedicalKnowledgeChunk],
         history: Optional[List[dict]] = None,
         screening_context: Optional[dict] = None,
+        clinical_context: Optional[dict] = None,
     ) -> str:
         context_items = []
         if context_chunks:
@@ -107,15 +122,17 @@ class GroqClinicalService(BaseClinicalAIService):
 
         citation_rule = (
             "ATURAN SITASI:\n"
-            "- Bila Anda merujuk pada informasi medis dari POTONGAN RUJUKAN di atas, Anda WAJIB menyertakan label sitasi [R1], [R2] dst. pada kalimat atau poin klaim terkait.\n"
+            "- Bila Anda merujuk pada informasi medis dari POTONGAN RUJUKAN di atas, sertakan label sitasi [R1], [R2] dst. pada kalimat terkait.\n"
             "- Jangan membuat sitasi atau URL yang tidak tersedia di konteks.\n"
-            "- Jika REFERENSI resmi di atas kosong atau tidak cukup mendukung klaim, katakan secara eksplisit bahwa bukti rujukan belum memadai dan arahkan pasien untuk konsultasi langsung."
+            "- Jika POTONGAN RUJUKAN kosong, tetap berikan panduan triase awal yang aman, langkah perawatan rumah, tanda bahaya, dan pertanyaan klarifikasi di [FOLLOW_UP_JSON] tanpa mengarang diagnosis atau dosis."
         )
 
         screening_block = format_screening_context_block(screening_context)
+        clinical_block = format_clinical_context_block(clinical_context)
         user_content = (
             f"{context_text}\n\n{citation_rule}\n\n"
             f"{screening_block}"
+            f"{clinical_block}"
             f"{history_text}KELUHAN PASIEN SAAT INI:\n{user_message}"
         )
 
@@ -125,14 +142,14 @@ class GroqClinicalService(BaseClinicalAIService):
                 {"role": "system", "content": CLINICAL_SYSTEM_PROMPT},
                 {"role": "user", "content": user_content}
             ],
-            "temperature": 0.2,
-            "max_tokens": 1024
+            "temperature": 0.25,
+            "max_tokens": 2048
         }
 
         endpoint = "https://api.groq.com/openai/v1/chat/completions"
         try:
             data = post_groq_sync_with_round_robin(
-                endpoint, payload=payload, api_keys=self.api_keys, timeout=15.0
+                endpoint, payload=payload, api_keys=self.api_keys, timeout=20.0
             )
             reply = data["choices"][0]["message"]["content"]
             if reply and reply.strip():

@@ -1,10 +1,13 @@
 import {
   type ChatConversationHistory,
+  type ChatConversationSummary,
+  type ChatFollowUpInputType,
   type ChatFollowUpQuestion,
   type ChatMessage,
   type ChatSuggestedAction,
   type ChatSuggestedActionKind,
   type ChatSuggestedActionTone,
+  type ChatThinkingStep,
   type ClinicalCitation,
   parseTriageUrgencyLevel,
 } from '@/domain/entities/chat';
@@ -26,13 +29,31 @@ const ALLOWED_ACTION_TONES = new Set<ChatSuggestedActionTone>([
   'danger',
 ]);
 
+const ALLOWED_INPUT_TYPES = new Set<ChatFollowUpInputType>([
+  'single',
+  'multi',
+  'scale',
+  'duration',
+  'text',
+]);
+
 function isSafeActionHref(href: string): boolean {
   return href.startsWith('/app/') || href === 'tel:119';
 }
 
 export function mapChatSuggestedAction(raw: unknown): ChatSuggestedAction | null {
   if (!isRecord(raw)) return null;
-  const { id, label, kind, tone, reply_text, patch_pain_scale, patch_duration_days, href } = raw;
+  const {
+    id,
+    label,
+    kind,
+    tone,
+    reply_text,
+    patch_pain_scale,
+    patch_duration_days,
+    href,
+    deepen_round,
+  } = raw;
 
   if (
     typeof id !== 'string' ||
@@ -75,6 +96,10 @@ export function mapChatSuggestedAction(raw: unknown): ChatSuggestedAction | null
         ? patch_duration_days
         : undefined,
     href: safeHref,
+    deepenRound:
+      typeof deepen_round === 'number' && Number.isInteger(deepen_round) && deepen_round > 0
+        ? deepen_round
+        : undefined,
   };
 }
 
@@ -110,7 +135,7 @@ export function mapClinicalCitation(raw: unknown): ClinicalCitation {
 
 export function mapFollowUpQuestion(raw: unknown): ChatFollowUpQuestion | null {
   if (!isRecord(raw)) return null;
-  const { id, question, options, allow_custom, custom_placeholder } = raw;
+  const { id, question, options, allow_custom, custom_placeholder, input_type } = raw;
 
   if (
     typeof id !== 'string' ||
@@ -128,6 +153,11 @@ export function mapFollowUpQuestion(raw: unknown): ChatFollowUpQuestion | null {
         .slice(0, 4)
     : [];
 
+  const parsedInputType: ChatFollowUpInputType =
+    typeof input_type === 'string' && ALLOWED_INPUT_TYPES.has(input_type as ChatFollowUpInputType)
+      ? (input_type as ChatFollowUpInputType)
+      : 'single';
+
   return {
     id: id.trim(),
     question: question.trim(),
@@ -137,7 +167,40 @@ export function mapFollowUpQuestion(raw: unknown): ChatFollowUpQuestion | null {
       typeof custom_placeholder === 'string' && custom_placeholder.trim().length > 0
         ? custom_placeholder.trim()
         : undefined,
+    inputType: parsedInputType,
   };
+}
+
+export function mapThinkingStep(raw: unknown): ChatThinkingStep | null {
+  if (!isRecord(raw)) return null;
+  const { id, label, status, detail } = raw;
+  if (typeof id !== 'string' || !id.trim() || typeof label !== 'string' || !label.trim()) {
+    return null;
+  }
+  const parsedStatus =
+    status === 'pending' || status === 'active' || status === 'done' ? status : 'done';
+  return {
+    id: id.trim(),
+    label: label.trim(),
+    status: parsedStatus,
+    detail: typeof detail === 'string' && detail.trim().length > 0 ? detail.trim() : undefined,
+  };
+}
+
+export function parseChatConversationListResponse(res: unknown): ChatConversationSummary[] {
+  if (!isRecord(res) || !Array.isArray(res.conversations)) {
+    throw new Error('Format riwayat percakapan tidak valid.');
+  }
+  return res.conversations
+    .filter((item): item is Record<string, unknown> => isRecord(item))
+    .map((item) => ({
+      consultationId: String(item.consultation_id ?? ''),
+      createdAt: String(item.created_at ?? ''),
+      title: String(item.title ?? 'Konsultasi Klinis'),
+      urgency: String(item.urgency ?? 'unknown'),
+      isEmergency: Boolean(item.is_emergency),
+    }))
+    .filter((item) => item.consultationId.length > 0);
 }
 
 export function parseClinicalChatResponse(res: unknown, receivedAt?: Date): ChatMessage {
@@ -159,12 +222,20 @@ export function parseClinicalChatResponse(res: unknown, receivedAt?: Date): Chat
   const followUpQuestions = rawFollowUpQuestions
     .map(mapFollowUpQuestion)
     .filter((q): q is ChatFollowUpQuestion => q !== null);
+  const rawThinkingSteps = Array.isArray(res.thinking_steps) ? res.thinking_steps : [];
+  const thinkingSteps = rawThinkingSteps
+    .map(mapThinkingStep)
+    .filter((s): s is ChatThinkingStep => s !== null);
   const reply = res.reply;
   const rawUrgency = res.urgency;
   const isEmergency = res.is_emergency;
   const consultationId = res.consultation_id;
   const conversationPersisted = res.conversation_persisted;
   const emergencyInstruction = res.emergency_instruction;
+  const deepenRound =
+    typeof res.deepen_round === 'number' && Number.isInteger(res.deepen_round)
+      ? res.deepen_round
+      : 0;
 
   if (
     typeof reply !== 'string' ||
@@ -212,6 +283,8 @@ export function parseClinicalChatResponse(res: unknown, receivedAt?: Date): Chat
     citations,
     suggestedActions,
     followUpQuestions,
+    thinkingSteps: thinkingSteps.length > 0 ? thinkingSteps : undefined,
+    deepenRound,
   };
 }
 

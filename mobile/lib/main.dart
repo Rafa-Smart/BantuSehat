@@ -161,8 +161,9 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
         _consentChecked = true;
         _consentError = null;
       });
+      // Riwayat chat dimuat secara lazy hanya ketika pengguna membuka menu Riwayat.
       if (status.accepted && restoreHistory) {
-        unawaited(_appState.restoreLatestChatHistory());
+        // Sengaja tidak memuat riwayat otomatis saat masuk aplikasi / tab Chat.
       }
     } catch (_) {
       if (!mounted) return;
@@ -187,7 +188,6 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
       _consentChecked = true;
       _consentError = null;
     });
-    unawaited(_appState.restoreLatestChatHistory());
   }
 
   Future<void> _withdrawPrivacyNotice() async {

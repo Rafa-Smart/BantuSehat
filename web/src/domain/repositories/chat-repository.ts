@@ -1,4 +1,10 @@
-import type { ChatMessage, ChatConversationHistory } from '../entities/chat';
+import type {
+  ChatClarificationAnswer,
+  ChatConversationHistory,
+  ChatConversationSummary,
+  ChatMessage,
+  ChatThinkingStep,
+} from '../entities/chat';
 import type { ChatScreeningContext } from '../entities/clinical-journey';
 
 export interface SendClinicalMessageParams {
@@ -7,9 +13,15 @@ export interface SendClinicalMessageParams {
   readonly durationDays?: number;
   readonly painScale?: number;
   readonly screeningContext?: ChatScreeningContext;
+  readonly mode?: 'standard' | 'deepen';
+  readonly deepenRound?: number;
+  readonly clarificationAnswers?: readonly ChatClarificationAnswer[];
+  readonly onThinkingStep?: (step: ChatThinkingStep) => void;
 }
 
 export interface IChatRepository {
   loadLatestHistory(): Promise<ChatConversationHistory | null>;
+  listConversations?(): Promise<ChatConversationSummary[]>;
+  loadConversationById?(consultationId: string): Promise<ChatConversationHistory | null>;
   sendClinicalMessage(params: SendClinicalMessageParams): Promise<ChatMessage>;
 }

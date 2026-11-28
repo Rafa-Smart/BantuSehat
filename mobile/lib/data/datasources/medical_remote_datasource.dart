@@ -19,22 +19,113 @@ class MedicalRemoteDataSource {
     int? durationDays,
     int? painScale,
     Map<String, dynamic>? screeningContext,
+    String mode = 'standard',
+    int deepenRound = 0,
+    List<Map<String, dynamic>> clarificationAnswers = const [],
   }) async {
-    final payload = <String, dynamic>{
-      'message': message,
-      'consultation_id': consultationId,
-    };
-    if (durationDays != null) payload['duration_days'] = durationDays;
-    if (painScale != null) payload['pain_scale'] = painScale;
-    if (screeningContext != null && screeningContext.isNotEmpty) {
-      payload['screening_context'] = screeningContext;
-    }
+    final payload = _buildChatPayload(
+      message: message,
+      consultationId: consultationId,
+      durationDays: durationDays,
+      painScale: painScale,
+      screeningContext: screeningContext,
+      mode: mode,
+      deepenRound: deepenRound,
+      clarificationAnswers: clarificationAnswers,
+    );
     return await _apiClient.post(
       ApiEndpoints.triageChat,
       authenticated: true,
       body: payload,
       timeout: ApiClient.aiTimeoutDuration,
     );
+  }
+
+  Future<Map<String, dynamic>> postChatMessageStream({
+    required String message,
+    String? consultationId,
+    int? durationDays,
+    int? painScale,
+    Map<String, dynamic>? screeningContext,
+    String mode = 'standard',
+    int deepenRound = 0,
+    List<Map<String, dynamic>> clarificationAnswers = const [],
+    required void Function(Map<String, dynamic> step) onStep,
+  }) async {
+    final payload = _buildChatPayload(
+      message: message,
+      consultationId: consultationId,
+      durationDays: durationDays,
+      painScale: painScale,
+      screeningContext: screeningContext,
+      mode: mode,
+      deepenRound: deepenRound,
+      clarificationAnswers: clarificationAnswers,
+    );
+    Map<String, dynamic>? finalData;
+    String? streamError;
+    final supported = await _apiClient.postNdjsonStream(
+      '${ApiEndpoints.triageChat}/stream',
+      authenticated: true,
+      body: payload,
+      timeout: ApiClient.aiTimeoutDuration,
+      onEvent: (event) {
+        final type = event['type'];
+        if (type == 'step' && event['step'] is Map<String, dynamic>) {
+          onStep(event['step'] as Map<String, dynamic>);
+        } else if (type == 'final' && event['data'] is Map<String, dynamic>) {
+          finalData = event['data'] as Map<String, dynamic>;
+        } else if (type == 'error') {
+          streamError = (event['detail'] ?? 'Layanan AI sementara tidak tersedia.').toString();
+        }
+      },
+    );
+    if (!supported) {
+      return postChatMessage(
+        message: message,
+        consultationId: consultationId,
+        durationDays: durationDays,
+        painScale: painScale,
+        screeningContext: screeningContext,
+        mode: mode,
+        deepenRound: deepenRound,
+        clarificationAnswers: clarificationAnswers,
+      );
+    }
+    if (streamError != null) {
+      throw ApiException(streamError!);
+    }
+    if (finalData == null) {
+      throw ApiException('Respons streaming selesai tanpa data akhir.');
+    }
+    return finalData!;
+  }
+
+  Map<String, dynamic> _buildChatPayload({
+    required String message,
+    String? consultationId,
+    int? durationDays,
+    int? painScale,
+    Map<String, dynamic>? screeningContext,
+    String mode = 'standard',
+    int deepenRound = 0,
+    List<Map<String, dynamic>> clarificationAnswers = const [],
+  }) {
+    final payload = <String, dynamic>{
+      'message': message,
+      'consultation_id': consultationId,
+      'mode': mode,
+      'deepen_round': deepenRound,
+    };
+    if (durationDays != null) payload['duration_days'] = durationDays;
+    if (painScale != null) payload['pain_scale'] = painScale;
+    if (screeningContext != null && screeningContext.isNotEmpty) {
+      payload['screening_context'] = screeningContext;
+    }
+    if (clarificationAnswers.isNotEmpty) {
+      payload['clarification_answers'] = clarificationAnswers;
+    }
+    return payload;
   }
 
   Future<Map<String, dynamic>> getLatestChatHistory() async {

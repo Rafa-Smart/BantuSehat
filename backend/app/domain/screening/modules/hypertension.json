@@ -1,0 +1,268 @@
+{
+  "id": "hypertension",
+  "title": "Skrining Risiko Hipertensi & Tanda Krisis Tekanan Darah (PERHI)",
+  "category": "Penyakit Tidak Menular (PTM)",
+  "icon": "monitor_heart_outlined",
+  "version": "2.0.0",
+  "review_status": "approved_clinical",
+  "sources": [
+    "Konsensus Penatalaksanaan Hipertensi Indonesia — PERHI / INA-SH",
+    "WHO Guideline for the Pharmacological Treatment of Hypertension in Adults",
+    "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (Hipertensi Esensial)"
+  ],
+  "disclaimer": "Hasil skrining ini menilai profil risiko hipertensi dan menapis tanda bahaya krisis hipertensi secara indikatif, bukan diagnosis medis final. Diagnosis hipertensi ditegakkan melalui pengukuran tekanan darah berulang oleh tenaga kesehatan.",
+  "questions": [
+    {
+      "id": "age_bracket",
+      "text_doctor_style": "Berapa rentang usia Anda saat ini?",
+      "text_plain": "Pilih rentang usia Anda.",
+      "why_asked": "Kekakuan pembuluh darah arteri meningkat seiring bertambahnya usia, menjadikan usia ≥40–60 tahun faktor risiko utama hipertensi.",
+      "type": "single",
+      "options": [
+        {"value": "under_40", "label": "Kurang dari 40 tahun", "points": 0},
+        {"value": "40_59", "label": "40 – 59 tahun", "points": 2},
+        {"value": "60_plus", "label": "60 tahun ke atas", "points": 3}
+      ]
+    },
+    {
+      "id": "last_bp_reading",
+      "text_doctor_style": "Berapa hasil pengukuran tekanan darah terakhir Anda (jika pernah diukur dalam 3 bulan terakhir)?",
+      "text_plain": "Pilih hasil tensi terakhir Anda.",
+      "why_asked": "Klasifikasi PERHI/ESC: <120/80 optimal, 130–139/85–89 normal-tinggi, ≥140/90 hipertensi derajat 1, ≥160/100 derajat 2, dan ≥180/120 krisis hipertensi.",
+      "type": "single",
+      "options": [
+        {"value": "unknown", "label": "Belum pernah diukur / tidak ingat", "points": 1},
+        {"value": "normal_under_130", "label": "Normal (< 130/85 mmHg)", "points": 0},
+        {"value": "elevated_130_139", "label": "Normal-tinggi / Prehipertensi (130–139 / 85–89 mmHg)", "points": 2},
+        {"value": "stage1_140_159", "label": "Tinggi Derajat 1 (140–159 / 90–99 mmHg)", "points": 5},
+        {"value": "stage2_160_179", "label": "Tinggi Derajat 2 (160–179 / 100–119 mmHg)", "points": 8},
+        {"value": "crisis_180_120", "label": "Sangat Tinggi / Krisis (≥ 180/120 mmHg)", "points": 12}
+      ]
+    },
+    {
+      "id": "known_hypertension_meds",
+      "text_doctor_style": "Apakah Anda pernah didiagnosis hipertensi oleh dokter sebelumnya?",
+      "text_plain": "Pernah didiagnosis darah tinggi sebelumnya?",
+      "why_asked": "Evaluasi riwayat diagnosis menentukan apakah pasien memerlukan pemantauan kontrol terapi dan kepatuhan obat.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Belum pernah", "points": 0},
+        {"value": "yes_controlled", "label": "Ya, dan rutin minum obat kontrol setiap hari", "points": 2},
+        {"value": "yes_uncontrolled", "label": "Ya, namun sering lupa atau berhenti minum obat sendiri", "points": 5}
+      ]
+    },
+    {
+      "id": "family_hypertension_cvd",
+      "text_doctor_style": "Apakah orang tua atau saudara kandung Anda memiliki riwayat hipertensi, stroke, atau penyakit jantung di usia muda?",
+      "text_plain": "Ada riwayat darah tinggi, stroke, atau sakit jantung di keluarga inti?",
+      "why_asked": "Riwayat keluarga inti meningkatkan risiko hipertensi esensial dan kejadian kardiovaskular dini.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada", "points": 0},
+        {"value": "yes", "label": "Ya, ada pada orang tua atau saudara kandung", "points": 2}
+      ]
+    },
+    {
+      "id": "sodium_smoking_lifestyle",
+      "text_doctor_style": "Faktor gaya hidup kardiovaskular apa saja yang berlaku pada Anda saat ini?",
+      "text_plain": "Centang kebiasaan harian yang sesuai dengan Anda.",
+      "why_asked": "Asupan natrium >2 gram/hari (makanan asin/instan), merokok, alkohol, dan kurang tidur adalah pemicu utama lonjakan tekanan darah.",
+      "type": "multi",
+      "options": [
+        {"value": "none", "label": "Tidak ada kebiasaan berikut", "points": 0},
+        {"value": "high_salt_diet", "label": "Sering makan asin, mi instan, ikan asin, gorengan, atau makanan olahan", "points": 2},
+        {"value": "active_smoker", "label": "Perokok aktif atau pengguna vape harian", "points": 3},
+        {"value": "sedentary_obese", "label": "Jarang berolahraga (<150 menit/minggu) atau berat badan berlebih", "points": 2},
+        {"value": "chronic_stress_poor_sleep", "label": "Stres berat berkepanjangan atau sering kurang tidur (<6 jam/malam)", "points": 1}
+      ]
+    },
+    {
+      "id": "metabolic_comorbidities",
+      "text_doctor_style": "Apakah Anda juga memiliki kondisi penyerta berikut: diabetes melitus, kolesterol tinggi, penyakit ginjal kronis, atau sedang hamil?",
+      "text_plain": "Centang kondisi penyerta yang Anda miliki.",
+      "why_asked": "Komorbid metabolik/ginjal mempercepat kerusakan organ target (HMOD); hipertensi pada kehamilan mewaspadai preeklamsia.",
+      "type": "multi",
+      "options": [
+        {"value": "none", "label": "Tidak ada", "points": 0},
+        {"value": "diabetes_or_dyslipidemia", "label": "Diabetes melitus atau kolesterol/trigliserida tinggi", "points": 3},
+        {"value": "chronic_kidney", "label": "Riwayat gangguan ginjal atau protein urin positif", "points": 4},
+        {"value": "pregnant", "label": "Sedang hamil (terutama usia kehamilan ≥20 minggu)", "points": 5}
+      ]
+    },
+    {
+      "id": "target_organ_warning_symptoms",
+      "text_doctor_style": "Apakah Anda mengalami keluhan penyerta berikut dalam beberapa hari terakhir?",
+      "text_plain": "Centang gejala penyerta yang terasa akhir-akhir ini.",
+      "why_asked": "Sakit kepala oksipital hebat, mimisan berulang, pusing berputar, atau pandangan kabur dapat menandakan lonjakan tekanan darah bermakna.",
+      "type": "multi",
+      "options": [
+        {"value": "none", "label": "Tidak ada gejala khusus", "points": 0},
+        {"value": "severe_occipital_headache", "label": "Sakit kepala berat terutama di bagian belakang kepala/tengkuk", "points": 2},
+        {"value": "blurred_vision_dizziness", "label": "Pandangan kabur/berkunang-kunang atau pusing berputar", "points": 3},
+        {"value": "epistaxis_palpitation", "label": "Mimisan berulang atau jantung berdebar keras", "points": 2}
+      ]
+    },
+    {
+      "id": "hypertensive_emergency_signs",
+      "text_doctor_style": "DARURAT HIPERTENSI EMERGENSI: Apakah muncul nyeri dada seperti tertindih, sesak napas mendadak berat, kelemahan/baal separuh wajah-lengan-tungkai (FAST), bicara pelo, kebutaan mendadak, atau penurunan kesadaran?",
+      "text_plain": "Ada nyeri dada, sesak berat, wajah merot/lemah separuh tubuh, atau bicara pelo?",
+      "why_asked": "Hipertensi disertai kerusakan organ target akut (stroke, sindrom koroner akut, edema paru, ensefalopati) adalah kegawatdaruratan yang memerlukan penanganan IGD segera.",
+      "type": "single",
+      "options": [
+        {"value": "no", "label": "Tidak ada tanda darurat tersebut", "points": 0},
+        {"value": "yes", "label": "Ya, terdapat satu atau lebih tanda darurat tersebut", "points": 12}
+      ]
+    },
+    {
+      "id": "home_bp_monitor_access",
+      "text_doctor_style": "Apakah Anda memiliki tensimeter digital di rumah untuk mencatat tekanan darah pagi dan sore (HBPM)?",
+      "text_plain": "Punya alat pengukur tekanan darah di rumah?",
+      "why_asked": "Home Blood Pressure Monitoring (HBPM) selama 7 hari direkomendasikan PERHI untuk menghindari efek white-coat hypertension.",
+      "type": "single",
+      "options": [
+        {"value": "yes", "label": "Ya, saya memiliki tensimeter di rumah", "points": 0},
+        {"value": "no", "label": "Belum punya (mengukur di Puskesmas/apotek/klinik)", "points": 0}
+      ]
+    },
+    {
+      "id": "has_lab_metabolic",
+      "text_doctor_style": "Apakah Anda memiliki hasil pemeriksaan laboratorium profil lipid (kolesterol), gula darah, atau fungsi ginjal (ureum/kreatinin) terbaru?",
+      "text_plain": "Punya hasil tes lab kolesterol, gula darah, atau ginjal?",
+      "why_asked": "Penilaian risiko kardiovaskular menyeluruh pada hipertensi memerlukan evaluasi lipid, glukosa, dan fungsi ginjal.",
+      "type": "single",
+      "handoff": "lab",
+      "options": [
+        {"value": "no", "label": "Belum punya", "points": 0},
+        {"value": "yes", "label": "Ya, ada hasil lab", "points": 0}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_hypertension_emergency_red_flag",
+      "when": {
+        "question_id": "hypertensive_emergency_signs",
+        "equals": "yes"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdeteksi tanda bahaya Hipertensi Emergensi / kerusakan organ target akut (nyeri dada, sesak berat, atau gejala stroke FAST). Segera ke IGD!",
+      "handoff": ["sos", "radar", "handshake"]
+    },
+    {
+      "id": "rule_hypertension_crisis_bp_emergency",
+      "when": {
+        "all": [
+          {"question_id": "last_bp_reading", "equals": "crisis_180_120"},
+          {"question_id": "target_organ_warning_symptoms", "contains_any": ["severe_occipital_headache", "blurred_vision_dizziness", "epistaxis_palpitation"]}
+        ]
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Tekanan darah ≥180/120 mmHg disertai gejala organ target (sakit kepala berat, pandangan kabur, atau mimisan) memerlukan evaluasi IGD segera.",
+      "handoff": ["sos", "radar", "handshake"]
+    },
+    {
+      "id": "rule_hypertension_preeclampsia_high",
+      "when": {
+        "all": [
+          {"question_id": "metabolic_comorbidities", "contains": "pregnant"},
+          {"question_id": "last_bp_reading", "in": ["stage1_140_159", "stage2_160_179", "crisis_180_120"]}
+        ]
+      },
+      "risk_level": "high",
+      "points": 5,
+      "explanation": "Tekanan darah ≥140/90 mmHg pada ibu hamil berisiko Preeklamsia. Wajib segera diperiksa dokter/bidan dan cek protein urin hari ini!",
+      "handoff": ["lab", "handshake", "radar"]
+    },
+    {
+      "id": "rule_hypertension_stage2_or_crisis_high",
+      "when": {
+        "question_id": "last_bp_reading",
+        "in": ["stage2_160_179", "crisis_180_120"]
+      },
+      "risk_level": "high",
+      "points": 4,
+      "explanation": "Tekanan darah ≥160/100 mmHg termasuk Hipertensi Derajat 2 / Urgensi yang memerlukan evaluasi dan penyesuaian obat oleh dokter segera.",
+      "handoff": ["lab", "handshake", "radar"]
+    },
+    {
+      "id": "rule_hypertension_non_adherence_high",
+      "when": {
+        "all": [
+          {"question_id": "known_hypertension_meds", "equals": "yes_uncontrolled"},
+          {"question_id": "last_bp_reading", "in": ["stage1_140_159", "stage2_160_179", "crisis_180_120"]}
+        ]
+      },
+      "risk_level": "high",
+      "points": 3,
+      "explanation": "Ketidakpatuhan minum obat antihipertensi dengan tekanan darah masih ≥140/90 mmHg meningkatkan risiko stroke dan penyakit jantung.",
+      "handoff": ["handshake"]
+    },
+    {
+      "id": "rule_hypertension_stage1_comorbid",
+      "when": {
+        "all": [
+          {"question_id": "last_bp_reading", "equals": "stage1_140_159"},
+          {"question_id": "metabolic_comorbidities", "contains_any": ["diabetes_or_dyslipidemia", "chronic_kidney"]}
+        ]
+      },
+      "risk_level": "high",
+      "points": 3,
+      "explanation": "Hipertensi derajat 1 disertai diabetes atau gangguan ginjal memerlukan tata laksana ketat sejak dini oleh dokter."
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [0, 4],
+      "medium": [5, 10],
+      "high": [11, 999]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Risiko Hipertensi Rendah",
+      "message": "Profil tekanan darah dan faktor risiko kardiovaskular Anda saat ini tergolong rendah. Pertahankan pola makan rendah garam dan cek tensi rutin.",
+      "next_steps": [
+        "Batasi garam maksimal 1 sendok teh (5 gram) per hari dan perbanyak sayur/buah (pola diet DASH)",
+        "Rutin berolahraga minimal 150 menit/minggu dan hindari rokok",
+        "Ukur tekanan darah minimal setiap 6–12 bulan di Posbindu/Puskesmas"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Risiko Hipertensi Sedang / Prehipertensi",
+      "message": "Terdapat faktor risiko kardiovaskular atau tekanan darah normal-tinggi. Diperlukan pencatatan tensi berkala (HBPM) dan evaluasi dokter faskes primer.",
+      "next_steps": [
+        "Catat tekanan darah 2 kali sehari (pagi & malam) selama 7 hari saat istirahat tenang",
+        "Jadwalkan konsultasi ke Puskesmas/klinik serta cek kolesterol dan gula darah",
+        "Kurangi makanan tinggi natrium, gorengan, dan mulai program berhenti merokok bila merokok"
+      ],
+      "handoff": ["lab", "handshake"]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Risiko Tinggi Hipertensi / Tidak Terkontrol",
+      "message": "Tekanan darah atau kombinasi faktor risiko Anda memerlukan evaluasi langsung dokter untuk penegakan diagnosis, penyesuaian obat, dan skrining organ target.",
+      "next_steps": [
+        "Segera konsultasikan ke dokter Puskesmas/klinik hari ini atau dalam 24–48 jam",
+        "Jangan menghentikan atau menggandakan obat darah tinggi tanpa instruksi dokter; gunakan pengingat obat rutin",
+        "Bawa catatan tekanan darah dan rangkuman Doctor Handshake saat kontrol"
+      ],
+      "handoff": ["lab", "handshake", "radar"]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "DARURAT MEDIS: Suspek Hipertensi Emergensi / Krisis",
+      "message": "Terdeteksi tanda bahaya kerusakan organ target akut (nyeri dada, sesak berat, gejala stroke FAST, atau krisis tekanan darah bergejala). Segera ke IGD!",
+      "next_steps": [
+        "Hubungi 119 atau segera bawa pasien ke IGD rumah sakit terdekat SEKARANG JUGA",
+        "Tenangkan pasien dalam posisi setengah duduk dan jangan memberi obat penurun tensi sembarangan tanpa dokter",
+        "Buka Radar Faskes untuk rute IGD 24 jam terdekat"
+      ],
+      "handoff": ["sos", "radar", "handshake"]
+    }
+  }
+}

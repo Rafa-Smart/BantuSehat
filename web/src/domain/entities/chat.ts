@@ -59,7 +59,10 @@ export interface ChatSuggestedAction {
   readonly patchPainScale?: number;
   readonly patchDurationDays?: number;
   readonly href?: string;
+  readonly deepenRound?: number;
 }
+
+export type ChatFollowUpInputType = 'single' | 'multi' | 'scale' | 'duration' | 'text';
 
 export interface ChatFollowUpQuestion {
   readonly id: string;
@@ -67,6 +70,28 @@ export interface ChatFollowUpQuestion {
   readonly options: readonly string[];
   readonly allowCustom: boolean;
   readonly customPlaceholder?: string;
+  readonly inputType?: ChatFollowUpInputType;
+}
+
+export interface ChatThinkingStep {
+  readonly id: string;
+  readonly label: string;
+  readonly status: 'pending' | 'active' | 'done';
+  readonly detail?: string;
+}
+
+export interface ChatClarificationAnswer {
+  readonly questionId: string;
+  readonly question?: string;
+  readonly answer: string;
+}
+
+export interface ChatConversationSummary {
+  readonly consultationId: string;
+  readonly createdAt: string;
+  readonly title: string;
+  readonly urgency: string;
+  readonly isEmergency: boolean;
 }
 
 export interface ChatMessage {
@@ -83,6 +108,8 @@ export interface ChatMessage {
   readonly citations: ClinicalCitation[];
   readonly suggestedActions?: readonly ChatSuggestedAction[];
   readonly followUpQuestions?: readonly ChatFollowUpQuestion[];
+  readonly thinkingSteps?: readonly ChatThinkingStep[];
+  readonly deepenRound?: number;
 }
 
 export interface ChatConversationHistory {
@@ -97,7 +124,7 @@ export function createWelcomeChatMessage(): ChatMessage {
   return {
     id: `welcome-${Date.now()}`,
     sender: 'ai',
-    text: 'Halo! Saya Asisten Klinis HEALTY berstandar KMK No. 1186/2022. Ceritakan keluhan atau gejala yang Anda alami, dan saya akan memberikan informasi awal serta panduan pertolongan pertama terpercaya.',
+    text: 'Halo! Saya Asisten Klinis HEALTY berstandar KMK No. 1186/2022. Ceritakan keluhan atau gejala yang Anda alami, dan saya akan memandu wawancara klinis bertahap serta memberikan panduan awal yang aman.',
     timestamp: new Date(),
     urgency: 'unknown',
     isEmergency: false,

@@ -14,6 +14,10 @@ class _UnusedChatRepository implements IChatRepository {
     int? durationDays,
     int? painScale,
     Map<String, dynamic>? screeningContext,
+    String mode = 'standard',
+    int deepenRound = 0,
+    List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
+    void Function(ChatThinkingStepEntity step)? onThinkingStep,
   }) => throw UnimplementedError();
 
   @override
@@ -37,6 +41,10 @@ class _ControlledChatUseCase extends ConductClinicalChatUseCase {
     int? durationDays,
     int? painScale,
     Map<String, dynamic>? screeningContext,
+    String mode = 'standard',
+    int deepenRound = 0,
+    List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
+    void Function(ChatThinkingStepEntity step)? onThinkingStep,
   }) async {
     executedConsultationIds.add(consultationId);
     return ChatMessageEntity(
