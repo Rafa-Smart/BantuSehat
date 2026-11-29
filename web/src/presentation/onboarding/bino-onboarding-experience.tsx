@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Lottie } from "lottie-react";
+import { markOnboardingSeen } from '@/data/onboarding/onboarding-store';
+import { ANDROID_APK_URL } from '@/data/distribution/android-apk-url';
 import { BinoMascot, type BinoPose } from "../components/bino-mascot";
 import { FrostedGlassCard } from "../components/frosted-glass-card";
 
@@ -70,8 +72,6 @@ export const BINO_ONBOARDING_STEPS: OnboardingStep[] = [
   },
 ];
 
-const ONBOARDING_STORAGE_KEY = "bantusehat_onboarding_seen_v1";
-
 export function BinoOnboardingExperience() {
   const [activeIndex, setActiveIndex] = useState(0);
   const current =
@@ -92,13 +92,7 @@ export function BinoOnboardingExperience() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const markSeen = () => {
-    try {
-      window.localStorage.setItem(ONBOARDING_STORAGE_KEY, "1");
-    } catch {
-      // Ignore storage errors in private browsing.
-    }
-  };
+  const markSeen = markOnboardingSeen;
 
   return (
     <div className="min-h-dvh w-full">
@@ -310,14 +304,14 @@ export function BinoOnboardingExperience() {
             <span className="text-text-muted">
               Butuh cek detak jantung PPG &amp; alarm obat?
             </span>
-            <a
-              href="https://github.com/Rafa-Smart/BantuSehat/releases/latest"
+            {ANDROID_APK_URL ? <a
+              href={ANDROID_APK_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="shrink-0 font-bold text-sky-700 hover:underline"
             >
               Unduh APK
-            </a>
+            </a> : <span className="text-text-muted">APK belum tersedia</span>}
           </div>
         </main>
 

@@ -69,6 +69,8 @@ export function mapScreeningEvaluation(raw: unknown): ScreeningEvaluation {
         ? rawRecordId.trim()
         : undefined,
     moduleId: String(obj.module_id || obj.moduleId || ''),
+    moduleVersion: typeof (obj.module_version ?? obj.moduleVersion) === 'string' ? String(obj.module_version ?? obj.moduleVersion) : null,
+    catalogSource: typeof (obj.catalog_source ?? obj.catalogSource) === 'string' ? String(obj.catalog_source ?? obj.catalogSource) : null,
     riskLevel: (obj.risk_level || obj.riskLevel || 'low') as ScreeningRiskLevel,
     score: Number(obj.score ?? 0),
     title: String(obj.title || ''),
@@ -99,6 +101,8 @@ export function mapScreeningRecord(raw: unknown): ScreeningRecord {
     id: String(obj.id || ''),
     userId: String(obj.user_id || obj.userId || ''),
     moduleId: String(obj.module_id || obj.moduleId || ''),
+    moduleVersion: typeof (obj.module_version ?? obj.moduleVersion) === 'string' ? String(obj.module_version ?? obj.moduleVersion) : null,
+    catalogSource: typeof (obj.catalog_source ?? obj.catalogSource) === 'string' ? String(obj.catalog_source ?? obj.catalogSource) : null,
     moduleTitle: String(obj.module_title || obj.moduleTitle || ''),
     category: obj.category === 'chronic' ? 'chronic' : 'mild',
     riskLevel: (obj.risk_level || obj.riskLevel || 'low') as ScreeningRiskLevel,

@@ -15,7 +15,7 @@ export interface ServerConfigDialogProps {
 export function ServerConfigDialog({
   isOpen,
   onClose,
-  currentUpstream = 'https://rafasmart-medicore-ai-backend.hf.space',
+  currentUpstream = 'https://rafa-smart-ai-healty-backend.hf.space',
   className = '',
 }: ServerConfigDialogProps) {
   const [isPinging, setIsPinging] = useState(false);

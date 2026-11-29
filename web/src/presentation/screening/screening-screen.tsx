@@ -486,9 +486,9 @@ export function ScreeningScreen({
     await submitAnswerValue(currentQuestion.id, selectedMultiOptions);
   };
 
-  const handleSkipOrUnknown = async (value: string) => {
+  const handleSkipOrUnknown = (_value: string) => {
     if (!currentQuestion) return;
-    await submitAnswerValue(currentQuestion.id, value);
+    setError('Jawaban ini diperlukan untuk menghitung hasil. Jika belum tahu, hentikan skrining dan lanjutkan setelah informasi tersedia.');
   };
 
   const handleGoBack = async () => {

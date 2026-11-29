@@ -35,6 +35,8 @@ export interface ScreeningTriggeredRule {
 export interface ScreeningEvaluation {
   readonly recordId?: string;
   moduleId: string;
+  moduleVersion?: string | null;
+  catalogSource?: string | null;
   riskLevel: ScreeningRiskLevel;
   score: number;
   title: string;
@@ -49,6 +51,8 @@ export interface ScreeningRecord {
   id: string;
   userId: string;
   moduleId: string;
+  moduleVersion?: string | null;
+  catalogSource?: string | null;
   moduleTitle: string;
   category: 'mild' | 'chronic';
   riskLevel: ScreeningRiskLevel;

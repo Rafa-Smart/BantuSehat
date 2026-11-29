@@ -3,15 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
-import { CSRF_HEADER } from '@/core/security/csrf';
-
-interface MeasurementRecord {
-  id: string;
-  source_type: 'camera_ppg' | 'manual';
-  measured_at: string;
-  quality_status: string;
-  result: { bpm: number };
-}
+import { deleteHeartRateRecord, loadHeartRateRecords, saveManualHeartRate, type HeartRateRecord } from '@/data/measurements/heart-rate-client';
+import { ANDROID_APK_URL } from '@/data/distribution/android-apk-url';
 
 export interface HeartRateLockedViewProps {
   apkDownloadUrl?: string;
@@ -31,22 +24,19 @@ export function classifyRestingBpm(bpm: number): {
 }
 
 export function HeartRateLockedView({
-  apkDownloadUrl = 'https://github.com/Rafa-Smart/BantuSehat/releases/latest',
+  apkDownloadUrl = ANDROID_APK_URL ?? undefined,
 }: HeartRateLockedViewProps) {
   const [manualInput, setManualInput] = useState('');
   const [savedBpm, setSavedBpm] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [history, setHistory] = useState<MeasurementRecord[]>([]);
+  const [history, setHistory] = useState<HeartRateRecord[]>([]);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [historyLoaded, setHistoryLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const loadHistory = async () => {
     try {
-      const response = await fetch('/api/healty/measurements?instrument_id=heart_rate_ppg&limit=25', { headers: { Accept: 'application/json' }, cache: 'no-store' });
-      if (!response.ok) throw new Error('Riwayat BPM belum dapat dimuat. Silakan masuk dan coba lagi.');
-      const body = (await response.json()) as { records?: MeasurementRecord[] };
-      setHistory(Array.isArray(body.records) ? body.records : []);
+      setHistory(await loadHeartRateRecords());
       setHistoryError(null);
       setHistoryLoaded(true);
     } catch (cause) {
@@ -66,17 +56,7 @@ export function HeartRateLockedView({
     setError(null);
     setSaving(true);
     try {
-      const response = await fetch('/api/healty/measurements', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', [CSRF_HEADER]: '1' },
-        body: JSON.stringify({
-          id: crypto.randomUUID(), instrument_id: 'heart_rate_ppg', source_type: 'manual',
-          measured_at: new Date().toISOString(), protocol_version: 'manual-entry-1',
-          algorithm_version: 'none', quality_status: 'manual', result: { bpm: parsed },
-          metadata: { platform: 'web' },
-        }),
-      });
-      if (!response.ok) throw new Error('Nilai tidak tersimpan. Pastikan Anda masuk dan coba lagi.');
+      await saveManualHeartRate(parsed);
       setSavedBpm(parsed);
       setManualInput('');
       await loadHistory();
@@ -89,10 +69,7 @@ export function HeartRateLockedView({
 
   const deleteRecord = async (id: string) => {
     try {
-      const response = await fetch(`/api/healty/measurements/${encodeURIComponent(id)}`, {
-        method: 'DELETE', headers: { [CSRF_HEADER]: '1' },
-      });
-      if (!response.ok) throw new Error();
+      await deleteHeartRateRecord(id);
       setHistory((records) => records.filter((record) => record.id !== id));
     } catch {
       setHistoryError('Catatan belum dapat dihapus. Coba lagi.');
@@ -153,14 +130,14 @@ export function HeartRateLockedView({
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <a
+            {apkDownloadUrl ? <a
               href={apkDownloadUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-2xl bg-navy-800 px-5 py-3.5 text-sm font-bold text-white shadow-md hover:bg-navy-700 transition-colors"
             >
               <span>Unduh Aplikasi Android BantuSehat (APK)</span>
-            </a>
+            </a> : <span className="text-sm text-text-muted">APK demo belum tersedia untuk unduhan umum.</span>}
             <Link
               href="/app/chat"
               className="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-navy-800 hover:bg-slate-50 transition-colors"

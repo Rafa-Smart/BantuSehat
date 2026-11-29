@@ -47,6 +47,21 @@ export function TelegramLoginWidget({
     script.setAttribute('data-radius', String(cornerRadius));
     script.setAttribute('data-request-access', 'write');
     script.setAttribute('data-onauth', 'onBantuSehatTelegramAuth(user)');
+
+    // Debug: log domain info so we can verify BotFather config
+    console.log('[TelegramWidget] Loading widget:', {
+      botUsername: cleanBot,
+      currentDomain: window.location.hostname,
+      hint: `BotFather /setdomain harus diset ke: ${window.location.hostname}`,
+    });
+
+    script.onerror = (e) => {
+      console.error('[TelegramWidget] Script load error (domain invalid?):', e, {
+        botUsername: cleanBot,
+        currentDomain: window.location.hostname,
+      });
+    };
+
     container.appendChild(script);
 
     return () => {
@@ -56,10 +71,13 @@ export function TelegramLoginWidget({
   }, [botUsername, buttonSize, cornerRadius]);
 
   return (
+    // suppressHydrationWarning prevents React #418 hydration mismatch
+    // because Telegram script modifies this div's innerHTML on client only
     <div
       ref={containerRef}
       data-testid="telegram-login-widget"
       className="min-h-[44px] flex items-center"
+      suppressHydrationWarning
     />
   );
 }

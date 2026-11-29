@@ -3,7 +3,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, posix, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const RUNTIME_ALLOWLIST = ['next', 'react', 'react-dom', 'leaflet'];
+// lottie-react renders the onboarding animation; native DOM code would duplicate its player.
+export const RUNTIME_ALLOWLIST = ['next', 'react', 'react-dom', 'leaflet', 'lottie-react'];
 
 const IMPORT_RE = /(?:from\s+|import\s*\(\s*|import\s+)['"]([^'"]+)['"]/g;
 const FETCH_RE = /\bfetch\s*\(/;

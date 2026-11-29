@@ -52,4 +52,40 @@ void main() {
     expect(inv.outcome, 'invalid_control');
     expect(inv.controlPassed, isFalse);
   });
+
+  test('digits 2, 4, 5, 6, 7, 9 are upright in screen coordinates (-Y top, +Y bottom)', () {
+    // Digit 2: top-right (+0.34, -0.26) & bottom-left (-0.34, +0.26) filled
+    expect(digitContains(2, 0.34, -0.26), isTrue);
+    expect(digitContains(2, -0.34, 0.26), isTrue);
+    expect(digitContains(2, -0.34, -0.26), isFalse);
+    expect(digitContains(2, 0.34, 0.26), isFalse);
+
+    // Digit 5: top-left (-0.34, -0.26) & bottom-right (+0.34, +0.26) filled
+    expect(digitContains(5, -0.34, -0.26), isTrue);
+    expect(digitContains(5, 0.34, 0.26), isTrue);
+    expect(digitContains(5, 0.34, -0.26), isFalse);
+    expect(digitContains(5, -0.34, 0.26), isFalse);
+
+    // Digit 7: top bar (0, -0.52) filled, bottom bar (0, +0.52) empty
+    expect(digitContains(7, 0, -0.52), isTrue);
+    expect(digitContains(7, 0, 0.52), isFalse);
+
+    // Digit 6 vs 9 orientation
+    expect(digitContains(6, 0.34, -0.26), isFalse);
+    expect(digitContains(6, -0.34, 0.26), isTrue);
+    expect(digitContains(9, 0.34, -0.26), isTrue);
+    expect(digitContains(9, -0.34, 0.26), isFalse);
+  });
+
+  test('buildColorDigitChoices always includes plate digit with 4 unique options', () {
+    final session = buildExtendedColorSession(999);
+    expect(session.length, 12);
+    for (var i = 0; i < session.length; i++) {
+      final plate = session[i];
+      final choices = buildColorDigitChoices(plate.digit, 999 + i * 19);
+      expect(choices.length, 4);
+      expect(choices.toSet().length, 4);
+      expect(choices.contains(plate.digit), isTrue);
+    }
+  });
 }

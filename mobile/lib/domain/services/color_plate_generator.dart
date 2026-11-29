@@ -71,22 +71,24 @@ const _halfWidth = 0.34;
 const _halfHeight = 0.52;
 const _thick = 0.1;
 
+// Screen coordinate convention: -Y is top, +Y is bottom, -X is left, +X is right.
+// Matches Flutter Canvas (c.dy + d.y * radius) and Web SVG viewBox="-1 -1 2 2".
 bool _inSegment(String seg, double x, double y) {
   switch (seg) {
-    case 'a':
-      return (y - _halfHeight).abs() <= _thick && x.abs() <= _halfWidth + _thick;
-    case 'g':
-      return y.abs() <= _thick && x.abs() <= _halfWidth + _thick;
-    case 'd':
+    case 'a': // Top horizontal bar
       return (y + _halfHeight).abs() <= _thick && x.abs() <= _halfWidth + _thick;
-    case 'b':
-      return (x - _halfWidth).abs() <= _thick && y >= -_thick && y <= _halfHeight + _thick;
-    case 'c':
+    case 'g': // Middle horizontal bar
+      return y.abs() <= _thick && x.abs() <= _halfWidth + _thick;
+    case 'd': // Bottom horizontal bar
+      return (y - _halfHeight).abs() <= _thick && x.abs() <= _halfWidth + _thick;
+    case 'b': // Top-right vertical bar
       return (x - _halfWidth).abs() <= _thick && y <= _thick && y >= -_halfHeight - _thick;
-    case 'f':
-      return (x + _halfWidth).abs() <= _thick && y >= -_thick && y <= _halfHeight + _thick;
-    case 'e':
+    case 'c': // Bottom-right vertical bar
+      return (x - _halfWidth).abs() <= _thick && y >= -_thick && y <= _halfHeight + _thick;
+    case 'f': // Top-left vertical bar
       return (x + _halfWidth).abs() <= _thick && y <= _thick && y >= -_halfHeight - _thick;
+    case 'e': // Bottom-left vertical bar
+      return (x + _halfWidth).abs() <= _thick && y >= -_thick && y <= _halfHeight + _thick;
   }
   return false;
 }

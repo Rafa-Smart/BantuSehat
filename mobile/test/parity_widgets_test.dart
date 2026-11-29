@@ -8,11 +8,14 @@ ScreeningRecordEntity _buildRecord({
   required int score,
   required String riskLevel,
   required String createdAt,
+  String moduleId = 'hypertension',
+  String? moduleVersion = '2.0.0',
 }) {
   return ScreeningRecordEntity(
     id: id,
     userId: 'user-1',
-    moduleId: 'hypertension',
+    moduleId: moduleId,
+    moduleVersion: moduleVersion,
     moduleTitle: 'Skrining Risiko Hipertensi',
     category: 'chronic',
     riskLevel: riskLevel,
@@ -49,11 +52,12 @@ void main() {
         ),
       );
 
-      expect(find.text('Tren Skor Skrining Terbaru'), findsNothing);
+      expect(find.textContaining('Tren Kategori Risiko'), findsNothing);
     });
 
-    testWidgets('renders trend chart and count when 2 or more records exist',
-        (tester) async {
+    testWidgets('renders trend chart and count when 2 or more records exist', (
+      tester,
+    ) async {
       final records = [
         _buildRecord(
           id: 'r3',
@@ -77,13 +81,11 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(
-            body: ScreeningTrendChart(records: records),
-          ),
+          home: Scaffold(body: ScreeningTrendChart(records: records)),
         ),
       );
 
-      expect(find.text('Tren Skor Skrining Terbaru'), findsOneWidget);
+      expect(find.textContaining('Tren Kategori Risiko'), findsOneWidget);
       expect(find.text('3 pemeriksaan'), findsOneWidget);
       expect(
         find.descendant(
@@ -92,6 +94,43 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('does not connect different modules or versions', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ScreeningTrendChart(
+              records: [
+                _buildRecord(
+                  id: 'r3',
+                  score: 12,
+                  riskLevel: 'high',
+                  createdAt: '2026-11-28',
+                  moduleVersion: '2.0.0',
+                ),
+                _buildRecord(
+                  id: 'r2',
+                  score: 4,
+                  riskLevel: 'low',
+                  createdAt: '2026-11-27',
+                  moduleVersion: '1.0.0',
+                ),
+                _buildRecord(
+                  id: 'r1',
+                  score: 8,
+                  riskLevel: 'medium',
+                  createdAt: '2026-11-26',
+                  moduleId: 'diabetes',
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(find.textContaining('Tren Kategori Risiko'), findsNothing);
     });
   });
 }

@@ -29,7 +29,8 @@ class ScreeningModuleEntity {
       icon: json['icon']?.toString() ?? 'medical_services_outlined',
       version: json['version']?.toString() ?? '1.0.0',
       reviewStatus: json['review_status']?.toString() ?? 'draft_unreviewed',
-      sources: (json['sources'] as List<dynamic>?)
+      sources:
+          (json['sources'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
@@ -84,8 +85,11 @@ class ScreeningQuestionEntity {
   });
 
   factory ScreeningQuestionEntity.fromJson(Map<String, dynamic> json) {
-    final opts = (json['options'] as List<dynamic>?)
-            ?.map((e) => ScreeningOptionEntity.fromJson(e as Map<String, dynamic>))
+    final opts =
+        (json['options'] as List<dynamic>?)
+            ?.map(
+              (e) => ScreeningOptionEntity.fromJson(e as Map<String, dynamic>),
+            )
             .toList() ??
         const [];
 
@@ -164,20 +168,27 @@ class ScreeningEvaluationEntity {
   });
 
   factory ScreeningEvaluationEntity.fromJson(Map<String, dynamic> json) {
-    final rules = (json['triggered_rules'] as List<dynamic>?)
-            ?.map((e) =>
-                ScreeningTriggeredRuleEntity.fromJson(e as Map<String, dynamic>))
+    final rules =
+        (json['triggered_rules'] as List<dynamic>?)
+            ?.map(
+              (e) => ScreeningTriggeredRuleEntity.fromJson(
+                e as Map<String, dynamic>,
+              ),
+            )
             .toList() ??
         const [];
-    final rf = (json['red_flags'] as List<dynamic>?)
+    final rf =
+        (json['red_flags'] as List<dynamic>?)
             ?.map((e) => e.toString())
             .toList() ??
         const [];
-    final ht = (json['handoff_triggers'] as List<dynamic>?)
+    final ht =
+        (json['handoff_triggers'] as List<dynamic>?)
             ?.map((e) => e.toString())
             .toList() ??
         const [];
-    final ns = (json['next_steps'] as List<dynamic>?)
+    final ns =
+        (json['next_steps'] as List<dynamic>?)
             ?.map((e) => e.toString())
             .toList() ??
         const [];
@@ -201,6 +212,8 @@ class ScreeningRecordEntity {
   final String id;
   final String userId;
   final String moduleId;
+  final String? moduleVersion;
+  final String? catalogSource;
   final String moduleTitle;
   final String category; // 'mild' | 'chronic'
   final String riskLevel; // 'low' | 'medium' | 'high' | 'emergency'
@@ -220,6 +233,8 @@ class ScreeningRecordEntity {
     required this.id,
     required this.userId,
     required this.moduleId,
+    this.moduleVersion,
+    this.catalogSource,
     required this.moduleTitle,
     required this.category,
     required this.riskLevel,
@@ -237,20 +252,27 @@ class ScreeningRecordEntity {
   });
 
   factory ScreeningRecordEntity.fromJson(Map<String, dynamic> json) {
-    final rules = (json['triggered_rules'] as List<dynamic>?)
-            ?.map((e) =>
-                ScreeningTriggeredRuleEntity.fromJson(e as Map<String, dynamic>))
+    final rules =
+        (json['triggered_rules'] as List<dynamic>?)
+            ?.map(
+              (e) => ScreeningTriggeredRuleEntity.fromJson(
+                e as Map<String, dynamic>,
+              ),
+            )
             .toList() ??
         const [];
-    final rf = (json['red_flags'] as List<dynamic>?)
+    final rf =
+        (json['red_flags'] as List<dynamic>?)
             ?.map((e) => e.toString())
             .toList() ??
         const [];
-    final ht = (json['handoff_triggers'] as List<dynamic>?)
+    final ht =
+        (json['handoff_triggers'] as List<dynamic>?)
             ?.map((e) => e.toString())
             .toList() ??
         const [];
-    final ns = (json['next_steps'] as List<dynamic>?)
+    final ns =
+        (json['next_steps'] as List<dynamic>?)
             ?.map((e) => e.toString())
             .toList() ??
         const [];
@@ -264,6 +286,8 @@ class ScreeningRecordEntity {
       id: json['id']?.toString() ?? '',
       userId: json['user_id']?.toString() ?? '',
       moduleId: json['module_id']?.toString() ?? '',
+      moduleVersion: json['module_version']?.toString(),
+      catalogSource: json['catalog_source']?.toString(),
       moduleTitle: json['module_title']?.toString() ?? '',
       category: json['category']?.toString() ?? 'mild',
       riskLevel: json['risk_level']?.toString() ?? 'low',
@@ -287,6 +311,8 @@ class ScreeningRecordEntity {
       'id': id,
       'user_id': userId,
       'module_id': moduleId,
+      if (moduleVersion != null) 'module_version': moduleVersion,
+      if (catalogSource != null) 'catalog_source': catalogSource,
       'module_title': moduleTitle,
       'category': category,
       'risk_level': riskLevel,
@@ -321,11 +347,13 @@ class ScreeningHistorySummaryEntity {
   });
 
   factory ScreeningHistorySummaryEntity.fromJson(Map<String, dynamic> json) {
-    final byRisk = (json['by_risk_level'] as Map<String, dynamic>?)?.map(
+    final byRisk =
+        (json['by_risk_level'] as Map<String, dynamic>?)?.map(
           (k, v) => MapEntry(k, (v as num).toInt()),
         ) ??
         const {};
-    final byCat = (json['by_category'] as Map<String, dynamic>?)?.map(
+    final byCat =
+        (json['by_category'] as Map<String, dynamic>?)?.map(
           (k, v) => MapEntry(k, (v as num).toInt()),
         ) ??
         const {};

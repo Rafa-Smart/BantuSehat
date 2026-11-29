@@ -28,6 +28,8 @@ class SaveScreeningRecordUseCase:
         next_steps: Optional[List[str]] = None,
         disclaimer: str = "",
         category: Optional[str] = None,
+        module_version: Optional[str] = None,
+        catalog_source: Optional[str] = None,
     ) -> ScreeningRecord:
         if not user_id or not user_id.strip():
             raise ValueError("Identitas pasien (user_id) diperlukan untuk menyimpan riwayat.")
@@ -47,6 +49,8 @@ class SaveScreeningRecordUseCase:
             category=cat,
             risk_level=risk_level.lower() if risk_level else "low",
             score=max(0, int(score)),
+            module_version=module_version,
+            catalog_source=catalog_source,
             answers=answers or {},
             triggered_rules=triggered_rules or [],
             red_flags=red_flags or [],

@@ -5,14 +5,17 @@ from app.application.usecases.screening.screening_engine import ScreeningEngine
 from app.application.usecases.screening.save_screening_record import SaveScreeningRecordUseCase
 from app.application.usecases.screening.get_screening_history import GetScreeningHistoryUseCase
 from app.application.usecases.screening.delete_screening_record import DeleteScreeningRecordUseCase
+from app.application.usecases.screening.save_verified_screening_record import SaveVerifiedScreeningRecordUseCase
 from app.presentation.patient_security import get_current_user_id, get_optional_user_id
 from app.presentation.dependencies import (
     get_save_screening_record_use_case,
     get_screening_history_use_case,
     get_delete_screening_record_use_case,
     get_screening_repository,
+    get_screening_catalog_repository,
 )
 from app.domain.repositories.base_screening_repository import BaseScreeningRepository
+from app.domain.screening.answer_validation import ScreeningAnswersError
 from app.presentation.api.v1.schemas.screening_schemas import (
     EvaluateScreeningRequest,
     EvaluateScreeningResponse,
@@ -30,6 +33,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/screening", tags=["Pusat Deteksi Dini"])
 engine = ScreeningEngine()
+catalog_repo = get_screening_catalog_repository()
 
 
 def _to_record_item(r) -> ScreeningRecordItem:
@@ -37,6 +41,8 @@ def _to_record_item(r) -> ScreeningRecordItem:
         id=r.id,
         user_id=r.user_id,
         module_id=r.module_id,
+        module_version=r.module_version,
+        catalog_source=r.catalog_source,
         module_title=r.module_title,
         category=r.category,
         risk_level=r.risk_level,
@@ -57,14 +63,14 @@ def _to_record_item(r) -> ScreeningRecordItem:
 @router.get("/modules", response_model=List[ScreeningModuleSummary])
 async def list_screening_modules():
     """Daftar modul skrining mandiri aktif (keluhan ringan & penyakit kronis prioritas)."""
-    await engine.ensure_loaded_from_supabase()
+    await engine.ensure_loaded_from_supabase(catalog_repo)
     return engine.list_modules()
 
 
 @router.post("/{module_id}/next", response_model=NextQuestionResponse)
 async def get_next_screening_question(module_id: str, payload: NextQuestionRequest):
     """Mendapatkan pertanyaan skrining berikutnya secara adaptif."""
-    await engine.ensure_loaded_from_supabase()
+    await engine.ensure_loaded_from_supabase(catalog_repo)
     try:
         next_q = engine.next_question(module_id, payload.answers)
         return NextQuestionResponse(
@@ -93,6 +99,8 @@ async def _auto_save_screening_result(
             module_title=module_title,
             risk_level=result.get("risk_level", "low"),
             score=result.get("score", 0),
+            module_version=result.get("module_version"),
+            catalog_source=result.get("catalog_source"),
             answers=answers,
             triggered_rules=result.get("triggered_rules", []),
             red_flags=result.get("red_flags", []),
@@ -115,11 +123,17 @@ async def evaluate_screening_session(
     save_use_case: SaveScreeningRecordUseCase = Depends(get_save_screening_record_use_case),
 ):
     """Mengevaluasi hasil tanya jawab skrining mandiri. Jika user login, riwayat otomatis disimpan."""
-    await engine.ensure_loaded_from_supabase()
+    await engine.ensure_loaded_from_supabase(catalog_repo)
     try:
         result = engine.evaluate_screening(module_id, payload.answers)
     except KeyError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Modul skrining tidak ditemukan.")
+    except ScreeningAnswersError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"message": str(exc), "missing_question_ids": exc.missing_question_ids,
+                    "invalid_question_ids": exc.invalid_question_ids},
+        ) from exc
 
     if authenticated_user:
         await _auto_save_screening_result(
@@ -185,25 +199,19 @@ async def save_screening_record_manual(
     authenticated_user: str = Depends(get_current_user_id),
     save_use_case: SaveScreeningRecordUseCase = Depends(get_save_screening_record_use_case),
 ):
-    """Menyimpan rekam skrining secara manual atau untuk sinkronisasi offline-first."""
+    """Sinkronisasi hasil; server menghitung ulang dari katalog aktif."""
+    await engine.ensure_loaded_from_supabase(catalog_repo)
     try:
-        record = await save_use_case.execute(
-            user_id=authenticated_user,
-            module_id=payload.module_id,
-            module_title=payload.module_title,
-            risk_level=payload.risk_level,
-            score=payload.score,
-            answers=payload.answers,
-            triggered_rules=payload.triggered_rules,
-            red_flags=payload.red_flags,
-            handoff_triggers=payload.handoff_triggers,
-            title=payload.title,
-            summary=payload.summary,
-            next_steps=payload.next_steps,
-            disclaimer=payload.disclaimer,
-            category=payload.category,
+        record = await SaveVerifiedScreeningRecordUseCase(engine, save_use_case).execute(
+            authenticated_user, payload.module_id, payload.answers, payload.module_version,
         )
         return _to_record_item(record)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Modul skrining tidak ditemukan.")
+    except ScreeningAnswersError as val_err:
+        raise HTTPException(status_code=422, detail={"message": str(val_err),
+            "missing_question_ids": val_err.missing_question_ids,
+            "invalid_question_ids": val_err.invalid_question_ids}) from val_err
     except ValueError as val_err:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(val_err)) from val_err
 

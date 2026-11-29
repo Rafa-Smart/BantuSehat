@@ -201,7 +201,15 @@ class TestScreeningEvaluateRecordId(unittest.TestCase):
         app.dependency_overrides[get_save_screening_record_use_case] = lambda: mock_save
         try:
             client = TestClient(app)
-            resp = client.post("/api/v1/screening/diabetes/evaluate", json={"answers": {}})
+            answers = {
+                "age_group": "65_plus", "waist_circumference": "high",
+                "physical_activity": "no", "family_history": "yes_second_degree",
+                "trias_symptoms": [], "has_leg_wound": "no",
+                "bmi_category": "obese_over_30", "daily_produce": "not_every_day",
+                "antihypertensive_meds": "yes", "history_high_glucose": "no",
+                "neuropathy_vision_signs": [], "has_lab_paper": "no",
+            }
+            resp = client.post("/api/v1/screening/diabetes/evaluate", json={"answers": answers})
             self.assertEqual(resp.status_code, 200)
             self.assertEqual(resp.json().get("record_id"), "rec-uuid-999")
         finally:

@@ -1,32 +1,34 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
-  ANDROID_APK_LATEST_URL,
   AndroidFeatureLockBanner,
 } from '@/presentation/components/android-feature-lock-banner';
 import { HandTremorHistory } from '@/presentation/hand-tremor/hand-tremor-history';
 import { SettingsScreen } from '@/presentation/settings/settings-screen';
+import { ANDROID_APK_URL } from '@/data/distribution/android-apk-url';
 
 describe('Web-Mobile Feature Parity & Android Lock Banners', () => {
-  it('renders AndroidFeatureLockBanner locked variant pointing to latest APK release', () => {
+  it('renders AndroidFeatureLockBanner with a verified APK URL', () => {
     const html = renderToStaticMarkup(
       <AndroidFeatureLockBanner
         variant="locked"
         title="Sensor Khusus Android"
         description="Memerlukan akselerometer HP."
         highlights={['IMU Real-time']}
+        apkDownloadUrl="https://downloads.example.test/bantusehat.apk"
       />,
     );
     expect(html).toContain('Terkunci di Web');
-    expect(html).toContain(ANDROID_APK_LATEST_URL);
+    expect(html).toContain('https://downloads.example.test/bantusehat.apk');
     expect(html).toContain('Install Aplikasi Android (APK)');
     expect(html).toContain('IMU Real-time');
   });
 
-  it('locks HandTremorHistory on Web with Android APK download CTA', () => {
+  it('locks HandTremorHistory without a private repository download CTA', () => {
     const html = renderToStaticMarkup(<HandTremorHistory />);
     expect(html).toContain('Pengukuran Sensor Tremor Tangan Khusus Aplikasi Android');
-    expect(html).toContain(ANDROID_APK_LATEST_URL);
+    if (ANDROID_APK_URL) expect(html).toContain(ANDROID_APK_URL);
+    else expect(html).toContain('APK demo belum tersedia');
     expect(html).toContain('Muat riwayat pengukuran');
   });
 

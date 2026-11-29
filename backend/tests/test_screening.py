@@ -59,7 +59,7 @@ def test_screening_evaluation_diabetes_high_risk():
         "leg_wound_severity": "slow_healing",
         "has_lab_paper": "no",
     }
-    result = engine.evaluate_screening(module_id="diabetes", answers=answers)
+    result = engine._evaluate_answered_subset(module_id="diabetes", answers=answers)
     assert result["risk_level"] == "high"
     assert result["score"] >= 15
     assert "wound" in result["handoff_triggers"]
@@ -76,7 +76,7 @@ def test_screening_evaluation_dengue_emergency_red_flag():
         "critical_phase_warning": "yes",
         "shock_signs": "yes",
     }
-    result = engine.evaluate_screening(module_id="dengue", answers=answers)
+    result = engine._evaluate_answered_subset(module_id="dengue", answers=answers)
     # Red flag must immediately elevate to emergency regardless of numerical points
     assert result["risk_level"] == "emergency"
     assert len(result["red_flags"]) > 0
@@ -95,7 +95,7 @@ def test_screening_evaluation_tbc_high_risk():
         "close_contact": "yes",
         "has_chest_xray_or_sputum": "no",
     }
-    result = engine.evaluate_screening(module_id="tbc", answers=answers)
+    result = engine._evaluate_answered_subset(module_id="tbc", answers=answers)
     assert result["risk_level"] == "high"
     assert "handshake" in result["handoff_triggers"]
     assert any("2 minggu" in rule["explanation"].lower() or "batuk" in rule["explanation"].lower()
@@ -111,7 +111,7 @@ def test_screening_evaluation_malaria_endemic_cyclic_fever():
         "severe_signs": "no",
         "has_rdt_or_blood_smear": "no",
     }
-    result = engine.evaluate_screening(module_id="malaria", answers=answers)
+    result = engine._evaluate_answered_subset(module_id="malaria", answers=answers)
     assert result["risk_level"] == "high"
     assert "lab" in result["handoff_triggers"]
     assert "handshake" in result["handoff_triggers"]
@@ -135,20 +135,22 @@ def test_screening_router_api_endpoints():
     assert data_next["is_completed"] is False
 
     # 3. POST /api/v1/screening/diabetes/evaluate
-    res_eval = client.post(
-        "/api/v1/screening/diabetes/evaluate",
-        json={
-            "answers": {
-                "age_group": "under_45",
-                "waist_circumference": "normal",
-                "physical_activity": "yes",
-                "family_history": "none",
-                "trias_symptoms": [],
-                "has_leg_wound": "no",
-                "has_lab_paper": "no",
-            }
-        },
-    )
+    answers = {
+        "age_group": "under_45", "waist_circumference": "normal",
+        "physical_activity": "yes", "family_history": "none",
+        "trias_symptoms": [], "has_leg_wound": "no", "has_lab_paper": "no",
+    }
+    local_engine = ScreeningEngine()
+    while (question := local_engine.next_question("diabetes", answers)) is not None:
+        if question["type"] == "multi":
+            answers[question["id"]] = []
+        elif question["type"] == "number":
+            answers[question["id"]] = 1
+        else:
+            answers[question["id"]] = min(
+                question["options"], key=lambda option: option.get("points", 0)
+            )["value"]
+    res_eval = client.post("/api/v1/screening/diabetes/evaluate", json={"answers": answers})
     assert res_eval.status_code == 200
     data_eval = res_eval.json()
     assert data_eval["risk_level"] == "low"
@@ -212,7 +214,7 @@ def test_screening_engine_explicit_rule_never_downgrades_threshold_risk(tmp_path
     }
     (tmp_path / "monotonic_test.json").write_text(json.dumps(mod), encoding="utf-8")
     engine = ScreeningEngine(modules_dir=tmp_path)
-    res = engine.evaluate_screening("monotonic_test", {"q1": "yes"})
+    res = engine._evaluate_answered_subset("monotonic_test", {"q1": "yes"})
     assert res["risk_level"] == "high"
 
 
@@ -287,14 +289,14 @@ def test_new_five_primary_care_modules_clinical_scenarios():
     engine = ScreeningEngine()
 
     # 1. Hypertension: crisis emergency vs low risk
-    ht_em = engine.evaluate_screening(
+    ht_em = engine._evaluate_answered_subset(
         "hypertension",
         {"last_bp_reading": "crisis_180_120", "hypertensive_emergency_signs": "yes"},
     )
     assert ht_em["risk_level"] == "emergency"
     assert "sos" in ht_em["handoff_triggers"]
 
-    ht_low = engine.evaluate_screening(
+    ht_low = engine._evaluate_answered_subset(
         "hypertension",
         {
             "age_bracket": "under_40",
@@ -310,7 +312,7 @@ def test_new_five_primary_care_modules_clinical_scenarios():
     assert ht_low["risk_level"] == "low"
 
     # 2. UTI: pyelonephritis high vs urosepsis emergency
-    uti_pyelo = engine.evaluate_screening(
+    uti_pyelo = engine._evaluate_answered_subset(
         "uti",
         {
             "dysuria_pain": "moderate_severe",
@@ -322,11 +324,11 @@ def test_new_five_primary_care_modules_clinical_scenarios():
     assert uti_pyelo["risk_level"] == "high"
     assert "lab" in uti_pyelo["handoff_triggers"]
 
-    uti_em = engine.evaluate_screening("uti", {"urosepsis_or_retention_alarm": "yes"})
+    uti_em = engine._evaluate_answered_subset("uti", {"urosepsis_or_retention_alarm": "yes"})
     assert uti_em["risk_level"] == "emergency"
 
     # 3. Asthma: GINA uncontrolled high vs acute life-threatening emergency
-    asthma_high = engine.evaluate_screening(
+    asthma_high = engine._evaluate_answered_subset(
         "asthma",
         {
             "recurrent_wheeze_tightness": "recurrent_clear",
@@ -339,11 +341,11 @@ def test_new_five_primary_care_modules_clinical_scenarios():
     )
     assert asthma_high["risk_level"] == "high"
 
-    asthma_em = engine.evaluate_screening("asthma", {"acute_severe_asthma_alarm": "yes"})
+    asthma_em = engine._evaluate_answered_subset("asthma", {"acute_severe_asthma_alarm": "yes"})
     assert asthma_em["risk_level"] == "emergency"
 
     # 4. Typhoid: classic Nelwan high vs perforation emergency
-    typhoid_high = engine.evaluate_screening(
+    typhoid_high = engine._evaluate_answered_subset(
         "typhoid",
         {
             "fever_duration_days": "7_plus_days",
@@ -356,11 +358,11 @@ def test_new_five_primary_care_modules_clinical_scenarios():
     assert typhoid_high["risk_level"] == "high"
     assert "lab" in typhoid_high["handoff_triggers"]
 
-    typhoid_em = engine.evaluate_screening("typhoid", {"typhoid_complication_alarm": "yes"})
+    typhoid_em = engine._evaluate_answered_subset("typhoid", {"typhoid_complication_alarm": "yes"})
     assert typhoid_em["risk_level"] == "emergency"
 
     # 5. Anemia: pregnant + pallor high vs decompensation emergency
-    anemia_high = engine.evaluate_screening(
+    anemia_high = engine._evaluate_answered_subset(
         "anemia",
         {
             "fatigue_5l_symptoms": "persistent_severe",
@@ -373,7 +375,7 @@ def test_new_five_primary_care_modules_clinical_scenarios():
     assert anemia_high["risk_level"] == "high"
     assert "lab" in anemia_high["handoff_triggers"]
 
-    anemia_em = engine.evaluate_screening(
+    anemia_em = engine._evaluate_answered_subset(
         "anemia", {"severe_anemia_decompensation_alarm": "yes"}
     )
     assert anemia_em["risk_level"] == "emergency"

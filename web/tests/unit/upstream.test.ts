@@ -12,6 +12,17 @@ describe('resolveUpstreamUrl', () => {
     );
     expect(resolveUpstreamUrl(`${BASE}/`, ['health'])?.toString()).toBe('https://hf.example/api/v1/health');
     expect(resolveUpstreamUrl(BASE, ['auth', 'me'])?.toString()).toBe('https://hf.example/api/v1/auth/me');
+    expect(resolveUpstreamUrl(BASE, ['measurements'])?.toString()).toBe('https://hf.example/api/v1/measurements');
+    expect(resolveUpstreamUrl(BASE, ['measurements', 'rec-1'])?.toString()).toBe(
+      'https://hf.example/api/v1/measurements/rec-1',
+    );
+    expect(resolveUpstreamUrl(BASE, ['telegram', 'phone'])?.toString()).toBe(
+      'https://hf.example/api/v1/telegram/phone',
+    );
+    expect(resolveUpstreamUrl(BASE, ['triage', 'chat', 'history'])?.toString()).toBe(
+      'https://hf.example/api/v1/triage/chat/history',
+    );
+    expect(resolveUpstreamUrl(BASE, ['soap', 'history'])?.toString()).toBe('https://hf.example/api/v1/soap/history');
   });
 
   it('seluruh endpoint mobile lolos allow-list', () => {
@@ -26,6 +37,7 @@ describe('resolveUpstreamUrl', () => {
     expect(resolveUpstreamUrl(BASE, ['admin'])).toBeNull();
     expect(resolveUpstreamUrl(BASE, ['auth', 'login'])).toBeNull();
     expect(resolveUpstreamUrl(BASE, ['triage'])).toBeNull();
+    expect(resolveUpstreamUrl(BASE, ['chat', 'history'])).toBeNull();
   });
 
   it('menolak path traversal dan karakter berbahaya', () => {

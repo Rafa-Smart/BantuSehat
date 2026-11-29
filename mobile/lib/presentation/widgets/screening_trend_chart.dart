@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -9,17 +8,29 @@ import '../../domain/entities/screening_entities.dart';
 class ScreeningTrendChart extends StatelessWidget {
   final List<ScreeningRecordEntity> records;
 
-  const ScreeningTrendChart({
-    super.key,
-    required this.records,
-  });
+  const ScreeningTrendChart({super.key, required this.records});
 
   @override
   Widget build(BuildContext context) {
-    if (records.length < 2) return const SizedBox.shrink();
+    if (records.isEmpty) return const SizedBox.shrink();
+    final latest = records.first;
+    final version = latest.moduleVersion;
+    if (version == null || version.isEmpty) return const SizedBox.shrink();
+    final comparable = records
+        .where(
+          (record) =>
+              record.moduleId == latest.moduleId &&
+              record.moduleVersion == version,
+        )
+        .toList();
+    if (comparable.length < 2) return const SizedBox.shrink();
 
     // Tampilkan maksimal 8 titik terbaru secara kronologis (lama -> baru).
-    final ordered = records.take(8).toList().reversed.toList(growable: false);
+    final ordered = comparable
+        .take(8)
+        .toList()
+        .reversed
+        .toList(growable: false);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -40,10 +51,10 @@ class ScreeningTrendChart extends StatelessWidget {
                 color: AppColors.sky500,
               ),
               const SizedBox(width: 6),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Tren Skor Skrining Terbaru',
-                  style: TextStyle(
+                  'Tren Kategori Risiko: ${latest.moduleTitle} (v$version)',
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
                     color: Color(0xFF0F172A),
@@ -64,9 +75,7 @@ class ScreeningTrendChart extends StatelessWidget {
           SizedBox(
             height: 110,
             width: double.infinity,
-            child: CustomPaint(
-              painter: _ScreeningTrendPainter(ordered),
-            ),
+            child: CustomPaint(painter: _ScreeningTrendPainter(ordered)),
           ),
         ],
       ),
@@ -101,25 +110,34 @@ class _ScreeningTrendPainter extends CustomPainter {
     const padTop = 14.0;
     const padBottom = 18.0;
 
-    final chartW = math.max(1.0, size.width - padLeft - padRight);
-    final chartH = math.max(1.0, size.height - padTop - padBottom);
-
-    final maxScore = points
-        .map((r) => r.score)
-        .fold<int>(1, (a, b) => math.max(a, b));
+    final chartW = (size.width - padLeft - padRight)
+        .clamp(1.0, double.infinity)
+        .toDouble();
+    final chartH = (size.height - padTop - padBottom)
+        .clamp(1.0, double.infinity)
+        .toDouble();
 
     final gridPaint = Paint()
       ..color = const Color(0xFFE2E8F0)
       ..strokeWidth = 1;
     for (var i = 0; i <= 2; i++) {
       final y = padTop + (chartH * i / 2);
-      canvas.drawLine(Offset(padLeft, y), Offset(size.width - padRight, y), gridPaint);
+      canvas.drawLine(
+        Offset(padLeft, y),
+        Offset(size.width - padRight, y),
+        gridPaint,
+      );
     }
 
     final offsets = <Offset>[];
     for (var i = 0; i < points.length; i++) {
       final x = padLeft + (chartW * i / (points.length - 1));
-      final norm = (points[i].score / maxScore).clamp(0.0, 1.0);
+      final norm = switch (points[i].riskLevel) {
+        'emergency' => 1.0,
+        'high' => 2 / 3,
+        'medium' => 1 / 3,
+        _ => 0.0,
+      };
       final y = padTop + chartH * (1.0 - norm);
       offsets.add(Offset(x, y));
     }

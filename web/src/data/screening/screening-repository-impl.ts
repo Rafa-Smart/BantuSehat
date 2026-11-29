@@ -97,6 +97,8 @@ export class ScreeningRepositoryImpl implements IScreeningRepository {
   async saveRecord(record: Partial<ScreeningRecord>): Promise<ScreeningRecord> {
     const payload = {
       module_id: record.moduleId,
+      module_version: record.moduleVersion,
+      catalog_source: record.catalogSource,
       module_title: record.moduleTitle,
       category: record.category,
       risk_level: record.riskLevel,

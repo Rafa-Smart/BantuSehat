@@ -979,7 +979,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final opt in passage.options)
+                  for (final opt in buildJaegerChoices(passage, _jaegerEye * 97 + jLevel * 31))
                     OutlinedButton(
                       onPressed: () {
                         _answerJaegerOption(opt);

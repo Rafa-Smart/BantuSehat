@@ -291,6 +291,7 @@ async def get_doctor_handshake_status_use_case() -> GetDoctorHandshakeStatusUseC
 
 # --- Fitur: Screening Mandiri & Pemantauan Risiko Kesehatan ---
 from app.infrastructure.database.supabase_screening_repository import SupabaseScreeningRepository
+from app.infrastructure.database.supabase_screening_catalog_repository import SupabaseScreeningCatalogRepository
 from app.application.usecases.screening.save_screening_record import SaveScreeningRecordUseCase
 from app.application.usecases.screening.get_screening_history import GetScreeningHistoryUseCase
 from app.application.usecases.screening.delete_screening_record import DeleteScreeningRecordUseCase
@@ -299,6 +300,11 @@ from app.application.usecases.screening.delete_screening_record import DeleteScr
 def get_screening_repository() -> SupabaseScreeningRepository:
     client = get_supabase_client()
     return SupabaseScreeningRepository(client)
+
+
+@lru_cache()
+def get_screening_catalog_repository() -> SupabaseScreeningCatalogRepository:
+    return SupabaseScreeningCatalogRepository(get_supabase_client())
 
 async def get_save_screening_record_use_case() -> SaveScreeningRecordUseCase:
     repo = get_screening_repository()

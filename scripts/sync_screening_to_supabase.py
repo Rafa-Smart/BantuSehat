@@ -71,14 +71,14 @@ def emit_sql_migration(
     for m in modules_rows:
         lines.append(
             "INSERT INTO public.screening_modules "
-            "(id, title, category, icon, version, review_status, sources, disclaimer, is_active, display_order) VALUES ("
+            "(id, title, category, icon, version, review_status, sources, scoring, disclaimer, is_active, display_order) VALUES ("
             f"{sql_lit(m['id'])}, {sql_lit(m['title'])}, {sql_lit(m['category'])}, {sql_lit(m['icon'])}, "
-            f"{sql_lit(m['version'])}, {sql_lit(m['review_status'])}, {sql_lit(m['sources'])}, "
+            f"{sql_lit(m['version'])}, {sql_lit(m['review_status'])}, {sql_lit(m['sources'])}, {sql_lit(m['scoring'])}, "
             f"{sql_lit(m['disclaimer'])}, {sql_lit(m['is_active'])}, {sql_lit(m['display_order'])}"
             ") ON CONFLICT (id) DO UPDATE SET "
             "title = EXCLUDED.title, category = EXCLUDED.category, icon = EXCLUDED.icon, "
             "version = EXCLUDED.version, review_status = EXCLUDED.review_status, "
-            "sources = EXCLUDED.sources, disclaimer = EXCLUDED.disclaimer, "
+            "sources = EXCLUDED.sources, scoring = EXCLUDED.scoring, disclaimer = EXCLUDED.disclaimer, "
             "is_active = EXCLUDED.is_active, display_order = EXCLUDED.display_order;"
         )
     lines.append("")
@@ -101,10 +101,10 @@ def emit_sql_migration(
     for r in rules_rows:
         lines.append(
             "INSERT INTO public.screening_rules "
-            "(id, module_id, conditions, risk_level, points, explanation, is_red_flag, handoff_target) VALUES ("
+            "(id, module_id, conditions, risk_level, points, explanation, is_red_flag, handoff_target, handoff_targets) VALUES ("
             f"{sql_lit(r['id'])}, {sql_lit(r['module_id'])}, {sql_lit(r['conditions'])}, "
             f"{sql_lit(r['risk_level'])}, {sql_lit(r['points'])}, {sql_lit(r['explanation'])}, "
-            f"{sql_lit(r['is_red_flag'])}, {sql_lit(r['handoff_target'])});"
+            f"{sql_lit(r['is_red_flag'])}, {sql_lit(r['handoff_target'])}, {sql_lit(r['handoff_targets'])});"
         )
     lines.append("")
     for o in outcomes_rows:
@@ -146,6 +146,7 @@ def main() -> None:
                 "version": mod.get("version", "2.0.0"),
                 "review_status": mod.get("review_status", "approved_clinical"),
                 "sources": mod.get("sources", []),
+                "scoring": mod.get("scoring", {}),
                 "disclaimer": mod.get("disclaimer", ""),
                 "is_active": True,
                 "display_order": order_idx,
@@ -170,19 +171,19 @@ def main() -> None:
             )
 
         for r in mod.get("rules", []):
-            handoff_val = r.get("handoff_target") or r.get("handoff")
-            if isinstance(handoff_val, list):
-                handoff_val = handoff_val[0] if handoff_val else None
+            handoff_val = r.get("handoff_target") or r.get("handoff") or []
+            handoff_targets = handoff_val if isinstance(handoff_val, list) else [handoff_val]
             rules_rows.append(
                 {
                     "id": r["id"],
                     "module_id": mod_id,
                     "conditions": r.get("when", {}),
-                    "risk_level": r.get("risk_level") or "medium",
+                    "risk_level": r.get("risk_level"),
                     "points": int(r.get("points", 0)),
                     "explanation": r.get("explanation", ""),
                     "is_red_flag": bool(r.get("red_flag", False)),
-                    "handoff_target": handoff_val,
+                    "handoff_target": handoff_targets[0] if handoff_targets else None,
+                    "handoff_targets": handoff_targets,
                 }
             )
 
