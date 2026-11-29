@@ -97,7 +97,7 @@ export function TelegramReminderCard({
       setNotice(
         updated.welcome_sent
           ? 'Telegram terhubung! Pesan konfirmasi dari @BantuSehatBot sudah dikirim ke Telegram Anda.'
-          : 'Telegram terhubung! Pengingat otomatis kini aktif.',
+          : 'Akun tertaut, tetapi bot belum bisa mengirim pesan. Buka @BantuSehatBot, tekan Start (/start), lalu kirim pesan tes dari halaman ini.',
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menautkan Telegram.');

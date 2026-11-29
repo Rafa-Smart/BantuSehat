@@ -61,14 +61,31 @@ export async function saveTelegramPhone(
 export async function linkTelegramAccount(
   payload: TelegramWidgetUser,
 ): Promise<TelegramNotificationStatus> {
+  console.info('[TelegramWidget] Sending verified widget result to the app API', {
+    endpoint: '/api/healty/telegram/link',
+    hasUserId: Number.isInteger(payload.id) && payload.id > 0,
+    hasAuthDate: Number.isFinite(payload.auth_date),
+    hasHash: typeof payload.hash === 'string' && payload.hash.length > 0,
+  });
   const resp = await fetch('/api/healty/telegram/link', {
     method: 'POST',
     headers: { 'content-type': 'application/json', [CSRF_HEADER]: '1' },
     body: JSON.stringify(payload),
   });
   if (!resp.ok) {
-    throw new Error(await parseErrorDetail(resp, 'Gagal menautkan akun Telegram.'));
+    const detail = await parseErrorDetail(resp, 'Gagal menautkan akun Telegram.');
+    console.error('[TelegramWidget] App API rejected Telegram link', {
+      status: resp.status,
+      detail,
+      hint: resp.status === 401
+        ? 'Check whether the app session is active and the server bot token matches BotFather.'
+        : resp.status === 400
+          ? 'Check the required phone number and Telegram auth payload freshness.'
+          : undefined,
+    });
+    throw new Error(detail);
   }
+  console.info('[TelegramWidget] Telegram account linked');
   return (await resp.json()) as TelegramNotificationStatus;
 }
 

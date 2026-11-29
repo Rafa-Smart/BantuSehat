@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/api/', '/app/'],
     },
-    sitemap: 'https://bantusehat.id/sitemap.xml',
+    sitemap: 'https://www.bantusehat.web.id/sitemap.xml',
   };
 }
