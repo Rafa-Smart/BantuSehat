@@ -12,6 +12,8 @@ class ScreeningRecord:
     category: str  # 'mild' | 'chronic'
     risk_level: str  # 'low' | 'medium' | 'high' | 'emergency'
     score: int
+    module_version: Optional[str] = None
+    catalog_source: Optional[str] = None
     answers: Dict[str, Any] = field(default_factory=dict)
     triggered_rules: List[Dict[str, Any]] = field(default_factory=list)
     red_flags: List[str] = field(default_factory=list)

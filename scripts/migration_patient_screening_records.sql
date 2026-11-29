@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS public.patient_screening_records (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     module_id TEXT NOT NULL,
+    module_version TEXT NULL,
+    catalog_source TEXT NULL,
     module_title TEXT NOT NULL,
     category TEXT NOT NULL DEFAULT 'mild' CHECK (category IN ('mild', 'chronic')),
     risk_level TEXT NOT NULL CHECK (risk_level IN ('low', 'medium', 'high', 'emergency')),

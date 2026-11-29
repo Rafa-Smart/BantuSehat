@@ -61,13 +61,14 @@ class SupabaseScreeningCatalogRepository:
             r_obj: Dict[str, Any] = {
                 "id": row.get("id"),
                 "when": row.get("conditions") or {},
-                "risk_level": row.get("risk_level") or "low",
+                "risk_level": row.get("risk_level"),
                 "points": int(row.get("points") or 0),
                 "explanation": row.get("explanation") or "",
                 "red_flag": bool(row.get("is_red_flag", False)),
             }
-            if row.get("handoff_target"):
-                r_obj["handoff_target"] = row["handoff_target"]
+            handoffs = row.get("handoff_targets") or ([row["handoff_target"]] if row.get("handoff_target") else [])
+            if handoffs:
+                r_obj["handoff"] = handoffs
             rules_by_mod.setdefault(mod_id, []).append(r_obj)
 
         outcomes_by_mod: Dict[str, Dict[str, Dict[str, Any]]] = {}
@@ -80,7 +81,7 @@ class SupabaseScreeningCatalogRepository:
                 "title": row.get("title") or "",
                 "message": row.get("message") or "",
                 "next_steps": list(row.get("next_steps") or []),
-                "handoff_targets": list(row.get("handoff_targets") or []),
+                "handoff": list(row.get("handoff_targets") or []),
             }
 
         assembled: Dict[str, Dict[str, Any]] = {}
@@ -96,6 +97,7 @@ class SupabaseScreeningCatalogRepository:
                 "version": mod.get("version") or "1.0.0",
                 "review_status": mod.get("review_status") or "approved_clinical",
                 "sources": list(mod.get("sources") or []),
+                "scoring": mod.get("scoring") or {},
                 "disclaimer": mod.get("disclaimer") or "",
                 "questions": questions_by_mod.get(mod_id, []),
                 "rules": rules_by_mod.get(mod_id, []),

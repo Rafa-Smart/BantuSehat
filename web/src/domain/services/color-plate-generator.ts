@@ -64,22 +64,24 @@ function createMulberry32(seed: number): () => number {
   };
 }
 
+// Screen coordinate convention: -Y is top, +Y is bottom, -X is left, +X is right.
+// Matches both SVG viewBox="-1 -1 2 2" and Flutter Canvas (c.dy + d.y * radius).
 function inSegment(seg: string, x: number, y: number): boolean {
   switch (seg) {
-    case 'a':
-      return Math.abs(y - HALF_HEIGHT) <= THICK && Math.abs(x) <= HALF_WIDTH + THICK;
-    case 'g':
-      return Math.abs(y) <= THICK && Math.abs(x) <= HALF_WIDTH + THICK;
-    case 'd':
+    case 'a': // Top horizontal bar
       return Math.abs(y + HALF_HEIGHT) <= THICK && Math.abs(x) <= HALF_WIDTH + THICK;
-    case 'b':
-      return Math.abs(x - HALF_WIDTH) <= THICK && y >= -THICK && y <= HALF_HEIGHT + THICK;
-    case 'c':
+    case 'g': // Middle horizontal bar
+      return Math.abs(y) <= THICK && Math.abs(x) <= HALF_WIDTH + THICK;
+    case 'd': // Bottom horizontal bar
+      return Math.abs(y - HALF_HEIGHT) <= THICK && Math.abs(x) <= HALF_WIDTH + THICK;
+    case 'b': // Top-right vertical bar
       return Math.abs(x - HALF_WIDTH) <= THICK && y <= THICK && y >= -HALF_HEIGHT - THICK;
-    case 'f':
-      return Math.abs(x + HALF_WIDTH) <= THICK && y >= -THICK && y <= HALF_HEIGHT + THICK;
-    case 'e':
+    case 'c': // Bottom-right vertical bar
+      return Math.abs(x - HALF_WIDTH) <= THICK && y >= -THICK && y <= HALF_HEIGHT + THICK;
+    case 'f': // Top-left vertical bar
       return Math.abs(x + HALF_WIDTH) <= THICK && y <= THICK && y >= -HALF_HEIGHT - THICK;
+    case 'e': // Bottom-left vertical bar
+      return Math.abs(x + HALF_WIDTH) <= THICK && y >= -THICK && y <= HALF_HEIGHT + THICK;
     default:
       return false;
   }

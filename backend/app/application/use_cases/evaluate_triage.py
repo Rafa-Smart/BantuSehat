@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 EMERGENCY_RED_FLAG_PATTERNS = tuple(re.compile(pattern) for pattern in (
     r"\bnyeri\s+dada(?:\s+(?:tembus|menjalar|kiri|berat))?\b|"
     r"\bdada\s+(?:kiri\s+)?nyeri(?:\s+menjalar)?\b|"
-    r"\b(?:sakit\s+dada|dada\s+(?:terasa\s+)?sakit(?:\s+berat)?)\b",
+    r"\b(?:sakit\s+dada|dada\s+(?:(?:saya|ku)\s+)?(?:terasa\s+)?sakit(?:\s+berat)?)\b",
     r"\b(?:sesak(?:\s+napas)?|napas\s+sesak|sulit\s+(?:ber)?napas|"
     r"susah\s+(?:ber)?napas|sulit\s+bernafas|susah\s+bernafas|"
     r"sulit\s+bernapas|tidak\s+bisa\s+bernapas|tidak\s+bisa\s+bernafas|"
@@ -67,7 +67,7 @@ NEGATION_AFTER_SYMPTOM = re.compile(
     r"^\s*(?:tidak|tak|bukan|tanpa|disangkal|disangkal\s+oleh|tidak\s+ada|tidak\s+terasa)\b"
 )
 TRIAGE_CLAUSE_BOUNDARY = re.compile(
-    r"[,;.!?\n]+|\b(?:tapi|tetapi|namun|melainkan|sedangkan|akan\s+tetapi)\b"
+    r"[,;.!?\n]+|\b(?:dan|serta|tapi|tetapi|namun|melainkan|sedangkan|akan\s+tetapi)\b"
 )
 
 

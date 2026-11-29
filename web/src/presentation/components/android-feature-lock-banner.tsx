@@ -1,9 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-
-export const ANDROID_APK_LATEST_URL =
-  'https://github.com/Rafa-Smart/BantuSehat/releases/latest';
+import { ANDROID_APK_URL } from '@/data/distribution/android-apk-url';
 
 export interface AndroidFeatureLockBannerProps {
   title: string;
@@ -22,7 +20,7 @@ export function AndroidFeatureLockBanner({
   description,
   highlights = [],
   variant = 'locked',
-  apkDownloadUrl = ANDROID_APK_LATEST_URL,
+  apkDownloadUrl = ANDROID_APK_URL ?? undefined,
   secondaryAction,
 }: AndroidFeatureLockBannerProps) {
   const isLocked = variant === 'locked';
@@ -92,7 +90,7 @@ export function AndroidFeatureLockBanner({
         </div>
 
         <div className="flex flex-col sm:items-end gap-2 shrink-0">
-          <a
+          {apkDownloadUrl ? <a
             href={apkDownloadUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -114,7 +112,7 @@ export function AndroidFeatureLockBanner({
               <line x1="12" x2="12" y1="15" y2="3" />
             </svg>
             <span>Install Aplikasi Android (APK)</span>
-          </a>
+          </a> : <span className="text-xs text-text-muted">APK demo belum tersedia untuk unduhan umum.</span>}
           {secondaryAction && (
             <Link
               href={secondaryAction.href}

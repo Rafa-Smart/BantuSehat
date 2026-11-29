@@ -50,8 +50,8 @@ const recallWordSets = <RecallWordSet>[
     targets: ['Meja', 'Melati', 'Sepeda', 'Biru', 'Dokter'],
     distractors: ['Kursi', 'Mawar', 'Kereta', 'Hijau', 'Guru'],
     mathDistractors: [
-      (prompt: '24 − 7 = ?', answer: 17, choices: [15, 17, 19]),
-      (prompt: '13 + 9 = ?', answer: 22, choices: [20, 22, 24]),
+      (prompt: '24 − 7 = ?', answer: 17, choices: [17, 15, 19]),
+      (prompt: '13 + 9 = ?', answer: 22, choices: [20, 24, 22]),
       (prompt: '30 − 12 = ?', answer: 18, choices: [16, 18, 21]),
     ],
   ),
@@ -59,8 +59,8 @@ const recallWordSets = <RecallWordSet>[
     targets: ['Buku', 'Anggrek', 'Perahu', 'Merah', 'Petani'],
     distractors: ['Pena', 'Kamboja', 'Pesawat', 'Kuning', 'Pelukis'],
     mathDistractors: [
-      (prompt: '27 − 8 = ?', answer: 19, choices: [17, 19, 21]),
-      (prompt: '15 + 7 = ?', answer: 22, choices: [21, 22, 23]),
+      (prompt: '27 − 8 = ?', answer: 19, choices: [17, 21, 19]),
+      (prompt: '15 + 7 = ?', answer: 22, choices: [22, 21, 23]),
       (prompt: '40 − 14 = ?', answer: 26, choices: [24, 26, 28]),
     ],
   ),
@@ -69,16 +69,16 @@ const recallWordSets = <RecallWordSet>[
     distractors: ['Kipas', 'Kenanga', 'Bus', 'Jingga', 'Nelayan'],
     mathDistractors: [
       (prompt: '31 − 6 = ?', answer: 25, choices: [23, 25, 27]),
-      (prompt: '14 + 8 = ?', answer: 22, choices: [20, 22, 24]),
-      (prompt: '50 − 17 = ?', answer: 33, choices: [31, 33, 35]),
+      (prompt: '14 + 8 = ?', answer: 22, choices: [22, 20, 24]),
+      (prompt: '50 − 17 = ?', answer: 33, choices: [31, 35, 33]),
     ],
   ),
   RecallWordSet(
     targets: ['Jam', 'Matahari', 'Mobil', 'Putih', 'Pilot'],
     distractors: ['Kunci', 'Bulan', 'Truk', 'Hitam', 'Arsitek'],
     mathDistractors: [
-      (prompt: '22 − 5 = ?', answer: 17, choices: [15, 17, 18]),
-      (prompt: '16 + 9 = ?', answer: 25, choices: [24, 25, 27]),
+      (prompt: '22 − 5 = ?', answer: 17, choices: [15, 18, 17]),
+      (prompt: '16 + 9 = ?', answer: 25, choices: [25, 24, 27]),
       (prompt: '36 − 11 = ?', answer: 25, choices: [23, 25, 27]),
     ],
   ),
@@ -86,9 +86,9 @@ const recallWordSets = <RecallWordSet>[
     targets: ['Pintu', 'Kaktus', 'Kapal', 'Cokelat', 'Perawat'],
     distractors: ['Jendela', 'Bambu', 'Becak', 'Abu', 'Sopir'],
     mathDistractors: [
-      (prompt: '29 − 6 = ?', answer: 23, choices: [21, 23, 25]),
+      (prompt: '29 − 6 = ?', answer: 23, choices: [23, 21, 25]),
       (prompt: '18 + 6 = ?', answer: 24, choices: [22, 24, 26]),
-      (prompt: '45 − 18 = ?', answer: 27, choices: [25, 27, 29]),
+      (prompt: '45 − 18 = ?', answer: 27, choices: [25, 29, 27]),
     ],
   ),
 ];

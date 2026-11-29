@@ -18,6 +18,7 @@ import {
   JAEGER_PASSAGES,
   SLOAN_CONTRAST_LETTERS,
   buildContrastLetterChoices,
+  buildJaegerChoices,
   buildVisualFieldSchedule,
   computePelliRobsonLogCs,
   contrastGrayChannel,
@@ -742,7 +743,7 @@ export function VisionSuiteScreen() {
               Verifikasi: Frasa mana yang ada di kalimat di atas?
             </p>
             <div className="grid grid-cols-2 gap-2">
-              {currentPassage.options.map((opt) => (
+              {buildJaegerChoices(currentPassage, jaegerEye * 97 + currentJaegerLevel * 31).map((opt) => (
                 <button
                   key={opt}
                   type="button"

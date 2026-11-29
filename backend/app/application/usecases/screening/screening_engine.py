@@ -3,9 +3,9 @@ import logging
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from app.infrastructure.database.supabase_screening_catalog_repository import (
-    SupabaseScreeningCatalogRepository,
-)
+from app.domain.screening.answer_validation import validate_screening_answers
+from app.domain.screening.module_contract import validate_screening_module
+from app.domain.repositories.base_screening_catalog_repository import BaseScreeningCatalogRepository
 
 logger = logging.getLogger("healty.screening")
 
@@ -26,6 +26,7 @@ class ScreeningEngine:
             self.modules_dir = base_path
 
         self._modules_cache: Dict[str, Dict[str, Any]] = {}
+        self._module_sources: Dict[str, str] = {}
         self._last_supabase_sync: float = 0.0
         self._data_source: str = "local_fallback"
         self._load_modules()
@@ -39,14 +40,16 @@ class ScreeningEngine:
             try:
                 with open(json_file, "r", encoding="utf-8") as f:
                     data = json.load(f)
+                    validate_screening_module(data)
                     mod_id = data.get("id", json_file.stem)
                     self._modules_cache[mod_id] = data
+                    self._module_sources[mod_id] = "local_fallback"
             except Exception:
                 logger.warning("Failed to load screening module file: %s", json_file.name)
 
     async def ensure_loaded_from_supabase(
         self,
-        catalog_repo: Optional[SupabaseScreeningCatalogRepository] = None,
+        catalog_repo: Optional[BaseScreeningCatalogRepository] = None,
         force_refresh: bool = False,
     ) -> bool:
         """Memuat modul skrining dari Supabase (utama) dengan cache TTL & fallback JSON lokal."""
@@ -58,25 +61,28 @@ class ScreeningEngine:
         ):
             return True
 
-        repo = catalog_repo or SupabaseScreeningCatalogRepository()
+        if catalog_repo is None:
+            return False
+        repo = catalog_repo
         try:
             remote_modules = await repo.load_all_modules()
             if remote_modules:
                 valid_remote = {
                     mod_id: mod_data
                     for mod_id, mod_data in remote_modules.items()
-                    if mod_data.get("questions")
+                    if self._is_valid_module(mod_data)
                 }
                 incomplete_ids = [
-                    mod_id for mod_id, mod_data in remote_modules.items() if not mod_data.get("questions")
+                    mod_id for mod_id, mod_data in remote_modules.items() if not self._is_valid_module(mod_data)
                 ]
                 if incomplete_ids:
                     logger.warning(
-                        "Modul Supabase berikut belum memiliki pertanyaan (%s); mempertahankan fallback lokal untuk modul tersebut.",
+                        "Modul Supabase berikut tidak memenuhi kontrak katalog (%s); mempertahankan fallback lokal untuk modul tersebut.",
                         ", ".join(incomplete_ids),
                     )
                 if valid_remote:
                     self._modules_cache.update(valid_remote)
+                    self._module_sources.update({mod_id: "supabase" for mod_id in valid_remote})
                     self._data_source = "supabase"
                     self._last_supabase_sync = now
                     return True
@@ -86,6 +92,14 @@ class ScreeningEngine:
 
         self._last_supabase_sync = now
         return False
+
+    @staticmethod
+    def _is_valid_module(module: Dict[str, Any]) -> bool:
+        try:
+            validate_screening_module(module)
+            return True
+        except (TypeError, ValueError, KeyError):
+            return False
 
     def list_modules(self) -> List[Dict[str, Any]]:
         """Mengembalikan metadata seluruh modul skrining klinis yang tersedia."""
@@ -200,7 +214,13 @@ class ScreeningEngine:
         return None
 
     def evaluate_screening(self, module_id: str, answers: Dict[str, Any]) -> Dict[str, Any]:
-        """Evaluasi deterministik hasil skrining menggunakan aturan klinis murni tanpa LLM."""
+        """Finalize a complete, valid interview before assigning a risk level."""
+        module = self.get_module(module_id)
+        validate_screening_answers(module.get("questions", []), answers, self.evaluate_condition)
+        return self._evaluate_answered_subset(module_id, answers)
+
+    def _evaluate_answered_subset(self, module_id: str, answers: Dict[str, Any]) -> Dict[str, Any]:
+        """Internal scoring primitive for rule tests; may receive partial answers."""
         module = self.get_module(module_id)
         questions = module.get("questions", [])
         rules = module.get("rules", [])
@@ -277,7 +297,7 @@ class ScreeningEngine:
                         handoff_triggers.add(r_h)
 
         # 3. Tentukan risk_level final secara monotonik (aturan eksplisit tidak boleh menurunkan skor ambang)
-        threshold_risk = "low"
+        threshold_risk = "high" if total_score > thresholds["high"][1] else "low"
         for r_level in ["emergency", "high", "medium", "low"]:
             if r_level in thresholds:
                 min_val, max_val = thresholds[r_level]
@@ -302,6 +322,8 @@ class ScreeningEngine:
 
         return {
             "module_id": module_id,
+            "module_version": module.get("version"),
+            "catalog_source": self._module_sources.get(module_id, "unknown"),
             "risk_level": final_risk,
             "score": total_score,
             "triggered_rules": triggered_rules,

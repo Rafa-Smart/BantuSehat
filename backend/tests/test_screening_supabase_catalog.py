@@ -32,6 +32,7 @@ async def test_catalog_repository_assembles_modules_from_supabase():
                     "version": "1.2.0",
                     "review_status": "approved_clinical",
                     "sources": ["KMK 1186"],
+                    "scoring": {"thresholds": {"low": [0, 1], "medium": [2, 4], "high": [5, 99]}},
                     "disclaimer": "Disclaimer resmi.",
                 }
             ],
@@ -59,6 +60,9 @@ async def test_catalog_repository_assembles_modules_from_supabase():
                 }
             ],
             "screening_outcomes": [
+                {"module_id": "demo_flu", "risk_level": level, "title": level, "message": level}
+                for level in ("low", "high", "emergency")
+            ] + [
                 {
                     "module_id": "demo_flu",
                     "risk_level": "medium",
@@ -101,6 +105,7 @@ async def test_screening_engine_uses_supabase_first_and_falls_back_gracefully():
                     "version": "1.0.0",
                     "review_status": "approved_clinical",
                     "sources": [],
+                    "scoring": {"thresholds": {"low": [0, 1], "medium": [2, 4], "high": [5, 99]}},
                     "disclaimer": "Info",
                 }
             ],
@@ -116,7 +121,10 @@ async def test_screening_engine_uses_supabase_first_and_falls_back_gracefully():
                 }
             ],
             "screening_rules": [],
-            "screening_outcomes": [],
+            "screening_outcomes": [
+                {"module_id": "supa_mod", "risk_level": level, "title": level, "message": level}
+                for level in ("low", "medium", "high", "emergency")
+            ],
         },
     )
     repo = SupabaseScreeningCatalogRepository(client=fake_client)

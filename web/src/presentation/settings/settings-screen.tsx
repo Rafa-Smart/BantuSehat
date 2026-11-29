@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CSRF_HEADER } from '@/core/security/csrf';
+import { deletePatientAccount, loadPatientDataCopy } from '@/data/settings/patient-account-client';
 import type { StoredAccountSession } from '@/domain/entities/multi-account';
 import {
   SettingsGearIcon,
@@ -57,10 +57,7 @@ export function SettingsScreen({
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const handleDownloadCopy = async () => {
     try {
-      const [chat, screening] = await Promise.all([
-        fetch('/api/healty/chat/history', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch('/api/healty/screening/history', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).catch(() => null),
-      ]);
+      const { chat, screening } = await loadPatientDataCopy();
       const payload = { exported_at: new Date().toISOString(), patient: activeAccount ? { user_id: activeAccount.userId, email: activeAccount.email, display_name: activeAccount.displayName } : null, chat_history: chat, screening_history: screening };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -80,8 +77,7 @@ export function SettingsScreen({
     if (window.prompt('Ketik HAPUS AKUN untuk menghapus akun dan data medis secara permanen.') !== 'HAPUS AKUN') return;
     setDeleteError(null);
     try {
-      const response = await fetch('/api/account/delete', { method: 'DELETE', headers: { 'content-type': 'application/json', [CSRF_HEADER]: '1' }, body: JSON.stringify({ confirmation: 'HAPUS AKUN' }) });
-      if (!response.ok) throw new Error('Penghapusan akun belum berhasil.');
+      await deletePatientAccount();
       await onDeleteAccount?.();
     } catch (error) {
       setDeleteError(error instanceof Error ? error.message : 'Penghapusan akun belum berhasil.');

@@ -31,6 +31,8 @@ class EvaluateScreeningRequest(BaseModel):
 class EvaluateScreeningResponse(BaseModel):
     record_id: Optional[str] = None
     module_id: str
+    module_version: Optional[str] = None
+    catalog_source: Optional[str] = None
     risk_level: str
     score: int
     triggered_rules: List[Dict[str, Any]] = Field(default_factory=list)
@@ -46,6 +48,8 @@ class ScreeningRecordItem(BaseModel):
     id: str
     user_id: str
     module_id: str
+    module_version: Optional[str] = None
+    catalog_source: Optional[str] = None
     module_title: str
     category: str
     risk_level: str
@@ -77,6 +81,8 @@ class ScreeningHistoryResponse(BaseModel):
 
 class SaveScreeningRecordRequest(BaseModel):
     module_id: str
+    module_version: Optional[str] = None
+    catalog_source: Optional[str] = None
     module_title: str
     risk_level: str
     score: int

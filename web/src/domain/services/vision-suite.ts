@@ -197,6 +197,24 @@ export const JAEGER_PASSAGES: Record<number, JaegerPassage> = {
   },
 };
 
+export function buildJaegerChoices(passage: JaegerPassage, seed: number): string[] {
+  const rnd = createMulberry32(seed);
+  const out = [...passage.options];
+  if (!out.includes(passage.keyword)) {
+    out[0] = passage.keyword;
+  }
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rnd() * (i + 1));
+    const a = out[i];
+    const b = out[j];
+    if (a !== undefined && b !== undefined) {
+      out[i] = b;
+      out[j] = a;
+    }
+  }
+  return out;
+}
+
 export function jaegerFontSizePx(jLevel: number, pixelsPerMm: number): number {
   const mm = JAEGER_HEIGHTS_MM[jLevel] ?? 1.0;
   return Math.max(7, Math.min(96, mm * pixelsPerMm * 1.4));

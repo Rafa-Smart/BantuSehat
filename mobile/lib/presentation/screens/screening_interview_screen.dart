@@ -137,7 +137,8 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
   }
 
   void _checkForRedFlagHandoff(ScreeningQuestionEntity q, dynamic value) {
-    final isRedFlag = (q.id == 'shock_signs' && value == 'yes') ||
+    final isRedFlag =
+        (q.id == 'shock_signs' && value == 'yes') ||
         (q.id == 'severe_signs' && value == 'yes') ||
         (q.id == 'cough_characteristics' && value == 'massive_hemoptysis') ||
         (q.id == 'leg_wound_severity' && value == 'infected_or_dark');
@@ -226,21 +227,13 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
   }
 
   void _onSkipQuestion() {
-    final q = _currentQuestion;
-    if (q == null) return;
-    _questionIdHistory.add(q.id);
-    _answers[q.id] = null;
-    _questionIndex++;
-    _loadNextQuestion();
+    setState(
+      () => _errorMessage = 'Jawaban diperlukan untuk menghitung hasil. Lanjutkan setelah informasi tersedia.',
+    );
   }
 
   void _onDontKnow() {
-    final q = _currentQuestion;
-    if (q == null) return;
-    _questionIdHistory.add(q.id);
-    _answers[q.id] = 'unknown';
-    _questionIndex++;
-    _loadNextQuestion();
+    _onSkipQuestion();
   }
 
   void _onPreviousQuestion() {
@@ -374,33 +367,33 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                 ),
               )
             : _errorMessage != null
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.error_outline_rounded,
-                            size: 48,
-                            color: AppColors.rose500,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            _errorMessage!,
-                            textAlign: TextAlign.center,
-                            style: AppTypography.bodyMedium,
-                          ),
-                          const SizedBox(height: 20),
-                          ElevatedButton(
-                            onPressed: _loadNextQuestion,
-                            child: const Text('Coba Lagi'),
-                          ),
-                        ],
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        size: 48,
+                        color: AppColors.rose500,
                       ),
-                    ),
-                  )
-                : _buildQuestionContent(highContrast),
+                      const SizedBox(height: 12),
+                      Text(
+                        _errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: AppTypography.bodyMedium,
+                      ),
+                      const SizedBox(height: 20),
+                      ElevatedButton(
+                        onPressed: _loadNextQuestion,
+                        child: const Text('Coba Lagi'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : _buildQuestionContent(highContrast),
       ),
     );
   }
@@ -445,7 +438,8 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                   _buildToolHandoffBanner(
                     icon: Icons.biotech_rounded,
                     title: 'Punya lembar hasil lab?',
-                    subtitle: 'Gunakan LabScan untuk membaca otomatis angka tes',
+                    subtitle:
+                        'Gunakan LabScan untuk membaca otomatis angka tes',
                     buttonLabel: 'Buka Baca Lab',
                     onTap: _openLabScan,
                   ),
@@ -465,10 +459,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
     );
   }
 
-  Widget _buildDoctorSpeechCard(
-    ScreeningQuestionEntity q,
-    bool highContrast,
-  ) {
+  Widget _buildDoctorSpeechCard(ScreeningQuestionEntity q, bool highContrast) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -692,7 +683,10 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                   ),
                 ),
                 onPressed: () => _commitAnswer(currentNum),
-                child: const Text('Simpan & Lanjut', style: TextStyle(fontSize: 16)),
+                child: const Text(
+                  'Simpan & Lanjut',
+                  style: TextStyle(fontSize: 16),
+                ),
               ),
             ),
           ],
@@ -723,16 +717,14 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? const Color(0xFFF0FDF4)
-                        : Colors.white,
+                    color: isSelected ? const Color(0xFFF0FDF4) : Colors.white,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
                       color: isSelected
                           ? AppColors.emerald600
                           : (highContrast
-                              ? AppColors.textMain
-                              : const Color(0xFFE2E8F0)),
+                                ? AppColors.textMain
+                                : const Color(0xFFE2E8F0)),
                       width: isSelected ? 2 : 1,
                     ),
                   ),
@@ -742,9 +734,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                         width: 26,
                         height: 26,
                         decoration: BoxDecoration(
-                          shape: isMulti
-                              ? BoxShape.rectangle
-                              : BoxShape.circle,
+                          shape: isMulti ? BoxShape.rectangle : BoxShape.circle,
                           borderRadius: isMulti
                               ? BorderRadius.circular(6)
                               : null,
@@ -806,7 +796,10 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
               onPressed: () => _commitAnswer(selectedList),
               child: Text(
                 'Lanjut (${selectedList.length} dipilih)',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),
@@ -820,9 +813,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          top: BorderSide(color: Color(0xFFE2E8F0)),
-        ),
+        border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -833,14 +824,18 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
             label: const Text('Sebelumnya'),
             style: TextButton.styleFrom(
               foregroundColor: AppColors.textMain,
-              disabledForegroundColor: AppColors.textMuted.withValues(alpha: 0.35),
+              disabledForegroundColor: AppColors.textMuted.withValues(
+                alpha: 0.35,
+              ),
             ),
           ),
           Row(
             children: [
               TextButton(
                 onPressed: _onDontKnow,
-                style: TextButton.styleFrom(foregroundColor: AppColors.textMuted),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.textMuted,
+                ),
                 child: const Text('Tidak Tahu'),
               ),
               const SizedBox(width: 8),

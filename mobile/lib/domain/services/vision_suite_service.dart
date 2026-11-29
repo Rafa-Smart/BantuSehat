@@ -210,6 +210,16 @@ const jaegerPassages = <int, JaegerPassage>{
   ),
 };
 
+List<String> buildJaegerChoices(JaegerPassage passage, int seed) {
+  final rnd = math.Random(seed);
+  final out = List<String>.from(passage.options);
+  if (!out.contains(passage.keyword) && out.isNotEmpty) {
+    out[0] = passage.keyword;
+  }
+  out.shuffle(rnd);
+  return out;
+}
+
 double jaegerFontSizeDp(int jLevel, double pixelsPerMm) {
   final mm = jaegerHeightsMm[jLevel] ?? 1.0;
   return (mm * pixelsPerMm * 1.4).clamp(6.0, 96.0);

@@ -1,5 +1,7 @@
 'use client';
 
+import { loadSoapHistoryRecord, loadSoapHistoryRecords } from '@/data/soap/soap-history-client';
+
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -210,11 +212,7 @@ export function SoapScreen({
     setIsHistoryLoading(true);
     setHistoryError(null);
     try {
-      const response = await fetch('/api/healty/soap/history', { cache: 'no-store' });
-      if (!response.ok) throw new Error('Riwayat SOAP belum dapat dimuat.');
-      const payload = (await response.json()) as { records?: unknown };
-      if (!Array.isArray(payload.records)) throw new Error('Format riwayat SOAP tidak valid.');
-      setSoapHistory(payload.records as SoapHistoryItem[]);
+      setSoapHistory(await loadSoapHistoryRecords() as SoapHistoryItem[]);
     } catch (error) {
       setHistoryError(error instanceof Error ? error.message : 'Riwayat SOAP belum dapat dimuat.');
     } finally {
@@ -226,9 +224,7 @@ export function SoapScreen({
     setIsHistoryLoading(true);
     setHistoryError(null);
     try {
-      const response = await fetch(`/api/healty/soap/history/${encodeURIComponent(recordId)}`, { cache: 'no-store' });
-      if (!response.ok) throw new Error('Dokumen SOAP ini belum dapat dibuka.');
-      setRecord(parseSoapPreviewResponse(await response.json()));
+      setRecord(parseSoapPreviewResponse(await loadSoapHistoryRecord(recordId)));
       setIsHistoryOpen(false);
     } catch (error) {
       setHistoryError(error instanceof Error ? error.message : 'Dokumen SOAP ini belum dapat dibuka.');

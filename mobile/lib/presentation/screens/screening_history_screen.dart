@@ -110,8 +110,18 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
     try {
       final dt = DateTime.parse(isoString).toLocal();
       final months = [
-        'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-        'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'Mei',
+        'Jun',
+        'Jul',
+        'Agt',
+        'Sep',
+        'Okt',
+        'Nov',
+        'Des',
       ];
       final day = dt.day.toString().padLeft(2, '0');
       final month = months[dt.month - 1];
@@ -214,7 +224,10 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
 
                   // Header
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -240,11 +253,16 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
                             color: riskColor.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: riskColor.withValues(alpha: 0.4)),
+                            border: Border.all(
+                              color: riskColor.withValues(alpha: 0.4),
+                            ),
                           ),
                           child: Text(
                             riskLabel,
@@ -264,7 +282,10 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                   Expanded(
                     child: ListView(
                       controller: scrollController,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
                       children: [
                         // Ringkasan Klinis
                         Text(
@@ -297,16 +318,23 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                             decoration: BoxDecoration(
                               color: AppColors.rose600.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppColors.rose600.withValues(alpha: 0.4)),
+                              border: Border.all(
+                                color: AppColors.rose600.withValues(alpha: 0.4),
+                              ),
                             ),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(Icons.warning_amber_rounded, color: AppColors.rose600, size: 20),
+                                const Icon(
+                                  Icons.warning_amber_rounded,
+                                  color: AppColors.rose600,
+                                  size: 20,
+                                ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       const Text(
                                         'Tanda Bahaya Medis Terdeteksi:',
@@ -319,8 +347,16 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                                       const SizedBox(height: 4),
                                       for (final rf in record.redFlags)
                                         Padding(
-                                          padding: const EdgeInsets.only(top: 2),
-                                          child: Text('• $rf', style: const TextStyle(fontSize: 12, color: AppColors.rose600)),
+                                          padding: const EdgeInsets.only(
+                                            top: 2,
+                                          ),
+                                          child: Text(
+                                            '• $rf',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AppColors.rose600,
+                                            ),
+                                          ),
                                         ),
                                     ],
                                   ),
@@ -348,9 +384,13 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Icon(
-                                    rule.redFlag ? Icons.error_outline : Icons.check_circle_outline,
+                                    rule.redFlag
+                                        ? Icons.error_outline
+                                        : Icons.check_circle_outline,
                                     size: 16,
-                                    color: rule.redFlag ? AppColors.rose600 : AppColors.sky600,
+                                    color: rule.redFlag
+                                        ? AppColors.rose600
+                                        : AppColors.sky600,
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
@@ -433,7 +473,8 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                                   Padding(
                                     padding: const EdgeInsets.only(bottom: 6),
                                     child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           '${entry.key}: ',
@@ -498,8 +539,13 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                                 ),
                               );
                             },
-                            icon: const Icon(Icons.analytics_outlined, size: 20),
-                            label: const Text('Buka Hasil Evaluasi Penuh & Handshake'),
+                            icon: const Icon(
+                              Icons.analytics_outlined,
+                              size: 20,
+                            ),
+                            label: const Text(
+                              'Buka Hasil Evaluasi Penuh & Handshake',
+                            ),
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -540,9 +586,13 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
   Widget _buildSummaryKPI() {
     final total = _records.length;
     final latest = _records.isNotEmpty ? _records.first.riskLevel : null;
-    final attentionCount = _records.where((r) =>
-      r.riskLevel.toLowerCase() == 'high' || r.riskLevel.toLowerCase() == 'emergency'
-    ).length;
+    final attentionCount = _records
+        .where(
+          (r) =>
+              r.riskLevel.toLowerCase() == 'high' ||
+              r.riskLevel.toLowerCase() == 'emergency',
+        )
+        .length;
 
     return Row(
       children: [
@@ -586,13 +636,17 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  latest != null ? _getRiskLabel(latest).replaceAll('RISIKO ', '') : '-',
+                  latest != null
+                      ? _getRiskLabel(latest).replaceAll('RISIKO ', '')
+                      : '-',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: latest != null ? _getRiskColor(latest) : AppColors.textMuted,
+                    color: latest != null
+                        ? _getRiskColor(latest)
+                        : AppColors.textMuted,
                   ),
                 ),
               ],
@@ -618,7 +672,9 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: attentionCount > 0 ? AppColors.rose600 : AppColors.bpomBebas,
+                    color: attentionCount > 0
+                        ? AppColors.rose600
+                        : AppColors.bpomBebas,
                   ),
                 ),
               ],
@@ -657,9 +713,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
       ),
       selectedColor: AppColors.sky600,
       backgroundColor: AppColors.surfaceSoft,
-      side: BorderSide(
-        color: isSelected ? AppColors.sky600 : AppColors.sky200,
-      ),
+      side: BorderSide(color: isSelected ? AppColors.sky600 : AppColors.sky200),
       onSelected: (selected) {
         if (selected) {
           setState(() {
@@ -685,7 +739,10 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
             ),
             Text(
               'Pemantauan Risiko & Rekam Medis',
-              style: TextStyle(fontSize: 12, color: AppColors.textMuted.withValues(alpha: 0.8)),
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.textMuted.withValues(alpha: 0.8),
+              ),
             ),
           ],
         ),
@@ -715,7 +772,10 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
             const SizedBox(height: 16),
 
             // Score Trend Chart (>= 2 records)
-            if (!_isLoading && _errorMessage == null && _records.length >= 2) ...[
+            if (!_isLoading &&
+                _errorMessage == null &&
+                _selectedModuleId != null &&
+                _records.length >= 2) ...[
               ScreeningTrendChart(records: _records),
               const SizedBox(height: 16),
             ],
@@ -736,12 +796,19 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                 radius: 16,
                 child: Column(
                   children: [
-                    const Icon(Icons.info_outline_rounded, size: 36, color: AppColors.rose600),
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      size: 36,
+                      color: AppColors.rose600,
+                    ),
                     const SizedBox(height: 8),
                     Text(
                       _errorMessage!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 14, color: AppColors.textMain),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textMain,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton.icon(
@@ -760,7 +827,10 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
             else if (_records.isEmpty)
               FrostedGlassCard(
                 useRepaintBoundary: false,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 40,
+                ),
                 radius: 20,
                 child: Column(
                   children: [
@@ -849,7 +919,9 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  record.category == 'chronic' ? 'Penyakit Kronis' : 'Keluhan Ringan',
+                  record.category == 'chronic'
+                      ? 'Penyakit Kronis'
+                      : 'Keluhan Ringan',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -861,7 +933,10 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
               ),
               Text(
                 _formatDate(record.createdAt),
-                style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textMuted,
+                ),
               ),
             ],
           ),
@@ -924,7 +999,10 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
             children: [
               if (record.redFlags.isNotEmpty)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.rose600.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
@@ -932,7 +1010,11 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.warning_amber_rounded, size: 12, color: AppColors.rose600),
+                      const Icon(
+                        Icons.warning_amber_rounded,
+                        size: 12,
+                        color: AppColors.rose600,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         '${record.redFlags.length} Tanda Bahaya',
@@ -948,7 +1030,10 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
               else
                 Text(
                   'Skor: ${record.score} poin',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textMuted,
+                  ),
                 ),
               const Spacer(),
               TextButton.icon(
@@ -958,8 +1043,19 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 onPressed: () => _openDetailSheet(record),
-                icon: const Text('Detail', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.sky600)),
-                label: const Icon(Icons.arrow_forward_ios_rounded, size: 12, color: AppColors.sky600),
+                icon: const Text(
+                  'Detail',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.sky600,
+                  ),
+                ),
+                label: const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 12,
+                  color: AppColors.sky600,
+                ),
               ),
             ],
           ),

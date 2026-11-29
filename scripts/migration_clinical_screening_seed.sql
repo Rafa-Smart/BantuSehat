@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS public.screening_modules (
     version VARCHAR(16) NOT NULL DEFAULT '1.0.0',
     review_status VARCHAR(32) NOT NULL DEFAULT 'approved_clinical',
     sources JSONB NOT NULL DEFAULT '[]'::jsonb,
+    scoring JSONB NOT NULL DEFAULT '{}'::jsonb,
     disclaimer TEXT NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT true,
     display_order INT NOT NULL DEFAULT 0,
@@ -42,11 +43,12 @@ CREATE TABLE IF NOT EXISTS public.screening_rules (
     id VARCHAR(64) NOT NULL,
     module_id VARCHAR(64) NOT NULL REFERENCES public.screening_modules(id) ON DELETE CASCADE,
     conditions JSONB NOT NULL,
-    risk_level VARCHAR(32) NOT NULL, -- 'low', 'medium', 'high', 'emergency'
+    risk_level VARCHAR(32) NULL, -- NULL means the rule contributes points only
     points INT NOT NULL DEFAULT 0,
     explanation TEXT NOT NULL,
     is_red_flag BOOLEAN NOT NULL DEFAULT false,
     handoff_target VARCHAR(32) NULL,
+    handoff_targets JSONB NOT NULL DEFAULT '[]'::jsonb,
     created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
     PRIMARY KEY (module_id, id)
 );
