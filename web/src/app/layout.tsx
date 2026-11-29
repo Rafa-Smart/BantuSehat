@@ -25,7 +25,7 @@ const healtySans = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://bantusehat.id'),
+  metadataBase: new URL('https://www.bantusehat.web.id'),
   title: {
     default: 'BantuSehat — Mulai dari yang Anda rasakan',
     template: '%s | BantuSehat',
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     title: 'BantuSehat — Mulai dari yang Anda rasakan',
     description:
       'Panduan awal untuk keluhan, hasil pemeriksaan, dan layanan kesehatan di sekitar Anda.',
-    url: 'https://bantusehat.id',
+    url: 'https://www.bantusehat.web.id',
     siteName: 'BantuSehat',
     locale: 'id_ID',
     type: 'website',
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
       'Panduan awal untuk keluhan, hasil pemeriksaan, dan layanan kesehatan di sekitar Anda.',
   },
   alternates: {
-    canonical: 'https://bantusehat.id',
+    canonical: 'https://www.bantusehat.web.id',
   },
 };
 

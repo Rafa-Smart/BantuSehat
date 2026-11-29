@@ -66,7 +66,23 @@ export async function syncRemindersWithCloud(): Promise<PatientReminder[] | null
       }),
       cache: 'no-store',
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      let detail: string | undefined;
+      try {
+        const errorBody = await response.json() as { detail?: unknown };
+        if (typeof errorBody.detail === 'string') detail = errorBody.detail;
+      } catch {
+        // The response may not contain JSON.
+      }
+      console.warn('[ReminderSync] Cloud sync rejected', {
+        status: response.status,
+        detail,
+        hint: response.status === 403
+          ? 'The API requires active patient privacy consent for reminder sync.'
+          : undefined,
+      });
+      return null;
+    }
     const payload = await response.json() as { active_reminders?: ApiReminder[] };
     if (!Array.isArray(payload.active_reminders)) return null;
 

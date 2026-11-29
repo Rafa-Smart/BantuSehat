@@ -35,6 +35,12 @@ export function TelegramLoginWidget({
     if (!container || !cleanBot) return;
 
     window.onBantuSehatTelegramAuth = (user: TelegramWidgetUser) => {
+      // Only log metadata; never expose Telegram user IDs, hashes, or auth payloads.
+      console.info('[TelegramWidget] Auth callback received', {
+        hasUserId: Number.isInteger(user?.id) && user.id > 0,
+        hasAuthDate: Number.isFinite(user?.auth_date),
+        hasHash: typeof user?.hash === 'string' && user.hash.length > 0,
+      });
       onAuthRef.current(user);
     };
 
@@ -48,17 +54,26 @@ export function TelegramLoginWidget({
     script.setAttribute('data-request-access', 'write');
     script.setAttribute('data-onauth', 'onBantuSehatTelegramAuth(user)');
 
-    // Debug: log domain info so we can verify BotFather config
-    console.log('[TelegramWidget] Loading widget:', {
+    console.info('[TelegramWidget] Loading widget', {
       botUsername: cleanBot,
       currentDomain: window.location.hostname,
-      hint: `BotFather /setdomain harus diset ke: ${window.location.hostname}`,
+      expectedBotFatherDomain: window.location.hostname,
+      note: 'Set domain only in BotFather /setdomain (no https:// or path).',
     });
 
-    script.onerror = (e) => {
-      console.error('[TelegramWidget] Script load error (domain invalid?):', e, {
+    script.onload = () => {
+      console.info('[TelegramWidget] Telegram widget script loaded', {
         botUsername: cleanBot,
         currentDomain: window.location.hostname,
+      });
+    };
+
+    script.onerror = (e) => {
+      console.error('[TelegramWidget] Telegram widget script failed to load', {
+        botUsername: cleanBot,
+        currentDomain: window.location.hostname,
+        eventType: e.type,
+        hint: 'Check network/ad blocker/CSP. A domain rejection may still happen after script load.',
       });
     };
 

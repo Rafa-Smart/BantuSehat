@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://bantusehat.id';
+  const baseUrl = 'https://www.bantusehat.web.id';
   const now = new Date();
 
   return [
