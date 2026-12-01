@@ -154,6 +154,9 @@ describe('chat data mappers & contract validation', () => {
             sender: 'ai',
             message_text: 'Baik, apakah ada mual?',
             created_at: '2026-11-22T08:00:05Z',
+            follow_up_questions: [{ id: 'mual', question: 'Apakah ada mual?', options: ['Ya', 'Tidak'], allow_custom: false, input_type: 'single' }],
+            suggested_actions: [],
+            deepen_round: 1,
             citations: [
               {
                 source_title: 'KMK 1186',
@@ -172,6 +175,8 @@ describe('chat data mappers & contract validation', () => {
       expect(history!.urgency).toBe('yellow');
       expect(history!.isEmergency).toBe(false);
       expect(history!.messages).toHaveLength(2);
+      expect(history!.messages[1]?.followUpQuestions?.[0]?.question).toBe('Apakah ada mual?');
+      expect(history!.messages[1]?.deepenRound).toBe(1);
       expect(history!.messages[0]?.sender).toBe('user');
       expect(history!.messages[0]?.text).toBe('Saya pusing 2 hari');
       expect(history!.messages[1]?.sender).toBe('ai');

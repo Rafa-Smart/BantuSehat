@@ -15,7 +15,6 @@ describe('MultiAccount Domain Entities', () => {
     displayName: 'Budi Santoso',
     avatarUrl: 'https://lh3.googleusercontent.com/a/test-1',
     provider: 'google',
-    refreshToken: 'ref-token-1',
     lastActiveAt: '2026-11-24T10:00:00.000Z',
   };
 
@@ -24,7 +23,6 @@ describe('MultiAccount Domain Entities', () => {
     email: 'siti.aminah@gmail.com',
     displayName: 'Siti Aminah',
     provider: 'google',
-    refreshToken: 'ref-token-2',
     lastActiveAt: '2026-11-24T10:05:00.000Z',
   };
 
@@ -62,7 +60,6 @@ describe('MultiAccount Domain Entities', () => {
           email: `user${i}@gmail.com`,
           displayName: `User ${i}`,
           provider: 'google',
-          refreshToken: `token-${i}`,
           lastActiveAt: new Date(2026, 10, i).toISOString(),
         },
         true,

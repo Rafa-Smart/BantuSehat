@@ -15,14 +15,13 @@ import '../state/healty_app_state.dart';
 import '../widgets/screening_flow_shell.dart';
 
 const _astigmatismMethodology = MethodologyReference(
-  title: 'Astigmatic Clock Dial + Konfirmasi Ortogonal 90°',
+  title: 'Tugas Persepsi Garis Radial (Eksploratif)',
   protocolSummary:
       'Setiap mata mengamati 12 garis radial (posisi jam 1–12) pada jarak 40–50 cm. '
       'Jika ada garis tampak lebih gelap/tegas, pengguna dapat mengetuk langsung garis pada dial '
       'dan memverifikasi kontrasnya terhadap aksis tegak lurus (+90°).',
-  metricNotes:
-      'Arah jam dipetakan secara indikatif ke orientasi meridian (0°–180°) dan status konsistensi '
-      'perbandingan ortogonal.',
+  metricNotes: 'Mencatat garis yang dirasa lebih tegas. Hasil tidak menghitung sumbu atau kekuatan silinder.',
+  validationStatus: 'Dial buatan BantuSehat belum divalidasi terhadap refraksi subjektif/objektif. Sensitivitas dan spesifisitasnya belum diketahui.',
   citations: [
     'Benjamin WJ. Borish’s Clinical Refraction (2nd Ed.) — Astigmatic Dial / Fan-and-Block Screening.',
     'AAO Preferred Practice Pattern: Refractive Errors & Refractive Surgery.',
@@ -73,17 +72,13 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
 
   Set<int> get _currentAxes => _eye == 0 ? _rightAxes : _leftAxes;
   bool get _currentUniform => _eye == 0 ? _rightUniform : _leftUniform;
-  bool get _currentOrtho => _eye == 0 ? _rightOrthoConfirmed : _leftOrthoConfirmed;
+  bool get _currentOrtho =>
+      _eye == 0 ? _rightOrthoConfirmed : _leftOrthoConfirmed;
 
   ScreeningStage get _stage {
     if (!_started) return ScreeningStage.prepare;
     if (_eye < 2) return ScreeningStage.active;
     return ScreeningStage.result;
-  }
-
-  int _hourToIndicativeDeg(int hour) {
-    final normalized = hour % 6; // 12 & 6 -> 0 (vertical 90 deg), 3 & 9 -> 3 (horizontal 0 deg)
-    return (90 - normalized * 30 + 180) % 180;
   }
 
   void _startTest() {
@@ -150,8 +145,7 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
   Future<void> _confirmEyeStep() async {
     if (!_currentUniform && _currentAxes.isEmpty) {
       setState(() {
-        _saveError =
-            'Pilih minimal satu arah jam yang tampak lebih gelap/tegas, atau pilih semua garis seragam.';
+        _saveError = 'Pilih minimal satu arah jam yang tampak lebih gelap/tegas, atau pilih semua garis seragam.';
       });
       return;
     }
@@ -172,13 +166,14 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
     });
     final rightSorted = _rightAxes.toList()..sort();
     final leftSorted = _leftAxes.toList()..sort();
-    final consistent = (_rightUniform || _rightOrthoConfirmed) &&
+    final consistent =
+        (_rightUniform || _rightOrthoConfirmed) &&
         (_leftUniform || _leftOrthoConfirmed);
 
     widget.appState.attachScanToJourney(
       tab: 'astigmatism',
       label:
-          'Astigmatisme: Ka ${_rightUniform ? "Seragam" : "Jam ${rightSorted.join(",")}"} · Ki ${_leftUniform ? "Seragam" : "Jam ${leftSorted.join(",")}"}',
+          'Tugas garis radial: kanan ${_rightUniform ? "tanpa garis dominan" : "jam ${rightSorted.join(",")}"} · kiri ${_leftUniform ? "tanpa garis dominan" : "jam ${leftSorted.join(",")}"}',
     );
     try {
       await widget.appState.saveHealthMeasurement(
@@ -195,14 +190,16 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
             'right_darker_axes': _rightUniform ? <int>[] : rightSorted,
             'left_uniform': _leftUniform,
             'left_darker_axes': _leftUniform ? <int>[] : leftSorted,
-            'right_ortho_confirmed': _rightUniform ? true : _rightOrthoConfirmed,
+            'right_ortho_confirmed': _rightUniform
+                ? true
+                : _rightOrthoConfirmed,
             'left_ortho_confirmed': _leftUniform ? true : _leftOrthoConfirmed,
             'uses_corrective_lens': _usesCorrectiveLens,
           },
           metadata: {
             'platform': 'android',
             'viewing_distance_cm': 45,
-            'reliability_grade': consistent ? 'high' : 'medium',
+            'reliability_grade': consistent ? 'medium' : 'low',
           },
         ),
       );
@@ -217,7 +214,6 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final hasDifference = !_rightUniform || !_leftUniform;
     final rightSorted = _rightAxes.toList()..sort();
     final leftSorted = _leftAxes.toList()..sort();
     final primaryHour = _currentAxes.isNotEmpty ? _currentAxes.first : null;
@@ -227,7 +223,7 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
       backgroundColor: AppColors.canvasBg,
       appBar: AppBar(
         title: Text(
-          'Tes Astigmatisme (Indikatif)',
+          'Tugas Persepsi Garis Radial',
           style: AppTypography.titleLarge.copyWith(color: AppColors.navy800),
         ),
         backgroundColor: Colors.transparent,
@@ -250,9 +246,15 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('ASTIGMATIC DIAL · CROSS-CHECK 90°', style: AppTypography.eyebrow),
+                    Text(
+                      'ASTIGMATIC DIAL · CROSS-CHECK 90°',
+                      style: AppTypography.eyebrow,
+                    ),
                     const SizedBox(height: 4),
-                    Text('Astigmatic Clock Dial', style: AppTypography.titleLarge),
+                    Text(
+                      'Astigmatic Clock Dial',
+                      style: AppTypography.titleLarge,
+                    ),
                     const SizedBox(height: 6),
                     Text(
                       'Skrining indikatif untuk melihat apakah sebagian garis radial tampak lebih gelap atau tegas. '
@@ -309,10 +311,15 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.sky200, width: 1.5),
+                          border: Border.all(
+                            color: AppColors.sky200,
+                            width: 1.5,
+                          ),
                         ),
                         child: CustomPaint(
-                          painter: _AstigmaticDialPainter(selectedHours: _currentAxes),
+                          painter: _AstigmaticDialPainter(
+                            selectedHours: _currentAxes,
+                          ),
                         ),
                       ),
                     ),
@@ -391,7 +398,9 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                       const SizedBox(height: 10),
                       Text(
                         _saveError!,
-                        style: AppTypography.caption.copyWith(color: AppColors.triageRed),
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.triageRed,
+                        ),
                       ),
                     ],
                     const SizedBox(height: 16),
@@ -400,7 +409,9 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                       child: FilledButton(
                         onPressed: _confirmEyeStep,
                         child: Text(
-                          _eye == 0 ? 'Lanjut ke Mata Kiri' : 'Lihat Hasil Indikatif',
+                          _eye == 0
+                              ? 'Lanjut ke Mata Kiri'
+                              : 'Lihat Hasil Indikatif',
                         ),
                       ),
                     ),
@@ -409,37 +420,38 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
               ),
             ] else ...[
               ScreeningResultCard(
-                title: 'Hasil Indikatif Astigmatisme',
-                status: hasDifference ? IndicativeStatus.monitor : IndicativeStatus.normal,
-                reliability: ((_rightUniform || _rightOrthoConfirmed) &&
+                title: 'Hasil Tugas Persepsi Garis Radial',
+                status: IndicativeStatus.monitor,
+                reliability:
+                    ((_rightUniform || _rightOrthoConfirmed) &&
                         (_leftUniform || _leftOrthoConfirmed))
-                    ? ReliabilityGrade.high
-                    : ReliabilityGrade.medium,
-                reliabilityNote: 'Konfirmasi ortogonal 90° dicatat',
+                    ? ReliabilityGrade.medium
+                    : ReliabilityGrade.low,
+                reliabilityNote:
+                    'Respons konsisten pada tugas, bukan validitas klinis',
                 metrics: [
                   ScreeningMetricTile(
                     label: 'Mata Kanan',
-                    value: _rightUniform ? 'Seragam' : 'Jam ${rightSorted.join(",")}',
-                    sublabel: _rightUniform
-                        ? 'Tidak ada garis dominan'
-                        : 'Estimasi ~${_hourToIndicativeDeg(rightSorted.first)}°',
+                    value: _rightUniform
+                        ? 'Seragam'
+                        : 'Jam ${rightSorted.join(",")}',
+                    sublabel: 'Respons yang dipilih pada pola layar',
                   ),
                   ScreeningMetricTile(
                     label: 'Mata Kiri',
-                    value: _leftUniform ? 'Seragam' : 'Jam ${leftSorted.join(",")}',
-                    sublabel: _leftUniform
-                        ? 'Tidak ada garis dominan'
-                        : 'Estimasi ~${_hourToIndicativeDeg(leftSorted.first)}°',
+                    value: _leftUniform
+                        ? 'Seragam'
+                        : 'Jam ${leftSorted.join(",")}',
+                    sublabel: 'Respons yang dipilih pada pola layar',
                   ),
                 ],
                 interpretation:
-                    'Mata kanan: ${_rightUniform ? "Seragam" : "Lebih gelap di jam ${rightSorted.join(", ")}"}\n'
-                    'Mata kiri: ${_leftUniform ? "Seragam" : "Lebih gelap di jam ${leftSorted.join(", ")}"}\n\n'
-                    '${hasDifference ? "Sebagian garis tampak berbeda ketegasan; pertimbangkan pemeriksaan refraksi di optometri/dokter mata." : "Semua garis tampak seragam pada kedua mata. Hasil ini bukan pengganti pemeriksaan refraksi resmi."}',
-                whenToSeeDoctor:
-                    'Konsultasikan ke dokter mata/optometris jika sering pusing saat membaca, silau di malam hari, atau huruf tampak berbayang.',
+                    'Mata kanan: ${_rightUniform ? "tidak ada garis dominan yang ditandai" : "garis jam ${rightSorted.join(", ")} ditandai lebih tegas"}\n'
+                    'Mata kiri: ${_leftUniform ? "tidak ada garis dominan yang ditandai" : "garis jam ${leftSorted.join(", ")} ditandai lebih tegas"}\n\n'
+                    'Ini hanya respons subjektif pada dial layar, bukan bukti ada atau tidaknya astigmatisme. Pemeriksaan refraksi diperlukan untuk menilai kelainan dan resep lensa.',
+                whenToSeeDoctor: 'Konsultasikan ke dokter mata/optometris jika sering pusing saat membaca, silau di malam hari, atau huruf tampak berbayang.',
                 shareableSummary:
-                    'Astigmatisme (Indikatif): Mata kanan ${_rightUniform ? "Seragam" : "Jam ${rightSorted.join(",")}"}, Mata kiri ${_leftUniform ? "Seragam" : "Jam ${leftSorted.join(",")}"}',
+                    'Tugas garis radial BantuSehat (eksploratif): kanan ${_rightUniform ? "tidak ada garis dominan" : "jam ${rightSorted.join(",")}"}; kiri ${_leftUniform ? "tidak ada garis dominan" : "jam ${leftSorted.join(",")}"}. Bukan pemeriksaan refraksi.',
                 saving: _saving,
                 saveError: _saveError,
                 onRetrySave: _saveResult,
@@ -452,10 +464,16 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Riwayat Tes Astigmatisme', style: AppTypography.titleMedium),
+                  Text(
+                    'Riwayat Tugas Garis Radial',
+                    style: AppTypography.titleMedium,
+                  ),
                   const SizedBox(height: 8),
                   if (_history.isEmpty)
-                    Text('Belum ada riwayat tes astigmatisme.', style: AppTypography.caption)
+                    Text(
+                      'Belum ada riwayat tes astigmatisme.',
+                      style: AppTypography.caption,
+                    )
                   else
                     for (final item in _history.take(5))
                       ListTile(
@@ -463,7 +481,9 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                         title: Text(
                           'Kanan: ${item.result['right_uniform'] == true ? "Seragam" : "Jam ${(item.result['right_darker_axes'] as List?)?.join(",") ?? "-"}"} · '
                           'Kiri: ${item.result['left_uniform'] == true ? "Seragam" : "Jam ${(item.result['left_darker_axes'] as List?)?.join(",") ?? "-"}"}',
-                          style: AppTypography.bodySmall.copyWith(color: AppColors.textMain),
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textMain,
+                          ),
                         ),
                         subtitle: Text(
                           item.measuredAt.toLocal().toString().substring(0, 16),
@@ -473,7 +493,9 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                           tooltip: 'Hapus riwayat',
                           icon: const Icon(Icons.delete_outline_rounded),
                           onPressed: () async {
-                            await widget.appState.deleteHealthMeasurement(item.id);
+                            await widget.appState.deleteHealthMeasurement(
+                              item.id,
+                            );
                             await _loadHistory();
                           },
                         ),
@@ -508,8 +530,14 @@ class _AstigmaticDialPainter extends CustomPainter {
         ..strokeWidth = selected ? 3.2 : 2.0
         ..strokeCap = StrokeCap.round;
 
-      final p1 = Offset(center.dx + cos(angle) * inner, center.dy + sin(angle) * inner);
-      final p2 = Offset(center.dx + cos(angle) * outer, center.dy + sin(angle) * outer);
+      final p1 = Offset(
+        center.dx + cos(angle) * inner,
+        center.dy + sin(angle) * inner,
+      );
+      final p2 = Offset(
+        center.dx + cos(angle) * outer,
+        center.dy + sin(angle) * outer,
+      );
       canvas.drawLine(p1, p2, paint);
 
       final tp = TextPainter(

@@ -127,27 +127,27 @@ class PatientSecurityTests(unittest.IsolatedAsyncioTestCase):
     async def test_forged_identity_rejected_before_clinical_processing(self):
         for route, payload in [('/triage/chat', {'message': 'batuk'}),
                                ('/triage/evaluate', {'chief_complaint': 'batuk'}),
-                               ('/lab/scan-text', {'raw_text': 'Hemoglobin 14', 'gender': 'male'}),
+                               ('/lab/scan-text', {'raw_text': 'Hemoglobin 14', 'gender': 'male', 'patient_age_years': 34}),
                                ('/soap/preview', {})]:
             response = await self.client.post('/api/v1'+route,
                 headers=self.headers, json={**payload, 'user_id': OTHER})
             self.assertEqual(response.status_code, 403, response.text)
         for route in ['/lab/upload-doc', '/skin/analyze', '/wound/analyze']:
             response = await self.client.post('/api/v1'+route, headers=self.headers,
-                data={'user_id': OTHER, 'gender': 'male'}, files={'file': ('test.png', b'x', 'image/png')})
+                data={'user_id': OTHER, 'gender': 'male', 'patient_age_years': '34'}, files={'file': ('test.png', b'x', 'image/png')})
             self.assertEqual(response.status_code, 403, response.text)
 
     async def test_foreign_or_unknown_consultations_rejected(self):
         for consultation in [str(uuid4()), 'local-mock-session']:
             for route, payload in [('/triage/chat', {'message': 'batuk'}),
-                                   ('/lab/scan-text', {'raw_text': 'Hemoglobin 14', 'gender': 'male'}),
+                                   ('/lab/scan-text', {'raw_text': 'Hemoglobin 14', 'gender': 'male', 'patient_age_years': 34}),
                                    ('/soap/preview', {})]:
                 response = await self.client.post('/api/v1'+route, headers=self.headers,
                     json={**payload, 'consultation_id': consultation})
                 self.assertEqual(response.status_code, 403, response.text)
             for route in ['/lab/upload-doc', '/skin/analyze', '/wound/analyze']:
                 response = await self.client.post('/api/v1'+route, headers=self.headers,
-                    data={'consultation_id': consultation, 'gender': 'male'}, files={'file': ('test.png', b'x', 'image/png')})
+                    data={'consultation_id': consultation, 'gender': 'male', 'patient_age_years': '34'}, files={'file': ('test.png', b'x', 'image/png')})
                 self.assertEqual(response.status_code, 403, response.text)
 
     async def test_owned_consultation_is_allowed(self):
@@ -229,7 +229,7 @@ class PatientSecurityTests(unittest.IsolatedAsyncioTestCase):
             response = await self.client.post(
                 '/api/v1/lab/upload-doc',
                 headers=self.headers,
-                data={'gender': 'female'},
+                data={'gender': 'female', 'patient_age_years': '34'},
                 files={'file': ('result.pdf', b'%PDF-1.7 test', 'application/pdf')},
             )
 

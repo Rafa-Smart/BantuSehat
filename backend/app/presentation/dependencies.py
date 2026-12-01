@@ -26,6 +26,8 @@ from app.infrastructure.ocr.document_extractor import DocumentExtractor
 from app.application.use_cases.normalize_lab_report import NormalizeLabReportUseCase
 from app.infrastructure.database.supabase_measurement_repository import SupabaseMeasurementRepository
 from app.application.use_cases.manage_measurements import ManageMeasurementsUseCase
+from app.application.use_cases.manage_account_label import ManageAccountLabelUseCase
+from app.infrastructure.database.supabase_account_label_repository import SupabaseAccountLabelRepository
 
 @lru_cache()
 def get_supabase_client() -> SupabaseClient:
@@ -63,6 +65,11 @@ def get_measurement_repository() -> SupabaseMeasurementRepository:
 
 def get_manage_measurements_use_case() -> ManageMeasurementsUseCase:
     return ManageMeasurementsUseCase(get_measurement_repository())
+
+def get_manage_account_label_use_case() -> ManageAccountLabelUseCase:
+    return ManageAccountLabelUseCase(
+        SupabaseAccountLabelRepository(get_supabase_client())
+    )
 
 def get_medical_scan_storage() -> SupabaseMedicalScanStorage:
     return SupabaseMedicalScanStorage(get_supabase_client())

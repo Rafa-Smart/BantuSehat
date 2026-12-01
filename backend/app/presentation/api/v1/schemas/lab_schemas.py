@@ -8,6 +8,10 @@ class LabScanTextRequest(BaseModel):
         description="Teks hasil scan atau OCR dari lembar hasil lab (maksimal 200.000 karakter)",
     )
     gender: Literal["male", "female"] = Field(..., description="Jenis acuan laboratorium yang digunakan")
+    patient_age_years: int = Field(
+        ..., ge=0, le=120,
+        description="Umur pasien; ambang kritis dewasa hanya dipakai bila umur >= 18 tahun",
+    )
     consultation_id: Optional[str] = Field(None, description="UUID konsultasi jika terhubung dengan sesi anamnesis")
 
 class LabTestItemSchema(BaseModel):
@@ -72,10 +76,16 @@ class LoincDictionaryItemSchema(BaseModel):
     male_range: Tuple[float, float]
     female_range: Tuple[float, float]
     panic_min: Optional[float] = Field(
-        description="Ambang nilai kritis bawah; null bila belum ditetapkan dengan sumber yang ditelaah"
+        description="Ambang kritis dewasa dari daftar UPK Kemenkes; null bila tidak tersedia sumber yang ditelaah"
     )
     panic_max: Optional[float] = Field(
-        description="Ambang nilai kritis atas; null bila belum ditetapkan dengan sumber yang ditelaah"
+        description="Ambang kritis dewasa dari daftar UPK Kemenkes; null bila tidak tersedia sumber yang ditelaah"
+    )
+    panic_min_inclusive: bool = Field(default=True, description="Apakah batas bawah ikut ditandai kritis")
+    panic_max_inclusive: bool = Field(default=True, description="Apakah batas atas ikut ditandai kritis")
+    panic_minimum_age_years: Optional[int] = Field(
+        default=18,
+        description="Umur minimum pemakaian ambang; null bila tidak ada ambang kritis yang ditinjau",
     )
     description: str
 
@@ -97,6 +107,11 @@ class LoincDictionaryResponse(BaseModel):
                     female_range=entry["female_range"],
                     panic_min=entry["panic_min"],
                     panic_max=entry["panic_max"],
+                    panic_min_inclusive=entry.get("panic_min_inclusive", True),
+                    panic_max_inclusive=entry.get("panic_max_inclusive", True),
+                    panic_minimum_age_years=(
+                        18 if entry["panic_min"] is not None or entry["panic_max"] is not None else None
+                    ),
                     description=entry["description"],
                 )
                 for entry in entries

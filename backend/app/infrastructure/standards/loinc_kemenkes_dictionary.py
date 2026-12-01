@@ -3,7 +3,11 @@ MediCore AI — Kamus Master LOINC & Rentang Nilai Rujukan Kemenkes RI
 Sumber Acuan:
 1. Pedoman Interpretasi Data Klinik Kemenkes RI
 2. Standar LOINC (Logical Observation Identifiers Names and Codes) KFA Kemenkes
-3. Kriteria Nilai Kritis Laboratorium Klinik (Critical / Panic Values)
+3. Daftar nilai kritis laboratorium UPK Kemenkes (dokumen IKU-17):
+   https://upk.kemkes.go.id/new/__assets/dokumen/c7849fb5f83536298ff3fc7dfb92f464.pdf
+
+Ambang kritis pada sumber tersebut dibedakan menurut kelompok umur. Hanya
+ambang yang tercantum eksplisit untuk dewasa yang diaktifkan di kamus ini.
 """
 
 import re
@@ -18,7 +22,7 @@ LOINC_KEMENKES_MASTER = [
         "unit": "g/dL",
         "male_range": (13.0, 17.5),
         "female_range": (12.0, 15.5),
-        "panic_min": 7.0,      # Anemia gravis (butuh transfusi darah cito)
+        "panic_min": 5.0,      # UPK Kemenkes dewasa: <= 5 g/dL
         "panic_max": 20.0,
         "description": "Protein pembawa oksigen dalam sel darah merah"
     },
@@ -30,7 +34,7 @@ LOINC_KEMENKES_MASTER = [
         "male_range": (4000.0, 10000.0),
         "female_range": (4000.0, 10000.0),
         "panic_min": 2000.0,   # Agranulositosis berat (risiko sepsis fatal)
-        "panic_max": 30000.0,  # Reaksi leukemoid / suspek keganasan hematologi
+        "panic_max": 40000.0,  # UPK Kemenkes dewasa: >= 40 x 10^3/uL
         "description": "Sel darah putih penanda infeksi dan daya tahan tubuh"
     },
     {
@@ -62,8 +66,8 @@ LOINC_KEMENKES_MASTER = [
         "unit": "10^6/uL",
         "male_range": (4.5, 5.9),
         "female_range": (4.1, 5.1),
-        "panic_min": 2.0,
-        "panic_max": 7.0,
+        "panic_min": None,
+        "panic_max": None,
         "description": "Jumlah sel darah merah dalam darah perifer"
     },
     {
@@ -95,8 +99,10 @@ LOINC_KEMENKES_MASTER = [
         "unit": "mg/dL",
         "male_range": (70.0, 99.0),
         "female_range": (70.0, 99.0),
-        "panic_min": 50.0,     # Hipoglikemia berat (risiko koma dan kerusakan otak)
-        "panic_max": 400.0,    # Risiko Ketoasidosis Diabetikum / KAD
+        "panic_min": 40.0,     # UPK Kemenkes dewasa: glukosa < 40 mg/dL
+        "panic_max": 450.0,    # UPK Kemenkes dewasa: glukosa > 450 mg/dL
+        "panic_min_inclusive": False,
+        "panic_max_inclusive": False,
         "description": "Kadar glukosa setelah berpuasa minimal 8 jam"
     },
     {
@@ -106,8 +112,10 @@ LOINC_KEMENKES_MASTER = [
         "unit": "mg/dL",
         "male_range": (70.0, 140.0),
         "female_range": (70.0, 140.0),
-        "panic_min": 50.0,
-        "panic_max": 400.0,
+        "panic_min": 40.0,
+        "panic_max": 450.0,
+        "panic_min_inclusive": False,
+        "panic_max_inclusive": False,
         "description": "Kadar glukosa darah tanpa persiapan puasa khusus"
     },
     {
@@ -185,8 +193,8 @@ LOINC_KEMENKES_MASTER = [
         "unit": "mg/dL",
         "male_range": (8.0, 24.0),
         "female_range": (8.0, 24.0),
-        "panic_min": 3.0,
-        "panic_max": 100.0,    # Sindrom uremia berat
+        "panic_min": None,
+        "panic_max": None,
         "description": "Produk sisa pemecahan protein yang dibuang ginjal"
     },
     {
@@ -196,8 +204,8 @@ LOINC_KEMENKES_MASTER = [
         "unit": "mg/dL",
         "male_range": (0.7, 1.3),
         "female_range": (0.6, 1.1),
-        "panic_min": 0.2,
-        "panic_max": 5.0,      # Gagal ginjal akut berat (indikasi dialisis cito)
+        "panic_min": None,
+        "panic_max": None,
         "description": "Penanda utama laju filtrasi dan fungsi ginjal"
     },
     {
@@ -207,8 +215,8 @@ LOINC_KEMENKES_MASTER = [
         "unit": "U/L",
         "male_range": (0.0, 35.0),
         "female_range": (0.0, 31.0),
-        "panic_min": 0.0,
-        "panic_max": 1000.0,   # Nekrosis hepatoseluler masif / hepatitis akut fulminan
+        "panic_min": None,
+        "panic_max": None,
         "description": "Enzim intraseluler sel hati dan otot jantung"
     },
     {
@@ -218,8 +226,8 @@ LOINC_KEMENKES_MASTER = [
         "unit": "U/L",
         "male_range": (0.0, 45.0),
         "female_range": (0.0, 34.0),
-        "panic_min": 0.0,
-        "panic_max": 1000.0,   # Kerusakan sel hati akut berat
+        "panic_min": None,
+        "panic_max": None,
         "description": "Enzim spesifik peradangan atau kerusakan sel hati"
     }
 ]
@@ -240,11 +248,13 @@ def find_loinc_entry(text: str) -> Optional[dict]:
 def evaluate_lab_value(
     entry: dict,
     value: float,
-    gender: str
+    gender: str,
+    reference_range: Optional[Tuple[float, float]] = None,
+    patient_age_years: Optional[int] = None,
 ) -> Tuple[LabValueStatus, bool, float, float]:
     """
     Menghitung status klinis nilai laboratorium secara matematis deterministik:
-    - PANIC (Kedaruratan Medis Kemenkes)
+    - PANIC (ambang kritis dewasa UPK Kemenkes, hanya jika umur diketahui >= 18)
     - LOW (Di bawah batas rujukan)
     - HIGH (Di atas batas rujukan)
     - NORMAL (Dalam rentang rujukan)
@@ -252,12 +262,22 @@ def evaluate_lab_value(
     normalized_gender = gender.lower()
     if normalized_gender not in {"male", "female"}:
         raise ValueError("Jenis acuan laboratorium harus male atau female.")
-    r_min, r_max = entry[f"{normalized_gender}_range"]
+    r_min, r_max = reference_range or entry[f"{normalized_gender}_range"]
+    if r_min >= r_max:
+        raise ValueError("Rentang rujukan laboratorium tidak valid.")
     p_min = entry.get("panic_min")
     p_max = entry.get("panic_max")
 
-    # Evaluasi Nilai Kritis Gawat Darurat (Panic Value)
-    if p_min is not None and p_max is not None and (value <= p_min or value >= p_max):
+    # Cited UPK critical thresholds are adult-specific; never apply them when
+    # patient age is unknown or the patient is under 18.
+    adult_thresholds_apply = patient_age_years is not None and patient_age_years >= 18
+    min_is_critical = adult_thresholds_apply and p_min is not None and (
+        value <= p_min if entry.get("panic_min_inclusive", True) else value < p_min
+    )
+    max_is_critical = adult_thresholds_apply and p_max is not None and (
+        value >= p_max if entry.get("panic_max_inclusive", True) else value > p_max
+    )
+    if min_is_critical or max_is_critical:
         return LabValueStatus.PANIC, True, r_min, r_max
 
     # Evaluasi Rentang Standar

@@ -39,6 +39,16 @@ class SupabaseClient:
             resp.raise_for_status()
             return resp.json()
 
+    async def upsert(self, table: str, data: Dict[str, Any]) -> List[Dict[str, Any]]:
+        if not self.is_configured:
+            raise ThirdPartyServiceError("Penyimpanan database belum dikonfigurasi.")
+        url = f"{self.base_url}/rest/v1/{table}"
+        headers = {**self.headers, "Prefer": "resolution=merge-duplicates,return=representation"}
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.post(url, headers=headers, json=data)
+            resp.raise_for_status()
+            return resp.json()
+
     async def patch(
         self, table: str, params: Dict[str, Any], data: Dict[str, Any]
     ) -> List[Dict[str, Any]]:

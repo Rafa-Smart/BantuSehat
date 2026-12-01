@@ -1,6 +1,7 @@
 import '../../data/datasources/medical_remote_datasource.dart';
 import '../../data/datasources/multi_account_vault.dart';
 import '../../data/repositories/chat_repository_impl.dart';
+import '../../data/repositories/account_label_repository_impl.dart';
 import '../../data/repositories/doctor_handshake_repository_impl.dart';
 import '../../data/repositories/heart_rate_repository_impl.dart';
 import '../../data/repositories/health_measurement_repository_impl.dart';
@@ -17,6 +18,7 @@ import '../../data/repositories/wound_repository_impl.dart';
 import '../../data/services/location_service.dart';
 import '../../data/services/reminder_notification_service.dart';
 import '../../domain/repositories/i_doctor_handshake_repository.dart';
+import '../../domain/repositories/i_account_label_repository.dart';
 import '../../domain/repositories/i_heart_rate_repository.dart';
 import '../../domain/repositories/i_health_measurement_repository.dart';
 import '../../domain/repositories/i_emergency_sos_repository.dart';
@@ -53,6 +55,10 @@ abstract final class ServiceLocator {
   static ILocationService locationService() => LocationService();
 
   static IMultiAccountVault multiAccountVault() => MultiAccountVault();
+
+  static IAccountLabelRepository accountLabelRepository([
+    Object? remoteDataSource,
+  ]) => AccountLabelRepositoryImpl(_resolveRemote(remoteDataSource));
 
   static IReminderNotificationService reminderNotificationService() =>
       const ReminderNotificationService();

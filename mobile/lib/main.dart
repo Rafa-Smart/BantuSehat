@@ -12,6 +12,7 @@ import 'domain/usecases/delete_my_account_usecase.dart';
 import 'domain/usecases/accept_patient_privacy_notice_usecase.dart';
 import 'domain/entities/patient_consent_entity.dart';
 import 'domain/repositories/i_patient_consent_repository.dart';
+import 'domain/repositories/i_multi_account_vault.dart';
 import 'presentation/screens/login_screen.dart';
 import 'presentation/screens/onboarding_screen.dart';
 import 'presentation/screens/password_reset_screen.dart';
@@ -57,11 +58,13 @@ class HealtyApp extends StatefulWidget {
   final IAuthRepository? auth;
   final IPatientConsentRepository? patientConsentRepository;
   final IOnboardingPreferences? onboardingPreferences;
+  final IMultiAccountVault? accountVault;
   const HealtyApp({
     super.key,
     this.auth,
     this.patientConsentRepository,
     this.onboardingPreferences,
+    this.accountVault,
   });
 
   @override
@@ -115,6 +118,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
     _appState = HealtyAppState(
       authRepository: _auth,
       remoteDataSource: _remoteDataSource,
+      accountVault: widget.accountVault,
       accessTokenProvider: _auth.getAccessToken,
     );
     unawaited(_initializeAuth());
@@ -681,7 +685,11 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
         return AnimatedBuilder(
           animation: _appState,
           builder: (context, _) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(highContrast: _appState.highContrastMode || MediaQuery.highContrastOf(context)),
+            data: MediaQuery.of(context).copyWith(
+              highContrast:
+                  _appState.highContrastMode ||
+                  MediaQuery.highContrastOf(context),
+            ),
             child: ScrollConfiguration(
               behavior: const _BouncingScrollBehavior(),
               child: child ?? const SizedBox.shrink(),
@@ -733,7 +741,13 @@ class _MainShellState extends State<_MainShell> with WidgetsBindingObserver {
   Widget _createScreen(int index) {
     final key = ValueKey('main-tab-$_screenGeneration-$index');
     return switch (index) {
-      0 => HomeScreen(key: key, appState: widget.appState, onSignOut: widget.onSignOut, onDeleteAccount: widget.onDeleteAccount, onSignOutAll: widget.onSignOutAll),
+      0 => HomeScreen(
+        key: key,
+        appState: widget.appState,
+        onSignOut: widget.onSignOut,
+        onDeleteAccount: widget.onDeleteAccount,
+        onSignOutAll: widget.onSignOutAll,
+      ),
       1 => ChatScreen(key: key, appState: widget.appState),
       2 => ScannerHubScreen(key: key, appState: widget.appState),
       3 => RadarScreen(key: key, appState: widget.appState),

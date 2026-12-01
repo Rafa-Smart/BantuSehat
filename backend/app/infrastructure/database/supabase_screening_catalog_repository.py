@@ -95,7 +95,7 @@ class SupabaseScreeningCatalogRepository:
                 "category": mod.get("category") or "",
                 "icon": mod.get("icon") or "health",
                 "version": mod.get("version") or "1.0.0",
-                "review_status": mod.get("review_status") or "approved_clinical",
+                "review_status": mod.get("review_status") or "draft_unreviewed",
                 "sources": list(mod.get("sources") or []),
                 "scoring": mod.get("scoring") or {},
                 "disclaimer": mod.get("disclaimer") or "",

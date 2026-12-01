@@ -28,12 +28,12 @@ describe('SEO, Sitemap, and Robots Configuration', () => {
       const items = sitemap();
       const urls = items.map((item) => item.url);
 
-      expect(urls).toContain('https://bantusehat.id');
-      expect(urls).toContain('https://bantusehat.id/panduan');
-      expect(urls).toContain('https://bantusehat.id/privasi');
-      expect(urls).toContain('https://bantusehat.id/disclaimer-medis');
-      expect(urls).toContain('https://bantusehat.id/masuk');
-      expect(urls).toContain('https://bantusehat.id/sos');
+      expect(urls).toContain('https://www.bantusehat.web.id');
+      expect(urls).toContain('https://www.bantusehat.web.id/panduan');
+      expect(urls).toContain('https://www.bantusehat.web.id/privasi');
+      expect(urls).toContain('https://www.bantusehat.web.id/disclaimer-medis');
+      expect(urls).toContain('https://www.bantusehat.web.id/masuk');
+      expect(urls).toContain('https://www.bantusehat.web.id/sos');
     });
   });
 
@@ -41,7 +41,7 @@ describe('SEO, Sitemap, and Robots Configuration', () => {
     it('allows public routes and disallows protected app and api routes', () => {
       const config = robots();
 
-      expect(config.sitemap).toBe('https://bantusehat.id/sitemap.xml');
+      expect(config.sitemap).toBe('https://www.bantusehat.web.id/sitemap.xml');
       const rules = Array.isArray(config.rules) ? config.rules[0] : config.rules;
       expect(rules?.allow).toBe('/');
       expect(rules?.disallow).toContain('/api/');

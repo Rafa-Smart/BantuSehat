@@ -1,10 +1,20 @@
-import os
 from functools import lru_cache
+from pathlib import Path
 from typing import List
 from pydantic import AliasChoices, Field
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[3]
+_ROOT_ENV_FILE = _PROJECT_ROOT / ".env"
+_ENV_FILE = _ROOT_ENV_FILE if _ROOT_ENV_FILE.exists() else _PROJECT_ROOT / "backend" / ".env"
+
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=_ENV_FILE,
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
     PROJECT_NAME: str = "MediCore AI"
     VERSION: str = "1.0.2"
     ENVIRONMENT: str = "development"
@@ -47,15 +57,6 @@ class Settings(BaseSettings):
     TELEGRAM_BOT_USERNAME: str = "BantuSehatBot"
     TELEGRAM_DISPATCH_SECRET: str = ""
 
-    class Config:
-        # Menemukan .env baik saat dijalankan dari project root maupun backend/
-        env_file = (
-            os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), ".env")
-            if os.path.exists(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), ".env"))
-            else os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".env")
-        )
-        env_file_encoding = "utf-8"
-        extra = "ignore"
 
 @lru_cache()
 def get_settings() -> Settings:

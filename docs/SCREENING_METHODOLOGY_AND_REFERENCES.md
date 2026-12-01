@@ -1,9 +1,9 @@
-# BantuSehat — Metodologi Ilmiah, Formula Psikometrik & Referensi Deteksi Dini
+# BantuSehat — Metode Implementasi, Rujukan, dan Batas Validasi
 
-Dokumen ini merangkum dasar ilmiah, algoritma psikometrik, formula matematis, metrik reliabilitas, serta batasan etis **non-diagnostik** untuk seluruh **22 pemeriksaan deteksi dini mandiri** pada BantuSehat (Android Flutter, Web Next.js, dan FastAPI Backend).
+Dokumen ini merangkum metode yang dipakai fitur deteksi dini mandiri BantuSehat serta sumber dan batas buktinya. Algoritma yang terinspirasi instrumen penelitian tidak otomatis memvalidasi implementasi aplikasi.
 
 > **Prinsip Etis & Regulasi (Non-Diagnostik):**
-> Seluruh fitur deteksi dini pada BantuSehat bersifat **skrining indikatif mandiri (non-diagnostik)** untuk edukasi, pemantauan tren pribadi, dan persiapan konsultasi dokter/faskes. Tidak ada modul yang mengeluarkan diagnosis medis, resep obat, atau klaim kalibrasi setara alat medis kelas II/III (seluruh uji audio ditandai eksplisit `calibrated: false`).
+> **Batas bukti:** Belum ada studi validasi klinis yang membandingkan implementasi BantuSehat dengan instrumen baku pada populasi rujukan. Sensitivitas, spesifisitas, dan akurasi klinis belum diketahui. Semua hasil adalah catatan respons/tugas edukatif, bukan diagnosis dan tidak dapat menyingkirkan penyakit.
 
 ---
 
@@ -12,20 +12,17 @@ Dokumen ini merangkum dasar ilmiah, algoritma psikometrik, formula matematis, me
 | Domain | Instrumen & Protokol | Platform | `instrument_id` Backend |
 |---|---|---|---|
 | **1. Penglihatan** | Tumbling E / Landolt C Adaptive Staircase (logMAR + Snellen) | Android & Web | `visual_acuity` |
-| | Astigmatic Clock Dial + Konfirmasi Aksis Ortogonal 90° | Android & Web | `astigmatism` |
-| | Persepsi Warna 12-Plat Multi-Sumbu (Protan/Deutan/Tritan + 2 Kontrol) | Android & Web | `color_vision` |
-| | Sensitivitas Kontras Pelli-Robson Forced-Choice Triplet (6-AFC, sRGB Gamma) | Android & Web | `contrast_sensitivity` |
-| | Amsler Grid 20×20 (3 Tipe Distorsi + Ghost Overlay Sesi Lalu) | Android & Web | `amsler_grid` |
-| | Baca Dekat Jaeger 7-Paragraf Unik + Pemahaman 4-AFC | Android & Web | `near_vision_jaeger` |
-| | Tes Duokrom 3-Trial Acak (Anti-Bias Urutan) | Android & Web | `duochrome_test` |
-| | Lapang Pandang Sentral 20-Trial + Catch Trial Kosong & Fixation Check | Android & Web | `visual_field_screening` |
-| **2. Pendengaran & Tinnitus** | Nada Murni Modified Hughson-Westlake (250–8000 Hz, 7 Level, Catch Trial, Cek Stereo) | Android & Web | `hearing_screening` |
-| | Digits-in-Noise (DIN) Bahasa Indonesia Adaptif (Inspirasi WHO hearWHO) | Android & Web | `digits_in_noise` |
+| | Tugas persepsi garis radial buatan | Android & Web | `astigmatism` |
+| | Stimulus persepsi warna prosedural (bukan Ishihara/HRR) | Android & Web | `color_vision` |
+| | Tugas persepsi kontras (bukan Pelli–Robson terkalibrasi) | Android & Web | `contrast_sensitivity` |
+| | Grid dan tugas visual tambahan (bukan perimetri klinis) | Android & Web | `amsler_grid` |
+| **2. Pendengaran & Tinnitus** | Tugas nada relatif perangkat (bukan audiometri dB HL) | Android & Web | `hearing_screening` |
+| | DIN Bahasa Indonesia 12 triplet (belum tervalidasi) | Android & Web | `digits_in_noise` |
 | | Tinnitus Fine Pitch Matching Logaritmik (250–12000 Hz + Cek Oktaf) & THI-25 Penuh | Android & Web | `tinnitus_screening` |
-| **3. Kognitif** | Psychomotor Vigilance Task (PVT · 2 Latihan + 10 Trial, ISI 1,5–4,5 dtk) | Android & Web | `cognitive_screening` (`reaction_time`) |
-| | Memori Tertunda 5 Kata (5 Set Acak + 3 Pengalih Hitung + Bebas & Rekognisi) | Android & Web | `cognitive_screening` (`delayed_recall`) |
+| **3. Kognitif** | Psychomotor Vigilance Task (PVT · 2 Latihan + 10 Trial, ISI 1,5–4,5 dtk) | Android & Web | `cognitive_screening` (`reaction`) |
+| | Memori Tertunda 5 Kata (5 Set Acak + 3 Pengalih Hitung + Bebas & Rekognisi) | Android & Web | `cognitive_screening` (`recall`) |
 | | Trail Making Test Part A Spasial 2D (15 Titik + Garis Jalur) | Android & Web | `cognitive_screening` (`trail_making`) |
-| | Trail Making Test Part B Spasial 2D (16 Titik `1-A..8-H` + Rasio B/A) | Android & Web | `cognitive_screening` (`trail_making_b`) |
+| | Trail Making Test Part B Spasial 2D (16 Titik `1-A..8-H` + Rasio B/A) | Android & Web | `cognitive_screening` (`tmt_b`) |
 | | Tes Stroop 24 Trial Seimbang (Netral/Kongruen/Inkongruen) | Android & Web | `cognitive_screening` (`stroop`) |
 | | Digit Span WAIS (1 Angka/Detik, 2 Trial/Panjang, Stop 2/2 Gagal) | Android & Web | `cognitive_screening` (`digit_span`) |
 | | Symbol-Digit Modalities Test (SDMT · 9 Simbol · 90 Detik · 3 Segmen 30s) | Android & Web | `cognitive_screening` (`sdmt`) |
@@ -45,20 +42,18 @@ Dokumen ini merangkum dasar ilmiah, algoritma psikometrik, formula matematis, me
   $$H_{\text{mm}}(\text{logMAR}) = D_{\text{mm}} \cdot \tan\!\left(\frac{5}{60}^\circ\right) \cdot 10^{\text{logMAR}}$$
 - **Staircase Adaptif 1-Up 2-Down:** Tangga $0{,}1\text{ logMAR}$ dari $1{,}0$ ($6/60$) hingga $-0{,}1$ ($6/4{,}8$). Dua jawaban benar berturut-turut memperkecil optotipe $0{,}1\text{ logMAR}$; satu jawaban salah atau pilihan *"Buram/Tidak Jelas"* memperbesar $0{,}1\text{ logMAR}$. Ambang final adalah rata-rata 4 titik pembalikan (*reversal*) terakhir.
 - **Crowding Bars:** Empat batang kontur opsional mengelilingi optotipe pada jarak 1 stroke-width untuk mengurangi efek *contour interaction*.
-- **Referensi:** Bastawrous A, et al. *Peek Acuity Validation Study*, JAMA Ophthalmology (2015); Ferris FL, et al. *ETDRS Visual Acuity Chart Standard*, Am J Ophthalmol (1982).
+- **Batas validasi:** BantuSehat belum diuji berpasangan terhadap ETDRS/kartu standar. Validasi Peek Acuity tidak dapat dipindahkan ke aplikasi ini. Kemenkes memakai batas 6/12 dalam alur skrining komunitas; hasil logMAR aplikasi hanya perkiraan, bukan ekuivalen pemeriksaan baku.
+- **Referensi konteks:** Kemenkes RI, KMK tentang Integrasi Pelayanan Kesehatan Primer (2023); Bastawrous A, et al. *Peek Acuity Validation Study* (2015); Ferris FL, et al. *ETDRS Visual Acuity Chart Standard* (1982).
 
-### 1.2 Sensitivitas Kontras Pelli-Robson Forced-Choice Triplet
-- **Koreksi Gamma sRGB (IEC 61966-2-1):** Rasio kontras Weber linear $C = 10^{-\text{logCS}}$ dipetakan ke luminansi target $L = 1 - C$, lalu dikonversi ke nilai kanal sRGB 8-bit terkompresi gamma:
+### 1.2 Tugas Persepsi Kontras Buatan (bukan Pelli–Robson)
+- **Pemetaan tampilan sRGB:** Level stimulus internal dikonversi ke nilai kanal sRGB. Ini transformasi sinyal digital, bukan ukuran luminansi atau kontras fisik:
   $$V_{\text{sRGB}} = \begin{cases} 12{,}92 \cdot L & L \le 0{,}0031308 \\ 1{,}055 \cdot L^{1/2{,}4} - 0{,}055 & L > 0{,}0031308 \end{cases}$$
-- **Skoring Fraksional (6-AFC):** 10 huruf Sloan standar (`C, D, H, K, N, O, R, S, V, Z`), 3 huruf per tingkat kontras (step $0{,}15\text{ logCS}$), tambahan $+0{,}05\text{ logCS}$ per huruf benar.
-- **Referensi:** Pelli DG, Robson JG, Wilkins AJ (1988), *Clinical Vision Sciences*.
+- **Skoring:** Skor internal dari jawaban pada tingkat kontras digital. Koreksi transfer sRGB tidak mengukur luminansi fisik; layar tidak dikalibrasi fotometer.
+- **Batas validasi:** Belum dibandingkan dengan chart baku; skor ini bukan nilai Pelli–Robson dan akurasi klinisnya tidak diketahui. Rujukan Pelli–Robson hanya konteks teori pengukuran kontras.
 
-### 1.3 Persepsi Warna 12-Plat Multi-Sumbu, Amsler, Jaeger, Duokrom & Lapang Pandang
-- **Persepsi Warna (Non-Ishihara):** 12 plat prosedural dengan *luminance jitter* $\pm 12\%$ mencegah pembacaan berbasis kecerahan: 2 plat kontrol (#1 & #7), 4 Protan, 4 Deutan, 2 Tritan, pilihan 4-AFC + *"Tidak terlihat"*. Validitas reliabilitas tinggi mensyaratkan kedua plat kontrol dijawab benar.
-- **Amsler Grid 20×20:** Menandai distorsi bergelombang (*metamorphopsia*), area kosong (*scotoma*), atau buram per mata dengan overlay sesi sebelumnya (*ghost overlay*) untuk memantau progresi.
-- **Jaeger 4-AFC:** 7 paragraf Bahasa Indonesia unik per tingkat ukuran (`J1`–`J7`) disertai pertanyaan pemahaman 4-AFC (mencegah hafalan).
-- **Duokrom 3-Trial Acak:** Mengacak sisi Merah/Hijau sebanyak 3 kali untuk mengevaluasi konsistensi refraktif relatif.
-- **Lapang Pandang Sentral 20-Trial:** 16 stimulus kuadran perifer acak + 2 *blank false-positive catch trial* + 2 *central fixation catch trial* (kedipan target pusat) dengan visualisasi *quadrant heatmap* per mata.
+### 1.3 Tugas Persepsi Warna dan Penglihatan Tambahan
+- **Persepsi warna:** Stimulus prosedural belum dibandingkan dengan Ishihara, HRR, atau anomaloskop. Kontrol benar hanya menguji pemahaman instruksi, bukan validitas atau reliabilitas klinis. Gamut, kecerahan, filter, dan profil warna layar dapat mengubah stimulus.
+- **Grid, baca dekat, duokrom, dan deteksi stimulus:** Mencatat respons pilihan/penandaan pada layar. Bukan Amsler klinis terstandar, kartu Jaeger, pemeriksaan refraksi, atau perimetri. Hasil tidak dapat menyatakan fungsi makula, lapang pandang, atau penglihatan baca normal.
 
 ---
 
@@ -73,10 +68,9 @@ Dokumen ini merangkum dasar ilmiah, algoritma psikometrik, formula matematis, me
 - **Referensi:** ASHA (2005), *Guidelines for Manual Pure-Tone Threshold Audiometry*.
 
 ### 2.2 Digits-in-Noise (DIN) Bahasa Indonesia Adaptif
-- **Protokol (Inspirasi WHO hearWHO):** 12 triplet 3 angka Indonesia (tanpa angka berulang bersebelahan) disajikan di atas derau merah-muda berbentuk spektrum wicara (*Kellet pink noise* + penyaringan pita wicara).
+- **Protokol aplikasi:** 12 triplet angka Indonesia di atas derau adaptif buatan aplikasi. Implementasi ini berbeda dari hearWHO (23 triplet) dan belum memiliki norma Bahasa Indonesia atau validasi terhadap audiometri.
 - **Adaptasi 1-Up 1-Down:** SNR relatif dimulai dari $+2\text{ dB rel}$ (rentang $+6$ hingga $-12\text{ dB rel}$, langkah $2\text{ dB}$). Triplet tepat menurunkan SNR $2\text{ dB}$; salah menaikkan $2\text{ dB}$.
-- **SRT-50 Relatif:** Rata-rata SNR pada 8 triplet terakhir, dipetakan ke skor indikatif `0–100`.
-- **Referensi:** Potgieter JM, Swanepoel DW, et al. (2016), *Int J Audiol* (WHO hearWHO).
+- **SRT dan skor:** Nilai SNR dan skor 0–100 adalah skala internal aplikasi, bukan dB HL atau norma audiologi. Sensitivitas/spesifisitas yang dilaporkan untuk hearWHO tidak berlaku pada BantuSehat. Rujukan: Potgieter JM, Swanepoel DW, et al. (2016), *Int J Audiol*.
 
 ### 2.3 Tinnitus Pitch Matching Logaritmik & Kuesioner THI-25 Penuh
 - **Pitch Matching Logaritmik + Cek Oktaf:** Slider logaritmik basis-2 (`250–12000 Hz`) dilengkapi tombol verifikasi `0.5×`, `1×`, dan `2×` pada telinga kanan, kiri, atau keduanya untuk mencegah *octave confusion*.

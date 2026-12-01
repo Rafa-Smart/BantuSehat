@@ -24,11 +24,13 @@ export class ScannerRepositoryImpl implements IScannerRepository {
   async uploadAndAnalyzeLabDocument(params: {
     file: File;
     gender: 'male' | 'female';
+    patientAgeYears?: number;
     consultationId?: string;
   }): Promise<LabScanResult> {
     const raw = await this.client.uploadLabDocument(
       params.file,
       params.gender,
+      params.patientAgeYears,
       params.consultationId,
     );
     return parseLabScanResponse(raw);

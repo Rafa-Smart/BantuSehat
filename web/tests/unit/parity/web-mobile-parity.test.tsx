@@ -28,7 +28,7 @@ describe('Web-Mobile Feature Parity & Android Lock Banners', () => {
     const html = renderToStaticMarkup(<HandTremorHistory />);
     expect(html).toContain('Pengukuran Sensor Tremor Tangan Khusus Aplikasi Android');
     if (ANDROID_APK_URL) expect(html).toContain(ANDROID_APK_URL);
-    else expect(html).toContain('APK demo belum tersedia');
+    else expect(html).toContain('APK belum tersedia untuk diunduh dari situs ini.');
     expect(html).toContain('Muat riwayat pengukuran');
   });
 

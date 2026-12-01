@@ -51,10 +51,12 @@ class LabReferenceGenderTests(unittest.IsolatedAsyncioTestCase):
             LabScanTextRequest(raw_text='Hemoglobin 12')
         with self.assertRaises(ValidationError):
             LabScanTextRequest(raw_text='Hemoglobin 12', gender='unknown')
+        with self.assertRaises(ValidationError):
+            LabScanTextRequest(raw_text='Hemoglobin 12', gender='male')
 
     async def test_scan_text_returns_client_error_for_ambiguous_numeric_format(self):
         payload = LabScanTextRequest(
-            raw_text="Kreatinin: 1,234 mg/dL", gender="female"
+            raw_text="Kreatinin: 1,234 mg/dL", gender="female", patient_age_years=34
         )
         use_case = type("UseCase", (), {
             "execute": AsyncMock(side_effect=ValueError("Format angka ambigu")),

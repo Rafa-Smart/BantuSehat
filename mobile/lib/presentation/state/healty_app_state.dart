@@ -21,7 +21,9 @@ import '../../domain/entities/skin_entity.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../../domain/entities/user_location.dart';
 import '../../domain/entities/wound_entity.dart';
+import '../../domain/errors/account_label_update_failure.dart';
 import '../../domain/repositories/i_auth_repository.dart';
+import '../../domain/repositories/i_account_label_repository.dart';
 import '../../domain/repositories/i_doctor_handshake_repository.dart';
 import '../../domain/repositories/i_heart_rate_repository.dart';
 import '../../domain/repositories/i_health_measurement_repository.dart';
@@ -102,10 +104,13 @@ class HealtyAppState extends ChangeNotifier {
   late final GetScreeningHistoryUseCase _getScreeningHistoryUseCase;
   late final DeleteScreeningRecordUseCase _deleteScreeningRecordUseCase;
   late final IMultiAccountVault _accountVault;
+  late final IAccountLabelRepository _accountLabelRepository;
+  late final Future<void> _vaultReady;
   late final ILocationService _locationService;
   final IAuthRepository? _authRepository;
   MultiAccountRegistry _accountRegistry = MultiAccountRegistry.empty();
   StoredAccountSession? _activeAccount;
+  int _accountLabelSyncGeneration = 0;
   bool _highContrastMode = false;
   ClinicalJourney? _activeJourney;
   final IReminderNotificationService _alarmService;
@@ -142,6 +147,7 @@ class HealtyAppState extends ChangeNotifier {
     GetScreeningHistoryUseCase? getScreeningHistoryUseCase,
     DeleteScreeningRecordUseCase? deleteScreeningRecordUseCase,
     IMultiAccountVault? accountVault,
+    IAccountLabelRepository? accountLabelRepository,
     ILocationService? locationService,
     IReminderNotificationService? alarmService,
     this.accessTokenProvider,
@@ -175,6 +181,9 @@ class HealtyAppState extends ChangeNotifier {
              handshakeRepository ??
                  ServiceLocator.handshakeRepository(remoteDataSource),
            ) {
+    _accountLabelRepository =
+        accountLabelRepository ??
+        ServiceLocator.accountLabelRepository(remoteDataSource);
     // All reminder use cases must share one repository (and therefore one
     // local source of truth). Creating one repository per use case silently
     // split reminders, adherence logs, and sync queues into separate stores.
@@ -232,7 +241,7 @@ class HealtyAppState extends ChangeNotifier {
     _accountVault = accountVault ?? ServiceLocator.multiAccountVault();
     _locationService = locationService ?? ServiceLocator.locationService();
     _initDefaultState();
-    _initVaultState();
+    _vaultReady = _initVaultState();
   }
 
   // --- Multi-Account Vault & Accessibility State ---
@@ -253,9 +262,45 @@ class HealtyAppState extends ChangeNotifier {
     _accountRegistry = await _accountVault.loadRegistry();
     _activeAccount = _accountRegistry.getActiveAccount();
     notifyListeners();
+    final active = _activeAccount;
+    if (active != null) unawaited(_syncServerAccountLabel(active.userId));
+  }
+
+  Future<void> _syncServerAccountLabel(String userId) async {
+    final generation = ++_accountLabelSyncGeneration;
+    try {
+      final serverLabel = await _accountLabelRepository.getAccountLabel();
+      if (generation != _accountLabelSyncGeneration ||
+          _activeAccount?.userId != userId) {
+        return;
+      }
+      final latestRegistry = await _accountVault.loadRegistry();
+      StoredAccountSession? current;
+      for (final account in latestRegistry.accounts) {
+        if (account.userId == userId) {
+          current = account;
+          break;
+        }
+      }
+      if (current == null || current.nickname == serverLabel) return;
+      await _accountVault.addAccount(
+        current.copyWith(nickname: serverLabel),
+        setActive: latestRegistry.activeUserId == userId,
+      );
+      if (generation != _accountLabelSyncGeneration ||
+          _activeAccount?.userId != userId) {
+        return;
+      }
+      _accountRegistry = await _accountVault.loadRegistry();
+      _activeAccount = _accountRegistry.getActiveAccount();
+      notifyListeners();
+    } catch (_) {
+      // Labels are display metadata. Keep the last local value while offline.
+    }
   }
 
   Future<void> syncActiveAuthSession([IAuthRepository? authOverride]) async {
+    await _vaultReady;
     final auth = authOverride ?? _authRepository;
     if (auth is ISessionVaultAuth) {
       final session = (auth as ISessionVaultAuth).currentAccountSession;
@@ -266,18 +311,55 @@ class HealtyAppState extends ChangeNotifier {
   }
 
   Future<void> addGoogleAccount([IAuthRepository? authOverride]) async {
+    await _vaultReady;
     final auth = authOverride ?? _authRepository;
     if (auth == null) {
       throw StateError('Layanan autentikasi belum tersedia.');
     }
+    final ISessionVaultAuth? sessionAuth = auth is ISessionVaultAuth
+        ? auth as ISessionVaultAuth
+        : null;
+    final previousSession = sessionAuth?.currentAccountSession;
     await auth.signInWithGoogle();
     if (!auth.isSignedIn) return;
-    _chatMessages.clear();
-    _consultationId = null;
-    _activeJourney = null;
-    _invalidateSoapPreview();
-    await syncActiveAuthSession(auth);
+
+    if (sessionAuth == null) {
+      throw StateError('Identitas akun Google tidak dapat diverifikasi.');
+    }
+    final nextSession = sessionAuth.currentAccountSession;
+    if (nextSession == null) {
+      throw StateError('Sesi akun Google tidak tersedia setelah login.');
+    }
+    // OAuth cancellation leaves the prior session active. Treat that as no-op
+    // and preserve the current patient context.
+    if (previousSession?.userId == nextSession.userId) {
+      await addAccountToVault(nextSession, setActive: true);
+      return;
+    }
+
+    try {
+      await _accountVault.addAccount(nextSession, setActive: true);
+      _accountRegistry = await _accountVault.loadRegistry();
+    } catch (error) {
+      try {
+        if (previousSession != null &&
+            previousSession.refreshToken.isNotEmpty) {
+          await sessionAuth.activateStoredSession(
+            refreshToken: previousSession.refreshToken,
+          );
+        } else {
+          await auth.signOut();
+        }
+      } catch (_) {
+        await auth.signOut();
+      }
+      rethrow;
+    }
+
+    _clearPatientScopedState();
+    _activeAccount = nextSession;
     await restoreLatestChatHistory();
+    await loadReminders();
     notifyListeners();
   }
 
@@ -285,6 +367,7 @@ class HealtyAppState extends ChangeNotifier {
     StoredAccountSession session, {
     bool setActive = true,
   }) async {
+    await _vaultReady;
     await _accountVault.addAccount(session, setActive: setActive);
     _accountRegistry = await _accountVault.loadRegistry();
     if (setActive) {
@@ -294,6 +377,7 @@ class HealtyAppState extends ChangeNotifier {
   }
 
   Future<void> removeAccountFromVault(String userId) async {
+    await _vaultReady;
     await _accountVault.removeAccount(userId);
     _accountRegistry = await _accountVault.loadRegistry();
     _activeAccount = _accountRegistry.getActiveAccount();
@@ -301,6 +385,8 @@ class HealtyAppState extends ChangeNotifier {
   }
 
   Future<void> setAccountNickname(String userId, String nickname) async {
+    await _vaultReady;
+    _accountLabelSyncGeneration++;
     final normalized = nickname.trim();
     if (normalized.length > 32) {
       throw ArgumentError('Nama panggilan maksimal 32 karakter.');
@@ -309,54 +395,124 @@ class HealtyAppState extends ChangeNotifier {
       (entry) => entry.userId == userId,
       orElse: () => throw ArgumentError('Akun tidak ditemukan di perangkat.'),
     );
-    final updated = account.copyWith(nickname: normalized);
-    await _accountVault.addAccount(
-      updated,
-      setActive: userId == _activeAccount?.userId,
-    );
+    final isActive = userId == _activeAccount?.userId;
+    final StoredAccountSession updated;
+    if (isActive) {
+      final savedLabel = await _accountLabelRepository
+          .updateCurrentAccountLabel(normalized);
+      final auth = _authRepository;
+      final currentSession = auth is ISessionVaultAuth
+          ? (auth as ISessionVaultAuth).currentAccountSession
+          : null;
+      if (currentSession != null && currentSession.userId != userId) {
+        throw StateError('Sesi aktif berubah saat label akun disimpan.');
+      }
+      updated = (currentSession ?? account).copyWith(nickname: savedLabel);
+    } else {
+      if (account.refreshToken.trim().isEmpty) {
+        throw StateError(
+          'Akun ini perlu dihubungkan ulang sebelum label disinkronkan.',
+        );
+      }
+      try {
+        updated = await _accountLabelRepository.updateStoredAccountLabel(
+          account,
+          normalized,
+        );
+      } on AccountLabelUpdateFailure catch (error) {
+        await _accountVault.addAccount(
+          error.refreshedSession,
+          setActive: false,
+        );
+        _accountRegistry = await _accountVault.loadRegistry();
+        rethrow;
+      }
+      if (updated.userId != userId || updated.refreshToken.isEmpty) {
+        throw StateError(
+          'Sesi yang diperbarui tidak cocok dengan akun terpilih.',
+        );
+      }
+    }
+    await _accountVault.addAccount(updated, setActive: isActive);
     _accountRegistry = await _accountVault.loadRegistry();
-    if (userId == _activeAccount?.userId) _activeAccount = updated;
+    if (isActive) _activeAccount = updated;
     notifyListeners();
   }
 
   Future<void> switchAccount(String targetUserId) async {
+    await _vaultReady;
+    _accountLabelSyncGeneration++;
     final target = _accountRegistry.accounts.firstWhere(
       (a) => a.userId == targetUserId,
       orElse: () => throw ArgumentError('Akun tidak ditemukan di vault'),
     );
 
     if (targetUserId == _activeAccount?.userId) return;
-    // Purge all patient scoped in-memory state before activating another session.
-    _chatMessages.clear();
-    _chatHistoryItems = const [];
-    _consultationId = null;
-    _chatSessionIsEmergency = false;
-    _chatEmergencyInstruction = null;
-    _painScale = null;
-    _durationDays = null;
-    _activeJourney = null;
-    _invalidateSoapPreview();
-    _soapHistoryItems = const [];
-    _soapHistoryErrorMessage = null;
-    _reminders = const [];
-    _adherenceLogs = const [];
-    _remindersLoadRequestId++;
-    _updateNativeWidgetWithNextReminder();
-
-    // 2. Activate stored refresh session on Auth repository when available
-    var updatedSession = target;
     final auth = _authRepository;
-    if (auth is ISessionVaultAuth && target.refreshToken.isNotEmpty) {
-      await (auth as ISessionVaultAuth).activateStoredSession(
-        refreshToken: target.refreshToken,
+    final previousAccount = _activeAccount;
+    if (auth is! ISessionVaultAuth) {
+      throw StateError(
+        'Pergantian akun aman belum tersedia. Silakan masuk ulang.',
       );
-      updatedSession =
-          (auth as ISessionVaultAuth).currentAccountSession ?? target;
+    }
+    if (target.refreshToken.trim().isEmpty) {
+      throw StateError(
+        'Sesi akun ini sudah tidak tersimpan. Silakan masuk ulang.',
+      );
+    }
+    final authRepository = auth!;
+    final sessionAuth = authRepository as ISessionVaultAuth;
+
+    // Activate and validate the target before touching the current patient's state.
+    // A failed/expired refresh token must leave the current account usable.
+    await sessionAuth.activateStoredSession(refreshToken: target.refreshToken);
+    final activatedSession = sessionAuth.currentAccountSession;
+    if (activatedSession == null || activatedSession.userId != target.userId) {
+      try {
+        if (previousAccount != null &&
+            previousAccount.refreshToken.isNotEmpty) {
+          await sessionAuth.activateStoredSession(
+            refreshToken: previousAccount.refreshToken,
+          );
+        } else {
+          await authRepository.signOut();
+        }
+      } catch (_) {
+        await authRepository.signOut();
+      }
+      throw StateError(
+        'Sesi yang dibuka tidak cocok dengan akun yang dipilih.',
+      );
+    }
+    final updatedSession = activatedSession.copyWith(
+      nickname: target.nickname,
+      lastActiveAt: DateTime.now(),
+    );
+
+    try {
+      await _accountVault.addAccount(updatedSession, setActive: true);
+      _accountRegistry = await _accountVault.loadRegistry();
+    } catch (error) {
+      // Keep auth and the account registry aligned if secure persistence fails.
+      try {
+        if (previousAccount != null &&
+            previousAccount.refreshToken.isNotEmpty) {
+          await sessionAuth.activateStoredSession(
+            refreshToken: previousAccount.refreshToken,
+          );
+        } else {
+          await authRepository.signOut();
+        }
+      } catch (_) {
+        await authRepository.signOut();
+      }
+      rethrow;
     }
 
-    // 3. Set active account in vault
-    await _accountVault.addAccount(updatedSession, setActive: true);
-    _accountRegistry = await _accountVault.loadRegistry();
+    // Purge patient-scoped memory only after authentication and vault writes succeed.
+    _clearPatientScopedState();
+    _activeJourney = null;
+
     _activeAccount = updatedSession;
 
     // 4. Reload latest chat for the newly active account
@@ -547,13 +703,82 @@ class HealtyAppState extends ChangeNotifier {
     );
   }
 
+  int _patientContextGeneration = 0;
+
+  void _clearPatientScopedState() {
+    _patientContextGeneration++;
+    _activeJourney = null;
+    _chatMessages.clear();
+    _initDefaultState();
+    _chatHistoryItems = const [];
+    _pendingChatDraft = null;
+    _pendingChatDraftShouldSend = false;
+    _isChatLoading = false;
+    _isLoadingChatHistory = false;
+    _chatHistoryErrorMessage = null;
+    _consultationId = null;
+    _chatSessionIsEmergency = false;
+    _chatEmergencyInstruction = null;
+    _painScale = null;
+    _durationDays = null;
+    _activeThinkingSteps = const [];
+
+    _labAnalysisRequestId++;
+    _selectedLabFile = null;
+    _labResult = null;
+    _isScanningLab = false;
+    _labErrorMessage = null;
+    _skinAnalysisRequestId++;
+    _selectedSkinFile = null;
+    _skinResult = null;
+    _isScanningSkin = false;
+    _skinErrorMessage = null;
+    _woundAnalysisRequestId++;
+    _selectedWoundFile = null;
+    _woundResult = null;
+    _isScanningWound = false;
+    _woundErrorMessage = null;
+
+    _radarRequestId++;
+    _radarResult = null;
+    _isLoadingRadar = false;
+    _radarErrorMessage = null;
+    _medicineSearchRequestId++;
+    _medicineSearchQuery = '';
+    _searchedMedicines = [];
+    _isSearchingMedicines = false;
+    _medicineSearchErrorMessage = null;
+    _selectedMedicineGuard = null;
+
+    _invalidateSoapPreview();
+    _soapRecord = null;
+    _soapErrorMessage = null;
+    _soapHistoryItems = const [];
+    _isLoadingSoapHistory = false;
+    _soapHistoryErrorMessage = null;
+    _exportedHtml = null;
+    _isExportingSoap = false;
+
+    _reminders = const [];
+    _adherenceLogs = const [];
+    _remindersLoadRequestId++;
+    _isLoadingReminders = false;
+    _remindersLoadError = null;
+    _isSyncingReminders = false;
+    _latestHeartRate = null;
+    _heartRateHistoryError = null;
+    _updateNativeWidgetWithNextReminder();
+  }
+
   Future<void> restoreLatestChatHistory() async {
     if (_isLoadingChatHistory || _isChatLoading) return;
+    final contextGeneration = _patientContextGeneration;
     _isLoadingChatHistory = true;
     _chatHistoryErrorMessage = null;
     notifyListeners();
     try {
       final history = await _chatUseCase.loadLatestHistory();
+      if (contextGeneration != _patientContextGeneration) return;
       if (history != null && history.messages.isNotEmpty) {
         _invalidateSoapPreview();
         _consultationId = history.consultationId;
@@ -564,34 +789,45 @@ class HealtyAppState extends ChangeNotifier {
           ..addAll(history.messages);
       }
     } catch (_) {
+      if (contextGeneration != _patientContextGeneration) return;
       _chatHistoryErrorMessage = 'Riwayat percakapan belum dapat dimuat. Pesan lama belum dipulihkan; coba lagi saat koneksi tersedia.';
     } finally {
-      _isLoadingChatHistory = false;
-      notifyListeners();
+      if (contextGeneration == _patientContextGeneration) {
+        _isLoadingChatHistory = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<void> loadChatHistoryList() async {
+    final contextGeneration = _patientContextGeneration;
     _isLoadingChatHistory = true;
     _chatHistoryErrorMessage = null;
     notifyListeners();
     try {
-      _chatHistoryItems = await _chatUseCase.loadConversationList();
+      final historyItems = await _chatUseCase.loadConversationList();
+      if (contextGeneration != _patientContextGeneration) return;
+      _chatHistoryItems = historyItems;
     } catch (_) {
+      if (contextGeneration != _patientContextGeneration) return;
       _chatHistoryErrorMessage = 'Riwayat percakapan belum dapat dimuat.';
     } finally {
-      _isLoadingChatHistory = false;
-      notifyListeners();
+      if (contextGeneration == _patientContextGeneration) {
+        _isLoadingChatHistory = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<void> openChatConversation(String consultationId) async {
     if (_isChatLoading || _isLoadingChatHistory) return;
+    final contextGeneration = _patientContextGeneration;
     _isLoadingChatHistory = true;
     _chatHistoryErrorMessage = null;
     notifyListeners();
     try {
       final history = await _chatUseCase.loadConversation(consultationId);
+      if (contextGeneration != _patientContextGeneration) return;
       if (history == null || history.messages.isEmpty) {
         throw StateError('Percakapan tidak memiliki pesan tersimpan.');
       }
@@ -602,10 +838,13 @@ class HealtyAppState extends ChangeNotifier {
         ..clear()
         ..addAll(history.messages);
     } catch (_) {
+      if (contextGeneration != _patientContextGeneration) return;
       _chatHistoryErrorMessage = 'Percakapan ini belum dapat dimuat.';
     } finally {
-      _isLoadingChatHistory = false;
-      notifyListeners();
+      if (contextGeneration == _patientContextGeneration) {
+        _isLoadingChatHistory = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -661,6 +900,7 @@ class HealtyAppState extends ChangeNotifier {
     if (trimmed.isEmpty || _isChatLoading || _isLoadingChatHistory) {
       return false;
     }
+    final contextGeneration = _patientContextGeneration;
 
     final userMsg = ChatMessageEntity(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -692,8 +932,13 @@ class HealtyAppState extends ChangeNotifier {
         mode: mode,
         deepenRound: deepenRound,
         clarificationAnswers: clarificationAnswers,
-        onThinkingStep: _upsertThinkingStep,
+        onThinkingStep: (step) {
+          if (contextGeneration == _patientContextGeneration) {
+            _upsertThinkingStep(step);
+          }
+        },
       );
+      if (contextGeneration != _patientContextGeneration) return false;
       _consultationId = aiMsg.consultationId;
       _invalidateSoapPreview();
       _chatMessages.add(aiMsg);
@@ -703,6 +948,7 @@ class HealtyAppState extends ChangeNotifier {
         _chatEmergencyInstruction = aiMsg.emergencyInstruction;
       }
     } catch (e) {
+      if (contextGeneration != _patientContextGeneration) return false;
       final messageText = e is ApiException
           ? e.message
           : 'Maaf, analisis keluhan belum selesai. Periksa koneksi internet lalu coba kirim kembali. Pesan Anda tetap ada di percakapan ini.';
@@ -717,9 +963,11 @@ class HealtyAppState extends ChangeNotifier {
         ),
       );
     } finally {
-      _isChatLoading = false;
-      _activeThinkingSteps = const [];
-      notifyListeners();
+      if (contextGeneration == _patientContextGeneration) {
+        _isChatLoading = false;
+        _activeThinkingSteps = const [];
+        notifyListeners();
+      }
     }
     return sent;
   }
@@ -1560,6 +1808,7 @@ class HealtyAppState extends ChangeNotifier {
   HeartRateResult? get latestHeartRate => _latestHeartRate;
 
   void recordHeartRateResult(HeartRateResult result) {
+    final contextGeneration = _patientContextGeneration;
     _latestHeartRate = result;
     _heartRateHistoryError = null;
     attachScanToJourney(
@@ -1568,16 +1817,21 @@ class HealtyAppState extends ChangeNotifier {
           '${result.bpm} BPM (${result.isManualEntry ? 'input manual' : 'kamera PPG'})',
     );
     notifyListeners();
-    unawaited(_persistHeartRateResult(result));
+    unawaited(_persistHeartRateResult(result, contextGeneration));
   }
 
-  Future<void> _persistHeartRateResult(HeartRateResult result) async {
+  Future<void> _persistHeartRateResult(
+    HeartRateResult result,
+    int contextGeneration,
+  ) async {
     try {
       final saved = await _heartRateRepository.save(result);
+      if (contextGeneration != _patientContextGeneration) return;
       _latestHeartRate = saved;
       _heartRateHistoryError = null;
       notifyListeners();
     } catch (_) {
+      if (contextGeneration != _patientContextGeneration) return;
       _heartRateHistoryError = 'Hasil ditampilkan, tetapi belum tersimpan ke riwayat. Periksa koneksi dan coba lagi.';
       notifyListeners();
     }

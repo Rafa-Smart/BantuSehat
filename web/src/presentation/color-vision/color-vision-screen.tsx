@@ -27,13 +27,15 @@ import {
 } from '@/presentation/components/screening-flow-shell';
 
 const METHODOLOGY: MethodologyReference = {
-  title: 'Skrining Persepsi Warna 12-Plat Multi-Sumbu (Non-Ishihara)',
+  title: 'Tugas Persepsi Warna Buatan (Eksploratif)',
   protocolSummary:
     '12 plat pseudo-isokromatik prosedural dengan luminance jitter: 2 plat kontrol (#1 & #7), ' +
     '4 plat Protan, 4 plat Deutan, dan 2 plat Tritan dengan pilihan 4-AFC + "Tidak terlihat".',
-  metricNotes: 'Valid bila kedua plat kontrol benar. Skor diuraikan per sumbu warna.',
+  metricNotes: 'Dua kontrol hanya memeriksa pemahaman instruksi. Jumlah jawaban benar bukan akurasi diagnostik dan tidak menentukan tipe defisiensi warna.',
+  validationStatus:
+    'Plat dibuat secara prosedural oleh BantuSehat dan belum dibandingkan dengan Ishihara, HRR, atau anomaloskop. Sensitivitas dan spesifisitas versi ini belum diketahui.',
   citations: ['Birch J. Diagnosis of Defective Colour Vision — Confusion Axis Testing.'],
-  limitations: 'Bukan plat Ishihara resmi; warna monitor/filter layar dapat memengaruhi hasil.',
+  limitations: 'Bukan tes Ishihara/HRR dan tidak dapat mendiagnosis atau mengklasifikasikan protan, deutan, atau tritan. Gamut, kecerahan, filter, dan profil warna layar dapat mengubah stimulus.',
 };
 
 function createSeed(): number {
@@ -113,7 +115,7 @@ export function ColorVisionScreen() {
           platform: 'web',
           seed: usedSeed,
           plate_type: 'procedural_multiaxis_12',
-          reliability_grade: s.controlPassed ? 'high' : 'low',
+          reliability_grade: s.controlPassed ? 'medium' : 'low',
         },
       });
       await loadHistory();
@@ -220,16 +222,10 @@ export function ColorVisionScreen() {
         </FrostedGlassCard>
       ) : score ? (
         <ScreeningResultCard
-          title="Hasil Indikatif Skrining Warna"
-          status={
-            !score.controlPassed
-              ? 'monitor'
-              : score.outcome === 'no_indication'
-                ? 'normal'
-                : 'consult'
-          }
-          reliability={score.controlPassed ? 'high' : 'low'}
-          reliabilityNote={`Plat kontrol: ${score.controlCorrect}/${score.controlTotal}`}
+          title="Hasil Tugas Persepsi Warna (Eksploratif)"
+          status="monitor"
+          reliability={score.controlPassed ? 'medium' : 'low'}
+          reliabilityNote={`Pemahaman instruksi: ${score.controlCorrect}/${score.controlTotal} kontrol benar`}
           metrics={[
             { label: 'Skor Total', value: `${score.testCorrect}/${score.testTotal}`, sublabel: 'Plat uji' },
             { label: 'Protan / Deutan', value: `${score.protanCorrect}/${score.protanTotal} · ${score.deutanCorrect}/${score.deutanTotal}`, sublabel: 'Merah · Hijau' },
@@ -237,7 +233,7 @@ export function ColorVisionScreen() {
           ]}
           chart={
             <BarComparisonChart
-              title="Akurasi Per Sumbu Warna"
+              title="Jawaban benar per kelompok stimulus (bukan akurasi klinis)"
               items={[
                 { label: 'Plat Kontrol', value: score.controlCorrect, maxValue: score.controlTotal, valueText: `${score.controlCorrect}/${score.controlTotal}`, colorClass: 'bg-navy-800' },
                 { label: 'Sumbu Protan (Merah)', value: score.protanCorrect, maxValue: score.protanTotal, valueText: `${score.protanCorrect}/${score.protanTotal}`, colorClass: 'bg-rose-600' },
@@ -249,14 +245,12 @@ export function ColorVisionScreen() {
           interpretation={
             !score.controlPassed
               ? 'Plat kontrol tidak terbaca benar sehingga hasil tidak disimpan. Naikkan kecerahan layar dan matikan filter warna lalu ulangi.'
-              : score.outcome === 'no_indication'
-                ? 'Tidak ada indikasi gangguan persepsi warna pada skrining 12 plat ini. Hasil bukan jaminan klinis.'
-                : 'Ada indikasi perbedaan persepsi warna pada sebagian sumbu. Disarankan pemeriksaan buku Ishihara/anomaloskop di dokter mata.'
+              : 'Jumlah jawaban benar hanya berlaku untuk stimulus buatan pada layar ini. Tes ini belum dapat menyatakan ada/tidaknya buta warna atau menentukan tipenya; gunakan pemeriksaan warna terstandar oleh tenaga kesehatan bila dibutuhkan.'
           }
           whenToSeeDoctor="Untuk tes resmi pendidikan/pekerjaan atau keluhan perubahan warna mendadak, periksakan ke dokter spesialis mata."
           shareableSummary={
             score.controlPassed
-              ? `Skrining Warna 12-Plat (Non-Ishihara): ${score.testCorrect}/${score.testTotal} benar (Protan ${score.protanCorrect}/${score.protanTotal}, Deutan ${score.deutanCorrect}/${score.deutanTotal}, Tritan ${score.tritanCorrect}/${score.tritanTotal}).`
+              ? `Tugas persepsi warna BantuSehat (eksploratif): ${score.testCorrect}/${score.testTotal} jawaban benar.`
               : undefined
           }
           saving={saving}
@@ -276,10 +270,7 @@ export function ColorVisionScreen() {
             >
               <div>
                 <p className="font-semibold text-navy-800">
-                  {item.result.screen_outcome === 'possible_indication'
-                    ? 'Kemungkinan perbedaan persepsi warna'
-                    : 'Tidak ada indikasi'}{' '}
-                  ({String(item.result.plates_correct ?? '-')}/{String(item.result.plates_total ?? '-')})
+                  Tugas persepsi warna eksploratif: {String(item.result.plates_correct ?? '-')}/{String(item.result.plates_total ?? '-')} jawaban benar
                 </p>
                 <p className="text-text-muted">{item.measured_at.slice(0, 16).replace('T', ' ')}</p>
               </div>

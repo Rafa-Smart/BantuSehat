@@ -39,6 +39,7 @@ exception when duplicate_object then null; end $$;
 create table if not exists public.profiles (
   id uuid references auth.users on delete cascade primary key,
   full_name text not null,
+  account_label text,
   birth_date date,
   gender text check (gender in ('male', 'female')),
   allergies text[] default '{}',
@@ -47,6 +48,9 @@ create table if not exists public.profiles (
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
+alter table public.profiles drop constraint if exists profiles_account_label_length;
+alter table public.profiles add constraint profiles_account_label_length
+  check (account_label is null or char_length(btrim(account_label)) <= 32);
 
 -- Versioned acknowledgement records are written only by the authenticated API.
 create table if not exists public.patient_privacy_consents (
@@ -99,6 +103,7 @@ create table if not exists public.consultation_messages (
   sender text check (sender in ('user', 'ai')) not null,
   message_text text not null,
   citation_metadata jsonb default '[]'::jsonb,
+  interaction_metadata jsonb not null default '{}'::jsonb,
   created_at timestamptz default now()
 );
 
@@ -621,6 +626,11 @@ as $$
       where urgency::text in ('green', 'yellow')
     ),
     'consultation_messages', pg_catalog.to_regclass('public.consultation_messages') is not null,
+    'consultation_interaction_metadata', exists (
+      select 1 from pg_catalog.pg_attribute
+      where attrelid = pg_catalog.to_regclass('public.consultation_messages')
+        and attname = 'interaction_metadata' and not attisdropped
+    ),
     'lab_records', pg_catalog.to_regclass('public.lab_records') is not null,
     'patient_reminders', pg_catalog.to_regclass('public.patient_reminders') is not null,
     'patient_adherence_logs', pg_catalog.to_regclass('public.patient_adherence_logs') is not null,

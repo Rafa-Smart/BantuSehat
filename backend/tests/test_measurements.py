@@ -7,6 +7,7 @@ from app.domain.repositories.base_measurement_repository import BaseMeasurementR
 from app.application.use_cases.manage_measurements import ManageMeasurementsUseCase
 from app.presentation.dependencies import get_manage_measurements_use_case
 from app.presentation.patient_security import get_current_user_id
+from app.presentation.patient_consent_security import require_patient_consent
 
 
 class _InMemoryMeasurementRepo(BaseMeasurementRepository):
@@ -47,6 +48,7 @@ class MeasurementRouterTests(unittest.TestCase):
         uc = ManageMeasurementsUseCase(self.repo)
         app.dependency_overrides[get_manage_measurements_use_case] = lambda: uc
         app.dependency_overrides[get_current_user_id] = lambda: "00000000-0000-0000-0000-000000000099"
+        app.dependency_overrides[require_patient_consent] = lambda: None
         self.client = TestClient(app)
 
     def tearDown(self) -> None:

@@ -3,20 +3,20 @@
   "title": "Skrining Demam Berdarah Dengue (DBD — WHO 2009)",
   "category": "Penyakit Tular Vektor & Infeksi Akut",
   "icon": "thermostat_rounded",
-  "version": "2.0.0",
-  "review_status": "approved_clinical",
+  "version": "2.1.0",
+  "review_status": "draft_unreviewed",
   "sources": [
     "WHO Dengue Guidelines for Diagnosis, Treatment, Prevention and Control (2009 Warning Signs)",
     "Pedoman Nasional Pelayanan Kedokteran Tata Laksana Infeksi Dengue Kemenkes RI 2021",
     "KMK No. HK.01.07/MENKES/1186/2022"
   ],
-  "disclaimer": "Hasil skrining ini menilai risiko klinis DBD dan tanda bahaya fase kritis WHO, bukan diagnosis medis final. Segera ke IGD bila muncul tanda bahaya.",
+  "disclaimer": "Kuesioner ini tidak dapat memastikan atau menyingkirkan dengue/DBD. Gejala dapat tumpang tindih dengan penyakit lain. Minta penilaian tenaga kesehatan, terutama saat demam berlanjut atau mulai mereda; tanda bahaya memerlukan pertolongan segera.",
   "questions": [
     {
       "id": "fever_day",
       "text_doctor_style": "Sudah hari ke berapa demam berlangsung sejak hari pertama suhu tubuh naik?",
       "text_plain": "Sudah berapa hari Anda mengalami demam?",
-      "why_asked": "Hari ke-3 hingga ke-6 merupakan fase kritis DBD di mana suhu sering turun namun risiko kebocoran plasma dan syok justru meningkat.",
+      "why_asked": "Hari sakit membantu tenaga kesehatan menilai perjalanan demam. Pada sebagian pasien dengue, tanda bahaya dapat muncul saat demam mulai mereda.",
       "type": "number",
       "options": []
     },
@@ -24,7 +24,7 @@
       "id": "fever_onset_pattern",
       "text_doctor_style": "Bagaimana pola naik-turunnya demam Anda?",
       "text_plain": "Seperti apa pola demam yang Anda alami?",
-      "why_asked": "Demam dengue khas muncul mendadak tinggi (≥38,5°C) terus-menerus atau membentuk pola pelana kuda (sempat turun hari ke-3/4 lalu naik lagi).",
+      "why_asked": "Pola demam dapat berubah dan tidak cukup untuk membedakan dengue dari penyebab demam lain.",
       "type": "single",
       "options": [
         {"value": "mild_gradual", "label": "Demam ringan atau naik perlahan", "points": 0},
@@ -36,7 +36,7 @@
       "id": "headache_retro_orbital",
       "text_doctor_style": "Apakah Anda merasakan sakit kepala hebat, terutama rasa nyeri atau pegal di belakang bola mata?",
       "text_plain": "Ada rasa sakit di belakang bola mata?",
-      "why_asked": "Nyeri retro-orbital (belakang bola mata) merupakan gejala khas infeksi virus dengue.",
+      "why_asked": "Nyeri di belakang mata dapat menyertai dengue, tetapi juga dapat terjadi pada kondisi lain.",
       "type": "single",
       "options": [
         {"value": "no", "label": "Tidak ada", "points": 0},
@@ -47,7 +47,7 @@
       "id": "musculoskeletal_rash",
       "text_doctor_style": "Apakah Anda juga merasakan keluhan khas dengue berikut (breakbone fever)?",
       "text_plain": "Centang gejala penyerta yang Anda rasakan.",
-      "why_asked": "Kombinasi demam tinggi dengan nyeri sendi/otot hebat, ruam kemerahan, dan mual memperkuat probabilitas klinis dengue (WHO 2009).",
+      "why_asked": "Keluhan ini dapat terjadi pada dengue maupun infeksi lain sehingga perlu dinilai bersama kondisi keseluruhan.",
       "type": "multi",
       "options": [
         {"value": "none", "label": "Tidak ada keluhan berikut", "points": 0},
@@ -146,13 +146,12 @@
       "when": {
         "any": [
           {"question_id": "shock_signs", "equals": "yes"},
-          {"question_id": "critical_phase_warning", "equals": "yes"},
           {"question_id": "bleeding_signs", "contains": "vomit_blood_or_black_stool"}
         ]
       },
       "risk_level": "emergency",
       "red_flag": true,
-      "explanation": "Terdeteksi tanda bahaya syok dengue (Dengue Shock Syndrome) atau perdarahan saluran cerna. Wajib segera ke IGD terdekat!",
+      "explanation": "Ada tanda yang dapat menandakan perdarahan berat atau kondisi gawat. Segera ke IGD.",
       "handoff": ["sos", "radar"]
     },
     {
@@ -161,10 +160,16 @@
         "question_id": "who_warning_signs",
         "contains_any": ["fluid_accumulation", "lethargy_restless"]
       },
-      "risk_level": "emergency",
-      "red_flag": true,
-      "explanation": "Ditemukan Warning Sign WHO 2009 berat (akumulasi cairan atau letargi/gelisah) yang menandakan risiko syok kebocoran plasma.",
-      "handoff": ["sos", "radar"]
+      "risk_level": "high",
+      "explanation": "Ditemukan tanda bahaya yang perlu penilaian langsung tenaga kesehatan hari ini.",
+      "handoff": ["handshake", "radar"]
+    },
+    {
+      "id": "rule_dengue_cold_extremities_urgent",
+      "when": {"question_id": "critical_phase_warning", "equals": "yes"},
+      "risk_level": "high",
+      "explanation": "Tangan atau kaki dingin disertai demam yang mereda perlu dinilai tenaga kesehatan segera, terutama bila kondisi memburuk.",
+      "handoff": ["handshake", "radar"]
     },
     {
       "id": "rule_who_warning_signs_high",
@@ -186,7 +191,7 @@
         ]
       },
       "points": 4,
-      "explanation": "Demam berada pada hari ke-3 hingga ke-6 (fase kritis kebocoran plasma). Pantau asupan cairan dan tanda syok secara ketat."
+      "explanation": "Demam pada hari ke-3 hingga ke-6 atau yang mulai mereda tetap perlu dipantau; perubahan suhu saja tidak memastikan kondisi membaik."
     },
     {
       "id": "rule_dengue_bleeding_manifestation",
@@ -220,8 +225,8 @@
   "outcomes": {
     "low": {
       "risk_level": "low",
-      "title": "Risiko DBD Rendah",
-      "message": "Gejala belum mengarah khas ke infeksi dengue berat. Tetap istirahat cukup, jaga cairan, dan pantau suhu serta tanda bahaya tiap hari.",
+      "title": "Tanda Bahaya Belum Terlapor",
+      "message": "Jawaban Anda belum menunjukkan tanda bahaya yang ditanyakan. Hasil ini tidak menyingkirkan dengue atau penyakit lain. Pantau keadaan dan cari penilaian medis jika demam berlanjut, memburuk, atau muncul tanda bahaya.",
       "next_steps": [
         "Minum air putih, oralit, atau jus buah secukupnya (target urin jernih tiap 4–6 jam)",
         "Gunakan parasetamol sesuai dosis bila demam; hindari ibuprofen/aspirin sebelum DBD tersingkirkan",
@@ -231,8 +236,8 @@
     },
     "medium": {
       "risk_level": "medium",
-      "title": "Waspada Gejala DBD (Risiko Sedang)",
-      "message": "Ditemukan demam dan gejala penyerta khas dengue. Diperlukan pemeriksaan darah lengkap (NS1/Trombosit/Hematokrit) serta pemantauan ketat fase kritis.",
+      "title": "Keluhan Demam Perlu Dipantau",
+      "message": "Keluhan yang dipilih dapat terjadi pada dengue maupun penyakit lain. Hubungi tenaga kesehatan untuk menentukan pemeriksaan dan waktu evaluasi yang sesuai.",
       "next_steps": [
         "Periksakan darah rutin (trombosit & hematokrit) atau antigen NS1 di Puskesmas/lab hari ini",
         "Gunakan LabScan BantuSehat untuk memantau tren trombosit dan hematokrit",
@@ -242,8 +247,8 @@
     },
     "high": {
       "risk_level": "high",
-      "title": "Risiko Tinggi DBD / Warning Signs Terdeteksi",
-      "message": "Gejala klinis dan tanda bahaya WHO menunjukkan kecurigaan tinggi DBD dengan risiko kebocoran plasma. Pasien membutuhkan evaluasi langsung dokter hari ini.",
+      "title": "Tanda Bahaya Dengue Perlu Dinilai Hari Ini",
+      "message": "Ada tanda bahaya atau gabungan keluhan yang memerlukan evaluasi langsung tenaga kesehatan hari ini. Kuesioner tidak dapat memastikan penyebabnya.",
       "next_steps": [
         "Segera periksakan ke Puskesmas, dokter, atau IGD faskes terdekat hari ini untuk evaluasi rawat observasi",
         "Tunjukkan rangkuman Doctor Handshake dan hasil lab darah terbaru ke dokter",

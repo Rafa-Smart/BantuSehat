@@ -48,6 +48,7 @@ export function HandTremorHistory() {
           'Analisis Hann DFT 1–15 Hz',
           'Sinkron Otomatis ke Akun Web',
         ]}
+        manualOpenInstructions="Jika aplikasi sudah terpasang, buka BantuSehat di Android → Deteksi dini → Motorik → Gerakan tangan. Pengukuran sensor baru belum dapat dimulai dari web."
       />
 
       <FrostedGlassCard padding="p-5 sm:p-7" className="border border-sky-200/80">

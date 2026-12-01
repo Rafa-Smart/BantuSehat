@@ -8,7 +8,7 @@ describe('ExaminationCarousel Component', () => {
 
     // Heading
     expect(res.hasText('Pemeriksaan & Deteksi Dini')).toBe(true);
-    expect(res.hasText('Pilih instrumen skrining terstandar atau buka katalog 4 domain')).toBe(
+    expect(res.hasText('Pilih tugas skrining mandiri dan baca batas hasil di tiap modul')).toBe(
       true,
     );
 

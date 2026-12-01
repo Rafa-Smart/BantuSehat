@@ -4,6 +4,49 @@
  */
 
 import { CSRF_HEADER } from '@/core/security/csrf';
+import { sanitizeRelativeRedirectPath } from '@/core/security/redirect-path';
+import type { StoredAccountSession } from '@/domain/entities/multi-account';
+export { sanitizeRelativeRedirectPath } from '@/core/security/redirect-path';
+
+export class AccountSessionUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'AccountSessionUnavailableError';
+  }
+}
+
+export async function getCurrentAccountFromServer(): Promise<StoredAccountSession | null> {
+  const response = await fetch('/api/auth/session', { cache: 'no-store' });
+  if (!response.ok) return null;
+  const data = await response.json().catch(() => ({}));
+  const account = data.account;
+  if (!account || typeof account.userId !== 'string') return null;
+  return account as StoredAccountSession;
+}
+
+export async function getAccountLabelFromServer(userId: string): Promise<string> {
+  const response = await fetch(`/api/auth/account-label?userId=${encodeURIComponent(userId)}`, { cache: 'no-store' });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.detail || 'Label akun belum dapat dimuat.');
+  if (data.userId !== userId || typeof data.accountLabel !== 'string') {
+    throw new Error('Respons label akun tidak cocok.');
+  }
+  return data.accountLabel;
+}
+
+export async function updateAccountLabelOnServer(userId: string, accountLabel: string): Promise<string> {
+  const response = await fetch('/api/auth/account-label', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json', accept: 'application/json', [CSRF_HEADER]: '1' },
+    body: JSON.stringify({ userId, accountLabel }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.detail || 'Label akun belum dapat disimpan.');
+  if (data.userId !== userId || typeof data.accountLabel !== 'string') {
+    throw new Error('Server tidak mengonfirmasi label akun.');
+  }
+  return data.accountLabel;
+}
 
 export async function signInWithEmail(email: string, password: string): Promise<{ signedIn: boolean }> {
   const response = await fetch('/api/auth/login', {
@@ -68,16 +111,34 @@ export async function requestPasswordRecovery(email: string): Promise<{ ok: bool
   return { ok: true };
 }
 
-export async function signOutPatient(): Promise<void> {
+export async function signOutPatient(options: { userId?: string; allAccounts?: boolean } = {}): Promise<void> {
   const { clearAllClinicalJourneys } = await import('@/data/journey/journey-storage');
   clearAllClinicalJourneys();
-  await fetch('/api/auth/logout', {
+  const response = await fetch('/api/auth/logout', {
     method: 'POST',
     headers: {
+      'content-type': 'application/json',
       accept: 'application/json',
       [CSRF_HEADER]: '1',
     },
+    body: JSON.stringify(options),
   });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.detail || data.message || 'Sesi belum dapat dihapus dari perangkat ini.');
+  }
+}
+
+export async function removeStoredAccountOnServer(userId: string): Promise<void> {
+  const response = await fetch('/api/auth/switch-account', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json', [CSRF_HEADER]: '1' },
+    body: JSON.stringify({ removeUserId: userId }),
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.detail || data.message || data.error || 'Sesi akun belum dapat dihapus dari perangkat ini.');
+  }
 }
 
 export async function deletePatientAccount(): Promise<void> {
@@ -96,10 +157,14 @@ export async function deletePatientAccount(): Promise<void> {
 }
 
 export async function switchActiveAccountOnServer(
-  refreshToken: string,
-  accessToken?: string,
-  expiresAt?: number,
-): Promise<{ switched: boolean; accessToken?: string; refreshToken?: string; expiresAt?: number }> {
+  input: { refreshToken: string } | { userId: string },
+): Promise<{ switched: boolean; account: {
+  userId: string;
+  email: string;
+  displayName: string;
+  avatarUrl?: string;
+  provider: 'google' | 'email';
+} }> {
   const response = await fetch('/api/auth/switch-account', {
     method: 'POST',
     headers: {
@@ -107,34 +172,24 @@ export async function switchActiveAccountOnServer(
       accept: 'application/json',
       [CSRF_HEADER]: '1',
     },
-    body: JSON.stringify({ refreshToken, accessToken, expiresAt }),
+    body: JSON.stringify(input),
   });
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
+    if (data.code === 'ACCOUNT_SESSION_MISSING') {
+      throw new AccountSessionUnavailableError(data.error || 'Akun ini perlu dihubungkan ulang.');
+    }
     throw new Error(data.detail || data.message || data.error || 'Gagal beralih akun.');
   }
 
-  return {
-    switched: Boolean(data.switched),
-    accessToken: typeof data.accessToken === 'string' ? data.accessToken : undefined,
-    refreshToken: typeof data.refreshToken === 'string' ? data.refreshToken : undefined,
-    expiresAt: typeof data.expiresAt === 'number' ? data.expiresAt : undefined,
-  };
+  if (!data.account || typeof data.account.userId !== 'string') {
+    throw new Error('Server tidak mengonfirmasi akun yang aktif.');
+  }
+  return { switched: Boolean(data.switched), account: data.account };
 }
 
 const OAUTH_NEXT_STORAGE_KEY = 'bantusehat_oauth_next';
-
-export function sanitizeRelativeRedirectPath(
-  path: string | null | undefined,
-  fallback = '/app',
-): string {
-  const trimmed = (path ?? '').trim();
-  if (!trimmed || !trimmed.startsWith('/') || trimmed.startsWith('//')) {
-    return fallback;
-  }
-  return trimmed;
-}
 
 export function rememberOAuthNextPath(nextPath: string): void {
   if (typeof window === 'undefined') return;

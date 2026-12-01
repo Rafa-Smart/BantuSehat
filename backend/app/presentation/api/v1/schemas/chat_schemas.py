@@ -195,6 +195,9 @@ class ChatHistoryMessageSchema(BaseModel):
     message_text: str
     created_at: Optional[str] = None
     citations: List[CitationSchema] = Field(default_factory=list)
+    suggested_actions: List[SuggestedActionSchema] = Field(default_factory=list)
+    follow_up_questions: List[FollowUpQuestionSchema] = Field(default_factory=list)
+    deepen_round: int = 0
 
 
 class ChatHistoryResponse(BaseModel):
@@ -218,6 +221,21 @@ class ChatHistoryResponse(BaseModel):
                         citations.append(citation)
                 except (TypeError, ValueError):
                     continue
+            metadata = message.interaction_metadata if isinstance(message.interaction_metadata, dict) else {}
+            def valid_items(key: str, schema: type[BaseModel]) -> list[BaseModel]:
+                raw_items = metadata.get(key)
+                if not isinstance(raw_items, list):
+                    return []
+                parsed = []
+                for item in raw_items[:20]:
+                    if not isinstance(item, dict):
+                        continue
+                    try:
+                        parsed.append(schema.model_validate(item))
+                    except ValueError:
+                        continue
+                return parsed
+            deepen_round = metadata.get("deepen_round")
             messages.append(
                 ChatHistoryMessageSchema(
                     id=message.id or "",
@@ -225,6 +243,9 @@ class ChatHistoryResponse(BaseModel):
                     message_text=message.message_text,
                     created_at=message.created_at,
                     citations=citations,
+                    suggested_actions=valid_items("suggested_actions", SuggestedActionSchema),
+                    follow_up_questions=valid_items("follow_up_questions", FollowUpQuestionSchema),
+                    deepen_round=deepen_round if isinstance(deepen_round, int) and 0 <= deepen_round <= 10 else 0,
                 )
             )
         return cls(

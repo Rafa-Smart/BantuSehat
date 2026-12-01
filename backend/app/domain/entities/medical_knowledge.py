@@ -31,6 +31,7 @@ class ClinicalChatMessage:
     sender: str  # 'user' | 'ai'
     message_text: str
     citation_metadata: List[dict] = field(default_factory=list)
+    interaction_metadata: dict = field(default_factory=dict)
     id: Optional[str] = None
     created_at: Optional[str] = None
 

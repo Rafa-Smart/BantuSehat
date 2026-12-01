@@ -40,11 +40,11 @@ describe('Scanner Contract Tests', () => {
     const repo = new ScannerRepositoryImpl(mockClient);
     const file = new File(['dummy'], 'lab.pdf', { type: 'application/pdf' });
 
-    const result = await repo.uploadAndAnalyzeLabDocument({ file, gender: 'male' });
+    const result = await repo.uploadAndAnalyzeLabDocument({ file, gender: 'male', patientAgeYears: 34 });
     expect(result.recordId).toBe('rec-lab-999');
     expect(result.biomarkers[0]?.testName).toBe('Hemoglobin');
     expect(result.hasPanicValues).toBe(false);
-    expect(mockClient.uploadLabDocument).toHaveBeenCalledWith(file, 'male', undefined);
+    expect(mockClient.uploadLabDocument).toHaveBeenCalledWith(file, 'male', 34, undefined);
   });
 
   it('uploads skin lesion and returns parsed SkinScanResult', async () => {

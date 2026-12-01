@@ -78,9 +78,11 @@ export async function linkTelegramAccount(
       status: resp.status,
       detail,
       hint: resp.status === 401
-        ? 'Check whether the app session is active and the server bot token matches BotFather.'
+        ? 'Sesi aplikasi tidak valid/kedaluwarsa. Masuk ulang lalu coba lagi.'
+        : resp.status === 403
+          ? 'Verifikasi widget ditolak. Pastikan TELEGRAM_BOT_TOKEN di backend adalah token terbaru untuk bot ini, lalu restart backend.'
         : resp.status === 400
-          ? 'Check the required phone number and Telegram auth payload freshness.'
+          ? 'Simpan nomor HP terlebih dahulu dan ulangi login Telegram.'
           : undefined,
     });
     throw new Error(detail);

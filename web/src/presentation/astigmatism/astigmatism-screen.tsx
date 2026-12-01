@@ -18,21 +18,18 @@ import {
 } from '@/presentation/components/screening-flow-shell';
 
 const METHODOLOGY: MethodologyReference = {
-  title: 'Astigmatic Clock Dial + Konfirmasi Ortogonal 90°',
+  title: 'Tugas Persepsi Garis Radial (Eksploratif)',
   protocolSummary:
     'Mengamati 12 garis radial (posisi jam 1–12) tiap mata pada jarak 40–50 cm, mengetuk arah yang tampak lebih gelap, ' +
     'dan mengonfirmasi perbandingannya terhadap aksis tegak lurus (+90°).',
-  metricNotes: 'Memetakan arah jam ke perkiraan orientasi meridian (0°–180°) non-diagnostik.',
+  metricNotes: 'Mencatat garis yang dirasa lebih tegas. Hasil tidak menghitung sumbu atau kekuatan silinder.',
+  validationStatus:
+    'Dial buatan BantuSehat ini belum divalidasi terhadap refraksi subjektif/objektif. Tidak diketahui sensitivitas atau spesifisitasnya untuk astigmatisme.',
   citations: [
     'Benjamin WJ. Borish’s Clinical Refraction (2nd Ed.) — Astigmatic Dial Screening.',
   ],
-  limitations: 'Bukan alat refraksi resmi dan tidak mengukur kekuatan silinder (diopter).',
+  limitations: 'Tugas visual subjektif, bukan alat refraksi resmi. Tidak dapat memastikan ada/tidaknya astigmatisme atau menentukan resep kacamata.',
 };
-
-function hourToDeg(hour: number): number {
-  const normalized = hour % 6;
-  return (90 - normalized * 30 + 180) % 180;
-}
 
 export function AstigmatismScreen() {
   const [usesLens, setUsesLens] = useState(false);
@@ -138,7 +135,7 @@ export function AstigmatismScreen() {
         metadata: {
           platform: 'web',
           viewing_distance_cm: 45,
-          reliability_grade: consistent ? 'high' : 'medium',
+          reliability_grade: consistent ? 'medium' : 'low',
         },
       });
       await loadHistory();
@@ -172,10 +169,10 @@ export function AstigmatismScreen() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="text-xs font-extrabold uppercase tracking-wider text-sky-700">
-            Penglihatan · Clock Dial
+            Penglihatan · Tugas Garis Radial
           </p>
           <h1 className="text-2xl font-bold text-navy-800">
-            Tes Astigmatisme (Astigmatic Clock Dial)
+            Tugas Persepsi Garis Radial
           </h1>
         </div>
         <Link
@@ -333,33 +330,27 @@ export function AstigmatismScreen() {
         </FrostedGlassCard>
       ) : (
         <ScreeningResultCard
-          title="Hasil Indikatif Astigmatisme"
-          status={hasDiff ? 'monitor' : 'normal'}
-          reliability={(rightUniform || rightOrtho) && (leftUniform || leftOrtho) ? 'high' : 'medium'}
-          reliabilityNote="Konfirmasi sudut ortogonal 90° tercatat"
+          title="Hasil Tugas Persepsi Garis Radial"
+          status="monitor"
+          reliability={(rightUniform || rightOrtho) && (leftUniform || leftOrtho) ? 'medium' : 'low'}
+          reliabilityNote="Respons konsisten pada tugas, bukan validitas klinis"
           metrics={[
             {
               label: 'Mata Kanan',
               value: rightUniform ? 'Seragam' : `Jam ${rightAxes.join(', ')}`,
-              sublabel: rightUniform
-                ? 'Semua garis sama'
-                : `~${hourToDeg(rightAxes[0] ?? 12)}° (indikatif)`,
+              sublabel: 'Respons yang dipilih pada pola layar',
             },
             {
               label: 'Mata Kiri',
               value: leftUniform ? 'Seragam' : `Jam ${leftAxes.join(', ')}`,
-              sublabel: leftUniform
-                ? 'Semua garis sama'
-                : `~${hourToDeg(leftAxes[0] ?? 12)}° (indikatif)`,
+              sublabel: 'Respons yang dipilih pada pola layar',
             },
           ]}
           interpretation={
-            hasDiff
-              ? 'Sebagian arah garis tampak lebih pekat/tegas. Pertimbangkan pemeriksaan refraksi oleh optometris atau dokter mata.'
-              : 'Semua garis radial tampak seragam pada kedua mata. Hasil ini bersifat indikatif dan bukan pengganti pemeriksaan refraksi.'
+            'Respons hanya menggambarkan persepsi Anda pada pola layar ini. Hasil seragam tidak menyingkirkan astigmatisme; bila penglihatan berbayang atau buram, lakukan pemeriksaan refraksi.'
           }
           whenToSeeDoctor="Konsultasikan ke dokter mata jika sering sakit kepala saat membaca, silau di malam hari, atau huruf tampak berbayang."
-          shareableSummary={`Astigmatisme (Indikatif): Ka ${rightUniform ? 'Seragam' : `Jam ${rightAxes.join(',')}`} · Ki ${leftUniform ? 'Seragam' : `Jam ${leftAxes.join(',')}`}`}
+          shareableSummary={`Tugas garis radial BantuSehat (eksploratif): kanan ${rightUniform ? 'tidak ada garis dominan' : `jam ${rightAxes.join(',')}`} · kiri ${leftUniform ? 'tidak ada garis dominan' : `jam ${leftAxes.join(',')}`}. Bukan pemeriksaan refraksi.`}
           saving={saving}
           saveError={saveError}
           onRetrySave={() => void persistResult()}
@@ -369,7 +360,7 @@ export function AstigmatismScreen() {
 
       {history.length > 0 ? (
         <FrostedGlassCard padding="p-5" className="space-y-2">
-          <h3 className="text-sm font-bold text-navy-800">Riwayat Astigmatisme</h3>
+          <h3 className="text-sm font-bold text-navy-800">Riwayat Tugas Pola Garis</h3>
           {history.slice(0, 5).map((item) => (
             <div
               key={item.id}

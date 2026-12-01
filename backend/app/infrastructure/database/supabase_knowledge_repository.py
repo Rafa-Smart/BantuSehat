@@ -1,4 +1,6 @@
 import math
+import logging
+import httpx
 from datetime import datetime
 from uuid import UUID
 from typing import List, Optional
@@ -9,6 +11,8 @@ from app.domain.entities.triage import TriageUrgency
 from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
 from app.infrastructure.database.supabase_client import SupabaseClient
 from app.core.errors import ThirdPartyServiceError
+
+logger = logging.getLogger(__name__)
 
 class SupabaseKnowledgeRepository(BaseKnowledgeRepository):
     """
@@ -79,15 +83,28 @@ class SupabaseKnowledgeRepository(BaseKnowledgeRepository):
         consultation_id: str,
         sender: str,
         message_text: str,
-        citation_metadata: List[dict]
+        citation_metadata: List[dict],
+        interaction_metadata: Optional[dict] = None,
     ) -> str:
         record = {
             "consultation_id": consultation_id,
             "sender": sender,
             "message_text": message_text,
-            "citation_metadata": citation_metadata
+            "citation_metadata": citation_metadata,
+            "interaction_metadata": interaction_metadata or {},
         }
-        res = await self._client.post("consultation_messages", [record])
+        try:
+            res = await self._client.post("consultation_messages", [record])
+        except httpx.HTTPStatusError as exc:
+            # During the additive DB rollout, keep the clinical answer and its
+            # plain-text history available until the metadata column is applied.
+            if (exc.response.status_code != 400 or
+                    "interaction_metadata" not in exc.response.text or
+                    "PGRST204" not in exc.response.text):
+                raise
+            logger.warning("Skema metadata interaksi chat belum terpasang; menyimpan teks tanpa metadata.")
+            legacy_record = {key: value for key, value in record.items() if key != "interaction_metadata"}
+            res = await self._client.post("consultation_messages", [legacy_record])
         if isinstance(res, list) and len(res) > 0:
             message_id = str(res[0].get("id", ""))
             if message_id:
@@ -119,6 +136,7 @@ class SupabaseKnowledgeRepository(BaseKnowledgeRepository):
             sender = row.get("sender")
             message_text = row.get("message_text")
             citation_metadata = row.get("citation_metadata", [])
+            interaction_metadata = row.get("interaction_metadata") or {}
             created_at = row.get("created_at")
             try:
                 if not isinstance(created_at, str):
@@ -132,7 +150,8 @@ class SupabaseKnowledgeRepository(BaseKnowledgeRepository):
                     or not isinstance(message_text, str) or not message_text.strip()
                     or len(message_text) > 20_000
                     or not isinstance(citation_metadata, list)
-                    or any(not isinstance(item, dict) for item in citation_metadata)):
+                    or any(not isinstance(item, dict) for item in citation_metadata)
+                    or not isinstance(interaction_metadata, dict)):
                 raise ThirdPartyServiceError("Isi riwayat percakapan tidak lengkap atau tidak valid.")
             messages.append(
                 ClinicalChatMessage(
@@ -141,6 +160,7 @@ class SupabaseKnowledgeRepository(BaseKnowledgeRepository):
                     sender=sender,
                     message_text=message_text,
                     citation_metadata=citation_metadata,
+                    interaction_metadata=interaction_metadata,
                     created_at=created_at
                 )
             )

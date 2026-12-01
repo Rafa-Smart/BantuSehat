@@ -46,16 +46,17 @@ import {
 type VisionTab = 'contrast' | 'amsler' | 'jaeger' | 'duochrome' | 'visual_field';
 
 const METHODOLOGY: MethodologyReference = {
-  title: 'Suite Penglihatan Lanjutan (5 Tes Klinis Indikatif)',
+  title: 'Pemeriksaan Mandiri Penglihatan Tambahan (5 Modul)',
   protocolSummary:
-    'Kontras Pelli-Robson Forced-Choice Triplet (6-AFC + koreksi gamma sRGB), Amsler Grid 20×20 dengan 3 tipe distorsi & Ghost Overlay, ' +
-    'Jaeger 4-AFC anti-hafalan, Duokrom 3-trial acak, dan Lapang Pandang 20-trial + Fixation Check.',
-  metricNotes: 'Fractional logCS (+0,05/huruf) dan indeks reliabilitas false positive / fixation loss.',
+    'Tugas interaktif buatan BantuSehat untuk kontras, distorsi pusat (grid Amsler), baca dekat, duokrom, dan deteksi stimulus sederhana.',
+  metricNotes: 'Skor menunjukkan jawaban pada tugas ini saja. Tidak ada ambang diagnosis tervalidasi untuk versi digital BantuSehat.',
+  validationStatus:
+    'Protokol dan tampilan digital suite ini belum divalidasi terhadap pemeriksaan klinis. Skor, kontrol fiksasi, dan koreksi gamma tidak sama dengan akurasi klinis.',
   citations: [
     'Pelli DG, Robson JG. Clin Vision Sci. 1988.',
     'Amsler M. Br J Ophthalmol. 1953.',
   ],
-  limitations: 'Indikatif non-diagnostik; luminansi monitor tidak terkalibrasi fotometer (85 cd/m²).',
+  limitations: 'Bukan pemeriksaan mata atau perimetri klinis. Layar tidak dikalibrasi fotometer; tugas ini tidak dapat menyingkirkan glaukoma, gangguan makula, atau kelainan refraksi.',
 };
 
 function nowMs(): number {
@@ -77,7 +78,7 @@ export function VisionSuiteScreen() {
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  // Contrast (Pelli-Robson 6-AFC Triplets)
+  // Exploratory screen-contrast task
   const [csEye, setCsEye] = useState<0 | 1>(0);
   const [csTripletIdx, setCsTripletIdx] = useState(0);
   const [csLetterPos, setCsLetterPos] = useState(0);
@@ -482,29 +483,27 @@ export function VisionSuiteScreen() {
       {activeTab === 'contrast' ? (
         csDone ? (
           <ScreeningResultCard
-            title="Sensitivitas Kontras (Pelli-Robson 6-AFC)"
-            status={Math.min(csRightLogCs, csLeftLogCs) >= 1.5 ? 'normal' : 'monitor'}
-            reliability="high"
-            reliabilityNote="6-AFC Triplet + Koreksi Gamma sRGB"
+            title="Tugas Persepsi Kontras (Eksploratif)"
+            status="monitor"
+            reliability="medium"
+            reliabilityNote="Jawaban tugas layar; bukan pengukuran kontras klinis"
             metrics={[
-              { label: 'Mata Kanan', value: `${csRightLogCs.toFixed(2)} logCS` },
-              { label: 'Mata Kiri', value: `${csLeftLogCs.toFixed(2)} logCS` },
+              { label: 'Mata Kanan', value: `${csRightLogCs.toFixed(2)} skor aplikasi` },
+              { label: 'Mata Kiri', value: `${csLeftLogCs.toFixed(2)} skor aplikasi` },
             ]}
             chart={
               <BarComparisonChart
-                title="Perbandingan Skor logCS Kanan vs Kiri"
+                title="Skor tugas aplikasi per mata"
                 items={[
-                  { label: 'Mata Kanan', value: csRightLogCs, maxValue: 2.1, valueText: `${csRightLogCs.toFixed(2)} logCS`, colorClass: 'bg-sky-600' },
-                  { label: 'Mata Kiri', value: csLeftLogCs, maxValue: 2.1, valueText: `${csLeftLogCs.toFixed(2)} logCS`, colorClass: 'bg-navy-800' },
+                  { label: 'Mata Kanan', value: csRightLogCs, maxValue: 2.1, valueText: csRightLogCs.toFixed(2), colorClass: 'bg-sky-600' },
+                  { label: 'Mata Kiri', value: csLeftLogCs, maxValue: 2.1, valueText: csLeftLogCs.toFixed(2), colorClass: 'bg-navy-800' },
                 ]}
               />
             }
             interpretation={
-              Math.min(csRightLogCs, csLeftLogCs) >= 1.5
-                ? 'Sensitivitas kontras berada pada rentang baik indikatif (≥1,50 logCS).'
-                : 'Terdeteksi indikasi penurunan sensitivitas kontras. Pastikan tidak ada silau/Night Light lalu ulangi, atau konsultasikan ke dokter mata.'
+              'Skor ini berasal dari tugas layar buatan BantuSehat dan tidak dapat dibandingkan langsung dengan nilai Pelli–Robson. Jika penglihatan berkabut atau silau, periksakan ke tenaga kesehatan mata.'
             }
-            whenToSeeDoctor="Periksakan ke dokter mata jika penglihatan terasa berkabut, silau di malam hari, atau warna pudar."
+              whenToSeeDoctor="Periksakan ke tenaga kesehatan mata jika penglihatan terasa berkabut, silau di malam hari, atau warna tampak berubah."
             saving={saving}
             saveError={saveError}
             onRetake={resetContrast}
@@ -512,10 +511,10 @@ export function VisionSuiteScreen() {
         ) : (
           <FrostedGlassCard padding="p-6" className="space-y-4">
             <h2 className="text-lg font-bold text-navy-800">
-              Sensitivitas Kontras (Pelli-Robson 6-AFC Gamma sRGB)
+              Tugas Persepsi Kontras (Eksploratif)
             </h2>
             <p className="text-xs font-semibold text-sky-700">
-              Mata {csEye === 0 ? 'Kanan' : 'Kiri'} · Tingkat {currentLogCs.toFixed(2)} logCS · Huruf {csLetterPos + 1}/3
+              Mata {csEye === 0 ? 'Kanan' : 'Kiri'} · Tingkat stimulus {currentLogCs.toFixed(2)} · Huruf {csLetterPos + 1}/3
             </p>
             <div className="flex h-40 items-center justify-center rounded-2xl border border-sky-200 bg-white">
               <span
@@ -655,8 +654,8 @@ export function VisionSuiteScreen() {
             <span className="pointer-events-none absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white bg-rose-600" />
           </div>
           <p className="text-xs font-semibold text-navy-800">
-            Kanan: {rightAmslerSum.isNormal ? 'Normal' : `${rightAmslerSum.markedCount} sel (${rightAmslerSum.affectedPct}%)`} · Kiri:{' '}
-            {leftAmslerSum.isNormal ? 'Normal' : `${leftAmslerSum.markedCount} sel (${leftAmslerSum.affectedPct}%)`}
+            Kanan: {rightAmslerSum.isNormal ? 'Tidak ada bagian ditandai' : `${rightAmslerSum.markedCount} sel ditandai`} · Kiri:{' '}
+            {leftAmslerSum.isNormal ? 'Tidak ada bagian ditandai' : `${leftAmslerSum.markedCount} sel ditandai`}
           </p>
           <button
             type="button"
@@ -688,18 +687,16 @@ export function VisionSuiteScreen() {
       {activeTab === 'jaeger' ? (
         jaegerDone ? (
           <ScreeningResultCard
-            title="Hasil Tes Baca Dekat (Jaeger Terverifikasi)"
-            status={Math.max(jaegerRight, jaegerLeft) <= 2 ? 'normal' : 'monitor'}
-            reliability="high"
-            reliabilityNote="Verifikasi frasa 4-AFC anti-hafalan"
+            title="Tugas Baca Dekat (Eksploratif)"
+            status="monitor"
+            reliability="medium"
+            reliabilityNote="Pemahaman frasa; bukan ukuran visus dekat tervalidasi"
             metrics={[
               { label: 'Mata Kanan', value: `J${jaegerRight}`, sublabel: JAEGER_PASSAGES[jaegerRight]?.mEquivalent },
               { label: 'Mata Kiri', value: `J${jaegerLeft}`, sublabel: JAEGER_PASSAGES[jaegerLeft]?.mEquivalent },
             ]}
             interpretation={
-              Math.max(jaegerRight, jaegerLeft) <= 2
-                ? 'Kemampuan membaca jarak dekat dalam batas wajar indikatif (J1–J2 @ 35 cm).'
-                : 'Teks cetak kecil mulai sulit terbaca; pertimbangkan evaluasi kacamata baca/presbiopia.'
+              'Hasil dipengaruhi kemampuan membaca dan memahami frasa. Ini bukan ukuran N6 atau diagnosis presbiopia; periksakan bila membaca dekat tetap buram atau melelahkan.'
             }
             whenToSeeDoctor="Konsultasikan ke dokter mata jika membaca jarak dekat menyebabkan mata cepat lelah atau buram."
             saving={saving}
@@ -863,8 +860,8 @@ export function VisionSuiteScreen() {
       {activeTab === 'visual_field' ? (
         vfDone && vfRightSummary && vfLeftSummary ? (
           <ScreeningResultCard
-            title="Hasil Lapang Pandang Sentral (20-Trial/Mata)"
-            status={vfRightSummary.missedCount + vfLeftSummary.missedCount === 0 ? 'normal' : 'monitor'}
+            title="Tugas Deteksi Stimulus di Layar (Eksploratif)"
+            status="monitor"
             reliability={
               vfRightSummary.reliabilityGrade === 'low' || vfLeftSummary.reliabilityGrade === 'low'
                 ? 'low'
@@ -885,9 +882,7 @@ export function VisionSuiteScreen() {
               />
             }
             interpretation={
-              vfRightSummary.missedCount + vfLeftSummary.missedCount === 0
-                ? 'Seluruh stimulus di 4 kuadran terlihat pada kedua mata.'
-                : 'Sebagian stimulus kuadran terlewat. Pertimbangkan pemeriksaan perimetri otomatis di dokter mata.'
+              'Tugas singkat ini bukan perimetri dan hasil tanpa stimulus terlewat tidak menyingkirkan gangguan lapang pandang atau glaukoma. Bila terasa ada bagian penglihatan yang hilang, minta pemeriksaan mata.'
             }
             whenToSeeDoctor="Segera periksa dokter mata bila lapang pandang terasa menyempit atau memiliki riwayat glaukoma."
             saving={saving}

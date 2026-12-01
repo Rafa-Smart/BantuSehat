@@ -1,4 +1,5 @@
 import json
+import logging
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 
@@ -33,6 +34,7 @@ from app.presentation.patient_security import (
 from app.presentation.rate_limiting import patient_rate_limit
 
 router = APIRouter(prefix="/triage", tags=["Clinical Triage & Chatbot"])
+logger = logging.getLogger(__name__)
 
 
 def _build_chat_input(payload: ChatRequest, authenticated_user: str) -> ClinicalChatInput:
@@ -149,8 +151,9 @@ async def _ndjson_chat_stream(
     except ValueError as exc:
         yield json.dumps({"type": "error", "detail": str(exc)}, ensure_ascii=False) + "\n"
     except Exception as exc:
+        logger.error("Chat streaming gagal (%s).", type(exc).__name__)
         yield json.dumps(
-            {"type": "error", "detail": str(exc) or "Layanan AI sementara tidak tersedia."},
+            {"type": "error", "detail": "Layanan AI sementara tidak tersedia."},
             ensure_ascii=False,
         ) + "\n"
 

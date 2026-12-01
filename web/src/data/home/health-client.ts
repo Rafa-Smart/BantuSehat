@@ -14,3 +14,24 @@ export async function checkServerHealth(): Promise<boolean> {
     return false;
   }
 }
+
+export interface ServerReadiness {
+  ready: boolean;
+  checks: Record<string, boolean>;
+}
+
+export async function checkServerReadiness(): Promise<ServerReadiness> {
+  const response = await fetch('/api/healty/ready', {
+    method: 'GET',
+    headers: { accept: 'application/json' },
+    cache: 'no-store',
+  });
+  const payload = await response.json() as { status?: unknown; checks?: unknown };
+  const checks: Record<string, boolean> = {};
+  if (payload.checks && typeof payload.checks === 'object' && !Array.isArray(payload.checks)) {
+    for (const [name, value] of Object.entries(payload.checks)) {
+      if (typeof value === 'boolean') checks[name] = value;
+    }
+  }
+  return { ready: response.ok && payload.status === 'ready', checks };
+}

@@ -37,6 +37,11 @@ as $$
       where urgency::text in ('green', 'yellow')
     ),
     'consultation_messages', pg_catalog.to_regclass('public.consultation_messages') is not null,
+    'consultation_interaction_metadata', exists (
+      select 1 from pg_catalog.pg_attribute
+      where attrelid = pg_catalog.to_regclass('public.consultation_messages')
+        and attname = 'interaction_metadata' and not attisdropped
+    ),
     'lab_records', pg_catalog.to_regclass('public.lab_records') is not null,
     'patient_reminders', pg_catalog.to_regclass('public.patient_reminders') is not null,
     'patient_adherence_logs', pg_catalog.to_regclass('public.patient_adherence_logs') is not null,

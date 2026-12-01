@@ -11,6 +11,7 @@ describe('resolveUpstreamUrl', () => {
       'https://hf.example/api/v1/radar/nearby?lat=1&lng=2',
     );
     expect(resolveUpstreamUrl(`${BASE}/`, ['health'])?.toString()).toBe('https://hf.example/api/v1/health');
+    expect(resolveUpstreamUrl(BASE, ['ready'])?.toString()).toBe('https://hf.example/api/v1/ready');
     expect(resolveUpstreamUrl(BASE, ['auth', 'me'])?.toString()).toBe('https://hf.example/api/v1/auth/me');
     expect(resolveUpstreamUrl(BASE, ['measurements'])?.toString()).toBe('https://hf.example/api/v1/measurements');
     expect(resolveUpstreamUrl(BASE, ['measurements', 'rec-1'])?.toString()).toBe(

@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healty_mobile/domain/entities/patient_consent_entity.dart';
@@ -6,6 +7,13 @@ import 'package:healty_mobile/domain/repositories/i_auth_repository.dart';
 import 'package:healty_mobile/domain/repositories/i_patient_consent_repository.dart';
 import 'package:healty_mobile/main.dart';
 import 'package:healty_mobile/presentation/screens/home_screen.dart';
+import 'package:healty_mobile/data/datasources/multi_account_vault.dart';
+
+Future<void> _pumpUi(WidgetTester tester) async {
+  for (var frame = 0; frame < 5; frame++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
 
 class _TestHttpOverrides extends HttpOverrides {
   @override
@@ -20,15 +28,14 @@ class _ConsentRepository implements IPatientConsentRepository {
   static const version = 'test-v1';
 
   PatientConsentEntity _status() => PatientConsentEntity(
-        accepted: accepted,
-        noticeVersion: version,
-        acceptedAt: accepted ? '2026-11-11T00:00:00Z' : null,
-        noticeTitle: 'Privasi data kesehatan',
-        noticeSections: const [
-          PrivacyNoticeSection(
-              heading: 'Data', body: 'Data diproses dengan aman.'),
-        ],
-      );
+    accepted: accepted,
+    noticeVersion: version,
+    acceptedAt: accepted ? '2026-11-11T00:00:00Z' : null,
+    noticeTitle: 'Privasi data kesehatan',
+    noticeSections: const [
+      PrivacyNoticeSection(heading: 'Data', body: 'Data diproses dengan aman.'),
+    ],
+  );
 
   @override
   Future<PatientConsentEntity> getStatus() async => _status();
@@ -103,15 +110,16 @@ void main() {
         HealtyApp(
           auth: _SignedInAuth(),
           patientConsentRepository: _ConsentRepository(),
+          accountVault: MultiAccountVault(storage: InMemoryVaultStorage()),
         ),
       );
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
 
       expect(find.byType(HomeScreen), findsOneWidget);
 
       // Scroll down to reveal screening hub fully
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
 
       // Verify screening hub header & filter chips
       expect(find.text('Pusat Deteksi Dini'), findsOneWidget);
@@ -125,27 +133,27 @@ void main() {
 
       // Switch to Keluhan Ringan (5)
       await tester.ensureVisible(find.text('Keluhan Ringan (5)'));
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
       await tester.tap(find.text('Keluhan Ringan (5)'));
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
 
       expect(find.text('Flu & Batuk'), findsOneWidget);
       expect(find.text('Sakit Maag'), findsOneWidget);
 
       // Switch to Prioritas (4)
       await tester.ensureVisible(find.text('Prioritas (4)'));
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
       await tester.tap(find.text('Prioritas (4)'));
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
 
       expect(find.text('Diabetes'), findsOneWidget);
       expect(find.text('DBD (Dengue)'), findsOneWidget);
 
       // Switch back to Semua (9)
       await tester.ensureVisible(find.text('Semua (9)'));
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
       await tester.tap(find.text('Semua (9)'));
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
 
       expect(find.text('Flu & Batuk'), findsOneWidget);
     },

@@ -24,6 +24,7 @@ export interface ScreeningModule {
   category: string;
   iconName: string;
   targetCondition: string;
+  reviewStatus?: string;
 }
 
 export interface ScreeningTriggeredRule {
@@ -34,6 +35,7 @@ export interface ScreeningTriggeredRule {
 
 export interface ScreeningEvaluation {
   readonly recordId?: string;
+  readonly historySaved?: boolean;
   moduleId: string;
   moduleVersion?: string | null;
   catalogSource?: string | null;

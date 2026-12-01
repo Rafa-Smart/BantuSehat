@@ -32,6 +32,8 @@ class NormalizeLabReportUseCase:
         self._gemini = gemini_service
 
     async def execute(self, input_data: LabScanInput) -> LabScanOutput:
+        if not 0 <= input_data.patient_age_years <= 120:
+            raise ValueError("Umur pasien wajib berupa bilangan bulat antara 0 dan 120 tahun.")
         # 1. Dapatkan teks sumber (dari file MarkItDown atau teks langsung dari OCR Edge)
         raw_text = input_data.raw_text or ""
         if input_data.file_path:
@@ -45,7 +47,8 @@ class NormalizeLabReportUseCase:
         # 2. Parsing dan pencocokan ke kamus LOINC Kemenkes
         items: List[LabTestItem] = self._extractor.parse_lab_text(
             raw_text=raw_text,
-            gender=input_data.gender
+            gender=input_data.gender,
+            patient_age_years=input_data.patient_age_years,
         )
 
         total_tests = len(items)

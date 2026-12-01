@@ -1,5 +1,5 @@
 // Pure Dart adaptive 1-up 2-down staircase engine for non-diagnostic visual acuity screening.
-// Inspired by Peek Acuity (Bastawrous et al., JAMA Ophthalmology) & ETDRS fractional scoring.
+// Not the validated Peek Acuity application or the ETDRS chart.
 
 import 'dart:math' as math;
 
@@ -197,7 +197,8 @@ String logMarToSnellenMetric(double logMar) {
 }
 
 String classifyLogMarIndicative(double logMar) {
-  if (logMar <= 0.15) return 'normal';
-  if (logMar <= 0.45) return 'mild_reduction';
+  // 0.30 logMAR is approximately the 6/12 referral boundary used by Kemenkes.
+  if (logMar < 0.30) return 'normal';
+  if (logMar <= 0.60) return 'mild_reduction';
   return 'significant_reduction';
 }

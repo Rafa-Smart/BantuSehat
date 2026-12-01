@@ -310,7 +310,7 @@ class DocumentExtractor(BaseDocumentExtractor):
 
     @staticmethod
     def _normalize_unit(unit: str) -> str:
-        return re.sub(r"[\sμµ]", "", unit.lower()).replace("microliter", "ul")
+        return re.sub(r"\s", "", unit.lower().replace("μ", "u").replace("µ", "u")).replace("microliter", "ul")
 
     def _normalize_lab_unit(self, source_unit: str, entry: dict, value: float) -> Optional[float]:
         """Convert only recognized equivalent units; reject unsupported/missing units."""
@@ -325,9 +325,9 @@ class DocumentExtractor(BaseDocumentExtractor):
             if source in {"mg/dl", "mgperdl"} and target == "g/dl":
                 return value / 1000
 
-        per_ul = {"/ul", "ul-1", "cells/ul", "cell/ul", "10^3/ul", "10*3/ul", "10³/ul", "10e3/ul", "x10^3/ul", "x10³/ul", "10^3cells/ul", "10³cells/ul"}
+        per_ul = {"/ul", "ul-1", "cells/ul", "cell/ul", "10^3/ul", "10*3/ul", "10³/ul", "10e3/ul", "x10^3/ul", "x10³/ul", "10^3cells/ul", "10³cells/ul", "ribu/ul", "rb/ul", "k/ul", "thousand/ul"}
         if entry["unit"] == "/uL" and source in per_ul:
-            if source.startswith(("10^3", "10*3", "10³", "10e3", "x10^3", "x10³")):
+            if source.startswith(("10^3", "10*3", "10³", "10e3", "x10^3", "x10³", "ribu", "rb/", "k/", "thousand")):
                 return value * 1000
             return value
 
@@ -340,6 +340,7 @@ class DocumentExtractor(BaseDocumentExtractor):
         match = re.search(
             r"(?i)(?:g\s*/\s*d[lL]|g\s*/\s*[lL]|mg\s*/\s*d[lL]|"
             r"(?:x\s*)?(?:10\s*(?:\^\s*3|\^\s*6|³|⁶|e3)|10\s*\*\s*3)\s*(?:cells?\s*)?\s*/\s*[uµμ]?[lL]|"
+            r"(?:ribu|rb|k|thousand)\s*/\s*[uµμ]?[lL]|"
             r"10\s*\^\s*6\s*/\s*[uµμ]?[lL]|million\s*/\s*[uµμ]?[lL]|"
             r"cells?\s*/\s*[uµμ]?[lL]|/[uµμ]?[lL]|%|mg\s*/\s*[dD][lL]|"
             r"(?:IU|mIU|U)\s*/\s*[lL]|[uµμ]?kat\s*/\s*[lL]|fL|pg)",
@@ -393,6 +394,62 @@ class DocumentExtractor(BaseDocumentExtractor):
         normalized = self._normalize_lab_unit(explicit_unit, entry, value)
         return (normalized, entry["unit"]) if normalized is not None else None
 
+    def _extract_reference_interval(
+        self,
+        text: str,
+        entry: dict,
+        table_unit: Optional[str] = None,
+    ) -> Optional[Tuple[float, float]]:
+        """Use a clearly printed lab-specific interval when both bounds normalize safely."""
+        cleaned = re.sub(r"(?i)\bLOINC\s*:?\s*\d{3,5}-\d\b", " ", text)
+        aliases = sorted(entry["aliases"], key=len, reverse=True)
+        result_text = None
+        for alias in aliases:
+            match = re.search(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", cleaned, re.IGNORECASE)
+            if match:
+                result_text = cleaned[match.end():]
+                break
+        if result_text is None:
+            return None
+
+        range_pattern = re.compile(
+            r"(?<![\w.])([+-]?\d+(?:[.,]\d+)?)\s*(?:-|–|—|\bto\b|\bs/d\b)\s*"
+            r"([+-]?\d+(?:[.,]\d+)?)(?![\w.])",
+            re.IGNORECASE,
+        )
+        candidates: list[re.Match[str]] = []
+        # Prefer a parenthesized range so a date or a second measured value is never
+        # mistaken for the lab's reference interval.
+        for group in re.findall(r"[\[(]([^\])]+)[\])]", result_text):
+            match = range_pattern.search(group)
+            if match:
+                candidates.append(match)
+        if not candidates:
+            marker = re.search(
+                r"(?i)(?:nilai\s+rujukan|reference(?:\s+range)?|normal(?:\s+range)?|"
+                r"rujukan|rentang(?:\s+normal)?)\s*[:=]?",
+                result_text,
+            )
+            if marker:
+                match = range_pattern.search(result_text[marker.end():])
+                if match:
+                    candidates.append(match)
+        if len(candidates) != 1:
+            return None
+
+        explicit_unit = self._extract_unit(result_text) or table_unit
+        if not explicit_unit:
+            return None
+        lower = self._parse_numeric_value(candidates[0].group(1))
+        upper = self._parse_numeric_value(candidates[0].group(2))
+        if lower is None or upper is None or lower >= upper:
+            return None
+        normalized_lower = self._normalize_lab_unit(explicit_unit, entry, lower)
+        normalized_upper = self._normalize_lab_unit(explicit_unit, entry, upper)
+        if normalized_lower is None or normalized_upper is None or normalized_lower >= normalized_upper:
+            return None
+        return normalized_lower, normalized_upper
+
     @staticmethod
     def _merge_multiline_lab_rows(lines: List[str]) -> List[str]:
         """Merge split OCR rows where a test name is on line N and its value+unit are on line N+1."""
@@ -415,7 +472,22 @@ class DocumentExtractor(BaseDocumentExtractor):
             idx += 1
         return merged
 
-    def parse_lab_text(self, raw_text: str, gender: str) -> List[LabTestItem]:
+    @staticmethod
+    def _is_reference_header(header: str) -> bool:
+        normalized = re.sub(r"\s+", " ", header.strip().rstrip(":"))
+        return bool(re.fullmatch(
+            r"(?:ref(?:erence)?(?:\.?\s*(?:range|interval))?|normal(?:\s+range)?|"
+            r"nilai\s+(?:rujukan|normal)|rentang(?:\s+(?:rujukan|normal))?)",
+            normalized,
+            re.IGNORECASE,
+        ))
+
+    def parse_lab_text(
+        self,
+        raw_text: str,
+        gender: str,
+        patient_age_years: Optional[int] = None,
+    ) -> List[LabTestItem]:
         if gender not in {"male", "female"}:
             raise ValueError("Jenis acuan laboratorium harus dipilih sebagai male atau female.")
         """
@@ -449,6 +521,7 @@ class DocumentExtractor(BaseDocumentExtractor):
                 continue
 
             table_unit = None
+            table_reference = None
             if table_headers and "|" in line_str:
                 values = [column.strip() for column in line_str.strip("|").split("|")]
                 test_indices = [
@@ -463,14 +536,23 @@ class DocumentExtractor(BaseDocumentExtractor):
                     i for i, header in enumerate(table_headers)
                     if "satuan" in header or header == "unit"
                 ]
-                if len(values) != len(table_headers) or len(test_indices) != 1 or len(result_indices) != 1 or len(unit_indices) > 1:
+                reference_indices = [
+                    i for i, header in enumerate(table_headers)
+                    if self._is_reference_header(header)
+                ]
+                if (len(values) != len(table_headers) or len(test_indices) != 1
+                        or len(result_indices) != 1 or len(unit_indices) > 1
+                        or len(reference_indices) > 1):
                     raise ValueError(
                         "Kolom tabel hasil lab tidak dapat dipetakan dengan aman. "
                         "Pastikan nama pemeriksaan, hasil, dan satuan berada pada kolom terpisah."
                     )
                 test_index, result_index = test_indices[0], result_indices[0]
                 table_unit = values[unit_indices[0]] if unit_indices else None
+                table_reference = values[reference_indices[0]] if reference_indices else None
                 line_str = f"{values[test_index]}: {values[result_index]} {table_unit or ''}"
+                if table_reference:
+                    line_str += f" ({table_reference})"
 
             extracted = self._extract_result(line_str, entry, table_unit)
             if extracted is None:
@@ -478,7 +560,19 @@ class DocumentExtractor(BaseDocumentExtractor):
             extracted_val, unit = extracted
 
             # Evaluasi status klinis secara deterministik berbasis standar Kemenkes
-            status, is_panic, ref_min, ref_max = evaluate_lab_value(entry, extracted_val, gender)
+            reference_interval = self._extract_reference_interval(line_str, entry, table_unit)
+            if patient_age_years is not None and patient_age_years < 18 and reference_interval is None:
+                raise ValueError(
+                    "Rentang rujukan khusus usia anak tidak terbaca pada laporan. "
+                    "Unggah hasil lab yang mencantumkan nilai rujukan agar tidak memakai batas dewasa."
+                )
+            status, is_panic, ref_min, ref_max = evaluate_lab_value(
+                entry,
+                extracted_val,
+                gender,
+                reference_range=reference_interval,
+                patient_age_years=patient_age_years,
+            )
 
             item = LabTestItem(
                 test_name=entry["canonical_name"],

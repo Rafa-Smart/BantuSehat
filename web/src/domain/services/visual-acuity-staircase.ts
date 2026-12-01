@@ -1,5 +1,5 @@
 // Pure TypeScript adaptive 1-up 2-down staircase engine for non-diagnostic visual acuity screening.
-// Inspired by Peek Acuity (Bastawrous et al., JAMA Ophthalmology) & ETDRS fractional scoring.
+// Not the validated Peek Acuity application or the ETDRS chart.
 
 export const VISUAL_ACUITY_LOGMAR_LADDER = [
   1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.0, -0.1,
@@ -183,7 +183,8 @@ export function logMarToSnellenMetric(logMar: number): string {
 export function classifyLogMarIndicative(
   logMar: number,
 ): 'normal' | 'mild_reduction' | 'significant_reduction' {
-  if (logMar <= 0.15) return 'normal';
-  if (logMar <= 0.45) return 'mild_reduction';
+  // 0.30 logMAR is approximately the 6/12 referral boundary used by Kemenkes.
+  if (logMar < 0.30) return 'normal';
+  if (logMar <= 0.60) return 'mild_reduction';
   return 'significant_reduction';
 }

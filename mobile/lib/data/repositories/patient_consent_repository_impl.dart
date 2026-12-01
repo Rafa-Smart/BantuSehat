@@ -1,8 +1,3 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:path_provider/path_provider.dart';
-
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../domain/entities/patient_consent_entity.dart';
@@ -57,84 +52,23 @@ class PatientConsentRepositoryImpl implements IPatientConsentRepository {
   ];
 
   final ApiClient _apiClient;
-  bool _localAccepted;
-  String? _localAcceptedAt;
-  File? _storageFile;
-  Future<void>? _loadingStorage;
-
-  PatientConsentRepositoryImpl(
-    this._apiClient, {
-    bool initialAccepted = false,
-  }) : _localAccepted = initialAccepted;
-
-  Future<void> _ensureStorageLoaded() =>
-      _loadingStorage ??= _loadFromStorage();
-
-  Future<void> _loadFromStorage() async {
-    try {
-      final dir = await getApplicationSupportDirectory();
-      _storageFile = File('${dir.path}/healty_patient_consent_v1.json');
-      if (await _storageFile!.exists()) {
-        final content = await _storageFile!.readAsString();
-        final data = jsonDecode(content);
-        if (data is Map<String, dynamic> && data['accepted'] == true) {
-          _localAccepted = true;
-          _localAcceptedAt = data['accepted_at'] as String?;
-        }
-      }
-    } catch (_) {
-      // In headless unit tests or missing platform directory, fallback to memory
-    }
-  }
-
-  Future<void> _persistConsent(bool accepted, String? timestamp) async {
-    _localAccepted = accepted;
-    _localAcceptedAt = timestamp;
-    try {
-      _storageFile ??= File(
-        '${(await getApplicationSupportDirectory()).path}/healty_patient_consent_v1.json',
-      );
-      await _storageFile!.writeAsString(
-        jsonEncode({
-          'accepted': accepted,
-          'accepted_at': timestamp,
-          'version': fallbackNoticeVersion,
-        }),
-      );
-    } catch (_) {
-      // Ignore disk errors in testing
-    }
-  }
+  PatientConsentRepositoryImpl(this._apiClient);
 
   @override
   Future<PatientConsentEntity> getStatus() async {
-    await _ensureStorageLoaded();
     try {
       final response = await _apiClient.get(
         ApiEndpoints.patientConsent,
         authenticated: true,
       );
       final entity = _parseStatus(response);
-      if (entity.accepted) {
-        await _persistConsent(true, entity.acceptedAt);
-        return entity;
-      }
-      if (_localAccepted) {
-        try {
-          return await accept(entity.noticeVersion);
-        } catch (_) {
-          return entity;
-        }
-      }
       return entity;
     } catch (_) {
-      // Offline fallback: provide the official notice with local consent status
+      // The server is authoritative: offline local state must never unlock health features.
       return PatientConsentEntity(
-        accepted: _localAccepted,
+        accepted: false,
         noticeVersion: fallbackNoticeVersion,
-        acceptedAt: _localAccepted
-            ? (_localAcceptedAt ?? DateTime.now().toUtc().toIso8601String())
-            : null,
+        acceptedAt: null,
         noticeTitle: fallbackNoticeTitle,
         noticeSections: fallbackSections,
       );
@@ -143,51 +77,30 @@ class PatientConsentRepositoryImpl implements IPatientConsentRepository {
 
   @override
   Future<PatientConsentEntity> accept(String noticeVersion) async {
-    await _ensureStorageLoaded();
-    final nowIso = DateTime.now().toUtc().toIso8601String();
-    try {
-      final response = await _apiClient.post(
-        ApiEndpoints.patientConsent,
-        authenticated: true,
-        body: {
-          'notice_version': noticeVersion,
-          'privacy_notice_accepted': true,
-          'health_data_processing_accepted': true,
-          'ai_processing_acknowledged': true,
-        },
-      );
-      final status = _parseStatus(response);
-      if (!status.accepted || status.noticeVersion != noticeVersion) {
-        throw const FormatException('Persetujuan privasi belum terkonfirmasi.');
-      }
-      await _persistConsent(true, status.acceptedAt ?? nowIso);
-      return status;
-    } catch (e) {
-      if (e is FormatException) rethrow;
-      // When backend is offline or unreachable, record consent locally so the patient can enter
-      await _persistConsent(true, nowIso);
-      return PatientConsentEntity(
-        accepted: true,
-        noticeVersion: noticeVersion,
-        acceptedAt: nowIso,
-        noticeTitle: fallbackNoticeTitle,
-        noticeSections: fallbackSections,
-      );
+    final response = await _apiClient.post(
+      ApiEndpoints.patientConsent,
+      authenticated: true,
+      body: {
+        'notice_version': noticeVersion,
+        'privacy_notice_accepted': true,
+        'health_data_processing_accepted': true,
+        'ai_processing_acknowledged': true,
+      },
+    );
+    final status = _parseStatus(response);
+    if (!status.accepted || status.noticeVersion != noticeVersion) {
+      throw const FormatException('Persetujuan privasi belum terkonfirmasi.');
     }
+    return status;
   }
 
   @override
   Future<void> withdraw() async {
-    await _persistConsent(false, null);
-    try {
-      await _apiClient.post(
-        ApiEndpoints.withdrawPatientConsent,
-        authenticated: true,
-        body: const {},
-      );
-    } catch (_) {
-      // Best-effort remote revocation when offline
-    }
+    await _apiClient.post(
+      ApiEndpoints.withdrawPatientConsent,
+      authenticated: true,
+      body: const {},
+    );
   }
 
   PatientConsentEntity _parseStatus(dynamic response) {

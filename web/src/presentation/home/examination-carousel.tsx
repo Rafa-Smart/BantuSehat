@@ -81,7 +81,7 @@ const SERVICE_CARDS: ServiceCardItem[] = [
   {
     id: 'vision-suite',
     title: 'Penglihatan lanjutan',
-    detail: 'Kontras Gamma, Amsler 20×20, Jaeger',
+    detail: 'Tugas layar eksploratif: kontras, grid pusat, dan baca dekat',
     domain: 'Mata',
     accentClass: 'bg-sky-100 text-sky-800 border-sky-200',
     href: '/app/tes-penglihatan-lanjutan',
@@ -89,8 +89,8 @@ const SERVICE_CARDS: ServiceCardItem[] = [
   },
   {
     id: 'astigmatism',
-    title: 'Astigmatisme',
-    detail: 'Clock Dial · cek ortogonal 90°',
+    title: 'Pola garis radial',
+    detail: 'Eksplorasi pola garis radial pada layar',
     domain: 'Mata',
     accentClass: 'bg-sky-100 text-sky-800 border-sky-200',
     href: '/app/tes-astigmatisme',
@@ -99,7 +99,7 @@ const SERVICE_CARDS: ServiceCardItem[] = [
   {
     id: 'color-vision',
     title: 'Skrining warna',
-    detail: '12 plat Protan · Deutan · Tritan',
+    detail: '12 stimulus prosedural; bukan plat Ishihara/HRR',
     domain: 'Mata',
     accentClass: 'bg-sky-100 text-sky-800 border-sky-200',
     href: '/app/skrining-warna',
@@ -155,7 +155,7 @@ export function ExaminationCarousel({
             Pemeriksaan &amp; Deteksi Dini
           </h2>
           <p className="text-xs text-text-muted mt-0.5">
-            Pilih instrumen skrining terstandar atau buka katalog 4 domain
+            Pilih tugas skrining mandiri dan baca batas hasil di tiap modul
           </p>
         </div>
 

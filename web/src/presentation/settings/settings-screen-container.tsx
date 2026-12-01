@@ -3,52 +3,91 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MultiAccountVault } from '@/data/auth/multi-account-vault';
-import { buildGoogleOAuthUrl, signOutPatient, switchActiveAccountOnServer } from '@/data/auth/auth-client';
+import { AccountSessionUnavailableError, buildGoogleOAuthUrl, getAccountLabelFromServer, getCurrentAccountFromServer, removeStoredAccountOnServer, signOutPatient, switchActiveAccountOnServer, updateAccountLabelOnServer } from '@/data/auth/auth-client';
 import type { StoredAccountSession } from '@/domain/entities/multi-account';
+import { readHighContrast, writeHighContrast } from '@/data/shell/contrast-preferences';
 import { SettingsScreen } from './settings-screen';
 
 export function SettingsScreenContainer() {
   const router = useRouter();
   const [vault] = useState(() => new MultiAccountVault());
-  const [accounts, setAccounts] = useState<StoredAccountSession[]>(() => {
-    if (typeof window !== 'undefined') {
-      return vault.loadRegistry().accounts;
-    }
-    return [];
-  });
-  const [activeAccount, setActiveAccount] = useState<StoredAccountSession | null>(() => {
-    if (typeof window !== 'undefined') {
-      return vault.getActiveAccount();
-    }
-    return null;
-  });
+  // Server and first client render must match; load browser storage after hydration.
+  const [accounts, setAccounts] = useState<StoredAccountSession[]>([]);
+  const [activeAccount, setActiveAccount] = useState<StoredAccountSession | null>(null);
   const [highContrast, setHighContrast] = useState(false);
+  const [switchError, setSwitchError] = useState<string | null>(null);
 
   useEffect(() => {
+    queueMicrotask(() => setHighContrast(readHighContrast()));
+    let mounted = true;
     const handleStorage = () => {
       setAccounts(vault.loadRegistry().accounts);
       setActiveAccount(vault.getActiveAccount());
     };
+    handleStorage();
     window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    void getCurrentAccountFromServer()
+      .then(async (account) => {
+        if (!mounted || !account?.userId) return;
+        const previous = vault.loadRegistry().accounts.find((item) => item.userId === account.userId);
+        const updated = vault.addAccount({
+          ...account,
+          nickname: previous?.nickname,
+          lastActiveAt: new Date().toISOString(),
+        }, true);
+        setAccounts(updated.accounts);
+        setActiveAccount(vault.getActiveAccount());
+        // Hydrate labels from the profile API for accounts with a valid server session.
+        // An old inactive account may need re-linking; keep its local label in that case.
+        const hydrated = await Promise.all(updated.accounts.map(async (item) => {
+          try {
+            const nickname = await getAccountLabelFromServer(item.userId);
+            return { ...item, nickname };
+          } catch {
+            return item;
+          }
+        }));
+        if (!mounted) return;
+        for (const item of hydrated) await vault.addAccount(item, item.userId === account.userId);
+        setAccounts(vault.loadRegistry().accounts);
+        setActiveAccount(vault.getActiveAccount());
+      })
+      .catch(() => undefined);
+    return () => {
+      mounted = false;
+      window.removeEventListener('storage', handleStorage);
+    };
   }, [vault]);
 
   const handleSwitchAccount = async (userId: string) => {
     const target = accounts.find((a) => a.userId === userId);
-    if (!target) return;
-
+    if (!target || userId === activeAccount?.userId) return;
+    setSwitchError(null);
     try {
-      if (target.refreshToken) {
-        await switchActiveAccountOnServer(target.refreshToken);
+      const result = await switchActiveAccountOnServer({ userId });
+      if (result.account.userId !== userId) {
+        throw new Error('Server mengaktifkan akun yang berbeda dari pilihan Anda.');
       }
-      const updated = vault.addAccount(target, true);
-      setAccounts(updated.accounts);
-      setActiveAccount(vault.getActiveAccount());
-      // Drop mounted client state (chat, screening and SOAP) before rendering
-      // under the newly activated patient session.
+      try {
+        const updated = vault.addAccount({
+          ...result.account,
+          nickname: target.nickname,
+          lastActiveAt: new Date().toISOString(),
+        }, true);
+        setAccounts(updated.accounts);
+        setActiveAccount(vault.getActiveAccount());
+      } catch {
+        // The server session is authoritative; reload will rehydrate account metadata.
+      }
+      // A full page load discards patient-scoped React caches before using the new cookie.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- A full reload clears patient-scoped client caches after a session switch.
       window.location.assign('/app');
-    } catch {
-      window.location.href = buildGoogleOAuthUrl('/app/pengaturan');
+    } catch (error) {
+      setSwitchError(error instanceof AccountSessionUnavailableError
+        ? target.provider === 'google'
+          ? `${target.nickname || target.displayName}: sesi perlu dihubungkan ulang. Pilih “Tambahkan Akun Google” dan masuk dengan akun yang sama.`
+          : `${target.nickname || target.displayName}: sesi perlu dihubungkan ulang. Keluar lalu masuk dengan email akun ini.`
+        : error instanceof Error ? error.message : 'Belum dapat beralih akun.');
     }
   };
 
@@ -56,24 +95,30 @@ export function SettingsScreenContainer() {
     window.location.href = buildGoogleOAuthUrl('/app/pengaturan');
   };
 
-  const handleRemoveAccount = (userId: string) => {
-    const updated = vault.removeAccount(userId);
-    setAccounts(updated.accounts);
-    setActiveAccount(vault.getActiveAccount());
+  const handleRemoveAccount = async (userId: string) => {
+    try {
+      await removeStoredAccountOnServer(userId);
+      const updated = vault.removeAccount(userId);
+      setAccounts(updated.accounts);
+      setActiveAccount(vault.getActiveAccount());
+      setSwitchError(null);
+    } catch (error) {
+      setSwitchError(error instanceof Error ? error.message : 'Sesi akun belum dapat dihapus.');
+    }
   };
 
   const handleLogout = async () => {
+    await signOutPatient({ userId: activeAccount?.userId });
     if (activeAccount) {
       vault.removeAccount(activeAccount.userId);
     }
-    await signOutPatient();
     router.push('/login');
     router.refresh();
   };
 
   const handleLogoutAll = async () => {
+    await signOutPatient({ allAccounts: true });
     vault.clearAll();
-    await signOutPatient();
     router.push('/login');
     router.refresh();
   };
@@ -83,25 +128,39 @@ export function SettingsScreenContainer() {
       initialAccount={activeAccount}
       accounts={accounts}
       onSwitchAccount={handleSwitchAccount}
+      switchError={switchError}
       onAddGoogleAccount={handleAddGoogleAccount}
       onRemoveAccount={handleRemoveAccount}
-      onSetAccountNickname={(userId, nickname) => {
+      onSetAccountNickname={async (userId, nickname) => {
         const account = accounts.find((item) => item.userId === userId);
         if (!account) return;
-        const updated = vault.addAccount({ ...account, nickname }, userId === activeAccount?.userId);
-        setAccounts(updated.accounts);
-        setActiveAccount(vault.getActiveAccount());
+        setSwitchError(null);
+        try {
+          const savedNickname = await updateAccountLabelOnServer(userId, nickname);
+          const updated = vault.addAccount(
+            { ...account, nickname: savedNickname },
+            userId === activeAccount?.userId,
+          );
+          setAccounts(updated.accounts);
+          setActiveAccount(vault.getActiveAccount());
+        } catch (error) {
+          setSwitchError(error instanceof Error ? error.message : 'Label akun belum dapat disimpan.');
+        }
       }}
       onLogout={handleLogout}
       onLogoutAll={handleLogoutAll}
       onDeleteAccount={async () => {
         vault.clearAll();
-        await signOutPatient();
+        await signOutPatient({ allAccounts: true });
         router.push('/login');
         router.refresh();
       }}
       highContrast={highContrast}
-      onToggleHighContrast={() => setHighContrast((prev) => !prev)}
+      onToggleHighContrast={() => {
+        const next = !highContrast;
+        setHighContrast(next);
+        writeHighContrast(next);
+      }}
     />
   );
 }

@@ -91,7 +91,10 @@ export function RadarScreen({
   const [selectedRadiusKm, setSelectedRadiusKm] = useState<number>(5.0);
   const [onlyOpen24h, setOnlyOpen24h] = useState(false);
   const [onlyEmergency, setOnlyEmergency] = useState(false);
-  const [isLoadingFacilities, setIsLoadingFacilities] = useState(false);
+  // The first render happens before the geolocation effect starts. Keep the
+  // loading state visible so the default coordinates are not mistaken for an
+  // already-completed empty search.
+  const [isLoadingFacilities, setIsLoadingFacilities] = useState(true);
   const [facilitiesResult, setFacilitiesResult] = useState<RadarNearbyResult | null>(null);
   const [facilitiesError, setFacilitiesError] = useState<string | null>(null);
 
@@ -167,8 +170,8 @@ export function RadarScreen({
   useEffect(() => {
     if (activeTab !== 1 || medicineTabInitialized.current) return;
     medicineTabInitialized.current = true;
-    setMedicineQuery('paracetamol');
-    void searchMedicines('paracetamol', selectedDrugClass);
+    setMedicineQuery('parasetamol');
+    void searchMedicines('parasetamol', selectedDrugClass);
   }, [activeTab, searchMedicines, selectedDrugClass]);
 
   // Detect GPS on mount

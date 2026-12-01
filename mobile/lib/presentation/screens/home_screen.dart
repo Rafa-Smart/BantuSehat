@@ -187,9 +187,7 @@ class HomeScreen extends StatelessWidget {
     HapticFeedback.selectionClick();
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => VisionSuiteScreen(appState: appState),
-      ),
+      MaterialPageRoute(builder: (_) => VisionSuiteScreen(appState: appState)),
     );
   }
 
@@ -1391,11 +1389,12 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
               ...?fallback,
               'id': module.id,
               'title': module.title,
-              'subtitle':
-                  fallback?['subtitle'] ??
-                  '${module.questionCount} pertanyaan · ${module.reviewStatus}',
               'fullTitle': module.title,
               'category': isMild ? 'mild' : 'priority',
+              'available': module.reviewStatus == 'approved_clinical',
+              'subtitle': module.reviewStatus == 'approved_clinical'
+                  ? '${module.questionCount} pertanyaan'
+                  : 'Belum tersedia · menunggu tinjauan klinis',
               'icon': fallback?['icon'] ?? Icons.medical_services_outlined,
             };
           }).toList();
@@ -1455,7 +1454,7 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                '9 topik',
+                '${modules.length} topik',
                 style: AppTypography.caption.copyWith(
                   color: AppColors.sky600,
                   fontWeight: FontWeight.bold,
@@ -1632,38 +1631,43 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
               final subtitle = m['subtitle'] as String;
               final fullTitle = m['fullTitle'] as String;
               final icon = m['icon'] as IconData;
+              final isAvailable = m['available'] as bool? ?? true;
 
               return SizedBox(
                 width: cardWidth,
                 child: FrostedGlassCard(
                   useRepaintBoundary: false,
-                  onTap: () async {
-                    if (widget.activeJourneySummary != null) {
-                      final proceed = await showDialog<bool>(
-                        context: context,
-                        builder: (dialogContext) => AlertDialog(
-                          title: const Text('Perjalanan klinis masih aktif'),
-                          content: Text(
-                            '${widget.activeJourneySummary}\n\nMulai modul skrining baru? Konteks sebelumnya akan tetap tersimpan di percakapan.',
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () =>
-                                  Navigator.pop(dialogContext, false),
-                              child: const Text('Kembali'),
-                            ),
-                            FilledButton(
-                              onPressed: () =>
-                                  Navigator.pop(dialogContext, true),
-                              child: const Text('Lanjutkan'),
-                            ),
-                          ],
-                        ),
-                      );
-                      if (proceed != true || !context.mounted) return;
-                    }
-                    widget.onOpenScreening(context, modId, fullTitle);
-                  },
+                  onTap: isAvailable
+                      ? () async {
+                          if (widget.activeJourneySummary != null) {
+                            final proceed = await showDialog<bool>(
+                              context: context,
+                              builder: (dialogContext) => AlertDialog(
+                                title: const Text(
+                                  'Perjalanan klinis masih aktif',
+                                ),
+                                content: Text(
+                                  '${widget.activeJourneySummary}\n\nMulai modul skrining baru? Konteks sebelumnya akan tetap tersimpan di percakapan.',
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(dialogContext, false),
+                                    child: const Text('Kembali'),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () =>
+                                        Navigator.pop(dialogContext, true),
+                                    child: const Text('Lanjutkan'),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (proceed != true || !context.mounted) return;
+                          }
+                          widget.onOpenScreening(context, modId, fullTitle);
+                        }
+                      : null,
                   enableDoubleBezel: !highContrast,
                   radius: 20,
                   padding: const EdgeInsets.all(14),
@@ -1782,7 +1786,11 @@ class _ScreeningHubSectionState extends State<_ScreeningHubSection> {
                       ),
                       child: Icon(icon, size: 18, color: accent),
                     ),
-                    Icon(Icons.arrow_forward_ios_rounded, size: 12, color: accent),
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 12,
+                      color: accent,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),

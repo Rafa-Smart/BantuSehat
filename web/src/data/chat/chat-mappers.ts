@@ -344,6 +344,12 @@ export function parseClinicalChatHistoryResponse(response: unknown): ChatConvers
     const text = raw.message_text;
     const rawTimestamp = raw.created_at;
     const rawCitations = raw.citations;
+    const suggestedActions = Array.isArray(raw.suggested_actions)
+      ? raw.suggested_actions.map(mapChatSuggestedAction).filter((item): item is ChatSuggestedAction => item !== null)
+      : [];
+    const followUpQuestions = Array.isArray(raw.follow_up_questions)
+      ? raw.follow_up_questions.map(mapFollowUpQuestion).filter((item): item is ChatFollowUpQuestion => item !== null)
+      : [];
 
     const parsedTimestamp =
       typeof rawTimestamp === 'string' ? new Date(rawTimestamp) : null;
@@ -373,6 +379,10 @@ export function parseClinicalChatHistoryResponse(response: unknown): ChatConvers
       urgency: 'unknown',
       isEmergency: false,
       citations,
+      suggestedActions: sender === 'ai' ? suggestedActions : [],
+      followUpQuestions: sender === 'ai' ? followUpQuestions : [],
+      deepenRound: typeof raw.deepen_round === 'number' && Number.isInteger(raw.deepen_round)
+        ? raw.deepen_round : 0,
     });
   }
 

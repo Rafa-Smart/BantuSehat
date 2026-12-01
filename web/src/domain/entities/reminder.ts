@@ -29,6 +29,13 @@ export interface PatientAdherenceLog {
 export const STORAGE_KEY_REMINDERS = 'healty_reminders_v1';
 export const STORAGE_KEY_ADHERENCE_LOGS = 'healty_adherence_logs_v1';
 
+export function localDateISO(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function computeAdherenceStats(logs: PatientAdherenceLog[]) {
   const totalLogs = logs.length;
   const takenCount = logs.filter((l) => l.status === 'taken').length;
@@ -40,7 +47,7 @@ export function computeAdherenceStats(logs: PatientAdherenceLog[]) {
   let streak = 0;
   const d = new Date();
   for (let i = 0; i < 30; i++) {
-    const iso = d.toISOString().slice(0, 10);
+    const iso = localDateISO(d);
     if (takenDates.has(iso)) {
       streak += 1;
       d.setDate(d.getDate() - 1);

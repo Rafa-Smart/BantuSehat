@@ -67,7 +67,7 @@ NEGATION_AFTER_SYMPTOM = re.compile(
     r"^\s*(?:tidak|tak|bukan|tanpa|disangkal|disangkal\s+oleh|tidak\s+ada|tidak\s+terasa)\b"
 )
 TRIAGE_CLAUSE_BOUNDARY = re.compile(
-    r"[,;.!?\n]+|\b(?:dan|serta|tapi|tetapi|namun|melainkan|sedangkan|akan\s+tetapi)\b"
+    r"[;.!?\n]+|\b(?:dan|serta|tapi|tetapi|namun|melainkan|sedangkan|akan\s+tetapi)\b"
 )
 
 

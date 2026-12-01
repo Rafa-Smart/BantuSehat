@@ -13,6 +13,25 @@ class MedicalRemoteDataSource {
     : _apiClient =
           apiClient ?? ApiClient(auth: SupabaseAuthRepository.instance);
 
+  Future<Map<String, dynamic>> getAccountLabel() async {
+    final response = await _apiClient.get(
+      ApiEndpoints.accountLabel,
+      authenticated: true,
+    );
+    if (response is Map<String, dynamic>) return response;
+    throw const FormatException('Respons label akun tidak valid.');
+  }
+
+  Future<Map<String, dynamic>> updateAccountLabel(String label) async {
+    final response = await _apiClient.put(
+      ApiEndpoints.accountLabel,
+      body: {'account_label': label},
+      authenticated: true,
+    );
+    if (response is Map<String, dynamic>) return response;
+    throw const FormatException('Respons label akun tidak valid.');
+  }
+
   Future<Map<String, dynamic>> postChatMessage({
     required String message,
     String? consultationId,
@@ -76,7 +95,9 @@ class MedicalRemoteDataSource {
         } else if (type == 'final' && event['data'] is Map<String, dynamic>) {
           finalData = event['data'] as Map<String, dynamic>;
         } else if (type == 'error') {
-          streamError = (event['detail'] ?? 'Layanan AI sementara tidak tersedia.').toString();
+          streamError =
+              (event['detail'] ?? 'Layanan AI sementara tidak tersedia.')
+                  .toString();
         }
       },
     );
@@ -137,7 +158,8 @@ class MedicalRemoteDataSource {
 
   Future<Map<String, dynamic>> getChatHistoryList() async {
     final response = await _apiClient.get(
-      '${ApiEndpoints.triageChat}/history', authenticated: true,
+      '${ApiEndpoints.triageChat}/history',
+      authenticated: true,
     );
     if (response is Map<String, dynamic>) return response;
     throw const FormatException('Respons daftar riwayat chat tidak valid.');
@@ -145,7 +167,8 @@ class MedicalRemoteDataSource {
 
   Future<Map<String, dynamic>> getChatHistory(String consultationId) async {
     final response = await _apiClient.get(
-      '${ApiEndpoints.triageChat}/history/$consultationId', authenticated: true,
+      '${ApiEndpoints.triageChat}/history/$consultationId',
+      authenticated: true,
     );
     if (response is Map<String, dynamic>) return response;
     throw const FormatException('Respons riwayat chat tidak valid.');

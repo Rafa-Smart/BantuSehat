@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock, MagicMock
 from backend.app.main import app
 from app.presentation.dependencies import get_save_screening_record_use_case
 from app.presentation.patient_security import get_current_user_id
+from app.presentation.patient_consent_security import require_patient_consent
 from app.application.usecases.screening.screening_engine import ScreeningEngine
 from app.application.use_cases.evaluate_triage import has_emergency_red_flag
 from app.domain.screening.answer_validation import ScreeningAnswersError
@@ -45,13 +46,18 @@ async def test_diabetes_seed_round_trip_preserves_risk_and_handoffs(monkeypatch,
         "antihypertensive_meds": "yes", "history_high_glucose": "no",
         "neuropathy_vision_signs": [], "has_lab_paper": "no",
     }
-    expected = local.evaluate_screening("diabetes", answers)
-    actual = remote.evaluate_screening("diabetes", answers)
+    # Draft modules are intentionally not publicly evaluable. Exercise the
+    # deterministic scoring primitive here to verify local/remote parity.
+    expected = local._evaluate_answered_subset("diabetes", answers)
+    actual = remote._evaluate_answered_subset("diabetes", answers)
     assert expected["score"] == actual["score"] == 19
     assert expected["risk_level"] == actual["risk_level"] == "high"
     assert expected["handoff_triggers"] == actual["handoff_triggers"]
     assert {"handshake", "lab", "wound"}.issubset(actual["handoff_triggers"])
     assert len(tables["screening_modules"]) == 14
+    diabetes_row = next(row for row in tables["screening_modules"] if row["id"] == "diabetes")
+    assert diabetes_row["review_status"] == "draft_unreviewed"
+    assert diabetes_row["is_active"] is False
     sql_path = tmp_path / "screening.sql"
     seed.emit_sql_migration(sql_path, tables["screening_modules"], tables["screening_questions"],
                             tables["screening_rules"], tables["screening_outcomes"])
@@ -78,24 +84,48 @@ async def test_diabetes_seed_round_trip_preserves_risk_and_handoffs(monkeypatch,
 
 
 def test_empty_and_invalid_answers_cannot_finalize():
-    response = TestClient(app).post("/api/v1/screening/diabetes/evaluate", json={"answers": {}})
+    app.dependency_overrides[require_patient_consent] = lambda: None
+    try:
+        response = TestClient(app).post("/api/v1/screening/anemia/evaluate", json={"answers": {}})
+    finally:
+        app.dependency_overrides.clear()
     assert response.status_code == 422
-    assert "age_group" in response.json()["detail"]["missing_question_ids"]
+    assert "fatigue_5l_symptoms" in response.json()["detail"]["missing_question_ids"]
 
     engine = ScreeningEngine()
     with pytest.raises(ScreeningAnswersError) as exc:
-        engine.evaluate_screening("diabetes", {"age_group": "invented"})
-    assert "age_group" in exc.value.invalid_question_ids
+        engine.evaluate_screening("anemia", {"fatigue_5l_symptoms": "invented"})
+    assert "fatigue_5l_symptoms" in exc.value.invalid_question_ids
+
+
+def test_hidden_branch_answers_are_rejected_and_do_not_change_score():
+    engine = ScreeningEngine()
+    answers = {"has_leg_wound": "no"}
+    baseline = engine._evaluate_answered_subset("diabetes", answers)
+    injected = engine._evaluate_answered_subset(
+        "diabetes", {**answers, "leg_wound_severity": "infected_or_dark"}
+    )
+    assert injected["score"] == baseline["score"]
+
+    with pytest.raises(ScreeningAnswersError) as exc:
+        from app.domain.screening.answer_validation import validate_screening_answers
+        validate_screening_answers(
+            engine.get_module("diabetes")["questions"],
+            {**answers, "leg_wound_severity": "infected_or_dark"},
+            engine.evaluate_condition,
+        )
+    assert "leg_wound_severity" in exc.value.invalid_question_ids
 
 
 def test_manual_history_save_cannot_store_unanswered_low_result():
     save = MagicMock()
     save.execute = AsyncMock()
     app.dependency_overrides[get_current_user_id] = lambda: "user-1"
+    app.dependency_overrides[require_patient_consent] = lambda: None
     app.dependency_overrides[get_save_screening_record_use_case] = lambda: save
     try:
         response = TestClient(app).post("/api/v1/screening/history", json={
-            "module_id": "diabetes", "module_title": "Diabetes",
+            "module_id": "anemia", "module_title": "Anemia",
             "risk_level": "low", "score": 0, "answers": {},
         })
         assert response.status_code == 422
@@ -110,6 +140,7 @@ def test_manual_history_save_cannot_store_unanswered_low_result():
     ("Saya tidak demam tetapi dada sakit", True),
     ("Dada saya tidak sakit", False),
     ("Saya tidak demam dan tidak sakit dada", False),
+    ("demam ringan sejak kemarin, tanpa sesak, nyeri dada, pingsan, atau gejala berat", False),
 ])
 def test_chest_pain_negation_is_scoped_to_the_symptom(text, expected):
     assert has_emergency_red_flag(text) is expected

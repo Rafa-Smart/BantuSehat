@@ -1,12 +1,13 @@
 import logging
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from app.application.usecases.screening.screening_engine import ScreeningEngine
+from app.application.usecases.screening.screening_engine import ScreeningEngine, ScreeningModuleUnavailable
 from app.application.usecases.screening.save_screening_record import SaveScreeningRecordUseCase
 from app.application.usecases.screening.get_screening_history import GetScreeningHistoryUseCase
 from app.application.usecases.screening.delete_screening_record import DeleteScreeningRecordUseCase
 from app.application.usecases.screening.save_verified_screening_record import SaveVerifiedScreeningRecordUseCase
 from app.presentation.patient_security import get_current_user_id, get_optional_user_id
+from app.presentation.patient_consent_security import require_patient_consent
 from app.presentation.dependencies import (
     get_save_screening_record_use_case,
     get_screening_history_use_case,
@@ -67,7 +68,11 @@ async def list_screening_modules():
     return engine.list_modules()
 
 
-@router.post("/{module_id}/next", response_model=NextQuestionResponse)
+@router.post(
+    "/{module_id}/next",
+    response_model=NextQuestionResponse,
+    dependencies=[Depends(require_patient_consent)],
+)
 async def get_next_screening_question(module_id: str, payload: NextQuestionRequest):
     """Mendapatkan pertanyaan skrining berikutnya secara adaptif."""
     await engine.ensure_loaded_from_supabase(catalog_repo)
@@ -80,6 +85,8 @@ async def get_next_screening_question(module_id: str, payload: NextQuestionReque
         )
     except KeyError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Modul skrining tidak ditemukan.")
+    except ScreeningModuleUnavailable as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
 
 async def _auto_save_screening_result(
@@ -89,7 +96,7 @@ async def _auto_save_screening_result(
     module_id: str,
     answers: dict,
     result: dict,
-) -> None:
+) -> bool:
     try:
         module_info = next((m for m in engine.list_modules() if m["id"] == module_id), None)
         module_title = module_info["title"] if module_info else module_id.replace("_", " ").title()
@@ -111,11 +118,17 @@ async def _auto_save_screening_result(
             disclaimer=result.get("disclaimer", ""),
         )
         result["record_id"] = saved_record.id
+        return True
     except Exception:
         logger.warning("Auto-save riwayat skrining %s gagal karena layanan penyimpanan tidak tersedia.", module_id)
+        return False
 
 
-@router.post("/{module_id}/evaluate", response_model=EvaluateScreeningResponse)
+@router.post(
+    "/{module_id}/evaluate",
+    response_model=EvaluateScreeningResponse,
+    dependencies=[Depends(require_patient_consent)],
+)
 async def evaluate_screening_session(
     module_id: str,
     payload: EvaluateScreeningRequest,
@@ -128,15 +141,17 @@ async def evaluate_screening_session(
         result = engine.evaluate_screening(module_id, payload.answers)
     except KeyError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Modul skrining tidak ditemukan.")
+    except ScreeningModuleUnavailable as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ScreeningAnswersError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail={"message": str(exc), "missing_question_ids": exc.missing_question_ids,
                     "invalid_question_ids": exc.invalid_question_ids},
         ) from exc
 
     if authenticated_user:
-        await _auto_save_screening_result(
+        result["history_saved"] = await _auto_save_screening_result(
             save_use_case=save_use_case,
             authenticated_user=authenticated_user,
             module_id=module_id,
@@ -193,7 +208,12 @@ async def get_screening_record_detail(
     return _to_record_item(record)
 
 
-@router.post("/history", response_model=ScreeningRecordItem, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/history",
+    response_model=ScreeningRecordItem,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_patient_consent)],
+)
 async def save_screening_record_manual(
     payload: SaveScreeningRecordRequest,
     authenticated_user: str = Depends(get_current_user_id),
@@ -208,12 +228,14 @@ async def save_screening_record_manual(
         return _to_record_item(record)
     except KeyError:
         raise HTTPException(status_code=404, detail="Modul skrining tidak ditemukan.")
+    except ScreeningModuleUnavailable as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ScreeningAnswersError as val_err:
         raise HTTPException(status_code=422, detail={"message": str(val_err),
             "missing_question_ids": val_err.missing_question_ids,
             "invalid_question_ids": val_err.invalid_question_ids}) from val_err
     except ValueError as val_err:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(val_err)) from val_err
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(val_err)) from val_err
 
 
 @router.delete("/history/{record_id}", response_model=DeleteScreeningRecordResponse)
@@ -231,4 +253,4 @@ async def delete_screening_record(
             message="Rekam riwayat skrining berhasil dihapus.",
         )
     except ValueError as val_err:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(val_err)) from val_err
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(val_err)) from val_err

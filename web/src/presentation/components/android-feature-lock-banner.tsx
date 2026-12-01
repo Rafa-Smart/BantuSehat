@@ -9,6 +9,7 @@ export interface AndroidFeatureLockBannerProps {
   highlights?: readonly string[];
   variant?: 'locked' | 'companion';
   apkDownloadUrl?: string;
+  manualOpenInstructions?: string;
   secondaryAction?: {
     label: string;
     href: string;
@@ -21,6 +22,7 @@ export function AndroidFeatureLockBanner({
   highlights = [],
   variant = 'locked',
   apkDownloadUrl = ANDROID_APK_URL ?? undefined,
+  manualOpenInstructions,
   secondaryAction,
 }: AndroidFeatureLockBannerProps) {
   const isLocked = variant === 'locked';
@@ -112,7 +114,12 @@ export function AndroidFeatureLockBanner({
               <line x1="12" x2="12" y1="15" y2="3" />
             </svg>
             <span>Install Aplikasi Android (APK)</span>
-          </a> : <span className="text-xs text-text-muted">APK demo belum tersedia untuk unduhan umum.</span>}
+          </a> : (
+            <div className="max-w-xs space-y-1 text-xs text-text-muted sm:text-right">
+              <p>APK belum tersedia untuk diunduh dari situs ini.</p>
+              {manualOpenInstructions ? <p>{manualOpenInstructions}</p> : null}
+            </div>
+          )}
           {secondaryAction && (
             <Link
               href={secondaryAction.href}

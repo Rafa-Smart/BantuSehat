@@ -48,8 +48,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
       'Goetz CG, et al. (2008). MDS-UPDRS Finger Tapping (amplitude/speed decrement & hesitations).',
       'Prieto TE, et al. (1996). Measures of postural steadiness (95% confidence ellipse & sway path).',
     ],
-    limitations:
-        'Bersifat pemantauan motorik indikatif non-diagnostik. Bukan pengganti pemeriksaan neurologis formal.',
+    limitations: 'Bersifat pemantauan motorik indikatif non-diagnostik. Bukan pengganti pemeriksaan neurologis formal.',
   );
 
   _MotorTab _tab = _MotorTab.spiral;
@@ -108,9 +107,18 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
   Future<void> _loadHistory() async {
     try {
       final rows = await Future.wait([
-        widget.appState.getHealthMeasurementHistory(instrumentId: 'spiral_drawing', limit: 4),
-        widget.appState.getHealthMeasurementHistory(instrumentId: 'finger_tapping', limit: 4),
-        widget.appState.getHealthMeasurementHistory(instrumentId: 'balance_romberg', limit: 4),
+        widget.appState.getHealthMeasurementHistory(
+          instrumentId: 'spiral_drawing',
+          limit: 4,
+        ),
+        widget.appState.getHealthMeasurementHistory(
+          instrumentId: 'finger_tapping',
+          limit: 4,
+        ),
+        widget.appState.getHealthMeasurementHistory(
+          instrumentId: 'balance_romberg',
+          limit: 4,
+        ),
       ]);
       final merged = rows.expand((e) => e).toList()
         ..sort((a, b) => b.measuredAt.compareTo(a.measuredAt));
@@ -159,7 +167,9 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
       await _loadHistory();
     } catch (e) {
       if (mounted) {
-        setState(() => _saveError = e.toString().replaceFirst('Exception: ', ''));
+        setState(
+          () => _saveError = e.toString().replaceFirst('Exception: ', ''),
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -189,7 +199,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
         : null;
     await _saveMotorMeasurement(
       instrumentId: 'spiral_drawing',
-      sourceType: 'spiral_touch_trace',
+      sourceType: 'touch_spiral',
       journeyLabel:
           'Spiral ($_spiralHand): error ${summary.meanRadialErrorPx} px, tremor ${summary.dominantTremorHz} Hz',
       result: {
@@ -262,7 +272,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
         : null;
     await _saveMotorMeasurement(
       instrumentId: 'finger_tapping',
-      sourceType: 'finger_tap_sequence',
+      sourceType: 'touch_tapping',
       journeyLabel:
           'Finger Tapping ($_tapHand): ${summary.totalTaps} ketukan (${summary.frequencyHz} Hz), CV ${summary.itiCvPct}%',
       result: {
@@ -332,27 +342,27 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
       _rombergSecLeft = 15;
     });
 
-    _accelSub = userAccelerometerEventStream(
-      samplingPeriod: SensorInterval.gameInterval,
-    ).listen((e) {
-      final pt = (ml: e.x, ap: e.z);
-      if (eyesClosed) {
-        _closedSamples.add(pt);
-      } else {
-        _openSamples.add(pt);
-      }
-    }, onError: (_) {});
+    _accelSub =
+        userAccelerometerEventStream(
+          samplingPeriod: SensorInterval.gameInterval,
+        ).listen((e) {
+          final pt = (ml: e.x, ap: e.z);
+          if (eyesClosed) {
+            _closedSamples.add(pt);
+          } else {
+            _openSamples.add(pt);
+          }
+        }, onError: (_) {});
 
-    _gyroSub = gyroscopeEventStream(
-      samplingPeriod: SensorInterval.gameInterval,
-    ).listen((e) {
-      final mag = math.sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
-      if (eyesClosed) {
-        _closedGyroMags.add(mag);
-      } else {
-        _openGyroMags.add(mag);
-      }
-    }, onError: (_) {});
+    _gyroSub = gyroscopeEventStream(samplingPeriod: SensorInterval.gameInterval)
+        .listen((e) {
+          final mag = math.sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
+          if (eyesClosed) {
+            _closedGyroMags.add(mag);
+          } else {
+            _openGyroMags.add(mag);
+          }
+        }, onError: (_) {});
 
     _rombergTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
@@ -374,8 +384,13 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
     await _beep(1040, 280);
 
     if (!eyesClosed) {
-      final gyroRms = _openGyroMags.isEmpty ? null : computeAxisRms(_openGyroMags);
-      final openSummary = analyzePosturography2D(_openSamples, gyroRms: gyroRms);
+      final gyroRms = _openGyroMags.isEmpty
+          ? null
+          : computeAxisRms(_openGyroMags);
+      final openSummary = analyzePosturography2D(
+        _openSamples,
+        gyroRms: gyroRms,
+      );
       setState(() {
         _openPosture = openSummary;
         _rombergPhase = 0; // ready for Eyes Closed button
@@ -383,9 +398,15 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
       return;
     }
 
-    final gyroRms = _closedGyroMags.isEmpty ? null : computeAxisRms(_closedGyroMags);
-    final closedSummary = analyzePosturography2D(_closedSamples, gyroRms: gyroRms);
-    final openSummary = _openPosture ??
+    final gyroRms = _closedGyroMags.isEmpty
+        ? null
+        : computeAxisRms(_closedGyroMags);
+    final closedSummary = analyzePosturography2D(
+      _closedSamples,
+      gyroRms: gyroRms,
+    );
+    final openSummary =
+        _openPosture ??
         const Posturography2DSummary(
           mlRms: 0.05,
           apRms: 0.05,
@@ -405,7 +426,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
 
     await _saveMotorMeasurement(
       instrumentId: 'balance_romberg',
-      sourceType: 'accelerometer_balance',
+      sourceType: 'imu_balance',
       journeyLabel:
           'Modified Romberg 2D: rasio ${ratio.toStringAsFixed(2)}× (Area 95% ${closedSummary.swayArea95})',
       result: {
@@ -426,7 +447,9 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
         'closed_samples': _closedSamples.length,
         'gyro_sample_count': _closedGyroMags.length,
         'reliability_grade':
-            (_openSamples.length >= 150 && _closedSamples.length >= 150) ? 'high' : 'medium',
+            (_openSamples.length >= 150 && _closedSamples.length >= 150)
+            ? 'high'
+            : 'medium',
       },
     );
   }
@@ -436,14 +459,18 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
       case _MotorTab.spiral:
         final current = _spiralHand == 'right' ? _spiralRight : _spiralLeft;
         if (current != null) return ScreeningStage.result;
-        return _spiralPoints.isNotEmpty ? ScreeningStage.active : ScreeningStage.prepare;
+        return _spiralPoints.isNotEmpty
+            ? ScreeningStage.active
+            : ScreeningStage.prepare;
       case _MotorTab.tapping:
         final current = _tapHand == 'right' ? _tapRight : _tapLeft;
         if (_tapRunning) return ScreeningStage.active;
         return current != null ? ScreeningStage.result : ScreeningStage.prepare;
       case _MotorTab.romberg:
         if (_rombergPhase == 5) return ScreeningStage.result;
-        return _rombergPhase > 0 ? ScreeningStage.active : ScreeningStage.prepare;
+        return _rombergPhase > 0
+            ? ScreeningStage.active
+            : ScreeningStage.prepare;
     }
   }
 
@@ -495,7 +522,10 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
   Widget _buildSpiralSection() {
     final activeSummary = _spiralHand == 'right' ? _spiralRight : _spiralLeft;
     final asym = (_spiralRight != null && _spiralLeft != null)
-        ? computeAsymmetryPct(_spiralRight!.meanRadialErrorPx, _spiralLeft!.meanRadialErrorPx)
+        ? computeAsymmetryPct(
+            _spiralRight!.meanRadialErrorPx,
+            _spiralLeft!.meanRadialErrorPx,
+          )
         : null;
 
     return Column(
@@ -505,7 +535,10 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Gambar Spiral Archimedes (v2 · Analisis FFT)', style: AppTypography.titleMedium),
+              Text(
+                'Gambar Spiral Archimedes (v2 · Analisis FFT)',
+                style: AppTypography.titleMedium,
+              ),
               const SizedBox(height: 6),
               Text(
                 'Ikuti garis spiral dari pusat ke luar dalam satu tarikan halus. '
@@ -516,7 +549,9 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
               Row(
                 children: [
                   ChoiceChip(
-                    label: Text(_spiralRight == null ? 'Tangan Kanan' : 'Kanan ✓'),
+                    label: Text(
+                      _spiralRight == null ? 'Tangan Kanan' : 'Kanan ✓',
+                    ),
                     selected: _spiralHand == 'right',
                     onSelected: (_) => setState(() {
                       _spiralHand = 'right';
@@ -542,14 +577,24 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                     setState(() {
                       _spiralPoints
                         ..clear()
-                        ..add(SpiralPoint(x: d.localPosition.dx, y: d.localPosition.dy, timestampMs: now));
+                        ..add(
+                          SpiralPoint(
+                            x: d.localPosition.dx,
+                            y: d.localPosition.dy,
+                            timestampMs: now,
+                          ),
+                        );
                     });
                   },
                   onPanUpdate: (d) {
                     final now = DateTime.now().millisecondsSinceEpoch;
                     setState(() {
                       _spiralPoints.add(
-                        SpiralPoint(x: d.localPosition.dx, y: d.localPosition.dy, timestampMs: now),
+                        SpiralPoint(
+                          x: d.localPosition.dx,
+                          y: d.localPosition.dy,
+                          timestampMs: now,
+                        ),
                       );
                     });
                   },
@@ -584,7 +629,9 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: FilledButton(
-                      onPressed: _spiralPoints.length >= 10 ? _analyzeAndSaveSpiral : null,
+                      onPressed: _spiralPoints.length >= 10
+                          ? _analyzeAndSaveSpiral
+                          : null,
                       child: const Text('Analisis & Simpan'),
                     ),
                   ),
@@ -596,14 +643,16 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
         if (activeSummary != null) ...[
           const SizedBox(height: 14),
           ScreeningResultCard(
-            title: 'Hasil Spiral Archimedes (${_spiralHand == "right" ? "Tangan Kanan" : "Tangan Kiri"})',
+            title:
+                'Hasil Spiral Archimedes (${_spiralHand == "right" ? "Tangan Kanan" : "Tangan Kiri"})',
             status: activeSummary.meanRadialErrorPx <= 12
                 ? IndicativeStatus.normal
                 : IndicativeStatus.monitor,
             reliability: _spiralPoints.length >= 40
                 ? ReliabilityGrade.high
                 : ReliabilityGrade.medium,
-            reliabilityNote: 'Proyeksi putaran terdekat + Hann DFT 40 Hz (3–12 Hz)',
+            reliabilityNote:
+                'Proyeksi putaran terdekat + Hann DFT 40 Hz (3–12 Hz)',
             metrics: [
               ScreeningMetricTile(
                 label: 'Error Radial',
@@ -626,14 +675,15 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                 ScreeningMetricTile(
                   label: 'Asimetri Ka/Ki',
                   value: '$asym%',
-                  accentColor: asym > 25 ? AppColors.triageYellow : AppColors.triageGreen,
+                  accentColor: asym > 25
+                      ? AppColors.triageYellow
+                      : AppColors.triageGreen,
                 ),
             ],
             interpretation:
                 'Simpangan radial rerata ${activeSummary.meanRadialErrorPx} px (RMS ${activeSummary.rmsRadialErrorPx} px) '
                 'dengan puncak osilasi ${activeSummary.dominantTremorHz} Hz. Hasil bersifat indikatif non-diagnostik.',
-            whenToSeeDoctor:
-                'Konsultasikan ke dokter saraf bila tangan sering bergetar saat memegang cangkir, menulis, atau perbedaan antara tangan kanan & kiri terasa makin jelas.',
+            whenToSeeDoctor: 'Konsultasikan ke dokter saraf bila tangan sering bergetar saat memegang cangkir, menulis, atau perbedaan antara tangan kanan & kiri terasa makin jelas.',
             shareableSummary:
                 'BantuSehat · Spiral Archimedes ($_spiralHand): Error ${activeSummary.meanRadialErrorPx} px, Tremor ${activeSummary.dominantTremorHz} Hz',
             saving: _saving,
@@ -648,7 +698,10 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
   Widget _buildTappingSection() {
     final activeSummary = _tapHand == 'right' ? _tapRight : _tapLeft;
     final asym = (_tapRight != null && _tapLeft != null)
-        ? computeAsymmetryPct(_tapRight!.totalTaps.toDouble(), _tapLeft!.totalTaps.toDouble())
+        ? computeAsymmetryPct(
+            _tapRight!.totalTaps.toDouble(),
+            _tapLeft!.totalTaps.toDouble(),
+          )
         : null;
 
     return Column(
@@ -658,7 +711,10 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Finger Tapping Test (10 Detik · Dual-Pad)', style: AppTypography.titleMedium),
+              Text(
+                'Finger Tapping Test (10 Detik · Dual-Pad)',
+                style: AppTypography.titleMedium,
+              ),
               const SizedBox(height: 6),
               Text(
                 'Ketuk PAD KIRI dan PAD KANAN secara bergantian secepat dan stabil mungkin selama 10 detik '
@@ -700,7 +756,9 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                   children: [
                     Text(
                       'Sisa: $_tapRemainingSec detik',
-                      style: AppTypography.titleMedium.copyWith(color: AppColors.rose600),
+                      style: AppTypography.titleMedium.copyWith(
+                        color: AppColors.rose600,
+                      ),
                     ),
                     Text(
                       'Total: ${_tapTimestamps.length} ketukan',
@@ -716,8 +774,9 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                         height: 132,
                         child: FilledButton(
                           style: FilledButton.styleFrom(
-                            backgroundColor:
-                                _expectedPad == 0 ? AppColors.sky600 : AppColors.navy800,
+                            backgroundColor: _expectedPad == 0
+                                ? AppColors.sky600
+                                : AppColors.navy800,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(18),
                             ),
@@ -725,7 +784,10 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                           onPressed: () => _recordTap(0),
                           child: const Text(
                             'PAD KIRI',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
                       ),
@@ -736,8 +798,9 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                         height: 132,
                         child: FilledButton(
                           style: FilledButton.styleFrom(
-                            backgroundColor:
-                                _expectedPad == 1 ? AppColors.teal700 : AppColors.navy800,
+                            backgroundColor: _expectedPad == 1
+                                ? AppColors.teal700
+                                : AppColors.navy800,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(18),
                             ),
@@ -745,7 +808,10 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                           onPressed: () => _recordTap(1),
                           child: const Text(
                             'PAD KANAN',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
                       ),
@@ -759,14 +825,18 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
         if (activeSummary != null) ...[
           const SizedBox(height: 14),
           ScreeningResultCard(
-            title: 'Hasil Finger Tapping (${_tapHand == "right" ? "Tangan Kanan" : "Tangan Kiri"})',
-            status: activeSummary.fatigueRatio <= 1.25 && activeSummary.hesitationCount <= 1
+            title:
+                'Hasil Finger Tapping (${_tapHand == "right" ? "Tangan Kanan" : "Tangan Kiri"})',
+            status:
+                activeSummary.fatigueRatio <= 1.25 &&
+                    activeSummary.hesitationCount <= 1
                 ? IndicativeStatus.normal
                 : IndicativeStatus.monitor,
             reliability: activeSummary.totalTaps >= 12
                 ? ReliabilityGrade.high
                 : ReliabilityGrade.medium,
-            reliabilityNote: '5-bin tempo 2 detik · deteksi hesitasi & penurunan kecepatan',
+            reliabilityNote:
+                '5-bin tempo 2 detik · deteksi hesitasi & penurunan kecepatan',
             metrics: [
               ScreeningMetricTile(
                 label: 'Total & Laju',
@@ -787,7 +857,9 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                 ScreeningMetricTile(
                   label: 'Asimetri Ka/Ki',
                   value: '$asym%',
-                  accentColor: asym > 20 ? AppColors.triageYellow : AppColors.triageGreen,
+                  accentColor: asym > 20
+                      ? AppColors.triageYellow
+                      : AppColors.triageGreen,
                 ),
             ],
             chart: BarComparisonChart(
@@ -796,24 +868,31 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                 for (var i = 0; i < 5; i++)
                   BarChartItem(
                     label: '${i * 2}–${(i + 1) * 2} detik',
-                    value: (activeSummary.binCounts5.length > i ? activeSummary.binCounts5[i] : 0)
+                    value:
+                        (activeSummary.binCounts5.length > i
+                                ? activeSummary.binCounts5[i]
+                                : 0)
+                            .toDouble(),
+                    maxValue: math
+                        .max(
+                          10,
+                          activeSummary.binCounts5.isEmpty
+                              ? 10
+                              : activeSummary.binCounts5.reduce(math.max),
+                        )
                         .toDouble(),
-                    maxValue: math.max(
-                      10,
-                      activeSummary.binCounts5.isEmpty
-                          ? 10
-                          : activeSummary.binCounts5.reduce(math.max),
-                    ).toDouble(),
-                    valueText: '${activeSummary.binCounts5.length > i ? activeSummary.binCounts5[i] : 0} tap',
-                    color: i < 2 ? AppColors.sky600 : (i < 4 ? AppColors.teal700 : AppColors.navy700),
+                    valueText:
+                        '${activeSummary.binCounts5.length > i ? activeSummary.binCounts5[i] : 0} tap',
+                    color: i < 2
+                        ? AppColors.sky600
+                        : (i < 4 ? AppColors.teal700 : AppColors.navy700),
                   ),
               ],
             ),
             interpretation:
                 'Mencapai ${activeSummary.totalTaps} ketukan dalam 10 detik (${activeSummary.frequencyHz} Hz), '
                 'rasio kelelahan ${activeSummary.fatigueRatio}×, dan ${activeSummary.hesitationCount} jeda hesitasi.',
-            whenToSeeDoctor:
-                'Konsultasikan ke dokter saraf jika gerakan jari terasa melambat progresif (bradikinesia), kaku, atau jauh berbeda antara sisi kiri & kanan.',
+            whenToSeeDoctor: 'Konsultasikan ke dokter saraf jika gerakan jari terasa melambat progresif (bradikinesia), kaku, atau jauh berbeda antara sisi kiri & kanan.',
             shareableSummary:
                 'BantuSehat · Finger Tapping ($_tapHand): ${activeSummary.totalTaps} tap (${activeSummary.frequencyHz} Hz), CV ${activeSummary.itiCvPct}%',
             saving: _saving,
@@ -834,8 +913,10 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Keseimbangan Statis (Modified Romberg · Posturografi 2D)',
-                  style: AppTypography.titleMedium),
+              Text(
+                'Keseimbangan Statis (Modified Romberg · Posturografi 2D)',
+                style: AppTypography.titleMedium,
+              ),
               const SizedBox(height: 6),
               Text(
                 'Pegang ponsel rata menempel di dada. Berdiri stabil dengan kaki rapat selama 15 detik '
@@ -852,13 +933,18 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                 ),
                 child: Text(
                   'Keamanan jatuh: berdiri dekat dinding atau meja kokoh. Hentikan segera bila pusing atau limbung.',
-                  style: AppTypography.caption.copyWith(color: AppColors.navy800),
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.navy800,
+                  ),
                 ),
               ),
               const SizedBox(height: 14),
               if (isBusy)
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 22,
+                    horizontal: 16,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.navy800,
                     borderRadius: BorderRadius.circular(18),
@@ -868,8 +954,12 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                       Text(
                         _rombergPhase == 1 || _rombergPhase == 3
                             ? 'BERSIAP (${_rombergPhase == 1 ? "MATA TERBUKA" : "MATA TERTUTUP"})'
-                            : (_rombergPhase == 2 ? 'MATA TERBUKA · DIAM STABIL' : 'MATA TERTUTUP · DIAM STABIL'),
-                        style: AppTypography.caption.copyWith(color: Colors.white70),
+                            : (_rombergPhase == 2
+                                  ? 'MATA TERBUKA · DIAM STABIL'
+                                  : 'MATA TERTUTUP · DIAM STABIL'),
+                        style: AppTypography.caption.copyWith(
+                          color: Colors.white70,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -893,7 +983,9 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                         onPressed: () => _startRombergPhase(eyesClosed: false),
                         icon: const Icon(Icons.visibility_rounded, size: 18),
                         label: Text(
-                          _openPosture == null ? '1. Mata Terbuka (15s)' : '1. Terbuka ✓',
+                          _openPosture == null
+                              ? '1. Mata Terbuka (15s)'
+                              : '1. Terbuka ✓',
                         ),
                       ),
                     ),
@@ -903,7 +995,10 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                         onPressed: _openPosture != null
                             ? () => _startRombergPhase(eyesClosed: true)
                             : null,
-                        icon: const Icon(Icons.visibility_off_rounded, size: 18),
+                        icon: const Icon(
+                          Icons.visibility_off_rounded,
+                          size: 18,
+                        ),
                         label: const Text('2. Mata Tertutup (15s)'),
                       ),
                     ),
@@ -912,14 +1007,17 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
             ],
           ),
         ),
-        if (_rombergPhase == 5 && _openPosture != null && _closedPosture != null) ...[
+        if (_rombergPhase == 5 &&
+            _openPosture != null &&
+            _closedPosture != null) ...[
           const SizedBox(height: 14),
           ScreeningResultCard(
             title: 'Hasil Posturografi 2D Modified Romberg',
             status: (_rombergRatio ?? 1.0) <= 1.8
                 ? IndicativeStatus.normal
                 : IndicativeStatus.monitor,
-            reliability: (_openSamples.length >= 150 && _closedSamples.length >= 150)
+            reliability:
+                (_openSamples.length >= 150 && _closedSamples.length >= 150)
                 ? ReliabilityGrade.high
                 : ReliabilityGrade.medium,
             reliabilityNote:
@@ -942,14 +1040,17 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
               ),
             ],
             chart: StatokinesigramPlot(
-              eyesOpenPoints: _openSamples.map((s) => Offset(s.ml, s.ap)).toList(),
-              eyesClosedPoints: _closedSamples.map((s) => Offset(s.ml, s.ap)).toList(),
+              eyesOpenPoints: _openSamples
+                  .map((s) => Offset(s.ml, s.ap))
+                  .toList(),
+              eyesClosedPoints: _closedSamples
+                  .map((s) => Offset(s.ml, s.ap))
+                  .toList(),
             ),
             interpretation:
                 'Rasio goyangan Romberg ${(_rombergRatio ?? 1.0).toStringAsFixed(2)}× dengan luas elips 95% '
                 '${_closedPosture!.swayArea95} saat mata tertutup. Hasil bersifat eksploratif non-diagnostik.',
-            whenToSeeDoctor:
-                'Segera evaluasi ke dokter THT/saraf bila sering terasa berputar (vertigo), hilang keseimbangan saat gelap, atau pernah terjatuh.',
+            whenToSeeDoctor: 'Segera evaluasi ke dokter THT/saraf bila sering terasa berputar (vertigo), hilang keseimbangan saat gelap, atau pernah terjatuh.',
             shareableSummary:
                 'BantuSehat · Romberg 2D: Rasio ${(_rombergRatio ?? 1.0).toStringAsFixed(2)}×, Area 95% ${_closedPosture!.swayArea95}',
             saving: _saving,
@@ -970,10 +1071,16 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Riwayat Skrining Motorik & Keseimbangan', style: AppTypography.titleMedium),
+          Text(
+            'Riwayat Skrining Motorik & Keseimbangan',
+            style: AppTypography.titleMedium,
+          ),
           const SizedBox(height: 8),
           if (_history.isEmpty)
-            Text('Belum ada riwayat skrining motorik tersimpan.', style: AppTypography.caption)
+            Text(
+              'Belum ada riwayat skrining motorik tersimpan.',
+              style: AppTypography.caption,
+            )
           else
             for (final item in _history.take(6))
               ListTile(
@@ -1037,7 +1144,9 @@ class _SpiralTracePainter extends CustomPainter {
 
     if (points.length < 2) return;
     for (var i = 1; i < points.length; i++) {
-      final err = i < pointErrorsPx.length ? pointErrorsPx[i] : _instantErr(points[i], cx, cy);
+      final err = i < pointErrorsPx.length
+          ? pointErrorsPx[i]
+          : _instantErr(points[i], cx, cy);
       final segColor = err <= 6.0
           ? AppColors.triageGreen
           : (err <= 14.0 ? AppColors.amber600 : AppColors.rose600);

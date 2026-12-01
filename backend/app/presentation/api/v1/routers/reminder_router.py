@@ -1,5 +1,6 @@
 from typing import List
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
+from app.core.errors import ThirdPartyServiceError
 from app.presentation.patient_security import get_current_user_id
 from app.presentation.patient_consent_security import require_patient_consent
 from app.presentation.rate_limiting import patient_rate_limit
@@ -28,4 +29,7 @@ async def sync_reminders(
     use_case: SyncPatientRemindersUseCase = Depends(get_sync_patient_reminders_use_case),
 ):
     """Sinkronisasi batch jadwal pengingat dan log kepatuhan (offline-first sync)."""
-    return await use_case.execute(patient_id=authenticated_user, request=payload)
+    try:
+        return await use_case.execute(patient_id=authenticated_user, request=payload)
+    except ThirdPartyServiceError:
+        raise HTTPException(status_code=503, detail="Sinkronisasi pengingat belum berhasil. Coba lagi nanti.") from None

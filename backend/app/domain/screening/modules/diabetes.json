@@ -1,16 +1,16 @@
 {
   "id": "diabetes",
-  "title": "Skrining Risiko Diabetes Melitus (FINDRISC & Gejala)",
+  "title": "Skrining Faktor Risiko Diabetes Tipe 2",
   "category": "Penyakit Tidak Menular (PTM)",
   "icon": "water_drop_outlined",
-  "version": "2.0.0",
-  "review_status": "approved_clinical",
+  "version": "2.1.0",
+  "review_status": "draft_unreviewed",
   "sources": [
     "FINDRISC (Finnish Diabetes Risk Score — Lindström & Tuomilehto, Diabetes Care)",
     "PERKENI — Pedoman Pengelolaan dan Pencegahan Diabetes Melitus Tipe 2 Dewasa di Indonesia",
     "Kemenkes RI — Panduan Posbindu PTM & KMK No. HK.01.07/MENKES/1186/2022"
   ],
-  "disclaimer": "Hasil skrining ini menggunakan parameter FINDRISC dan gejala klinis untuk menilai risiko diabetes secara indikatif, bukan diagnosis medis final. Penegakan diagnosis memerlukan pemeriksaan gula darah (GDP/GDS/TTGO/HbA1c) oleh dokter.",
+  "disclaimer": "Ini adalah kuesioner faktor risiko umum, bukan skor FINDRISC resmi dan bukan alat diagnosis. Skor rendah tidak menyingkirkan diabetes. Diagnosis memerlukan pemeriksaan gula darah dan penilaian tenaga kesehatan.",
   "questions": [
     {
       "id": "age_group",
@@ -241,8 +241,8 @@
   "outcomes": {
     "low": {
       "risk_level": "low",
-      "title": "Risiko Diabetes Rendah",
-      "message": "Profil FINDRISC dan gejala Anda saat ini menunjukkan risiko diabetes tergolong rendah. Pertahankan pola makan tinggi serat dan aktivitas fisik rutin.",
+      "title": "Faktor Risiko yang Tercatat Sedikit",
+      "message": "Jawaban Anda mencatat sedikit faktor risiko dalam kuesioner ini. Hasil ini tidak memastikan gula darah normal dan tidak menyingkirkan diabetes; pertimbangkan pemeriksaan berkala sesuai usia, kondisi, dan saran tenaga kesehatan.",
       "next_steps": [
         "Jaga pola makan seimbang dengan sayur dan buah harian serta batasi minuman manis",
         "Pertahankan aktivitas fisik minimal 150 menit per minggu",
@@ -252,8 +252,8 @@
     },
     "medium": {
       "risk_level": "medium",
-      "title": "Risiko Diabetes Sedang (Perlu Cek Gula Darah)",
-      "message": "Ditemukan beberapa faktor risiko FINDRISC atau keluhan awal yang perlu diwaspadai. Dianjurkan pemeriksaan Gula Darah Puasa (GDP) atau HbA1c di Puskesmas/klinik.",
+      "title": "Ada Faktor Risiko atau Keluhan yang Perlu Dinilai",
+      "message": "Jawaban Anda menunjukkan faktor risiko atau keluhan yang patut dibahas dengan tenaga kesehatan. Kuesioner ini tidak dapat memastikan atau menyingkirkan diabetes; tenaga kesehatan dapat menentukan perlu tidaknya pemeriksaan gula darah.",
       "next_steps": [
         "Lakukan pemeriksaan laboratorium Gula Darah Puasa (GDP) atau HbA1c",
         "Gunakan LabScan BantuSehat untuk membantu membaca hasil laboratorium Anda",
@@ -263,8 +263,8 @@
     },
     "high": {
       "risk_level": "high",
-      "title": "Risiko Diabetes Tinggi",
-      "message": "Skor FINDRISC dan gejala klinis Anda menunjukkan indikasi kuat prediabetes atau diabetes melitus. Sangat disarankan berkonsultasi langsung dengan dokter untuk konfirmasi diagnostik.",
+      "title": "Perlu Evaluasi Diabetes oleh Tenaga Kesehatan",
+      "message": "Kombinasi jawaban Anda layak dievaluasi tenaga kesehatan dan mungkin memerlukan pemeriksaan gula darah. Skor ini tidak dapat menyatakan prediabetes atau diabetes.",
       "next_steps": [
         "Segera konsultasikan ke dokter di Puskesmas atau klinik untuk pemeriksaan GDP, GD2PP, atau HbA1c",
         "Gunakan Doctor Handshake untuk menyerahkan rangkuman skrining terstruktur ini ke dokter",

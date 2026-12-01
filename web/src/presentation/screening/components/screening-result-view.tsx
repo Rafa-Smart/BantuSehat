@@ -92,6 +92,12 @@ export function ScreeningResultView({
         <span className="text-xs text-text-muted">{selectedModule.title}</span>
       </div>
 
+      {evaluation.historySaved === false ? (
+        <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+          Hasil skrining berhasil dihitung, tetapi riwayat belum tersimpan. Pastikan koneksi tersedia sebelum meninggalkan halaman ini.
+        </div>
+      ) : null}
+
       {/* Risk Badge Card */}
       <FrostedGlassCard
         radius={22}

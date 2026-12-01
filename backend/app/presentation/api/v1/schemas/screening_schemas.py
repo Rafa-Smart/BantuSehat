@@ -30,6 +30,7 @@ class EvaluateScreeningRequest(BaseModel):
 
 class EvaluateScreeningResponse(BaseModel):
     record_id: Optional[str] = None
+    history_saved: Optional[bool] = None
     module_id: str
     module_version: Optional[str] = None
     catalog_source: Optional[str] = None

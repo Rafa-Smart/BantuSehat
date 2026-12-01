@@ -144,11 +144,11 @@ def main() -> None:
                 "category": mod.get("category", ""),
                 "icon": mod.get("icon", "health"),
                 "version": mod.get("version", "2.0.0"),
-                "review_status": mod.get("review_status", "approved_clinical"),
+                "review_status": mod.get("review_status", "draft_unreviewed"),
                 "sources": mod.get("sources", []),
                 "scoring": mod.get("scoring", {}),
                 "disclaimer": mod.get("disclaimer", ""),
-                "is_active": True,
+                "is_active": mod.get("review_status") == "approved_clinical",
                 "display_order": order_idx,
             }
         )

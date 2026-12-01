@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { checkServerHealth } from '@/data/home/health-client';
+import { checkServerReadiness, type ServerReadiness } from '@/data/home/health-client';
 import { CheckIcon, SpinnerIcon } from '../components/icons';
 import { UiGlyph } from '../components/ui-glyph';
 
@@ -19,18 +19,19 @@ export function ServerConfigDialog({
   className = '',
 }: ServerConfigDialogProps) {
   const [isPinging, setIsPinging] = useState(false);
-  const [pingStatus, setPingStatus] = useState<'idle' | 'ok' | 'error'>('idle');
+  const [readiness, setReadiness] = useState<ServerReadiness | null>(null);
+  const [readinessError, setReadinessError] = useState(false);
 
   if (!isOpen) return null;
 
   const handleTestPing = async () => {
     setIsPinging(true);
-    setPingStatus('idle');
+    setReadiness(null);
+    setReadinessError(false);
     try {
-      const isOk = await checkServerHealth();
-      setPingStatus(isOk ? 'ok' : 'error');
+      setReadiness(await checkServerReadiness());
     } catch {
-      setPingStatus('error');
+      setReadinessError(true);
     } finally {
       setIsPinging(false);
     }
@@ -100,21 +101,26 @@ export function ServerConfigDialog({
                   <span>Menguji...</span>
                 </>
               ) : (
-                <span>Uji Status /health</span>
+                <span>Uji Kesiapan /ready</span>
               )}
             </button>
 
-            {pingStatus === 'ok' ? (
+            {readiness?.ready ? (
               <span className="flex items-center gap-1 text-xs font-bold text-sky-700">
                 <CheckIcon size={14} />
-                <span>Terhubung</span>
+                <span>Siap</span>
               </span>
-            ) : pingStatus === 'error' ? (
+            ) : readiness || readinessError ? (
               <span className="text-xs font-bold text-rose-600">
-                Gagal terhubung
+                Belum siap
               </span>
             ) : null}
           </div>
+          {readiness && !readiness.ready ? (
+            <p role="alert" className="text-xs text-rose-700">
+              Pemeriksaan gagal: {Object.entries(readiness.checks).filter(([, ok]) => !ok).map(([name]) => name.toUpperCase()).join(', ') || 'koneksi atau respons server'}.
+            </p>
+          ) : null}
         </div>
 
         {/* Footer Actions */}

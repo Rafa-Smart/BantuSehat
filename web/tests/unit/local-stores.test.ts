@@ -59,6 +59,7 @@ describe('local-reminder-store & ice-profile-store', () => {
     });
 
     expect(created.title).toBe('Minum Paracetamol');
+    expect(created.id).toMatch(/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i);
     expect(created.enabled).toBe(true);
     expect(readPatientReminders()).toHaveLength(1);
     const legacy = JSON.parse(backing.get(LEGACY_STORAGE_KEY_REMINDERS) || '[]');

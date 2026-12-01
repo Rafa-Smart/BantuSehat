@@ -26,7 +26,8 @@ class BaseKnowledgeRepository(ABC):
         consultation_id: str,
         sender: str,
         message_text: str,
-        citation_metadata: List[dict]
+        citation_metadata: List[dict],
+        interaction_metadata: Optional[dict] = None,
     ) -> str:
         """Menyimpan pesan percakapan ke dalam riwayat konsultasi."""
         pass

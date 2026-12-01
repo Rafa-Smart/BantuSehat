@@ -24,6 +24,7 @@ import { PatientConsentRepositoryImpl } from '@/data/patient-consent/patient-con
 import { readNavCollapsed, writeNavCollapsed } from '@/data/shell/nav-preferences';
 import { notifyDueBrowserReminders } from '@/data/reminders/browser-reminder-notifications';
 import { syncRemindersWithCloud } from '@/data/reminders/reminder-cloud-sync';
+import { CONTRAST_CHANGED_EVENT, readHighContrast } from '@/data/shell/contrast-preferences';
 
 export interface AppShellProps {
   children: ReactNode;
@@ -72,10 +73,20 @@ export function AppShell({
   const pagePose = PAGE_POSE[currentPath] ?? 'happy';
   const [needsConsent, setNeedsConsent] = useState(false);
   const [isNavCollapsed, setIsNavCollapsed] = useState(false);
+  const [savedHighContrast, setSavedHighContrast] = useState(false);
   const [pendingNavGuard, setPendingNavGuard] = useState<{
     path: string;
     index: number;
   } | null>(null);
+
+  useEffect(() => {
+    queueMicrotask(() => setSavedHighContrast(readHighContrast()));
+    const onContrastChanged = (event: Event) => {
+      setSavedHighContrast((event as CustomEvent<boolean>).detail);
+    };
+    window.addEventListener(CONTRAST_CHANGED_EVENT, onContrastChanged);
+    return () => window.removeEventListener(CONTRAST_CHANGED_EVENT, onContrastChanged);
+  }, []);
 
   useEffect(() => {
     const restore = window.setTimeout(() => {
@@ -159,7 +170,7 @@ export function AppShell({
   };
 
   return (
-    <GlassBackdrop highContrast={highContrast} className="flex min-h-dvh">
+    <GlassBackdrop highContrast={highContrast || savedHighContrast} className="flex min-h-dvh">
       {/* Sidebar Desktop (>= 1024px) */}
       {showNav ? (
         <div className="md:block hidden shrink-0">
@@ -168,7 +179,7 @@ export function AppShell({
             onNavigate={handleDesktopNavigate}
             userEmail={userEmail}
             onLogout={onLogout}
-            highContrast={highContrast}
+            highContrast={highContrast || savedHighContrast}
             collapsed={isNavCollapsed}
             onToggleCollapse={toggleNav}
           />
@@ -269,7 +280,7 @@ export function AppShell({
             <FloatingNavDock
               currentIndex={currentIndex}
               onIndexChanged={handleMobileIndexChanged}
-              highContrast={highContrast}
+              highContrast={highContrast || savedHighContrast}
             />
           </div>
         ) : null}

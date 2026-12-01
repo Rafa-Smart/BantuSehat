@@ -19,7 +19,11 @@ function pick(source: Headers, names: string[]): Headers {
 }
 
 /** Meneruskan request ke backend Hugging Face. Isi request/response tidak pernah dicatat. */
-export async function proxyToBackend(request: Request, segments: string[]): Promise<Response> {
+export async function proxyToBackend(
+  request: Request,
+  segments: string[],
+  verifiedAccessToken?: string,
+): Promise<Response> {
   if (!isRequestAllowed(request.method, request.headers)) return forbidden();
   const upstream = resolveUpstreamUrl(env.apiUrl, segments, new URL(request.url).search);
   if (!upstream) return jsonResponse({ detail: 'Layanan yang diminta belum tersedia. Coba lagi nanti.' }, 404);
@@ -28,8 +32,12 @@ export async function proxyToBackend(request: Request, segments: string[]): Prom
   }
   const headers = pick(request.headers, FORWARDED_REQUEST_HEADERS);
   try {
-    const session = await resolveRequestSession();
-    if (session.status === 'active') headers.set('authorization', `Bearer ${session.accessToken}`);
+    if (verifiedAccessToken) {
+      headers.set('authorization', `Bearer ${verifiedAccessToken}`);
+    } else {
+      const session = await resolveRequestSession();
+      if (session.status === 'active') headers.set('authorization', `Bearer ${session.accessToken}`);
+    }
     const hasBody = request.method !== 'GET' && request.method !== 'HEAD' && request.body !== null;
     const response = await fetch(upstream, {
       method: request.method,

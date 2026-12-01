@@ -1,9 +1,14 @@
 import os
 import tempfile
 from PIL import Image, ImageDraw
+import pytest
 
 from app.domain.entities.lab_record import LabValueStatus
 from app.infrastructure.ocr.document_extractor import DocumentExtractor
+from app.infrastructure.standards.loinc_kemenkes_dictionary import (
+    evaluate_lab_value,
+    find_loinc_entry,
+)
 
 
 def test_preprocess_lab_image_upscales_and_converts_to_grayscale():
@@ -59,3 +64,94 @@ def test_parse_lab_text_handles_multiline_split_rows_and_local_aliases():
 
     assert "Asam Urat" in by_name
     assert by_name["Asam Urat"].extracted_value == 8.8
+
+
+def test_cell_counts_in_thousands_and_microliters_are_not_false_panic_values():
+    extractor = DocumentExtractor()
+    items = extractor.parse_lab_text(
+        "Leukosit 8.0 ribu/uL\nTrombosit 250 ribu/µL",
+        gender="male",
+    )
+    by_name = {item.test_name: item for item in items}
+    assert by_name["Leukosit"].extracted_value == 8000.0
+    assert by_name["Leukosit"].status == LabValueStatus.NORMAL
+    assert by_name["Trombosit"].extracted_value == 250000.0
+    assert by_name["Trombosit"].status == LabValueStatus.NORMAL
+
+
+def test_report_specific_reference_range_overrides_generic_sex_range():
+    extractor = DocumentExtractor()
+    items = extractor.parse_lab_text(
+        "Hematokrit: 50 % (35 - 52)",
+        gender="female",
+    )
+    assert len(items) == 1
+    assert items[0].ref_min == 35.0
+    assert items[0].ref_max == 52.0
+    assert items[0].status == LabValueStatus.NORMAL
+
+
+def test_reference_range_column_is_used_and_not_mistaken_for_result():
+    extractor = DocumentExtractor()
+    items = extractor.parse_lab_text(
+        "Test | Result | Unit | Reference Range\n"
+        "Hematokrit | 50 | % | 35 - 52",
+        gender="female",
+    )
+    assert len(items) == 1
+    assert items[0].extracted_value == 50.0
+    assert (items[0].ref_min, items[0].ref_max) == (35.0, 52.0)
+    assert items[0].status == LabValueStatus.NORMAL
+
+
+def test_common_local_reference_column_headers_are_recognized():
+    extractor = DocumentExtractor()
+    for header in ("Nilai Normal", "Normal Range", "Ref. Range", "Rentang Normal"):
+        items = extractor.parse_lab_text(
+            f"Test | Result | Unit | {header}\nHematokrit | 50 | % | 35 - 52",
+            gender="female",
+        )
+        assert len(items) == 1, header
+        assert (items[0].ref_min, items[0].ref_max) == (35.0, 52.0), header
+        assert items[0].status == LabValueStatus.NORMAL, header
+
+
+def test_adult_critical_thresholds_match_source_and_comparator_boundaries():
+    hb = find_loinc_entry("Hemoglobin")
+    wbc = find_loinc_entry("Leukosit")
+    glucose = find_loinc_entry("Gula darah sewaktu")
+
+    assert evaluate_lab_value(hb, 5.0, "male", patient_age_years=18)[0] == LabValueStatus.PANIC
+    assert evaluate_lab_value(hb, 5.1, "male", patient_age_years=18)[0] == LabValueStatus.LOW
+    assert evaluate_lab_value(hb, 7.0, "male", patient_age_years=18)[0] == LabValueStatus.LOW
+    assert evaluate_lab_value(wbc, 40000.0, "male", patient_age_years=18)[0] == LabValueStatus.PANIC
+    assert evaluate_lab_value(glucose, 40.0, "male", patient_age_years=18)[0] == LabValueStatus.LOW
+    assert evaluate_lab_value(glucose, 39.9, "male", patient_age_years=18)[0] == LabValueStatus.PANIC
+    assert evaluate_lab_value(glucose, 450.0, "male", patient_age_years=18)[0] == LabValueStatus.HIGH
+    assert evaluate_lab_value(glucose, 450.1, "male", patient_age_years=18)[0] == LabValueStatus.PANIC
+
+
+def test_adult_critical_values_are_not_assumed_for_unknown_or_child_age():
+    hb = find_loinc_entry("Hemoglobin")
+    assert evaluate_lab_value(hb, 4.0, "male")[0] == LabValueStatus.LOW
+    assert evaluate_lab_value(hb, 4.0, "male", patient_age_years=17)[0] == LabValueStatus.LOW
+
+
+def test_unverified_panic_thresholds_are_disabled():
+    for name in ("Eritrosit", "Ureum", "Kreatinin", "SGOT", "SGPT"):
+        entry = find_loinc_entry(name)
+        assert entry["panic_min"] is None
+        assert entry["panic_max"] is None
+
+
+def test_child_requires_lab_printed_reference_range_and_never_uses_adult_critical_cutoff():
+    extractor = DocumentExtractor()
+    with pytest.raises(ValueError, match="khusus usia anak"):
+        extractor.parse_lab_text("Hemoglobin: 5 g/dL", gender="male", patient_age_years=12)
+
+    result = extractor.parse_lab_text(
+        "Hemoglobin: 5 g/dL (4 - 8)", gender="male", patient_age_years=12
+    )
+    assert len(result) == 1
+    assert result[0].status == LabValueStatus.NORMAL
+    assert result[0].is_panic is False

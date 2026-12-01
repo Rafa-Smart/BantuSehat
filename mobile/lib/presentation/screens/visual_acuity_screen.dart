@@ -19,22 +19,22 @@ import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
 
 const _visualAcuityMethodology = MethodologyReference(
-  title: 'Ketajaman Penglihatan Adaptif (Tumbling E / Landolt C)',
+  title: 'Skrining Ketajaman Penglihatan Jarak Jauh',
   protocolSummary:
       'Menggunakan algoritma Adaptive Staircase 1-up 2-down (step 0,1 logMAR dari 1,0 hingga -0,1) '
       'dengan 2 trial latihan awal, kalibrasi kartu standar ISO/IEC 7810 (85,6 mm), opsi crowding bars, '
       'serta tombol "Buram/Tidak Jelas" untuk mengurangi bias tebakan acak 25%.',
   metricNotes:
-      'Ambang logMAR dihitung dari rata-rata 4 titik pembalikan (reversals) terakhir, '
-      'lalu dikonversi ke ekuivalen Snellen metrik (6/4,8 s.d. 6/60) sebagai acuan edukatif.',
+      'Estimasi logMAR dirata-ratakan dari titik reversal lalu ditampilkan sebagai ekuivalen Snellen; ini bukan hasil refraksi klinis.',
+  validationStatus:
+      'Tumbling E digunakan dalam skrining komunitas Kemenkes. Implementasi layar dan algoritma BantuSehat belum dibandingkan langsung dengan kartu standar/ETDRS; akurasi versi ini belum diketahui.',
   citations: [
     'Bastawrous A, et al. Development and Validation of a Smartphone-Based Visual Acuity Test (Peek Acuity). JAMA Ophthalmology. 2015.',
     'Ferris FL, et al. New visual acuity charts for clinical research (ETDRS). Am J Ophthalmol. 1982.',
-    'WHO World Report on Vision — Distance Visual Impairment Screening Reference Bands.',
+    'WHO. Vision and eye screening implementation handbook. 2024.',
   ],
   limitations:
-      'Bukan pemeriksaan refraksi resmi. Silau layar, kecerahan, jarak aktual di bawah/atas 2 meter, '
-      'dan ukuran piksel fisik dapat memengaruhi estimasi logMAR.',
+      'Hanya menilai ketajaman jarak jauh, bukan kesehatan mata secara menyeluruh. Kemenkes memakai 6/12 sebagai batas tindak lanjut skrining sederhana. Ukuran optotipe, jarak, koreksi kacamata, kecerahan, dan skala layar dapat memengaruhi hasil.',
 );
 
 class VisualAcuityScreen extends StatefulWidget {
@@ -370,8 +370,8 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                 contentPadding: EdgeInsets.zero,
                 value: _crowdingBars,
                 onChanged: (v) => setState(() => _crowdingBars = v),
-                title: const Text('Aktifkan Crowding Bars (standar klinis)'),
-                subtitle: const Text('Bingkai pengapit mencegah over-estimasi ketajaman.'),
+                title: const Text('Aktifkan bingkai optotipe (opsional)'),
+                subtitle: const Text('Bingkai ini mengubah tampilan stimulus; belum divalidasi untuk aplikasi ini.'),
               ),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
@@ -705,9 +705,9 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
     final r = _rightSummary ?? _rightStaircase.summarize();
     final l = _leftSummary ?? _leftStaircase.summarize();
     final worst = max(r.estimatedLogMar, l.estimatedLogMar);
-    final status = worst <= 0.15
-        ? IndicativeStatus.normal
-        : (worst <= 0.45 ? IndicativeStatus.monitor : IndicativeStatus.consult);
+    final status = worst >= 0.30
+        ? IndicativeStatus.consult
+        : IndicativeStatus.monitor;
     final rel = (r.reliabilityGrade == 'low' || l.reliabilityGrade == 'low')
         ? ReliabilityGrade.low
         : (r.reliabilityGrade == 'medium' || l.reliabilityGrade == 'medium')
@@ -734,7 +734,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
           title: 'Hasil Ketajaman Penglihatan Adaptif',
           status: status,
           reliability: rel,
-          reliabilityNote: 'Reversal Ka ${r.reversals}/4 · Ki ${l.reversals}/4',
+          reliabilityNote: 'Konsistensi respons sesi · reversal Ka ${r.reversals}, Ki ${l.reversals}',
           metrics: [
             ScreeningMetricTile(
               label: 'Mata Kanan',
@@ -783,13 +783,11 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
               ],
             ],
           ),
-          interpretation: worst <= 0.15
-              ? 'Estimasi ketajaman penglihatan kedua mata berada dalam rentang wajar indikatif (mendekati 6/6). Tetap jaga kesehatan mata dan istirahat layar berkala.'
-              : (worst <= 0.45
-                  ? 'Terdeteksi indikasi penurunan ketajaman ringan pada salah satu atau kedua mata. Pertimbangkan pemeriksaan refraksi di optometri/dokter mata.'
-                  : 'Terdeteksi indikasi penurunan ketajaman cukup bermakna (>0,45 logMAR). Disarankan menjalani pemeriksaan mata resmi oleh dokter spesialis mata.'),
+          interpretation: worst >= 0.30
+              ? 'Estimasi pada salah satu mata mencapai atau melewati ambang tindak lanjut 6/12. Ulangi dengan kondisi yang benar dan lakukan pemeriksaan mata di Puskesmas/tenaga kesehatan.'
+              : 'Tes ini belum menemukan penurunan melewati ambang skrining 6/12. Hasilnya tidak menyingkirkan gangguan mata atau menggantikan pemeriksaan lengkap.',
           whenToSeeDoctor:
-              'Segera periksa ke dokter mata bila pandangan buram mendadak, muncul kilatan cahaya/tirai gelap, nyeri mata, atau penglihatan ganda.',
+              'Segera cari pertolongan bila penglihatan turun mendadak, mata nyeri hebat, muncul kilatan/bayangan seperti tirai, atau lapang pandang hilang. Hasil tes mandiri yang baik tidak menyingkirkan masalah mata.',
           shareableSummary: summaryText,
           saving: _saving,
           saveError: _saveError,
