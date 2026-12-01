@@ -10,6 +10,24 @@ import httpx
 from app.application.ports.community_store import CommunityStore
 
 
+COMMUNITY_RATE_LIMIT_ACTIONS = frozenset({
+    "post",
+    "comment",
+    "report",
+    "like",
+    "book",
+    "slot",
+    "save",
+    "comment_like",
+    "comment_edit",
+})
+
+VALID_FEED_SORTS = frozenset({"new", "hot", "top"})
+VALID_COMMENT_SORTS = frozenset({"best", "new"})
+MAX_COMMENT_DEPTH = 3
+DELETED_COMMENT_PLACEHOLDER = "[Komentar dihapus]"
+
+
 class CommunityError(Exception):
     def __init__(self, message: str, status_code: int = 400):
         super().__init__(message)
@@ -25,6 +43,8 @@ class CommunityService:
             raise CommunityError("Komunitas belum dikonfigurasi.", 503)
 
     async def limit(self, user_id: str, action: str, hourly: int) -> None:
+        if action not in COMMUNITY_RATE_LIMIT_ACTIONS:
+            raise CommunityError("Kebijakan batas aktivitas tidak valid.", 500)
         wait = await self.db.rpc("consume_community_action_limit", {
             "p_user_id": user_id, "p_action": action, "p_hour_limit": hourly,
         })
@@ -82,14 +102,32 @@ class CommunityService:
                 doctor["viewer_is_following"] = doctor["user_id"] in followed
         return doctors
 
-    async def list_posts(self, limit: int = 20, before: str | None = None,
-                         viewer_id: str | None = None) -> list[dict]:
-        self.ready()
-        params = {"select": "id,author_id,caption,anonymous,image_path,created_at", "hidden_at": "is.null",
-                  "order": "created_at.desc", "limit": min(max(limit, 1), 30)}
-        if before:
-            params["created_at"] = f"lt.{before}"
-        posts = await self.db.get("community_posts", params)
+    def _format_rpc_post(self, row: dict) -> dict:
+        post = {
+            "id": row["id"],
+            "caption": row["caption"],
+            "anonymous": bool(row.get("anonymous")),
+            "created_at": row["created_at"],
+            "likes_count": int(row.get("like_count") or 0),
+            "comments_count": int(row.get("comment_count") or 0),
+            "viewer_is_author": bool(row.get("viewer_is_author")),
+            "viewer_liked": bool(row.get("viewer_liked")),
+            "viewer_saved": bool(row.get("viewer_saved")),
+            "author": {
+                "display_name": row.get("author_display_name") or "Anggota",
+                "role": row.get("author_role") or "patient",
+            },
+        }
+        if not (post["anonymous"] and post["author"]["role"] != "doctor"):
+            post["author"]["user_id"] = row.get("author_user_id")
+            post["author"]["specialty"] = row.get("author_specialty")
+        if row.get("image_path"):
+            post["image_url"] = (
+                f"{self.db.base_url}/storage/v1/object/public/community-media/{row['image_path']}"
+            )
+        return post
+
+    async def _hydrate_posts(self, posts: list[dict], viewer_id: str | None) -> list[dict]:
         if not posts:
             return []
         ids = sorted({row["author_id"] for row in posts})
@@ -99,12 +137,44 @@ class CommunityService:
         names = {row["user_id"]: row for row in people}
         post_ids = [row["id"] for row in posts]
         likes = await self.db.get("community_likes", {
-            "post_id": f"in.({','.join(post_ids)})", "select": "post_id", "limit": 1000,
+            "post_id": f"in.({','.join(post_ids)})", "select": "post_id,user_id", "limit": 1000,
         })
-        counts: dict[str, int] = {}
+        like_counts: dict[str, int] = {}
+        viewer_liked_ids: set[str] = set()
         for like in likes:
-            counts[like["post_id"]] = counts.get(like["post_id"], 0) + 1
-        for post in posts:
+            pid = like["post_id"]
+            like_counts[pid] = like_counts.get(pid, 0) + 1
+            if viewer_id and like.get("user_id") == viewer_id:
+                viewer_liked_ids.add(pid)
+
+        comment_counts: dict[str, int] = {}
+        try:
+            comments = await self.db.get("community_comments", {
+                "post_id": f"in.({','.join(post_ids)})", "hidden_at": "is.null",
+                "select": "post_id,deleted_at", "limit": 1000,
+            })
+            for item in comments:
+                if item.get("deleted_at") is None:
+                    pid = item["post_id"]
+                    comment_counts[pid] = comment_counts.get(pid, 0) + 1
+        except Exception:
+            comment_counts = {}
+
+        viewer_saved_ids: set[str] = set()
+        if viewer_id:
+            try:
+                saves = await self.db.get("community_saves", {
+                    "user_id": f"eq.{viewer_id}",
+                    "post_id": f"in.({','.join(post_ids)})",
+                    "select": "post_id", "limit": 100,
+                })
+                viewer_saved_ids = {s["post_id"] for s in saves}
+            except Exception:
+                viewer_saved_ids = set()
+
+        result: list[dict] = []
+        for raw in posts:
+            post = dict(raw)
             post["viewer_is_author"] = viewer_id == post["author_id"] if viewer_id else False
             author = names.get(post["author_id"], {})
             if post["anonymous"] and author.get("role") != "doctor":
@@ -112,11 +182,73 @@ class CommunityService:
                 post.pop("author_id", None)
             else:
                 post["author"] = {key: author.get(key) for key in ("user_id", "display_name", "role", "specialty")}
-            post["likes_count"] = counts.get(post["id"], 0)
+            post["likes_count"] = int(post.get("like_count")) if post.get("like_count") is not None else like_counts.get(post["id"], 0)
+            post["comments_count"] = int(post.get("comment_count")) if post.get("comment_count") is not None else comment_counts.get(post["id"], 0)
+            post.pop("like_count", None)
+            post.pop("comment_count", None)
+            post["viewer_liked"] = post["id"] in viewer_liked_ids
+            post["viewer_saved"] = post["id"] in viewer_saved_ids
             if post.get("image_path"):
                 post["image_url"] = f"{self.db.base_url}/storage/v1/object/public/community-media/{post['image_path']}"
             post.pop("image_path", None)
-        return posts
+            result.append(post)
+        return result
+
+    async def list_posts(self, limit: int = 20, before: str | None = None,
+                         viewer_id: str | None = None, sort: str = "new",
+                         offset: int = 0) -> list[dict]:
+        self.ready()
+        safe_sort = sort if sort in VALID_FEED_SORTS else "new"
+        safe_limit = min(max(limit, 1), 30)
+        safe_offset = min(max(offset, 0), 100)
+        try:
+            rpc_rows = await self.db.rpc("community_feed", {
+                "p_viewer": viewer_id,
+                "p_sort": safe_sort,
+                "p_limit": safe_limit,
+                "p_offset": safe_offset,
+                "p_before": before,
+            })
+            if isinstance(rpc_rows, list):
+                return [self._format_rpc_post(row) for row in rpc_rows]
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code not in (400, 404):
+                raise
+        except Exception:
+            pass
+
+        params = {"select": "id,author_id,caption,anonymous,image_path,created_at", "hidden_at": "is.null",
+                  "order": "created_at.desc", "limit": safe_limit}
+        if before and safe_sort == "new":
+            params["created_at"] = f"lt.{before}"
+        posts = await self.db.get("community_posts", params)
+        hydrated = await self._hydrate_posts(posts, viewer_id)
+        if safe_sort == "top":
+            hydrated.sort(key=lambda p: (p["likes_count"], p["created_at"]), reverse=True)
+        elif safe_sort == "hot":
+            now = datetime.now(timezone.utc)
+            def hot_score(p: dict) -> float:
+                try:
+                    ts = datetime.fromisoformat(str(p["created_at"]).replace("Z", "+00:00"))
+                    age_h = max((now - ts).total_seconds() / 3600.0, 0.0)
+                except ValueError:
+                    age_h = 0.0
+                return (p["likes_count"] + 2 * p["comments_count"]) / ((age_h + 2.0) ** 1.5)
+            hydrated.sort(key=lambda p: (hot_score(p), p["created_at"]), reverse=True)
+        return hydrated
+
+    async def get_post(self, post_id: UUID, viewer_id: str | None = None) -> dict:
+        self.ready()
+        rows = await self.db.get("community_posts", {
+            "id": f"eq.{post_id}",
+            "hidden_at": "is.null",
+            "select": "id,author_id,caption,anonymous,image_path,created_at",
+            "limit": 1,
+        })
+        if not rows:
+            raise CommunityError("Posting tidak ditemukan.", 404)
+        hydrated = await self._hydrate_posts(rows, viewer_id)
+        return hydrated[0]
 
     async def create_post(self, user_id: str, caption: str, anonymous: bool) -> dict:
         member = await self.member(user_id)
@@ -189,24 +321,83 @@ class CommunityService:
                 "follower_id": f"eq.{user_id}", "followed_id": f"eq.{followed_id}",
             })
 
-    async def add_comment(self, user_id: str, post_id: UUID, body: str) -> dict:
+    async def save_post(self, user_id: str, post_id: UUID, saved: bool) -> None:
+        await self.member(user_id)
+        await self.limit(user_id, "save", 120)
+        posts = await self.db.get("community_posts", {"id": f"eq.{post_id}", "hidden_at": "is.null", "limit": 1})
+        if not posts:
+            raise CommunityError("Posting tidak ditemukan.", 404)
+        if saved:
+            await self.db.upsert("community_saves", {"post_id": str(post_id), "user_id": user_id})
+        else:
+            await self.db.delete("community_saves", {"post_id": f"eq.{post_id}", "user_id": f"eq.{user_id}"})
+
+    async def list_saved_posts(self, user_id: str, limit: int = 20) -> list[dict]:
+        await self.member(user_id)
+        safe_limit = min(max(limit, 1), 30)
+        saves = await self.db.get("community_saves", {
+            "user_id": f"eq.{user_id}",
+            "select": "post_id,created_at",
+            "order": "created_at.desc",
+            "limit": safe_limit,
+        })
+        if not saves:
+            return []
+        saved_order = [row["post_id"] for row in saves]
+        posts = await self.db.get("community_posts", {
+            "id": f"in.({','.join(saved_order)})",
+            "hidden_at": "is.null",
+            "select": "id,author_id,caption,anonymous,image_path,created_at",
+            "limit": safe_limit,
+        })
+        hydrated = await self._hydrate_posts(posts, user_id)
+        by_id = {p["id"]: p for p in hydrated}
+        ordered = []
+        for pid in saved_order:
+            item = by_id.get(pid)
+            if item:
+                item["viewer_saved"] = True
+                ordered.append(item)
+        return ordered
+
+    async def add_comment(self, user_id: str, post_id: UUID, body: str,
+                          parent_id: UUID | None = None) -> dict:
         await self.member(user_id)
         await self.limit(user_id, "comment", 60)
         posts = await self.db.get("community_posts", {"id": f"eq.{post_id}", "hidden_at": "is.null", "limit": 1})
         if not posts:
             raise CommunityError("Posting tidak ditemukan.", 404)
-        rows = await self.db.post("community_comments", {
+        payload: dict = {
             "post_id": str(post_id), "author_id": user_id, "body": body.strip(),
-        })
+        }
+        if parent_id is not None:
+            parents = await self.db.get("community_comments", {
+                "id": f"eq.{parent_id}", "post_id": f"eq.{post_id}",
+                "hidden_at": "is.null", "limit": 1,
+            })
+            if not parents or parents[0].get("deleted_at") is not None:
+                raise CommunityError("Komentar induk tidak ditemukan.", 404)
+            parent = parents[0]
+            parent_depth = int(parent.get("depth") or 0)
+            if parent_depth >= MAX_COMMENT_DEPTH:
+                # Clamp replies beyond depth 3 so threads stay readable on mobile & web.
+                payload["parent_id"] = parent.get("parent_id") or str(parent_id)
+                payload["depth"] = MAX_COMMENT_DEPTH
+            else:
+                payload["parent_id"] = str(parent_id)
+                payload["depth"] = parent_depth + 1
+        rows = await self.db.post("community_comments", payload)
         return rows[0]
 
-    async def list_comments(self, post_id: UUID) -> list[dict]:
+    async def list_comments(self, post_id: UUID, viewer_id: str | None = None,
+                            sort: str = "best") -> list[dict]:
         self.ready()
+        safe_sort = sort if sort in VALID_COMMENT_SORTS else "best"
         posts = await self.db.get("community_posts", {"id": f"eq.{post_id}", "hidden_at": "is.null", "limit": 1})
         if not posts:
             raise CommunityError("Posting tidak ditemukan.", 404)
         rows = await self.db.get("community_comments", {
-            "post_id": f"eq.{post_id}", "hidden_at": "is.null", "order": "created_at.asc", "limit": 100,
+            "post_id": f"eq.{post_id}", "hidden_at": "is.null", "order": "created_at.asc", "limit": 200,
         })
         if not rows:
             return []
@@ -215,13 +406,117 @@ class CommunityService:
             "select": "user_id,display_name,role",
         })
         names = {r["user_id"]: r for r in owners}
-        for row in rows:
-            if posts[0]["anonymous"] and row["author_id"] == posts[0]["author_id"]:
+        comment_ids = [r["id"] for r in rows]
+        like_counts: dict[str, int] = {}
+        viewer_liked_ids: set[str] = set()
+        try:
+            likes = await self.db.get("community_comment_likes", {
+                "comment_id": f"in.({','.join(comment_ids)})", "select": "comment_id,user_id", "limit": 1000,
+            })
+            for item in likes:
+                cid = item["comment_id"]
+                like_counts[cid] = like_counts.get(cid, 0) + 1
+                if viewer_id and item.get("user_id") == viewer_id:
+                    viewer_liked_ids.add(cid)
+        except Exception:
+            pass
+
+        enriched: list[dict] = []
+        for raw in rows:
+            row = dict(raw)
+            is_deleted = row.get("deleted_at") is not None
+            row["viewer_is_author"] = (not is_deleted) and bool(viewer_id and row["author_id"] == viewer_id)
+            if is_deleted:
+                row["body"] = DELETED_COMMENT_PLACEHOLDER
+                row["author"] = {"display_name": "Dihapus", "role": "patient"}
+            elif posts[0]["anonymous"] and row["author_id"] == posts[0]["author_id"]:
                 row["author"] = {"display_name": "Anggota anonim", "role": "patient"}
             else:
                 row["author"] = names.get(row["author_id"], {"display_name": "Anggota"})
             row.pop("author_id", None)
-        return rows
+            row["parent_id"] = row.get("parent_id")
+            row["depth"] = int(row.get("depth") or 0)
+            row["likes_count"] = int(row.get("like_count")) if row.get("like_count") is not None else like_counts.get(row["id"], 0)
+            row.pop("like_count", None)
+            row["viewer_liked"] = row["id"] in viewer_liked_ids
+            row["edited_at"] = row.get("edited_at")
+            row["deleted_at"] = row.get("deleted_at")
+            enriched.append(row)
+
+        if safe_sort == "best":
+            roots = [c for c in enriched if not c.get("parent_id")]
+            children = [c for c in enriched if c.get("parent_id")]
+            roots.sort(key=lambda c: (-c["likes_count"], c.get("created_at", "")))
+            return roots + children
+        roots = [c for c in enriched if not c.get("parent_id")]
+        children = [c for c in enriched if c.get("parent_id")]
+        roots.sort(key=lambda c: c.get("created_at", ""), reverse=True)
+        return roots + children
+
+    async def edit_comment(self, user_id: str, comment_id: UUID, body: str) -> dict:
+        await self.member(user_id)
+        await self.limit(user_id, "comment_edit", 60)
+        rows = await self.db.get("community_comments", {
+            "id": f"eq.{comment_id}", "author_id": f"eq.{user_id}", "hidden_at": "is.null", "limit": 1,
+        })
+        if not rows or rows[0].get("deleted_at") is not None:
+            raise CommunityError("Komentar tidak ditemukan atau bukan milik Anda.", 404)
+        updated = await self.db.patch("community_comments", {
+            "id": f"eq.{comment_id}", "author_id": f"eq.{user_id}",
+        }, {
+            "body": body.strip(),
+            "edited_at": datetime.now(timezone.utc).isoformat(),
+        })
+        return updated[0]
+
+    async def delete_comment(self, user_id: str, comment_id: UUID) -> None:
+        await self.member(user_id)
+        rows = await self.db.get("community_comments", {
+            "id": f"eq.{comment_id}", "author_id": f"eq.{user_id}", "hidden_at": "is.null", "limit": 1,
+        })
+        if not rows or rows[0].get("deleted_at") is not None:
+            raise CommunityError("Komentar tidak ditemukan atau bukan milik Anda.", 404)
+        await self.db.patch("community_comments", {
+            "id": f"eq.{comment_id}", "author_id": f"eq.{user_id}",
+        }, {
+            "body": DELETED_COMMENT_PLACEHOLDER,
+            "deleted_at": datetime.now(timezone.utc).isoformat(),
+        })
+
+    async def like_comment(self, user_id: str, comment_id: UUID, liked: bool) -> None:
+        await self.member(user_id)
+        await self.limit(user_id, "comment_like", 120)
+        rows = await self.db.get("community_comments", {
+            "id": f"eq.{comment_id}", "hidden_at": "is.null", "limit": 1,
+        })
+        if not rows or rows[0].get("deleted_at") is not None:
+            raise CommunityError("Komentar tidak ditemukan.", 404)
+        if liked:
+            await self.db.upsert("community_comment_likes", {
+                "comment_id": str(comment_id), "user_id": user_id,
+            })
+        else:
+            await self.db.delete("community_comment_likes", {
+                "comment_id": f"eq.{comment_id}", "user_id": f"eq.{user_id}",
+            })
+
+    async def report_comment(self, user_id: str, comment_id: UUID, reason: str) -> None:
+        await self.member(user_id)
+        await self.limit(user_id, "report", 20)
+        rows = await self.db.get("community_comments", {
+            "id": f"eq.{comment_id}", "hidden_at": "is.null", "limit": 1,
+        })
+        if not rows or rows[0].get("deleted_at") is not None:
+            raise CommunityError("Komentar tidak ditemukan.", 404)
+        existing = await self.db.get("community_comment_reports", {
+            "reporter_id": f"eq.{user_id}", "comment_id": f"eq.{comment_id}", "limit": 1,
+        })
+        if existing:
+            raise CommunityError("Komentar ini sudah Anda laporkan.", 409)
+        await self.db.post("community_comment_reports", {
+            "reporter_id": user_id, "comment_id": str(comment_id),
+            "reason": reason.strip(), "status": "open",
+        })
 
     async def like(self, user_id: str, post_id: UUID, liked: bool) -> None:
         await self.member(user_id)
