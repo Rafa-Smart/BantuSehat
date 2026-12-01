@@ -11,6 +11,7 @@ import {
   TuneIcon,
 } from '../components/icons';
 import { TelegramReminderCard } from './telegram-reminder-card';
+import { NotificationPreferencesCard } from './notification-preferences-card';
 
 export interface SettingsScreenProps {
   initialAccount?: StoredAccountSession | null;
@@ -411,7 +412,10 @@ export function SettingsScreen({
           </div>
         </section>
 
-        {/* Card 5: Notifikasi Pengingat Telegram (Span 12) */}
+        {/* Card 5: Preferensi Notifikasi Sistem vs Telegram & Analisa Fitur (Span 12) */}
+        <NotificationPreferencesCard />
+
+        {/* Card 6: Koneksi & Pengingat Telegram (Span 12) */}
         <TelegramReminderCard />
 
         {/* Card 6: Informasi Klinis & Kebijakan (Span 12, Paritas ClinicalInfoScreen Mobile) */}

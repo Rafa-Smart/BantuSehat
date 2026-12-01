@@ -40,6 +40,11 @@ import { readNavCollapsed, writeNavCollapsed } from '@/data/shell/nav-preference
 import { notifyDueBrowserReminders } from '@/data/reminders/browser-reminder-notifications';
 import { syncRemindersWithCloud } from '@/data/reminders/reminder-cloud-sync';
 import { CONTRAST_CHANGED_EVENT, readHighContrast } from '@/data/shell/contrast-preferences';
+import {
+  recordFeatureVisit,
+  runSmartEngagementAnalysis,
+} from '@/data/notifications/notification-center-store';
+import { NotificationBell } from '../notifications/notification-bell';
 
 export interface AppShellProps {
   children: ReactNode;
@@ -155,6 +160,12 @@ export function AppShell({
       router.replace(resolveRoleLandingPath(memberRole));
     }
   }, [showNav, roleChecked, memberRole, currentPath, router]);
+
+  useEffect(() => {
+    if (memberRole !== 'patient') return;
+    recordFeatureVisit(currentPath);
+    runSmartEngagementAnalysis();
+  }, [memberRole, currentPath]);
 
   useEffect(() => {
     if (memberRole !== 'patient') return;
@@ -307,14 +318,17 @@ export function AppShell({
             </div>
 
             {isPatientRole ? (
-              <a
-                href="/sos"
-                aria-label="Buka bantuan darurat dan panggilan 119"
-                className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-rose-50 px-3.5 text-rose-800 ring-1 ring-rose-200/80 text-xs font-bold transition-[background-color,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-rose-500"
-              >
-                <span className="h-2 w-2 rounded-full bg-rose-600" />
-                119 SOS
-              </a>
+              <div className="flex items-center gap-2 shrink-0">
+                <NotificationBell />
+                <a
+                  href="/sos"
+                  aria-label="Buka bantuan darurat dan panggilan 119"
+                  className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-rose-50 px-3.5 text-rose-800 ring-1 ring-rose-200/80 text-xs font-bold transition-[background-color,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-rose-500"
+                >
+                  <span className="h-2 w-2 rounded-full bg-rose-600" />
+                  119 SOS
+                </a>
+              </div>
             ) : (
               <span className="rounded-full bg-sky-50 px-3 py-1.5 text-[11px] font-bold text-sky-800 ring-1 ring-sky-200/80">
                 {navSubtitle}
@@ -334,7 +348,14 @@ export function AppShell({
               <h1 className="text-[clamp(1.5rem,2vw,2rem)] font-bold text-navy-800 tracking-tight">
                 {title}
               </h1>
-              <BinoMascot pose={pagePose} className="h-14 w-auto shrink-0" sizes="56px" />
+              <div className="flex items-center gap-3 shrink-0">
+                {isPatientRole ? <NotificationBell /> : null}
+                <BinoMascot pose={pagePose} className="h-14 w-auto shrink-0" sizes="56px" />
+              </div>
+            </div>
+          ) : isPatientRole ? (
+            <div className="mb-4 hidden justify-end md:flex">
+              <NotificationBell />
             </div>
           ) : null}
 

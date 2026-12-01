@@ -150,22 +150,77 @@ class ManageTelegramNotificationsUseCase:
         )
         return self._serialize_status(updated)
 
-    async def send_test_notification(self, user_id: str) -> Dict[str, Any]:
+    async def send_test_notification(
+        self,
+        user_id: str,
+        category: str = "all",
+    ) -> Dict[str, Any]:
         profile = await self._repo.get_profile(user_id)
         if not profile or profile.get("telegram_chat_id") is None:
             raise ValueError("Akun Telegram belum terhubung.")
         chat_id = int(profile["telegram_chat_id"])
         tz_name = profile.get("timezone") or "Asia/Jakarta"
         now_local = datetime.now(ZoneInfo(tz_name)).strftime("%H:%M")
-        text = (
-            "<b>Tes Notifikasi Pengingat BantuSehat</b>\n\n"
-            f"Pengingat Telegram Anda berfungsi dengan baik ({now_local} {tz_name}).\n"
-            "Setiap jadwal minum obat atau perawatan luka aktif akan otomatis dikirim ke chat ini."
-        )
+        if category == "community":
+            text = (
+                "<b>[Komunitas BantuSehat] Tes Notifikasi</b>\n\n"
+                f"Postingan &amp; diskusi baru di Komunitas akan dikirimkan ke chat ini ({now_local} {tz_name})."
+            )
+        elif category == "engagement":
+            text = (
+                "<b>[Sistem BantuSehat] Tes Pengingat Fitur</b>\n\n"
+                f"Pengingat pintar (fitur belum dibuka / tidak aktif 2 hari) siap dikirim ({now_local} {tz_name})."
+            )
+        else:
+            text = (
+                "<b>Tes Notifikasi Pengingat BantuSehat</b>\n\n"
+                f"Pengingat Telegram Anda berfungsi dengan baik ({now_local} {tz_name}).\n"
+                "Jadwal minum obat, info komunitas, dan pengingat sistem siap dikirim ke chat ini."
+            )
         res = await self._bot.send_message(chat_id=chat_id, text=text)
         if not res.get("ok"):
             raise RuntimeError(str(res.get("error") or "Gagal mengirim pesan tes ke Telegram."))
         return {"ok": True, "message_id": res.get("message_id")}
+
+    async def send_community_notification(
+        self,
+        user_id: str,
+        post_title: str,
+        author_name: str = "Anggota Komunitas",
+    ) -> Dict[str, Any]:
+        profile = await self._repo.get_profile(user_id)
+        if (
+            not profile
+            or profile.get("telegram_chat_id") is None
+            or not profile.get("telegram_notifications_enabled")
+        ):
+            return {"ok": False, "skipped": True}
+        text = (
+            "<b>[Komunitas BantuSehat] Postingan Baru</b>\n\n"
+            f"<b>{html_escape(author_name)}</b> membagikan topik:\n"
+            f"• <i>{html_escape(post_title)}</i>\n\n"
+            "Buka tab Komunitas di BantuSehat untuk membaca &amp; berdiskusi."
+        )
+        return await self._bot.send_message(chat_id=int(profile["telegram_chat_id"]), text=text)
+
+    async def send_system_engagement_notification(
+        self,
+        user_id: str,
+        headline: str,
+        message: str,
+    ) -> Dict[str, Any]:
+        profile = await self._repo.get_profile(user_id)
+        if (
+            not profile
+            or profile.get("telegram_chat_id") is None
+            or not profile.get("telegram_notifications_enabled")
+        ):
+            return {"ok": False, "skipped": True}
+        text = (
+            f"<b>[Info Sistem BantuSehat] {html_escape(headline)}</b>\n\n"
+            f"{html_escape(message)}"
+        )
+        return await self._bot.send_message(chat_id=int(profile["telegram_chat_id"]), text=text)
 
     @staticmethod
     def _is_reminder_due_at(

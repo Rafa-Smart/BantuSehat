@@ -181,3 +181,29 @@ def test_dispatch_due_endpoint_rejects_missing_or_wrong_cron_secret():
     client = TestClient(app)
     resp = client.post("/api/v1/telegram/dispatch-due", headers={"X-Cron-Secret": "wrong-secret"})
     assert resp.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_community_and_engagement_telegram_notifications():
+    repo = _FakeTelegramRepo()
+    repo.profiles["u-1"] = {
+        "id": "u-1",
+        "phone_number": "+6281234567890",
+        "timezone": "Asia/Jakarta",
+        "telegram_chat_id": 777888,
+        "telegram_notifications_enabled": True,
+    }
+    bot = _FakeBotClient()
+    uc = ManageTelegramNotificationsUseCase(
+        repo=repo, bot_client=bot, bot_token="123456:TESTTOKEN"
+    )
+
+    res_comm = await uc.send_community_notification("u-1", "Tips Merawat Luka", "Dr. Sari")
+    res_eng = await uc.send_system_engagement_notification(
+        "u-1", "Sudah 2 hari belum cek", "Yuk cek fitur Radar Obat."
+    )
+    assert res_comm["ok"] is True
+    assert res_eng["ok"] is True
+    assert "[Komunitas BantuSehat]" in bot.sent_messages[0]["text"]
+    assert "[Info Sistem BantuSehat]" in bot.sent_messages[1]["text"]
+

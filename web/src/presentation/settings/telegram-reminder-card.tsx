@@ -192,6 +192,17 @@ export function TelegramReminderCard({
         </div>
       ) : null}
 
+      {!loading && status && !status.bot_configured ? (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs text-amber-900 space-y-1">
+          <p className="font-bold">Bot Telegram Belum Dikonfigurasi di Server (TELEGRAM_BOT_TOKEN kosong)</p>
+          <p className="leading-relaxed">
+            Untuk mengirim pesan asli ke Telegram: buat bot di <strong>@BotFather</strong> (<code className="bg-amber-100 px-1 rounded">/newbot</code>), isi{' '}
+            <code className="bg-amber-100 px-1 rounded">TELEGRAM_BOT_TOKEN</code> &amp;{' '}
+            <code className="bg-amber-100 px-1 rounded">TELEGRAM_BOT_USERNAME</code> di <code className="bg-amber-100 px-1 rounded">backend/.env</code>, lalu klik Start pada bot Anda.
+          </p>
+        </div>
+      ) : null}
+
       {loading ? (
         <p className="text-xs text-slate-500">Memuat status koneksi Telegram...</p>
       ) : (
