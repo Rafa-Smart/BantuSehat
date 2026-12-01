@@ -1,6 +1,6 @@
 import hmac
-from typing import Optional
-from fastapi import APIRouter, Depends, Header, HTTPException, status
+from typing import Literal, Optional
+from fastapi import APIRouter, Body, Depends, Header, HTTPException, status
 from pydantic import BaseModel, Field
 
 from app.application.use_cases.manage_telegram_notifications import (
@@ -105,16 +105,24 @@ async def unlink_telegram_account(
     return await use_case.unlink_telegram(user_id=user_id)
 
 
+class TelegramTestRequest(BaseModel):
+    category: Literal["medication", "community", "engagement", "all"] = "all"
+
+
 @router.post(
     "/test",
     dependencies=[Depends(patient_rate_limit("telegram_test", per_minute=3, per_hour=15))],
 )
 async def send_telegram_test(
+    payload: Optional[TelegramTestRequest] = Body(default=None),
     user_id: str = Depends(get_current_user_id),
     use_case: ManageTelegramNotificationsUseCase = Depends(get_telegram_notifications_use_case),
 ):
     try:
-        return await use_case.send_test_notification(user_id=user_id)
+        return await use_case.send_test_notification(
+            user_id=user_id,
+            category=payload.category if payload else "all",
+        )
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from None
     except RuntimeError as exc:
