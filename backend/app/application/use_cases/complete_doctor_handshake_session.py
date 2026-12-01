@@ -6,17 +6,16 @@ from app.application.services.handshake_crypto import verify_session_token
 
 
 class CompleteDoctorHandshakeSessionUseCase:
-    def __init__(self, handshake_repo: BaseDoctorHandshakeRepository, secret_key: str):
+    def __init__(self, handshake_repo: BaseDoctorHandshakeRepository):
         self.handshake_repo = handshake_repo
-        self.secret_key = secret_key
 
     async def execute(self, dto: CompleteHandshakeDTO) -> CompleteHandshakeResultDTO:
-        if not verify_session_token(dto.session_token, dto.handshake_id, self.secret_key):
-            raise ValueError("Token sesi dokter tidak valid atau telah dimanipulasi.")
-
         session = await self.handshake_repo.get_session_by_id(dto.handshake_id)
         if not session:
             raise ValueError("Sesi periksa tidak ditemukan.")
+
+        if not verify_session_token(dto.session_token, dto.handshake_id, session.pin_salt):
+            raise ValueError("Token sesi dokter tidak valid atau telah dimanipulasi.")
 
         now = datetime.now(timezone.utc)
         if session.is_expired(now):

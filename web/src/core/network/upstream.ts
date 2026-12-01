@@ -13,6 +13,7 @@ const ALLOWED_PREFIXES = [
   'screening',
   'telegram',
   'measurements',
+  'community',
 ];
 const ALLOWED_EXACT = new Set(['health', 'ready', 'auth/me', 'measurements']);
 

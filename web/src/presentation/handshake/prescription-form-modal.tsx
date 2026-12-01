@@ -88,6 +88,9 @@ export function PrescriptionFormModal({
               <p className="mt-2 max-w-xl text-xs leading-relaxed text-text-body">
                 Resep yang disahkan akan masuk ke pengingat minum obat pasien.
               </p>
+              <p className="mt-2 max-w-xl text-xs leading-relaxed text-amber-800" role="note">
+                Aplikasi ini belum memverifikasi identitas atau izin praktik tenaga kesehatan. Gunakan hanya dalam pendampingan tenaga kesehatan yang berwenang.
+              </p>
             </div>
             <button
               onClick={onClose}

@@ -67,7 +67,13 @@ function parseClinicalBundle(raw: unknown): ClinicalQuickSheetBundle {
 
   return {
     patientInitials: String(obj.patient_initials || obj.patientInitials || 'Pasien'),
-    ageYears: typeof obj.age === 'number' ? obj.age : (typeof obj.age_years === 'number' ? obj.age_years : null),
+    ageYears: typeof obj.age === 'number'
+      ? obj.age
+      : typeof obj.age_years === 'number'
+        ? obj.age_years
+        : typeof obj.patient_age === 'number'
+          ? obj.patient_age
+          : null,
     gender: typeof obj.gender === 'string' ? obj.gender : null,
     subjective: typeof obj.subjective === 'string' ? obj.subjective : undefined,
     chiefComplaint: typeof obj.chief_complaint === 'string' ? obj.chief_complaint : undefined,

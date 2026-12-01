@@ -15,11 +15,19 @@ class DoctorHandshakeRepositoryImpl implements IDoctorHandshakeRepository {
     final handshakeId = json['handshake_id']?.toString() ?? '';
     final pin = json['pin']?.toString() ?? '';
     final qrPayload = json['qr_payload']?.toString() ?? '';
-    final webReviewUrl = json['web_review_url']?.toString() ?? '';
+    final rawWebReviewUrl = json['web_review_url']?.toString() ?? '';
+    final parsedWebReviewUrl = Uri.tryParse(rawWebReviewUrl);
+    final webReviewUrl =
+        parsedWebReviewUrl != null && parsedWebReviewUrl.hasScheme
+        ? rawWebReviewUrl
+        : Uri.parse(ApiEndpoints.webBaseUrl)
+              .resolve(rawWebReviewUrl)
+              .toString();
     final expiresAtStr = json['expires_at']?.toString() ?? '';
 
     final expiresAt =
-        DateTime.tryParse(expiresAtStr) ?? DateTime.now().add(const Duration(minutes: 10));
+        DateTime.tryParse(expiresAtStr) ??
+        DateTime.now().add(const Duration(minutes: 10));
 
     return DoctorHandshakeSessionEntity(
       handshakeId: handshakeId,
@@ -93,9 +101,7 @@ class DoctorHandshakeRepositoryImpl implements IDoctorHandshakeRepository {
     final response = await apiClient.post(
       ApiEndpoints.handshakeCreate,
       authenticated: true,
-      body: {
-        'soap_bundle': soapBundle,
-      },
+      body: {'soap_bundle': soapBundle},
     );
     return parseCreateResponse(response);
   }

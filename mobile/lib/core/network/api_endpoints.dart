@@ -127,13 +127,16 @@ class ApiEndpoints {
   static String get telegramLink => '$baseUrl/telegram/link';
   static String get telegramTest => '$baseUrl/telegram/test';
 
-  static String get webSettingsTelegramUrl {
+  static String get webBaseUrl {
     const configured = String.fromEnvironment('HEALTY_WEB_URL');
     final base = configured.trim().isNotEmpty
         ? configured.trim().replaceAll(RegExp(r'/+$'), '')
-        : 'https://bantusehat.vercel.app';
-    return '$base/app/pengaturan#telegram';
+        : 'https://www.bantusehat.web.id';
+    return base;
   }
+
+  static String get webSettingsTelegramUrl =>
+      '$webBaseUrl/app/pengaturan#telegram';
 
   // Feature 8: Doctor Handshake & Dual-View RME
   static String get handshakeCreate => '$baseUrl/handshake/create';

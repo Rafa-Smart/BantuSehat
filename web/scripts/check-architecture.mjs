@@ -4,7 +4,8 @@ import { dirname, join, posix, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // lottie-react renders the onboarding animation; native DOM code would duplicate its player.
-export const RUNTIME_ALLOWLIST = ['next', 'react', 'react-dom', 'leaflet', 'lottie-react'];
+// Daily renders the authorized 1:1 consultation inside the web application.
+export const RUNTIME_ALLOWLIST = ['next', 'react', 'react-dom', 'leaflet', 'lottie-react', '@daily-co/daily-js'];
 
 const IMPORT_RE = /(?:from\s+|import\s*\(\s*|import\s+)['"]([^'"]+)['"]/g;
 const FETCH_RE = /\bfetch\s*\(/;

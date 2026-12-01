@@ -51,6 +51,7 @@ scripts/migration_patient_measurement_records_v3.sql
 scripts/migration_patient_measurement_records_v4.sql
 scripts/migration_patient_measurement_records_v5.sql
 scripts/migration_telegram_reminders.sql
+scripts/migration_community_consultation.sql
 ```
 
 Migrasi `migration_multi_account_family_label.sql` menambahkan label tampilan

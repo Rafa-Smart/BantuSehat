@@ -1,0 +1,397 @@
+"""Public community and role-checked doctor/admin endpoints."""
+
+from datetime import datetime
+from io import BytesIO
+from uuid import UUID
+
+import httpx
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, Response
+from PIL import Image, UnidentifiedImageError
+from pydantic import BaseModel, Field, field_validator
+
+from app.application.services.community_service import CommunityError, CommunityService
+from app.application.services.consultation_video_service import ConsultationVideoService
+from app.presentation.dependencies import get_consultation_video_service, get_supabase_client
+from app.presentation.patient_security import get_current_user_id, get_optional_user_id
+
+router = APIRouter(prefix="/community", tags=["Community and Consultations"])
+
+
+def service() -> CommunityService:
+    return CommunityService(get_supabase_client())
+
+
+def translate(exc: Exception) -> HTTPException:
+    if isinstance(exc, CommunityError):
+        return HTTPException(exc.status_code, str(exc))
+    if isinstance(exc, httpx.HTTPStatusError):
+        if exc.response.status_code == 409:
+            return HTTPException(409, "Data sudah berubah. Muat ulang lalu coba lagi.")
+        return HTTPException(503, "Penyimpanan komunitas belum siap. Periksa migrasi Supabase.")
+    return HTTPException(503, "Layanan komunitas sementara tidak tersedia.")
+
+
+async def clean_image(upload: UploadFile) -> bytes:
+    raw = await upload.read(5 * 1024 * 1024 + 1)
+    if len(raw) > 5 * 1024 * 1024 or not raw:
+        raise CommunityError("Foto harus berukuran paling besar 5 MB.", 413)
+    try:
+        image = Image.open(BytesIO(raw))
+        image.verify()
+        image = Image.open(BytesIO(raw))
+        if image.format not in ("JPEG", "PNG", "WEBP"):
+            raise CommunityError("Gunakan foto JPEG, PNG, atau WebP.", 415)
+        if image.width * image.height > 20_000_000:
+            raise CommunityError("Resolusi foto terlalu besar.", 413)
+        image.thumbnail((1600, 1600))
+        clean = Image.new("RGB", image.size, "white")
+        if image.mode in ("RGBA", "LA"):
+            clean.paste(image, mask=image.getchannel("A"))
+        else:
+            clean.paste(image.convert("RGB"))
+        output = BytesIO()
+        clean.save(output, format="JPEG", quality=85, optimize=True)
+        return output.getvalue()
+    except (UnidentifiedImageError, OSError) as exc:
+        raise CommunityError("Foto tidak dapat dibaca.", 415) from exc
+
+
+class ProfileInput(BaseModel):
+    display_name: str = Field(min_length=2, max_length=80)
+    bio: str = Field(default="", max_length=500)
+
+
+class PostInput(BaseModel):
+    caption: str = Field(min_length=1, max_length=3000)
+    anonymous: bool = False
+
+
+class CommentInput(BaseModel):
+    body: str = Field(min_length=1, max_length=1000)
+
+
+class ReportInput(BaseModel):
+    reason: str = Field(min_length=5, max_length=500)
+
+
+class DoctorInput(BaseModel):
+    specialty: str = Field(min_length=2, max_length=100)
+    license_reference: str = Field(min_length=5, max_length=160)
+
+
+class ReviewInput(BaseModel):
+    approved: bool
+    note: str = Field(default="", max_length=500)
+
+
+class ReportReviewInput(BaseModel):
+    hide: bool
+
+
+class SlotInput(BaseModel):
+    starts_at: datetime
+
+    @field_validator("starts_at")
+    @classmethod
+    def timezone_required(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            raise ValueError("Zona waktu jadwal wajib disertakan.")
+        return value
+
+
+class BookingInput(BaseModel):
+    slot_id: UUID
+    note: str = Field(default="", max_length=500)
+
+
+class AppointmentAction(BaseModel):
+    action: str
+
+
+@router.get("/posts")
+async def posts(limit: int = Query(20, ge=1, le=30), before: datetime | None = None,
+                user_id: str | None = Depends(get_optional_user_id),
+                use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.list_posts(limit, before.isoformat() if before else None, user_id)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/posts", status_code=201)
+async def create_post(payload: PostInput, user_id: str = Depends(get_current_user_id),
+                      use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.create_post(user_id, payload.caption, payload.anonymous)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.patch("/posts/{post_id}")
+async def edit_post(post_id: UUID, payload: PostInput,
+                    user_id: str = Depends(get_current_user_id),
+                    use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.edit_post(user_id, post_id, payload.caption)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.delete("/posts/{post_id}")
+async def delete_post(post_id: UUID, user_id: str = Depends(get_current_user_id),
+                      use_case: CommunityService = Depends(service)):
+    try:
+        await use_case.delete_post(user_id, post_id)
+        return {"deleted": True}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/posts/{post_id}/photo")
+async def upload_post_photo(post_id: UUID, photo: UploadFile = File(...),
+                            user_id: str = Depends(get_current_user_id),
+                            use_case: CommunityService = Depends(service)):
+    try:
+        image_bytes = await clean_image(photo)
+        return {"image_url": await use_case.upload_post_photo(user_id, post_id, image_bytes)}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/posts/{post_id}/comments")
+async def comments(post_id: UUID, use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.list_comments(post_id)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/posts/{post_id}/comments", status_code=201)
+async def comment(post_id: UUID, payload: CommentInput,
+                  user_id: str = Depends(get_current_user_id),
+                  use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.add_comment(user_id, post_id, payload.body)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.put("/posts/{post_id}/like")
+async def like(post_id: UUID, user_id: str = Depends(get_current_user_id),
+               use_case: CommunityService = Depends(service)):
+    try:
+        await use_case.like(user_id, post_id, True)
+        return {"liked": True}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.delete("/posts/{post_id}/like")
+async def unlike(post_id: UUID, user_id: str = Depends(get_current_user_id),
+                 use_case: CommunityService = Depends(service)):
+    try:
+        await use_case.like(user_id, post_id, False)
+        return {"liked": False}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/posts/{post_id}/report", status_code=201)
+async def report(post_id: UUID, payload: ReportInput,
+                 user_id: str = Depends(get_current_user_id),
+                 use_case: CommunityService = Depends(service)):
+    try:
+        await use_case.report(user_id, post_id, payload.reason)
+        return {"reported": True}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/me")
+async def me(user_id: str = Depends(get_current_user_id),
+             use_case: CommunityService = Depends(service)):
+    try:
+        return use_case.public_member(await use_case.member(user_id))
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.put("/me")
+async def profile(payload: ProfileInput, user_id: str = Depends(get_current_user_id),
+                  use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.update_profile(user_id, payload.display_name, payload.bio)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/doctors")
+async def doctors(user_id: str | None = Depends(get_optional_user_id),
+                  use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.list_doctors(user_id)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.put("/members/{member_id}/follow")
+async def follow(member_id: UUID, user_id: str = Depends(get_current_user_id),
+                 use_case: CommunityService = Depends(service)):
+    try:
+        await use_case.follow(user_id, member_id, True)
+        return {"following": True}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.delete("/members/{member_id}/follow")
+async def unfollow(member_id: UUID, user_id: str = Depends(get_current_user_id),
+                   use_case: CommunityService = Depends(service)):
+    try:
+        await use_case.follow(user_id, member_id, False)
+        return {"following": False}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/doctor/apply")
+async def apply_doctor(payload: DoctorInput, user_id: str = Depends(get_current_user_id),
+                       use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.apply_doctor(user_id, payload.specialty, payload.license_reference)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/doctor/proof")
+async def upload_doctor_proof(photo: UploadFile = File(...),
+                              user_id: str = Depends(get_current_user_id),
+                              use_case: CommunityService = Depends(service)):
+    try:
+        image_bytes = await clean_image(photo)
+        await use_case.upload_doctor_proof(user_id, image_bytes)
+        return {"uploaded": True}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/admin/applications/{doctor_id}/proof")
+async def view_doctor_proof(doctor_id: UUID, user_id: str = Depends(get_current_user_id),
+                            use_case: CommunityService = Depends(service)):
+    try:
+        image_bytes = await use_case.doctor_proof(user_id, doctor_id)
+        return Response(image_bytes, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/admin/applications")
+async def applications(user_id: str = Depends(get_current_user_id),
+                       use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.doctor_applications(user_id)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/admin/applications/{doctor_id}/review")
+async def review_doctor(doctor_id: UUID, payload: ReviewInput,
+                        user_id: str = Depends(get_current_user_id),
+                        use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.review_doctor(user_id, doctor_id, payload.approved, payload.note)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/admin/reports")
+async def reports(user_id: str = Depends(get_current_user_id),
+                  use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.reports(user_id)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/admin/usage")
+async def usage(user_id: str = Depends(get_current_user_id),
+                use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.usage(user_id)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/admin/reports/{report_id}/review")
+async def review_report(report_id: UUID, payload: ReportReviewInput,
+                        user_id: str = Depends(get_current_user_id),
+                        use_case: CommunityService = Depends(service)):
+    try:
+        await use_case.review_report(user_id, report_id, payload.hide)
+        return {"reviewed": True}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/doctors/{doctor_id}/slots")
+async def slots(doctor_id: UUID, use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.slots(doctor_id)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/doctor/slots", status_code=201)
+async def create_slot(payload: SlotInput, user_id: str = Depends(get_current_user_id),
+                      use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.create_slot(user_id, payload.starts_at)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.delete("/doctor/slots/{slot_id}")
+async def close_slot(slot_id: UUID, user_id: str = Depends(get_current_user_id),
+                     use_case: CommunityService = Depends(service)):
+    try:
+        await use_case.close_slot(user_id, slot_id)
+        return {"closed": True}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/appointments", status_code=201)
+async def book(payload: BookingInput, user_id: str = Depends(get_current_user_id),
+               use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.book(user_id, payload.slot_id, payload.note)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/appointments")
+async def appointments(user_id: str = Depends(get_current_user_id),
+                       use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.appointments(user_id)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/appointments/{appointment_id}/action")
+async def appointment_action(appointment_id: UUID, payload: AppointmentAction,
+                             user_id: str = Depends(get_current_user_id),
+                             use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.change_appointment(user_id, appointment_id, payload.action)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/appointments/{appointment_id}/join")
+async def join_appointment(appointment_id: UUID, user_id: str = Depends(get_current_user_id),
+                           video: ConsultationVideoService = Depends(get_consultation_video_service)):
+    try:
+        return await video.join_credentials(user_id, appointment_id)
+    except Exception as exc:
+        raise translate(exc) from exc

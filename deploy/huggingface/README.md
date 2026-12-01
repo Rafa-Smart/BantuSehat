@@ -29,3 +29,8 @@ Hasil visi adalah skrining berbantuan AI dan dapat keliru. Fitur memerlukan kred
 - ReDoc: `/redoc`
 - Healthcheck: `/health`
 - Readiness: `/ready`
+
+Komunitas dan konsultasi video memerlukan migrasi
+`scripts/migration_community_consultation.sql` di Supabase. Tambahkan
+`DAILY_API_KEY` hanya ke Secrets backend sebelum menguji ruang video. Tanpa
+key tersebut endpoint masuk video mengembalikan 503; forum tetap dapat berjalan.

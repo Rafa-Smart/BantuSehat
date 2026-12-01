@@ -49,6 +49,8 @@ async def create_handshake_session(
     dto = CreateHandshakeDTO(patient_id=authenticated_user, soap_bundle=payload.soap_bundle)
     try:
         res = await use_case.execute(dto)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from None
     except ThirdPartyServiceError as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
     return CreateHandshakeResponse(
@@ -136,11 +138,12 @@ async def complete_handshake_session(
 )
 async def get_handshake_status(
     session_id: str,
+    authenticated_user: str = Depends(get_current_user_id),
     use_case: GetDoctorHandshakeStatusUseCase = Depends(get_doctor_handshake_status_use_case),
 ):
-    """Mengecek status sesi handshake secara live (polling / SSE listener)."""
+    """Pasien pemilik sesi mengecek hasil handshake melalui polling."""
     try:
-        res = await use_case.execute(session_id)
+        res = await use_case.execute(session_id, authenticated_user)
     except ThirdPartyServiceError as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
     except ValueError as e:

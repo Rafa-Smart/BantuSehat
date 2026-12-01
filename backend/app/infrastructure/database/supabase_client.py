@@ -127,6 +127,15 @@ class SupabaseClient:
         except Exception as exc:
             raise ThirdPartyServiceError("Berkas sementara gagal dibersihkan dari storage.") from exc
 
+    async def download_storage_object(self, bucket: str, path: str) -> bytes:
+        if not self.is_configured:
+            raise ThirdPartyServiceError("Penyimpanan berkas belum dikonfigurasi.")
+        url = f"{self.base_url}/storage/v1/object/{quote(bucket, safe='')}/{quote(path, safe='/')}"
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            response = await client.get(url, headers=self.headers)
+            response.raise_for_status()
+            return response.content
+
     async def list_owned_storage_objects(self, bucket: str, owner_id: str) -> List[str]:
         """Recursively list object paths below a UUID-owned storage prefix."""
         if not self.is_configured:

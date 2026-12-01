@@ -1,5 +1,8 @@
 import hashlib
 import hmac
+import json
+import math
+import re
 import secrets
 from typing import Any, Dict
 
@@ -17,18 +20,26 @@ def generate_salt() -> str:
 
 
 def hash_pin(pin: str, salt: str) -> str:
-    """Hash PIN using salted SHA-256."""
-    return hashlib.sha256(f"{salt}:{pin}".encode("utf-8")).hexdigest()
+    """Hash a low-entropy PIN with a deliberately expensive KDF."""
+    derived = hashlib.scrypt(
+        pin.encode("utf-8"), salt=bytes.fromhex(salt), n=2**14, r=8, p=1, dklen=32
+    )
+    return f"scrypt${derived.hex()}"
 
 
 def verify_pin(pin: str, salt: str, expected_hash: str) -> bool:
-    """Constant-time comparison of hashed PIN."""
-    computed = hash_pin(pin, salt)
-    return hmac.compare_digest(computed, expected_hash)
+    """Verify current scrypt hashes and allow short-lived legacy SHA-256 rows."""
+    if expected_hash.startswith("scrypt$"):
+        computed = hash_pin(pin, salt)
+        return hmac.compare_digest(computed, expected_hash)
+    # Existing sessions expire after ten minutes; retain compatibility only while
+    # those records are still live, then all newly created sessions use scrypt.
+    legacy = hashlib.sha256(f"{salt}:{pin}".encode("utf-8")).hexdigest()
+    return hmac.compare_digest(legacy, expected_hash)
 
 
 def generate_session_token(session_id: str, secret: str) -> str:
-    """Generate ephemeral HMAC-SHA256 session token for doctor claims."""
+    """Generate a per-session capability token using its unique random salt."""
     mac = hmac.new(secret.encode("utf-8"), session_id.encode("utf-8"), hashlib.sha256)
     return f"{session_id}.{mac.hexdigest()}"
 
@@ -47,34 +58,82 @@ def verify_session_token(token: str, session_id: str, secret: str) -> bool:
     return hmac.compare_digest(tok_sig, expected_mac)
 
 
+_SHAREABLE_FIELDS = {
+    "patient_name", "patient_initials", "patient_age", "age", "age_years",
+    "patient_gender", "gender", "subjective", "chief_complaint", "duration_days",
+    "objective", "vitals", "lab_results", "labResults", "skin_findings",
+    "wound_findings", "assessment", "clinical_impression", "icd10_suggestions",
+    "plan", "plan_recommendations", "summary", "screening_result", "screeningResult",
+    "allergies", "note",
+}
+_PRIVATE_FIELD_NAMES = {
+    "nik", "ktp", "phone", "phone_number", "address", "home_address", "email",
+    "token", "patient_auth_token", "access_token", "refresh_token", "password",
+    "patient_id", "user_id", "masked_nik", "birth_date", "date_of_birth",
+}
+_PRIVATE_FIELD_NAMES_NORMALIZED = {
+    name.replace("_", "").replace("-", "") for name in _PRIVATE_FIELD_NAMES
+} | {
+    "phone", "phonenumber", "mobile", "mobilenumber", "dob", "birthdate",
+    "dateofbirth", "patientname", "fullname", "passportnumber",
+}
+
+
+def _sanitize_clinical_value(value: Any, *, depth: int = 0) -> Any:
+    """Bound nested clinical data and remove identifier-shaped keys at every depth."""
+    if depth > 5:
+        return None
+    if isinstance(value, str):
+        return value[:4000]
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, (int, float, bool)) or value is None:
+        return value
+    if isinstance(value, list):
+        return [_sanitize_clinical_value(item, depth=depth + 1) for item in value[:100]]
+    if isinstance(value, dict):
+        result: Dict[str, Any] = {}
+        for key, item in list(value.items())[:100]:
+            if (
+                not isinstance(key, str)
+                or key.lower() in _PRIVATE_FIELD_NAMES
+                or key.lower().replace("_", "").replace("-", "")
+                in _PRIVATE_FIELD_NAMES_NORMALIZED
+            ):
+                continue
+            result[key[:80]] = _sanitize_clinical_value(item, depth=depth + 1)
+        return result
+    return None
+
+
 def sanitize_soap_for_handshake(soap_data: Dict[str, Any]) -> Dict[str, Any]:
-    """Sanitize patient data bundle complying with UU PDP No. 27/2022.
+    """Share only recognized SOAP fields and strip identifier keys recursively."""
+    clean_bundle = {
+        key: _sanitize_clinical_value(value)
+        for key, value in soap_data.items()
+        if key in _SHAREABLE_FIELDS
+    }
 
-    Excludes full home addresses, NIK, contact numbers, and raw identity tokens.
-    Retains only initials/anonymous patient reference, age, gender, and clinical SOAP details.
-    """
-    clean_bundle = dict(soap_data)
-    # Strip sensitive identifiers if present
-    clean_bundle.pop("nik", None)
-    clean_bundle.pop("ktp", None)
-    clean_bundle.pop("phone", None)
-    clean_bundle.pop("phone_number", None)
-    clean_bundle.pop("address", None)
-    clean_bundle.pop("home_address", None)
-    clean_bundle.pop("email", None)
-    clean_bundle.pop("token", None)
-    clean_bundle.pop("patient_auth_token", None)
+    patient_name = clean_bundle.pop("patient_name", None)
+    if isinstance(patient_name, str):
+        clean_bundle["patient_initials"] = _to_initials(patient_name)
+    if "patient_initials" in clean_bundle:
+        clean_bundle["patient_initials"] = _to_initials(
+            str(clean_bundle["patient_initials"])
+        )
 
-    # Sanitize patient profile name to initials if present
-    if "patient_name" in clean_bundle and isinstance(clean_bundle["patient_name"], str):
-        parts = clean_bundle["patient_name"].strip().split()
-        if len(parts) > 1:
-            initials = f"{parts[0][0]}. {parts[1][0]}."
-        elif parts and parts[0]:
-            initials = f"{parts[0][0]}."
-        else:
-            initials = "Pasien"
-        clean_bundle["patient_initials"] = initials
-        clean_bundle.pop("patient_name", None)
-
+    for key in ("age", "age_years"):
+        if key in clean_bundle and "patient_age" not in clean_bundle:
+            clean_bundle["patient_age"] = clean_bundle.pop(key)
+    if len(json.dumps(clean_bundle, ensure_ascii=False).encode("utf-8")) > 64 * 1024:
+        raise ValueError("Ringkasan terlalu besar untuk dibagikan dengan aman.")
     return clean_bundle
+
+
+def _to_initials(value: str) -> str:
+    parts = re.findall(r"[^\W\d_]+", value, flags=re.UNICODE)
+    if not parts:
+        return "Pasien"
+    if len(parts) == 1 and parts[0].lower() == "pasien":
+        return "Pasien"
+    return " ".join(f"{part[0].upper()}." for part in parts[:2])

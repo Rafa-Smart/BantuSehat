@@ -244,6 +244,28 @@ class ApiClient {
     }
   }
 
+  Future<dynamic> patch(
+    String url, {
+    Map<String, dynamic>? body,
+    Duration timeout = timeoutDuration,
+    bool authenticated = true,
+  }) async {
+    final uri = Uri.parse(url);
+    try {
+      _requireSecureTransport(uri);
+      final response = await _sendJsonRequest(
+        'PATCH',
+        uri,
+        authenticated: authenticated,
+        body: body,
+        timeout: timeout,
+      );
+      return _processResponse(response);
+    } catch (e) {
+      throw _handleException(e);
+    }
+  }
+
   Future<dynamic> postMultipart({
     required String url,
     required File file,

@@ -26,6 +26,7 @@ import 'hand_tremor_screen.dart';
 import 'motor_screening_screen.dart';
 import 'early_detection_hub_screen.dart';
 import 'profile_settings_screen.dart';
+import 'community_screen.dart';
 import '../../domain/entities/screening_entities.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -95,6 +96,16 @@ class HomeScreen extends StatelessWidget {
           onDeleteAccount: onDeleteAccount,
           onSignOutAll: onSignOutAll,
         ),
+      ),
+    );
+  }
+
+  void _openCommunity(BuildContext context) {
+    HapticFeedback.selectionClick();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CommunityScreen(appState: appState),
       ),
     );
   }
@@ -315,6 +326,14 @@ class HomeScreen extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          IconButton(
+                            tooltip: 'Buka Komunitas',
+                            onPressed: () => _openCommunity(context),
+                            icon: const Icon(
+                              Icons.groups_2_outlined,
+                              color: AppColors.navy800,
+                            ),
+                          ),
                           if (!compactWidth) ...[
                             Semantics(
                               button: true,
