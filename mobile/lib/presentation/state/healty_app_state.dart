@@ -314,6 +314,9 @@ class HealtyAppState extends ChangeNotifier {
     if (auth is ISessionVaultAuth) {
       final session = (auth as ISessionVaultAuth).currentAccountSession;
       if (session != null) {
+        if (_accountVault.ownerUserId == null) {
+          _accountVault.setOwner(session.userId);
+        }
         await addAccountToVault(session, setActive: true);
       }
     }

@@ -15,9 +15,13 @@ import {
   DOCTOR_SIDE_DESTINATIONS,
 } from './adaptive-side-nav';
 import {
+  clearCachedMemberRole,
   communityRequest,
+  inferPathRoleHint,
   isPathAllowedForRole,
+  readCachedMemberRole,
   resolveRoleLandingPath,
+  writeCachedMemberRole,
   type CommunityMember,
 } from '@/data/community/community-api';
 import { ActiveJourneyBanner } from '../journey/active-journey-banner';
@@ -85,6 +89,7 @@ export function AppShell({
   const pagePose = PAGE_POSE[currentPath] ?? 'happy';
   const [needsConsent, setNeedsConsent] = useState(false);
   const [memberRole, setMemberRole] = useState<CommunityMember['role'] | null>(null);
+  const [roleChecked, setRoleChecked] = useState(false);
   const [isNavCollapsed, setIsNavCollapsed] = useState(false);
   const [savedHighContrast, setSavedHighContrast] = useState(false);
   const [pendingNavGuard, setPendingNavGuard] = useState<{
@@ -113,26 +118,41 @@ export function AppShell({
     let cancelled = false;
     communityRequest<CommunityMember>('/me')
       .then((profile) => {
-        if (!cancelled) setMemberRole(profile.role);
+        if (cancelled) return;
+        writeCachedMemberRole(profile.role);
+        setMemberRole(profile.role);
+        setRoleChecked(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (cancelled) return;
+        clearCachedMemberRole();
+        setRoleChecked(true);
+      });
     return () => {
       cancelled = true;
     };
   }, [showNav]);
 
-  const isDoctorRole = memberRole === 'doctor' || memberRole === 'doctor_applicant';
-  const isAdminRole = memberRole === 'admin';
+  const resolvedRole = memberRole ?? readCachedMemberRole() ?? inferPathRoleHint(currentPath);
+  const isDoctorRole = resolvedRole === 'doctor' || resolvedRole === 'doctor_applicant';
+  const isAdminRole = resolvedRole === 'admin';
+  const isPatientRole = resolvedRole === 'patient';
   const isRestrictedRole = isDoctorRole || isAdminRole;
   const isUnauthorizedRoute =
-    showNav && memberRole !== null && !isPathAllowedForRole(memberRole, currentPath);
+    showNav && resolvedRole !== null && !isPathAllowedForRole(resolvedRole, currentPath);
 
   useEffect(() => {
-    if (!showNav || !memberRole) return;
+    if (!showNav || !roleChecked) return;
+    if (!memberRole) {
+      if (currentPath.startsWith('/app')) {
+        router.replace(`/masuk?redirect=${encodeURIComponent(currentPath)}`);
+      }
+      return;
+    }
     if (!isPathAllowedForRole(memberRole, currentPath)) {
       router.replace(resolveRoleLandingPath(memberRole));
     }
-  }, [showNav, memberRole, currentPath, router]);
+  }, [showNav, roleChecked, memberRole, currentPath, router]);
 
   useEffect(() => {
     if (memberRole !== 'patient') return;
@@ -202,19 +222,25 @@ export function AppShell({
     ? ADMIN_SIDE_DESTINATIONS
     : isDoctorRole
     ? DOCTOR_SIDE_DESTINATIONS
-    : DEFAULT_SIDE_DESTINATIONS;
+    : isPatientRole
+    ? DEFAULT_SIDE_DESTINATIONS
+    : [];
 
   const mobileDestinations = isAdminRole
     ? ADMIN_SIDE_DESTINATIONS
     : isDoctorRole
     ? DOCTOR_SIDE_DESTINATIONS
-    : DEFAULT_NAV_DESTINATIONS;
+    : isPatientRole
+    ? DEFAULT_NAV_DESTINATIONS
+    : [];
 
   const navSubtitle = isAdminRole
     ? 'Panel Admin'
     : isDoctorRole
     ? 'Portal Dokter'
-    : 'Ruang kesehatan Anda';
+    : isPatientRole
+    ? 'Ruang kesehatan Anda'
+    : 'Memverifikasi akses…';
 
   const activeMobileIndex = isRestrictedRole
     ? Math.max(
@@ -247,7 +273,7 @@ export function AppShell({
             onNavigate={handleDesktopNavigate}
             destinations={sideDestinations}
             subtitle={navSubtitle}
-            hidePatientExtras={isRestrictedRole}
+            hidePatientExtras={!isPatientRole}
             userEmail={userEmail}
             onLogout={onLogout}
             highContrast={highContrast || savedHighContrast}
@@ -278,7 +304,7 @@ export function AppShell({
               </div>
             </div>
 
-            {!isRestrictedRole ? (
+            {isPatientRole ? (
               <a
                 href="/sos"
                 aria-label="Buka bantuan darurat dan panggilan 119"
@@ -310,7 +336,7 @@ export function AppShell({
             </div>
           ) : null}
 
-          {needsConsent && !isRestrictedRole ? (
+          {needsConsent && isPatientRole ? (
             <aside
               role="alert"
               aria-label="Peringatan persetujuan privasi pasien"
@@ -339,7 +365,7 @@ export function AppShell({
             </aside>
           ) : null}
 
-          {!isRestrictedRole ? <ActiveJourneyBanner currentPath={currentPath} /> : null}
+          {isPatientRole ? <ActiveJourneyBanner currentPath={currentPath} /> : null}
 
           {title && currentPath !== '/app' && !isRestrictedRole ? (
             <div className="mb-4 flex items-center justify-between gap-3 rounded-[22px] bg-white/65 px-4 py-2 ring-1 ring-white/90 md:hidden">

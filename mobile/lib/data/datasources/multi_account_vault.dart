@@ -150,19 +150,19 @@ class SecureVaultStorage implements IVaultStorage {
   @override
   Future<String?> read(String key) async {
     await _ensureMigrated();
-    return _secureStore.read(_secureRegistryKey);
+    return _secureStore.read(key);
   }
 
   @override
   Future<void> write(String key, String value) async {
     await _ensureMigrated();
-    await _secureStore.write(_secureRegistryKey, value);
+    await _secureStore.write(key, value);
   }
 
   @override
   Future<void> delete(String key) async {
     await _ensureMigrated();
-    await _secureStore.delete(_secureRegistryKey);
+    await _secureStore.delete(key);
   }
 
   @override
@@ -175,14 +175,30 @@ class SecureVaultStorage implements IVaultStorage {
 
 class MultiAccountVault implements IMultiAccountVault {
   final IVaultStorage _storage;
+  String? _ownerUserId;
 
   MultiAccountVault({IVaultStorage? storage})
     : _storage = storage ?? SecureVaultStorage();
 
   @override
+  String? get ownerUserId => _ownerUserId;
+
+  @override
+  void setOwner(String? ownerUserId) {
+    final normalized = ownerUserId?.trim();
+    _ownerUserId = (normalized != null && normalized.isNotEmpty)
+        ? normalized
+        : null;
+  }
+
+  String get _resolvedKey => _ownerUserId != null
+      ? '${vaultStorageKey}_$_ownerUserId'
+      : vaultStorageKey;
+
+  @override
   Future<MultiAccountRegistry> loadRegistry() async {
     try {
-      final raw = await _storage.read(vaultStorageKey);
+      final raw = await _storage.read(_resolvedKey);
       if (raw == null || raw.isEmpty) {
         return MultiAccountRegistry.empty();
       }
@@ -196,7 +212,7 @@ class MultiAccountVault implements IMultiAccountVault {
   @override
   Future<void> saveRegistry(MultiAccountRegistry registry) async {
     final raw = jsonEncode(registry.toJson());
-    await _storage.write(vaultStorageKey, raw);
+    await _storage.write(_resolvedKey, raw);
   }
 
   @override
@@ -225,7 +241,7 @@ class MultiAccountVault implements IMultiAccountVault {
   @override
   Future<void> clearAll() async {
     try {
-      await _storage.delete(vaultStorageKey);
+      await _storage.delete(_resolvedKey);
     } catch (_) {
       // Fallback
     }

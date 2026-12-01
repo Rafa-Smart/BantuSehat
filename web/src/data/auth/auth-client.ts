@@ -48,7 +48,7 @@ export async function updateAccountLabelOnServer(userId: string, accountLabel: s
   return data.accountLabel;
 }
 
-export async function signInWithEmail(email: string, password: string): Promise<{ signedIn: boolean }> {
+export async function signInWithEmail(email: string, password: string): Promise<{ signedIn: boolean; userId?: string }> {
   const response = await fetch('/api/auth/login', {
     method: 'POST',
     headers: {
@@ -64,13 +64,25 @@ export async function signInWithEmail(email: string, password: string): Promise<
     throw new Error(data.detail || data.message || 'Belum dapat masuk. Periksa email, kata sandi, dan koneksi Anda.');
   }
 
-  return { signedIn: Boolean(data.signedIn) };
+  const userId = typeof data.userId === 'string' ? data.userId : undefined;
+  const [{ clearCachedMemberRole }, { clearVaultOwner, setVaultOwner }] = await Promise.all([
+    import('@/data/community/community-api'),
+    import('@/data/auth/multi-account-vault'),
+  ]);
+  clearCachedMemberRole();
+  if (userId) {
+    setVaultOwner(userId);
+  } else {
+    clearVaultOwner();
+  }
+
+  return { signedIn: Boolean(data.signedIn), userId };
 }
 
 export async function signUpWithEmail(
   email: string,
   password: string,
-): Promise<{ signedIn: boolean; message?: string }> {
+): Promise<{ signedIn: boolean; userId?: string; message?: string }> {
   const response = await fetch('/api/auth/signup', {
     method: 'POST',
     headers: {
@@ -86,8 +98,20 @@ export async function signUpWithEmail(
     throw new Error(data.detail || data.message || 'Pendaftaran belum dapat diproses.');
   }
 
+  const userId = typeof data.userId === 'string' ? data.userId : undefined;
+  if (data.signedIn) {
+    const [{ clearCachedMemberRole }, { clearVaultOwner, setVaultOwner }] = await Promise.all([
+      import('@/data/community/community-api'),
+      import('@/data/auth/multi-account-vault'),
+    ]);
+    clearCachedMemberRole();
+    if (userId) setVaultOwner(userId);
+    else clearVaultOwner();
+  }
+
   return {
     signedIn: Boolean(data.signedIn),
+    userId,
     message: typeof data.message === 'string' ? data.message : undefined,
   };
 }
@@ -112,8 +136,20 @@ export async function requestPasswordRecovery(email: string): Promise<{ ok: bool
 }
 
 export async function signOutPatient(options: { userId?: string; allAccounts?: boolean } = {}): Promise<void> {
-  const { clearAllClinicalJourneys } = await import('@/data/journey/journey-storage');
+  const [{ clearAllClinicalJourneys }, { clearCachedMemberRole }, { clearVaultOwner }] = await Promise.all([
+    import('@/data/journey/journey-storage'),
+    import('@/data/community/community-api'),
+    import('@/data/auth/multi-account-vault'),
+  ]);
   clearAllClinicalJourneys();
+  clearCachedMemberRole();
+  const effectiveOptions =
+    options.userId === undefined && options.allAccounts === undefined
+      ? { allAccounts: true }
+      : options;
+  if (effectiveOptions.allAccounts) {
+    clearVaultOwner();
+  }
   const response = await fetch('/api/auth/logout', {
     method: 'POST',
     headers: {
@@ -121,7 +157,7 @@ export async function signOutPatient(options: { userId?: string; allAccounts?: b
       accept: 'application/json',
       [CSRF_HEADER]: '1',
     },
-    body: JSON.stringify(options),
+    body: JSON.stringify(effectiveOptions),
   });
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
@@ -218,6 +254,10 @@ export function consumeOAuthNextPath(fallback = '/app'): string {
 export function buildGoogleOAuthUrl(nextPath = '/app/pengaturan'): string {
   if (typeof window === 'undefined') return '/login';
   const safeNext = sanitizeRelativeRedirectPath(nextPath, '/app');
+  if (safeNext !== '/app/pengaturan') {
+    void import('@/data/auth/multi-account-vault').then((m) => m.clearVaultOwner());
+    void import('@/data/community/community-api').then((m) => m.clearCachedMemberRole());
+  }
   rememberOAuthNextPath(safeNext);
   const callbackUrl = `${window.location.origin}/api/auth/callback?next=${encodeURIComponent(safeNext)}`;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ygmrbyoebraipdptwloi.supabase.co';

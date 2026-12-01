@@ -12,6 +12,7 @@ import { PatientConsentRepositoryImpl } from '@/data/patient-consent/patient-con
 import {
   communityRequest,
   resolveRoleLandingPath,
+  writeCachedMemberRole,
   type CommunityMember,
 } from '@/data/community/community-api';
 import { SpinnerIcon } from '../components/icons';
@@ -86,6 +87,7 @@ export function LoginForm({
           if (redirectTo === '/app') {
             try {
               const member = await communityRequest<CommunityMember>('/me');
+              writeCachedMemberRole(member.role);
               targetPath = resolveRoleLandingPath(member.role);
             } catch {
               targetPath = '/app';
