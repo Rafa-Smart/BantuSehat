@@ -155,7 +155,7 @@ alter table private.community_action_limits
 
 alter table private.community_action_limits
   add constraint community_action_limits_action_check
-  check (action in ('post', 'comment', 'report', 'like', 'book', 'slot', 'save', 'comment_like', 'comment_edit'));
+  check (action in ('post', 'comment', 'report', 'like', 'book', 'slot', 'save', 'comment_like', 'comment_edit', 'dm_start', 'dm_send'));
 
 create or replace function public.consume_community_action_limit(
   p_user_id uuid, p_action text, p_hour_limit integer
@@ -166,7 +166,7 @@ declare
   v_total integer;
 begin
   if p_user_id is null
-     or p_action not in ('post', 'comment', 'report', 'like', 'book', 'slot', 'save', 'comment_like', 'comment_edit')
+     or p_action not in ('post', 'comment', 'report', 'like', 'book', 'slot', 'save', 'comment_like', 'comment_edit', 'dm_start', 'dm_send')
      or p_hour_limit < 1 or p_hour_limit > 500 then
     raise exception 'Invalid community rate limit policy' using errcode = '22023';
   end if;

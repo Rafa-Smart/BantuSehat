@@ -98,4 +98,22 @@ describe('Community Social v2 (Web)', () => {
     expect(html).toContain('h-[460px]');
     expect(html).toContain('Masuk konsultasi');
   });
+
+  it('links public authors to profiles without identifying anonymous authors', () => {
+    const base: CommunityPost = {
+      id: 'post-1', caption: 'Cerita kesehatan', anonymous: false,
+      created_at: '2026-12-01T08:00:00Z', likes_count: 0,
+      viewer_is_author: false,
+      author: { user_id: 'member-1', display_name: 'Rina', role: 'patient' },
+    };
+    const props = {
+      me: null, commentsOpen: false, onToggleComments: vi.fn(),
+      onToggleLike: vi.fn(async () => {}), onToggleSave: vi.fn(async () => {}),
+      onEdit: vi.fn(async () => {}), onDelete: vi.fn(async () => {}), onNotify: vi.fn(),
+    };
+    const publicHtml = renderToString(<PostCard post={base} {...props} />);
+    const anonymousHtml = renderToString(<PostCard post={{ ...base, anonymous: true, author: { display_name: 'Anggota anonim', role: 'patient' } }} {...props} />);
+    expect(publicHtml).toContain('/komunitas/anggota/member-1');
+    expect(anonymousHtml).not.toContain('/komunitas/anggota/');
+  });
 });

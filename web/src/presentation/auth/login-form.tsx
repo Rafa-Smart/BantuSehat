@@ -40,11 +40,9 @@ export function LoginForm({
   const [registerRole, setRegisterRole] = useState<'patient' | 'doctor'>(initialRole);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('peran') === 'dokter') {
-      setRegisterRole('doctor');
-    }
+    if (new URLSearchParams(window.location.search).get('peran') !== 'dokter') return;
+    const frame = window.requestAnimationFrame(() => setRegisterRole('doctor'));
+    return () => window.cancelAnimationFrame(frame);
   }, []);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

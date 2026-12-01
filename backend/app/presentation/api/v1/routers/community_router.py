@@ -10,6 +10,7 @@ from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field, field_validator
 
 from app.application.services.community_service import CommunityError, CommunityService
+from app.application.services.community_dm_service import CommunityDmService
 from app.application.services.consultation_video_service import ConsultationVideoService
 from app.presentation.dependencies import get_consultation_video_service, get_supabase_client
 from app.presentation.patient_security import get_current_user_id, get_optional_user_id
@@ -19,6 +20,10 @@ router = APIRouter(prefix="/community", tags=["Community and Consultations"])
 
 def service() -> CommunityService:
     return CommunityService(get_supabase_client())
+
+
+def dm_service() -> CommunityDmService:
+    return CommunityDmService(get_supabase_client())
 
 
 def translate(exc: Exception) -> HTTPException:
@@ -118,6 +123,27 @@ class BookingInput(BaseModel):
     note: str = Field(default="", max_length=500)
 
 
+class DmMessageInput(BaseModel):
+    body: str = Field(min_length=1, max_length=2000)
+    client_nonce: UUID
+
+    @field_validator("body")
+    @classmethod
+    def nonblank_body(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Pesan tidak boleh kosong.")
+        return cleaned
+
+
+class DmStartInput(DmMessageInput):
+    member_id: UUID
+
+
+class DmDecisionInput(BaseModel):
+    accept: bool
+
+
 class AppointmentAction(BaseModel):
     action: str
 
@@ -181,7 +207,39 @@ async def upload_post_photo(post_id: UUID, photo: UploadFile = File(...),
                             use_case: CommunityService = Depends(service)):
     try:
         image_bytes = await clean_image(photo)
-        return {"image_url": await use_case.upload_post_photo(user_id, post_id, image_bytes)}
+        return await use_case.upload_post_photo(user_id, post_id, image_bytes)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+class MediaUploadInput(BaseModel):
+    content_type: str = Field(max_length=60)
+    size_bytes: int = Field(gt=0)
+
+
+class MediaConfirmInput(BaseModel):
+    path: str = Field(max_length=300)
+    content_type: str = Field(max_length=60)
+
+
+@router.post("/posts/{post_id}/media/upload-url")
+async def create_media_upload_url(post_id: UUID, body: MediaUploadInput,
+                                  user_id: str = Depends(get_current_user_id),
+                                  use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.create_media_upload_url(
+            user_id, post_id, body.content_type, body.size_bytes)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/posts/{post_id}/media/confirm")
+async def confirm_post_media(post_id: UUID, body: MediaConfirmInput,
+                             user_id: str = Depends(get_current_user_id),
+                             use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.confirm_post_media(
+            user_id, post_id, body.path, body.content_type)
     except Exception as exc:
         raise translate(exc) from exc
 
@@ -321,12 +379,153 @@ async def me(user_id: str = Depends(get_current_user_id),
         raise translate(exc) from exc
 
 
+@router.get("/members/{member_id}")
+async def member_profile(member_id: UUID,
+                         user_id: str | None = Depends(get_optional_user_id),
+                         use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.public_profile(member_id, user_id)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/members/{member_id}/posts")
+async def member_posts(member_id: UUID, limit: int = Query(20, ge=1, le=30),
+                       before: datetime | None = None,
+                       user_id: str | None = Depends(get_optional_user_id),
+                       use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.public_member_posts(member_id, user_id, limit,
+                                                  before.isoformat() if before else None)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/dm/threads")
+async def dm_threads(limit: int = Query(50, ge=1, le=50), offset: int = Query(0, ge=0, le=500),
+                     user_id: str = Depends(get_current_user_id),
+                     use_case: CommunityDmService = Depends(dm_service)):
+    try:
+        return await use_case.list_threads(user_id, limit, offset)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/dm/start", status_code=201)
+async def dm_start(payload: DmStartInput, user_id: str = Depends(get_current_user_id),
+                   use_case: CommunityDmService = Depends(dm_service)):
+    try:
+        return await use_case.start(user_id, payload.member_id, payload.body, payload.client_nonce)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/dm/with/{member_id}")
+async def dm_with(member_id: UUID, user_id: str = Depends(get_current_user_id),
+                  use_case: CommunityDmService = Depends(dm_service)):
+    try:
+        return {"thread": await use_case.find_with(user_id, member_id)}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/dm/threads/{thread_id}")
+async def dm_thread(thread_id: UUID, user_id: str = Depends(get_current_user_id),
+                    use_case: CommunityDmService = Depends(dm_service)):
+    try:
+        return await use_case.get_thread(user_id, thread_id)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/dm/threads/{thread_id}/messages")
+async def dm_messages(thread_id: UUID, limit: int = Query(50, ge=1, le=50),
+                      before: datetime | None = None,
+                      user_id: str = Depends(get_current_user_id),
+                      use_case: CommunityDmService = Depends(dm_service)):
+    try:
+        return await use_case.list_messages(user_id, thread_id,
+                                            before.isoformat() if before else None, limit)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/dm/threads/{thread_id}/messages", status_code=201)
+async def dm_send(thread_id: UUID, payload: DmMessageInput,
+                  user_id: str = Depends(get_current_user_id),
+                  use_case: CommunityDmService = Depends(dm_service)):
+    try:
+        return await use_case.send(user_id, thread_id, payload.body, payload.client_nonce)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/dm/threads/{thread_id}/decision")
+async def dm_decide(thread_id: UUID, payload: DmDecisionInput,
+                    user_id: str = Depends(get_current_user_id),
+                    use_case: CommunityDmService = Depends(dm_service)):
+    try:
+        return await use_case.decide(user_id, thread_id, payload.accept)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/dm/threads/{thread_id}/read")
+async def dm_read(thread_id: UUID, user_id: str = Depends(get_current_user_id),
+                  use_case: CommunityDmService = Depends(dm_service)):
+    try:
+        await use_case.mark_read(user_id, thread_id)
+        return {"read": True}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.put("/dm/blocks/{member_id}")
+async def dm_block(member_id: UUID, user_id: str = Depends(get_current_user_id),
+                   use_case: CommunityDmService = Depends(dm_service)):
+    try:
+        await use_case.set_block(user_id, member_id, True)
+        return {"blocked": True}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.delete("/dm/blocks/{member_id}")
+async def dm_unblock(member_id: UUID, user_id: str = Depends(get_current_user_id),
+                     use_case: CommunityDmService = Depends(dm_service)):
+    try:
+        await use_case.set_block(user_id, member_id, False)
+        return {"blocked": False}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
 @router.get("/me/saved")
 async def saved_posts(limit: int = Query(20, ge=1, le=30),
                       user_id: str = Depends(get_current_user_id),
                       use_case: CommunityService = Depends(service)):
     try:
         return await use_case.list_saved_posts(user_id, limit)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/me/liked")
+async def liked_posts(limit: int = Query(20, ge=1, le=30),
+                      user_id: str = Depends(get_current_user_id),
+                      use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.list_liked_posts(user_id, limit)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/me/following/posts")
+async def followed_posts(limit: int = Query(20, ge=1, le=30),
+                         user_id: str = Depends(get_current_user_id),
+                         use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.list_followed_posts(user_id, limit)
     except Exception as exc:
         raise translate(exc) from exc
 

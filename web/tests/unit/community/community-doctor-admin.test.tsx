@@ -25,6 +25,7 @@ describe('Doctor, Admin & Role Auth Helpers (Web)', () => {
     expect(isPathAllowedForRole('doctor', '/app/skrining')).toBe(false);
     expect(isPathAllowedForRole('doctor', '/app/admin')).toBe(false);
     expect(isPathAllowedForRole('doctor', '/app/dokter')).toBe(true);
+    expect(isPathAllowedForRole('doctor', '/app/chats')).toBe(true);
     expect(isPathAllowedForRole('doctor', '/app/konsultasi/abc')).toBe(true);
     expect(isPathAllowedForRole('doctor', '/komunitas')).toBe(true);
     expect(isPathAllowedForRole('doctor', '/app/pengaturan')).toBe(true);
@@ -32,6 +33,7 @@ describe('Doctor, Admin & Role Auth Helpers (Web)', () => {
     // Admin cannot access patient or doctor pages
     expect(isPathAllowedForRole('admin', '/app')).toBe(false);
     expect(isPathAllowedForRole('admin', '/app/chat')).toBe(false);
+    expect(isPathAllowedForRole('admin', '/app/chats')).toBe(false);
     expect(isPathAllowedForRole('admin', '/app/dokter')).toBe(false);
     expect(isPathAllowedForRole('admin', '/app/konsultasi/abc')).toBe(false);
     expect(isPathAllowedForRole('admin', '/app/admin')).toBe(true);
@@ -42,6 +44,7 @@ describe('Doctor, Admin & Role Auth Helpers (Web)', () => {
     expect(isPathAllowedForRole('patient', '/app/admin')).toBe(false);
     expect(isPathAllowedForRole('patient', '/app')).toBe(true);
     expect(isPathAllowedForRole('patient', '/app/chat')).toBe(true);
+    expect(isPathAllowedForRole('patient', '/app/chats')).toBe(true);
     expect(isPathAllowedForRole('patient', '/komunitas')).toBe(true);
   });
 

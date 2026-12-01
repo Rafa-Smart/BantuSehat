@@ -17,7 +17,8 @@ export interface NavDestination {
 
 export const DEFAULT_NAV_DESTINATIONS: NavDestination[] = [
   { label: 'Beranda', icon: HomeIcon, path: '/app' },
-  { label: 'Chat', icon: ChatIcon, path: '/app/chat' },
+  { label: 'Chat AI', icon: ChatIcon, path: '/app/chat' },
+  { label: 'Chats', icon: ChatIcon, path: '/app/chats' },
   { label: 'Pindai', icon: CameraIcon, path: '/app/pindai' },
   { label: 'Radar', icon: LocationIcon, path: '/app/radar' },
   { label: 'Catatan', icon: DocumentIcon, path: '/app/catatan' },

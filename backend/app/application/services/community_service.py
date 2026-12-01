@@ -20,12 +20,26 @@ COMMUNITY_RATE_LIMIT_ACTIONS = frozenset({
     "save",
     "comment_like",
     "comment_edit",
+    "dm_start",
+    "dm_send",
 })
 
 VALID_FEED_SORTS = frozenset({"new", "hot", "top"})
 VALID_COMMENT_SORTS = frozenset({"best", "new"})
 MAX_COMMENT_DEPTH = 3
 DELETED_COMMENT_PLACEHOLDER = "[Komentar dihapus]"
+MAX_POST_MEDIA_ITEMS = 5
+MAX_POST_VIDEO_ITEMS = 1
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+MAX_VIDEO_BYTES = 25 * 1024 * 1024
+ALLOWED_MEDIA_MIME = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "video/mp4": "mp4",
+    "video/webm": "webm",
+    "video/quicktime": "mov",
+}
 
 
 class CommunityError(Exception):
@@ -109,6 +123,33 @@ class CommunityService:
                 doctor["viewer_is_following"] = doctor["user_id"] in followed
         return doctors
 
+    async def public_profile(self, member_id: UUID, viewer_id: str | None = None) -> dict:
+        self.ready()
+        rows = await self.db.get("community_members", {"user_id": f"eq.{member_id}", "limit": 1})
+        if not rows:
+            raise CommunityError("Profil anggota tidak ditemukan.", 404)
+        profile = self.public_member(rows[0])
+        profile["viewer_is_self"] = viewer_id == str(member_id)
+        if viewer_id and viewer_id != str(member_id):
+            follows = await self.db.get("community_follows", {
+                "follower_id": f"eq.{viewer_id}", "followed_id": f"eq.{member_id}", "limit": 1,
+            })
+            profile["viewer_is_following"] = bool(follows)
+        return profile
+
+    async def public_member_posts(self, member_id: UUID, viewer_id: str | None = None,
+                                  limit: int = 20, before: str | None = None) -> list[dict]:
+        await self.public_profile(member_id, viewer_id)
+        params = {
+            "author_id": f"eq.{member_id}", "anonymous": "eq.false", "hidden_at": "is.null",
+            "select": "id,author_id,caption,anonymous,image_path,media_items,created_at",
+            "order": "created_at.desc", "limit": min(max(limit, 1), 30),
+        }
+        if before:
+            params["created_at"] = f"lt.{before}"
+        posts = await self.db.get("community_posts", params)
+        return await self._hydrate_posts(posts, viewer_id)
+
     def _format_rpc_post(self, row: dict) -> dict:
         post = {
             "id": row["id"],
@@ -128,11 +169,53 @@ class CommunityService:
         if not (post["anonymous"] and post["author"]["role"] != "doctor"):
             post["author"]["user_id"] = row.get("author_user_id")
             post["author"]["specialty"] = row.get("author_specialty")
-        if row.get("image_path"):
-            post["image_url"] = (
-                f"{self.db.base_url}/storage/v1/object/public/community-media/{row['image_path']}"
-            )
+        media_items = self._hydrate_media(row.get("media_items"), row.get("image_path"))
+        if media_items:
+            post["media_items"] = media_items
+            first_image = next((m["url"] for m in media_items if m["type"] == "image"), None)
+            if first_image:
+                post["image_url"] = first_image
         return post
+
+    def _hydrate_media(self, raw_items: object, legacy_image_path: str | None) -> list[dict]:
+        items: list[dict] = []
+        seen_paths: set[str] = set()
+        if isinstance(raw_items, list):
+            for entry in raw_items:
+                if not isinstance(entry, dict):
+                    continue
+                path = str(entry.get("path") or "").strip()
+                if not path or path in seen_paths:
+                    continue
+                seen_paths.add(path)
+                media_type = "video" if entry.get("type") == "video" else "image"
+                mime = str(entry.get("mime") or ("video/mp4" if media_type == "video" else "image/jpeg"))
+                items.append({
+                    "url": f"{self.db.base_url}/storage/v1/object/public/community-media/{path}",
+                    "type": media_type,
+                    "mime": mime,
+                })
+        if legacy_image_path and legacy_image_path not in seen_paths:
+            items.insert(0, {
+                "url": f"{self.db.base_url}/storage/v1/object/public/community-media/{legacy_image_path}",
+                "type": "image",
+                "mime": "image/jpeg",
+            })
+        return items
+
+    @staticmethod
+    def _extract_media_paths(post: dict) -> list[str]:
+        paths: list[str] = []
+        if post.get("image_path"):
+            paths.append(str(post["image_path"]))
+        raw_items = post.get("media_items")
+        if isinstance(raw_items, list):
+            for entry in raw_items:
+                if isinstance(entry, dict) and entry.get("path"):
+                    path = str(entry["path"])
+                    if path not in paths:
+                        paths.append(path)
+        return paths
 
     async def _hydrate_posts(self, posts: list[dict], viewer_id: str | None) -> list[dict]:
         if not posts:
@@ -195,8 +278,14 @@ class CommunityService:
             post.pop("comment_count", None)
             post["viewer_liked"] = post["id"] in viewer_liked_ids
             post["viewer_saved"] = post["id"] in viewer_saved_ids
-            if post.get("image_path"):
-                post["image_url"] = f"{self.db.base_url}/storage/v1/object/public/community-media/{post['image_path']}"
+            media_items = self._hydrate_media(post.get("media_items"), post.get("image_path"))
+            if media_items:
+                post["media_items"] = media_items
+                first_image = next((m["url"] for m in media_items if m["type"] == "image"), None)
+                if first_image:
+                    post["image_url"] = first_image
+            else:
+                post.pop("media_items", None)
             post.pop("image_path", None)
             result.append(post)
         return result
@@ -224,7 +313,7 @@ class CommunityService:
         except Exception:
             pass
 
-        params = {"select": "id,author_id,caption,anonymous,image_path,created_at", "hidden_at": "is.null",
+        params = {"select": "id,author_id,caption,anonymous,image_path,media_items,created_at", "hidden_at": "is.null",
                   "order": "created_at.desc", "limit": safe_limit}
         if before and safe_sort == "new":
             params["created_at"] = f"lt.{before}"
@@ -249,7 +338,7 @@ class CommunityService:
         rows = await self.db.get("community_posts", {
             "id": f"eq.{post_id}",
             "hidden_at": "is.null",
-            "select": "id,author_id,caption,anonymous,image_path,created_at",
+            "select": "id,author_id,caption,anonymous,image_path,media_items,created_at",
             "limit": 1,
         })
         if not rows:
@@ -286,32 +375,121 @@ class CommunityService:
         })
         if not posts:
             raise CommunityError("Posting tidak ditemukan atau bukan milik Anda.", 404)
-        image_path = posts[0].get("image_path")
-        if image_path:
-            await self.db.delete_storage_objects("community-media", [image_path])
+        media_paths = self._extract_media_paths(posts[0])
+        if media_paths:
+            await self.db.delete_storage_objects("community-media", media_paths)
         await self.db.delete("community_posts", {"id": f"eq.{post_id}", "author_id": f"eq.{user_id}"})
 
-    async def upload_post_photo(self, user_id: str, post_id: UUID, image_bytes: bytes) -> str:
+    async def upload_post_photo(self, user_id: str, post_id: UUID, image_bytes: bytes) -> dict:
         self.ready()
         rows = await self.db.get("community_posts", {
             "id": f"eq.{post_id}", "author_id": f"eq.{user_id}", "limit": 1,
         })
         if not rows or rows[0]["hidden_at"] is not None:
             raise CommunityError("Posting tidak ditemukan.", 404)
-        if rows[0].get("image_path"):
-            raise CommunityError("Posting ini sudah memiliki foto.", 409)
+        post = rows[0]
+        existing_raw = list(post.get("media_items") or [])
+        if not existing_raw and post.get("image_path"):
+            existing_raw = [{"path": post["image_path"], "type": "image", "mime": "image/jpeg"}]
+        if len(existing_raw) >= MAX_POST_MEDIA_ITEMS:
+            raise CommunityError(f"Maksimal {MAX_POST_MEDIA_ITEMS} media per posting.", 409)
         path = f"posts/{post_id}/{uuid4().hex}.jpg"
         await self.db.upload_storage_object("community-media", path, image_bytes, "image/jpeg")
+        next_items = [*existing_raw, {"path": path, "type": "image", "mime": "image/jpeg"}]
+        patch_data: dict = {"media_items": next_items}
+        if not post.get("image_path"):
+            patch_data["image_path"] = path
         try:
             updated = await self.db.patch("community_posts", {
-                "id": f"eq.{post_id}", "author_id": f"eq.{user_id}", "image_path": "is.null",
-            }, {"image_path": path})
+                "id": f"eq.{post_id}", "author_id": f"eq.{user_id}",
+            }, patch_data)
             if not updated:
-                raise CommunityError("Foto posting sudah berubah.", 409)
+                raise CommunityError("Foto posting gagal diperbarui.", 409)
         except Exception:
             await self.db.delete_storage_objects("community-media", [path])
             raise
-        return f"{self.db.base_url}/storage/v1/object/public/community-media/{path}"
+        hydrated = self._hydrate_media(next_items, patch_data.get("image_path") or post.get("image_path"))
+        return {
+            "image_url": f"{self.db.base_url}/storage/v1/object/public/community-media/{path}",
+            "media_items": hydrated,
+        }
+
+    async def create_media_upload_url(
+        self, user_id: str, post_id: UUID, content_type: str, size_bytes: int
+    ) -> dict:
+        self.ready()
+        ext = ALLOWED_MEDIA_MIME.get(content_type)
+        if not ext:
+            raise CommunityError("Format media harus JPEG, PNG, WebP, MP4, WebM, atau MOV.", 415)
+        is_video = content_type.startswith("video/")
+        max_bytes = MAX_VIDEO_BYTES if is_video else MAX_IMAGE_BYTES
+        if size_bytes <= 0 or size_bytes > max_bytes:
+            limit_mb = max_bytes // (1024 * 1024)
+            raise CommunityError(f"Ukuran {'video' if is_video else 'foto'} maksimal {limit_mb} MB.", 413)
+        rows = await self.db.get("community_posts", {
+            "id": f"eq.{post_id}", "author_id": f"eq.{user_id}", "limit": 1,
+        })
+        if not rows or rows[0]["hidden_at"] is not None:
+            raise CommunityError("Posting tidak ditemukan.", 404)
+        post = rows[0]
+        existing_raw = list(post.get("media_items") or [])
+        if not existing_raw and post.get("image_path"):
+            existing_raw = [{"path": post["image_path"], "type": "image", "mime": "image/jpeg"}]
+        if len(existing_raw) >= MAX_POST_MEDIA_ITEMS:
+            raise CommunityError(f"Maksimal {MAX_POST_MEDIA_ITEMS} media per posting.", 409)
+        if is_video and sum(1 for item in existing_raw if item.get("type") == "video") >= MAX_POST_VIDEO_ITEMS:
+            raise CommunityError("Maksimal 1 video per posting.", 409)
+        path = f"posts/{post_id}/{uuid4().hex}.{ext}"
+        signed = await self.db.create_signed_upload_url("community-media", path)
+        return {
+            "signed_url": signed["signed_url"],
+            "token": signed["token"],
+            "path": path,
+            "media_type": "video" if is_video else "image",
+            "content_type": content_type,
+        }
+
+    async def confirm_post_media(
+        self, user_id: str, post_id: UUID, path: str, content_type: str
+    ) -> dict:
+        self.ready()
+        if content_type not in ALLOWED_MEDIA_MIME:
+            raise CommunityError("Format media tidak didukung.", 415)
+        expected_prefix = f"posts/{post_id}/"
+        if not path.startswith(expected_prefix) or ".." in path:
+            raise CommunityError("Path media tidak valid.", 400)
+        rows = await self.db.get("community_posts", {
+            "id": f"eq.{post_id}", "author_id": f"eq.{user_id}", "limit": 1,
+        })
+        if not rows or rows[0]["hidden_at"] is not None:
+            raise CommunityError("Posting tidak ditemukan.", 404)
+        if not await self.db.storage_object_exists("community-media", path):
+            raise CommunityError("Berkas media belum ditemukan di penyimpanan.", 404)
+        post = rows[0]
+        existing_raw = list(post.get("media_items") or [])
+        if not existing_raw and post.get("image_path"):
+            existing_raw = [{"path": post["image_path"], "type": "image", "mime": "image/jpeg"}]
+        if len(existing_raw) >= MAX_POST_MEDIA_ITEMS:
+            await self.db.delete_storage_objects("community-media", [path])
+            raise CommunityError(f"Maksimal {MAX_POST_MEDIA_ITEMS} media per posting.", 409)
+        media_type = "video" if content_type.startswith("video/") else "image"
+        if media_type == "video" and sum(1 for item in existing_raw if item.get("type") == "video") >= MAX_POST_VIDEO_ITEMS:
+            await self.db.delete_storage_objects("community-media", [path])
+            raise CommunityError("Maksimal 1 video per posting.", 409)
+        next_items = [*existing_raw, {"path": path, "type": media_type, "mime": content_type}]
+        patch_data: dict = {"media_items": next_items}
+        if media_type == "image" and not post.get("image_path"):
+            patch_data["image_path"] = path
+        updated = await self.db.patch("community_posts", {
+            "id": f"eq.{post_id}", "author_id": f"eq.{user_id}",
+        }, patch_data)
+        if not updated:
+            await self.db.delete_storage_objects("community-media", [path])
+            raise CommunityError("Media posting gagal disimpan.", 409)
+        return {
+            "url": f"{self.db.base_url}/storage/v1/object/public/community-media/{path}",
+            "media_items": self._hydrate_media(next_items, patch_data.get("image_path") or post.get("image_path")),
+        }
 
     async def follow(self, user_id: str, followed_id: UUID, following: bool) -> None:
         await self.member(user_id)
@@ -354,7 +532,7 @@ class CommunityService:
         posts = await self.db.get("community_posts", {
             "id": f"in.({','.join(saved_order)})",
             "hidden_at": "is.null",
-            "select": "id,author_id,caption,anonymous,image_path,created_at",
+            "select": "id,author_id,caption,anonymous,image_path,media_items,created_at",
             "limit": safe_limit,
         })
         hydrated = await self._hydrate_posts(posts, user_id)
@@ -366,6 +544,39 @@ class CommunityService:
                 item["viewer_saved"] = True
                 ordered.append(item)
         return ordered
+
+    async def list_liked_posts(self, user_id: str, limit: int = 20) -> list[dict]:
+        await self.member(user_id)
+        safe_limit = min(max(limit, 1), 30)
+        likes = await self.db.get("community_likes", {
+            "user_id": f"eq.{user_id}", "select": "post_id,created_at",
+            "order": "created_at.desc", "limit": safe_limit,
+        })
+        if not likes:
+            return []
+        ids = [row["post_id"] for row in likes]
+        posts = await self.db.get("community_posts", {
+            "id": f"in.({','.join(ids)})", "hidden_at": "is.null",
+            "select": "id,author_id,caption,anonymous,image_path,media_items,created_at", "limit": safe_limit,
+        })
+        hydrated = {post["id"]: post for post in await self._hydrate_posts(posts, user_id)}
+        return [hydrated[pid] for pid in ids if pid in hydrated]
+
+    async def list_followed_posts(self, user_id: str, limit: int = 20) -> list[dict]:
+        await self.member(user_id)
+        safe_limit = min(max(limit, 1), 30)
+        follows = await self.db.get("community_follows", {
+            "follower_id": f"eq.{user_id}", "select": "followed_id", "limit": 100,
+        })
+        if not follows:
+            return []
+        authors = sorted({row["followed_id"] for row in follows})
+        posts = await self.db.get("community_posts", {
+            "author_id": f"in.({','.join(authors)})", "hidden_at": "is.null",
+            "select": "id,author_id,caption,anonymous,image_path,media_items,created_at",
+            "order": "created_at.desc", "limit": safe_limit,
+        })
+        return await self._hydrate_posts(posts, user_id)
 
     async def add_comment(self, user_id: str, post_id: UUID, body: str,
                           parent_id: UUID | None = None) -> dict:
@@ -673,8 +884,10 @@ class CommunityService:
             raise CommunityError("Laporan tidak ditemukan.", 404)
         if hide:
             posts = await self.db.get("community_posts", {"id": f"eq.{reports[0]['post_id']}", "limit": 1})
-            if posts and posts[0].get("image_path"):
-                await self.db.delete_storage_objects("community-media", [posts[0]["image_path"]])
+            if posts:
+                media_paths = self._extract_media_paths(posts[0])
+                if media_paths:
+                    await self.db.delete_storage_objects("community-media", media_paths)
             await self.db.patch("community_posts", {"id": f"eq.{reports[0]['post_id']}"}, {"hidden_at": datetime.now(timezone.utc).isoformat()})
         await self.db.patch("community_reports", {"id": f"eq.{report_id}", "status": "eq.open"}, {
             "status": "hidden" if hide else "dismissed", "reviewed_by": admin_id,

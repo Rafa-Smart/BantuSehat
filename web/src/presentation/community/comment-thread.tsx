@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   buildCommentTree,
@@ -50,7 +51,8 @@ export function CommentThread({ postId, me, onNotify, onCountChange }: CommentTh
   }, [postId, onNotify]);
 
   useEffect(() => {
-    void loadComments(sort);
+    const timer = window.setTimeout(() => { void loadComments(sort); }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadComments, sort]);
 
   const tree = useMemo(() => buildCommentTree(comments), [comments]);
@@ -173,7 +175,7 @@ export function CommentThread({ postId, me, onNotify, onCountChange }: CommentTh
         <div className="rounded-2xl bg-sky-50/60 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-1.5">
-              <span className="font-bold text-navy-900">{node.author.display_name}</span>
+              {node.author.user_id && !isDeleted ? <Link href={`/komunitas/anggota/${node.author.user_id}`} className="font-bold text-navy-900 hover:underline">{node.author.display_name}</Link> : <span className="font-bold text-navy-900">{node.author.display_name}</span>}
               {node.author.role === 'doctor' && (
                 <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-800">
                   Dokter

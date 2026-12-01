@@ -1,7 +1,7 @@
 """Tests for community social v2 features (like toggle, save, threaded comments, sort)."""
 
 import unittest
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from app.application.services.community_service import (
     COMMUNITY_RATE_LIMIT_ACTIONS,
@@ -165,6 +165,25 @@ class CommunitySocialTests(unittest.IsolatedAsyncioTestCase):
 
         await svc.save_post(viewer, pid, False)
         self.assertEqual(await svc.list_saved_posts(viewer), [])
+
+    async def test_liked_and_followed_feeds_use_full_post_tables(self):
+        db = FakeSocialStore()
+        svc = CommunityService(db)
+        doctor = str(uuid4())
+        other = str(uuid4())
+        viewer = str(uuid4())
+        doctor_post = await svc.create_post(doctor, "Cerita dari dokter", False)
+        other_post = await svc.create_post(other, "Cerita anggota lain", False)
+        await svc.like(viewer, UUID(other_post["id"]), True)
+        await svc.follow(viewer, UUID(doctor), True)
+
+        liked = await svc.list_liked_posts(viewer)
+        followed = await svc.list_followed_posts(viewer)
+        self.assertEqual([post["id"] for post in liked], [other_post["id"]])
+        self.assertEqual([post["id"] for post in followed], [doctor_post["id"]])
+
+        db.tables["community_posts"][0]["hidden_at"] = "2026-12-01T09:00:00+00:00"
+        self.assertEqual(await svc.list_followed_posts(viewer), [])
 
     async def test_threaded_comments_depth_clamping_edit_soft_delete_and_like(self):
         db = FakeSocialStore()

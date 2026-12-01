@@ -13,13 +13,24 @@ export interface CommunityMember {
   verification_note?: string;
   has_proof?: boolean;
   viewer_is_following?: boolean;
+  viewer_is_self?: boolean;
 }
+
+export interface CommunityMediaItem {
+  url: string;
+  type: 'image' | 'video';
+  mime?: string;
+}
+
+export const MAX_POST_PHOTOS = 5;
+export const MAX_POST_VIDEO_BYTES = 25 * 1024 * 1024;
 
 export interface CommunityPost {
   id: string;
   caption: string;
   anonymous: boolean;
   image_url?: string;
+  media_items?: CommunityMediaItem[];
   created_at: string;
   likes_count: number;
   comments_count?: number;
@@ -41,7 +52,29 @@ export interface CommunityComment {
   likes_count?: number;
   viewer_liked?: boolean;
   viewer_is_author?: boolean;
-  author: { display_name: string; role?: string };
+  author: { user_id?: string; display_name: string; role?: string };
+}
+
+export interface DmThread {
+  id: string;
+  peer: CommunityMember;
+  status: 'pending' | 'active' | 'declined';
+  requested_by_me: boolean;
+  last_message_at: string | null;
+  last_message_preview: string;
+  last_message_sender_id: string | null;
+  unread_count: number;
+  blocked_by_me: boolean;
+  blocked_by_peer: boolean;
+}
+
+export interface DmMessage {
+  id: string;
+  thread_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+  read_at: string | null;
 }
 
 export interface CommentNode extends CommunityComment {
@@ -119,7 +152,7 @@ export function resolveRoleLandingPath(role?: CommunityMember['role'] | null): s
 /**
  * Strict POV route isolation policy:
  * - admin: only /app/admin, /komunitas, /app/pengaturan
- * - doctor / doctor_applicant: only /app/dokter, /app/konsultasi, /komunitas, /app/pengaturan
+ * - doctor / doctor_applicant: only /app/dokter, /app/chats, /app/konsultasi, /komunitas, /app/pengaturan
  * - patient: all patient routes except /app/admin (may still open /app/dokter?onboarding=1 to apply)
  */
 export function isPathAllowedForRole(
@@ -144,6 +177,8 @@ export function isPathAllowedForRole(
   return (
     clean === '/app/dokter' ||
     clean.startsWith('/app/dokter/') ||
+    clean === '/app/chats' ||
+    clean.startsWith('/app/chats/') ||
     clean === '/app/konsultasi' ||
     clean.startsWith('/app/konsultasi/') ||
     clean === '/komunitas' ||
@@ -188,6 +223,62 @@ export function getCommunityPost(postId: string): Promise<CommunityPost> {
 
 export function listSavedCommunityPosts(limit = 20): Promise<CommunityPost[]> {
   return communityRequest<CommunityPost[]>(`/me/saved?limit=${limit}`);
+}
+
+export function listLikedCommunityPosts(limit = 20): Promise<CommunityPost[]> {
+  return communityRequest<CommunityPost[]>(`/me/liked?limit=${limit}`);
+}
+
+export function listFollowedCommunityPosts(limit = 20): Promise<CommunityPost[]> {
+  return communityRequest<CommunityPost[]>(`/me/following/posts?limit=${limit}`);
+}
+
+export function getCommunityMember(memberId: string): Promise<CommunityMember> {
+  return communityRequest<CommunityMember>(`/members/${encodeURIComponent(memberId)}`);
+}
+
+export function listCommunityMemberPosts(memberId: string, before?: string): Promise<CommunityPost[]> {
+  const params = new URLSearchParams({ limit: '20' });
+  if (before) params.set('before', before);
+  return communityRequest<CommunityPost[]>(`/members/${encodeURIComponent(memberId)}/posts?${params}`);
+}
+
+export function listDmThreads(offset = 0): Promise<DmThread[]> {
+  return communityRequest<DmThread[]>(`/dm/threads?limit=50&offset=${offset}`);
+}
+
+export function getDmThread(threadId: string): Promise<DmThread> {
+  return communityRequest<DmThread>(`/dm/threads/${encodeURIComponent(threadId)}`);
+}
+
+export function getDmThreadWith(memberId: string): Promise<{ thread: DmThread | null }> {
+  return communityRequest<{ thread: DmThread | null }>(`/dm/with/${encodeURIComponent(memberId)}`);
+}
+
+export function listDmMessages(threadId: string, before?: string): Promise<DmMessage[]> {
+  const params = new URLSearchParams({ limit: '50' });
+  if (before) params.set('before', before);
+  return communityRequest<DmMessage[]>(`/dm/threads/${encodeURIComponent(threadId)}/messages?${params}`);
+}
+
+export function startDm(memberId: string, body: string, nonce: string): Promise<DmThread> {
+  return communityRequest<DmThread>('/dm/start', communityJson('POST', { member_id: memberId, body, client_nonce: nonce }));
+}
+
+export function sendDm(threadId: string, body: string, nonce: string): Promise<DmMessage> {
+  return communityRequest<DmMessage>(`/dm/threads/${encodeURIComponent(threadId)}/messages`, communityJson('POST', { body, client_nonce: nonce }));
+}
+
+export function decideDm(threadId: string, accept: boolean): Promise<DmThread> {
+  return communityRequest<DmThread>(`/dm/threads/${encodeURIComponent(threadId)}/decision`, communityJson('POST', { accept }));
+}
+
+export function markDmRead(threadId: string): Promise<{ read: boolean }> {
+  return communityRequest<{ read: boolean }>(`/dm/threads/${encodeURIComponent(threadId)}/read`, { method: 'POST' });
+}
+
+export function setDmBlocked(memberId: string, blocked: boolean): Promise<{ blocked: boolean }> {
+  return communityRequest<{ blocked: boolean }>(`/dm/blocks/${encodeURIComponent(memberId)}`, { method: blocked ? 'PUT' : 'DELETE' });
 }
 
 export function toggleCommunityPostLike(postId: string, nextLiked: boolean): Promise<{ liked: boolean }> {
@@ -257,4 +348,30 @@ export function buildCommentTree(flat: readonly CommunityComment[]): CommentNode
     }
   }
   return roots;
+}
+
+export async function uploadPostPhotos(postId: string, photos: File[]): Promise<void> {
+  for (const photo of photos) {
+    const form = new FormData();
+    form.append('photo', photo);
+    await communityRequest(`/posts/${postId}/photo`, { method: 'POST', body: form });
+  }
+}
+
+/** Video goes straight to Supabase Storage via a short-lived signed URL (bypasses the 11 MB proxy limit). */
+export async function uploadPostVideo(postId: string, video: File): Promise<void> {
+  if (video.size > MAX_POST_VIDEO_BYTES) throw new Error('Video maksimal 25 MB.');
+  const signed = await communityRequest<{ signed_url: string; path: string; content_type: string }>(
+    `/posts/${postId}/media/upload-url`,
+    communityJson('POST', { content_type: video.type, size_bytes: video.size }),
+  );
+  const form = new FormData();
+  form.append('cacheControl', '3600');
+  form.append('', video);
+  const put = await fetch(signed.signed_url, { method: 'PUT', body: form });
+  if (!put.ok) throw new Error('Video gagal diunggah ke penyimpanan.');
+  await communityRequest(
+    `/posts/${postId}/media/confirm`,
+    communityJson('POST', { path: signed.path, content_type: video.type }),
+  );
 }
