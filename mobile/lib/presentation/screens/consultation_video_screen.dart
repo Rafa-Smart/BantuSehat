@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:daily_flutter/daily_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../domain/repositories/i_community_repository.dart';
@@ -52,13 +53,39 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
     if (mounted) setState(() {});
   }
 
+  static const _videoCallChannel = MethodChannel('id.healty.mobile/video_call');
+
+  Future<bool> _ensureCallPermissions() async {
+    try {
+      final granted = await _videoCallChannel.invokeMethod<bool>(
+        'requestCallPermissions',
+      );
+      return granted ?? true;
+    } on MissingPluginException {
+      return true;
+    }
+  }
+
   Future<void> _join() async {
     if (_joining || _joined) return;
     setState(() {
       _joining = true;
-      _status = 'Membuka ruang video…';
+      _status = 'Memeriksa izin kamera dan mikrofon…';
     });
     try {
+      final permitted = await _ensureCallPermissions();
+      if (!permitted) {
+        if (mounted) {
+          setState(() {
+            _status =
+                'Izin kamera dan mikrofon diperlukan untuk konsultasi video. Aktifkan di Pengaturan aplikasi lalu coba lagi.';
+          });
+        }
+        return;
+      }
+      if (mounted) {
+        setState(() => _status = 'Membuka ruang video…');
+      }
       final credentials = await _repository.joinAppointment(
         widget.appointmentId,
       );

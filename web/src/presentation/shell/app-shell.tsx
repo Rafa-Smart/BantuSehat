@@ -8,7 +8,12 @@ import {
   DEFAULT_NAV_DESTINATIONS,
   FloatingNavDock,
 } from '../components/floating-nav-dock';
-import { AdaptiveSideNav } from './adaptive-side-nav';
+import {
+  AdaptiveSideNav,
+  DEFAULT_SIDE_DESTINATIONS,
+} from './adaptive-side-nav';
+import { SettingsGearIcon } from '../components/icons';
+import { communityRequest, type CommunityMember } from '@/data/community/community-api';
 import { ActiveJourneyBanner } from '../journey/active-journey-banner';
 import {
   JourneyContextGuardModal,
@@ -72,6 +77,7 @@ export function AppShell({
   const currentIndex = PATH_TO_INDEX[currentPath] ?? 0;
   const pagePose = PAGE_POSE[currentPath] ?? 'happy';
   const [needsConsent, setNeedsConsent] = useState(false);
+  const [memberRole, setMemberRole] = useState<CommunityMember['role'] | null>(null);
   const [isNavCollapsed, setIsNavCollapsed] = useState(false);
   const [savedHighContrast, setSavedHighContrast] = useState(false);
   const [pendingNavGuard, setPendingNavGuard] = useState<{
@@ -94,6 +100,19 @@ export function AppShell({
     }, 0);
     return () => window.clearTimeout(restore);
   }, []);
+
+  useEffect(() => {
+    if (!showNav) return;
+    let cancelled = false;
+    communityRequest<CommunityMember>('/me')
+      .then((profile) => {
+        if (!cancelled) setMemberRole(profile.role);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [showNav]);
 
   useEffect(() => {
     let disposed = false;
@@ -169,6 +188,11 @@ export function AppShell({
     navigateWithGuard(path, idx);
   };
 
+  const sideDestinations =
+    memberRole === 'admin'
+      ? [...DEFAULT_SIDE_DESTINATIONS, { label: 'Admin', icon: SettingsGearIcon, path: '/app/admin' }]
+      : DEFAULT_SIDE_DESTINATIONS;
+
   return (
     <GlassBackdrop highContrast={highContrast || savedHighContrast} className="flex min-h-dvh">
       {/* Sidebar Desktop (>= 1024px) */}
@@ -177,6 +201,7 @@ export function AppShell({
           <AdaptiveSideNav
             currentPath={currentPath}
             onNavigate={handleDesktopNavigate}
+            destinations={sideDestinations}
             userEmail={userEmail}
             onLogout={onLogout}
             highContrast={highContrast || savedHighContrast}

@@ -2,19 +2,25 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   buildGoogleOAuthUrl,
   signInWithEmail,
   signUpWithEmail,
 } from '@/data/auth/auth-client';
 import { PatientConsentRepositoryImpl } from '@/data/patient-consent/patient-consent-repository-impl';
+import {
+  communityRequest,
+  resolveRoleLandingPath,
+  type CommunityMember,
+} from '@/data/community/community-api';
 import { SpinnerIcon } from '../components/icons';
 import { UiGlyph } from '../components/ui-glyph';
 import { BinoMascot } from '../components/bino-mascot';
 
 export interface LoginFormProps {
   initialMode?: 'login' | 'register';
+  initialRole?: 'patient' | 'doctor';
   initialNotice?: string;
   redirectTo?: string;
   onSuccess?: () => void;
@@ -23,6 +29,7 @@ export interface LoginFormProps {
 
 export function LoginForm({
   initialMode = 'login',
+  initialRole = 'patient',
   initialNotice,
   redirectTo = '/app',
   onSuccess,
@@ -30,12 +37,24 @@ export function LoginForm({
 }: LoginFormProps) {
   const router = useRouter();
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
+  const [registerRole, setRegisterRole] = useState<'patient' | 'doctor'>(initialRole);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('peran') === 'dokter') {
+      setRegisterRole('doctor');
+    }
+  }, []);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(initialNotice ?? null);
+
+  const effectiveRegisterRedirect =
+    redirectTo === '/app' && registerRole === 'doctor' ? '/app/dokter?onboarding=1' : redirectTo;
 
   const isValidEmail = (val: string) =>
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
@@ -65,14 +84,23 @@ export function LoginForm({
         if (onSuccess) {
           onSuccess();
         } else {
+          let targetPath = redirectTo;
+          if (redirectTo === '/app') {
+            try {
+              const member = await communityRequest<CommunityMember>('/me');
+              targetPath = resolveRoleLandingPath(member.role);
+            } catch {
+              targetPath = '/app';
+            }
+          }
           try {
             const consentRepo = new PatientConsentRepositoryImpl();
             const consentStatus = await consentRepo.getStatus();
             if (consentStatus.accepted) {
               if (typeof window !== 'undefined') {
-                window.location.assign(redirectTo);
+                window.location.assign(targetPath);
               } else {
-                router.push(redirectTo);
+                router.push(targetPath);
               }
               return;
             }
@@ -81,9 +109,9 @@ export function LoginForm({
           }
           if (typeof window !== 'undefined') {
             // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-            window.location.assign(`/consent?redirect=${encodeURIComponent(redirectTo)}`);
+            window.location.assign(`/consent?redirect=${encodeURIComponent(targetPath)}`);
           } else {
-            router.push(`/consent?redirect=${encodeURIComponent(redirectTo)}`);
+            router.push(`/consent?redirect=${encodeURIComponent(targetPath)}`);
           }
         }
       } else {
@@ -94,15 +122,19 @@ export function LoginForm({
           } else {
             if (typeof window !== 'undefined') {
               // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-              window.location.assign(`/consent?redirect=${encodeURIComponent(redirectTo)}`);
+              window.location.assign(
+                `/consent?redirect=${encodeURIComponent(effectiveRegisterRedirect)}`,
+              );
             } else {
-              router.push(`/consent?redirect=${encodeURIComponent(redirectTo)}`);
+              router.push(`/consent?redirect=${encodeURIComponent(effectiveRegisterRedirect)}`);
             }
           }
         } else {
           setNotice(
-            result.message ||
-              'Pendaftaran berhasil diproses. Instruksi konfirmasi telah dikirim ke email Anda. Silakan periksa kotak masuk atau spam.',
+            registerRole === 'doctor'
+              ? 'Pendaftaran akun dokter berhasil. Konfirmasi email Anda lalu masuk untuk melengkapi verifikasi STR/SIP di Dashboard Dokter.'
+              : result.message ||
+                  'Pendaftaran berhasil diproses. Instruksi konfirmasi telah dikirim ke email Anda. Silakan periksa kotak masuk atau spam.',
           );
           setMode('login');
         }
@@ -131,9 +163,40 @@ export function LoginForm({
         <p className="text-xs sm:text-sm text-text-body font-normal max-w-xs mx-auto">
           {mode === 'login'
             ? 'Masuk untuk melanjutkan ke ruang kesehatan Anda.'
-            : 'Buat akun untuk menyimpan informasi kesehatan Anda dalam satu tempat.'}
+            : registerRole === 'doctor'
+              ? 'Daftar akun untuk mengajukan verifikasi dokter dan membuka jadwal konsultasi.'
+              : 'Buat akun untuk menyimpan informasi kesehatan Anda dalam satu tempat.'}
         </p>
       </div>
+
+      {mode === 'register' && (
+        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-sky-50 p-1.5" role="group" aria-label="Pilih peran pendaftaran">
+          <button
+            type="button"
+            onClick={() => setRegisterRole('patient')}
+            aria-pressed={registerRole === 'patient'}
+            className={`rounded-xl py-2.5 text-xs font-bold transition ${
+              registerRole === 'patient'
+                ? 'bg-white text-navy-900 shadow-xs'
+                : 'text-text-muted hover:text-navy-800'
+            }`}
+          >
+            Pasien / Umum
+          </button>
+          <button
+            type="button"
+            onClick={() => setRegisterRole('doctor')}
+            aria-pressed={registerRole === 'doctor'}
+            className={`rounded-xl py-2.5 text-xs font-bold transition ${
+              registerRole === 'doctor'
+                ? 'bg-navy-900 text-white shadow-xs'
+                : 'text-text-muted hover:text-navy-800'
+            }`}
+          >
+            Dokter / Tenaga Medis
+          </button>
+        </div>
+      )}
 
       {/* Google OAuth Button */}
       <button
@@ -141,7 +204,9 @@ export function LoginForm({
         disabled={isLoading}
         onClick={() => {
           if (typeof window !== 'undefined') {
-            window.location.href = buildGoogleOAuthUrl(redirectTo);
+            window.location.href = buildGoogleOAuthUrl(
+              mode === 'register' ? effectiveRegisterRedirect : redirectTo,
+            );
           }
         }}
         className="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-50 active:scale-[0.98] border border-slate-200 text-navy-800 font-bold text-sm shadow-xs transition-all duration-300 flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50"
