@@ -9,9 +9,8 @@ from app.application.services.handshake_crypto import (
 
 
 class ClaimDoctorHandshakeSessionUseCase:
-    def __init__(self, handshake_repo: BaseDoctorHandshakeRepository, secret_key: str):
+    def __init__(self, handshake_repo: BaseDoctorHandshakeRepository):
         self.handshake_repo = handshake_repo
-        self.secret_key = secret_key
 
     async def execute(self, dto: ClaimHandshakeDTO) -> ClaimHandshakeResultDTO:
         session = await self.handshake_repo.get_session_by_id(dto.handshake_id)
@@ -54,7 +53,7 @@ class ClaimDoctorHandshakeSessionUseCase:
 
         # Successfully claimed
         claimed = await self.handshake_repo.claim_session(session.id)
-        session_token = generate_session_token(session.id, self.secret_key)
+        session_token = generate_session_token(session.id, session.pin_salt)
 
         return ClaimHandshakeResultDTO(
             handshake_id=session.id,

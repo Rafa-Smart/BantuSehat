@@ -85,29 +85,43 @@ class SupabaseDoctorHandshakeRepository(BaseDoctorHandshakeRepository):
     async def record_failed_attempt(
         self, session_id: str, new_count: int, auto_burn: bool = False
     ) -> Optional[DoctorHandshakeSession]:
-        existing = await self.get_session_by_id(session_id)
-        if not existing:
-            return None
-
-        new_status = HandshakeStatus.EXPIRED if auto_burn else existing.status
-        updated = DoctorHandshakeSession(
-            id=existing.id,
-            patient_id=existing.patient_id,
-            pin_hash=existing.pin_hash,
-            pin_salt=existing.pin_salt,
-            encrypted_soap_payload=existing.encrypted_soap_payload,
-            failed_attempts=new_count,
-            prescribed_medications=existing.prescribed_medications,
-            doctor_notes=existing.doctor_notes,
-            status=new_status,
-            created_at=existing.created_at,
-            expires_at=existing.expires_at,
-        )
-        await self._patch_required(session_id, {
-            "failed_attempts": new_count,
-            "status": new_status.value,
-        })
-        return updated
+        # Compare-and-swap the counter so simultaneous guesses cannot overwrite one
+        # another and evade the five-attempt lockout.
+        for _ in range(8):
+            existing = await self.get_session_by_id(session_id)
+            if not existing or existing.status != HandshakeStatus.PENDING:
+                return existing
+            count = existing.failed_attempts + 1
+            burned = count >= 5
+            new_status = HandshakeStatus.EXPIRED if burned else existing.status
+            try:
+                rows = await self._client.patch(
+                    "patient_doctor_handshakes",
+                    {
+                        "id": f"eq.{session_id}",
+                        "status": f"eq.{HandshakeStatus.PENDING.value}",
+                        "failed_attempts": f"eq.{existing.failed_attempts}",
+                    },
+                    {"failed_attempts": count, "status": new_status.value},
+                )
+            except Exception as exc:
+                logger.warning("Supabase PIN attempt update failed (%s)", type(exc).__name__)
+                raise ThirdPartyServiceError("Percobaan PIN gagal dicatat.") from exc
+            if isinstance(rows, list) and rows:
+                return DoctorHandshakeSession(
+                    id=existing.id,
+                    patient_id=existing.patient_id,
+                    pin_hash=existing.pin_hash,
+                    pin_salt=existing.pin_salt,
+                    encrypted_soap_payload=existing.encrypted_soap_payload,
+                    failed_attempts=count,
+                    prescribed_medications=existing.prescribed_medications,
+                    doctor_notes=existing.doctor_notes,
+                    status=new_status,
+                    created_at=existing.created_at,
+                    expires_at=existing.expires_at,
+                )
+        raise ThirdPartyServiceError("Sesi PIN sedang diperbarui. Coba lagi.")
 
     async def claim_session(self, session_id: str) -> Optional[DoctorHandshakeSession]:
         existing = await self.get_session_by_id(session_id)
@@ -161,7 +175,7 @@ class SupabaseDoctorHandshakeRepository(BaseDoctorHandshakeRepository):
             "status": HandshakeStatus.COMPLETED.value,
             "prescribed_medications": prescribed_medications,
             "doctor_notes": doctor_notes,
-        })
+        }, status=HandshakeStatus.CLAIMED.value)
         return updated
 
     async def mark_expired(self, session_id: str) -> Optional[DoctorHandshakeSession]:

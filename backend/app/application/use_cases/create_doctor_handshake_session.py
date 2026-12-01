@@ -12,8 +12,13 @@ from app.application.services.handshake_crypto import (
 
 
 class CreateDoctorHandshakeSessionUseCase:
-    def __init__(self, handshake_repo: BaseDoctorHandshakeRepository):
+    def __init__(
+        self,
+        handshake_repo: BaseDoctorHandshakeRepository,
+        public_web_url: str = "https://www.bantusehat.web.id",
+    ):
         self.handshake_repo = handshake_repo
+        self.public_web_url = public_web_url.rstrip("/")
 
     async def execute(self, dto: CreateHandshakeDTO) -> CreateHandshakeResultDTO:
         session_id = str(uuid.uuid4())
@@ -39,8 +44,10 @@ class CreateDoctorHandshakeSessionUseCase:
 
         saved = await self.handshake_repo.create_session(session)
 
-        qr_payload = f"healty-handshake://claim?id={saved.id}&pin={pin}"
-        web_review_url = f"/periksa?id={saved.id}&pin={pin}"
+        # Keep the PIN in the fragment so it is not sent in HTTP requests or
+        # referrer headers when the QR is opened.
+        web_review_url = f"{self.public_web_url}/periksa#id={saved.id}&pin={pin}"
+        qr_payload = web_review_url
 
         return CreateHandshakeResultDTO(
             handshake_id=saved.id,

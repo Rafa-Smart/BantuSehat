@@ -27,11 +27,20 @@ from app.application.use_cases.normalize_lab_report import NormalizeLabReportUse
 from app.infrastructure.database.supabase_measurement_repository import SupabaseMeasurementRepository
 from app.application.use_cases.manage_measurements import ManageMeasurementsUseCase
 from app.application.use_cases.manage_account_label import ManageAccountLabelUseCase
+from app.application.services.community_service import CommunityService
+from app.application.services.consultation_video_service import ConsultationVideoService
 from app.infrastructure.database.supabase_account_label_repository import SupabaseAccountLabelRepository
+from app.infrastructure.video.daily_client import DailyClient
 
 @lru_cache()
 def get_supabase_client() -> SupabaseClient:
     return SupabaseClient()
+
+def get_consultation_video_service() -> ConsultationVideoService:
+    return ConsultationVideoService(
+        CommunityService(get_supabase_client()),
+        DailyClient(get_settings().DAILY_API_KEY),
+    )
 
 @lru_cache()
 def get_gemini_service() -> BaseClinicalAIService:
@@ -277,19 +286,18 @@ def get_doctor_handshake_repository() -> SupabaseDoctorHandshakeRepository:
 
 async def get_create_doctor_handshake_use_case() -> CreateDoctorHandshakeSessionUseCase:
     repo = get_doctor_handshake_repository()
-    return CreateDoctorHandshakeSessionUseCase(handshake_repo=repo)
+    settings = get_settings()
+    return CreateDoctorHandshakeSessionUseCase(
+        handshake_repo=repo, public_web_url=settings.PUBLIC_WEB_URL
+    )
 
 async def get_claim_doctor_handshake_use_case() -> ClaimDoctorHandshakeSessionUseCase:
     repo = get_doctor_handshake_repository()
-    settings = get_settings()
-    secret = getattr(settings, "SECRET_KEY", "medicore-ai-handshake-secret-key-2027")
-    return ClaimDoctorHandshakeSessionUseCase(handshake_repo=repo, secret_key=secret)
+    return ClaimDoctorHandshakeSessionUseCase(handshake_repo=repo)
 
 async def get_complete_doctor_handshake_use_case() -> CompleteDoctorHandshakeSessionUseCase:
     repo = get_doctor_handshake_repository()
-    settings = get_settings()
-    secret = getattr(settings, "SECRET_KEY", "medicore-ai-handshake-secret-key-2027")
-    return CompleteDoctorHandshakeSessionUseCase(handshake_repo=repo, secret_key=secret)
+    return CompleteDoctorHandshakeSessionUseCase(handshake_repo=repo)
 
 async def get_doctor_handshake_status_use_case() -> GetDoctorHandshakeStatusUseCase:
     repo = get_doctor_handshake_repository()

@@ -21,6 +21,8 @@ export interface SideNavDestination {
 
 export const DEFAULT_SIDE_DESTINATIONS: SideNavDestination[] = [
   { label: 'Beranda', icon: HomeIcon, path: '/app' },
+  { label: 'Komunitas', icon: ChatIcon, path: '/komunitas' },
+  { label: 'Dokter', icon: DocumentIcon, path: '/app/dokter' },
   { label: 'Chat', icon: ChatIcon, path: '/app/chat' },
   { label: 'Pindai', icon: CameraIcon, path: '/app/pindai' },
   { label: 'Radar', icon: LocationIcon, path: '/app/radar' },
