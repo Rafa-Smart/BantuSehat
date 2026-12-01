@@ -109,6 +109,19 @@ class RequestBodyLimitMiddlewareTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(sent[0]["status"], 200)
         self.assertEqual(app.calls, 1)
 
+    async def test_dynamic_community_photo_path_is_limited(self):
+        app = _EchoApp()
+        middleware = RequestBodyLimitMiddleware(
+            app, max_body_bytes=4, paths=set(), prefixes={"/api/v1/community/posts/"}
+        )
+        sent = await self._invoke(
+            middleware,
+            self._scope("/api/v1/community/posts/123/photo", [(b"content-length", b"5")]),
+            [],
+        )
+        self.assertEqual(sent[0]["status"], 413)
+        self.assertEqual(app.calls, 0)
+
     async def test_content_length_must_be_numeric(self):
         app = _EchoApp()
         middleware = RequestBodyLimitMiddleware(

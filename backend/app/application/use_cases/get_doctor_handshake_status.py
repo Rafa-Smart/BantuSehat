@@ -8,9 +8,9 @@ class GetDoctorHandshakeStatusUseCase:
     def __init__(self, handshake_repo: BaseDoctorHandshakeRepository):
         self.handshake_repo = handshake_repo
 
-    async def execute(self, session_id: str) -> HandshakeStatusResultDTO:
+    async def execute(self, session_id: str, patient_id: str) -> HandshakeStatusResultDTO:
         session = await self.handshake_repo.get_session_by_id(session_id)
-        if not session:
+        if not session or session.patient_id != patient_id:
             raise ValueError("Sesi periksa tidak ditemukan.")
 
         now = datetime.now(timezone.utc)

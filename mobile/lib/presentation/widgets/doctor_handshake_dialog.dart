@@ -20,7 +20,8 @@ class DoctorHandshakeDialog extends StatefulWidget {
   final void Function(
     DoctorHandshakeStatusEntity status,
     List<ReminderEntity> createdReminders,
-  )? onCompleted;
+  )?
+  onCompleted;
   final Duration pollInterval;
   final bool autoDismissOnCompletion;
 
@@ -239,7 +240,9 @@ class _DoctorHandshakeDialogState extends State<DoctorHandshakeDialog> {
                   style: AppTypography.eyebrow.copyWith(
                     fontSize: 9,
                     letterSpacing: 1.5,
-                    color: highContrast ? AppColors.textMain : const Color(0xFF7193A4),
+                    color: highContrast
+                        ? AppColors.textMain
+                        : const Color(0xFF7193A4),
                   ),
                 ),
                 Text(
@@ -270,7 +273,7 @@ class _DoctorHandshakeDialogState extends State<DoctorHandshakeDialog> {
     return Column(
       children: [
         Text(
-          'Dokter membuka healty.app/periksa di laptop faskes tanpa perlu login.',
+          'Tunjukkan QR ini kepada tenaga kesehatan untuk membuka ringkasan yang Anda pilih untuk dibagikan.',
           textAlign: TextAlign.center,
           style: AppTypography.bodySmall.copyWith(
             color: highContrast ? AppColors.textMain : AppColors.textMuted,
@@ -343,7 +346,9 @@ class _DoctorHandshakeDialogState extends State<DoctorHandshakeDialog> {
                         fontSize: 34,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 4,
-                        color: highContrast ? AppColors.textMain : AppColors.navy800,
+                        color: highContrast
+                            ? AppColors.textMain
+                            : AppColors.navy800,
                         fontFamily: 'monospace',
                       ),
                     ),
@@ -352,7 +357,9 @@ class _DoctorHandshakeDialogState extends State<DoctorHandshakeDialog> {
                   IconButton(
                     tooltip: 'Salin PIN',
                     icon: const Icon(Icons.copy_rounded, size: 20),
-                    color: highContrast ? AppColors.textMain : AppColors.navy800,
+                    color: highContrast
+                        ? AppColors.textMain
+                        : AppColors.navy800,
                     onPressed: _copyPinToClipboard,
                   ),
                 ],
@@ -371,7 +378,9 @@ class _DoctorHandshakeDialogState extends State<DoctorHandshakeDialog> {
                 Icon(
                   Icons.timer_outlined,
                   size: 16,
-                  color: highContrast ? AppColors.textMain : AppColors.textMuted,
+                  color: highContrast
+                      ? AppColors.textMain
+                      : AppColors.textMuted,
                 ),
                 const SizedBox(width: 4),
                 Text(
@@ -381,7 +390,9 @@ class _DoctorHandshakeDialogState extends State<DoctorHandshakeDialog> {
                     fontWeight: FontWeight.w700,
                     color: _remainingSeconds < 60
                         ? AppColors.rose500
-                        : (highContrast ? AppColors.textMain : AppColors.navy800),
+                        : (highContrast
+                              ? AppColors.textMain
+                              : AppColors.navy800),
                     fontFamily: 'monospace',
                   ),
                 ),
@@ -510,7 +521,11 @@ class _DoctorHandshakeDialogState extends State<DoctorHandshakeDialog> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.alarm_on_rounded, color: Colors.green, size: 22),
+                const Icon(
+                  Icons.alarm_on_rounded,
+                  color: Colors.green,
+                  size: 22,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -518,7 +533,9 @@ class _DoctorHandshakeDialogState extends State<DoctorHandshakeDialog> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: highContrast ? AppColors.textMain : AppColors.navy800,
+                      color: highContrast
+                          ? AppColors.textMain
+                          : AppColors.navy800,
                     ),
                   ),
                 ),
@@ -585,14 +602,14 @@ class _DoctorHandshakeDialogState extends State<DoctorHandshakeDialog> {
       child: OutlinedButton(
         onPressed: () => Navigator.of(context).pop(),
         style: OutlinedButton.styleFrom(
-          foregroundColor: highContrast ? AppColors.textMain : AppColors.navy800,
+          foregroundColor: highContrast
+              ? AppColors.textMain
+              : AppColors.navy800,
           side: BorderSide(
             color: highContrast ? AppColors.textMain : AppColors.navy800,
             width: highContrast ? 1.5 : 1,
           ),
-          shape: RoundedRectangle64(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: RoundedRectangle64(borderRadius: BorderRadius.circular(12)),
           padding: const EdgeInsets.symmetric(vertical: 12),
         ),
         child: Text(_isSuccess ? 'Tutup & Kembali' : 'Tutup Sesi'),

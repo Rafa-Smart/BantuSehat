@@ -61,6 +61,9 @@ export function HandshakeReviewScreen({
       setSessionToken(result.sessionToken);
       setSoapBundle(result.soapBundle);
       setExpiresAt(result.expiresAt);
+      if (typeof window !== 'undefined' && window.location.search) {
+        window.history.replaceState({}, '', window.location.pathname);
+      }
       setStep('reviewing');
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Terjadi kesalahan saat verifikasi PIN.');

@@ -17,6 +17,7 @@ from app.presentation.api.v1.routers.screening_router import router as screening
 from app.presentation.api.v1.routers.measurement_router import router as measurement_router
 from app.presentation.api.v1.routers.telegram_router import router as telegram_router
 from app.presentation.api.v1.routers.account_profile_router import router as account_profile_router
+from app.presentation.api.v1.routers.community_router import router as community_router
 from app.presentation.api.v1.upload_validation import MAX_MEDICAL_REQUEST_BODY_BYTES
 from app.presentation.request_body_limit import RequestBodyLimitMiddleware
 
@@ -39,6 +40,12 @@ app.add_middleware(
         "/api/v1/skin/analyze",
         "/api/v1/wound/analyze",
     },
+)
+app.add_middleware(
+    RequestBodyLimitMiddleware,
+    max_body_bytes=6 * 1024 * 1024,
+    paths={"/api/v1/community/doctor/proof"},
+    prefixes={"/api/v1/community/posts/"},
 )
 
 # CORS Middleware
@@ -68,6 +75,7 @@ app.include_router(screening_router, prefix="/api/v1")
 app.include_router(measurement_router, prefix="/api/v1")
 app.include_router(telegram_router, prefix="/api/v1")
 app.include_router(account_profile_router, prefix="/api/v1")
+app.include_router(community_router, prefix="/api/v1")
 
 
 @app.get("/api/v1", tags=["Root"])

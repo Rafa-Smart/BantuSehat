@@ -1,0 +1,160 @@
+from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
+from unittest import IsolatedAsyncioTestCase
+from unittest.mock import AsyncMock
+from uuid import uuid4
+
+from app.application.services.community_service import CommunityError, CommunityService
+from app.application.services.consultation_video_service import ConsultationVideoService
+from app.application.ports.video_gateway import VideoUnavailable
+
+
+class CommunityServiceTests(IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.db = SimpleNamespace(
+            is_configured=True,
+            base_url="https://example.supabase.co",
+            get=AsyncMock(), post=AsyncMock(), patch=AsyncMock(), rpc=AsyncMock(),
+            upload_storage_object=AsyncMock(), delete_storage_objects=AsyncMock(),
+        )
+        self.service = CommunityService(self.db)
+
+    async def test_anonymous_post_hides_author_identity(self):
+        author = str(uuid4())
+        post_id = str(uuid4())
+
+        async def rows(table, params):
+            if table == "community_posts":
+                return [{"id": post_id, "author_id": author, "caption": "Cerita",
+                         "anonymous": True, "image_path": None, "created_at": "2026-12-01T00:00:00Z"}]
+            if table == "community_members":
+                return [{"user_id": author, "display_name": "Nama asli", "role": "patient"}]
+            return []
+
+        self.db.get.side_effect = rows
+        posts = await self.service.list_posts()
+        self.assertEqual(posts[0]["author"]["display_name"], "Anggota anonim")
+        self.assertNotIn("author_id", posts[0])
+        self.assertNotIn("Nama asli", str(posts[0]))
+
+    async def test_post_photo_url_does_not_reveal_author_id(self):
+        author = str(uuid4())
+        post_id = uuid4()
+        self.db.get.return_value = [{"id": str(post_id), "author_id": author,
+                                     "hidden_at": None, "image_path": None}]
+        self.db.patch.return_value = [{"id": str(post_id)}]
+        url = await self.service.upload_post_photo(author, post_id, b"synthetic-jpeg")
+        self.assertNotIn(author, url)
+        self.assertIn(str(post_id), url)
+        self.db.upload_storage_object.assert_awaited_once()
+
+    async def test_patient_cannot_create_doctor_slot(self):
+        user_id = str(uuid4())
+        self.db.get.return_value = [{"user_id": user_id, "role": "patient"}]
+        with self.assertRaises(CommunityError) as caught:
+            await self.service.create_slot(user_id, datetime.now(timezone.utc) + timedelta(days=1))
+        self.assertEqual(caught.exception.status_code, 403)
+        self.db.post.assert_not_awaited()
+
+    async def test_booking_uses_atomic_database_function(self):
+        patient = str(uuid4())
+        doctor = str(uuid4())
+        slot = uuid4()
+
+        async def rows(table, params):
+            if table == "community_members":
+                requested = params["user_id"].removeprefix("eq.")
+                return [{"user_id": requested, "role": "doctor" if requested == doctor else "patient"}]
+            return [{"id": str(slot), "doctor_id": doctor, "starts_at":
+                     (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()}]
+
+        self.db.get.side_effect = rows
+        async def rpc(name, payload):
+            if name == "consume_community_action_limit":
+                return 0
+            return [{"id": str(uuid4()), "status": "requested"}]
+
+        self.db.rpc.side_effect = rpc
+        booked = await self.service.book(patient, slot, "")
+        self.assertEqual(booked["status"], "requested")
+        self.assertEqual(self.db.rpc.await_args_list[-1].args[0], "book_community_consultation")
+        self.db.post.assert_not_awaited()
+
+    async def test_doctor_closes_slot_atomically(self):
+        doctor = str(uuid4())
+        slot = uuid4()
+        self.db.get.return_value = [{"user_id": doctor, "role": "doctor"}]
+        self.db.rpc.return_value = True
+        await self.service.close_slot(doctor, slot)
+        self.db.rpc.assert_awaited_once_with("close_community_doctor_slot", {
+            "p_doctor": doctor, "p_slot": str(slot),
+        })
+        self.db.patch.assert_not_awaited()
+
+    async def test_patient_cannot_close_doctor_slot(self):
+        patient = str(uuid4())
+        self.db.get.return_value = [{"user_id": patient, "role": "patient"}]
+        with self.assertRaises(CommunityError) as caught:
+            await self.service.close_slot(patient, uuid4())
+        self.assertEqual(caught.exception.status_code, 403)
+        self.db.patch.assert_not_awaited()
+
+
+class ConsultationVideoServiceTests(IsolatedAsyncioTestCase):
+    async def test_non_participant_cannot_receive_daily_token(self):
+        community = SimpleNamespace(appointment=AsyncMock(side_effect=CommunityError("Bukan peserta", 403)))
+        daily = SimpleNamespace(ensure_room=AsyncMock(), token=AsyncMock())
+        service = ConsultationVideoService(community, daily)
+        with self.assertRaises(CommunityError) as caught:
+            await service.join_credentials(str(uuid4()), uuid4())
+        self.assertEqual(caught.exception.status_code, 403)
+        daily.ensure_room.assert_not_awaited()
+        daily.token.assert_not_awaited()
+
+    async def test_early_join_does_not_create_room(self):
+        doctor = str(uuid4())
+        patient = str(uuid4())
+        slot_id = str(uuid4())
+        appointment = {"id": str(uuid4()), "status": "confirmed", "doctor_id": doctor,
+                       "patient_id": patient, "slot_id": slot_id}
+        community = SimpleNamespace(
+            appointment=AsyncMock(return_value=appointment),
+            require_role=AsyncMock(),
+            db=SimpleNamespace(get=AsyncMock(return_value=[{
+                "starts_at": (datetime.now(timezone.utc) + timedelta(days=1)).isoformat(),
+                "ends_at": (datetime.now(timezone.utc) + timedelta(days=1, minutes=20)).isoformat(),
+            }])),
+        )
+        daily = SimpleNamespace(ensure_room=AsyncMock(), token=AsyncMock())
+        service = ConsultationVideoService(community, daily)
+        with self.assertRaises(CommunityError) as caught:
+            await service.join_credentials(patient, uuid4())
+        self.assertEqual(caught.exception.status_code, 409)
+        daily.ensure_room.assert_not_awaited()
+        daily.token.assert_not_awaited()
+
+    async def test_daily_unavailable_returns_service_error(self):
+        doctor = str(uuid4())
+        patient = str(uuid4())
+        appointment_id = uuid4()
+        start = datetime.now(timezone.utc) - timedelta(minutes=1)
+        community = SimpleNamespace(
+            appointment=AsyncMock(return_value={
+                "status": "confirmed", "doctor_id": doctor, "patient_id": patient,
+                "slot_id": str(uuid4()),
+            }),
+            require_role=AsyncMock(),
+            member=AsyncMock(return_value={"display_name": "Pasien demo"}),
+            db=SimpleNamespace(get=AsyncMock(return_value=[{
+                "starts_at": start.isoformat(),
+                "ends_at": (start + timedelta(minutes=20)).isoformat(),
+            }])),
+        )
+        daily = SimpleNamespace(
+            ensure_room=AsyncMock(side_effect=VideoUnavailable("Video belum dikonfigurasi")),
+            token=AsyncMock(),
+        )
+        with self.assertRaises(CommunityError) as caught:
+            await ConsultationVideoService(community, daily).join_credentials(patient, appointment_id)
+        self.assertEqual(caught.exception.status_code, 503)
+        daily.token.assert_not_awaited()

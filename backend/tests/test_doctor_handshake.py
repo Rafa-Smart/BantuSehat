@@ -1,6 +1,8 @@
+import hashlib
 import unittest
 from datetime import datetime, timedelta, timezone
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from app.main import app
 from app.domain.entities.doctor_handshake import DoctorHandshakeSession, HandshakeStatus
@@ -23,6 +25,10 @@ from app.application.use_cases.claim_doctor_handshake_session import ClaimDoctor
 from app.application.use_cases.complete_doctor_handshake_session import CompleteDoctorHandshakeSessionUseCase
 from app.application.use_cases.get_doctor_handshake_status import GetDoctorHandshakeStatusUseCase
 from app.infrastructure.database.supabase_doctor_handshake_repository import SupabaseDoctorHandshakeRepository
+from app.presentation.api.v1.schemas.handshake_schemas import (
+    ClaimHandshakeRequest,
+    CompleteHandshakeRequest,
+)
 from app.presentation.patient_security import get_current_user_id
 from app.presentation.patient_consent_security import require_patient_consent
 from app.presentation.dependencies import (
@@ -142,8 +148,8 @@ class DoctorHandshakeTests(unittest.IsolatedAsyncioTestCase):
         self.repo = _InMemoryDoctorHandshakeRepository()
         self.secret_key = "test-secret-key-traspac-2027"
         self.create_use_case = CreateDoctorHandshakeSessionUseCase(self.repo)
-        self.claim_use_case = ClaimDoctorHandshakeSessionUseCase(self.repo, self.secret_key)
-        self.complete_use_case = CompleteDoctorHandshakeSessionUseCase(self.repo, self.secret_key)
+        self.claim_use_case = ClaimDoctorHandshakeSessionUseCase(self.repo)
+        self.complete_use_case = CompleteDoctorHandshakeSessionUseCase(self.repo)
         self.status_use_case = GetDoctorHandshakeStatusUseCase(self.repo)
 
     def test_pin_generation_and_verification(self):
@@ -154,8 +160,12 @@ class DoctorHandshakeTests(unittest.IsolatedAsyncioTestCase):
 
         salt = generate_salt()
         hashed = hash_pin("1234", salt)
+        self.assertTrue(hashed.startswith("scrypt$"))
         self.assertTrue(verify_pin("1234", salt, hashed))
         self.assertFalse(verify_pin("9999", salt, hashed))
+
+        legacy_hash = hashlib.sha256(f"{salt}:1234".encode()).hexdigest()
+        self.assertTrue(verify_pin("1234", salt, legacy_hash))
 
     def test_session_token_generation_and_tamper_detection(self):
         session_id = "test-session-uuid"
@@ -165,6 +175,21 @@ class DoctorHandshakeTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(verify_session_token(token, "other-session-uuid", self.secret_key))
         # Tampered token signature
         self.assertFalse(verify_session_token(f"{session_id}.badsignature", session_id, self.secret_key))
+
+    def test_handshake_request_validation_rejects_invalid_pin_and_schedule(self):
+        with self.assertRaises(ValidationError):
+            ClaimHandshakeRequest(handshake_id="session", pin="12a4")
+        with self.assertRaises(ValidationError):
+            CompleteHandshakeRequest(
+                handshake_id="session",
+                session_token="capability",
+                prescribed_medications=[{
+                    "medicine_name": "Paracetamol",
+                    "dosage": "500 mg",
+                    "frequency": "3x sehari",
+                    "scheduled_times": ["25:00"],
+                }],
+            )
 
     def test_uupdp_sanitization(self):
         raw_bundle = {
@@ -182,6 +207,15 @@ class DoctorHandshakeTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("patient_name", sanitized)
         self.assertEqual(sanitized["patient_initials"], "A. D.")
         self.assertEqual(sanitized["subjective"], "Nyeri dada menjalar ke lengan kiri")
+
+    def test_sanitization_removes_nested_identifiers_and_unrecognized_fields(self):
+        sanitized = sanitize_soap_for_handshake({
+            "subjective": "Keluhan",
+            "unrecognized_private_blob": "jangan dibagikan",
+            "objective": {"vitals": {"blood_pressure": "120/80", "phone_number": "08123"}},
+        })
+        self.assertNotIn("unrecognized_private_blob", sanitized)
+        self.assertNotIn("phone_number", sanitized["objective"]["vitals"])
 
     async def test_create_and_claim_successful_flow(self):
         create_dto = CreateHandshakeDTO(
@@ -208,6 +242,16 @@ class DoctorHandshakeTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(claimed.session_token)
         self.assertEqual(claimed.soap_bundle["patient_initials"], "S. N.")
 
+        forged_with_old_fallback = generate_session_token(
+            created.handshake_id, "medicore-ai-handshake-secret-key-2027"
+        )
+        with self.assertRaisesRegex(ValueError, "Token sesi dokter"):
+            await self.complete_use_case.execute(CompleteHandshakeDTO(
+                handshake_id=created.handshake_id,
+                session_token=forged_with_old_fallback,
+                prescribed_medications=[],
+            ))
+
         # Complete with doctor prescription
         complete_dto = CompleteHandshakeDTO(
             handshake_id=created.handshake_id,
@@ -227,7 +271,7 @@ class DoctorHandshakeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(completed.status, "completed")
 
         # Verify status endpoint reflects completed
-        status_res = await self.status_use_case.execute(created.handshake_id)
+        status_res = await self.status_use_case.execute(created.handshake_id, "patient-uuid-1")
         self.assertEqual(status_res.status, "completed")
         self.assertFalse(status_res.is_expired)
         self.assertEqual(len(status_res.prescribed_medications), 1)
@@ -260,7 +304,7 @@ class DoctorHandshakeTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("dibatalkan", str(ctx.exception))
 
         # Check that session is now marked expired
-        status_res = await self.status_use_case.execute(created.handshake_id)
+        status_res = await self.status_use_case.execute(created.handshake_id, "patient-uuid-2")
         self.assertEqual(status_res.status, "expired")
 
         # Even with correct PIN, claim is rejected because session is burned
@@ -270,13 +314,22 @@ class DoctorHandshakeTests(unittest.IsolatedAsyncioTestCase):
             )
         self.assertIn("tidak aktif", str(ctx.exception))
 
+    async def test_status_is_only_visible_to_session_owner(self):
+        created = await self.create_use_case.execute(CreateHandshakeDTO(
+            patient_id="patient-owner",
+            soap_bundle={"subjective": "Keluhan rahasia"},
+        ))
+        with self.assertRaisesRegex(ValueError, "tidak ditemukan"):
+            await self.status_use_case.execute(created.handshake_id, "another-patient")
+
     async def test_expired_session_fails_closed(self):
         past = (datetime.now(timezone.utc) - timedelta(minutes=15)).isoformat()
+        salt = generate_salt()
         session = DoctorHandshakeSession(
             id="expired-session-id",
             patient_id="patient-uuid-3",
-            pin_hash=hash_pin("5555", "salt"),
-            pin_salt="salt",
+            pin_hash=hash_pin("5555", salt),
+            pin_salt=salt,
             encrypted_soap_payload={"subjective": "Keluhan lama"},
             status=HandshakeStatus.PENDING,
             created_at=past,
@@ -299,8 +352,8 @@ class HandshakeRouterApiIntegrationTests(unittest.TestCase):
         self.secret_key = "test-secret-key-traspac-2027"
 
         create_uc = CreateDoctorHandshakeSessionUseCase(self.repo)
-        claim_uc = ClaimDoctorHandshakeSessionUseCase(self.repo, self.secret_key)
-        complete_uc = CompleteDoctorHandshakeSessionUseCase(self.repo, self.secret_key)
+        claim_uc = ClaimDoctorHandshakeSessionUseCase(self.repo)
+        complete_uc = CompleteDoctorHandshakeSessionUseCase(self.repo)
         status_uc = GetDoctorHandshakeStatusUseCase(self.repo)
 
         rate_limit_mock = AsyncMock()
@@ -336,6 +389,10 @@ class HandshakeRouterApiIntegrationTests(unittest.TestCase):
         handshake_id = data["handshake_id"]
         pin = data["pin"]
         self.assertEqual(len(pin), 4)
+        self.assertTrue(data["web_review_url"].startswith("https://"))
+        self.assertIn("#id=", data["web_review_url"])
+        self.assertNotIn("?pin=", data["web_review_url"])
+        self.assertEqual(data["qr_payload"], data["web_review_url"])
 
         # 2. Check live status (pending)
         status_res = self.client.get(f"/api/v1/handshake/status/{handshake_id}")
@@ -390,6 +447,26 @@ class HandshakeRouterApiIntegrationTests(unittest.TestCase):
         self.assertEqual(final_data["status"], "completed")
         self.assertEqual(len(final_data["prescribed_medications"]), 1)
         self.assertEqual(final_data["prescribed_medications"][0]["medicine_name"], "Paracetamol 500mg")
+
+    def test_status_rejects_non_owner(self):
+        created = self.client.post(
+            "/api/v1/handshake/create",
+            json={"soap_bundle": {"subjective": "Sintetis"}},
+        )
+        handshake_id = created.json()["handshake_id"]
+        app.dependency_overrides[get_current_user_id] = lambda: "00000000-0000-0000-0000-000000000002"
+        response = self.client.get(f"/api/v1/handshake/status/{handshake_id}")
+        self.assertEqual(response.status_code, 404)
+
+    def test_status_requires_patient_authentication(self):
+        created = self.client.post(
+            "/api/v1/handshake/create",
+            json={"soap_bundle": {"subjective": "Sintetis"}},
+        )
+        handshake_id = created.json()["handshake_id"]
+        app.dependency_overrides.pop(get_current_user_id, None)
+        response = self.client.get(f"/api/v1/handshake/status/{handshake_id}")
+        self.assertEqual(response.status_code, 401)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,75 @@
+"""Small Daily REST adapter. The API key never leaves the backend."""
+
+import httpx
+
+from app.application.ports.video_gateway import VideoUnavailable
+
+
+class DailyClient:
+    def __init__(self, api_key: str):
+        self.api_key = api_key.strip()
+        self.base_url = "https://api.daily.co/v1"
+
+    async def _request(self, method: str, path: str, payload: dict | None = None) -> dict:
+        if not self.api_key:
+            raise VideoUnavailable("Video konsultasi belum dikonfigurasi.")
+        try:
+            async with httpx.AsyncClient(timeout=12.0) as client:
+                response = await client.request(
+                    method, f"{self.base_url}{path}",
+                    headers={"Authorization": f"Bearer {self.api_key}"}, json=payload,
+                )
+                response.raise_for_status()
+                return response.json()
+        except httpx.HTTPStatusError:
+            raise
+        except (httpx.HTTPError, ValueError) as exc:
+            raise VideoUnavailable("Layanan video belum merespons. Coba kembali nanti.") from exc
+
+    async def ensure_room(self, name: str, start_epoch: int, end_epoch: int) -> str:
+        payload = {
+            "name": name, "privacy": "private",
+            "properties": {
+                "nbf": start_epoch - 300, "exp": end_epoch,
+                "max_participants": 2, "eject_at_room_exp": True,
+                "enable_prejoin_ui": True,
+                "enable_chat": False, "enable_screenshare": False,
+            },
+        }
+        try:
+            room = await self._request("POST", "/rooms", payload)
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code not in (400, 409):
+                raise VideoUnavailable("Ruang video gagal dibuat.") from exc
+            try:
+                room = await self._request("GET", f"/rooms/{name}")
+            except httpx.HTTPError as lookup_exc:
+                raise VideoUnavailable("Ruang video gagal diperiksa.") from lookup_exc
+        # Daily accepts `properties` on create but returns them under `config`.
+        properties = room.get("config", {})
+        if (room.get("name") != name or room.get("privacy") != "private"
+                or properties.get("max_participants") != 2
+                or properties.get("exp") != end_epoch):
+            raise VideoUnavailable("Konfigurasi ruang video tidak sesuai janji.")
+        url = room.get("url")
+        if not isinstance(url, str) or not url.startswith("https://"):
+            raise VideoUnavailable("Alamat ruang video tidak valid.")
+        return url
+
+    async def token(self, name: str, user_id: str, display_name: str,
+                    start_epoch: int, end_epoch: int) -> str:
+        payload = {"properties": {
+            "room_name": name, "user_id": user_id, "user_name": display_name[:80],
+            "nbf": start_epoch - 300, "exp": end_epoch,
+            "eject_at_token_exp": True, "is_owner": False,
+            "enable_recording_ui": False, "enable_screenshare": False,
+            "auto_start_transcription": False,
+        }}
+        try:
+            result = await self._request("POST", "/meeting-tokens", payload)
+        except httpx.HTTPStatusError as exc:
+            raise VideoUnavailable("Token video gagal dibuat.") from exc
+        token = result.get("token")
+        if not isinstance(token, str) or not token:
+            raise VideoUnavailable("Token video tidak tersedia.")
+        return token
