@@ -89,23 +89,38 @@ class GenerateSoapPreviewUseCase:
             duration_days = None
             pain_scale = None
 
-        if inp.consultation_id is None:
-            screening_record = await self.soap_repo.get_latest_screening_record(inp.user_id)
-            if screening_record:
+        screening_record = await self.soap_repo.get_latest_screening_record(inp.user_id)
+        if screening_record:
+            screening_parts = [
+                f"Skrining {screening_record['module_title']} — risiko {screening_record['risk_level']}, skor {screening_record['score']}.",
+                screening_record["summary"],
+            ]
+            if screening_record.get("red_flags"):
+                screening_parts.append("Tanda bahaya: " + "; ".join(screening_record["red_flags"]))
+            screening_summary = " ".join(part.strip() for part in screening_parts if part and part.strip())
+            if chief_complaint == "Belum tercatat":
                 chief_complaint = (
                     screening_record.get("title")
                     or screening_record.get("module_title")
                     or chief_complaint
                 )
-                screening_parts = [
-                    f"Skrining {screening_record['module_title']} — risiko {screening_record['risk_level']}, skor {screening_record['score']}.",
-                    screening_record["summary"],
-                ]
-                if screening_record.get("red_flags"):
-                    screening_parts.append("Tanda bahaya: " + "; ".join(screening_record["red_flags"]))
-                history_present = " ".join(part.strip() for part in screening_parts if part and part.strip())[:8000]
+            if history_present == "Belum tercatat":
+                history_present = screening_summary[:8000]
+            elif screening_summary:
+                history_present = f"{history_present} | {screening_summary}"[:8000]
+            if urgency == "not_assessed":
                 urgency = "red" if screening_record["risk_level"] == "emergency" else "unknown"
+            if is_emergency is None:
                 is_emergency = screening_record["risk_level"] == "emergency"
+
+        manual_note = (inp.manual_note or "").strip()[:2000]
+        if manual_note:
+            if chief_complaint == "Belum tercatat":
+                chief_complaint = manual_note.splitlines()[0][:200]
+            if history_present == "Belum tercatat":
+                history_present = f"Catatan pasien: {manual_note}"[:8000]
+            else:
+                history_present = f"{history_present} | Catatan pasien: {manual_note}"[:8000]
 
         if history_present == "Belum tercatat" and chief_complaint != "Belum tercatat":
             history_present = chief_complaint
@@ -213,11 +228,23 @@ class GenerateSoapPreviewUseCase:
                 "clinical_summary": top_wound.get("clinical_summary"),
             }
 
-        if inp.require_clinical_data and not (cons or screening_record or lab_records or skin_records or wound_records):
-            raise ValueError("Belum ada hasil skrining, pemindaian, atau konsultasi untuk disusun menjadi SOAP.")
+        measurement_rows = await self.soap_repo.get_patient_measurements(inp.user_id)
+        vital_signs = self._summarize_measurements(measurement_rows)
+        reminder_rows = await self.soap_repo.get_patient_reminders(inp.user_id)
+        for rem in reminder_rows:
+            title = rem.get("title")
+            if isinstance(title, str) and title.strip():
+                times = rem.get("times") if isinstance(rem.get("times"), list) else []
+                time_str = f" ({', '.join(str(t) for t in times if t)})" if times else ""
+                first_aid_steps.append(f"Pengingat aktif: {title.strip()}{time_str}")
+
+        if inp.require_clinical_data and not (
+            cons or screening_record or lab_records or skin_records or wound_records or measurement_rows or manual_note
+        ):
+            raise ValueError("Belum ada hasil skrining, pemindaian, pengukuran, catatan, atau konsultasi untuk disusun menjadi SOAP.")
 
         objective_data = ObjectiveData(
-            vital_signs={},
+            vital_signs=vital_signs,
             lab_findings=lab_findings,
             skin_findings=skin_finding,
             wound_findings=wound_finding
@@ -410,6 +437,37 @@ class GenerateSoapPreviewUseCase:
             not valid_number(ref_min) or not valid_number(ref_max) or ref_min > ref_max
         ):
             raise ThirdPartyServiceError("Rentang rujukan LabScan tersimpan tidak valid.")
+
+    @staticmethod
+    def _summarize_measurements(rows: Any) -> Dict[str, str]:
+        if not isinstance(rows, list):
+            return {}
+        summary: Dict[str, str] = {}
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            inst = row.get("instrument_id")
+            res = row.get("result")
+            if not isinstance(res, dict):
+                continue
+            if inst == "heart_rate_ppg" and "Detak Jantung (PPG)" not in summary and res.get("bpm") is not None:
+                quality = row.get("quality_status") or "terukur"
+                summary["Detak Jantung (PPG)"] = f"{res['bpm']} bpm (kualitas: {quality})"
+            elif inst == "visual_acuity" and "Ketajaman Penglihatan" not in summary:
+                summary["Ketajaman Penglihatan"] = (
+                    f"Kanan {res.get('right_correct', '-')}/{res.get('right_trials', '-')}, "
+                    f"Kiri {res.get('left_correct', '-')}/{res.get('left_trials', '-')}"
+                )
+            elif inst == "hand_tremor" and "Tremor Tangan" not in summary:
+                summary["Tremor Tangan"] = (
+                    f"RMS {res.get('rms_acceleration_m_s2', '-')} m/s², "
+                    f"{res.get('dominant_frequency_hz', '-')} Hz"
+                )
+            elif inst == "astigmatism" and "Astigmatisma" not in summary:
+                right = "seragam" if res.get("right_uniform") else "tidak seragam"
+                left = "seragam" if res.get("left_uniform") else "tidak seragam"
+                summary["Astigmatisma"] = f"Kanan {right}, Kiri {left}"
+        return summary
 
     def _calculate_age(self, birth_date_str: str) -> Optional[int]:
         try:

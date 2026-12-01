@@ -6,6 +6,7 @@ export interface SoapClient {
     consultation_id?: string;
     patient_latitude?: number;
     patient_longitude?: number;
+    manual_note?: string;
   }): Promise<unknown>;
 
   fetchSoapExport(body: { record_id: string; format?: string }): Promise<unknown>;
@@ -16,6 +17,7 @@ export class DefaultSoapClient implements SoapClient {
     consultation_id?: string;
     patient_latitude?: number;
     patient_longitude?: number;
+    manual_note?: string;
   }): Promise<unknown> {
     const response = await fetch(`${BFF_BASE}${ApiEndpoints.soapPreview}`, {
       method: 'POST',

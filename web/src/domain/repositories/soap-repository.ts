@@ -4,6 +4,7 @@ export interface SoapPreviewQuery {
   consultationId?: string;
   latitude?: number;
   longitude?: number;
+  manualNote?: string;
 }
 
 export interface SoapExportQuery {

@@ -13,3 +13,12 @@ export async function loadSoapHistoryRecord(recordId: string): Promise<unknown> 
   if (!response.ok) throw new Error('Dokumen SOAP ini belum dapat dibuka.');
   return response.json();
 }
+
+export function recordLastSoapDate(isoOrDisplayDate?: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem('healty_last_soap_date', isoOrDisplayDate || new Date().toISOString());
+  } catch {
+    // Abaikan jika localStorage diblokir.
+  }
+}

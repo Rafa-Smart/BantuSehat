@@ -96,6 +96,8 @@ export function AppShell({
     path: string;
     index: number;
   } | null>(null);
+  const [isSavingGuardSoap, setIsSavingGuardSoap] = useState(false);
+  const [guardSoapError, setGuardSoapError] = useState<string | null>(null);
 
   useEffect(() => {
     queueMicrotask(() => setSavedHighContrast(readHighContrast()));
@@ -402,14 +404,55 @@ export function AppShell({
         ) : null}
 
         <JourneyContextGuardModal
-          open={Boolean(pendingNavGuard && activeJourney?.screening)}
-          journeyTitle={activeJourney?.screening?.moduleTitle ?? 'Pemeriksaan Klinis'}
+          open={Boolean(
+            pendingNavGuard &&
+              (activeJourney?.screening ||
+                activeJourney?.chatConsultationId ||
+                activeJourney?.scans.length),
+          )}
+          journeyTitle={
+            activeJourney?.screening?.moduleTitle ??
+            (activeJourney?.scans.length
+              ? `Pemindaian (${activeJourney.scans.length} temuan)`
+              : 'Sesi Konsultasi AI')
+          }
           riskLevel={activeJourney?.screening?.riskLevel}
           targetLabel={pendingNavGuard ? resolveJourneyTargetLabel(pendingNavGuard.path) : ''}
+          isSavingSoap={isSavingGuardSoap}
+          soapError={guardSoapError}
+          onSaveToSoapAndExit={async () => {
+            if (!pendingNavGuard || isSavingGuardSoap) return;
+            setIsSavingGuardSoap(true);
+            setGuardSoapError(null);
+            try {
+              const [{ DefaultSoapClient }, { recordLastSoapDate }] = await Promise.all([
+                import('@/data/soap/soap-client'),
+                import('@/data/soap/soap-history-client'),
+              ]);
+              await new DefaultSoapClient().fetchSoapPreview({
+                consultation_id: activeJourney?.chatConsultationId,
+              });
+              recordLastSoapDate();
+              const target = pendingNavGuard.path;
+              const idx = pendingNavGuard.index;
+              clearActiveJourney();
+              setPendingNavGuard(null);
+              executeNavigation(target, idx);
+            } catch (err) {
+              setGuardSoapError(
+                err instanceof Error
+                  ? err.message
+                  : 'Gagal menyimpan sesi ke Catatan SOAP.',
+              );
+            } finally {
+              setIsSavingGuardSoap(false);
+            }
+          }}
           onContinueContext={() => {
             if (!pendingNavGuard || !activeJourney) return;
             const target = buildJourneyCarryHref(pendingNavGuard.path, activeJourney.id);
             const idx = pendingNavGuard.index;
+            setGuardSoapError(null);
             setPendingNavGuard(null);
             executeNavigation(target, idx);
           }}
@@ -418,10 +461,14 @@ export function AppShell({
             const target = pendingNavGuard.path;
             const idx = pendingNavGuard.index;
             clearActiveJourney();
+            setGuardSoapError(null);
             setPendingNavGuard(null);
             executeNavigation(target, idx);
           }}
-          onCancel={() => setPendingNavGuard(null)}
+          onCancel={() => {
+            setGuardSoapError(null);
+            setPendingNavGuard(null);
+          }}
         />
       </div>
     </GlassBackdrop>

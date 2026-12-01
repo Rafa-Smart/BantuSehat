@@ -46,6 +46,18 @@ class BaseSoapRepository(ABC):
         """Ambil hasil skrining terbaru milik pasien bila tersedia."""
         return None
 
+    async def get_patient_measurements(
+        self, user_id: str, limit: int = 20
+    ) -> List[Dict[str, Any]]:
+        """Ambil riwayat pengukuran alat (PPG, penglihatan, tremor, astigmatisma) pasien."""
+        return []
+
+    async def get_patient_reminders(
+        self, user_id: str, limit: int = 10
+    ) -> List[Dict[str, Any]]:
+        """Ambil pengingat obat/perawatan luka aktif milik pasien."""
+        return []
+
     @abstractmethod
     async def save_soap_record(self, record: SoapMedicalRecord) -> str:
         """Simpan dokumen SOAP yang telah diverifikasi ke basis data."""
