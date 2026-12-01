@@ -1,3 +1,5 @@
+import { CSRF_HEADER } from '@/core/security/csrf';
+
 export type FeedSort = 'new' | 'hot' | 'top';
 export type CommentSort = 'best' | 'new';
 
@@ -120,6 +122,7 @@ export async function communityRequest<T>(path: string, init?: RequestInit): Pro
     cache: 'no-store',
     ...init,
     headers: {
+      [CSRF_HEADER]: '1',
       ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
       ...init?.headers,
     },
