@@ -158,6 +158,15 @@ class CommunityDoctorAdminTests(unittest.IsolatedAsyncioTestCase):
         completed = await svc.change_appointment(doc_id, UUID(appt_id), "complete")
         self.assertEqual(completed["status"], "completed")
 
+        # Patient cannot save doctor clinical note
+        with self.assertRaises(CommunityError) as ctx:
+            await svc.save_appointment_note(patient_id, UUID(appt_id), "Catatan ilegal")
+        self.assertEqual(ctx.exception.status_code, 403)
+
+        # Doctor can save clinical note on completed appointment
+        noted = await svc.save_appointment_note(doc_id, UUID(appt_id), "Edukasi istirahat cukup & parasetamol.")
+        self.assertEqual(noted["doctor_note"], "Edukasi istirahat cukup & parasetamol.")
+
     async def test_admin_comment_report_moderation_hides_comment(self):
         db = FakeAdminStore()
         svc = CommunityService(db)

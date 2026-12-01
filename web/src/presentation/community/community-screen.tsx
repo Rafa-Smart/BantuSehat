@@ -264,6 +264,14 @@ export function CommunityScreen() {
     <div className="mx-auto grid max-w-[1120px] gap-6 px-4 pt-8 sm:px-6 lg:grid-cols-[minmax(0,680px)_300px] lg:justify-center lg:gap-7 lg:pt-10">
       <div className="mx-auto w-full min-w-0 max-w-[680px]">
         <div className="mb-10 max-w-[660px]">
+          {me && (me.role === 'admin' || me.role === 'doctor' || me.role === 'doctor_applicant') && (
+            <Link
+              href={me.role === 'admin' ? '/app/admin' : '/app/dokter'}
+              className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-navy-900 px-4 py-1.5 text-xs font-bold text-white hover:bg-navy-800"
+            >
+              ← Kembali ke {me.role === 'admin' ? 'Panel Admin' : 'Portal Dokter'}
+            </Link>
+          )}
           <p className="mb-3 text-sm font-bold text-sky-700">Ruang bersama BantuSehat</p>
           <h1 className="text-3xl font-bold leading-tight tracking-[-0.04em] text-navy-900 sm:text-4xl">
             Ruang komunitas BantuSehat

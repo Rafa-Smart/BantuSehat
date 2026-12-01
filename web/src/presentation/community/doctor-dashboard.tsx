@@ -38,6 +38,8 @@ export function DoctorDashboard() {
   const [start, setStart] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [doctorNotes, setDoctorNotes] = useState<Record<string, string>>({});
+  const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -52,6 +54,13 @@ export function DoctorDashboard() {
           communityRequest<DoctorSlot[]>(`/doctors/${profile.user_id}/slots`),
         ]);
         setAppointments(upcoming);
+        setDoctorNotes((prev) => {
+          const next = { ...prev };
+          for (const appt of upcoming) {
+            if (next[appt.id] === undefined) next[appt.id] = appt.doctor_note ?? '';
+          }
+          return next;
+        });
         setSlots(available);
       }
     } catch (cause) {
@@ -60,6 +69,23 @@ export function DoctorDashboard() {
       setLoading(false);
     }
   }, []);
+
+  async function saveDoctorNote(appointmentId: string) {
+    setSavingNoteId(appointmentId);
+    setMessage('');
+    try {
+      await communityRequest(
+        `/appointments/${appointmentId}/note`,
+        communityJson('PATCH', { doctor_note: doctorNotes[appointmentId] ?? '' }),
+      );
+      setMessage('Catatan klinis konsultasi tersimpan.');
+      await load();
+    } catch (cause) {
+      setMessage(cause instanceof Error ? cause.message : 'Catatan klinis gagal disimpan.');
+    } finally {
+      setSavingNoteId(null);
+    }
+  }
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -382,7 +408,7 @@ export function DoctorDashboard() {
 
           {me.role === 'doctor' && (
             <>
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-2xl border border-sky-100 bg-white p-5">
                   <p className="text-xs font-bold uppercase tracking-wider text-sky-700">
                     Permintaan Menunggu
@@ -400,6 +426,14 @@ export function DoctorDashboard() {
                     Slot Terbuka
                   </p>
                   <p className="mt-2 text-3xl font-extrabold text-navy-900">{slots.length}</p>
+                </div>
+                <div className="rounded-2xl border border-sky-100 bg-white p-5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                    Konsultasi Selesai
+                  </p>
+                  <p className="mt-2 text-3xl font-extrabold text-emerald-700">
+                    {appointments.filter((a) => a.status === 'completed').length}
+                  </p>
                 </div>
               </div>
 
@@ -457,7 +491,11 @@ export function DoctorDashboard() {
                             {item.status}
                           </span>
                         </div>
-                        {item.note && <p className="mt-2 text-sm text-text-body">{item.note}</p>}
+                        {item.note && (
+                          <p className="mt-2 rounded-xl bg-sky-50/70 px-3 py-2 text-sm text-text-body">
+                            <span className="font-semibold text-navy-900">Keluhan pasien:</span> {item.note}
+                          </p>
+                        )}
                         {item.status === 'requested' && (
                           <div className="mt-4 flex gap-2">
                             <button
@@ -497,6 +535,31 @@ export function DoctorDashboard() {
                               className="rounded-full border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700"
                             >
                               Batalkan janji
+                            </button>
+                          </div>
+                        )}
+                        {(item.status === 'confirmed' || item.status === 'completed') && (
+                          <div className="mt-4 border-t border-sky-100 pt-3">
+                            <label className="block text-xs font-bold text-navy-900">
+                              Catatan klinis / ringkasan konsultasi
+                              <textarea
+                                rows={2}
+                                maxLength={5000}
+                                value={doctorNotes[item.id] ?? ''}
+                                onChange={(e) =>
+                                  setDoctorNotes((prev) => ({ ...prev, [item.id]: e.target.value }))
+                                }
+                                placeholder="Catat ringkasan anamnesis, edukasi, atau saran tindak lanjut…"
+                                className="mt-1.5 block w-full rounded-xl border border-sky-200 bg-sky-50/30 p-2.5 text-xs font-normal text-navy-900 outline-none focus:border-sky-500"
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              disabled={savingNoteId === item.id}
+                              onClick={() => void saveDoctorNote(item.id)}
+                              className="mt-2 rounded-full bg-navy-900 px-3.5 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                            >
+                              {savingNoteId === item.id ? 'Menyimpan…' : 'Simpan Catatan Klinis'}
                             </button>
                           </div>
                         )}

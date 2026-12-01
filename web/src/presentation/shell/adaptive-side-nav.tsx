@@ -22,7 +22,6 @@ export interface SideNavDestination {
 export const DEFAULT_SIDE_DESTINATIONS: SideNavDestination[] = [
   { label: 'Beranda', icon: HomeIcon, path: '/app' },
   { label: 'Komunitas', icon: ChatIcon, path: '/komunitas' },
-  { label: 'Dokter', icon: DocumentIcon, path: '/app/dokter' },
   { label: 'Chat', icon: ChatIcon, path: '/app/chat' },
   { label: 'Pindai', icon: CameraIcon, path: '/app/pindai' },
   { label: 'Radar', icon: LocationIcon, path: '/app/radar' },
@@ -30,10 +29,24 @@ export const DEFAULT_SIDE_DESTINATIONS: SideNavDestination[] = [
   { label: 'Pengaturan', icon: SettingsGearIcon, path: '/app/pengaturan' },
 ];
 
+export const DOCTOR_SIDE_DESTINATIONS: SideNavDestination[] = [
+  { label: 'Portal Dokter', icon: DocumentIcon, path: '/app/dokter' },
+  { label: 'Komunitas', icon: ChatIcon, path: '/komunitas' },
+  { label: 'Pengaturan', icon: SettingsGearIcon, path: '/app/pengaturan' },
+];
+
+export const ADMIN_SIDE_DESTINATIONS: SideNavDestination[] = [
+  { label: 'Panel Admin', icon: SettingsGearIcon, path: '/app/admin' },
+  { label: 'Pantau Komunitas', icon: ChatIcon, path: '/komunitas' },
+  { label: 'Pengaturan', icon: SettingsGearIcon, path: '/app/pengaturan' },
+];
+
 export interface AdaptiveSideNavProps {
   currentPath?: string;
   onNavigate?: (path: string) => void;
   destinations?: SideNavDestination[];
+  subtitle?: string;
+  hidePatientExtras?: boolean;
   userEmail?: string;
   onLogout?: () => void;
   highContrast?: boolean;
@@ -46,6 +59,8 @@ export function AdaptiveSideNav({
   currentPath = '/app',
   onNavigate,
   destinations = DEFAULT_SIDE_DESTINATIONS,
+  subtitle = 'Ruang kesehatan Anda',
+  hidePatientExtras = false,
   userEmail,
   onLogout,
   highContrast = false,
@@ -75,7 +90,7 @@ export function AdaptiveSideNav({
               BantuSehat
             </h1>
             <p className="text-[11px] font-semibold text-sky-600 truncate">
-              Ruang kesehatan Anda
+              {subtitle}
             </p>
           </div>
         </div>
@@ -122,7 +137,7 @@ export function AdaptiveSideNav({
 
       {/* Bagian Bawah: Tombol Darurat SOS & Akun Pengguna */}
       <div className="pt-4 border-t border-slate-200/70 space-y-3">
-        {!collapsed && !highContrast ? (
+        {!hidePatientExtras && !collapsed && !highContrast ? (
           <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-sky-100/85 to-white/75 p-3 ring-1 ring-white/90">
             <div className="flex items-center gap-2.5">
               <BinoMascot pose="waving" className="h-16 w-14 shrink-0" sizes="56px" />
@@ -131,17 +146,19 @@ export function AdaptiveSideNav({
           </div>
         ) : null}
         {/* Tombol Cepat Darurat SOS */}
-        <a
-          href="/sos"
-          aria-label="Darurat 119 SOS"
-          title={collapsed ? 'Darurat 119 SOS' : undefined}
-          className={`flex items-center py-3 rounded-[16px] bg-rose-50 text-rose-800 text-xs font-bold hover:bg-rose-100 transition-colors ${collapsed ? 'justify-center px-2' : 'justify-between px-3'}`}
-        >
-          <span className="flex items-center gap-2">
-            <EmergencySirenIcon size={19} className="shrink-0 stroke-[1.6]" />
-            {!collapsed && 'Darurat 119 SOS'}
-          </span>
-        </a>
+        {!hidePatientExtras ? (
+          <a
+            href="/sos"
+            aria-label="Darurat 119 SOS"
+            title={collapsed ? 'Darurat 119 SOS' : undefined}
+            className={`flex items-center py-3 rounded-[16px] bg-rose-50 text-rose-800 text-xs font-bold hover:bg-rose-100 transition-colors ${collapsed ? 'justify-center px-2' : 'justify-between px-3'}`}
+          >
+            <span className="flex items-center gap-2">
+              <EmergencySirenIcon size={19} className="shrink-0 stroke-[1.6]" />
+              {!collapsed && 'Darurat 119 SOS'}
+            </span>
+          </a>
+        ) : null}
 
         {collapsed && userEmail ? (
           <div className="flex h-11 items-center justify-center text-text-muted" title={`Masuk sebagai ${userEmail}`} aria-label={`Masuk sebagai ${userEmail}`}>

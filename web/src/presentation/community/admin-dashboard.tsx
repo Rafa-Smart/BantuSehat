@@ -30,6 +30,7 @@ export function AdminDashboard() {
   const [usage, setUsage] = useState<AdminUsage | null>(null);
   const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [doctorQuery, setDoctorQuery] = useState('');
   const [message, setMessage] = useState('');
 
   const load = useCallback(async () => {
@@ -160,6 +161,37 @@ export function AdminDashboard() {
         </div>
       ) : (
         <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-2xl border border-sky-100 bg-white p-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-amber-700">
+                Verifikasi Menunggu
+              </p>
+              <p className="mt-2 text-3xl font-extrabold text-navy-900">{pendingCount}</p>
+            </div>
+            <div className="rounded-2xl border border-sky-100 bg-white p-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-teal-800">
+                Dokter Aktif
+              </p>
+              <p className="mt-2 text-3xl font-extrabold text-teal-800">
+                {doctors.filter((d) => d.doctor_status !== 'suspended').length}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-sky-100 bg-white p-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-rose-700">
+                Laporan Terbuka
+              </p>
+              <p className="mt-2 text-3xl font-extrabold text-rose-700">{openReportCount}</p>
+            </div>
+            <div className="rounded-2xl border border-sky-100 bg-white p-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-sky-700">
+                Sisa Slot Daily Bulan Ini
+              </p>
+              <p className="mt-2 text-3xl font-extrabold text-navy-900">
+                {usage ? usage.remaining_booking_slots : '-'}
+              </p>
+            </div>
+          </div>
+
           <div className="flex flex-wrap gap-2">
             {(
               [
@@ -273,12 +305,30 @@ export function AdminDashboard() {
 
           {activeTab === 'doctors' && (
             <section className="rounded-[28px] bg-white p-6">
-              <h2 className="text-xl font-bold text-navy-900">Manajemen dokter aktif &amp; ditangguhkan</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-xl font-bold text-navy-900">Manajemen dokter aktif &amp; ditangguhkan</h2>
+                <input
+                  type="search"
+                  value={doctorQuery}
+                  onChange={(e) => setDoctorQuery(e.target.value)}
+                  placeholder="Cari nama atau spesialisasi dokter…"
+                  className="w-full max-w-xs rounded-full border border-sky-200 px-4 py-2 text-xs text-navy-900 outline-none focus:border-sky-500"
+                />
+              </div>
               <div className="mt-5 space-y-4">
                 {doctors.length === 0 && (
                   <p className="text-sm text-text-muted">Belum ada dokter terverifikasi.</p>
                 )}
-                {doctors.map((doc) => {
+                {doctors
+                  .filter((doc) => {
+                    const q = doctorQuery.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      doc.display_name.toLowerCase().includes(q) ||
+                      (doc.specialty ?? '').toLowerCase().includes(q)
+                    );
+                  })
+                  .map((doc) => {
                   const isSuspended = doc.doctor_status === 'suspended';
                   return (
                     <article key={doc.user_id} className="rounded-2xl border border-sky-100 p-4">

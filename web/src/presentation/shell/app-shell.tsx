@@ -9,11 +9,17 @@ import {
   FloatingNavDock,
 } from '../components/floating-nav-dock';
 import {
+  ADMIN_SIDE_DESTINATIONS,
   AdaptiveSideNav,
   DEFAULT_SIDE_DESTINATIONS,
+  DOCTOR_SIDE_DESTINATIONS,
 } from './adaptive-side-nav';
-import { SettingsGearIcon } from '../components/icons';
-import { communityRequest, type CommunityMember } from '@/data/community/community-api';
+import {
+  communityRequest,
+  isPathAllowedForRole,
+  resolveRoleLandingPath,
+  type CommunityMember,
+} from '@/data/community/community-api';
 import { ActiveJourneyBanner } from '../journey/active-journey-banner';
 import {
   JourneyContextGuardModal,
@@ -114,7 +120,21 @@ export function AppShell({
     };
   }, [showNav]);
 
+  const isDoctorRole = memberRole === 'doctor' || memberRole === 'doctor_applicant';
+  const isAdminRole = memberRole === 'admin';
+  const isRestrictedRole = isDoctorRole || isAdminRole;
+  const isUnauthorizedRoute =
+    showNav && memberRole !== null && !isPathAllowedForRole(memberRole, currentPath);
+
   useEffect(() => {
+    if (!showNav || !memberRole) return;
+    if (!isPathAllowedForRole(memberRole, currentPath)) {
+      router.replace(resolveRoleLandingPath(memberRole));
+    }
+  }, [showNav, memberRole, currentPath, router]);
+
+  useEffect(() => {
+    if (memberRole !== 'patient') return;
     let disposed = false;
     const checkReminders = () => {
       if (disposed || document.visibilityState !== 'visible') return;
@@ -131,7 +151,7 @@ export function AppShell({
       window.removeEventListener('focus', checkReminders);
       document.removeEventListener('visibilitychange', checkReminders);
     };
-  }, []);
+  }, [memberRole]);
 
   const toggleNav = () => {
     setIsNavCollapsed((current) => {
@@ -143,6 +163,7 @@ export function AppShell({
 
   useEffect(() => {
     if (!showNav || typeof window === 'undefined') return;
+    if (memberRole !== 'patient') return;
     if (currentPath.startsWith('/consent') || currentPath.startsWith('/sos')) return;
 
     let isMounted = true;
@@ -161,7 +182,7 @@ export function AppShell({
     return () => {
       isMounted = false;
     };
-  }, [currentPath, showNav]);
+  }, [currentPath, showNav, memberRole]);
 
   const executeNavigation = (path: string, index: number) => {
     if (onNavigate) onNavigate(path, index);
@@ -169,15 +190,42 @@ export function AppShell({
   };
 
   const navigateWithGuard = (path: string, index: number) => {
-    if (shouldPromptJourneyContextGuard(currentPath, path, activeJourney)) {
+    if (!isRestrictedRole && shouldPromptJourneyContextGuard(currentPath, path, activeJourney)) {
       setPendingNavGuard({ path, index });
       return;
     }
     executeNavigation(path, index);
   };
 
+  const sideDestinations = isAdminRole
+    ? ADMIN_SIDE_DESTINATIONS
+    : isDoctorRole
+    ? DOCTOR_SIDE_DESTINATIONS
+    : DEFAULT_SIDE_DESTINATIONS;
+
+  const mobileDestinations = isAdminRole
+    ? ADMIN_SIDE_DESTINATIONS
+    : isDoctorRole
+    ? DOCTOR_SIDE_DESTINATIONS
+    : DEFAULT_NAV_DESTINATIONS;
+
+  const navSubtitle = isAdminRole
+    ? 'Panel Admin'
+    : isDoctorRole
+    ? 'Portal Dokter'
+    : 'Ruang kesehatan Anda';
+
+  const activeMobileIndex = isRestrictedRole
+    ? Math.max(
+        0,
+        mobileDestinations.findIndex(
+          (dest) => dest.path === currentPath || (dest.path && currentPath.startsWith(`${dest.path}/`)),
+        ),
+      )
+    : currentIndex;
+
   const handleMobileIndexChanged = (index: number) => {
-    const dest = DEFAULT_NAV_DESTINATIONS[index];
+    const dest = mobileDestinations[index];
     if (dest?.path) {
       navigateWithGuard(dest.path, index);
     }
@@ -188,11 +236,6 @@ export function AppShell({
     navigateWithGuard(path, idx);
   };
 
-  const sideDestinations =
-    memberRole === 'admin'
-      ? [...DEFAULT_SIDE_DESTINATIONS, { label: 'Admin', icon: SettingsGearIcon, path: '/app/admin' }]
-      : DEFAULT_SIDE_DESTINATIONS;
-
   return (
     <GlassBackdrop highContrast={highContrast || savedHighContrast} className="flex min-h-dvh">
       {/* Sidebar Desktop (>= 1024px) */}
@@ -202,6 +245,8 @@ export function AppShell({
             currentPath={currentPath}
             onNavigate={handleDesktopNavigate}
             destinations={sideDestinations}
+            subtitle={navSubtitle}
+            hidePatientExtras={isRestrictedRole}
             userEmail={userEmail}
             onLogout={onLogout}
             highContrast={highContrast || savedHighContrast}
@@ -232,14 +277,20 @@ export function AppShell({
               </div>
             </div>
 
-            <a
-              href="/sos"
-              aria-label="Buka bantuan darurat dan panggilan 119"
-              className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-rose-50 px-3.5 text-rose-800 ring-1 ring-rose-200/80 text-xs font-bold transition-[background-color,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-rose-500"
-            >
-              <span className="h-2 w-2 rounded-full bg-rose-600" />
-              119 SOS
-            </a>
+            {!isRestrictedRole ? (
+              <a
+                href="/sos"
+                aria-label="Buka bantuan darurat dan panggilan 119"
+                className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-rose-50 px-3.5 text-rose-800 ring-1 ring-rose-200/80 text-xs font-bold transition-[background-color,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-rose-500"
+              >
+                <span className="h-2 w-2 rounded-full bg-rose-600" />
+                119 SOS
+              </a>
+            ) : (
+              <span className="rounded-full bg-sky-50 px-3 py-1.5 text-[11px] font-bold text-sky-800 ring-1 ring-sky-200/80">
+                {navSubtitle}
+              </span>
+            )}
           </div>
         </header>
 
@@ -249,7 +300,7 @@ export function AppShell({
             showNav ? 'pb-28 md:pb-10' : ''
           } ${className}`}
         >
-          {title && currentPath !== '/app' ? (
+          {title && currentPath !== '/app' && !isRestrictedRole ? (
             <div className="mb-8 hidden items-center justify-between gap-4 rounded-[26px] bg-white/55 px-5 py-3 ring-1 ring-white/90 md:flex">
               <h1 className="text-[clamp(1.5rem,2vw,2rem)] font-bold text-navy-800 tracking-tight">
                 {title}
@@ -258,7 +309,7 @@ export function AppShell({
             </div>
           ) : null}
 
-          {needsConsent ? (
+          {needsConsent && !isRestrictedRole ? (
             <aside
               role="alert"
               aria-label="Peringatan persetujuan privasi pasien"
@@ -287,24 +338,36 @@ export function AppShell({
             </aside>
           ) : null}
 
-          <ActiveJourneyBanner currentPath={currentPath} />
+          {!isRestrictedRole ? <ActiveJourneyBanner currentPath={currentPath} /> : null}
 
-          {title && currentPath !== '/app' ? (
+          {title && currentPath !== '/app' && !isRestrictedRole ? (
             <div className="mb-4 flex items-center justify-between gap-3 rounded-[22px] bg-white/65 px-4 py-2 ring-1 ring-white/90 md:hidden">
               <span className="min-w-0 truncate text-sm font-bold text-navy-800">{title}</span>
               <BinoMascot pose={pagePose} className="h-11 w-auto shrink-0" sizes="44px" />
             </div>
           ) : null}
 
-          {children}
+          {isUnauthorizedRoute ? (
+            <div className="mx-auto max-w-lg rounded-3xl bg-white/90 p-8 text-center shadow-sm ring-1 ring-slate-200/80">
+              <p className="text-sm font-bold text-navy-800">
+                Halaman ini tidak tersedia untuk peran akun Anda.
+              </p>
+              <p className="mt-2 text-xs text-text-muted">
+                Mengalihkan otomatis ke {navSubtitle}…
+              </p>
+            </div>
+          ) : (
+            children
+          )}
         </main>
 
         {/* Dock Bawah Mobile (< 1024px) */}
         {showNav ? (
           <div className="md:hidden">
             <FloatingNavDock
-              currentIndex={currentIndex}
+              currentIndex={activeMobileIndex}
               onIndexChanged={handleMobileIndexChanged}
+              destinations={mobileDestinations}
               highContrast={highContrast || savedHighContrast}
             />
           </div>
