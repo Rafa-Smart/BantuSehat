@@ -110,8 +110,9 @@ async def get_triage_use_case() -> EvaluateTriageUseCase:
     return EvaluateTriageUseCase(repo)
 
 async def get_search_medicines_use_case() -> SearchMedicinesUseCase:
+    from app.infrastructure.external.openfda_medicine_client import OpenFdaMedicineClient
     repo = get_medicine_repository()
-    return SearchMedicinesUseCase(repo)
+    return SearchMedicinesUseCase(repo, external_client=OpenFdaMedicineClient())
 
 async def get_clinical_chat_use_case() -> ConductClinicalChatUseCase:
     triage_use_case = await get_triage_use_case()

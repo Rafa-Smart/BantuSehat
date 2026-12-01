@@ -17,3 +17,8 @@ class BaseMedicineRepository(ABC):
     async def get_by_category(self, drug_class: str, limit: int = 20) -> List[Medicine]:
         """Mengambil obat berdasarkan golongan BPOM (Bebas / Terbatas / Keras)."""
         pass
+
+    async def list_verified(self, limit: int = 50) -> List[Medicine]:
+        """Mengambil daftar obat terverifikasi untuk katalog awal (tanpa kata kunci)."""
+        return []
+

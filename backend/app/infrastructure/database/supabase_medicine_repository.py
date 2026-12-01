@@ -146,7 +146,7 @@ class SupabaseMedicineRepository(BaseMedicineRepository):
         clean_q = query.strip()
         if not clean_q or len(clean_q) > 200:
             raise ValueError("Kata kunci pencarian obat harus 1–200 karakter.")
-        safe_limit = min(max(limit, 1), 50)
+        safe_limit = min(max(limit, 1), 100)
         params = {
             "select": "*",
             "fts_doc": f"wfts(simple).{clean_q}",
@@ -156,11 +156,40 @@ class SupabaseMedicineRepository(BaseMedicineRepository):
         try:
             rows = await self._client.get("medicines", params=params)
             mapped = self._map_verified_rows(rows)
+            if not mapped and not rows and len(clean_q) >= 2:
+                ilike_params = {
+                    "select": "*",
+                    "generic_name": f"ilike.*{clean_q}*",
+                    **self._verified_query_filters(),
+                    "order": "id.asc",
+                    "limit": str(min(safe_limit * 3, 150)),
+                }
+                ilike_rows = await self._client.get("medicines", params=ilike_params)
+                mapped = self._map_verified_rows(ilike_rows)
             return mapped[:safe_limit]
         except ThirdPartyServiceError:
             raise
         except Exception as exc:
             logger.warning("Pencarian katalog obat gagal (%s).", type(exc).__name__)
+            raise ThirdPartyServiceError("Katalog obat sementara tidak tersedia.") from exc
+
+    async def list_verified(self, limit: int = 50) -> List[Medicine]:
+        if not getattr(self._client, "is_configured", True):
+            raise ThirdPartyServiceError("Katalog obat resmi belum dikonfigurasi.")
+        safe_limit = min(max(limit, 1), 100)
+        params = {
+            "select": "*",
+            **self._verified_query_filters(),
+            "order": "id.asc",
+            "limit": str(safe_limit),
+        }
+        try:
+            rows = await self._client.get("medicines", params=params)
+            return self._map_verified_rows(rows)[:safe_limit]
+        except ThirdPartyServiceError:
+            raise
+        except Exception as exc:
+            logger.warning("Pembacaan daftar katalog obat gagal (%s).", type(exc).__name__)
             raise ThirdPartyServiceError("Katalog obat sementara tidak tersedia.") from exc
 
     async def get_by_id(self, medicine_id: int) -> Optional[Medicine]:

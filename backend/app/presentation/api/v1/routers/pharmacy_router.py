@@ -23,8 +23,8 @@ router = APIRouter(prefix="/pharmacy", tags=["Pharmacy Directory"])
     ],
 )
 async def search_medicines(
-    q: str = Query(..., min_length=1, max_length=200, description="Kata kunci nama generik, merk obat, atau indikasi penyakit"),
-    limit: int = Query(default=10, ge=1, le=50),
+    q: str = Query(default="", max_length=200, description="Kata kunci nama generik, merk obat, atau indikasi penyakit (kosongkan untuk melihat semua katalog)"),
+    limit: int = Query(default=50, ge=1, le=100),
     drug_class: Optional[Literal["Bebas", "Bebas Terbatas", "Keras"]] = Query(
         default=None,
         description="Filter golongan resmi: Bebas, Bebas Terbatas, atau Keras",

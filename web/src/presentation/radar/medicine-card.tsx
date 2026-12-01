@@ -152,7 +152,11 @@ export function MedicineCard({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all cursor-pointer"
             >
-              <span>BPOM PIONAS ↗</span>
+              <span>
+                {medicine.sourceUrl.includes('pom.go.id') || medicine.sourceUrl.includes('kemkes.go.id')
+                  ? 'BPOM PIONAS ↗'
+                  : 'OpenFDA / NIH ↗'}
+              </span>
             </a>
           )}
         </div>

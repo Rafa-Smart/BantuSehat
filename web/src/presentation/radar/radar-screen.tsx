@@ -137,21 +137,16 @@ export function RadarScreen({
     [findNearbyUseCase],
   );
 
-  // Fetch medicines
+  // Fetch medicines (empty query loads full verified catalog)
   const searchMedicines = useCallback(
     async (q: string, drugClassFilter: DrugClassFilter) => {
       const trimmed = q.trim();
-      if (trimmed.length < 1) {
-        setMedicinesResult(null);
-        setMedicinesError(null);
-        return;
-      }
       setIsSearchingMedicines(true);
       setMedicinesError(null);
       try {
         const res = await searchMedicinesUseCase.execute({
           query: trimmed,
-          limit: 15,
+          limit: 50,
           drugClass: drugClassFilter,
         });
         setMedicinesResult(res);
@@ -165,13 +160,11 @@ export function RadarScreen({
     [searchMedicinesUseCase],
   );
 
-  // The BPOM directory needs a non-empty query. Start with a real common
-  // medicine search when the user opens the tab so it never looks broken/blank.
+  // Load full verified medicine catalog immediately when user opens the Obat tab.
   useEffect(() => {
     if (activeTab !== 1 || medicineTabInitialized.current) return;
     medicineTabInitialized.current = true;
-    setMedicineQuery('parasetamol');
-    void searchMedicines('parasetamol', selectedDrugClass);
+    void searchMedicines('', selectedDrugClass);
   }, [activeTab, searchMedicines, selectedDrugClass]);
 
   // Detect GPS on mount
@@ -337,21 +330,15 @@ export function RadarScreen({
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
     }
-    if (q.trim().length === 0) {
-      setMedicinesResult(null);
-      return;
-    }
     debounceTimerRef.current = setTimeout(() => {
       searchMedicines(q, selectedDrugClass);
-    }, 350);
+    }, q.trim().length === 0 ? 150 : 350);
   };
 
   // Handle drug class filter changes
   const handleDrugClassChange = (cls: DrugClassFilter) => {
     setSelectedDrugClass(cls);
-    if (medicineQuery.trim().length > 0) {
-      searchMedicines(medicineQuery, cls);
-    }
+    searchMedicines(medicineQuery, cls);
   };
 
   // Handle medicine reminder scheduling
@@ -561,9 +548,15 @@ export function RadarScreen({
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs text-text-muted px-1">
                 <span className="font-bold uppercase tracking-wider">
-                  {`Ditemukan ${medicinesResult.totalFound} Obat Terdaftar BPOM`}
+                  {medicinesResult.query
+                    ? `Ditemukan ${medicinesResult.totalFound} Obat`
+                    : `Menampilkan ${medicinesResult.totalFound} Obat Katalog BPOM`}
                 </span>
-                <span>{`Kata Kunci: "${medicinesResult.query}"`}</span>
+                <span>
+                  {medicinesResult.query
+                    ? `Kata Kunci: "${medicinesResult.query}"`
+                    : 'Katalog Lengkap Terverifikasi'}
+                </span>
               </div>
 
               {medicinesResult.items.map((medicine, idx) => (
