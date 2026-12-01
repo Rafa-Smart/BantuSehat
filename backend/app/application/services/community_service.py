@@ -802,7 +802,7 @@ class CommunityService:
         field = "doctor_id" if member["role"] == "doctor" else "patient_id"
         rows = await self.db.get("consultation_appointments", {
             field: f"eq.{user_id}", "order": "created_at.desc", "limit": 100,
-            "select": "id,slot_id,patient_id,doctor_id,status,note,created_at,doctor_slots(starts_at,ends_at)",
+            "select": "id,slot_id,patient_id,doctor_id,status,note,doctor_note,created_at,doctor_slots(starts_at,ends_at)",
         })
         if not rows:
             return []
@@ -859,6 +859,20 @@ class CommunityService:
         }, {"status": next_status, "updated_at": datetime.now(timezone.utc).isoformat()})
         if not updated:
             raise CommunityError("Status janji sudah berubah. Muat ulang halaman.", 409)
+        return updated[0]
+
+    async def save_appointment_note(self, user_id: str, appointment_id: UUID, doctor_note: str) -> dict:
+        await self.require_role(user_id, "doctor")
+        row = await self.appointment(user_id, appointment_id)
+        if user_id != row["doctor_id"]:
+            raise CommunityError("Hanya dokter penanggung jawab yang dapat mencatat ringkasan.", 403)
+        if row["status"] not in ("confirmed", "completed"):
+            raise CommunityError("Catatan hanya dapat disimpan pada janji terkonfirmasi atau selesai.", 409)
+        updated = await self.db.patch("consultation_appointments", {
+            "id": f"eq.{appointment_id}", "doctor_id": f"eq.{user_id}",
+        }, {"doctor_note": doctor_note.strip(), "updated_at": datetime.now(timezone.utc).isoformat()})
+        if not updated:
+            raise CommunityError("Janji tidak ditemukan.", 404)
         return updated[0]
 
     async def usage(self, admin_id: str) -> dict:

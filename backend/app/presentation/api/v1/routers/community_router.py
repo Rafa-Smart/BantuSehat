@@ -98,6 +98,10 @@ class DoctorStatusInput(BaseModel):
     note: str = Field(default="", max_length=500)
 
 
+class AppointmentNoteInput(BaseModel):
+    doctor_note: str = Field(default="", max_length=5000)
+
+
 class SlotInput(BaseModel):
     starts_at: datetime
 
@@ -544,6 +548,16 @@ async def appointment_action(appointment_id: UUID, payload: AppointmentAction,
                              use_case: CommunityService = Depends(service)):
     try:
         return await use_case.change_appointment(user_id, appointment_id, payload.action)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.patch("/appointments/{appointment_id}/note")
+async def save_appointment_note(appointment_id: UUID, payload: AppointmentNoteInput,
+                                user_id: str = Depends(get_current_user_id),
+                                use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.save_appointment_note(user_id, appointment_id, payload.doctor_note)
     except Exception as exc:
         raise translate(exc) from exc
 
