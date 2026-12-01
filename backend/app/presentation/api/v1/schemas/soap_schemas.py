@@ -6,6 +6,7 @@ class SoapPreviewRequest(BaseModel):
     consultation_id: Optional[str] = Field(default=None, description="ID Sesi Konsultasi Tertentu (Opsional)")
     patient_latitude: Optional[float] = Field(default=None, ge=-90, le=90, allow_inf_nan=False, description="Latitude GPS Pasien")
     patient_longitude: Optional[float] = Field(default=None, ge=-180, le=180, allow_inf_nan=False, description="Longitude GPS Pasien")
+    manual_note: Optional[str] = Field(default=None, max_length=2000, description="Catatan keluhan mandiri pasien")
 
     @model_validator(mode="after")
     def validate_coordinate_pair(self):

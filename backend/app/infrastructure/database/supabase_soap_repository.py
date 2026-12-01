@@ -204,6 +204,37 @@ class SupabaseSoapRepository(BaseSoapRepository):
             raise ThirdPartyServiceError("Hasil skrining tersimpan tidak valid atau bukan milik pasien.")
         return record
 
+    async def get_patient_measurements(
+        self, user_id: str, limit: int = 20
+    ) -> List[Dict[str, Any]]:
+        if self.supabase is None:
+            return []
+        return await self._read_rows(
+            "patient_measurement_records",
+            {
+                "user_id": f"eq.{user_id}",
+                "select": "id,user_id,instrument_id,quality_status,result,measured_at",
+                "order": "measured_at.desc",
+                "limit": str(limit),
+            },
+        )
+
+    async def get_patient_reminders(
+        self, user_id: str, limit: int = 10
+    ) -> List[Dict[str, Any]]:
+        if self.supabase is None:
+            return []
+        return await self._read_rows(
+            "patient_reminders",
+            {
+                "user_id": f"eq.{user_id}",
+                "enabled": "eq.true",
+                "select": "id,title,type,times,instructions",
+                "order": "created_at.desc",
+                "limit": str(limit),
+            },
+        )
+
     async def save_soap_record(self, record: SoapMedicalRecord) -> str:
         if self.supabase is None:
             # Explicit in-memory adapter for unit tests; app dependencies always inject Supabase.

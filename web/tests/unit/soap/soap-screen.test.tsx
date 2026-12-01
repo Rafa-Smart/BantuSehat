@@ -51,6 +51,8 @@ describe('SoapScreen Master Component', () => {
     const html = renderToString(<SoapScreen repository={mockRepo} />);
     expect(html).toContain('REKAM MEDIS ELEKTRONIK (RME)');
     expect(html).toContain('Catatan Medis S-O-A-P');
+    expect(html).toContain('Tambah Catatan Keluhan / Observasi Baru ke Riwayat SOAP');
+    expect(html).toContain('Susun SOAP Baru dari Semua Data');
     expect(html).toContain('Perbarui');
   });
 

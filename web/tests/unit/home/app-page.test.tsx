@@ -8,12 +8,10 @@ describe('AppPage (/app) Protected Dashboard Route', () => {
     const element = await AppPage();
     const res = render(element);
 
-    // AppShell & Navigation elements
+    // AppShell wrapper (role-guard hides patient nav until /me resolves)
+    expect(res.html).toContain('BantuSehat');
     expect(res.html).toContain('Beranda');
-    expect(res.html).toContain('Chat');
-    expect(res.html).toContain('Pindai');
-    expect(res.html).toContain('Radar');
-    expect(res.html).toContain('Catatan');
+    expect(res.html).toContain('Memverifikasi akses');
 
     // Home Dashboard elements
     expect(res.hasText('RUANG KESEHATAN ANDA')).toBe(true);

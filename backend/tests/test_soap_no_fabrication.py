@@ -478,3 +478,44 @@ class SoapNoFabricationTests(unittest.IsolatedAsyncioTestCase):
             "duration_days": 1,
             "pain_scale": 4,
         }
+
+    async def test_soap_merges_measurements_reminders_screening_and_manual_note(self):
+        repository = SupabaseSoapRepository()
+        repository.get_patient_profile = AsyncMock(return_value={"id": "user-1", "full_name": "Pasien Uji"})
+        repository.get_consultation_data = AsyncMock(return_value=await self._consultation())
+        repository.get_latest_screening_record = AsyncMock(return_value={
+            "id": "scr-1",
+            "user_id": "user-1",
+            "module_title": "Skrining Demam",
+            "risk_level": "medium",
+            "score": 5,
+            "title": "Risiko sedang",
+            "summary": "Perlu pantau suhu harian.",
+            "triggered_rules": [],
+            "red_flags": ["Demam > 3 hari"],
+            "answers": {},
+        })
+        repository.get_patient_measurements = AsyncMock(return_value=[
+            {"instrument_id": "heart_rate_ppg", "quality_status": "good", "result": {"bpm": 82}},
+            {"instrument_id": "visual_acuity", "quality_status": "good", "result": {"right_correct": 8, "right_trials": 10, "left_correct": 9, "left_trials": 10}},
+        ])
+        repository.get_patient_reminders = AsyncMock(return_value=[
+            {"title": "Paracetamol 500mg", "times": ["08:00", "20:00"]},
+        ])
+        repository.get_patient_lab_records = AsyncMock(return_value=[])
+        repository.get_patient_skin_records = AsyncMock(return_value=[])
+        repository.get_patient_wound_records = AsyncMock(return_value=[])
+
+        preview = await GenerateSoapPreviewUseCase(repository).execute(
+            GenerateSoapInput(
+                user_id="user-1",
+                consultation_id="cons-1",
+                require_clinical_data=True,
+                manual_note="Pusing berkurang pagi ini.",
+            )
+        )
+        self.assertEqual(preview.objective["vital_signs"]["Detak Jantung (PPG)"], "82 bpm (kualitas: good)")
+        self.assertIn("Ketajaman Penglihatan", preview.objective["vital_signs"])
+        self.assertIn("Skrining Demam", preview.subjective["history_of_present_illness"])
+        self.assertIn("Catatan pasien: Pusing berkurang pagi ini.", preview.subjective["history_of_present_illness"])
+        self.assertTrue(any("Paracetamol 500mg" in step for step in preview.plan["first_aid_and_care"]))

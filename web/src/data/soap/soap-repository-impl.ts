@@ -15,6 +15,7 @@ export class SoapRepositoryImpl implements ISoapRepository {
       consultation_id: query?.consultationId,
       patient_latitude: query?.latitude,
       patient_longitude: query?.longitude,
+      manual_note: query?.manualNote,
     });
     return parseSoapPreviewResponse(raw);
   }

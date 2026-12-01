@@ -8,6 +8,7 @@ class GenerateSoapInput:
     patient_latitude: Optional[float] = None
     patient_longitude: Optional[float] = None
     require_clinical_data: bool = False
+    manual_note: Optional[str] = None
 
 @dataclass(frozen=True)
 class SoapPreviewDTO:
