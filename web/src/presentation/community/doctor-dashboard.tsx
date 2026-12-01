@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import {
   communityJson,
   communityRequest,
+  formatAppointmentStatus,
+  getAppointmentTimeState,
   type Appointment,
   type CommunityMember,
   type DoctorSlot,
@@ -474,7 +476,14 @@ export function DoctorDashboard() {
                         Tidak ada janji pada kategori ini.
                       </p>
                     )}
-                    {visibleAppointments.map((item) => (
+                    {visibleAppointments.map((item) => {
+                      const timing = getAppointmentTimeState(
+                        item.doctor_slots?.starts_at,
+                        item.doctor_slots?.ends_at,
+                      );
+                      const canComplete =
+                        timing.state === 'ready' || timing.state === 'live' || timing.state === 'ended';
+                      return (
                       <div key={item.id} className="rounded-2xl border border-sky-100 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
@@ -488,7 +497,7 @@ export function DoctorDashboard() {
                             </p>
                           </div>
                           <span className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-800">
-                            {item.status}
+                            {formatAppointmentStatus(item.status)}
                           </span>
                         </div>
                         {item.note && (
@@ -497,11 +506,12 @@ export function DoctorDashboard() {
                           </p>
                         )}
                         {item.status === 'requested' && (
-                          <div className="mt-4 flex gap-2">
+                          <div className="mt-4 flex flex-wrap items-center gap-2">
                             <button
                               type="button"
+                              disabled={timing.state !== 'upcoming'}
                               onClick={() => void act(item.id, 'confirm')}
-                              className="rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white"
+                              className="rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-40"
                             >
                               Terima
                             </button>
@@ -512,30 +522,42 @@ export function DoctorDashboard() {
                             >
                               Tolak
                             </button>
+                            {timing.state !== 'upcoming' && (
+                              <span className="text-xs text-rose-700">
+                                Batas konfirmasi (5 menit sebelum mulai) sudah lewat.
+                              </span>
+                            )}
                           </div>
                         )}
                         {item.status === 'confirmed' && (
-                          <div className="mt-4 flex flex-wrap gap-2">
+                          <div className="mt-4 flex flex-wrap items-center gap-2">
                             <Link
                               href={`/app/konsultasi/${item.id}`}
                               className="inline-flex rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white"
                             >
-                              Masuk video
+                              {timing.state === 'upcoming' ? 'Buka ruang tunggu' : 'Masuk video'}
                             </Link>
                             <button
                               type="button"
-                              onClick={() => void act(item.id, 'complete')}
-                              className="rounded-full border border-teal-200 bg-teal-50 px-4 py-2 text-xs font-bold text-teal-900"
+                              disabled={!canComplete}
+                              onClick={() => {
+                                if (window.confirm('Tandai konsultasi ini selesai?')) {
+                                  void act(item.id, 'complete');
+                                }
+                              }}
+                              className="rounded-full border border-teal-200 bg-teal-50 px-4 py-2 text-xs font-bold text-teal-900 disabled:opacity-40"
                             >
                               Tandai Selesai
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => void act(item.id, 'cancel')}
-                              className="rounded-full border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700"
-                            >
-                              Batalkan janji
-                            </button>
+                            {timing.state === 'upcoming' && (
+                              <button
+                                type="button"
+                                onClick={() => void act(item.id, 'cancel')}
+                                className="rounded-full border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700"
+                              >
+                                Batalkan janji
+                              </button>
+                            )}
                           </div>
                         )}
                         {(item.status === 'confirmed' || item.status === 'completed') && (
@@ -564,7 +586,8 @@ export function DoctorDashboard() {
                           </div>
                         )}
                       </div>
-                    ))}
+                    );
+                    })}
                   </div>
                 </section>
 

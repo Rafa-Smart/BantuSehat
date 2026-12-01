@@ -22,6 +22,7 @@ export interface SideNavDestination {
 export const DEFAULT_SIDE_DESTINATIONS: SideNavDestination[] = [
   { label: 'Beranda', icon: HomeIcon, path: '/app' },
   { label: 'Komunitas', icon: ChatIcon, path: '/komunitas' },
+  { label: 'Konsultasi', icon: DocumentIcon, path: '/app/konsultasi' },
   { label: 'Chat AI', icon: ChatIcon, path: '/app/chat' },
   { label: 'Chats', icon: ChatIcon, path: '/app/chats' },
   { label: 'Pindai', icon: CameraIcon, path: '/app/pindai' },
@@ -107,7 +108,11 @@ export function AdaptiveSideNav({
         {/* Daftar Tautan Navigasi */}
         <nav aria-label="Menu navigasi desktop" className="space-y-1">
           {destinations.map((dest) => {
-            const isSelected = dest.path === currentPath || (dest.path === '/app' && ['/app/skrining', '/app/pengingat'].includes(currentPath)) || (dest.path === '/app/pindai' && currentPath === '/app/scan');
+            const isSelected =
+              dest.path === currentPath ||
+              (dest.path === '/app' && ['/app/skrining', '/app/pengingat'].includes(currentPath)) ||
+              (dest.path === '/app/pindai' && currentPath === '/app/scan') ||
+              (dest.path === '/app/konsultasi' && currentPath.startsWith('/app/konsultasi'));
             const IconComponent = dest.icon;
 
             return (

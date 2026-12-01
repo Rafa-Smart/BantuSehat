@@ -1042,6 +1042,30 @@ class CommunityService:
             raise CommunityError("Janji ini bukan milik akun Anda.", 403)
         return row
 
+    async def appointment_detail(self, user_id: str, appointment_id: UUID) -> dict:
+        rows = await self.db.get("consultation_appointments", {
+            "id": f"eq.{appointment_id}",
+            "select": "id,slot_id,patient_id,doctor_id,status,note,doctor_note,daily_room_name,daily_room_expires_at,created_at,doctor_slots(starts_at,ends_at)",
+            "limit": 1,
+        })
+        if not rows:
+            raise CommunityError("Janji tidak ditemukan.", 404)
+        row = rows[0]
+        if user_id not in (row["doctor_id"], row["patient_id"]):
+            raise CommunityError("Janji ini bukan milik akun Anda.", 403)
+        people = await self.db.get("community_members", {
+            "user_id": f"in.({row['patient_id']},{row['doctor_id']})",
+            "select": "user_id,display_name,specialty",
+        })
+        names = {p["user_id"]: p for p in people}
+        patient = names.get(row["patient_id"], {})
+        doctor = names.get(row["doctor_id"], {})
+        row["patient_name"] = patient.get("display_name") or "Pasien"
+        row["doctor_name"] = doctor.get("display_name") or "Dokter"
+        row["doctor_specialty"] = doctor.get("specialty") or ""
+        row["server_now"] = datetime.now(timezone.utc).isoformat()
+        return row
+
     async def change_appointment(self, user_id: str, appointment_id: UUID, action: str) -> dict:
         row = await self.appointment(user_id, appointment_id)
         if action in ("confirm", "decline") and (user_id != row["doctor_id"] or row["status"] != "requested"):
@@ -1052,11 +1076,14 @@ class CommunityService:
             if user_id != row["doctor_id"] or row["status"] != "confirmed":
                 raise CommunityError("Hanya dokter yang dapat menyelesaikan janji terkonfirmasi.", 409)
             await self.require_role(user_id, "doctor")
-        if action in ("confirm", "cancel"):
+        if action in ("confirm", "cancel", "complete"):
             slots = await self.db.get("doctor_slots", {"id": f"eq.{row['slot_id']}", "limit": 1})
             start = datetime.fromisoformat(slots[0]["starts_at"].replace("Z", "+00:00")) if slots else None
-            if start is None or start - timedelta(minutes=5) <= datetime.now(timezone.utc):
+            now = datetime.now(timezone.utc)
+            if action in ("confirm", "cancel") and (start is None or start - timedelta(minutes=5) <= now):
                 raise CommunityError("Janji sudah memasuki waktu konsultasi.", 409)
+            if action == "complete" and (start is None or now < start - timedelta(minutes=5)):
+                raise CommunityError("Konsultasi hanya dapat diselesaikan setelah ruang sesi dibuka.", 409)
         if action == "confirm":
             await self.require_role(user_id, "doctor")
         if action not in ("confirm", "decline", "cancel", "complete"):

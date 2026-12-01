@@ -29,6 +29,12 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
   final VideoViewController _remoteVideo = VideoViewController();
   CallClient? _call;
   StreamSubscription<Event>? _events;
+  Timer? _clockTimer;
+  DateTime? _startsAt;
+  DateTime? _expiresAt;
+  Map<String, dynamic>? _appointment;
+  Map<String, dynamic>? _me;
+  bool _remoteJoinedOnce = false;
   bool _joining = false;
   bool _joined = false;
   bool _cameraEnabled = true;
@@ -40,6 +46,44 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
   void initState() {
     super.initState();
     _repository = widget.appState.communityRepository;
+    unawaited(_loadMetadata());
+    _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      _checkNoShowBudgetGuard();
+      if (mounted && _joined) setState(() {});
+    });
+  }
+
+  Future<void> _loadMetadata() async {
+    try {
+      final results = await Future.wait([
+        _repository.appointmentDetail(widget.appointmentId),
+        _repository.me(),
+      ]);
+      if (!mounted) return;
+      final detail = results[0];
+      final slot = detail['doctor_slots'] as Map?;
+      setState(() {
+        _appointment = detail;
+        _me = results[1];
+        _startsAt = DateTime.tryParse(slot?['starts_at']?.toString() ?? '');
+        _expiresAt = DateTime.tryParse(slot?['ends_at']?.toString() ?? '');
+      });
+    } catch (_) {
+      // Tetap izinkan masuk panggilan meski detail tambahan gagal dimuat.
+    }
+  }
+
+  void _checkNoShowBudgetGuard() {
+    if (!_joined || _remoteJoinedOnce || _startsAt == null) return;
+    final deadline = _startsAt!.add(const Duration(minutes: 5));
+    if (DateTime.now().toUtc().isAfter(deadline.toUtc())) {
+      unawaited(
+        _leave(
+          reason:
+              'Lawan bicara belum bergabung hingga 5 menit setelah jadwal dimulai. Panggilan diakhiri otomatis untuk menghemat kuota sesi.',
+        ),
+      );
+    }
   }
 
   Future<void> _refreshTracks() async {
@@ -47,6 +91,9 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
     if (call == null) return;
     await _localVideo.setTrack(call.participants.local.media?.camera.track);
     final remote = call.participants.remote.values;
+    if (remote.isNotEmpty) {
+      _remoteJoinedOnce = true;
+    }
     await _remoteVideo.setTrack(
       remote.isEmpty ? null : remote.first.media?.camera.track,
     );
@@ -68,6 +115,7 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
 
   Future<void> _join() async {
     if (_joining || _joined) return;
+    _remoteJoinedOnce = false;
     setState(() {
       _joining = true;
       _status = 'Memeriksa izin kamera dan mikrofon…';
@@ -91,6 +139,12 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
       );
       final url = Uri.parse(credentials['room_url'] as String);
       final token = credentials['token'] as String;
+      _startsAt =
+          DateTime.tryParse(credentials['starts_at']?.toString() ?? '') ??
+          _startsAt;
+      _expiresAt =
+          DateTime.tryParse(credentials['expires_at']?.toString() ?? '') ??
+          _expiresAt;
       final call = await CallClient.create();
       _call = call;
       _events = call.events.listen((_) {
@@ -129,12 +183,12 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
     }
   }
 
-  Future<void> _leave() async {
+  Future<void> _leave({String reason = 'Panggilan selesai.'}) async {
     await _cleanupCall();
     if (mounted) {
       setState(() {
         _joined = false;
-        _status = 'Panggilan selesai.';
+        _status = reason;
       });
     }
   }
@@ -173,8 +227,61 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
     }
   }
 
+  Future<void> _openDoctorNoteDialog() async {
+    final controller = TextEditingController(
+      text: _appointment?['doctor_note']?.toString() ?? '',
+    );
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Catatan Klinis Dokter'),
+        content: TextField(
+          controller: controller,
+          maxLength: 5000,
+          maxLines: 4,
+          decoration: const InputDecoration(
+            hintText: 'Tulis ringkasan anamnesis atau edukasi pasien…',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+    final note = controller.text.trim();
+    controller.dispose();
+    if (saved != true) return;
+    try {
+      await _repository.saveAppointmentNote(widget.appointmentId, note);
+      if (!mounted) return;
+      setState(() {
+        _appointment = {...?_appointment, 'doctor_note': note};
+        _status = 'Catatan klinis tersimpan.';
+      });
+    } catch (error) {
+      if (mounted) setState(() => _status = 'Catatan gagal disimpan: $error');
+    }
+  }
+
+  String _remainingText() {
+    if (_expiresAt == null) return '';
+    final diff = _expiresAt!.difference(DateTime.now().toUtc());
+    if (diff.isNegative) return '00:00';
+    final mins = diff.inMinutes.toString().padLeft(2, '0');
+    final secs = (diff.inSeconds % 60).toString().padLeft(2, '0');
+    return '$mins:$secs';
+  }
+
   @override
   void dispose() {
+    _clockTimer?.cancel();
     final events = _events;
     if (events != null) unawaited(events.cancel());
     final call = _call;
@@ -193,116 +300,174 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.navy950,
-    appBar: AppBar(
-      title: const Text('Konsultasi privat'),
-      backgroundColor: AppColors.navy900,
-      foregroundColor: Colors.white,
-    ),
-    body: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(22),
-                child: ColoredBox(
-                  color: AppColors.navy900,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: _joined
-                            ? VideoView(
-                                controller: _remoteVideo,
-                                fit: VideoViewFit.cover,
-                              )
-                            : const Center(
-                                child: Icon(
-                                  Icons.video_call_rounded,
-                                  color: AppColors.sky300,
-                                  size: 68,
+  Widget build(BuildContext context) {
+    final isDoctorOwner =
+        _me != null &&
+        _appointment != null &&
+        _me!['user_id'] == _appointment!['doctor_id'];
+    final peerTitle = _appointment == null
+        ? 'Konsultasi privat'
+        : isDoctorOwner
+        ? 'Pasien: ${_appointment!['patient_name'] ?? 'Pasien'}'
+        : 'Dokter: ${_appointment!['doctor_name'] ?? 'Dokter'}';
+    final complaint = _appointment?['note']?.toString() ?? '';
+
+    return Scaffold(
+      backgroundColor: AppColors.navy950,
+      appBar: AppBar(
+        title: Text(peerTitle),
+        backgroundColor: AppColors.navy900,
+        foregroundColor: Colors.white,
+        actions: [
+          if (isDoctorOwner)
+            IconButton(
+              tooltip: 'Catatan klinis',
+              onPressed: _openDoctorNoteDialog,
+              icon: const Icon(Icons.note_alt_outlined),
+            ),
+        ],
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              if (complaint.isNotEmpty)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.navy900,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    'Keluhan: $complaint',
+                    style: const TextStyle(color: AppColors.sky100, fontSize: 13),
+                  ),
+                ),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(22),
+                  child: ColoredBox(
+                    color: AppColors.navy900,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: _joined
+                              ? VideoView(
+                                  controller: _remoteVideo,
+                                  fit: VideoViewFit.cover,
+                                )
+                              : const Center(
+                                  child: Icon(
+                                    Icons.video_call_rounded,
+                                    color: AppColors.sky300,
+                                    size: 68,
+                                  ),
                                 ),
-                              ),
-                      ),
-                      if (_joined)
-                        Positioned(
-                          right: 12,
-                          top: 12,
-                          width: 116,
-                          height: 156,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: ColoredBox(
-                              color: AppColors.navy800,
-                              child: VideoView(
-                                controller: _localVideo,
-                                fit: VideoViewFit.cover,
+                        ),
+                        if (_joined)
+                          Positioned(
+                            right: 12,
+                            top: 12,
+                            width: 116,
+                            height: 156,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: ColoredBox(
+                                color: AppColors.navy800,
+                                child: VideoView(
+                                  controller: _localVideo,
+                                  fit: VideoViewFit.cover,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
+                        if (_joined && _expiresAt != null)
+                          Positioned(
+                            left: 12,
+                            top: 12,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black54,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                'Sisa ${_remainingText()}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              _status,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.sky100),
-            ),
-            const SizedBox(height: 16),
-            if (!_joined)
-              FilledButton.icon(
-                onPressed: _joining ? null : _join,
-                icon: const Icon(Icons.video_call_rounded),
-                label: Text(_joining ? 'Menghubungkan…' : 'Masuk video'),
+              const SizedBox(height: 16),
+              Text(
+                _status,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.sky100),
               ),
-            if (_joined)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton.filledTonal(
-                    onPressed: _toggleCamera,
-                    tooltip: _cameraEnabled
-                        ? 'Matikan kamera'
-                        : 'Nyalakan kamera',
-                    icon: Icon(
-                      _cameraEnabled
-                          ? Icons.videocam_rounded
-                          : Icons.videocam_off_rounded,
+              const SizedBox(height: 16),
+              if (!_joined)
+                FilledButton.icon(
+                  onPressed: _joining ? null : _join,
+                  icon: const Icon(Icons.video_call_rounded),
+                  label: Text(_joining ? 'Menghubungkan…' : 'Masuk video'),
+                ),
+              if (_joined)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton.filledTonal(
+                      onPressed: _toggleCamera,
+                      tooltip: _cameraEnabled
+                          ? 'Matikan kamera'
+                          : 'Nyalakan kamera',
+                      icon: Icon(
+                        _cameraEnabled
+                            ? Icons.videocam_rounded
+                            : Icons.videocam_off_rounded,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  IconButton.filledTonal(
-                    onPressed: _toggleMicrophone,
-                    tooltip: _microphoneEnabled
-                        ? 'Bisukan'
-                        : 'Nyalakan mikrofon',
-                    icon: Icon(
-                      _microphoneEnabled
-                          ? Icons.mic_rounded
-                          : Icons.mic_off_rounded,
+                    const SizedBox(width: 10),
+                    IconButton.filledTonal(
+                      onPressed: _toggleMicrophone,
+                      tooltip: _microphoneEnabled
+                          ? 'Bisukan'
+                          : 'Nyalakan mikrofon',
+                      icon: Icon(
+                        _microphoneEnabled
+                            ? Icons.mic_rounded
+                            : Icons.mic_off_rounded,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  FilledButton.icon(
-                    onPressed: _leave,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.rose600,
+                    const SizedBox(width: 10),
+                    FilledButton.icon(
+                      onPressed: () => unawaited(_leave()),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.rose600,
+                      ),
+                      icon: const Icon(Icons.call_end_rounded),
+                      label: const Text('Akhiri'),
                     ),
-                    icon: const Icon(Icons.call_end_rounded),
-                    label: const Text('Akhiri'),
-                  ),
-                ],
-              ),
-            const SizedBox(height: 12),
-          ],
+                  ],
+                ),
+              const SizedBox(height: 12),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

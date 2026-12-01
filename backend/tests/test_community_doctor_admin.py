@@ -123,7 +123,7 @@ class CommunityDoctorAdminTests(unittest.IsolatedAsyncioTestCase):
                 "specialty": "",
             },
         ])
-        start = datetime.now(timezone.utc) + timedelta(hours=1)
+        start = datetime.now(timezone.utc) - timedelta(minutes=2)
         db.tables["doctor_slots"].append({
             "id": slot_id,
             "doctor_id": doc_id,

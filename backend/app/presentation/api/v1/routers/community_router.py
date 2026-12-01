@@ -741,6 +741,16 @@ async def appointments(user_id: str = Depends(get_current_user_id),
         raise translate(exc) from exc
 
 
+@router.get("/appointments/{appointment_id}")
+async def appointment_detail(appointment_id: UUID,
+                             user_id: str = Depends(get_current_user_id),
+                             use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.appointment_detail(user_id, appointment_id)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
 @router.post("/appointments/{appointment_id}/action")
 async def appointment_action(appointment_id: UUID, payload: AppointmentAction,
                              user_id: str = Depends(get_current_user_id),

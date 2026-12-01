@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   communityJson,
   communityRequest,
+  formatAppointmentStatus,
   listCommunityPosts,
   listFollowedCommunityPosts,
   listLikedCommunityPosts,
@@ -61,6 +62,9 @@ export function CommunityScreen() {
   const [compactPosts, setCompactPosts] = useState(false);
   const [selectedDoctor, setSelectedDoctor] = useState<CommunityMember | null>(null);
   const [slots, setSlots] = useState<DoctorSlot[]>([]);
+  const [selectedSlot, setSelectedSlot] = useState<DoctorSlot | null>(null);
+  const [bookingNote, setBookingNote] = useState('');
+  const [bookingBusy, setBookingBusy] = useState(false);
   const [activePost, setActivePost] = useState<string | null>(null);
   const openComposer = () => {
     if (!me) { router.push('/masuk'); return; }
@@ -208,6 +212,8 @@ export function CommunityScreen() {
 
   async function openDoctor(doctor: CommunityMember) {
     setSelectedDoctor(doctor);
+    setSelectedSlot(null);
+    setBookingNote('');
     setSlots([]);
     try {
       setSlots(await communityRequest<DoctorSlot[]>(`/doctors/${doctor.user_id}/slots`));
@@ -228,13 +234,22 @@ export function CommunityScreen() {
   }
 
   async function book(slot: DoctorSlot) {
+    if (bookingBusy) return;
+    setBookingBusy(true);
     try {
-      await communityRequest('/appointments', communityJson('POST', { slot_id: slot.id, note: '' }));
+      await communityRequest(
+        '/appointments',
+        communityJson('POST', { slot_id: slot.id, note: bookingNote.trim() }),
+      );
       setSlots((current) => current.filter((item) => item.id !== slot.id));
+      setSelectedSlot(null);
+      setBookingNote('');
       await load();
       setError('Permintaan konsultasi terkirim. Dokter akan meninjau jadwal Anda.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Jadwal gagal dipesan.');
+    } finally {
+      setBookingBusy(false);
     }
   }
 
@@ -562,13 +577,28 @@ export function CommunityScreen() {
 
         {me && appointments.length > 0 && (
           <div className="rounded-[28px] border border-sky-100 bg-white p-5">
-            <h2 className="mb-3 text-lg font-bold text-navy-900">Janji Anda</h2>
-            {appointments.map((item) => (
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-lg font-bold text-navy-900">Janji Anda</h2>
+              <Link href="/app/konsultasi" className="text-xs font-bold text-sky-700 hover:underline">
+                Lihat semua
+              </Link>
+            </div>
+            {appointments.slice(0, 4).map((item) => (
               <div key={item.id} className="border-t border-sky-100 py-3 text-sm">
                 <p className="font-semibold text-navy-900">
+                  {item.doctor_name || 'Dokter Terverifikasi'}
+                </p>
+                <p className="text-xs text-text-muted">
                   {item.doctor_slots?.starts_at ? time(item.doctor_slots.starts_at) : 'Konsultasi dokter'}
                 </p>
-                <p className="text-text-muted">Status: {item.status}</p>
+                <p className="mt-0.5 text-xs font-semibold text-sky-800">
+                  Status: {formatAppointmentStatus(item.status)}
+                </p>
+                {item.doctor_note && (
+                  <p className="mt-1.5 rounded-xl bg-teal-50 px-2.5 py-1.5 text-xs text-teal-900">
+                    Catatan dokter: {item.doctor_note}
+                  </p>
+                )}
                 {item.status === 'confirmed' && (
                   <Link
                     href={`/app/konsultasi/${item.id}`}
@@ -639,14 +669,55 @@ export function CommunityScreen() {
                 <button
                   key={slot.id}
                   type="button"
-                  onClick={() => void book(slot)}
-                  className="flex w-full items-center justify-between rounded-xl bg-sky-50 p-3 text-left text-sm font-semibold text-navy-800 hover:bg-sky-100"
+                  onClick={() => setSelectedSlot(slot)}
+                  className={`flex w-full items-center justify-between rounded-xl p-3 text-left text-sm font-semibold ${
+                    selectedSlot?.id === slot.id
+                      ? 'bg-navy-900 text-white'
+                      : 'bg-sky-50 text-navy-800 hover:bg-sky-100'
+                  }`}
                 >
                   <span>{time(slot.starts_at)}</span>
-                  <span>Pilih</span>
+                  <span>{selectedSlot?.id === slot.id ? 'Dipilih' : 'Pilih'}</span>
                 </button>
               ))}
             </div>
+            {selectedSlot && (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void book(selectedSlot);
+                }}
+                className="mt-4 space-y-3 border-t border-sky-100 pt-4"
+              >
+                <label className="block text-xs font-bold text-navy-900">
+                  Keluhan atau topik konsultasi (opsional)
+                  <textarea
+                    rows={2}
+                    maxLength={500}
+                    value={bookingNote}
+                    onChange={(event) => setBookingNote(event.target.value)}
+                    placeholder="Contoh: Demam 2 hari disertai pusing dan batuk ringan…"
+                    className="mt-1.5 w-full rounded-xl border border-sky-200 bg-sky-50/40 p-2.5 text-sm font-normal text-navy-900 outline-none focus:border-sky-500"
+                  />
+                </label>
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={bookingBusy}
+                    className="flex-1 rounded-full bg-navy-900 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50"
+                  >
+                    {bookingBusy ? 'Mengirim…' : 'Kirim Permintaan'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSlot(null)}
+                    className="rounded-full border border-sky-200 px-4 py-2.5 text-xs font-bold text-navy-900"
+                  >
+                    Batal
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         )}
       </aside>

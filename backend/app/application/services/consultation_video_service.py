@@ -35,4 +35,18 @@ class ConsultationVideoService:
             token = await self.daily.token(room_name, user_id, member["display_name"], start_epoch, end_epoch)
         except VideoUnavailable as exc:
             raise CommunityError(str(exc), 503) from exc
-        return {"room_url": room_url, "token": token, "expires_at": end.isoformat()}
+        if appointment.get("daily_room_name") != room_name:
+            try:
+                await self.community.db.patch(
+                    "consultation_appointments",
+                    {"id": f"eq.{appointment_id}"},
+                    {"daily_room_name": room_name, "daily_room_expires_at": end.isoformat()},
+                )
+            except Exception:
+                pass
+        return {
+            "room_url": room_url,
+            "token": token,
+            "starts_at": start.isoformat(),
+            "expires_at": end.isoformat(),
+        }
