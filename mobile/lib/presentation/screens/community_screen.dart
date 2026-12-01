@@ -207,8 +207,36 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     size: 16,
                   ),
                   onTap: () async {
+                    final noteController = TextEditingController();
+                    final submitted = await showDialog<bool>(
+                      context: sheetContext,
+                      builder: (dialogContext) => AlertDialog(
+                        title: const Text('Keluhan konsultasi'),
+                        content: TextField(
+                          controller: noteController,
+                          maxLength: 500,
+                          maxLines: 3,
+                          decoration: const InputDecoration(
+                            hintText: 'Tulis keluhan singkat untuk dokter (opsional)…',
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(dialogContext, false),
+                            child: const Text('Batal'),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.pop(dialogContext, true),
+                            child: const Text('Kirim Permintaan'),
+                          ),
+                        ],
+                      ),
+                    );
+                    final note = noteController.text.trim();
+                    noteController.dispose();
+                    if (submitted != true) return;
                     try {
-                      await _repo.book(slot['id'] as String);
+                      await _repo.book(slot['id'] as String, note: note);
                       if (sheetContext.mounted) Navigator.pop(sheetContext);
                       _notice('Permintaan konsultasi terkirim.');
                       await _load();
@@ -1013,12 +1041,40 @@ class _CommunityScreenState extends State<CommunityScreen> {
         ),
         ..._appointments.map((item) {
           final slot = item['doctor_slots'] as Map?;
+          final status = item['status']?.toString() ?? '';
+          final peerName = role == 'doctor'
+              ? (item['patient_name']?.toString() ?? 'Pasien')
+              : (item['doctor_name']?.toString() ?? 'Dokter');
+          final note = item['note']?.toString() ?? '';
+          final doctorNote = item['doctor_note']?.toString() ?? '';
+          final statusText = switch (status) {
+            'requested' => 'Menunggu konfirmasi',
+            'confirmed' => 'Terkonfirmasi',
+            'declined' => 'Ditolak dokter',
+            'cancelled' => 'Dibatalkan',
+            'completed' => 'Selesai',
+            _ => status,
+          };
           return Card(
             color: Colors.white,
             child: ListTile(
-              title: Text(_date(slot?['starts_at']?.toString() ?? '')),
-              subtitle: Text('Status: ${item['status']}'),
-              trailing: role == 'doctor' && item['status'] == 'requested'
+              title: Text(
+                '$peerName • ${_date(slot?['starts_at']?.toString() ?? '')}',
+              ),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('Status: $statusText'),
+                  if (note.isNotEmpty) Text('Keluhan: $note'),
+                  if (doctorNote.isNotEmpty)
+                    Text(
+                      'Catatan dokter: $doctorNote',
+                      style: const TextStyle(color: AppColors.teal700),
+                    ),
+                ],
+              ),
+              trailing: role == 'doctor' && status == 'requested'
                   ? Wrap(
                       spacing: 4,
                       children: [
@@ -1026,25 +1082,32 @@ class _CommunityScreenState extends State<CommunityScreen> {
                           tooltip: 'Terima',
                           icon: const Icon(Icons.check_circle_outline),
                           onPressed: () async {
-                            await _repo.act(item['id'] as String, 'confirm');
-                            await _load();
+                            try {
+                              await _repo.act(item['id'] as String, 'confirm');
+                              await _load();
+                            } catch (error) {
+                              _notice('Gagal konfirmasi: $error');
+                            }
                           },
                         ),
                         IconButton(
                           tooltip: 'Tolak',
                           icon: const Icon(Icons.cancel_outlined),
                           onPressed: () async {
-                            await _repo.act(item['id'] as String, 'decline');
-                            await _load();
+                            try {
+                              await _repo.act(item['id'] as String, 'decline');
+                              await _load();
+                            } catch (error) {
+                              _notice('Gagal menolak: $error');
+                            }
                           },
                         ),
                       ],
                     )
-                  : item['status'] == 'confirmed' ||
-                        item['status'] == 'requested'
+                  : status == 'confirmed' || status == 'requested'
                   ? Wrap(
                       children: [
-                        if (item['status'] == 'confirmed')
+                        if (status == 'confirmed')
                           IconButton(
                             tooltip: 'Masuk video',
                             icon: const Icon(Icons.video_call_rounded),
@@ -1057,6 +1120,23 @@ class _CommunityScreenState extends State<CommunityScreen> {
                                 ),
                               ),
                             ),
+                          ),
+                        if (role == 'doctor' && status == 'confirmed')
+                          IconButton(
+                            tooltip: 'Tandai selesai',
+                            icon: const Icon(Icons.task_alt_rounded),
+                            onPressed: () async {
+                              try {
+                                await _repo.act(
+                                  item['id'] as String,
+                                  'complete',
+                                );
+                                await _load();
+                                _notice('Konsultasi ditandai selesai.');
+                              } catch (error) {
+                                _notice('Gagal menyelesaikan: $error');
+                              }
+                            },
                           ),
                         IconButton(
                           tooltip: 'Batalkan janji',

@@ -9,6 +9,7 @@ abstract interface class ICommunityRepository {
   Future<void> updateProfile(String name, String bio);
   Future<List<Map<String, dynamic>>> slots(String doctorId);
   Future<List<Map<String, dynamic>>> appointments();
+  Future<Map<String, dynamic>> appointmentDetail(String appointmentId);
   Future<Map<String, dynamic>> joinAppointment(String appointmentId);
   Future<List<Map<String, dynamic>>> applications();
   Future<List<Map<String, dynamic>>> reports();
@@ -21,7 +22,8 @@ abstract interface class ICommunityRepository {
   Future<void> deletePost(String postId);
   Future<void> uploadDoctorProof(File file);
   Future<Uint8List> doctorProof(String doctorId);
-  Future<void> book(String slotId);
+  Future<void> book(String slotId, {String note = ''});
+  Future<void> saveAppointmentNote(String appointmentId, String doctorNote);
   Future<void> applyDoctor(String specialty, String license);
   Future<void> createSlot(DateTime time);
   Future<void> closeSlot(String id);

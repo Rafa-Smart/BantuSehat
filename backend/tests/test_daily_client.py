@@ -23,3 +23,13 @@ class DailyClientTests(IsolatedAsyncioTestCase):
         })
         with self.assertRaises(VideoUnavailable):
             await client.ensure_room("bs-test", 1800000000, 1800001200)
+
+    async def test_bad_request_without_already_exists_does_not_lookup(self):
+        import httpx
+        client = DailyClient("synthetic-key")
+        req = httpx.Request("POST", "https://api.daily.co/v1/rooms")
+        resp = httpx.Response(400, text='{"error":"invalid-request-error"}', request=req)
+        client._request = AsyncMock(side_effect=httpx.HTTPStatusError("400", request=req, response=resp))
+        with self.assertRaises(VideoUnavailable):
+            await client.ensure_room("bs-test", 1800000000, 1800001200)
+        self.assertEqual(client._request.await_count, 1)

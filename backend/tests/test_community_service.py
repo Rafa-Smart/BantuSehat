@@ -191,3 +191,78 @@ class ConsultationVideoServiceTests(IsolatedAsyncioTestCase):
             await ConsultationVideoService(community, daily).join_credentials(patient, appointment_id)
         self.assertEqual(caught.exception.status_code, 503)
         daily.token.assert_not_awaited()
+
+    async def test_join_credentials_saves_room_metadata_and_returns_starts_at(self):
+        doctor = str(uuid4())
+        patient = str(uuid4())
+        appointment_id = uuid4()
+        start = datetime.now(timezone.utc) - timedelta(minutes=1)
+        patch_mock = AsyncMock(return_value=[])
+        community = SimpleNamespace(
+            appointment=AsyncMock(return_value={
+                "status": "confirmed", "doctor_id": doctor, "patient_id": patient,
+                "slot_id": str(uuid4()), "daily_room_name": None,
+            }),
+            require_role=AsyncMock(),
+            member=AsyncMock(return_value={"display_name": "Pasien demo"}),
+            db=SimpleNamespace(
+                get=AsyncMock(return_value=[{
+                    "starts_at": start.isoformat(),
+                    "ends_at": (start + timedelta(minutes=20)).isoformat(),
+                }]),
+                patch=patch_mock,
+            ),
+        )
+        daily = SimpleNamespace(
+            ensure_room=AsyncMock(return_value="https://bantusehat.daily.co/bs-room"),
+            token=AsyncMock(return_value="tok-123"),
+        )
+        res = await ConsultationVideoService(community, daily).join_credentials(patient, appointment_id)
+        self.assertEqual(res["room_url"], "https://bantusehat.daily.co/bs-room")
+        self.assertEqual(res["token"], "tok-123")
+        self.assertIn("starts_at", res)
+        patch_mock.assert_awaited_once()
+
+    async def test_complete_rejected_before_session_opens_and_appointment_detail_enforces_owner(self):
+        doctor = str(uuid4())
+        patient = str(uuid4())
+        stranger = str(uuid4())
+        appt_id = uuid4()
+        slot_id = str(uuid4())
+        db = SimpleNamespace(
+            is_configured=True,
+            base_url="https://example.supabase.co",
+            get=AsyncMock(), post=AsyncMock(), patch=AsyncMock(), rpc=AsyncMock(),
+        )
+        svc = CommunityService(db)
+        future_start = (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat()
+
+        async def get_side_effect(table, params):
+            if table == "consultation_appointments":
+                return [{
+                    "id": str(appt_id), "slot_id": slot_id, "patient_id": patient,
+                    "doctor_id": doctor, "status": "confirmed", "note": "Pusing",
+                    "doctor_note": "",
+                }]
+            if table == "community_members":
+                return [
+                    {"user_id": doctor, "role": "doctor", "display_name": "dr. Sari", "specialty": "Umum"},
+                    {"user_id": patient, "role": "patient", "display_name": "Budi", "specialty": ""},
+                ]
+            if table == "doctor_slots":
+                return [{"id": slot_id, "starts_at": future_start}]
+            return []
+
+        db.get.side_effect = get_side_effect
+        with self.assertRaises(CommunityError) as caught:
+            await svc.appointment_detail(stranger, appt_id)
+        self.assertEqual(caught.exception.status_code, 403)
+
+        detail = await svc.appointment_detail(patient, appt_id)
+        self.assertEqual(detail["doctor_name"], "dr. Sari")
+        self.assertEqual(detail["patient_name"], "Budi")
+        self.assertIn("server_now", detail)
+
+        with self.assertRaises(CommunityError) as caught_complete:
+            await svc.change_appointment(doctor, appt_id, "complete")
+        self.assertEqual(caught_complete.exception.status_code, 409)

@@ -45,7 +45,11 @@ class DailyClient:
         try:
             room = await self._request("POST", "/rooms", payload)
         except httpx.HTTPStatusError as exc:
-            if exc.response.status_code not in (400, 409):
+            body_text = (exc.response.text or "").lower()
+            already_exists = exc.response.status_code == 409 or (
+                exc.response.status_code == 400 and "already exists" in body_text
+            )
+            if not already_exists:
                 raise VideoUnavailable("Ruang video gagal dibuat.") from exc
             try:
                 room = await self._request("GET", f"/rooms/{name}")

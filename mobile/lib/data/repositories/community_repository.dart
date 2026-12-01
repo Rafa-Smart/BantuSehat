@@ -56,6 +56,15 @@ class CommunityRepository implements ICommunityRepository {
   Future<List<Map<String, dynamic>>> appointments() async =>
       _list(await _client.get('$_base/appointments', authenticated: true));
 
+  @override
+  Future<Map<String, dynamic>> appointmentDetail(String appointmentId) async =>
+      _map(
+        await _client.get(
+          '$_base/appointments/$appointmentId',
+          authenticated: true,
+        ),
+      );
+
   Future<Map<String, dynamic>> joinAppointment(String appointmentId) async =>
       _map(
         await _client.post(
@@ -134,11 +143,24 @@ class CommunityRepository implements ICommunityRepository {
     }
   }
 
-  Future<void> book(String slotId) async {
+  @override
+  Future<void> book(String slotId, {String note = ''}) async {
     await _client.post(
       '$_base/appointments',
       authenticated: true,
-      body: {'slot_id': slotId, 'note': ''},
+      body: {'slot_id': slotId, 'note': note},
+    );
+  }
+
+  @override
+  Future<void> saveAppointmentNote(
+    String appointmentId,
+    String doctorNote,
+  ) async {
+    await _client.patch(
+      '$_base/appointments/$appointmentId/note',
+      authenticated: true,
+      body: {'doctor_note': doctorNote},
     );
   }
 
