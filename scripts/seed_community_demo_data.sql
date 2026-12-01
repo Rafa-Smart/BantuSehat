@@ -892,6 +892,11 @@ set
     select count(*)::integer from public.community_comment_likes cl where cl.comment_id = c.id
   );
 
+update public.community_posts
+set image_path = 'posts/' || id::text || '/seed.jpg'
+where id::text like '20000000-0000-4000-8000-0000000000%'
+  and image_path is null;
+
 commit;
 
 -- Ringkasan hasil seed (akan tampil di tab Results Supabase SQL Editor)
