@@ -23,6 +23,7 @@ import '../../domain/entities/user_location.dart';
 import '../../domain/entities/wound_entity.dart';
 import '../../domain/errors/account_label_update_failure.dart';
 import '../../domain/repositories/i_auth_repository.dart';
+import '../../domain/repositories/i_community_repository.dart';
 import '../../domain/repositories/i_account_label_repository.dart';
 import '../../domain/repositories/i_doctor_handshake_repository.dart';
 import '../../domain/repositories/i_heart_rate_repository.dart';
@@ -115,6 +116,7 @@ class HealtyAppState extends ChangeNotifier {
   ClinicalJourney? _activeJourney;
   final IReminderNotificationService _alarmService;
   final Future<String> Function()? accessTokenProvider;
+  late final ICommunityRepository communityRepository;
 
   HealtyAppState({
     Object? remoteDataSource,
@@ -151,8 +153,15 @@ class HealtyAppState extends ChangeNotifier {
     ILocationService? locationService,
     IReminderNotificationService? alarmService,
     this.accessTokenProvider,
+    ICommunityRepository? communityRepository,
   }) : _alarmService =
            alarmService ?? ServiceLocator.reminderNotificationService(),
+       communityRepository =
+           communityRepository ??
+           ServiceLocator.communityRepository(
+             auth: _authRepository,
+             accessTokenProvider: accessTokenProvider,
+           ),
        _chatUseCase =
            chatUseCase ?? ServiceLocator.chatUseCase(remoteDataSource),
        _labUseCase = labUseCase ?? ServiceLocator.labUseCase(remoteDataSource),

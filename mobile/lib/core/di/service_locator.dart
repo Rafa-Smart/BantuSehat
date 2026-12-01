@@ -1,5 +1,7 @@
 import '../../data/datasources/medical_remote_datasource.dart';
 import '../../data/datasources/multi_account_vault.dart';
+import '../../data/repositories/community_repository.dart';
+import '../../core/network/api_client.dart';
 import '../../data/repositories/chat_repository_impl.dart';
 import '../../data/repositories/account_label_repository_impl.dart';
 import '../../data/repositories/doctor_handshake_repository_impl.dart';
@@ -18,6 +20,8 @@ import '../../data/repositories/wound_repository_impl.dart';
 import '../../data/services/location_service.dart';
 import '../../data/services/reminder_notification_service.dart';
 import '../../domain/repositories/i_doctor_handshake_repository.dart';
+import '../../domain/repositories/i_community_repository.dart';
+import '../../domain/repositories/i_auth_repository.dart';
 import '../../domain/repositories/i_account_label_repository.dart';
 import '../../domain/repositories/i_heart_rate_repository.dart';
 import '../../domain/repositories/i_health_measurement_repository.dart';
@@ -39,6 +43,14 @@ import '../../domain/usecases/search_medicines_usecase.dart';
 
 /// Composition Root for wiring concrete Data implementations to Domain contracts.
 abstract final class ServiceLocator {
+  static ICommunityRepository communityRepository({
+    IAuthRepository? auth,
+    Future<String> Function()? accessTokenProvider,
+  }) => CommunityRepository(
+    client: ApiClient(auth: auth),
+    accessToken: accessTokenProvider,
+  );
+
   static MedicalRemoteDataSource _resolveRemote(Object? remoteDataSource) {
     if (remoteDataSource is MedicalRemoteDataSource) {
       return remoteDataSource;

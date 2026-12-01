@@ -6,8 +6,9 @@ import 'package:http/http.dart' as http;
 
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../domain/repositories/i_community_repository.dart';
 
-class CommunityRepository {
+class CommunityRepository implements ICommunityRepository {
   final ApiClient _client;
   final Future<String> Function()? _accessToken;
 

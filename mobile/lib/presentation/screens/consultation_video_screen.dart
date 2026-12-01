@@ -3,9 +3,8 @@ import 'dart:async';
 import 'package:daily_flutter/daily_flutter.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
-import '../../data/repositories/community_repository.dart';
+import '../../domain/repositories/i_community_repository.dart';
 import '../state/healty_app_state.dart';
 
 class ConsultationVideoScreen extends StatefulWidget {
@@ -24,8 +23,7 @@ class ConsultationVideoScreen extends StatefulWidget {
 }
 
 class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
-  late final ApiClient _api;
-  late final CommunityRepository _repository;
+  late final ICommunityRepository _repository;
   final VideoViewController _localVideo = VideoViewController();
   final VideoViewController _remoteVideo = VideoViewController();
   CallClient? _call;
@@ -40,11 +38,7 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
   @override
   void initState() {
     super.initState();
-    _api = ApiClient(auth: widget.appState.authRepository);
-    _repository = CommunityRepository(
-      client: _api,
-      accessToken: widget.appState.accessTokenProvider,
-    );
+    _repository = widget.appState.communityRepository;
   }
 
   Future<void> _refreshTracks() async {
@@ -168,7 +162,6 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
     }
     _localVideo.dispose();
     _remoteVideo.dispose();
-    _api.close();
     super.dispose();
   }
 
