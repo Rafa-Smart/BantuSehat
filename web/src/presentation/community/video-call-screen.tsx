@@ -2,9 +2,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { communityRequest } from '@/data/community/community-api';
+import {
+  communityJson,
+  communityRequest,
+  type Appointment,
+  type CommunityMember,
+} from '@/data/community/community-api';
 
 type JoinCredentials = { room_url: string; token: string; expires_at: string };
+
+const formatDateTime = (value: string) =>
+  new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 
 export function VideoCallScreen({ appointmentId }: { appointmentId: string }) {
   const container = useRef<HTMLDivElement>(null);
@@ -12,12 +20,30 @@ export function VideoCallScreen({ appointmentId }: { appointmentId: string }) {
   const [joining, setJoining] = useState(false);
   const [active, setActive] = useState(false);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
+  const [appointment, setAppointment] = useState<Appointment | null>(null);
+  const [me, setMe] = useState<CommunityMember | null>(null);
+  const [completing, setCompleting] = useState(false);
   const callRef = useRef<import('@daily-co/daily-js').DailyCall | null>(null);
 
-  useEffect(() => () => {
-    void callRef.current?.destroy();
-    callRef.current = null;
-  }, []);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.allSettled([
+      communityRequest<Appointment[]>('/appointments'),
+      communityRequest<CommunityMember>('/me'),
+    ]).then(([apptsRes, meRes]) => {
+      if (cancelled) return;
+      if (apptsRes.status === 'fulfilled') {
+        const match = apptsRes.value.find((item) => item.id === appointmentId) ?? null;
+        setAppointment(match);
+      }
+      if (meRes.status === 'fulfilled') setMe(meRes.value);
+    });
+    return () => {
+      cancelled = true;
+      void callRef.current?.destroy();
+      callRef.current = null;
+    };
+  }, [appointmentId]);
 
   async function join() {
     if (joining || active || !container.current) return;
@@ -80,6 +106,30 @@ export function VideoCallScreen({ appointmentId }: { appointmentId: string }) {
     setActive(false);
   }
 
+  async function markCompleted() {
+    if (completing) return;
+    setCompleting(true);
+    try {
+      const updated = await communityRequest<Appointment>(
+        `/appointments/${appointmentId}/action`,
+        communityJson('POST', { action: 'complete' }),
+      );
+      setAppointment((prev) => (prev ? { ...prev, status: updated.status } : prev));
+      setMessage('Konsultasi ditandai selesai.');
+    } catch (cause) {
+      setMessage(cause instanceof Error ? cause.message : 'Gagal menandai konsultasi selesai.');
+    } finally {
+      setCompleting(false);
+    }
+  }
+
+  const isDoctorOwner = Boolean(me && appointment && me.user_id === appointment.doctor_id);
+  const peerLabel = appointment
+    ? isDoctorOwner
+      ? `Pasien: ${appointment.patient_name || 'Pasien BantuSehat'}`
+      : `Dokter: ${appointment.doctor_name || 'Dokter Terverifikasi'}`
+    : null;
+
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-14">
       <div className="rounded-[28px] bg-navy-900 p-7 text-white">
@@ -94,9 +144,21 @@ export function VideoCallScreen({ appointmentId }: { appointmentId: string }) {
           Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit.
           Izinkan kamera dan mikrofon saat browser meminta akses.
         </p>
+        {appointment && (
+          <div className="mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100">
+            {peerLabel && <span className="rounded-full bg-white/10 px-3 py-1">{peerLabel}</span>}
+            {appointment.doctor_slots?.starts_at && (
+              <span className="rounded-full bg-white/10 px-3 py-1">
+                Jadwal: {formatDateTime(appointment.doctor_slots.starts_at)}
+              </span>
+            )}
+            <span className="rounded-full bg-white/10 px-3 py-1">Status: {appointment.status}</span>
+          </div>
+        )}
         {expiresAt && (
           <p className="mt-2 text-xs font-semibold text-sky-200">
-            Sesi berakhir pada: {new Date(expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+            Sesi berakhir pada:{' '}
+            {new Date(expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
           </p>
         )}
       </div>
@@ -123,6 +185,16 @@ export function VideoCallScreen({ appointmentId }: { appointmentId: string }) {
             className="rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-rose-700"
           >
             Akhiri panggilan
+          </button>
+        )}
+        {isDoctorOwner && appointment?.status === 'confirmed' && (
+          <button
+            type="button"
+            disabled={completing}
+            onClick={() => void markCompleted()}
+            className="rounded-full border border-teal-200 bg-teal-50 px-5 py-3 text-sm font-bold text-teal-900 disabled:opacity-50"
+          >
+            {completing ? 'Menyimpan…' : 'Tandai Konsultasi Selesai'}
           </button>
         )}
       </div>

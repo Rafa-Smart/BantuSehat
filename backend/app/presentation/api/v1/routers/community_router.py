@@ -93,6 +93,11 @@ class ReportReviewInput(BaseModel):
     hide: bool
 
 
+class DoctorStatusInput(BaseModel):
+    suspended: bool
+    note: str = Field(default="", max_length=500)
+
+
 class SlotInput(BaseModel):
     starts_at: datetime
 
@@ -307,7 +312,7 @@ async def report(post_id: UUID, payload: ReportInput,
 async def me(user_id: str = Depends(get_current_user_id),
              use_case: CommunityService = Depends(service)):
     try:
-        return use_case.public_member(await use_case.member(user_id))
+        return use_case.public_member(await use_case.member(user_id), include_private=True)
     except Exception as exc:
         raise translate(exc) from exc
 
@@ -435,6 +440,55 @@ async def review_report(report_id: UUID, payload: ReportReviewInput,
     try:
         await use_case.review_report(user_id, report_id, payload.hide)
         return {"reviewed": True}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/admin/doctors")
+async def admin_doctors(user_id: str = Depends(get_current_user_id),
+                        use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.list_admin_doctors(user_id)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/admin/doctors/{doctor_id}/status")
+async def set_doctor_status(doctor_id: UUID, payload: DoctorStatusInput,
+                            user_id: str = Depends(get_current_user_id),
+                            use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.set_doctor_status(user_id, doctor_id, payload.suspended, payload.note)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/admin/comment-reports")
+async def comment_reports(user_id: str = Depends(get_current_user_id),
+                          use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.comment_reports(user_id)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/admin/comment-reports/{report_id}/review")
+async def review_comment_report(report_id: UUID, payload: ReportReviewInput,
+                                user_id: str = Depends(get_current_user_id),
+                                use_case: CommunityService = Depends(service)):
+    try:
+        await use_case.review_comment_report(user_id, report_id, payload.hide)
+        return {"reviewed": True}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/admin/audit")
+async def admin_audit(limit: int = Query(25, ge=1, le=100),
+                      user_id: str = Depends(get_current_user_id),
+                      use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.list_audit_logs(user_id, limit)
     except Exception as exc:
         raise translate(exc) from exc
 

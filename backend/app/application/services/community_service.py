@@ -81,8 +81,15 @@ class CommunityService:
         return self.public_member(rows[0])
 
     @staticmethod
-    def public_member(row: dict) -> dict:
-        return {key: row.get(key) for key in ("user_id", "display_name", "bio", "role", "specialty", "doctor_status")}
+    def public_member(row: dict, *, include_private: bool = False) -> dict:
+        data = {
+            key: row.get(key)
+            for key in ("user_id", "display_name", "bio", "role", "specialty", "doctor_status")
+        }
+        if include_private:
+            data["verification_note"] = row.get("verification_note") or ""
+            data["has_proof"] = bool(row.get("proof_path"))
+        return data
 
     async def list_doctors(self, viewer_id: str | None = None) -> list[dict]:
         self.ready()
@@ -582,10 +589,50 @@ class CommunityService:
 
     async def doctor_applications(self, admin_id: str) -> list[dict]:
         await self.require_role(admin_id, "admin")
-        return await self.db.get("community_members", {
+        rows = await self.db.get("community_members", {
             "role": "eq.doctor_applicant", "order": "updated_at.desc", "limit": 100,
-            "select": "user_id,display_name,bio,specialty,license_reference,proof_path,doctor_status,updated_at",
+            "select": "user_id,display_name,bio,specialty,license_reference,proof_path,doctor_status,verification_note,updated_at",
         })
+        result = []
+        for row in rows:
+            item = dict(row)
+            item["has_proof"] = bool(item.pop("proof_path", None))
+            result.append(item)
+        return result
+
+    async def list_admin_doctors(self, admin_id: str) -> list[dict]:
+        await self.require_role(admin_id, "admin")
+        rows = await self.db.get("community_members", {
+            "or": "(role.eq.doctor,and(role.eq.doctor_applicant,doctor_status.eq.suspended))",
+            "order": "display_name.asc",
+            "limit": 100,
+            "select": "user_id,display_name,bio,role,specialty,license_reference,doctor_status,verification_note,updated_at",
+        })
+        return rows
+
+    async def set_doctor_status(self, admin_id: str, doctor_id: UUID, suspended: bool, note: str) -> dict:
+        await self.require_role(admin_id, "admin")
+        rows = await self.db.get("community_members", {"user_id": f"eq.{doctor_id}", "limit": 1})
+        if not rows or rows[0]["role"] not in ("doctor", "doctor_applicant"):
+            raise CommunityError("Akun dokter tidak ditemukan.", 404)
+        target = rows[0]
+        if suspended and target["role"] != "doctor":
+            raise CommunityError("Hanya dokter terverifikasi yang dapat ditangguhkan.", 409)
+        if not suspended and not (target["role"] == "doctor_applicant" and target["doctor_status"] == "suspended"):
+            raise CommunityError("Akun ini tidak sedang ditangguhkan.", 409)
+        updated = await self.db.patch("community_members", {"user_id": f"eq.{doctor_id}"}, {
+            "role": "doctor_applicant" if suspended else "doctor",
+            "doctor_status": "suspended" if suspended else "approved",
+            "verification_note": note.strip(),
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        })
+        await self.db.post("community_audit", {
+            "actor_id": admin_id,
+            "action": "doctor_suspended" if suspended else "doctor_reactivated",
+            "target_id": str(doctor_id),
+            "detail": note.strip(),
+        })
+        return self.public_member(updated[0], include_private=True)
 
     async def review_doctor(self, admin_id: str, doctor_id: UUID, approved: bool, note: str) -> dict:
         await self.require_role(admin_id, "admin")
@@ -599,7 +646,7 @@ class CommunityService:
             "doctor_status": "approved" if approved else "rejected", "verification_note": note.strip(),
         })
         await self.db.post("community_audit", {"actor_id": admin_id, "action": "doctor_approved" if approved else "doctor_rejected", "target_id": str(doctor_id), "detail": note.strip()})
-        return self.public_member(updated[0])
+        return self.public_member(updated[0], include_private=True)
 
     async def reports(self, admin_id: str) -> list[dict]:
         await self.require_role(admin_id, "admin")
@@ -634,6 +681,59 @@ class CommunityService:
             "reviewed_at": datetime.now(timezone.utc).isoformat(),
         })
         await self.db.post("community_audit", {"actor_id": admin_id, "action": "post_hidden" if hide else "report_dismissed", "target_id": reports[0]["post_id"]})
+
+    async def comment_reports(self, admin_id: str) -> list[dict]:
+        await self.require_role(admin_id, "admin")
+        rows = await self.db.get("community_comment_reports", {"status": "eq.open", "order": "created_at.desc", "limit": 100})
+        if rows:
+            comments = await self.db.get("community_comments", {
+                "id": f"in.({','.join(sorted({row['comment_id'] for row in rows}))})",
+                "select": "id,post_id,body,hidden_at,deleted_at", "limit": 100,
+            })
+            indexed = {c["id"]: c for c in comments}
+            for row in rows:
+                c = indexed.get(row["comment_id"])
+                row["comment_body"] = c["body"] if c else "Komentar tidak tersedia"
+                row["post_id"] = c.get("post_id") if c else None
+        return rows
+
+    async def review_comment_report(self, admin_id: str, report_id: UUID, hide: bool) -> None:
+        await self.require_role(admin_id, "admin")
+        reports = await self.db.get("community_comment_reports", {"id": f"eq.{report_id}", "status": "eq.open", "limit": 1})
+        if not reports:
+            raise CommunityError("Laporan komentar tidak ditemukan.", 404)
+        if hide:
+            await self.db.patch("community_comments", {"id": f"eq.{reports[0]['comment_id']}"}, {
+                "hidden_at": datetime.now(timezone.utc).isoformat(),
+            })
+        await self.db.patch("community_comment_reports", {"id": f"eq.{report_id}", "status": "eq.open"}, {
+            "status": "hidden" if hide else "dismissed",
+            "reviewed_by": admin_id,
+            "reviewed_at": datetime.now(timezone.utc).isoformat(),
+        })
+        await self.db.post("community_audit", {
+            "actor_id": admin_id,
+            "action": "comment_hidden" if hide else "comment_report_dismissed",
+            "target_id": reports[0]["comment_id"],
+        })
+
+    async def list_audit_logs(self, admin_id: str, limit: int = 25) -> list[dict]:
+        await self.require_role(admin_id, "admin")
+        rows = await self.db.get("community_audit", {
+            "order": "created_at.desc",
+            "limit": min(max(limit, 1), 100),
+            "select": "id,actor_id,action,target_id,detail,created_at",
+        })
+        if not rows:
+            return []
+        actors = await self.db.get("community_members", {
+            "user_id": f"in.({','.join(sorted({r['actor_id'] for r in rows}))})",
+            "select": "user_id,display_name",
+        })
+        names = {a["user_id"]: a["display_name"] for a in actors}
+        for row in rows:
+            row["actor_name"] = names.get(row["actor_id"], "Admin")
+        return rows
 
     async def slots(self, doctor_id: UUID) -> list[dict]:
         self.ready()
@@ -700,10 +800,25 @@ class CommunityService:
     async def appointments(self, user_id: str) -> list[dict]:
         member = await self.member(user_id)
         field = "doctor_id" if member["role"] == "doctor" else "patient_id"
-        return await self.db.get("consultation_appointments", {
+        rows = await self.db.get("consultation_appointments", {
             field: f"eq.{user_id}", "order": "created_at.desc", "limit": 100,
             "select": "id,slot_id,patient_id,doctor_id,status,note,created_at,doctor_slots(starts_at,ends_at)",
         })
+        if not rows:
+            return []
+        participant_ids = sorted({r["patient_id"] for r in rows} | {r["doctor_id"] for r in rows})
+        people = await self.db.get("community_members", {
+            "user_id": f"in.({','.join(participant_ids)})",
+            "select": "user_id,display_name,specialty",
+        })
+        names = {p["user_id"]: p for p in people}
+        for row in rows:
+            patient = names.get(row["patient_id"], {})
+            doctor = names.get(row["doctor_id"], {})
+            row["patient_name"] = patient.get("display_name") or "Pasien"
+            row["doctor_name"] = doctor.get("display_name") or "Dokter"
+            row["doctor_specialty"] = doctor.get("specialty") or ""
+        return rows
 
     async def appointment(self, user_id: str, appointment_id: UUID) -> dict:
         rows = await self.db.get("consultation_appointments", {"id": f"eq.{appointment_id}", "limit": 1})
@@ -720,6 +835,10 @@ class CommunityService:
             raise CommunityError("Permintaan ini tidak dapat diproses.", 409)
         if action == "cancel" and row["status"] not in ("requested", "confirmed"):
             raise CommunityError("Janji ini tidak dapat dibatalkan.", 409)
+        if action == "complete":
+            if user_id != row["doctor_id"] or row["status"] != "confirmed":
+                raise CommunityError("Hanya dokter yang dapat menyelesaikan janji terkonfirmasi.", 409)
+            await self.require_role(user_id, "doctor")
         if action in ("confirm", "cancel"):
             slots = await self.db.get("doctor_slots", {"id": f"eq.{row['slot_id']}", "limit": 1})
             start = datetime.fromisoformat(slots[0]["starts_at"].replace("Z", "+00:00")) if slots else None
@@ -727,9 +846,14 @@ class CommunityService:
                 raise CommunityError("Janji sudah memasuki waktu konsultasi.", 409)
         if action == "confirm":
             await self.require_role(user_id, "doctor")
-        if action not in ("confirm", "decline", "cancel"):
+        if action not in ("confirm", "decline", "cancel", "complete"):
             raise CommunityError("Tindakan tidak dikenal.")
-        next_status = {"confirm": "confirmed", "decline": "declined", "cancel": "cancelled"}[action]
+        next_status = {
+            "confirm": "confirmed",
+            "decline": "declined",
+            "cancel": "cancelled",
+            "complete": "completed",
+        }[action]
         updated = await self.db.patch("consultation_appointments", {
             "id": f"eq.{appointment_id}", "status": f"eq.{row['status']}",
         }, {"status": next_status, "updated_at": datetime.now(timezone.utc).isoformat()})

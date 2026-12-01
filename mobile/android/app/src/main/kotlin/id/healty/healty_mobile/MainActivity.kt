@@ -19,7 +19,9 @@ class MainActivity : FlutterActivity() {
     private val keyAlias = "healty_auth_session_aes"
     private var notificationPermissionResult: MethodChannel.Result? = null
     private var exactAlarmPermissionResult: MethodChannel.Result? = null
+    private var callPermissionResult: MethodChannel.Result? = null
     private val notificationPermissionRequestCode = 7391
+    private val callPermissionRequestCode = 7392
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -201,6 +203,31 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "id.healty.mobile/video_call")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "requestCallPermissions") {
+                    if (callPermissionResult != null) {
+                        result.success(false)
+                        return@setMethodCallHandler
+                    }
+                    val needed = arrayOf(
+                        android.Manifest.permission.CAMERA,
+                        android.Manifest.permission.RECORD_AUDIO,
+                    )
+                    val missing = needed.filter {
+                        checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    }
+                    if (missing.isEmpty()) {
+                        result.success(true)
+                    } else {
+                        callPermissionResult = result
+                        requestPermissions(missing.toTypedArray(), callPermissionRequestCode)
+                    }
+                } else {
+                    result.notImplemented()
+                }
+            }
     }
 
     private var emergencyTriggered = false
@@ -220,6 +247,13 @@ class MainActivity : FlutterActivity() {
             } else {
                 permissionResult?.success(false)
             }
+        } else if (requestCode == callPermissionRequestCode) {
+            val permissionResult = callPermissionResult
+            callPermissionResult = null
+            val granted = grantResults.isNotEmpty() && grantResults.all {
+                it == android.content.pm.PackageManager.PERMISSION_GRANTED
+            }
+            permissionResult?.success(granted)
         }
     }
 

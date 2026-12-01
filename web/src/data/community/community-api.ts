@@ -8,6 +8,8 @@ export interface CommunityMember {
   role: 'patient' | 'doctor_applicant' | 'doctor' | 'admin';
   doctor_status?: string;
   specialty?: string;
+  verification_note?: string;
+  has_proof?: boolean;
   viewer_is_following?: boolean;
 }
 
@@ -56,7 +58,59 @@ export interface Appointment {
   note: string;
   doctor_id: string;
   patient_id: string;
+  patient_name?: string;
+  doctor_name?: string;
+  doctor_specialty?: string;
   doctor_slots?: DoctorSlot;
+}
+
+export interface AdminApplication extends CommunityMember {
+  license_reference: string;
+  verification_note: string;
+  has_proof?: boolean;
+  updated_at?: string;
+}
+
+export interface AdminReport {
+  id: string;
+  post_id: string;
+  reason: string;
+  post_caption?: string;
+  post_image_url?: string;
+  created_at: string;
+}
+
+export interface AdminCommentReport {
+  id: string;
+  comment_id: string;
+  post_id?: string | null;
+  reason: string;
+  comment_body?: string;
+  created_at: string;
+}
+
+export interface AdminUsage {
+  month: string;
+  reserved_sessions: number;
+  estimated_reserved_participant_minutes: number;
+  booking_limit: number;
+  remaining_booking_slots: number;
+}
+
+export interface AdminAuditLog {
+  id: number;
+  actor_id: string;
+  actor_name?: string;
+  action: string;
+  target_id: string;
+  detail: string;
+  created_at: string;
+}
+
+export function resolveRoleLandingPath(role?: CommunityMember['role'] | null): string {
+  if (role === 'admin') return '/app/admin';
+  if (role === 'doctor' || role === 'doctor_applicant') return '/app/dokter';
+  return '/app';
 }
 
 const base = '/api/healty/community';

@@ -1,8 +1,11 @@
 """Small Daily REST adapter. The API key never leaves the backend."""
 
+import logging
 import httpx
 
 from app.application.ports.video_gateway import VideoUnavailable
+
+logger = logging.getLogger(__name__)
 
 
 class DailyClient:
@@ -21,9 +24,12 @@ class DailyClient:
                 )
                 response.raise_for_status()
                 return response.json()
-        except httpx.HTTPStatusError:
+        except httpx.HTTPStatusError as exc:
+            detail = (exc.response.text or "")[:200]
+            logger.warning("Daily API %s %s failed (%s): %s", method, path, exc.response.status_code, detail)
             raise
         except (httpx.HTTPError, ValueError) as exc:
+            logger.warning("Daily API %s %s transport error: %s", method, path, type(exc).__name__)
             raise VideoUnavailable("Layanan video belum merespons. Coba kembali nanti.") from exc
 
     async def ensure_room(self, name: str, start_epoch: int, end_epoch: int) -> str:
@@ -48,8 +54,8 @@ class DailyClient:
         # Daily accepts `properties` on create but returns them under `config`.
         properties = room.get("config", {})
         if (room.get("name") != name or room.get("privacy") != "private"
-                or properties.get("max_participants") != 2
-                or properties.get("exp") != end_epoch):
+                or int(properties.get("max_participants") or 0) != 2
+                or int(properties.get("exp") or 0) != int(end_epoch)):
             raise VideoUnavailable("Konfigurasi ruang video tidak sesuai janji.")
         url = room.get("url")
         if not isinstance(url, str) or not url.startswith("https://"):
