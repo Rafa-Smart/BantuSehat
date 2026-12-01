@@ -29,6 +29,9 @@ export function SettingsScreenContainer() {
     void getCurrentAccountFromServer()
       .then(async (account) => {
         if (!mounted || !account?.userId) return;
+        if (!vault.getOwner()) {
+          vault.setOwner(account.userId);
+        }
         const previous = vault.loadRegistry().accounts.find((item) => item.userId === account.userId);
         const updated = vault.addAccount({
           ...account,
@@ -108,10 +111,8 @@ export function SettingsScreenContainer() {
   };
 
   const handleLogout = async () => {
-    await signOutPatient({ userId: activeAccount?.userId });
-    if (activeAccount) {
-      vault.removeAccount(activeAccount.userId);
-    }
+    await signOutPatient({ allAccounts: true });
+    vault.clearOwner();
     router.push('/login');
     router.refresh();
   };

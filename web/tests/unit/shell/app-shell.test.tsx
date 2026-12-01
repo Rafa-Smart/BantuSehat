@@ -45,4 +45,23 @@ describe('AppShell (Kerangka Responsif Aplikasi)', () => {
     expect(res.hasAria('label', 'Navigasi utama')).toBe(false);
     expect(res.hasText('Mode Layar Penuh')).toBe(true);
   });
+
+  it('tidak membocorkan menu pasien atau 119 SOS saat role belum terverifikasi atau di /app/dokter', () => {
+    const unverified = render(
+      <AppShell currentPath="/app">
+        <div>Konten</div>
+      </AppShell>
+    );
+    expect(unverified.hasText('119 SOS')).toBe(false);
+    expect(unverified.hasText('Chat AI')).toBe(false);
+
+    const doctorShell = render(
+      <AppShell currentPath="/app/dokter">
+        <div>Dashboard Dokter</div>
+      </AppShell>
+    );
+    expect(doctorShell.hasText('Portal Dokter')).toBe(true);
+    expect(doctorShell.hasText('119 SOS')).toBe(false);
+    expect(doctorShell.hasText('Chat AI')).toBe(false);
+  });
 });

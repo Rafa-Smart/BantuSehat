@@ -2,7 +2,10 @@ import { cookies } from 'next/headers';
 import { isRequestAllowed } from '@/core/security/csrf';
 import { fromNextCookies } from '@/data/auth/next-cookie-store';
 import { writeSession } from '@/data/auth/session-cookies';
-import { writeAccountRefreshToken } from '@/data/auth/account-session-cookies';
+import {
+  clearAllAccountRefreshTokens,
+  writeAccountRefreshToken,
+} from '@/data/auth/account-session-cookies';
 import { readAuthUserClaims } from '@/data/auth/jwt-claims';
 import { SignInPatientUseCase } from '@/domain/usecases/sign-in-patient';
 import { authRepository, env } from '../../_lib/context';
@@ -18,9 +21,10 @@ export async function POST(request: Request) {
     );
     const cookieStore = await cookies();
     const identity = readAuthUserClaims(session.accessToken);
+    clearAllAccountRefreshTokens(cookieStore, env.cookieSecure);
     writeAccountRefreshToken(cookieStore, identity.userId, session.refreshToken, env.cookieSecure);
     writeSession(fromNextCookies(cookieStore), session, env.cookieSecure);
-    return jsonResponse({ signedIn: true });
+    return jsonResponse({ signedIn: true, userId: identity.userId });
   } catch (error) {
     return errorResponse(error);
   }

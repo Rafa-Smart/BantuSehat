@@ -207,6 +207,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
       warning = 'Logout belum dapat dipastikan karena sesi perangkat dan server belum berhasil dibersihkan. Periksa koneksi lalu masuk kembali untuk mengganti sesi.';
     }
     if (!mounted) return;
+    _appState.accountVault.setOwner(null);
     setState(() {
       _appState.dispose();
       _appState = HealtyAppState(
