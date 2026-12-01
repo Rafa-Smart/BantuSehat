@@ -1,5 +1,6 @@
+import re
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class CreateHandshakeRequest(BaseModel):
@@ -16,7 +17,7 @@ class CreateHandshakeResponse(BaseModel):
 
 class ClaimHandshakeRequest(BaseModel):
     handshake_id: str
-    pin: str = Field(..., min_length=4, max_length=4, description="4-digit numeric PIN")
+    pin: str = Field(..., min_length=4, max_length=4, pattern=r"^\d{4}$", description="4-digit numeric PIN")
 
 
 class ClaimHandshakeResponse(BaseModel):
@@ -27,19 +28,31 @@ class ClaimHandshakeResponse(BaseModel):
 
 
 class PrescriptionItemSchema(BaseModel):
-    medicine_name: str
-    dosage: str
-    frequency: str
-    scheduled_times: Optional[List[str]] = Field(default_factory=list)
-    duration_days: Optional[int] = 3
-    notes: Optional[str] = None
+    medicine_name: str = Field(..., min_length=1, max_length=160)
+    dosage: str = Field(..., min_length=1, max_length=100)
+    frequency: str = Field(..., min_length=1, max_length=160)
+    scheduled_times: Optional[List[str]] = Field(default_factory=list, max_length=24)
+    duration_days: Optional[int] = Field(default=3, ge=1, le=365)
+    notes: Optional[str] = Field(default=None, max_length=1000)
+
+    @field_validator("scheduled_times")
+    @classmethod
+    def validate_scheduled_times(cls, value: Optional[List[str]]) -> Optional[List[str]]:
+        if value is None:
+            return value
+        for time_value in value:
+            if not isinstance(time_value, str) or not re.fullmatch(
+                r"(?:[01]\d|2[0-3]):[0-5]\d", time_value
+            ):
+                raise ValueError("Waktu pengingat harus memakai format HH:MM.")
+        return value
 
 
 class CompleteHandshakeRequest(BaseModel):
     handshake_id: str
     session_token: str
-    prescribed_medications: Optional[List[PrescriptionItemSchema]] = Field(default_factory=list)
-    doctor_notes: Optional[str] = None
+    prescribed_medications: Optional[List[PrescriptionItemSchema]] = Field(default_factory=list, max_length=20)
+    doctor_notes: Optional[str] = Field(default=None, max_length=4000)
 
 
 class CompleteHandshakeResponse(BaseModel):

@@ -12,15 +12,20 @@ class RequestBodyLimitMiddleware:
         *,
         max_body_bytes: int,
         paths: Iterable[str],
+        prefixes: Iterable[str] = (),
     ) -> None:
         if max_body_bytes < 1:
             raise ValueError("Batas body request harus positif.")
         self.app = app
         self.max_body_bytes = max_body_bytes
         self.paths = frozenset(paths)
+        self.prefixes = tuple(prefixes)
 
     async def __call__(self, scope: dict, receive: Any, send: Any) -> None:
-        if scope.get("type") != "http" or scope.get("path") not in self.paths:
+        path = scope.get("path", "")
+        if scope.get("type") != "http" or not (
+            path in self.paths or any(path.startswith(prefix) for prefix in self.prefixes)
+        ):
             await self.app(scope, receive, send)
             return
 
@@ -72,7 +77,7 @@ class RequestBodyLimitMiddleware:
 
     async def _reject(self, send: Any) -> None:
         body = json.dumps(
-            {"detail": "Ukuran request unggah medis melebihi batas yang diizinkan."},
+            {"detail": "Ukuran unggahan melebihi batas yang diizinkan."},
             ensure_ascii=False,
         ).encode("utf-8")
         await send(

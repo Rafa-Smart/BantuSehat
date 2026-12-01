@@ -1,13 +1,32 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { HandshakeReviewScreen } from '@/presentation/handshake/handshake-review-screen';
 
+function subscribeToLocationHash(callback: () => void) {
+  window.addEventListener('hashchange', callback);
+  return () => window.removeEventListener('hashchange', callback);
+}
+
+function getLocationHash() {
+  return window.location.hash;
+}
+
+function getServerLocationHash() {
+  return '';
+}
+
 function PeriksaContent() {
   const searchParams = useSearchParams();
-  const initialSessionId = searchParams.get('id') || '';
-  const initialPin = searchParams.get('pin') || '';
+  const locationHash = useSyncExternalStore(
+    subscribeToLocationHash,
+    getLocationHash,
+    getServerLocationHash,
+  );
+  const fragmentParams = new URLSearchParams(locationHash.slice(1));
+  const initialSessionId = searchParams.get('id') || fragmentParams.get('id') || '';
+  const initialPin = searchParams.get('pin') || fragmentParams.get('pin') || '';
 
   return (
     <HandshakeReviewScreen

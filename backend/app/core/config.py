@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "MediCore AI"
     VERSION: str = "1.0.2"
     ENVIRONMENT: str = "development"
+    PUBLIC_WEB_URL: str = "https://www.bantusehat.web.id"
     
     # Server Binding
     BACKEND_HOST: str = "0.0.0.0"
@@ -56,6 +57,7 @@ class Settings(BaseSettings):
     TELEGRAM_BOT_TOKEN: str = ""
     TELEGRAM_BOT_USERNAME: str = "BantuSehatBot"
     TELEGRAM_DISPATCH_SECRET: str = ""
+    DAILY_API_KEY: str = ""
 
 
 @lru_cache()
