@@ -3,9 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
-import '../../data/repositories/community_repository.dart';
+import '../../domain/repositories/i_community_repository.dart';
 import '../state/healty_app_state.dart';
 import 'consultation_video_screen.dart';
 
@@ -18,8 +17,7 @@ class CommunityScreen extends StatefulWidget {
 }
 
 class _CommunityScreenState extends State<CommunityScreen> {
-  late final ApiClient _client;
-  late final CommunityRepository _repo;
+  late final ICommunityRepository _repo;
   final _caption = TextEditingController();
   final _specialty = TextEditingController();
   final _license = TextEditingController();
@@ -41,17 +39,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
   @override
   void initState() {
     super.initState();
-    _client = ApiClient(auth: widget.appState.authRepository);
-    _repo = CommunityRepository(
-      client: _client,
-      accessToken: widget.appState.accessTokenProvider,
-    );
+    _repo = widget.appState.communityRepository;
     _load();
   }
 
   @override
   void dispose() {
-    _client.close();
     _caption.dispose();
     _specialty.dispose();
     _license.dispose();
