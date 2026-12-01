@@ -23,6 +23,8 @@ export function CommunityScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [feedLoadFailed, setFeedLoadFailed] = useState(false);
+  const [feedSort, setFeedSort] = useState<'new' | 'popular'>('new');
+  const [compactPosts, setCompactPosts] = useState(false);
   const [selectedDoctor, setSelectedDoctor] = useState<CommunityMember | null>(null);
   const [slots, setSlots] = useState<DoctorSlot[]>([]);
   const [activePost, setActivePost] = useState<string | null>(null);
@@ -58,7 +60,14 @@ export function CommunityScreen() {
       const post = await communityRequest<{ id: string }>('/posts', communityJson('POST', { caption: caption.trim(), anonymous }));
       if (photo) {
         const form = new FormData(); form.append('photo', photo);
-        await communityRequest(`/posts/${post.id}/photo`, { method: 'POST', body: form });
+        try {
+          await communityRequest(`/posts/${post.id}/photo`, { method: 'POST', body: form });
+        } catch (cause) {
+          setCaption(''); setPhoto(null); setAnonymous(false);
+          await load();
+          setError(`Posting terkirim, tetapi foto gagal diunggah: ${cause instanceof Error ? cause.message : 'coba lagi.'}`);
+          return;
+        }
       }
       setCaption(''); setPhoto(null); setAnonymous(false);
       await load();
@@ -139,12 +148,12 @@ export function CommunityScreen() {
   }
 
   return (
-    <div className="mx-auto grid max-w-[1280px] gap-8 px-4 pt-12 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:pt-16">
-      <div className="min-w-0">
+    <div className="mx-auto grid max-w-[1120px] gap-6 px-4 pt-8 sm:px-6 lg:grid-cols-[minmax(0,680px)_300px] lg:justify-center lg:gap-7 lg:pt-10">
+      <div className="mx-auto w-full min-w-0 max-w-[680px]">
         <div className="mb-10 max-w-[660px]">
           <p className="mb-3 text-sm font-bold text-sky-700">Ruang bersama BantuSehat</p>
-          <h1 className="text-4xl font-bold leading-tight tracking-[-0.05em] text-navy-900 sm:text-5xl">Cerita sehat tumbuh<br />dari percakapan.</h1>
-          <p className="mt-4 max-w-[55ch] text-base leading-relaxed text-text-body">Berbagi pengalaman, bertanya, dan temukan dokter terverifikasi. Jangan unggah hasil pemeriksaan atau identitas medis pribadi ke forum publik.</p>
+          <h1 className="text-3xl font-bold leading-tight tracking-[-0.04em] text-navy-900 sm:text-4xl">Ruang komunitas BantuSehat</h1>
+          <p className="mt-3 max-w-[55ch] text-sm leading-relaxed text-text-body">Berbagi pengalaman dan saling menguatkan. Hindari mengunggah identitas atau hasil pemeriksaan pribadi ke forum publik.</p>
         </div>
         {me ? (
           <form onSubmit={publish} className="mb-8 rounded-[28px] border border-sky-100 bg-white p-5 shadow-[0_18px_55px_rgba(29,83,101,0.07)] sm:p-7">
@@ -161,7 +170,14 @@ export function CommunityScreen() {
         {error && <p role="status" className="mb-5 rounded-2xl bg-sky-50 px-5 py-3 text-sm text-navy-800">{error}</p>}
         <div className="space-y-6" aria-label="Feed komunitas">
           {!feedLoadFailed && posts.length === 0 && <div className="rounded-3xl bg-white p-8 text-center text-text-muted">Belum ada cerita. Jadilah yang pertama berbagi.</div>}
-          {posts.map((post) => <article key={post.id} className="overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-[0_15px_50px_rgba(29,83,101,0.06)]">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-sky-100 bg-white px-3 py-2">
+            <div className="flex items-center gap-1" aria-label="Urutkan posting">
+              <button type="button" onClick={() => setFeedSort('new')} aria-pressed={feedSort === 'new'} className={`rounded-full px-3 py-2 text-xs font-bold ${feedSort === 'new' ? 'bg-sky-100 text-navy-900' : 'text-text-muted hover:bg-sky-50'}`}>Terbaru</button>
+              <button type="button" onClick={() => setFeedSort('popular')} aria-pressed={feedSort === 'popular'} className={`rounded-full px-3 py-2 text-xs font-bold ${feedSort === 'popular' ? 'bg-sky-100 text-navy-900' : 'text-text-muted hover:bg-sky-50'}`}>Populer</button>
+            </div>
+            <button type="button" onClick={() => setCompactPosts((value) => !value)} aria-pressed={compactPosts} className="rounded-full px-3 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-50">{compactPosts ? 'Tampilan kartu' : 'Tampilan ringkas'}</button>
+          </div>
+          {[...posts].sort((a, b) => feedSort === 'popular' ? b.likes_count - a.likes_count : Date.parse(b.created_at) - Date.parse(a.created_at)).map((post) => <article key={post.id} className={`overflow-hidden rounded-2xl border border-sky-100 bg-white ${compactPosts ? 'shadow-none' : 'shadow-[0_8px_28px_rgba(29,83,101,0.05)]'}`}>
             <div className="flex items-center gap-3 p-5 sm:p-6"><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-100 text-lg font-bold text-navy-800">{post.author.display_name?.[0]?.toUpperCase() ?? 'A'}</div><div className="min-w-0"><p className="truncate font-bold text-navy-900">{post.author.display_name} {post.author.role === 'doctor' && <span className="ml-1 rounded-full bg-teal-50 px-2 py-1 text-[11px] font-bold text-teal-800">Dokter terverifikasi</span>}</p><p className="text-xs text-text-muted">{time(post.created_at)}</p></div></div>
             {post.image_url && <Image src={post.image_url} alt="Foto yang dibagikan penulis" width={1200} height={700} unoptimized className="max-h-[540px] w-full bg-sky-50 object-cover" />}
             <div className="p-5 pt-3 sm:p-6"><p className="whitespace-pre-wrap break-words leading-relaxed text-text-body">{post.caption}</p><div className="mt-5 flex flex-wrap items-center gap-4 border-t border-sky-100 pt-4 text-sm font-semibold text-sky-700"><button type="button" onClick={async () => { try { await communityRequest(`/posts/${post.id}/like`, { method: 'PUT' }); await load(); } catch { setError('Masuk untuk menyukai posting.'); } }}>Suka · {post.likes_count}</button><button type="button" onClick={() => void showComments(post.id)}>Komentar</button>{post.viewer_is_author && <><button type="button" onClick={() => void editPost(post)} className="text-navy-700">Ubah</button><button type="button" onClick={() => void deletePost(post)} className="text-rose-700">Hapus</button></>}<button type="button" onClick={async () => { const reason = window.prompt('Alasan laporan (minimal 5 karakter):'); if (reason && reason.length >= 5) { try { await communityRequest(`/posts/${post.id}/report`, communityJson('POST', { reason })); setError('Laporan diterima.'); } catch { setError('Masuk untuk melaporkan posting.'); } } }} className="ml-auto text-text-muted">Laporkan</button></div>

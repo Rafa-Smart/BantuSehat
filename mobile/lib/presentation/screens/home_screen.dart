@@ -268,8 +268,11 @@ class HomeScreen extends StatelessWidget {
               sliver: SliverList.list(
                 children: [
                   const SizedBox(height: 4),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
                       GestureDetector(
                         onTap: () => _showServerConfigSheet(context),
