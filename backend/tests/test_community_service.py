@@ -43,10 +43,43 @@ class CommunityServiceTests(IsolatedAsyncioTestCase):
         self.db.get.return_value = [{"id": str(post_id), "author_id": author,
                                      "hidden_at": None, "image_path": None}]
         self.db.patch.return_value = [{"id": str(post_id)}]
-        url = await self.service.upload_post_photo(author, post_id, b"synthetic-jpeg")
+        result = await self.service.upload_post_photo(author, post_id, b"synthetic-jpeg")
+        url = result["image_url"]
         self.assertNotIn(author, url)
         self.assertIn(str(post_id), url)
+        self.assertEqual(result["media_items"][0]["type"], "image")
         self.db.upload_storage_object.assert_awaited_once()
+
+    async def test_video_upload_url_enforces_mime_size_and_single_video(self):
+        author = str(uuid4())
+        post_id = uuid4()
+        self.db.create_signed_upload_url = AsyncMock(
+            return_value={"signed_url": "u", "token": "t", "path": "p"})
+        self.db.get.return_value = [{
+            "id": str(post_id), "author_id": author, "hidden_at": None,
+            "image_path": None, "media_items": []}]
+        with self.assertRaises(CommunityError):
+            await self.service.create_media_upload_url(author, post_id, "application/pdf", 10)
+        with self.assertRaises(CommunityError):
+            await self.service.create_media_upload_url(author, post_id, "video/mp4", 26 * 1024 * 1024)
+        ok = await self.service.create_media_upload_url(author, post_id, "video/mp4", 1024)
+        self.assertEqual(ok["media_type"], "video")
+        self.db.get.return_value = [{
+            "id": str(post_id), "author_id": author, "hidden_at": None, "image_path": None,
+            "media_items": [{"path": f"posts/{post_id}/a.mp4", "type": "video", "mime": "video/mp4"}]}]
+        with self.assertRaises(CommunityError):
+            await self.service.create_media_upload_url(author, post_id, "video/mp4", 1024)
+
+    async def test_confirm_media_rejects_foreign_path(self):
+        author = str(uuid4())
+        post_id = uuid4()
+        self.db.storage_object_exists = AsyncMock(return_value=True)
+        self.db.get.return_value = [{
+            "id": str(post_id), "author_id": author, "hidden_at": None,
+            "image_path": None, "media_items": []}]
+        with self.assertRaises(CommunityError):
+            await self.service.confirm_post_media(
+                author, post_id, f"posts/{uuid4()}/x.mp4", "video/mp4")
 
     async def test_patient_cannot_create_doctor_slot(self):
         user_id = str(uuid4())

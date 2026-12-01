@@ -136,6 +136,38 @@ class SupabaseClient:
             response.raise_for_status()
             return response.content
 
+    async def create_signed_upload_url(self, bucket: str, path: str) -> dict[str, str]:
+        if not self.is_configured:
+            raise ThirdPartyServiceError("Penyimpanan berkas belum dikonfigurasi.")
+        encoded_bucket = quote(bucket, safe="")
+        encoded_path = quote(path, safe="/")
+        url = f"{self.base_url}/storage/v1/object/upload/sign/{encoded_bucket}/{encoded_path}"
+        headers = {**self.headers, "Content-Type": "application/json"}
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.post(url, headers=headers, json={})
+            response.raise_for_status()
+            payload = response.json()
+        raw_url = str(payload.get("url") or "")
+        if raw_url.startswith("/"):
+            signed_url = f"{self.base_url}/storage/v1{raw_url}"
+        elif raw_url.startswith("http"):
+            signed_url = raw_url
+        else:
+            signed_url = f"{self.base_url}/storage/v1/object/upload/sign/{encoded_bucket}/{encoded_path}?token={payload.get('token', '')}"
+        return {
+            "signed_url": signed_url,
+            "token": str(payload.get("token") or ""),
+            "path": path,
+        }
+
+    async def storage_object_exists(self, bucket: str, path: str) -> bool:
+        if not self.is_configured:
+            return False
+        url = f"{self.base_url}/storage/v1/object/{quote(bucket, safe='')}/{quote(path, safe='/')}"
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.head(url, headers=self.headers)
+            return response.status_code == 200
+
     async def list_owned_storage_objects(self, bucket: str, owner_id: str) -> List[str]:
         """Recursively list object paths below a UUID-owned storage prefix."""
         if not self.is_configured:

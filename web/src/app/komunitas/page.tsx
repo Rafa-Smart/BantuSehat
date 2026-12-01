@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { PublicNavbar } from '@/presentation/landing/public-navbar';
 import { CommunityScreen } from '@/presentation/community/community-screen';
 
 export const metadata: Metadata = {
@@ -8,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function CommunityPage() {
-  return <main className="min-h-[100dvh] pb-24"><PublicNavbar /><CommunityScreen /></main>;
+  return <main><CommunityScreen /></main>;
 }

@@ -1,0 +1,174 @@
+import unittest
+from uuid import UUID, uuid4
+
+from app.application.services.community_dm_service import CommunityDmService
+from app.application.services.community_service import CommunityError, CommunityService
+
+
+class FakeDmStore:
+    is_configured = True
+    base_url = "https://example.supabase.co"
+
+    def __init__(self):
+        self.tables = {name: [] for name in (
+            "community_members", "community_posts", "community_follows", "community_likes",
+            "community_comments", "community_saves", "community_dm_threads",
+            "community_dm_messages", "community_dm_blocks",
+        )}
+
+    async def get(self, table, params=None):
+        params = params or {}
+        rows = list(self.tables[table])
+        for key, condition in params.items():
+            if key in ("select", "order", "limit", "offset"):
+                continue
+            if key == "or":
+                clauses = condition.removeprefix("(").removesuffix(")").split(",")
+                rows = [row for row in rows if any(str(row.get(col)) == value for col, value in (clause.split(".eq.") for clause in clauses))]
+            elif condition == "is.null":
+                rows = [row for row in rows if row.get(key) is None]
+            elif condition.startswith("eq."):
+                rows = [row for row in rows if str(row.get(key)).lower() == condition[3:].lower()]
+            elif condition.startswith("neq."):
+                rows = [row for row in rows if str(row.get(key)) != condition[4:]]
+            elif condition.startswith("in.("):
+                allowed = set(condition[4:-1].split(","))
+                rows = [row for row in rows if str(row.get(key)) in allowed]
+            elif condition.startswith("lt."):
+                rows = [row for row in rows if row.get(key) < condition[3:]]
+        if params.get("order", "").startswith("created_at.desc"):
+            rows.sort(key=lambda row: row["created_at"], reverse=True)
+        if params.get("order", "").startswith("last_message_at.desc"):
+            rows.sort(key=lambda row: row.get("last_message_at") or "", reverse=True)
+        return [dict(row) for row in rows[:params.get("limit", len(rows))]]
+
+    async def upsert(self, table, data):
+        if table == "community_members":
+            current = await self.get(table, {"user_id": f"eq.{data['user_id']}", "limit": 1})
+            if current:
+                return current
+            row = {"bio": "", "role": "patient", "specialty": "", "doctor_status": "none", **data}
+            self.tables[table].append(row)
+            return [row]
+        if table == "community_dm_blocks":
+            current = await self.get(table, {"blocker_id": f"eq.{data['blocker_id']}", "blocked_id": f"eq.{data['blocked_id']}"})
+            if current:
+                return current
+        self.tables[table].append(data)
+        return [data]
+
+    async def delete(self, table, params):
+        removed = await self.get(table, params)
+        self.tables[table] = [row for row in self.tables[table] if row not in removed]
+        return removed
+
+    async def rpc(self, name, payload):
+        if name == "consume_community_action_limit":
+            return 0
+        if name == "community_dm_start":
+            actor, other = payload["p_actor"], payload["p_other"]
+            pair = sorted([actor, other])
+            found = [row for row in self.tables["community_dm_threads"] if [row["member_low"], row["member_high"]] == pair]
+            if found:
+                row = found[0]
+            else:
+                row = {"id": str(uuid4()), "member_low": pair[0], "member_high": pair[1],
+                       "requested_by": actor, "status": "pending", "last_message_at": None,
+                       "last_message_preview": "", "last_message_sender_id": None,
+                       "unread_low": 0, "unread_high": 0}
+                self.tables["community_dm_threads"].append(row)
+            await self.rpc("community_dm_send", {"p_actor": actor, "p_thread": row["id"],
+                                                "p_body": payload["p_body"], "p_nonce": payload["p_nonce"]})
+            return row["id"]
+        if name == "community_dm_send":
+            existing = await self.get("community_dm_messages", {
+                "thread_id": f"eq.{payload['p_thread']}", "sender_id": f"eq.{payload['p_actor']}",
+                "client_nonce": f"eq.{payload['p_nonce']}", "limit": 1,
+            })
+            if existing:
+                return existing[0]
+            thread = next(row for row in self.tables["community_dm_threads"] if row["id"] == payload["p_thread"])
+            message = {"id": str(uuid4()), "thread_id": thread["id"], "sender_id": payload["p_actor"],
+                       "client_nonce": payload["p_nonce"], "body": payload["p_body"],
+                       "created_at": "2026-12-01T08:00:00+00:00", "read_at": None}
+            self.tables["community_dm_messages"].append(message)
+            thread["last_message_at"] = message["created_at"]
+            thread["last_message_preview"] = message["body"]
+            thread["last_message_sender_id"] = message["sender_id"]
+            peer = thread["member_high"] if message["sender_id"] == thread["member_low"] else thread["member_low"]
+            thread["unread_low" if peer == thread["member_low"] else "unread_high"] += 1
+            return message
+        if name == "community_dm_decide":
+            thread = next(row for row in self.tables["community_dm_threads"] if row["id"] == payload["p_thread"])
+            thread["status"] = "active" if payload["p_accept"] else "declined"
+            return thread["status"]
+        if name == "community_dm_mark_read":
+            thread = next(row for row in self.tables["community_dm_threads"] if row["id"] == payload["p_thread"])
+            actor = payload["p_actor"]
+            thread["unread_low" if actor == thread["member_low"] else "unread_high"] = 0
+            for message in self.tables["community_dm_messages"]:
+                if message["thread_id"] == thread["id"] and message["sender_id"] != actor:
+                    message["read_at"] = "2026-12-01T08:01:00+00:00"
+            return True
+        raise AssertionError(name)
+
+
+class CommunityDmTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.db = FakeDmStore()
+        self.alice, self.bob, self.stranger = (str(uuid4()) for _ in range(3))
+        for user_id, name in ((self.alice, "Alice"), (self.bob, "Bob"), (self.stranger, "Stranger")):
+            await self.db.upsert("community_members", {"user_id": user_id, "display_name": name})
+        self.service = CommunityDmService(self.db)
+
+    async def test_profile_shows_only_public_posts_and_fields(self):
+        self.db.tables["community_members"][0]["license_reference"] = "SECRET-LICENSE"
+        self.db.tables["community_posts"] = [
+            {"id": str(uuid4()), "author_id": self.alice, "caption": "Public", "anonymous": False,
+             "hidden_at": None, "image_path": None, "created_at": "2026-12-01T08:00:00+00:00"},
+            {"id": str(uuid4()), "author_id": self.alice, "caption": "Private identity", "anonymous": True,
+             "hidden_at": None, "image_path": None, "created_at": "2026-12-01T08:01:00+00:00"},
+        ]
+        service = CommunityService(self.db)
+        profile = await service.public_profile(UUID(self.alice), self.bob)
+        posts = await service.public_member_posts(UUID(self.alice), self.bob)
+        self.assertNotIn("license_reference", profile)
+        self.assertEqual([post["caption"] for post in posts], ["Public"])
+
+    async def test_request_accept_read_and_isolate_participants(self):
+        first = await self.service.start(self.alice, UUID(self.bob), "Halo", uuid4())
+        self.assertEqual(first["status"], "pending")
+        self.assertEqual((await self.service.find_with(self.alice, UUID(self.bob)))["id"], first["id"])
+        self.assertEqual((await self.service.list_threads(self.bob))[0]["unread_count"], 1)
+        with self.assertRaises(CommunityError):
+            await self.service.list_messages(self.stranger, UUID(first["id"]))
+        with self.assertRaises(CommunityError):
+            await self.service.send(self.bob, UUID(first["id"]), "Belum diterima", uuid4())
+        await self.service.decide(self.bob, UUID(first["id"]), True)
+        sent = await self.service.send(self.bob, UUID(first["id"]), "Hai", uuid4())
+        self.assertEqual(len(await self.service.list_messages(self.alice, UUID(first["id"]))), 2)
+        await self.service.mark_read(self.alice, UUID(first["id"]))
+        self.assertEqual((await self.service.get_thread(self.alice, UUID(first["id"])))["unread_count"], 0)
+        self.assertIsNotNone(next(message for message in await self.service.list_messages(self.bob, UUID(first["id"])) if message["id"] == sent["id"])["read_at"])
+        self.assertEqual(sent["body"], "Hai")
+
+    async def test_block_prevents_new_messages(self):
+        thread = await self.service.start(self.alice, UUID(self.bob), "Halo", uuid4())
+        await self.service.decide(self.bob, UUID(thread["id"]), True)
+        await self.service.set_block(self.bob, UUID(self.alice), True)
+        with self.assertRaises(CommunityError):
+            await self.service.send(self.alice, UUID(thread["id"]), "Tidak boleh", uuid4())
+        await self.service.set_block(self.bob, UUID(self.alice), False)
+        self.assertFalse((await self.service.get_thread(self.bob, UUID(thread["id"])))["blocked_by_me"])
+
+    async def test_retrying_first_message_keeps_one_thread_and_message(self):
+        nonce = uuid4()
+        first = await self.service.start(self.alice, UUID(self.bob), "Halo", nonce)
+        again = await self.service.start(self.alice, UUID(self.bob), "Halo", nonce)
+        self.assertEqual(first["id"], again["id"])
+        self.assertEqual(len(self.db.tables["community_dm_threads"]), 1)
+        self.assertEqual(len(self.db.tables["community_dm_messages"]), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

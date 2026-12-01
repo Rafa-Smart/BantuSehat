@@ -22,7 +22,8 @@ export interface SideNavDestination {
 export const DEFAULT_SIDE_DESTINATIONS: SideNavDestination[] = [
   { label: 'Beranda', icon: HomeIcon, path: '/app' },
   { label: 'Komunitas', icon: ChatIcon, path: '/komunitas' },
-  { label: 'Chat', icon: ChatIcon, path: '/app/chat' },
+  { label: 'Chat AI', icon: ChatIcon, path: '/app/chat' },
+  { label: 'Chats', icon: ChatIcon, path: '/app/chats' },
   { label: 'Pindai', icon: CameraIcon, path: '/app/pindai' },
   { label: 'Radar', icon: LocationIcon, path: '/app/radar' },
   { label: 'Catatan', icon: DocumentIcon, path: '/app/catatan' },
@@ -32,6 +33,7 @@ export const DEFAULT_SIDE_DESTINATIONS: SideNavDestination[] = [
 export const DOCTOR_SIDE_DESTINATIONS: SideNavDestination[] = [
   { label: 'Portal Dokter', icon: DocumentIcon, path: '/app/dokter' },
   { label: 'Komunitas', icon: ChatIcon, path: '/komunitas' },
+  { label: 'Chats', icon: ChatIcon, path: '/app/chats' },
   { label: 'Pengaturan', icon: SettingsGearIcon, path: '/app/pengaturan' },
 ];
 

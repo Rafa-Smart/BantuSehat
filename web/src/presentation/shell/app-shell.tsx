@@ -53,15 +53,16 @@ const PATH_TO_INDEX: Record<string, number> = {
   '/app': 0,
   '/app/skrining': 0,
   '/app/chat': 1,
-  '/app/pindai': 2,
-  '/app/scan': 2,
-  '/app/radar': 3,
-  '/app/catatan': 4,
+  '/app/chats': 2,
+  '/app/pindai': 3,
+  '/app/scan': 3,
+  '/app/radar': 4,
+  '/app/catatan': 5,
   '/app/pengingat': 0,
 };
 
 const PAGE_POSE: Record<string, BinoPose> = {
-  '/app/chat': 'chat', '/app/pindai': 'lab', '/app/scan': 'lab',
+  '/app/chat': 'chat', '/app/chats': 'chat', '/app/pindai': 'lab', '/app/scan': 'lab',
   '/app/radar': 'search', '/app/catatan': 'clipboard',
   '/app/pengingat': 'check', '/app/skrining': 'doctor',
   '/app/pengaturan': 'smile',
@@ -297,7 +298,7 @@ export function AppShell({
         {/* Area Utama */}
         <main
           className={`min-w-0 flex-1 w-full max-w-[1480px] mx-auto p-4 md:px-7 md:py-8 xl:px-12 2xl:px-16 ${
-            showNav ? 'pb-28 md:pb-10' : ''
+            showNav ? 'pb-40 md:pb-10' : ''
           } ${className}`}
         >
           {title && currentPath !== '/app' && !isRestrictedRole ? (
@@ -368,6 +369,7 @@ export function AppShell({
               currentIndex={activeMobileIndex}
               onIndexChanged={handleMobileIndexChanged}
               destinations={mobileDestinations}
+              twoRows={mobileDestinations.length > 5}
               highContrast={highContrast || savedHighContrast}
             />
           </div>

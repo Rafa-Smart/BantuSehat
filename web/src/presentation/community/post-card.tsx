@@ -9,6 +9,7 @@ import {
   type CommunityPost,
 } from '@/data/community/community-api';
 import { CommentThread } from './comment-thread';
+import { CommunityIcon } from './community-icon';
 
 const formatTime = (value: string) =>
   new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
@@ -81,17 +82,15 @@ export function PostCard({
 
   return (
     <article
-      className={`overflow-hidden rounded-2xl border border-sky-100 bg-white ${
+      className={`overflow-hidden rounded-[24px] border border-slate-200 bg-white ${
         compact ? 'shadow-none' : 'shadow-[0_8px_28px_rgba(29,83,101,0.05)]'
       }`}
     >
-      <div className={`flex items-center gap-3 ${compact ? 'p-4 pb-2' : 'p-5 sm:p-6'}`}>
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-100 text-lg font-bold text-navy-800">
-          {post.author.display_name?.[0]?.toUpperCase() ?? 'A'}
-        </div>
+      <div className={`flex items-center gap-3 ${compact ? 'p-4 pb-2' : 'p-4 pb-2 sm:px-5 sm:pt-5'}`}>
+        {post.author.user_id && !post.anonymous ? <Link href={`/komunitas/anggota/${post.author.user_id}`} aria-label={`Profil ${post.author.display_name}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-100 text-lg font-bold text-navy-800 hover:bg-sky-200">{post.author.display_name?.[0]?.toUpperCase() ?? 'A'}</Link> : <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-100 text-lg font-bold text-navy-800">{post.author.display_name?.[0]?.toUpperCase() ?? 'A'}</div>}
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold text-navy-900">
-            {post.author.display_name}{' '}
+            {post.author.user_id && !post.anonymous ? <Link href={`/komunitas/anggota/${post.author.user_id}`} className="hover:underline">{post.author.display_name}</Link> : post.author.display_name}{' '}
             {post.author.role === 'doctor' && (
               <span className="ml-1 rounded-full bg-teal-50 px-2 py-1 text-[11px] font-bold text-teal-800">
                 Dokter terverifikasi
@@ -110,54 +109,53 @@ export function PostCard({
         )}
       </div>
 
-      {post.image_url && (
-        <Image
-          src={post.image_url}
-          alt="Foto yang dibagikan penulis"
-          width={1200}
-          height={700}
-          unoptimized
-          className={`${compact ? 'max-h-[320px]' : 'max-h-[540px]'} w-full bg-sky-50 object-cover`}
-        />
-      )}
+      <div className={compact ? 'p-4 pt-2' : 'px-4 pb-4 pt-1 sm:px-5 sm:pb-5'}>
+        <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-slate-800">{post.caption}</p>
 
-      <div className={compact ? 'p-4 pt-2' : 'p-5 pt-3 sm:p-6'}>
-        <p className="whitespace-pre-wrap break-words leading-relaxed text-text-body">{post.caption}</p>
+        <PostMedia post={post} compact={compact} />
 
-        <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-sky-100 pt-4 text-sm font-semibold text-sky-700">
+        <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3 text-sm font-semibold text-slate-600">
           <button
             type="button"
             onClick={() => void onToggleLike(post)}
             aria-pressed={liked}
-            className={liked ? 'font-bold text-navy-900 underline' : 'text-sky-700 hover:text-navy-900'}
+            aria-label={liked ? `Disukai, ${post.likes_count} suka` : `Suka, ${post.likes_count} suka`}
+            title={liked ? 'Disukai' : 'Suka'}
+            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 hover:bg-rose-50 ${liked ? 'bg-rose-50 text-rose-700' : ''}`}
           >
-            {liked ? 'Disukai' : 'Suka'} · {post.likes_count}
+            <CommunityIcon name="heart" className={liked ? 'fill-current' : ''} /> <span>{post.likes_count}</span>
           </button>
 
           <button
             type="button"
             onClick={() => onToggleComments(post.id)}
             aria-expanded={commentsOpen}
-            className="hover:text-navy-900"
+            aria-label={`Komentar, ${commentCount}`}
+            title="Komentar"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 hover:bg-sky-50"
           >
-            Komentar{commentCount > 0 ? ` · ${commentCount}` : ''}
+            <CommunityIcon name="comment" /> <span>{commentCount}</span>
           </button>
 
           <button
             type="button"
             onClick={() => void onToggleSave(post)}
             aria-pressed={saved}
-            className={saved ? 'font-bold text-teal-800 underline' : 'text-sky-700 hover:text-navy-900'}
+            aria-label={saved ? 'Tersimpan' : 'Simpan'}
+            title={saved ? 'Tersimpan' : 'Simpan'}
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-teal-50 ${saved ? 'bg-teal-50 text-teal-800' : ''}`}
           >
-            {saved ? 'Tersimpan' : 'Simpan'}
+            <CommunityIcon name="bookmark" className={saved ? 'fill-current' : ''} />
           </button>
 
           <button
             type="button"
             onClick={() => void handleShare()}
-            className="hover:text-navy-900"
+            aria-label="Bagikan"
+            title="Bagikan"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-sky-50"
           >
-            Bagikan
+            <CommunityIcon name="share" />
           </button>
 
           {post.viewer_is_author && (
@@ -182,7 +180,7 @@ export function PostCard({
           <button
             type="button"
             onClick={() => void handleReport()}
-            className="ml-auto text-text-muted hover:text-navy-900"
+            className="ml-auto text-xs text-text-muted hover:text-navy-900"
           >
             Laporkan
           </button>
@@ -198,5 +196,56 @@ export function PostCard({
         )}
       </div>
     </article>
+  );
+}
+
+function PostMedia({ post, compact }: { post: CommunityPost; compact?: boolean }) {
+  const items = post.media_items?.length
+    ? post.media_items
+    : post.image_url
+      ? [{ url: post.image_url, type: 'image' as const }]
+      : [];
+  if (!items.length) return null;
+  const images = items.filter((item) => item.type === 'image');
+  const videos = items.filter((item) => item.type === 'video');
+  const height = compact ? 'max-h-[320px]' : 'max-h-[540px]';
+  return (
+    <div className="mt-4 space-y-2">
+      {images.length === 1 && images[0] && (
+        <Image
+          src={images[0].url}
+          alt="Foto yang dibagikan penulis"
+          width={1200}
+          height={700}
+          unoptimized
+          className={`${height} w-full rounded-2xl border border-slate-100 bg-sky-50 object-contain`}
+        />
+      )}
+      {images.length > 1 && (
+        <div className={`grid gap-1.5 ${images.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'}`}>
+          {images.map((image, index) => (
+            <Image
+              key={image.url}
+              src={image.url}
+              alt={`Foto ${index + 1} dari ${images.length}`}
+              width={600}
+              height={450}
+              unoptimized
+              className="aspect-[4/3] w-full rounded-xl border border-slate-100 bg-sky-50 object-cover"
+            />
+          ))}
+        </div>
+      )}
+      {videos.map((video) => (
+        <video
+          key={video.url}
+          src={video.url}
+          controls
+          preload="metadata"
+          playsInline
+          className={`${height} w-full rounded-2xl border border-slate-100 bg-black`}
+        />
+      ))}
+    </div>
   );
 }

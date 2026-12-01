@@ -21,3 +21,12 @@
 - Posting dan foto forum dapat dibaca semua pengunjung internet, termasuk saat penulis memilih nama anonim. Hindari informasi medis yang dapat mengidentifikasi seseorang.
 - Jadwal dan permintaan konsultasi ditangani backend; hanya peserta janji yang dikonfirmasi memperoleh token ruang video. Token tersedia mulai 5 menit sebelum slot dan kedaluwarsa pada akhir 20 menit.
 - Forum publik memerlukan moderasi aktif. Admin harus meninjau laporan dan memiliki prosedur untuk menangani penyalahgunaan sebelum mengundang pasien nyata.
+
+## Profil publik dan Chats komunitas
+
+Sebelum deploy backend dan web yang menyediakan Chats, jalankan `scripts/migration_community_social_v2.sql` jika belum diterapkan, lalu `scripts/migration_community_dm.sql` di Supabase SQL Editor. Migrasi DM membuat percakapan dan pesan privat, blokir, serta fungsi atomik untuk memulai, mengirim, menerima/menolak, dan membaca pesan. Tabel DM tidak dapat diakses langsung oleh klien `anon` maupun `authenticated`; semua permintaan melewati backend yang memeriksa identitas dan keanggotaan percakapan.
+
+- Klik nama/avatar penulis posting atau komentar publik untuk membuka profil anggota. Posting anonim tidak muncul di profil publik dan tidak memiliki tautan ke pemiliknya.
+- Pesan pertama membuat permintaan chat. Penerima dapat menerima atau mengabaikan; pengirim hanya dapat mengirim pesan berikutnya setelah permintaan diterima. Blokir menghentikan pesan baru.
+- Menu **Chats** pasien dan dokter berada di `/app/chats`, terpisah dari **Chat AI** pasien. Pesan DM tidak terhubung ke rekam medis atau konsultasi video.
+- Inbox diperbarui saat halaman aktif setiap 8 detik dan ruang chat setiap 3 detik. Ini memberi pembaruan otomatis tanpa reload, tetapi bukan transport WebSocket. Uji dua akun dengan data sintetis setelah migrasi dan deploy.

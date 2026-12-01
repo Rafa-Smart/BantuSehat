@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AdaptiveSideNav } from '@/presentation/shell/adaptive-side-nav';
+import { AdaptiveSideNav, DOCTOR_SIDE_DESTINATIONS } from '@/presentation/shell/adaptive-side-nav';
 import { render } from '../helpers/render';
 
 describe('AdaptiveSideNav (Navigasi Desktop >= 1024px)', () => {
@@ -17,6 +17,7 @@ describe('AdaptiveSideNav (Navigasi Desktop >= 1024px)', () => {
     expect(res.hasText('Ruang kesehatan Anda')).toBe(true);
     expect(res.hasText('Beranda')).toBe(true);
     expect(res.hasText('Chat')).toBe(true);
+    expect(res.hasText('Chats')).toBe(true);
     expect(res.hasText('Pindai')).toBe(true);
     expect(res.hasText('Radar')).toBe(true);
     expect(res.hasText('Catatan')).toBe(true);
@@ -38,6 +39,12 @@ describe('AdaptiveSideNav (Navigasi Desktop >= 1024px)', () => {
     expect(res.html).toContain('text-navy-800');
   });
 
+  it('menyediakan Chats komunitas untuk dashboard dokter', () => {
+    const res = render(<AdaptiveSideNav currentPath="/app/chats" destinations={DOCTOR_SIDE_DESTINATIONS} />);
+    expect(res.hasAria('label', 'Chats')).toBe(true);
+    expect(res.html).toContain('aria-current="page"');
+  });
+
   it('menyediakan tombol logout jika onLogout diberikan', () => {
     const handleLogout = vi.fn();
     const res = render(
@@ -55,7 +62,7 @@ describe('AdaptiveSideNav (Navigasi Desktop >= 1024px)', () => {
     const res = render(<AdaptiveSideNav collapsed onToggleCollapse={() => {}} currentPath="/app/chat" />);
     expect(res.html).toContain('data-collapsed="true"');
     expect(res.hasAria('label', 'Perluas navigasi')).toBe(true);
-    expect(res.hasAria('label', 'Chat')).toBe(true);
+    expect(res.hasAria('label', 'Chat AI')).toBe(true);
     expect(res.hasAria('label', 'Darurat 119 SOS')).toBe(true);
     expect(res.html).toContain('max-w-0 opacity-0');
   });

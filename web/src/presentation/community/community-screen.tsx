@@ -1,26 +1,44 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   communityJson,
   communityRequest,
   listCommunityPosts,
+  listFollowedCommunityPosts,
+  listLikedCommunityPosts,
   listSavedCommunityPosts,
   toggleCommunityPostLike,
   toggleCommunityPostSave,
   type Appointment,
   type CommunityMember,
   type CommunityPost,
+  MAX_POST_PHOTOS,
+  MAX_POST_VIDEO_BYTES,
+  uploadPostPhotos,
+  uploadPostVideo,
   type DoctorSlot,
   type FeedSort,
 } from '@/data/community/community-api';
 import { PostCard } from './post-card';
+import { BrandMark } from '../components/brand-mark';
+import { CommunityIcon, type CommunityIconName } from './community-icon';
 
 const time = (value: string) =>
   new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 
+type FeedTab = 'all' | 'saved' | 'following' | 'liked';
+const fetchFeed = (tab: FeedTab, sort: FeedSort) => {
+  if (tab === 'saved') return listSavedCommunityPosts(30);
+  if (tab === 'liked') return listLikedCommunityPosts(30);
+  if (tab === 'following') return listFollowedCommunityPosts(30);
+  return listCommunityPosts(sort, 30);
+};
+
 export function CommunityScreen() {
+  const router = useRouter();
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [doctors, setDoctors] = useState<CommunityMember[]>([]);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -30,21 +48,29 @@ export function CommunityScreen() {
   const [editingProfile, setEditingProfile] = useState(false);
   const [caption, setCaption] = useState('');
   const [anonymous, setAnonymous] = useState(false);
-  const [photo, setPhoto] = useState<File | null>(null);
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [video, setVideo] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [feedLoadFailed, setFeedLoadFailed] = useState(false);
-  const [feedTab, setFeedTab] = useState<'all' | 'saved'>('all');
+  const [feedTab, setFeedTab] = useState<FeedTab>('all');
+  const [view, setView] = useState<'for-you' | 'following' | 'saved' | 'liked'>('for-you');
+  const [search, setSearch] = useState('');
+  const [composerOpen, setComposerOpen] = useState(false);
   const [feedSort, setFeedSort] = useState<FeedSort>('new');
   const [compactPosts, setCompactPosts] = useState(false);
   const [selectedDoctor, setSelectedDoctor] = useState<CommunityMember | null>(null);
   const [slots, setSlots] = useState<DoctorSlot[]>([]);
   const [activePost, setActivePost] = useState<string | null>(null);
+  const openComposer = () => {
+    if (!me) { router.push('/masuk'); return; }
+    setComposerOpen(true);
+    window.setTimeout(() => document.getElementById('community-caption')?.focus(), 0);
+  };
 
-  const loadFeed = useCallback(async (tab: 'all' | 'saved', sort: FeedSort) => {
+  const loadFeed = useCallback(async (tab: FeedTab, sort: FeedSort) => {
     try {
-      const nextPosts =
-        tab === 'saved' ? await listSavedCommunityPosts(30) : await listCommunityPosts(sort, 20);
+      const nextPosts = await fetchFeed(tab, sort);
       setPosts(nextPosts);
       setFeedLoadFailed(false);
     } catch (cause) {
@@ -55,7 +81,7 @@ export function CommunityScreen() {
 
   const load = useCallback(async () => {
     const results = await Promise.allSettled([
-      feedTab === 'saved' ? listSavedCommunityPosts(30) : listCommunityPosts(feedSort, 20),
+      fetchFeed(feedTab, feedSort),
       communityRequest<CommunityMember[]>('/doctors'),
       communityRequest<CommunityMember>('/me'),
     ]);
@@ -98,18 +124,18 @@ export function CommunityScreen() {
         '/posts',
         communityJson('POST', { caption: caption.trim(), anonymous }),
       );
-      if (photo) {
-        const form = new FormData();
-        form.append('photo', photo);
+      if (photos.length || video) {
         try {
-          await communityRequest(`/posts/${post.id}/photo`, { method: 'POST', body: form });
+          if (photos.length) await uploadPostPhotos(post.id, photos);
+          if (video) await uploadPostVideo(post.id, video);
         } catch (cause) {
           setCaption('');
-          setPhoto(null);
+          setPhotos([]);
+          setVideo(null);
           setAnonymous(false);
           await loadFeed(feedTab, feedSort);
           setError(
-            `Posting terkirim, tetapi foto gagal diunggah: ${
+            `Posting terkirim, tetapi media gagal diunggah: ${
               cause instanceof Error ? cause.message : 'coba lagi.'
             }`,
           );
@@ -117,8 +143,10 @@ export function CommunityScreen() {
         }
       }
       setCaption('');
-      setPhoto(null);
+      setPhotos([]);
+      setVideo(null);
       setAnonymous(false);
+      setComposerOpen(false);
       await loadFeed(feedTab, feedSort);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Posting gagal dikirim.');
@@ -136,7 +164,7 @@ export function CommunityScreen() {
     const nextLiked = !prevLiked;
     const prevCount = post.likes_count;
     setPosts((current) =>
-      current.map((item) =>
+      (feedTab === 'liked' && !nextLiked ? current.filter((item) => item.id !== post.id) : current).map((item) =>
         item.id === post.id
           ? {
               ...item,
@@ -149,13 +177,10 @@ export function CommunityScreen() {
     try {
       await toggleCommunityPostLike(post.id, nextLiked);
     } catch (cause) {
-      setPosts((current) =>
-        current.map((item) =>
-          item.id === post.id
-            ? { ...item, viewer_liked: prevLiked, likes_count: prevCount }
-            : item,
-        ),
-      );
+      if (feedTab === 'liked') await loadFeed(feedTab, feedSort);
+      else setPosts((current) => current.map((item) =>
+        item.id === post.id ? { ...item, viewer_liked: prevLiked, likes_count: prevCount } : item,
+      ));
       setError(cause instanceof Error ? cause.message : 'Masuk untuk menyukai posting.');
     }
   }
@@ -260,32 +285,43 @@ export function CommunityScreen() {
     }
   }
 
-  return (
-    <div className="mx-auto grid max-w-[1120px] gap-6 px-4 pt-8 sm:px-6 lg:grid-cols-[minmax(0,680px)_300px] lg:justify-center lg:gap-7 lg:pt-10">
-      <div className="mx-auto w-full min-w-0 max-w-[680px]">
-        <div className="mb-10 max-w-[660px]">
-          {me && (me.role === 'admin' || me.role === 'doctor' || me.role === 'doctor_applicant') && (
-            <Link
-              href={me.role === 'admin' ? '/app/admin' : '/app/dokter'}
-              className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-navy-900 px-4 py-1.5 text-xs font-bold text-white hover:bg-navy-800"
-            >
-              ← Kembali ke {me.role === 'admin' ? 'Panel Admin' : 'Portal Dokter'}
-            </Link>
-          )}
-          <p className="mb-3 text-sm font-bold text-sky-700">Ruang bersama BantuSehat</p>
-          <h1 className="text-3xl font-bold leading-tight tracking-[-0.04em] text-navy-900 sm:text-4xl">
-            Ruang komunitas BantuSehat
-          </h1>
-          <p className="mt-3 max-w-[55ch] text-sm leading-relaxed text-text-body">
-            Berbagi pengalaman dan saling menguatkan. Hindari mengunggah identitas atau hasil pemeriksaan
-            pribadi ke forum publik.
-          </p>
-        </div>
+  const visiblePosts = posts.filter((post) => {
+    const query = search.trim().toLocaleLowerCase('id-ID');
+    return !query || `${post.caption} ${post.author.display_name}`.toLocaleLowerCase('id-ID').includes(query);
+  });
+  const profileHref = !me ? '/masuk' : me.role === 'doctor' || me.role === 'doctor_applicant' ? '/app/dokter' : '/app/pengaturan';
+  const navItems: { label: string; icon: CommunityIconName; view?: typeof view; action?: () => void }[] = [
+    { label: 'For You', icon: 'home', view: 'for-you' },
+    { label: 'Yang kamu ikuti', icon: 'users', view: 'following' },
+    { label: 'Buat posting', icon: 'plus', action: openComposer },
+    { label: 'Posting tersimpan', icon: 'bookmark', view: 'saved' },
+    { label: 'Posting disukai', icon: 'heart', view: 'liked' },
+  ];
 
-        {me ? (
+  return (
+    <div className="min-h-[100dvh] bg-[#f8fafb] text-slate-900">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
+        <div className="mx-auto flex min-h-[76px] max-w-[1600px] items-center gap-3 px-4 sm:px-6 lg:gap-8 lg:px-8">
+          <Link href="/" aria-label="BantuSehat beranda" className="flex shrink-0 items-center gap-2.5 text-xl font-bold tracking-tight text-navy-900"><BrandMark className="h-9 w-9" /><span className="hidden sm:inline">BantuSehat</span></Link>
+          <label className="flex min-w-0 max-w-[720px] flex-1 items-center gap-3 rounded-full border border-slate-200 bg-slate-100 px-4 py-3 text-slate-500 focus-within:border-sky-500 focus-within:bg-white"><CommunityIcon name="search" className="shrink-0" /><span className="sr-only">Cari posting komunitas</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari di komunitas" className="min-w-0 w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500" /></label>
+          <button type="button" onClick={openComposer} className="hidden shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-navy-900 hover:bg-slate-100 md:inline-flex"><CommunityIcon name="plus" /> Buat posting</button>
+          <Link href={profileHref} aria-label={me ? `Buka dashboard ${me.display_name}` : 'Masuk ke akun'} title={me ? `Dashboard ${me.display_name}` : 'Masuk'} className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-100 font-bold text-teal-900 ring-2 ring-white shadow-sm">{me?.display_name[0]?.toUpperCase() ?? '?'}</Link>
+        </div>
+      </header>
+      <div className="mx-auto grid max-w-[1600px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[220px_minmax(0,720px)] lg:gap-8 lg:px-8 xl:grid-cols-[240px_minmax(0,720px)_270px] xl:justify-between">
+      <aside className="lg:sticky lg:top-[100px] lg:h-fit">
+        <nav aria-label="Navigasi komunitas" className="grid grid-cols-2 gap-1 rounded-2xl bg-white p-2 shadow-sm sm:grid-cols-3 lg:flex lg:flex-col lg:bg-transparent lg:p-0 lg:shadow-none">
+          {navItems.map((item) => <button key={item.label} type="button" onClick={() => { if (item.action) item.action(); else if (item.view) { if (item.view !== 'for-you' && !me) { router.push('/masuk'); return; } setView(item.view); setFeedTab(item.view === 'for-you' ? 'all' : item.view); } }} aria-current={item.view === view ? 'page' : undefined} className={`flex min-h-11 min-w-0 items-center gap-2 rounded-xl px-2 py-2.5 text-left text-xs font-semibold transition-colors sm:px-3 sm:text-sm lg:w-full ${item.view === view ? 'bg-teal-50 text-teal-900' : 'text-slate-600 hover:bg-slate-100 hover:text-navy-900'}`}><CommunityIcon name={item.icon} className="shrink-0" /><span>{item.label}</span></button>)}
+        </nav>
+        <p className="mt-6 hidden border-t border-slate-200 pt-5 text-xs leading-relaxed text-slate-500 lg:block">Ruang untuk berbagi pengalaman kesehatan. Jaga privasi Anda saat menulis cerita.</p>
+      </aside>
+      <div className="min-w-0">
+        <div className="mb-5 flex items-end justify-between gap-3 border-b border-slate-200 pb-4"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700">Ruang bersama</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl">Komunitas</h1></div><span className="hidden text-xs text-slate-500 sm:block">Berbagi cerita, saling mendukung</span></div>
+
+        {me && composerOpen ? (
           <form
             onSubmit={publish}
-            className="mb-8 rounded-[28px] border border-sky-100 bg-white p-5 shadow-[0_18px_55px_rgba(29,83,101,0.07)] sm:p-7"
+            className="mb-5 rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
           >
             <div className="mb-4 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 font-bold text-navy-800">
@@ -310,12 +346,29 @@ export function CommunityScreen() {
             />
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <label className="cursor-pointer rounded-full border border-sky-200 px-4 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50">
-                {photo ? photo.name : 'Tambah foto'}
+                {photos.length ? `${photos.length} foto dipilih` : 'Tambah foto (maks 5)'}
                 <input
                   type="file"
+                  multiple
                   accept="image/jpeg,image/png,image/webp"
                   className="sr-only"
-                  onChange={(event) => setPhoto(event.target.files?.[0] ?? null)}
+                  onChange={(event) => setPhotos(Array.from(event.target.files ?? []).slice(0, MAX_POST_PHOTOS))}
+                />
+              </label>
+              <label className="cursor-pointer rounded-full border border-sky-200 px-4 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50">
+                {video ? video.name : 'Tambah video (maks 25 MB)'}
+                <input
+                  type="file"
+                  accept="video/mp4,video/webm,video/quicktime"
+                  className="sr-only"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0] ?? null;
+                    if (file && file.size > MAX_POST_VIDEO_BYTES) {
+                      setError('Video maksimal 25 MB.');
+                      return;
+                    }
+                    setVideo(file);
+                  }}
                 />
               </label>
               {me.role !== 'doctor' && (
@@ -338,14 +391,14 @@ export function CommunityScreen() {
               </button>
             </div>
           </form>
-        ) : (
+        ) : !me ? (
           <div className="mb-8 rounded-3xl border border-sky-100 bg-white p-6 text-text-body">
             Masuk untuk berbagi cerita dan berdiskusi.{' '}
             <Link href="/masuk" className="font-bold text-sky-700 underline">
               Masuk ke akun
             </Link>
           </div>
-        )}
+        ) : null}
 
         {error && (
           <p role="status" className="mb-5 rounded-2xl bg-sky-50 px-5 py-3 text-sm text-navy-800">
@@ -353,8 +406,8 @@ export function CommunityScreen() {
           </p>
         )}
 
-        <div className="space-y-6" aria-label="Feed komunitas">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-sky-100 bg-white px-3 py-2">
+        <div className="space-y-4" aria-label="Feed komunitas">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-transparent px-1 py-2">
             <div className="flex flex-wrap items-center gap-1" aria-label="Filter dan urutan posting">
               <button
                 type="button"
@@ -401,40 +454,26 @@ export function CommunityScreen() {
               >
                 Top
               </button>
-              {me && (
-                <button
-                  type="button"
-                  onClick={() => setFeedTab('saved')}
-                  aria-pressed={feedTab === 'saved'}
-                  className={`rounded-full px-3 py-2 text-xs font-bold ${
-                    feedTab === 'saved'
-                      ? 'bg-teal-50 text-teal-900'
-                      : 'text-text-muted hover:bg-sky-50'
-                  }`}
-                >
-                  Tersimpan
-                </button>
-              )}
             </div>
             <button
               type="button"
               onClick={() => setCompactPosts((value) => !value)}
               aria-pressed={compactPosts}
-              className="rounded-full px-3 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-50"
+              aria-label={compactPosts ? 'Tampilan kartu' : 'Tampilan ringkas'}
+              title={compactPosts ? 'Tampilan kartu' : 'Tampilan ringkas'}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-sky-800 hover:bg-sky-50"
             >
-              {compactPosts ? 'Tampilan kartu' : 'Tampilan ringkas'}
+              <CommunityIcon name={compactPosts ? 'grid' : 'list'} />
             </button>
           </div>
 
-          {!feedLoadFailed && posts.length === 0 && (
+          {!feedLoadFailed && visiblePosts.length === 0 && (
             <div className="rounded-3xl bg-white p-8 text-center text-text-muted">
-              {feedTab === 'saved'
-                ? 'Belum ada cerita yang disimpan.'
-                : 'Belum ada cerita. Jadilah yang pertama berbagi.'}
+              {search.trim() ? 'Tidak ada posting yang cocok dengan pencarian.' : view === 'saved' ? 'Belum ada cerita yang disimpan.' : view === 'liked' ? 'Belum ada posting yang disukai di feed ini.' : view === 'following' ? 'Belum ada posting dari dokter yang kamu ikuti di feed ini.' : 'Belum ada cerita. Jadilah yang pertama berbagi.'}
             </div>
           )}
 
-          {posts.map((post) => (
+          {visiblePosts.map((post) => (
             <PostCard
               key={post.id}
               post={post}
@@ -463,7 +502,7 @@ export function CommunityScreen() {
         </div>
       </div>
 
-      <aside className="space-y-5 lg:pt-10">
+      <aside className="space-y-5 lg:col-start-2 xl:col-start-3 xl:row-start-1">
         <div className="rounded-[28px] bg-navy-900 p-6 text-white">
           <p className="text-sm font-bold text-sky-200">Konsultasi terarah</p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight">Temukan dokter yang tepat.</h2>
@@ -574,6 +613,7 @@ export function CommunityScreen() {
                   <small className="text-text-muted">{doctor.specialty || 'Dokter terverifikasi'}</small>
                 </span>
               </button>
+              <Link href={`/komunitas/anggota/${doctor.user_id}`} aria-label={`Profil ${doctor.display_name}`} className="rounded-full px-2 py-1 text-xs font-bold text-sky-700 hover:bg-sky-50">Profil</Link>
               {me && me.user_id !== doctor.user_id && (
                 <button
                   type="button"
@@ -610,6 +650,7 @@ export function CommunityScreen() {
           </div>
         )}
       </aside>
+      </div>
     </div>
   );
 }
