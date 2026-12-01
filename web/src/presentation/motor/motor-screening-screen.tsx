@@ -17,6 +17,7 @@ import {
   type TappingSummary,
 } from '@/domain/services/motor-assessment';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
+import { AndroidFeatureLockBanner } from '@/presentation/components/android-feature-lock-banner';
 import { BarComparisonChart } from '@/presentation/components/screening-charts';
 import {
   ScreeningResultCard,
@@ -138,11 +139,12 @@ export function MotorScreeningScreen() {
   const loadHistory = async () => {
     setHistoryError(null);
     try {
-      const [sp, tp] = await Promise.all([
+      const [sp, tp, romberg] = await Promise.all([
         listMeasurementRecords('spiral_drawing', 6),
         listMeasurementRecords('finger_tapping', 6),
+        listMeasurementRecords('balance_romberg', 6),
       ]);
-      const merged = [...sp, ...tp].sort((a, b) => b.measured_at.localeCompare(a.measured_at));
+      const merged = [...sp, ...tp, ...romberg].sort((a, b) => b.measured_at.localeCompare(a.measured_at));
       setHistory(merged);
     } catch (err) {
       setHistoryError(err instanceof Error ? err.message : 'Gagal memuat riwayat.');
@@ -205,7 +207,7 @@ export function MotorScreeningScreen() {
       await saveMeasurementRecord({
         id: createUuidV4(),
         instrument_id: 'spiral_drawing',
-        source_type: 'spiral_touch_trace',
+        source_type: 'touch_spiral',
         measured_at: new Date().toISOString(),
         protocol_version: 'motor-suite-v2.0',
         algorithm_version: 'motor-kinematics-2.0',
@@ -257,7 +259,7 @@ export function MotorScreeningScreen() {
       await saveMeasurementRecord({
         id: createUuidV4(),
         instrument_id: 'finger_tapping',
-        source_type: 'finger_tap_sequence',
+        source_type: 'touch_tapping',
         measured_at: new Date().toISOString(),
         protocol_version: 'motor-suite-v2.0',
         algorithm_version: 'motor-kinematics-2.0',
@@ -343,6 +345,14 @@ export function MotorScreeningScreen() {
         includePractice={false}
       />
 
+      <AndroidFeatureLockBanner
+        variant="companion"
+        title="Pengukuran Keseimbangan Romberg tersedia di Android"
+        description="Web mendukung tugas spiral dan finger tapping. Pengukuran Romberg memerlukan sensor gerak ponsel Android; riwayat yang tersimpan ke akun dapat dimuat pada halaman ini."
+        highlights={['Sensor IMU Android', 'Riwayat akun dapat dibuka di web']}
+        manualOpenInstructions="Jika aplikasi sudah terpasang, buka BantuSehat di Android → Deteksi dini → Motorik & keseimbangan."
+      />
+
       <FrostedGlassCard padding="p-6" className="space-y-3">
         <h1 className="text-xl font-bold text-navy-800">
           Skrining Motorik &amp; Koordinasi (Indikatif)
@@ -350,7 +360,7 @@ export function MotorScreeningScreen() {
         <p className="text-sm leading-relaxed text-text-muted">
           Mengukur kestabilan gerak halus via Spiral Archimedes v2 (analisis spektral FFT 3–12 Hz)
           dan kecepatan ritme jari via Dual-Pad Finger Tapping 10 detik. Bersifat indikatif
-          non-diagnostik. Untuk tes keseimbangan Romberg 2D berbasis sensor IMU, gunakan aplikasi Android.
+          non-diagnostik. Untuk tes keseimbangan Romberg 2D berbasis sensor IMU, buka aplikasi Android melalui petunjuk di atas.
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
           <button
@@ -639,10 +649,13 @@ export function MotorScreeningScreen() {
             Muat riwayat
           </button>
         </div>
+        <p className="text-xs text-text-muted">
+          Pengukuran sensor Romberg dilakukan di Android. Riwayat Romberg yang tersimpan ke akun dapat dilihat di sini.
+        </p>
         {historyError ? <p className="text-xs text-rose-600">{historyError}</p> : null}
         {history == null ? (
           <p className="text-xs text-text-muted">
-            Klik &ldquo;Muat riwayat&rdquo; untuk melihat hasil spiral &amp; finger tapping tersimpan.
+            Klik &ldquo;Muat riwayat&rdquo; untuk melihat hasil spiral, finger tapping, dan Romberg yang tersimpan.
           </p>
         ) : history.length === 0 ? (
           <p className="text-xs text-text-muted">Belum ada riwayat skrining motorik.</p>
@@ -652,7 +665,9 @@ export function MotorScreeningScreen() {
               <li key={item.id} className="flex items-center justify-between gap-3 py-2">
                 <div>
                   <p className="text-sm font-medium text-navy-800">
-                    {item.instrument_id} · {String(item.result.hand_side ?? 'motorik')}
+                    {item.instrument_id === 'balance_romberg'
+                      ? 'Keseimbangan Romberg 2D'
+                      : `${item.instrument_id.replaceAll('_', ' ')} · ${String(item.result.hand_side ?? 'motorik')}`}
                   </p>
                   <p className="text-xs text-text-muted">
                     {item.measured_at.slice(0, 16).replace('T', ' ')}

@@ -1,6 +1,7 @@
 import {
   STORAGE_KEY_ADHERENCE_LOGS,
   STORAGE_KEY_REMINDERS,
+  localDateISO,
   type PatientAdherenceLog,
   type PatientReminder,
   type ReminderCategory,
@@ -113,9 +114,9 @@ export function writeAdherenceLogs(logs: PatientAdherenceLog[]): boolean {
  */
 export function scheduleLocalReminder(input: ScheduleReminderInput): PatientReminder {
   const nowIso = new Date().toISOString();
-  const id = `rem-${Date.now()}`;
+  const id = crypto.randomUUID();
   const normalizedTimes = input.times && input.times.length > 0 ? input.times : ['08:00'];
-  const startDate = input.startDate || nowIso.slice(0, 10);
+  const startDate = input.startDate || localDateISO();
 
   const reminder: PatientReminder = {
     id,

@@ -1,16 +1,16 @@
 {
   "id": "malaria",
-  "title": "Skrining Risiko Malaria (WHO & Kemenkes RI)",
+  "title": "Skrining Demam dan Paparan Malaria",
   "category": "Penyakit Tular Vektor Parasiter",
   "icon": "bug_report_outlined",
-  "version": "2.0.0",
-  "review_status": "approved_clinical",
+  "version": "2.1.0",
+  "review_status": "draft_unreviewed",
   "sources": [
     "WHO Guidelines for Malaria (2023 — Clinical Assessment & Severe Malaria Criteria)",
     "Buku Saku Tatalaksana Kasus Malaria Kemenkes RI 2020",
     "KMK No. HK.01.07/MENKES/1186/2022"
   ],
-  "disclaimer": "Hasil skrining ini menilai risiko epidemiologis dan gejala malaria secara indikatif, bukan diagnosis medis final. Konfirmasi wajib melalui RDT Malaria atau sediaan darah mikroskopis di faskes.",
+  "disclaimer": "Kuesioner ini tidak dapat memastikan atau menyingkirkan malaria. Demam setelah tinggal atau bepergian ke daerah berisiko perlu disampaikan kepada tenaga kesehatan; konfirmasi dilakukan dengan RDT atau pemeriksaan mikroskopis.",
   "questions": [
     {
       "id": "travel_endemic",
@@ -43,7 +43,7 @@
       "id": "fever_paroxysm",
       "text_doctor_style": "Apakah demam Anda mengikuti pola klasik trias malaria: menggigil hebat kedinginan → demam panas tinggi → lalu berkeringat banyak hingga suhu turun?",
       "text_plain": "Apakah demam diawali menggigil lalu berkeringat banyak?",
-      "why_asked": "Trias paroksismal (stadium dingin–panas–berkeringat) muncul akibat pecahnya skizon parasit di dalam sel darah merah.",
+      "why_asked": "Menggigil dapat menyertai malaria, tetapi pola ini tidak selalu muncul dan tidak cukup untuk memastikan diagnosis.",
       "type": "single",
       "options": [
         {"value": "no", "label": "Tidak, hanya demam biasa tanpa menggigil hebat", "points": 0},
@@ -54,7 +54,7 @@
       "id": "fever_periodicity",
       "text_doctor_style": "Bagaimana keteraturan waktu munculnya demam tersebut?",
       "text_plain": "Apakah demam berulang tiap 2 atau 3 hari sekali?",
-      "why_asked": "Demam berulang tiap 48 jam (tertiana) atau 72 jam (kuartana) khas malaria, sementara demam harian/tak teratur tetap bisa terjadi pada P. falciparum awal.",
+      "why_asked": "Demam malaria tidak selalu memiliki pola berulang yang teratur; informasi ini membantu menjelaskan keluhan, bukan menentukan diagnosis.",
       "type": "single",
       "options": [
         {"value": "no_fever", "label": "Tidak demam saat ini", "points": 0},
@@ -146,7 +146,7 @@
       },
       "risk_level": "emergency",
       "red_flag": true,
-      "explanation": "Terdeteksi tanda bahaya Malaria Berat WHO (serebral/kejang, ikterus, urin gelap, atau sesak berat). Wajib segera ke IGD untuk terapi artesunat parenteral!",
+      "explanation": "Terdeteksi tanda bahaya serius. Segera ke IGD untuk penilaian dan penanganan tenaga kesehatan.",
       "handoff": ["sos", "radar", "handshake"]
     },
     {
@@ -159,13 +159,14 @@
       },
       "risk_level": "high",
       "points": 4,
-      "explanation": "Kombinasi riwayat daerah endemis dan trias demam menggigil-panas-berkeringat sangat mencurigakan malaria akut; wajib tes RDT/mikroskopis hari ini.",
+      "explanation": "Demam disertai paparan daerah berisiko perlu dinilai dan dipertimbangkan untuk tes malaria hari ini; pola menggigil tidak memastikan malaria.",
       "handoff": ["lab", "handshake"]
     },
     {
       "id": "rule_malaria_endemic_recent_fever",
       "when": {
         "all": [
+          {"question_id": "travel_endemic", "equals": "yes"},
           {"question_id": "endemic_recency", "in": ["within_30_days", "resident_unprotected"]},
           {"question_id": "fever_periodicity", "not_equals": "no_fever"}
         ]
@@ -180,6 +181,7 @@
       "when": {
         "all": [
           {"question_id": "travel_endemic", "equals": "yes"},
+          {"question_id": "fever_periodicity", "not_equals": "no_fever"},
           {"question_id": "vulnerable_malaria_host", "equals": "yes"}
         ]
       },
@@ -211,7 +213,7 @@
     "low": {
       "risk_level": "low",
       "title": "Risiko Malaria Rendah",
-      "message": "Tidak ditemukan kombinasi riwayat endemis dan pola demam khas malaria. Bila demam berlanjut >3 hari, periksakan penyebab demam lain ke faskes.",
+      "message": "Jawaban ini tidak menunjukkan kombinasi tertentu dalam kuesioner, tetapi tidak dapat menyingkirkan malaria atau penyebab demam lain. Sampaikan riwayat perjalanan/paparan kepada tenaga kesehatan bila demam terjadi.",
       "next_steps": [
         "Istirahat cukup dan penuhi kebutuhan cairan harian",
         "Bila pernah berkunjung ke wilayah endemis dan demam muncul kemudian, tetap sampaikan riwayat perjalanan ke dokter",
@@ -232,8 +234,8 @@
     },
     "high": {
       "risk_level": "high",
-      "title": "Risiko Tinggi Suspek Malaria — Wajib Tes RDT Hari Ini",
-      "message": "Riwayat wilayah endemis dan gejala klinis sangat mengarah pada suspek malaria. Konfirmasi parasitologis (RDT/mikroskopis) dan terapi ACT dari dokter harus dimulai segera.",
+      "title": "Demam dengan Paparan Malaria Perlu Diperiksa",
+      "message": "Demam disertai riwayat tinggal atau perjalanan ke daerah berisiko perlu penilaian tenaga kesehatan dan pertimbangan tes malaria hari ini. Kuesioner tidak dapat memastikan diagnosis atau menentukan terapi.",
       "next_steps": [
         "Segera ke Puskesmas, klinik, atau rumah sakit hari ini untuk tes RDT Malaria / mikroskopis darah",
         "Gunakan Doctor Handshake agar dokter mengetahui detail riwayat perjalanan dan pola menggigil Anda",

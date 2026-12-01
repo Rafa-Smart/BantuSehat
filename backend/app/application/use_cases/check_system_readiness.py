@@ -19,6 +19,7 @@ REQUIRED_SCHEMA_CHECKS = frozenset(
         "triage_unknown_default",
         "triage_legacy_low_acuity_revoked",
         "consultation_messages",
+        "consultation_interaction_metadata",
         "lab_records",
         "patient_reminders",
         "patient_adherence_logs",
@@ -131,7 +132,7 @@ def _is_configured_supabase_url(value: str, *, allow_local: bool) -> bool:
 
 def _is_ocr_runtime_ready() -> bool:
     """Confirm installed OCR executables and the configured language data."""
-    if any(shutil.which(command) is None for command in ("tesseract", "pdfinfo", "pdftoppm")):
+    if any(shutil.which(command) is None for command in ("tesseract", "pdfinfo", "pdftoppm", "markitdown")):
         return False
     child_env = {
         "PATH": os.environ.get("PATH", ""),

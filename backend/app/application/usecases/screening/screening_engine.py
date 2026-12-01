@@ -3,11 +3,15 @@ import logging
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from app.domain.screening.answer_validation import validate_screening_answers
+from app.domain.screening.answer_validation import active_screening_answers, validate_screening_answers
 from app.domain.screening.module_contract import validate_screening_module
 from app.domain.repositories.base_screening_catalog_repository import BaseScreeningCatalogRepository
 
 logger = logging.getLogger("healty.screening")
+
+
+class ScreeningModuleUnavailable(ValueError):
+    """A screening module has not passed the publication review gate."""
 
 
 class ScreeningEngine:
@@ -198,6 +202,7 @@ class ScreeningEngine:
     def next_question(self, module_id: str, answers: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """Menentukan pertanyaan berikutnya berdasarkan urutan dan logika show_if."""
         module = self.get_module(module_id)
+        self._require_approved_module(module_id, module)
         questions = module.get("questions", [])
 
         for q in questions:
@@ -216,8 +221,16 @@ class ScreeningEngine:
     def evaluate_screening(self, module_id: str, answers: Dict[str, Any]) -> Dict[str, Any]:
         """Finalize a complete, valid interview before assigning a risk level."""
         module = self.get_module(module_id)
+        self._require_approved_module(module_id, module)
         validate_screening_answers(module.get("questions", []), answers, self.evaluate_condition)
         return self._evaluate_answered_subset(module_id, answers)
+
+    @staticmethod
+    def _require_approved_module(module_id: str, module: Dict[str, Any]) -> None:
+        if module.get("review_status") != "approved_clinical":
+            raise ScreeningModuleUnavailable(
+                f"Modul skrining {module_id} belum disetujui untuk digunakan."
+            )
 
     def _evaluate_answered_subset(self, module_id: str, answers: Dict[str, Any]) -> Dict[str, Any]:
         """Internal scoring primitive for rule tests; may receive partial answers."""
@@ -226,6 +239,7 @@ class ScreeningEngine:
         rules = module.get("rules", [])
         outcomes = module.get("outcomes", {})
         thresholds = module.get("scoring", {}).get("thresholds", {})
+        active_answers, _ = active_screening_answers(questions, answers, self.evaluate_condition)
 
         total_score = 0
         triggered_rules: List[Dict[str, Any]] = []
@@ -238,10 +252,10 @@ class ScreeningEngine:
         # 1. Hitung poin dari jawaban langsung
         for q in questions:
             q_id = q.get("id")
-            if q_id not in answers or answers[q_id] is None:
+            if q_id not in active_answers or active_answers[q_id] is None:
                 continue
 
-            val = answers[q_id]
+            val = active_answers[q_id]
             q_type = q.get("type", "single")
             options = q.get("options", [])
             opt_map = {opt.get("value"): opt for opt in options if "value" in opt}
@@ -268,7 +282,7 @@ class ScreeningEngine:
         # 2. Evaluasi aturan kombinasi (rules)
         for rule in rules:
             when_cond = rule.get("when", {})
-            if self.evaluate_condition(when_cond, answers):
+            if self.evaluate_condition(when_cond, active_answers):
                 rule_pts = rule.get("points", 0)
                 total_score += rule_pts
                 rule_risk = rule.get("risk_level")

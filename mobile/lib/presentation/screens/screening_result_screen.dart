@@ -85,8 +85,12 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
     try {
       // Build structured SOAP bundle from screening result
       final eval = widget.evaluation;
-      final triggeredDesc = eval.triggeredRules.map((r) => '- ${r.explanation}').join('\n');
-      final answersDesc = widget.answers.entries.map((e) => '- ${e.key}: ${e.value}').join('\n');
+      final triggeredDesc = eval.triggeredRules
+          .map((r) => '- ${r.explanation}')
+          .join('\n');
+      final answersDesc = widget.answers.entries
+          .map((e) => '- ${e.key}: ${e.value}')
+          .join('\n');
 
       final soapBundle = {
         'subjective':
@@ -213,9 +217,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
         ),
         title: Text(
           'Hasil Skrining',
-          style: AppTypography.titleLarge.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.bold),
         ),
       ),
       body: SafeArea(
@@ -228,6 +230,22 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
               // Risk Badge Header Card
               _buildRiskBadgeCard(riskColor, riskIcon, riskLabel, eval),
               const SizedBox(height: 16),
+              if (eval.historySaved == false) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF7ED),
+                    border: Border.all(color: const Color(0xFFFDBA74)),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Text(
+                    'Hasil berhasil dihitung, tetapi riwayat belum tersimpan. Pastikan koneksi tersedia sebelum meninggalkan halaman ini.',
+                    style: TextStyle(color: Color(0xFF7C2D12)),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
 
               // Emergency Alert Banner if Emergency
               if (isEmergency) ...[
@@ -236,7 +254,8 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
               ],
 
               // Clinical Explanation (Why this was detected)
-              if (eval.triggeredRules.isNotEmpty || eval.redFlags.isNotEmpty) ...[
+              if (eval.triggeredRules.isNotEmpty ||
+                  eval.redFlags.isNotEmpty) ...[
                 _buildTriggeredRulesCard(eval),
                 const SizedBox(height: 16),
               ],
@@ -273,7 +292,10 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: riskColor.withValues(alpha: 0.35), width: 1.5),
+        border: Border.all(
+          color: riskColor.withValues(alpha: 0.35),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
             color: riskColor.withValues(alpha: 0.08),
@@ -366,7 +388,11 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
         children: [
           const Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: AppColors.rose600, size: 24),
+              Icon(
+                Icons.warning_amber_rounded,
+                color: AppColors.rose600,
+                size: 24,
+              ),
               SizedBox(width: 8),
               Text(
                 'Tindakan Mendesak Dibutuhkan',
@@ -436,7 +462,11 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.fact_check_outlined, color: AppColors.sky600, size: 20),
+              const Icon(
+                Icons.fact_check_outlined,
+                color: AppColors.sky600,
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Text(
                 'Mengapa risiko ini terdeteksi?',
@@ -456,9 +486,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    isRedFlag
-                        ? Icons.error_rounded
-                        : Icons.arrow_right_rounded,
+                    isRedFlag ? Icons.error_rounded : Icons.arrow_right_rounded,
                     color: isRedFlag ? AppColors.rose500 : AppColors.sky600,
                     size: 20,
                   ),
@@ -469,8 +497,12 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.35,
-                        fontWeight: isRedFlag ? FontWeight.bold : FontWeight.normal,
-                        color: isRedFlag ? AppColors.rose600 : AppColors.textMain,
+                        fontWeight: isRedFlag
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                        color: isRedFlag
+                            ? AppColors.rose600
+                            : AppColors.textMain,
                       ),
                     ),
                   ),
@@ -497,7 +529,11 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.playlist_add_check_rounded, color: AppColors.emerald600, size: 22),
+              const Icon(
+                Icons.playlist_add_check_rounded,
+                color: AppColors.emerald600,
+                size: 22,
+              ),
               const SizedBox(width: 8),
               Text(
                 'Langkah yang Disarankan',
@@ -562,7 +598,10 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                     icon: const Icon(Icons.phone_in_talk_rounded, size: 20),
                     label: const Text(
                       'Panggil 119',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -584,7 +623,10 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                     icon: const Icon(Icons.local_hospital_rounded, size: 20),
                     label: const Text(
                       'IGD Terdekat',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -621,7 +663,10 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                 _isCreatingHandshake
                     ? 'Menyiapkan Sesi Dokter...'
                     : 'Serahkan ke Dokter IGD (Handshake PIN)',
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),
@@ -639,24 +684,34 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                 ),
               ),
               onPressed: () {
-                final triggeredInfo =
-                    eval.triggeredRules.map((r) => r.explanation).join(', ');
+                final triggeredInfo = eval.triggeredRules
+                    .map((r) => r.explanation)
+                    .join(', ');
                 widget.appState.startOrUpdateJourneyFromScreening(
                   moduleId: eval.moduleId,
                   moduleTitle: widget.moduleTitle,
                   riskLevel: eval.riskLevel,
                   score: eval.score,
                   summaryHighlight: eval.summary,
-                  triggeredRules: eval.triggeredRules.map((r) => r.explanation).toList(),
+                  triggeredRules: eval.triggeredRules
+                      .map((r) => r.explanation)
+                      .toList(),
                 );
                 final summary =
                     'Halo Dokter AI, saya baru saja melakukan skrining mandiri ${widget.moduleTitle} dengan hasil ${eval.title} (${eval.riskLevel.toUpperCase()}, Skor: ${eval.score}).'
                     '${triggeredInfo.isNotEmpty ? " Gejala yang terpicu: $triggeredInfo." : ""}'
                     ' Mohon saran pendamping klinis sambil saya mencari bantuan medis darurat.';
-                widget.appState.prepareChatDraft(summary, sendImmediately: true);
+                widget.appState.prepareChatDraft(
+                  summary,
+                  sendImmediately: true,
+                );
                 Navigator.of(context).popUntil((route) => route.isFirst);
               },
-              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: AppColors.navy800),
+              icon: const Icon(
+                Icons.chat_bubble_outline_rounded,
+                size: 18,
+                color: AppColors.navy800,
+              ),
               label: const Text(
                 'Tanya Dokter AI Sambil Menunggu Bantuan',
                 style: TextStyle(
@@ -689,21 +744,27 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                 ),
               ),
               onPressed: () {
-                final triggeredInfo =
-                    eval.triggeredRules.map((r) => r.explanation).join(', ');
+                final triggeredInfo = eval.triggeredRules
+                    .map((r) => r.explanation)
+                    .join(', ');
                 widget.appState.startOrUpdateJourneyFromScreening(
                   moduleId: eval.moduleId,
                   moduleTitle: widget.moduleTitle,
                   riskLevel: eval.riskLevel,
                   score: eval.score,
                   summaryHighlight: eval.summary,
-                  triggeredRules: eval.triggeredRules.map((r) => r.explanation).toList(),
+                  triggeredRules: eval.triggeredRules
+                      .map((r) => r.explanation)
+                      .toList(),
                 );
                 final summary =
                     'Halo Dokter AI, saya baru saja melakukan skrining mandiri ${widget.moduleTitle} dengan hasil ${eval.title} (${eval.riskLevel.toUpperCase()}, Skor: ${eval.score}).'
                     '${triggeredInfo.isNotEmpty ? " Gejala yang terpicu: $triggeredInfo." : ""}'
                     ' Mohon evaluasi klinis dan anjuran penanganan lebih lanjut.';
-                widget.appState.prepareChatDraft(summary, sendImmediately: true);
+                widget.appState.prepareChatDraft(
+                  summary,
+                  sendImmediately: true,
+                );
                 Navigator.of(context).popUntil((route) => route.isFirst);
               },
               icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
@@ -721,7 +782,9 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
             height: 54,
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFD97706), // Amber-600 golden tone
+                backgroundColor: const Color(
+                  0xFFD97706,
+                ), // Amber-600 golden tone
                 foregroundColor: Colors.white,
                 elevation: 2,
                 shape: RoundedRectangleBorder(
@@ -743,7 +806,10 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                 _isCreatingHandshake
                     ? 'Menyiapkan Sesi Dokter...'
                     : 'Serahkan ke Dokter (Handshake)',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),
@@ -762,7 +828,11 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
               ),
             ),
             onPressed: _openReminderScreen,
-            icon: const Icon(Icons.alarm_add_rounded, color: AppColors.sky600, size: 20),
+            icon: const Icon(
+              Icons.alarm_add_rounded,
+              color: AppColors.sky600,
+              size: 20,
+            ),
             label: const Text(
               'Pasang Pengingat Tindak Lanjut',
               style: TextStyle(
@@ -795,8 +865,11 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                 ),
               );
             },
-            icon: const Icon(Icons.history_rounded,
-                color: AppColors.sky600, size: 20),
+            icon: const Icon(
+              Icons.history_rounded,
+              color: AppColors.sky600,
+              size: 20,
+            ),
             label: const Text(
               'Lihat Riwayat & Tren Risiko',
               style: TextStyle(
@@ -870,7 +943,10 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
           subtitle,
           style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
         ),
-        trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+        trailing: const Icon(
+          Icons.chevron_right_rounded,
+          color: AppColors.textMuted,
+        ),
         onTap: onTap,
       ),
     );
@@ -886,13 +962,15 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.textMuted),
+          const Icon(
+            Icons.info_outline_rounded,
+            size: 18,
+            color: AppColors.textMuted,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              disclaimer.isNotEmpty
-                  ? disclaimer
-                  : 'Hasil skrining ini menilai faktor risiko klinis dan bukan diagnosis medis final. Konsultasikan dengan dokter untuk konfirmasi.',
+              disclaimer.isNotEmpty ? disclaimer : 'Hasil skrining ini menilai faktor risiko klinis dan bukan diagnosis medis final. Konsultasikan dengan dokter untuk konfirmasi.',
               style: AppTypography.caption.copyWith(
                 color: AppColors.textMuted,
                 height: 1.35,

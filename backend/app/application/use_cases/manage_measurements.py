@@ -207,7 +207,14 @@ def _validate_spiral(source_type: str, result: dict[str, Any]) -> None:
 
 
 def _validate_finger_tapping(source_type: str, result: dict[str, Any]) -> None:
-    if not _is_int(result.get("right_taps"), 0, 300) or not _is_int(result.get("left_taps"), 0, 300):
+    paired_result = _is_int(result.get("right_taps"), 0, 300) and _is_int(
+        result.get("left_taps"), 0, 300
+    )
+    single_hand_result = (
+        result.get("hand_side") in {"right", "left"}
+        and _is_int(result.get("total_taps"), 0, 300)
+    )
+    if not (paired_result or single_hand_result):
         raise MeasurementValidationError("Jumlah ketukan jari tidak valid.")
     if source_type != "touch_tapping":
         raise MeasurementValidationError("Sumber tes ketukan jari tidak sesuai.")

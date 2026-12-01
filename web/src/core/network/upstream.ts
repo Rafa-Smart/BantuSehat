@@ -14,7 +14,7 @@ const ALLOWED_PREFIXES = [
   'telegram',
   'measurements',
 ];
-const ALLOWED_EXACT = new Set(['health', 'auth/me', 'measurements']);
+const ALLOWED_EXACT = new Set(['health', 'ready', 'auth/me', 'measurements']);
 
 // Sama dengan batas backend: 10 MB berkas + 1 MB overhead multipart.
 export const MAX_BODY_BYTES = 11 * 1024 * 1024;

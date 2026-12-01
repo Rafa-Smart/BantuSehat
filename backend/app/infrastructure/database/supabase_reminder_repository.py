@@ -24,8 +24,10 @@ class SupabaseReminderRepository(BaseReminderRepository):
 
     async def upsert_reminders(self, patient_id: str, reminders: List[PatientReminder]) -> List[PatientReminder]:
         """Melakukan upsert daftar jadwal pengingat milik pasien."""
-        if not getattr(self._client, "is_configured", True) or not reminders:
+        if not reminders:
             return reminders
+        if not getattr(self._client, "is_configured", True):
+            raise ThirdPartyServiceError("Penyimpanan pengingat belum tersedia.")
 
         saved: List[PatientReminder] = []
         for r in reminders:
@@ -43,18 +45,19 @@ class SupabaseReminderRepository(BaseReminderRepository):
             }
             try:
                 # Upsert ke PostgREST menggunakan resolution merge-duplicates
-                res = await self._client.post("patient_reminders", payload)
+                await self._client.upsert("patient_reminders", payload)
                 saved.append(r)
             except Exception as e:
                 logger.warning("Upsert reminder %s gagal (%s).", r.id, type(e).__name__)
-                # Tetap kembalikan entitas untuk toleransi offline
-                saved.append(r)
+                raise ThirdPartyServiceError("Pengingat gagal disimpan.") from e
         return saved
 
     async def append_adherence_logs(self, patient_id: str, logs: List[PatientAdherenceLog]) -> List[PatientAdherenceLog]:
         """Menambahkan log kepatuhan minum obat / perawatan luka."""
-        if not getattr(self._client, "is_configured", True) or not logs:
+        if not logs:
             return logs
+        if not getattr(self._client, "is_configured", True):
+            raise ThirdPartyServiceError("Penyimpanan log pengingat belum tersedia.")
 
         saved: List[PatientAdherenceLog] = []
         for l in logs:
@@ -67,17 +70,17 @@ class SupabaseReminderRepository(BaseReminderRepository):
                 "action": l.action.value if isinstance(l.action, AdherenceAction) else l.action,
             }
             try:
-                await self._client.post("patient_adherence_logs", payload)
+                await self._client.upsert("patient_adherence_logs", payload)
                 saved.append(l)
             except Exception as e:
                 logger.warning("Append adherence log %s gagal (%s).", l.id, type(e).__name__)
-                saved.append(l)
+                raise ThirdPartyServiceError("Log pengingat gagal disimpan.") from e
         return saved
 
     async def get_active_reminders(self, patient_id: str) -> List[PatientReminder]:
         """Mengambil semua jadwal pengingat aktif milik pasien."""
         if not getattr(self._client, "is_configured", True):
-            return []
+            raise ThirdPartyServiceError("Penyimpanan pengingat belum tersedia.")
         try:
             params = {
                 "patient_id": f"eq.{patient_id}",
@@ -86,16 +89,16 @@ class SupabaseReminderRepository(BaseReminderRepository):
             }
             res = await self._client.get("patient_reminders", params)
             if not isinstance(res, list):
-                return []
+                raise ValueError("Respons pengingat aktif tidak valid.")
             return [self._map_row_to_reminder(row) for row in res]
         except Exception as e:
             logger.warning("Gagal mengambil active reminders (%s).", type(e).__name__)
-            return []
+            raise ThirdPartyServiceError("Pengingat aktif gagal dimuat.") from e
 
     async def get_adherence_history(self, patient_id: str, reminder_id: Optional[str] = None) -> List[PatientAdherenceLog]:
         """Mengambil riwayat kepatuhan pasien."""
         if not getattr(self._client, "is_configured", True):
-            return []
+            raise ThirdPartyServiceError("Penyimpanan log pengingat belum tersedia.")
         try:
             params = {
                 "patient_id": f"eq.{patient_id}",
@@ -106,11 +109,11 @@ class SupabaseReminderRepository(BaseReminderRepository):
                 params["reminder_id"] = f"eq.{reminder_id}"
             res = await self._client.get("patient_adherence_logs", params)
             if not isinstance(res, list):
-                return []
+                raise ValueError("Respons log pengingat tidak valid.")
             return [self._map_row_to_adherence_log(row) for row in res]
         except Exception as e:
             logger.warning("Gagal mengambil adherence history (%s).", type(e).__name__)
-            return []
+            raise ThirdPartyServiceError("Log pengingat gagal dimuat.") from e
 
     def _map_row_to_reminder(self, row: dict) -> PatientReminder:
         return PatientReminder(

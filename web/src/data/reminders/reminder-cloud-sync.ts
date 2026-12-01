@@ -1,4 +1,5 @@
 import type { PatientAdherenceLog, PatientReminder } from '@/domain/entities/reminder';
+import { CSRF_HEADER } from '@/core/security/csrf';
 import { readAdherenceLogs, readPatientReminders, writeAdherenceLogs, writePatientReminders } from './local-reminder-store';
 
 type ApiReminder = {
@@ -13,6 +14,32 @@ type ApiReminder = {
   source: 'manual' | 'triage_chat' | 'wound_scan';
   updated_at?: string | null;
 };
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Upgrade IDs created by older browser versions before sending to UUID columns. */
+function migrateLegacyIds(
+  reminders: PatientReminder[],
+  logs: PatientAdherenceLog[],
+): { reminders: PatientReminder[]; logs: PatientAdherenceLog[] } {
+  const replacements = new Map<string, string>();
+  const migratedReminders = reminders.map((item) => {
+    if (UUID_PATTERN.test(item.id)) return item;
+    const id = crypto.randomUUID();
+    replacements.set(item.id, id);
+    return { ...item, id };
+  });
+  const migratedLogs = logs.map((item) => ({
+    ...item,
+    id: UUID_PATTERN.test(item.id) ? item.id : crypto.randomUUID(),
+    reminderId: replacements.get(item.reminderId) ?? item.reminderId,
+  }));
+  if (replacements.size || migratedLogs.some((item, index) => item !== logs[index] && item.id !== logs[index]?.id)) {
+    writePatientReminders(migratedReminders, false);
+    writeAdherenceLogs(migratedLogs);
+  }
+  return { reminders: migratedReminders, logs: migratedLogs };
+}
 
 function toApiReminder(item: PatientReminder): ApiReminder {
   return {
@@ -48,12 +75,11 @@ function fromApiReminder(item: ApiReminder): PatientReminder {
 
 export async function syncRemindersWithCloud(): Promise<PatientReminder[] | null> {
   if (typeof navigator !== 'undefined' && !navigator.onLine) return null;
-  const reminders = readPatientReminders();
-  const logs = readAdherenceLogs();
+  const { reminders, logs } = migrateLegacyIds(readPatientReminders(), readAdherenceLogs());
   try {
     const response = await fetch('/api/healty/reminders/sync', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      headers: { 'content-type': 'application/json', accept: 'application/json', [CSRF_HEADER]: '1' },
       body: JSON.stringify({
         reminders: reminders.map(toApiReminder),
         adherence_logs: logs.map((log: PatientAdherenceLog) => ({

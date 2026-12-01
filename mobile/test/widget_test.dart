@@ -15,6 +15,16 @@ import 'package:healty_mobile/presentation/screens/radar_screen.dart';
 import 'package:healty_mobile/presentation/screens/scanner_hub_screen.dart';
 import 'package:healty_mobile/presentation/screens/soap_rme_screen.dart';
 import 'package:healty_mobile/core/widgets/bino_mascot.dart';
+import 'package:healty_mobile/data/datasources/multi_account_vault.dart';
+
+Future<void> _pumpUi(WidgetTester tester) async {
+  for (var frame = 0; frame < 5; frame++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+MultiAccountVault _testAccountVault() =>
+    MultiAccountVault(storage: InMemoryVaultStorage());
 
 class _TestHttpOverrides extends HttpOverrides {
   @override
@@ -109,7 +119,11 @@ void main() {
 
     final auth = _SignedInAuth(signedIn: false);
     await tester.pumpWidget(
-      HealtyApp(auth: auth, patientConsentRepository: _ConsentRepository()),
+      HealtyApp(
+        auth: auth,
+        patientConsentRepository: _ConsentRepository(),
+        accountVault: _testAccountVault(),
+      ),
     );
     await tester.pump();
     expect(find.byType(LoginScreen), findsOneWidget);
@@ -120,12 +134,12 @@ void main() {
     );
     await tester.enterText(find.byType(TextFormField).at(1), 'test-password');
     await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
     expect(find.byType(HomeScreen), findsOneWidget);
     await tester.tap(find.byTooltip('Akun'));
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
     await tester.tap(find.text('Keluar'));
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.byType(HomeScreen), findsNothing);
     // Drain background history restore timer if pending
@@ -143,9 +157,10 @@ void main() {
       HealtyApp(
         auth: _SignedInAuth(),
         patientConsentRepository: _ConsentRepository(),
+        accountVault: _testAccountVault(),
       ),
     );
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
 
     // Verify HomeScreen elements
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -158,27 +173,29 @@ void main() {
 
     // Navigate to Chat AI tab (index 1) via floating dock icon
     await tester.tap(find.byKey(const ValueKey('nav-1')));
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
     expect(find.byType(ChatScreen), findsOneWidget);
     expect(find.text('Chat AI'), findsOneWidget);
 
     // Navigate to Scanner Hub tab (index 2) via floating dock central scanner button
     await tester.tap(find.byKey(const ValueKey('nav-2')));
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
     expect(find.byType(ScannerHubScreen), findsOneWidget);
     expect(find.text('Pindai kesehatan'), findsOneWidget);
 
     // Navigate to Radar tab (index 3) via floating dock icon
     await tester.tap(find.byKey(const ValueKey('nav-3')));
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
     expect(find.byType(RadarScreen), findsOneWidget);
     expect(find.text('Radar kesehatan'), findsOneWidget);
 
     // Navigate to RME SOAP tab (index 4) via floating dock icon
     await tester.tap(find.byKey(const ValueKey('nav-4')));
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
     expect(find.byType(SoapRmeScreen), findsOneWidget);
     expect(find.text('Catatan medis'), findsOneWidget);
+    // Drain API timeout timers started by the Radar tab in this smoke test.
+    await tester.pump(const Duration(seconds: 30));
   });
 
   testWidgets('home screen keeps narrow phone layout within bounds', (
@@ -192,9 +209,10 @@ void main() {
       HealtyApp(
         auth: _SignedInAuth(),
         patientConsentRepository: _ConsentRepository(),
+        accountVault: _testAccountVault(),
       ),
     );
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
 
     expect(find.text('BantuSehat'), findsOneWidget);
     expect(find.byType(BinoMascot), findsWidgets);
@@ -211,9 +229,13 @@ void main() {
 
     final auth = _SignedInAuth(signedIn: false);
     await tester.pumpWidget(
-      HealtyApp(auth: auth, patientConsentRepository: _ConsentRepository()),
+      HealtyApp(
+        auth: auth,
+        patientConsentRepository: _ConsentRepository(),
+        accountVault: _testAccountVault(),
+      ),
     );
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.byType(BinoMascot), findsOneWidget);
 
@@ -227,23 +249,23 @@ void main() {
       find.byType(SingleChildScrollView).first,
       const Offset(0, -550),
     );
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
     await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
     expect(find.byType(HomeScreen), findsOneWidget);
 
     final homeScroll = find.byType(CustomScrollView).first;
     for (var index = 0; index < 5; index++) {
       await tester.drag(homeScroll, const Offset(0, -480));
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
     }
     for (var index = 1; index <= 4; index++) {
       await tester.tap(find.byKey(ValueKey('nav-$index')));
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
       final scrollable = find.byType(Scrollable);
       if (scrollable.evaluate().isNotEmpty) {
         await tester.drag(scrollable.first, const Offset(0, -420));
-        await tester.pumpAndSettle();
+        await _pumpUi(tester);
       }
     }
     await tester.pump(const Duration(seconds: 30));
@@ -254,9 +276,13 @@ void main() {
   ) async {
     final consent = _ConsentRepository(accepted: false);
     await tester.pumpWidget(
-      HealtyApp(auth: _SignedInAuth(), patientConsentRepository: consent),
+      HealtyApp(
+        auth: _SignedInAuth(),
+        patientConsentRepository: consent,
+        accountVault: _testAccountVault(),
+      ),
     );
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
 
     expect(find.byType(PrivacyConsentScreen), findsOneWidget);
     expect(find.byType(HomeScreen), findsNothing);
@@ -267,7 +293,7 @@ void main() {
       await tester.pump();
     }
     await tester.tap(find.text('Saya setuju dan lanjut'));
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
 
     expect(consent.accepted, isTrue);
     expect(find.byType(PrivacyConsentScreen), findsNothing);

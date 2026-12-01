@@ -13,6 +13,7 @@ di database lama yang sudah berisi data karena ia bukan migration upgrade.
 
 ```text
 scripts/migration_patient_auth.sql
+scripts/migration_multi_account_family_label.sql
 scripts/migration_patient_rls_hardening.sql
 scripts/migration_healthcare_facilities.sql
 scripts/migration_verified_data_and_embedding_model.sql
@@ -25,6 +26,7 @@ scripts/migration_skin_unknown_risk.sql
 scripts/migration_triage_unknown_urgency.sql
 scripts/migration_revoke_unverified_triage_levels.sql
 scripts/migration_consultation_symptom_metadata.sql
+scripts/migration_chat_interaction_metadata.sql
 scripts/migration_medical_knowledge_hybrid_search.sql
 scripts/migration_medicines_hybrid_search.sql
 scripts/migration_clinical_knowledge_review_gate.sql
@@ -40,14 +42,20 @@ scripts/migration_backend_readiness_probe.sql
 scripts/migration_clinical_screening_seed.sql
 scripts/migration_screening_catalog_parity.sql
 scripts/migration_clinical_screening_v2.sql
+scripts/migration_audit_readiness_and_screening_gate.sql
 scripts/migration_patient_screening_records.sql
 scripts/migration_screening_record_version.sql
 scripts/migration_patient_measurement_records.sql
 scripts/migration_patient_measurement_records_v2.sql
 scripts/migration_patient_measurement_records_v3.sql
 scripts/migration_patient_measurement_records_v4.sql
+scripts/migration_patient_measurement_records_v5.sql
 scripts/migration_telegram_reminders.sql
 ```
+
+Migrasi `migration_multi_account_family_label.sql` menambahkan label tampilan
+per akun ke profil. Label ini tidak mengubah hak akses dan tidak boleh dipakai
+untuk menentukan kepemilikan rekam medis.
 
 Sebagian perubahan baseline memang diulang sebagai migration agar setup baru dan
 upgrade lama berakhir pada skema yang sama. Migration fasilitas membuat ulang

@@ -459,18 +459,18 @@ export function HomeDashboard({
             <div className="flex items-center gap-1.5">
               <UiGlyph name="health" size={17} className="text-sky-700" />
               <h2 id="screening-tracker-heading" className="text-sm font-extrabold text-navy-800 uppercase tracking-wider">
-                Skrining &amp; Pencegahan Mandiri Kemenkes
+                Skrining &amp; Pencegahan Mandiri
               </h2>
             </div>
             <p className="text-xs text-text-muted">
-              Pantau risiko kesehatan preventif berkala sesuai standar Kemenkes RI
+              Lihat sumber dan batas penggunaan pada setiap modul skrining.
             </p>
           </div>
           <Link
             href="/app/skrining"
             className="text-xs font-bold text-sky-700 hover:text-navy-800 hover:underline flex items-center gap-1"
           >
-            <span>Semua 9 Modul</span>
+            <span>Semua 14 Modul</span>
             <ArrowRightIcon size={12} />
           </Link>
         </div>

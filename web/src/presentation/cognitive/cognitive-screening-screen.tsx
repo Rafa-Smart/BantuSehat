@@ -70,7 +70,7 @@ const METHODOLOGY: MethodologyReference = {
   protocolSummary:
     'Mencakup PVT Reaksi (2 latihan + 10 trial, ISI 1,5–4,5 dtk), Memori Tertunda 5 kata (5 set acak + ' +
     '3 pengalih hitung + ingatan bebas & rekognisi), TMT-A 15 titik & TMT-B 16 titik pada kanvas 2D spasial, ' +
-    'Stroop 24 trial seimbang (Netral/Kongruen/Inkongruen), WAIS Digit Span (2 trial/panjang), ' +
+    'Stroop 24 trial seimbang (Netral/Kongruen/Inkongruen), tugas rentang digit maju/mundur, ' +
     'SDMT 9-simbol 90 detik, serta Digital Clock Drawing (kinematika + Rubrik Shulman 5-poin).',
   metricNotes:
     'Mengukur median & IQR waktu reaksi, rasio TMT-B/A, Stroop Interference Cost, ' +
@@ -252,7 +252,7 @@ export function CognitiveScreeningScreen() {
       await saveMeasurementRecord({
         id: createUuidV4(),
         instrument_id: 'cognitive_screening',
-        source_type: 'cognitive_task',
+        source_type: 'cognitive_task_response',
         measured_at: new Date().toISOString(),
         protocol_version: 'cognitive-non-diagnostic-2.0',
         algorithm_version: 'cognitive-suite-2.0',
@@ -332,7 +332,7 @@ export function CognitiveScreeningScreen() {
     const rel: ReliabilityGrade =
       pvtFalseStarts >= 3 ? 'low' : pvtFalseStarts > 0 ? 'medium' : 'high';
     await saveCognitiveResult(
-      'reaction_time',
+      'reaction',
       {
         median_ms: median,
         iqr_ms: iqr,
@@ -408,7 +408,7 @@ export function CognitiveScreeningScreen() {
 
     setRecallStep(0);
     await saveCognitiveResult(
-      'delayed_recall',
+      'recall',
       {
         words_recalled: best,
         words_total: set.targets.length,
@@ -490,7 +490,7 @@ export function CognitiveScreeningScreen() {
     const rel: ReliabilityGrade = tmtErrors <= 4 ? 'high' : 'medium';
 
     await saveCognitiveResult(
-      tmtIsPartB ? 'trail_making_b' : 'trail_making',
+      tmtIsPartB ? 'tmt_b' : 'trail',
       {
         completion_ms: elapsedMs,
         errors: tmtErrors,
@@ -691,7 +691,7 @@ export function CognitiveScreeningScreen() {
         { max_forward: fwd, max_backward: bwd, total_points: pts },
         'high',
         {
-          title: 'Ringkasan Digit Span (WAIS)',
+          title: 'Ringkasan Tugas Rentang Digit',
           status: fwd >= 5 && bwd >= 3 ? 'normal' : 'monitor',
           reliability: 'high',
           reliabilityNote: 'Protokol 2 percobaan/panjang (stop 2/2 gagal)',
@@ -723,7 +723,7 @@ export function CognitiveScreeningScreen() {
     await saveCognitiveResult(
       'sdmt',
       {
-        correct_matches: correct,
+        correct_count: correct,
         attempts,
         accuracy_pct: acc,
         duration_sec: 90,
@@ -945,8 +945,8 @@ export function CognitiveScreeningScreen() {
           Latihan &amp; Pemantauan Kognitif (Non-Diagnostik)
         </h1>
         <p className="text-sm leading-relaxed text-text-muted">
-          Berisi 8 tugas kognitif terstandar: PVT Reaksi, Memori 5 Kata, TMT-A &amp; TMT-B Spasial 2D,
-          Stroop 24 Trial, Digit Span WAIS, SDMT 9-Simbol (90 dtk), dan Digital Clock Drawing.
+          Berisi 8 tugas kognitif mandiri: PVT reaksi, memori 5 kata, TMT-A &amp; TMT-B spasial 2D,
+          Stroop, rentang digit, pencocokan simbol, dan gambar jam. Tugas ini belum tervalidasi sebagai satu baterai klinis.
           Bukan instrumen Mini-Cog, MMSE, atau MoCA dan bukan alat diagnosis gangguan kognitif.
         </p>
 
@@ -1330,7 +1330,7 @@ export function CognitiveScreeningScreen() {
       {selectedTask === 'digit_span' ? (
         <FrostedGlassCard padding="p-6" className="space-y-4">
           <h2 className="text-base font-bold text-navy-800">
-            Digit Span WAIS (Maju &amp; Mundur · 1 Angka/Detik)
+            Tugas Rentang Digit (Maju &amp; Mundur · 1 Angka/Detik)
           </h2>
           {!digitActive ? (
             <button

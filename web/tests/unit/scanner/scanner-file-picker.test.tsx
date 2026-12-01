@@ -9,6 +9,8 @@ describe('ScannerFilePicker Component', () => {
     isScanning: false,
     labGender: null,
     onSelectLabGender: vi.fn(),
+    patientAgeYears: null,
+    onPatientAgeYearsChange: vi.fn(),
     skinEvolvingSigns: null,
     skinEvolutionAnswered: false,
     onSelectSkinEvolution: vi.fn(),
@@ -69,6 +71,7 @@ describe('ScannerFilePicker Component', () => {
         {...defaultProps}
         currentTab={0}
         labGender="male"
+        patientAgeYears={34}
         selectedFile={file}
       />,
     );

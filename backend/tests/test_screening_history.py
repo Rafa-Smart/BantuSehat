@@ -183,12 +183,14 @@ class TestScreeningEvaluateRecordId(unittest.TestCase):
         from app.main import app
         from app.presentation.dependencies import get_save_screening_record_use_case
         from app.presentation.patient_security import get_optional_user_id
+        from app.presentation.patient_consent_security import require_patient_consent
+        from app.application.usecases.screening.screening_engine import ScreeningEngine
 
         fake_saved = ScreeningRecord(
             id="rec-uuid-999",
             user_id="user-1",
-            module_id="diabetes",
-            module_title="Deteksi Risiko Diabetes",
+            module_id="anemia",
+            module_title="Skrining Risiko Anemia",
             category="chronic",
             risk_level="high",
             score=12,
@@ -198,18 +200,20 @@ class TestScreeningEvaluateRecordId(unittest.TestCase):
         mock_save.execute = AsyncMock(return_value=fake_saved)
 
         app.dependency_overrides[get_optional_user_id] = lambda: "user-1"
+        app.dependency_overrides[require_patient_consent] = lambda: None
         app.dependency_overrides[get_save_screening_record_use_case] = lambda: mock_save
         try:
             client = TestClient(app)
-            answers = {
-                "age_group": "65_plus", "waist_circumference": "high",
-                "physical_activity": "no", "family_history": "yes_second_degree",
-                "trias_symptoms": [], "has_leg_wound": "no",
-                "bmi_category": "obese_over_30", "daily_produce": "not_every_day",
-                "antihypertensive_meds": "yes", "history_high_glucose": "no",
-                "neuropathy_vision_signs": [], "has_lab_paper": "no",
-            }
-            resp = client.post("/api/v1/screening/diabetes/evaluate", json={"answers": answers})
+            engine = ScreeningEngine()
+            answers = {}
+            while (question := engine.next_question("anemia", answers)) is not None:
+                if question["type"] == "multi":
+                    answers[question["id"]] = []
+                else:
+                    answers[question["id"]] = min(
+                        question["options"], key=lambda option: option.get("points", 0)
+                    )["value"]
+            resp = client.post("/api/v1/screening/anemia/evaluate", json={"answers": answers})
             self.assertEqual(resp.status_code, 200)
             self.assertEqual(resp.json().get("record_id"), "rec-uuid-999")
         finally:

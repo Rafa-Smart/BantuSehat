@@ -37,30 +37,30 @@ const DOMAIN_META: Record<
       {
         title: 'Ketajaman Penglihatan (Adaptive Staircase)',
         subtitle: 'Tumbling E & Landolt C · 1-up 2-down logMAR · Snellen & crowding bars',
-        badge: 'Peek Acuity Style',
+        badge: 'Tumbling E / Landolt C',
         duration: '±2 mnt',
         href: '/app/tes-penglihatan',
         icon: EyeAcuityIcon,
       },
       {
-        title: 'Suite Penglihatan Lanjutan (5 Tes)',
-        subtitle: 'Kontras Pelli-Robson (Gamma sRGB), Amsler 20×20, Jaeger Verifikasi, Duokrom 3-Trial, Lapang Pandang 20-Trial',
-        badge: '5 Sub-Tes',
+        title: 'Suite Tugas Penglihatan Lanjutan (5 Tugas)',
+        subtitle: 'Tugas layar eksploratif: kontras, grid pusat, baca dekat, duokrom, dan deteksi stimulus',
+        badge: '5 Tugas Eksploratif',
         duration: '±2–5 mnt',
         href: '/app/tes-penglihatan-lanjutan',
         icon: EyeAcuityIcon,
       },
       {
-        title: 'Astigmatisme (Clock Dial + Cek Ortogonal)',
-        subtitle: 'Ketuk langsung garis radial jam 1–12 & konfirmasi sudut tegak lurus 90°',
-        badge: 'Cross-Check Aksis',
+        title: 'Tugas Pola Garis Radial',
+        subtitle: 'Eksplorasi persepsi pola garis pada layar; bukan pemeriksaan refraksi atau diagnosis astigmatisme.',
+        badge: 'Skrining Eksploratif',
         duration: '±1 mnt',
         href: '/app/tes-astigmatisme',
         icon: AstigmatismDialIcon,
       },
       {
-        title: 'Skrining Warna (12 Plat Multi-Sumbu)',
-        subtitle: '2 plat kontrol + Protan, Deutan, dan Tritan dengan pilihan 4-AFC',
+        title: 'Tugas Persepsi Warna Buatan (12 Stimulus)',
+        subtitle: 'Stimulus prosedural untuk eksplorasi respons; bukan tes Ishihara/HRR',
         badge: 'Protan · Deutan · Tritan',
         duration: '±2 mnt',
         href: '/app/skrining-warna',
@@ -75,7 +75,7 @@ const DOMAIN_META: Record<
     modules: [
       {
         title: 'Nada Murni Hughson-Westlake + Digits-in-Noise + THI-25',
-        subtitle: 'Cek stereo L/R, 7 level logaritmik + catch trials, uji angka dalam kebisingan (WHO hearWHO style), & kuesioner penuh 25 item THI (FKUI-RSCM)',
+        subtitle: 'Cek stereo dan nada relatif perangkat, DIN 12 triplet belum tervalidasi, serta kuesioner dampak tinnitus THI-25',
         badge: 'HW + DIN + THI-25',
         duration: '±3–5 mnt',
         href: '/app/tes-pendengaran',
@@ -89,9 +89,9 @@ const DOMAIN_META: Record<
     pill: 'bg-indigo-50 text-indigo-800',
     modules: [
       {
-        title: 'Baterai Kognitif Terstandar (8 Tugas)',
-        subtitle: 'PVT Reaksi 10-Trial, Memori 5-Kata (Free + Recognition), TMT-A/B Spasial 2D, Stroop 24-Trial, Digit Span WAIS, SDMT 9-Simbol, Clock Drawing Digital',
-        badge: 'Konteks Usia & Latihan',
+        title: 'Rangkaian Tugas Kognitif Mandiri (8 Tugas)',
+        subtitle: 'PVT reaksi, memori 5 kata, TMT-A/B spasial, Stroop, rentang digit, pencocokan simbol, dan gambar jam. Bukan pengganti pemeriksaan kognitif klinis.',
+        badge: 'Skrining Eksploratif',
         duration: '±2–8 mnt',
         href: '/app/pemantauan-kognitif',
         icon: BrainSparkIcon,
@@ -135,10 +135,10 @@ export function EarlyDetectionHub() {
             Laboratorium Skrining Mandiri
           </p>
           <h1 className="text-2xl font-bold text-navy-800">
-            Pusat Deteksi Dini Terstandar
+            Pusat Skrining Mandiri
           </h1>
           <p className="mt-1 text-sm text-text-muted">
-            4 domain skrining psikometrik &amp; sensorik dengan kontrol reliabilitas dan visualisasi klinis. Bersifat indikatif non-diagnostik.
+            Tugas mandiri untuk mengeksplorasi penglihatan, pendengaran, kognitif, dan motorik. Hasil bersifat indikatif, bukan diagnosis atau pengganti pemeriksaan profesional.
           </p>
         </div>
         <Link

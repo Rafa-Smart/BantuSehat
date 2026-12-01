@@ -8,6 +8,7 @@ class LabScanInput:
     """Input DTO untuk use case normalisasi hasil lab darah."""
     user_id: str
     gender: str
+    patient_age_years: int
     raw_text: Optional[str] = None
     file_path: Optional[str] = None
     consultation_id: Optional[str] = None

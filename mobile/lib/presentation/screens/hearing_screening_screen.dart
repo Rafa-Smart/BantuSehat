@@ -21,7 +21,7 @@ enum _HearingTab { pureTone, digitsInNoise, tinnitus }
 
 /// Skrining pendengaran 3-in-1 (indikatif, tanpa kalibrasi dB HL):
 /// 1. Modified Hughson-Westlake (250-8000 Hz, 7 level logaritmik, catch trial hening, cek stereo L/R)
-/// 2. Digits-in-Noise (DIN) Bahasa Indonesia adaptif (inspirasi WHO hearWHO)
+/// 2. Tugas Digits-in-Noise (DIN) Bahasa Indonesia eksploratif
 /// 3. Tinnitus Fine Pitch Matching (250-12000 Hz log + oktaf 0.5x/1x/2x) & THI-25 penuh (FKUI-RSCM)
 class HearingScreeningScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -36,23 +36,21 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
   static const _audioChannel = MethodChannel('id.healty.mobile/audio_tone');
 
   static const _methodology = MethodologyReference(
-    title: 'Suite Pendengaran (Hughson-Westlake · DIN · THI-25)',
+    title: 'Pemeriksaan Mandiri Pendengaran dan Dampak Tinnitus',
     protocolSummary:
-        'Nada murni memakai algoritma Modified Hughson-Westlake (turun 2 langkah / naik 1 langkah, '
-        '7 level relatif -36..0 dB rel, ~20% catch trial hening) dengan verifikasi stereo L/R. '
-        'Digits-in-Noise menyajikan 12 triplet 3 angka Indonesia di atas derau latar adaptif (1-up 1-down). '
-        'Tinnitus mencakup pitch matching logaritmik + cek oktaf dan kuesioner THI 25 butir penuh.',
+        'Nada dan Digits-in-Noise adalah tugas audio indikatif dengan headphone; skala output perangkat tidak terkalibrasi. '
+        'Tinnitus mencakup pencocokan nada subjektif dan kuesioner dampak THI.',
     metricNotes:
-        'Ambang relatif tiap frekuensi diplot pada kurva O (kanan) / X (kiri), SRT-50 dB rel untuk DIN, '
-        'dan skor THI 0–100 (subskala Fungsional/44, Emosional/36, Katastropik/20, Derajat 1–5).',
+        'Hasil nada dan DIN adalah respons terhadap level relatif pada perangkat ini, bukan dB HL. THI-25 mencatat dampak yang dirasakan, bukan ambang pendengaran.',
+    validationStatus:
+        'Protokol audio BantuSehat belum divalidasi terhadap audiometri pada kombinasi ponsel/headphone yang didukung. DIN 12-triplet Bahasa Indonesia berbeda dari hearWHO (23 triplet); angka akurasi WHO tidak berlaku untuk tes ini.',
     citations: [
       'ASHA (2005). Guidelines for Manual Pure-Tone Threshold Audiometry (Modified Hughson-Westlake).',
       'Potgieter JM, Swanepoel DW, et al. (2016). Development and validation of a smartphone-based digits-in-noise hearing test (WHO hearWHO).',
       'Newman CW, Jacobson GP, Spitzer JB (1996); Bashiruddin J, et al. (FKUI-RSCM) — Validasi THI versi Indonesia.',
     ],
     limitations:
-        'Seluruh pengukuran bersifat tidak terkalibrasi (calibrated: false, bukan dB HL) dan indikatif non-diagnostik. '
-        'Karakteristik earphone/headphone dan kebisingan ruangan memengaruhi ambang relatif.',
+        'Bukan audiometri diagnostik dan tidak dapat menyingkirkan gangguan pendengaran. Volume, respons frekuensi perangkat/headphone, pemakaian satu/dua telinga, dan kebisingan memengaruhi hasil.',
   );
 
   _HearingTab _activeTab = _HearingTab.pureTone;
@@ -346,7 +344,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
             'platform': 'android',
             'headphone_confirmed': _headphoneConfirmed,
             'quiet_room_confirmed': _quietRoomConfirmed,
-            'reliability_grade': summary.trials >= 12 ? 'high' : 'medium',
+            'reliability_grade': 'medium',
           },
         ),
       );
@@ -736,7 +734,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
     final summary = _hwSummary!;
     final totalHeard = summary.rightHeardHz.length + summary.leftHeardHz.length;
     final status = (totalHeard == 14 && !summary.asymmetricAlert)
-        ? IndicativeStatus.normal
+        ? IndicativeStatus.monitor
         : (totalHeard >= 12 && !summary.asymmetricAlert)
             ? IndicativeStatus.monitor
             : IndicativeStatus.consult;
@@ -750,7 +748,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
       status: status,
       reliability: _mapReliability(summary.reliabilityGrade),
       reliabilityNote: summary.catchTrialsTotal > 0
-          ? 'Catch trial hening: ${summary.catchTrialsTotal - summary.catchFalsePositives}/${summary.catchTrialsTotal} tepat (FP ${(summary.falsePositiveRate * 100).round()}%)'
+          ? 'Konsistensi respons: ${summary.catchTrialsTotal - summary.catchFalsePositives}/${summary.catchTrialsTotal} catch trial tepat'
           : 'Tidak terkalibrasi (bukan dB HL)',
       metrics: [
         ScreeningMetricTile(
@@ -807,9 +805,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Terinspirasi protokol WHO hearWHO: Anda akan mendengar 12 triplet 3 angka dalam Bahasa Indonesia '
-                  'di tengah derau latar (speech-shaped noise). Rasio sinyal-terhadap-derau (SNR relatif) '
-                  'beradaptasi otomatis 1-up 1-down.',
+          'Tugas buatan BantuSehat: dengarkan 12 triplet angka Bahasa Indonesia di atas derau latar adaptif. Ini berbeda dari hearWHO dan belum memiliki validasi atau norma Bahasa Indonesia.',
                   style: AppTypography.bodyMedium,
                 ),
                 const SizedBox(height: 8),
@@ -947,36 +943,32 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
     }
 
     final summary = _dinSummary!;
-    final status = summary.band == 'good'
-        ? IndicativeStatus.normal
-        : summary.band == 'monitor'
-            ? IndicativeStatus.monitor
-            : IndicativeStatus.consult;
+    const status = IndicativeStatus.monitor;
     final interp = switch (summary.band) {
       'good' =>
-        'Pemahaman angka di dalam derau latar tampak baik pada skala SNR relatif (${summary.srtRelDb} dB rel).',
+      'Respons pada tugas 12 triplet ini berada di rentang SNR relatif ${summary.srtRelDb} dB. Tugas belum tervalidasi dan hasil ini tidak menyingkirkan gangguan pendengaran.',
       'monitor' =>
-        'Terdapat sedikit kesulitan membedakan ucapan saat derau meningkat (SRT-50 ${summary.srtRelDb} dB rel). Ulangi di ruangan tenang atau evaluasi berkala.',
+        'Respons pada tugas ini berada di rentang SNR relatif ${summary.srtRelDb} dB. Ulangi hanya sebagai perbandingan pribadi; hasil bukan audiometri.',
       _ =>
-        'Memerlukan rasio sinyal jauh lebih kuat daripada derau latar (SRT-50 ${summary.srtRelDb} dB rel). Disarankan pemeriksaan audiologi/THT-KL.',
+      'Respons pada tugas ini memerlukan SNR relatif ${summary.srtRelDb} dB. Pertimbangkan pemeriksaan audiologi/THT-KL, terutama bila ada keluhan; hasil aplikasi bukan audiometri.',
     };
 
     return ScreeningResultCard(
       title: 'Hasil Indikatif Digits-in-Noise (DIN)',
       status: status,
-      reliability: ReliabilityGrade.high,
-      reliabilityNote: '${summary.trials} triplet selesai · Skala SNR relatif non-kalibrasi',
+      reliability: ReliabilityGrade.medium,
+      reliabilityNote: '${summary.trials} triplet selesai · konsistensi sesi bukan bukti akurasi',
       metrics: [
         ScreeningMetricTile(
-          label: 'Skor Indikatif',
+          label: 'Skor internal aplikasi (bukan norma klinis)',
           value: '${summary.indicativeScore0To100}/100',
           sublabel: 'Berbasis SRT-50',
-          accentColor: AppColors.teal700,
+            accentColor: AppColors.amber600,
         ),
         ScreeningMetricTile(
           label: 'SRT-50 Relatif',
           value: '${summary.srtRelDb} dB',
-          sublabel: 'Makin negatif = makin baik',
+          sublabel: 'Skala aplikasi; bukan dB HL atau norma audiometri',
         ),
         ScreeningMetricTile(
           label: 'Triplet Benar',
@@ -995,7 +987,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
           'Bila Anda sering kesulitan memahami percakapan di tempat ramai (restoran/rapat) meski suara terdengar cukup keras, konsultasikan ke dokter THT-KL.',
       shareableSummary:
           'BantuSehat · Digits-in-Noise (Indikatif)\n'
-          'Skor: ${summary.indicativeScore0To100}/100 | SRT-50: ${summary.srtRelDb} dB rel | Benar: ${summary.correctTriplets}/${summary.trials}',
+          'Skor internal: ${summary.indicativeScore0To100}/100 | SRT relatif aplikasi: ${summary.srtRelDb} dB | Benar: ${summary.correctTriplets}/${summary.trials}. Bukan audiometri.',
       saving: _dinSaving,
       saveError: _dinSaveError,
       onRetrySave: () => _saveDinResult(summary),
@@ -1255,8 +1247,8 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(
-                  'Digits-in-Noise · Skor ${item.result['indicative_score_0_100'] ?? '-'} / 100 · '
-                  'SRT ${item.result['srt_rel_db'] ?? '-'} dB rel',
+                  'Tugas DIN eksploratif · skor internal ${item.result['indicative_score_0_100'] ?? '-'} / 100 · '
+                  'SRT relatif aplikasi ${item.result['srt_rel_db'] ?? '-'} dB',
                   style: AppTypography.bodyMedium,
                 ),
                 subtitle: Text(

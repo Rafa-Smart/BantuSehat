@@ -24,6 +24,8 @@ export interface ScannerFilePickerProps {
   isScanning: boolean;
   labGender: 'male' | 'female' | null;
   onSelectLabGender: (gender: 'male' | 'female') => void;
+  patientAgeYears: number | null;
+  onPatientAgeYearsChange: (age: number | null) => void;
   skinEvolvingSigns: boolean | null;
   skinEvolutionAnswered: boolean;
   onSelectSkinEvolution: (val: boolean | null) => void;
@@ -43,6 +45,8 @@ export function ScannerFilePicker({
   isScanning,
   labGender,
   onSelectLabGender,
+  patientAgeYears,
+  onPatientAgeYearsChange,
   skinEvolvingSigns,
   skinEvolutionAnswered,
   onSelectSkinEvolution,
@@ -110,8 +114,8 @@ export function ScannerFilePicker({
     e.preventDefault();
     setIsDragging(false);
     if (isScanning) return;
-    if (currentTab === 0 && !labGender) {
-      setPickerError('Pilih jenis acuan laboratorium sebelum memindai.');
+    if (currentTab === 0 && (!labGender || patientAgeYears === null)) {
+      setPickerError('Isi umur pasien dan pilih jenis acuan laboratorium sebelum memindai.');
       return;
     }
     const files = e.dataTransfer.files;
@@ -122,8 +126,8 @@ export function ScannerFilePicker({
 
   const openFileDialog = () => {
     setPickerError(null);
-    if (currentTab === 0 && !labGender) {
-      setPickerError('Pilih jenis acuan laboratorium sebelum memindai.');
+    if (currentTab === 0 && (!labGender || patientAgeYears === null)) {
+      setPickerError('Isi umur pasien dan pilih jenis acuan laboratorium sebelum memindai.');
       return;
     }
     fileInputRef.current?.click();
@@ -166,7 +170,7 @@ export function ScannerFilePicker({
   const isAnalyzeDisabled =
     isScanning ||
     !selectedFile ||
-    (currentTab === 0 && !labGender);
+    (currentTab === 0 && (!labGender || patientAgeYears === null));
 
   return (
     <FrostedGlassCard className="p-4 sm:p-5">
@@ -198,6 +202,29 @@ export function ScannerFilePicker({
       {/* Tab 0: Lab Gender Reference Selector */}
       {currentTab === 0 && (
         <div className="mt-4 pt-3 border-t border-sky-100">
+          <label htmlFor="lab-patient-age" className="block text-xs font-semibold text-navy-800 mb-2">
+            Umur pasien (tahun)
+          </label>
+          <input
+            id="lab-patient-age"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={120}
+            step={1}
+            value={patientAgeYears ?? ''}
+            disabled={isScanning}
+            onChange={(event) => {
+              const value = event.target.value;
+              const age = value === '' ? null : Number(value);
+              onPatientAgeYearsChange(age !== null && Number.isInteger(age) && age >= 0 && age <= 120 ? age : null);
+            }}
+            className="min-h-11 w-full max-w-48 rounded-xl border border-sky-200 bg-white px-3 text-sm text-navy-900"
+            aria-describedby="lab-patient-age-help"
+          />
+          <p id="lab-patient-age-help" className="text-[11px] text-text-muted mt-1 leading-relaxed">
+            Umur diperlukan karena ambang nilai kritis berbeda untuk pasien dewasa dan anak.
+          </p>
           <label className="block text-xs font-semibold text-navy-800 mb-2">
             Jenis rentang rujukan pada hasil lab
           </label>

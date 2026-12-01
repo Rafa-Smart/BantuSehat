@@ -16,6 +16,7 @@ from app.presentation.api.v1.routers.handshake_router import router as handshake
 from app.presentation.api.v1.routers.screening_router import router as screening_router
 from app.presentation.api.v1.routers.measurement_router import router as measurement_router
 from app.presentation.api.v1.routers.telegram_router import router as telegram_router
+from app.presentation.api.v1.routers.account_profile_router import router as account_profile_router
 from app.presentation.api.v1.upload_validation import MAX_MEDICAL_REQUEST_BODY_BYTES
 from app.presentation.request_body_limit import RequestBodyLimitMiddleware
 
@@ -66,6 +67,7 @@ app.include_router(handshake_router, prefix="/api/v1")
 app.include_router(screening_router, prefix="/api/v1")
 app.include_router(measurement_router, prefix="/api/v1")
 app.include_router(telegram_router, prefix="/api/v1")
+app.include_router(account_profile_router, prefix="/api/v1")
 
 
 @app.get("/api/v1", tags=["Root"])

@@ -47,20 +47,9 @@ export function TelegramReminderCard({
         setPhoneInput(res.phone_number ?? '');
         setTimezoneInput(res.timezone || 'Asia/Jakarta');
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (!active) return;
-        setStatus({
-          phone_number: null,
-          has_phone_number: false,
-          timezone: 'Asia/Jakarta',
-          bot_username: DEFAULT_BOT_USERNAME,
-          bot_configured: true,
-          is_linked: false,
-          telegram_username: null,
-          telegram_first_name: null,
-          telegram_notifications_enabled: false,
-          telegram_linked_at: null,
-        });
+        setError(err instanceof Error ? err.message : 'Status Telegram belum dapat dimuat. Coba muat ulang halaman.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -168,7 +157,7 @@ export function TelegramReminderCard({
           </h3>
           <p className="text-xs text-slate-500 mt-0.5 max-w-2xl">
             Selain alarm native &amp; widget Android, aktifkan pengiriman jadwal pengingat otomatis ke
-            Telegram tanpa perlu mengetik /start secara manual.
+            Telegram setelah akun terhubung dan percakapan dengan bot dimulai melalui tombol Start.
           </p>
         </div>
 

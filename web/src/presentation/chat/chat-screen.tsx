@@ -532,8 +532,8 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
       )}
 
       {/* Area Chat Header */}
-      <div className="flex items-center justify-between py-2 border-b border-[#F1F5F9]">
-        <div>
+      <div className="flex flex-col gap-2 py-2 border-b border-[#F1F5F9] sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <span className="text-[11px] font-bold text-[#0284C7] uppercase tracking-wider block">
             ASISTEN KESEHATAN
           </span>
@@ -543,19 +543,20 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
           </h1>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="grid w-full grid-cols-4 gap-1 sm:flex sm:w-auto sm:items-center sm:gap-2">
           <button
             type="button"
             onClick={loadConversationList}
             disabled={isLoading || isLoadingHistory}
-            className="px-3 py-1.5 rounded-xl border border-[#CBD5E1] text-[#0369A1] hover:bg-[#F0F9FF] text-xs font-bold transition-colors disabled:opacity-40"
+            className="min-h-10 whitespace-nowrap rounded-xl border border-[#CBD5E1] px-1.5 py-1.5 text-[10px] font-bold text-[#0369A1] transition-colors hover:bg-[#F0F9FF] disabled:opacity-40 sm:px-3 sm:text-xs"
           >
             Riwayat
           </button>
           <Link
             href={consultationId ? `/app/catatan?consultation_id=${encodeURIComponent(consultationId)}` : '/app/catatan'}
             title="Selesaikan Konsultasi & Masukkan ke Rekam Medis (SOAP)"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold transition-all shadow-2xs cursor-pointer"
+            aria-label="Simpan ke SOAP"
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] px-1.5 py-1.5 text-xs font-bold text-white shadow-2xs transition-all hover:bg-[#1E293B] sm:px-3 cursor-pointer"
           >
             <DocumentIcon size={14} />
             <span className="hidden sm:inline">Simpan ke SOAP</span>
@@ -564,7 +565,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
             type="button"
             onClick={() => setIsParametersOpen(true)}
             title="Atur Parameter Klinis (Nyeri & Durasi)"
-            className="p-2 rounded-xl text-[#0284C7] hover:bg-[#F0F9FF] border border-[#BAE6FD] transition-colors cursor-pointer"
+            className="flex min-h-10 items-center justify-center rounded-xl border border-[#BAE6FD] p-2 text-[#0284C7] transition-colors hover:bg-[#F0F9FF] cursor-pointer"
           >
             <TuneIcon size={18} />
           </button>
@@ -572,9 +573,11 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
             type="button"
             onClick={() => setIsNewConsultationConfirmOpen(true)}
             disabled={isLoading || isLoadingHistory}
-            className="px-3 py-1.5 rounded-xl border border-[#CBD5E1] text-[#0369A1] hover:bg-[#F0F9FF] text-xs font-bold transition-colors cursor-pointer disabled:opacity-40"
+            aria-label="Mulai konsultasi baru"
+            className="min-h-10 whitespace-nowrap rounded-xl border border-[#CBD5E1] px-1.5 py-1.5 text-[10px] font-bold text-[#0369A1] transition-colors hover:bg-[#F0F9FF] cursor-pointer disabled:opacity-40 sm:px-3 sm:text-xs"
           >
-            Konsultasi baru
+            <span className="sm:hidden">Baru</span>
+            <span className="hidden sm:inline">Konsultasi baru</span>
           </button>
         </div>
       </div>

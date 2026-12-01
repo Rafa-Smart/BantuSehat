@@ -26,7 +26,6 @@ export function OAuthHashHandler() {
     const hashParams = new URLSearchParams(hash);
     const accessToken = hashParams.get('access_token');
     const refreshToken = hashParams.get('refresh_token');
-    const expiresAt = hashParams.get('expires_at');
     const type = hashParams.get('type');
 
     if (!accessToken || !refreshToken || type === 'recovery') return;
@@ -43,16 +42,10 @@ export function OAuthHashHandler() {
       if (!isMounted) return;
       setStatus('syncing');
 
-      switchActiveAccountOnServer(
-        refreshToken,
-        accessToken,
-        expiresAt ? parseInt(expiresAt, 10) * 1000 : undefined,
-      )
-        .then(() => {
+      switchActiveAccountOnServer({ refreshToken })
+        .then(({ account }) => {
           saveOAuthSessionToVault({
-            accessToken,
-            refreshToken,
-            expiresAtSeconds: expiresAt,
+            account,
           });
           if (isMounted) {
             window.location.replace(targetPath);

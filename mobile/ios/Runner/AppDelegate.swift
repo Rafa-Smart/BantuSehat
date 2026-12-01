@@ -263,7 +263,7 @@ import UserNotifications
     guard
       let arguments = call.arguments as? [String: Any],
       let key = arguments["key"] as? String,
-      ["access_token", "refresh_token", "expires_at_ms"].contains(key)
+      ["access_token", "refresh_token", "expires_at_ms", "healty_account_vault_v1"].contains(key)
     else {
       result(FlutterError(code: "invalid_key", message: "Invalid secure storage key", details: nil))
       return

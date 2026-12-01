@@ -16,6 +16,8 @@ describe('Web Google OAuth Redirect Helpers', () => {
     expect(sanitizeRelativeRedirectPath('/app/pengaturan')).toBe('/app/pengaturan');
     expect(sanitizeRelativeRedirectPath('https://evil.example/phish', '/app')).toBe('/app');
     expect(sanitizeRelativeRedirectPath('//evil.example/phish', '/app')).toBe('/app');
+    expect(sanitizeRelativeRedirectPath('/\\evil.example/phish', '/app')).toBe('/app');
+    expect(sanitizeRelativeRedirectPath('/app\nLocation: https://evil.example', '/app')).toBe('/app');
     expect(sanitizeRelativeRedirectPath('', '/app')).toBe('/app');
   });
 

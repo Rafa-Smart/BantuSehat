@@ -15,21 +15,21 @@ import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
 
 const _colorVisionMethodology = MethodologyReference(
-  title: 'Skrining Persepsi Warna 12-Plat Multi-Sumbu (Non-Ishihara)',
+  title: 'Tugas Persepsi Warna Buatan (Eksploratif)',
   protocolSummary:
       'Menggunakan 12 plat titik pseudo-isokromatik prosedural dengan luminance jitter acak: '
-      '2 plat kontrol (#1 & #7) untuk validasi tampilan, 4 plat sumbu Protan (merah), '
+      '2 kontrol instruksi (#1 & #7), 4 kelompok stimulus merah, '
       '4 plat sumbu Deutan (hijau), dan 2 plat sumbu Tritan (biru-kuning). Jawaban memakai 4-AFC + "Tidak terlihat".',
   metricNotes:
-      'Kedua plat kontrol wajib terbaca benar agar sesi dinyatakan valid. Skor diuraikan per sumbu warna '
-      'sebagai indikator awal non-diagnostik.',
+      'Dua kontrol hanya memeriksa pemahaman instruksi. Jumlah jawaban benar bukan akurasi diagnostik dan tidak menentukan tipe defisiensi warna.',
+  validationStatus:
+      'Plat dibuat secara prosedural oleh BantuSehat dan belum dibandingkan dengan Ishihara, HRR, atau anomaloskop. Sensitivitas dan spesifisitas versi ini belum diketahui.',
   citations: [
     'Birch J. Diagnosis of Defective Colour Vision (2nd Ed.) — Pseudo-isochromatic Confusion Axes.',
     'CIE 1931 Chromaticity & Protan/Deutan/Tritan Confusion Lines Reference.',
   ],
   limitations:
-      'Bukan plat Ishihara resmi dan bukan alat diagnosis. Kalibrasi warna panel layar, mode malam, '
-      'dan pencahayaan ruangan dapat memengaruhi persepsi warna secara signifikan.',
+      'Bukan tes Ishihara/HRR dan tidak dapat mendiagnosis atau mengklasifikasikan protan, deutan, atau tritan. Gamut, kecerahan, filter, dan profil warna layar dapat mengubah stimulus.',
 );
 
 class ColorVisionScreen extends StatefulWidget {
@@ -128,7 +128,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
             'platform': 'android',
             'seed': _seed,
             'plate_type': 'procedural_multiaxis_12',
-            'reliability_grade': score.controlPassed ? 'high' : 'low',
+            'reliability_grade': score.controlPassed ? 'medium' : 'low',
           },
         ),
       );
@@ -139,17 +139,6 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
       }
     } finally {
       if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  String _outcomeText(ColorScreeningScore s) {
-    switch (s.outcome) {
-      case 'no_indication':
-        return 'Tidak ada indikasi gangguan persepsi warna pada skrining 12 plat ini (${s.testCorrect}/${s.testTotal} plat uji benar). Hasil ini bukan jaminan klinis.';
-      case 'possible_indication':
-        return 'Ada indikasi perbedaan persepsi warna pada sebagian sumbu (${s.testCorrect}/${s.testTotal} plat uji benar). Konsultasikan dengan dokter mata untuk pemeriksaan Ishihara/anomaloskop baku.';
-      default:
-        return 'Plat kontrol tidak terjawab benar (${s.controlCorrect}/${s.controlTotal}), sehingga hasil tidak valid dan tidak disimpan. Naikkan kecerahan layar, matikan mode malam/filter biru, lalu ulangi.';
     }
   }
 
@@ -315,16 +304,13 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
               ),
             ] else ...[
               ScreeningResultCard(
-                title: 'Hasil Indikatif Skrining Warna',
-                status: !_score!.controlPassed
-                    ? IndicativeStatus.monitor
-                    : (_score!.outcome == 'no_indication'
-                        ? IndicativeStatus.normal
-                        : IndicativeStatus.consult),
-                reliability:
-                    _score!.controlPassed ? ReliabilityGrade.high : ReliabilityGrade.low,
+                title: 'Hasil Tugas Persepsi Warna (Eksploratif)',
+                status: IndicativeStatus.monitor,
+                reliability: _score!.controlPassed
+                    ? ReliabilityGrade.medium
+                    : ReliabilityGrade.low,
                 reliabilityNote:
-                    'Plat kontrol: ${_score!.controlCorrect}/${_score!.controlTotal}',
+                    'Pemahaman instruksi: ${_score!.controlCorrect}/${_score!.controlTotal} kontrol benar',
                 metrics: [
                   ScreeningMetricTile(
                     label: 'Skor Total',
@@ -344,10 +330,10 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                   ),
                 ],
                 chart: BarComparisonChart(
-                  title: 'Akurasi Per Sumbu Warna (Indikatif)',
+                  title: 'Jawaban benar per kelompok stimulus (bukan akurasi klinis)',
                   items: [
                     BarChartItem(
-                      label: 'Plat Kontrol (Validitas)',
+                      label: 'Kontrol Instruksi',
                       value: _score!.controlCorrect.toDouble(),
                       maxValue: _score!.controlTotal.toDouble(),
                       valueText: '${_score!.controlCorrect}/${_score!.controlTotal}',
@@ -376,12 +362,13 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                     ),
                   ],
                 ),
-                interpretation:
-                    '${_outcomeText(_score!)}${!_score!.controlPassed ? "\nTidak disimpan." : ""}',
+                interpretation: !_score!.controlPassed
+                    ? 'Kontrol instruksi belum terjawab benar, jadi hasil sesi tidak disimpan. Ulangi bila ingin mencoba tugas ini.'
+                    : 'Jumlah jawaban benar hanya berlaku untuk stimulus buatan pada layar ini. Tes ini belum dapat menyatakan ada/tidaknya buta warna atau menentukan tipenya; gunakan pemeriksaan warna terstandar oleh tenaga kesehatan bila dibutuhkan.',
                 whenToSeeDoctor:
                     'Untuk keperluan medis, sekolah, atau pekerjaan (seperti tes buta warna resmi), lakukan pemeriksaan buku Ishihara/Farnsworth D-15 di dokter mata.',
                 shareableSummary: _score!.controlPassed
-                    ? 'Skrining Warna 12-Plat (Non-Ishihara): ${_score!.testCorrect}/${_score!.testTotal} benar (Protan ${_score!.protanCorrect}/${_score!.protanTotal}, Deutan ${_score!.deutanCorrect}/${_score!.deutanTotal}, Tritan ${_score!.tritanCorrect}/${_score!.tritanTotal}).'
+                    ? 'Tugas persepsi warna BantuSehat (eksploratif): ${_score!.testCorrect}/${_score!.testTotal} jawaban benar.'
                     : null,
                 saving: _saving,
                 saveError: !_score!.controlPassed ? 'Tidak disimpan.' : _saveError,
@@ -404,9 +391,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                          item.result['screen_outcome'] == 'possible_indication'
-                              ? 'Indikasi perbedaan persepsi warna (${item.result['plates_correct']}/${item.result['plates_total']})'
-                              : 'Tidak ada indikasi (${item.result['plates_correct']}/${item.result['plates_total']})',
+                          'Tugas persepsi warna eksploratif: ${item.result['plates_correct']}/${item.result['plates_total']} jawaban benar',
                           style: AppTypography.bodySmall.copyWith(color: AppColors.textMain),
                         ),
                         subtitle: Text(

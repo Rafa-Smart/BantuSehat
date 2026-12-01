@@ -14,6 +14,24 @@ class ScreeningAnswersError(ValueError):
         super().__init__("Jawaban skrining belum lengkap atau tidak valid.")
 
 
+def active_screening_answers(
+    questions: list[dict[str, Any]],
+    answers: dict[str, Any],
+    matches: Callable[[dict[str, Any], dict[str, Any]], bool],
+) -> tuple[dict[str, Any], set[str]]:
+    """Return answers for visible questions, resolving branches in question order."""
+    active: dict[str, Any] = {}
+    inactive_ids: set[str] = set()
+    for question in questions:
+        qid = question["id"]
+        if question.get("show_if") and not matches(question["show_if"], active):
+            inactive_ids.add(qid)
+            continue
+        if qid in answers:
+            active[qid] = answers[qid]
+    return active, inactive_ids
+
+
 def validate_screening_answers(
     questions: list[dict[str, Any]],
     answers: dict[str, Any],
@@ -23,11 +41,16 @@ def validate_screening_answers(
     invalid: list[str] = []
     known_ids = {q["id"] for q in questions}
     invalid.extend(str(key) for key in answers if key not in known_ids)
+    active_answers, inactive_ids = active_screening_answers(questions, answers, matches)
+    invalid.extend(
+        qid for qid in inactive_ids
+        if qid in answers and answers[qid] is not None
+    )
     for q in questions:
         qid = q["id"]
-        if q.get("show_if") and not matches(q["show_if"], answers):
+        if qid in inactive_ids:
             continue
-        value = answers.get(qid)
+        value = active_answers.get(qid)
         if value is None or (isinstance(value, str) and value in UNANSWERED):
             missing.append(qid)
             continue

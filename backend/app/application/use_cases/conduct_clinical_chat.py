@@ -422,6 +422,28 @@ class ConductClinicalChatUseCase:
                         }
                         for c in citations
                     ],
+                    interaction_metadata={
+                        "follow_up_questions": [
+                            {
+                                "id": q.id, "question": q.question,
+                                "options": list(q.options), "allow_custom": q.allow_custom,
+                                "custom_placeholder": q.custom_placeholder,
+                                "input_type": q.input_type,
+                            }
+                            for q in follow_up_questions
+                        ],
+                        "suggested_actions": [
+                            {
+                                "id": a.id, "label": a.label, "kind": a.kind,
+                                "tone": a.tone, "reply_text": a.reply_text,
+                                "patch_pain_scale": a.patch_pain_scale,
+                                "patch_duration_days": a.patch_duration_days,
+                                "href": a.href, "deepen_round": a.deepen_round,
+                            }
+                            for a in suggested_actions
+                        ],
+                        "deepen_round": next_deepen_round,
+                    },
                 )
             except Exception as exc:
                 logger.warning("Respons asisten gagal disimpan ke audit trail (%s).", type(exc).__name__)
@@ -626,6 +648,10 @@ class ConductClinicalChatUseCase:
             fact_texts.append("durasi")
         if effective_pain is not None:
             fact_texts.append("skala nyeri")
+
+        # The current patient message is already known at this turn. Omitting
+        # it makes the fallback interviewer ask for details just supplied.
+        fact_texts.append(inp.message)
 
         if inp.screening_context is not None:
             for fact in inp.screening_context.answered_facts:

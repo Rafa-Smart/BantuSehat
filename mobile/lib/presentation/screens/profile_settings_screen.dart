@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import 'dart:io';
+
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../core/network/api_endpoints.dart';
 import '../../core/services/telegram_notification_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -17,7 +20,13 @@ class ProfileSettingsScreen extends StatefulWidget {
   final Future<void> Function()? onDeleteAccount;
   final Future<void> Function()? onSignOutAll;
 
-  const ProfileSettingsScreen({super.key, required this.appState, this.onSignOut, this.onDeleteAccount, this.onSignOutAll});
+  const ProfileSettingsScreen({
+    super.key,
+    required this.appState,
+    this.onSignOut,
+    this.onDeleteAccount,
+    this.onSignOutAll,
+  });
 
   @override
   State<ProfileSettingsScreen> createState() => _ProfileSettingsScreenState();
@@ -30,7 +39,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
   late final TelegramNotificationService _telegramService;
   final TextEditingController _phoneController = TextEditingController();
-  TelegramNotificationStatus _telegramStatus = const TelegramNotificationStatus();
+  TelegramNotificationStatus _telegramStatus =
+      const TelegramNotificationStatus();
   String _selectedTimezone = 'Asia/Jakarta';
   bool _isLoadingTelegram = false;
   bool _isSavingPhone = false;
@@ -39,7 +49,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   @override
   void initState() {
     super.initState();
-    _telegramService = TelegramNotificationService(auth: widget.appState.authRepository);
+    _telegramService = TelegramNotificationService(
+      auth: widget.appState.authRepository,
+    );
     _loadTelegramStatus();
   }
 
@@ -73,13 +85,18 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     final raw = _phoneController.text.trim();
     if (raw.length < 8) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Masukkan nomor HP yang valid terlebih dahulu.')),
+        const SnackBar(
+          content: Text('Masukkan nomor HP yang valid terlebih dahulu.'),
+        ),
       );
       return;
     }
     setState(() => _isSavingPhone = true);
     try {
-      final updated = await _telegramService.savePhone(raw, timezone: _selectedTimezone);
+      final updated = await _telegramService.savePhone(
+        raw,
+        timezone: _selectedTimezone,
+      );
       if (!mounted) return;
       setState(() {
         _telegramStatus = updated;
@@ -88,13 +105,17 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         }
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Nomor HP tersimpan. Sekarang Anda dapat menghubungkan Telegram.')),
+        const SnackBar(
+          content: Text(
+            'Nomor HP tersimpan. Sekarang Anda dapat menghubungkan Telegram.',
+          ),
+        ),
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal menyimpan nomor HP: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Gagal menyimpan nomor HP: $e')));
       }
     } finally {
       if (mounted) setState(() => _isSavingPhone = false);
@@ -106,7 +127,11 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Buka browser ke ${ApiEndpoints.webSettingsTelegramUrl}')),
+        SnackBar(
+          content: Text(
+            'Buka browser ke ${ApiEndpoints.webSettingsTelegramUrl}',
+          ),
+        ),
       );
     }
   }
@@ -130,14 +155,16 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       await _telegramService.sendTestNotification();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Pesan tes berhasil dikirim ke Telegram Anda.')),
+          const SnackBar(
+            content: Text('Pesan tes berhasil dikirim ke Telegram Anda.'),
+          ),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal mengirim pesan tes: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Gagal mengirim pesan tes: $e')));
       }
     } finally {
       if (mounted) setState(() => _isSendingTelegramTest = false);
@@ -155,9 +182,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal memutuskan tautan: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Gagal memutuskan tautan: $e')));
       }
     }
   }
@@ -189,9 +216,19 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     setState(() => _isAddingGoogle = true);
     try {
       await widget.appState.addGoogleAccount();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Akun Google berhasil ditambahkan.')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Akun Google berhasil ditambahkan.')),
+        );
+      }
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Tidak dapat menambahkan akun Google: $error')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Tidak dapat menambahkan akun Google: $error'),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isAddingGoogle = false);
     }
@@ -201,34 +238,74 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     HapticFeedback.mediumImpact();
     try {
       final directory = await getApplicationDocumentsDirectory();
-      final file = File('${directory.path}/healty-rekam-medis-${DateTime.now().toIso8601String().substring(0, 10)}.json');
+      final file = File(
+        '${directory.path}/healty-rekam-medis-${DateTime.now().toIso8601String().substring(0, 10)}.json',
+      );
       await file.writeAsString(widget.appState.buildMedicalCopyJson());
       if (mounted) {
         setState(() => _showCopySuccess = true);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Salinan rekam medis tersimpan: ${file.path}')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Salinan rekam medis tersimpan: ${file.path}'),
+          ),
+        );
       }
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal menyimpan salinan rekam medis: $error')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Gagal menyimpan salinan rekam medis: $error'),
+          ),
+        );
+      }
     }
   }
 
   Future<void> _confirmDeleteAccount() async {
     final controller = TextEditingController();
-    final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
-      title: const Text('Hapus akun dan data?'),
-      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Tindakan ini menghapus akun dan rekam medis terkait secara permanen. Ketik HAPUS AKUN untuk melanjutkan.'),
-        const SizedBox(height: 12),
-        TextField(controller: controller, decoration: const InputDecoration(labelText: 'Konfirmasi')),
-      ]),
-      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Batal')), FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim() == 'HAPUS AKUN'), child: const Text('Hapus permanen'))],
-    ));
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus akun dan data?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Tindakan ini menghapus akun dan rekam medis terkait secara permanen. Ketik HAPUS AKUN untuk melanjutkan.',
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              decoration: const InputDecoration(labelText: 'Konfirmasi'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(
+              dialogContext,
+              controller.text.trim() == 'HAPUS AKUN',
+            ),
+            child: const Text('Hapus permanen'),
+          ),
+        ],
+      ),
+    );
     controller.dispose();
     if (confirmed != true) return;
     try {
       await widget.onDeleteAccount?.call();
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Penghapusan akun belum berhasil: $error')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Penghapusan akun belum berhasil: $error')),
+        );
+      }
     }
   }
 
@@ -298,14 +375,19 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                         ],
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.sky100,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: AppColors.sky200),
                         ),
                         child: Text(
-                          active?.provider == 'google' ? 'Google Workspace' : 'Email Medis',
+                          active?.provider == 'google'
+                              ? 'Google Workspace'
+                              : 'Email Medis',
                           style: AppTypography.caption.copyWith(
                             color: AppColors.sky600,
                             fontWeight: FontWeight.bold,
@@ -401,7 +483,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(
                   'Belum ada akun lain yang tersimpan.',
-                  style: AppTypography.caption.copyWith(color: AppColors.textMuted),
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.textMuted,
+                  ),
                 ),
               )
             else
@@ -410,11 +494,16 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: isCurrent
                           ? AppColors.sky100
-                          : (highContrast ? Colors.white : Colors.white.withValues(alpha: 0.85)),
+                          : (highContrast
+                                ? Colors.white
+                                : Colors.white.withValues(alpha: 0.85)),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: isCurrent ? AppColors.sky600 : AppColors.sky200,
@@ -443,7 +532,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                acc.nickname.isNotEmpty ? acc.nickname : acc.displayName,
+                                acc.nickname.isNotEmpty
+                                    ? acc.nickname
+                                    : acc.displayName,
                                 style: AppTypography.bodySmall.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.navy800,
@@ -461,12 +552,16 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                         ),
                         IconButton(
                           tooltip: 'Beri atau ubah nama panggilan',
-                          onPressed: () => _editAccountNickname(acc.userId, acc.nickname),
+                          onPressed: () =>
+                              _editAccountNickname(acc.userId, acc.nickname),
                           icon: const Icon(Icons.edit_outlined, size: 19),
                         ),
                         if (isCurrent)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFDCFCE7),
                               borderRadius: BorderRadius.circular(8),
@@ -482,8 +577,13 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                           )
                         else
                           TextButton(
-                            onPressed: _isSwitching ? null : () => _handleSwitch(acc.userId),
-                            child: const Text('Beralih', style: TextStyle(fontWeight: FontWeight.bold)),
+                            onPressed: _isSwitching
+                                ? null
+                                : () => _handleSwitch(acc.userId),
+                            child: const Text(
+                              'Beralih',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
                           ),
                       ],
                     ),
@@ -497,10 +597,18 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.navy700,
                 side: const BorderSide(color: AppColors.sky300),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
-              icon: _isAddingGoogle ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.add_circle_outline_rounded, size: 20),
+              icon: _isAddingGoogle
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.add_circle_outline_rounded, size: 20),
               label: const Text(
                 '+ Tambahkan Akun Google',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -520,18 +628,34 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: highContrast ? Colors.white : Colors.white.withValues(alpha: 0.85),
+                color: highContrast
+                    ? Colors.white
+                    : Colors.white.withValues(alpha: 0.85),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: highContrast ? AppColors.textMain : AppColors.sky200),
+                border: Border.all(
+                  color: highContrast ? AppColors.textMain : AppColors.sky200,
+                ),
               ),
               child: Material(
                 color: Colors.transparent,
                 child: SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: widget.appState.highContrastMode,
-                  onChanged: (_) => setState(widget.appState.toggleHighContrastMode),
-                  title: Text('Mode Kontras Tinggi', style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.bold, color: AppColors.navy800)),
-                  subtitle: Text('Meningkatkan ketebalan font dan garis batas untuk lansia.', style: AppTypography.caption.copyWith(color: AppColors.textMuted)),
+                  onChanged: (_) =>
+                      setState(widget.appState.toggleHighContrastMode),
+                  title: Text(
+                    'Mode Kontras Tinggi',
+                    style: AppTypography.bodySmall.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.navy800,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Meningkatkan ketebalan font dan garis batas untuk lansia.',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -560,7 +684,11 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.shield_outlined, color: Color(0xFF15803D), size: 20),
+                      const Icon(
+                        Icons.shield_outlined,
+                        color: Color(0xFF15803D),
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         'Kepatuhan Permenkes No. 24/2022',
@@ -574,7 +702,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'Seluruh rekaman medis dan konsultasi dienkripsi dengan standar kesehatan nasional.',
-                    style: AppTypography.caption.copyWith(color: const Color(0xFF166534)),
+                    style: AppTypography.caption.copyWith(
+                      color: const Color(0xFF166534),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
@@ -586,14 +716,19 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                         foregroundColor: const Color(0xFF15803D),
                         elevation: 0,
                         side: const BorderSide(color: Color(0xFF86EFAC)),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       icon: const Icon(Icons.file_download_outlined, size: 18),
                       label: Text(
                         _showCopySuccess
                             ? '✓ Salinan Siap Diunduh'
                             : 'Unduh Salinan Rekam Medis (JSON)',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12.5,
+                        ),
                       ),
                     ),
                   ),
@@ -602,13 +737,32 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             ),
             const SizedBox(height: 32),
             OutlinedButton.icon(
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ClinicalInfoScreen())),
-              icon: const Icon(Icons.menu_book_outlined), label: const Text('Panduan, Privasi, & Disclaimer Medis'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ClinicalInfoScreen()),
+              ),
+              icon: const Icon(Icons.menu_book_outlined),
+              label: const Text('Panduan, Privasi, & Disclaimer Medis'),
             ),
             const SizedBox(height: 8),
-            TextButton(onPressed: widget.onSignOut, child: const Text('Keluar dari Akun Aktif')),
-            TextButton(onPressed: widget.onSignOutAll == null ? null : () => widget.onSignOutAll!.call(), child: const Text('Keluar dari Semua Akun')),
-            TextButton(onPressed: widget.onDeleteAccount == null ? null : _confirmDeleteAccount, child: const Text('Hapus Akun & Data (HAPUS AKUN)', style: TextStyle(color: Colors.red))),
+            TextButton(
+              onPressed: widget.onSignOut,
+              child: const Text('Keluar dari Akun Aktif'),
+            ),
+            TextButton(
+              onPressed: widget.onSignOutAll == null
+                  ? null
+                  : () => widget.onSignOutAll!.call(),
+              child: const Text('Keluar dari Semua Akun'),
+            ),
+            TextButton(
+              onPressed: widget.onDeleteAccount == null
+                  ? null
+                  : _confirmDeleteAccount,
+              child: const Text(
+                'Hapus Akun & Data (HAPUS AKUN)',
+                style: TextStyle(color: Colors.red),
+              ),
+            ),
             const SizedBox(height: 24),
           ],
         ),
@@ -616,7 +770,10 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     );
   }
 
-  Future<void> _editAccountNickname(String userId, String currentNickname) async {
+  Future<void> _editAccountNickname(
+    String userId,
+    String currentNickname,
+  ) async {
     final controller = TextEditingController(text: currentNickname);
     final nickname = await showDialog<String>(
       context: context,
@@ -626,11 +783,20 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           controller: controller,
           maxLength: 32,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(labelText: 'Contoh: Ayah, Ibu, atau Anak'),
+          decoration: const InputDecoration(
+            labelText: 'Contoh: Ayah, Ibu, atau Anak',
+          ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Simpan')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text('Simpan'),
+          ),
         ],
       ),
     );
@@ -639,12 +805,17 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     try {
       await widget.appState.setAccountNickname(userId, nickname);
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Nama akun belum dapat disimpan: $error')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Nama akun belum dapat disimpan: $error')),
+        );
+      }
     }
   }
 
   Widget _buildTelegramReminderCard(bool highContrast) {
-    final hasPhone = _telegramStatus.hasPhoneNumber &&
+    final hasPhone =
+        _telegramStatus.hasPhoneNumber &&
         (_telegramStatus.phoneNumber?.isNotEmpty ?? false);
     final isLinked = _telegramStatus.isLinked;
 
@@ -662,7 +833,11 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.send_rounded, color: Color(0xFF0284C7), size: 20),
+              const Icon(
+                Icons.send_rounded,
+                color: Color(0xFF0284C7),
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -692,7 +867,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               labelText: 'Nomor HP (08xxx / +628xxx)',
               filled: true,
               fillColor: Colors.white,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               isDense: true,
             ),
           ),
@@ -706,13 +883,24 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                     labelText: 'Zona Waktu',
                     filled: true,
                     fillColor: Colors.white,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     isDense: true,
                   ),
                   items: const [
-                    DropdownMenuItem(value: 'Asia/Jakarta', child: Text('WIB (Jakarta)')),
-                    DropdownMenuItem(value: 'Asia/Makassar', child: Text('WITA (Makassar)')),
-                    DropdownMenuItem(value: 'Asia/Jayapura', child: Text('WIT (Jayapura)')),
+                    DropdownMenuItem(
+                      value: 'Asia/Jakarta',
+                      child: Text('WIB (Jakarta)'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Asia/Makassar',
+                      child: Text('WITA (Makassar)'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Asia/Jayapura',
+                      child: Text('WIT (Jayapura)'),
+                    ),
                   ],
                   onChanged: (v) {
                     if (v != null) setState(() => _selectedTimezone = v);
@@ -725,7 +913,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.navy800,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 child: Text(_isSavingPhone ? '...' : 'Simpan'),
               ),
@@ -757,7 +947,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF0284C7),
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 icon: const Icon(Icons.login_rounded, size: 18),
                 label: const Text(
@@ -773,7 +965,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(
                   'Terhubung ${_telegramStatus.telegramUsername != null ? '(@${_telegramStatus.telegramUsername})' : ''}',
-                  style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.bold),
+                  style: AppTypography.bodySmall.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 subtitle: Text(
                   _telegramStatus.notificationsEnabled
@@ -790,13 +984,23 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               runSpacing: 8,
               children: [
                 OutlinedButton.icon(
-                  onPressed: _isSendingTelegramTest ? null : _handleSendTelegramTest,
-                  icon: const Icon(Icons.notifications_active_outlined, size: 16),
-                  label: Text(_isSendingTelegramTest ? 'Mengirim...' : 'Tes Notifikasi'),
+                  onPressed: _isSendingTelegramTest
+                      ? null
+                      : _handleSendTelegramTest,
+                  icon: const Icon(
+                    Icons.notifications_active_outlined,
+                    size: 16,
+                  ),
+                  label: Text(
+                    _isSendingTelegramTest ? 'Mengirim...' : 'Tes Notifikasi',
+                  ),
                 ),
                 TextButton(
                   onPressed: _handleUnlinkTelegram,
-                  child: const Text('Putuskan', style: TextStyle(color: Colors.red)),
+                  child: const Text(
+                    'Putuskan',
+                    style: TextStyle(color: Colors.red),
+                  ),
                 ),
               ],
             ),

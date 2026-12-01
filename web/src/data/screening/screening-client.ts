@@ -32,9 +32,11 @@ export interface ScreeningClient {
 async function parseScreeningError(response: Response, fallbackMessage: string): Promise<Error> {
   let detail = fallbackMessage;
   try {
-    const json = (await response.json()) as { detail?: string };
+    const json = (await response.json()) as { detail?: string | { message?: string } };
     if (typeof json.detail === 'string' && json.detail.trim()) {
       detail = json.detail.trim();
+    } else if (json.detail && typeof json.detail === 'object' && typeof json.detail.message === 'string') {
+      detail = json.detail.message;
     }
   } catch {
     // Fallback to default message

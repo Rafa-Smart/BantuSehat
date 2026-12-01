@@ -43,6 +43,7 @@ export function mapScreeningModule(raw: unknown): ScreeningModule {
     category: String(obj.category || 'Skrining Dini'),
     iconName: String(obj.icon || obj.icon_name || obj.iconName || 'medical_services'),
     targetCondition: String(obj.target_condition || obj.targetCondition || ''),
+    reviewStatus: String(obj.review_status || obj.reviewStatus || 'draft_unreviewed'),
   };
 }
 
@@ -68,6 +69,7 @@ export function mapScreeningEvaluation(raw: unknown): ScreeningEvaluation {
       typeof rawRecordId === 'string' && rawRecordId.trim().length > 0
         ? rawRecordId.trim()
         : undefined,
+    historySaved: typeof obj.history_saved === 'boolean' ? obj.history_saved : undefined,
     moduleId: String(obj.module_id || obj.moduleId || ''),
     moduleVersion: typeof (obj.module_version ?? obj.moduleVersion) === 'string' ? String(obj.module_version ?? obj.moduleVersion) : null,
     catalogSource: typeof (obj.catalog_source ?? obj.catalogSource) === 'string' ? String(obj.catalog_source ?? obj.catalogSource) : null,

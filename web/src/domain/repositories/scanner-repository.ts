@@ -8,6 +8,7 @@ export interface IScannerRepository {
   uploadAndAnalyzeLabDocument(params: {
     file: File;
     gender: 'male' | 'female';
+    patientAgeYears?: number;
     consultationId?: string;
   }): Promise<LabScanResult>;
 

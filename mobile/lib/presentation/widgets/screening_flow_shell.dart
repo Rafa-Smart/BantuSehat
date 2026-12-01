@@ -19,6 +19,7 @@ class MethodologyReference {
   final String title;
   final String protocolSummary;
   final String metricNotes;
+  final String? validationStatus;
   final List<String> citations;
   final String limitations;
 
@@ -26,6 +27,7 @@ class MethodologyReference {
     required this.title,
     required this.protocolSummary,
     required this.metricNotes,
+    this.validationStatus,
     required this.citations,
     required this.limitations,
   });
@@ -46,9 +48,9 @@ class ScreeningMetricTile {
 }
 
 String reliabilityLabel(ReliabilityGrade grade) => switch (grade) {
-  ReliabilityGrade.high => 'Reliabilitas Tinggi',
-  ReliabilityGrade.medium => 'Reliabilitas Cukup',
-  ReliabilityGrade.low => 'Perlu Ulang Uji',
+  ReliabilityGrade.high => 'Respons sesi konsisten',
+  ReliabilityGrade.medium => 'Konsistensi respons terbatas',
+  ReliabilityGrade.low => 'Respons sesi tidak konsisten',
 };
 
 String reliabilityCode(ReliabilityGrade grade) => switch (grade) {
@@ -76,9 +78,9 @@ Color statusBgColor(IndicativeStatus status) => switch (status) {
 };
 
 String statusBadgeText(IndicativeStatus status) => switch (status) {
-  IndicativeStatus.normal => 'Dalam Batas Wajar (Indikatif)',
-  IndicativeStatus.monitor => 'Perlu Pemantauan / Ulangi',
-  IndicativeStatus.consult => 'Disarankan Konsultasi Dokter',
+  IndicativeStatus.normal => 'Tidak ada tanda pada tes ini',
+  IndicativeStatus.monitor => 'Ulangi atau pantau hasil',
+  IndicativeStatus.consult => 'Pertimbangkan pemeriksaan langsung',
 };
 
 IconData statusIcon(IndicativeStatus status) => switch (status) {
@@ -150,6 +152,14 @@ void showMethodologySheet(BuildContext context, MethodologyReference ref) {
               title: 'Batasan Non-Diagnostik',
               body: ref.limitations,
             ),
+            if (ref.validationStatus != null) ...[
+              const SizedBox(height: 12),
+              _MethodSection(
+                icon: Icons.fact_check_outlined,
+                title: 'Status Bukti untuk Versi BantuSehat',
+                body: ref.validationStatus!,
+              ),
+            ],
             const SizedBox(height: 14),
             Text('Referensi Ilmiah', style: AppTypography.titleMedium),
             const SizedBox(height: 6),

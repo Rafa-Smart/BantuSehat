@@ -72,7 +72,7 @@ export function TelegramLoginWidget({
       console.error('[TelegramWidget] Telegram widget script failed to load', {
         botUsername: cleanBot,
         currentDomain: window.location.hostname,
-        eventType: e.type,
+        eventType: typeof e === 'string' ? e : e.type,
         hint: 'Check network/ad blocker/CSP. A domain rejection may still happen after script load.',
       });
     };

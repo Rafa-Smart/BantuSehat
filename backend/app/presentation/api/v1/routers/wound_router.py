@@ -55,6 +55,6 @@ async def analyze_wound(
             detail="Layanan analisis gambar sedang tidak tersedia. Silakan coba lagi nanti.",
         )
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc))
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc))
 
     return WoundScanResponse.from_result(res)

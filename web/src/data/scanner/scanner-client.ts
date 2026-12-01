@@ -2,7 +2,7 @@ import { ApiEndpoints, BFF_BASE } from '@/core/network/api-endpoints';
 import { CSRF_HEADER } from '@/core/security/csrf';
 
 export interface ScannerClient {
-  uploadLabDocument(file: File, gender: 'male' | 'female', consultationId?: string): Promise<unknown>;
+  uploadLabDocument(file: File, gender: 'male' | 'female', patientAgeYears?: number, consultationId?: string): Promise<unknown>;
   uploadSkinLesion(
     file: File,
     notes?: string,
@@ -16,11 +16,15 @@ export class DefaultScannerClient implements ScannerClient {
   async uploadLabDocument(
     file: File,
     gender: 'male' | 'female',
+    patientAgeYears?: number,
     consultationId?: string,
   ): Promise<unknown> {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('gender', gender);
+    if (patientAgeYears !== undefined) {
+      formData.append('patient_age_years', String(patientAgeYears));
+    }
     if (consultationId) {
       formData.append('consultation_id', consultationId);
     }
@@ -58,7 +62,7 @@ export class DefaultScannerClient implements ScannerClient {
     const formData = new FormData();
     formData.append('file', file);
     if (notes) {
-      formData.append('notes', notes);
+      formData.append('patient_notes', notes);
     }
     if (evolvingSigns !== undefined && evolvingSigns !== null) {
       formData.append('evolving_signs', String(evolvingSigns));
@@ -99,7 +103,7 @@ export class DefaultScannerClient implements ScannerClient {
     const formData = new FormData();
     formData.append('file', file);
     if (notes) {
-      formData.append('notes', notes);
+      formData.append('patient_notes', notes);
     }
     if (consultationId) {
       formData.append('consultation_id', consultationId);

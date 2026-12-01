@@ -1,16 +1,16 @@
 {
   "id": "hypertension",
-  "title": "Skrining Risiko Hipertensi & Tanda Krisis Tekanan Darah (PERHI)",
+  "title": "Skrining Faktor Risiko dan Pemantauan Tekanan Darah",
   "category": "Penyakit Tidak Menular (PTM)",
   "icon": "monitor_heart_outlined",
-  "version": "2.0.0",
-  "review_status": "approved_clinical",
+  "version": "2.1.0",
+  "review_status": "draft_unreviewed",
   "sources": [
     "Konsensus Penatalaksanaan Hipertensi Indonesia — PERHI / INA-SH",
     "WHO Guideline for the Pharmacological Treatment of Hypertension in Adults",
     "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (Hipertensi Esensial)"
   ],
-  "disclaimer": "Hasil skrining ini menilai profil risiko hipertensi dan menapis tanda bahaya krisis hipertensi secara indikatif, bukan diagnosis medis final. Diagnosis hipertensi ditegakkan melalui pengukuran tekanan darah berulang oleh tenaga kesehatan.",
+  "disclaimer": "Kuesioner ini bukan diagnosis. Satu pengukuran tekanan darah tidak cukup untuk memastikan hipertensi. Ukur ulang dengan teknik yang benar dan minta penilaian tenaga kesehatan; gejala darurat memerlukan pertolongan segera terlepas dari angka tensi.",
   "questions": [
     {
       "id": "age_bracket",
@@ -28,7 +28,7 @@
       "id": "last_bp_reading",
       "text_doctor_style": "Berapa hasil pengukuran tekanan darah terakhir Anda (jika pernah diukur dalam 3 bulan terakhir)?",
       "text_plain": "Pilih hasil tensi terakhir Anda.",
-      "why_asked": "Klasifikasi PERHI/ESC: <120/80 optimal, 130–139/85–89 normal-tinggi, ≥140/90 hipertensi derajat 1, ≥160/100 derajat 2, dan ≥180/120 krisis hipertensi.",
+      "why_asked": "Angka tensi membantu menentukan tindak lanjut, tetapi satu hasil pengukuran tidak menegakkan diagnosis. Catat angka dan waktu pengukuran bila diketahui.",
       "type": "single",
       "options": [
         {"value": "unknown", "label": "Belum pernah diukur / tidak ingat", "points": 1},
@@ -36,7 +36,7 @@
         {"value": "elevated_130_139", "label": "Normal-tinggi / Prehipertensi (130–139 / 85–89 mmHg)", "points": 2},
         {"value": "stage1_140_159", "label": "Tinggi Derajat 1 (140–159 / 90–99 mmHg)", "points": 5},
         {"value": "stage2_160_179", "label": "Tinggi Derajat 2 (160–179 / 100–119 mmHg)", "points": 8},
-        {"value": "crisis_180_120", "label": "Sangat Tinggi / Krisis (≥ 180/120 mmHg)", "points": 12}
+        {"value": "crisis_180_120", "label": "Sangat tinggi (sistolik ≥180 atau diastolik ≥120 mmHg)", "points": 12}
       ]
     },
     {
@@ -150,19 +150,6 @@
       "handoff": ["sos", "radar", "handshake"]
     },
     {
-      "id": "rule_hypertension_crisis_bp_emergency",
-      "when": {
-        "all": [
-          {"question_id": "last_bp_reading", "equals": "crisis_180_120"},
-          {"question_id": "target_organ_warning_symptoms", "contains_any": ["severe_occipital_headache", "blurred_vision_dizziness", "epistaxis_palpitation"]}
-        ]
-      },
-      "risk_level": "emergency",
-      "red_flag": true,
-      "explanation": "Tekanan darah ≥180/120 mmHg disertai gejala organ target (sakit kepala berat, pandangan kabur, atau mimisan) memerlukan evaluasi IGD segera.",
-      "handoff": ["sos", "radar", "handshake"]
-    },
-    {
       "id": "rule_hypertension_preeclampsia_high",
       "when": {
         "all": [
@@ -183,7 +170,7 @@
       },
       "risk_level": "high",
       "points": 4,
-      "explanation": "Tekanan darah ≥160/100 mmHg termasuk Hipertensi Derajat 2 / Urgensi yang memerlukan evaluasi dan penyesuaian obat oleh dokter segera.",
+      "explanation": "Hasil pengukuran yang sangat tinggi perlu diukur ulang dengan benar setelah duduk tenang dan dinilai tenaga kesehatan pada hari yang sama; jangan mengubah dosis obat sendiri.",
       "handoff": ["lab", "handshake", "radar"]
     },
     {
@@ -223,7 +210,7 @@
     "low": {
       "risk_level": "low",
       "title": "Risiko Hipertensi Rendah",
-      "message": "Profil tekanan darah dan faktor risiko kardiovaskular Anda saat ini tergolong rendah. Pertahankan pola makan rendah garam dan cek tensi rutin.",
+      "message": "Jawaban mencatat sedikit faktor risiko. Ini tidak memastikan tekanan darah normal atau menyingkirkan hipertensi; lakukan pemeriksaan berkala.",
       "next_steps": [
         "Batasi garam maksimal 1 sendok teh (5 gram) per hari dan perbanyak sayur/buah (pola diet DASH)",
         "Rutin berolahraga minimal 150 menit/minggu dan hindari rokok",
@@ -234,7 +221,7 @@
     "medium": {
       "risk_level": "medium",
       "title": "Risiko Hipertensi Sedang / Prehipertensi",
-      "message": "Terdapat faktor risiko kardiovaskular atau tekanan darah normal-tinggi. Diperlukan pencatatan tensi berkala (HBPM) dan evaluasi dokter faskes primer.",
+      "message": "Terdapat faktor risiko atau hasil tensi yang perlu dipantau. Catat pengukuran dengan teknik yang benar dan konsultasikan hasil berulang dengan tenaga kesehatan.",
       "next_steps": [
         "Catat tekanan darah 2 kali sehari (pagi & malam) selama 7 hari saat istirahat tenang",
         "Jadwalkan konsultasi ke Puskesmas/klinik serta cek kolesterol dan gula darah",
@@ -255,8 +242,8 @@
     },
     "emergency": {
       "risk_level": "emergency",
-      "title": "DARURAT MEDIS: Suspek Hipertensi Emergensi / Krisis",
-      "message": "Terdeteksi tanda bahaya kerusakan organ target akut (nyeri dada, sesak berat, gejala stroke FAST, atau krisis tekanan darah bergejala). Segera ke IGD!",
+      "title": "DARURAT MEDIS: Gejala Serius",
+      "message": "Jawaban menunjukkan gejala yang dapat menandakan keadaan gawat seperti stroke atau masalah jantung/paru. Segera cari pertolongan IGD, berapa pun hasil tensinya.",
       "next_steps": [
         "Hubungi 119 atau segera bawa pasien ke IGD rumah sakit terdekat SEKARANG JUGA",
         "Tenangkan pasien dalam posisi setengah duduk dan jangan memberi obat penurun tensi sembarangan tanpa dokter",

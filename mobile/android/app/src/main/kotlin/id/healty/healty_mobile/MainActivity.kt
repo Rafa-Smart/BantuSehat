@@ -26,7 +26,7 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 val requestedKey = call.argument<Any>("key")
-                if (requestedKey !is String || requestedKey !in setOf("access_token", "refresh_token", "expires_at_ms")) {
+                if (requestedKey !is String || requestedKey !in setOf("access_token", "refresh_token", "expires_at_ms", "healty_account_vault_v1")) {
                     result.error("invalid_key", "Invalid secure storage key", null)
                     return@setMethodCallHandler
                 }

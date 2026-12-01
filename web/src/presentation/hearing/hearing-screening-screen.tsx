@@ -42,23 +42,21 @@ type HearingTab = 'pure_tone' | 'din' | 'tinnitus';
 type StereoCheckState = 'unchecked' | 'right_ok' | 'reversed' | 'both_ears';
 
 const METHODOLOGY: MethodologyReference = {
-  title: 'Suite Pendengaran (Hughson-Westlake · DIN · THI-25)',
+  title: 'Pemeriksaan Mandiri Pendengaran dan Dampak Tinnitus',
   protocolSummary:
-    'Nada murni memakai algoritma Modified Hughson-Westlake (turun 2 langkah / naik 1 langkah, ' +
-    '7 level relatif -36..0 dB rel, ~20% catch trial hening) dengan verifikasi stereo L/R. ' +
-    'Digits-in-Noise menyajikan 12 triplet 3 angka Indonesia di atas derau latar adaptif (1-up 1-down). ' +
-    'Tinnitus mencakup pitch matching logaritmik + cek oktaf dan kuesioner THI 25 butir penuh.',
+    'Nada dan Digits-in-Noise adalah tugas audio indikatif dengan headphone; skala output perangkat tidak terkalibrasi. ' +
+    'Tinnitus mencakup pencocokan nada subjektif dan kuesioner dampak THI.',
   metricNotes:
-    'Ambang relatif tiap frekuensi diplot pada kurva O (kanan) / X (kiri), SRT-50 dB rel untuk DIN, ' +
-    'dan skor THI 0–100 (subskala Fungsional/44, Emosional/36, Katastropik/20, Derajat 1–5).',
+    'Hasil nada dan DIN adalah respons terhadap level relatif pada perangkat ini, bukan dB HL. THI-25 mencatat dampak yang dirasakan, bukan ambang pendengaran.',
+  validationStatus:
+    'Protokol audio BantuSehat belum divalidasi terhadap audiometri pada kombinasi ponsel/headphone yang didukung. DIN 12-triplet Bahasa Indonesia berbeda dari hearWHO (23 triplet); angka akurasi WHO tidak berlaku untuk tes ini.',
   citations: [
     'ASHA (2005). Guidelines for Manual Pure-Tone Threshold Audiometry (Modified Hughson-Westlake).',
     'Potgieter JM, Swanepoel DW, et al. (2016). Smartphone-based Digits-in-Noise hearing test (WHO hearWHO).',
     'Newman CW, et al. (1996); Bashiruddin J, et al. (FKUI-RSCM) — Validasi THI Bahasa Indonesia.',
   ],
   limitations:
-    'Seluruh pengukuran bersifat tidak terkalibrasi (calibrated: false, bukan dB HL) dan indikatif non-diagnostik. ' +
-    'Karakteristik earphone/headphone serta bising lingkungan memengaruhi ambang relatif.',
+    'Bukan audiometri diagnostik dan tidak dapat menyingkirkan gangguan pendengaran. Volume, respons frekuensi perangkat/headphone, pemakaian satu/dua telinga, dan kebisingan memengaruhi hasil.',
 };
 
 export function HearingScreeningScreen() {
@@ -393,7 +391,7 @@ export function HearingScreeningScreen() {
           platform: 'web',
           headphone_confirmed: headphoneConfirmed,
           quiet_room_confirmed: quietRoomConfirmed,
-          reliability_grade: summary.trials >= 12 ? 'high' : 'medium',
+          reliability_grade: 'medium',
         },
       });
       await loadHistory();
@@ -668,16 +666,13 @@ export function HearingScreeningScreen() {
             status={
               hwSummary.rightHeardHz.length + hwSummary.leftHeardHz.length === 14 &&
               !hwSummary.asymmetricAlert
-                ? 'normal'
-                : hwSummary.rightHeardHz.length + hwSummary.leftHeardHz.length >= 12 &&
-                    !hwSummary.asymmetricAlert
-                  ? 'monitor'
-                  : 'consult'
+                ? 'monitor'
+                : 'consult'
             }
             reliability={hwSummary.reliabilityGrade as ReliabilityGrade}
             reliabilityNote={
               hwSummary.catchTrialsTotal > 0
-                ? `Catch trial hening: ${hwSummary.catchTrialsTotal - hwSummary.catchFalsePositives}/${hwSummary.catchTrialsTotal} tepat (FP ${Math.round(hwSummary.falsePositiveRate * 100)}%)`
+                ? `Konsistensi respons: ${hwSummary.catchTrialsTotal - hwSummary.catchFalsePositives}/${hwSummary.catchTrialsTotal} catch trial tepat`
                 : 'Skala relatif tidak terkalibrasi (bukan dB HL)'
             }
             metrics={[
@@ -709,10 +704,10 @@ export function HearingScreeningScreen() {
             }
             interpretation={
               `${summarizeHearingOutcome(hwSummary.rightHeardHz, hwSummary.leftHeardHz, hwSummary.asymmetricAlert)} ` +
-              `Kanan: ${hwSummary.rightHeardHz.length ? `${hwSummary.rightHeardHz.join(', ')} Hz` : 'tidak ada'} · ` +
+              `Hasil relatif; bukan audiometri. Kanan: ${hwSummary.rightHeardHz.length ? `${hwSummary.rightHeardHz.join(', ')} Hz` : 'tidak ada'} · ` +
               `Kiri: ${hwSummary.leftHeardHz.length ? `${hwSummary.leftHeardHz.join(', ')} Hz` : 'tidak ada'}.`
             }
-            whenToSeeDoctor="Segera konsultasi ke dokter THT-KL bila penurunan pendengaran terjadi mendadak, asimetris antara kiri & kanan, disertai nyeri, atau keluar cairan."
+            whenToSeeDoctor="Minta pemeriksaan tenaga kesehatan bila pendengaran turun mendadak/asimetris, ada nyeri/cairan, atau Anda tetap kesulitan memahami percakapan. Tes ini tidak menyingkirkan gangguan pendengaran."
             shareableSummary={`BantuSehat · Skrining Pendengaran Hughson-Westlake (Indikatif)\nKanan: ${hwSummary.rightHeardHz.length}/7 Hz | Kiri: ${hwSummary.leftHeardHz.length}/7 Hz | Reliabilitas: ${hwSummary.reliabilityGrade}`}
             saving={hwSaving}
             saveError={hwSaveError}
@@ -730,8 +725,8 @@ export function HearingScreeningScreen() {
                 Tes Digits-in-Noise (DIN) Bahasa Indonesia
               </h2>
               <p className="text-sm leading-relaxed text-text-muted">
-                Terinspirasi protokol WHO hearWHO: dengarkan 12 triplet 3 angka Indonesia di atas derau latar
-                berbentuk spektrum wicara (speech-shaped noise). Rasio sinyal/derau beradaptasi otomatis 1-up 1-down.
+                Tugas buatan BantuSehat: dengarkan 12 triplet angka Bahasa Indonesia di atas derau latar adaptif.
+                Ini berbeda dari hearWHO dan belum memiliki validasi atau norma Bahasa Indonesia.
               </p>
               <p className="text-xs text-text-muted">
                 Tidak terkalibrasi (calibrated: false). Lebih tahan perbedaan earphone karena berbasis rasio SNR relatif.
@@ -827,25 +822,21 @@ export function HearingScreeningScreen() {
           <ScreeningResultCard
             title="Hasil Indikatif Digits-in-Noise (DIN)"
             status={
-              (dinSummary.band === 'good'
-                ? 'normal'
-                : dinSummary.band === 'monitor'
-                  ? 'monitor'
-                  : 'consult') as IndicativeStatus
+              'monitor' as IndicativeStatus
             }
-            reliability="high"
-            reliabilityNote={`${dinSummary.trials} triplet selesai · Skala SNR relatif non-kalibrasi`}
+            reliability="medium"
+            reliabilityNote={`${dinSummary.trials} triplet selesai · konsistensi sesi bukan bukti akurasi`}
             metrics={[
               {
-                label: 'Skor Indikatif',
+                label: 'Skor internal aplikasi (bukan norma klinis)',
                 value: `${dinSummary.indicativeScore0To100}/100`,
                 sublabel: 'Berbasis SRT-50',
-                tone: dinSummary.band === 'good' ? 'green' : dinSummary.band === 'monitor' ? 'amber' : 'rose',
+                tone: 'amber',
               },
               {
                 label: 'SRT-50 Relatif',
                 value: `${dinSummary.srtRelDb} dB`,
-                sublabel: 'Makin negatif = baik',
+                sublabel: 'Skala aplikasi; bukan dB HL atau norma audiometri',
               },
               {
                 label: 'Triplet Benar',
@@ -862,13 +853,13 @@ export function HearingScreeningScreen() {
             }
             interpretation={
               dinSummary.band === 'good'
-                ? `Pemahaman angka di dalam derau latar tampak baik pada skala SNR relatif (${dinSummary.srtRelDb} dB rel).`
+                ? `Respons pada tugas 12 triplet ini berada di rentang SNR relatif ${dinSummary.srtRelDb} dB. Tugas belum tervalidasi dan hasil ini tidak menyingkirkan gangguan pendengaran.`
                 : dinSummary.band === 'monitor'
-                  ? `Terdapat sedikit kesulitan membedakan ucapan saat derau meningkat (SRT-50 ${dinSummary.srtRelDb} dB rel).`
-                  : `Memerlukan rasio sinyal jauh lebih kuat daripada derau latar (SRT-50 ${dinSummary.srtRelDb} dB rel). Disarankan pemeriksaan audiologi.`
+                  ? `Respons pada tugas ini berada di rentang SNR relatif ${dinSummary.srtRelDb} dB. Ulangi hanya sebagai perbandingan pribadi; hasil bukan audiometri.`
+                  : `Respons pada tugas ini memerlukan SNR relatif ${dinSummary.srtRelDb} dB. Pertimbangkan pemeriksaan audiologi, terutama bila ada keluhan.`
             }
-            whenToSeeDoctor="Bila Anda sering kesulitan menangkap percakapan di tempat bising, jadwalkan pemeriksaan pendengaran formal ke dokter THT-KL."
-            shareableSummary={`BantuSehat · Digits-in-Noise\nSkor: ${dinSummary.indicativeScore0To100}/100 | SRT-50: ${dinSummary.srtRelDb} dB rel`}
+            whenToSeeDoctor="Bila Anda sering kesulitan menangkap percakapan, atau pendengaran turun mendadak/asimetris, minta pemeriksaan tenaga kesehatan. Hasil ini tidak menyingkirkan gangguan pendengaran."
+            shareableSummary={`BantuSehat · Tugas Digits-in-Noise eksploratif\nSRT relatif aplikasi: ${dinSummary.srtRelDb} dB rel | ${dinSummary.trials} triplet. Bukan hasil audiometri.`}
             saving={dinSaving}
             saveError={dinSaveError}
             onRetrySave={() => void saveDinResult(dinSummary)}

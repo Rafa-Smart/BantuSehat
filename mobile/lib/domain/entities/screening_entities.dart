@@ -143,6 +143,7 @@ class ScreeningTriggeredRuleEntity {
 }
 
 class ScreeningEvaluationEntity {
+  final bool? historySaved;
   final String moduleId;
   final String riskLevel; // 'low' | 'medium' | 'high' | 'emergency'
   final int score;
@@ -155,6 +156,7 @@ class ScreeningEvaluationEntity {
   final String disclaimer;
 
   const ScreeningEvaluationEntity({
+    this.historySaved,
     required this.moduleId,
     required this.riskLevel,
     required this.score,
@@ -194,6 +196,9 @@ class ScreeningEvaluationEntity {
         const [];
 
     return ScreeningEvaluationEntity(
+      historySaved: json['history_saved'] is bool
+          ? json['history_saved'] as bool
+          : null,
       moduleId: json['module_id']?.toString() ?? '',
       riskLevel: json['risk_level']?.toString() ?? 'low',
       score: (json['score'] as num?)?.toInt() ?? 0,

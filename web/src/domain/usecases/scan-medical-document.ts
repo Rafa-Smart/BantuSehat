@@ -21,12 +21,16 @@ export class ScanLabDocumentUseCase {
   async execute(params: {
     file: File;
     gender: 'male' | 'female';
+    patientAgeYears?: number;
     consultationId?: string;
   }): Promise<LabScanResult> {
-    const { file, gender, consultationId } = params;
+    const { file, gender, patientAgeYears, consultationId } = params;
 
     if (!gender || (gender !== 'male' && gender !== 'female')) {
       throw new Error('Pilih jenis acuan laboratorium sebelum memindai.');
+    }
+    if (patientAgeYears !== undefined && (!Number.isInteger(patientAgeYears) || patientAgeYears < 0 || patientAgeYears > 120)) {
+      throw new Error('Umur pasien harus berupa bilangan bulat antara 0 dan 120 tahun.');
     }
 
     if (!file || file.size <= 0) {
@@ -49,6 +53,7 @@ export class ScanLabDocumentUseCase {
     return this.repository.uploadAndAnalyzeLabDocument({
       file,
       gender,
+      patientAgeYears,
       consultationId,
     });
   }

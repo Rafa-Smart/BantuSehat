@@ -11,7 +11,6 @@ describe('MultiAccountVault', () => {
     email: 'dokter.keluarga@gmail.com',
     displayName: 'Dokter Keluarga',
     provider: 'google',
-    refreshToken: 'sample-refresh-token',
     lastActiveAt: '2026-11-24T12:00:00.000Z',
   };
 

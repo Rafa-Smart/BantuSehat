@@ -3,6 +3,8 @@ from fastapi.testclient import TestClient
 
 from backend.app.main import app
 from backend.app.application.usecases.screening.screening_engine import ScreeningEngine
+from backend.app.application.usecases.screening.screening_engine import ScreeningModuleUnavailable
+from app.presentation.patient_consent_security import require_patient_consent
 
 
 client = TestClient(app)
@@ -26,25 +28,24 @@ def test_screening_engine_loads_all_modules():
 
 def test_screening_engine_next_question_flow():
     engine = ScreeningEngine()
-    # Initial question
-    next_q = engine.next_question(module_id="diabetes", answers={})
+    next_q = engine.next_question(module_id="diarrhea", answers={})
     assert next_q is not None
-    assert next_q["id"] == "age_group"
+    assert next_q["id"] == "stool_frequency"
     assert "why_asked" in next_q
     assert "text_doctor_style" in next_q
 
     # Intermediate question with show_if branch
-    answers = {
-        "age_group": "45_54",
-        "waist_circumference": "high",
-        "physical_activity": "no",
-        "family_history": "yes_first_degree",
-        "trias_symptoms": ["polyuria", "polydipsia"],
-        "has_leg_wound": "yes",
-    }
-    next_q2 = engine.next_question(module_id="diabetes", answers=answers)
+    answers = {"stool_frequency": "3_to_5", "diarrhea_duration": "under_3_days",
+               "stool_nature": "soft_watery", "dehydration_signs": "mild_moderate"}
+    next_q2 = engine.next_question(module_id="diarrhea", answers=answers)
     assert next_q2 is not None
-    assert next_q2["id"] == "leg_wound_severity"  # Show_if triggered because has_leg_wound == yes
+    assert next_q2["id"] == "dehydration_detail_checklist"
+
+
+def test_unreviewed_screening_modules_are_not_available():
+    engine = ScreeningEngine()
+    with pytest.raises(ScreeningModuleUnavailable):
+        engine.next_question(module_id="diabetes", answers={})
 
 
 def test_screening_evaluation_diabetes_high_risk():
@@ -118,30 +119,34 @@ def test_screening_evaluation_malaria_endemic_cyclic_fever():
 
 
 def test_screening_router_api_endpoints():
+    app.dependency_overrides[require_patient_consent] = lambda: None
+    try:
+        _test_screening_router_api_endpoints_with_consent_override()
+    finally:
+        app.dependency_overrides.clear()
+
+
+def _test_screening_router_api_endpoints_with_consent_override():
     # 1. GET /api/v1/screening/modules
     res_list = client.get("/api/v1/screening/modules")
     assert res_list.status_code == 200
     modules = res_list.json()
     assert len(modules) >= 4
 
-    # 2. POST /api/v1/screening/diabetes/next
+    # 2. POST /api/v1/screening/anemia/next
     res_next = client.post(
-        "/api/v1/screening/diabetes/next",
+        "/api/v1/screening/anemia/next",
         json={"answers": {}},
     )
     assert res_next.status_code == 200
     data_next = res_next.json()
-    assert data_next["next_question"]["id"] == "age_group"
+    assert data_next["next_question"]["id"] == "fatigue_5l_symptoms"
     assert data_next["is_completed"] is False
 
     # 3. POST /api/v1/screening/diabetes/evaluate
-    answers = {
-        "age_group": "under_45", "waist_circumference": "normal",
-        "physical_activity": "yes", "family_history": "none",
-        "trias_symptoms": [], "has_leg_wound": "no", "has_lab_paper": "no",
-    }
+    answers = {}
     local_engine = ScreeningEngine()
-    while (question := local_engine.next_question("diabetes", answers)) is not None:
+    while (question := local_engine.next_question("anemia", answers)) is not None:
         if question["type"] == "multi":
             answers[question["id"]] = []
         elif question["type"] == "number":
@@ -150,7 +155,7 @@ def test_screening_router_api_endpoints():
             answers[question["id"]] = min(
                 question["options"], key=lambda option: option.get("points", 0)
             )["value"]
-    res_eval = client.post("/api/v1/screening/diabetes/evaluate", json={"answers": answers})
+    res_eval = client.post("/api/v1/screening/anemia/evaluate", json={"answers": answers})
     assert res_eval.status_code == 200
     data_eval = res_eval.json()
     assert data_eval["risk_level"] == "low"
@@ -254,11 +259,13 @@ def test_all_14_screening_modules_v2_schema_and_referential_integrity():
     actual_ids = {m["id"] for m in modules}
     assert expected_ids.issubset(actual_ids)
     assert len(modules) == 14
+    draft_ids = {"diabetes", "dengue", "hypertension", "malaria"}
 
     for mod_id in expected_ids:
         mod = engine.get_module(mod_id)
-        assert mod["version"] == "2.0.0", mod_id
-        assert mod["review_status"] == "approved_clinical", mod_id
+        assert isinstance(mod["version"], str) and mod["version"].count(".") == 2, mod_id
+        expected_status = "draft_unreviewed" if mod_id in draft_ids else "approved_clinical"
+        assert mod["review_status"] == expected_status, mod_id
         assert len(mod["sources"]) >= 3, mod_id
         assert len(mod["questions"]) >= 10, mod_id
         assert len(mod["rules"]) >= 5, mod_id

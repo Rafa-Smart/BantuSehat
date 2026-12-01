@@ -11,11 +11,11 @@ CREATE TABLE IF NOT EXISTS public.screening_modules (
     category TEXT NOT NULL,
     icon TEXT NOT NULL,
     version VARCHAR(16) NOT NULL DEFAULT '1.0.0',
-    review_status VARCHAR(32) NOT NULL DEFAULT 'approved_clinical',
+    review_status VARCHAR(32) NOT NULL DEFAULT 'draft_unreviewed',
     sources JSONB NOT NULL DEFAULT '[]'::jsonb,
     scoring JSONB NOT NULL DEFAULT '{}'::jsonb,
     disclaimer TEXT NOT NULL,
-    is_active BOOLEAN NOT NULL DEFAULT true,
+    is_active BOOLEAN NOT NULL DEFAULT false,
     display_order INT NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())

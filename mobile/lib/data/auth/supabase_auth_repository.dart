@@ -39,6 +39,8 @@ class SupabaseAuthRepository implements IAuthRepository, ISessionVaultAuth {
   static const String defaultSupabaseAnonKey =
       'sb_publishable_qbXeAeAUbxwguXPVL8xJ6g_HqibAAPo';
 
+  void close() => _client.close();
+
   SupabaseAuthRepository({
     http.Client? client,
     String? url,
@@ -137,16 +139,14 @@ class SupabaseAuthRepository implements IAuthRepository, ISessionVaultAuth {
           if (errorCode == 'user_already_exists' ||
               msg.toLowerCase().contains('already registered') ||
               msg.toLowerCase().contains('already exists')) {
-            errorMessage =
-                'Email ini sudah terdaftar. Silakan pilih tab "Masuk" dengan kata sandi Anda.';
+            errorMessage = 'Email ini sudah terdaftar. Silakan pilih tab "Masuk" dengan kata sandi Anda.';
           } else if (errorCode == 'weak_password' ||
               msg.toLowerCase().contains('at least')) {
             errorMessage =
                 'Kata sandi terlalu pendek. Gunakan minimal 8 karakter.';
           } else if (errorCode == 'over_email_send_rate_limit' ||
               response.statusCode == 429) {
-            errorMessage =
-                'Terlalu banyak permintaan pendaftaran. Silakan tunggu 60 detik sebelum mencoba lagi.';
+            errorMessage = 'Terlalu banyak permintaan pendaftaran. Silakan tunggu 60 detik sebelum mencoba lagi.';
           } else if (msg.isNotEmpty) {
             errorMessage = msg;
           }
@@ -377,8 +377,7 @@ class SupabaseAuthRepository implements IAuthRepository, ISessionVaultAuth {
             errorMessage =
                 'Email atau kata sandi salah. Silakan periksa kembali.';
           } else if (desc.toLowerCase().contains('email not confirmed')) {
-            errorMessage =
-                'Email belum dikonfirmasi. Periksa kotak masuk atau spam email Anda.';
+            errorMessage = 'Email belum dikonfirmasi. Periksa kotak masuk atau spam email Anda.';
           } else if (desc.isNotEmpty) {
             errorMessage = desc;
           }

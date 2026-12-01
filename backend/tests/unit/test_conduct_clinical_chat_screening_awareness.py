@@ -128,6 +128,17 @@ async def test_still_asks_duration_when_no_screening_context_and_no_duration_day
 
 
 @pytest.mark.asyncio
+async def test_does_not_repeat_duration_given_in_current_message():
+    use_case = ConductClinicalChatUseCase(
+        _FakeTriageUseCase(), _FakeKnowledgeRepo(), _FakeTriageRepo(), _FakeAIService()
+    )
+    out = await use_case.execute(
+        ClinicalChatInput(user_id="user-1", message="Saya demam sejak satu hari lalu")
+    )
+    assert all(q.id != "duration_days" for q in out.follow_up_questions)
+
+
+@pytest.mark.asyncio
 async def test_enriches_rag_embedding_query_with_screening_module_title():
     triage = _FakeTriageUseCase()
     ai = _FakeAIService()

@@ -144,7 +144,7 @@ async def record_consent(
             "Persetujuan belum dapat disimpan. Fitur kesehatan belum dibuka.",
         ) from None
     except ValueError as exc:
-        code = status.HTTP_409_CONFLICT if "diperbarui" in str(exc) else status.HTTP_422_UNPROCESSABLE_ENTITY
+        code = status.HTTP_409_CONFLICT if "diperbarui" in str(exc) else status.HTTP_422_UNPROCESSABLE_CONTENT
         raise HTTPException(code, str(exc)) from None
 
 

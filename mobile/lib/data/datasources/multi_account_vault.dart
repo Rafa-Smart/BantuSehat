@@ -1,6 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:path_provider/path_provider.dart';
+
+import '../auth/auth_session_store_native.dart';
+import '../auth/auth_session_store.dart';
 import '../../domain/entities/multi_account_session.dart';
 import '../../domain/repositories/i_multi_account_vault.dart';
 
@@ -96,7 +100,76 @@ class FileVaultStorage implements IVaultStorage {
   Future<void> clear() async {
     await _ensureInit();
     _cache.clear();
-    await _persist();
+    if (_file != null && await _file!.exists()) await _file!.delete();
+  }
+}
+
+class SecureVaultStorage implements IVaultStorage {
+  static const String _secureRegistryKey = 'healty_account_vault_v1';
+  final AuthSessionStore _secureStore;
+  final FileVaultStorage _legacyStore;
+  bool _migrationChecked = false;
+  Future<void>? _migration;
+
+  SecureVaultStorage({
+    AuthSessionStore? secureStore,
+    FileVaultStorage? legacyStore,
+  }) : _secureStore = secureStore ?? createPlatformAuthSessionStore(),
+       _legacyStore = legacyStore ?? FileVaultStorage();
+
+  Future<void> _ensureMigrated() {
+    final pending = _migration;
+    if (pending != null) return pending;
+    final migration = _migrateLegacyVault();
+    _migration = migration;
+    return migration.catchError((Object error) {
+      _migration = null;
+      throw error;
+    });
+  }
+
+  Future<void> _migrateLegacyVault() async {
+    if (_migrationChecked) return;
+    final existing = await _secureStore.read(_secureRegistryKey);
+    if (existing == null) {
+      final legacy = await _legacyStore.read(vaultStorageKey);
+      if (legacy != null && legacy.isNotEmpty) {
+        try {
+          await _secureStore.write(_secureRegistryKey, legacy);
+        } catch (_) {
+          // Keep the legacy copy intact so a failed secure migration cannot
+          // silently erase the user's saved account sessions.
+          rethrow;
+        }
+      }
+    }
+    await _legacyStore.clear();
+    _migrationChecked = true;
+  }
+
+  @override
+  Future<String?> read(String key) async {
+    await _ensureMigrated();
+    return _secureStore.read(_secureRegistryKey);
+  }
+
+  @override
+  Future<void> write(String key, String value) async {
+    await _ensureMigrated();
+    await _secureStore.write(_secureRegistryKey, value);
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    await _ensureMigrated();
+    await _secureStore.delete(_secureRegistryKey);
+  }
+
+  @override
+  Future<void> clear() async {
+    await _ensureMigrated();
+    await _secureStore.delete(_secureRegistryKey);
+    await _legacyStore.clear();
   }
 }
 
@@ -104,7 +177,7 @@ class MultiAccountVault implements IMultiAccountVault {
   final IVaultStorage _storage;
 
   MultiAccountVault({IVaultStorage? storage})
-      : _storage = storage ?? FileVaultStorage();
+    : _storage = storage ?? SecureVaultStorage();
 
   @override
   Future<MultiAccountRegistry> loadRegistry() async {
@@ -122,12 +195,8 @@ class MultiAccountVault implements IMultiAccountVault {
 
   @override
   Future<void> saveRegistry(MultiAccountRegistry registry) async {
-    try {
-      final raw = jsonEncode(registry.toJson());
-      await _storage.write(vaultStorageKey, raw);
-    } catch (_) {
-      // Fallback
-    }
+    final raw = jsonEncode(registry.toJson());
+    await _storage.write(vaultStorageKey, raw);
   }
 
   @override

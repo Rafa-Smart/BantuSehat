@@ -49,7 +49,7 @@ def validate_upload_metadata(
 def validate_upload_size(size: int) -> None:
     if size <= 0:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Berkas kosong atau tidak dapat dibaca.",
         )
     if size > MAX_MEDICAL_UPLOAD_BYTES:
@@ -127,7 +127,7 @@ def validate_medical_document_file(file_path: str, header: bytes, extension: str
             image_bytes = Path(file_path).read_bytes()
         except OSError as exc:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail="Berkas dokumen tidak dapat dibaca.",
             ) from exc
         validate_image_signature(image_bytes, extension)

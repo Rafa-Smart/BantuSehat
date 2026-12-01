@@ -11,6 +11,7 @@ export interface MethodologyReference {
   title: string;
   protocolSummary: string;
   metricNotes: string;
+  validationStatus?: string;
   citations: readonly string[];
   limitations: string;
 }
@@ -27,17 +28,17 @@ const STATUS_STYLE: Record<
   { badge: string; box: string; text: string }
 > = {
   normal: {
-    badge: 'Dalam Batas Wajar (Indikatif)',
+    badge: 'Tidak ada tanda pada tes ini',
     box: 'border-emerald-200 bg-emerald-50/90',
     text: 'text-emerald-800',
   },
   monitor: {
-    badge: 'Perlu Pemantauan / Ulangi',
+    badge: 'Ulangi atau pantau hasil',
     box: 'border-amber-200 bg-amber-50/90',
     text: 'text-amber-800',
   },
   consult: {
-    badge: 'Disarankan Konsultasi Dokter',
+    badge: 'Pertimbangkan pemeriksaan langsung',
     box: 'border-rose-200 bg-rose-50/90',
     text: 'text-rose-800',
   },
@@ -48,15 +49,15 @@ const RELIABILITY_STYLE: Record<
   { label: string; badge: string }
 > = {
   high: {
-    label: 'Reliabilitas Tinggi',
+    label: 'Respons sesi konsisten',
     badge: 'border-emerald-300 bg-emerald-50 text-emerald-800',
   },
   medium: {
-    label: 'Reliabilitas Cukup',
+    label: 'Konsistensi respons terbatas',
     badge: 'border-amber-300 bg-amber-50 text-amber-800',
   },
   low: {
-    label: 'Perlu Ulang Uji',
+    label: 'Respons sesi tidak konsisten',
     badge: 'border-rose-300 bg-rose-50 text-rose-800',
   },
 };
@@ -171,6 +172,14 @@ export function ScreeningStageStepper({
               </p>
             </div>
           </div>
+          {methodology.validationStatus ? (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+              <p className="text-xs font-bold text-amber-900">Status bukti untuk versi BantuSehat</p>
+              <p className="mt-1 text-xs leading-relaxed text-amber-900">
+                {methodology.validationStatus}
+              </p>
+            </div>
+          ) : null}
           <div>
             <p className="text-xs font-bold text-navy-800">Referensi Ilmiah</p>
             <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-text-muted">

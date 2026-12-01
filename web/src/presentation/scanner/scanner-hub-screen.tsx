@@ -128,6 +128,7 @@ export function ScannerHubScreen({
   // Tab 0: LabScan State
   const [labFile, setLabFile] = useState<File | null>(null);
   const [labGender, setLabGender] = useState<'male' | 'female' | null>(null);
+  const [patientAgeYears, setPatientAgeYears] = useState<number | null>(null);
   const [isScanningLab, setIsScanningLab] = useState(false);
   const [labResult, setLabResult] = useState<LabScanResult | null>(null);
   const [labError, setLabError] = useState<string | null>(null);
@@ -255,6 +256,10 @@ export function ScannerHubScreen({
       setLabError('Silakan pilih acuan rentang rujukan (laki-laki atau perempuan).');
       return;
     }
+    if (patientAgeYears === null) {
+      setLabError('Silakan isi umur pasien agar batas nilai kritis dapat dipilih dengan benar.');
+      return;
+    }
 
     setIsScanningLab(true);
     setLabError(null);
@@ -263,6 +268,7 @@ export function ScannerHubScreen({
       const res = await scanLabUseCase.execute({
         file: labFile,
         gender: labGender,
+        patientAgeYears,
       });
       setLabResult(res);
       const abnormalCount = res.biomarkers.filter((b) => b.status !== 'normal').length;
@@ -461,6 +467,8 @@ export function ScannerHubScreen({
         isScanning={isScanningActive}
         labGender={labGender}
         onSelectLabGender={setLabGender}
+        patientAgeYears={patientAgeYears}
+        onPatientAgeYearsChange={setPatientAgeYears}
         skinEvolvingSigns={skinEvolvingSigns}
         skinEvolutionAnswered={skinEvolutionAnswered}
         onSelectSkinEvolution={(val) => {

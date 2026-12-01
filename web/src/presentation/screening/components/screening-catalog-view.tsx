@@ -206,7 +206,9 @@ export function ScreeningCatalogView({
                 key={mod.id}
                 type="button"
                 onClick={() => onStartModule(mod)}
-                className="group block text-left rounded-3xl focus:outline-none focus:ring-2 focus:ring-teal-500 active:scale-[0.98] transition-transform cursor-pointer"
+                disabled={mod.reviewStatus !== 'approved_clinical'}
+                aria-label={mod.reviewStatus === 'approved_clinical' ? `Mulai ${mod.title}` : `${mod.title}, sedang menunggu tinjauan klinis`}
+                className="group block text-left rounded-3xl focus:outline-none focus:ring-2 focus:ring-teal-500 active:scale-[0.98] transition-transform enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <FrostedGlassCard
                   radius={22}
@@ -226,10 +228,13 @@ export function ScreeningCatalogView({
                     <p className="text-xs text-text-muted leading-relaxed line-clamp-3">
                       {mod.description}
                     </p>
+                    {mod.reviewStatus !== 'approved_clinical' ? (
+                      <p className="text-xs font-semibold text-amber-800">Belum tersedia · menunggu tinjauan klinis</p>
+                    ) : null}
                   </div>
 
                   <div className="pt-4 flex items-center justify-between text-xs font-bold text-teal-700">
-                    <span>Mulai Wawancara</span>
+                    <span>{mod.reviewStatus === 'approved_clinical' ? 'Mulai Wawancara' : 'Belum tersedia'}</span>
                     <span className="group-hover:translate-x-1 transition-transform">
                       <ArrowRightIcon size={14} />
                     </span>

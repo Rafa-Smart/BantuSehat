@@ -130,14 +130,21 @@ export function HeartRateLockedView({
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            {apkDownloadUrl ? <a
-              href={apkDownloadUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-navy-800 px-5 py-3.5 text-sm font-bold text-white shadow-md hover:bg-navy-700 transition-colors"
-            >
-              <span>Unduh Aplikasi Android BantuSehat (APK)</span>
-            </a> : <span className="text-sm text-text-muted">APK demo belum tersedia untuk unduhan umum.</span>}
+            {apkDownloadUrl ? (
+              <a
+                href={apkDownloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-navy-800 px-5 py-3.5 text-sm font-bold text-white shadow-md hover:bg-navy-700 transition-colors"
+              >
+                <span>Unduh Aplikasi Android BantuSehat (APK)</span>
+              </a>
+            ) : (
+              <div className="max-w-lg text-sm text-text-muted">
+                <p>APK belum tersedia untuk diunduh dari situs ini.</p>
+                <p className="mt-1">Jika aplikasi sudah terpasang, buka BantuSehat di Android → Beranda → Detak jantung. Catatan BPM manual tetap bisa dibuat dari web.</p>
+              </div>
+            )}
             <Link
               href="/app/chat"
               className="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-navy-800 hover:bg-slate-50 transition-colors"

@@ -133,6 +133,10 @@ export function generateColorPlate(digit: number, kind: PlateKind, seed: number)
           ? TRITAN_BACKGROUND
           : DEUTAN_BACKGROUND;
   const dots: PlateDot[] = [];
+  // A dot can overlap only dots in its own or adjacent grid cells. The cell
+  // width exceeds the largest possible sum of radii plus the gap (0.134).
+  const cellWidth = 0.14;
+  const cells = new Map<string, PlateDot[]>();
 
   for (let attempt = 0; attempt < 7000; attempt += 1) {
     const r = 0.028 + rnd() * 0.036;
@@ -141,14 +145,20 @@ export function generateColorPlate(digit: number, kind: PlateKind, seed: number)
     const x = Math.cos(angle) * dist;
     const y = Math.sin(angle) * dist;
 
+    const cellX = Math.floor((x + 1) / cellWidth);
+    const cellY = Math.floor((y + 1) / cellWidth);
     let ok = true;
-    for (const d of dots) {
-      const dx = d.x - x;
-      const dy = d.y - y;
-      const min = d.r + r + 0.006;
-      if (dx * dx + dy * dy < min * min) {
-        ok = false;
-        break;
+    for (let dxCell = -1; dxCell <= 1 && ok; dxCell += 1) {
+      for (let dyCell = -1; dyCell <= 1 && ok; dyCell += 1) {
+        for (const d of cells.get(`${cellX + dxCell},${cellY + dyCell}`) ?? []) {
+          const dx = d.x - x;
+          const dy = d.y - y;
+          const min = d.r + r + 0.006;
+          if (dx * dx + dy * dy < min * min) {
+            ok = false;
+            break;
+          }
+        }
       }
     }
     if (!ok) continue;
@@ -157,7 +167,12 @@ export function generateColorPlate(digit: number, kind: PlateKind, seed: number)
     const palette = inside ? fig : bg;
     const base = palette[Math.floor(rnd() * palette.length)] ?? palette[0] ?? 0;
     const k = kind === 'control' ? 0.95 + rnd() * 0.1 : 0.8 + rnd() * 0.4;
-    dots.push({ x, y, r, rgb: scaleRgb(base, k) });
+    const dot = { x, y, r, rgb: scaleRgb(base, k) };
+    dots.push(dot);
+    const key = `${cellX},${cellY}`;
+    const bucket = cells.get(key);
+    if (bucket) bucket.push(dot);
+    else cells.set(key, [dot]);
   }
 
   return { digit, kind, dots };

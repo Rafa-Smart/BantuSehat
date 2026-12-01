@@ -36,18 +36,20 @@ import {
 const DIRS: readonly AcuityDirection[] = ['up', 'right', 'down', 'left'];
 
 const METHODOLOGY: MethodologyReference = {
-  title: 'Ketajaman Penglihatan Adaptif (Tumbling E / Landolt C)',
+  title: 'Skrining Ketajaman Penglihatan Jarak Jauh',
   protocolSummary:
     'Menggunakan algoritma Adaptive Staircase 1-up 2-down (step 0,1 logMAR dari 1,0 hingga -0,1), ' +
     '2 percobaan latihan, kalibrasi kartu ISO 85,6 mm, crowding bars, dan opsi "Buram/Tidak Jelas".',
   metricNotes:
-    'Ambang logMAR dirata-ratakan dari 4 titik reversal terakhir lalu dikonversi ke ekuivalen Snellen (6/4,8–6/60).',
+    'Estimasi logMAR dirata-ratakan dari titik reversal lalu ditampilkan sebagai ekuivalen Snellen; ini bukan hasil refraksi klinis.',
+  validationStatus:
+    'Tumbling E digunakan dalam skrining komunitas Kemenkes. Implementasi layar dan algoritma BantuSehat belum dibandingkan langsung dengan kartu standar/ETDRS; akurasi versi ini belum diketahui.',
   citations: [
     'Bastawrous A, et al. Peek Acuity Validation Study. JAMA Ophthalmology. 2015.',
     'Ferris FL, et al. ETDRS Visual Acuity Chart Standard. Am J Ophthalmol. 1982.',
   ],
   limitations:
-    'Bersifat indikatif non-diagnostik. Perbedaan layar, jarak aktual, dan pencahayaan dapat memengaruhi hasil.',
+    'Hanya menilai ketajaman jarak jauh, bukan kesehatan mata secara menyeluruh. Kemenkes memakai 6/12 sebagai batas tindak lanjut skrining sederhana. Ukuran optotipe, jarak, koreksi kacamata, kecerahan, dan skala browser dapat memengaruhi hasil.',
 };
 
 function randomDirection(avoid?: AcuityDirection): AcuityDirection {
@@ -434,7 +436,7 @@ export function VisualAcuityScreen() {
                   checked={crowdingBars}
                   onChange={(e) => setCrowdingBars(e.target.checked)}
                 />
-                Aktifkan Crowding Bars (standar klinis)
+                Aktifkan bingkai optotipe (opsional; belum divalidasi klinis)
               </label>
               <label className="flex items-center gap-2">
                 <input
@@ -577,7 +579,7 @@ export function VisualAcuityScreen() {
         (() => {
           const worst = Math.max(rightSummary.estimatedLogMar, leftSummary.estimatedLogMar);
           const status: IndicativeStatus =
-            worst <= 0.15 ? 'normal' : worst <= 0.45 ? 'monitor' : 'consult';
+            worst >= 0.30 ? 'consult' : 'monitor';
           const rel: ReliabilityGrade =
             rightSummary.reliabilityGrade === 'low' || leftSummary.reliabilityGrade === 'low'
               ? 'low'
@@ -593,7 +595,7 @@ export function VisualAcuityScreen() {
               title="Hasil Ketajaman Penglihatan Adaptif"
               status={status}
               reliability={rel}
-              reliabilityNote={`Reversal Ka ${rightSummary.reversals}/4 · Ki ${leftSummary.reversals}/4`}
+              reliabilityNote={`Konsistensi respons sesi · reversal Ka ${rightSummary.reversals}, Ki ${leftSummary.reversals}`}
               metrics={[
                 {
                   label: 'Mata Kanan',
@@ -640,13 +642,11 @@ export function VisualAcuityScreen() {
                 </div>
               }
               interpretation={
-                worst <= 0.15
-                  ? 'Estimasi ketajaman kedua mata berada dalam batas wajar indikatif.'
-                  : worst <= 0.45
-                    ? 'Ada indikasi penurunan ketajaman ringan; pertimbangkan cek refraksi resmi.'
-                    : 'Indikasi penurunan ketajaman cukup bermakna; disarankan periksa dokter spesialis mata.'
+                worst >= 0.30
+                  ? 'Estimasi pada salah satu mata mencapai atau melewati ambang tindak lanjut 6/12. Ulangi dengan kondisi yang benar dan lakukan pemeriksaan mata di Puskesmas/tenaga kesehatan.'
+                  : 'Tes ini belum menemukan penurunan melewati ambang skrining 6/12. Hasilnya tidak menyingkirkan gangguan mata atau menggantikan pemeriksaan lengkap.'
               }
-              whenToSeeDoctor="Segera periksa medis bila penglihatan turun mendadak, disertai nyeri mata, kilatan cahaya, atau pandangan ganda."
+              whenToSeeDoctor="Segera cari pertolongan bila penglihatan turun mendadak, mata nyeri hebat, muncul kilatan/bayangan seperti tirai, atau lapang pandang hilang. Hasil tes mandiri yang baik tidak menyingkirkan masalah mata."
               shareableSummary={`Ketajaman Penglihatan (Indikatif): Ka ${rightSummary.snellenEquivalent} (${rightSummary.estimatedLogMar} logMAR) · Ki ${leftSummary.snellenEquivalent} (${leftSummary.estimatedLogMar} logMAR)`}
               saving={saving}
               saveError={saveError}

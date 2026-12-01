@@ -37,10 +37,26 @@ export class MultiAccountVault {
       if (!parsed || !Array.isArray(parsed.accounts)) {
         return createAccountRegistry();
       }
-      return {
+      const accounts = parsed.accounts
+        .filter((account): account is StoredAccountSession => Boolean(account && typeof account === 'object' && typeof account.userId === 'string'))
+        .map((account) => ({
+          userId: account.userId,
+          email: typeof account.email === 'string' ? account.email : '',
+          displayName: typeof account.displayName === 'string' ? account.displayName : 'Pasien',
+          ...(typeof account.nickname === 'string' ? { nickname: account.nickname } : {}),
+          ...(typeof account.avatarUrl === 'string' ? { avatarUrl: account.avatarUrl } : {}),
+          provider: account.provider === 'email' ? 'email' as const : 'google' as const,
+          lastActiveAt: typeof account.lastActiveAt === 'string' ? account.lastActiveAt : new Date(0).toISOString(),
+        }));
+      const registry = {
         activeUserId: typeof parsed.activeUserId === 'string' ? parsed.activeUserId : '',
-        accounts: parsed.accounts,
+        accounts,
       };
+      // Migrate older vault entries by dropping client-readable refresh tokens.
+      if (JSON.stringify(accounts) !== JSON.stringify(parsed.accounts)) {
+        this.storage.setItem(VAULT_STORAGE_KEY, JSON.stringify(registry));
+      }
+      return registry;
     } catch {
       return createAccountRegistry();
     }
@@ -84,29 +100,16 @@ export class MultiAccountVault {
 }
 
 export function saveOAuthSessionToVault(params: {
-  accessToken: string;
-  refreshToken: string;
-  expiresAtSeconds?: string | null;
+  account: Omit<StoredAccountSession, 'lastActiveAt'> & { lastActiveAt?: string };
 }): void {
   try {
-    const parts = params.accessToken.split('.');
-    const payloadPart = parts[1];
-    if (!payloadPart) return;
-    const payload = JSON.parse(atob(payloadPart.replace(/-/g, '+').replace(/_/g, '/')));
-    const meta = payload.user_metadata || {};
     const vault = new MultiAccountVault();
-    vault.addAccount(
-      {
-        userId: payload.sub || meta.sub || `user-${Date.now()}`,
-        email: payload.email || meta.email || '',
-        displayName: meta.full_name || meta.name || payload.email || 'Pasien',
-        avatarUrl: meta.avatar_url || meta.picture || undefined,
-        provider: 'google',
-        refreshToken: params.refreshToken,
-        lastActiveAt: new Date().toISOString(),
-      },
-      true,
-    );
+    const existing = vault.loadRegistry().accounts.find((item) => item.userId === params.account.userId);
+    vault.addAccount({
+      ...params.account,
+      nickname: existing?.nickname,
+      lastActiveAt: params.account.lastActiveAt ?? new Date().toISOString(),
+    }, true);
   } catch (err) {
     console.warn('Vault storage skipped:', err);
   }

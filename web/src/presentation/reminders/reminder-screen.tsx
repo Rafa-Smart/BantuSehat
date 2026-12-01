@@ -5,6 +5,7 @@ import { AndroidFeatureLockBanner } from '@/presentation/components/android-feat
 import { UiGlyph } from '../components/ui-glyph';
 import {
   computeAdherenceStats,
+  localDateISO,
   type PatientAdherenceLog,
   type PatientReminder,
   type ReminderCategory,
@@ -24,7 +25,13 @@ export function ReminderScreen() {
   const [adherenceLogs, setAdherenceLogs] = useState<PatientAdherenceLog[]>([]);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | 'unsupported'>(() => typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
+  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | 'unsupported'>('unsupported');
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      if (typeof Notification !== 'undefined') setNotificationPermission(Notification.permission);
+    });
+  }, []);
 
   const requestNotifications = async () => {
     if (typeof Notification === 'undefined') { showToast('Notifikasi browser tidak didukung.'); return; }
@@ -47,7 +54,7 @@ export function ReminderScreen() {
     const events = reminders.filter((r) => r.enabled).flatMap((reminder) => reminder.times.map((time) => {
       const [year, month, day] = reminder.startDate.split('-').map(Number);
       const [hour, minute] = time.split(':').map(Number);
-      const start = new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1, hour ?? 8, minute ?? 0));
+      const start = new Date(year ?? 1970, (month ?? 1) - 1, day ?? 1, hour ?? 8, minute ?? 0);
       const end = new Date(start.getTime() + 15 * 60_000);
       const stamp = (date: Date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
       return `BEGIN:VEVENT\r\nUID:${reminder.id}-${time}@healty\r\nDTSTAMP:${stamp(new Date())}\r\nDTSTART:${stamp(start)}\r\nDTEND:${stamp(end)}\r\nRRULE:FREQ=DAILY${reminder.endDate ? `;UNTIL=${reminder.endDate.replace(/-/g, '')}T235959Z` : ''}\r\nSUMMARY:${escape(reminder.title)}\r\nDESCRIPTION:${escape(reminder.instructions || 'Pengingat dari BantuSehat')}\r\nEND:VEVENT`;
@@ -121,11 +128,11 @@ export function ReminderScreen() {
 
   const handleMarkTaken = (reminder: PatientReminder) => {
     const now = new Date();
-    const actionDateIso = now.toISOString().slice(0, 10);
+    const actionDateIso = localDateISO(now);
     const actionTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
     const newLog: PatientAdherenceLog = {
-      id: `log-${Date.now()}`,
+      id: crypto.randomUUID(),
       reminderId: reminder.id,
       reminderTitle: reminder.title,
       actionDateIso,
@@ -153,11 +160,11 @@ export function ReminderScreen() {
     if (!newTitle.trim()) return;
 
     const newReminder: PatientReminder = {
-      id: `rem-${Date.now()}`,
+      id: crypto.randomUUID(),
       title: newTitle.trim(),
       type: newCategory,
       times: newTimes.length > 0 ? newTimes : ['08:00'],
-      startDate: new Date().toISOString().slice(0, 10),
+      startDate: localDateISO(),
       instructions: newInstructions.trim() || undefined,
       enabled: true,
       createdAtIso: new Date().toISOString(),

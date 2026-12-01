@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healty_mobile/core/network/api_client.dart';
 import 'package:healty_mobile/data/repositories/patient_consent_repository_impl.dart';
@@ -37,25 +38,32 @@ void main() {
 
     final status = await repo.getStatus();
     expect(status.accepted, isFalse);
-    expect(status.noticeVersion, PatientConsentRepositoryImpl.fallbackNoticeVersion);
+    expect(
+      status.noticeVersion,
+      PatientConsentRepositoryImpl.fallbackNoticeVersion,
+    );
     expect(status.noticeSections, isNotEmpty);
   });
 
-  test('accepts offline notice locally when remote endpoint throws', () async {
-    final client = MockClient((request) async {
-      throw http.ClientException('Connection failed');
-    });
-    final apiClient = ApiClient(auth: _FakeAuth(), client: client);
-    final repo = PatientConsentRepositoryImpl(apiClient);
+  test(
+    'does not accept a privacy notice locally when remote endpoint fails',
+    () async {
+      final client = MockClient((request) async {
+        throw http.ClientException('Connection failed');
+      });
+      final apiClient = ApiClient(auth: _FakeAuth(), client: client);
+      final repo = PatientConsentRepositoryImpl(apiClient);
 
-    final accepted = await repo.accept(PatientConsentRepositoryImpl.fallbackNoticeVersion);
-    expect(accepted.accepted, isTrue);
-    expect(accepted.noticeVersion, PatientConsentRepositoryImpl.fallbackNoticeVersion);
+      await expectLater(
+        repo.accept(PatientConsentRepositoryImpl.fallbackNoticeVersion),
+        throwsA(isA<ApiException>()),
+      );
 
-    // After accepting, getStatus returns accepted=true even while offline
-    final status = await repo.getStatus();
-    expect(status.accepted, isTrue);
-  });
+      // Server consent remains authoritative; offline state cannot unlock features.
+      final status = await repo.getStatus();
+      expect(status.accepted, isFalse);
+    },
+  );
 
   test('parses remote response when available', () async {
     final client = MockClient((request) async {
@@ -127,10 +135,10 @@ void main() {
       return http.Response('Not found', 404);
     });
     final apiClient = ApiClient(auth: _FakeAuth(), client: client);
-    final repo = PatientConsentRepositoryImpl(apiClient, initialAccepted: true);
+    final repo = PatientConsentRepositoryImpl(apiClient);
 
     final status = await repo.getStatus();
-    expect(status.accepted, isTrue);
-    expect(consentPostCalled, isTrue);
+    expect(status.accepted, isFalse);
+    expect(consentPostCalled, isFalse);
   });
 }

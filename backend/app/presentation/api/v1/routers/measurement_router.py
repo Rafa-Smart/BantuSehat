@@ -13,6 +13,7 @@ from app.application.use_cases.manage_measurements import (
 from app.core.errors import ThirdPartyServiceError
 from app.presentation.dependencies import get_manage_measurements_use_case
 from app.presentation.patient_security import get_current_user_id
+from app.presentation.patient_consent_security import require_patient_consent
 
 router = APIRouter(prefix="/measurements", tags=["Pengukuran Kesehatan"])
 
@@ -64,7 +65,12 @@ class MeasurementList(BaseModel):
     records: list[MeasurementRecord] = Field(default_factory=list)
 
 
-@router.post("", response_model=MeasurementRecord, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=MeasurementRecord,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_patient_consent)],
+)
 async def save_measurement(
     payload: MeasurementCreate,
     user_id: str = Depends(get_current_user_id),

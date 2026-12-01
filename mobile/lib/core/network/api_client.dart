@@ -19,6 +19,8 @@ class ApiClient {
   ApiClient({http.Client? client, this.auth})
     : _client = client ?? http.Client();
 
+  void close() => _client.close();
+
   Future<String> _accessToken() async {
     final repository = auth;
     if (repository == null) {
@@ -166,10 +168,11 @@ class ApiClient {
         final response = await http.Response.fromStream(streamed);
         _processResponse(response);
       }
-      await for (final line in streamed.stream
-          .transform(utf8.decoder)
-          .transform(const LineSplitter())
-          .timeout(timeout)) {
+      await for (final line
+          in streamed.stream
+              .transform(utf8.decoder)
+              .transform(const LineSplitter())
+              .timeout(timeout)) {
         final trimmed = line.trim();
         if (trimmed.isEmpty) continue;
         final decoded = jsonDecode(trimmed);
@@ -266,12 +269,14 @@ class ApiClient {
 
       final streamedResponse = await _client.send(request).timeout(timeout);
       var response = await http.Response.fromStream(streamedResponse);
-      if (!url.contains('/privacy/consent') && _isConsentMissingError(response)) {
+      if (!url.contains('/privacy/consent') &&
+          _isConsentMissingError(response)) {
         final synced = await _attemptConsentAutoSync();
         if (synced) {
           final retryRequest = http.MultipartRequest('POST', uri)
             ..followRedirects = false;
-          retryRequest.headers['Authorization'] = 'Bearer ${await _accessToken()}';
+          retryRequest.headers['Authorization'] =
+              'Bearer ${await _accessToken()}';
           if (fields != null) {
             retryRequest.fields.addAll(fields);
           }
@@ -280,7 +285,9 @@ class ApiClient {
             file.path,
           );
           retryRequest.files.add(retryFile);
-          final retryStreamed = await _client.send(retryRequest).timeout(timeout);
+          final retryStreamed = await _client
+              .send(retryRequest)
+              .timeout(timeout);
           response = await http.Response.fromStream(retryStreamed);
         }
       }

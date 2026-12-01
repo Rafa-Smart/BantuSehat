@@ -92,6 +92,7 @@ class ApiEndpoints {
   // Feature 1: Clinical Triage & Chatbot RAG
   static String get triageEvaluate => '$baseUrl/triage/evaluate';
   static String get triageChat => '$baseUrl/triage/chat';
+  static String get accountLabel => '$baseUrl/profile/account-label';
 
   // Feature 2: LabScan (OCR & LOINC Kemenkes)
   // Backend contract: POST /lab/scan-text and POST /lab/upload-doc.

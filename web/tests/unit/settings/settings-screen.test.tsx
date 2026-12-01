@@ -9,7 +9,6 @@ describe('SettingsScreen', () => {
     email: 'pasien@keluarga.com',
     displayName: 'Pasien Utama',
     provider: 'google',
-    refreshToken: 'token-test',
     lastActiveAt: '2026-11-24T12:00:00Z',
   };
 

@@ -65,6 +65,7 @@ async def scan_lab_text(
         user_id=authenticated_user,
         raw_text=payload.raw_text,
         gender=payload.gender,
+        patient_age_years=payload.patient_age_years,
         consultation_id=payload.consultation_id,
     )
     return await _execute_lab_normalization(use_case, inp)
@@ -83,6 +84,7 @@ async def upload_lab_document(
     file: UploadFile = File(..., description="Berkas PDF/DOCX/XLSX lembar lab"),
     user_id: Optional[str] = Form(None, description="Opsional; harus sesuai token"),
     gender: Literal["male", "female"] = Form(..., description="Jenis acuan laboratorium"),
+    patient_age_years: int = Form(..., ge=0, le=120),
     consultation_id: Optional[str] = Form(None),
     authenticated_user: str = Depends(get_current_user_id),
     access: AuthorizePatientAccessUseCase = Depends(get_patient_access),
@@ -95,6 +97,7 @@ async def upload_lab_document(
             user_id=authenticated_user,
             file_path=tmp_path,
             gender=gender,
+            patient_age_years=patient_age_years,
             consultation_id=consultation_id,
         )
         return await _execute_lab_normalization(use_case, inp)

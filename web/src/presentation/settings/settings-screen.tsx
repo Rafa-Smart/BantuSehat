@@ -16,9 +16,10 @@ export interface SettingsScreenProps {
   initialAccount?: StoredAccountSession | null;
   accounts?: StoredAccountSession[];
   onSwitchAccount?: (userId: string) => Promise<void> | void;
+  switchError?: string | null;
   onAddGoogleAccount?: () => void;
   onRemoveAccount?: (userId: string) => void;
-  onSetAccountNickname?: (userId: string, nickname: string) => void;
+  onSetAccountNickname?: (userId: string, nickname: string) => void | Promise<void>;
   onLogout?: () => void;
   onLogoutAll?: () => void;
   onDeleteAccount?: () => Promise<void> | void;
@@ -30,6 +31,7 @@ export function SettingsScreen({
   initialAccount,
   accounts = [],
   onSwitchAccount,
+  switchError,
   onAddGoogleAccount,
   onRemoveAccount,
   onSetAccountNickname,
@@ -166,7 +168,7 @@ export function SettingsScreen({
                     NIK: 3201************
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">
-                    RME Aktif: Permenkes 24/2022
+                    Ringkasan Kesehatan: Pratinjau
                   </span>
                 </div>
               </div>
@@ -194,8 +196,13 @@ export function SettingsScreen({
               </span>
             </div>
             <p className="text-xs text-slate-500 mb-4">
-              Beralih 1-klik antar anggota keluarga tanpa logout. Data rekam medis tetap terisolasi 100%.
+              Beralih antar akun yang tersimpan di perangkat ini. Riwayat medis pada server diakses sesuai sesi akun yang aktif.
             </p>
+            {switchError && (
+              <p role="alert" className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+                {switchError}
+              </p>
+            )}
 
             {/* List Akun */}
             <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
@@ -232,22 +239,22 @@ export function SettingsScreen({
                     </div>
 
                     <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nickname = window.prompt('Nama panggilan akun, misalnya Ayah: ', acc.nickname ?? '');
+                          if (nickname !== null) onSetAccountNickname?.(acc.userId, nickname.trim().slice(0, 32));
+                        }}
+                        className="min-h-10 rounded-lg px-2.5 py-1 text-xs font-semibold text-navy-700 hover:bg-sky-50"
+                      >
+                        {acc.nickname ? 'Ubah nama' : 'Beri nama'}
+                      </button>
                       {isActive ? (
                         <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200">
                           Sedang Digunakan
                         </span>
                       ) : (
                         <>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const nickname = window.prompt('Nama panggilan akun, misalnya Ayah: ', acc.nickname ?? '');
-                              if (nickname !== null) onSetAccountNickname?.(acc.userId, nickname.trim().slice(0, 32));
-                            }}
-                            className="min-h-10 rounded-lg px-2.5 py-1 text-xs font-semibold text-navy-700 hover:bg-sky-50"
-                          >
-                            {acc.nickname ? 'Ubah nama' : 'Beri nama'}
-                          </button>
                           <button
                             type="button"
                             disabled={isSwitching}
@@ -300,7 +307,7 @@ export function SettingsScreen({
               </h3>
             </div>
             <p className="text-xs text-slate-500 mb-6">
-              Pengaturan kenyamanan visual membaca hasil diagnosa klinis, dirancang ramah untuk lansia.
+              Pengaturan kenyamanan visual membaca hasil pemeriksaan awal, dirancang ramah untuk lansia.
             </p>
 
             <div className="space-y-4">
@@ -363,7 +370,7 @@ export function SettingsScreen({
               <div className="flex items-start gap-3">
                 <CheckCircleIcon size={18} className="text-emerald-700 shrink-0 mt-0.5" />
                 <p className="text-xs text-emerald-950 font-medium leading-relaxed">
-                  Semua data riwayat konsultasi AI, analisis lab, luka, dan skrining tersimpan dengan enkripsi end-to-end terikat pada UUID akun Google Anda.
+                  Data dikirim melalui HTTPS dan akses riwayat pasien dibatasi berdasarkan akun yang terautentikasi.
                 </p>
               </div>
               <button

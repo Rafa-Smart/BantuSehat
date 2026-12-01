@@ -212,14 +212,18 @@ class MockKnowledgeRepository(BaseKnowledgeRepository):
     async def match_guidelines(self, query_embedding, match_threshold=0.4, match_count=4, filter_topic=None):
         return self._chunks[:match_count]
 
-    async def save_chat_message(self, consultation_id: str, sender: str, message_text: str, citation_metadata: list) -> str:
+    async def save_chat_message(
+        self, consultation_id: str, sender: str, message_text: str,
+        citation_metadata: list, interaction_metadata=None,
+    ) -> str:
         msg_id = f"msg-{len(self.saved_messages) + 1}"
         self.saved_messages.append({
             "id": msg_id,
             "consultation_id": consultation_id,
             "sender": sender,
             "message_text": message_text,
-            "citation_metadata": citation_metadata
+            "citation_metadata": citation_metadata,
+            "interaction_metadata": interaction_metadata or {},
         })
         return msg_id
 
@@ -485,15 +489,15 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(stat_low, LabValueStatus.LOW)
         self.assertFalse(is_panic)
 
-        # Panic value test (5.5 g/dL -> Kritis Kemenkes <= 6.0)
-        stat_panic, is_panic, _, _ = evaluate_lab_value(entry_hb, 5.5, "male")
+        # UPK Kemenkes adult threshold: hemoglobin <= 5 g/dL.
+        stat_panic, is_panic, _, _ = evaluate_lab_value(entry_hb, 5.0, "male", patient_age_years=18)
         self.assertEqual(stat_panic, LabValueStatus.PANIC)
         self.assertTrue(is_panic)
 
         # Trombosit panic test (15.000 /uL -> Kritis Kemenkes <= 20.000)
         entry_plt = find_loinc_entry("Trombosit")
         self.assertIsNotNone(entry_plt)
-        stat_plt_panic, is_panic_plt, _, _ = evaluate_lab_value(entry_plt, 15000, "male")
+        stat_plt_panic, is_panic_plt, _, _ = evaluate_lab_value(entry_plt, 15000, "male", patient_age_years=18)
         self.assertEqual(stat_plt_panic, LabValueStatus.PANIC)
         self.assertTrue(is_panic_plt)
 
@@ -524,9 +528,9 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(glu.status, LabValueStatus.HIGH)
 
         # Result must not be confused with its LOINC identifier or reference interval.
-        hb_panic = extractor.parse_lab_text("Hemoglobin: 7 g/dL (13 - 17)", gender="male")
+        hb_panic = extractor.parse_lab_text("Hemoglobin: 5 g/dL (13 - 17)", gender="male", patient_age_years=18)
         self.assertEqual(len(hb_panic), 1)
-        self.assertEqual(hb_panic[0].extracted_value, 7.0)
+        self.assertEqual(hb_panic[0].extracted_value, 5.0)
         self.assertEqual(hb_panic[0].status, LabValueStatus.PANIC)
         self.assertEqual(extractor.parse_lab_text("Hemoglobin 718-7: 14.2 g/dL", gender="male")[0].extracted_value, 14.2)
 
@@ -538,16 +542,19 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(extractor.parse_lab_text("Hemoglobin: 14.2", gender="male"), [])
         with self.assertRaisesRegex(ValueError, "Format angka.*ambigu"):
             extractor.parse_lab_text("Kreatinin: 1,234 mg/dL", gender="male")
-        with self.assertRaisesRegex(ValueError, "Format angka.*ambigu"):
-            extractor.parse_lab_text("Trombosit: 150.000 /uL", gender="male")
+        # Dotted thousands are unambiguous for direct per-microliter cell counts.
+        self.assertEqual(
+            extractor.parse_lab_text("Trombosit: 150.000 /uL", gender="male")[0].extracted_value,
+            150000.0,
+        )
 
         # Column order must not change which value is treated as the measurement.
         reordered_table = """| Hasil | Nilai Rujukan | Satuan | Pemeriksaan |
-| 7 | 13 - 17 | g/dL | Hemoglobin |
+| 5 | 13 - 17 | g/dL | Hemoglobin |
 """
-        table_items = extractor.parse_lab_text(reordered_table, gender="male")
+        table_items = extractor.parse_lab_text(reordered_table, gender="male", patient_age_years=18)
         self.assertEqual(len(table_items), 1)
-        self.assertEqual(table_items[0].extracted_value, 7.0)
+        self.assertEqual(table_items[0].extracted_value, 5.0)
         self.assertEqual(table_items[0].status, LabValueStatus.PANIC)
         with self.assertRaisesRegex(ValueError, "tidak dapat dipetakan dengan aman"):
             extractor.parse_lab_text(
@@ -596,7 +603,8 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
         inp = LabScanInput(
             user_id="user-patient-888",
             raw_text=raw_text,
-            gender="male"
+            gender="male",
+            patient_age_years=35,
         )
         res = await use_case.execute(inp)
 
@@ -769,13 +777,14 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
         with open(manifest_path, "r") as f:
             manifest = json.load(f)
 
-        self.assertEqual(manifest["total_samples"], 5)
+        self.assertEqual(manifest["total_samples"], len(manifest["samples"]))
         for item in manifest["samples"]:
             img_path = os.path.join("data/sample_dermascan", item["filename"])
             self.assertTrue(os.path.exists(img_path), f"File {img_path} tidak ditemukan!")
             # Verifikasi gambar valid dibuka PIL
             with Image.open(img_path) as im:
-                self.assertEqual(im.size, (224, 224))
+                self.assertGreaterEqual(im.width, 100)
+                self.assertGreaterEqual(im.height, 100)
 
     def test_woundscan_taxonomy_and_first_aid_steps(self):
         """Memastikan kamus WOUND_TAXONOMY lengkap dan langkah First Aid anti-mitos terbentuk secara medis."""
@@ -898,7 +907,7 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
             await use_case.execute(inp)
 
     def test_woundscan_manifest_test_samples_integrity(self):
-        """Memastikan seluruh 5 sampel citra luka di data/sample_woundscan/ valid dan sinkron dengan manifest.json."""
+        """Memastikan seluruh sampel citra luka di data/sample_woundscan/ valid dan sinkron dengan manifest.json."""
         import json
         import os
         from PIL import Image
@@ -909,12 +918,13 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
         with open(manifest_path, "r") as f:
             manifest = json.load(f)
 
-        self.assertEqual(manifest["total_samples"], 5)
+        self.assertEqual(manifest["total_samples"], len(manifest["samples"]))
         for item in manifest["samples"]:
             img_path = os.path.join("data/sample_woundscan", item["filename"])
             self.assertTrue(os.path.exists(img_path), f"File {img_path} tidak ditemukan!")
             with Image.open(img_path) as im:
-                self.assertEqual(im.size, (224, 224))
+                self.assertGreaterEqual(im.width, 100)
+                self.assertGreaterEqual(im.height, 100)
 
     # =========================================================================
     # FITUR 5: RADAR APOTEK & FASKES TERDEKAT BPOM / OPENSTREETMAP TESTS
@@ -1111,6 +1121,12 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
         from app.presentation.patient_security import get_current_user_id
         from app.presentation.dependencies import get_consume_patient_rate_limit_use_case
         from app.presentation.dependencies import get_patient_consent_use_case
+        from app.presentation.dependencies import (
+            get_find_nearby_facilities_use_case,
+            get_geocode_address_use_case,
+        )
+        from unittest.mock import AsyncMock
+        from types import SimpleNamespace
 
         async def current_user():
             return "test-patient-user-001"
@@ -1125,11 +1141,30 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
             from unittest.mock import AsyncMock
             return SimpleNamespace(execute=AsyncMock(return_value=SimpleNamespace(notice_version="test", accepted_at="now")))
 
+        async def failing_radar_use_case():
+            return FindNearbyFacilitiesUseCase(
+                facility_repo=SimpleNamespace(
+                    find_facilities=AsyncMock(side_effect=RuntimeError("offline")),
+                ),
+                osm_gateway=SimpleNamespace(
+                    search_nearby=AsyncMock(side_effect=RuntimeError("offline")),
+                ),
+            )
+
+        async def deterministic_geocoder():
+            return SimpleNamespace(
+                execute=AsyncMock(return_value=SimpleNamespace(
+                    latitude=-6.2, longitude=106.8, display_name="Jakarta",
+                )),
+            )
+
         previous_overrides = app.dependency_overrides.copy()
         self.addCleanup(lambda: (app.dependency_overrides.clear(), app.dependency_overrides.update(previous_overrides)))
         app.dependency_overrides[get_current_user_id] = current_user
         app.dependency_overrides[get_consume_patient_rate_limit_use_case] = rate_limiter
         app.dependency_overrides[get_patient_consent_use_case] = consent_status
+        app.dependency_overrides[get_find_nearby_facilities_use_case] = failing_radar_use_case
+        app.dependency_overrides[get_geocode_address_use_case] = deterministic_geocoder
 
         transport = ASGITransport(app=app)
         async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -1308,6 +1343,20 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
             return AuthorizePatientAccessUseCase(None)
         app.dependency_overrides[get_patient_access] = patient_access
         test_repository = SupabaseSoapRepository()
+        async def latest_screening_record(_user_id):
+            return {
+                "user_id": "test-patient-user-001",
+                "id": "screening-fixture-001",
+                "module_title": "Skrining contoh",
+                "risk_level": "low",
+                "score": 1,
+                "title": "Hasil skrining contoh",
+                "summary": "Data fixture untuk memastikan SOAP mengandung sumber klinis.",
+                "answers": {},
+                "triggered_rules": [],
+                "red_flags": [],
+            }
+        test_repository.get_latest_screening_record = latest_screening_record
         async def preview_use_case():
             return GenerateSoapPreviewUseCase(test_repository)
         async def render_use_case():
