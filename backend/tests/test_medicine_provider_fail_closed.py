@@ -360,6 +360,100 @@ class MedicineProviderFailClosedTests(unittest.IsolatedAsyncioTestCase):
             item.registration_expires_at,
         )
 
+    async def test_search_medicines_lists_all_verified_when_query_is_empty(self):
+        from app.application.dtos.medicine_dtos import MedicineSearchInput
+        from app.application.use_cases.search_medicines import SearchMedicinesUseCase
+        from app.domain.entities.medicine import DrugClass, Medicine
+
+        bpom_item = Medicine(
+            id=1,
+            generic_name="Parasetamol 500 mg",
+            brand_names=["Sanmol"],
+            drug_class=DrugClass.BEBAS,
+            indication="",
+            standard_dosage="",
+            contraindications=None,
+            warnings="Data registrasi saja.",
+            online_search_query=None,
+            is_prescription_required=False,
+            bpom_registration_number="DBL123",
+            source_url="https://cekbpom.pom.go.id/product/1",
+        )
+        repo = SimpleNamespace(
+            list_verified=AsyncMock(return_value=[bpom_item]),
+            get_by_category=AsyncMock(return_value=[]),
+            search_by_keyword=AsyncMock(return_value=[]),
+        )
+        ext = SimpleNamespace(search_medicines=AsyncMock(return_value=[]))
+        uc = SearchMedicinesUseCase(repo, external_client=ext)
+
+        res = await uc.execute(MedicineSearchInput(query="", limit=50))
+
+        repo.list_verified.assert_awaited_once_with(limit=50)
+        ext.search_medicines.assert_not_awaited()
+        self.assertEqual(res.total_found, 1)
+        self.assertEqual(res.items[0].generic_name, "Parasetamol 500 mg")
+
+    async def test_search_medicines_merges_openfda_results_and_deduplicates(self):
+        from app.application.dtos.medicine_dtos import MedicineSearchInput
+        from app.application.use_cases.search_medicines import SearchMedicinesUseCase
+        from app.domain.entities.medicine import DrugClass, Medicine
+
+        local_med = Medicine(
+            id=1,
+            generic_name="Metformin HCl",
+            brand_names=["Glucophage"],
+            drug_class=DrugClass.KERAS,
+            indication="",
+            standard_dosage="",
+            contraindications=None,
+            warnings="BPOM",
+            online_search_query=None,
+            is_prescription_required=True,
+            bpom_registration_number="DKL999",
+            source_url="https://cekbpom.pom.go.id/product/99",
+        )
+        ext_dup = Medicine(
+            id=None,
+            generic_name="metformin hcl",
+            brand_names=["Glucophage"],
+            drug_class=DrugClass.KERAS,
+            indication="Type 2 diabetes",
+            standard_dosage="500 mg twice daily",
+            contraindications=None,
+            warnings="OpenFDA",
+            online_search_query=None,
+            is_prescription_required=True,
+            source_url="https://open.fda.gov/apis/drug/label/",
+        )
+        ext_new = Medicine(
+            id=None,
+            generic_name="Sitagliptin And Metformin Hydrochloride",
+            brand_names=["Janumet"],
+            drug_class=DrugClass.KERAS,
+            indication="Glycemic control",
+            standard_dosage="1 tablet twice daily",
+            contraindications=None,
+            warnings="OpenFDA",
+            online_search_query=None,
+            is_prescription_required=True,
+            source_url="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=abc",
+        )
+        repo = SimpleNamespace(
+            search_by_keyword=AsyncMock(return_value=[local_med]),
+            list_verified=AsyncMock(return_value=[]),
+            get_by_category=AsyncMock(return_value=[]),
+        )
+        ext = SimpleNamespace(search_medicines=AsyncMock(return_value=[ext_dup, ext_new]))
+        uc = SearchMedicinesUseCase(repo, external_client=ext)
+
+        res = await uc.execute(MedicineSearchInput(query="metformin", limit=10))
+
+        self.assertEqual(res.total_found, 2)
+        self.assertEqual(res.items[0].generic_name, "Metformin HCl")
+        self.assertEqual(res.items[1].generic_name, "Sitagliptin And Metformin Hydrochloride")
+        self.assertEqual(res.items[1].standard_dosage, "1 tablet twice daily")
+
 
 if __name__ == "__main__":
     unittest.main()

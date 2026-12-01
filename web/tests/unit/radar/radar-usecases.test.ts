@@ -108,13 +108,16 @@ describe('Radar & BPOM Medicines Use Cases', () => {
       });
     });
 
-    it('rejects empty queries', async () => {
+    it('allows empty query to browse full medicine catalog', async () => {
       const repo = createMockRepo();
       const useCase = new SearchBpomMedicinesUseCase(repo);
 
-      await expect(useCase.execute({ query: '   ' })).rejects.toThrow(
-        'Masukkan kata kunci pencarian obat minimal 1 karakter.',
-      );
+      await useCase.execute({ query: '   ' });
+
+      expect(repo.searchMedicines).toHaveBeenCalledWith({
+        query: '',
+        limit: 50,
+      });
     });
 
     it('rejects limit out of bounds', async () => {
@@ -122,11 +125,11 @@ describe('Radar & BPOM Medicines Use Cases', () => {
       const useCase = new SearchBpomMedicinesUseCase(repo);
 
       await expect(useCase.execute({ query: 'panadol', limit: 0 })).rejects.toThrow(
-        'Batas hasil pencarian harus berada antara 1 hingga 50.',
+        'Batas hasil pencarian harus berada antara 1 hingga 100.',
       );
 
-      await expect(useCase.execute({ query: 'panadol', limit: 100 })).rejects.toThrow(
-        'Batas hasil pencarian harus berada antara 1 hingga 50.',
+      await expect(useCase.execute({ query: 'panadol', limit: 150 })).rejects.toThrow(
+        'Batas hasil pencarian harus berada antara 1 hingga 100.',
       );
     });
   });
