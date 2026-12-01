@@ -68,6 +68,11 @@ class PostInput(BaseModel):
 
 class CommentInput(BaseModel):
     body: str = Field(min_length=1, max_length=1000)
+    parent_id: UUID | None = None
+
+
+class CommentEditInput(BaseModel):
+    body: str = Field(min_length=1, max_length=1000)
 
 
 class ReportInput(BaseModel):
@@ -110,10 +115,24 @@ class AppointmentAction(BaseModel):
 
 @router.get("/posts")
 async def posts(limit: int = Query(20, ge=1, le=30), before: datetime | None = None,
+                sort: str = Query("new", pattern="^(new|hot|top)$"),
+                offset: int = Query(0, ge=0, le=100),
                 user_id: str | None = Depends(get_optional_user_id),
                 use_case: CommunityService = Depends(service)):
     try:
-        return await use_case.list_posts(limit, before.isoformat() if before else None, user_id)
+        return await use_case.list_posts(
+            limit, before.isoformat() if before else None, user_id, sort=sort, offset=offset,
+        )
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/posts/{post_id}")
+async def get_post(post_id: UUID,
+                   user_id: str | None = Depends(get_optional_user_id),
+                   use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.get_post(post_id, user_id)
     except Exception as exc:
         raise translate(exc) from exc
 
@@ -159,9 +178,12 @@ async def upload_post_photo(post_id: UUID, photo: UploadFile = File(...),
 
 
 @router.get("/posts/{post_id}/comments")
-async def comments(post_id: UUID, use_case: CommunityService = Depends(service)):
+async def comments(post_id: UUID,
+                   sort: str = Query("best", pattern="^(best|new)$"),
+                   user_id: str | None = Depends(get_optional_user_id),
+                   use_case: CommunityService = Depends(service)):
     try:
-        return await use_case.list_comments(post_id)
+        return await use_case.list_comments(post_id, viewer_id=user_id, sort=sort)
     except Exception as exc:
         raise translate(exc) from exc
 
@@ -171,7 +193,61 @@ async def comment(post_id: UUID, payload: CommentInput,
                   user_id: str = Depends(get_current_user_id),
                   use_case: CommunityService = Depends(service)):
     try:
-        return await use_case.add_comment(user_id, post_id, payload.body)
+        return await use_case.add_comment(user_id, post_id, payload.body, parent_id=payload.parent_id)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.patch("/comments/{comment_id}")
+async def edit_comment(comment_id: UUID, payload: CommentEditInput,
+                       user_id: str = Depends(get_current_user_id),
+                       use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.edit_comment(user_id, comment_id, payload.body)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.delete("/comments/{comment_id}")
+async def delete_comment(comment_id: UUID,
+                         user_id: str = Depends(get_current_user_id),
+                         use_case: CommunityService = Depends(service)):
+    try:
+        await use_case.delete_comment(user_id, comment_id)
+        return {"deleted": True}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.put("/comments/{comment_id}/like")
+async def like_comment(comment_id: UUID,
+                       user_id: str = Depends(get_current_user_id),
+                       use_case: CommunityService = Depends(service)):
+    try:
+        await use_case.like_comment(user_id, comment_id, True)
+        return {"liked": True}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.delete("/comments/{comment_id}/like")
+async def unlike_comment(comment_id: UUID,
+                         user_id: str = Depends(get_current_user_id),
+                         use_case: CommunityService = Depends(service)):
+    try:
+        await use_case.like_comment(user_id, comment_id, False)
+        return {"liked": False}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/comments/{comment_id}/report", status_code=201)
+async def report_comment(comment_id: UUID, payload: ReportInput,
+                         user_id: str = Depends(get_current_user_id),
+                         use_case: CommunityService = Depends(service)):
+    try:
+        await use_case.report_comment(user_id, comment_id, payload.reason)
+        return {"reported": True}
     except Exception as exc:
         raise translate(exc) from exc
 
@@ -196,6 +272,26 @@ async def unlike(post_id: UUID, user_id: str = Depends(get_current_user_id),
         raise translate(exc) from exc
 
 
+@router.put("/posts/{post_id}/save")
+async def save_post(post_id: UUID, user_id: str = Depends(get_current_user_id),
+                    use_case: CommunityService = Depends(service)):
+    try:
+        await use_case.save_post(user_id, post_id, True)
+        return {"saved": True}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.delete("/posts/{post_id}/save")
+async def unsave_post(post_id: UUID, user_id: str = Depends(get_current_user_id),
+                      use_case: CommunityService = Depends(service)):
+    try:
+        await use_case.save_post(user_id, post_id, False)
+        return {"saved": False}
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
 @router.post("/posts/{post_id}/report", status_code=201)
 async def report(post_id: UUID, payload: ReportInput,
                  user_id: str = Depends(get_current_user_id),
@@ -212,6 +308,16 @@ async def me(user_id: str = Depends(get_current_user_id),
              use_case: CommunityService = Depends(service)):
     try:
         return use_case.public_member(await use_case.member(user_id))
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/me/saved")
+async def saved_posts(limit: int = Query(20, ge=1, le=30),
+                      user_id: str = Depends(get_current_user_id),
+                      use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.list_saved_posts(user_id, limit)
     except Exception as exc:
         raise translate(exc) from exc
 
