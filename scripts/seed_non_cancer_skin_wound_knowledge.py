@@ -55,7 +55,8 @@ def embed(text: str, api_key: str) -> list[float]:
     for attempt in range(4):
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
-                body = json.loads(response.read().decode("utf-8"))
+                raw_response = response.read()
+                body = json.loads(raw_response.decode("utf-8"))
                 values = body.get("embedding", {}).get("values", [])
                 return values if isinstance(values, list) else []
         except urllib.error.HTTPError as exc:

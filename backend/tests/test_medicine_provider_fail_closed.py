@@ -452,7 +452,13 @@ class MedicineProviderFailClosedTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(res.total_found, 2)
         self.assertEqual(res.items[0].generic_name, "Metformin HCl")
         self.assertEqual(res.items[1].generic_name, "Sitagliptin And Metformin Hydrochloride")
-        self.assertEqual(res.items[1].standard_dosage, "1 tablet twice daily")
+        # External US label data is informational and not a BPOM-verified
+        # patient-specific dosing instruction. The catalogue must fail closed.
+        self.assertEqual(res.items[1].standard_dosage, "")
+        self.assertEqual(
+            res.items[1].source_url,
+            "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=abc",
+        )
 
 
 if __name__ == "__main__":

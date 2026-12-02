@@ -65,7 +65,7 @@ class SearchMedicinesUseCase:
                     brand_names=med.brand_names,
                     drug_class=med.drug_class.value,
                     indication=med.indication,
-                    standard_dosage=med.standard_dosage,
+                    standard_dosage="",
                     warnings=med.warnings,
                     can_purchase_online=False,
                     online_search_query=None,
