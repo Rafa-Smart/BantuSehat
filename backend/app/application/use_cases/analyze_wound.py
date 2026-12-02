@@ -66,8 +66,11 @@ class AnalyzeWoundUseCase:
             raise ValueError(f"Kualitas foto luka tidak memenuhi syarat klinis: {quality_message}")
 
         # 3. Vision Inference
+        patient_context = (input_dto.patient_notes or "").strip() or None
         wound_type, healing_phase, min_days, max_days, infection_signs, tetanus_risk, raw_meta = (
-            await self._classifier.classify_wound(sanitized_bytes)
+            await self._classifier.classify_wound(
+                sanitized_bytes, patient_context=patient_context
+            )
         )
 
         wound_key = raw_meta.get("wound_type_key")
@@ -122,6 +125,8 @@ class AnalyzeWoundUseCase:
             f"Model memperkirakan pola yang paling menyerupai: {wound_type}. "
             "Fase penyembuhan dan lama pemulihan belum dapat ditentukan dari satu foto. "
         )
+        if patient_context:
+            summary += "Catatan pasien ikut dipertimbangkan sebagai riwayat, bukan sebagai temuan visual. "
         if infection_signs:
             summary += "Model melihat tanda yang dapat sesuai infeksi; foto tidak dapat memastikan diagnosis. Minta penilaian tenaga kesehatan. "
         if tetanus_assessment_recommended:

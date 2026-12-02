@@ -335,7 +335,8 @@ export function ScannerFilePicker({
               className="w-full text-xs p-2.5 rounded-xl border border-sky-200 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-navy-800 bg-white/80 resize-none disabled:opacity-60"
             />
             <p className="text-[11px] text-text-muted mt-1">
-              Catatan ini berlaku untuk foto terpilih dan akan dihapus saat foto diganti.
+              Catatan dan riwayat perubahan akan digabungkan dengan temuan foto saat analisis,
+              lalu dihapus saat foto diganti.
             </p>
           </div>
         </div>
@@ -357,11 +358,11 @@ export function ScannerFilePicker({
             maxLength={2000}
             rows={2}
             onChange={(e) => onChangeWoundNotes(e.target.value)}
-            placeholder="Contoh: kapan terjadi, penyebab, terkena tanah/kotoran"
+            placeholder="Contoh: kapan terjadi, penyebab, nyeri, demam, cairan/nanah, terkena tanah/kotoran"
             className="w-full text-xs p-2.5 rounded-xl border border-sky-200 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-navy-800 bg-white/80 resize-none disabled:opacity-60"
           />
           <p className="text-[11px] text-text-muted">
-            Keterangan ini berlaku untuk foto terpilih dan akan dihapus saat foto diganti.
+            Keterangan ini digabungkan dengan temuan foto saat analisis dan dihapus saat foto diganti.
           </p>
           <p className="text-[11px] text-amber-700 font-medium">
             Keputusan pencegahan tetanus tetap memerlukan penilaian tenaga kesehatan dan riwayat imunisasi.
