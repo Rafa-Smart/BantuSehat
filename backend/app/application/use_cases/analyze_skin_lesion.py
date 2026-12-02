@@ -70,7 +70,19 @@ class AnalyzeSkinLesionUseCase:
             raise ValueError(f"Kualitas foto tidak memenuhi syarat klinis: {quality_message}")
 
         # 3. Vision Inference & Focal Box Extraction
-        pred_class, conf, initial_risk, focal_box, raw_meta = await self._classifier.classify_and_locate(sanitized_bytes)
+        notes = (input_dto.patient_notes or "").strip()
+        context_parts = []
+        if notes:
+            context_parts.append(f"Catatan pasien: {notes}")
+        if input_dto.evolving_signs is not None:
+            context_parts.append(
+                "Pasien melaporkan lesi berubah dari waktu ke waktu: "
+                + ("ya" if input_dto.evolving_signs else "tidak")
+            )
+        patient_context = "\n".join(context_parts) or None
+        pred_class, conf, initial_risk, focal_box, raw_meta = await self._classifier.classify_and_locate(
+            sanitized_bytes, patient_context=patient_context
+        )
 
         # 4. ABCDE only applies after the image has passed the lesion-scope gate.
         predicted_code = str(raw_meta.get("predicted_class_code", "")).lower()

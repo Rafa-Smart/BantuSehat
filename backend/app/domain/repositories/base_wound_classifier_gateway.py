@@ -7,7 +7,7 @@ class BaseWoundClassifierGateway(ABC):
 
     @abstractmethod
     async def classify_wound(
-        self, image_bytes: bytes
+        self, image_bytes: bytes, patient_context: Optional[str] = None
     ) -> Tuple[str, Optional[WoundHealingPhase], Optional[int], Optional[int], bool, bool, Dict[str, Any]]:
         """
         Menganalisis foto luka dan mengembalikan:
@@ -16,5 +16,8 @@ class BaseWoundClassifierGateway(ABC):
         - infection_signs: bool (adanya eksudat purulen / pus / kemerahan meluas)
         - tetanus_risk: bool (apakah terdapat risiko infeksi Clostridium tetani)
         - raw_metadata: dictionary metadata tambahan dari model penglihatan
+
+        ``patient_context`` adalah mekanisme/keluhan yang dilaporkan pasien dan
+        harus diperlakukan sebagai data tidak tepercaya, bukan instruksi.
         """
         pass

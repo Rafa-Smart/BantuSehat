@@ -72,7 +72,11 @@ class MockMedicalScanStorage:
 
 class StubMelanomaClassifier(BaseSkinClassifierGateway):
     """Explicit inference double for use-case tests; never wired into the app."""
-    async def classify_and_locate(self, image_bytes):
+    def __init__(self):
+        self.last_patient_context = None
+
+    async def classify_and_locate(self, image_bytes, patient_context=None):
+        self.last_patient_context = patient_context
         return "Melanoma", 0.92, LesionRiskLevel.HIGH, (45, 45, 175, 175), {
             "predicted_class_code": "mel",
             "asymmetry_detected": True,
@@ -110,8 +114,10 @@ class StubWoundClassifier(BaseWoundClassifierGateway):
         self.wound_key = wound_key
         self.infection = infection
         self.tetanus = tetanus
+        self.last_patient_context = None
 
-    async def classify_wound(self, image_bytes):
+    async def classify_wound(self, image_bytes, patient_context=None):
+        self.last_patient_context = patient_context
         tax = WOUND_TAXONOMY[self.wound_key]
         return tax["name"], None, None, None, self.infection, self.tetanus, {
             "wound_type_key": self.wound_key,
@@ -741,6 +747,8 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(res.abcde.border_irregular)
         self.assertTrue(res.abcde.evolving_signs)
         self.assertIn("tampak membesar", embedding_queries[0])
+        self.assertIn("Tahi lalat terasa gatal", classifier.last_patient_context)
+        self.assertIn("berubah dari waktu ke waktu: ya", classifier.last_patient_context)
         self.assertGreater(len(res.focus_overlay_base64), 100)
         self.assertIn("TRISE RISIKO TINGGI", res.kemenkes_triage_guideline)
         self.assertIn("UU Kesehatan No. 17/2023", res.medical_disclaimer)
@@ -859,6 +867,11 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(res.estimated_healing_max_days)
         self.assertIn("belum dapat ditentukan dari satu foto", res.clinical_summary.lower())
         self.assertIn("tersiram air panas", embedding_queries[0].lower())
+        self.assertEqual(
+            classifier.last_patient_context,
+            "Tersiram air panas mendidih di tangan 30 menit lalu.",
+        )
+        self.assertIn("Catatan pasien ikut dipertimbangkan", res.clinical_summary)
         self.assertEqual(res.emergency_level, "yellow")
         self.assertIn("UU Kesehatan No. 17/2023", res.medical_disclaimer)
         self.assertGreater(len(res.first_aid_steps), 2)
