@@ -68,6 +68,19 @@ class SupabaseMedicalScanStorage(BaseMedicalScanStorage):
             raise ValueError("Path penghapusan harus berupa artefak scan medis yang valid.")
         await self._client.delete_storage_objects(self.BUCKET, list(paths))
 
+    async def create_download_url(
+        self, *, user_id: str, path: str, expires_seconds: int = 300
+    ) -> str:
+        try:
+            owner_id = str(UUID(user_id))
+        except (TypeError, ValueError, AttributeError) as exc:
+            raise ValueError("Identitas pemilik storage tidak valid.") from exc
+        if not self._is_scan_artifact_path(path) or path.split("/", 1)[0] != owner_id:
+            raise ValueError("Foto scan bukan milik pengguna yang sedang masuk.")
+        return await self._client.create_signed_download_url(
+            self.BUCKET, path, expires_in=expires_seconds
+        )
+
     @staticmethod
     def _is_scan_artifact_path(path: str) -> bool:
         if not isinstance(path, str):

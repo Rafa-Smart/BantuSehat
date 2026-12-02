@@ -13,6 +13,8 @@ import type {
 
 function createMockRepository(): IScannerRepository {
   return {
+    listSkinScanHistory: vi.fn().mockResolvedValue([]),
+    listWoundScanHistory: vi.fn().mockResolvedValue([]),
     uploadAndAnalyzeLabDocument: vi.fn().mockResolvedValue({
       recordId: 'lab-1',
       biomarkers: [],

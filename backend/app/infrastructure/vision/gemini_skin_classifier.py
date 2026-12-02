@@ -8,7 +8,11 @@ from app.core.config import get_settings
 from app.core.errors import ThirdPartyServiceError
 from app.domain.entities.skin_record import LesionRiskLevel
 from app.domain.repositories.base_skin_classifier_gateway import BaseSkinClassifierGateway
-from app.domain.services.dermascan_taxonomy import HAM10000_TAXONOMY, evaluate_abcde_risk
+from app.domain.services.dermascan_taxonomy import (
+    DERMASCAN_OUT_OF_SCOPE_CODES,
+    DERMASCAN_TAXONOMY,
+    evaluate_abcde_risk,
+)
 from app.infrastructure.vision.vision_image_utils import (
     SKIN_DIFFERENTIAL_RUBRIC,
     crop_focal_box,
@@ -48,14 +52,15 @@ class GeminiSkinClassifierGateway(BaseSkinClassifierGateway):
         )
         prompt = (
             "Anda adalah asisten skrining visual, bukan dokter dan tidak menetapkan diagnosis. "
-            "Analisis foto lesi kulit sebagai perkiraan berbantuan AI berdasarkan 7 label HAM10000/ISIC:\n"
+            "Pertama tentukan apakah foto benar-benar berisi satu lesi yang cocok untuk skrining HAM10000. "
+            "Luka, lecet, ruam, iritasi, dan foto tanpa target jelas tidak boleh dipaksa menjadi kanker.\n"
             f"{focus_note}"
             f"{SKIN_DIFFERENTIAL_RUBRIC}\n"
             "Laporkan hanya temuan visual kualitatif. Jangan mengukur milimeter tanpa skala, "
             "jangan menyimpulkan perubahan dari satu foto, dan jangan memberi skor desimal yang tampak terkalibrasi. "
             "Kembalikan HANYA JSON murni dengan format:\n"
             "{\n"
-            '  "predicted_class_code": "mel" | "bcc" | "akiec" | "bkl" | "nv" | "df" | "vasc",\n'
+            '  "predicted_class_code": "mel" | "bcc" | "akiec" | "bkl" | "nv" | "df" | "vasc" | "wound" | "inflammatory" | "not_assessable",\n'
             '  "confidence": 0.8500,\n'
             '  "focal_box": [ymin, xmin, ymax, xmax],\n'
             '  "asymmetry_detected": true,\n'
@@ -117,7 +122,7 @@ class GeminiSkinClassifierGateway(BaseSkinClassifierGateway):
             raise ValueError(f"Respons vision tidak lengkap: {', '.join(sorted(missing))}")
 
         code = str(parsed["predicted_class_code"]).lower()
-        if code not in HAM10000_TAXONOMY:
+        if code not in DERMASCAN_TAXONOMY:
             raise ValueError("Kode kelas lesi tidak dikenal.")
 
         raw_confidence = parsed["confidence"]
@@ -169,10 +174,13 @@ class GeminiSkinClassifierGateway(BaseSkinClassifierGateway):
                     client, normalized_bytes, is_crop_review=False
                 )
                 is_borderline = (
-                    confidence < 0.78
-                    or (
-                        code in {"bkl", "nv", "akiec"}
-                        and (parsed["asymmetry_detected"] or parsed["border_irregular"])
+                    code not in DERMASCAN_OUT_OF_SCOPE_CODES
+                    and (
+                        confidence < 0.78
+                        or (
+                            code in {"bkl", "nv", "akiec"}
+                            and (parsed["asymmetry_detected"] or parsed["border_irregular"])
+                        )
                     )
                 )
                 if is_borderline:
@@ -190,20 +198,23 @@ class GeminiSkinClassifierGateway(BaseSkinClassifierGateway):
                     if conf2 >= confidence:
                         code, confidence, parsed = c2, conf2, parsed2
 
-                tax_info = HAM10000_TAXONOMY[code]
-                risk_level, _ = evaluate_abcde_risk(
-                    asymmetry_detected=parsed["asymmetry_detected"],
-                    border_irregular=parsed["border_irregular"],
-                    color_count=len(parsed["detected_colors"]),
-                    detected_colors=parsed["detected_colors"],
-                    diameter_mm=None,
-                    evolving_signs=None,
-                    clinical_notes=parsed["clinical_notes"],
-                )
-                if tax_info["risk_level"] == LesionRiskLevel.HIGH:
-                    risk_level = LesionRiskLevel.HIGH
-                elif tax_info["risk_level"] == LesionRiskLevel.MODERATE:
-                    risk_level = LesionRiskLevel.MODERATE
+                tax_info = DERMASCAN_TAXONOMY[code]
+                if code in DERMASCAN_OUT_OF_SCOPE_CODES:
+                    risk_level = LesionRiskLevel.UNKNOWN
+                else:
+                    risk_level, _ = evaluate_abcde_risk(
+                        asymmetry_detected=parsed["asymmetry_detected"],
+                        border_irregular=parsed["border_irregular"],
+                        color_count=len(parsed["detected_colors"]),
+                        detected_colors=parsed["detected_colors"],
+                        diameter_mm=None,
+                        evolving_signs=None,
+                        clinical_notes=parsed["clinical_notes"],
+                    )
+                    if tax_info["risk_level"] == LesionRiskLevel.HIGH:
+                        risk_level = LesionRiskLevel.HIGH
+                    elif tax_info["risk_level"] == LesionRiskLevel.MODERATE:
+                        risk_level = LesionRiskLevel.MODERATE
 
                 return tax_info["indonesian_name"], confidence, risk_level, focal_box, parsed
 

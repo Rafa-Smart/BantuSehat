@@ -160,6 +160,36 @@ class SupabaseClient:
             "path": path,
         }
 
+    async def create_signed_download_url(
+        self, bucket: str, path: str, expires_in: int = 300
+    ) -> str:
+        if not self.is_configured:
+            raise ThirdPartyServiceError("Penyimpanan berkas belum dikonfigurasi.")
+        if not isinstance(expires_in, int) or not 60 <= expires_in <= 3600:
+            raise ValueError("Masa berlaku URL unduhan tidak valid.")
+        encoded_bucket = quote(bucket, safe="")
+        encoded_path = quote(path, safe="/")
+        url = f"{self.base_url}/storage/v1/object/sign/{encoded_bucket}/{encoded_path}"
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                response = await client.post(
+                    url,
+                    headers={**self.headers, "Content-Type": "application/json"},
+                    json={"expiresIn": expires_in},
+                )
+                response.raise_for_status()
+                payload = response.json()
+        except Exception as exc:
+            raise ThirdPartyServiceError("Tautan foto medis gagal dibuat.") from exc
+        raw_url = payload.get("signedURL") or payload.get("signedUrl")
+        if not isinstance(raw_url, str) or not raw_url:
+            raise ThirdPartyServiceError("Respons tautan foto medis tidak valid.")
+        if raw_url.startswith("http://") or raw_url.startswith("https://"):
+            return raw_url
+        if not raw_url.startswith("/"):
+            raw_url = f"/{raw_url}"
+        return f"{self.base_url}/storage/v1{raw_url}"
+
     async def storage_object_exists(self, bucket: str, path: str) -> bool:
         if not self.is_configured:
             return False

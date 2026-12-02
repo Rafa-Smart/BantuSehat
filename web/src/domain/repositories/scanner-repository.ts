@@ -2,9 +2,15 @@ import type {
   LabScanResult,
   SkinScanResult,
   WoundScanResult,
+  SkinScanHistoryItem,
+  WoundScanHistoryItem,
 } from '../entities/scanner';
 
 export interface IScannerRepository {
+  listSkinScanHistory(limit?: number): Promise<SkinScanHistoryItem[]>;
+
+  listWoundScanHistory(limit?: number): Promise<WoundScanHistoryItem[]>;
+
   uploadAndAnalyzeLabDocument(params: {
     file: File;
     gender: 'male' | 'female';

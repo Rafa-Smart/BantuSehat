@@ -46,3 +46,13 @@ class SkinScanResponse(BaseModel):
             medical_disclaimer=res.medical_disclaimer,
             citations=CitationSchema.from_domain_list(res.citations),
         )
+
+
+class SkinScanHistoryItemSchema(BaseModel):
+    record_id: str
+    predicted_class: str
+    confidence: float
+    risk_level: str
+    image_url: Optional[str] = None
+    focus_overlay_url: Optional[str] = None
+    created_at: Optional[str] = None

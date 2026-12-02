@@ -9,7 +9,11 @@ from app.domain.repositories.base_skin_classifier_gateway import BaseSkinClassif
 from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
 from app.domain.repositories.base_medical_image_processor import BaseMedicalImageProcessor
 from app.domain.repositories.base_medical_scan_storage import BaseMedicalScanStorage
-from app.domain.services.dermascan_taxonomy import evaluate_abcde_risk
+from app.domain.services.dermascan_taxonomy import (
+    DERMASCAN_OUT_OF_SCOPE_CODES,
+    DERMASCAN_TAXONOMY,
+    evaluate_abcde_risk,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -68,28 +72,44 @@ class AnalyzeSkinLesionUseCase:
         # 3. Vision Inference & Focal Box Extraction
         pred_class, conf, initial_risk, focal_box, raw_meta = await self._classifier.classify_and_locate(sanitized_bytes)
 
-        # 4. ABCDE Rule-Based Evaluation
+        # 4. ABCDE only applies after the image has passed the lesion-scope gate.
+        predicted_code = str(raw_meta.get("predicted_class_code", "")).lower()
         asym = raw_meta["asymmetry_detected"]
         border = raw_meta["border_irregular"]
         colors = raw_meta["detected_colors"]
 
-        final_risk, abcde_eval = evaluate_abcde_risk(
-            asymmetry_detected=asym,
-            border_irregular=border,
-            color_count=len(colors),
-            detected_colors=colors,
-            diameter_mm=None,
-            evolving_signs=input_dto.evolving_signs,
-            clinical_notes=(
-                (raw_meta.get("clinical_notes", "") or "")
-                + (" Riwayat perubahan dilaporkan pasien: "
-                   + ("ya." if input_dto.evolving_signs else "tidak." if input_dto.evolving_signs is False else "belum dijawab."))
-            ).strip()
-        )
-
-        # Jika kelas awal adalah Melanoma atau BCC, pastikan status akhir tetap HIGH
-        if initial_risk == LesionRiskLevel.HIGH:
-            final_risk = LesionRiskLevel.HIGH
+        if predicted_code in DERMASCAN_OUT_OF_SCOPE_CODES:
+            _, abcde_eval = evaluate_abcde_risk(
+                asymmetry_detected=False,
+                border_irregular=False,
+                color_count=0,
+                detected_colors=[],
+                diameter_mm=None,
+                evolving_signs=None,
+                clinical_notes=(
+                    "Kriteria ABCDE tidak diterapkan karena gambar tidak lolos gerbang cakupan lesi berpigmen. "
+                    + (raw_meta.get("clinical_notes", "") or "")
+                ).strip(),
+            )
+            final_risk = LesionRiskLevel.UNKNOWN
+        else:
+            abcde_risk, abcde_eval = evaluate_abcde_risk(
+                asymmetry_detected=asym,
+                border_irregular=border,
+                color_count=len(colors),
+                detected_colors=colors,
+                diameter_mm=None,
+                evolving_signs=input_dto.evolving_signs,
+                clinical_notes=(
+                    (raw_meta.get("clinical_notes", "") or "")
+                    + (" Riwayat perubahan dilaporkan pasien: "
+                       + ("ya." if input_dto.evolving_signs else "tidak." if input_dto.evolving_signs is False else "belum dijawab."))
+                ).strip()
+            )
+            final_risk = abcde_risk
+            # Jika kelas awal adalah Melanoma atau BCC, pastikan status akhir tetap HIGH
+            if initial_risk == LesionRiskLevel.HIGH:
+                final_risk = LesionRiskLevel.HIGH
 
         # 5. Render model focus-box annotation; do not present it as an explanation.
         focus_overlay_png = self._image_processor.generate_focus_overlay(base_img, focal_box)
@@ -97,12 +117,12 @@ class AnalyzeSkinLesionUseCase:
 
         # 6. RAG Kemenkes Knowledge Lookup (Jika knowledge repository terpasang)
         citations = []
-        if self._knowledge_repo:
+        if self._knowledge_repo and predicted_code != "not_assessable":
             try:
                 if self._embedding_generator is None:
                     raise RuntimeError("Embedding klinis tidak dikonfigurasi; retrieval dilewati.")
                 query_text = (
-                    f"Skrining lesi kulit: kelas {pred_class}. "
+                    f"Penilaian foto kulit: kelas {pred_class}. "
                     f"Temuan ABCDE: {abcde_eval}. "
                     f"Catatan visual model: {raw_meta.get('clinical_notes', '')}. "
                     f"Catatan tambahan pasien: {input_dto.patient_notes or 'tidak ada'}"
@@ -110,17 +130,24 @@ class AnalyzeSkinLesionUseCase:
                 query_vec = self._embedding_generator(query_text)
                 if not query_vec:
                     raise RuntimeError("Embedding klinis kosong; retrieval dilewati.")
+                filter_topic = (
+                    "tatalaksana_luka_kemenkes" if predicted_code == "wound"
+                    else "kulit_non_kanker_phc" if predicted_code == "inflammatory"
+                    else "skrining_kanker_kulit"
+                )
                 citations = await self._knowledge_repo.match_guidelines(
                     query_embedding=query_vec,
                     match_threshold=0.30,
                     match_count=2,
-                    filter_topic="skrining_kanker_kulit"
+                    filter_topic=filter_topic
                 )
             except Exception as e:
                 logger.warning("Gagal mengambil sitasi RAG (%s).", type(e).__name__)
 
         # 7. Formulasi Panduan Triase Rujukan Kemenkes
-        if final_risk == LesionRiskLevel.HIGH:
+        if predicted_code in DERMASCAN_OUT_OF_SCOPE_CODES:
+            triage_guideline = DERMASCAN_TAXONOMY[predicted_code]["kemenkes_triage"]
+        elif final_risk == LesionRiskLevel.HIGH:
             triage_guideline = (
                 "🔴 TRISE RISIKO TINGGI: Ditemukan karakteristik atipikal yang mencurigakan keganasan. "
                 "Segera minta penilaian langsung dari tenaga kesehatan/dokter kulit; urgensi dan pemeriksaan "

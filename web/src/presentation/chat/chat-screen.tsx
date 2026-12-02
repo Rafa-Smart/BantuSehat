@@ -48,6 +48,7 @@ import {
 import { isSpeechSynthesisSupported, plainTextForCopy, speakText } from './speech-synthesis';
 import { StarterPrompts } from './starter-prompts';
 import { ChatRepositoryImpl } from '@/data/chat/chat-repository-impl';
+import { consumeScanChatHandoff } from '@/data/scanner/scan-chat-handoff';
 
 export function buildJourneyChatPrompt(journey: ClinicalJourney): string {
   const summary = buildJourneySummaryText(journey);
@@ -131,12 +132,6 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
 
   const [text, setText] = useState('');
 
-  useEffect(() => {
-    if (prefill && !prefillHandled.current) {
-      prefillHandled.current = true;
-      setText(prefill);
-    }
-  }, [prefill]);
   const [isLoading, setIsLoading] = useState(false);
   const [activeThinkingSteps, setActiveThinkingSteps] = useState<ChatThinkingStep[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
@@ -166,6 +161,29 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
     if (prefill.includes('WoundScan')) return 'Rujukan Foto WoundScan (Luka)';
     return 'Rujukan Data Klinis Terlampir';
   });
+
+  useEffect(() => {
+    if (prefillHandled.current) return;
+    let nextText: string | null = null;
+    let nextSource: string | null = null;
+    if (prefill) {
+      prefillHandled.current = true;
+      nextText = prefill;
+    } else {
+      const handoff = consumeScanChatHandoff();
+      if (handoff) {
+        prefillHandled.current = true;
+        nextText = handoff.prompt;
+        nextSource = handoff.referralSource;
+      }
+    }
+    if (!nextText) return;
+    const timer = window.setTimeout(() => {
+      setText(nextText ?? '');
+      if (nextSource) setClinicalReferralSource(nextSource);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [prefill]);
 
   // Dialog konfirmasi konsultasi baru
   const [isNewConsultationConfirmOpen, setIsNewConsultationConfirmOpen] = useState(false);

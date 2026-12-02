@@ -22,9 +22,23 @@ import { ScannerFilePicker } from '@/presentation/scanner/scanner-file-picker';
 import { LabResultsView } from '@/presentation/scanner/lab-results-view';
 import { DermaResultsView } from '@/presentation/scanner/derma-results-view';
 import { WoundResultsView } from '@/presentation/scanner/wound-results-view';
-import type { LabScanResult, SkinScanResult, WoundScanResult } from '@/domain/entities/scanner';
+import { ScannerHistoryPanel } from '@/presentation/scanner/scanner-history-panel';
+import type {
+  LabScanResult,
+  SkinScanHistoryItem,
+  SkinScanResult,
+  WoundScanHistoryItem,
+  WoundScanResult,
+} from '@/domain/entities/scanner';
 import type { IScannerRepository } from '@/domain/repositories/scanner-repository';
 import { ScannerRepositoryImpl } from '@/data/scanner/scanner-repository-impl';
+import {
+  buildLabChatHandoff,
+  buildSkinChatHandoff,
+  buildWoundChatHandoff,
+  writeScanChatHandoff,
+  type ScanChatHandoff,
+} from '@/data/scanner/scan-chat-handoff';
 import {
   ScanLabDocumentUseCase,
   ScanSkinLesionUseCase,
@@ -51,11 +65,13 @@ export function PostScanJourneyCard({
   moduleTitle,
   scanSummary,
   journeyId,
+  chatHandoff,
 }: {
   returnHref: string | null;
   moduleTitle?: string;
   scanSummary: string;
   journeyId?: string | null;
+  chatHandoff?: Omit<ScanChatHandoff, 'createdAt'> | null;
 }) {
   const journeyQuery = journeyId ? `?journey=${encodeURIComponent(journeyId)}` : '';
   return (
@@ -83,6 +99,9 @@ export function PostScanJourneyCard({
         )}
         <Link
           href={`/app/chat${journeyQuery}`}
+          onClick={() => {
+            if (chatHandoff) writeScanChatHandoff(chatHandoff);
+          }}
           className="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-navy-800 text-xs font-bold transition-colors"
         >
           Diskusikan di Chat AI
@@ -151,6 +170,12 @@ export function ScannerHubScreen({
   const [woundResult, setWoundResult] = useState<WoundScanResult | null>(null);
   const [woundError, setWoundError] = useState<string | null>(null);
 
+  const [skinHistory, setSkinHistory] = useState<SkinScanHistoryItem[]>([]);
+  const [woundHistory, setWoundHistory] = useState<WoundScanHistoryItem[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [historyRefreshKey, setHistoryRefreshKey] = useState(0);
+
   // Results ref for autoscroll
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -187,6 +212,29 @@ export function ScannerHubScreen({
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    if (currentTab !== 1 && currentTab !== 2) return;
+    let active = true;
+    setHistoryLoading(true);
+    setHistoryError(null);
+    const request = currentTab === 1
+      ? repo.listSkinScanHistory(20)
+      : repo.listWoundScanHistory(20);
+    request
+      .then((items) => {
+        if (!active) return;
+        if (currentTab === 1) setSkinHistory(items as SkinScanHistoryItem[]);
+        else setWoundHistory(items as WoundScanHistoryItem[]);
+      })
+      .catch((error: unknown) => {
+        if (active) setHistoryError(error instanceof Error ? error.message : 'Riwayat scan gagal dimuat.');
+      })
+      .finally(() => {
+        if (active) setHistoryLoading(false);
+      });
+    return () => { active = false; };
+  }, [currentTab, historyRefreshKey, repo]);
+
   const recordScanProgress = (
     tab: JourneyScanTab,
     recordIds: readonly string[],
@@ -221,6 +269,10 @@ export function ScannerHubScreen({
     setSkinFile(file);
     setSkinPreviewUrl(URL.createObjectURL(file));
     setSkinError(null);
+    setSkinResult(null);
+    setSkinNotes('');
+    setSkinEvolvingSigns(null);
+    setSkinEvolutionAnswered(false);
   };
 
   const handleClearSkinFile = () => {
@@ -236,6 +288,8 @@ export function ScannerHubScreen({
     setWoundFile(file);
     setWoundPreviewUrl(URL.createObjectURL(file));
     setWoundError(null);
+    setWoundResult(null);
+    setWoundNotes('');
   };
 
   const handleClearWoundFile = () => {
@@ -287,8 +341,9 @@ export function ScannerHubScreen({
     }
   };
 
-  const handleAnalyzeSkin = async () => {
-    if (!skinFile) {
+  const handleAnalyzeSkin = async (preparedFile?: File) => {
+    const fileToAnalyze = preparedFile ?? skinFile;
+    if (!fileToAnalyze) {
       setSkinError('Silakan pilih atau ambil foto lesi kulit terlebih dahulu.');
       return;
     }
@@ -296,20 +351,29 @@ export function ScannerHubScreen({
     setIsScanningSkin(true);
     setSkinError(null);
 
+    let analyzedPreviewUrl: string | null = null;
     try {
+      if (preparedFile) analyzedPreviewUrl = URL.createObjectURL(preparedFile);
       const res = await scanSkinUseCase.execute({
-        file: skinFile,
+        file: fileToAnalyze,
         patientNotes: skinNotes.trim(),
         evolvingSigns: skinEvolvingSigns,
       });
       setSkinResult(res);
+      if (analyzedPreviewUrl) {
+        if (skinPreviewUrl) URL.revokeObjectURL(skinPreviewUrl);
+        setSkinPreviewUrl(analyzedPreviewUrl);
+        analyzedPreviewUrl = null;
+      }
       recordScanProgress(
         'derma',
         res.recordId ? [res.recordId] : [],
         `${res.label} (risiko ${res.riskCategory})`,
       );
+      setHistoryRefreshKey((value) => value + 1);
       scrollToResults();
     } catch (err: unknown) {
+      if (analyzedPreviewUrl) URL.revokeObjectURL(analyzedPreviewUrl);
       const msg = err instanceof Error ? err.message : 'Terjadi kegagalan saat menganalisis lesi kulit.';
       setSkinError(msg);
       setSkinResult(null);
@@ -318,8 +382,9 @@ export function ScannerHubScreen({
     }
   };
 
-  const handleAnalyzeWound = async () => {
-    if (!woundFile) {
+  const handleAnalyzeWound = async (preparedFile?: File) => {
+    const fileToAnalyze = preparedFile ?? woundFile;
+    if (!fileToAnalyze) {
       setWoundError('Silakan pilih atau ambil foto luka terlebih dahulu.');
       return;
     }
@@ -329,7 +394,7 @@ export function ScannerHubScreen({
 
     try {
       const res = await scanWoundUseCase.execute({
-        file: woundFile,
+        file: fileToAnalyze,
         patientNotes: woundNotes.trim(),
       });
       setWoundResult(res);
@@ -338,6 +403,7 @@ export function ScannerHubScreen({
         res.recordId ? [res.recordId] : [],
         `${res.label} (triase ${res.emergencyLevel})`,
       );
+      setHistoryRefreshKey((value) => value + 1);
       scrollToResults();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Terjadi kegagalan saat menganalisis luka.';
@@ -388,10 +454,10 @@ export function ScannerHubScreen({
     else handleClearWoundFile();
   };
 
-  const handleActiveAnalyze = () => {
+  const handleActiveAnalyze = (preparedFile?: File) => {
     if (currentTab === 0) handleAnalyzeLab();
-    else if (currentTab === 1) handleAnalyzeSkin();
-    else handleAnalyzeWound();
+    else if (currentTab === 1) handleAnalyzeSkin(preparedFile);
+    else handleAnalyzeWound(preparedFile);
   };
 
   const tabItems: SegmentItem[] = [
@@ -415,6 +481,15 @@ export function ScannerHubScreen({
         ? `Hasil DermaScan: ${skinResult.label} (risiko ${skinResult.riskCategory}).`
         : currentTab === 2 && woundResult
           ? `Hasil WoundScan: ${woundResult.label} (triase ${woundResult.emergencyLevel}).`
+          : null;
+
+  const activeChatHandoff =
+    currentTab === 0 && labResult
+      ? buildLabChatHandoff(labResult)
+      : currentTab === 1 && skinResult
+        ? buildSkinChatHandoff(skinResult)
+        : currentTab === 2 && woundResult
+          ? buildWoundChatHandoff(woundResult)
           : null;
 
   return (
@@ -524,9 +599,20 @@ export function ScannerHubScreen({
             moduleTitle={activeJourney?.screening?.moduleTitle}
             scanSummary={activeCompletedScanSummary}
             journeyId={activeJourney?.id}
+            chatHandoff={activeChatHandoff}
           />
         )}
       </div>
+
+      {(currentTab === 1 || currentTab === 2) && (
+        <ScannerHistoryPanel
+          kind={currentTab === 1 ? 'skin' : 'wound'}
+          items={currentTab === 1 ? skinHistory : woundHistory}
+          loading={historyLoading}
+          error={historyError}
+          onRefresh={() => setHistoryRefreshKey((value) => value + 1)}
+        />
+      )}
     </div>
   );
 }

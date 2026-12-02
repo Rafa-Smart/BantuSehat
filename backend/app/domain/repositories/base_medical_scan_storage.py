@@ -22,3 +22,10 @@ class BaseMedicalScanStorage(ABC):
     async def delete_objects(self, paths: Tuple[str, ...]) -> None:
         """Remove objects created by a failed metadata persistence operation."""
         raise NotImplementedError
+
+    @abstractmethod
+    async def create_download_url(
+        self, *, user_id: str, path: str, expires_seconds: int = 300
+    ) -> str:
+        """Return a short-lived URL only when the object belongs to ``user_id``."""
+        raise NotImplementedError

@@ -16,6 +16,10 @@ from app.application.use_cases.consume_patient_rate_limit import ConsumePatientR
 from app.application.use_cases.get_patient_consent import GetPatientConsentUseCase
 from app.application.use_cases.record_patient_consent import RecordPatientConsentUseCase
 from app.application.use_cases.withdraw_patient_consent import WithdrawPatientConsentUseCase
+from app.application.use_cases.list_scan_history import (
+    ListSkinScanHistoryUseCase,
+    ListWoundScanHistoryUseCase,
+)
 
 from app.infrastructure.database.supabase_lab_repository import SupabaseLabRepository
 from app.infrastructure.database.supabase_medical_scan_storage import SupabaseMedicalScanStorage
@@ -183,6 +187,12 @@ from app.application.use_cases.analyze_wound import AnalyzeWoundUseCase
 def get_wound_repository() -> SupabaseWoundRepository:
     client = get_supabase_client()
     return SupabaseWoundRepository(client)
+
+def get_skin_scan_history_use_case() -> ListSkinScanHistoryUseCase:
+    return ListSkinScanHistoryUseCase(get_skin_repository(), get_medical_scan_storage())
+
+def get_wound_scan_history_use_case() -> ListWoundScanHistoryUseCase:
+    return ListWoundScanHistoryUseCase(get_wound_repository(), get_medical_scan_storage())
 
 @lru_cache()
 def get_wound_classifier_gateway() -> BaseWoundClassifierGateway:

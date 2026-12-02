@@ -74,6 +74,50 @@ HAM10000_TAXONOMY: Dict[str, Dict[str, Any]] = {
     }
 }
 
+# HAM10000 only represents seven lesion classes. A general-purpose upload can
+# also contain a wound, an inflammatory condition, or no assessable lesion at
+# all. These explicit escape classes prevent the vision provider from forcing
+# every photo into a cancer/precancer label.
+DERMASCAN_OUT_OF_SCOPE_TAXONOMY: Dict[str, Dict[str, Any]] = {
+    "wound": {
+        "code": "wound",
+        "scientific_name": "Visible wound outside pigmented-lesion scope",
+        "indonesian_name": "Tampak Luka atau Lecet — Bukan Klasifikasi Kanker Kulit",
+        "risk_level": LesionRiskLevel.UNKNOWN,
+        "is_malignant": False,
+        "pathology": "Foto lebih menyerupai luka terbuka, lecet, keropeng akibat trauma, atau cedera kulit daripada lesi berpigmen.",
+        "kemenkes_triage": "Gunakan WoundScan untuk panduan pertolongan pertama. Cari pertolongan bila perdarahan tidak berhenti, luka dalam/menganga, mati rasa, nyeri memburuk, kemerahan meluas, nanah, atau demam.",
+        "icd_10": None,
+    },
+    "inflammatory": {
+        "code": "inflammatory",
+        "scientific_name": "Non-specific inflammatory skin finding",
+        "indonesian_name": "Temuan Kulit Non-Spesifik — Tidak Mengarah ke Kelas Kanker",
+        "risk_level": LesionRiskLevel.UNKNOWN,
+        "is_malignant": False,
+        "pathology": "Foto lebih menyerupai ruam, iritasi, jerawat, gigitan, atau peradangan non-spesifik yang tidak tercakup dalam tujuh kelas HAM10000.",
+        "kemenkes_triage": "Hasil foto tidak menetapkan diagnosis. Periksakan bila menyebar cepat, disertai sesak/demam, sangat nyeri, bernanah, atau tidak membaik.",
+        "icd_10": None,
+    },
+    "not_assessable": {
+        "code": "not_assessable",
+        "scientific_name": "No assessable pigmented lesion",
+        "indonesian_name": "Lesi Tidak Dapat Dinilai dari Foto Ini",
+        "risk_level": LesionRiskLevel.UNKNOWN,
+        "is_malignant": False,
+        "pathology": "Tidak ada satu lesi berpigmen yang cukup jelas untuk dicocokkan dengan kelas HAM10000.",
+        "kemenkes_triage": "Ambil ulang foto dekat yang tajam dan terang setelah memusatkan area yang ingin dinilai, atau konsultasikan langsung bila ada keluhan yang mengkhawatirkan.",
+        "icd_10": None,
+    },
+}
+
+DERMASCAN_TAXONOMY: Dict[str, Dict[str, Any]] = {
+    **HAM10000_TAXONOMY,
+    **DERMASCAN_OUT_OF_SCOPE_TAXONOMY,
+}
+
+DERMASCAN_OUT_OF_SCOPE_CODES = frozenset(DERMASCAN_OUT_OF_SCOPE_TAXONOMY)
+
 def evaluate_abcde_risk(
     asymmetry_detected: bool,
     border_irregular: bool,
