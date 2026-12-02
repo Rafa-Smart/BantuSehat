@@ -59,7 +59,7 @@ class OpenFdaMedicineClient:
                 resp.raise_for_status()
                 payload = resp.json()
         except (httpx.HTTPError, ValueError) as exc:
-            logger.warning("OpenFDA lookup failed for %r: %s", query, exc)
+            logger.warning("OpenFDA lookup failed (%s)", type(exc).__name__)
             return []
 
         raw_results = payload.get("results")
@@ -153,7 +153,7 @@ class OpenFdaMedicineClient:
                 resp.raise_for_status()
                 payload = resp.json()
         except (httpx.HTTPError, ValueError) as exc:
-            logger.warning("RxNav lookup failed for %r: %s", query, exc)
+            logger.warning("RxNav lookup failed (%s)", type(exc).__name__)
             return []
 
         concept_groups = (

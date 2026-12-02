@@ -16,15 +16,18 @@ class CommunityRepository implements ICommunityRepository {
 
   String get _base => '${ApiEndpoints.baseUrl}/community';
 
+  @override
   Future<List<Map<String, dynamic>>> posts({
     bool authenticated = false,
   }) async =>
       _list(await _client.get('$_base/posts', authenticated: authenticated));
+  @override
   Future<List<Map<String, dynamic>>> doctors({
     bool authenticated = false,
   }) async =>
       _list(await _client.get('$_base/doctors', authenticated: authenticated));
 
+  @override
   Future<void> followDoctor(String doctorId, {required bool follow}) async {
     if (follow) {
       await _client.put(
@@ -40,9 +43,11 @@ class CommunityRepository implements ICommunityRepository {
     }
   }
 
+  @override
   Future<Map<String, dynamic>> me() async =>
       _map(await _client.get('$_base/me', authenticated: true));
 
+  @override
   Future<void> updateProfile(String name, String bio) async {
     await _client.put(
       '$_base/me',
@@ -51,8 +56,10 @@ class CommunityRepository implements ICommunityRepository {
     );
   }
 
+  @override
   Future<List<Map<String, dynamic>>> slots(String doctorId) async =>
       _list(await _client.get('$_base/doctors/$doctorId/slots'));
+  @override
   Future<List<Map<String, dynamic>>> appointments() async =>
       _list(await _client.get('$_base/appointments', authenticated: true));
 
@@ -65,6 +72,7 @@ class CommunityRepository implements ICommunityRepository {
         ),
       );
 
+  @override
   Future<Map<String, dynamic>> joinAppointment(String appointmentId) async =>
       _map(
         await _client.post(
@@ -73,12 +81,15 @@ class CommunityRepository implements ICommunityRepository {
           body: {},
         ),
       );
+  @override
   Future<List<Map<String, dynamic>>> applications() async => _list(
     await _client.get('$_base/admin/applications', authenticated: true),
   );
+  @override
   Future<List<Map<String, dynamic>>> reports() async =>
       _list(await _client.get('$_base/admin/reports', authenticated: true));
 
+  @override
   Future<Map<String, dynamic>> publish(
     String caption, {
     bool anonymous = false,
@@ -90,10 +101,12 @@ class CommunityRepository implements ICommunityRepository {
     ),
   );
 
+  @override
   Future<void> uploadPhoto(String postId, File file) async {
     await _upload('$_base/posts/$postId/photo', file);
   }
 
+  @override
   Future<void> editPost(String postId, String caption) async {
     await _client.patch(
       '$_base/posts/$postId',
@@ -102,14 +115,17 @@ class CommunityRepository implements ICommunityRepository {
     );
   }
 
+  @override
   Future<void> deletePost(String postId) async {
     await _client.delete('$_base/posts/$postId', authenticated: true);
   }
 
+  @override
   Future<void> uploadDoctorProof(File file) async {
     await _upload('$_base/doctor/proof', file);
   }
 
+  @override
   Future<Uint8List> doctorProof(String doctorId) async {
     final provider = _accessToken;
     if (provider == null) throw StateError('Masuk sebagai admin.');
@@ -164,6 +180,7 @@ class CommunityRepository implements ICommunityRepository {
     );
   }
 
+  @override
   Future<void> applyDoctor(String specialty, String license) async {
     await _client.post(
       '$_base/doctor/apply',
@@ -172,6 +189,7 @@ class CommunityRepository implements ICommunityRepository {
     );
   }
 
+  @override
   Future<void> createSlot(DateTime time) async {
     await _client.post(
       '$_base/doctor/slots',
@@ -180,10 +198,12 @@ class CommunityRepository implements ICommunityRepository {
     );
   }
 
+  @override
   Future<void> closeSlot(String id) async {
     await _client.delete('$_base/doctor/slots/$id', authenticated: true);
   }
 
+  @override
   Future<void> act(String id, String action) async {
     await _client.post(
       '$_base/appointments/$id/action',
@@ -192,6 +212,7 @@ class CommunityRepository implements ICommunityRepository {
     );
   }
 
+  @override
   Future<void> reviewDoctor(String id, bool approved, String note) async {
     await _client.post(
       '$_base/admin/applications/$id/review',
@@ -200,6 +221,7 @@ class CommunityRepository implements ICommunityRepository {
     );
   }
 
+  @override
   Future<void> reviewReport(String id, bool hide) async {
     await _client.post(
       '$_base/admin/reports/$id/review',
@@ -208,9 +230,11 @@ class CommunityRepository implements ICommunityRepository {
     );
   }
 
+  @override
   Future<List<Map<String, dynamic>>> comments(String postId) async =>
       _list(await _client.get('$_base/posts/$postId/comments'));
 
+  @override
   Future<void> comment(String postId, String body) async {
     await _client.post(
       '$_base/posts/$postId/comments',
@@ -219,6 +243,7 @@ class CommunityRepository implements ICommunityRepository {
     );
   }
 
+  @override
   Future<void> like(String postId) async {
     await _client.put(
       '$_base/posts/$postId/like',
@@ -227,6 +252,7 @@ class CommunityRepository implements ICommunityRepository {
     );
   }
 
+  @override
   Future<void> report(String postId, String reason) async {
     await _client.post(
       '$_base/posts/$postId/report',

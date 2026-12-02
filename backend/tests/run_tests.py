@@ -796,7 +796,12 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
 
     def test_woundscan_taxonomy_and_first_aid_steps(self):
         """Memastikan kamus WOUND_TAXONOMY lengkap dan langkah First Aid anti-mitos terbentuk secara medis."""
-        self.assertEqual(len(WOUND_TAXONOMY), 8)
+        self.assertTrue({
+            "abrasion", "minor_wound", "not_wound",
+            "burn_degree_1", "burn_degree_2", "burn_degree_3",
+            "cut_superficial", "cut_deep", "puncture_wound",
+            "infected_wound", "diabetic_ulcer",
+        }.issubset(WOUND_TAXONOMY))
         self.assertIn("burn_degree_2", WOUND_TAXONOMY)
         self.assertEqual(WOUND_TAXONOMY["burn_degree_3"]["emergency_level"], "red")
         self.assertTrue(WOUND_TAXONOMY["puncture_wound"]["tetanus_risk"])
