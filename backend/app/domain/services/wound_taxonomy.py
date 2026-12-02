@@ -2,6 +2,27 @@ from typing import Dict, Any, List
 from app.domain.entities.wound_record import FirstAidStep
 
 WOUND_TAXONOMY: Dict[str, Dict[str, Any]] = {
+    "abrasion": {
+        "key": "abrasion",
+        "name": "Luka Lecet / Abrasi Superfisial",
+        "emergency_level": "green",
+        "tetanus_risk": False,
+        "description": "Kulit terkelupas dangkal akibat gesekan, biasanya berupa permukaan merah muda/merah dengan perdarahan ringan."
+    },
+    "minor_wound": {
+        "key": "minor_wound",
+        "name": "Luka Ringan Non-Spesifik",
+        "emergency_level": "green",
+        "tetanus_risk": False,
+        "description": "Temuan tampak ringan tetapi tidak cukup khas untuk jenis luka tertentu; tetap perlu dipantau berdasarkan gejala dan proses penyembuhan."
+    },
+    "not_wound": {
+        "key": "not_wound",
+        "name": "Tidak Tampak Luka Terbuka yang Dapat Diklasifikasikan",
+        "emergency_level": "green",
+        "tetanus_risk": False,
+        "description": "Foto tidak memperlihatkan luka terbuka yang jelas atau lebih menyerupai kondisi kulit di luar cakupan WoundScan."
+    },
     "burn_degree_1": {
         "key": "burn_degree_1",
         "name": "Luka Bakar Derajat 1 (Superficial)",
@@ -104,7 +125,7 @@ def generate_first_aid_steps(wound_key: str, infection_signs: bool = False, teta
             ))
 
     # 2. Langkah Luka Sayat / Terbuka
-    elif "cut" in wound_key:
+    elif "cut" in wound_key or wound_key in {"abrasion", "minor_wound"}:
         steps.append(FirstAidStep(
             step_number=1,
             title="Hentikan Perdarahan (Direct Pressure)",
@@ -128,6 +149,13 @@ def generate_first_aid_steps(wound_key: str, infection_signs: bool = False, teta
                 title="Tutup dengan Plester / Balutan Steril",
                 instruction="Oleskan antiseptik povidone iodine di sekitar tepi luar luka, lalu tutup dengan plester cepat atau kassa steril kering. Ganti setiap kali basah."
             ))
+
+    elif wound_key == "not_wound":
+        steps.append(FirstAidStep(
+            step_number=1,
+            title="Ambil Ulang Foto atau Pilih Pemindaian yang Sesuai",
+            instruction="Tidak tampak luka terbuka yang cukup jelas. Atur ulang area fokus dan ambil foto terang dari jarak dekat. Bila keluhan berupa ruam, benjolan, atau perubahan tahi lalat, gunakan pemeriksaan kulit atau konsultasi langsung."
+        ))
 
     # 3. Langkah Luka Tusuk
     elif wound_key == "puncture_wound":

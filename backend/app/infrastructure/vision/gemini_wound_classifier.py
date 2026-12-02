@@ -45,6 +45,7 @@ class GeminiWoundClassifierGateway(BaseWoundClassifierGateway):
             prompt = (
                 "Anda adalah asisten klasifikasi visual berbantuan AI, bukan dokter dan tidak menetapkan diagnosis. "
                 "Perkirakan pola visual luka dari foto saja; jangan menyimpulkan kebutuhan obat atau imunisasi. "
+                "Jika tidak tampak luka terbuka, pilih not_wound; luka ringan tidak boleh dipaksa menjadi luka bakar, infeksi, atau ulkus. "
                 "Tanda infeksi yang tampak bukan konfirmasi diagnosis. Status tetanus tidak dapat ditentukan "
                 "dari foto dan memerlukan penilaian tenaga kesehatan berdasarkan luka serta riwayat imunisasi.\n"
                 f"{WOUND_DIFFERENTIAL_RUBRIC}\n"

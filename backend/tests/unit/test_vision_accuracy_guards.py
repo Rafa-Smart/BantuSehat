@@ -9,6 +9,7 @@ from app.infrastructure.vision.vision_image_utils import (
 )
 from app.infrastructure.vision.gemini_skin_classifier import GeminiSkinClassifierGateway
 from app.infrastructure.vision.gemini_wound_classifier import GeminiWoundClassifierGateway
+from app.domain.entities.skin_record import LesionRiskLevel
 
 
 def _make_jpeg_bytes(width: int = 1600, height: int = 1200) -> bytes:
@@ -86,6 +87,36 @@ async def test_skin_gateway_runs_second_pass_crop_verification_on_low_confidence
     assert "Melanoma" in code
     assert conf == 0.89
     assert box == (56, 56, 168, 168)
+
+
+@pytest.mark.asyncio
+async def test_skin_gateway_can_reject_wound_without_forcing_cancer_label():
+    class _FakeResp:
+        status_code = 200
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            import json
+            payload = {
+                    "predicted_class_code": "wound",
+                    "confidence": 0.91,
+                    "focal_box": [20, 20, 200, 200],
+                    "asymmetry_detected": False,
+                    "border_irregular": False,
+                    "detected_colors": ["red"],
+                    "clinical_notes": "Tampak abrasi dangkal akibat trauma, bukan lesi berpigmen.",
+            }
+            return {"candidates": [{"content": {"parts": [{"text": json.dumps(payload)}]}}]}
+
+    gw = GeminiSkinClassifierGateway(api_key="test-key")
+    with patch("httpx.AsyncClient.post", new=AsyncMock(return_value=_FakeResp())):
+        label, _, risk, _, raw = await gw.classify_and_locate(_make_jpeg_bytes(800, 800))
+
+    assert "Bukan Klasifikasi Kanker" in label
+    assert risk == LesionRiskLevel.UNKNOWN
+    assert raw["predicted_class_code"] == "wound"
 
 
 @pytest.mark.asyncio

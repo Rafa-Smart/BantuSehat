@@ -97,6 +97,16 @@ export function isSkinMalignantRisk(result: SkinScanResult): boolean {
   return result.riskCategory === 'urgent' || result.riskCategory === 'high';
 }
 
+export interface SkinScanHistoryItem {
+  recordId: string;
+  predictedClass: string;
+  confidence: number;
+  riskLevel: SkinRiskCategory;
+  imageUrl: string | null;
+  focusOverlayUrl: string | null;
+  createdAt: string | null;
+}
+
 // --- WoundScan Entities ---
 export interface WoundFirstAidGuidance {
   dos: string[];
@@ -125,4 +135,15 @@ export interface WoundScanResult {
 
 export function isWoundSevere(result: WoundScanResult): boolean {
   return result.emergencyLevel !== 'green';
+}
+
+export interface WoundScanHistoryItem {
+  recordId: string;
+  woundType: string;
+  infectionSigns: boolean;
+  tetanusRisk: boolean | null;
+  emergencyLevel: WoundEmergencyLevel | null;
+  clinicalSummary: string | null;
+  imageUrl: string | null;
+  createdAt: string | null;
 }

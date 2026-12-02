@@ -98,4 +98,16 @@ describe('ScannerFilePicker Component', () => {
     expect(html).toContain('Sedang menganalisis…');
     expect(html).toContain('animate-spin');
   });
+
+  it('renders a draggable focus editor for skin and wound photos', () => {
+    const file = new File(['mock image'], 'area-kulit.jpg', { type: 'image/jpeg' });
+    const html = renderToString(
+      <ScannerFilePicker {...defaultProps} currentTab={1} selectedFile={file} />,
+    );
+
+    expect(html).toContain('Area yang akan dikirim ke AI');
+    expect(html).toContain('Perbesar area');
+    expect(html).toContain('Geser foto dan atur pembesaran');
+    expect(html).toContain('Hanya potongan yang terlihat ini yang dianalisis');
+  });
 });

@@ -73,7 +73,12 @@ def crop_focal_box(
 
 
 SKIN_DIFFERENTIAL_RUBRIC = (
-    "RUBRIK PEMBEDA VISUAL HAM10000/ISIC (perhatikan ciri khas sebelum memilih kode):\n"
+    "LANGKAH 1 — TENTUKAN CAKUPAN SEBELUM MENILAI HAM10000:\n"
+    "- 'wound': luka terbuka, lecet/abrasi, sayatan, keropeng akibat trauma, perdarahan, atau dasar luka. Ini BUKAN kelas kanker; jangan paksa menjadi mel/bcc/akiec.\n"
+    "- 'inflammatory': ruam menyebar, iritasi, jerawat, gigitan serangga, dermatitis, atau peradangan non-spesifik tanpa satu lesi berpigmen dominan. Jangan paksa menjadi kelas tumor.\n"
+    "- 'not_assessable': tidak ada satu lesi target yang jelas, area tertutup rambut/balutan, terlalu jauh, atau pola tidak cocok dengan kelas di bawah.\n"
+    "Pilih salah satu kode di atas bila sesuai. Hanya lanjut ke tujuh kelas HAM10000 bila tampak satu lesi kulit berpigmen/bertumor yang jelas.\n"
+    "LANGKAH 2 — RUBRIK PEMBEDA VISUAL HAM10000/ISIC:\n"
     "- 'mel' (Melanoma): pigmentasi sangat heterogen (hitam, cokelat tua, biru-abu, merah/putih), "
     "asimetris jelas, tepi berlekuk/tidak tegas. Jangan salah klasifikasi sebagai 'bkl' atau 'nv' jika warna multi-rona dan asimetris.\n"
     "- 'bcc' (Basal Cell Carcinoma): nodul berkilau seperti mutiara (pearly rolled border), "
@@ -88,10 +93,13 @@ SKIN_DIFFERENTIAL_RUBRIC = (
 
 WOUND_DIFFERENTIAL_RUBRIC = (
     "RUBRIK PEMBEDA VISUAL LUKA (perhatikan ciri khas jaringan sebelum memilih wound_type_key):\n"
+    "- 'not_wound': tidak tampak luka terbuka yang jelas, atau gambar lebih menyerupai ruam/benjolan/kulit utuh. Jangan paksa menjadi luka bakar atau luka terinfeksi.\n"
+    "- 'minor_wound': tampak cedera kulit ringan tetapi cirinya tidak cukup khas untuk kategori lain dan tidak ada tanda bahaya visual.\n"
+    "- 'abrasion': luka lecet mekanis superfisial dengan kulit terkelupas dangkal, permukaan merah muda/merah, dan mungkin perdarahan ringan tanpa nanah atau kemerahan meluas.\n"
     "- 'burn_degree_1': HANYA kemerahan (eritema) kulit kering utuh rata TANPA pengelupasan/denudasi epidermis, TANPA lepuh/bula, dan TANPA jaringan nekrotik.\n"
     "- 'burn_degree_2': tampak pengelupasan/denudasi epidermis akibat luka bakar termal atau lepuh/bula berisi cairan bening. JANGAN pilih 'burn_degree_2' jika tampak luka lecet mekanis dengan darah segar atau titik pus/abses dengan selulitis meluas.\n"
     "- 'burn_degree_3': kulit hangus, hitam kecokelatan kering, putih/kuning lilin, atau eschar keras seperti kulit samak berbatas tegas akibat luka bakar dalam.\n"
-    "- 'cut_superficial': luka sayat linear atau luka lecet/abrasi superfisial (gesekan jatuh dengan kulit terkelupas dan darah merah segar dangkal) TANPA nanah/eksudat kekuningan dan TANPA kemerahan selulitis meluas di sekitar luka.\n"
+    "- 'cut_superficial': luka sayat linear dangkal akibat benda tajam TANPA nanah/eksudat kekuningan dan TANPA kemerahan selulitis meluas di sekitar luka.\n"
     "- 'cut_deep': luka sayat/robek dalam dan menganga tampak lapisan subkutan/lemak/otot.\n"
     "- 'puncture_wound': luka tusuk kecil berdiameter sempit namun tampak dalam.\n"
     "- 'infected_wound': tampak abses/furunkel/pus atau eksudat kekuningan/keruh di pusat luka disertai kemerahan selulitis meluas dan bengkak (wajib infection_signs: true). Meski luka sentral tampak kecil atau linear, jika ada eksudat kekuningan/pus dan kemerahan selulitis meluas di sekitarnya, WAJIB pilih 'infected_wound' (JANGAN pilih 'cut_superficial' atau 'burn_degree_2').\n"

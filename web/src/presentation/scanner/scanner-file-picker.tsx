@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
-import { ButtonInButton } from '@/presentation/components/button-in-button';
+import { ImageFocusEditor, type ImageFocusEditorHandle } from './image-focus-editor';
 import {
   BiotechIcon,
   CameraIcon,
@@ -11,7 +11,6 @@ import {
   CloseIcon,
   CheckCircleIcon,
   DocumentIcon,
-  BrokenImageIcon,
   SpinnerIcon,
 } from '@/presentation/components/icons';
 
@@ -35,7 +34,7 @@ export interface ScannerFilePickerProps {
   onChangeWoundNotes: (notes: string) => void;
   onFileSelected: (file: File) => void;
   onClearFile: () => void;
-  onAnalyze: () => void;
+  onAnalyze: (preparedFile?: File) => void | Promise<void>;
 }
 
 export function ScannerFilePicker({
@@ -59,6 +58,7 @@ export function ScannerFilePicker({
   onAnalyze,
 }: ScannerFilePickerProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const focusEditorRef = useRef<ImageFocusEditorHandle>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [pickerError, setPickerError] = useState<string | null>(null);
   const [internalPreviewUrl, setInternalPreviewUrl] = useState<string | null>(null);
@@ -81,6 +81,10 @@ export function ScannerFilePicker({
       setPickerError(
         'Ukuran file maksimal 10 MB. Pilih file yang lebih kecil atau kompres dokumen terlebih dahulu.',
       );
+      return;
+    }
+    if ((currentTab === 1 || currentTab === 2) && !file.type.startsWith('image/')) {
+      setPickerError('Pemindaian kulit dan luka hanya menerima file gambar PNG, JPG, atau WEBP.');
       return;
     }
     if (file.type.startsWith('image/')) {
@@ -423,8 +427,8 @@ export function ScannerFilePicker({
             role="region"
             aria-label={`Berkas terpilih: ${selectedFile.name}`}
           >
-            {/* Image Preview Thumbnail with Viewfinder Guide Overlay */}
-            {previewUrl && (
+            {/* Lab documents keep a simple preview; clinical images get a real crop/focus editor. */}
+            {previewUrl && currentTab === 0 && (
               <div className="relative aspect-video max-h-56 rounded-2xl overflow-hidden bg-slate-900/90 border border-sky-200 flex items-center justify-center group">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -456,6 +460,15 @@ export function ScannerFilePicker({
                   )}
                 </div>
               </div>
+            )}
+
+            {selectedFile.type.startsWith('image/') && (currentTab === 1 || currentTab === 2) && (
+              <ImageFocusEditor
+                ref={focusEditorRef}
+                file={selectedFile}
+                disabled={isScanning}
+                mode={currentTab === 1 ? 'skin' : 'wound'}
+              />
             )}
 
             <div className="flex items-center gap-3">
@@ -491,7 +504,17 @@ export function ScannerFilePicker({
               <button
                 type="button"
                 disabled={isAnalyzeDisabled}
-                onClick={onAnalyze}
+                onClick={async () => {
+                  setPickerError(null);
+                  try {
+                    const preparedFile = currentTab === 1 || currentTab === 2
+                      ? await focusEditorRef.current?.exportFocusedFile()
+                      : undefined;
+                    await onAnalyze(preparedFile);
+                  } catch (error) {
+                    setPickerError(error instanceof Error ? error.message : 'Area fokus tidak dapat diproses.');
+                  }
+                }}
                 className="w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isScanning ? (

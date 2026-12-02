@@ -43,3 +43,14 @@ class WoundScanResponse(BaseModel):
             medical_disclaimer=res.medical_disclaimer,
             citations=CitationSchema.from_domain_list(res.citations),
         )
+
+
+class WoundScanHistoryItemSchema(BaseModel):
+    record_id: str
+    wound_type: str
+    infection_signs: bool
+    tetanus_risk: Optional[bool] = None
+    emergency_level: Optional[str] = None
+    clinical_summary: Optional[str] = None
+    image_url: Optional[str] = None
+    created_at: Optional[str] = None

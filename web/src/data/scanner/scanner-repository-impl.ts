@@ -2,6 +2,8 @@ import type {
   LabScanResult,
   SkinScanResult,
   WoundScanResult,
+  SkinScanHistoryItem,
+  WoundScanHistoryItem,
 } from '@/domain/entities/scanner';
 import type { IScannerRepository } from '@/domain/repositories/scanner-repository';
 import {
@@ -12,6 +14,8 @@ import {
   parseLabScanResponse,
   parseSkinScanResponse,
   parseWoundScanResponse,
+  parseSkinScanHistory,
+  parseWoundScanHistory,
 } from './scanner-mappers';
 
 export class ScannerRepositoryImpl implements IScannerRepository {
@@ -19,6 +23,14 @@ export class ScannerRepositoryImpl implements IScannerRepository {
 
   constructor(client?: ScannerClient) {
     this.client = client ?? new DefaultScannerClient();
+  }
+
+  async listSkinScanHistory(limit = 20): Promise<SkinScanHistoryItem[]> {
+    return parseSkinScanHistory(await this.client.listSkinHistory(limit));
+  }
+
+  async listWoundScanHistory(limit = 20): Promise<WoundScanHistoryItem[]> {
+    return parseWoundScanHistory(await this.client.listWoundHistory(limit));
   }
 
   async uploadAndAnalyzeLabDocument(params: {

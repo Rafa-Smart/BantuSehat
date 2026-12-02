@@ -1,14 +1,15 @@
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 
 from app.application.dtos.wound_dtos import WoundScanInput
 from app.application.use_cases.analyze_wound import AnalyzeWoundUseCase
 from app.application.use_cases.authorize_patient_access import AuthorizePatientAccessUseCase
 from app.core.errors import ThirdPartyServiceError
-from app.presentation.api.v1.schemas.wound_schemas import WoundScanResponse
+from app.presentation.api.v1.schemas.wound_schemas import WoundScanHistoryItemSchema, WoundScanResponse
+from app.application.use_cases.list_scan_history import ListWoundScanHistoryUseCase
 from app.presentation.api.v1.upload_validation import read_validated_image_upload
-from app.presentation.dependencies import get_analyze_wound_use_case
+from app.presentation.dependencies import get_analyze_wound_use_case, get_wound_scan_history_use_case
 from app.presentation.patient_consent_security import require_patient_consent
 from app.presentation.patient_security import (
     authorize_patient,
@@ -18,6 +19,25 @@ from app.presentation.patient_security import (
 from app.presentation.rate_limiting import patient_rate_limit
 
 router = APIRouter(prefix="/wound", tags=["WoundScan & First Aid Protocol"])
+
+
+@router.get(
+    "/history",
+    response_model=list[WoundScanHistoryItemSchema],
+    dependencies=[
+        Depends(require_patient_consent),
+        Depends(patient_rate_limit("wound_history", per_minute=20, per_hour=200)),
+    ],
+)
+async def list_wound_history(
+    limit: int = Query(20, ge=1, le=50),
+    authenticated_user: str = Depends(get_current_user_id),
+    use_case: ListWoundScanHistoryUseCase = Depends(get_wound_scan_history_use_case),
+):
+    try:
+        return await use_case.execute(authenticated_user, limit)
+    except ThirdPartyServiceError:
+        raise HTTPException(status_code=503, detail="Riwayat WoundScan sementara tidak tersedia.")
 
 
 @router.post(

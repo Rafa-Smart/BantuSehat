@@ -17,7 +17,11 @@ from app.core.config import get_settings
 from app.core.errors import ThirdPartyServiceError
 from app.domain.entities.skin_record import LesionRiskLevel
 from app.domain.repositories.base_skin_classifier_gateway import BaseSkinClassifierGateway
-from app.domain.services.dermascan_taxonomy import HAM10000_TAXONOMY, evaluate_abcde_risk
+from app.domain.services.dermascan_taxonomy import (
+    DERMASCAN_OUT_OF_SCOPE_CODES,
+    DERMASCAN_TAXONOMY,
+    evaluate_abcde_risk,
+)
 from app.infrastructure.ai.groq_key_pool import (
     parse_groq_api_keys,
     post_groq_json_with_round_robin,
@@ -65,7 +69,8 @@ class GroqSkinClassifierGateway(BaseSkinClassifierGateway):
         normalized_bytes = normalize_image_for_vision(image_bytes)
         b64_image = base64.b64encode(normalized_bytes).decode("utf-8")
         prompt = (
-            "Anda adalah asisten klasifikasi visual medis HAM10000. Analisis lesi kulit dari gambar berikut.\n"
+            "Anda adalah asisten skrining visual. Tentukan cakupan gambar sebelum HAM10000; luka, lecet, ruam, "
+            "iritasi, atau foto tanpa target jelas tidak boleh dipaksa menjadi kelas kanker.\n"
             f"{SKIN_DIFFERENTIAL_RUBRIC}\n"
             "Kembalikan HANYA JSON murni (tanpa format markdown tambahan) dengan struktur:\n"
             "{\n"
@@ -77,7 +82,7 @@ class GroqSkinClassifierGateway(BaseSkinClassifierGateway):
             '  "detected_colors": ["brown", "black"],\n'
             '  "clinical_notes": "Catatan ringkas penampakan visual lesi."\n'
             "}\n"
-            "predicted_class_code wajib salah satu dari: mel, nv, bcc, akiec, bkl, df, vasc.\n"
+            "predicted_class_code wajib salah satu dari: mel, nv, bcc, akiec, bkl, df, vasc, wound, inflammatory, not_assessable.\n"
             "focal_box adalah koordinat [ymin, xmin, ymax, xmax] dalam skala 0..224 piksel."
         )
 
@@ -114,10 +119,10 @@ class GroqSkinClassifierGateway(BaseSkinClassifierGateway):
             raise ValueError(f"Respons Groq vision tidak lengkap: {', '.join(sorted(missing))}")
 
         code = str(parsed["predicted_class_code"]).lower()
-        if code not in HAM10000_TAXONOMY:
+        if code not in DERMASCAN_TAXONOMY:
             raise ValueError("Kode kelas lesi tidak dikenal.")
 
-        tax_info = HAM10000_TAXONOMY[code]
+        tax_info = DERMASCAN_TAXONOMY[code]
         raw_confidence = parsed["confidence"]
         if isinstance(raw_confidence, bool) or not isinstance(raw_confidence, (int, float)):
             raise ValueError("Confidence vision bukan angka.")
@@ -150,19 +155,22 @@ class GroqSkinClassifierGateway(BaseSkinClassifierGateway):
             raise ValueError("Daftar warna lesi tidak valid.")
         if not isinstance(clinical_notes, str) or len(clinical_notes) > 2000:
             raise ValueError("Catatan klinis vision tidak valid.")
-        risk_level, abcde_assessment = evaluate_abcde_risk(
-            asymmetry_detected=raw_asymmetry,
-            border_irregular=raw_border,
-            color_count=len(colors),
-            detected_colors=colors,
-            diameter_mm=None,
-            evolving_signs=None,
-            clinical_notes=clinical_notes
-        )
-        # Jika patologi ganas, pastikan risk_level minimum sesuai taksonomi
-        if tax_info["risk_level"] == LesionRiskLevel.HIGH:
-            risk_level = LesionRiskLevel.HIGH
-        elif tax_info["risk_level"] == LesionRiskLevel.MODERATE:
-            risk_level = LesionRiskLevel.MODERATE
+        if code in DERMASCAN_OUT_OF_SCOPE_CODES:
+            risk_level = LesionRiskLevel.UNKNOWN
+        else:
+            risk_level, _ = evaluate_abcde_risk(
+                asymmetry_detected=raw_asymmetry,
+                border_irregular=raw_border,
+                color_count=len(colors),
+                detected_colors=colors,
+                diameter_mm=None,
+                evolving_signs=None,
+                clinical_notes=clinical_notes
+            )
+            # Jika patologi ganas, pastikan risk_level minimum sesuai taksonomi
+            if tax_info["risk_level"] == LesionRiskLevel.HIGH:
+                risk_level = LesionRiskLevel.HIGH
+            elif tax_info["risk_level"] == LesionRiskLevel.MODERATE:
+                risk_level = LesionRiskLevel.MODERATE
 
         return tax_info["indonesian_name"], confidence, risk_level, focal_box, parsed

@@ -12,6 +12,8 @@ describe('Scanner Contract Tests', () => {
 
   it('uploads lab document and returns parsed LabScanResult', async () => {
     const mockClient: ScannerClient = {
+      listSkinHistory: vi.fn(),
+      listWoundHistory: vi.fn(),
       uploadLabDocument: vi.fn().mockResolvedValue({
         total_tests: 1,
         abnormal_count: 0,
@@ -49,6 +51,8 @@ describe('Scanner Contract Tests', () => {
 
   it('uploads skin lesion and returns parsed SkinScanResult', async () => {
     const mockClient: ScannerClient = {
+      listSkinHistory: vi.fn(),
+      listWoundHistory: vi.fn(),
       uploadLabDocument: vi.fn(),
       uploadSkinLesion: vi.fn().mockResolvedValue({
         record_id: 'rec-skin-888',
@@ -91,6 +95,8 @@ describe('Scanner Contract Tests', () => {
 
   it('uploads wound image and returns parsed WoundScanResult', async () => {
     const mockClient: ScannerClient = {
+      listSkinHistory: vi.fn(),
+      listWoundHistory: vi.fn(),
       uploadLabDocument: vi.fn(),
       uploadSkinLesion: vi.fn(),
       uploadWoundImage: vi.fn().mockResolvedValue({

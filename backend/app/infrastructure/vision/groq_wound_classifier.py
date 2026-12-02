@@ -65,7 +65,8 @@ class GroqWoundClassifierGateway(BaseWoundClassifierGateway):
         b64_image = base64.b64encode(normalized_bytes).decode("utf-8")
         prompt = (
             "Anda adalah asisten klasifikasi visual luka medis Kemenkes RI, bukan dokter. "
-            "Analisis gambar luka berikut.\n"
+            "Analisis gambar luka berikut. Jika tidak tampak luka terbuka, pilih not_wound; luka ringan "
+            "tidak boleh dipaksa menjadi luka bakar, infeksi, atau ulkus.\n"
             f"{WOUND_DIFFERENTIAL_RUBRIC}\n"
             "Kembalikan HANYA JSON murni dengan format:\n"
             "{\n"
@@ -75,7 +76,8 @@ class GroqWoundClassifierGateway(BaseWoundClassifierGateway):
             '  "tetanus_risk": false\n'
             "}\n"
             "wound_type_key wajib salah satu dari: burn_degree_1, burn_degree_2, burn_degree_3, "
-            "cut_superficial, cut_deep, puncture_wound, infected_wound, diabetic_ulcer."
+            "cut_superficial, cut_deep, puncture_wound, infected_wound, diabetic_ulcer, "
+            "abrasion, minor_wound, not_wound."
         )
 
         payload = {
