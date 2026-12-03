@@ -211,8 +211,12 @@ class GeminiClinicalService(BaseClinicalAIService):
         )
         screening_block = format_screening_context_block(screening_context)
         clinical_block = format_clinical_context_block(clinical_context)
+        reference_text = context_text or (
+            "REFERENSI RESMI: Tidak ada potongan rujukan spesifik yang cocok; "
+            "gunakan prinsip triase aman dan klarifikasi aktif.\n"
+        )
         request_text = (
-            f"{context_text or 'REFERENSI RESMI: Tidak ada potongan rujukan spesifik yang cocok; gunakan prinsip triase aman dan klarifikasi aktif.\n'}"
+            f"{reference_text}"
             f"{evidence_guard}\n\n"
             f"{screening_block}"
             f"{clinical_block}"
