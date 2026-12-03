@@ -4,9 +4,9 @@ from typing import Any, Dict, List, Optional
 from zoneinfo import ZoneInfo
 
 from app.domain.services.telegram_auth_verifier import (
+    get_telegram_login_validation_error,
     normalize_indonesia_phone,
     normalize_timezone,
-    verify_telegram_login_payload,
 )
 from app.infrastructure.database.supabase_telegram_profile_repository import (
     SupabaseTelegramProfileRepository,
@@ -32,17 +32,38 @@ class ManageTelegramNotificationsUseCase:
         self._bot_token = (bot_token or "").strip()
         self._bot_username = (bot_username or "BantuSehatBot").lstrip("@")
 
-    def _serialize_status(self, profile: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    def _serialize_status(
+        self,
+        profile: Optional[Dict[str, Any]],
+        bot_identity: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
         p = profile or {}
         phone = p.get("phone_number") or None
         chat_id = p.get("telegram_chat_id")
         is_linked = chat_id is not None
+        identity = bot_identity or {}
+        actual_username = str(identity.get("username") or "").lstrip("@")
+        identity_checked = bool(identity)
+        identity_matches = bool(
+            identity.get("ok")
+            and actual_username
+            and actual_username.casefold() == self._bot_username.casefold()
+        )
+        if identity.get("ok"):
+            identity_valid: Optional[bool] = identity_matches
+        elif identity.get("error_code") in {"invalid_token", "not_configured"}:
+            identity_valid = False
+        else:
+            identity_valid = None
         return {
             "phone_number": phone,
             "has_phone_number": bool(phone),
             "timezone": p.get("timezone") or "Asia/Jakarta",
             "bot_username": self._bot_username,
             "bot_configured": self._bot.is_configured,
+            "bot_identity_checked": identity_checked,
+            "bot_identity_valid": identity_valid if identity_checked else None,
+            "bot_identity_error": identity.get("error_code") if identity_checked else None,
             "is_linked": is_linked,
             "telegram_username": p.get("telegram_username"),
             "telegram_first_name": p.get("telegram_first_name"),
@@ -52,7 +73,8 @@ class ManageTelegramNotificationsUseCase:
 
     async def get_status(self, user_id: str) -> Dict[str, Any]:
         profile = await self._repo.get_profile(user_id)
-        return self._serialize_status(profile)
+        identity = await self._bot.get_identity() if self._bot.is_configured else None
+        return self._serialize_status(profile, identity)
 
     async def update_phone(
         self, user_id: str, phone_number: str, user_timezone: Optional[str] = None
@@ -85,11 +107,32 @@ class ManageTelegramNotificationsUseCase:
         if not self._bot_token:
             raise RuntimeError("TELEGRAM_BOT_TOKEN belum dikonfigurasi di server.")
 
-        if not verify_telegram_login_payload(
+        identity = await self._bot.get_identity()
+        if identity.get("error_code") == "invalid_token":
+            raise RuntimeError(
+                "Token bot Telegram di server sudah tidak valid atau telah dicabut. "
+                "Perbarui TELEGRAM_BOT_TOKEN untuk @"
+                f"{self._bot_username}, lalu restart backend."
+            )
+        if identity.get("ok"):
+            actual_username = str(identity.get("username") or "").lstrip("@")
+            if not actual_username or actual_username.casefold() != self._bot_username.casefold():
+                raise RuntimeError(
+                    "Konfigurasi bot Telegram tidak cocok: TELEGRAM_BOT_TOKEN bukan milik @"
+                    f"{self._bot_username}. Perbarui token bot yang benar di server."
+                )
+
+        validation_error = get_telegram_login_validation_error(
             widget_payload, self._bot_token, now_ts=now_ts
-        ):
+        )
+        if validation_error == "expired":
             raise PermissionError(
-                "Verifikasi tanda tangan Telegram Login tidak valid atau sudah kedaluwarsa. Silakan ulangi login."
+                "Login Telegram sudah kedaluwarsa. Muat ulang halaman lalu klik Login with Telegram kembali."
+            )
+        if validation_error:
+            raise PermissionError(
+                "Tanda tangan Telegram Login tidak cocok dengan bot yang dikonfigurasi. "
+                f"Pastikan token terbaru untuk @{self._bot_username} terpasang di backend."
             )
 
         chat_id = int(widget_payload["id"])

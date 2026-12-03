@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.domain.services.telegram_auth_verifier import (
     build_telegram_data_check_string,
+    get_telegram_login_validation_error,
     normalize_indonesia_phone,
     normalize_timezone,
     verify_telegram_login_payload,
@@ -65,10 +66,14 @@ class _FakeTelegramRepo:
 
 
 class _FakeBotClient:
-    def __init__(self, should_succeed: bool = True):
+    def __init__(self, should_succeed: bool = True, username: str = "BantuSehatBot"):
         self.is_configured = True
         self.should_succeed = should_succeed
         self.sent_messages = []
+        self.username = username
+
+    async def get_identity(self):
+        return {"ok": True, "id": 123456789, "username": self.username}
 
     async def send_message(self, chat_id: int, text: str, parse_mode: str = "HTML"):
         self.sent_messages.append({"chat_id": chat_id, "text": text, "parse_mode": parse_mode})
@@ -108,6 +113,22 @@ def test_telegram_login_widget_hmac_verification():
         {"id": 99887766, "first_name": "Budi", "auth_date": now_ts - 3600}
     )
     assert verify_telegram_login_payload(expired, TEST_BOT_TOKEN, now_ts=now_ts, max_age_seconds=900) is False
+    assert get_telegram_login_validation_error(
+        expired, TEST_BOT_TOKEN, now_ts=now_ts, max_age_seconds=900
+    ) == "expired"
+
+
+@pytest.mark.asyncio
+async def test_link_telegram_rejects_token_for_different_bot():
+    repo = _FakeTelegramRepo()
+    repo.profiles["user-1"] = {"id": "user-1", "phone_number": "+6281234567890"}
+    bot = _FakeBotClient(username="BotYangSalah")
+    uc = ManageTelegramNotificationsUseCase(repo, bot, TEST_BOT_TOKEN, "BantuSehatBot")
+    now_ts = int(time.time())
+    payload = _sign_widget_payload({"id": 776655, "first_name": "Siti", "auth_date": now_ts})
+
+    with pytest.raises(RuntimeError, match="bukan milik @BantuSehatBot"):
+        await uc.link_telegram("user-1", payload, now_ts=now_ts)
 
 
 @pytest.mark.asyncio

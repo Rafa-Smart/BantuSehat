@@ -6,6 +6,9 @@ export interface TelegramNotificationStatus {
   timezone: string;
   bot_username: string;
   bot_configured: boolean;
+  bot_identity_checked?: boolean;
+  bot_identity_valid?: boolean | null;
+  bot_identity_error?: string | null;
   is_linked: boolean;
   telegram_username: string | null;
   telegram_first_name: string | null;

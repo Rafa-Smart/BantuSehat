@@ -203,6 +203,20 @@ export function TelegramReminderCard({
         </div>
       ) : null}
 
+      {!loading && status?.bot_configured && status.bot_identity_checked && status.bot_identity_valid === false ? (
+        <div
+          role="alert"
+          className="rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900 space-y-1"
+        >
+          <p className="font-bold">Token bot Telegram di server tidak cocok dengan @{botUsername}</p>
+          <p className="leading-relaxed">
+            Administrator perlu memasang token terbaru milik <strong>@{botUsername}</strong> pada{' '}
+            <code className="rounded bg-rose-100 px-1">TELEGRAM_BOT_TOKEN</code>, lalu me-restart backend.
+            Tombol login dinonaktifkan sementara agar akun tidak terus menerima error 403.
+          </p>
+        </div>
+      ) : null}
+
       {loading ? (
         <p className="text-xs text-slate-500">Memuat status koneksi Telegram...</p>
       ) : (
@@ -336,6 +350,10 @@ export function TelegramReminderCard({
                   </p>
                   {linking ? (
                     <p className="text-xs font-bold text-sky-700">Memverifikasi akun Telegram...</p>
+                  ) : status?.bot_identity_checked && status.bot_identity_valid === false ? (
+                    <p className="text-xs font-bold text-rose-700">
+                      Login Telegram belum tersedia sampai konfigurasi token bot diperbaiki.
+                    </p>
                   ) : (
                     <TelegramLoginWidget
                       botUsername={botUsername}
