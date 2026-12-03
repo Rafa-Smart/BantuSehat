@@ -78,7 +78,7 @@ class GroqWoundClassifierGateway(BaseWoundClassifierGateway):
             f"{context_block}"
             "Kembalikan HANYA JSON murni dengan format:\n"
             "{\n"
-            '  "clinical_description": "Deskripsi klinis visual objektif warna jaringan, ada/tidaknya lepuh, pus/abses, atau eschar.",\n'
+            '  "clinical_description": "Deskripsi 2-4 kalimat yang hanya menyebut bentuk/permukaan, warna, tepi, cairan yang benar-benar tampak, kulit sekitar, dan keterbatasan foto; jangan menyebut penyebab, kedalaman, ukuran tanpa skala, atau diagnosis pasti.",\n'
             '  "wound_type_key": "burn_degree_2",\n'
             '  "infection_signs": false,\n'
             '  "tetanus_risk": false\n'
@@ -132,7 +132,7 @@ class GroqWoundClassifierGateway(BaseWoundClassifierGateway):
             parsed["infection_signs"] = True
 
         description = parsed["clinical_description"]
-        if not isinstance(description, str) or len(description) > 2000:
+        if not isinstance(description, str) or not 20 <= len(description.strip()) <= 2000:
             raise ValueError("Deskripsi klinis vision tidak valid.")
 
         return WOUND_TAXONOMY[key]["name"], None, None, None, infection, tetanus, parsed

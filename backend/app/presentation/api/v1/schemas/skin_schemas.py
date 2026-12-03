@@ -18,6 +18,7 @@ class SkinScanResponse(BaseModel):
     confidence: float
     risk_level: str
     abcde: ABCDEAssessmentSchema
+    visual_description: str = Field(description="Temuan visual teramati; bukan diagnosis.")
     focus_overlay_base64: str = Field(
         description="Kotak perkiraan fokus model; bukan Grad-CAM atau penjelasan kausal."
     )
@@ -39,6 +40,7 @@ class SkinScanResponse(BaseModel):
             confidence=res.confidence,
             risk_level=res.risk_level.value,
             abcde=ABCDEAssessmentSchema(**res.abcde.__dict__),
+            visual_description=res.visual_description,
             focus_overlay_base64=res.focus_overlay_base64,
             visualization_type="approximate_focus_box",
             gradcam_base64=res.focus_overlay_base64,

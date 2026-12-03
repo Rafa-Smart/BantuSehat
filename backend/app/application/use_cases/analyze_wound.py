@@ -121,8 +121,13 @@ class AnalyzeWoundUseCase:
                 logger.warning("Gagal mengambil sitasi RAG luka (%s).", type(e).__name__)
 
         # 6. Susun Clinical Summary
+        visual_description = raw_meta.get("clinical_description")
+        if not isinstance(visual_description, str) or len(visual_description.strip()) < 20:
+            raise ValueError("Deskripsi temuan visual luka tidak cukup lengkap untuk ditampilkan dengan aman.")
+        visual_description = " ".join(visual_description.strip().split())
         summary = (
-            f"Model memperkirakan pola yang paling menyerupai: {wound_type}. "
+            f"Temuan yang tampak pada foto: {visual_description} "
+            f"Pola visual paling menyerupai: {wound_type}. "
             "Fase penyembuhan dan lama pemulihan belum dapat ditentukan dari satu foto. "
         )
         if patient_context:

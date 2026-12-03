@@ -88,6 +88,7 @@ export interface SkinScanResult {
   abcde: AbcdeCriteria;
   classProbabilities: HamClassProbability[];
   riskCategory: SkinRiskCategory;
+  visualDescription: string;
   recommendation: string;
   focusOverlayBase64?: string | null;
   citations: ClinicalCitation[];

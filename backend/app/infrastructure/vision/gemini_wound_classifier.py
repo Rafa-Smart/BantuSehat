@@ -68,7 +68,7 @@ class GeminiWoundClassifierGateway(BaseWoundClassifierGateway):
                 '  "wound_type_key": "burn_degree_2",\n'
                 '  "infection_signs": false,\n'
                 '  "tetanus_risk": false,\n'
-                '  "clinical_description": "Tampak bula berair dengan dasar eritematosa lembap khas luka bakar derajat 2."\n'
+                '  "clinical_description": "Deskripsi 2-4 kalimat yang hanya menyebut bentuk/permukaan, warna, tepi, cairan yang benar-benar tampak, kulit sekitar, dan keterbatasan foto; jangan menyebut penyebab, kedalaman, ukuran tanpa skala, atau diagnosis pasti."\n'
                 "}"
             )
 
@@ -134,7 +134,7 @@ class GeminiWoundClassifierGateway(BaseWoundClassifierGateway):
                     infection = True
                     parsed["infection_signs"] = True
                 description = parsed["clinical_description"]
-                if not isinstance(description, str) or len(description) > 2000:
+                if not isinstance(description, str) or not 20 <= len(description.strip()) <= 2000:
                     raise ValueError("Deskripsi klinis vision tidak valid.")
 
                 return WOUND_TAXONOMY[key]["name"], None, None, None, infection, tetanus, parsed

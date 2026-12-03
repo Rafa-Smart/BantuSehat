@@ -93,6 +93,17 @@ LOINC_KEMENKES_MASTER = [
         "description": "Kadar rata-rata hemoglobin per sel darah merah"
     },
     {
+        "canonical_name": "MCHC",
+        "loinc_code": "786-4",
+        "aliases": ["mchc", "mean corpuscular hemoglobin concentration"],
+        "unit": "g/dL",
+        "male_range": (32.0, 36.0),
+        "female_range": (32.0, 36.0),
+        "panic_min": None,
+        "panic_max": None,
+        "description": "Konsentrasi rata-rata hemoglobin di dalam sel darah merah"
+    },
+    {
         "canonical_name": "Gula Darah Puasa",
         "loinc_code": "1558-6",
         "aliases": ["gula darah puasa", "gdp", "fasting glucose", "glukosa puasa"],

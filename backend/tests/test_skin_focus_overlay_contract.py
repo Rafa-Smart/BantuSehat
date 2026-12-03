@@ -14,6 +14,7 @@ class SkinFocusOverlayContractTests(unittest.TestCase):
             predicted_class="Lesi kulit (skrining model)",
             confidence=0.5,
             risk_level="unknown",
+            visual_description="Tampak satu area berwarna cokelat dengan tepi yang terlihat cukup jelas.",
             abcde=ABCDEAssessmentSchema(
                 asymmetry_detected=False,
                 border_irregular=False,

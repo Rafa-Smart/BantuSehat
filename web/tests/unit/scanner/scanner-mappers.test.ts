@@ -128,6 +128,7 @@ describe('Scanner Contract Mappers', () => {
         predicted_class: 'mel',
         confidence: 0.88,
         risk_level: 'urgent',
+        visual_description: 'Tampak area berpigmen dengan warna bervariasi dan tepi tidak teratur.',
         kemenkes_triage_guideline: 'Rujuk segera ke dokter spesialis dermatologi.',
         abcde: {
           asymmetry_detected: true,
@@ -147,6 +148,7 @@ describe('Scanner Contract Mappers', () => {
       const result = parseSkinScanResponse(raw);
       expect(result.recordId).toBe('skin-rec-101');
       expect(result.riskCategory).toBe('urgent');
+      expect(result.visualDescription).toContain('warna bervariasi');
       expect(result.abcde.asymmetry).toBe(true);
       expect(result.abcde.borderIrregularity).toBe(true);
       expect(result.abcde.colorVariegation).toBe(true);
@@ -163,6 +165,7 @@ describe('Scanner Contract Mappers', () => {
         predicted_class: 'nv',
         confidence: 0.94,
         risk_level: 'low',
+        visual_description: 'Tampak area cokelat tunggal dengan tepi relatif teratur.',
         kemenkes_triage_guideline: 'Lesi jinak stabil.',
         abcde: {
           asymmetry_detected: false,

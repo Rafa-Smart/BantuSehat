@@ -88,7 +88,7 @@ class GroqSkinClassifierGateway(BaseSkinClassifierGateway):
             '  "asymmetry_detected": true,\n'
             '  "border_irregular": true,\n'
             '  "detected_colors": ["brown", "black"],\n'
-            '  "clinical_notes": "Catatan ringkas penampakan visual lesi."\n'
+            '  "clinical_notes": "Deskripsi 2-4 kalimat yang hanya menyebut bentuk/permukaan, warna, tepi, dan kondisi kulit sekitar yang benar-benar tampak serta keterbatasan foto; jangan menyebut penyebab, ukuran tanpa skala, perubahan yang tidak ada di riwayat, atau diagnosis pasti."\n'
             "}\n"
             "predicted_class_code wajib salah satu dari: mel, nv, bcc, akiec, bkl, df, vasc, wound, inflammatory, not_assessable.\n"
             "focal_box adalah koordinat [ymin, xmin, ymax, xmax] dalam skala 0..224 piksel."
@@ -161,7 +161,7 @@ class GroqSkinClassifierGateway(BaseSkinClassifierGateway):
         if (not isinstance(colors, list) or len(colors) > 8
                 or any(not isinstance(color, str) or not color.strip() for color in colors)):
             raise ValueError("Daftar warna lesi tidak valid.")
-        if not isinstance(clinical_notes, str) or len(clinical_notes) > 2000:
+        if not isinstance(clinical_notes, str) or not 20 <= len(clinical_notes.strip()) <= 2000:
             raise ValueError("Catatan klinis vision tidak valid.")
         if code in DERMASCAN_OUT_OF_SCOPE_CODES:
             risk_level = LesionRiskLevel.UNKNOWN

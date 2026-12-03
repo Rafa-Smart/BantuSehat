@@ -5,6 +5,9 @@ export interface SoapPreviewQuery {
   latitude?: number;
   longitude?: number;
   manualNote?: string;
+  labRecordIds?: string[];
+  skinRecordIds?: string[];
+  woundRecordIds?: string[];
 }
 
 export interface SoapExportQuery {

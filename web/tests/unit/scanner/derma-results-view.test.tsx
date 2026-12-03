@@ -10,6 +10,7 @@ describe('DermaResultsView Component', () => {
     label: 'Melanoma (Kecurigaan Tinggi)',
     confidence: 0.892,
     riskCategory: 'urgent',
+    visualDescription: 'Tampak area berpigmen dengan variasi warna dan tepi yang tidak beraturan.',
     recommendation: 'Segera konsultasikan lesi ke dokter spesialis dermatologi untuk biopsi.',
     focusOverlayBase64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
     citations: [
@@ -96,6 +97,8 @@ describe('DermaResultsView Component', () => {
     expect(html).toContain('PERLU DINILAI SEGERA');
     expect(html).toContain('Melanoma (Kecurigaan Tinggi)');
     expect(html).toContain('Skor keyakinan yang diberikan model: 89.2%');
+    expect(html).toContain('Yang tampak pada foto');
+    expect(html).toContain('Tampak area berpigmen dengan variasi warna');
     expect(html).toContain('Segera konsultasikan lesi ke dokter spesialis dermatologi untuk biopsi.');
   });
 

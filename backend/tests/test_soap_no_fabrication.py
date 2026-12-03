@@ -30,6 +30,23 @@ class SoapNoFabricationTests(unittest.IsolatedAsyncioTestCase):
             ["created_at.desc"] * 3,
         )
 
+    async def test_soap_can_request_explicit_scan_ids_without_mixing_consultation_rows(self):
+        client = SimpleNamespace(is_configured=True, get=AsyncMock(return_value=[]))
+        repository = SupabaseSoapRepository(client)
+
+        await repository.get_patient_lab_records(
+            "patient", "consultation-1", ["lab-1", "lab-2"]
+        )
+
+        params = client.get.await_args.args[1]
+        self.assertEqual(params["user_id"], "eq.patient")
+        self.assertEqual(params["id"], "in.(lab-1,lab-2)")
+        self.assertNotIn("consultation_id", params)
+
+    def test_soap_rejects_unsafe_scan_record_ids(self):
+        with self.assertRaises(ValidationError):
+            SoapPreviewRequest(lab_record_ids=["id),user_id.neq.patient"])
+
     async def test_soap_rejects_malformed_profile_instead_of_fabricating_unknown_fields(self):
         client = SimpleNamespace(
             is_configured=True,

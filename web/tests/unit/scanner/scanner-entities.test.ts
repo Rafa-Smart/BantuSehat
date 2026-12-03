@@ -75,6 +75,7 @@ describe('Scanner Domain Entities & Helpers', () => {
         },
         classProbabilities: [],
         riskCategory: 'urgent',
+        visualDescription: 'Tampak lesi berpigmen dengan variasi warna dan tepi tidak teratur.',
         recommendation: 'Periksa ke faskes segera.',
         citations: [],
       };

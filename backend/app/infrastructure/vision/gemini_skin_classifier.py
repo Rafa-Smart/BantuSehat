@@ -78,7 +78,7 @@ class GeminiSkinClassifierGateway(BaseSkinClassifierGateway):
             '  "asymmetry_detected": true,\n'
             '  "border_irregular": true,\n'
             '  "detected_colors": ["black", "dark brown"],\n'
-            '  "clinical_notes": "Tepi berlekuk tidak beraturan dengan area pigmentasi gelap di kuadran sentral."\n'
+            '  "clinical_notes": "Deskripsi 2-4 kalimat yang hanya menyebut bentuk/permukaan, warna, tepi, dan kondisi kulit sekitar yang benar-benar tampak serta keterbatasan foto; jangan menyebut penyebab, ukuran tanpa skala, perubahan yang tidak ada di riwayat, atau diagnosis pasti."\n'
             "}"
         )
 
@@ -167,7 +167,7 @@ class GeminiSkinClassifierGateway(BaseSkinClassifierGateway):
         if (not isinstance(colors, list) or len(colors) > 8
                 or any(not isinstance(color, str) or not color.strip() for color in colors)):
             raise ValueError("Daftar warna lesi tidak valid.")
-        if not isinstance(clinical_notes, str) or len(clinical_notes) > 2000:
+        if not isinstance(clinical_notes, str) or not 20 <= len(clinical_notes.strip()) <= 2000:
             raise ValueError("Catatan klinis vision tidak valid.")
 
         return code, confidence, focal_box, parsed

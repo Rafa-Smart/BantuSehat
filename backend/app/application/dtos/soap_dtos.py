@@ -9,6 +9,9 @@ class GenerateSoapInput:
     patient_longitude: Optional[float] = None
     require_clinical_data: bool = False
     manual_note: Optional[str] = None
+    lab_record_ids: List[str] = field(default_factory=list)
+    skin_record_ids: List[str] = field(default_factory=list)
+    wound_record_ids: List[str] = field(default_factory=list)
 
 @dataclass(frozen=True)
 class SoapPreviewDTO:

@@ -323,6 +323,7 @@ export function ScannerHubScreen({
         file: labFile,
         gender: labGender,
         patientAgeYears,
+        consultationId: activeJourney?.chatConsultationId,
       });
       setLabResult(res);
       const abnormalCount = res.biomarkers.filter((b) => b.status !== 'normal').length;
@@ -358,6 +359,7 @@ export function ScannerHubScreen({
         file: fileToAnalyze,
         patientNotes: skinNotes.trim(),
         evolvingSigns: skinEvolvingSigns,
+        consultationId: activeJourney?.chatConsultationId,
       });
       setSkinResult(res);
       if (analyzedPreviewUrl) {
@@ -396,6 +398,7 @@ export function ScannerHubScreen({
       const res = await scanWoundUseCase.execute({
         file: fileToAnalyze,
         patientNotes: woundNotes.trim(),
+        consultationId: activeJourney?.chatConsultationId,
       });
       setWoundResult(res);
       recordScanProgress(

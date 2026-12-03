@@ -52,6 +52,11 @@ class NormalizeLabReportUseCase:
         )
 
         total_tests = len(items)
+        if total_tests == 0:
+            raise ValueError(
+                "Tidak ada parameter laboratorium yang dapat dibaca dengan aman. "
+                "Unggah PDF asli atau foto lurus, tajam, dan menampilkan nama pemeriksaan, hasil, serta satuan."
+            )
         abnormal_items = [it for it in items if it.status != LabValueStatus.NORMAL]
         abnormal_count = len(abnormal_items)
         panic_items = [it for it in items if it.is_panic]
@@ -60,15 +65,11 @@ class NormalizeLabReportUseCase:
 
         # 3. Grounded Clinical RAG ke Pedoman Interpretasi Data Klinik Kemenkes RI
         citations: List[MedicalKnowledgeChunk] = []
-        if total_tests == 0:
+        if abnormal_count == 0:
             clinical_summary = (
-                "Tidak terdeteksi parameter tes laboratorium darah yang sesuai dengan kamus LOINC Kemenkes RI. "
-                "Pastikan gambar atau dokumen memuat nama pemeriksaan dan angka hasil yang terbaca jelas."
-            )
-        elif abnormal_count == 0:
-            clinical_summary = (
-                "Seluruh parameter tes laboratorium darah yang terdeteksi berada dalam batas rentang rujukan normal. "
-                "Pertahankan pola makan bergizi seimbang dan gaya hidup sehat."
+                "Semua parameter yang berhasil dibaca berada dalam rentang rujukan yang digunakan. "
+                "Kesimpulan ini hanya berlaku untuk baris yang tercantum di bawah; cocokkan kembali nama tes, "
+                "angka, satuan, dan rentang rujukan dengan dokumen asli."
             )
         else:
             # Query vector search khusus topik interpretasi_lab_kemenkes
