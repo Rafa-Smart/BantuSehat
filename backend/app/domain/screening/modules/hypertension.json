@@ -3,14 +3,16 @@
   "title": "Skrining Faktor Risiko dan Pemantauan Tekanan Darah",
   "category": "Penyakit Tidak Menular (PTM)",
   "icon": "monitor_heart_outlined",
-  "version": "2.1.0",
-  "review_status": "draft_unreviewed",
+  "version": "2.2.0",
+  "review_status": "evidence_reviewed_public_preview",
   "sources": [
-    "Konsensus Penatalaksanaan Hipertensi Indonesia — PERHI / INA-SH",
-    "WHO Guideline for the Pharmacological Treatment of Hypertension in Adults",
-    "KMK No. HK.01.07/MENKES/1186/2022 — Panduan Praktik Klinis Dokter di Faskes Primer (Hipertensi Esensial)"
+    "Kemenkes RI — KMK HK.01.07/MENKES/303/2026, PNPK Tata Laksana Hipertensi Dewasa: https://www.kemkes.go.id/id/pnpk-hipertensi-dewasa-kemenkes-2026",
+    "Kemenkes RI — Pedoman Pengendalian Hipertensi di Fasilitas Kesehatan Tingkat Pertama (2024): https://repository.kemkes.go.id/book/1355",
+    "WHO — Guideline for the pharmacological treatment of hypertension in adults (2021): https://www.who.int/publications/i/item/9789240033986",
+    "WHO — Hypertension fact sheet, diagnosis dengan pengukuran pada hari berbeda: https://www.who.int/news-room/fact-sheets/detail/hypertension",
+    "International Society of Hypertension — 2020 Global Hypertension Practice Guidelines: https://doi.org/10.1097/HJH.0000000000002453"
   ],
-  "disclaimer": "Kuesioner ini bukan diagnosis. Satu pengukuran tekanan darah tidak cukup untuk memastikan hipertensi. Ukur ulang dengan teknik yang benar dan minta penilaian tenaga kesehatan; gejala darurat memerlukan pertolongan segera terlepas dari angka tensi.",
+  "disclaimer": "Pratinjau wawancara berbasis pedoman, bukan diagnosis dan belum menggantikan persetujuan reviewer klinis. Hipertensi sering tidak bergejala dan diagnosis memerlukan pengukuran yang benar serta umumnya pengulangan pada hari berbeda. Gejala stroke, nyeri dada, atau sesak berat memerlukan pertolongan segera berapa pun hasil tensinya.",
   "questions": [
     {
       "id": "age_bracket",
@@ -66,7 +68,7 @@
       "id": "sodium_smoking_lifestyle",
       "text_doctor_style": "Faktor gaya hidup kardiovaskular apa saja yang berlaku pada Anda saat ini?",
       "text_plain": "Centang kebiasaan harian yang sesuai dengan Anda.",
-      "why_asked": "Asupan natrium >2 gram/hari (makanan asin/instan), merokok, alkohol, dan kurang tidur adalah pemicu utama lonjakan tekanan darah.",
+      "why_asked": "Pola makan tinggi natrium, merokok, kurang aktivitas, berat badan berlebih, dan konsumsi alkohol merupakan faktor risiko yang dapat dimodifikasi; jawaban tidak menggantikan pengukuran tekanan darah.",
       "type": "multi",
       "options": [
         {"value": "none", "label": "Tidak ada kebiasaan berikut", "points": 0},
@@ -93,7 +95,7 @@
       "id": "target_organ_warning_symptoms",
       "text_doctor_style": "Apakah Anda mengalami keluhan penyerta berikut dalam beberapa hari terakhir?",
       "text_plain": "Centang gejala penyerta yang terasa akhir-akhir ini.",
-      "why_asked": "Sakit kepala oksipital hebat, mimisan berulang, pusing berputar, atau pandangan kabur dapat menandakan lonjakan tekanan darah bermakna.",
+      "why_asked": "Keluhan ini tidak spesifik untuk hipertensi dan dapat memiliki banyak penyebab. Gejala dinilai untuk keselamatan, sedangkan tekanan darah hanya diketahui melalui pengukuran.",
       "type": "multi",
       "options": [
         {"value": "none", "label": "Tidak ada gejala khusus", "points": 0},
@@ -117,7 +119,7 @@
       "id": "home_bp_monitor_access",
       "text_doctor_style": "Apakah Anda memiliki tensimeter digital di rumah untuk mencatat tekanan darah pagi dan sore (HBPM)?",
       "text_plain": "Punya alat pengukur tekanan darah di rumah?",
-      "why_asked": "Home Blood Pressure Monitoring (HBPM) selama 7 hari direkomendasikan PERHI untuk menghindari efek white-coat hypertension.",
+      "why_asked": "Pengukuran di rumah dengan teknik benar membantu tenaga kesehatan mengenali perbedaan hasil di rumah dan klinik serta menilai tren.",
       "type": "single",
       "options": [
         {"value": "yes", "label": "Ya, saya memiliki tensimeter di rumah", "points": 0},

@@ -3,14 +3,16 @@
   "title": "Skrining Demam Berdarah Dengue (DBD — WHO 2009)",
   "category": "Penyakit Tular Vektor & Infeksi Akut",
   "icon": "thermostat_rounded",
-  "version": "2.1.0",
-  "review_status": "draft_unreviewed",
+  "version": "2.2.0",
+  "review_status": "evidence_reviewed_public_preview",
   "sources": [
-    "WHO Dengue Guidelines for Diagnosis, Treatment, Prevention and Control (2009 Warning Signs)",
-    "Pedoman Nasional Pelayanan Kedokteran Tata Laksana Infeksi Dengue Kemenkes RI 2021",
-    "KMK No. HK.01.07/MENKES/1186/2022"
+    "WHO — Dengue: Guidelines for Diagnosis, Treatment, Prevention and Control (2009), Figure 1.4: https://www.who.int/publications/i/item/9789241547871",
+    "WHO/PAHO — Guidelines for the Clinical Diagnosis and Treatment of Dengue, Chikungunya, and Zika (2022): https://www.who.int/publications/i/item/9789275124871",
+    "Kemenkes RI — KMK HK.01.07/MENKES/4636/2021, PNPK Tata Laksana Infeksi Dengue pada Anak dan Remaja: https://jdih.kemkes.go.id/storage/documents/pdfs/2021kepmenkes4636.pdf",
+    "Kemenkes RI — KMK HK.01.07/MENKES/1186/2022, Panduan Praktik Klinis Fasilitas Pelayanan Kesehatan Tingkat Pertama: https://jdih.kemkes.go.id/",
+    "WHO — Dengue and severe dengue fact sheet: https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue"
   ],
-  "disclaimer": "Kuesioner ini tidak dapat memastikan atau menyingkirkan dengue/DBD. Gejala dapat tumpang tindih dengan penyakit lain. Minta penilaian tenaga kesehatan, terutama saat demam berlanjut atau mulai mereda; tanda bahaya memerlukan pertolongan segera.",
+  "disclaimer": "Pratinjau wawancara berbasis pedoman, bukan diagnosis dan belum menggantikan persetujuan reviewer klinis. Kuesioner tidak dapat memastikan atau menyingkirkan dengue/DBD karena gejalanya tumpang tindih dengan penyakit lain. Tanda bahaya memerlukan penilaian langsung tenaga kesehatan.",
   "questions": [
     {
       "id": "fever_day",
@@ -60,7 +62,7 @@
       "id": "endemic_cluster_exposure",
       "text_doctor_style": "Apakah dalam 2 minggu terakhir ada tetangga, anggota keluarga, atau rekan sekolah/kerja di sekitar Anda yang terkena DBD?",
       "text_plain": "Ada kasus DBD di lingkungan sekitar Anda?",
-      "why_asked": "Riwayat paparan klaster nyamuk Aedes aegypti meningkatkan nilai prediksi positif demam dengue.",
+      "why_asked": "Kasus dengue di sekitar tempat tinggal, sekolah, atau kerja membantu menilai konteks epidemiologis, tetapi tidak memastikan penyebab demam.",
       "type": "single",
       "options": [
         {"value": "no", "label": "Tidak ada / tidak tahu", "points": 0},
@@ -71,7 +73,7 @@
       "id": "bleeding_signs",
       "text_doctor_style": "Apakah terlihat tanda perdarahan spontan pada kulit atau mukosa Anda?",
       "text_plain": "Centang tanda bintik merah atau perdarahan bila ada.",
-      "why_asked": "Penurunan trombosit dan kerapuhan kapiler memicu petekie, mimisan, gusi berdarah, hingga perdarahan saluran cerna.",
+      "why_asked": "Perdarahan kulit atau mukosa perlu dinilai bersama gejala, pemeriksaan fisik, dan hasil laboratorium; penyebabnya tidak selalu dengue.",
       "type": "multi",
       "options": [
         {"value": "petechiae", "label": "Bintik merah kecil di kulit yang tidak pudar saat diregangkan", "points": 3},
@@ -83,14 +85,16 @@
       "id": "who_warning_signs",
       "text_doctor_style": "Apakah Anda mengalami salah satu Tanda Bahaya (Warning Signs WHO 2009) berikut?",
       "text_plain": "Centang tanda bahaya DBD bila ada.",
-      "why_asked": "Keberadaan satu saja Warning Sign WHO 2009 menandakan kebocoran plasma aktif yang membutuhkan observasi ketat atau rawat inap.",
+      "why_asked": "Satu atau lebih tanda bahaya WHO memerlukan penilaian langsung karena dapat mendahului perburukan, tetapi tidak membuktikan kebocoran plasma tanpa pemeriksaan.",
       "type": "multi",
       "options": [
         {"value": "none", "label": "Tidak ada tanda bahaya berikut", "points": 0},
         {"value": "abdominal_pain", "label": "Nyeri perut hebat atau nyeri tekan di perut kanan atas (area hati)", "points": 6},
         {"value": "persistent_vomiting", "label": "Muntah terus-menerus (≥3 kali dalam 24 jam) hingga sulit minum", "points": 6},
         {"value": "fluid_accumulation", "label": "Perut terasa membuncit/penuh cairan, wajah/kelopak bengkak, atau sesak napas", "points": 7},
+        {"value": "mucosal_bleeding", "label": "Perdarahan mukosa seperti mimisan atau gusi berdarah yang berulang", "points": 6},
         {"value": "lethargy_restless", "label": "Sangat mengantuk, lemas ekstrem, atau gelisah tidak seperti biasanya", "points": 7},
+        {"value": "liver_enlargement", "label": "Perut kanan atas tampak/terasa membesar atau sangat nyeri saat disentuh", "points": 6},
         {"value": "reduced_urine", "label": "Tidak buang air kecil lebih dari 6 jam atau urin sangat sedikit & pekat", "points": 6}
       ]
     },
@@ -98,7 +102,7 @@
       "id": "critical_phase_warning",
       "text_doctor_style": "Apakah ujung tangan atau kaki terasa dingin, lembab, berkeringat dingin, atau lemas luar biasa saat demam mulai mereda?",
       "text_plain": "Ujung tangan atau kaki terasa dingin dan lemas?",
-      "why_asked": "Akral dingin dan lemas saat demam turun adalah tanda klasik awal Sindrom Syok Dengue (DSS).",
+      "why_asked": "Ujung tangan/kaki dingin, lembap, dan kondisi memburuk dapat menandakan gangguan sirkulasi sehingga perlu dinilai segera, apa pun penyebab demamnya.",
       "type": "single",
       "options": [
         {"value": "no", "label": "Tidak, terasa hangat biasa", "points": 0},
@@ -109,7 +113,7 @@
       "id": "shock_signs",
       "text_doctor_style": "Apakah terjadi tanda syok berat: muntah terus-menerus tak terhenti, nyeri perut tak tertahankan, nadi sangat cepat/lemah, atau gelisah/linglung?",
       "text_plain": "Ada tanda syok berat, pingsan, atau linglung?",
-      "why_asked": "Tanda syok dengue membutuhkan resusitasi cairan intravena darurat di IGD dalam hitungan menit.",
+      "why_asked": "Pingsan, linglung, nadi lemah, atau tanda syok adalah kegawatdaruratan apa pun penyebabnya dan memerlukan pertolongan IGD segera.",
       "type": "single",
       "options": [
         {"value": "no", "label": "Tidak ada tanda tersebut", "points": 0},
@@ -131,7 +135,7 @@
       "id": "has_lab_hematology",
       "text_doctor_style": "Apakah Anda memiliki kertas hasil tes darah lengkap laboratorium (Trombosit, Hematokrit, atau NS1) terbaru?",
       "text_plain": "Punya hasil lab darah trombosit/hematokrit?",
-      "why_asked": "Trombosit <100.000/μL disertai kenaikan hematokrit ≥20% merupakan penanda objektif kebocoran plasma DBD.",
+      "why_asked": "Tren hematokrit dan trombosit membantu tenaga kesehatan menilai perjalanan penyakit; satu angka tunggal tidak dapat memastikan atau menyingkirkan dengue.",
       "type": "single",
       "handoff": "lab",
       "options": [
@@ -175,7 +179,7 @@
       "id": "rule_who_warning_signs_high",
       "when": {
         "question_id": "who_warning_signs",
-        "contains_any": ["abdominal_pain", "persistent_vomiting", "reduced_urine"]
+        "contains_any": ["abdominal_pain", "persistent_vomiting", "mucosal_bleeding", "liver_enlargement", "reduced_urine"]
       },
       "risk_level": "high",
       "points": 5,
@@ -200,7 +204,7 @@
         "contains_any": ["petechiae", "nosebleed_or_gum"]
       },
       "points": 5,
-      "explanation": "Ditemukan manifestasi perdarahan spontan kapiler/mukosa khas infeksi dengue."
+      "explanation": "Ditemukan perdarahan kulit atau mukosa yang perlu dinilai bersama kemungkinan dengue dan penyebab lain."
     },
     {
       "id": "rule_dengue_vulnerable_fever",
