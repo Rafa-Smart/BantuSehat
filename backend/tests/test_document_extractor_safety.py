@@ -70,21 +70,27 @@ class DocumentExtractorSafetyTests(unittest.TestCase):
     def test_image_report_uses_bounded_indonesian_english_ocr(self):
         image = tempfile.NamedTemporaryFile(suffix=".png")
         self.addCleanup(image.close)
-        process = Mock()
-        process.stdout = io.BytesIO(b"Hemoglobin 14 g/dL")
-        process.wait.return_value = 0
+        processes = []
+        for _ in range(2):
+            process = Mock()
+            process.stdout = io.BytesIO(b"Hemoglobin 14 g/dL")
+            process.wait.return_value = 0
+            processes.append(process)
         with patch.dict(os.environ, {
             "TESSERACT_LANGUAGES": "ind+eng",
             "GEMINI_API_KEY": "secret-gemini",
             "SUPABASE_SERVICE_ROLE_KEY": "secret-supabase",
             "PATH": os.environ.get("PATH", ""),
-        }), patch("app.infrastructure.ocr.document_extractor.subprocess.Popen", return_value=process) as popen:
+        }), patch("app.infrastructure.ocr.document_extractor.subprocess.Popen", side_effect=processes) as popen:
             output = self.extractor.convert_document_to_markdown(image.name)
 
         self.assertEqual(output, "Hemoglobin 14 g/dL")
-        command = popen.call_args.args[0]
-        self.assertEqual(command, ["tesseract", image.name, "stdout", "-l", "ind+eng", "--psm", "6"])
-        options = popen.call_args.kwargs
+        commands = [call.args[0] for call in popen.call_args_list]
+        self.assertEqual([command[6] for command in commands], ["6", "11"])
+        for command in commands:
+            self.assertEqual(command[:6], ["tesseract", image.name, "stdout", "-l", "ind+eng", "--psm"])
+            self.assertEqual(command[-2:], ["-c", "preserve_interword_spaces=1"])
+        options = popen.call_args_list[0].kwargs
         self.assertIs(options["stderr"], subprocess.DEVNULL)
         self.assertNotIn("GEMINI_API_KEY", options["env"])
         self.assertNotIn("SUPABASE_SERVICE_ROLE_KEY", options["env"])
@@ -109,9 +115,12 @@ class DocumentExtractorSafetyTests(unittest.TestCase):
         converter = Mock()
         converter.stdout = io.BytesIO(b"Scanned report")
         converter.wait.return_value = 0
-        ocr = Mock()
-        ocr.stdout = io.BytesIO(b"Hemoglobin 14 g/dL")
-        ocr.wait.return_value = 0
+        ocr_processes = []
+        for _ in range(2):
+            ocr = Mock()
+            ocr.stdout = io.BytesIO(b"Hemoglobin 14 g/dL")
+            ocr.wait.return_value = 0
+            ocr_processes.append(ocr)
 
         def run(command, **kwargs):
             if command[0] == "pdfinfo":
@@ -123,7 +132,7 @@ class DocumentExtractorSafetyTests(unittest.TestCase):
 
         with patch.dict(os.environ, {"TESSERACT_LANGUAGES": "ind+eng"}), patch(
             "app.infrastructure.ocr.document_extractor.subprocess.Popen",
-            side_effect=[converter, ocr],
+            side_effect=[converter, *ocr_processes],
         ), patch("app.infrastructure.ocr.document_extractor.subprocess.run", side_effect=run):
             text = self.extractor.convert_document_to_markdown(document.name)
 
@@ -156,9 +165,12 @@ class DocumentExtractorSafetyTests(unittest.TestCase):
         converter = Mock()
         converter.stdout = io.BytesIO(b"")
         converter.wait.return_value = 1
-        ocr = Mock()
-        ocr.stdout = io.BytesIO(b"Hemoglobin 14 g/dL")
-        ocr.wait.return_value = 0
+        ocr_processes = []
+        for _ in range(2):
+            ocr = Mock()
+            ocr.stdout = io.BytesIO(b"Hemoglobin 14 g/dL")
+            ocr.wait.return_value = 0
+            ocr_processes.append(ocr)
 
         def run(command, **kwargs):
             if command[0] == "pdfinfo":
@@ -168,7 +180,7 @@ class DocumentExtractorSafetyTests(unittest.TestCase):
 
         with patch.dict(os.environ, {"TESSERACT_LANGUAGES": "ind+eng"}), patch(
             "app.infrastructure.ocr.document_extractor.subprocess.Popen",
-            side_effect=[converter, ocr],
+            side_effect=[converter, *ocr_processes],
         ), patch("app.infrastructure.ocr.document_extractor.subprocess.run", side_effect=run):
             text = self.extractor.convert_document_to_markdown(document.name)
 

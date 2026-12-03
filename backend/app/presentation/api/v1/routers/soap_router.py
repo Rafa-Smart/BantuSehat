@@ -129,6 +129,9 @@ async def preview_soap_record(
         patient_latitude=req.patient_latitude, patient_longitude=req.patient_longitude,
         require_clinical_data=True,
         manual_note=req.manual_note.strip() if req.manual_note and req.manual_note.strip() else None,
+        lab_record_ids=req.lab_record_ids,
+        skin_record_ids=req.skin_record_ids,
+        wound_record_ids=req.wound_record_ids,
     )
     try:
         res = await use_case.execute(inp)

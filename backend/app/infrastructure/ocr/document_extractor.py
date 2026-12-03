@@ -102,7 +102,7 @@ class DocumentExtractor(BaseDocumentExtractor):
             extracted = output.decode("utf-8", errors="replace").strip()
             if (
                 os.path.splitext(file_path)[1].lower() == ".pdf"
-                and len(extracted) < 120
+                and (len(extracted) < 120 or self._lab_signal_score(extracted) == 0)
                 and self._has_pdf_signature(file_path)
             ):
                 return self._extract_scanned_pdf_text(file_path, extracted, child_env)
@@ -222,6 +222,71 @@ class DocumentExtractor(BaseDocumentExtractor):
         except (UnidentifiedImageError, OSError, ValueError):
             return file_path
 
+    @staticmethod
+    def _lab_signal_score(text: str) -> int:
+        """Score OCR candidates by complete-looking lab rows, not raw text length."""
+        score = 0
+        for line in text.splitlines():
+            if (
+                find_loinc_entry(line)
+                and re.search(r"\d", line)
+                and DocumentExtractor._extract_unit(line)
+            ):
+                score += 1
+        return score
+
+    @staticmethod
+    def _run_tesseract_candidate(
+        input_path: str,
+        language: str,
+        page_segmentation_mode: int,
+        child_env: dict,
+    ) -> str:
+        process = subprocess.Popen(
+            [
+                "tesseract", input_path, "stdout", "-l", language,
+                "--psm", str(page_segmentation_mode),
+                "-c", "preserve_interword_spaces=1",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            env=child_env,
+        )
+        if process.stdout is None:
+            process.kill()
+            raise ThirdPartyServiceError("Output OCR tidak tersedia.")
+        output = bytearray()
+        output_too_large = threading.Event()
+
+        def collect_bounded_output() -> None:
+            while True:
+                chunk = process.stdout.read(16 * 1024)
+                if not chunk:
+                    return
+                if len(output) + len(chunk) > MAX_EXTRACTED_MARKDOWN_BYTES:
+                    output_too_large.set()
+                    process.kill()
+                    return
+                output.extend(chunk)
+
+        reader = threading.Thread(target=collect_bounded_output, daemon=True)
+        reader.start()
+        try:
+            return_code = process.wait(timeout=TESSERACT_TIMEOUT_SECONDS)
+        except subprocess.TimeoutExpired as exc:
+            process.kill()
+            process.wait()
+            reader.join()
+            process.stdout.close()
+            raise ThirdPartyServiceError("Pembacaan gambar melewati batas waktu.") from exc
+        reader.join()
+        process.stdout.close()
+        if output_too_large.is_set():
+            raise ValueError("Teks hasil OCR terlalu besar untuk dianalisis.")
+        if return_code != 0:
+            raise ThirdPartyServiceError("Layanan OCR belum berhasil membaca gambar.")
+        return output.decode("utf-8", errors="replace").strip()
+
     def _extract_image_text(self, file_path: str) -> str:
         """Run bounded offline OCR for image reports accepted by the upload API."""
         child_env = {
@@ -232,58 +297,23 @@ class DocumentExtractor(BaseDocumentExtractor):
         language = os.environ.get("TESSERACT_LANGUAGES", TESSERACT_LANGUAGE_DEFAULT)
         if not re.fullmatch(r"[a-zA-Z0-9_+.-]{2,32}", language):
             raise ThirdPartyServiceError("Konfigurasi bahasa OCR tidak valid.")
-        process = None
         try:
             with tempfile.TemporaryDirectory(prefix="healty_ocr_") as work_dir:
                 ocr_input_path = self._preprocess_lab_image_for_ocr(file_path, work_dir)
-                process = subprocess.Popen(
-                    ["tesseract", ocr_input_path, "stdout", "-l", language, "--psm", "6"],
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.DEVNULL,
-                    env=child_env,
-                )
-                if process.stdout is None:
-                    process.kill()
-                    raise ThirdPartyServiceError("Output OCR tidak tersedia.")
-                output = bytearray()
-                output_too_large = threading.Event()
-
-                def collect_bounded_output() -> None:
-                    while True:
-                        chunk = process.stdout.read(16 * 1024)
-                        if not chunk:
-                            return
-                        if len(output) + len(chunk) > MAX_EXTRACTED_MARKDOWN_BYTES:
-                            output_too_large.set()
-                            process.kill()
-                            return
-                        output.extend(chunk)
-
-                reader = threading.Thread(target=collect_bounded_output, daemon=True)
-                reader.start()
-                try:
-                    return_code = process.wait(timeout=TESSERACT_TIMEOUT_SECONDS)
-                except subprocess.TimeoutExpired as exc:
-                    process.kill()
-                    process.wait()
-                    reader.join()
-                    process.stdout.close()
-                    raise ThirdPartyServiceError("Pembacaan gambar melewati batas waktu.") from exc
-                reader.join()
-                process.stdout.close()
-            if output_too_large.is_set():
-                raise ValueError("Teks hasil OCR terlalu besar untuk dianalisis.")
-            if return_code != 0:
-                raise ThirdPartyServiceError("Layanan OCR belum berhasil membaca gambar.")
-            extracted = output.decode("utf-8", errors="replace").strip()
+                candidates = [
+                    self._run_tesseract_candidate(ocr_input_path, language, psm, child_env)
+                    for psm in (6, 11)
+                ]
+            extracted = max(
+                candidates,
+                key=lambda candidate: (self._lab_signal_score(candidate), len(candidate)),
+            ).strip()
             if not extracted:
                 raise ValueError("Tidak ada teks yang terbaca pada gambar. Unggah foto yang lebih jelas.")
             return extracted
         except subprocess.TimeoutExpired as exc:
             raise ThirdPartyServiceError("Pembacaan gambar melewati batas waktu.") from exc
         except OSError:
-            if process is not None:
-                process.kill()
             raise ThirdPartyServiceError("Layanan OCR belum tersedia di server.") from None
 
     def _parse_numeric_value(self, val_str: str) -> Optional[float]:
@@ -333,6 +363,9 @@ class DocumentExtractor(BaseDocumentExtractor):
 
         if entry["unit"] == "10^6/uL" and source in {"10^6/ul", "x10^6/ul", "10⁶/ul", "million/ul"}:
             return value
+        if entry["unit"] == "10^6/uL" and source == "1076/ul":
+            # Common OCR rendering of the superscript caret in "10^6/uL".
+            return value
         return None
 
     @staticmethod
@@ -341,7 +374,7 @@ class DocumentExtractor(BaseDocumentExtractor):
             r"(?i)(?:g\s*/\s*d[lL]|g\s*/\s*[lL]|mg\s*/\s*d[lL]|"
             r"(?:x\s*)?(?:10\s*(?:\^\s*3|\^\s*6|³|⁶|e3)|10\s*\*\s*3)\s*(?:cells?\s*)?\s*/\s*[uµμ]?[lL]|"
             r"(?:ribu|rb|k|thousand)\s*/\s*[uµμ]?[lL]|"
-            r"10\s*\^\s*6\s*/\s*[uµμ]?[lL]|million\s*/\s*[uµμ]?[lL]|"
+            r"10\s*\^\s*6\s*/\s*[uµμ]?[lL]|1076\s*/\s*[uµμ]?[lL]|million\s*/\s*[uµμ]?[lL]|"
             r"cells?\s*/\s*[uµμ]?[lL]|/[uµμ]?[lL]|%|mg\s*/\s*[dD][lL]|"
             r"(?:IU|mIU|U)\s*/\s*[lL]|[uµμ]?kat\s*/\s*[lL]|fL|pg)",
             text,
@@ -369,7 +402,11 @@ class DocumentExtractor(BaseDocumentExtractor):
         explicit_unit = self._extract_unit(result_text) or table_unit
         if not explicit_unit:
             return None
-        numeric_text = re.sub(re.escape(explicit_unit), " ", result_text, flags=re.IGNORECASE)
+        unit_match = re.search(re.escape(explicit_unit), result_text, flags=re.IGNORECASE)
+        # A report row normally places the measured result before its unit and
+        # the reference interval after it. Restricting the result side prevents
+        # OCR that drops a range dash ("3.5 7.2") from creating three results.
+        numeric_text = result_text[:unit_match.start()] if unit_match else result_text
         # Exclude interval endpoints (13 - 17) while retaining a preceding result (7 g/dL).
         without_ranges = re.sub(
             r"(?<![\w.])\d+(?:[.,]\d+)?\s*[-–—~=]\s*\d+(?:[.,]\d+)?(?![\w.])",

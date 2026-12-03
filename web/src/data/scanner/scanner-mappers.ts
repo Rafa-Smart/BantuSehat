@@ -269,6 +269,7 @@ export function parseSkinScanResponse(res: unknown): SkinScanResult {
   const predictedClass = res.predicted_class;
   const confidenceValue = res.confidence;
   const riskLevel = res.risk_level;
+  const visualDescription = res.visual_description;
   const recommendation = res.kemenkes_triage_guideline;
   const rawCitations = res.citations;
 
@@ -283,6 +284,8 @@ export function parseSkinScanResponse(res: unknown): SkinScanResult {
     confidenceValue > 1 ||
     typeof riskLevel !== 'string' ||
     !['unknown', 'low', 'moderate', 'high', 'urgent'].includes(riskLevel.toLowerCase()) ||
+    typeof visualDescription !== 'string' ||
+    visualDescription.trim().length < 20 ||
     typeof recommendation !== 'string' ||
     recommendation.trim().length === 0 ||
     (rawCitations != null && !Array.isArray(rawCitations))
@@ -313,6 +316,7 @@ export function parseSkinScanResponse(res: unknown): SkinScanResult {
     abcde,
     classProbabilities,
     riskCategory: riskLevel.toLowerCase() as SkinRiskCategory,
+    visualDescription: visualDescription.trim(),
     recommendation: recommendation.trim(),
     focusOverlayBase64,
     citations,

@@ -135,8 +135,17 @@ class GenerateSoapPreviewUseCase:
         )
 
         # 3. Ambil Rekam Uji Laboratorium LOINC (Objective)
-        lab_records = await self.soap_repo.get_patient_lab_records(inp.user_id, inp.consultation_id)
-        self._validate_scan_record_scope(lab_records, inp.user_id, inp.consultation_id)
+        lab_records = (
+            await self.soap_repo.get_patient_lab_records(
+                inp.user_id, inp.consultation_id, inp.lab_record_ids
+            )
+            if inp.lab_record_ids
+            else await self.soap_repo.get_patient_lab_records(inp.user_id, inp.consultation_id)
+        )
+        self._validate_scan_record_scope(
+            lab_records, inp.user_id, None if inp.lab_record_ids else inp.consultation_id
+        )
+        self._validate_selected_record_ids(lab_records, inp.lab_record_ids)
         lab_findings: List[Dict[str, Any]] = []
         for lr in lab_records:
             value, unit = lr.get("extracted_value"), lr.get("unit")
@@ -162,8 +171,17 @@ class GenerateSoapPreviewUseCase:
             })
 
         # 4. Ambil Rekam Skrining Kulit & Luka (Objective)
-        skin_records = await self.soap_repo.get_patient_skin_records(inp.user_id, inp.consultation_id)
-        self._validate_scan_record_scope(skin_records, inp.user_id, inp.consultation_id)
+        skin_records = (
+            await self.soap_repo.get_patient_skin_records(
+                inp.user_id, inp.consultation_id, inp.skin_record_ids
+            )
+            if inp.skin_record_ids
+            else await self.soap_repo.get_patient_skin_records(inp.user_id, inp.consultation_id)
+        )
+        self._validate_scan_record_scope(
+            skin_records, inp.user_id, None if inp.skin_record_ids else inp.consultation_id
+        )
+        self._validate_selected_record_ids(skin_records, inp.skin_record_ids)
         skin_finding = None
         first_aid_steps: List[str] = []
         if skin_records and len(skin_records) > 0:
@@ -189,8 +207,17 @@ class GenerateSoapPreviewUseCase:
                 "abcde_score": top_skin.get("abcde_score") or "Belum tercatat"
             }
 
-        wound_records = await self.soap_repo.get_patient_wound_records(inp.user_id, inp.consultation_id)
-        self._validate_scan_record_scope(wound_records, inp.user_id, inp.consultation_id)
+        wound_records = (
+            await self.soap_repo.get_patient_wound_records(
+                inp.user_id, inp.consultation_id, inp.wound_record_ids
+            )
+            if inp.wound_record_ids
+            else await self.soap_repo.get_patient_wound_records(inp.user_id, inp.consultation_id)
+        )
+        self._validate_scan_record_scope(
+            wound_records, inp.user_id, None if inp.wound_record_ids else inp.consultation_id
+        )
+        self._validate_selected_record_ids(wound_records, inp.wound_record_ids)
         wound_finding = None
         if wound_records and len(wound_records) > 0:
             top_wound = wound_records[0]
@@ -414,6 +441,17 @@ class GenerateSoapPreviewUseCase:
                 raise ThirdPartyServiceError("Pemilik rekam scan untuk SOAP tidak valid.")
             if consultation_id is not None and record.get("consultation_id") != consultation_id:
                 raise ThirdPartyServiceError("Rekam scan tidak cocok dengan konsultasi SOAP.")
+
+    @staticmethod
+    def _validate_selected_record_ids(records, selected_ids: List[str]) -> None:
+        if not selected_ids:
+            return
+        returned_ids = {record.get("id") for record in records}
+        if returned_ids != set(selected_ids):
+            raise ValueError(
+                "Sebagian hasil scan yang dipilih tidak ditemukan atau bukan milik pasien. "
+                "Pilih ulang hasil scan sebelum membuat SOAP."
+            )
 
     @staticmethod
     def _validate_lab_value_and_range(value, unit, test_name, loinc_code, ref_min, ref_max) -> None:

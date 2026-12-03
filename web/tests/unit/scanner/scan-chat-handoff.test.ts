@@ -33,6 +33,7 @@ describe('scan to chat handoff', () => {
     const skin = buildSkinChatHandoff({
       recordId: 'skin-1', predictedClass: 'wound', label: 'Tampak Luka atau Lecet',
       confidence: 0.7, riskCategory: 'unknown', recommendation: 'Gunakan WoundScan',
+      visualDescription: 'Tampak area lecet kemerahan tanpa lesi berpigmen yang jelas.',
       abcde: { asymmetry: false, borderIrregularity: false, colorVariegation: false, diameterGreaterThan6mm: null, evolving: null, positiveVisualFindings: 0 },
       classProbabilities: [], citations: [],
     });
@@ -45,6 +46,7 @@ describe('scan to chat handoff', () => {
 
     expect(skin.prompt).toContain('Tampak Luka atau Lecet');
     expect(skin.prompt).toContain('Gunakan WoundScan');
+    expect(skin.prompt).toContain('Tampak area lecet kemerahan');
     expect(skin.prompt).toContain('skin-1');
     expect(wound.prompt).toContain('Tanda yang dapat sesuai infeksi: tidak');
     expect(wound.prompt).toContain('wound-1');

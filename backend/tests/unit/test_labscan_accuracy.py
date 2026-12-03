@@ -59,6 +59,8 @@ def test_parse_lab_text_handles_multiline_split_rows_and_local_aliases():
     assert "Hematokrit" in by_name
     assert by_name["Hematokrit"].extracted_value == 49.0
 
+    assert "MCHC" not in by_name
+
     assert "Kolesterol Total" in by_name
     assert by_name["Kolesterol Total"].extracted_value == 265.0
 
@@ -77,6 +79,20 @@ def test_cell_counts_in_thousands_and_microliters_are_not_false_panic_values():
     assert by_name["Leukosit"].status == LabValueStatus.NORMAL
     assert by_name["Trombosit"].extracted_value == 250000.0
     assert by_name["Trombosit"].status == LabValueStatus.NORMAL
+
+
+def test_ocr_superscript_caret_loss_and_missing_reference_dash_do_not_drop_results():
+    extractor = DocumentExtractor()
+    items = extractor.parse_lab_text(
+        "Eritrosit 3.5 1076/uL 4.1 5.1\n"
+        "Asam Urat 8.8 mg/dL 3.5 7.2\n"
+        "MCHC 31.0 g/dL 32.0 36.0",
+        gender="female",
+    )
+    by_name = {item.test_name: item for item in items}
+    assert by_name["Eritrosit"].extracted_value == 3.5
+    assert by_name["Asam Urat"].extracted_value == 8.8
+    assert by_name["MCHC"].extracted_value == 31.0
 
 
 def test_report_specific_reference_range_overrides_generic_sex_range():

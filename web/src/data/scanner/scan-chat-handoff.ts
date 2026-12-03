@@ -52,6 +52,7 @@ export function buildSkinChatHandoff(result: SkinScanResult): Omit<ScanChatHando
       'Saya ingin mendiskusikan hasil DermaScan berikut. Tolong jelaskan artinya, keterbatasannya, tanda bahaya, dan langkah aman berikutnya tanpa menganggap hasil ini sebagai diagnosis.',
       `Hasil skrining visual: ${result.label}`,
       `Kategori risiko aplikasi: ${result.riskCategory}`,
+      `Deskripsi yang tampak pada foto: ${result.visualDescription}`,
       `Temuan visual tercatat: ${visualFindings}`,
       `Rekomendasi hasil: ${result.recommendation}`,
       `ID pemeriksaan: ${result.recordId}`,

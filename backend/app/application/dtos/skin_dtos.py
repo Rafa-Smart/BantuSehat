@@ -21,6 +21,7 @@ class SkinScanOutput:
     confidence: float
     risk_level: LesionRiskLevel
     abcde: ABCDEAssessment
+    visual_description: str
     focus_overlay_base64: str            # PNG anotasi kotak fokus, bukan penjelasan model
     kemenkes_triage_guideline: str
     medical_disclaimer: str

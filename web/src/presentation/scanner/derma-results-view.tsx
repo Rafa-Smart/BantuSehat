@@ -237,6 +237,15 @@ export function DermaResultsView({
             {`Skor keyakinan yang diberikan model: ${(result.confidence * 100).toFixed(1)}% (bukan probabilitas klinis)`}
           </p>
 
+          <div className="mb-3 rounded-xl border border-sky-100 bg-sky-50/70 p-3">
+            <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-navy-800">
+              Yang tampak pada foto
+            </p>
+            <p className="text-xs sm:text-sm text-text-body leading-relaxed">
+              {result.visualDescription}
+            </p>
+          </div>
+
           <p className="text-xs sm:text-sm text-text-body leading-relaxed whitespace-pre-line">
             {result.recommendation}
           </p>

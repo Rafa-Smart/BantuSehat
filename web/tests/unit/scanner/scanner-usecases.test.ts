@@ -38,6 +38,7 @@ function createMockRepository(): IScannerRepository {
       },
       classProbabilities: [],
       riskCategory: 'low',
+      visualDescription: 'Tampak lesi berwarna cokelat dengan tepi relatif teratur.',
       recommendation: 'Observasi berkala.',
       citations: [],
     } satisfies SkinScanResult),

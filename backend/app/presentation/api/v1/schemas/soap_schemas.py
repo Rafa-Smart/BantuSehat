@@ -7,11 +7,17 @@ class SoapPreviewRequest(BaseModel):
     patient_latitude: Optional[float] = Field(default=None, ge=-90, le=90, allow_inf_nan=False, description="Latitude GPS Pasien")
     patient_longitude: Optional[float] = Field(default=None, ge=-180, le=180, allow_inf_nan=False, description="Longitude GPS Pasien")
     manual_note: Optional[str] = Field(default=None, max_length=2000, description="Catatan keluhan mandiri pasien")
+    lab_record_ids: List[str] = Field(default_factory=list, max_length=20)
+    skin_record_ids: List[str] = Field(default_factory=list, max_length=10)
+    wound_record_ids: List[str] = Field(default_factory=list, max_length=10)
 
     @model_validator(mode="after")
     def validate_coordinate_pair(self):
         if (self.patient_latitude is None) != (self.patient_longitude is None):
             raise ValueError("Latitude dan longitude harus dikirim bersama.")
+        for record_id in self.lab_record_ids + self.skin_record_ids + self.wound_record_ids:
+            if not record_id or len(record_id) > 64 or not all(c.isalnum() or c in "-_" for c in record_id):
+                raise ValueError("ID rekam scan tidak valid.")
         return self
 
 class SoapPreviewResponse(BaseModel):

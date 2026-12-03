@@ -129,7 +129,8 @@ class SupabaseSoapRepository(BaseSoapRepository):
         return None
 
     async def get_patient_lab_records(
-        self, user_id: str, consultation_id: Optional[str] = None
+        self, user_id: str, consultation_id: Optional[str] = None,
+        record_ids: Optional[List[str]] = None,
     ) -> List[Dict[str, Any]]:
         if self.supabase is not None:
             params = {
@@ -137,14 +138,17 @@ class SupabaseSoapRepository(BaseSoapRepository):
                 "order": "created_at.desc",
                 "limit": "20",
             }
-            if consultation_id:
+            if record_ids:
+                params["id"] = f"in.({','.join(record_ids)})"
+            elif consultation_id:
                 params["consultation_id"] = f"eq.{consultation_id}"
             return await self._read_rows("lab_records", params)
 
         return []
 
     async def get_patient_skin_records(
-        self, user_id: str, consultation_id: Optional[str] = None
+        self, user_id: str, consultation_id: Optional[str] = None,
+        record_ids: Optional[List[str]] = None,
     ) -> List[Dict[str, Any]]:
         if self.supabase is not None:
             params = {
@@ -152,14 +156,17 @@ class SupabaseSoapRepository(BaseSoapRepository):
                 "order": "created_at.desc",
                 "limit": "10",
             }
-            if consultation_id:
+            if record_ids:
+                params["id"] = f"in.({','.join(record_ids)})"
+            elif consultation_id:
                 params["consultation_id"] = f"eq.{consultation_id}"
             return await self._read_rows("skin_records", params)
 
         return []
 
     async def get_patient_wound_records(
-        self, user_id: str, consultation_id: Optional[str] = None
+        self, user_id: str, consultation_id: Optional[str] = None,
+        record_ids: Optional[List[str]] = None,
     ) -> List[Dict[str, Any]]:
         if self.supabase is not None:
             params = {
@@ -167,7 +174,9 @@ class SupabaseSoapRepository(BaseSoapRepository):
                 "order": "created_at.desc",
                 "limit": "10",
             }
-            if consultation_id:
+            if record_ids:
+                params["id"] = f"in.({','.join(record_ids)})"
+            elif consultation_id:
                 params["consultation_id"] = f"eq.{consultation_id}"
             return await self._read_rows("wound_records", params)
 

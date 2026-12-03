@@ -83,6 +83,10 @@ class AnalyzeSkinLesionUseCase:
         pred_class, conf, initial_risk, focal_box, raw_meta = await self._classifier.classify_and_locate(
             sanitized_bytes, patient_context=patient_context
         )
+        visual_description = raw_meta.get("clinical_notes")
+        if not isinstance(visual_description, str) or len(visual_description.strip()) < 20:
+            raise ValueError("Deskripsi temuan visual kulit tidak cukup lengkap untuk ditampilkan dengan aman.")
+        visual_description = " ".join(visual_description.strip().split())
 
         # 4. ABCDE only applies after the image has passed the lesion-scope gate.
         predicted_code = str(raw_meta.get("predicted_class_code", "")).lower()
@@ -228,6 +232,7 @@ class AnalyzeSkinLesionUseCase:
             confidence=conf,
             risk_level=final_risk,
             abcde=abcde_eval,
+            visual_description=visual_description,
             focus_overlay_base64=focus_overlay_base64,
             kemenkes_triage_guideline=triage_guideline,
             medical_disclaimer=LEGAL_MEDICAL_DISCLAIMER,

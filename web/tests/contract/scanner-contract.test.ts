@@ -59,6 +59,7 @@ describe('Scanner Contract Tests', () => {
         predicted_class: 'bkl',
         confidence: 0.91,
         risk_level: 'low',
+        visual_description: 'Tampak area cokelat dengan tepi cukup teratur pada foto.',
         kemenkes_triage_guideline: 'Keratosis seboroik jinak.',
         abcde: {
           asymmetry_detected: false,

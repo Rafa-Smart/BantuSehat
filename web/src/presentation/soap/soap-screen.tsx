@@ -176,6 +176,9 @@ export function SoapScreen({
     try {
       const res = await previewUseCase.execute({
         consultationId: requestedConsultationId ?? activeJourney?.chatConsultationId,
+        labRecordIds: activeJourney?.scans.find((scan) => scan.tab === 'lab')?.recordIds.slice(),
+        skinRecordIds: activeJourney?.scans.find((scan) => scan.tab === 'derma')?.recordIds.slice(),
+        woundRecordIds: activeJourney?.scans.find((scan) => scan.tab === 'wound')?.recordIds.slice(),
         latitude: coords.latitude,
         longitude: coords.longitude,
         manualNote: noteOverride?.trim() || undefined,

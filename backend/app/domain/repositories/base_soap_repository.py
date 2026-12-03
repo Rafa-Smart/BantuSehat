@@ -23,21 +23,24 @@ class BaseSoapRepository(ABC):
 
     @abstractmethod
     async def get_patient_lab_records(
-        self, user_id: str, consultation_id: Optional[str] = None
+        self, user_id: str, consultation_id: Optional[str] = None,
+        record_ids: Optional[List[str]] = None,
     ) -> List[Dict[str, Any]]:
         """Ambil riwayat hasil tes darah LOINC pasien."""
         pass
 
     @abstractmethod
     async def get_patient_skin_records(
-        self, user_id: str, consultation_id: Optional[str] = None
+        self, user_id: str, consultation_id: Optional[str] = None,
+        record_ids: Optional[List[str]] = None,
     ) -> List[Dict[str, Any]]:
         """Ambil riwayat pemeriksaan lesi kulit DermaScan pasien."""
         pass
 
     @abstractmethod
     async def get_patient_wound_records(
-        self, user_id: str, consultation_id: Optional[str] = None
+        self, user_id: str, consultation_id: Optional[str] = None,
+        record_ids: Optional[List[str]] = None,
     ) -> List[Dict[str, Any]]:
         """Ambil riwayat pemeriksaan luka WoundScan pasien."""
         pass
