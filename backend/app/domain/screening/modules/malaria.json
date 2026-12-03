@@ -3,20 +3,22 @@
   "title": "Skrining Demam dan Paparan Malaria",
   "category": "Penyakit Tular Vektor Parasiter",
   "icon": "bug_report_outlined",
-  "version": "2.1.0",
-  "review_status": "draft_unreviewed",
+  "version": "2.2.0",
+  "review_status": "evidence_reviewed_public_preview",
   "sources": [
-    "WHO Guidelines for Malaria (2023 — Clinical Assessment & Severe Malaria Criteria)",
-    "Buku Saku Tatalaksana Kasus Malaria Kemenkes RI 2020",
-    "KMK No. HK.01.07/MENKES/1186/2022"
+    "WHO — Guidelines for malaria, consolidated living guideline (10 September 2026), diagnosis and severe malaria: https://www.who.int/publications/i/item/guidelines-for-malaria",
+    "Kemenkes RI — Buku Saku Pengobatan Malaria (edisi Desember 2023), Bab III: https://malaria.kemkes.go.id/sites/default/files/2024-02/X_Cetak%20Buku%20Saku%20talak%20Des%202023F.pdf",
+    "Kemenkes RI — Permenkes No. 22 Tahun 2022 tentang Penanggulangan Malaria: https://jdih.kemkes.go.id/storage/documents/pdfs/2022permenkes022.pdf",
+    "Kemenkes RI — Permenkes No. 68 Tahun 2015, Jejaring dan Pemantapan Mutu Laboratorium Malaria: https://jdih.kemkes.go.id/storage/documents/pdfs/2015permenkes068.pdf",
+    "Kemenkes RI — Pustaka Malaria, diagnosis mikroskopis dan RDT: https://malaria.kemkes.go.id/malaria-consultation"
   ],
-  "disclaimer": "Kuesioner ini tidak dapat memastikan atau menyingkirkan malaria. Demam setelah tinggal atau bepergian ke daerah berisiko perlu disampaikan kepada tenaga kesehatan; konfirmasi dilakukan dengan RDT atau pemeriksaan mikroskopis.",
+  "disclaimer": "Pratinjau wawancara berbasis pedoman, bukan diagnosis dan belum menggantikan persetujuan reviewer klinis. Gejala malaria tumpang tindih dengan banyak penyebab demam lain. Diagnosis memerlukan pemeriksaan parasitologis (RDT atau mikroskopis); tanda bahaya membutuhkan pertolongan segera.",
   "questions": [
     {
       "id": "travel_endemic",
       "text_doctor_style": "Apakah Anda tinggal di, atau pernah bepergian ke wilayah endemis malaria (seperti Papua, NTT, Maluku, sebagian Kalimantan/Sulawesi/Sumatera, atau area hutan/tambang/perkebunan) dalam 1 tahun terakhir?",
       "text_plain": "Tinggal atau pernah ke daerah endemis malaria/hutan?",
-      "why_asked": "Riwayat epidemiologis di daerah endemis malaria merupakan syarat kunci skrining suspek malaria menurut Kemenkes RI.",
+      "why_asked": "Riwayat tinggal, perjalanan, kerja malam, atau aktivitas hutan di daerah endemis membantu menentukan kebutuhan tes malaria, tetapi tidak memastikan infeksi.",
       "type": "single",
       "options": [
         {"value": "no", "label": "Tidak pernah", "points": 0},
@@ -27,7 +29,7 @@
       "id": "endemic_recency",
       "text_doctor_style": "Kapan terakhir kali Anda berada di wilayah endemis tersebut, dan apakah sempat tidur tanpa kelambu/pelindung nyamuk di malam hari?",
       "text_plain": "Kapan terakhir ke daerah endemis tersebut?",
-      "why_asked": "Masa inkubasi Plasmodium falciparum umumnya 7–30 hari, sedangkan P. vivax dapat kambuh hingga 6–12 bulan.",
+      "why_asked": "Jarak waktu antara paparan dan demam membantu tenaga kesehatan menilai kemungkinan malaria; rentangnya bervariasi menurut spesies, pencegahan, dan riwayat pengobatan.",
       "type": "single",
       "show_if": {
         "question_id": "travel_endemic",
@@ -66,7 +68,7 @@
       "id": "systemic_symptoms",
       "text_doctor_style": "Gejala penyerta apa saja yang Anda rasakan bersamaan dengan demam?",
       "text_plain": "Centang gejala lain yang Anda rasakan.",
-      "why_asked": "Malaria tanpa komplikasi sering disertai sakit kepala berat, nyeri otot, mual-muntah, serta rasa pucat/lemas akibat penghancuran sel darah merah (hemolisis).",
+      "why_asked": "Sakit kepala, nyeri badan, mual, pucat, dan lemas dapat menyertai malaria maupun banyak penyakit lain sehingga harus dinilai bersama paparan dan tes parasitologis.",
       "type": "multi",
       "options": [
         {"value": "headache", "label": "Sakit kepala hebat", "points": 1},
@@ -79,7 +81,7 @@
       "id": "prior_malaria_history",
       "text_doctor_style": "Apakah Anda pernah didiagnosis malaria sebelumnya atau baru saja minum obat antimalaria tanpa pemeriksaan dokter?",
       "text_plain": "Pernah menderita malaria sebelumnya?",
-      "why_asked": "Riwayat malaria P. vivax yang tidak mendapat pengobatan radikal (primakuin) berisiko tinggi mengalami relaps.",
+      "why_asked": "Riwayat malaria sebelumnya membantu tenaga kesehatan mempertimbangkan relaps atau infeksi ulang tanpa menyimpulkan spesies maupun kecukupan pengobatan.",
       "type": "single",
       "options": [
         {"value": "no", "label": "Belum pernah", "points": 0},
@@ -101,7 +103,7 @@
       "id": "severe_signs",
       "text_doctor_style": "Apakah ada tanda bahaya malaria berat berikut: penurunan kesadaran/linglung, kejang, mata/kulit menguning, urin gelap seperti air teh/cola, sesak napas berat, atau tidak bisa duduk/berdiri?",
       "text_plain": "Ada kejang, linglung, mata kuning, atau urin hitam seperti teh?",
-      "why_asked": "Kriteria WHO Severe Malaria (malaria serebral, gagal ginjal akut/blackwater fever, anemia berat, edema paru) adalah kegawatdaruratan yang mematikan bila terlambat ditangani.",
+      "why_asked": "Gangguan kesadaran, kejang, sesak, ikterus, urin gelap, perdarahan, atau kelemahan berat adalah tanda gawat yang memerlukan evaluasi segera, baik karena malaria maupun penyebab lain.",
       "type": "single",
       "options": [
         {"value": "no", "label": "Tidak ada tanda bahaya berat tersebut", "points": 0},
@@ -112,7 +114,7 @@
       "id": "severe_signs_detail",
       "text_doctor_style": "Tanda bahaya berat mana yang tampak pada pasien saat ini?",
       "text_plain": "Pilih tanda bahaya yang terlihat agar dokter IGD mendapat informasi cepat.",
-      "why_asked": "Identifikasi organ yang terdampak (otak, ginjal, paru, atau perdarahan) mempercepat triase artesunat intravena di IGD.",
+      "why_asked": "Rincian tanda bahaya membantu petugas IGD melakukan triase dan pemeriksaan segera; kuesioner tidak menentukan obat atau terapi.",
       "type": "multi",
       "show_if": {
         "question_id": "severe_signs",
@@ -128,7 +130,7 @@
       "id": "has_rdt_or_blood_smear",
       "text_doctor_style": "Apakah Anda sudah memiliki hasil pemeriksaan Rapid Diagnostic Test (RDT) Malaria atau sediaan darah mikroskopis?",
       "text_plain": "Sudah punya hasil tes RDT atau cek darah malaria?",
-      "why_asked": "WHO mewajibkan konfirmasi parasitologis (RDT/mikroskopis) sebelum pemberian terapi ACT (Artemisinin-based Combination Therapy).",
+      "why_asked": "WHO dan Kemenkes menganjurkan konfirmasi parasitologis dengan RDT atau mikroskopis untuk semua suspek malaria; kasus berat tidak boleh terlambat ditangani bila tes tertunda.",
       "type": "single",
       "handoff": "lab",
       "options": [
@@ -173,7 +175,7 @@
       },
       "risk_level": "high",
       "points": 3,
-      "explanation": "Demam dalam 30 hari pascakunjungan daerah endemis berisiko infeksi Plasmodium falciparum akut.",
+      "explanation": "Demam setelah paparan baru di daerah endemis memerlukan tes parasitologis dan penilaian penyebab demam lain pada hari yang sama.",
       "handoff": ["lab", "handshake"]
     },
     {
@@ -199,7 +201,7 @@
         ]
       },
       "points": 4,
-      "explanation": "Riwayat malaria sebelumnya disertai trias demam baru mengarah pada kemungkinan relaps atau reinfeksi."
+      "explanation": "Riwayat malaria sebelumnya disertai demam baru memerlukan pemeriksaan untuk membedakan relaps, infeksi ulang, dan penyebab demam lain."
     }
   ],
   "scoring": {

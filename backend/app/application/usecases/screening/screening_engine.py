@@ -18,6 +18,10 @@ class ScreeningEngine:
     """Mesin wawancara terpandu & evaluasi risiko deterministik berbasis aturan medis."""
 
     CACHE_TTL_SECONDS = 300.0
+    PUBLIC_REVIEW_STATUSES = {
+        "approved_clinical",
+        "evidence_reviewed_public_preview",
+    }
 
     def __init__(self, modules_dir: Optional[Path] = None):
         if modules_dir:
@@ -202,7 +206,7 @@ class ScreeningEngine:
     def next_question(self, module_id: str, answers: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """Menentukan pertanyaan berikutnya berdasarkan urutan dan logika show_if."""
         module = self.get_module(module_id)
-        self._require_approved_module(module_id, module)
+        self._require_public_module(module_id, module)
         questions = module.get("questions", [])
 
         for q in questions:
@@ -221,13 +225,13 @@ class ScreeningEngine:
     def evaluate_screening(self, module_id: str, answers: Dict[str, Any]) -> Dict[str, Any]:
         """Finalize a complete, valid interview before assigning a risk level."""
         module = self.get_module(module_id)
-        self._require_approved_module(module_id, module)
+        self._require_public_module(module_id, module)
         validate_screening_answers(module.get("questions", []), answers, self.evaluate_condition)
         return self._evaluate_answered_subset(module_id, answers)
 
-    @staticmethod
-    def _require_approved_module(module_id: str, module: Dict[str, Any]) -> None:
-        if module.get("review_status") != "approved_clinical":
+    @classmethod
+    def _require_public_module(cls, module_id: str, module: Dict[str, Any]) -> None:
+        if module.get("review_status") not in cls.PUBLIC_REVIEW_STATUSES:
             raise ScreeningModuleUnavailable(
                 f"Modul skrining {module_id} belum disetujui untuk digunakan."
             )

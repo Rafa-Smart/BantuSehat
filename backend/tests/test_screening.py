@@ -21,7 +21,11 @@ def test_screening_engine_loads_all_modules():
     assert "malaria" in module_ids
 
     for m in modules:
-        assert m["review_status"] in ("draft_unreviewed", "approved_clinical")
+        assert m["review_status"] in (
+            "draft_unreviewed",
+            "evidence_reviewed_public_preview",
+            "approved_clinical",
+        )
         assert len(m["sources"]) > 0
         assert "disclaimer" in m
 
@@ -42,8 +46,13 @@ def test_screening_engine_next_question_flow():
     assert next_q2["id"] == "dehydration_detail_checklist"
 
 
-def test_unreviewed_screening_modules_are_not_available():
+def test_evidence_reviewed_preview_is_available_but_draft_remains_blocked():
     engine = ScreeningEngine()
+    question = engine.next_question(module_id="diabetes", answers={})
+    assert question is not None
+    assert engine.get_module("diabetes")["review_status"] == "evidence_reviewed_public_preview"
+
+    engine.get_module("diabetes")["review_status"] = "draft_unreviewed"
     with pytest.raises(ScreeningModuleUnavailable):
         engine.next_question(module_id="diabetes", answers={})
 
@@ -259,12 +268,12 @@ def test_all_14_screening_modules_v2_schema_and_referential_integrity():
     actual_ids = {m["id"] for m in modules}
     assert expected_ids.issubset(actual_ids)
     assert len(modules) == 14
-    draft_ids = {"diabetes", "dengue", "hypertension", "malaria"}
+    preview_ids = {"diabetes", "dengue", "hypertension", "malaria"}
 
     for mod_id in expected_ids:
         mod = engine.get_module(mod_id)
         assert isinstance(mod["version"], str) and mod["version"].count(".") == 2, mod_id
-        expected_status = "draft_unreviewed" if mod_id in draft_ids else "approved_clinical"
+        expected_status = "evidence_reviewed_public_preview" if mod_id in preview_ids else "approved_clinical"
         assert mod["review_status"] == expected_status, mod_id
         assert len(mod["sources"]) >= 3, mod_id
         assert len(mod["questions"]) >= 10, mod_id

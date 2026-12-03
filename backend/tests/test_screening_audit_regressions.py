@@ -46,8 +46,7 @@ async def test_diabetes_seed_round_trip_preserves_risk_and_handoffs(monkeypatch,
         "antihypertensive_meds": "yes", "history_high_glucose": "no",
         "neuropathy_vision_signs": [], "has_lab_paper": "no",
     }
-    # Draft modules are intentionally not publicly evaluable. Exercise the
-    # deterministic scoring primitive here to verify local/remote parity.
+    # Exercise the deterministic scoring primitive here to verify local/remote parity.
     expected = local._evaluate_answered_subset("diabetes", answers)
     actual = remote._evaluate_answered_subset("diabetes", answers)
     assert expected["score"] == actual["score"] == 19
@@ -56,8 +55,8 @@ async def test_diabetes_seed_round_trip_preserves_risk_and_handoffs(monkeypatch,
     assert {"handshake", "lab", "wound"}.issubset(actual["handoff_triggers"])
     assert len(tables["screening_modules"]) == 14
     diabetes_row = next(row for row in tables["screening_modules"] if row["id"] == "diabetes")
-    assert diabetes_row["review_status"] == "draft_unreviewed"
-    assert diabetes_row["is_active"] is False
+    assert diabetes_row["review_status"] == "evidence_reviewed_public_preview"
+    assert diabetes_row["is_active"] is True
     sql_path = tmp_path / "screening.sql"
     seed.emit_sql_migration(sql_path, tables["screening_modules"], tables["screening_questions"],
                             tables["screening_rules"], tables["screening_outcomes"])

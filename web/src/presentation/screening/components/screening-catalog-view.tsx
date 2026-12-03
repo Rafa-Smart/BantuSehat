@@ -201,47 +201,63 @@ export function ScreeningCatalogView({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {filteredModules.map((mod) => (
-              <button
-                key={mod.id}
-                type="button"
-                onClick={() => onStartModule(mod)}
-                disabled={mod.reviewStatus !== 'approved_clinical'}
-                aria-label={mod.reviewStatus === 'approved_clinical' ? `Mulai ${mod.title}` : `${mod.title}, sedang menunggu tinjauan klinis`}
-                className="group block text-left rounded-3xl focus:outline-none focus:ring-2 focus:ring-teal-500 active:scale-[0.98] transition-transform enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                <FrostedGlassCard
-                  radius={22}
-                  padding="p-4 sm:p-5"
-                  className="bg-white/90 hover:bg-white border-slate-200/90 hover:border-teal-300 transition-all shadow-xs h-full flex flex-col justify-between"
+            {filteredModules.map((mod) => {
+              const isAvailable =
+                mod.reviewStatus === 'approved_clinical' ||
+                mod.reviewStatus === 'evidence_reviewed_public_preview';
+              const isEvidencePreview = mod.reviewStatus === 'evidence_reviewed_public_preview';
+              return (
+                <button
+                  key={mod.id}
+                  type="button"
+                  onClick={() => onStartModule(mod)}
+                  disabled={!isAvailable}
+                  aria-label={
+                    isAvailable
+                      ? `Mulai ${mod.title}`
+                      : `${mod.title}, sedang menunggu tinjauan klinis`
+                  }
+                  className="group block text-left rounded-3xl focus:outline-none focus:ring-2 focus:ring-teal-500 active:scale-[0.98] transition-transform enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <UiGlyph name={getModuleIcon(mod.id)} size={23} className="text-sky-700" />
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700">
-                        {mod.category}
+                  <FrostedGlassCard
+                    radius={22}
+                    padding="p-4 sm:p-5"
+                    className="bg-white/90 hover:bg-white border-slate-200/90 hover:border-teal-300 transition-all shadow-xs h-full flex flex-col justify-between"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <UiGlyph name={getModuleIcon(mod.id)} size={23} className="text-sky-700" />
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700">
+                          {mod.category}
+                        </span>
+                      </div>
+                      <h2 className="text-sm font-extrabold text-navy-800 group-hover:text-teal-700 transition-colors">
+                        {mod.title}
+                      </h2>
+                      <p className="text-xs text-text-muted leading-relaxed line-clamp-3">
+                        {mod.description}
+                      </p>
+                      {!isAvailable ? (
+                        <p className="text-xs font-semibold text-amber-800">
+                          Belum tersedia · menunggu tinjauan klinis
+                        </p>
+                      ) : isEvidencePreview ? (
+                        <p className="text-xs font-semibold text-sky-800">
+                          Pratinjau berbasis pedoman · bukan diagnosis
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div className="pt-4 flex items-center justify-between text-xs font-bold text-teal-700">
+                      <span>{isAvailable ? 'Mulai Wawancara' : 'Belum tersedia'}</span>
+                      <span className="group-hover:translate-x-1 transition-transform">
+                        <ArrowRightIcon size={14} />
                       </span>
                     </div>
-                    <h2 className="text-sm font-extrabold text-navy-800 group-hover:text-teal-700 transition-colors">
-                      {mod.title}
-                    </h2>
-                    <p className="text-xs text-text-muted leading-relaxed line-clamp-3">
-                      {mod.description}
-                    </p>
-                    {mod.reviewStatus !== 'approved_clinical' ? (
-                      <p className="text-xs font-semibold text-amber-800">Belum tersedia · menunggu tinjauan klinis</p>
-                    ) : null}
-                  </div>
-
-                  <div className="pt-4 flex items-center justify-between text-xs font-bold text-teal-700">
-                    <span>{mod.reviewStatus === 'approved_clinical' ? 'Mulai Wawancara' : 'Belum tersedia'}</span>
-                    <span className="group-hover:translate-x-1 transition-transform">
-                      <ArrowRightIcon size={14} />
-                    </span>
-                  </div>
-                </FrostedGlassCard>
-              </button>
-            ))}
+                  </FrostedGlassCard>
+                </button>
+              );
+            })}
           </div>
         </>
       )}

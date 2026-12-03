@@ -123,11 +123,23 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description="Sync screening JSON modules to Supabase or emit SQL.")
     parser.add_argument("--emit-sql", type=str, default="", help="Write idempotent SQL migration to path instead of REST upsert.")
+    parser.add_argument(
+        "--module",
+        action="append",
+        default=[],
+        help="Sync only this module ID. Repeat the option to select multiple modules.",
+    )
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parents[1]
     modules_dir = root / "backend" / "app" / "domain" / "screening" / "modules"
     json_files = sorted(modules_dir.glob("*.json"))
+    if args.module:
+        selected_ids = set(args.module)
+        json_files = [path for path in json_files if path.stem in selected_ids]
+        missing_ids = selected_ids - {path.stem for path in json_files}
+        if missing_ids:
+            raise SystemExit(f"Unknown screening module(s): {', '.join(sorted(missing_ids))}")
 
     modules_rows: list[dict] = []
     questions_rows: list[dict] = []
@@ -148,7 +160,10 @@ def main() -> None:
                 "sources": mod.get("sources", []),
                 "scoring": mod.get("scoring", {}),
                 "disclaimer": mod.get("disclaimer", ""),
-                "is_active": mod.get("review_status") == "approved_clinical",
+                "is_active": mod.get("review_status") in {
+                    "approved_clinical",
+                    "evidence_reviewed_public_preview",
+                },
                 "display_order": order_idx,
             }
         )

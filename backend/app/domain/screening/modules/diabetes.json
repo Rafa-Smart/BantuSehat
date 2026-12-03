@@ -3,20 +3,22 @@
   "title": "Skrining Faktor Risiko Diabetes Tipe 2",
   "category": "Penyakit Tidak Menular (PTM)",
   "icon": "water_drop_outlined",
-  "version": "2.1.0",
-  "review_status": "draft_unreviewed",
+  "version": "2.2.0",
+  "review_status": "evidence_reviewed_public_preview",
   "sources": [
-    "FINDRISC (Finnish Diabetes Risk Score — Lindström & Tuomilehto, Diabetes Care)",
-    "PERKENI — Pedoman Pengelolaan dan Pencegahan Diabetes Melitus Tipe 2 Dewasa di Indonesia",
-    "Kemenkes RI — Panduan Posbindu PTM & KMK No. HK.01.07/MENKES/1186/2022"
+    "Kemenkes RI — KMK HK.01.07/MENKES/302/2026, PNPK Tatalaksana Diabetes Melitus Tipe 2 Dewasa, Tabel 4: https://jdih.kemkes.go.id/storage/documents/pdfs/2026kepmenkes302.pdf",
+    "WHO — Classification of diabetes mellitus (2019): https://www.who.int/publications/i/item/classification-of-diabetes-mellitus",
+    "WHO — Diabetes Q&A, tes diagnosis dan komplikasi: https://www.who.int/news-room/questions-and-answers/item/diabetes",
+    "Lindström & Tuomilehto — The Diabetes Risk Score, Diabetes Care 2003 (FINDRISC): https://doi.org/10.2337/diacare.26.3.725",
+    "Kemenkes RI — KMK HK.01.07/MENKES/1186/2022, Panduan Praktik Klinis Fasilitas Pelayanan Kesehatan Tingkat Pertama: https://jdih.kemkes.go.id/"
   ],
-  "disclaimer": "Ini adalah kuesioner faktor risiko umum, bukan skor FINDRISC resmi dan bukan alat diagnosis. Skor rendah tidak menyingkirkan diabetes. Diagnosis memerlukan pemeriksaan gula darah dan penilaian tenaga kesehatan.",
+  "disclaimer": "Pratinjau wawancara berbasis pedoman, bukan diagnosis dan belum menggantikan persetujuan reviewer klinis. Skor menggabungkan faktor risiko dan keluhan sehingga bukan FINDRISC tervalidasi murni. Diagnosis diabetes tetap memerlukan pemeriksaan laboratorium dan penilaian tenaga kesehatan.",
   "questions": [
     {
       "id": "age_group",
       "text_doctor_style": "Berapa rentang usia Anda saat ini?",
       "text_plain": "Pilih rentang umur Anda.",
-      "why_asked": "Sesuai skor FINDRISC, risiko resistensi insulin dan diabetes melitus tipe 2 meningkat bermakna di atas usia 45 tahun.",
+      "why_asked": "Usia merupakan salah satu faktor dalam FINDRISC dan perlu dinilai bersama faktor lain; usia muda tidak menyingkirkan diabetes.",
       "type": "single",
       "options": [
         {"value": "under_45", "label": "Kurang dari 45 tahun", "points": 0},
@@ -52,7 +54,7 @@
       "id": "family_history",
       "text_doctor_style": "Apakah ada anggota keluarga kandung yang didiagnosis menderita diabetes melitus?",
       "text_plain": "Ada riwayat diabetes di keluarga Anda?",
-      "why_asked": "Riwayat diabetes pada keluarga inti meningkatkan risiko genetik diabetes tipe 2 hingga 2–4 kali lipat.",
+      "why_asked": "Riwayat diabetes pada keluarga membantu memperkirakan risiko, tetapi tidak menentukan apakah seseorang sudah mengalami diabetes.",
       "type": "single",
       "options": [
         {"value": "none", "label": "Tidak ada riwayat keluarga", "points": 0},
@@ -77,7 +79,7 @@
       "id": "has_leg_wound",
       "text_doctor_style": "Apakah Anda memiliki luka di kaki atau kulit yang sulit sembuh, bernanah, atau tampak menghitam?",
       "text_plain": "Ada luka di kaki yang lama kering?",
-      "why_asked": "Neuropati dan gangguan mikrosirkulasi pada diabetes membuat luka kaki rentan infeksi berat.",
+      "why_asked": "Luka kaki yang lambat sembuh perlu dinilai karena dapat terjadi pada diabetes maupun gangguan lain; luka saja tidak membuktikan diabetes.",
       "type": "single",
       "options": [
         {"value": "no", "label": "Tidak ada luka", "points": 0},
@@ -88,7 +90,7 @@
       "id": "leg_wound_severity",
       "text_doctor_style": "Bagaimana kondisi luka kaki Anda saat ini?",
       "text_plain": "Pilih kondisi luka di kaki Anda.",
-      "why_asked": "Deteksi dini ulkus diabetikum yang terinfeksi atau nekrosis mencegah risiko sepsis dan amputasi.",
+      "why_asked": "Nanah, kemerahan meluas, bau, atau jaringan menghitam adalah tanda bahaya luka dan memerlukan pemeriksaan langsung, dengan atau tanpa diabetes.",
       "type": "single",
       "show_if": {
         "question_id": "has_leg_wound",
@@ -138,7 +140,7 @@
       "id": "history_high_glucose",
       "text_doctor_style": "Apakah Anda pernah dinyatakan memiliki kadar gula darah tinggi saat cek kesehatan, sakit, atau saat hamil (diabetes gestasional)?",
       "text_plain": "Pernah tercatat gula darah tinggi sebelumnya?",
-      "why_asked": "Riwayat hiperglikemia sebelumnya atau diabetes gestasional adalah prediktor tunggal terkuat pada FINDRISC (+5 poin).",
+      "why_asked": "Riwayat hasil gula darah tinggi atau diabetes gestasional meningkatkan kebutuhan pemeriksaan ulang dan merupakan salah satu komponen FINDRISC.",
       "type": "single",
       "options": [
         {"value": "no", "label": "Tidak pernah / belum pernah ditemukan tinggi", "points": 0},
@@ -149,7 +151,7 @@
       "id": "neuropathy_vision_signs",
       "text_doctor_style": "Apakah Anda sering mengalami keluhan penyerta berikut: kesemutan/baal di ujung kaki-tangan, pandangan mendadak buram, atau infeksi jamur kulit/kelamin berulang?",
       "text_plain": "Centang keluhan tambahan bila ada.",
-      "why_asked": "Kesemutan saraf perifer (neuropati), penglihatan kabur, dan infeksi berulang sering muncul sebagai komplikasi dini diabetes yang belum terdiagnosis.",
+      "why_asked": "Keluhan ini dapat berkaitan dengan gula darah tinggi tetapi juga mempunyai banyak penyebab lain; kombinasi gejala membantu menentukan kebutuhan pemeriksaan.",
       "type": "multi",
       "options": [
         {"value": "none", "label": "Tidak ada keluhan tambahan di bawah ini", "points": 0},
@@ -183,7 +185,7 @@
       },
       "risk_level": "emergency",
       "red_flag": true,
-      "explanation": "Terdapat indikasi luka kaki diabetes (ulkus diabetikum) dengan tanda infeksi berat atau nekrosis jaringan. Memerlukan evaluasi medis segera.",
+      "explanation": "Terdapat luka kaki dengan tanda infeksi berat atau jaringan menghitam. Ini adalah keadaan gawat meski diabetes belum terdiagnosis dan memerlukan evaluasi segera.",
       "handoff": ["sos", "radar", "wound"]
     },
     {
@@ -194,7 +196,7 @@
       },
       "risk_level": "emergency",
       "red_flag": true,
-      "explanation": "Terdeteksi tanda bahaya krisis hiperglikemia / ketoasidosis diabetikum (mual muntah hebat, napas cepat-dalam, atau penurunan kesadaran). Segera ke IGD!",
+      "explanation": "Terdapat gejala yang dapat terjadi pada krisis hiperglikemia maupun kegawatan lain. Segera ke IGD untuk pemeriksaan gula darah dan penilaian penyebab.",
       "handoff": ["sos", "radar"]
     },
     {
@@ -204,7 +206,7 @@
         "contains_all": ["polyuria", "polydipsia"]
       },
       "points": 6,
-      "explanation": "Terdeteksi kombinasi gejala klasik diabetes (Poliuria dan Polidipsia) yang mengarah kuat pada hiperglikemia aktif."
+      "explanation": "Kombinasi sering berkemih dan sangat haus perlu dikonfirmasi dengan pemeriksaan gula darah karena gejala ini tidak spesifik untuk diabetes."
     },
     {
       "id": "rule_family_and_waist",
