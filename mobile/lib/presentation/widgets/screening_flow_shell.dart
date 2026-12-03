@@ -432,6 +432,7 @@ class ScreeningResultCard extends StatelessWidget {
   final String? saveError;
   final VoidCallback? onRetrySave;
   final VoidCallback onRetake;
+  final VoidCallback? onConsultAi;
 
   const ScreeningResultCard({
     super.key,
@@ -448,6 +449,7 @@ class ScreeningResultCard extends StatelessWidget {
     this.saveError,
     this.onRetrySave,
     required this.onRetake,
+    this.onConsultAi,
   });
 
   @override
@@ -648,6 +650,22 @@ class ScreeningResultCard extends StatelessWidget {
               ],
             ),
           const SizedBox(height: 14),
+          if (onConsultAi != null) ...[
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: onConsultAi,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.teal700,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+                label: const Text('Konsultasikan Hasil Ini ke Chat AI'),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           Row(
             children: [
               Expanded(

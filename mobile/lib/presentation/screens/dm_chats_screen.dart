@@ -1,0 +1,491 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_typography.dart';
+import '../../core/utils/uuid_v4.dart';
+import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/widgets/glass_backdrop.dart';
+import '../../core/widgets/glass_segmented_control.dart';
+import '../../domain/entities/community_entities.dart';
+import '../state/healty_app_state.dart';
+
+class DmChatsScreen extends StatefulWidget {
+  final HealtyAppState appState;
+
+  const DmChatsScreen({super.key, required this.appState});
+
+  @override
+  State<DmChatsScreen> createState() => _DmChatsScreenState();
+}
+
+class _DmChatsScreenState extends State<DmChatsScreen> {
+  List<DmThreadEntity> _threads = const [];
+  String _filter = 'active';
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final list = await widget.appState.communityRepository.listDmThreads();
+      if (!mounted) return;
+      setState(() => _threads = list);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final activeThreads = _threads
+        .where((t) => t.status == 'active')
+        .toList(growable: false);
+    final pendingThreads = _threads
+        .where((t) => t.status == 'pending')
+        .toList(growable: false);
+    final shown = _filter == 'pending' ? pendingThreads : activeThreads;
+
+    return GlassBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          title: Text('Pesan Langsung (DM)', style: AppTypography.titleLarge),
+        ),
+        body: RefreshIndicator(
+          onRefresh: _load,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+            children: [
+              GlassSegmentedControl(
+                items: [
+                  (
+                    label: 'Aktif (${activeThreads.length})',
+                    icon: Icons.chat_bubble_outline_rounded,
+                  ),
+                  (
+                    label: 'Permintaan (${pendingThreads.length})',
+                    icon: Icons.mark_chat_unread_outlined,
+                  ),
+                ],
+                selectedIndex: _filter == 'pending' ? 1 : 0,
+                onChanged: (idx) =>
+                    setState(() => _filter = idx == 1 ? 'pending' : 'active'),
+              ),
+              const SizedBox(height: 14),
+              if (_error != null)
+                FrostedGlassCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Text(
+                    _error!,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.triageRed,
+                    ),
+                  ),
+                )
+              else if (_loading && _threads.isEmpty)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: CircularProgressIndicator(),
+                  ),
+                )
+              else if (shown.isEmpty)
+                FrostedGlassCard(
+                  padding: const EdgeInsets.all(18),
+                  child: Text(
+                    _filter == 'pending'
+                        ? 'Tidak ada permintaan pesan masuk.'
+                        : 'Belum ada percakapan DM aktif. Buka profil anggota/dokter di Komunitas untuk memulai.',
+                    style: AppTypography.bodyMedium,
+                  ),
+                )
+              else
+                for (final t in shown)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: FrostedGlassCard(
+                      padding: const EdgeInsets.all(14),
+                      onTap: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => DmThreadDetailScreen(
+                              appState: widget.appState,
+                              threadId: t.id,
+                              initialThread: t,
+                            ),
+                          ),
+                        );
+                        unawaited(_load());
+                      },
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: t.peer.isDoctor
+                                ? AppColors.teal50
+                                : AppColors.sky100,
+                            child: Icon(
+                              t.peer.isDoctor
+                                  ? Icons.verified_user_rounded
+                                  : Icons.person_outline_rounded,
+                              color: t.peer.isDoctor
+                                  ? AppColors.teal700
+                                  : AppColors.navy800,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  t.peer.displayName,
+                                  style: AppTypography.titleMedium,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  t.lastMessagePreview.isNotEmpty
+                                      ? t.lastMessagePreview
+                                      : 'Percakapan baru',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (t.unreadCount > 0)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.rose600,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                '${t.unreadCount}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class DmThreadDetailScreen extends StatefulWidget {
+  final HealtyAppState appState;
+  final String threadId;
+  final DmThreadEntity? initialThread;
+
+  const DmThreadDetailScreen({
+    super.key,
+    required this.appState,
+    required this.threadId,
+    this.initialThread,
+  });
+
+  @override
+  State<DmThreadDetailScreen> createState() => _DmThreadDetailScreenState();
+}
+
+class _DmThreadDetailScreenState extends State<DmThreadDetailScreen> {
+  final _msgCtrl = TextEditingController();
+  DmThreadEntity? _thread;
+  List<DmMessageEntity> _messages = const [];
+  bool _loading = true;
+  bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _thread = widget.initialThread;
+    unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    _msgCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    try {
+      final results = await Future.wait([
+        widget.appState.communityRepository.getDmThread(widget.threadId),
+        widget.appState.communityRepository.listDmMessages(widget.threadId),
+      ]);
+      unawaited(
+        widget.appState.communityRepository.markDmRead(widget.threadId),
+      );
+      if (!mounted) return;
+      setState(() {
+        _thread = results[0] as DmThreadEntity;
+        _messages = (results[1] as List<DmMessageEntity>).reversed.toList();
+      });
+    } catch (_) {
+      // Ignore transient refresh failure.
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _send() async {
+    final text = _msgCtrl.text.trim();
+    if (text.isEmpty || _sending) return;
+    setState(() => _sending = true);
+    try {
+      await widget.appState.communityRepository.sendDm(
+        widget.threadId,
+        text,
+        generateUuidV4(),
+      );
+      _msgCtrl.clear();
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+      );
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _decide(bool accept) async {
+    await widget.appState.communityRepository.decideDm(
+      widget.threadId,
+      accept: accept,
+    );
+    await _load();
+  }
+
+  Future<void> _toggleBlock() async {
+    final t = _thread;
+    if (t == null) return;
+    await widget.appState.communityRepository.setDmBlocked(
+      t.peer.userId,
+      blocked: !t.blockedByMe,
+    );
+    await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = _thread;
+    final myUserId = widget.appState.activeAccount?.userId;
+    final needsDecision =
+        t != null && t.status == 'pending' && !t.requestedByMe;
+    final blocked = t != null && (t.blockedByMe || t.blockedByPeer);
+
+    return GlassBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          title: Text(
+            t?.peer.displayName ?? 'Percakapan',
+            style: AppTypography.titleLarge,
+          ),
+          actions: [
+            if (t != null)
+              PopupMenuButton<String>(
+                onSelected: (v) {
+                  if (v == 'block') unawaited(_toggleBlock());
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'block',
+                    child: Text(
+                      t.blockedByMe ? 'Buka Blokir' : 'Blokir Pengguna',
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+        body: Column(
+          children: [
+            if (needsDecision)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: FrostedGlassCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${t.peer.displayName} ingin memulai percakapan dengan Anda.',
+                        style: AppTypography.bodyMedium,
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => _decide(false),
+                              child: const Text('Tolak'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: () => _decide(true),
+                              child: const Text('Terima'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _load,
+                child: _loading && _messages.isEmpty
+                    ? const Center(child: CircularProgressIndicator())
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                        itemCount: _messages.length,
+                        itemBuilder: (_, idx) {
+                          final msg = _messages[idx];
+                          final isMine =
+                              myUserId != null && msg.senderId == myUserId;
+                          return Align(
+                            alignment: isMine
+                                ? Alignment.centerRight
+                                : Alignment.centerLeft,
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              constraints: BoxConstraints(
+                                maxWidth:
+                                    MediaQuery.sizeOf(context).width * 0.76,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isMine
+                                    ? AppColors.navy800
+                                    : Colors.white.withValues(alpha: 0.92),
+                                borderRadius: BorderRadius.circular(18),
+                                border: isMine
+                                    ? null
+                                    : Border.all(color: AppColors.sky200),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    msg.body,
+                                    style: AppTypography.bodyMedium.copyWith(
+                                      color: isMine
+                                          ? Colors.white
+                                          : AppColors.textMain,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    formatRelativeTimeId(msg.createdAt),
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: isMine
+                                          ? Colors.white70
+                                          : AppColors.textMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ),
+            Container(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                10,
+                16,
+                12 + MediaQuery.viewPaddingOf(context).bottom,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.94),
+                border: const Border(top: BorderSide(color: AppColors.sky200)),
+              ),
+              child: blocked
+                  ? Text(
+                      'Percakapan diblokir.',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.triageRed,
+                      ),
+                    )
+                  : Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _msgCtrl,
+                            decoration: InputDecoration(
+                              hintText: 'Tulis pesan...',
+                              isDense: true,
+                              filled: true,
+                              fillColor: AppColors.surfaceOff,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(18),
+                                borderSide: const BorderSide(
+                                  color: AppColors.sky200,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          onPressed: _sending ? null : _send,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.navy800,
+                            shape: const CircleBorder(),
+                            padding: const EdgeInsets.all(12),
+                          ),
+                          child: const Icon(Icons.send_rounded, size: 18),
+                        ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

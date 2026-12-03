@@ -53,7 +53,7 @@ function instantSpiralErr(x: number, y: number, cx: number, cy: number): number 
   let angle = Math.atan2(dy, dx);
   if (angle < 0) angle += 2 * Math.PI;
   let best = Infinity;
-  for (let k = 0; k <= 5; k += 1) {
+  for (let k = 0; k <= 2; k += 1) {
     const rIdeal = 8 + 6 * (angle + 2 * Math.PI * k);
     best = Math.min(best, Math.abs(rActual - rIdeal));
   }
@@ -66,6 +66,13 @@ export function MotorScreeningScreen() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [history, setHistory] = useState<MeasurementRecordDto[] | null>(null);
   const [historyError, setHistoryError] = useState<string | null>(null);
+  const lastSaveRef = useRef<{
+    id: string;
+    instrument_id: 'spiral_drawing' | 'finger_tapping';
+    source_type: 'touch_spiral' | 'touch_tapping';
+    result: Record<string, unknown>;
+    metadata: Record<string, unknown>;
+  } | null>(null);
 
   // Spiral state
   const [spiralHand, setSpiralHand] = useState<'right' | 'left'>('right');
@@ -75,6 +82,8 @@ export function MotorScreeningScreen() {
   const [pointCount, setPointCount] = useState(0);
   const [spiralRight, setSpiralRight] = useState<SpiralSummary | null>(null);
   const [spiralLeft, setSpiralLeft] = useState<SpiralSummary | null>(null);
+  const [spiralRightPoints, setSpiralRightPoints] = useState(0);
+  const [spiralLeftPoints, setSpiralLeftPoints] = useState(0);
 
   // Dual-pad Finger Tapping state
   const [tapHand, setTapHand] = useState<'right' | 'left'>('right');
@@ -151,6 +160,10 @@ export function MotorScreeningScreen() {
     }
   };
 
+  useEffect(() => {
+    void loadHistory();
+  }, []);
+
   const handleDeleteHistory = async (id: string) => {
     try {
       await deleteMeasurementRecord(id);
@@ -160,7 +173,49 @@ export function MotorScreeningScreen() {
     }
   };
 
+  const persistMotorMeasurement = async (payload: {
+    id: string;
+    instrument_id: 'spiral_drawing' | 'finger_tapping';
+    source_type: 'touch_spiral' | 'touch_tapping';
+    result: Record<string, unknown>;
+    metadata: Record<string, unknown>;
+  }) => {
+    lastSaveRef.current = payload;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await saveMeasurementRecord({
+        id: payload.id,
+        instrument_id: payload.instrument_id,
+        source_type: payload.source_type,
+        measured_at: new Date().toISOString(),
+        protocol_version: 'motor-suite-v2.0',
+        algorithm_version: 'motor-kinematics-2.0',
+        quality_status: 'indicative',
+        result: payload.result,
+        metadata: payload.metadata,
+      });
+      await loadHistory();
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Gagal menyimpan hasil motorik.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const retrySaveLastResult = async () => {
+    if (!lastSaveRef.current) return;
+    await persistMotorMeasurement(lastSaveRef.current);
+  };
+
   const handlePointerDown = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (typeof e.currentTarget.setPointerCapture === 'function') {
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // ignore in synthetic tests
+      }
+    }
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * CANVAS_SIZE;
     const y = ((e.clientY - rect.top) / rect.height) * CANVAS_SIZE;
@@ -191,52 +246,51 @@ export function MotorScreeningScreen() {
       CANVAS_SIZE / 2,
       CANVAS_SIZE / 2,
     );
+    if (summary.durationMs < 500) {
+      setSaveError(
+        'Tarikan spiral terlalu cepat (< 0,5 detik). Gambarlah lebih perlahan agar tremor dapat dianalisis.',
+      );
+      return;
+    }
+    const capturedCount = pointsRef.current.length;
     const nextRight = spiralHand === 'right' ? summary : spiralRight;
     const nextLeft = spiralHand === 'left' ? summary : spiralLeft;
-    if (spiralHand === 'right') setSpiralRight(summary);
-    else setSpiralLeft(summary);
+    if (spiralHand === 'right') {
+      setSpiralRight(summary);
+      setSpiralRightPoints(capturedCount);
+    } else {
+      setSpiralLeft(summary);
+      setSpiralLeftPoints(capturedCount);
+    }
 
     const asym =
       nextRight && nextLeft
         ? computeAsymmetryPct(nextRight.meanRadialErrorPx, nextLeft.meanRadialErrorPx)
         : null;
 
-    setSaving(true);
-    setSaveError(null);
-    try {
-      await saveMeasurementRecord({
-        id: createUuidV4(),
-        instrument_id: 'spiral_drawing',
-        source_type: 'touch_spiral',
-        measured_at: new Date().toISOString(),
-        protocol_version: 'motor-suite-v2.0',
-        algorithm_version: 'motor-kinematics-2.0',
-        quality_status: 'indicative',
-        result: {
-          hand_side: spiralHand,
-          mean_radial_error_px: summary.meanRadialErrorPx,
-          rms_radial_error_px: summary.rmsRadialErrorPx,
-          max_radial_error_px: summary.maxRadialErrorPx,
-          duration_ms: summary.durationMs,
-          mean_speed_px_s: summary.meanSpeedPxPerSec,
-          speed_cv_pct: summary.speedCvPct,
-          dominant_tremor_hz: summary.dominantTremorHz,
-          tremor_band_ratio: summary.tremorBandRatio,
-          ...(asym != null ? { asymmetry_pct: asym } : {}),
-        },
-        metadata: {
-          platform: 'web',
-          hand_side: spiralHand,
-          point_count: pointsRef.current.length,
-          reliability_grade: pointsRef.current.length >= 40 ? 'high' : 'medium',
-        },
-      });
-      await loadHistory();
-    } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Gagal menyimpan hasil spiral.');
-    } finally {
-      setSaving(false);
-    }
+    await persistMotorMeasurement({
+      id: createUuidV4(),
+      instrument_id: 'spiral_drawing',
+      source_type: 'touch_spiral',
+      result: {
+        hand_side: spiralHand,
+        mean_radial_error_px: summary.meanRadialErrorPx,
+        rms_radial_error_px: summary.rmsRadialErrorPx,
+        max_radial_error_px: summary.maxRadialErrorPx,
+        duration_ms: summary.durationMs,
+        mean_speed_px_s: summary.meanSpeedPxPerSec,
+        speed_cv_pct: summary.speedCvPct,
+        dominant_tremor_hz: summary.dominantTremorHz,
+        tremor_band_ratio: summary.tremorBandRatio,
+        ...(asym != null ? { asymmetry_pct: asym } : {}),
+      },
+      metadata: {
+        platform: 'web',
+        hand_side: spiralHand,
+        point_count: capturedCount,
+        reliability_grade: capturedCount >= 40 ? 'high' : 'medium',
+      },
+    });
   };
 
   const finishTapping = async () => {
@@ -253,41 +307,28 @@ export function MotorScreeningScreen() {
         ? computeAsymmetryPct(nextRight.totalTaps, nextLeft.totalTaps)
         : null;
 
-    setSaving(true);
-    setSaveError(null);
-    try {
-      await saveMeasurementRecord({
-        id: createUuidV4(),
-        instrument_id: 'finger_tapping',
-        source_type: 'touch_tapping',
-        measured_at: new Date().toISOString(),
-        protocol_version: 'motor-suite-v2.0',
-        algorithm_version: 'motor-kinematics-2.0',
-        quality_status: 'indicative',
-        result: {
-          hand_side: tapHand,
-          total_taps: summary.totalTaps,
-          frequency_hz: summary.frequencyHz,
-          mean_iti_ms: summary.meanItiMs,
-          iti_cv_pct: summary.itiCvPct,
-          fatigue_ratio: summary.fatigueRatio,
-          fatigue_slope_per_bin: summary.fatigueSlopePerBin,
-          hesitation_count: summary.hesitationCount,
-          bin_counts_5: summary.binCounts5,
-          ...(asym != null ? { asymmetry_pct: asym } : {}),
-        },
-        metadata: {
-          platform: 'web',
-          hand_side: tapHand,
-          reliability_grade: summary.totalTaps >= 12 ? 'high' : 'medium',
-        },
-      });
-      await loadHistory();
-    } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Gagal menyimpan hasil finger tapping.');
-    } finally {
-      setSaving(false);
-    }
+    await persistMotorMeasurement({
+      id: createUuidV4(),
+      instrument_id: 'finger_tapping',
+      source_type: 'touch_tapping',
+      result: {
+        hand_side: tapHand,
+        total_taps: summary.totalTaps,
+        frequency_hz: summary.frequencyHz,
+        mean_iti_ms: summary.meanItiMs,
+        iti_cv_pct: summary.itiCvPct,
+        fatigue_ratio: summary.fatigueRatio,
+        fatigue_slope_per_bin: summary.fatigueSlopePerBin,
+        hesitation_count: summary.hesitationCount,
+        bin_counts_5: summary.binCounts5,
+        ...(asym != null ? { asymmetry_pct: asym } : {}),
+      },
+      metadata: {
+        platform: 'web',
+        hand_side: tapHand,
+        reliability_grade: summary.totalTaps >= 12 ? 'high' : 'medium',
+      },
+    });
   };
 
   const startTapping = () => {
@@ -309,7 +350,7 @@ export function MotorScreeningScreen() {
   };
 
   const recordTap = (pad: 0 | 1) => {
-    if (!tapRunning) return;
+    if (!tapRunning || pad !== expectedPad) return;
     tapTimestampsRef.current.push(Date.now());
     setTapCount(tapTimestampsRef.current.length);
     setExpectedPad(pad === 0 ? 1 : 0);
@@ -365,7 +406,14 @@ export function MotorScreeningScreen() {
         <div className="flex flex-wrap gap-2 pt-1">
           <button
             type="button"
-            onClick={() => setTab('spiral')}
+            onClick={() => {
+              if (tapTimerRef.current) {
+                clearInterval(tapTimerRef.current);
+                tapTimerRef.current = null;
+              }
+              setTapRunning(false);
+              setTab('spiral');
+            }}
             className={`rounded-xl border px-4 py-2 text-xs font-bold ${
               tab === 'spiral'
                 ? 'border-navy-800 bg-navy-800 text-white'
@@ -434,7 +482,7 @@ export function MotorScreeningScreen() {
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
-                onPointerLeave={handlePointerUp}
+                onPointerCancel={handlePointerUp}
                 className="touch-none rounded-2xl border-2 border-sky-200 bg-white shadow-xs"
               />
             </div>
@@ -466,8 +514,12 @@ export function MotorScreeningScreen() {
             <ScreeningResultCard
               title={`Hasil Spiral Archimedes (${spiralHand === 'right' ? 'Tangan Kanan' : 'Tangan Kiri'})`}
               status={activeSpiral.meanRadialErrorPx <= 12 ? 'normal' : 'monitor'}
-              reliability={pointCount >= 40 ? 'high' : 'medium'}
-              reliabilityNote="Proyeksi putaran terdekat + Hann DFT 40 Hz (3–12 Hz)"
+              reliability={
+                (spiralHand === 'right' ? spiralRightPoints : spiralLeftPoints) >= 40
+                  ? 'high'
+                  : 'medium'
+              }
+              reliabilityNote="Proyeksi putaran terdekat + Hann DFT (3–12 Hz)"
               metrics={[
                 {
                   label: 'Error Radial',
@@ -477,7 +529,7 @@ export function MotorScreeningScreen() {
                 {
                   label: 'Tremor Dominan',
                   value: activeSpiral.dominantTremorHz > 0 ? `${activeSpiral.dominantTremorHz} Hz` : '—',
-                  sublabel: 'Pita 3–12 Hz',
+                  sublabel: `Pita 3–12 Hz: ${Math.round(activeSpiral.tremorBandRatio * 100)}%`,
                 },
                 {
                   label: 'CV Kecepatan',
@@ -494,11 +546,21 @@ export function MotorScreeningScreen() {
                     ]
                   : []),
               ]}
-              interpretation={`Simpangan radial rerata ${activeSpiral.meanRadialErrorPx} px (RMS ${activeSpiral.rmsRadialErrorPx} px) dengan puncak osilasi ${activeSpiral.dominantTremorHz} Hz.`}
+              interpretation={`Simpangan radial rerata ${activeSpiral.meanRadialErrorPx} px (RMS ${activeSpiral.rmsRadialErrorPx} px) dengan puncak osilasi ${activeSpiral.dominantTremorHz} Hz (pita tremor ${Math.round(activeSpiral.tremorBandRatio * 100)}%).`}
               whenToSeeDoctor="Konsultasikan ke dokter saraf bila getaran tangan mengganggu aktivitas harian seperti menulis atau memegang gelas."
               shareableSummary={`BantuSehat · Spiral (${spiralHand}): Error ${activeSpiral.meanRadialErrorPx} px, Tremor ${activeSpiral.dominantTremorHz} Hz`}
               saving={saving}
               saveError={saveError}
+              onRetrySave={() => void retrySaveLastResult()}
+              chatHandoff={{
+                instrumentTab: 'spiral_drawing',
+                instrumentLabel: 'Spiral Archimedes',
+                summary: `Spiral (${spiralHand === 'right' ? 'Tangan Kanan' : 'Tangan Kiri'}): Error ${activeSpiral.meanRadialErrorPx} px (RMS ${activeSpiral.rmsRadialErrorPx} px), Tremor ${activeSpiral.dominantTremorHz} Hz, Pita 3–12 Hz ${Math.round(activeSpiral.tremorBandRatio * 100)}%.`,
+                measurementId:
+                  lastSaveRef.current?.instrument_id === 'spiral_drawing'
+                    ? lastSaveRef.current.id
+                    : undefined,
+              }}
               onRetake={() => {
                 pointsRef.current = [];
                 setPointCount(0);
@@ -601,9 +663,9 @@ export function MotorScreeningScreen() {
                   sublabel: `Rerata ${activeTap.meanItiMs} ms`,
                 },
                 {
-                  label: 'Slope Kelelahan',
-                  value: `${activeTap.fatigueSlopePerBin}`,
-                  sublabel: `${activeTap.hesitationCount} hesitasi`,
+                  label: 'Rasio Kelelahan',
+                  value: `${activeTap.fatigueRatio}×`,
+                  sublabel: `Slope ${activeTap.fatigueSlopePerBin} · ${activeTap.hesitationCount} hesitasi`,
                 },
                 ...(tapAsym != null
                   ? [
@@ -632,6 +694,16 @@ export function MotorScreeningScreen() {
               shareableSummary={`BantuSehat · Finger Tapping (${tapHand}): ${activeTap.totalTaps} tap (${activeTap.frequencyHz} Hz)`}
               saving={saving}
               saveError={saveError}
+              onRetrySave={() => void retrySaveLastResult()}
+              chatHandoff={{
+                instrumentTab: 'finger_tapping',
+                instrumentLabel: 'Finger Tapping',
+                summary: `Finger Tapping (${tapHand === 'right' ? 'Tangan Kanan' : 'Tangan Kiri'}): ${activeTap.totalTaps} ketukan (${activeTap.frequencyHz} Hz), rasio kelelahan ${activeTap.fatigueRatio}×, ${activeTap.hesitationCount} hesitasi.`,
+                measurementId:
+                  lastSaveRef.current?.instrument_id === 'finger_tapping'
+                    ? lastSaveRef.current.id
+                    : undefined,
+              }}
               onRetake={startTapping}
             />
           ) : null}
@@ -655,20 +727,27 @@ export function MotorScreeningScreen() {
         {historyError ? <p className="text-xs text-rose-600">{historyError}</p> : null}
         {history == null ? (
           <p className="text-xs text-text-muted">
-            Klik &ldquo;Muat riwayat&rdquo; untuk melihat hasil spiral, finger tapping, dan Romberg yang tersimpan.
+            Memuat riwayat spiral, finger tapping, dan Romberg secara otomatis...
           </p>
         ) : history.length === 0 ? (
           <p className="text-xs text-text-muted">Belum ada riwayat skrining motorik.</p>
         ) : (
           <ul className="divide-y divide-slate-200/70">
-            {history.slice(0, 6).map((item) => (
+            {history.slice(0, 6).map((item) => {
+              const r = item.result;
+              const hand = r.hand_side === 'right' ? 'Kanan' : r.hand_side === 'left' ? 'Kiri' : null;
+              let label = `${item.instrument_id.replaceAll('_', ' ')}${hand ? ` · ${hand}` : ''}`;
+              if (item.instrument_id === 'spiral_drawing') {
+                label = `Spiral${hand ? ` (${hand})` : ''} · Error ${String(r.mean_radial_error_px ?? '-')} px, Tremor ${String(r.dominant_tremor_hz ?? '-')} Hz`;
+              } else if (item.instrument_id === 'finger_tapping') {
+                label = `Finger Tapping${hand ? ` (${hand})` : ''} · ${String(r.total_taps ?? '-')} tap (${String(r.frequency_hz ?? '-')} Hz)`;
+              } else if (item.instrument_id === 'balance_romberg') {
+                label = `Romberg 2D · Rasio ${String(r.romberg_ratio ?? '-')}× (Area 95% ${String(r.eyes_closed_area95 ?? '-')})`;
+              }
+              return (
               <li key={item.id} className="flex items-center justify-between gap-3 py-2">
                 <div>
-                  <p className="text-sm font-medium text-navy-800">
-                    {item.instrument_id === 'balance_romberg'
-                      ? 'Keseimbangan Romberg 2D'
-                      : `${item.instrument_id.replaceAll('_', ' ')} · ${String(item.result.hand_side ?? 'motorik')}`}
-                  </p>
+                  <p className="text-sm font-medium text-navy-800">{label}</p>
                   <p className="text-xs text-text-muted">
                     {item.measured_at.slice(0, 16).replace('T', ' ')}
                   </p>
@@ -681,7 +760,8 @@ export function MotorScreeningScreen() {
                   Hapus
                 </button>
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
       </FrostedGlassCard>

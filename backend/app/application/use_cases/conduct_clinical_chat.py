@@ -114,9 +114,14 @@ class ConductClinicalChatUseCase:
 
         context_parts = []
         if inp.screening_context is not None:
-            context_parts.append(
-                f"Skrining {inp.screening_context.module_title} (risiko {inp.screening_context.risk_level})"
-            )
+            if inp.screening_context.context_type in ("early_detection", "scanner"):
+                context_parts.append(
+                    f"Hasil Deteksi Dini: {inp.screening_context.module_title}"
+                )
+            else:
+                context_parts.append(
+                    f"Skrining {inp.screening_context.module_title} (risiko {inp.screening_context.risk_level})"
+                )
         if inp.clarification_answers:
             context_parts.append(f"{len(inp.clarification_answers)} jawaban klarifikasi")
         if history:
@@ -718,10 +723,12 @@ class ConductClinicalChatUseCase:
         parts: List[str] = []
         if ctx is not None:
             parts.append(ctx.module_title)
-            if ctx.risk_level:
+            if ctx.risk_level and ctx.context_type == "screening":
                 parts.append(f"Risiko {ctx.risk_level}")
             if ctx.summary_highlight:
                 parts.append(ctx.summary_highlight)
+            if ctx.scans:
+                parts.append("; ".join(scan.label for scan in ctx.scans[:5]))
         if history_summary:
             parts.append(history_summary)
         if inp.clarification_answers:
@@ -736,7 +743,8 @@ class ConductClinicalChatUseCase:
         ctx = inp.screening_context
         if ctx is None:
             return None
-        return {
+        payload: dict = {
+            "context_type": ctx.context_type,
             "module_id": ctx.module_id,
             "module_title": ctx.module_title,
             "risk_level": ctx.risk_level,
@@ -756,6 +764,17 @@ class ConductClinicalChatUseCase:
                 for fact in ctx.answered_facts
             ],
         }
+        if ctx.scans:
+            payload["scans"] = [
+                {
+                    "tab": scan.tab,
+                    "label": scan.label,
+                    **({"status": scan.status} if scan.status else {}),
+                    **({"urgency": scan.urgency} if scan.urgency else {}),
+                }
+                for scan in ctx.scans
+            ]
+        return payload
 
     @staticmethod
     def _augment_and_dedup_follow_up_questions(
@@ -776,7 +795,10 @@ class ConductClinicalChatUseCase:
             known_texts=known_texts,
         )
         existing_text = " ".join(q.question.lower() for q in questions)
-        has_screening = inp.screening_context is not None
+        has_screening = (
+            inp.screening_context is not None
+            and inp.screening_context.context_type in ("screening", "mixed")
+        )
         duration_known = effective_duration is not None or "duration" in known_keys
         pain_known = effective_pain is not None or "pain" in known_keys
 
@@ -947,10 +969,15 @@ class ConductClinicalChatUseCase:
 
         screening_line = ""
         if inp.screening_context is not None:
-            screening_line = (
-                f"**Konteks Skrining Aktif:** {inp.screening_context.module_title} "
-                f"(Risiko: {inp.screening_context.risk_level})\n"
-            )
+            if inp.screening_context.context_type in ("early_detection", "scanner"):
+                screening_line = (
+                    f"**Konteks Hasil Deteksi Dini:** {inp.screening_context.module_title}\n"
+                )
+            else:
+                screening_line = (
+                    f"**Konteks Skrining Aktif:** {inp.screening_context.module_title} "
+                    f"(Risiko: {inp.screening_context.risk_level})\n"
+                )
 
         return (
             f"Terima kasih sudah menceritakan keluhan Anda. {limitation}\n\n"

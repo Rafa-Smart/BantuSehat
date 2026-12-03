@@ -1,0 +1,190 @@
+{
+  "id": "hiv_sti_risk",
+  "title": "Skrining Faktor Risiko HIV & IMS (Rahasia)",
+  "category": "Penyakit Menular",
+  "icon": "shield_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Kemenkes RI — Permenkes 23/2022 tentang Penanggulangan HIV, AIDS, dan IMS",
+    "Kemenkes RI — Pedoman Nasional Pelayanan Kedokteran (PNPK) Tata Laksana HIV",
+    "WHO — Consolidated Guidelines on HIV Testing Services"
+  ],
+  "disclaimer": "Jawaban tidak menentukan status HIV/IMS. Tes darah VCT di Puskesmas bersifat rahasia dan gratis/terjangkau.",
+  "questions": [
+    {
+      "id": "hiv_sex",
+      "text_doctor_style": "Dalam 12 bulan terakhir, pernahkah berhubungan seksual tanpa kondom dengan pasangan yang status HIV/IMS-nya tidak diketahui?",
+      "text_plain": "Dalam 12 bulan terakhir, pernahkah berhubungan seksual tanpa kondom dengan pasangan yang status HIV/IMS-nya tidak diketahui?",
+      "why_asked": "Paparan seksual tanpa proteksi.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "hiv_sti",
+      "text_doctor_style": "Pernahkah mengalami luka di kelamin, keputihan tidak normal, atau keluar cairan/nyeri saat BAK?",
+      "text_plain": "Pernahkah mengalami luka di kelamin, keputihan tidak normal, atau keluar cairan/nyeri saat BAK?",
+      "why_asked": "Riwayat/gejala IMS.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "hiv_needle",
+      "text_doctor_style": "Pernahkah berbagi jarum suntik?",
+      "text_plain": "Pernahkah berbagi jarum suntik?",
+      "why_asked": "Paparan jarum suntik.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "hiv_pregnant",
+      "text_doctor_style": "Apakah Anda sedang hamil dan belum menjalani tes triple eliminasi (HIV, Sifilis, Hep B)?",
+      "text_plain": "Apakah Anda sedang hamil dan belum menjalani tes triple eliminasi (HIV, Sifilis, Hep B)?",
+      "why_asked": "PPIA triple eliminasi.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "hiv_acute",
+      "text_doctor_style": "Apakah dalam 72 jam terakhir terjadi paparan berisiko tinggi yang mungkin memerlukan PEP (profilaksis pascapajanan)?",
+      "text_plain": "Apakah dalam 72 jam terakhir terjadi paparan berisiko tinggi yang mungkin memerlukan PEP (profilaksis pascapajanan)?",
+      "why_asked": "Jendela PEP 72 jam.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 3
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_hiv_pep",
+      "when": {
+        "question_id": "hiv_acute",
+        "equals": "yes"
+      },
+      "risk_level": "high",
+      "explanation": "Bila paparan berisiko terjadi <72 jam, segera konsultasi ke RS/Puskesmas PDP untuk menilai perlunya PEP.",
+      "handoff": [
+        "radar",
+        "handshake"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        0
+      ],
+      "medium": [
+        1,
+        1
+      ],
+      "high": [
+        2,
+        10
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Risiko Rendah",
+      "message": "Pertahankan perilaku aman.",
+      "next_steps": [
+        "Ketahui layanan konseling & tes sukarela (VCT) di Puskesmas"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Disarankan Tes Sukarela (VCT)",
+      "message": "Adanya satu faktor risiko atau kehamilan adalah indikasi tes HIV/IMS rahasia di Puskesmas.",
+      "next_steps": [
+        "Kunjungi layanan VCT Puskesmas/klinik"
+      ],
+      "handoff": [
+        "lab",
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Prioritas Tes & Konsultasi Segera",
+      "message": "Segera akses layanan PDP/VCT Puskesmas atau RS.",
+      "next_steps": [
+        "Kunjungi faskes hari ini (terutama bila paparan <72 jam)"
+      ],
+      "handoff": [
+        "lab",
+        "radar",
+        "handshake"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Segera ke Faskes",
+      "message": "Segera periksa.",
+      "next_steps": [
+        "Hubungi 119"
+      ],
+      "handoff": [
+        "sos"
+      ]
+    }
+  }
+}

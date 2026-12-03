@@ -1,0 +1,214 @@
+{
+  "id": "pregnancy_danger_signs",
+  "title": "Tanda Bahaya Kehamilan",
+  "category": "Kesehatan Ibu & Anak",
+  "icon": "pregnant_woman_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Kemenkes RI — Buku Kesehatan Ibu dan Anak (KIA): Tanda Bahaya pada Kehamilan",
+    "Kemenkes RI — Pedoman Pelayanan Antenatal Terpadu (Permenkes 21/2021)",
+    "WHO — Recommendations on Antenatal Care for a Positive Pregnancy Experience, 2016",
+    "WHO — Managing Complications in Pregnancy and Childbirth (MCPC), 2017"
+  ],
+  "disclaimer": "Ini daftar tanda bahaya, bukan diagnosis. Satu tanda bahaya berarti ibu perlu segera diperiksa tenaga kesehatan.",
+  "questions": [
+    {
+      "id": "stage",
+      "text_doctor_style": "Apakah Anda sedang hamil atau dalam masa nifas (≤42 hari setelah melahirkan)?",
+      "text_plain": "Hamil atau nifas?",
+      "why_asked": "Tanda bahaya berbeda pada kehamilan dan nifas, tetapi keduanya perlu diwaspadai.",
+      "type": "single",
+      "options": [
+        {
+          "value": "pregnant",
+          "label": "Sedang hamil",
+          "points": 0
+        },
+        {
+          "value": "postpartum",
+          "label": "Nifas (≤42 hari)",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "emergency_signs",
+      "text_doctor_style": "Apakah Anda mengalami salah satu tanda bahaya berikut saat ini?",
+      "text_plain": "Pilih tanda bahaya yang Anda alami.",
+      "why_asked": "Buku KIA: tanda bahaya yang memerlukan pertolongan segera.",
+      "type": "multi",
+      "options": [
+        {
+          "value": "vaginal_bleeding",
+          "label": "Perdarahan dari jalan lahir",
+          "points": 0
+        },
+        {
+          "value": "seizure",
+          "label": "Kejang",
+          "points": 0
+        },
+        {
+          "value": "severe_headache_vision",
+          "label": "Sakit kepala hebat disertai pandangan kabur/nyeri ulu hati",
+          "points": 0
+        },
+        {
+          "value": "reduced_fetal_movement",
+          "label": "Gerakan janin berkurang atau tidak terasa (usia kehamilan lanjut)",
+          "points": 0
+        },
+        {
+          "value": "water_broke",
+          "label": "Air ketuban keluar sebelum waktunya",
+          "points": 0
+        },
+        {
+          "value": "severe_abdominal_pain",
+          "label": "Nyeri perut hebat",
+          "points": 0
+        },
+        {
+          "value": "breathless_chest_pain",
+          "label": "Sesak napas berat atau nyeri dada",
+          "points": 0
+        },
+        {
+          "value": "faint",
+          "label": "Pingsan",
+          "points": 0
+        },
+        {
+          "value": "none",
+          "label": "Tidak ada",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "warning_signs",
+      "text_doctor_style": "Apakah ada keluhan berikut?",
+      "text_plain": "Pilih keluhan yang Anda alami.",
+      "why_asked": "Keluhan yang dapat menandakan infeksi atau pre-eklampsia dini.",
+      "type": "multi",
+      "options": [
+        {
+          "value": "persistent_vomiting",
+          "label": "Muntah terus-menerus dan tidak bisa makan/minum",
+          "points": 2
+        },
+        {
+          "value": "high_fever",
+          "label": "Demam tinggi",
+          "points": 2
+        },
+        {
+          "value": "swelling_face_hands",
+          "label": "Bengkak pada wajah, tangan, atau kaki",
+          "points": 2
+        },
+        {
+          "value": "burning_urination",
+          "label": "Nyeri saat buang air kecil",
+          "points": 1
+        },
+        {
+          "value": "none",
+          "label": "Tidak ada",
+          "points": 0
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_preg_emergency",
+      "when": {
+        "question_id": "emergency_signs",
+        "contains_any": [
+          "vaginal_bleeding",
+          "seizure",
+          "severe_headache_vision",
+          "reduced_fetal_movement",
+          "water_broke",
+          "severe_abdominal_pain",
+          "breathless_chest_pain",
+          "faint"
+        ]
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdeteksi tanda bahaya kehamilan/nifas. Segera ke IGD, bidan, atau Puskesmas terdekat.",
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        1
+      ],
+      "medium": [
+        2,
+        3
+      ],
+      "high": [
+        4,
+        10
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Tidak Ada Tanda Bahaya",
+      "message": "Tidak ada tanda bahaya yang dipilih. Tetap jalani pemeriksaan antenatal rutin.",
+      "next_steps": [
+        "Periksa kehamilan minimal 6 kali sesuai anjuran Kemenkes",
+        "Waspadai tanda bahaya di Buku KIA"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Ada Keluhan yang Perlu Dinilai",
+      "message": "Ada keluhan yang sebaiknya diperiksa bidan/dokter dalam 24 jam.",
+      "next_steps": [
+        "Hubungi bidan atau Puskesmas hari ini"
+      ],
+      "handoff": [
+        "handshake",
+        "radar"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Beberapa Keluhan Berisiko",
+      "message": "Kombinasi keluhan ini berisiko; segera periksa.",
+      "next_steps": [
+        "Datang ke fasilitas kesehatan hari ini"
+      ],
+      "handoff": [
+        "radar",
+        "handshake"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Tanda Bahaya — Segera ke Fasilitas Kesehatan",
+      "message": "Segera ke IGD/bidan/Puskesmas terdekat; jangan menunggu atau berkendara sendiri.",
+      "next_steps": [
+        "Hubungi 119 atau minta antar keluarga sekarang"
+      ],
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  }
+}

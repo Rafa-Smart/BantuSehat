@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   createUuidV4,
@@ -51,6 +51,7 @@ export function ColorVisionScreen() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [history, setHistory] = useState<MeasurementRecordDto[]>([]);
+  const measurementIdRef = useRef<string | null>(null);
 
   const loadHistory = async () => {
     try {
@@ -77,6 +78,7 @@ export function ColorVisionScreen() {
 
   const start = () => {
     const nextSeed = createSeed();
+    measurementIdRef.current = null;
     setSeed(nextSeed);
     setPlates(buildExtendedColorSession(nextSeed));
     setAnswers([]);
@@ -88,9 +90,10 @@ export function ColorVisionScreen() {
   const persistScore = async (s: ColorScreeningScore, usedSeed: number) => {
     setSaving(true);
     setSaveError(null);
+    const id = (measurementIdRef.current ??= createUuidV4());
     try {
       await saveMeasurementRecord({
-        id: createUuidV4(),
+        id,
         instrument_id: 'color_vision',
         source_type: 'color_plate_response',
         measured_at: new Date().toISOString(),
@@ -221,43 +224,69 @@ export function ColorVisionScreen() {
           </button>
         </FrostedGlassCard>
       ) : score ? (
-        <ScreeningResultCard
-          title="Hasil Tugas Persepsi Warna (Eksploratif)"
-          status="monitor"
-          reliability={score.controlPassed ? 'medium' : 'low'}
-          reliabilityNote={`Pemahaman instruksi: ${score.controlCorrect}/${score.controlTotal} kontrol benar`}
-          metrics={[
-            { label: 'Skor Total', value: `${score.testCorrect}/${score.testTotal}`, sublabel: 'Plat uji' },
-            { label: 'Protan / Deutan', value: `${score.protanCorrect}/${score.protanTotal} · ${score.deutanCorrect}/${score.deutanTotal}`, sublabel: 'Merah · Hijau' },
-            { label: 'Tritan', value: `${score.tritanCorrect}/${score.tritanTotal}`, sublabel: 'Biru-Kuning' },
-          ]}
-          chart={
-            <BarComparisonChart
-              title="Jawaban benar per kelompok stimulus (bukan akurasi klinis)"
-              items={[
-                { label: 'Plat Kontrol', value: score.controlCorrect, maxValue: score.controlTotal, valueText: `${score.controlCorrect}/${score.controlTotal}`, colorClass: 'bg-navy-800' },
-                { label: 'Sumbu Protan (Merah)', value: score.protanCorrect, maxValue: score.protanTotal, valueText: `${score.protanCorrect}/${score.protanTotal}`, colorClass: 'bg-rose-600' },
-                { label: 'Sumbu Deutan (Hijau)', value: score.deutanCorrect, maxValue: score.deutanTotal, valueText: `${score.deutanCorrect}/${score.deutanTotal}`, colorClass: 'bg-emerald-600' },
-                { label: 'Sumbu Tritan (Biru-Kuning)', value: score.tritanCorrect, maxValue: score.tritanTotal, valueText: `${score.tritanCorrect}/${score.tritanTotal}`, colorClass: 'bg-sky-600' },
+        (() => {
+          const dynamicStatus = !score.controlPassed
+            ? 'monitor'
+            : score.outcome === 'no_indication'
+              ? 'normal'
+              : 'consult';
+          const missedAxes = [
+            score.protanCorrect < score.protanTotal ? `Protan/Merah (${score.protanCorrect}/${score.protanTotal})` : null,
+            score.deutanCorrect < score.deutanTotal ? `Deutan/Hijau (${score.deutanCorrect}/${score.deutanTotal})` : null,
+            score.tritanCorrect < score.tritanTotal ? `Tritan/Biru-Kuning (${score.tritanCorrect}/${score.tritanTotal})` : null,
+          ].filter(Boolean) as string[];
+          const dynamicInterpretation = !score.controlPassed
+            ? 'Plat kontrol tidak terbaca benar sehingga hasil tidak disimpan. Naikkan kecerahan layar, matikan filter cahaya biru / night shift, lalu ulangi.'
+            : score.outcome === 'no_indication'
+              ? `Seluruh sumbu persepsi warna uji (${score.testCorrect}/${score.testTotal} plat) terbaca konsisten (Protan ${score.protanCorrect}/${score.protanTotal}, Deutan ${score.deutanCorrect}/${score.deutanTotal}, Tritan ${score.tritanCorrect}/${score.tritanTotal}). Tetap gunakan pemeriksaan buku Ishihara/D-15 resmi bila diperlukan.`
+              : `Ditemukan kekeliruan pada sumbu: ${missedAxes.join(', ')}. Hasil layar bersifat indikatif non-diagnostik dan dipengaruhi profil warna layar; lakukan pemeriksaan Ishihara atau Farnsworth D-15 di dokter mata.`;
+
+          return (
+            <ScreeningResultCard
+              title="Hasil Tugas Persepsi Warna (Eksploratif)"
+              status={dynamicStatus}
+              reliability={score.controlPassed ? 'medium' : 'low'}
+              reliabilityNote={`Pemahaman instruksi: ${score.controlCorrect}/${score.controlTotal} kontrol benar`}
+              metrics={[
+                { label: 'Skor Total', value: `${score.testCorrect}/${score.testTotal}`, sublabel: 'Plat uji' },
+                { label: 'Protan / Deutan', value: `${score.protanCorrect}/${score.protanTotal} · ${score.deutanCorrect}/${score.deutanTotal}`, sublabel: 'Merah · Hijau' },
+                { label: 'Tritan', value: `${score.tritanCorrect}/${score.tritanTotal}`, sublabel: 'Biru-Kuning' },
               ]}
+              chart={
+                <BarComparisonChart
+                  title="Jawaban benar per kelompok stimulus (bukan akurasi klinis)"
+                  items={[
+                    { label: 'Plat Kontrol', value: score.controlCorrect, maxValue: score.controlTotal, valueText: `${score.controlCorrect}/${score.controlTotal}`, colorClass: 'bg-navy-800' },
+                    { label: 'Sumbu Protan (Merah)', value: score.protanCorrect, maxValue: score.protanTotal, valueText: `${score.protanCorrect}/${score.protanTotal}`, colorClass: 'bg-rose-600' },
+                    { label: 'Sumbu Deutan (Hijau)', value: score.deutanCorrect, maxValue: score.deutanTotal, valueText: `${score.deutanCorrect}/${score.deutanTotal}`, colorClass: 'bg-emerald-600' },
+                    { label: 'Sumbu Tritan (Biru-Kuning)', value: score.tritanCorrect, maxValue: score.tritanTotal, valueText: `${score.tritanCorrect}/${score.tritanTotal}`, colorClass: 'bg-sky-600' },
+                  ]}
+                />
+              }
+              interpretation={dynamicInterpretation}
+              whenToSeeDoctor="Untuk tes resmi pendidikan/pekerjaan atau keluhan perubahan warna mendadak, periksakan ke dokter spesialis mata."
+              shareableSummary={
+                score.controlPassed
+                  ? `Tugas persepsi warna BantuSehat (eksploratif): ${score.testCorrect}/${score.testTotal} jawaban benar (P ${score.protanCorrect}/${score.protanTotal}, D ${score.deutanCorrect}/${score.deutanTotal}, T ${score.tritanCorrect}/${score.tritanTotal}).`
+                  : undefined
+              }
+              saving={saving}
+              saveError={!score.controlPassed ? 'Tidak disimpan.' : saveError}
+              onRetrySave={score.controlPassed ? () => void persistScore(score, seed) : undefined}
+              onRetake={start}
+              chatHandoff={
+                score.controlPassed
+                  ? {
+                      instrumentTab: 'color_vision',
+                      instrumentLabel: 'Tes Persepsi Warna 12-Plat',
+                      summary: `Skor ${score.testCorrect}/${score.testTotal} (Protan ${score.protanCorrect}/${score.protanTotal}, Deutan ${score.deutanCorrect}/${score.deutanTotal}, Tritan ${score.tritanCorrect}/${score.tritanTotal})`,
+                      measurementId: measurementIdRef.current ?? undefined,
+                    }
+                  : undefined
+              }
             />
-          }
-          interpretation={
-            !score.controlPassed
-              ? 'Plat kontrol tidak terbaca benar sehingga hasil tidak disimpan. Naikkan kecerahan layar dan matikan filter warna lalu ulangi.'
-              : 'Jumlah jawaban benar hanya berlaku untuk stimulus buatan pada layar ini. Tes ini belum dapat menyatakan ada/tidaknya buta warna atau menentukan tipenya; gunakan pemeriksaan warna terstandar oleh tenaga kesehatan bila dibutuhkan.'
-          }
-          whenToSeeDoctor="Untuk tes resmi pendidikan/pekerjaan atau keluhan perubahan warna mendadak, periksakan ke dokter spesialis mata."
-          shareableSummary={
-            score.controlPassed
-              ? `Tugas persepsi warna BantuSehat (eksploratif): ${score.testCorrect}/${score.testTotal} jawaban benar.`
-              : undefined
-          }
-          saving={saving}
-          saveError={!score.controlPassed ? 'Tidak disimpan.' : saveError}
-          onRetrySave={score.controlPassed ? () => void persistScore(score, seed) : undefined}
-          onRetake={start}
-        />
+          );
+        })()
       ) : null}
 
       {history.length > 0 ? (
@@ -277,8 +306,12 @@ export function ColorVisionScreen() {
               <button
                 type="button"
                 onClick={async () => {
-                  await deleteMeasurementRecord(item.id);
-                  await loadHistory();
+                  try {
+                    await deleteMeasurementRecord(item.id);
+                    await loadHistory();
+                  } catch {
+                    setSaveError('Riwayat belum dapat dihapus.');
+                  }
                 }}
                 className="text-rose-600 hover:underline"
               >

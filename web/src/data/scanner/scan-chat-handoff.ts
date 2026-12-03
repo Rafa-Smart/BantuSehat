@@ -88,3 +88,26 @@ export function buildLabChatHandoff(result: LabScanResult): Omit<ScanChatHandoff
     ].filter(Boolean).join('\n'),
   };
 }
+
+export interface EarlyDetectionHandoffInput {
+  readonly instrumentLabel: string;
+  readonly summary: string;
+  readonly status?: string;
+  readonly reliability?: string;
+  readonly measurementId?: string | null;
+}
+
+export function buildEarlyDetectionChatHandoff(
+  input: EarlyDetectionHandoffInput,
+): Omit<ScanChatHandoff, 'createdAt'> {
+  return {
+    referralSource: `Rujukan Deteksi Dini · ${input.instrumentLabel}`,
+    prompt: [
+      `Saya ingin mendiskusikan hasil Deteksi Dini (${input.instrumentLabel}) berikut. Tolong jelaskan maknanya, keterbatasan skrining layar/sensor ini, tanda bahaya, dan langkah tindak lanjut aman tanpa menganggapnya sebagai diagnosis pasti.`,
+      `Ringkasan hasil: ${input.summary}`,
+      input.status ? `Status indikatif: ${input.status}` : '',
+      input.reliability ? `Konsistensi sesi: ${input.reliability}` : '',
+      input.measurementId ? `ID pengukuran: ${input.measurementId}` : '',
+    ].filter(Boolean).join('\n'),
+  };
+}

@@ -76,7 +76,14 @@ class ClinicalJourney {
   Map<String, dynamic>? toScreeningContextPayload() {
     if (!hasContext) return null;
     final s = screening;
+    final isScannerOnly =
+        scans.isNotEmpty &&
+        scans.every((item) => item.tab == 'lab' || item.tab == 'derma' || item.tab == 'wound');
+    final contextType = s != null
+        ? (scans.isNotEmpty ? 'mixed' : 'screening')
+        : (isScannerOnly ? 'scanner' : 'early_detection');
     return {
+      'context_type': contextType,
       if (s != null) ...{
         'module_id': s.moduleId,
         'module_title': s.moduleTitle,
@@ -85,9 +92,11 @@ class ClinicalJourney {
         'summary_highlight': s.summaryHighlight,
         'triggered_rules': s.triggeredRules,
       } else ...{
-        'module_id': 'scanner_journey',
-        'module_title': 'Hasil Pemindaian Klinis',
-        'risk_level': 'moderate',
+        'module_id': scans.isNotEmpty ? scans.last.tab : 'early_detection',
+        'module_title': isScannerOnly
+            ? 'Hasil Pemindaian Klinis'
+            : 'Hasil Deteksi Dini Mandiri',
+        'risk_level': 'indicative',
         'score': 0,
         'summary_highlight': buildSummaryText(),
         'triggered_rules': const <String>[],

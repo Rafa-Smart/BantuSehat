@@ -90,6 +90,10 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   bool _saving = false;
   String? _saveError;
   _CognitiveResultView? _resultView;
+  String? _lastMeasurementId;
+  String? _lastTask;
+  Map<String, dynamic>? _lastResultPayload;
+  String? _lastReliabilityGrade;
   List<HealthMeasurementEntity> _history = const [];
   final math.Random _rng = math.Random();
 
@@ -193,26 +197,17 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
     } catch (_) {}
   }
 
-  Future<void> _saveCognitiveResult({
+  Future<void> _persistCognitivePayload({
+    required String id,
     required String task,
     required Map<String, dynamic> result,
     required String reliabilityGrade,
     required _CognitiveResultView view,
   }) async {
-    setState(() {
-      _saving = true;
-      _saveError = null;
-      _resultView = view;
-    });
-    widget.appState.attachScanToJourney(
-      tab: 'cognitive_screening',
-      label:
-          '${view.title}: ${view.metrics.map((m) => "${m.label} ${m.value}").take(2).join(", ")}',
-    );
     try {
       await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
-          id: generateUuidV4(),
+          id: id,
           instrumentId: 'cognitive_screening',
           sourceType: 'cognitive_task_response',
           measuredAt: DateTime.now().toUtc(),
@@ -230,6 +225,11 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           },
         ),
       );
+      widget.appState.attachScanToJourney(
+        tab: 'cognitive_$task',
+        label:
+            '${view.title}: ${view.metrics.map((m) => "${m.label} ${m.value}").take(2).join(", ")}',
+      );
       await _loadHistory();
     } catch (e) {
       if (mounted) {
@@ -240,6 +240,87 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Future<void> _saveCognitiveResult({
+    required String task,
+    required Map<String, dynamic> result,
+    required String reliabilityGrade,
+    required _CognitiveResultView view,
+  }) async {
+    final id = generateUuidV4();
+    _lastMeasurementId = id;
+    _lastTask = task;
+    _lastResultPayload = Map<String, dynamic>.from(result);
+    _lastReliabilityGrade = reliabilityGrade;
+    setState(() {
+      _saving = true;
+      _saveError = null;
+      _resultView = view;
+    });
+    await _persistCognitivePayload(
+      id: id,
+      task: task,
+      result: result,
+      reliabilityGrade: reliabilityGrade,
+      view: view,
+    );
+  }
+
+  Future<void> _retrySaveLastResult() async {
+    final view = _resultView;
+    final task = _lastTask;
+    final result = _lastResultPayload;
+    final rel = _lastReliabilityGrade;
+    if (view == null || task == null || result == null || rel == null) return;
+    final id = _lastMeasurementId ??= generateUuidV4();
+    setState(() {
+      _saving = true;
+      _saveError = null;
+    });
+    await _persistCognitivePayload(
+      id: id,
+      task: task,
+      result: result,
+      reliabilityGrade: rel,
+      view: view,
+    );
+  }
+
+  void _resetForRetake() {
+    _stopAllRunningTasks();
+    _freeRecallCtrl.clear();
+    setState(() {
+      _resultView = null;
+      _saveError = null;
+      _lastMeasurementId = null;
+      _lastTask = null;
+      _lastResultPayload = null;
+      _lastReliabilityGrade = null;
+      _pickedWords.clear();
+      if (_selectedTask == CognitiveTaskType.clockDrawing) {
+        _clockStrokes.clear();
+        _clockRubricChecked.clear();
+      }
+    });
+  }
+
+  void _consultAi() {
+    final view = _resultView;
+    if (view == null) return;
+    final task = _lastTask ?? _selectedTask.name;
+    final metricsSummary =
+        view.metrics.map((m) => '${m.label}: ${m.value}').join(', ');
+    widget.appState.attachScanToJourney(
+      tab: 'cognitive_$task',
+      label:
+          '${view.title}: ${view.metrics.map((m) => "${m.label} ${m.value}").take(2).join(", ")}',
+    );
+    widget.appState.prepareChatDraft(
+      'Saya baru menyelesaikan tugas kognitif "${view.title}". Ringkasan hasil: $metricsSummary. Mohon bantu jelaskan arti hasil ini dan hal yang perlu diperhatikan.',
+    );
+    widget.appState.setTabIndex(1);
+    Navigator.of(context).popUntil((r) => r.isFirst);
   }
 
   void _stopAllRunningTasks() {
@@ -431,8 +512,11 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
     final falseAlarms = _pickedWords
         .where((w) => !currentSet.targets.contains(w))
         .length;
-    final combinedRecalled = math.max(freeHits, recogHits);
-    final rel = _recallMathCorrect >= 2 ? 'high' : 'medium';
+    final netRecognition = math.max(0, recogHits - falseAlarms);
+    final combinedRecalled = math.max(freeHits, netRecognition);
+    final rel = falseAlarms >= 2
+        ? 'low'
+        : (_recallMathCorrect >= 2 ? 'high' : 'medium');
 
     setState(() => _recallStep = 0);
     await _saveCognitiveResult(
@@ -456,7 +540,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
                   : IndicativeStatus.consult),
         reliability: _mapRel(rel),
         reliabilityNote:
-            'Pengalih hitung tepat: $_recallMathCorrect/3 · Set kata #${_recallSetIdx + 1}',
+            'Pengalih hitung tepat: $_recallMathCorrect/3 · Pengecoh dipilih: $falseAlarms · Set kata #${_recallSetIdx + 1}',
         metrics: [
           ScreeningMetricTile(
             label: 'Ingatan Bebas',
@@ -464,12 +548,12 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
             sublabel: 'Ketik mandiri',
           ),
           ScreeningMetricTile(
-            label: 'Rekognisi',
-            value: '$recogHits/5',
-            sublabel: '$falseAlarms pengecoh',
+            label: 'Rekognisi Bersih',
+            value: '$netRecognition/5',
+            sublabel: '$recogHits benar · $falseAlarms pengecoh',
           ),
           ScreeningMetricTile(
-            label: 'Skor Terbaik',
+            label: 'Skor Efektif',
             value: '$combinedRecalled/5',
             accentColor: combinedRecalled >= 4
                 ? AppColors.triageGreen
@@ -548,6 +632,8 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
 
     setState(() => _tmtActive = false);
     final rel = errors <= 4 ? 'high' : 'medium';
+    final timeLimitMs = isB ? 150000 : 90000;
+    final tmtNormal = errors <= 3 && elapsedMs <= timeLimitMs;
 
     await _saveCognitiveResult(
       task: isB ? 'tmt_b' : 'trail',
@@ -563,7 +649,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         title: isB
             ? 'Ringkasan TMT-B Spasial (16 Titik)'
             : 'Ringkasan TMT-A Spasial (15 Titik)',
-        status: errors <= 3
+        status: tmtNormal
             ? IndicativeStatus.normal
             : IndicativeStatus.monitor,
         reliability: _mapRel(rel),
@@ -890,7 +976,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
     final maxSeg = math
         .max(10, _sdmtSegmentCorrect.reduce(math.max))
         .toDouble();
-    final rel = acc >= 75 ? 'high' : 'medium';
+    final rel = acc >= 75 ? 'high' : (acc >= 50 ? 'medium' : 'low');
 
     await _saveCognitiveResult(
       task: 'sdmt',
@@ -904,7 +990,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       },
       view: _CognitiveResultView(
         title: 'Ringkasan SDMT (9 Simbol · 90 Detik)',
-        status: _sdmtCorrect >= 35
+        status: (_sdmtCorrect >= 35 && acc >= 75)
             ? IndicativeStatus.normal
             : IndicativeStatus.monitor,
         reliability: _mapRel(rel),
@@ -961,6 +1047,13 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   Future<void> _saveClockDrawing() async {
     if (_clockStrokes.isEmpty) return;
     final kin = analyzeClockDrawing(strokes: _clockStrokes, canvasSize: 270);
+    if (kin.strokeCount == 0) {
+      setState(
+        () => _saveError =
+            'Buat minimal satu goresan garis pada kanvas jam (bukan hanya ketukan titik).',
+      );
+      return;
+    }
     final rubricScore = _clockRubricChecked.length;
     final rel = kin.strokeCount >= 6 ? 'high' : 'medium';
 
@@ -1151,7 +1244,9 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
               shareableSummary: _resultView!.shareableSummary,
               saving: _saving,
               saveError: _saveError,
-              onRetake: () => setState(() => _resultView = null),
+              onRetake: _resetForRetake,
+              onRetrySave: _retrySaveLastResult,
+              onConsultAi: _consultAi,
             ),
           ],
           const SizedBox(height: 18),
@@ -1930,6 +2025,31 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
     );
   }
 
+  String _formatHistorySummary(Map<String, dynamic> result) {
+    final task = result['task']?.toString() ?? 'kognitif';
+    switch (task) {
+      case 'reaction':
+        return 'Reaksi · Median ${result['median_ms'] ?? '-'} ms';
+      case 'trail':
+      case 'tmt_a':
+        return 'TMT-A · ${((num.tryParse('${result['completion_ms']}') ?? 0) / 1000).toStringAsFixed(1)} dtk (${result['errors'] ?? 0} salah)';
+      case 'tmt_b':
+        return 'TMT-B · ${((num.tryParse('${result['completion_ms']}') ?? 0) / 1000).toStringAsFixed(1)} dtk (${result['errors'] ?? 0} salah)';
+      case 'recall':
+        return 'Memori 5 Kata · ${result['words_recalled'] ?? '-'}/${result['words_total'] ?? 5}';
+      case 'stroop':
+        return 'Stroop · Interferensi ${result['interference_ms'] ?? '-'} ms (${result['accuracy_pct'] ?? '-'}%)';
+      case 'digit_span':
+        return 'Digit Span · Maju ${result['max_forward'] ?? '-'}, Mundur ${result['max_backward'] ?? '-'}';
+      case 'sdmt':
+        return 'SDMT · ${result['correct_count'] ?? '-'} benar (${result['accuracy_pct'] ?? '-'}%)';
+      case 'clock_drawing':
+        return 'Gambar Jam · Skor rubrik ${result['rubric_score'] ?? '-'}/5';
+      default:
+        return 'Tugas: $task';
+    }
+  }
+
   Widget _buildHistoryCard() {
     return FrostedGlassCard(
       child: Column(
@@ -1947,7 +2067,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(
-                  'Tugas: ${item.result['task'] ?? 'kognitif'}',
+                  _formatHistorySummary(item.result),
                   style: AppTypography.bodyMedium,
                 ),
                 subtitle: Text(

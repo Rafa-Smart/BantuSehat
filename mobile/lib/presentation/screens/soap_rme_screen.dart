@@ -181,9 +181,45 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
         final record = widget.appState.soapRecord;
         final isLoading = widget.appState.isLoadingSoap;
         final err = widget.appState.soapErrorMessage;
+        final shouldGuardExit =
+            record != null && widget.appState.exportedHtml == null;
 
-        return Scaffold(
-          backgroundColor: Colors.transparent,
+        return PopScope<Object?>(
+          canPop: !shouldGuardExit,
+          onPopInvokedWithResult: (didPop, _) async {
+            if (didPop || !shouldGuardExit) return;
+            final leave = await showDialog<bool>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                title: const Text('Ringkasan SOAP Belum Diekspor'),
+                content: const Text(
+                  'Anda memiliki ringkasan SOAP yang belum diekspor sebagai dokumen RME/HTML. Tetap keluar atau ekspor terlebih dahulu?',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: const Text('Batal'),
+                  ),
+                  OutlinedButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: const Text('Tetap Keluar'),
+                  ),
+                  FilledButton(
+                    onPressed: () {
+                      Navigator.pop(ctx, false);
+                      unawaited(_handleExport());
+                    },
+                    child: const Text('Ekspor RME'),
+                  ),
+                ],
+              ),
+            );
+            if (leave == true && context.mounted) {
+              Navigator.of(context).pop();
+            }
+          },
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
           body: SafeArea(
             bottom: false,
             child: SingleChildScrollView(
@@ -247,6 +283,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
               ),
             ),
           ),
+        ),
         );
       },
     );

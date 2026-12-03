@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../../domain/entities/scanner_history_entity.dart';
 import '../../domain/entities/wound_entity.dart';
 import '../../domain/repositories/i_wound_repository.dart';
 import '../datasources/medical_remote_datasource.dart';
@@ -126,5 +127,16 @@ class WoundRepositoryImpl implements IWoundRepository {
       recommendation: clinicalSummary,
       citations: citations,
     );
+  }
+
+  @override
+  Future<List<WoundScanHistoryItem>> getHistory({int limit = 20}) async {
+    final rows = await _remoteDataSource.getWoundHistory(limit: limit);
+    return rows
+        .whereType<Map>()
+        .map(
+          (row) => WoundScanHistoryItem.fromJson(Map<String, dynamic>.from(row)),
+        )
+        .toList(growable: false);
   }
 }

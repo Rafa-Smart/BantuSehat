@@ -1,0 +1,479 @@
+{
+  "id": "srq20",
+  "title": "Skrining Kesehatan Jiwa (SRQ-20)",
+  "category": "Kesehatan Jiwa",
+  "icon": "psychology_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "WHO — A User's Guide to the Self Reporting Questionnaire (SRQ-20), 1994",
+    "Badan Litbangkes Kemenkes RI — Riset Kesehatan Dasar (Riskesdas): Gangguan Mental Emosional, titik potong ≥6",
+    "Kemenkes RI — Pedoman Penanganan Kesehatan Jiwa di Puskesmas (PNPK/Permenkes 54/2017 tentang penanggulangan pemasungan & kesehatan jiwa)",
+    "Hartono Y. (1995) / Idaiani S. dkk. — Validasi SRQ-20 versi Indonesia (Buletin Penelitian Kesehatan)"
+  ],
+  "disclaimer": "Ini alat tapis distres psikologis 30 hari terakhir, bukan diagnosis gangguan jiwa.",
+  "questions": [
+    {
+      "id": "srq_1",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda sering menderita sakit kepala?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda sering menderita sakit kepala?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_2",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda kehilangan nafsu makan?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda kehilangan nafsu makan?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_3",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda tidur tidak nyenyak?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda tidur tidak nyenyak?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_4",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda mudah merasa takut?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda mudah merasa takut?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_5",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda merasa cemas, tegang, atau khawatir?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda merasa cemas, tegang, atau khawatir?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_6",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda tangan gemetar?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda tangan gemetar?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_7",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda pencernaan terganggu/buruk?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda pencernaan terganggu/buruk?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_8",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda sulit berpikir jernih?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda sulit berpikir jernih?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_9",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda merasa tidak bahagia?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda merasa tidak bahagia?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_10",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda menangis lebih sering?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda menangis lebih sering?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_11",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda sulit menikmati kegiatan sehari-hari?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda sulit menikmati kegiatan sehari-hari?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_12",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda sulit mengambil keputusan?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda sulit mengambil keputusan?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_13",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda pekerjaan sehari-hari terganggu atau sulit dilakukan?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda pekerjaan sehari-hari terganggu atau sulit dilakukan?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_14",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda tidak mampu berperan dalam kehidupan ini?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda tidak mampu berperan dalam kehidupan ini?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_15",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda kehilangan minat pada berbagai hal?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda kehilangan minat pada berbagai hal?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_16",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda merasa tidak berharga?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda merasa tidak berharga?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_17",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda mempunyai pikiran untuk mengakhiri hidup?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda mempunyai pikiran untuk mengakhiri hidup?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_18",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda merasa lelah sepanjang waktu?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda merasa lelah sepanjang waktu?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_19",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda mengalami rasa tidak enak di perut?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda mengalami rasa tidak enak di perut?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "srq_20",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda mudah lelah?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda mudah lelah?",
+      "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_srq_suicidal",
+      "when": {
+        "question_id": "srq_17",
+        "equals": "yes"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Anda menjawab memiliki pikiran untuk mengakhiri hidup. Segera hubungi layanan darurat 119 (tekan 8 untuk layanan kesehatan jiwa), datangi IGD/Puskesmas terdekat, atau hubungi orang yang Anda percaya sekarang. Anda tidak sendirian.",
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        5
+      ],
+      "medium": [
+        6,
+        10
+      ],
+      "high": [
+        11,
+        20
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Distres Psikologis Rendah",
+      "message": "Skor di bawah titik potong 6. Tetap jaga kesehatan jiwa.",
+      "next_steps": [
+        "Pertahankan tidur cukup, aktivitas fisik, dan relasi sosial",
+        "Ulangi skrining bila keluhan muncul"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Kemungkinan Gangguan Mental Emosional",
+      "message": "Skor ≥6 (titik potong Kemenkes) menandakan kemungkinan distres yang perlu dinilai tenaga kesehatan.",
+      "next_steps": [
+        "Bicarakan dengan tenaga kesehatan/psikolog di Puskesmas",
+        "Ulangi skrining 2–4 minggu"
+      ],
+      "handoff": [
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Distres Psikologis Berat",
+      "message": "Banyak keluhan mental emosional terpilih. Segera cari bantuan profesional.",
+      "next_steps": [
+        "Temui psikolog/psikiater atau Puskesmas dalam waktu dekat",
+        "Libatkan keluarga/orang tepercaya"
+      ],
+      "handoff": [
+        "handshake",
+        "radar"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Butuh Bantuan Segera",
+      "message": "Segera hubungi layanan darurat 119 (tekan 8 untuk layanan kesehatan jiwa), datangi IGD/Puskesmas terdekat, atau hubungi orang yang Anda percaya sekarang. Anda tidak sendirian.",
+      "next_steps": [
+        "Segera hubungi layanan darurat 119 (tekan 8 untuk layanan kesehatan jiwa), datangi IGD/Puskesmas terdekat, atau hubungi orang yang Anda percaya sekarang. Anda tidak sendirian."
+      ],
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  }
+}

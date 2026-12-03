@@ -13,10 +13,18 @@ class ScreeningAnsweredFactDTO:
 
 
 @dataclass(frozen=True)
+class JourneyScanContextDTO:
+    tab: str
+    label: str
+    status: Optional[str] = None
+    urgency: Optional[str] = None
+
+
+@dataclass(frozen=True)
 class ScreeningContextDTO:
     module_id: str
     module_title: str
-    risk_level: str
+    risk_level: str = "indicative"
     score: int = 0
     summary_highlight: str = ""
     recommended_scan_tab: Optional[str] = None
@@ -25,6 +33,8 @@ class ScreeningContextDTO:
     red_flags: List[str] = field(default_factory=list)
     triggered_rules: List[str] = field(default_factory=list)
     answered_facts: List[ScreeningAnsweredFactDTO] = field(default_factory=list)
+    context_type: str = "screening"
+    scans: List[JourneyScanContextDTO] = field(default_factory=list)
 
 
 @dataclass(frozen=True)

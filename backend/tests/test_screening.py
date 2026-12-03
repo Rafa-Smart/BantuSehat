@@ -46,7 +46,7 @@ def test_screening_engine_next_question_flow():
     assert next_q2["id"] == "dehydration_detail_checklist"
 
 
-def test_evidence_reviewed_preview_is_available_but_draft_remains_blocked():
+def test_evidence_reviewed_preview_is_available_but_not_mislabelled_clinical():
     engine = ScreeningEngine()
     question = engine.next_question(module_id="diabetes", answers={})
     assert question is not None
@@ -55,6 +55,19 @@ def test_evidence_reviewed_preview_is_available_but_draft_remains_blocked():
     engine.get_module("diabetes")["review_status"] = "draft_unreviewed"
     with pytest.raises(ScreeningModuleUnavailable):
         engine.next_question(module_id="diabetes", answers={})
+
+
+def test_public_preview_modules_have_traceable_primary_sources_and_preview_disclaimer():
+    engine = ScreeningEngine()
+    for module_id in ("diabetes", "dengue", "hypertension", "malaria"):
+        module = engine.get_module(module_id)
+        assert module["version"] == "2.2.0"
+        assert len(module["sources"]) >= 5
+        assert any("who.int" in source.lower() for source in module["sources"])
+        assert any("kemkes.go.id" in source.lower() for source in module["sources"])
+        assert all("https://" in source for source in module["sources"])
+        assert "bukan diagnosis" in module["disclaimer"].lower()
+        assert "reviewer klinis" in module["disclaimer"].lower()
 
 
 def test_screening_evaluation_diabetes_high_risk():
@@ -266,8 +279,18 @@ def test_all_14_screening_modules_v2_schema_and_referential_integrity():
         "anemia",
     }
     actual_ids = {m["id"] for m in modules}
+    wave1_ids = {
+        "srq20",
+        "phq9",
+        "gad7",
+        "pregnancy_danger_signs",
+        "child_illness_imci",
+        "diabetes_risk_findrisc",
+        "sleep_apnea_stopbang",
+    }
     assert expected_ids.issubset(actual_ids)
-    assert len(modules) == 14
+    assert wave1_ids.issubset(actual_ids)
+    assert len(modules) >= 21
     preview_ids = {"diabetes", "dengue", "hypertension", "malaria"}
 
     for mod_id in expected_ids:

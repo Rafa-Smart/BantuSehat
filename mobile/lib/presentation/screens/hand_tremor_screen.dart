@@ -160,6 +160,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
   void _onSensorError(Object error) {
     _timer?.cancel();
     _subscription?.cancel();
+    _gyroSubscription?.cancel();
     if (!mounted) return;
     setState(() {
       _captureState = _CaptureState.rejected;
@@ -563,6 +564,19 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                 saveError: _saveError,
                 onRetrySave: () => _saveAnalysis(_analysis!),
                 onRetake: _startCountdownThenCapture,
+                onConsultAi: () {
+                  final summary =
+                      'Ringkasan sensor gerakan tangan IMU ($_handSide · $_posture): puncak ${_analysis!.dominantFrequencyHz.toStringAsFixed(1)} Hz, '
+                      'RMS ${_analysis!.rmsAcceleration.toStringAsFixed(3)} m/s², daya pita 4–12 Hz ${(_analysis!.bandPower4To12Ratio * 100).round()}%. '
+                      'Mohon jelaskan arti temuan eksploratif ini dan langkah tindak lanjutnya.';
+                  widget.appState.attachScanToJourney(
+                    tab: 'hand_tremor',
+                    label:
+                        'IMU Gerakan Tangan ($_handSide/$_posture): ${_analysis!.dominantFrequencyHz.toStringAsFixed(1)} Hz, RMS ${_analysis!.rmsAcceleration.toStringAsFixed(3)} m/s²',
+                  );
+                  widget.appState.prepareChatDraft(summary);
+                  Navigator.of(context).popUntil((r) => r.isFirst);
+                },
               ),
             ],
             const SizedBox(height: 12),

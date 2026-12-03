@@ -1,0 +1,183 @@
+{
+  "id": "cancer_awareness",
+  "title": "Edukasi & Faktor Risiko Deteksi Dini Kanker (SADARI & IVA)",
+  "category": "Edukasi & Pencegahan",
+  "icon": "health_and_safety_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Kemenkes RI — Permenkes 29/2017 tentang Penanggulangan Kanker Payudara dan Kanker Leher Rahim",
+    "Kemenkes RI — Panduan Teknis Deteksi Dini Kanker Leher Rahim (IVA) dan Payudara (SADANIS)",
+    "WHO — Guide to Cancer Early Diagnosis"
+  ],
+  "disclaimer": "Modul ini hanya memberikan edukasi dan mengenali jadwal skrining/tanda yang perlu diperiksa dokter; tidak mendiagnosis kanker.",
+  "questions": [
+    {
+      "id": "ca_sex_age",
+      "text_doctor_style": "Apakah Anda perempuan usia 30–50 tahun (sasaran prioritas IVA) atau dewasa dengan keluhan payudara?",
+      "text_plain": "Kelompok sasaran.",
+      "why_asked": "Menyesuaikan informasi SADARI/IVA Kemenkes.",
+      "type": "single",
+      "options": [
+        {
+          "value": "female_30_50",
+          "label": "Perempuan 30–50 tahun",
+          "points": 0
+        },
+        {
+          "value": "female_other",
+          "label": "Perempuan usia lain",
+          "points": 0
+        },
+        {
+          "value": "male_other",
+          "label": "Laki-laki / lainnya",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ca_breast_lump",
+      "text_doctor_style": "Apakah saat SADARI teraba benjolan baru di payudara/ketiak, kulit mengerut seperti kulit jeruk, atau keluar cairan/darah dari puting?",
+      "text_plain": "Apakah saat SADARI teraba benjolan baru di payudara/ketiak, kulit mengerut seperti kulit jeruk, atau keluar cairan/darah dari puting?",
+      "why_asked": "Tanda yang perlu diperiksa SADANIS.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "ca_cervix_bleed",
+      "text_doctor_style": "Apakah terjadi perdarahan di luar siklus haid, setelah berhubungan seksual, atau keputihan berbau menetap?",
+      "text_plain": "Apakah terjadi perdarahan di luar siklus haid, setelah berhubungan seksual, atau keputihan berbau menetap?",
+      "why_asked": "Tanda yang perlu diperiksa di faskes.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "ca_iva_due",
+      "text_doctor_style": "Jika Anda perempuan 30–50 tahun yang sudah menikah/aktif seksual, apakah sudah >3–5 tahun tidak menjalani tes IVA / Pap smear?",
+      "text_plain": "Jika Anda perempuan 30–50 tahun yang sudah menikah/aktif seksual, apakah sudah >3–5 tahun tidak menjalani tes IVA / Pap smear?",
+      "why_asked": "Jadwal skrining IVA Permenkes 29/2017.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_ca_symptoms",
+      "when": {
+        "any": [
+          {
+            "question_id": "ca_breast_lump",
+            "equals": "yes"
+          },
+          {
+            "question_id": "ca_cervix_bleed",
+            "equals": "yes"
+          }
+        ]
+      },
+      "risk_level": "high",
+      "explanation": "Tanda tersebut perlu diperiksa dokter (SADANIS/spekulum) untuk memastikan penyebabnya; banyak kasus bersifat jinak namun wajib diperiksa.",
+      "handoff": [
+        "radar",
+        "handshake"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        0
+      ],
+      "medium": [
+        1,
+        2
+      ],
+      "high": [
+        3,
+        10
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Edukasi Skrining Rutin",
+      "message": "Tidak ada keluhan yang dipilih. Lakukan SADARI bulanan dan ikuti jadwal skrining Puskesmas.",
+      "next_steps": [
+        "Lakukan SADARI tiap bulan hari ke 7–10 setelah haid",
+        "Ikuti skrining IVA/HPV di Puskesmas sesuai usia"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Waktunya Jadwalkan Skrining Rutin",
+      "message": "Jadwalkan pemeriksaan IVA / SADANIS di Puskesmas terdekat.",
+      "next_steps": [
+        "Kunjungi poli KIA/KB Puskesmas untuk tes IVA & SADANIS"
+      ],
+      "handoff": [
+        "radar"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Perlu Pemeriksaan Klinis Dokter",
+      "message": "Ada tanda yang perlu dinilai langsung oleh dokter (tidak berarti diagnosis kanker).",
+      "next_steps": [
+        "Jadwalkan pemeriksaan ke dokter/Puskesmas/RS dalam minggu ini"
+      ],
+      "handoff": [
+        "radar",
+        "handshake"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Segera ke Faskes",
+      "message": "Segera periksa.",
+      "next_steps": [
+        "Hubungi faskes"
+      ],
+      "handoff": [
+        "sos"
+      ]
+    }
+  }
+}

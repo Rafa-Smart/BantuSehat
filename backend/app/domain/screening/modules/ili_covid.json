@@ -1,0 +1,190 @@
+{
+  "id": "ili_covid",
+  "title": "Skrining Gejala Influenza-Like Illness (ILI) & COVID-19",
+  "category": "Penyakit Menular",
+  "icon": "coronavirus_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "WHO — Global Epidemiological Surveillance Standards for Influenza (ILI definition)",
+    "Kemenkes RI — Pedoman Pencegahan dan Pengendalian COVID-19",
+    "CDC — Symptoms of COVID-19 & Respiratory Viral Illnesses"
+  ],
+  "disclaimer": "Gejala virus pernapasan saling tumpang tindih; konfirmasi memerlukan tes antigen/PCR.",
+  "questions": [
+    {
+      "id": "ili_fever",
+      "text_doctor_style": "Apakah mengalami demam ≥38°C atau merasa demam dalam 10 hari terakhir?",
+      "text_plain": "Apakah mengalami demam ≥38°C atau merasa demam dalam 10 hari terakhir?",
+      "why_asked": "Kriteria demam ILI WHO.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "ili_cough",
+      "text_doctor_style": "Apakah mengalami batuk atau nyeri tenggorokan?",
+      "text_plain": "Apakah mengalami batuk atau nyeri tenggorokan?",
+      "why_asked": "Kriteria respiratorik ILI WHO.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "ili_anosmia",
+      "text_doctor_style": "Apakah mengalami hilangnya penciuman atau pengecapan mendadak?",
+      "text_plain": "Apakah mengalami hilangnya penciuman atau pengecapan mendadak?",
+      "why_asked": "Gejala khas COVID-19.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "ili_high_risk",
+      "text_doctor_style": "Apakah berusia ≥60 tahun, hamil, atau memiliki komorbid (DM, hipertensi berat, jantung, paru, imunitas lemah)?",
+      "text_plain": "Apakah berusia ≥60 tahun, hamil, atau memiliki komorbid (DM, hipertensi berat, jantung, paru, imunitas lemah)?",
+      "why_asked": "Kelompok rentan komplikasi.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "ili_redflag",
+      "text_doctor_style": "Apakah sesak napas, nyeri/tekanan dada menetap, bingung/sulit bangun, atau bibir pucat/kebiruan?",
+      "text_plain": "Apakah sesak napas, nyeri/tekanan dada menetap, bingung/sulit bangun, atau bibir pucat/kebiruan?",
+      "why_asked": "Tanda bahaya hipoksia.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 0
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_ili_rf",
+      "when": {
+        "question_id": "ili_redflag",
+        "equals": "yes"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Tanda bahaya gangguan napas/hipoksia. Segera ke IGD.",
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        1
+      ],
+      "medium": [
+        2,
+        3
+      ],
+      "high": [
+        4,
+        10
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Gejala Ringan Non-Spesifik",
+      "message": "Istirahat, cukup cairan, dan pakai masker bila bergejala.",
+      "next_steps": [
+        "Pantau suhu dan gejala 48–72 jam"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Memenuhi Pola ILI — Pertimbangkan Tes",
+      "message": "Kenakan masker, jaga jarak dari kelompok rentan, dan pertimbangkan tes antigen.",
+      "next_steps": [
+        "Tes antigen bila perlu dan konsultasi bila tidak membaik 3 hari"
+      ],
+      "handoff": [
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Kelompok Rentan atau Gejala Kuat",
+      "message": "Kelompok rentan perlu evaluasi dokter lebih awal.",
+      "next_steps": [
+        "Hubungi dokter/Puskesmas hari ini untuk penilaian dan tes"
+      ],
+      "handoff": [
+        "handshake",
+        "radar"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Tanda Bahaya Pernapasan",
+      "message": "Segera ke IGD.",
+      "next_steps": [
+        "Hubungi 119"
+      ],
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  }
+}

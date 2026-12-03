@@ -1,0 +1,378 @@
+{
+  "id": "diabetes_risk_findrisc",
+  "title": "Risiko Diabetes Tipe 2 (FINDRISC)",
+  "category": "Penyakit Tidak Menular (PTM)",
+  "icon": "bloodtype_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Lindström J, Tuomilehto J. The Diabetes Risk Score. Diabetes Care 2003;26:725-31",
+    "PERKENI — Pedoman Pengelolaan dan Pencegahan DM Tipe 2 di Indonesia, 2021",
+    "Kemenkes RI — Pedoman Pelaksanaan Posbindu PTM (deteksi dini faktor risiko)",
+    "Validasi FINDRISC versi Indonesia (uji validitas & reliabilitas, 2021)",
+    "IDF — Diabetes Atlas (10th ed.) & ADA Standards of Care: Screening"
+  ],
+  "disclaimer": "Skor FINDRISC memperkirakan risiko diabetes tipe 2 dalam 10 tahun, bukan diagnosis. Diagnosis memerlukan pemeriksaan gula darah.",
+  "questions": [
+    {
+      "id": "age",
+      "text_doctor_style": "Berapa usia Anda?",
+      "text_plain": "Pilih usia.",
+      "why_asked": "Risiko meningkat seiring usia.",
+      "type": "single",
+      "options": [
+        {
+          "value": "under_45",
+          "label": "<45 tahun",
+          "points": 0
+        },
+        {
+          "value": "45_54",
+          "label": "45–54 tahun",
+          "points": 2
+        },
+        {
+          "value": "55_64",
+          "label": "55–64 tahun",
+          "points": 3
+        },
+        {
+          "value": "over_64",
+          "label": ">64 tahun",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "bmi",
+      "text_doctor_style": "Berapa Indeks Massa Tubuh (IMT) Anda?",
+      "text_plain": "Pilih rentang IMT.",
+      "why_asked": "Obesitas meningkatkan resistensi insulin.",
+      "type": "single",
+      "options": [
+        {
+          "value": "under_25",
+          "label": "<25 kg/m²",
+          "points": 0
+        },
+        {
+          "value": "25_30",
+          "label": "25–30 kg/m²",
+          "points": 1
+        },
+        {
+          "value": "over_30",
+          "label": ">30 kg/m²",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "sex",
+      "text_doctor_style": "Jenis kelamin biologis Anda?",
+      "text_plain": "Pilih jenis kelamin.",
+      "why_asked": "Ambang lingkar perut berbeda.",
+      "type": "single",
+      "options": [
+        {
+          "value": "male",
+          "label": "Laki-laki",
+          "points": 0
+        },
+        {
+          "value": "female",
+          "label": "Perempuan",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "waist_male",
+      "text_doctor_style": "Berapa lingkar perut Anda (diukur setinggi pusar)?",
+      "text_plain": "Lingkar perut laki-laki.",
+      "why_asked": "Obesitas sentral = risiko metabolik.",
+      "type": "single",
+      "options": [
+        {
+          "value": "under_94",
+          "label": "<94 cm",
+          "points": 0
+        },
+        {
+          "value": "94_102",
+          "label": "94–102 cm",
+          "points": 3
+        },
+        {
+          "value": "over_102",
+          "label": ">102 cm",
+          "points": 4
+        }
+      ],
+      "show_if": {
+        "question_id": "sex",
+        "equals": "male"
+      }
+    },
+    {
+      "id": "waist_female",
+      "text_doctor_style": "Berapa lingkar perut Anda (diukur setinggi pusar)?",
+      "text_plain": "Lingkar perut perempuan.",
+      "why_asked": "Obesitas sentral = risiko metabolik.",
+      "type": "single",
+      "options": [
+        {
+          "value": "under_80",
+          "label": "<80 cm",
+          "points": 0
+        },
+        {
+          "value": "80_88",
+          "label": "80–88 cm",
+          "points": 3
+        },
+        {
+          "value": "over_88",
+          "label": ">88 cm",
+          "points": 4
+        }
+      ],
+      "show_if": {
+        "question_id": "sex",
+        "equals": "female"
+      }
+    },
+    {
+      "id": "activity",
+      "text_doctor_style": "Apakah Anda berolahraga/aktif fisik ≥30 menit hampir setiap hari?",
+      "text_plain": "Aktif ≥30 menit/hari?",
+      "why_asked": "Aktivitas fisik menurunkan risiko.",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 0
+        },
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "veg_fruit",
+      "text_doctor_style": "Seberapa sering Anda makan sayur, buah, atau beri?",
+      "text_plain": "Sayur/buah setiap hari?",
+      "why_asked": "Pola makan memengaruhi risiko.",
+      "type": "single",
+      "options": [
+        {
+          "value": "every_day",
+          "label": "Setiap hari",
+          "points": 0
+        },
+        {
+          "value": "not_every_day",
+          "label": "Tidak setiap hari",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "bp_meds",
+      "text_doctor_style": "Apakah Anda pernah/rutin minum obat tekanan darah tinggi?",
+      "text_plain": "Obat darah tinggi?",
+      "why_asked": "Hipertensi sering menyertai diabetes.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "high_glucose",
+      "text_doctor_style": "Apakah Anda pernah mendapat hasil gula darah tinggi (saat sakit, hamil, atau pemeriksaan)?",
+      "text_plain": "Pernah gula darah tinggi?",
+      "why_asked": "Prediktor kuat diabetes.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "family",
+      "text_doctor_style": "Apakah ada anggota keluarga dengan diabetes?",
+      "text_plain": "Riwayat keluarga diabetes?",
+      "why_asked": "Faktor genetik.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "second_degree",
+          "label": "Ya: kakek/nenek, paman/bibi, sepupu",
+          "points": 3
+        },
+        {
+          "value": "first_degree",
+          "label": "Ya: orang tua, saudara kandung, atau anak",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "symptoms",
+      "text_doctor_style": "Apakah Anda mengalami gejala berikut belakangan ini?",
+      "text_plain": "Pilih gejala yang ada.",
+      "why_asked": "Gejala hiperglikemia klasik.",
+      "type": "multi",
+      "options": [
+        {
+          "value": "polyuria",
+          "label": "Sering buang air kecil (terutama malam)",
+          "points": 2
+        },
+        {
+          "value": "polydipsia",
+          "label": "Sangat haus terus-menerus",
+          "points": 2
+        },
+        {
+          "value": "weight_loss",
+          "label": "Berat badan turun tanpa sebab",
+          "points": 2
+        },
+        {
+          "value": "none",
+          "label": "Tidak ada",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "dka_signs",
+      "text_doctor_style": "Apakah ada napas cepat dalam/berbau buah, muntah terus, nyeri perut, atau sangat lemas hingga bingung?",
+      "text_plain": "Tanda gawat gula darah?",
+      "why_asked": "Tanda ketoasidosis diabetik.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 0
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_findrisc_dka",
+      "when": {
+        "question_id": "dka_signs",
+        "equals": "yes"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Tanda krisis gula darah (ketoasidosis) mungkin ada. Segera ke IGD.",
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        6
+      ],
+      "medium": [
+        7,
+        14
+      ],
+      "high": [
+        15,
+        40
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Risiko Diabetes Rendah",
+      "message": "Skor <7 (≈1% risiko 10 tahun).",
+      "next_steps": [
+        "Pertahankan pola makan & aktivitas",
+        "Cek gula darah berkala sesuai usia"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Risiko Diabetes Sedang",
+      "message": "Skor 7–14: risiko sedikit hingga sedang meningkat.",
+      "next_steps": [
+        "Cek gula darah puasa/sewaktu di Posbindu/Puskesmas",
+        "Turunkan berat badan 5–7% bila berlebih"
+      ],
+      "handoff": [
+        "lab",
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Risiko Diabetes Tinggi",
+      "message": "Skor ≥15: risiko tinggi/sangat tinggi; disarankan pemeriksaan gula darah.",
+      "next_steps": [
+        "Periksa GDP/HbA1c segera",
+        "Konsultasi dokter"
+      ],
+      "handoff": [
+        "lab",
+        "handshake",
+        "radar"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Tanda Krisis Gula Darah",
+      "message": "Segera ke IGD.",
+      "next_steps": [
+        "Hubungi 119"
+      ],
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  }
+}

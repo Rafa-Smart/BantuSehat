@@ -55,13 +55,22 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
   bool _saving = false;
   String? _saveError;
   List<HealthMeasurementEntity> _history = const [];
+  String? _lastMeasurementId;
+  String? _lastInstrumentId;
+  String? _lastSourceType;
+  String? _lastJourneyLabel;
+  Map<String, dynamic>? _lastResultPayload;
+  Map<String, dynamic>? _lastMetadataPayload;
 
   // --- 1. Spiral Archimedes v2 ---
   static const double _spiralCanvasSize = 264.0;
   String _spiralHand = 'right';
+  bool _isDrawingSpiral = false;
   final List<SpiralPoint> _spiralPoints = [];
   SpiralSummary? _spiralRight;
   SpiralSummary? _spiralLeft;
+  int _spiralRightPointCount = 0;
+  int _spiralLeftPointCount = 0;
 
   // --- 2. Dual-Pad Alternating Finger Tapping ---
   String _tapHand = 'right';
@@ -138,22 +147,29 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
     } catch (_) {}
   }
 
-  Future<void> _saveMotorMeasurement({
+  Future<void> _persistMotorMeasurement({
+    required String id,
     required String instrumentId,
     required String sourceType,
     required String journeyLabel,
     required Map<String, dynamic> result,
     required Map<String, dynamic> metadata,
   }) async {
+    _lastMeasurementId = id;
+    _lastInstrumentId = instrumentId;
+    _lastSourceType = sourceType;
+    _lastJourneyLabel = journeyLabel;
+    _lastResultPayload = result;
+    _lastMetadataPayload = metadata;
+
     setState(() {
       _saving = true;
       _saveError = null;
     });
-    widget.appState.attachScanToJourney(tab: instrumentId, label: journeyLabel);
     try {
       await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
-          id: generateUuidV4(),
+          id: id,
           instrumentId: instrumentId,
           sourceType: sourceType,
           measuredAt: DateTime.now().toUtc(),
@@ -164,6 +180,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
           metadata: {'platform': 'android', ...metadata},
         ),
       );
+      widget.appState.attachScanToJourney(tab: instrumentId, label: journeyLabel);
       await _loadHistory();
     } catch (e) {
       if (mounted) {
@@ -176,6 +193,78 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
     }
   }
 
+  Future<void> _saveMotorMeasurement({
+    required String instrumentId,
+    required String sourceType,
+    required String journeyLabel,
+    required Map<String, dynamic> result,
+    required Map<String, dynamic> metadata,
+  }) async {
+    await _persistMotorMeasurement(
+      id: generateUuidV4(),
+      instrumentId: instrumentId,
+      sourceType: sourceType,
+      journeyLabel: journeyLabel,
+      result: result,
+      metadata: metadata,
+    );
+  }
+
+  Future<void> _retrySaveLastResult() async {
+    if (_lastMeasurementId == null ||
+        _lastInstrumentId == null ||
+        _lastSourceType == null ||
+        _lastJourneyLabel == null ||
+        _lastResultPayload == null ||
+        _lastMetadataPayload == null) {
+      return;
+    }
+    await _persistMotorMeasurement(
+      id: _lastMeasurementId!,
+      instrumentId: _lastInstrumentId!,
+      sourceType: _lastSourceType!,
+      journeyLabel: _lastJourneyLabel!,
+      result: _lastResultPayload!,
+      metadata: _lastMetadataPayload!,
+    );
+  }
+
+  void _consultAi({
+    required String tab,
+    required String journeyLabel,
+    required String prompt,
+  }) {
+    widget.appState.attachScanToJourney(tab: tab, label: journeyLabel);
+    widget.appState.prepareChatDraft(prompt);
+    Navigator.of(context).popUntil((r) => r.isFirst);
+  }
+
+  Future<void> _cancelRomberg() async {
+    _rombergTimer?.cancel();
+    await _accelSub?.cancel();
+    await _gyroSub?.cancel();
+    if (!mounted) return;
+    setState(() {
+      _rombergPhase = 0;
+    });
+  }
+
+  void _switchTab(_MotorTab next) {
+    if (_tab == next) return;
+    _tapTimer?.cancel();
+    _rombergTimer?.cancel();
+    _accelSub?.cancel();
+    _gyroSub?.cancel();
+    setState(() {
+      _tab = next;
+      _tapRunning = false;
+      _isDrawingSpiral = false;
+      if (_rombergPhase >= 1 && _rombergPhase <= 4) {
+        _rombergPhase = 0;
+      }
+    });
+  }
+
   // ==================== 1. SPIRAL ARCHIMEDES V2 ====================
   Future<void> _analyzeAndSaveSpiral() async {
     if (_spiralPoints.length < 10) return;
@@ -184,11 +273,21 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
       centerX: _spiralCanvasSize / 2,
       centerY: _spiralCanvasSize / 2,
     );
+    if (summary.durationMs < 500) {
+      setState(() {
+        _saveError =
+            'Tarikan spiral terlalu cepat (< 0,5 detik). Gambarlah lebih perlahan agar tremor dapat dianalisis.';
+      });
+      return;
+    }
+    final capturedCount = _spiralPoints.length;
     setState(() {
       if (_spiralHand == 'right') {
         _spiralRight = summary;
+        _spiralRightPointCount = capturedCount;
       } else {
         _spiralLeft = summary;
+        _spiralLeftPointCount = capturedCount;
       }
     });
     final asym = (_spiralRight != null && _spiralLeft != null)
@@ -216,8 +315,8 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
       },
       metadata: {
         'hand_side': _spiralHand,
-        'point_count': _spiralPoints.length,
-        'reliability_grade': _spiralPoints.length >= 40 ? 'high' : 'medium',
+        'point_count': capturedCount,
+        'reliability_grade': capturedCount >= 40 ? 'high' : 'medium',
       },
     );
   }
@@ -247,7 +346,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
   }
 
   void _recordTap(int padIdx) {
-    if (!_tapRunning) return;
+    if (!_tapRunning || padIdx != _expectedPad) return;
     HapticFeedback.selectionClick();
     _tapTimestamps.add(DateTime.now().millisecondsSinceEpoch);
     setState(() => _expectedPad = padIdx == 0 ? 1 : 0);
@@ -479,6 +578,9 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Skrining Motorik & Keseimbangan')),
       body: ListView(
+        physics: _isDrawingSpiral
+            ? const NeverScrollableScrollPhysics()
+            : null,
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
         children: [
           ScreeningStageStepper(
@@ -494,17 +596,17 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
               ChoiceChip(
                 label: const Text('Spiral Archimedes'),
                 selected: _tab == _MotorTab.spiral,
-                onSelected: (_) => setState(() => _tab = _MotorTab.spiral),
+                onSelected: (_) => _switchTab(_MotorTab.spiral),
               ),
               ChoiceChip(
                 label: const Text('Finger Tapping'),
                 selected: _tab == _MotorTab.tapping,
-                onSelected: (_) => setState(() => _tab = _MotorTab.tapping),
+                onSelected: (_) => _switchTab(_MotorTab.tapping),
               ),
               ChoiceChip(
                 label: const Text('Keseimbangan (Romberg)'),
                 selected: _tab == _MotorTab.romberg,
-                onSelected: (_) => setState(() => _tab = _MotorTab.romberg),
+                onSelected: (_) => _switchTab(_MotorTab.romberg),
               ),
             ],
           ),
@@ -575,6 +677,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                   onPanStart: (d) {
                     final now = DateTime.now().millisecondsSinceEpoch;
                     setState(() {
+                      _isDrawingSpiral = true;
                       _spiralPoints
                         ..clear()
                         ..add(
@@ -598,6 +701,8 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                       );
                     });
                   },
+                  onPanEnd: (_) => setState(() => _isDrawingSpiral = false),
+                  onPanCancel: () => setState(() => _isDrawingSpiral = false),
                   child: Container(
                     width: _spiralCanvasSize,
                     height: _spiralCanvasSize,
@@ -648,11 +753,15 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
             status: activeSummary.meanRadialErrorPx <= 12
                 ? IndicativeStatus.normal
                 : IndicativeStatus.monitor,
-            reliability: _spiralPoints.length >= 40
+            reliability:
+                (_spiralHand == 'right'
+                        ? _spiralRightPointCount
+                        : _spiralLeftPointCount) >=
+                    40
                 ? ReliabilityGrade.high
                 : ReliabilityGrade.medium,
             reliabilityNote:
-                'Proyeksi putaran terdekat + Hann DFT 40 Hz (3–12 Hz)',
+                'Proyeksi putaran terdekat + Hann DFT (3–12 Hz)',
             metrics: [
               ScreeningMetricTile(
                 label: 'Error Radial',
@@ -664,7 +773,8 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                 value: activeSummary.dominantTremorHz > 0
                     ? '${activeSummary.dominantTremorHz} Hz'
                     : '—',
-                sublabel: 'Pita 3–12 Hz',
+                sublabel:
+                    'Pita 3–12 Hz: ${(activeSummary.tremorBandRatio * 100).round()}%',
               ),
               ScreeningMetricTile(
                 label: 'CV Kecepatan',
@@ -682,12 +792,24 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
             ],
             interpretation:
                 'Simpangan radial rerata ${activeSummary.meanRadialErrorPx} px (RMS ${activeSummary.rmsRadialErrorPx} px) '
-                'dengan puncak osilasi ${activeSummary.dominantTremorHz} Hz. Hasil bersifat indikatif non-diagnostik.',
+                'dengan puncak osilasi ${activeSummary.dominantTremorHz} Hz (pita tremor ${(activeSummary.tremorBandRatio * 100).round()}%). '
+                'Hasil bersifat indikatif non-diagnostik.',
             whenToSeeDoctor: 'Konsultasikan ke dokter saraf bila tangan sering bergetar saat memegang cangkir, menulis, atau perbedaan antara tangan kanan & kiri terasa makin jelas.',
             shareableSummary:
                 'BantuSehat · Spiral Archimedes ($_spiralHand): Error ${activeSummary.meanRadialErrorPx} px, Tremor ${activeSummary.dominantTremorHz} Hz',
             saving: _saving,
             saveError: _saveError,
+            onRetrySave: _retrySaveLastResult,
+            onConsultAi: () => _consultAi(
+              tab: 'spiral_drawing',
+              journeyLabel:
+                  'Spiral ($_spiralHand): error ${activeSummary.meanRadialErrorPx} px, tremor ${activeSummary.dominantTremorHz} Hz',
+              prompt:
+                  'Ringkasan skrining Spiral Archimedes ($_spiralHand): simpangan radial ${activeSummary.meanRadialErrorPx} px '
+                  '(RMS ${activeSummary.rmsRadialErrorPx} px), tremor dominan ${activeSummary.dominantTremorHz} Hz '
+                  '(pita 3–12 Hz ${(activeSummary.tremorBandRatio * 100).round()}%). '
+                  'Mohon jelaskan arti temuan indikatif ini dan kapan perlu evaluasi dokter saraf.',
+            ),
             onRetake: () => setState(() => _spiralPoints.clear()),
           ),
         ],
@@ -849,9 +971,10 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                 sublabel: 'Rerata ${activeSummary.meanItiMs} ms',
               ),
               ScreeningMetricTile(
-                label: 'Slope Kelelahan',
-                value: '${activeSummary.fatigueSlopePerBin}',
-                sublabel: '${activeSummary.hesitationCount} hesitasi',
+                label: 'Rasio Kelelahan',
+                value: '${activeSummary.fatigueRatio}×',
+                sublabel:
+                    'Slope ${activeSummary.fatigueSlopePerBin} · ${activeSummary.hesitationCount} hesitasi',
               ),
               if (asym != null)
                 ScreeningMetricTile(
@@ -897,6 +1020,16 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                 'BantuSehat · Finger Tapping ($_tapHand): ${activeSummary.totalTaps} tap (${activeSummary.frequencyHz} Hz), CV ${activeSummary.itiCvPct}%',
             saving: _saving,
             saveError: _saveError,
+            onRetrySave: _retrySaveLastResult,
+            onConsultAi: () => _consultAi(
+              tab: 'finger_tapping',
+              journeyLabel:
+                  'Finger Tapping ($_tapHand): ${activeSummary.totalTaps} ketukan (${activeSummary.frequencyHz} Hz), CV ${activeSummary.itiCvPct}%',
+              prompt:
+                  'Ringkasan tes Finger Tapping ($_tapHand): ${activeSummary.totalTaps} ketukan dalam 10 detik '
+                  '(${activeSummary.frequencyHz} Hz), rasio kelelahan ${activeSummary.fatigueRatio}×, ${activeSummary.hesitationCount} jeda hesitasi. '
+                  'Mohon jelaskan hasil indikatif ini dan langkah tindak lanjutnya.',
+            ),
             onRetake: _startTapping,
           ),
         ],
@@ -972,6 +1105,16 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                           color: Colors.white,
                         ),
                       ),
+                      const SizedBox(height: 10),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: Colors.white54),
+                        ),
+                        onPressed: _cancelRomberg,
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        label: const Text('Batalkan'),
+                      ),
                     ],
                   ),
                 )
@@ -1038,6 +1181,12 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                 value: '${_closedPosture!.mlRms} / ${_closedPosture!.apRms}',
                 sublabel: 'Path ${_closedPosture!.swayPathLength}',
               ),
+              if (_closedPosture!.gyroRms != null)
+                ScreeningMetricTile(
+                  label: 'Gyro RMS',
+                  value: '${_closedPosture!.gyroRms!.toStringAsFixed(2)} rad/s',
+                  sublabel: 'Mata tertutup',
+                ),
             ],
             chart: StatokinesigramPlot(
               eyesOpenPoints: _openSamples
@@ -1055,6 +1204,17 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                 'BantuSehat · Romberg 2D: Rasio ${(_rombergRatio ?? 1.0).toStringAsFixed(2)}×, Area 95% ${_closedPosture!.swayArea95}',
             saving: _saving,
             saveError: _saveError,
+            onRetrySave: _retrySaveLastResult,
+            onConsultAi: () => _consultAi(
+              tab: 'balance_romberg',
+              journeyLabel:
+                  'Modified Romberg 2D: rasio ${(_rombergRatio ?? 1.0).toStringAsFixed(2)}× (Area 95% ${_closedPosture!.swayArea95})',
+              prompt:
+                  'Ringkasan tes keseimbangan Modified Romberg 2D: rasio ${(_rombergRatio ?? 1.0).toStringAsFixed(2)}×, '
+                  'elips 95% ${_closedPosture!.swayArea95} (mata tertutup vs ${_openPosture!.swayArea95} terbuka), '
+                  'ML/AP RMS ${_closedPosture!.mlRms}/${_closedPosture!.apRms}. '
+                  'Mohon jelaskan arti temuan indikatif ini dan langkah tindak lanjutnya.',
+            ),
             onRetake: () => setState(() {
               _rombergPhase = 0;
               _openPosture = null;
@@ -1064,6 +1224,23 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
         ],
       ],
     );
+  }
+
+  String _formatHistorySummary(HealthMeasurementEntity item) {
+    final r = item.result;
+    final hand = r['hand_side'] == 'right'
+        ? 'Kanan'
+        : (r['hand_side'] == 'left' ? 'Kiri' : null);
+    switch (item.instrumentId) {
+      case 'spiral_drawing':
+        return 'Spiral${hand != null ? ' ($hand)' : ''} · Error ${r['mean_radial_error_px'] ?? '-'} px, Tremor ${r['dominant_tremor_hz'] ?? '-'} Hz';
+      case 'finger_tapping':
+        return 'Finger Tapping${hand != null ? ' ($hand)' : ''} · ${r['total_taps'] ?? '-'} tap (${r['frequency_hz'] ?? '-'} Hz)';
+      case 'balance_romberg':
+        return 'Romberg 2D · Rasio ${r['romberg_ratio'] ?? '-'}× (Area 95% ${r['eyes_closed_area95'] ?? '-'})';
+      default:
+        return '${item.instrumentId} · ${hand ?? 'postur'}';
+    }
   }
 
   Widget _buildHistoryCard() {
@@ -1086,7 +1263,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(
-                  '${item.instrumentId} · ${item.result['hand_side'] ?? 'postur'}',
+                  _formatHistorySummary(item),
                   style: AppTypography.bodyMedium,
                 ),
                 subtitle: Text(
@@ -1168,7 +1345,7 @@ class _SpiralTracePainter extends CustomPainter {
     var anglePos = math.atan2(dy, dx);
     if (anglePos < 0) anglePos += 2 * math.pi;
     var best = double.infinity;
-    for (var k = 0; k <= 5; k++) {
+    for (var k = 0; k <= 2; k++) {
       final rIdeal = 8.0 + 6.0 * (anglePos + 2 * math.pi * k);
       final d = (rActual - rIdeal).abs();
       if (d < best) best = d;

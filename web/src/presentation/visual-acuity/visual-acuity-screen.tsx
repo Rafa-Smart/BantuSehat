@@ -76,18 +76,22 @@ function TumblingE({ direction, size }: { direction: AcuityDirection; size: numb
 
 function LandoltC({ direction, size }: { direction: AcuityDirection; size: number }) {
   const angle = { right: 0, down: 90, left: 180, up: 270 }[direction];
+  const r = 40;
+  const halfGap = Math.asin(10 / 40);
+  const x1 = 50 + r * Math.cos(halfGap);
+  const y1 = 50 + r * Math.sin(halfGap);
+  const x2 = 50 + r * Math.cos(-halfGap);
+  const y2 = 50 + r * Math.sin(-halfGap);
+  const arcPath = `M ${x1.toFixed(3)} ${y1.toFixed(3)} A ${r} ${r} 0 1 1 ${x2.toFixed(3)} ${y2.toFixed(3)}`;
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-label="Simbol Landolt C" role="img">
       <g transform={`rotate(${angle} 50 50)`}>
-        <circle
-          cx="50"
-          cy="50"
-          r="40"
+        <path
+          d={arcPath}
           fill="none"
           stroke="currentColor"
           strokeWidth="20"
-          strokeDasharray="226 30"
-          strokeDashoffset="-15"
+          strokeLinecap="butt"
         />
       </g>
     </svg>
@@ -108,7 +112,7 @@ function OptotypeDisplay({
   const barThickness = Math.max(2, Math.min(10, Math.round(sizePx / 5)));
   const gap = Math.max(4, Math.min(24, Math.round(sizePx * 0.5)));
   return (
-    <div className="flex h-52 items-center justify-center rounded-2xl border-2 border-sky-200 bg-white text-navy-950">
+    <div className="flex min-h-[280px] items-center justify-center rounded-2xl border-2 border-sky-200 bg-white py-4 text-navy-950">
       <div className="flex flex-col items-center">
         {crowdingBars ? (
           <span
@@ -578,18 +582,26 @@ export function VisualAcuityScreen() {
       {stage === 'result' && rightSummary && leftSummary ? (
         (() => {
           const worst = Math.max(rightSummary.estimatedLogMar, leftSummary.estimatedLogMar);
-          const status: IndicativeStatus =
-            worst >= 0.30 ? 'consult' : 'monitor';
           const rel: ReliabilityGrade =
             rightSummary.reliabilityGrade === 'low' || leftSummary.reliabilityGrade === 'low'
               ? 'low'
               : rightSummary.reliabilityGrade === 'medium' || leftSummary.reliabilityGrade === 'medium'
                 ? 'medium'
                 : 'high';
+          const status: IndicativeStatus =
+            worst < 0.20 && rel !== 'low'
+              ? 'normal'
+              : worst < 0.30
+                ? 'monitor'
+                : 'consult';
           const trend = history
             .map((h) => Number(h.result.right_logmar_estimate))
             .filter((v) => Number.isFinite(v))
             .reverse();
+          const summaryText =
+            `Ketajaman Penglihatan (Indikatif): Ka ${rightSummary.snellenEquivalent} (${rightSummary.estimatedLogMar.toFixed(2)} logMAR) · ` +
+            `Ki ${leftSummary.snellenEquivalent} (${leftSummary.estimatedLogMar.toFixed(2)} logMAR) · ` +
+            `Optotype: ${optotype} · Koreksi lensa: ${usesLens ? 'ya' : 'tidak'}`;
           return (
             <ScreeningResultCard
               title="Hasil Ketajaman Penglihatan Adaptif"
@@ -634,20 +646,30 @@ export function VisualAcuityScreen() {
                       },
                     ]}
                   />
-                  <SparklineTrendChart
-                    title="Tren logMAR Mata Kanan"
-                    values={trend}
-                    unit="logMAR"
-                  />
+                  {trend.length >= 2 ? (
+                    <SparklineTrendChart
+                      title="Tren logMAR Mata Kanan"
+                      values={trend}
+                      unit="logMAR"
+                    />
+                  ) : null}
                 </div>
               }
               interpretation={
-                worst >= 0.30
-                  ? 'Estimasi pada salah satu mata mencapai atau melewati ambang tindak lanjut 6/12. Ulangi dengan kondisi yang benar dan lakukan pemeriksaan mata di Puskesmas/tenaga kesehatan.'
-                  : 'Tes ini belum menemukan penurunan melewati ambang skrining 6/12. Hasilnya tidak menyingkirkan gangguan mata atau menggantikan pemeriksaan lengkap.'
+                status === 'consult'
+                  ? 'Estimasi pada salah satu mata mencapai atau melewati ambang tindak lanjut 6/12 (≥0,30 logMAR). Ulangi dengan kondisi jarak 2 meter dan pencahayaan baik, lalu lakukan pemeriksaan mata di Puskesmas/tenaga kesehatan.'
+                  : status === 'monitor'
+                    ? 'Estimasi berada di zona pemantauan (0,20–0,29 logMAR atau konsistensi respons sesi rendah). Ulangi tes pada jarak 2 meter yang stabil atau periksa ke tenaga kesehatan bila penglihatan jarak jauh terasa kabur.'
+                    : 'Estimasi kedua mata berada di bawah ambang penurunan bermakna (<0,20 logMAR) dengan konsistensi sesi memadai. Hasil ini tetap bersifat indikatif dan tidak menyingkirkan gangguan mata atau menggantikan pemeriksaan lengkap.'
               }
               whenToSeeDoctor="Segera cari pertolongan bila penglihatan turun mendadak, mata nyeri hebat, muncul kilatan/bayangan seperti tirai, atau lapang pandang hilang. Hasil tes mandiri yang baik tidak menyingkirkan masalah mata."
-              shareableSummary={`Ketajaman Penglihatan (Indikatif): Ka ${rightSummary.snellenEquivalent} (${rightSummary.estimatedLogMar} logMAR) · Ki ${leftSummary.snellenEquivalent} (${leftSummary.estimatedLogMar} logMAR)`}
+              shareableSummary={summaryText}
+              chatHandoff={{
+                instrumentTab: 'visual_acuity',
+                instrumentLabel: 'Ketajaman Penglihatan',
+                summary: summaryText,
+                measurementId,
+              }}
               saving={saving}
               saveError={saveError}
               onRetrySave={() => void persistResult(rightSummary, leftSummary)}

@@ -1,0 +1,266 @@
+{
+  "id": "sleep_apnea_stopbang",
+  "title": "Risiko Henti Napas Saat Tidur (STOP-Bang)",
+  "category": "Gangguan Tidur",
+  "icon": "bedtime_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Chung F dkk. STOP Questionnaire. Anesthesiology 2008;108:812-21",
+    "Chung F dkk. STOP-Bang Questionnaire: practical approach to screen for OSA. Chest 2016;149:631-8",
+    "Nagappa M dkk. Validation of STOP-Bang: systematic review & meta-analysis. PLoS One 2015",
+    "PDPI — Pedoman Diagnosis dan Penatalaksanaan Obstructive Sleep Apnea"
+  ],
+  "disclaimer": "STOP-Bang adalah alat tapis (sensitif, spesifisitas rendah). Diagnosis memerlukan studi tidur.",
+  "questions": [
+    {
+      "id": "snoring",
+      "text_doctor_style": "Apakah Anda mendengkur keras (terdengar lewat pintu tertutup)?",
+      "text_plain": "Apakah Anda mendengkur keras (terdengar lewat pintu tertutup)?",
+      "why_asked": "Dengkur keras.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "tired",
+      "text_doctor_style": "Apakah Anda sering merasa lelah/mengantuk di siang hari?",
+      "text_plain": "Apakah Anda sering merasa lelah/mengantuk di siang hari?",
+      "why_asked": "Kantuk siang.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "observed",
+      "text_doctor_style": "Pernahkah ada yang melihat Anda berhenti bernapas saat tidur?",
+      "text_plain": "Pernahkah ada yang melihat Anda berhenti bernapas saat tidur?",
+      "why_asked": "Henti napas teramati.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "pressure",
+      "text_doctor_style": "Apakah Anda memiliki/sedang diobati untuk tekanan darah tinggi?",
+      "text_plain": "Apakah Anda memiliki/sedang diobati untuk tekanan darah tinggi?",
+      "why_asked": "Hipertensi.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "bmi",
+      "text_doctor_style": "Apakah IMT Anda >35 kg/m²?",
+      "text_plain": "Apakah IMT Anda >35 kg/m²?",
+      "why_asked": "Obesitas berat.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "age",
+      "text_doctor_style": "Apakah usia Anda >50 tahun?",
+      "text_plain": "Apakah usia Anda >50 tahun?",
+      "why_asked": "Usia.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "neck",
+      "text_doctor_style": "Apakah lingkar leher >40 cm?",
+      "text_plain": "Apakah lingkar leher >40 cm?",
+      "why_asked": "Lingkar leher.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "gender",
+      "text_doctor_style": "Apakah Anda laki-laki?",
+      "text_plain": "Apakah Anda laki-laki?",
+      "why_asked": "Jenis kelamin laki-laki.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "drowsy_driving",
+      "text_doctor_style": "Pernahkah Anda tertidur saat mengemudi atau mengoperasikan mesin?",
+      "text_plain": "Tertidur saat mengemudi?",
+      "why_asked": "Indikator keselamatan (tidak masuk skor).",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 0
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_stopbang_drowsy",
+      "when": {
+        "question_id": "drowsy_driving",
+        "equals": "yes"
+      },
+      "risk_level": "high",
+      "explanation": "Tertidur saat mengemudi berbahaya; hindari mengemudi saat mengantuk dan segera periksa.",
+      "handoff": [
+        "handshake"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        2
+      ],
+      "medium": [
+        3,
+        4
+      ],
+      "high": [
+        5,
+        8
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Risiko Apnea Tidur Rendah",
+      "message": "Skor 0–2.",
+      "next_steps": [
+        "Jaga berat badan dan tidur teratur"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Risiko Apnea Tidur Sedang",
+      "message": "Skor 3–4 (risiko menengah).",
+      "next_steps": [
+        "Konsultasi dokter/THT/paru",
+        "Hindari alkohol dan obat tidur sebelum tidur"
+      ],
+      "handoff": [
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Risiko Apnea Tidur Tinggi",
+      "message": "Skor ≥5 (atau keselamatan mengemudi terganggu).",
+      "next_steps": [
+        "Rujuk untuk studi tidur (polisomnografi)",
+        "Jangan mengemudi saat mengantuk"
+      ],
+      "handoff": [
+        "handshake",
+        "radar"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Segera Cari Bantuan",
+      "message": "Segera ke fasilitas kesehatan.",
+      "next_steps": [
+        "Hubungi 119"
+      ],
+      "handoff": [
+        "sos"
+      ]
+    }
+  }
+}

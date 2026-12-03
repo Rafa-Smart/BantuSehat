@@ -27,13 +27,20 @@ import 'core/theme/app_typography.dart';
 import 'core/widgets/floating_nav_dock.dart';
 import 'core/widgets/glass_backdrop.dart';
 import 'core/widgets/brand_mark.dart';
+import 'presentation/screens/admin_dashboard_screen.dart';
 import 'presentation/screens/chat_screen.dart';
+import 'presentation/screens/community_screen.dart';
+import 'presentation/screens/dm_chats_screen.dart';
+import 'presentation/screens/doctor_dashboard_screen.dart';
+import 'presentation/screens/doctor_handshake_review_screen.dart';
 import 'presentation/screens/home_screen.dart';
+import 'presentation/screens/profile_settings_screen.dart';
 import 'presentation/screens/radar_screen.dart';
 import 'presentation/screens/scanner_hub_screen.dart';
 import 'presentation/screens/soap_rme_screen.dart';
 import 'presentation/screens/emergency_sos_screen.dart';
 import 'presentation/screens/reminder_screen.dart';
+import 'presentation/widgets/notification_bell_sheet.dart';
 import 'data/services/android_emergency_service.dart';
 import 'data/services/reminder_notification_service.dart';
 import 'core/network/api_endpoints.dart';
@@ -737,10 +744,65 @@ class _MainShellState extends State<_MainShell> with WidgetsBindingObserver {
   final _emergencyService = const AndroidEmergencyService();
   final _alarmService = const ReminderNotificationService();
   late List<Widget?> _screens;
+  String _activeRoleKey = 'patient';
   int _screenGeneration = 0;
 
-  Widget _createScreen(int index) {
-    final key = ValueKey('main-tab-$_screenGeneration-$index');
+  String _resolveRoleKey() {
+    if (widget.appState.isAdminRole) return 'admin';
+    if (widget.appState.isDoctorRole) return 'doctor';
+    return 'patient';
+  }
+
+  List<NavDockItem> _navItemsForRole(String roleKey) {
+    return switch (roleKey) {
+      'admin' => const [
+        NavDockItem(Icons.admin_panel_settings_outlined, 'Admin'),
+        NavDockItem(Icons.forum_outlined, 'Komunitas'),
+        NavDockItem(Icons.tune_outlined, 'Setelan'),
+      ],
+      'doctor' => const [
+        NavDockItem(Icons.medical_services_outlined, 'Dokter'),
+        NavDockItem(Icons.forum_outlined, 'Komunitas'),
+        NavDockItem(Icons.mark_chat_unread_outlined, 'DM'),
+        NavDockItem(Icons.qr_code_scanner_outlined, 'Periksa'),
+        NavDockItem(Icons.tune_outlined, 'Setelan'),
+      ],
+      _ => FloatingNavDock.defaultPatientItems,
+    };
+  }
+
+  Widget _createScreen(String roleKey, int index) {
+    final key = ValueKey('main-tab-$roleKey-$_screenGeneration-$index');
+    if (roleKey == 'admin') {
+      return switch (index) {
+        0 => AdminDashboardScreen(key: key, appState: widget.appState),
+        1 => CommunityScreen(key: key, appState: widget.appState),
+        2 => ProfileSettingsScreen(
+          key: key,
+          appState: widget.appState,
+          onSignOut: widget.onSignOut,
+          onDeleteAccount: widget.onDeleteAccount,
+          onSignOutAll: widget.onSignOutAll,
+        ),
+        _ => throw RangeError.range(index, 0, 2, 'index'),
+      };
+    }
+    if (roleKey == 'doctor') {
+      return switch (index) {
+        0 => DoctorDashboardScreen(key: key, appState: widget.appState),
+        1 => CommunityScreen(key: key, appState: widget.appState),
+        2 => DmChatsScreen(key: key, appState: widget.appState),
+        3 => DoctorHandshakeReviewScreen(key: key, appState: widget.appState),
+        4 => ProfileSettingsScreen(
+          key: key,
+          appState: widget.appState,
+          onSignOut: widget.onSignOut,
+          onDeleteAccount: widget.onDeleteAccount,
+          onSignOutAll: widget.onSignOutAll,
+        ),
+        _ => throw RangeError.range(index, 0, 4, 'index'),
+      };
+    }
     return switch (index) {
       0 => HomeScreen(
         key: key,
@@ -753,14 +815,23 @@ class _MainShellState extends State<_MainShell> with WidgetsBindingObserver {
       2 => ScannerHubScreen(key: key, appState: widget.appState),
       3 => RadarScreen(key: key, appState: widget.appState),
       4 => SoapRmeScreen(key: key, appState: widget.appState),
-      _ => throw RangeError.range(index, 0, _screens.length - 1, 'index'),
+      _ => throw RangeError.range(index, 0, 4, 'index'),
     };
   }
 
-  Widget _buildScreenStack(int currentIndex) {
-    _screens[currentIndex] ??= _createScreen(currentIndex);
+  void _resetScreensForRole(String roleKey) {
+    final count = _navItemsForRole(roleKey).length;
+    _activeRoleKey = roleKey;
+    _screenGeneration++;
+    _screens = List<Widget?>.filled(count, null);
+    _screens[0] = _createScreen(roleKey, 0);
+  }
+
+  Widget _buildScreenStack(String roleKey, int currentIndex) {
+    final safeIndex = currentIndex.clamp(0, _screens.length - 1);
+    _screens[safeIndex] ??= _createScreen(roleKey, safeIndex);
     return IndexedStack(
-      index: currentIndex,
+      index: safeIndex,
       children: [
         for (final screen in _screens) screen ?? const SizedBox.shrink(),
       ],
@@ -770,13 +841,13 @@ class _MainShellState extends State<_MainShell> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    _screens = List<Widget?>.filled(5, null);
-    _screens[0] = _createScreen(0);
+    _resetScreensForRole(_resolveRoleKey());
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkEmergencyIntent();
       _checkWidgetOpenIntent();
       unawaited(widget.appState.loadReminders());
+      unawaited(widget.appState.refreshMemberRole());
     });
   }
 
@@ -784,9 +855,12 @@ class _MainShellState extends State<_MainShell> with WidgetsBindingObserver {
   void didUpdateWidget(covariant _MainShell oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.appState, widget.appState)) {
-      _screenGeneration++;
-      _screens = List<Widget?>.filled(5, null);
-      _screens[0] = _createScreen(0);
+      _resetScreensForRole(_resolveRoleKey());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(widget.appState.refreshMemberRole());
+        }
+      });
     }
   }
 
@@ -924,107 +998,133 @@ class _MainShellState extends State<_MainShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return GlassBackdrop(
       child: Center(
-        child: ValueListenableBuilder<int>(
-          valueListenable: widget.appState.currentTabIndexListenable,
-          builder: (context, currentIndex, _) => PopScope<Object?>(
-            canPop: currentIndex == 0,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop && currentIndex != 0) {
-                widget.appState.setTabIndex(0);
+        child: AnimatedBuilder(
+          animation: widget.appState,
+          builder: (context, _) {
+            final roleKey = _resolveRoleKey();
+            final navItems = _navItemsForRole(roleKey);
+            if (_activeRoleKey != roleKey || _screens.length != navItems.length) {
+              _resetScreensForRole(roleKey);
+              if (widget.appState.currentTabIndex >= navItems.length) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) widget.appState.setTabIndex(0);
+                });
               }
-            },
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 680),
-              child: Scaffold(
-                backgroundColor: Colors.transparent,
-                // Each tab owns a Scaffold that resizes its content for the keyboard.
-                resizeToAvoidBottomInset: false,
-                appBar: AppBar(
-                  toolbarHeight: 66,
-                  backgroundColor: Colors.transparent,
-                  titleSpacing: 22,
-                  title: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: AppColors.sky100,
-                          borderRadius: BorderRadius.circular(13),
-                          border: Border.all(color: Colors.white),
+            }
+            return ValueListenableBuilder<int>(
+              valueListenable: widget.appState.currentTabIndexListenable,
+              builder: (context, rawIndex, _) {
+                final currentIndex = rawIndex.clamp(0, navItems.length - 1);
+                return PopScope<Object?>(
+                  canPop: currentIndex == 0,
+                  onPopInvokedWithResult: (didPop, _) {
+                    if (!didPop && currentIndex != 0) {
+                      widget.appState.setTabIndex(0);
+                    }
+                  },
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 680),
+                    child: Scaffold(
+                      backgroundColor: Colors.transparent,
+                      // Each tab owns a Scaffold that resizes its content for the keyboard.
+                      resizeToAvoidBottomInset: false,
+                      appBar: AppBar(
+                        toolbarHeight: 66,
+                        backgroundColor: Colors.transparent,
+                        titleSpacing: 22,
+                        title: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: AppColors.sky100,
+                                borderRadius: BorderRadius.circular(13),
+                                border: Border.all(color: Colors.white),
+                              ),
+                              child: const BrandMark(size: 36),
+                            ),
+                            const SizedBox(width: 10),
+                            Flexible(
+                              child: Text(
+                                'BantuSehat',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.titleMedium.copyWith(
+                                  fontFamily: 'Outfit',
+                                  fontSize: 23,
+                                  letterSpacing: -0.9,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.navy800,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        child: const BrandMark(size: 36),
-                      ),
-                      const SizedBox(width: 10),
-                      Flexible(
-                        child: Text(
-                          'BantuSehat',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.titleMedium.copyWith(
-                            fontFamily: 'Outfit',
-                            fontSize: 23,
-                            letterSpacing: -0.9,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.navy800,
+                        actions: [
+                          NotificationBellButton(appState: widget.appState),
+                          IconButton(
+                            icon: const Icon(
+                              Icons.emergency_rounded,
+                              color: AppColors.rose500,
+                            ),
+                            tooltip:
+                                'Buka bantuan darurat dan opsi panggilan 119',
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => EmergencySosScreen(
+                                    appState: widget.appState,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
-                        ),
+                          PopupMenuButton<String>(
+                            tooltip: 'Akun',
+                            icon: const Icon(Icons.account_circle_outlined),
+                            onSelected: (action) {
+                              if (action == 'delete') {
+                                unawaited(_confirmDeleteAccount(context));
+                              } else if (action == 'signout') {
+                                widget.onSignOut();
+                              } else if (action == 'withdraw') {
+                                unawaited(_confirmWithdrawConsent(context));
+                              }
+                            },
+                            itemBuilder: (_) => const [
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Text('Hapus akun dan data'),
+                              ),
+                              PopupMenuItem(
+                                value: 'withdraw',
+                                child: Text('Tarik persetujuan privasi'),
+                              ),
+                              PopupMenuItem(
+                                value: 'signout',
+                                child: Text('Keluar'),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ],
+                      body: _buildScreenStack(roleKey, currentIndex),
+                      bottomNavigationBar:
+                          MediaQuery.viewInsetsOf(context).bottom > 0
+                          ? null
+                          : FloatingNavDock(
+                              currentIndex: currentIndex,
+                              items: navItems,
+                              onIndexChanged: widget.appState.setTabIndex,
+                            ),
+                    ),
                   ),
-                  actions: [
-                    IconButton(
-                      icon: const Icon(
-                        Icons.emergency_rounded,
-                        color: AppColors.rose500,
-                      ),
-                      tooltip: 'Buka bantuan darurat dan opsi panggilan 119',
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                EmergencySosScreen(appState: widget.appState),
-                          ),
-                        );
-                      },
-                    ),
-                    PopupMenuButton<String>(
-                      tooltip: 'Akun',
-                      icon: const Icon(Icons.account_circle_outlined),
-                      onSelected: (action) {
-                        if (action == 'delete') {
-                          unawaited(_confirmDeleteAccount(context));
-                        } else if (action == 'signout') {
-                          widget.onSignOut();
-                        } else if (action == 'withdraw') {
-                          unawaited(_confirmWithdrawConsent(context));
-                        }
-                      },
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(
-                          value: 'delete',
-                          child: Text('Hapus akun dan data'),
-                        ),
-                        PopupMenuItem(
-                          value: 'withdraw',
-                          child: Text('Tarik persetujuan privasi'),
-                        ),
-                        PopupMenuItem(value: 'signout', child: Text('Keluar')),
-                      ],
-                    ),
-                  ],
-                ),
-                body: _buildScreenStack(currentIndex),
-                bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
-                    ? null
-                    : FloatingNavDock(
-                        currentIndex: currentIndex,
-                        onIndexChanged: widget.appState.setTabIndex,
-                      ),
-              ),
-            ),
-          ),
+                );
+              },
+            );
+          },
         ),
       ),
     );

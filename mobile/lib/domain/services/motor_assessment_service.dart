@@ -77,9 +77,9 @@ SpiralSummary analyzeArchimedesSpiral({
     var anglePos = atan2(dy, dx);
     if (anglePos < 0) anglePos += 2 * pi;
 
-    // Project onto the closest spiral turn k in [0..5] so starting angle/direction never creates false error.
+    // Project onto the closest spiral turn k in [0..2] matching the 3-turn visual guide.
     double bestSignedErr = double.infinity;
-    for (var k = 0; k <= 5; k++) {
+    for (var k = 0; k <= 2; k++) {
       final thetaCandidate = anglePos + 2 * pi * k;
       final rIdeal = aStartRadius + bPerRadian * thetaCandidate;
       final signed = rActual - rIdeal;
@@ -173,8 +173,9 @@ SpiralSummary analyzeArchimedesSpiral({
     return (uniform[i] - mean) * hann;
   });
 
-  final minBin = max(1, (1.0 * n / sampleHz).ceil());
-  final maxBin = min(n ~/ 2, (15.0 * n / sampleHz).floor());
+  final effectiveSampleHz = (n - 1) / max(0.5, durationMs / 1000.0);
+  final minBin = max(1, (1.0 * n / effectiveSampleHz).ceil());
+  final maxBin = min(n ~/ 2, (15.0 * n / effectiveSampleHz).floor());
   var totalPower = 0.0;
   var tremorBandPower = 0.0;
   var bestPower = -1.0;
@@ -189,7 +190,7 @@ SpiralSummary analyzeArchimedesSpiral({
       im -= windowed[i] * sin(angle);
     }
     final power = re * re + im * im;
-    final freq = bin * sampleHz / n;
+    final freq = bin * effectiveSampleHz / n;
     totalPower += power;
     if (freq >= 3.0 && freq <= 12.0) {
       tremorBandPower += power;

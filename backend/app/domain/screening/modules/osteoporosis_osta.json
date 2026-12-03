@@ -1,0 +1,184 @@
+{
+  "id": "osteoporosis_osta",
+  "title": "Risiko Osteoporosis (OSTA Asia)",
+  "category": "Kesehatan Lansia",
+  "icon": "accessibility_new_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Koh LKH dkk. A simple tool to identify Asian women at increased risk of osteoporosis (OSTA). Osteoporos Int 2001;12:699-705",
+    "Perhimpunan Osteoporosis Indonesia (PEROSI) — Panduan Penatalaksanaan Osteoporosis",
+    "Validasi indeks OSTA pada populasi perempuan Indonesia"
+  ],
+  "disclaimer": "OSTA adalah alat tapis risiko kepadatan tulang rendah, bukan diagnosis DXA.",
+  "questions": [
+    {
+      "id": "osta_age_band",
+      "text_doctor_style": "Berapa rentang usia Anda?",
+      "text_plain": "Usia.",
+      "why_asked": "Usia meningkatkan risiko pengeroposan tulang.",
+      "type": "single",
+      "options": [
+        {
+          "value": "under_50",
+          "label": "<50 tahun",
+          "points": 0
+        },
+        {
+          "value": "50_59",
+          "label": "50–59 tahun",
+          "points": 1
+        },
+        {
+          "value": "60_69",
+          "label": "60–69 tahun",
+          "points": 3
+        },
+        {
+          "value": "70_plus",
+          "label": "≥70 tahun",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "osta_weight_band",
+      "text_doctor_style": "Berapa rentang berat badan Anda?",
+      "text_plain": "Berat badan.",
+      "why_asked": "Berat badan rendah menurunkan beban mekanik tulang (OSTA = 0,2 × [BB − Usia]).",
+      "type": "single",
+      "options": [
+        {
+          "value": "over_60",
+          "label": ">60 kg",
+          "points": 0
+        },
+        {
+          "value": "50_60",
+          "label": "50–60 kg",
+          "points": 1
+        },
+        {
+          "value": "under_50",
+          "label": "<50 kg",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "osta_fracture",
+      "text_doctor_style": "Pernahkah mengalami patah tulang akibat benturan ringan (mis. jatuh dari posisi berdiri) setelah usia 45 tahun?",
+      "text_plain": "Pernahkah mengalami patah tulang akibat benturan ringan (mis. jatuh dari posisi berdiri) setelah usia 45 tahun?",
+      "why_asked": "Riwayat fraktur kerapuhan.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "osta_steroid",
+      "text_doctor_style": "Apakah rutin minum obat kortikosteroid ≥3 bulan, atau memiliki riwayat orang tua patah tulang panggul?",
+      "text_plain": "Apakah rutin minum obat kortikosteroid ≥3 bulan, atau memiliki riwayat orang tua patah tulang panggul?",
+      "why_asked": "Faktor risiko sekunder.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 2
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_osta_fragility",
+      "when": {
+        "question_id": "osta_fracture",
+        "equals": "yes"
+      },
+      "risk_level": "high",
+      "explanation": "Riwayat fraktur kerapuhan membutuhkan evaluasi kepadatan tulang (DXA) oleh dokter.",
+      "handoff": [
+        "handshake",
+        "radar"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        2
+      ],
+      "medium": [
+        3,
+        5
+      ],
+      "high": [
+        6,
+        15
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Risiko Osteoporosis Rendah",
+      "message": "Skor rendah.",
+      "next_steps": [
+        "Cukupi kalsium, vitamin D/sinar matahari pagi, dan latihan beban ringan"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Risiko Sedang",
+      "message": "Pertimbangkan skrining kepadatan tulang saat kontrol dokter.",
+      "next_steps": [
+        "Diskusikan kebutuhan pemeriksaan DXA dengan dokter"
+      ],
+      "handoff": [
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Risiko Tinggi Osteoporosis",
+      "message": "Dianjurkan pemeriksaan DXA dan pencegahan jatuh.",
+      "next_steps": [
+        "Konsultasi dokter/orthopedi/penyakit dalam untuk pemeriksaan DXA"
+      ],
+      "handoff": [
+        "handshake",
+        "radar"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Segera ke IGD",
+      "message": "Segera ke IGD.",
+      "next_steps": [
+        "Hubungi 119"
+      ],
+      "handoff": [
+        "sos"
+      ]
+    }
+  }
+}

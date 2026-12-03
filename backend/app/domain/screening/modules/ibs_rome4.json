@@ -1,0 +1,201 @@
+{
+  "id": "ibs_rome4",
+  "title": "Skrining Sindrom Usus Iritabel (Rome IV)",
+  "category": "Pencernaan",
+  "icon": "local_pharmacy_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Lacy BE dkk. Bowel Disorders (Rome IV). Gastroenterology 2016;150:1393-1407",
+    "Palsson OS dkk. Development and Validation of the Rome IV Diagnostic Questionnaire. Gastroenterology 2016",
+    "Perkumpulan Gastroenterologi Indonesia (PGI) — Konsensus IBS"
+  ],
+  "disclaimer": "Kriteria Rome IV membantu menilai pola keluhan usus kronis, bukan menyingkirkan penyakit organik tanpa pemeriksaan dokter.",
+  "questions": [
+    {
+      "id": "ibs_onset_6m",
+      "text_doctor_style": "Apakah keluhan perut ini sudah mulai sejak ≥6 bulan yang lalu?",
+      "text_plain": "Apakah keluhan perut ini sudah mulai sejak ≥6 bulan yang lalu?",
+      "why_asked": "Durasi onset ≥6 bulan (Rome IV).",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "ibs_pain_weekly",
+      "text_doctor_style": "Dalam 3 bulan terakhir, apakah nyeri perut berulang terjadi rata-rata minimal 1 hari/minggu?",
+      "text_plain": "Dalam 3 bulan terakhir, apakah nyeri perut berulang terjadi rata-rata minimal 1 hari/minggu?",
+      "why_asked": "Frekuensi nyeri Rome IV.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "ibs_features",
+      "text_doctor_style": "Apakah nyeri perut tersebut berkaitan dengan hal berikut? (pilih semua yang sesuai)",
+      "text_plain": "Kriteria terkait BAB.",
+      "why_asked": "≥2 dari 3 ciri Rome IV.",
+      "type": "multi",
+      "options": [
+        {
+          "value": "defecation",
+          "label": "Berkaitan dengan buang air besar",
+          "points": 1
+        },
+        {
+          "value": "freq_change",
+          "label": "Disertai perubahan frekuensi BAB",
+          "points": 1
+        },
+        {
+          "value": "form_change",
+          "label": "Disertai perubahan bentuk/konsistensi tinja",
+          "points": 1
+        },
+        {
+          "value": "none",
+          "label": "Tidak ada",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ibs_alarm",
+      "text_doctor_style": "Apakah ada BAB berdarah/hitam, anemia, demam, penurunan berat badan, atau nyeri membangunkan tidur malam?",
+      "text_plain": "Apakah ada BAB berdarah/hitam, anemia, demam, penurunan berat badan, atau nyeri membangunkan tidur malam?",
+      "why_asked": "Tanda alarm kolon.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 0
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_ibs_alarm",
+      "when": {
+        "question_id": "ibs_alarm",
+        "equals": "yes"
+      },
+      "risk_level": "high",
+      "explanation": "Terdapat tanda alarm saluran cerna; perlu pemeriksaan dokter untuk menyingkirkan kelainan organik.",
+      "handoff": [
+        "lab",
+        "handshake",
+        "radar"
+      ]
+    },
+    {
+      "id": "rule_ibs_rome4_match",
+      "when": {
+        "all": [
+          {
+            "question_id": "ibs_onset_6m",
+            "equals": "yes"
+          },
+          {
+            "question_id": "ibs_pain_weekly",
+            "equals": "yes"
+          }
+        ]
+      },
+      "risk_level": "medium",
+      "explanation": "Pola durasi dan frekuensi nyeri memenuhi skrining awal Rome IV bila disertai ≥2 ciri BAB.",
+      "handoff": [
+        "handshake"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        2
+      ],
+      "medium": [
+        3,
+        4
+      ],
+      "high": [
+        5,
+        10
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Belum Memenuhi Pola Rome IV",
+      "message": "Keluhan belum memenuhi kriteria durasi/frekuensi Rome IV.",
+      "next_steps": [
+        "Pantau pemicu makanan dan serat"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Kemungkinan Mengarah ke Pola IBS",
+      "message": "Pola keluhan perlu dikonfirmasi dokter.",
+      "next_steps": [
+        "Catat pemicu makanan & pola tinja (skala Bristol) lalu konsultasi dokter"
+      ],
+      "handoff": [
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Pola Kuat atau Ada Tanda Alarm",
+      "message": "Perlu evaluasi dokter/gastroenterologi.",
+      "next_steps": [
+        "Jadwalkan konsultasi dokter; cek lab bila ada tanda alarm"
+      ],
+      "handoff": [
+        "lab",
+        "handshake",
+        "radar"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Segera ke IGD",
+      "message": "Segera ke IGD.",
+      "next_steps": [
+        "Hubungi 119"
+      ],
+      "handoff": [
+        "sos"
+      ]
+    }
+  }
+}

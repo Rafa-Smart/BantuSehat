@@ -14,7 +14,7 @@ import {
   TremorPulseIcon,
 } from '../components/icons';
 
-type DomainId = 'vision' | 'hearing' | 'cognitive' | 'motor';
+type DomainId = 'vision' | 'hearing' | 'cognitive' | 'motor' | 'metabolik';
 
 interface DomainModule {
   title: string;
@@ -99,7 +99,7 @@ const DOMAIN_META: Record<
     ],
   },
   motor: {
-    label: 'Motorik & Keseimbangan (4 Tes)',
+    label: 'Motorik & Tremor (3 Modul)',
     accent: 'bg-amber-600 text-white border-amber-600',
     pill: 'bg-amber-50 text-amber-800',
     modules: [
@@ -121,6 +121,45 @@ const DOMAIN_META: Record<
       },
     ],
   },
+  metabolik: {
+    label: 'Log Metabolik & Tubuh (3 Log)',
+    accent: 'bg-rose-600 text-white border-rose-600',
+    pill: 'bg-rose-50 text-rose-800',
+    modules: [
+      {
+        title: 'Log Tekanan Darah Rumahan',
+        subtitle: 'Catat sistolik/diastolik, rata-rata riwayat, dan deteksi krisis hipertensi',
+        badge: 'PERHI / ESC',
+        duration: '±1 mnt',
+        href: '/app/log-tekanan-darah',
+        icon: TremorPulseIcon,
+      },
+      {
+        title: 'Log Gula Darah & HbA1c',
+        subtitle: 'GDP, GDS, 2-jam pascamakan, dan HbA1c sesuai ambang PERKENI 2021',
+        badge: 'PERKENI 2021',
+        duration: '±1 mnt',
+        href: '/app/log-gula-darah',
+        icon: TremorPulseIcon,
+      },
+      {
+        title: 'Antropometri Dewasa (IMT & Lingkar Perut)',
+        subtitle: 'Ambang Asia-Pasifik WHO WPRO dan obesitas sentral Kemenkes',
+        badge: 'WHO WPRO',
+        duration: '±1 mnt',
+        href: '/app/antropometri',
+        icon: TremorPulseIcon,
+      },
+      {
+        title: 'Hitung Gerakan Janin (Count-to-10)',
+        subtitle: 'Pemantau gerakan janin trimester ke-3 sesuai Buku KIA Kemenkes',
+        badge: 'Buku KIA',
+        duration: 'Maks 2 jam',
+        href: '/app/gerakan-janin',
+        icon: TremorPulseIcon,
+      },
+    ],
+  },
 };
 
 export function EarlyDetectionHub() {
@@ -138,15 +177,23 @@ export function EarlyDetectionHub() {
             Pusat Skrining Mandiri
           </h1>
           <p className="mt-1 text-sm text-text-muted">
-            Tugas mandiri untuk mengeksplorasi penglihatan, pendengaran, kognitif, dan motorik. Hasil bersifat indikatif, bukan diagnosis atau pengganti pemeriksaan profesional.
+            Tugas mandiri untuk mengeksplorasi penglihatan, pendengaran, kognitif, motorik, dan log metabolik. Hasil bersifat indikatif, bukan diagnosis.
           </p>
         </div>
-        <Link
-          href="/app"
-          className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy-800 hover:bg-slate-50"
-        >
-          Kembali ke Beranda
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/app/ringkasan-deteksi"
+            className="rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700"
+          >
+            Ringkasan & Cetak PDF
+          </Link>
+          <Link
+            href="/app"
+            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy-800 hover:bg-slate-50"
+          >
+            Kembali ke Beranda
+          </Link>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2">

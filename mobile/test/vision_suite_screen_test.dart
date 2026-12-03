@@ -41,10 +41,18 @@ void main() {
 
       await tester.tap(find.text('Merah Lebih Jelas').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Simpan Hasil Duokrom'));
+      await tester.tap(find.text('Simpan & Lihat Hasil'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Tugas Keseimbangan Duokrom (Merah–Hijau)'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Konsultasikan Hasil Ini ke Chat AI'));
       await tester.pumpAndSettle();
 
       expect(appState.activeJourney, isNotNull);
+      expect(appState.currentTabIndex, 1);
     },
   );
 }

@@ -304,7 +304,7 @@ export function analyzeClockDrawing(
   strokes: ReadonlyArray<readonly ClockStrokePoint[]>,
   canvasSize: number,
 ): ClockKinematicsSummary {
-  const nonEmpty = strokes.filter((s) => s.length > 0);
+  const nonEmpty = strokes.filter((s) => s.length >= 2);
   if (nonEmpty.length === 0) {
     return {
       strokeCount: 0,

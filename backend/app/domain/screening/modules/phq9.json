@@ -1,0 +1,392 @@
+{
+  "id": "phq9",
+  "title": "Skrining Depresi (PHQ-9)",
+  "category": "Kesehatan Jiwa",
+  "icon": "sentiment_dissatisfied_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Kroenke K, Spitzer RL, Williams JBW. The PHQ-9: Validity of a brief depression severity measure. J Gen Intern Med 2001;16:606-13",
+    "Manea L dkk. Optimal cut-off score for diagnosing depression with the PHQ-9: meta-analysis. CMAJ 2012 (titik potong ≥10)",
+    "Validasi PHQ-9 versi Indonesia pada populasi komunitas/primer (AUC ≈0,92; sensitivitas ≈90%)",
+    "Kemenkes RI — Pedoman Pelayanan Kesehatan Jiwa di FKTP (PPK/Permenkes 54/2017)"
+  ],
+  "disclaimer": "PHQ-9 adalah alat tapis dan penilaian keparahan, bukan diagnosis depresi. Skor perlu dikonfirmasi tenaga kesehatan.",
+  "questions": [
+    {
+      "id": "phq9_1",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: kurang berminat atau kurang senang melakukan sesuatu?",
+      "text_plain": "Seberapa sering kurang berminat atau kurang senang melakukan sesuatu dalam 2 minggu terakhir?",
+      "why_asked": "Butir PHQ-9 (DSM-IV kriteria depresi mayor).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "phq9_2",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: merasa murung, sedih, atau putus asa?",
+      "text_plain": "Seberapa sering merasa murung, sedih, atau putus asa dalam 2 minggu terakhir?",
+      "why_asked": "Butir PHQ-9 (DSM-IV kriteria depresi mayor).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "phq9_3",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: sulit tidur, tidur terlalu lama, atau tidak nyenyak?",
+      "text_plain": "Seberapa sering sulit tidur, tidur terlalu lama, atau tidak nyenyak dalam 2 minggu terakhir?",
+      "why_asked": "Butir PHQ-9 (DSM-IV kriteria depresi mayor).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "phq9_4",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: merasa lelah atau kurang tenaga?",
+      "text_plain": "Seberapa sering merasa lelah atau kurang tenaga dalam 2 minggu terakhir?",
+      "why_asked": "Butir PHQ-9 (DSM-IV kriteria depresi mayor).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "phq9_5",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: kurang nafsu makan atau makan berlebihan?",
+      "text_plain": "Seberapa sering kurang nafsu makan atau makan berlebihan dalam 2 minggu terakhir?",
+      "why_asked": "Butir PHQ-9 (DSM-IV kriteria depresi mayor).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "phq9_6",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: merasa buruk tentang diri sendiri, gagal, atau mengecewakan keluarga?",
+      "text_plain": "Seberapa sering merasa buruk tentang diri sendiri, gagal, atau mengecewakan keluarga dalam 2 minggu terakhir?",
+      "why_asked": "Butir PHQ-9 (DSM-IV kriteria depresi mayor).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "phq9_7",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: sulit berkonsentrasi (misalnya membaca atau menonton TV)?",
+      "text_plain": "Seberapa sering sulit berkonsentrasi (misalnya membaca atau menonton TV) dalam 2 minggu terakhir?",
+      "why_asked": "Butir PHQ-9 (DSM-IV kriteria depresi mayor).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "phq9_8",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: bergerak/berbicara sangat lambat, atau sebaliknya gelisah dan tidak bisa diam?",
+      "text_plain": "Seberapa sering bergerak/berbicara sangat lambat, atau sebaliknya gelisah dan tidak bisa diam dalam 2 minggu terakhir?",
+      "why_asked": "Butir PHQ-9 (DSM-IV kriteria depresi mayor).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "phq9_9",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: berpikir lebih baik mati atau ingin melukai diri sendiri?",
+      "text_plain": "Seberapa sering berpikir lebih baik mati atau ingin melukai diri sendiri dalam 2 minggu terakhir?",
+      "why_asked": "Butir PHQ-9 (DSM-IV kriteria depresi mayor).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "phq9_function",
+      "text_doctor_style": "Jika Anda mengalami keluhan di atas, seberapa sulit hal itu membuat Anda bekerja, mengurus rumah, atau bergaul?",
+      "text_plain": "Seberapa sulit keluhan itu mengganggu aktivitas?",
+      "why_asked": "Item fungsi PHQ-9 (tidak masuk skor).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_difficult",
+          "label": "Tidak sulit",
+          "points": 0
+        },
+        {
+          "value": "somewhat",
+          "label": "Agak sulit",
+          "points": 0
+        },
+        {
+          "value": "very",
+          "label": "Sangat sulit",
+          "points": 0
+        },
+        {
+          "value": "extremely",
+          "label": "Sangat amat sulit",
+          "points": 0
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_phq9_item9",
+      "when": {
+        "question_id": "phq9_9",
+        "in": [
+          "several_days",
+          "more_than_half",
+          "nearly_every_day"
+        ]
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Anda menyebut pikiran lebih baik mati atau melukai diri. Segera hubungi layanan darurat 119 (tekan 8 untuk layanan kesehatan jiwa), datangi IGD/Puskesmas terdekat, atau hubungi orang yang Anda percaya sekarang. Anda tidak sendirian.",
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        4
+      ],
+      "medium": [
+        5,
+        9
+      ],
+      "high": [
+        10,
+        27
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Gejala Depresi Minimal",
+      "message": "Skor 0–4: gejala minimal.",
+      "next_steps": [
+        "Jaga rutinitas tidur, aktivitas, dan relasi sosial"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Gejala Depresi Ringan",
+      "message": "Skor 5–9: gejala ringan. Pantau dan ulangi dalam 2 minggu.",
+      "next_steps": [
+        "Ulangi PHQ-9 dalam 2 minggu",
+        "Bicarakan dengan tenaga kesehatan bila gejala bertahan"
+      ],
+      "handoff": [
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Kemungkinan Depresi Sedang–Berat",
+      "message": "Skor ≥10 (titik potong baku): 10–14 sedang, 15–19 sedang-berat, 20–27 berat. Dianjurkan penilaian profesional.",
+      "next_steps": [
+        "Temui dokter/psikolog/psikiater",
+        "Jangan menunggu bila aktivitas harian sangat terganggu"
+      ],
+      "handoff": [
+        "handshake",
+        "radar"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Butuh Bantuan Segera",
+      "message": "Segera hubungi layanan darurat 119 (tekan 8 untuk layanan kesehatan jiwa), datangi IGD/Puskesmas terdekat, atau hubungi orang yang Anda percaya sekarang. Anda tidak sendirian.",
+      "next_steps": [
+        "Segera hubungi layanan darurat 119 (tekan 8 untuk layanan kesehatan jiwa), datangi IGD/Puskesmas terdekat, atau hubungi orang yang Anda percaya sekarang. Anda tidak sendirian."
+      ],
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  }
+}

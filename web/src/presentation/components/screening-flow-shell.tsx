@@ -1,6 +1,16 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  upsertEarlyDetectionJourney,
+  type JourneyScanTab,
+} from '@/domain/entities/clinical-journey';
+import { readActiveJourney, writeActiveJourney } from '@/data/journey/journey-storage';
+import {
+  buildEarlyDetectionChatHandoff,
+  writeScanChatHandoff,
+} from '@/data/scanner/scan-chat-handoff';
 import { FrostedGlassCard } from './frosted-glass-card';
 
 export type ScreeningStage = 'prepare' | 'practice' | 'active' | 'result';
@@ -222,6 +232,13 @@ export function ScreeningPracticeBanner({
   );
 }
 
+export interface EarlyDetectionChatHandoffProp {
+  instrumentTab: JourneyScanTab;
+  instrumentLabel: string;
+  summary: string;
+  measurementId?: string | null;
+}
+
 export function ScreeningResultCard({
   title,
   status,
@@ -232,6 +249,7 @@ export function ScreeningResultCard({
   interpretation,
   whenToSeeDoctor,
   shareableSummary,
+  chatHandoff,
   saving = false,
   saveError = null,
   onRetrySave,
@@ -246,14 +264,37 @@ export function ScreeningResultCard({
   interpretation: string;
   whenToSeeDoctor: string;
   shareableSummary?: string;
+  chatHandoff?: EarlyDetectionChatHandoffProp;
   saving?: boolean;
   saveError?: string | null;
   onRetrySave?: () => void;
   onRetake: () => void;
 }) {
+  const router = useRouter();
   const [copied, setCopied] = useState(false);
   const st = STATUS_STYLE[status];
   const rel = RELIABILITY_STYLE[reliability];
+
+  const handleConsultAi = () => {
+    if (!chatHandoff) return;
+    const currentJourney = readActiveJourney();
+    const nextJourney = upsertEarlyDetectionJourney(currentJourney, {
+      tab: chatHandoff.instrumentTab,
+      recordIds: chatHandoff.measurementId ? [chatHandoff.measurementId] : [],
+      highlight: chatHandoff.summary.slice(0, 280),
+    });
+    writeActiveJourney(nextJourney);
+    writeScanChatHandoff(
+      buildEarlyDetectionChatHandoff({
+        instrumentLabel: chatHandoff.instrumentLabel,
+        summary: chatHandoff.summary,
+        status: st.badge,
+        reliability: rel.label,
+        measurementId: chatHandoff.measurementId,
+      }),
+    );
+    router.push('/app/chat');
+  };
 
   const handleCopy = async () => {
     if (!shareableSummary || typeof navigator === 'undefined' || !navigator.clipboard) return;
@@ -315,7 +356,7 @@ export function ScreeningResultCard({
 
       <div className="space-y-1">
         <h3 className="text-sm font-bold text-navy-800">Interpretasi Ringkas</h3>
-        <p className="text-sm leading-relaxed text-text-body">{interpretation}</p>
+        <p className="text-sm leading-relaxed text-text-body whitespace-pre-line">{interpretation}</p>
       </div>
 
       <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3.5">
@@ -345,6 +386,16 @@ export function ScreeningResultCard({
           </p>
         )}
       </div>
+
+      {chatHandoff ? (
+        <button
+          type="button"
+          onClick={handleConsultAi}
+          className="w-full rounded-xl bg-teal-700 px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-teal-800"
+        >
+          Konsultasikan Hasil Ini ke Chat AI →
+        </button>
+      ) : null}
 
       <div className="flex flex-wrap gap-3">
         <button

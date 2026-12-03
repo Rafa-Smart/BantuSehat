@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../../domain/entities/scanner_history_entity.dart';
 import '../../domain/entities/skin_entity.dart';
 import '../../domain/repositories/i_skin_repository.dart';
 import '../mappers/clinical_citation_mapper.dart';
@@ -145,5 +146,16 @@ class SkinRepositoryImpl implements ISkinRepository {
       focusOverlayBase64: validPng ? overlay : null,
       citations: citations,
     );
+  }
+
+  @override
+  Future<List<SkinScanHistoryItem>> getHistory({int limit = 20}) async {
+    final rows = await _remoteDataSource.getSkinHistory(limit: limit);
+    return rows
+        .whereType<Map>()
+        .map(
+          (row) => SkinScanHistoryItem.fromJson(Map<String, dynamic>.from(row)),
+        )
+        .toList(growable: false);
   }
 }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   buildJourneySummaryText,
   buildScreeningReturnHref,
+  getJourneyTabDisplayName,
   type ClinicalJourney,
 } from '@/domain/entities/clinical-journey';
 import { clearActiveJourney } from '@/data/journey/journey-storage';
@@ -61,7 +62,7 @@ export function ActiveJourneyBannerContent({
         : null;
 
   const scanTrailLabel = journey.scans
-    .map((s) => (s.tab === 'lab' ? 'LabScan' : s.tab === 'derma' ? 'DermaScan' : 'WoundScan'))
+    .map((s) => getJourneyTabDisplayName(s.tab))
     .join(', ');
 
   return (

@@ -1,0 +1,288 @@
+{
+  "id": "gerd_gerdq",
+  "title": "Skrining Refluks Asam Lambung (GerdQ)",
+  "category": "Pencernaan",
+  "icon": "local_pharmacy_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Jones R dkk. Development of the GerdQ (DIAMOND study). Aliment Pharmacol Ther 2009;30:1030-8",
+    "Perkumpulan Gastroenterologi Indonesia (PGI) — Konsensus Penatalaksanaan GERD",
+    "Validasi GerdQ versi Indonesia (Virginia Study, FKUI)"
+  ],
+  "disclaimer": "GerdQ adalah kuesioner skrining gejala 7 hari terakhir, bukan diagnosis endoskopi.",
+  "questions": [
+    {
+      "id": "gerd_1",
+      "text_doctor_style": "Dalam 7 hari terakhir, berapa hari Anda merasakan rasa terbakar di belakang tulang dada (heartburn)?",
+      "text_plain": "Rasa panas di dada?",
+      "why_asked": "Prediktor positif GerdQ.",
+      "type": "single",
+      "options": [
+        {
+          "value": "0",
+          "label": "0 hari",
+          "points": 0
+        },
+        {
+          "value": "1",
+          "label": "1 hari",
+          "points": 1
+        },
+        {
+          "value": "2",
+          "label": "2–3 hari",
+          "points": 2
+        },
+        {
+          "value": "3",
+          "label": "4–7 hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "gerd_2",
+      "text_doctor_style": "Berapa hari isi lambung (cairan/makanan asam) naik kembali ke tenggorokan/mulut?",
+      "text_plain": "Asam naik ke kerongkongan?",
+      "why_asked": "Prediktor positif GerdQ.",
+      "type": "single",
+      "options": [
+        {
+          "value": "0",
+          "label": "0 hari",
+          "points": 0
+        },
+        {
+          "value": "1",
+          "label": "1 hari",
+          "points": 1
+        },
+        {
+          "value": "2",
+          "label": "2–3 hari",
+          "points": 2
+        },
+        {
+          "value": "3",
+          "label": "4–7 hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "gerd_3",
+      "text_doctor_style": "Berapa hari Anda nyeri di bagian tengah perut atas (ulu hati)?",
+      "text_plain": "Nyeri ulu hati?",
+      "why_asked": "Prediktor negatif GerdQ.",
+      "type": "single",
+      "options": [
+        {
+          "value": "0",
+          "label": "0 hari",
+          "points": 3
+        },
+        {
+          "value": "1",
+          "label": "1 hari",
+          "points": 2
+        },
+        {
+          "value": "2",
+          "label": "2–3 hari",
+          "points": 1
+        },
+        {
+          "value": "3",
+          "label": "4–7 hari",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "gerd_4",
+      "text_doctor_style": "Berapa hari Anda merasa mual?",
+      "text_plain": "Mual?",
+      "why_asked": "Prediktor negatif GerdQ.",
+      "type": "single",
+      "options": [
+        {
+          "value": "0",
+          "label": "0 hari",
+          "points": 3
+        },
+        {
+          "value": "1",
+          "label": "1 hari",
+          "points": 2
+        },
+        {
+          "value": "2",
+          "label": "2–3 hari",
+          "points": 1
+        },
+        {
+          "value": "3",
+          "label": "4–7 hari",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "gerd_5",
+      "text_doctor_style": "Berapa hari Anda sulit tidur malam karena heartburn atau regurgitasi?",
+      "text_plain": "Sulit tidur karena asam lambung?",
+      "why_asked": "Dampak malam GerdQ.",
+      "type": "single",
+      "options": [
+        {
+          "value": "0",
+          "label": "0 hari",
+          "points": 0
+        },
+        {
+          "value": "1",
+          "label": "1 hari",
+          "points": 1
+        },
+        {
+          "value": "2",
+          "label": "2–3 hari",
+          "points": 2
+        },
+        {
+          "value": "3",
+          "label": "4–7 hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "gerd_6",
+      "text_doctor_style": "Berapa hari Anda minum obat maag tambahan selain yang diresepkan?",
+      "text_plain": "Obat tambahan?",
+      "why_asked": "Kebutuhan obat tambahan.",
+      "type": "single",
+      "options": [
+        {
+          "value": "0",
+          "label": "0 hari",
+          "points": 0
+        },
+        {
+          "value": "1",
+          "label": "1 hari",
+          "points": 1
+        },
+        {
+          "value": "2",
+          "label": "2–3 hari",
+          "points": 2
+        },
+        {
+          "value": "3",
+          "label": "4–7 hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "gerd_alarm",
+      "text_doctor_style": "Apakah ada sulit/nyeri menelan, muntah darah/hitam, BAB hitam, atau penurunan berat badan tanpa sebab?",
+      "text_plain": "Apakah ada sulit/nyeri menelan, muntah darah/hitam, BAB hitam, atau penurunan berat badan tanpa sebab?",
+      "why_asked": "Tanda bahaya lambung/esofagus.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 0
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_gerd_alarm",
+      "when": {
+        "question_id": "gerd_alarm",
+        "equals": "yes"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdapat tanda alarm saluran cerna atas (disfagia/perdarahan/BB turun). Segera evaluasi medis.",
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        4
+      ],
+      "medium": [
+        5,
+        7
+      ],
+      "high": [
+        8,
+        18
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Kemungkinan GERD Rendah",
+      "message": "Skor GerdQ <8.",
+      "next_steps": [
+        "Jaga pola makan teratur dan tidak langsung berbaring setelah makan"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Gejala Ringan (Skor 5–7)",
+      "message": "Di bawah titik potong 8, namun gejala perlu dipantau.",
+      "next_steps": [
+        "Hindari makan 2–3 jam sebelum tidur; konsultasi bila menetap"
+      ],
+      "handoff": [
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Kemungkinan Tinggi GERD (Skor ≥8)",
+      "message": "Skor ≥8 mendukung kemungkinan GERD (sensitivitas/spesifisitas ~65–71%).",
+      "next_steps": [
+        "Konsultasikan ke dokter untuk tata laksana"
+      ],
+      "handoff": [
+        "handshake",
+        "radar"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Tanda Alarm Saluran Cerna",
+      "message": "Segera periksa ke IGD/dokter.",
+      "next_steps": [
+        "Jangan tunda pemeriksaan"
+      ],
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  }
+}

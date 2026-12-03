@@ -51,6 +51,7 @@ export class ChatRepositoryImpl implements IChatRepository {
             : undefined,
         screening_context: sc
           ? {
+              context_type: sc.contextType,
               module_id: sc.moduleId,
               module_title: sc.moduleTitle,
               risk_level: sc.riskLevel,
@@ -66,6 +67,9 @@ export class ChatRepositoryImpl implements IChatRepository {
                 label: fact.label,
                 answer_summary: fact.answerSummary,
               })),
+              scans: sc.scans && sc.scans.length > 0
+                ? sc.scans.map((scan) => ({ tab: scan.tab, label: scan.label }))
+                : undefined,
             }
           : undefined,
       };

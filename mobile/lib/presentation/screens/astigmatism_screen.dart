@@ -170,11 +170,6 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
         (_rightUniform || _rightOrthoConfirmed) &&
         (_leftUniform || _leftOrthoConfirmed);
 
-    widget.appState.attachScanToJourney(
-      tab: 'astigmatism',
-      label:
-          'Tugas garis radial: kanan ${_rightUniform ? "tanpa garis dominan" : "jam ${rightSorted.join(",")}"} · kiri ${_leftUniform ? "tanpa garis dominan" : "jam ${leftSorted.join(",")}"}',
-    );
     try {
       await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
@@ -202,6 +197,11 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
             'reliability_grade': consistent ? 'medium' : 'low',
           },
         ),
+      );
+      widget.appState.attachScanToJourney(
+        tab: 'astigmatism',
+        label:
+            'Tugas garis radial: kanan ${_rightUniform ? "tanpa garis dominan" : "jam ${rightSorted.join(",")}"} · kiri ${_leftUniform ? "tanpa garis dominan" : "jam ${leftSorted.join(",")}"}',
       );
       await _loadHistory();
     } catch (e) {
@@ -419,43 +419,99 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                 ),
               ),
             ] else ...[
-              ScreeningResultCard(
-                title: 'Hasil Tugas Persepsi Garis Radial',
-                status: IndicativeStatus.monitor,
-                reliability:
-                    ((_rightUniform || _rightOrthoConfirmed) &&
-                        (_leftUniform || _leftOrthoConfirmed))
-                    ? ReliabilityGrade.medium
-                    : ReliabilityGrade.low,
-                reliabilityNote:
-                    'Respons konsisten pada tugas, bukan validitas klinis',
-                metrics: [
-                  ScreeningMetricTile(
-                    label: 'Mata Kanan',
-                    value: _rightUniform
-                        ? 'Seragam'
-                        : 'Jam ${rightSorted.join(",")}',
-                    sublabel: 'Respons yang dipilih pada pola layar',
-                  ),
-                  ScreeningMetricTile(
-                    label: 'Mata Kiri',
-                    value: _leftUniform
-                        ? 'Seragam'
-                        : 'Jam ${leftSorted.join(",")}',
-                    sublabel: 'Respons yang dipilih pada pola layar',
-                  ),
-                ],
-                interpretation:
-                    'Mata kanan: ${_rightUniform ? "tidak ada garis dominan yang ditandai" : "garis jam ${rightSorted.join(", ")} ditandai lebih tegas"}\n'
-                    'Mata kiri: ${_leftUniform ? "tidak ada garis dominan yang ditandai" : "garis jam ${leftSorted.join(", ")} ditandai lebih tegas"}\n\n'
-                    'Ini hanya respons subjektif pada dial layar, bukan bukti ada atau tidaknya astigmatisme. Pemeriksaan refraksi diperlukan untuk menilai kelainan dan resep lensa.',
-                whenToSeeDoctor: 'Konsultasikan ke dokter mata/optometris jika sering pusing saat membaca, silau di malam hari, atau huruf tampak berbayang.',
-                shareableSummary:
-                    'Tugas garis radial BantuSehat (eksploratif): kanan ${_rightUniform ? "tidak ada garis dominan" : "jam ${rightSorted.join(",")}"}; kiri ${_leftUniform ? "tidak ada garis dominan" : "jam ${leftSorted.join(",")}"}. Bukan pemeriksaan refraksi.',
-                saving: _saving,
-                saveError: _saveError,
-                onRetrySave: _saveResult,
-                onRetake: _startTest,
+              Builder(
+                builder: (context) {
+                  final allUniform = _rightUniform && _leftUniform;
+                  final rightOrtho = _rightUniform || _rightOrthoConfirmed;
+                  final leftOrtho = _leftUniform || _leftOrthoConfirmed;
+                  final hasDiff = !_rightUniform || !_leftUniform;
+                  final status = allUniform
+                      ? IndicativeStatus.normal
+                      : (hasDiff &&
+                              ((!_rightUniform && _rightOrthoConfirmed) ||
+                                  (!_leftUniform && _leftOrthoConfirmed)))
+                          ? IndicativeStatus.consult
+                          : IndicativeStatus.monitor;
+                  final orthoConsistent = rightOrtho && leftOrtho;
+                  final orthoValue = allUniform
+                      ? 'Tidak diperlukan'
+                      : orthoConsistent
+                          ? 'Konsisten'
+                          : 'Belum konsisten';
+                  final rightDesc = _rightUniform
+                      ? 'tidak ada garis dominan yang ditandai'
+                      : 'garis jam ${rightSorted.join(", ")} ditandai lebih tegas';
+                  final leftDesc = _leftUniform
+                      ? 'tidak ada garis dominan yang ditandai'
+                      : 'garis jam ${leftSorted.join(", ")} ditandai lebih tegas';
+                  final interp =
+                      'Mata kanan: $rightDesc.\n'
+                      'Mata kiri: $leftDesc.\n'
+                      'Konfirmasi orientasi 90°: $orthoValue (${_usesCorrectiveLens ? "memakai kacamata/lensa koreksi" : "tanpa kacamata/lensa koreksi"}).\n\n'
+                      '${allUniform ? "Tidak tampak perbedaan ketegasan garis dominan pada tugas dial radial ini. Tetap periksa mata secara berkala bila ada keluhan." : "Perbedaan ketegasan sumbu pada dial layar dapat menjadi petunjuk awal variasi fokus kornea/lensa (astigmatisme), namun bukan diagnosis medis. Pemeriksaan refraksi oleh dokter mata atau optometris diperlukan untuk memastikan."}';
+                  final rightSummary = _rightUniform
+                      ? 'Seragam'
+                      : 'Jam ${rightSorted.join(",")}';
+                  final leftSummary = _leftUniform
+                      ? 'Seragam'
+                      : 'Jam ${leftSorted.join(",")}';
+                  return ScreeningResultCard(
+                    title: 'Hasil Tugas Persepsi Garis Radial',
+                    status: status,
+                    reliability: orthoConsistent
+                        ? ReliabilityGrade.medium
+                        : ReliabilityGrade.low,
+                    reliabilityNote:
+                        'Respons konsisten pada tugas, bukan validitas klinis',
+                    metrics: [
+                      ScreeningMetricTile(
+                        label: 'Mata Kanan',
+                        value: rightSummary,
+                        sublabel: 'Respons yang dipilih pada pola layar',
+                        accentColor: _rightUniform
+                            ? AppColors.kemenkesGreen
+                            : AppColors.amber600,
+                      ),
+                      ScreeningMetricTile(
+                        label: 'Mata Kiri',
+                        value: leftSummary,
+                        sublabel: 'Respons yang dipilih pada pola layar',
+                        accentColor: _leftUniform
+                            ? AppColors.kemenkesGreen
+                            : AppColors.amber600,
+                      ),
+                      ScreeningMetricTile(
+                        label: 'Konfirmasi 90°',
+                        value: orthoValue,
+                        sublabel: 'Konsistensi sumbu tegak lurus 90°',
+                        accentColor: (allUniform || orthoConsistent)
+                            ? AppColors.kemenkesGreen
+                            : AppColors.amber600,
+                      ),
+                    ],
+                    interpretation: interp,
+                    whenToSeeDoctor:
+                        'Konsultasikan ke dokter mata/optometris jika sering pusing saat membaca, silau di malam hari, atau huruf tampak berbayang.',
+                    shareableSummary:
+                        'Tugas garis radial BantuSehat (eksploratif): kanan $rightSummary; kiri $leftSummary; konfirmasi 90° $orthoValue. Bukan pemeriksaan refraksi.',
+                    saving: _saving,
+                    saveError: _saveError,
+                    onRetrySave: _saveResult,
+                    onRetake: _startTest,
+                    onConsultAi: () {
+                      widget.appState.attachScanToJourney(
+                        tab: 'astigmatism',
+                        label:
+                            'Tugas garis radial: Ka $rightSummary · Ki $leftSummary ($orthoValue)',
+                      );
+                      widget.appState.prepareChatDraft(
+                        'Saya baru menyelesaikan Tugas Persepsi Garis Radial (deteksi awal astigmatisme). Mata Kanan: $rightDesc; Mata Kiri: $leftDesc; Konfirmasi 90°: $orthoValue. Mohon bantu jelaskan arti hasil ini dan kapan saya perlu periksa ke dokter mata.',
+                      );
+                      widget.appState.setTabIndex(1);
+                      Navigator.of(context).popUntil((r) => r.isFirst);
+                    },
+                  );
+                },
               ),
             ],
             const SizedBox(height: 16),

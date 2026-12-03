@@ -3,6 +3,7 @@ import { CSRF_HEADER } from '@/core/security/csrf';
 import type { ChatThinkingStep } from '@/domain/entities/chat';
 
 export interface ScreeningContextPayload {
+  readonly context_type?: 'screening' | 'early_detection' | 'scanner' | 'mixed';
   readonly module_id: string;
   readonly module_title: string;
   readonly risk_level: string;
@@ -17,6 +18,10 @@ export interface ScreeningContextPayload {
     readonly question_id: string;
     readonly label?: string;
     readonly answer_summary: string;
+  }[];
+  readonly scans?: readonly {
+    readonly tab: string;
+    readonly label: string;
   }[];
 }
 

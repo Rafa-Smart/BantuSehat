@@ -238,6 +238,41 @@ def _validate_tinnitus(source_type: str, result: dict[str, Any]) -> None:
         raise MeasurementValidationError("Sumber skrining tinnitus tidak sesuai.")
 
 
+def _validate_bp_log(source_type: str, result: dict[str, Any]) -> None:
+    if not _is_int(result.get("systolic_mmhg"), 50, 300) or not _is_int(result.get("diastolic_mmhg"), 30, 200):
+        raise MeasurementValidationError("Nilai tekanan darah tidak valid.")
+    if result["diastolic_mmhg"] >= result["systolic_mmhg"]:
+        raise MeasurementValidationError("Diastolik harus lebih kecil dari sistolik.")
+    if "pulse_bpm" in result and result["pulse_bpm"] is not None and not _is_int(result["pulse_bpm"], 30, 220):
+        raise MeasurementValidationError("Nilai nadi tidak valid.")
+    if source_type != "manual":
+        raise MeasurementValidationError("Sumber log tekanan darah tidak sesuai.")
+
+
+def _validate_glucose_log(source_type: str, result: dict[str, Any]) -> None:
+    ctx = result.get("context")
+    if ctx not in {"fasting", "random", "post_meal_2h", "hba1c"}:
+        raise MeasurementValidationError("Konteks pemeriksaan gula darah tidak valid.")
+    if ctx == "hba1c":
+        if not _is_num(result.get("hba1c_pct"), 3.5, 20.0):
+            raise MeasurementValidationError("Nilai HbA1c harus 3.5–20.0%.")
+    elif not _is_num(result.get("glucose_mg_dl"), 20.0, 800.0):
+        raise MeasurementValidationError("Nilai gula darah harus 20–800 mg/dL.")
+    if source_type != "manual":
+        raise MeasurementValidationError("Sumber log gula darah tidak sesuai.")
+
+
+def _validate_anthropometry(source_type: str, result: dict[str, Any]) -> None:
+    if not _is_num(result.get("weight_kg"), 2.0, 350.0) or not _is_num(result.get("height_cm"), 40.0, 250.0):
+        raise MeasurementValidationError("Berat atau tinggi badan tidak valid.")
+    if not _is_num(result.get("bmi"), 8.0, 100.0):
+        raise MeasurementValidationError("Nilai IMT tidak valid.")
+    if "waist_cm" in result and result["waist_cm"] is not None and not _is_num(result["waist_cm"], 30.0, 250.0):
+        raise MeasurementValidationError("Lingkar perut tidak valid.")
+    if source_type != "manual":
+        raise MeasurementValidationError("Sumber antropometri tidak sesuai.")
+
+
 _EXTRA_VALIDATORS = {
     "color_vision": _validate_color_vision,
     "hearing_screening": _validate_hearing,
@@ -252,6 +287,9 @@ _EXTRA_VALIDATORS = {
     "finger_tapping": _validate_finger_tapping,
     "balance_romberg": _validate_balance,
     "tinnitus_screening": _validate_tinnitus,
+    "blood_pressure_log": _validate_bp_log,
+    "glucose_log": _validate_glucose_log,
+    "anthropometry": _validate_anthropometry,
 }
 
 
