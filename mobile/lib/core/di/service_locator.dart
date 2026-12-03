@@ -18,6 +18,7 @@ import '../../data/repositories/skin_repository_impl.dart';
 import '../../data/repositories/soap_repository_impl.dart';
 import '../../data/repositories/wound_repository_impl.dart';
 import '../../data/services/location_service.dart';
+import '../../data/services/notification_center_service.dart';
 import '../../data/services/reminder_notification_service.dart';
 import '../../domain/repositories/i_doctor_handshake_repository.dart';
 import '../../domain/repositories/i_community_repository.dart';
@@ -28,10 +29,13 @@ import '../../domain/repositories/i_health_measurement_repository.dart';
 import '../../domain/repositories/i_emergency_sos_repository.dart';
 import '../../domain/repositories/i_location_service.dart';
 import '../../domain/repositories/i_multi_account_vault.dart';
+import '../../domain/repositories/i_notification_center_repository.dart';
 import '../../domain/repositories/i_reminder_notification_service.dart';
 import '../../domain/repositories/i_reminder_repository.dart';
 import '../../domain/repositories/i_screening_repository.dart';
 import '../../domain/repositories/i_server_health_repository.dart';
+import '../../domain/repositories/i_skin_repository.dart';
+import '../../domain/repositories/i_wound_repository.dart';
 import '../../domain/usecases/analyze_lab_document_usecase.dart';
 import '../../domain/usecases/analyze_skin_lesion_usecase.dart';
 import '../../domain/usecases/analyze_wound_usecase.dart';
@@ -85,15 +89,17 @@ abstract final class ServiceLocator {
         LabRepositoryImpl(_resolveRemote(remoteDataSource)),
       );
 
+  static ISkinRepository skinRepository([Object? remoteDataSource]) =>
+      SkinRepositoryImpl(_resolveRemote(remoteDataSource));
+
   static AnalyzeSkinLesionUseCase skinUseCase([Object? remoteDataSource]) =>
-      AnalyzeSkinLesionUseCase(
-        SkinRepositoryImpl(_resolveRemote(remoteDataSource)),
-      );
+      AnalyzeSkinLesionUseCase(skinRepository(remoteDataSource));
+
+  static IWoundRepository woundRepository([Object? remoteDataSource]) =>
+      WoundRepositoryImpl(_resolveRemote(remoteDataSource));
 
   static AnalyzeWoundUseCase woundUseCase([Object? remoteDataSource]) =>
-      AnalyzeWoundUseCase(
-        WoundRepositoryImpl(_resolveRemote(remoteDataSource)),
-      );
+      AnalyzeWoundUseCase(woundRepository(remoteDataSource));
 
   static FindNearbyFacilitiesUseCase radarUseCase([Object? remoteDataSource]) =>
       FindNearbyFacilitiesUseCase(
@@ -147,4 +153,7 @@ abstract final class ServiceLocator {
   ]) => HealthMeasurementRepositoryImpl(
     apiClient: _resolveRemote(remoteDataSource).apiClient,
   );
+
+  static INotificationCenterRepository notificationCenterRepository() =>
+      NotificationCenterService();
 }

@@ -1,0 +1,171 @@
+{
+  "id": "dental",
+  "title": "Triage Kesehatan Gigi & Mulut",
+  "category": "Gigi & Mulut",
+  "icon": "medical_services_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Kemenkes RI — Pedoman Usaha Kesehatan Gigi Masyarakat (UKGM)",
+    "FDI World Dental Federation — Oral Health & Dental Emergencies Guide",
+    "PDGI — Panduan Praktik Klinis Dokter Gigi"
+  ],
+  "disclaimer": "Tidak menggantikan pemeriksaan dokter gigi.",
+  "questions": [
+    {
+      "id": "den_pain",
+      "text_doctor_style": "Apakah mengalami sakit gigi berdenyut yang mengganggu tidur atau makan?",
+      "text_plain": "Apakah mengalami sakit gigi berdenyut yang mengganggu tidur atau makan?",
+      "why_asked": "Nyeri pulpa/periapikal.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "den_bleed",
+      "text_doctor_style": "Apakah gusi mudah berdarah saat menyikat gigi atau tampak bengkak?",
+      "text_plain": "Apakah gusi mudah berdarah saat menyikat gigi atau tampak bengkak?",
+      "why_asked": "Tanda gingivitis/periodontitis.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "den_checkup",
+      "text_doctor_style": "Sudah >6–12 bulan tidak kontrol ke dokter gigi?",
+      "text_plain": "Sudah >6–12 bulan tidak kontrol ke dokter gigi?",
+      "why_asked": "Jadwal kontrol rutin.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "den_emergency",
+      "text_doctor_style": "Apakah ada bengkak wajah/leher meluas, demam tinggi, sulit membuka mulut (trismus), atau sulit menelan/bernapas?",
+      "text_plain": "Apakah ada bengkak wajah/leher meluas, demam tinggi, sulit membuka mulut (trismus), atau sulit menelan/bernapas?",
+      "why_asked": "Abses spasia leher dalam (darurat).",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 0
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_den_em",
+      "when": {
+        "question_id": "den_emergency",
+        "equals": "yes"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Pembengkakan wajah/leher disertai demam atau sulit menelan/napas berisiko infeksi ruang dalam. Segera ke IGD.",
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        0
+      ],
+      "medium": [
+        1,
+        2
+      ],
+      "high": [
+        3,
+        10
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Tidak Ada Keluhan Akut",
+      "message": "Jaga sikat gigi 2× sehari dengan pasta berfluoride.",
+      "next_steps": [
+        "Kontrol gigi rutin tiap 6 bulan"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Perlu Jadwal ke Dokter Gigi",
+      "message": "Ada tanda radang gusi atau jadwal kontrol terlewat.",
+      "next_steps": [
+        "Jadwalkan kunjungan dokter gigi/Puskesmas"
+      ],
+      "handoff": [
+        "radar"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Nyeri Gigi Signifikan",
+      "message": "Segera periksa ke dokter gigi dalam 24–48 jam.",
+      "next_steps": [
+        "Kunjungi poli gigi Puskesmas/dokter gigi"
+      ],
+      "handoff": [
+        "radar",
+        "handshake"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Darurat Infeksi Gigi/Mulut",
+      "message": "Segera ke IGD.",
+      "next_steps": [
+        "Hubungi 119"
+      ],
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  }
+}

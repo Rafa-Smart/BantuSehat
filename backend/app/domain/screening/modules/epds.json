@@ -1,0 +1,389 @@
+{
+  "id": "epds",
+  "title": "Skrining Depresi Perinatal (EPDS)",
+  "category": "Kesehatan Ibu & Anak",
+  "icon": "pregnant_woman_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Cox JL, Holden JM, Sagovsky R. Detection of postnatal depression: EPDS. Br J Psychiatry 1987;150:782-6",
+    "Validasi EPDS versi bahasa Indonesia (titik potong optimal 9/10 untuk skrining ibu hamil/nifas)",
+    "Kemenkes RI — Pedoman Pelayanan Antenatal Terpadu & Kesehatan Jiwa Ibu Hamil/Nifas"
+  ],
+  "disclaimer": "EPDS adalah alat tapis depresi selama hamil hingga 1 tahun pascamelahirkan, bukan diagnosis.",
+  "questions": [
+    {
+      "id": "epds_1",
+      "text_doctor_style": "Dalam 7 hari terakhir — Saya mampu tertawa dan melihat sisi lucu dari berbagai hal:",
+      "text_plain": "Saya mampu tertawa dan melihat sisi lucu dari berbagai hal:",
+      "why_asked": "Butir skala EPDS (0–3).",
+      "type": "single",
+      "options": [
+        {
+          "value": "a",
+          "label": "Sebanyak biasanya",
+          "points": 0
+        },
+        {
+          "value": "b",
+          "label": "Tidak sebanyak biasanya",
+          "points": 1
+        },
+        {
+          "value": "c",
+          "label": "Jauh lebih sedikit dari biasanya",
+          "points": 2
+        },
+        {
+          "value": "d",
+          "label": "Tidak sama sekali",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "epds_2",
+      "text_doctor_style": "Dalam 7 hari terakhir — Saya menantikan berbagai hal dengan rasa senang:",
+      "text_plain": "Saya menantikan berbagai hal dengan rasa senang:",
+      "why_asked": "Butir skala EPDS (0–3).",
+      "type": "single",
+      "options": [
+        {
+          "value": "a",
+          "label": "Sebanyak biasanya",
+          "points": 0
+        },
+        {
+          "value": "b",
+          "label": "Agak berkurang",
+          "points": 1
+        },
+        {
+          "value": "c",
+          "label": "Jauh berkurang",
+          "points": 2
+        },
+        {
+          "value": "d",
+          "label": "Hampir tidak pernah",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "epds_3",
+      "text_doctor_style": "Dalam 7 hari terakhir — Saya menyalahkan diri sendiri tanpa perlu saat ada hal yang salah:",
+      "text_plain": "Saya menyalahkan diri sendiri tanpa perlu saat ada hal yang salah:",
+      "why_asked": "Butir skala EPDS (0–3).",
+      "type": "single",
+      "options": [
+        {
+          "value": "a",
+          "label": "Tidak pernah",
+          "points": 0
+        },
+        {
+          "value": "b",
+          "label": "Tidak sering",
+          "points": 1
+        },
+        {
+          "value": "c",
+          "label": "Ya, kadang-kadang",
+          "points": 2
+        },
+        {
+          "value": "d",
+          "label": "Ya, hampir selalu",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "epds_4",
+      "text_doctor_style": "Dalam 7 hari terakhir — Saya merasa cemas atau khawatir tanpa alasan jelas:",
+      "text_plain": "Saya merasa cemas atau khawatir tanpa alasan jelas:",
+      "why_asked": "Butir skala EPDS (0–3).",
+      "type": "single",
+      "options": [
+        {
+          "value": "a",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "b",
+          "label": "Hampir tidak pernah",
+          "points": 1
+        },
+        {
+          "value": "c",
+          "label": "Ya, kadang-kadang",
+          "points": 2
+        },
+        {
+          "value": "d",
+          "label": "Ya, sangat sering",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "epds_5",
+      "text_doctor_style": "Dalam 7 hari terakhir — Saya merasa takut atau panik tanpa alasan yang jelas:",
+      "text_plain": "Saya merasa takut atau panik tanpa alasan yang jelas:",
+      "why_asked": "Butir skala EPDS (0–3).",
+      "type": "single",
+      "options": [
+        {
+          "value": "a",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "b",
+          "label": "Tidak terlalu sering",
+          "points": 1
+        },
+        {
+          "value": "c",
+          "label": "Ya, kadang-kadang",
+          "points": 2
+        },
+        {
+          "value": "d",
+          "label": "Ya, cukup sering",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "epds_6",
+      "text_doctor_style": "Dalam 7 hari terakhir — Banyak hal terasa menumpuk dan membebani saya:",
+      "text_plain": "Banyak hal terasa menumpuk dan membebani saya:",
+      "why_asked": "Butir skala EPDS (0–3).",
+      "type": "single",
+      "options": [
+        {
+          "value": "a",
+          "label": "Tidak, saya dapat mengatasinya",
+          "points": 0
+        },
+        {
+          "value": "b",
+          "label": "Tidak, biasanya baik-baik saja",
+          "points": 1
+        },
+        {
+          "value": "c",
+          "label": "Ya, kadang sulit mengatasi",
+          "points": 2
+        },
+        {
+          "value": "d",
+          "label": "Ya, sering tidak mampu mengatasi",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "epds_7",
+      "text_doctor_style": "Dalam 7 hari terakhir — Saya merasa sangat tidak bahagia sampai sulit tidur:",
+      "text_plain": "Saya merasa sangat tidak bahagia sampai sulit tidur:",
+      "why_asked": "Butir skala EPDS (0–3).",
+      "type": "single",
+      "options": [
+        {
+          "value": "a",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "b",
+          "label": "Tidak sering",
+          "points": 1
+        },
+        {
+          "value": "c",
+          "label": "Ya, kadang-kadang",
+          "points": 2
+        },
+        {
+          "value": "d",
+          "label": "Ya, hampir selalu",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "epds_8",
+      "text_doctor_style": "Dalam 7 hari terakhir — Saya merasa sedih atau sengsara:",
+      "text_plain": "Saya merasa sedih atau sengsara:",
+      "why_asked": "Butir skala EPDS (0–3).",
+      "type": "single",
+      "options": [
+        {
+          "value": "a",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "b",
+          "label": "Tidak sering",
+          "points": 1
+        },
+        {
+          "value": "c",
+          "label": "Ya, cukup sering",
+          "points": 2
+        },
+        {
+          "value": "d",
+          "label": "Ya, hampir selalu",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "epds_9",
+      "text_doctor_style": "Dalam 7 hari terakhir — Saya merasa sangat tidak bahagia sampai menangis:",
+      "text_plain": "Saya merasa sangat tidak bahagia sampai menangis:",
+      "why_asked": "Butir skala EPDS (0–3).",
+      "type": "single",
+      "options": [
+        {
+          "value": "a",
+          "label": "Tidak pernah",
+          "points": 0
+        },
+        {
+          "value": "b",
+          "label": "Hanya sesekali",
+          "points": 1
+        },
+        {
+          "value": "c",
+          "label": "Ya, cukup sering",
+          "points": 2
+        },
+        {
+          "value": "d",
+          "label": "Ya, hampir selalu",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "epds_10",
+      "text_doctor_style": "Dalam 7 hari terakhir — Terlintas pikiran untuk menyakiti diri sendiri:",
+      "text_plain": "Terlintas pikiran untuk menyakiti diri sendiri:",
+      "why_asked": "Butir skala EPDS (0–3).",
+      "type": "single",
+      "options": [
+        {
+          "value": "a",
+          "label": "Tidak pernah",
+          "points": 0
+        },
+        {
+          "value": "b",
+          "label": "Hampir tidak pernah",
+          "points": 1
+        },
+        {
+          "value": "c",
+          "label": "Kadang-kadang",
+          "points": 2
+        },
+        {
+          "value": "d",
+          "label": "Ya, cukup sering",
+          "points": 3
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_epds_item10",
+      "when": {
+        "question_id": "epds_10",
+        "in": [
+          "b",
+          "c",
+          "d"
+        ]
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdeteksi pikiran menyakiti diri pada butir 10 EPDS. Segera hubungi layanan darurat 119 (tekan 8 untuk layanan kesehatan jiwa) atau datangi IGD/Puskesmas terdekat. Anda tidak sendirian.",
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        6
+      ],
+      "medium": [
+        7,
+        9
+      ],
+      "high": [
+        10,
+        30
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Risiko Depresi Perinatal Rendah",
+      "message": "Skor 0–6: gejala minimal.",
+      "next_steps": [
+        "Jaga dukungan pasangan/keluarga dan istirahat"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Gejala Ringan — Perlu Pemantauan",
+      "message": "Skor 7–9: pantau dan ulangi dalam 2 minggu.",
+      "next_steps": [
+        "Diskusikan dengan bidan/dokter saat kontrol KIA"
+      ],
+      "handoff": [
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Kemungkinan Depresi Perinatal",
+      "message": "Skor ≥10 (titik potong Indonesia): disarankan evaluasi profesional.",
+      "next_steps": [
+        "Konsultasi dokter/psikolog/bidan KIA segera"
+      ],
+      "handoff": [
+        "handshake",
+        "radar"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Butuh Bantuan Segera",
+      "message": "Segera hubungi layanan darurat 119 (tekan 8 untuk layanan kesehatan jiwa) atau datangi IGD/Puskesmas terdekat. Anda tidak sendirian.",
+      "next_steps": [
+        "Segera hubungi layanan darurat 119 (tekan 8 untuk layanan kesehatan jiwa) atau datangi IGD/Puskesmas terdekat. Anda tidak sendirian."
+      ],
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  }
+}

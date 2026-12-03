@@ -121,6 +121,12 @@ export function CognitiveScreeningScreen() {
   const [resultView, setResultView] = useState<CognitiveResultView | null>(null);
   const [history, setHistory] = useState<MeasurementRecordDto[] | null>(null);
   const [historyError, setHistoryError] = useState<string | null>(null);
+  const lastSaveRef = useRef<{
+    id: string;
+    task: string;
+    result: Record<string, unknown>;
+    reliabilityGrade: ReliabilityGrade;
+  } | null>(null);
 
   // 1. PVT Reaction (2 practice + 10 scored)
   const [pvtActive, setPvtActive] = useState(false);
@@ -201,7 +207,16 @@ export function CognitiveScreeningScreen() {
   const [clockRubric, setClockRubric] = useState<number[]>([]);
 
   useEffect(() => {
+    let cancelled = false;
+    listMeasurementRecords('cognitive_screening')
+      .then((rows) => {
+        if (!cancelled) setHistory(rows);
+      })
+      .catch(() => {
+        // Offline or unauthenticated mount
+      });
     return () => {
+      cancelled = true;
       if (pvtTimerRef.current) clearTimeout(pvtTimerRef.current);
       if (digitTimerRef.current) clearInterval(digitTimerRef.current);
       if (sdmtTimerRef.current) clearInterval(sdmtTimerRef.current);
@@ -239,31 +254,28 @@ export function CognitiveScreeningScreen() {
     }
   };
 
-  const saveCognitiveResult = async (
-    task: string,
-    result: Record<string, unknown>,
-    reliabilityGrade: ReliabilityGrade,
-    view: CognitiveResultView,
-  ) => {
-    setSaving(true);
-    setSaveError(null);
-    setResultView(view);
+  const persistCognitivePayload = async (payload: {
+    id: string;
+    task: string;
+    result: Record<string, unknown>;
+    reliabilityGrade: ReliabilityGrade;
+  }) => {
     try {
       await saveMeasurementRecord({
-        id: createUuidV4(),
+        id: payload.id,
         instrument_id: 'cognitive_screening',
         source_type: 'cognitive_task_response',
         measured_at: new Date().toISOString(),
         protocol_version: 'cognitive-non-diagnostic-2.0',
         algorithm_version: 'cognitive-suite-2.0',
         quality_status: 'indicative',
-        result: { task, ...result },
+        result: { task: payload.task, ...payload.result },
         metadata: {
           platform: 'web',
           age_confirmed: ageConfirmed,
           age_bracket: ageBracket,
           education_level: educationLevel,
-          reliability_grade: reliabilityGrade,
+          reliability_grade: payload.reliabilityGrade,
           non_diagnostic: true,
         },
       });
@@ -273,6 +285,33 @@ export function CognitiveScreeningScreen() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const saveCognitiveResult = async (
+    task: string,
+    result: Record<string, unknown>,
+    reliabilityGrade: ReliabilityGrade,
+    view: CognitiveResultView,
+  ) => {
+    const payload = {
+      id: createUuidV4(),
+      task,
+      result,
+      reliabilityGrade,
+    };
+    lastSaveRef.current = payload;
+    setSaving(true);
+    setSaveError(null);
+    setResultView(view);
+    await persistCognitivePayload(payload);
+  };
+
+  const retrySaveLastResult = async () => {
+    const payload = lastSaveRef.current;
+    if (!payload) return;
+    setSaving(true);
+    setSaveError(null);
+    await persistCognitivePayload(payload);
   };
 
   // ==================== 1. PVT REACTION ====================
@@ -403,8 +442,10 @@ export function CognitiveScreeningScreen() {
     const freeHits = [...freeTokens].filter((t) => targetLower.has(t)).length;
     const recogHits = pickedWords.filter((w) => set.targets.includes(w)).length;
     const falseAlarms = pickedWords.filter((w) => !set.targets.includes(w)).length;
-    const best = Math.max(freeHits, recogHits);
-    const rel: ReliabilityGrade = recallMathCorrect >= 2 ? 'high' : 'medium';
+    const netRecognition = Math.max(0, recogHits - falseAlarms);
+    const best = Math.max(freeHits, netRecognition);
+    const rel: ReliabilityGrade =
+      falseAlarms >= 2 ? 'low' : recallMathCorrect >= 2 ? 'high' : 'medium';
 
     setRecallStep(0);
     await saveCognitiveResult(
@@ -423,14 +464,14 @@ export function CognitiveScreeningScreen() {
         title: 'Ringkasan Tugas Kognitif · Memori 5 Kata',
         status: best >= 4 ? 'normal' : best >= 3 ? 'monitor' : 'consult',
         reliability: rel,
-        reliabilityNote: `Pengalih hitung tepat: ${recallMathCorrect}/3 · Set #${recallSetIdx + 1}`,
+        reliabilityNote: `Pengalih hitung tepat: ${recallMathCorrect}/3 · Pengecoh: ${falseAlarms} · Set #${recallSetIdx + 1}`,
         metrics: [
           { label: 'Ingatan Bebas', value: `${freeHits}/5`, sublabel: 'Ketik mandiri' },
-          { label: 'Rekognisi', value: `${recogHits}/5`, sublabel: `${falseAlarms} pengecoh` },
-          { label: 'Skor Terbaik', value: `${best}/5`, tone: best >= 4 ? 'green' : 'amber' },
+          { label: 'Rekognisi Bersih', value: `${netRecognition}/5`, sublabel: `${recogHits} benar · ${falseAlarms} pengecoh` },
+          { label: 'Skor Efektif', value: `${best}/5`, tone: best >= 4 ? 'green' : 'amber' },
         ],
         interpretation: `Mengingat ${best} dari 5 kata (${freeHits} ingatan bebas) setelah 3 soal pengalih perhatian. Bukan instrumen Mini-Cog dan bukan diagnosis.`,
-        shareableSummary: `BantuSehat · Memori 5 Kata: Bebas ${freeHits}/5, Rekognisi ${recogHits}/5`,
+        shareableSummary: `BantuSehat · Memori 5 Kata: Bebas ${freeHits}/5, Rekognisi ${recogHits}/5 (Pengecoh ${falseAlarms})`,
       },
     );
   };
@@ -488,6 +529,8 @@ export function CognitiveScreeningScreen() {
     const maxH = tmtMaxHesitationRef.current;
     setTmtActive(false);
     const rel: ReliabilityGrade = tmtErrors <= 4 ? 'high' : 'medium';
+    const timeLimitMs = tmtIsPartB ? 150000 : 90000;
+    const tmtNormal = tmtErrors <= 3 && elapsedMs <= timeLimitMs;
 
     await saveCognitiveResult(
       tmtIsPartB ? 'tmt_b' : 'trail',
@@ -503,7 +546,7 @@ export function CognitiveScreeningScreen() {
         title: tmtIsPartB
           ? 'Ringkasan TMT-B Spasial (16 Titik)'
           : 'Ringkasan TMT-A Spasial (15 Titik)',
-        status: tmtErrors <= 3 ? 'normal' : 'monitor',
+        status: tmtNormal ? 'normal' : 'monitor',
         reliability: rel,
         reliabilityNote: `Jeda terlama: ${(maxH / 1000).toFixed(1)} dtk`,
         metrics: [
@@ -718,7 +761,8 @@ export function CognitiveScreeningScreen() {
     const segs = [...sdmtSegmentsRef.current];
     const acc = attempts > 0 ? Math.round((correct / attempts) * 100) : 0;
     const maxSeg = Math.max(10, ...segs);
-    const rel: ReliabilityGrade = acc >= 75 ? 'high' : 'medium';
+    const rel: ReliabilityGrade =
+      acc >= 75 ? 'high' : acc >= 50 ? 'medium' : 'low';
 
     await saveCognitiveResult(
       'sdmt',
@@ -732,7 +776,7 @@ export function CognitiveScreeningScreen() {
       rel,
       {
         title: 'Ringkasan SDMT (9 Simbol · 90 Detik)',
-        status: correct >= 35 ? 'normal' : 'monitor',
+        status: correct >= 35 && acc >= 75 ? 'normal' : 'monitor',
         reliability: rel,
         reliabilityNote: `Akurasi ${acc}% (${correct}/${attempts} dalam 90 dtk)`,
         metrics: [
@@ -883,9 +927,28 @@ export function CognitiveScreeningScreen() {
     clockDrawingRef.current = false;
   };
 
+  const resetForRetake = () => {
+    stopAllTasks();
+    lastSaveRef.current = null;
+    setResultView(null);
+    setSaveError(null);
+    setPickedWords([]);
+    setFreeRecallInput('');
+    if (selectedTask === 'clock_drawing') {
+      clockStrokesRef.current = [];
+      setClockStrokeCount(0);
+      setClockRubric([]);
+      redrawClockCanvas();
+    }
+  };
+
   const saveClockDrawing = async () => {
     if (clockStrokesRef.current.length === 0) return;
     const kin = analyzeClockDrawing(clockStrokesRef.current, 270);
+    if (kin.strokeCount === 0) {
+      setSaveError('Buat minimal satu goresan garis pada kanvas jam (bukan hanya ketukan titik).');
+      return;
+    }
     const rubricScore = clockRubric.length;
     const rel: ReliabilityGrade = kin.strokeCount >= 6 ? 'high' : 'medium';
 
@@ -1485,6 +1548,7 @@ export function CognitiveScreeningScreen() {
               onPointerMove={handleClockPointerMove}
               onPointerUp={handleClockPointerUp}
               onPointerLeave={handleClockPointerUp}
+              onPointerCancel={handleClockPointerUp}
               className="touch-none rounded-2xl border-2 border-sky-200 bg-white shadow-xs"
             />
           </div>
@@ -1559,7 +1623,14 @@ export function CognitiveScreeningScreen() {
           shareableSummary={resultView.shareableSummary}
           saving={saving}
           saveError={saveError}
-          onRetake={() => setResultView(null)}
+          onRetake={resetForRetake}
+          onRetrySave={() => void retrySaveLastResult()}
+          chatHandoff={{
+            instrumentTab: 'cognitive_screening',
+            instrumentLabel: resultView.title,
+            summary: resultView.shareableSummary,
+            measurementId: lastSaveRef.current?.id,
+          }}
         />
       ) : null}
 
@@ -1577,17 +1648,38 @@ export function CognitiveScreeningScreen() {
         {historyError ? <p className="text-xs text-rose-600">{historyError}</p> : null}
         {history == null ? (
           <p className="text-xs text-text-muted">
-            Klik &ldquo;Muat riwayat&rdquo; untuk melihat hasil tugas kognitif tersimpan.
+            Memuat riwayat tugas kognitif tersimpan secara otomatis...
           </p>
         ) : history.length === 0 ? (
           <p className="text-xs text-text-muted">Belum ada riwayat tugas kognitif.</p>
         ) : (
           <ul className="divide-y divide-slate-200/70">
-            {history.slice(0, 5).map((item) => (
+            {history.slice(0, 5).map((item) => {
+              const r = item.result;
+              const task = String(r.task ?? 'kognitif');
+              let label = `Tugas: ${task}`;
+              if (task === 'reaction') {
+                label = `Reaksi · Median ${String(r.median_ms ?? '-')} ms`;
+              } else if (task === 'trail' || task === 'tmt_a') {
+                label = `TMT-A · ${(Number(r.completion_ms ?? 0) / 1000).toFixed(1)} dtk (${String(r.errors ?? 0)} salah)`;
+              } else if (task === 'tmt_b') {
+                label = `TMT-B · ${(Number(r.completion_ms ?? 0) / 1000).toFixed(1)} dtk (${String(r.errors ?? 0)} salah)`;
+              } else if (task === 'recall') {
+                label = `Memori 5 Kata · ${String(r.words_recalled ?? '-')}/${String(r.words_total ?? 5)}`;
+              } else if (task === 'stroop') {
+                label = `Stroop · Interferensi ${String(r.interference_ms ?? '-')} ms (${String(r.accuracy_pct ?? '-')}%)`;
+              } else if (task === 'digit_span') {
+                label = `Digit Span · Maju ${String(r.max_forward ?? '-')}, Mundur ${String(r.max_backward ?? '-')}`;
+              } else if (task === 'sdmt') {
+                label = `SDMT · ${String(r.correct_count ?? '-')} benar (${String(r.accuracy_pct ?? '-')}%)`;
+              } else if (task === 'clock_drawing') {
+                label = `Gambar Jam · Skor rubrik ${String(r.rubric_score ?? '-')}/5`;
+              }
+              return (
               <li key={item.id} className="flex items-center justify-between gap-3 py-2">
                 <div>
                   <p className="text-sm font-medium text-navy-800">
-                    Tugas: {String(item.result.task ?? 'kognitif')}
+                    {label}
                   </p>
                   <p className="text-xs text-text-muted">
                     {item.measured_at.slice(0, 16).replace('T', ' ')}
@@ -1601,7 +1693,8 @@ export function CognitiveScreeningScreen() {
                   Hapus
                 </button>
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
       </FrostedGlassCard>

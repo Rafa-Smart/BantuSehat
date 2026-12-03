@@ -1,0 +1,206 @@
+{
+  "id": "frailty_frail",
+  "title": "Skrining Kerapuhan & Risiko Jatuh Lansia (FRAIL)",
+  "category": "Kesehatan Lansia",
+  "icon": "elderly_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Morley JE dkk. A simple frailty questionnaire (FRAIL). J Nutr Health Aging 2012;16:601-8",
+    "Perhimpunan Gerontologi Medik Indonesia (PERGEMI) — Konsensus Frailty Lansia",
+    "Kemenkes RI — Pedoman Pelayanan Kesehatan Lansia di Puskesmas (Santun Lansia)"
+  ],
+  "disclaimer": "Skala FRAIL membantu mengenali kerentanan fisik lansia, bukan diagnosis medis.",
+  "questions": [
+    {
+      "id": "frail_f",
+      "text_doctor_style": "Apakah Anda merasa lelah hampir sepanjang waktu dalam 4 minggu terakhir?",
+      "text_plain": "Apakah Anda merasa lelah hampir sepanjang waktu dalam 4 minggu terakhir?",
+      "why_asked": "Fatigue (Kelelahan).",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "frail_r",
+      "text_doctor_style": "Apakah Anda kesulitan naik 10 anak tangga sendirian tanpa alat bantu dan tanpa istirahat?",
+      "text_plain": "Apakah Anda kesulitan naik 10 anak tangga sendirian tanpa alat bantu dan tanpa istirahat?",
+      "why_asked": "Resistance (Ketahanan).",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "frail_a",
+      "text_doctor_style": "Apakah Anda kesulitan berjalan beberapa ratus meter sendirian tanpa alat bantu?",
+      "text_plain": "Apakah Anda kesulitan berjalan beberapa ratus meter sendirian tanpa alat bantu?",
+      "why_asked": "Ambulation (Berjalan).",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "frail_i",
+      "text_doctor_style": "Apakah dokter pernah menyatakan Anda memiliki 5 atau lebih penyakit kronis (mis. hipertensi, diabetes, jantung, stroke, artritis, PPOK)?",
+      "text_plain": "Apakah dokter pernah menyatakan Anda memiliki 5 atau lebih penyakit kronis (mis. hipertensi, diabetes, jantung, stroke, artritis, PPOK)?",
+      "why_asked": "Illnesses (≥5 penyakit).",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "frail_l",
+      "text_doctor_style": "Apakah berat badan Anda turun >5% dalam 1 tahun terakhir tanpa diet?",
+      "text_plain": "Apakah berat badan Anda turun >5% dalam 1 tahun terakhir tanpa diet?",
+      "why_asked": "Loss of weight (>5%).",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "fall_recent",
+      "text_doctor_style": "Apakah Anda pernah jatuh dalam 1 tahun terakhir atau merasa limbung saat berdiri?",
+      "text_plain": "Apakah Anda pernah jatuh dalam 1 tahun terakhir atau merasa limbung saat berdiri?",
+      "why_asked": "Riwayat jatuh (CDC STEADI).",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 0
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_frail_fall",
+      "when": {
+        "question_id": "fall_recent",
+        "equals": "yes"
+      },
+      "risk_level": "medium",
+      "explanation": "Riwayat jatuh atau limbung meningkatkan risiko cedera; disarankan latihan keseimbangan dan cek obat/penglihatan.",
+      "handoff": [
+        "handshake"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        0
+      ],
+      "medium": [
+        1,
+        2
+      ],
+      "high": [
+        3,
+        5
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Bugar / Robust (FRAIL 0)",
+      "message": "Tidak terdeteksi tanda kerapuhan.",
+      "next_steps": [
+        "Pertahankan latihan kekuatan otot & keseimbangan"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Pra-Rapuh / Pre-Frail (FRAIL 1–2)",
+      "message": "Mulai tampak tanda kerapuhan dini.",
+      "next_steps": [
+        "Tingkatkan asupan protein, latihan keseimbangan, dan evaluasi obat dengan dokter"
+      ],
+      "handoff": [
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Rapuh / Frail (FRAIL ≥3)",
+      "message": "Kerapuhan tinggi; berisiko jatuh dan ketergantungan.",
+      "next_steps": [
+        "Konsultasikan ke dokter/geriatri dan evaluasi risiko jatuh di rumah"
+      ],
+      "handoff": [
+        "handshake",
+        "radar"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Segera ke Faskes",
+      "message": "Segera periksa.",
+      "next_steps": [
+        "Hubungi 119"
+      ],
+      "handoff": [
+        "sos"
+      ]
+    }
+  }
+}

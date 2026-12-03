@@ -13,6 +13,7 @@ import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import {
   ScreeningResultCard,
   ScreeningStageStepper,
+  type IndicativeStatus,
   type MethodologyReference,
   type ScreeningStage,
 } from '@/presentation/components/screening-flow-shell';
@@ -329,33 +330,91 @@ export function AstigmatismScreen() {
           </button>
         </FrostedGlassCard>
       ) : (
-        <ScreeningResultCard
-          title="Hasil Tugas Persepsi Garis Radial"
-          status="monitor"
-          reliability={(rightUniform || rightOrtho) && (leftUniform || leftOrtho) ? 'medium' : 'low'}
-          reliabilityNote="Respons konsisten pada tugas, bukan validitas klinis"
-          metrics={[
-            {
-              label: 'Mata Kanan',
-              value: rightUniform ? 'Seragam' : `Jam ${rightAxes.join(', ')}`,
-              sublabel: 'Respons yang dipilih pada pola layar',
-            },
-            {
-              label: 'Mata Kiri',
-              value: leftUniform ? 'Seragam' : `Jam ${leftAxes.join(', ')}`,
-              sublabel: 'Respons yang dipilih pada pola layar',
-            },
-          ]}
-          interpretation={
-            'Respons hanya menggambarkan persepsi Anda pada pola layar ini. Hasil seragam tidak menyingkirkan astigmatisme; bila penglihatan berbayang atau buram, lakukan pemeriksaan refraksi.'
-          }
-          whenToSeeDoctor="Konsultasikan ke dokter mata jika sering sakit kepala saat membaca, silau di malam hari, atau huruf tampak berbayang."
-          shareableSummary={`Tugas garis radial BantuSehat (eksploratif): kanan ${rightUniform ? 'tidak ada garis dominan' : `jam ${rightAxes.join(',')}`} · kiri ${leftUniform ? 'tidak ada garis dominan' : `jam ${leftAxes.join(',')}`}. Bukan pemeriksaan refraksi.`}
-          saving={saving}
-          saveError={saveError}
-          onRetrySave={() => void persistResult()}
-          onRetake={startTest}
-        />
+        (() => {
+          const allUniform = rightUniform && leftUniform;
+          const consistent = (rightUniform || rightOrtho) && (leftUniform || leftOrtho);
+          const status: IndicativeStatus = allUniform
+            ? 'normal'
+            : hasDiff && ((!rightUniform && rightOrtho) || (!leftUniform && leftOrtho))
+              ? 'consult'
+              : 'monitor';
+          const rightDesc = rightUniform
+            ? 'semua garis radial tampak seragam'
+            : `garis jam ${rightAxes.join(', ')} tampak lebih tegas (${rightOrtho ? 'terkonfirmasi terhadap aksis +90°' : 'belum terkonfirmasi terhadap aksis +90°'})`;
+          const leftDesc = leftUniform
+            ? 'semua garis radial tampak seragam'
+            : `garis jam ${leftAxes.join(', ')} tampak lebih tegas (${leftOrtho ? 'terkonfirmasi terhadap aksis +90°' : 'belum terkonfirmasi terhadap aksis +90°'})`;
+          const lensNote = usesLens
+            ? 'Saat tes Anda menggunakan kacamata/lensa kontak.'
+            : 'Saat tes Anda tidak menggunakan kacamata/lensa kontak.';
+          const guidance = allUniform
+            ? 'Pada sesi ini tidak tampak perbedaan ketegasan antar arah garis. Meski demikian, hasil seragam tidak menyingkirkan astigmatisme; lakukan pemeriksaan refraksi bila penglihatan terasa berbayang atau cepat lelah.'
+            : status === 'consult'
+              ? 'Perbedaan ketegasan garis terkonfirmasi konsisten terhadap aksis +90° pada minimal satu mata. Pertimbangkan pemeriksaan refraksi langsung ke dokter mata atau optometris untuk memastikan ada tidaknya astigmatisme.'
+              : 'Ada garis yang dirasa lebih tegas, tetapi konfirmasi tegak lurus (+90°) belum konsisten. Ulangi tes pada jarak 40–50 cm dengan pencahayaan merata, atau periksa langsung bila keluhan menetap.';
+          const interpretation =
+            `Mata kanan: ${rightDesc}.\n` +
+            `Mata kiri: ${leftDesc}.\n` +
+            `${lensNote}\n\n` +
+            `${guidance} Tugas ini bersifat subjektif dan non-diagnostik, serta tidak menghitung kekuatan silinder atau resep kacamata.`;
+          const summaryText =
+            `Tugas garis radial BantuSehat (eksploratif): kanan ${rightUniform ? 'seragam' : `jam ${rightAxes.join(',')} (${rightOrtho ? '90° konsisten' : '90° belum konsisten'})`} · ` +
+            `kiri ${leftUniform ? 'seragam' : `jam ${leftAxes.join(',')} (${leftOrtho ? '90° konsisten' : '90° belum konsisten'})`} · ` +
+            `koreksi lensa: ${usesLens ? 'ya' : 'tidak'}. Bukan pemeriksaan refraksi.`;
+          return (
+            <ScreeningResultCard
+              title="Hasil Tugas Persepsi Garis Radial"
+              status={status}
+              reliability={consistent ? 'medium' : 'low'}
+              reliabilityNote="Respons konsisten pada tugas, bukan validitas klinis"
+              metrics={[
+                {
+                  label: 'Mata Kanan',
+                  value: rightUniform ? 'Seragam' : `Jam ${rightAxes.join(', ')}`,
+                  sublabel: rightUniform
+                    ? 'Tidak ada garis dominan'
+                    : rightOrtho
+                      ? 'Terkonfirmasi +90°'
+                      : 'Belum terkonfirmasi +90°',
+                  tone: rightUniform ? 'green' : rightOrtho ? 'rose' : 'amber',
+                },
+                {
+                  label: 'Mata Kiri',
+                  value: leftUniform ? 'Seragam' : `Jam ${leftAxes.join(', ')}`,
+                  sublabel: leftUniform
+                    ? 'Tidak ada garis dominan'
+                    : leftOrtho
+                      ? 'Terkonfirmasi +90°'
+                      : 'Belum terkonfirmasi +90°',
+                  tone: leftUniform ? 'green' : leftOrtho ? 'rose' : 'amber',
+                },
+                {
+                  label: 'Konfirmasi 90°',
+                  value: allUniform ? 'Tidak diperlukan' : consistent ? 'Konsisten' : 'Belum konsisten',
+                  sublabel: allUniform
+                    ? 'Semua garis tampak seragam'
+                    : consistent
+                      ? 'Perbedaan konsisten pada aksis tegak lurus'
+                      : 'Ulangi pada jarak 40–50 cm dengan fokus stabil',
+                  tone: allUniform ? 'green' : consistent ? 'rose' : 'amber',
+                },
+              ]}
+              interpretation={interpretation}
+              whenToSeeDoctor="Konsultasikan ke dokter mata jika sering sakit kepala saat membaca, silau di malam hari, atau huruf tampak berbayang."
+              shareableSummary={summaryText}
+              chatHandoff={{
+                instrumentTab: 'astigmatism',
+                instrumentLabel: 'Tugas Persepsi Garis Radial',
+                summary: summaryText,
+                measurementId,
+              }}
+              saving={saving}
+              saveError={saveError}
+              onRetrySave={() => void persistResult()}
+              onRetake={startTest}
+            />
+          );
+        })()
       )}
 
       {history.length > 0 ? (

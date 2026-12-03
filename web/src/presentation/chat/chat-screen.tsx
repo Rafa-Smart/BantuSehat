@@ -155,6 +155,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   // Sumber rujukan klinis prefill
   const [clinicalReferralSource, setClinicalReferralSource] = useState<string | null>(() => {
     if (!prefill) return null;
+    if (prefill.includes('Deteksi Dini')) return 'Rujukan Hasil Deteksi Dini';
     if (prefill.includes('Skrining') || prefill.includes('Kemenkes')) return 'Rujukan Skrining Mandiri Kemenkes';
     if (prefill.includes('LabScan') || prefill.includes('LOINC')) return 'Rujukan Hasil LabScan';
     if (prefill.includes('DermaScan')) return 'Rujukan Foto DermaScan (Kulit)';

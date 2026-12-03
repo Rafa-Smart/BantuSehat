@@ -15,7 +15,9 @@ import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/entities/lab_entity.dart';
 import '../../domain/entities/medicine_entity.dart';
 import '../../domain/entities/multi_account_session.dart';
+import '../../domain/entities/notification_entities.dart';
 import '../../domain/entities/reminder_entity.dart';
+import '../../domain/entities/scanner_history_entity.dart';
 import '../../domain/entities/screening_entities.dart';
 import '../../domain/entities/skin_entity.dart';
 import '../../domain/entities/soap_entity.dart';
@@ -30,10 +32,13 @@ import '../../domain/repositories/i_heart_rate_repository.dart';
 import '../../domain/repositories/i_health_measurement_repository.dart';
 import '../../domain/repositories/i_location_service.dart';
 import '../../domain/repositories/i_multi_account_vault.dart';
+import '../../domain/repositories/i_notification_center_repository.dart';
 import '../../domain/repositories/i_radar_repository.dart';
 import '../../domain/repositories/i_reminder_notification_service.dart';
 import '../../domain/repositories/i_reminder_repository.dart';
 import '../../domain/repositories/i_screening_repository.dart';
+import '../../domain/repositories/i_skin_repository.dart';
+import '../../domain/repositories/i_wound_repository.dart';
 import '../../domain/usecases/analyze_lab_document_usecase.dart';
 import '../../domain/usecases/analyze_skin_lesion_usecase.dart';
 import '../../domain/usecases/analyze_wound_usecase.dart';
@@ -97,6 +102,8 @@ class HealtyAppState extends ChangeNotifier {
   _autoConvertPrescriptionsUseCase;
   late final IDoctorHandshakeRepository _handshakeRepository;
   late final IScreeningRepository _screeningRepository;
+  late final ISkinRepository _skinRepository;
+  late final IWoundRepository _woundRepository;
   late final IHeartRateRepository _heartRateRepository;
   late final IHealthMeasurementRepository _healthMeasurementRepository;
   late final GetScreeningModulesUseCase _getScreeningModulesUseCase;
@@ -114,9 +121,18 @@ class HealtyAppState extends ChangeNotifier {
   int _accountLabelSyncGeneration = 0;
   bool _highContrastMode = false;
   ClinicalJourney? _activeJourney;
+  String _memberRole = 'patient';
+  bool _roleResolved = false;
   final IReminderNotificationService _alarmService;
   final Future<String> Function()? accessTokenProvider;
   late final ICommunityRepository communityRepository;
+  late final INotificationCenterRepository _notificationCenterRepository;
+  NotificationCenterSnapshot _notificationSnapshot =
+      const NotificationCenterSnapshot(
+        items: [],
+        prefs: NotificationPreferencesEntity(),
+        activity: FeatureActivitySnapshot(),
+      );
 
   HealtyAppState({
     Object? remoteDataSource,
@@ -154,8 +170,12 @@ class HealtyAppState extends ChangeNotifier {
     IReminderNotificationService? alarmService,
     this.accessTokenProvider,
     ICommunityRepository? communityRepository,
+    INotificationCenterRepository? notificationCenterRepository,
   }) : _alarmService =
            alarmService ?? ServiceLocator.reminderNotificationService(),
+       _notificationCenterRepository =
+           notificationCenterRepository ??
+           ServiceLocator.notificationCenterRepository(),
        communityRepository =
            communityRepository ??
            ServiceLocator.communityRepository(
@@ -165,6 +185,8 @@ class HealtyAppState extends ChangeNotifier {
        _chatUseCase =
            chatUseCase ?? ServiceLocator.chatUseCase(remoteDataSource),
        _labUseCase = labUseCase ?? ServiceLocator.labUseCase(remoteDataSource),
+       _skinRepository = ServiceLocator.skinRepository(remoteDataSource),
+       _woundRepository = ServiceLocator.woundRepository(remoteDataSource),
        _skinUseCase =
            skinUseCase ?? ServiceLocator.skinUseCase(remoteDataSource),
        _woundUseCase =
@@ -261,6 +283,109 @@ class HealtyAppState extends ChangeNotifier {
   bool get canLoadScreeningCatalog => _authRepository is ISessionVaultAuth;
   bool get highContrastMode => _highContrastMode;
   ClinicalJourney? get activeJourney => _activeJourney;
+  String get memberRole => _memberRole;
+  bool get isRoleResolved => _roleResolved;
+  bool get isAdminRole => _memberRole == 'admin';
+  bool get isDoctorRole =>
+      _memberRole == 'doctor' || _memberRole == 'doctor_applicant';
+
+  Future<void> refreshMemberRole() async {
+    if (!canLoadScreeningCatalog || _activeAccount == null) return;
+    try {
+      final profile = await communityRepository.fetchMeTyped();
+      final nextRole = profile.role.isNotEmpty ? profile.role : 'patient';
+      if (_memberRole != nextRole || !_roleResolved) {
+        _memberRole = nextRole;
+        _roleResolved = true;
+        notifyListeners();
+      }
+    } catch (_) {
+      // Keep safe default ('patient') when offline or unauthenticated.
+    }
+  }
+
+  List<InAppNotificationEntity> get notifications =>
+      List.unmodifiable(_notificationSnapshot.items);
+  int get unreadNotificationCount =>
+      _notificationSnapshot.items.where((n) => !n.read).length;
+  NotificationPreferencesEntity get notificationPreferences =>
+      _notificationSnapshot.prefs;
+
+  Future<void> loadNotificationCenter() async {
+    final loaded = await _notificationCenterRepository.load();
+    _notificationSnapshot = _notificationCenterRepository
+        .mergeInactivitySuggestions(loaded);
+    notifyListeners();
+  }
+
+  Future<void> runSmartInactivityCheck() async {
+    final merged = _notificationCenterRepository.mergeInactivitySuggestions(
+      _notificationSnapshot,
+    );
+    if (!identical(merged, _notificationSnapshot)) {
+      _notificationSnapshot = merged;
+      await _notificationCenterRepository.save(merged);
+      notifyListeners();
+    }
+  }
+
+  Future<void> markNotificationRead(String id) async {
+    final updated = _notificationSnapshot.items
+        .map((n) => n.id == id ? n.copyWith(read: true) : n)
+        .toList(growable: false);
+    _notificationSnapshot = NotificationCenterSnapshot(
+      items: updated,
+      prefs: _notificationSnapshot.prefs,
+      activity: _notificationSnapshot.activity,
+    );
+    await _notificationCenterRepository.save(_notificationSnapshot);
+    notifyListeners();
+  }
+
+  Future<void> markAllNotificationsRead() async {
+    final updated = _notificationSnapshot.items
+        .map((n) => n.copyWith(read: true))
+        .toList(growable: false);
+    _notificationSnapshot = NotificationCenterSnapshot(
+      items: updated,
+      prefs: _notificationSnapshot.prefs,
+      activity: _notificationSnapshot.activity,
+    );
+    await _notificationCenterRepository.save(_notificationSnapshot);
+    notifyListeners();
+  }
+
+  Future<void> updateNotificationPreferences(
+    NotificationPreferencesEntity prefs,
+  ) async {
+    _notificationSnapshot = NotificationCenterSnapshot(
+      items: _notificationSnapshot.items,
+      prefs: prefs,
+      activity: _notificationSnapshot.activity,
+    );
+    await _notificationCenterRepository.save(_notificationSnapshot);
+    notifyListeners();
+  }
+
+  Future<void> recordFeatureActivity(String featureKey) async {
+    final now = DateTime.now().toUtc();
+    final act = _notificationSnapshot.activity;
+    final nextActivity = FeatureActivitySnapshot(
+      lastScreeningAt:
+          featureKey == 'screening' ? now : act.lastScreeningAt,
+      lastEarlyDetectionAt:
+          featureKey == 'early_detection' ? now : act.lastEarlyDetectionAt,
+      lastSoapAt: featureKey == 'soap' ? now : act.lastSoapAt,
+      lastReminderSyncAt:
+          featureKey == 'reminders' ? now : act.lastReminderSyncAt,
+    );
+    _notificationSnapshot = NotificationCenterSnapshot(
+      items: _notificationSnapshot.items,
+      prefs: _notificationSnapshot.prefs,
+      activity: nextActivity,
+    );
+    await _notificationCenterRepository.save(_notificationSnapshot);
+  }
 
   void toggleHighContrastMode() {
     _highContrastMode = !_highContrastMode;
@@ -271,8 +396,12 @@ class HealtyAppState extends ChangeNotifier {
     _accountRegistry = await _accountVault.loadRegistry();
     _activeAccount = _accountRegistry.getActiveAccount();
     notifyListeners();
+    unawaited(loadNotificationCenter());
     final active = _activeAccount;
-    if (active != null) unawaited(_syncServerAccountLabel(active.userId));
+    if (active != null) {
+      unawaited(_syncServerAccountLabel(active.userId));
+      unawaited(refreshMemberRole());
+    }
   }
 
   Future<void> _syncServerAccountLabel(String userId) async {
@@ -531,6 +660,7 @@ class HealtyAppState extends ChangeNotifier {
     await restoreLatestChatHistory();
     await loadReminders();
     await syncReminders();
+    unawaited(refreshMemberRole());
 
     notifyListeners();
   }
@@ -720,6 +850,13 @@ class HealtyAppState extends ChangeNotifier {
   void _clearPatientScopedState() {
     _patientContextGeneration++;
     _activeJourney = null;
+    _memberRole = 'patient';
+    _roleResolved = false;
+    _notificationSnapshot = const NotificationCenterSnapshot(
+      items: [],
+      prefs: NotificationPreferencesEntity(),
+      activity: FeatureActivitySnapshot(),
+    );
     _chatMessages.clear();
     _initDefaultState();
     _chatHistoryItems = const [];
@@ -1191,6 +1328,12 @@ class HealtyAppState extends ChangeNotifier {
     }
   }
 
+  Future<List<SkinScanHistoryItem>> fetchSkinScanHistory({int limit = 20}) =>
+      _skinRepository.getHistory(limit: limit);
+
+  Future<List<WoundScanHistoryItem>> fetchWoundScanHistory({int limit = 20}) =>
+      _woundRepository.getHistory(limit: limit);
+
   // --- Feature 5: Radar Faskes & BPOM Medicine Directory ---
   RadarNearbyResultEntity? _radarResult;
   RadarNearbyResultEntity? get radarResult => _radarResult;
@@ -1568,6 +1711,30 @@ class HealtyAppState extends ChangeNotifier {
     String handshakeId,
   ) async {
     return await _getHandshakeStatusUseCase.execute(handshakeId: handshakeId);
+  }
+
+  Future<Map<String, dynamic>> claimHandshakeSession({
+    required String handshakeId,
+    required String pin,
+  }) async {
+    return await _handshakeRepository.claimSession(
+      handshakeId: handshakeId,
+      pin: pin,
+    );
+  }
+
+  Future<Map<String, dynamic>> completeHandshakeSession({
+    required String handshakeId,
+    required String sessionToken,
+    required List<Map<String, dynamic>> prescribedMedications,
+    String? doctorNotes,
+  }) async {
+    return await _handshakeRepository.completeSession(
+      handshakeId: handshakeId,
+      sessionToken: sessionToken,
+      prescribedMedications: prescribedMedications,
+      doctorNotes: doctorNotes,
+    );
   }
 
   Future<List<ReminderEntity>> applyDoctorHandshakePrescriptions(

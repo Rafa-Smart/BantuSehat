@@ -1,7 +1,10 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../entities/community_entities.dart';
+
 abstract interface class ICommunityRepository {
+  // Legacy map-based methods (kept during incremental WP-M2/WP-M3 UI migration)
   Future<List<Map<String, dynamic>>> posts({bool authenticated = false});
   Future<List<Map<String, dynamic>>> doctors({bool authenticated = false});
   Future<void> followDoctor(String doctorId, {required bool follow});
@@ -34,4 +37,85 @@ abstract interface class ICommunityRepository {
   Future<void> comment(String postId, String body);
   Future<void> like(String postId);
   Future<void> report(String postId, String reason);
+
+  // --- Typed Ponytail V2/V3 Community, DM, Doctor & Admin Contracts ---
+  Future<CommunityMemberEntity> fetchMeTyped();
+  Future<List<CommunityPostEntity>> fetchPostsTyped({
+    String sort = 'new',
+    int limit = 20,
+    int offset = 0,
+    bool authenticated = true,
+  });
+  Future<CommunityPostEntity> fetchPostDetailTyped(String postId);
+  Future<List<CommunityPostEntity>> fetchSavedPostsTyped({int limit = 20});
+  Future<List<CommunityPostEntity>> fetchLikedPostsTyped({int limit = 20});
+  Future<List<CommunityPostEntity>> fetchFollowedPostsTyped({int limit = 20});
+  Future<CommunityMemberEntity> fetchMemberProfileTyped(String memberId);
+  Future<List<CommunityPostEntity>> fetchMemberPostsTyped(
+    String memberId, {
+    String? before,
+  });
+  Future<CommunityPostEntity> publishPostTyped(
+    String caption, {
+    bool anonymous = false,
+  });
+  Future<void> uploadPostPhotos(String postId, List<File> photos);
+  Future<void> uploadPostVideo(String postId, File video, {String mimeType});
+  Future<void> togglePostLike(String postId, {required bool like});
+  Future<void> togglePostSave(String postId, {required bool save});
+
+  Future<List<CommunityCommentEntity>> fetchCommentsTyped(
+    String postId, {
+    String sort = 'best',
+  });
+  Future<CommunityCommentEntity> createCommentTyped(
+    String postId,
+    String body, {
+    String? parentId,
+  });
+  Future<CommunityCommentEntity> editCommentTyped(
+    String commentId,
+    String body,
+  );
+  Future<void> deleteCommentTyped(String commentId);
+  Future<void> toggleCommentLike(String commentId, {required bool like});
+  Future<void> reportComment(String commentId, String reason);
+
+  // Direct Messages (DM)
+  Future<List<DmThreadEntity>> listDmThreads({int offset = 0});
+  Future<DmThreadEntity> getDmThread(String threadId);
+  Future<DmThreadEntity?> getDmThreadWith(String memberId);
+  Future<List<DmMessageEntity>> listDmMessages(
+    String threadId, {
+    String? before,
+  });
+  Future<DmThreadEntity> startDm(
+    String memberId,
+    String body,
+    String clientNonce,
+  );
+  Future<DmMessageEntity> sendDm(
+    String threadId,
+    String body,
+    String clientNonce,
+  );
+  Future<DmThreadEntity> decideDm(String threadId, {required bool accept});
+  Future<void> markDmRead(String threadId);
+  Future<void> setDmBlocked(String memberId, {required bool blocked});
+
+  // Consultations, Doctors & Admin Full Parity
+  Future<List<CommunityMemberEntity>> fetchDoctorsTyped({
+    bool authenticated = true,
+  });
+  Future<List<DoctorSlotEntity>> fetchDoctorSlotsTyped(String doctorId);
+  Future<List<AppointmentEntity>> fetchAppointmentsTyped();
+  Future<AppointmentEntity> fetchAppointmentDetailTyped(String appointmentId);
+  Future<List<AdminApplicationEntity>> fetchApplicationsTyped();
+  Future<List<AdminReportEntity>> fetchPostReportsTyped();
+  Future<List<AdminCommentReportEntity>> fetchCommentReportsTyped();
+  Future<void> reviewCommentReport(String reportId, {required bool hide});
+  Future<List<CommunityMemberEntity>> fetchAdminDoctorsTyped();
+  Future<void> setAdminDoctorStatus(String doctorId, String status);
+  Future<AdminUsageEntity> fetchAdminUsageTyped();
+  Future<List<AdminAuditLogEntity>> fetchAdminAuditTyped({int limit = 25});
 }

@@ -1,0 +1,317 @@
+{
+  "id": "child_illness_imci",
+  "title": "Balita Sakit (Tanda Bahaya MTBS)",
+  "category": "Kesehatan Ibu & Anak",
+  "icon": "child_care_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Kemenkes RI — Buku Bagan Manajemen Terpadu Balita Sakit (MTBS), tanda bahaya umum",
+    "WHO — Integrated Management of Childhood Illness (IMCI) Chart Booklet",
+    "Kemenkes RI — Permenkes 25/2014 tentang Upaya Kesehatan Anak",
+    "WHO — Pocket Book of Hospital Care for Children, 2013"
+  ],
+  "disclaimer": "Hanya untuk anak usia 2 bulan–5 tahun. Bukan pengganti pemeriksaan tenaga kesehatan.",
+  "questions": [
+    {
+      "id": "age_band",
+      "text_doctor_style": "Berapa usia anak?",
+      "text_plain": "Pilih usia anak.",
+      "why_asked": "MTBS membedakan bayi <2 bulan dan balita.",
+      "type": "single",
+      "options": [
+        {
+          "value": "under_2_months",
+          "label": "Kurang dari 2 bulan",
+          "points": 0
+        },
+        {
+          "value": "2_to_11_months",
+          "label": "2–11 bulan",
+          "points": 0
+        },
+        {
+          "value": "1_to_5_years",
+          "label": "1–5 tahun",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "general_danger",
+      "text_doctor_style": "Apakah anak mengalami tanda berikut?",
+      "text_plain": "Pilih tanda yang ada pada anak.",
+      "why_asked": "Tanda bahaya umum MTBS: satu saja berarti penyakit sangat berat.",
+      "type": "multi",
+      "options": [
+        {
+          "value": "cannot_drink",
+          "label": "Tidak bisa minum atau menyusu",
+          "points": 0
+        },
+        {
+          "value": "vomits_everything",
+          "label": "Memuntahkan semuanya",
+          "points": 0
+        },
+        {
+          "value": "convulsion",
+          "label": "Kejang selama sakit ini",
+          "points": 0
+        },
+        {
+          "value": "lethargic",
+          "label": "Lemas/tidak sadar/sulit dibangunkan",
+          "points": 0
+        },
+        {
+          "value": "stridor",
+          "label": "Napas bunyi kasar saat tenang (stridor)",
+          "points": 0
+        },
+        {
+          "value": "cyanosis",
+          "label": "Tampak biru",
+          "points": 0
+        },
+        {
+          "value": "cold_pale_limbs",
+          "label": "Ujung tangan/kaki pucat dan dingin",
+          "points": 0
+        },
+        {
+          "value": "none",
+          "label": "Tidak ada",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cough_breathing",
+      "text_doctor_style": "Apakah anak batuk atau sulit bernapas?",
+      "text_plain": "Batuk/sulit napas?",
+      "why_asked": "Menilai kemungkinan pneumonia.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "cough_only",
+          "label": "Batuk saja",
+          "points": 1
+        },
+        {
+          "value": "fast_or_chest_indrawing",
+          "label": "Napas cepat atau dinding dada menarik ke dalam",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "diarrhea",
+      "text_doctor_style": "Apakah anak diare?",
+      "text_plain": "Diare?",
+      "why_asked": "Menilai dehidrasi dan disentri.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "under_14_days",
+          "label": "Ya, <14 hari",
+          "points": 1
+        },
+        {
+          "value": "14_days_or_more",
+          "label": "Ya, ≥14 hari",
+          "points": 3
+        },
+        {
+          "value": "blood_in_stool",
+          "label": "Ya, ada darah pada tinja",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "dehydration",
+      "text_doctor_style": "Apakah anak tampak sangat haus, mata cekung, atau cubitan kulit kembali lambat?",
+      "text_plain": "Tanda dehidrasi?",
+      "why_asked": "Tanda dehidrasi MTBS.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 3
+        }
+      ],
+      "show_if": {
+        "question_id": "diarrhea",
+        "not_equals": "no"
+      }
+    },
+    {
+      "id": "fever",
+      "text_doctor_style": "Apakah anak demam?",
+      "text_plain": "Demam?",
+      "why_asked": "Menilai demam sebagai tanda malaria/DBD/infeksi berat.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "under_3_days",
+          "label": "Ya, <3 hari",
+          "points": 1
+        },
+        {
+          "value": "3_days_or_more",
+          "label": "Ya, ≥3 hari",
+          "points": 3
+        },
+        {
+          "value": "stiff_neck",
+          "label": "Ya, dengan kaku kuduk",
+          "points": 6
+        }
+      ]
+    },
+    {
+      "id": "feeding_growth",
+      "text_doctor_style": "Apakah anak tampak sangat kurus, bengkak kedua kaki, atau tidak mau makan?",
+      "text_plain": "Gizi buruk?",
+      "why_asked": "Tanda gizi buruk berat.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 3
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_imci_danger",
+      "when": {
+        "question_id": "general_danger",
+        "contains_any": [
+          "cannot_drink",
+          "vomits_everything",
+          "convulsion",
+          "lethargic",
+          "stridor",
+          "cyanosis",
+          "cold_pale_limbs"
+        ]
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Terdapat tanda bahaya umum MTBS. Anak perlu dibawa segera ke IGD/Puskesmas.",
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    },
+    {
+      "id": "rule_imci_young_infant",
+      "when": {
+        "question_id": "age_band",
+        "equals": "under_2_months"
+      },
+      "risk_level": "high",
+      "points": 6,
+      "explanation": "Bayi <2 bulan yang sakit selalu perlu dinilai tenaga kesehatan karena kondisi dapat memburuk cepat.",
+      "handoff": [
+        "radar",
+        "handshake"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        2
+      ],
+      "medium": [
+        3,
+        5
+      ],
+      "high": [
+        6,
+        30
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Keluhan Ringan",
+      "message": "Tidak ada tanda bahaya. Pantau anak dan beri cairan/ASI.",
+      "next_steps": [
+        "Pantau 24–48 jam",
+        "Segera periksa bila muncul tanda bahaya"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Perlu Dinilai Tenaga Kesehatan",
+      "message": "Ada keluhan yang sebaiknya diperiksa dalam 24 jam.",
+      "next_steps": [
+        "Bawa ke Puskesmas/bidan hari ini atau besok"
+      ],
+      "handoff": [
+        "handshake",
+        "radar"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Perlu Pemeriksaan Segera",
+      "message": "Kombinasi keluhan berisiko. Bawa anak ke fasilitas kesehatan hari ini.",
+      "next_steps": [
+        "Berangkat ke fasilitas kesehatan sekarang"
+      ],
+      "handoff": [
+        "radar",
+        "handshake"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Tanda Bahaya Umum",
+      "message": "Bawa anak ke IGD/Puskesmas sekarang.",
+      "next_steps": [
+        "Hubungi 119 bila perlu"
+      ],
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  }
+}

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../domain/entities/community_entities.dart';
 import '../../domain/repositories/i_community_repository.dart';
 
 class CommunityRepository implements ICommunityRepository {
@@ -21,6 +22,7 @@ class CommunityRepository implements ICommunityRepository {
     bool authenticated = false,
   }) async =>
       _list(await _client.get('$_base/posts', authenticated: authenticated));
+
   @override
   Future<List<Map<String, dynamic>>> doctors({
     bool authenticated = false,
@@ -59,6 +61,7 @@ class CommunityRepository implements ICommunityRepository {
   @override
   Future<List<Map<String, dynamic>>> slots(String doctorId) async =>
       _list(await _client.get('$_base/doctors/$doctorId/slots'));
+
   @override
   Future<List<Map<String, dynamic>>> appointments() async =>
       _list(await _client.get('$_base/appointments', authenticated: true));
@@ -81,10 +84,12 @@ class CommunityRepository implements ICommunityRepository {
           body: {},
         ),
       );
+
   @override
   Future<List<Map<String, dynamic>>> applications() async => _list(
     await _client.get('$_base/admin/applications', authenticated: true),
   );
+
   @override
   Future<List<Map<String, dynamic>>> reports() async =>
       _list(await _client.get('$_base/admin/reports', authenticated: true));
@@ -259,6 +264,434 @@ class CommunityRepository implements ICommunityRepository {
       authenticated: true,
       body: {'reason': reason},
     );
+  }
+
+  // --- Typed Ponytail V2/V3 Implementations ---
+
+  @override
+  Future<CommunityMemberEntity> fetchMeTyped() async =>
+      CommunityMemberEntity.fromJson(await me());
+
+  @override
+  Future<List<CommunityPostEntity>> fetchPostsTyped({
+    String sort = 'new',
+    int limit = 20,
+    int offset = 0,
+    bool authenticated = true,
+  }) async {
+    final query = sort != 'new' && offset > 0
+        ? 'sort=$sort&limit=$limit&offset=$offset'
+        : 'sort=$sort&limit=$limit';
+    final raw = await _client.get(
+      '$_base/posts?$query',
+      authenticated: authenticated,
+    );
+    return _list(raw).map(CommunityPostEntity.fromJson).toList();
+  }
+
+  @override
+  Future<CommunityPostEntity> fetchPostDetailTyped(String postId) async {
+    final raw = await _client.get('$_base/posts/$postId', authenticated: true);
+    return CommunityPostEntity.fromJson(_map(raw));
+  }
+
+  @override
+  Future<List<CommunityPostEntity>> fetchSavedPostsTyped({
+    int limit = 20,
+  }) async {
+    final raw = await _client.get(
+      '$_base/me/saved?limit=$limit',
+      authenticated: true,
+    );
+    return _list(raw).map(CommunityPostEntity.fromJson).toList();
+  }
+
+  @override
+  Future<List<CommunityPostEntity>> fetchLikedPostsTyped({
+    int limit = 20,
+  }) async {
+    final raw = await _client.get(
+      '$_base/me/liked?limit=$limit',
+      authenticated: true,
+    );
+    return _list(raw).map(CommunityPostEntity.fromJson).toList();
+  }
+
+  @override
+  Future<List<CommunityPostEntity>> fetchFollowedPostsTyped({
+    int limit = 20,
+  }) async {
+    final raw = await _client.get(
+      '$_base/me/following/posts?limit=$limit',
+      authenticated: true,
+    );
+    return _list(raw).map(CommunityPostEntity.fromJson).toList();
+  }
+
+  @override
+  Future<CommunityMemberEntity> fetchMemberProfileTyped(
+    String memberId,
+  ) async {
+    final raw = await _client.get(
+      '$_base/members/${Uri.encodeComponent(memberId)}',
+      authenticated: true,
+    );
+    return CommunityMemberEntity.fromJson(_map(raw));
+  }
+
+  @override
+  Future<List<CommunityPostEntity>> fetchMemberPostsTyped(
+    String memberId, {
+    String? before,
+  }) async {
+    final q = before != null && before.isNotEmpty
+        ? 'limit=20&before=${Uri.encodeComponent(before)}'
+        : 'limit=20';
+    final raw = await _client.get(
+      '$_base/members/${Uri.encodeComponent(memberId)}/posts?$q',
+      authenticated: true,
+    );
+    return _list(raw).map(CommunityPostEntity.fromJson).toList();
+  }
+
+  @override
+  Future<CommunityPostEntity> publishPostTyped(
+    String caption, {
+    bool anonymous = false,
+  }) async => CommunityPostEntity.fromJson(
+    await publish(caption, anonymous: anonymous),
+  );
+
+  @override
+  Future<void> uploadPostPhotos(String postId, List<File> photos) async {
+    if (photos.length > maxCommunityPostPhotos) {
+      throw StateError('Maksimal $maxCommunityPostPhotos foto per unggahan.');
+    }
+    for (final file in photos) {
+      await uploadPhoto(postId, file);
+    }
+  }
+
+  @override
+  Future<void> uploadPostVideo(
+    String postId,
+    File video, {
+    String mimeType = 'video/mp4',
+  }) async {
+    final sizeBytes = await video.length();
+    if (sizeBytes > maxCommunityPostVideoBytes) {
+      throw StateError('Video maksimal 25 MB.');
+    }
+    final signed = _map(
+      await _client.post(
+        '$_base/posts/$postId/media/upload-url',
+        authenticated: true,
+        body: {'content_type': mimeType, 'size_bytes': sizeBytes},
+      ),
+    );
+    final signedUrl = signed['signed_url']?.toString() ?? '';
+    final path = signed['path']?.toString() ?? '';
+    if (signedUrl.isEmpty || path.isEmpty) {
+      throw StateError('Gagal menyiapkan tautan unggah video.');
+    }
+    final bytes = await video.readAsBytes();
+    final putRes = await http.put(
+      Uri.parse(signedUrl),
+      headers: {'Content-Type': mimeType, 'x-upsert': 'true'},
+      body: bytes,
+    );
+    if (putRes.statusCode < 200 || putRes.statusCode >= 300) {
+      throw StateError('Video gagal diunggah ke penyimpanan.');
+    }
+    await _client.post(
+      '$_base/posts/$postId/media/confirm',
+      authenticated: true,
+      body: {'path': path, 'content_type': mimeType},
+    );
+  }
+
+  @override
+  Future<void> togglePostLike(String postId, {required bool like}) async {
+    if (like) {
+      await _client.put('$_base/posts/$postId/like', authenticated: true, body: {});
+    } else {
+      await _client.delete('$_base/posts/$postId/like', authenticated: true);
+    }
+  }
+
+  @override
+  Future<void> togglePostSave(String postId, {required bool save}) async {
+    if (save) {
+      await _client.put('$_base/posts/$postId/save', authenticated: true, body: {});
+    } else {
+      await _client.delete('$_base/posts/$postId/save', authenticated: true);
+    }
+  }
+
+  @override
+  Future<List<CommunityCommentEntity>> fetchCommentsTyped(
+    String postId, {
+    String sort = 'best',
+  }) async {
+    final raw = await _client.get(
+      '$_base/posts/$postId/comments?sort=$sort',
+      authenticated: true,
+    );
+    return _list(raw).map(CommunityCommentEntity.fromJson).toList();
+  }
+
+  @override
+  Future<CommunityCommentEntity> createCommentTyped(
+    String postId,
+    String body, {
+    String? parentId,
+  }) async {
+    final payload = <String, dynamic>{'body': body};
+    if (parentId != null && parentId.isNotEmpty) {
+      payload['parent_id'] = parentId;
+    }
+    final raw = await _client.post(
+      '$_base/posts/$postId/comments',
+      authenticated: true,
+      body: payload,
+    );
+    return CommunityCommentEntity.fromJson(_map(raw));
+  }
+
+  @override
+  Future<CommunityCommentEntity> editCommentTyped(
+    String commentId,
+    String body,
+  ) async {
+    final raw = await _client.patch(
+      '$_base/comments/$commentId',
+      authenticated: true,
+      body: {'body': body},
+    );
+    return CommunityCommentEntity.fromJson(_map(raw));
+  }
+
+  @override
+  Future<void> deleteCommentTyped(String commentId) async {
+    await _client.delete('$_base/comments/$commentId', authenticated: true);
+  }
+
+  @override
+  Future<void> toggleCommentLike(
+    String commentId, {
+    required bool like,
+  }) async {
+    if (like) {
+      await _client.put(
+        '$_base/comments/$commentId/like',
+        authenticated: true,
+        body: {},
+      );
+    } else {
+      await _client.delete(
+        '$_base/comments/$commentId/like',
+        authenticated: true,
+      );
+    }
+  }
+
+  @override
+  Future<void> reportComment(String commentId, String reason) async {
+    await _client.post(
+      '$_base/comments/$commentId/report',
+      authenticated: true,
+      body: {'reason': reason},
+    );
+  }
+
+  // --- Direct Messages (DM) ---
+
+  @override
+  Future<List<DmThreadEntity>> listDmThreads({int offset = 0}) async {
+    final raw = await _client.get(
+      '$_base/dm/threads?limit=50&offset=$offset',
+      authenticated: true,
+    );
+    return _list(raw).map(DmThreadEntity.fromJson).toList();
+  }
+
+  @override
+  Future<DmThreadEntity> getDmThread(String threadId) async {
+    final raw = await _client.get(
+      '$_base/dm/threads/${Uri.encodeComponent(threadId)}',
+      authenticated: true,
+    );
+    return DmThreadEntity.fromJson(_map(raw));
+  }
+
+  @override
+  Future<DmThreadEntity?> getDmThreadWith(String memberId) async {
+    final raw = _map(
+      await _client.get(
+        '$_base/dm/with/${Uri.encodeComponent(memberId)}',
+        authenticated: true,
+      ),
+    );
+    final t = raw['thread'];
+    return t is Map ? DmThreadEntity.fromJson(Map<String, dynamic>.from(t)) : null;
+  }
+
+  @override
+  Future<List<DmMessageEntity>> listDmMessages(
+    String threadId, {
+    String? before,
+  }) async {
+    final q = before != null && before.isNotEmpty
+        ? 'limit=50&before=${Uri.encodeComponent(before)}'
+        : 'limit=50';
+    final raw = await _client.get(
+      '$_base/dm/threads/${Uri.encodeComponent(threadId)}/messages?$q',
+      authenticated: true,
+    );
+    return _list(raw).map(DmMessageEntity.fromJson).toList();
+  }
+
+  @override
+  Future<DmThreadEntity> startDm(
+    String memberId,
+    String body,
+    String clientNonce,
+  ) async {
+    final raw = await _client.post(
+      '$_base/dm/start',
+      authenticated: true,
+      body: {'member_id': memberId, 'body': body, 'client_nonce': clientNonce},
+    );
+    return DmThreadEntity.fromJson(_map(raw));
+  }
+
+  @override
+  Future<DmMessageEntity> sendDm(
+    String threadId,
+    String body,
+    String clientNonce,
+  ) async {
+    final raw = await _client.post(
+      '$_base/dm/threads/${Uri.encodeComponent(threadId)}/messages',
+      authenticated: true,
+      body: {'body': body, 'client_nonce': clientNonce},
+    );
+    return DmMessageEntity.fromJson(_map(raw));
+  }
+
+  @override
+  Future<DmThreadEntity> decideDm(
+    String threadId, {
+    required bool accept,
+  }) async {
+    final raw = await _client.post(
+      '$_base/dm/threads/${Uri.encodeComponent(threadId)}/decision',
+      authenticated: true,
+      body: {'accept': accept},
+    );
+    return DmThreadEntity.fromJson(_map(raw));
+  }
+
+  @override
+  Future<void> markDmRead(String threadId) async {
+    await _client.post(
+      '$_base/dm/threads/${Uri.encodeComponent(threadId)}/read',
+      authenticated: true,
+      body: {},
+    );
+  }
+
+  @override
+  Future<void> setDmBlocked(String memberId, {required bool blocked}) async {
+    final path = '$_base/dm/blocks/${Uri.encodeComponent(memberId)}';
+    if (blocked) {
+      await _client.put(path, authenticated: true, body: {});
+    } else {
+      await _client.delete(path, authenticated: true);
+    }
+  }
+
+  // --- Consultations, Doctors & Admin Full Parity ---
+
+  @override
+  Future<List<CommunityMemberEntity>> fetchDoctorsTyped({
+    bool authenticated = true,
+  }) async => (await doctors(authenticated: authenticated))
+      .map(CommunityMemberEntity.fromJson)
+      .toList();
+
+  @override
+  Future<List<DoctorSlotEntity>> fetchDoctorSlotsTyped(String doctorId) async =>
+      (await slots(doctorId)).map(DoctorSlotEntity.fromJson).toList();
+
+  @override
+  Future<List<AppointmentEntity>> fetchAppointmentsTyped() async =>
+      (await appointments()).map(AppointmentEntity.fromJson).toList();
+
+  @override
+  Future<AppointmentEntity> fetchAppointmentDetailTyped(
+    String appointmentId,
+  ) async => AppointmentEntity.fromJson(await appointmentDetail(appointmentId));
+
+  @override
+  Future<List<AdminApplicationEntity>> fetchApplicationsTyped() async =>
+      (await applications()).map(AdminApplicationEntity.fromJson).toList();
+
+  @override
+  Future<List<AdminReportEntity>> fetchPostReportsTyped() async =>
+      (await reports()).map(AdminReportEntity.fromJson).toList();
+
+  @override
+  Future<List<AdminCommentReportEntity>> fetchCommentReportsTyped() async {
+    final raw = await _client.get(
+      '$_base/admin/comment-reports',
+      authenticated: true,
+    );
+    return _list(raw).map(AdminCommentReportEntity.fromJson).toList();
+  }
+
+  @override
+  Future<void> reviewCommentReport(
+    String reportId, {
+    required bool hide,
+  }) async {
+    await _client.post(
+      '$_base/admin/comment-reports/$reportId/review',
+      authenticated: true,
+      body: {'hide': hide},
+    );
+  }
+
+  @override
+  Future<List<CommunityMemberEntity>> fetchAdminDoctorsTyped() async {
+    final raw = await _client.get('$_base/admin/doctors', authenticated: true);
+    return _list(raw).map(CommunityMemberEntity.fromJson).toList();
+  }
+
+  @override
+  Future<void> setAdminDoctorStatus(String doctorId, String status) async {
+    await _client.post(
+      '$_base/admin/doctors/$doctorId/status',
+      authenticated: true,
+      body: {'status': status},
+    );
+  }
+
+  @override
+  Future<AdminUsageEntity> fetchAdminUsageTyped() async {
+    final raw = await _client.get('$_base/admin/usage', authenticated: true);
+    return AdminUsageEntity.fromJson(_map(raw));
+  }
+
+  @override
+  Future<List<AdminAuditLogEntity>> fetchAdminAuditTyped({
+    int limit = 25,
+  }) async {
+    final raw = await _client.get(
+      '$_base/admin/audit?limit=$limit',
+      authenticated: true,
+    );
+    return _list(raw).map(AdminAuditLogEntity.fromJson).toList();
   }
 
   static Map<String, dynamic> _map(dynamic value) =>

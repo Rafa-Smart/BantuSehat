@@ -116,4 +116,50 @@ class DoctorHandshakeRepositoryImpl implements IDoctorHandshakeRepository {
     );
     return parseStatusResponse(response);
   }
+
+  @override
+  Future<Map<String, dynamic>> claimSession({
+    required String handshakeId,
+    required String pin,
+  }) async {
+    final response = await apiClient.post(
+      ApiEndpoints.handshakeClaim,
+      authenticated: false,
+      body: {'handshake_id': handshakeId, 'pin': pin},
+    );
+    if (response is Map<String, dynamic>) {
+      return response;
+    }
+    if (response is Map) {
+      return Map<String, dynamic>.from(response);
+    }
+    throw const FormatException('Respons klaim handshake tidak valid.');
+  }
+
+  @override
+  Future<Map<String, dynamic>> completeSession({
+    required String handshakeId,
+    required String sessionToken,
+    required List<Map<String, dynamic>> prescribedMedications,
+    String? doctorNotes,
+  }) async {
+    final response = await apiClient.post(
+      ApiEndpoints.handshakeComplete,
+      authenticated: false,
+      body: {
+        'handshake_id': handshakeId,
+        'session_token': sessionToken,
+        'prescribed_medications': prescribedMedications,
+        if (doctorNotes != null && doctorNotes.isNotEmpty)
+          'doctor_notes': doctorNotes,
+      },
+    );
+    if (response is Map<String, dynamic>) {
+      return response;
+    }
+    if (response is Map) {
+      return Map<String, dynamic>.from(response);
+    }
+    return const {'status': 'completed'};
+  }
 }

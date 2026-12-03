@@ -253,7 +253,12 @@ class _EarlyDetectionHubScreenState extends State<EarlyDetectionHubScreen> {
             subtitle: 'Tugas 12 triplet Bahasa Indonesia (belum tervalidasi) & kuesioner dampak tinnitus THI-25',
             duration: '±3–5 mnt',
             badge: 'DIN SNR + THI-25',
-            onTap: () => _push(HearingScreeningScreen(appState: widget.appState)),
+            onTap: () => _push(
+              HearingScreeningScreen(
+                appState: widget.appState,
+                initialTab: HearingScreeningTab.digitsInNoise,
+              ),
+            ),
           ),
         ],
       EarlyDetectionDomain.cognitive => [

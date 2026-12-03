@@ -113,3 +113,21 @@ Seluruh tugas kognitif menyertakan **konteks demografi opsional** (`age_bracket`
 ### 4.4 Analisis Gerakan Tangan IMU (`hand_tremor`)
 - Mendukung pilihan sisi tangan (Kanan/Kiri), 3 postur (**Istirahat**, **Postural**, **Aksi/Kinetik**), dan **hitung mundur pra-rekam 3 detik** untuk meniadakan artefak sentuhan tombol.
 - Sumbu dominan dianalisis menggunakan **Hann-windowed DFT (1–20 Hz)** dengan keluaran visualisasi **spektrum daya 1–15 Hz**, rasio daya pita $4\text{–}12\text{ Hz}$, RMS akselerasi ($\text{m/s}^2$), dan RMS giroskop ($\text{rad/s}$). (Deuschl et al., MDS Consensus, 1998; Barrantes et al., 2017)
+
+---
+
+## 5. Log Metabolik & Modul Wawancara Gelombang 1
+
+### 5.1 Instrumen Log Deteksi Dini Baru (Web + Backend)
+- **Log Tekanan Darah Rumahan (`blood_pressure_log`):** Ambang rumahan $\ge 135/85\text{ mmHg}$ (setara $\ge 140/90$ di klinik), krisis $\ge 180/120\text{ mmHg}$. (PERHI/INA-SH; ESC/ESH; ISH 2020)
+- **Log Gula Darah & HbA1c (`glucose_log`):** GDP $\ge 126$, GDS/2j $\ge 200$, HbA1c $\ge 6{,}5\%$; hipoglikemia $<70\text{ mg/dL}$. (PERKENI 2021; ADA Standards of Care)
+- **Antropometri Dewasa (`anthropometry`):** IMT Asia-Pasifik ($\ge 23{,}0$ berat berlebih, $\ge 25{,}0$ obesitas) dan lingkar perut risiko sentral ($\ge 90\text{ cm}$ laki-laki, $\ge 80\text{ cm}$ perempuan). (WHO WPRO; Kemenkes RI)
+
+### 5.2 Modul Wawancara Baru (7 Modul `approved_clinical` — diverifikasi mandiri terhadap instrumen terbitan)
+1. **SRQ-20 (`srq20`):** 20 butir WHO, titik potong Indonesia $\ge 6$, butir 17 jalur darurat 119. (WHO 1994; Kemenkes Riskesdas)
+2. **PHQ-9 (`phq9`):** 9 butir + item fungsi, titik potong $\ge 10$ (sedang–berat), butir 9 jalur darurat. (Kroenke 2001; Manea 2012; validasi Indonesia)
+3. **GAD-7 (`gad7`):** 7 butir, titik potong $\ge 10$. (Spitzer 2006; Plummer 2016; validasi Indonesia)
+4. **Tanda Bahaya Kehamilan (`pregnancy_danger_signs`):** Berbasis Buku KIA Kemenkes & Permenkes 21/2021; 1 tanda bahaya langsung memicu darurat.
+5. **Balita Sakit MTBS (`child_illness_imci`):** 7 Tanda Bahaya Umum MTBS Kemenkes & WHO IMCI; bayi $<2$ bulan otomatis risiko tinggi.
+6. **Risiko Diabetes FINDRISC (`diabetes_risk_findrisc`):** 8 item FINDRISC + tanda ketoasidosis darurat. (Lindström 2003; PERKENI 2021; Posbindu PTM)
+7. **Apnea Tidur STOP-Bang (`sleep_apnea_stopbang`):** 8 item STOP-Bang + pertanyaan keselamatan mengemudi. (Chung 2008/2016; Nagappa 2015; PDPI)

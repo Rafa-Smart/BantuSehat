@@ -18,6 +18,8 @@ import '../../domain/entities/lab_entity.dart';
 import '../../domain/entities/clinical_citation_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
+import '../widgets/scanner/image_focus_editor_sheet.dart';
+import '../widgets/scanner/scanner_history_sheet.dart';
 import '../widgets/scanner_result_cards.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/clone_section_header.dart';
@@ -441,11 +443,29 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
   }
 
   Widget _buildHeader() {
-    return const CloneSectionHeader(
-      eyebrow: 'PEMERIKSAAN DIGITAL',
-      title: 'Pindai kesehatan',
-      description: 'Pilih jenis pemeriksaan untuk mulai.',
-      glyph: '⌗',
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const CloneSectionHeader(
+          eyebrow: 'PEMERIKSAAN DIGITAL',
+          title: 'Pindai kesehatan',
+          description: 'Pilih jenis pemeriksaan untuk mulai.',
+          glyph: '⌗',
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerRight,
+          child: ActionChip(
+            avatar: const Icon(Icons.history_rounded, size: 17),
+            label: const Text('Riwayat Kulit & Luka'),
+            onPressed: () => showScannerHistorySheet(
+              context,
+              widget.appState,
+              initialTab: widget.appState.scannerTab == 2 ? 1 : 0,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -1024,6 +1044,27 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                 ),
               ],
             ),
+            if (tab != 0 && !isScanning && !_isPickingInput) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final edited = await showImageFocusEditorSheet(
+                    context: context,
+                    sourceFile: file,
+                    modeLabel: tab == 1 ? 'Kulit' : 'Luka',
+                  );
+                  if (edited == null || !mounted) return;
+                  if (tab == 1) {
+                    _clearFocusOverlayCache();
+                    widget.appState.setSelectedSkinFile(edited);
+                  } else {
+                    widget.appState.setSelectedWoundFile(edited);
+                  }
+                },
+                icon: const Icon(Icons.crop_free_rounded, size: 17),
+                label: const Text('Sesuaikan Area Fokus (3:2)'),
+              ),
+            ],
           ],
         ),
       ),

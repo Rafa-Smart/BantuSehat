@@ -1,0 +1,556 @@
+// Pure Dart domain entities for Community, DM, Doctor Portal, Consultations & Admin.
+// Single Source of Truth aligned 1:1 with backend FastAPI schemas and Web TS types.
+
+const int maxCommunityPostPhotos = 5;
+const int maxCommunityPostVideoBytes = 25 * 1024 * 1024;
+
+String _str(dynamic v, [String fallback = '']) =>
+    v is String ? v : (v?.toString() ?? fallback);
+
+int _int(dynamic v, [int fallback = 0]) =>
+    v is int ? v : (int.tryParse(v?.toString() ?? '') ?? fallback);
+
+bool _bool(dynamic v, [bool fallback = false]) =>
+    v is bool ? v : fallback;
+
+Map<String, dynamic> _asMap(dynamic v) =>
+    v is Map ? Map<String, dynamic>.from(v) : const <String, dynamic>{};
+
+class CommunityMemberEntity {
+  final String userId;
+  final String displayName;
+  final String bio;
+  final String role; // 'patient' | 'doctor_applicant' | 'doctor' | 'admin'
+  final String? doctorStatus;
+  final String? specialty;
+  final String? verificationNote;
+  final bool hasProof;
+  final bool viewerIsFollowing;
+  final bool viewerIsSelf;
+
+  const CommunityMemberEntity({
+    required this.userId,
+    required this.displayName,
+    this.bio = '',
+    this.role = 'patient',
+    this.doctorStatus,
+    this.specialty,
+    this.verificationNote,
+    this.hasProof = false,
+    this.viewerIsFollowing = false,
+    this.viewerIsSelf = false,
+  });
+
+  bool get isDoctor => role == 'doctor';
+  bool get isDoctorApplicant => role == 'doctor_applicant';
+  bool get isAdmin => role == 'admin';
+
+  factory CommunityMemberEntity.fromJson(Map<String, dynamic> json) =>
+      CommunityMemberEntity(
+        userId: _str(json['user_id']),
+        displayName: _str(json['display_name'], 'Anggota'),
+        bio: _str(json['bio']),
+        role: _str(json['role'], 'patient'),
+        doctorStatus: json['doctor_status']?.toString(),
+        specialty: json['specialty']?.toString(),
+        verificationNote: json['verification_note']?.toString(),
+        hasProof: _bool(json['has_proof']),
+        viewerIsFollowing: _bool(json['viewer_is_following']),
+        viewerIsSelf: _bool(json['viewer_is_self']),
+      );
+}
+
+class CommunityMediaItemEntity {
+  final String url;
+  final String type; // 'image' | 'video'
+  final String? mime;
+
+  const CommunityMediaItemEntity({
+    required this.url,
+    required this.type,
+    this.mime,
+  });
+
+  bool get isVideo => type == 'video';
+
+  factory CommunityMediaItemEntity.fromJson(Map<String, dynamic> json) =>
+      CommunityMediaItemEntity(
+        url: _str(json['url']),
+        type: _str(json['type'], 'image'),
+        mime: json['mime']?.toString(),
+      );
+}
+
+class CommunityPostEntity {
+  final String id;
+  final String caption;
+  final bool anonymous;
+  final String? imageUrl;
+  final List<CommunityMediaItemEntity> mediaItems;
+  final String createdAt;
+  final int likesCount;
+  final int commentsCount;
+  final bool viewerIsAuthor;
+  final bool viewerLiked;
+  final bool viewerSaved;
+  final String authorUserId;
+  final String authorName;
+  final String authorRole;
+  final String? authorSpecialty;
+
+  const CommunityPostEntity({
+    required this.id,
+    required this.caption,
+    required this.anonymous,
+    this.imageUrl,
+    this.mediaItems = const [],
+    required this.createdAt,
+    this.likesCount = 0,
+    this.commentsCount = 0,
+    this.viewerIsAuthor = false,
+    this.viewerLiked = false,
+    this.viewerSaved = false,
+    this.authorUserId = '',
+    this.authorName = 'Anonim',
+    this.authorRole = 'patient',
+    this.authorSpecialty,
+  });
+
+  List<CommunityMediaItemEntity> get effectiveMedia {
+    if (mediaItems.isNotEmpty) return mediaItems;
+    if (imageUrl != null && imageUrl!.isNotEmpty) {
+      return [CommunityMediaItemEntity(url: imageUrl!, type: 'image')];
+    }
+    return const [];
+  }
+
+  CommunityPostEntity copyWith({
+    String? caption,
+    int? likesCount,
+    int? commentsCount,
+    bool? viewerLiked,
+    bool? viewerSaved,
+  }) => CommunityPostEntity(
+    id: id,
+    caption: caption ?? this.caption,
+    anonymous: anonymous,
+    imageUrl: imageUrl,
+    mediaItems: mediaItems,
+    createdAt: createdAt,
+    likesCount: likesCount ?? this.likesCount,
+    commentsCount: commentsCount ?? this.commentsCount,
+    viewerIsAuthor: viewerIsAuthor,
+    viewerLiked: viewerLiked ?? this.viewerLiked,
+    viewerSaved: viewerSaved ?? this.viewerSaved,
+    authorUserId: authorUserId,
+    authorName: authorName,
+    authorRole: authorRole,
+    authorSpecialty: authorSpecialty,
+  );
+
+  factory CommunityPostEntity.fromJson(Map<String, dynamic> json) {
+    final author = _asMap(json['author']);
+    final rawMedia = json['media_items'];
+    final media = rawMedia is List
+        ? rawMedia
+            .map((e) => CommunityMediaItemEntity.fromJson(_asMap(e)))
+            .where((m) => m.url.isNotEmpty)
+            .toList(growable: false)
+        : const <CommunityMediaItemEntity>[];
+    return CommunityPostEntity(
+      id: _str(json['id']),
+      caption: _str(json['caption']),
+      anonymous: _bool(json['anonymous']),
+      imageUrl: json['image_url']?.toString(),
+      mediaItems: media,
+      createdAt: _str(json['created_at']),
+      likesCount: _int(json['likes_count']),
+      commentsCount: _int(json['comments_count']),
+      viewerIsAuthor: _bool(json['viewer_is_author']),
+      viewerLiked: _bool(json['viewer_liked']),
+      viewerSaved: _bool(json['viewer_saved']),
+      authorUserId: _str(author['user_id']),
+      authorName: _str(author['display_name'], 'Anggota'),
+      authorRole: _str(author['role'], 'patient'),
+      authorSpecialty: author['specialty']?.toString(),
+    );
+  }
+}
+
+class CommunityCommentEntity {
+  final String id;
+  final String? postId;
+  final String? parentId;
+  final int depth;
+  final String body;
+  final String createdAt;
+  final String? editedAt;
+  final String? deletedAt;
+  final int likesCount;
+  final bool viewerLiked;
+  final bool viewerIsAuthor;
+  final String authorUserId;
+  final String authorName;
+  final String authorRole;
+
+  const CommunityCommentEntity({
+    required this.id,
+    this.postId,
+    this.parentId,
+    this.depth = 0,
+    required this.body,
+    required this.createdAt,
+    this.editedAt,
+    this.deletedAt,
+    this.likesCount = 0,
+    this.viewerLiked = false,
+    this.viewerIsAuthor = false,
+    this.authorUserId = '',
+    this.authorName = 'Anggota',
+    this.authorRole = 'patient',
+  });
+
+  bool get isDeleted => deletedAt != null && deletedAt!.isNotEmpty;
+
+  factory CommunityCommentEntity.fromJson(Map<String, dynamic> json) {
+    final author = _asMap(json['author']);
+    return CommunityCommentEntity(
+      id: _str(json['id']),
+      postId: json['post_id']?.toString(),
+      parentId: json['parent_id']?.toString(),
+      depth: _int(json['depth']),
+      body: _str(json['body']),
+      createdAt: _str(json['created_at']),
+      editedAt: json['edited_at']?.toString(),
+      deletedAt: json['deleted_at']?.toString(),
+      likesCount: _int(json['likes_count']),
+      viewerLiked: _bool(json['viewer_liked']),
+      viewerIsAuthor: _bool(json['viewer_is_author']),
+      authorUserId: _str(author['user_id']),
+      authorName: _str(author['display_name'], 'Anggota'),
+      authorRole: _str(author['role'], 'patient'),
+    );
+  }
+}
+
+class CommentTreeNode {
+  final CommunityCommentEntity comment;
+  final List<CommentTreeNode> replies;
+
+  CommentTreeNode({required this.comment, List<CommentTreeNode>? replies})
+    : replies = replies ?? <CommentTreeNode>[];
+}
+
+/// Pure Ponytail tree builder: turns flat API comment list into nested tree.
+List<CommentTreeNode> buildCommentTree(List<CommunityCommentEntity> flat) {
+  final byId = <String, CommentTreeNode>{};
+  final roots = <CommentTreeNode>[];
+  for (final item in flat) {
+    byId[item.id] = CommentTreeNode(comment: item);
+  }
+  for (final item in flat) {
+    final node = byId[item.id]!;
+    final parent = item.parentId != null ? byId[item.parentId!] : null;
+    if (parent != null) {
+      parent.replies.add(node);
+    } else {
+      roots.add(node);
+    }
+  }
+  return roots;
+}
+
+class DmThreadEntity {
+  final String id;
+  final CommunityMemberEntity peer;
+  final String status; // 'pending' | 'active' | 'declined'
+  final bool requestedByMe;
+  final String? lastMessageAt;
+  final String lastMessagePreview;
+  final String? lastMessageSenderId;
+  final int unreadCount;
+  final bool blockedByMe;
+  final bool blockedByPeer;
+
+  const DmThreadEntity({
+    required this.id,
+    required this.peer,
+    required this.status,
+    required this.requestedByMe,
+    this.lastMessageAt,
+    this.lastMessagePreview = '',
+    this.lastMessageSenderId,
+    this.unreadCount = 0,
+    this.blockedByMe = false,
+    this.blockedByPeer = false,
+  });
+
+  factory DmThreadEntity.fromJson(Map<String, dynamic> json) => DmThreadEntity(
+    id: _str(json['id']),
+    peer: CommunityMemberEntity.fromJson(_asMap(json['peer'])),
+    status: _str(json['status'], 'pending'),
+    requestedByMe: _bool(json['requested_by_me']),
+    lastMessageAt: json['last_message_at']?.toString(),
+    lastMessagePreview: _str(json['last_message_preview']),
+    lastMessageSenderId: json['last_message_sender_id']?.toString(),
+    unreadCount: _int(json['unread_count']),
+    blockedByMe: _bool(json['blocked_by_me']),
+    blockedByPeer: _bool(json['blocked_by_peer']),
+  );
+}
+
+class DmMessageEntity {
+  final String id;
+  final String threadId;
+  final String senderId;
+  final String body;
+  final String createdAt;
+  final String? readAt;
+
+  const DmMessageEntity({
+    required this.id,
+    required this.threadId,
+    required this.senderId,
+    required this.body,
+    required this.createdAt,
+    this.readAt,
+  });
+
+  factory DmMessageEntity.fromJson(Map<String, dynamic> json) =>
+      DmMessageEntity(
+        id: _str(json['id']),
+        threadId: _str(json['thread_id']),
+        senderId: _str(json['sender_id']),
+        body: _str(json['body']),
+        createdAt: _str(json['created_at']),
+        readAt: json['read_at']?.toString(),
+      );
+}
+
+class DoctorSlotEntity {
+  final String id;
+  final String startsAt;
+  final String endsAt;
+
+  const DoctorSlotEntity({
+    required this.id,
+    required this.startsAt,
+    required this.endsAt,
+  });
+
+  factory DoctorSlotEntity.fromJson(Map<String, dynamic> json) =>
+      DoctorSlotEntity(
+        id: _str(json['id']),
+        startsAt: _str(json['starts_at']),
+        endsAt: _str(json['ends_at']),
+      );
+}
+
+class AppointmentEntity {
+  final String id;
+  final String status; // 'requested' | 'confirmed' | 'declined' | 'cancelled' | 'completed'
+  final String note;
+  final String doctorNote;
+  final String doctorId;
+  final String patientId;
+  final String? patientName;
+  final String? doctorName;
+  final String? doctorSpecialty;
+  final String? dailyRoomName;
+  final DoctorSlotEntity? slot;
+
+  const AppointmentEntity({
+    required this.id,
+    required this.status,
+    this.note = '',
+    this.doctorNote = '',
+    required this.doctorId,
+    required this.patientId,
+    this.patientName,
+    this.doctorName,
+    this.doctorSpecialty,
+    this.dailyRoomName,
+    this.slot,
+  });
+
+  factory AppointmentEntity.fromJson(Map<String, dynamic> json) {
+    final slotMap = json['doctor_slots'];
+    return AppointmentEntity(
+      id: _str(json['id']),
+      status: _str(json['status'], 'requested'),
+      note: _str(json['note']),
+      doctorNote: _str(json['doctor_note']),
+      doctorId: _str(json['doctor_id']),
+      patientId: _str(json['patient_id']),
+      patientName: json['patient_name']?.toString(),
+      doctorName: json['doctor_name']?.toString(),
+      doctorSpecialty: json['doctor_specialty']?.toString(),
+      dailyRoomName: json['daily_room_name']?.toString(),
+      slot: slotMap is Map ? DoctorSlotEntity.fromJson(_asMap(slotMap)) : null,
+    );
+  }
+}
+
+class AdminApplicationEntity {
+  final CommunityMemberEntity member;
+  final String licenseReference;
+  final String verificationNote;
+  final bool hasProof;
+  final String? updatedAt;
+
+  const AdminApplicationEntity({
+    required this.member,
+    required this.licenseReference,
+    this.verificationNote = '',
+    this.hasProof = false,
+    this.updatedAt,
+  });
+
+  factory AdminApplicationEntity.fromJson(Map<String, dynamic> json) =>
+      AdminApplicationEntity(
+        member: CommunityMemberEntity.fromJson(json),
+        licenseReference: _str(json['license_reference']),
+        verificationNote: _str(json['verification_note']),
+        hasProof: _bool(json['has_proof']),
+        updatedAt: json['updated_at']?.toString(),
+      );
+}
+
+class AdminReportEntity {
+  final String id;
+  final String postId;
+  final String reason;
+  final String? postCaption;
+  final String? postImageUrl;
+  final String createdAt;
+
+  const AdminReportEntity({
+    required this.id,
+    required this.postId,
+    required this.reason,
+    this.postCaption,
+    this.postImageUrl,
+    required this.createdAt,
+  });
+
+  factory AdminReportEntity.fromJson(Map<String, dynamic> json) =>
+      AdminReportEntity(
+        id: _str(json['id']),
+        postId: _str(json['post_id']),
+        reason: _str(json['reason']),
+        postCaption: json['post_caption']?.toString(),
+        postImageUrl: json['post_image_url']?.toString(),
+        createdAt: _str(json['created_at']),
+      );
+}
+
+class AdminCommentReportEntity {
+  final String id;
+  final String commentId;
+  final String? postId;
+  final String reason;
+  final String? commentBody;
+  final String createdAt;
+
+  const AdminCommentReportEntity({
+    required this.id,
+    required this.commentId,
+    this.postId,
+    required this.reason,
+    this.commentBody,
+    required this.createdAt,
+  });
+
+  factory AdminCommentReportEntity.fromJson(Map<String, dynamic> json) =>
+      AdminCommentReportEntity(
+        id: _str(json['id']),
+        commentId: _str(json['comment_id']),
+        postId: json['post_id']?.toString(),
+        reason: _str(json['reason']),
+        commentBody: json['comment_body']?.toString(),
+        createdAt: _str(json['created_at']),
+      );
+}
+
+class AdminUsageEntity {
+  final String month;
+  final int reservedSessions;
+  final int estimatedParticipantMinutes;
+  final int bookingLimit;
+  final int remainingBookingSlots;
+
+  const AdminUsageEntity({
+    required this.month,
+    required this.reservedSessions,
+    required this.estimatedParticipantMinutes,
+    required this.bookingLimit,
+    required this.remainingBookingSlots,
+  });
+
+  factory AdminUsageEntity.fromJson(Map<String, dynamic> json) =>
+      AdminUsageEntity(
+        month: _str(json['month'], '-'),
+        reservedSessions: _int(json['reserved_sessions']),
+        estimatedParticipantMinutes: _int(
+          json['estimated_reserved_participant_minutes'],
+        ),
+        bookingLimit: _int(json['booking_limit']),
+        remainingBookingSlots: _int(json['remaining_booking_slots']),
+      );
+}
+
+class AdminAuditLogEntity {
+  final int id;
+  final String actorId;
+  final String actorName;
+  final String action;
+  final String targetId;
+  final String detail;
+  final String createdAt;
+
+  const AdminAuditLogEntity({
+    required this.id,
+    required this.actorId,
+    this.actorName = '',
+    required this.action,
+    required this.targetId,
+    required this.detail,
+    required this.createdAt,
+  });
+
+  factory AdminAuditLogEntity.fromJson(Map<String, dynamic> json) =>
+      AdminAuditLogEntity(
+        id: _int(json['id']),
+        actorId: _str(json['actor_id']),
+        actorName: _str(json['actor_name'], 'Admin'),
+        action: _str(json['action']),
+        targetId: _str(json['target_id']),
+        detail: _str(json['detail']),
+        createdAt: _str(json['created_at']),
+      );
+}
+
+/// Pure Dart helper: format appointment status in Indonesian.
+String formatAppointmentStatusId(String status) => switch (status) {
+  'requested' => 'Menunggu konfirmasi',
+  'confirmed' => 'Terkonfirmasi',
+  'declined' => 'Ditolak dokter',
+  'cancelled' => 'Dibatalkan',
+  'completed' => 'Selesai',
+  _ => status,
+};
+
+/// Pure Dart helper: format ISO timestamp relative to now without external libraries.
+String formatRelativeTimeId(String isoString, {DateTime? now}) {
+  final dt = DateTime.tryParse(isoString)?.toLocal();
+  if (dt == null) return isoString;
+  final ref = (now ?? DateTime.now()).toLocal();
+  final diff = ref.difference(dt);
+  if (diff.inSeconds < 60) return 'Baru saja';
+  if (diff.inMinutes < 60) return '${diff.inMinutes} mnt lalu';
+  if (diff.inHours < 24) return '${diff.inHours} jam lalu';
+  if (diff.inDays < 7) return '${diff.inDays} hari lalu';
+  final d = dt.day.toString().padLeft(2, '0');
+  final m = dt.month.toString().padLeft(2, '0');
+  return '$d/$m/${dt.year}';
+}

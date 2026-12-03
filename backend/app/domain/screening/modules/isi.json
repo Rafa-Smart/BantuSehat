@@ -1,0 +1,317 @@
+{
+  "id": "isi",
+  "title": "Indeks Keparahan Insomnia (ISI)",
+  "category": "Gangguan Tidur",
+  "icon": "bedtime_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Bastien CH, Vallières A, Morin CM. Validation of the Insomnia Severity Index. Sleep Med 2001;2:297-307",
+    "Morin CM dkk. The Insomnia Severity Index: psychometric indicators. Sleep 2011;34:601-8",
+    "Perhimpunan Dokter Spesialis Kedokteran Jiwa Indonesia (PDSKJI) — Gangguan Tidur"
+  ],
+  "disclaimer": "ISI menilai tingkat keparahan keluhan insomnia, bukan diagnosis gangguan tidur.",
+  "questions": [
+    {
+      "id": "isi_1",
+      "text_doctor_style": "Kesulitan untuk mulai tertidur dalam 2 minggu terakhir:",
+      "text_plain": "Kesulitan untuk mulai tertidur dalam 2 minggu terakhir:",
+      "why_asked": "Butir Insomnia Severity Index (0–4).",
+      "type": "single",
+      "options": [
+        {
+          "value": "none",
+          "label": "Tidak ada",
+          "points": 0
+        },
+        {
+          "value": "mild",
+          "label": "Ringan",
+          "points": 1
+        },
+        {
+          "value": "moderate",
+          "label": "Sedang",
+          "points": 2
+        },
+        {
+          "value": "severe",
+          "label": "Berat",
+          "points": 3
+        },
+        {
+          "value": "very_severe",
+          "label": "Sangat berat",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "isi_2",
+      "text_doctor_style": "Kesulitan mempertahankan tidur (sering terbangun malam):",
+      "text_plain": "Kesulitan mempertahankan tidur (sering terbangun malam):",
+      "why_asked": "Butir Insomnia Severity Index (0–4).",
+      "type": "single",
+      "options": [
+        {
+          "value": "none",
+          "label": "Tidak ada",
+          "points": 0
+        },
+        {
+          "value": "mild",
+          "label": "Ringan",
+          "points": 1
+        },
+        {
+          "value": "moderate",
+          "label": "Sedang",
+          "points": 2
+        },
+        {
+          "value": "severe",
+          "label": "Berat",
+          "points": 3
+        },
+        {
+          "value": "very_severe",
+          "label": "Sangat berat",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "isi_3",
+      "text_doctor_style": "Bangun terlalu pagi dan tidak bisa tidur kembali:",
+      "text_plain": "Bangun terlalu pagi dan tidak bisa tidur kembali:",
+      "why_asked": "Butir Insomnia Severity Index (0–4).",
+      "type": "single",
+      "options": [
+        {
+          "value": "none",
+          "label": "Tidak ada",
+          "points": 0
+        },
+        {
+          "value": "mild",
+          "label": "Ringan",
+          "points": 1
+        },
+        {
+          "value": "moderate",
+          "label": "Sedang",
+          "points": 2
+        },
+        {
+          "value": "severe",
+          "label": "Berat",
+          "points": 3
+        },
+        {
+          "value": "very_severe",
+          "label": "Sangat berat",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "isi_4",
+      "text_doctor_style": "Seberapa puas Anda dengan pola tidur saat ini?",
+      "text_plain": "Seberapa puas Anda dengan pola tidur saat ini?",
+      "why_asked": "Butir Insomnia Severity Index (0–4).",
+      "type": "single",
+      "options": [
+        {
+          "value": "very_sat",
+          "label": "Sangat puas",
+          "points": 0
+        },
+        {
+          "value": "sat",
+          "label": "Puas",
+          "points": 1
+        },
+        {
+          "value": "neutral",
+          "label": "Netral",
+          "points": 2
+        },
+        {
+          "value": "dissat",
+          "label": "Tidak puas",
+          "points": 3
+        },
+        {
+          "value": "very_dissat",
+          "label": "Sangat tidak puas",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "isi_5",
+      "text_doctor_style": "Seberapa mengganggu masalah tidur terhadap fungsi harian Anda?",
+      "text_plain": "Seberapa mengganggu masalah tidur terhadap fungsi harian Anda?",
+      "why_asked": "Butir Insomnia Severity Index (0–4).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "little",
+          "label": "Sedikit",
+          "points": 1
+        },
+        {
+          "value": "somewhat",
+          "label": "Cukup",
+          "points": 2
+        },
+        {
+          "value": "much",
+          "label": "Banyak",
+          "points": 3
+        },
+        {
+          "value": "very_much",
+          "label": "Sangat mengganggu",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "isi_6",
+      "text_doctor_style": "Seberapa terlihat masalah tidur Anda oleh orang lain?",
+      "text_plain": "Seberapa terlihat masalah tidur Anda oleh orang lain?",
+      "why_asked": "Butir Insomnia Severity Index (0–4).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not",
+          "label": "Tidak terlihat",
+          "points": 0
+        },
+        {
+          "value": "little",
+          "label": "Sedikit",
+          "points": 1
+        },
+        {
+          "value": "somewhat",
+          "label": "Cukup",
+          "points": 2
+        },
+        {
+          "value": "much",
+          "label": "Jelas",
+          "points": 3
+        },
+        {
+          "value": "very_much",
+          "label": "Sangat jelas",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "isi_7",
+      "text_doctor_style": "Seberapa khawatir atau stres Anda tentang masalah tidur saat ini?",
+      "text_plain": "Seberapa khawatir atau stres Anda tentang masalah tidur saat ini?",
+      "why_asked": "Butir Insomnia Severity Index (0–4).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "little",
+          "label": "Sedikit",
+          "points": 1
+        },
+        {
+          "value": "somewhat",
+          "label": "Cukup",
+          "points": 2
+        },
+        {
+          "value": "much",
+          "label": "Khawatir",
+          "points": 3
+        },
+        {
+          "value": "very_much",
+          "label": "Sangat khawatir",
+          "points": 4
+        }
+      ]
+    }
+  ],
+  "rules": [],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        7
+      ],
+      "medium": [
+        8,
+        14
+      ],
+      "high": [
+        15,
+        28
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Tidak Ada Insomnia Klinis",
+      "message": "Skor 0–7.",
+      "next_steps": [
+        "Pertahankan jadwal tidur konsisten"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Insomnia Subambang (Ringan)",
+      "message": "Skor 8–14.",
+      "next_steps": [
+        "Terapkan sleep hygiene dan kurangi kafein sore/malam"
+      ],
+      "handoff": [
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Insomnia Klinis Sedang–Berat",
+      "message": "Skor ≥15 (15–21 sedang, 22–28 berat): disarankan evaluasi dokter/CBT-I.",
+      "next_steps": [
+        "Konsultasi dokter; pertimbangkan juga skrining STOP-Bang/PHQ-9"
+      ],
+      "handoff": [
+        "handshake",
+        "radar"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Segera Konsultasi",
+      "message": "Segera ke faskes.",
+      "next_steps": [
+        "Hubungi faskes"
+      ],
+      "handoff": [
+        "radar"
+      ]
+    }
+  }
+}

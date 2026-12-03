@@ -28,6 +28,24 @@ class MockDoctorHandshakeRepository implements IDoctorHandshakeRepository {
   }) async {
     return currentStatus;
   }
+
+  @override
+  Future<Map<String, dynamic>> claimSession({
+    required String handshakeId,
+    required String pin,
+  }) async {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<Map<String, dynamic>> completeSession({
+    required String handshakeId,
+    required String sessionToken,
+    required List<Map<String, dynamic>> prescribedMedications,
+    String? doctorNotes,
+  }) async {
+    throw UnimplementedError();
+  }
 }
 
 class MockReminderRepository implements IReminderRepository {

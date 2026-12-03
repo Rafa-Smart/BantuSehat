@@ -454,19 +454,115 @@ class GenerateSoapPreviewUseCase:
                 quality = row.get("quality_status") or "terukur"
                 summary["Detak Jantung (PPG)"] = f"{res['bpm']} bpm (kualitas: {quality})"
             elif inst == "visual_acuity" and "Ketajaman Penglihatan" not in summary:
-                summary["Ketajaman Penglihatan"] = (
-                    f"Kanan {res.get('right_correct', '-')}/{res.get('right_trials', '-')}, "
-                    f"Kiri {res.get('left_correct', '-')}/{res.get('left_trials', '-')}"
-                )
+                r_snellen = res.get("right_snellen")
+                l_snellen = res.get("left_snellen")
+                if r_snellen or l_snellen:
+                    summary["Ketajaman Penglihatan"] = f"Kanan {r_snellen or '-'}, Kiri {l_snellen or '-'}"
+                else:
+                    summary["Ketajaman Penglihatan"] = (
+                        f"Kanan {res.get('right_correct', '-')}/{res.get('right_trials', '-')}, "
+                        f"Kiri {res.get('left_correct', '-')}/{res.get('left_trials', '-')}"
+                    )
             elif inst == "hand_tremor" and "Tremor Tangan" not in summary:
                 summary["Tremor Tangan"] = (
                     f"RMS {res.get('rms_acceleration_m_s2', '-')} m/s², "
                     f"{res.get('dominant_frequency_hz', '-')} Hz"
                 )
-            elif inst == "astigmatism" and "Astigmatisma" not in summary:
-                right = "seragam" if res.get("right_uniform") else "tidak seragam"
-                left = "seragam" if res.get("left_uniform") else "tidak seragam"
-                summary["Astigmatisma"] = f"Kanan {right}, Kiri {left}"
+            elif inst == "astigmatism" and "Garis Radial (Astigmatisma)" not in summary:
+                r_axes = res.get("right_darker_axes") or []
+                l_axes = res.get("left_darker_axes") or []
+                right = "seragam" if res.get("right_uniform") else f"jam {','.join(map(str, r_axes)) or '-'}"
+                left = "seragam" if res.get("left_uniform") else f"jam {','.join(map(str, l_axes)) or '-'}"
+                summary["Garis Radial (Astigmatisma)"] = f"Kanan {right}, Kiri {left}"
+            elif inst == "color_vision" and "Persepsi Warna" not in summary:
+                summary["Persepsi Warna"] = (
+                    f"Outcome {res.get('screen_outcome', '-')}, "
+                    f"skor {res.get('correct_count', '-')}/{res.get('total_plates', '-')}"
+                )
+            elif inst == "contrast_sensitivity" and "Sensitivitas Kontras" not in summary:
+                summary["Sensitivitas Kontras"] = (
+                    f"Kanan {res.get('right_log_cs', '-')} logCS, Kiri {res.get('left_log_cs', '-')} logCS"
+                )
+            elif inst == "amsler_grid" and "Amsler Grid" not in summary:
+                summary["Amsler Grid"] = (
+                    f"Kanan {res.get('right_marked_cells', 0)} sel, Kiri {res.get('left_marked_cells', 0)} sel"
+                )
+            elif inst == "near_vision_jaeger" and "Baca Dekat (Jaeger)" not in summary:
+                r_j = res.get("right_best_j")
+                l_j = res.get("left_best_j")
+                summary["Baca Dekat (Jaeger)"] = (
+                    f"Kanan {f'J{r_j}' if r_j is not None else '>J14'}, "
+                    f"Kiri {f'J{l_j}' if l_j is not None else '>J14'}"
+                )
+            elif inst == "duochrome_balance" and "Duokrom" not in summary:
+                summary["Duokrom"] = f"Kanan {res.get('right_preference', '-')}, Kiri {res.get('left_preference', '-')}"
+            elif inst == "visual_field_screening" and "Lapang Pandang" not in summary:
+                summary["Lapang Pandang"] = (
+                    f"Deteksi {res.get('hits', '-')}/{res.get('total_trials', '-')}, "
+                    f"luput {res.get('misses', '-')}"
+                )
+            elif inst == "hearing_screening" and "Pendengaran Nada Murni" not in summary:
+                r_hz = res.get("right_heard_hz") or []
+                l_hz = res.get("left_heard_hz") or []
+                summary["Pendengaran Nada Murni"] = f"Kanan {len(r_hz)}/7 Hz, Kiri {len(l_hz)}/7 Hz"
+            elif inst == "digits_in_noise" and "Digits-in-Noise (DIN)" not in summary:
+                summary["Digits-in-Noise (DIN)"] = (
+                    f"Skor {res.get('indicative_score_0_100', '-')}/100, "
+                    f"SRT {res.get('srt_rel_db', '-')} dB rel ({res.get('band', '-')})"
+                )
+            elif inst == "tinnitus_screening" and "Tinnitus (THI-25)" not in summary:
+                if res.get("has_tinnitus"):
+                    summary["Tinnitus (THI-25)"] = (
+                        f"Skor {res.get('thi_score', '-')}/100 (Derajat {res.get('thi_grade', '-')}), "
+                        f"{res.get('matched_hz', '-')} Hz"
+                    )
+                else:
+                    summary["Tinnitus (THI-25)"] = "Tidak melaporkan tinnitus"
+            elif inst == "cognitive_screening":
+                task = str(res.get("task") or "umum")
+                key = f"Kognitif ({task})"
+                if key not in summary:
+                    if task == "reaction":
+                        summary[key] = f"Median {res.get('median_ms', '-')} ms, lapses {res.get('lapses', '-')}"
+                    elif task == "recall":
+                        summary[key] = f"Ingatan {res.get('words_recalled', '-')}/5 kata"
+                    elif task in ("trail", "tmt_b"):
+                        summary[key] = f"Selesai {res.get('completion_ms', '-')} ms, galat {res.get('errors', '-')}"
+                    elif task == "stroop":
+                        summary[key] = f"Akurasi {res.get('accuracy_pct', '-')}%, interferensi {res.get('interference_ms', '-')} ms"
+                    elif task == "digit_span":
+                        summary[key] = f"Maju {res.get('max_forward', '-')}, Mundur {res.get('max_backward', '-')}"
+                    elif task == "sdmt":
+                        summary[key] = f"Benar {res.get('correct_count', '-')} ({res.get('accuracy_pct', '-')}%)"
+                    elif task == "clock_drawing":
+                        summary[key] = f"Rubrik {res.get('rubric_score', '-')}/5, kuadran {res.get('quadrant_coverage', '-')}/4"
+                    else:
+                        summary[key] = "Tercatat"
+            elif inst == "spiral_drawing" and "Spiral Archimedes" not in summary:
+                summary["Spiral Archimedes"] = (
+                    f"Tangan {res.get('hand_side', '-')}, galat {res.get('mean_radial_error_px', '-')} px, "
+                    f"tremor {res.get('dominant_tremor_hz', '-')} Hz"
+                )
+            elif inst == "finger_tapping" and "Finger Tapping" not in summary:
+                summary["Finger Tapping"] = (
+                    f"Tangan {res.get('hand_side', '-')}, {res.get('total_taps', '-')} ketukan "
+                    f"({res.get('taps_per_second', '-')} Hz)"
+                )
+            elif inst == "balance_romberg" and "Keseimbangan Romberg" not in summary:
+                summary["Keseimbangan Romberg"] = f"Rasio sway {res.get('romberg_sway_ratio', '-')}"
+            elif inst == "blood_pressure_log" and "Log Tekanan Darah" not in summary:
+                summary["Log Tekanan Darah"] = (
+                    f"{res.get('systolic_mmhg', '-')}/{res.get('diastolic_mmhg', '-')} mmHg"
+                )
+            elif inst == "glucose_log" and "Log Gula Darah" not in summary:
+                if res.get("context") == "hba1c":
+                    summary["Log Gula Darah"] = f"HbA1c {res.get('hba1c_pct', '-')}%"
+                else:
+                    summary["Log Gula Darah"] = f"{res.get('glucose_mg_dl', '-')} mg/dL ({res.get('context', '-')})"
+            elif inst == "anthropometry" and "Antropometri (IMT & LP)" not in summary:
+                waist = res.get("waist_cm")
+                waist_txt = f", LP {waist} cm" if waist is not None else ""
+                summary["Antropometri (IMT & LP)"] = f"IMT {res.get('bmi', '-')} kg/m²{waist_txt}"
         return summary
 
     def _calculate_age(self, birth_date_str: str) -> Optional[int]:

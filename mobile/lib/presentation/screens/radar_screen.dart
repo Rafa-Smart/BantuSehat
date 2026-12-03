@@ -46,10 +46,14 @@ class _RadarScreenState extends State<RadarScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted &&
-          widget.appState.radarResult == null &&
+      if (!mounted) return;
+      if (widget.appState.radarResult == null &&
           !widget.appState.isLoadingRadar) {
         widget.appState.loadRadarNearby();
+      }
+      if (widget.appState.searchedMedicines.isEmpty &&
+          !widget.appState.isSearchingMedicines) {
+        widget.appState.searchMedicines('');
       }
     });
   }
@@ -1479,6 +1483,45 @@ class _RadarScreenState extends State<RadarScreen> {
     );
   }
 
+  Widget _buildMedicineSourceChip(MedicineEntity med, bool highContrast) {
+    final url = (med.sourceUrl ?? '').toLowerCase();
+    final String label;
+    final Color color;
+    if (url.contains('openfda') || url.contains('fda.gov')) {
+      label = 'OpenFDA';
+      color = AppColors.sky600;
+    } else if (url.contains('rxnav') || url.contains('nlm.nih.gov')) {
+      label = 'RxNav NIH';
+      color = AppColors.teal700;
+    } else if (med.bpomRegistrationNumber?.trim().isNotEmpty == true ||
+        url.contains('bpom.go.id')) {
+      label = 'BPOM RI';
+      color = AppColors.kemenkesGreen;
+    } else {
+      label = 'Katalog Resmi';
+      color = AppColors.navy700;
+    }
+    return Container(
+      margin: const EdgeInsets.only(left: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: highContrast ? Colors.white : color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: highContrast ? AppColors.textMain : color.withValues(alpha: 0.45),
+        ),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: highContrast ? AppColors.textMain : color,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+
   Widget _buildMedicineCard(MedicineEntity med) {
     final highContrast = MediaQuery.highContrastOf(context);
     final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
@@ -1567,12 +1610,21 @@ class _RadarScreenState extends State<RadarScreen> {
               },
             ),
             const SizedBox(height: 4),
-            Text(
-              'Merk: ${med.brandNamesFormatted}',
-              style: AppTypography.bodySmall.copyWith(
-                color: highContrast ? AppColors.textMain : AppColors.textMuted,
-                fontSize: 13,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Merk: ${med.brandNamesFormatted}',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: highContrast
+                          ? AppColors.textMain
+                          : AppColors.textMuted,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                _buildMedicineSourceChip(med, highContrast),
+              ],
             ),
             if (metadata.isNotEmpty) ...[
               const SizedBox(height: 10),

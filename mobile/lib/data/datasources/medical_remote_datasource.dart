@@ -227,6 +227,20 @@ class MedicalRemoteDataSource {
     );
   }
 
+  Future<List<dynamic>> getSkinHistory({int limit = 20}) async {
+    final uri = Uri.parse(ApiEndpoints.skinHistory)
+        .replace(queryParameters: {'limit': limit.toString()});
+    final res = await _apiClient.get(uri.toString(), authenticated: true);
+    return res is List ? res : const [];
+  }
+
+  Future<List<dynamic>> getWoundHistory({int limit = 20}) async {
+    final uri = Uri.parse(ApiEndpoints.woundHistory)
+        .replace(queryParameters: {'limit': limit.toString()});
+    final res = await _apiClient.get(uri.toString(), authenticated: true);
+    return res is List ? res : const [];
+  }
+
   Future<Map<String, dynamic>> getNearbyFacilities({
     required double latitude,
     required double longitude,

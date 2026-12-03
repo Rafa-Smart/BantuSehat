@@ -140,23 +140,39 @@ ColorPlate generateColorPlate(int digit, PlateKind kind, int seed) {
   }
 
   final dots = <PlateDot>[];
+  // A dot can overlap only dots in its own or adjacent grid cells. The cell
+  // width exceeds the largest possible sum of radii plus the gap (0.134).
+  const cellWidth = 0.14;
+  final cells = <int, List<PlateDot>>{};
+
   for (var attempt = 0; attempt < 7000; attempt++) {
     final r = 0.028 + rnd.nextDouble() * 0.036;
     final angle = rnd.nextDouble() * 2 * pi;
     final dist = sqrt(rnd.nextDouble()) * (1 - r - 0.01);
     final x = cos(angle) * dist;
     final y = sin(angle) * dist;
+
+    final cellX = ((x + 1.0) / cellWidth).floor();
+    final cellY = ((y + 1.0) / cellWidth).floor();
     var ok = true;
-    for (final d in dots) {
-      final dx = d.x - x;
-      final dy = d.y - y;
-      final min = d.r + r + 0.006;
-      if (dx * dx + dy * dy < min * min) {
-        ok = false;
-        break;
+    for (var dxCell = -1; dxCell <= 1 && ok; dxCell++) {
+      for (var dyCell = -1; dyCell <= 1 && ok; dyCell++) {
+        final key = ((cellX + dxCell + 2) << 5) | (cellY + dyCell + 2);
+        final bucket = cells[key];
+        if (bucket == null) continue;
+        for (final d in bucket) {
+          final dx = d.x - x;
+          final dy = d.y - y;
+          final min = d.r + r + 0.006;
+          if (dx * dx + dy * dy < min * min) {
+            ok = false;
+            break;
+          }
+        }
       }
     }
     if (!ok) continue;
+
     final inside = digitContains(digit, x, y);
     final palette = inside ? fig : bg;
     final base = palette[rnd.nextInt(palette.length)];
@@ -164,7 +180,10 @@ ColorPlate generateColorPlate(int digit, PlateKind kind, int seed) {
     final k = kind == PlateKind.control
         ? 0.95 + rnd.nextDouble() * 0.1
         : 0.8 + rnd.nextDouble() * 0.4;
-    dots.add(PlateDot(x, y, r, _scaleRgb(base, k)));
+    final dot = PlateDot(x, y, r, _scaleRgb(base, k));
+    dots.add(dot);
+    final key = ((cellX + 2) << 5) | (cellY + 2);
+    (cells[key] ??= <PlateDot>[]).add(dot);
   }
   return ColorPlate(digit, kind, dots);
 }

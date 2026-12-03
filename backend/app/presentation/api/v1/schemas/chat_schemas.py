@@ -32,10 +32,17 @@ class ScreeningAnsweredFactSchema(BaseModel):
     answer_summary: str = Field(..., min_length=1, max_length=500)
 
 
+class JourneyScanContextSchema(BaseModel):
+    tab: str = Field(..., min_length=1, max_length=64)
+    label: str = Field(..., min_length=1, max_length=600)
+    status: Optional[str] = Field(default=None, max_length=32)
+    urgency: Optional[str] = Field(default=None, max_length=32)
+
+
 class ScreeningContextSchema(BaseModel):
     module_id: str = Field(..., min_length=1, max_length=80)
     module_title: str = Field(..., min_length=1, max_length=160)
-    risk_level: str = Field(..., min_length=1, max_length=32)
+    risk_level: str = Field(default="indicative", min_length=1, max_length=32)
     score: int = Field(default=0, ge=0, le=1000)
     summary_highlight: str = Field(default="", max_length=600)
     recommended_scan_tab: Optional[str] = Field(default=None, max_length=32)
@@ -44,9 +51,12 @@ class ScreeningContextSchema(BaseModel):
     red_flags: List[str] = Field(default_factory=list, max_length=20)
     triggered_rules: List[str] = Field(default_factory=list, max_length=20)
     answered_facts: List[ScreeningAnsweredFactSchema] = Field(default_factory=list, max_length=30)
+    context_type: str = Field(default="screening", pattern="^(screening|early_detection|scanner|mixed)$")
+    scans: List[JourneyScanContextSchema] = Field(default_factory=list, max_length=15)
 
     def to_dto(self) -> Any:
         from app.application.dtos.chat_dtos import (
+            JourneyScanContextDTO,
             ScreeningAnsweredFactDTO,
             ScreeningContextDTO,
         )
@@ -69,6 +79,16 @@ class ScreeningContextSchema(BaseModel):
                     answer_summary=fact.answer_summary.strip(),
                 )
                 for fact in self.answered_facts
+            ],
+            context_type=self.context_type,
+            scans=[
+                JourneyScanContextDTO(
+                    tab=scan.tab.strip(),
+                    label=scan.label.strip(),
+                    status=scan.status.strip() if scan.status else None,
+                    urgency=scan.urgency.strip() if scan.urgency else None,
+                )
+                for scan in self.scans
             ],
         )
 

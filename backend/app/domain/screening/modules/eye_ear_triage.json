@@ -1,0 +1,179 @@
+{
+  "id": "eye_ear_triage",
+  "title": "Triage Gejala Mata & Telinga",
+  "category": "Indra",
+  "icon": "visibility_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "American Academy of Ophthalmology (AAO) — Acute Red Eye & Vision Loss Triage",
+    "Kemenkes RI — Pedoman Penanggulangan Gangguan Penglihatan dan Pendengaran di FKTP",
+    "PERDAMI & PERHATI-KL — Panduan Triage Mata dan Telinga"
+  ],
+  "disclaimer": "Alat bantu kenali tanda bahaya mata dan telinga; tidak menggantikan pemeriksaan dokter.",
+  "questions": [
+    {
+      "id": "ee_vision_loss",
+      "text_doctor_style": "Apakah terjadi penurunan penglihatan mendadak, melihat kilatan cahaya/tirai gelap, atau nyeri mata hebat disertai mual?",
+      "text_plain": "Apakah terjadi penurunan penglihatan mendadak, melihat kilatan cahaya/tirai gelap, atau nyeri mata hebat disertai mual?",
+      "why_asked": "Tanda darurat mata (glaukoma akut/ablasi/oklusi).",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ee_chemical",
+      "text_doctor_style": "Apakah mata terkena bahan kimia, benda tajam, atau memakai lensa kontak lalu mata merah nyeri?",
+      "text_plain": "Apakah mata terkena bahan kimia, benda tajam, atau memakai lensa kontak lalu mata merah nyeri?",
+      "why_asked": "Trauma/keratitis.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ee_red_mild",
+      "text_doctor_style": "Apakah mata merah ringan dengan kotoran mata atau gatal tanpa nyeri hebat/pandangan kabur?",
+      "text_plain": "Apakah mata merah ringan dengan kotoran mata atau gatal tanpa nyeri hebat/pandangan kabur?",
+      "why_asked": "Konjungtivitis ringan.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "ee_ear_discharge",
+      "text_doctor_style": "Apakah telinga nyeri hebat, keluar cairan/nanah, atau pendengaran turun mendadak satu sisi?",
+      "text_plain": "Apakah telinga nyeri hebat, keluar cairan/nanah, atau pendengaran turun mendadak satu sisi?",
+      "why_asked": "Otitis/sudden SNHL.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 3
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_ee_em",
+      "when": {
+        "any": [
+          {
+            "question_id": "ee_vision_loss",
+            "equals": "yes"
+          },
+          {
+            "question_id": "ee_chemical",
+            "equals": "yes"
+          }
+        ]
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Penurunan penglihatan mendadak, nyeri mata hebat, atau paparan bahan kimia adalah keadaan darurat mata. Segera ke IGD.",
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        0
+      ],
+      "medium": [
+        1,
+        2
+      ],
+      "high": [
+        3,
+        10
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Tidak Ada Tanda Bahaya",
+      "message": "Pantau kebersihan mata/telinga; jangan mengorek telinga terlalu dalam.",
+      "next_steps": [
+        "Manfaatkan tes penglihatan & pendengaran di tab Deteksi Dini"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Keluhan Ringan — Perlu Evaluasi",
+      "message": "Periksakan ke Puskesmas/klinik bila tidak membaik 2–3 hari.",
+      "next_steps": [
+        "Jangan gunakan obat tetes mata steroid tanpa resep dokter"
+      ],
+      "handoff": [
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Perlu Pemeriksaan Dokter / THT / Mata",
+      "message": "Keluar cairan telinga atau tuli mendadak perlu diperiksa segera.",
+      "next_steps": [
+        "Kunjungi Puskesmas atau dokter THT/Mata hari ini"
+      ],
+      "handoff": [
+        "radar",
+        "handshake"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Darurat Mata — Segera ke IGD",
+      "message": "Jangan tunda; pergi ke IGD sekarang.",
+      "next_steps": [
+        "Hubungi 119"
+      ],
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  }
+}

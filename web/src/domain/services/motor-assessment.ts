@@ -71,7 +71,7 @@ export function analyzeArchimedesSpiral(
     if (anglePos < 0) anglePos += 2 * Math.PI;
 
     let bestSigned = Infinity;
-    for (let k = 0; k <= 5; k += 1) {
+    for (let k = 0; k <= 2; k += 1) {
       const thetaCandidate = anglePos + 2 * Math.PI * k;
       const rIdeal = aStartRadius + bPerRadian * thetaCandidate;
       const signed = rActual - rIdeal;
@@ -162,8 +162,9 @@ function computeSpiralTremorSpectrum(
     return (v - mean) * hann;
   });
 
-  const minBin = Math.max(1, Math.ceil((1 * n) / sampleHz));
-  const maxBin = Math.min(Math.floor(n / 2), Math.floor((15 * n) / sampleHz));
+  const effectiveSampleHz = (n - 1) / Math.max(0.5, durationMs / 1000);
+  const minBin = Math.max(1, Math.ceil((1 * n) / effectiveSampleHz));
+  const maxBin = Math.min(Math.floor(n / 2), Math.floor((15 * n) / effectiveSampleHz));
   let totalPower = 0;
   let tremorBandPower = 0;
   let bestPower = -1;
@@ -179,7 +180,7 @@ function computeSpiralTremorSpectrum(
       im -= w * Math.sin(angle);
     }
     const power = re * re + im * im;
-    const freq = (bin * sampleHz) / n;
+    const freq = (bin * effectiveSampleHz) / n;
     totalPower += power;
     if (freq >= 3 && freq <= 12) {
       tremorBandPower += power;

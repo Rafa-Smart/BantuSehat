@@ -1,4 +1,25 @@
-export type JourneyScanTab = 'lab' | 'derma' | 'wound';
+export type EarlyDetectionTab =
+  | 'visual_acuity'
+  | 'astigmatism'
+  | 'color_vision'
+  | 'contrast_sensitivity'
+  | 'amsler_grid'
+  | 'near_vision_jaeger'
+  | 'duochrome_balance'
+  | 'visual_field_screening'
+  | 'hearing_screening'
+  | 'digits_in_noise'
+  | 'tinnitus_screening'
+  | 'cognitive_screening'
+  | 'spiral_drawing'
+  | 'finger_tapping'
+  | 'balance_romberg'
+  | 'hand_tremor'
+  | 'blood_pressure_log'
+  | 'glucose_log'
+  | 'anthropometry';
+
+export type JourneyScanTab = 'lab' | 'derma' | 'wound' | EarlyDetectionTab;
 
 export interface ScreeningAnsweredFact {
   readonly questionId: string;
@@ -7,6 +28,7 @@ export interface ScreeningAnsweredFact {
 }
 
 export interface ChatScreeningContext {
+  readonly contextType?: 'screening' | 'early_detection' | 'scanner' | 'mixed';
   readonly moduleId: string;
   readonly moduleTitle: string;
   readonly riskLevel: string;
@@ -18,6 +40,10 @@ export interface ChatScreeningContext {
   readonly redFlags: readonly string[];
   readonly triggeredRules: readonly string[];
   readonly answeredFacts: readonly ScreeningAnsweredFact[];
+  readonly scans?: readonly {
+    readonly tab: string;
+    readonly label: string;
+  }[];
 }
 
 export interface ScreeningJourneyRef {
@@ -166,6 +192,66 @@ export function appendScanToJourney(
   };
 }
 
+const JOURNEY_TAB_DISPLAY_NAMES: Record<JourneyScanTab, string> = {
+  lab: 'LabScan',
+  derma: 'DermaScan',
+  wound: 'WoundScan',
+  visual_acuity: 'Ketajaman Penglihatan',
+  astigmatism: 'Tugas Persepsi Garis Radial',
+  color_vision: 'Persepsi Warna',
+  contrast_sensitivity: 'Sensitivitas Kontras',
+  amsler_grid: 'Amsler Grid',
+  near_vision_jaeger: 'Baca Dekat (Jaeger)',
+  duochrome_balance: 'Uji Duokrom',
+  visual_field_screening: 'Lapang Pandang',
+  hearing_screening: 'Pendengaran Nada Murni',
+  digits_in_noise: 'Digits-in-Noise (DIN)',
+  tinnitus_screening: 'Tinnitus & THI-25',
+  cognitive_screening: 'Tugas Kognitif Mandiri',
+  spiral_drawing: 'Spiral Archimedes',
+  finger_tapping: 'Finger Tapping',
+  balance_romberg: 'Keseimbangan Romberg',
+  hand_tremor: 'Gerakan Tangan IMU',
+  blood_pressure_log: 'Log Tekanan Darah',
+  glucose_log: 'Log Gula Darah',
+  anthropometry: 'Antropometri (IMT & LP)',
+};
+
+export function getJourneyTabDisplayName(tab: JourneyScanTab | string): string {
+  return JOURNEY_TAB_DISPLAY_NAMES[tab as JourneyScanTab] ?? tab;
+}
+
+export function upsertEarlyDetectionJourney(
+  current: ClinicalJourney | null | undefined,
+  scan: {
+    readonly tab: JourneyScanTab;
+    readonly recordIds: readonly string[];
+    readonly highlight: string;
+  },
+  now: Date = new Date(),
+): ClinicalJourney {
+  if (current && current.status === 'active' && !isJourneyExpired(current, now.getTime())) {
+    return appendScanToJourney(current, scan, now);
+  }
+  const iso = now.toISOString();
+  const expiresIso = new Date(now.getTime() + JOURNEY_TTL_MS).toISOString();
+  return {
+    id: `jrn-${now.getTime()}-${scan.tab}`,
+    status: 'active',
+    createdAt: iso,
+    updatedAt: iso,
+    expiresAt: expiresIso,
+    scans: [
+      {
+        tab: scan.tab,
+        recordIds: [...scan.recordIds],
+        highlight: scan.highlight,
+        completedAt: iso,
+      },
+    ],
+  };
+}
+
 export function buildScreeningReturnHref(journey: ClinicalJourney): string {
   const screening = journey.screening;
   if (!screening) return '/app/skrining';
@@ -184,8 +270,7 @@ export function buildJourneySummaryText(journey: ClinicalJourney): string {
     );
   }
   for (const scan of journey.scans) {
-    const tabName = scan.tab === 'lab' ? 'LabScan' : scan.tab === 'derma' ? 'DermaScan' : 'WoundScan';
-    parts.push(`${tabName}: ${scan.highlight}`);
+    parts.push(`${getJourneyTabDisplayName(scan.tab)}: ${scan.highlight}`);
   }
   return parts.join('\n');
 }
@@ -287,12 +372,44 @@ export function extractScreeningFactsForChat(
 export function buildScreeningContextForChat(
   journey: ClinicalJourney | null | undefined,
 ): ChatScreeningContext | undefined {
-  const s = journey?.screening;
-  if (!journey || journey.status !== 'active' || !s) {
+  if (!journey || journey.status !== 'active') {
+    return undefined;
+  }
+  const s = journey.screening;
+  const hasScans = journey.scans.length > 0;
+  if (!s && !hasScans) {
     return undefined;
   }
 
+  const scansPayload = hasScans
+    ? journey.scans.map((scan) => ({
+        tab: scan.tab,
+        label: scan.highlight,
+      }))
+    : undefined;
+
+  if (!s) {
+    const isScannerOnly = journey.scans.every(
+      (scan) => scan.tab === 'lab' || scan.tab === 'derma' || scan.tab === 'wound',
+    );
+    const latest = journey.scans[journey.scans.length - 1];
+    const moduleId = latest?.tab ?? 'early_detection';
+    return {
+      contextType: isScannerOnly ? 'scanner' : 'early_detection',
+      moduleId,
+      moduleTitle: latest ? getJourneyTabDisplayName(latest.tab) : 'Deteksi Dini Mandiri',
+      riskLevel: 'indicative',
+      score: 0,
+      summaryHighlight: buildJourneySummaryText(journey).slice(0, 600),
+      redFlags: [],
+      triggeredRules: [],
+      answeredFacts: [],
+      scans: scansPayload,
+    };
+  }
+
   return {
+    contextType: hasScans ? 'mixed' : 'screening',
     moduleId: s.moduleId,
     moduleTitle: s.moduleTitle,
     riskLevel: s.riskLevel,
@@ -304,5 +421,6 @@ export function buildScreeningContextForChat(
     redFlags: s.redFlags ?? s.fallbackSnapshot?.redFlags ?? [],
     triggeredRules: s.triggeredRules ?? [],
     answeredFacts: s.answeredFacts ?? [],
+    scans: scansPayload,
   };
 }

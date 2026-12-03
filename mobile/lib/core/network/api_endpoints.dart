@@ -104,9 +104,11 @@ class ApiEndpoints {
 
   // Feature 3: DermaScan (skrining lesi kulit dan kotak fokus model)
   static String get skinAnalyze => '$baseUrl/skin/analyze';
+  static String get skinHistory => '$baseUrl/skin/history';
 
   // Feature 4: WoundScan (Analisis Luka & First Aid)
   static String get woundAnalyze => '$baseUrl/wound/analyze';
+  static String get woundHistory => '$baseUrl/wound/history';
 
   // Feature 5: Radar Apotek & Faskes Terdekat
   static String get radarNearby => '$baseUrl/radar/nearby';
@@ -140,6 +142,8 @@ class ApiEndpoints {
 
   // Feature 8: Doctor Handshake & Dual-View RME
   static String get handshakeCreate => '$baseUrl/handshake/create';
+  static String get handshakeClaim => '$baseUrl/handshake/claim';
+  static String get handshakeComplete => '$baseUrl/handshake/complete';
   static String handshakeStatus(String id) => '$baseUrl/handshake/status/$id';
 
   // Feature 9: Pusat Deteksi Dini (Kartu Skrining & Wawancara Terpandu)

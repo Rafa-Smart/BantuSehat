@@ -222,12 +222,6 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
             ? 'medium'
             : 'high';
 
-    widget.appState.attachScanToJourney(
-      tab: 'visual_acuity',
-      label:
-          'Ketajaman Mata: Ka ${right.snellenEquivalent} (${right.estimatedLogMar} logMAR) · Ki ${left.snellenEquivalent} (${left.estimatedLogMar} logMAR)',
-    );
-
     try {
       await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
@@ -263,6 +257,11 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                 'Adaptive staircase 1-up 2-down; hasil indikatif non-diagnostik.',
           },
         ),
+      );
+      widget.appState.attachScanToJourney(
+        tab: 'visual_acuity',
+        label:
+            'Ketajaman Mata: Ka ${right.snellenEquivalent} (${right.estimatedLogMar} logMAR) · Ki ${left.snellenEquivalent} (${left.estimatedLogMar} logMAR)',
       );
       final rows = await widget.appState.getHealthMeasurementHistory(
         instrumentId: 'visual_acuity',
@@ -580,7 +579,8 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
     final barThickness = (sizeDp / 5).clamp(1.5, 10.0);
     final gap = (sizeDp * 0.5).clamp(4.0, 26.0);
     return Container(
-      height: 196,
+      constraints: const BoxConstraints(minHeight: 276),
+      padding: const EdgeInsets.symmetric(vertical: 16),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: Colors.white,
@@ -705,14 +705,16 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
     final r = _rightSummary ?? _rightStaircase.summarize();
     final l = _leftSummary ?? _leftStaircase.summarize();
     final worst = max(r.estimatedLogMar, l.estimatedLogMar);
-    final status = worst >= 0.30
-        ? IndicativeStatus.consult
-        : IndicativeStatus.monitor;
     final rel = (r.reliabilityGrade == 'low' || l.reliabilityGrade == 'low')
         ? ReliabilityGrade.low
         : (r.reliabilityGrade == 'medium' || l.reliabilityGrade == 'medium')
             ? ReliabilityGrade.medium
             : ReliabilityGrade.high;
+    final status = worst >= 0.30
+        ? IndicativeStatus.consult
+        : (worst < 0.20 && rel != ReliabilityGrade.low)
+            ? IndicativeStatus.normal
+            : IndicativeStatus.monitor;
 
     final trendValues = _history
         .map((e) => (e.result['right_logmar_estimate'] as num?)?.toDouble())
@@ -720,6 +722,15 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
         .toList()
         .reversed
         .toList();
+
+    final interpretation = switch (status) {
+      IndicativeStatus.normal =>
+        'Ketajaman relatif pada kedua mata berada di rentang baik (< 0.20 logMAR, setara ≥ 6/9.5) dengan konsistensi memadai. Tetap lakukan pemeriksaan mata rutin bila ada keluhan.',
+      IndicativeStatus.monitor =>
+        'Salah satu mata mencatat estimasi ${worst.toStringAsFixed(2)} logMAR atau keandalan sesi belum tinggi. Ulangi skrining pada jarak dan pencahayaan stabil atau jadwalkan pengecekan refraksi.',
+      IndicativeStatus.consult =>
+        'Estimasi pada salah satu mata (${worst.toStringAsFixed(2)} logMAR) mencapai atau melewati ambang tindak lanjut 6/12 (0.30 logMAR). Lakukan pemeriksaan mata lengkap di Puskesmas, optik tepercaya, atau dokter mata.',
+    };
 
     final summaryText =
         'BantuSehat · Ketajaman Penglihatan (Indikatif Non-Diagnostik)\n'
@@ -734,17 +745,28 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
           title: 'Hasil Ketajaman Penglihatan Adaptif',
           status: status,
           reliability: rel,
-          reliabilityNote: 'Konsistensi respons sesi · reversal Ka ${r.reversals}, Ki ${l.reversals}',
+          reliabilityNote:
+              'Konsistensi respons sesi · reversal Ka ${r.reversals}, Ki ${l.reversals}',
           metrics: [
             ScreeningMetricTile(
               label: 'Mata Kanan',
               value: r.snellenEquivalent,
               sublabel: '${r.estimatedLogMar.toStringAsFixed(2)} logMAR',
+              accentColor: r.estimatedLogMar >= 0.30
+                  ? AppColors.triageRed
+                  : r.estimatedLogMar < 0.20
+                      ? AppColors.kemenkesGreen
+                      : AppColors.amber600,
             ),
             ScreeningMetricTile(
               label: 'Mata Kiri',
               value: l.snellenEquivalent,
               sublabel: '${l.estimatedLogMar.toStringAsFixed(2)} logMAR',
+              accentColor: l.estimatedLogMar >= 0.30
+                  ? AppColors.triageRed
+                  : l.estimatedLogMar < 0.20
+                      ? AppColors.kemenkesGreen
+                      : AppColors.amber600,
             ),
             ScreeningMetricTile(
               label: 'Total Percobaan',
@@ -755,7 +777,8 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
           chart: Column(
             children: [
               BarComparisonChart(
-                title: 'Perbandingan Ketajaman Relatif (Semakin tinggi semakin tajam)',
+                title:
+                    'Perbandingan Ketajaman Relatif (Semakin tinggi semakin tajam)',
                 items: [
                   BarChartItem(
                     label: 'Mata Kanan (${r.snellenEquivalent})',
@@ -776,23 +799,40 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
               if (trendValues.length >= 2) ...[
                 const SizedBox(height: 10),
                 SparklineTrendChart(
-                  title: 'Tren Estimasi logMAR Mata Kanan (lebih rendah lebih tajam)',
+                  title:
+                      'Tren Estimasi logMAR Mata Kanan (lebih rendah lebih tajam)',
                   values: trendValues,
                   unit: 'logMAR',
                 ),
               ],
             ],
           ),
-          interpretation: worst >= 0.30
-              ? 'Estimasi pada salah satu mata mencapai atau melewati ambang tindak lanjut 6/12. Ulangi dengan kondisi yang benar dan lakukan pemeriksaan mata di Puskesmas/tenaga kesehatan.'
-              : 'Tes ini belum menemukan penurunan melewati ambang skrining 6/12. Hasilnya tidak menyingkirkan gangguan mata atau menggantikan pemeriksaan lengkap.',
+          interpretation: interpretation,
           whenToSeeDoctor:
               'Segera cari pertolongan bila penglihatan turun mendadak, mata nyeri hebat, muncul kilatan/bayangan seperti tirai, atau lapang pandang hilang. Hasil tes mandiri yang baik tidak menyingkirkan masalah mata.',
           shareableSummary: summaryText,
           saving: _saving,
           saveError: _saveError,
           onRetrySave: () => _saveResult(r, l),
-          onRetake: () => setState(() => _stage = ScreeningStage.prepare),
+          onRetake: () => setState(() {
+            _rightSummary = null;
+            _leftSummary = null;
+            _measurementId = null;
+            _saveError = null;
+            _stage = ScreeningStage.prepare;
+          }),
+          onConsultAi: () {
+            widget.appState.attachScanToJourney(
+              tab: 'visual_acuity',
+              label:
+                  'Ketajaman Mata: Ka ${r.snellenEquivalent} (${r.estimatedLogMar} logMAR) · Ki ${l.snellenEquivalent} (${l.estimatedLogMar} logMAR)',
+            );
+            widget.appState.prepareChatDraft(
+              'Saya baru menyelesaikan tes Ketajaman Penglihatan Adaptif. Mata Kanan: ${r.snellenEquivalent} (${r.estimatedLogMar} logMAR), Mata Kiri: ${l.snellenEquivalent} (${l.estimatedLogMar} logMAR). Mohon jelaskan arti hasil ini dan langkah pemeriksaan lanjutan yang disarankan.',
+            );
+            widget.appState.setTabIndex(1);
+            Navigator.of(context).popUntil((route) => route.isFirst);
+          },
         ),
       ],
     );

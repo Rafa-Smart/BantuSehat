@@ -1,11 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   deleteMeasurementRecord,
   listMeasurementRecords,
   type MeasurementRecordDto,
 } from '@/data/measurements/measurement-client';
+import { readActiveJourney, writeActiveJourney } from '@/data/journey/journey-storage';
+import {
+  buildEarlyDetectionChatHandoff,
+  writeScanChatHandoff,
+} from '@/data/scanner/scan-chat-handoff';
+import { upsertEarlyDetectionJourney } from '@/domain/entities/clinical-journey';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { AndroidFeatureLockBanner } from '@/presentation/components/android-feature-lock-banner';
 
@@ -27,6 +33,10 @@ export function HandTremorHistory() {
     }
   };
 
+  useEffect(() => {
+    void loadHistory();
+  }, []);
+
   const removeRecord = async (id: string) => {
     try {
       const ok = await deleteMeasurementRecord(id);
@@ -35,6 +45,30 @@ export function HandTremorHistory() {
     } catch {
       setMessage('Catatan belum dapat dihapus. Coba lagi.');
     }
+  };
+
+  const handleConsultAi = (
+    record: MeasurementRecordDto,
+    summaryLine: string,
+    statusBadge: string,
+  ) => {
+    const currentJourney = readActiveJourney();
+    const nextJourney = upsertEarlyDetectionJourney(currentJourney, {
+      tab: 'hand_tremor',
+      recordIds: [record.id],
+      highlight: summaryLine.slice(0, 280),
+    });
+    writeActiveJourney(nextJourney);
+    writeScanChatHandoff(
+      buildEarlyDetectionChatHandoff({
+        instrumentLabel: 'Gerakan Tangan IMU',
+        summary: summaryLine,
+        status: statusBadge,
+        reliability: 'Eksploratif',
+        measurementId: record.id,
+      }),
+    );
+    window.location.assign('/app/chat');
   };
 
   return (
@@ -108,6 +142,14 @@ export function HandTremorHistory() {
                   ? 'Tangan Kanan'
                   : 'Tangan Kiri'
                 : null;
+            const summaryLine = `IMU Gerakan Tangan (${handSide ?? 'tangan'}, ${posture}): Puncak ${freq} Hz, RMS ${rms} m/s²${bandPct ? `, Pita 4–12 Hz ${bandPct}` : ''}`;
+            const statusBadge =
+              typeof record.result.band_power_4_12_ratio === 'number' &&
+              typeof record.result.rms_acceleration_m_s2 === 'number' &&
+              record.result.band_power_4_12_ratio >= 0.55 &&
+              record.result.rms_acceleration_m_s2 >= 0.35
+                ? 'Perlu Pemantauan'
+                : 'Dalam Batas Wajar';
 
             return (
               <FrostedGlassCard
@@ -139,13 +181,22 @@ export function HandTremorHistory() {
                     klinis
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void removeRecord(record.id)}
-                  className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50"
-                >
-                  Hapus catatan
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleConsultAi(record, summaryLine, statusBadge)}
+                    className="rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-700"
+                  >
+                    Konsultasikan ke Chat AI
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void removeRecord(record.id)}
+                    className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50"
+                  >
+                    Hapus catatan
+                  </button>
+                </div>
               </FrostedGlassCard>
             );
           })

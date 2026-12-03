@@ -53,7 +53,7 @@ async def test_diabetes_seed_round_trip_preserves_risk_and_handoffs(monkeypatch,
     assert expected["risk_level"] == actual["risk_level"] == "high"
     assert expected["handoff_triggers"] == actual["handoff_triggers"]
     assert {"handshake", "lab", "wound"}.issubset(actual["handoff_triggers"])
-    assert len(tables["screening_modules"]) == 14
+    assert len(tables["screening_modules"]) >= 21
     diabetes_row = next(row for row in tables["screening_modules"] if row["id"] == "diabetes")
     assert diabetes_row["review_status"] == "evidence_reviewed_public_preview"
     assert diabetes_row["is_active"] is True

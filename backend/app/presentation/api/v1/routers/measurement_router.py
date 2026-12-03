@@ -20,7 +20,7 @@ router = APIRouter(prefix="/measurements", tags=["Pengukuran Kesehatan"])
 
 class MeasurementCreate(BaseModel):
     id: str | None = None
-    instrument_id: Literal["heart_rate_ppg", "visual_acuity", "hand_tremor", "astigmatism", "color_vision", "hearing_screening", "digits_in_noise", "cognitive_screening", "contrast_sensitivity", "amsler_grid", "near_vision_jaeger", "duochrome_balance", "visual_field_screening", "spiral_drawing", "finger_tapping", "balance_romberg", "tinnitus_screening"]
+    instrument_id: Literal["heart_rate_ppg", "visual_acuity", "hand_tremor", "astigmatism", "color_vision", "hearing_screening", "digits_in_noise", "cognitive_screening", "contrast_sensitivity", "amsler_grid", "near_vision_jaeger", "duochrome_balance", "visual_field_screening", "spiral_drawing", "finger_tapping", "balance_romberg", "tinnitus_screening", "blood_pressure_log", "glucose_log", "anthropometry"]
     source_type: Literal["camera_ppg", "manual", "tumbling_e_response", "accelerometer", "astigmatic_dial_response", "color_plate_response", "pure_tone_response", "digits_in_noise_response", "cognitive_task_response", "contrast_plate_response", "amsler_grid_response", "jaeger_response", "duochrome_response", "visual_field_response", "touch_spiral", "touch_tapping", "imu_balance", "tinnitus_matching"]
     measured_at: datetime
     protocol_version: str = Field(default="ppg-1", min_length=1, max_length=40)
@@ -47,10 +47,12 @@ class MeasurementCreate(BaseModel):
             "display_calibration_mm", "viewing_distance_cm", "protocol_note",
             "pixels_per_mm", "test_distance_mm", "mean_sample_hz", "sample_jitter_ratio",
             "optotype", "calibrated", "headphone_confirmed", "quiet_room_confirmed",
-            "stereo_check_passed", "gamma_corrected", "age_bracket", "education_level",
-            "age_band", "reliability_grade", "false_positive_rate", "fixation_loss_rate",
-            "gyro_sample_count", "hand_side", "posture", "plate_type", "seed",
-            "calibration_source", "protocol_mode", "crowding_bars",
+            "stereo_check", "stereo_check_passed", "gamma_corrected", "age_bracket",
+            "education_level", "age_band", "reliability_grade", "false_positive_rate",
+            "fixation_loss_rate", "gyro_sample_count", "hand_side", "posture",
+            "plate_type", "seed", "calibration_source", "protocol_mode", "crowding_bars",
+            "point_count", "open_samples", "closed_samples", "answered_items",
+            "age_confirmed", "non_diagnostic",
         }
         return {key: item for key, item in value.items() if key in allowed}
 
@@ -97,7 +99,7 @@ async def save_measurement(
 
 @router.get("", response_model=MeasurementList)
 async def list_measurements(
-    instrument_id: Literal["heart_rate_ppg", "visual_acuity", "hand_tremor", "astigmatism", "color_vision", "hearing_screening", "digits_in_noise", "cognitive_screening", "contrast_sensitivity", "amsler_grid", "near_vision_jaeger", "duochrome_balance", "visual_field_screening", "spiral_drawing", "finger_tapping", "balance_romberg", "tinnitus_screening"] | None = Query(None),
+    instrument_id: Literal["heart_rate_ppg", "visual_acuity", "hand_tremor", "astigmatism", "color_vision", "hearing_screening", "digits_in_noise", "cognitive_screening", "contrast_sensitivity", "amsler_grid", "near_vision_jaeger", "duochrome_balance", "visual_field_screening", "spiral_drawing", "finger_tapping", "balance_romberg", "tinnitus_screening", "blood_pressure_log", "glucose_log", "anthropometry"] | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     user_id: str = Depends(get_current_user_id),

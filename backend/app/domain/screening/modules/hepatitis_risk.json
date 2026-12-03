@@ -1,0 +1,191 @@
+{
+  "id": "hepatitis_risk",
+  "title": "Skrining Faktor Risiko Hepatitis B & C",
+  "category": "Penyakit Menular",
+  "icon": "biotech_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Kemenkes RI — Permenkes 53/2015 tentang Penanggulangan Hepatitis Virus",
+    "Kemenkes RI — Permenkes 23/2022 tentang Penanggulangan HIV, AIDS, dan IMS (Triple Eliminasi)",
+    "WHO — Guidelines on Hepatitis B and C Testing"
+  ],
+  "disclaimer": "Hepatitis B/C sering tanpa gejala. Kuesioner ini menilai perlunya tes darah HBsAg/Anti-HCV.",
+  "questions": [
+    {
+      "id": "hep_mother",
+      "text_doctor_style": "Apakah ibu kandung Anda pernah diketahui mengidap Hepatitis B, atau Anda belum yakin status imunisasi Hep B?",
+      "text_plain": "Apakah ibu kandung Anda pernah diketahui mengidap Hepatitis B, atau Anda belum yakin status imunisasi Hep B?",
+      "why_asked": "Penularan vertikal/imunisasi.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "hep_transfusion",
+      "text_doctor_style": "Pernahkah menerima transfusi darah atau cuci darah sebelum/tanpa skrining ketat?",
+      "text_plain": "Pernahkah menerima transfusi darah atau cuci darah sebelum/tanpa skrining ketat?",
+      "why_asked": "Risiko produk darah.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "hep_needle",
+      "text_doctor_style": "Pernahkah berbagi jarum suntik, tindik/tato dengan alat tidak steril, atau tertusuk jarum medis?",
+      "text_plain": "Pernahkah berbagi jarum suntik, tindik/tato dengan alat tidak steril, atau tertusuk jarum medis?",
+      "why_asked": "Risiko perkutan.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "hep_household",
+      "text_doctor_style": "Apakah ada anggota serumah atau pasangan dengan Hepatitis B/C?",
+      "text_plain": "Apakah ada anggota serumah atau pasangan dengan Hepatitis B/C?",
+      "why_asked": "Kontak erat.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "hep_jaundice",
+      "text_doctor_style": "Apakah saat ini mata/kulit menguning, urine seperti teh tua, atau perut kanan atas nyeri?",
+      "text_plain": "Apakah saat ini mata/kulit menguning, urine seperti teh tua, atau perut kanan atas nyeri?",
+      "why_asked": "Gejala akut/lanjut.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 2
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_hep_jaundice",
+      "when": {
+        "question_id": "hep_jaundice",
+        "equals": "yes"
+      },
+      "risk_level": "high",
+      "explanation": "Mata/kulit kuning dan urine gelap memerlukan pemeriksaan dokter & fungsi hati segera.",
+      "handoff": [
+        "lab",
+        "handshake",
+        "radar"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        0
+      ],
+      "medium": [
+        1,
+        1
+      ],
+      "high": [
+        2,
+        10
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Tidak Ada Faktor Risiko Utama",
+      "message": "Tetap pastikan vaksinasi Hepatitis B lengkap.",
+      "next_steps": [
+        "Tanyakan status vaksin Hepatitis B saat kontrol kesehatan"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Ada Faktor Risiko — Disarankan Tes",
+      "message": "Satu faktor risiko cukup untuk melakukan tes tapis HBsAg / Anti-HCV.",
+      "next_steps": [
+        "Minta tes HBsAg / Anti-HCV di Puskesmas/lab"
+      ],
+      "handoff": [
+        "lab",
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Risiko Tinggi atau Ada Gejala Hati",
+      "message": "Segera periksa dokter dan tes HBsAg, Anti-HCV, serta SGOT/SGPT.",
+      "next_steps": [
+        "Kunjungi Puskesmas/dokter untuk tes darah"
+      ],
+      "handoff": [
+        "lab",
+        "handshake",
+        "radar"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Segera ke IGD",
+      "message": "Segera ke IGD.",
+      "next_steps": [
+        "Hubungi 119"
+      ],
+      "handoff": [
+        "sos"
+      ]
+    }
+  }
+}

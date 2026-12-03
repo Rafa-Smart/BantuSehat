@@ -1,0 +1,214 @@
+{
+  "id": "copd_capture",
+  "title": "Skrining Risiko PPOK (CAPTURE)",
+  "category": "Respirasi",
+  "icon": "air_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Martinez FJ dkk. A new approach for identifying patients with undiagnosed COPD (CAPTURE). Am J Respir Crit Care Med 2017;195:748-56",
+    "GOLD — Global Strategy for Diagnosis, Management, and Prevention of COPD",
+    "PDPI — Pedoman Diagnosis dan Penatalaksanaan PPOK di Indonesia"
+  ],
+  "disclaimer": "CAPTURE menyaring risiko PPOK untuk diarahkan ke spirometri, bukan diagnosis.",
+  "questions": [
+    {
+      "id": "cap_1",
+      "text_doctor_style": "Apakah Anda pernah tinggal atau bekerja di tempat dengan asap, polusi, debu, atau asap rokok?",
+      "text_plain": "Apakah Anda pernah tinggal atau bekerja di tempat dengan asap, polusi, debu, atau asap rokok?",
+      "why_asked": "Paparan asap/debu.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "cap_2",
+      "text_doctor_style": "Apakah napas Anda berubah tergantung musim, cuaca, atau kualitas udara?",
+      "text_plain": "Apakah napas Anda berubah tergantung musim, cuaca, atau kualitas udara?",
+      "why_asked": "Variasi napas.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "cap_3",
+      "text_doctor_style": "Apakah pernapasan membuat Anda sulit melakukan aktivitas berat dibanding orang seusia Anda?",
+      "text_plain": "Apakah pernapasan membuat Anda sulit melakukan aktivitas berat dibanding orang seusia Anda?",
+      "why_asked": "Sesak saat aktivitas.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "cap_4",
+      "text_doctor_style": "Apakah Anda lebih cepat lelah dibanding kebanyakan orang seusia Anda?",
+      "text_plain": "Apakah Anda lebih cepat lelah dibanding kebanyakan orang seusia Anda?",
+      "why_asked": "Cepat lelah.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "cap_5",
+      "text_doctor_style": "Dalam 12 bulan terakhir, berapa kali Anda mengalami pilek/bronkitis/infeksi dada yang membuat Anda absen atau dirawat?",
+      "text_plain": "Eksaserbasi 12 bulan.",
+      "why_asked": "Riwayat eksaserbasi.",
+      "type": "single",
+      "options": [
+        {
+          "value": "0",
+          "label": "0 kali",
+          "points": 0
+        },
+        {
+          "value": "1",
+          "label": "1 kali",
+          "points": 1
+        },
+        {
+          "value": "2_plus",
+          "label": "≥2 kali",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "copd_redflag",
+      "text_doctor_style": "Apakah saat ini Anda sesak berat saat istirahat, bibir kebiruan, atau batuk darah?",
+      "text_plain": "Apakah saat ini Anda sesak berat saat istirahat, bibir kebiruan, atau batuk darah?",
+      "why_asked": "Tanda darurat napas.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 0
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_copd_rf",
+      "when": {
+        "question_id": "copd_redflag",
+        "equals": "yes"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Sesak berat saat istirahat/sianosis/batuk darah memerlukan pertolongan IGD segera.",
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        1
+      ],
+      "medium": [
+        2,
+        3
+      ],
+      "high": [
+        4,
+        6
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Risiko PPOK Rendah",
+      "message": "Skor CAPTURE <2.",
+      "next_steps": [
+        "Hindari paparan asap rokok dan polusi"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Perlu Evaluasi Fungsi Paru",
+      "message": "Skor 2–3: dianjurkan konsultasi dan pertimbangan spirometri.",
+      "next_steps": [
+        "Konsultasi dokter/Puskesmas untuk evaluasi"
+      ],
+      "handoff": [
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Risiko PPOK Tinggi",
+      "message": "Skor ≥4: segera jalani spirometri di faskes.",
+      "next_steps": [
+        "Jadwalkan spirometri dan konsultasi dokter paru"
+      ],
+      "handoff": [
+        "handshake",
+        "radar"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Darurat Napas",
+      "message": "Segera ke IGD.",
+      "next_steps": [
+        "Hubungi 119"
+      ],
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  }
+}

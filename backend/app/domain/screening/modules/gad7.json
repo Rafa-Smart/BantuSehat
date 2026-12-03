@@ -1,0 +1,285 @@
+{
+  "id": "gad7",
+  "title": "Skrining Kecemasan (GAD-7)",
+  "category": "Kesehatan Jiwa",
+  "icon": "self_improvement_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Spitzer RL dkk. A brief measure for assessing generalized anxiety disorder: the GAD-7. Arch Intern Med 2006;166:1092-7",
+    "Plummer F dkk. Screening for anxiety disorders with the GAD-7 and GAD-2: systematic review. Gen Hosp Psychiatry 2016 (titik potong ≥10)",
+    "Validasi GAD-7 versi Indonesia (konsistensi internal α≈0,87)",
+    "Kemenkes RI — Pedoman Pelayanan Kesehatan Jiwa di FKTP"
+  ],
+  "disclaimer": "GAD-7 adalah alat tapis kecemasan, bukan diagnosis.",
+  "questions": [
+    {
+      "id": "gad7_1",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: merasa gugup, cemas, atau tegang?",
+      "text_plain": "Seberapa sering merasa gugup, cemas, atau tegang?",
+      "why_asked": "Butir GAD-7 (kriteria gangguan cemas menyeluruh).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "gad7_2",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: tidak dapat menghentikan atau mengendalikan rasa khawatir?",
+      "text_plain": "Seberapa sering tidak dapat menghentikan atau mengendalikan rasa khawatir?",
+      "why_asked": "Butir GAD-7 (kriteria gangguan cemas menyeluruh).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "gad7_3",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: terlalu mengkhawatirkan berbagai hal?",
+      "text_plain": "Seberapa sering terlalu mengkhawatirkan berbagai hal?",
+      "why_asked": "Butir GAD-7 (kriteria gangguan cemas menyeluruh).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "gad7_4",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: sulit rileks?",
+      "text_plain": "Seberapa sering sulit rileks?",
+      "why_asked": "Butir GAD-7 (kriteria gangguan cemas menyeluruh).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "gad7_5",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: begitu gelisah sehingga sulit duduk diam?",
+      "text_plain": "Seberapa sering begitu gelisah sehingga sulit duduk diam?",
+      "why_asked": "Butir GAD-7 (kriteria gangguan cemas menyeluruh).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "gad7_6",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: mudah kesal atau mudah marah?",
+      "text_plain": "Seberapa sering mudah kesal atau mudah marah?",
+      "why_asked": "Butir GAD-7 (kriteria gangguan cemas menyeluruh).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "gad7_7",
+      "text_doctor_style": "Dalam 2 minggu terakhir, seberapa sering Anda terganggu oleh: merasa takut seolah-olah akan terjadi sesuatu yang buruk?",
+      "text_plain": "Seberapa sering merasa takut seolah-olah akan terjadi sesuatu yang buruk?",
+      "why_asked": "Butir GAD-7 (kriteria gangguan cemas menyeluruh).",
+      "type": "single",
+      "options": [
+        {
+          "value": "not_at_all",
+          "label": "Tidak sama sekali",
+          "points": 0
+        },
+        {
+          "value": "several_days",
+          "label": "Beberapa hari",
+          "points": 1
+        },
+        {
+          "value": "more_than_half",
+          "label": "Lebih dari separuh hari",
+          "points": 2
+        },
+        {
+          "value": "nearly_every_day",
+          "label": "Hampir setiap hari",
+          "points": 3
+        }
+      ]
+    }
+  ],
+  "rules": [],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        4
+      ],
+      "medium": [
+        5,
+        9
+      ],
+      "high": [
+        10,
+        21
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Kecemasan Minimal",
+      "message": "Skor 0–4.",
+      "next_steps": [
+        "Pertahankan pola hidup sehat dan teknik relaksasi"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Kecemasan Ringan",
+      "message": "Skor 5–9. Pantau dan ulangi dalam 2–4 minggu.",
+      "next_steps": [
+        "Latihan napas dan relaksasi",
+        "Ulangi GAD-7 dalam 2–4 minggu"
+      ],
+      "handoff": [
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Kemungkinan Gangguan Cemas",
+      "message": "Skor ≥10: 10–14 sedang, 15–21 berat. Dianjurkan penilaian profesional.",
+      "next_steps": [
+        "Temui dokter/psikolog",
+        "Kurangi kafein dan perbaiki tidur"
+      ],
+      "handoff": [
+        "handshake",
+        "radar"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Butuh Bantuan Segera",
+      "message": "Segera hubungi layanan darurat 119 (tekan 8 untuk layanan kesehatan jiwa), datangi IGD/Puskesmas terdekat, atau hubungi orang yang Anda percaya sekarang. Anda tidak sendirian.",
+      "next_steps": [
+        "Segera hubungi layanan darurat 119 (tekan 8 untuk layanan kesehatan jiwa), datangi IGD/Puskesmas terdekat, atau hubungi orang yang Anda percaya sekarang. Anda tidak sendirian."
+      ],
+      "handoff": [
+        "sos"
+      ]
+    }
+  }
+}

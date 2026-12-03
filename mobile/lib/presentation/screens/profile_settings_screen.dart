@@ -661,7 +661,19 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             ),
             const SizedBox(height: 28),
 
-            // Card 4: Privasi Pasien UU PDP No. 27/2022
+            // Card 4: Privasi Pasien UU PDP No. 27/2022 & Preferensi Notifikasi
+            Text(
+              'Notifikasi Sistem & Integrasi Telegram',
+              style: AppTypography.titleMedium.copyWith(
+                fontWeight: FontWeight.bold,
+                color: AppColors.navy800,
+              ),
+            ),
+            const SizedBox(height: 12),
+            _buildSystemNotificationCard(highContrast),
+            const SizedBox(height: 14),
+            _buildTelegramReminderCard(highContrast),
+            const SizedBox(height: 24),
             Text(
               'Hak Data Pasien & UU PDP',
               style: AppTypography.titleMedium.copyWith(
@@ -669,9 +681,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 color: AppColors.navy800,
               ),
             ),
-            const SizedBox(height: 16),
-            _buildTelegramReminderCard(highContrast),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -811,6 +821,131 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         );
       }
     }
+  }
+
+  Widget _buildSystemNotificationCard(bool highContrast) {
+    return AnimatedBuilder(
+      animation: widget.appState,
+      builder: (context, _) {
+        final prefs = widget.appState.notificationPreferences;
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: highContrast ? Colors.white : Colors.white.withValues(alpha: 0.88),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: highContrast ? AppColors.textMain : AppColors.sky200,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.notifications_active_outlined,
+                    color: AppColors.navy800,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Notifikasi Sistem & Analisis Inaktivitas',
+                      style: AppTypography.bodySmall.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.navy800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Terpisah dari Telegram. Mengelola lencana notifikasi di dalam aplikasi dan pengingat pintar saat fitur lama tidak dibuka.',
+                style: AppTypography.caption.copyWith(color: AppColors.textMuted),
+              ),
+              Material(
+                type: MaterialType.transparency,
+                child: Column(
+                  children: [
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        'Notifikasi In-App Sistem',
+                        style: AppTypography.bodySmall.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'Tampilkan saran pemeriksaan dan ringkasan sistem di lonceng aplikasi.',
+                        style: AppTypography.caption,
+                      ),
+                      value: prefs.systemNotificationsEnabled,
+                      onChanged: (v) => widget.appState.updateNotificationPreferences(
+                        prefs.copyWith(systemNotificationsEnabled: v),
+                      ),
+                    ),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        'Pengingat Cerdas Ketidakaktifan',
+                        style: AppTypography.bodySmall.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'Ingatkan jika deteksi dini atau skrining belum dijalankan > ${prefs.inactivityThresholdDays} hari.',
+                        style: AppTypography.caption,
+                      ),
+                      value: prefs.inactivityRemindersEnabled,
+                      onChanged: prefs.systemNotificationsEnabled
+                          ? (v) => widget.appState.updateNotificationPreferences(
+                                prefs.copyWith(inactivityRemindersEnabled: v),
+                              )
+                          : null,
+                    ),
+                  ],
+                ),
+              ),
+              if (prefs.systemNotificationsEnabled &&
+                  prefs.inactivityRemindersEnabled) ...[
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final days in const [3, 7, 14])
+                      ChoiceChip(
+                        label: Text('$days hari'),
+                        selected: prefs.inactivityThresholdDays == days,
+                        onSelected: (_) => widget.appState
+                            .updateNotificationPreferences(
+                              prefs.copyWith(inactivityThresholdDays: days),
+                            ),
+                      ),
+                    ActionChip(
+                      avatar: const Icon(Icons.auto_awesome_rounded, size: 15),
+                      label: const Text('Cek Sekarang'),
+                      onPressed: () async {
+                        await widget.appState.runSmartInactivityCheck();
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Analisis selesai (${widget.appState.unreadNotificationCount} belum dibaca).',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Widget _buildTelegramReminderCard(bool highContrast) {

@@ -6,25 +6,35 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
+class NavDockItem {
+  final IconData icon;
+  final String label;
+  const NavDockItem(this.icon, this.label);
+}
+
 class FloatingNavDock extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onIndexChanged;
+  final List<NavDockItem>? items;
   const FloatingNavDock({
     super.key,
     required this.currentIndex,
     required this.onIndexChanged,
+    this.items,
   });
+
+  static const List<NavDockItem> defaultPatientItems = [
+    NavDockItem(Icons.grid_view_outlined, 'Beranda'),
+    NavDockItem(Icons.chat_bubble_outline_rounded, 'Chat'),
+    NavDockItem(Icons.camera_alt_outlined, 'Pindai'),
+    NavDockItem(Icons.location_on_outlined, 'Radar'),
+    NavDockItem(Icons.description_outlined, 'Catatan'),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final highContrast = MediaQuery.highContrastOf(context);
-    const items = [
-      (Icons.grid_view_outlined, 'Beranda'),
-      (Icons.chat_bubble_outline_rounded, 'Chat'),
-      (Icons.camera_alt_outlined, 'Pindai'),
-      (Icons.location_on_outlined, 'Radar'),
-      (Icons.description_outlined, 'Catatan'),
-    ];
+    final resolvedItems = items ?? defaultPatientItems;
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -72,12 +82,12 @@ class FloatingNavDock extends StatelessWidget {
                           if (!useTwoRows) {
                             return Row(
                               children: List.generate(
-                                items.length,
+                                resolvedItems.length,
                                 (index) => Expanded(
                                   child: _buildDestination(
                                     context,
                                     index: index,
-                                    item: items[index],
+                                    item: resolvedItems[index],
                                     selected: index == currentIndex,
                                   ),
                                 ),
@@ -91,13 +101,13 @@ class FloatingNavDock extends StatelessWidget {
                             spacing: 6,
                             runSpacing: 6,
                             children: List.generate(
-                              items.length,
+                              resolvedItems.length,
                               (index) => SizedBox(
                                 width: itemWidth,
                                 child: _buildDestination(
                                   context,
                                   index: index,
-                                  item: items[index],
+                                  item: resolvedItems[index],
                                   selected: index == currentIndex,
                                 ),
                               ),
@@ -124,7 +134,7 @@ class FloatingNavDock extends StatelessWidget {
   Widget _buildDestination(
     BuildContext context, {
     required int index,
-    required (IconData, String) item,
+    required NavDockItem item,
     required bool selected,
   }) {
     final highContrast = MediaQuery.highContrastOf(context);
@@ -136,11 +146,11 @@ class FloatingNavDock extends StatelessWidget {
     return Semantics(
       selected: selected,
       button: true,
-      label: item.$2,
-      hint: selected ? 'Tab aktif' : 'Buka tab ${item.$2}',
+      label: item.label,
+      hint: selected ? 'Tab aktif' : 'Buka tab ${item.label}',
       onTap: selectTab,
       child: Tooltip(
-        message: item.$2,
+        message: item.label,
         child: ExcludeSemantics(
           child: AnimatedContainer(
             duration: MediaQuery.disableAnimationsOf(context)
@@ -191,7 +201,7 @@ class FloatingNavDock extends StatelessWidget {
                               : const Duration(milliseconds: 360),
                           curve: Curves.easeOutCubic,
                           child: Icon(
-                            item.$1,
+                            item.icon,
                             size: 21,
                             color: selected
                                 ? AppColors.navy800
@@ -202,7 +212,7 @@ class FloatingNavDock extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          item.$2,
+                          item.label,
                           textAlign: TextAlign.center,
                           style: AppTypography.caption.copyWith(
                             fontSize: 10,

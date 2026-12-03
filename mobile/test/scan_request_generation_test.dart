@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healty_mobile/domain/entities/lab_entity.dart';
+import 'package:healty_mobile/domain/entities/scanner_history_entity.dart';
 import 'package:healty_mobile/domain/entities/skin_entity.dart';
 import 'package:healty_mobile/domain/entities/wound_entity.dart';
 import 'package:healty_mobile/domain/repositories/i_lab_repository.dart';
@@ -47,6 +48,10 @@ class _UnusedSkinRepository implements ISkinRepository {
     bool? evolvingSigns,
     String? consultationId,
   }) => throw UnimplementedError();
+
+  @override
+  Future<List<SkinScanHistoryItem>> getHistory({int limit = 20}) async =>
+      const [];
 }
 
 class _ControlledSkinUseCase extends AnalyzeSkinLesionUseCase {
@@ -74,6 +79,10 @@ class _UnusedWoundRepository implements IWoundRepository {
     String? patientNotes,
     String? consultationId,
   }) => throw UnimplementedError();
+
+  @override
+  Future<List<WoundScanHistoryItem>> getHistory({int limit = 20}) async =>
+      const [];
 }
 
 class _ControlledWoundUseCase extends AnalyzeWoundUseCase {

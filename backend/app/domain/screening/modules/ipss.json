@@ -1,0 +1,387 @@
+{
+  "id": "ipss",
+  "title": "Skor Gejala Prostat / Saluran Kemih Bawah (IPSS)",
+  "category": "Penyakit Tidak Menular (PTM)",
+  "icon": "medical_services_outlined",
+  "version": "1.0.0",
+  "review_status": "approved_clinical",
+  "validation_note": "Modul ini mengikuti skor instrumen terbitan dan diverifikasi mandiri terhadap sumbernya (belum divalidasi klinis oleh BantuSehat). Hasil bukan diagnosis.",
+  "sources": [
+    "Barry MJ dkk. AUA symptom index for benign prostatic hyperplasia. J Urol 1992;148:1549-57",
+    "Ikatan Ahli Urologi Indonesia (IAUI) — Panduan Penatalaksanaan Klinis BPH",
+    "Validasi IPSS versi bahasa Indonesia"
+  ],
+  "disclaimer": "IPSS mengukur beratnya keluhan saluran kemih bawah, bukan diagnosis pembesaran atau kanker prostat.",
+  "questions": [
+    {
+      "id": "ipss_1",
+      "text_doctor_style": "Dalam 1 bulan terakhir, seberapa sering Anda Merasa kandung kemih belum kosong tuntas setelah buang air kecil?",
+      "text_plain": "Merasa kandung kemih belum kosong tuntas setelah buang air kecil?",
+      "why_asked": "Butir IPSS (AUA).",
+      "type": "single",
+      "options": [
+        {
+          "value": "0",
+          "label": "Tidak pernah",
+          "points": 0
+        },
+        {
+          "value": "1",
+          "label": "Kurang dari 1 dari 5 kali",
+          "points": 1
+        },
+        {
+          "value": "2",
+          "label": "Kurang dari separuh waktu",
+          "points": 2
+        },
+        {
+          "value": "3",
+          "label": "Sekitar separuh waktu",
+          "points": 3
+        },
+        {
+          "value": "4",
+          "label": "Lebih dari separuh waktu",
+          "points": 4
+        },
+        {
+          "value": "5",
+          "label": "Hampir selalu",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ipss_2",
+      "text_doctor_style": "Dalam 1 bulan terakhir, seberapa sering Anda Harus buang air kecil lagi dalam waktu kurang dari 2 jam?",
+      "text_plain": "Harus buang air kecil lagi dalam waktu kurang dari 2 jam?",
+      "why_asked": "Butir IPSS (AUA).",
+      "type": "single",
+      "options": [
+        {
+          "value": "0",
+          "label": "Tidak pernah",
+          "points": 0
+        },
+        {
+          "value": "1",
+          "label": "Kurang dari 1 dari 5 kali",
+          "points": 1
+        },
+        {
+          "value": "2",
+          "label": "Kurang dari separuh waktu",
+          "points": 2
+        },
+        {
+          "value": "3",
+          "label": "Sekitar separuh waktu",
+          "points": 3
+        },
+        {
+          "value": "4",
+          "label": "Lebih dari separuh waktu",
+          "points": 4
+        },
+        {
+          "value": "5",
+          "label": "Hampir selalu",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ipss_3",
+      "text_doctor_style": "Dalam 1 bulan terakhir, seberapa sering Anda Aliran kencing terhenti lalu mulai lagi berkali-kali?",
+      "text_plain": "Aliran kencing terhenti lalu mulai lagi berkali-kali?",
+      "why_asked": "Butir IPSS (AUA).",
+      "type": "single",
+      "options": [
+        {
+          "value": "0",
+          "label": "Tidak pernah",
+          "points": 0
+        },
+        {
+          "value": "1",
+          "label": "Kurang dari 1 dari 5 kali",
+          "points": 1
+        },
+        {
+          "value": "2",
+          "label": "Kurang dari separuh waktu",
+          "points": 2
+        },
+        {
+          "value": "3",
+          "label": "Sekitar separuh waktu",
+          "points": 3
+        },
+        {
+          "value": "4",
+          "label": "Lebih dari separuh waktu",
+          "points": 4
+        },
+        {
+          "value": "5",
+          "label": "Hampir selalu",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ipss_4",
+      "text_doctor_style": "Dalam 1 bulan terakhir, seberapa sering Anda Sulit menahan keinginan buang air kecil?",
+      "text_plain": "Sulit menahan keinginan buang air kecil?",
+      "why_asked": "Butir IPSS (AUA).",
+      "type": "single",
+      "options": [
+        {
+          "value": "0",
+          "label": "Tidak pernah",
+          "points": 0
+        },
+        {
+          "value": "1",
+          "label": "Kurang dari 1 dari 5 kali",
+          "points": 1
+        },
+        {
+          "value": "2",
+          "label": "Kurang dari separuh waktu",
+          "points": 2
+        },
+        {
+          "value": "3",
+          "label": "Sekitar separuh waktu",
+          "points": 3
+        },
+        {
+          "value": "4",
+          "label": "Lebih dari separuh waktu",
+          "points": 4
+        },
+        {
+          "value": "5",
+          "label": "Hampir selalu",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ipss_5",
+      "text_doctor_style": "Dalam 1 bulan terakhir, seberapa sering Anda Pancaran air seni terasa lemah?",
+      "text_plain": "Pancaran air seni terasa lemah?",
+      "why_asked": "Butir IPSS (AUA).",
+      "type": "single",
+      "options": [
+        {
+          "value": "0",
+          "label": "Tidak pernah",
+          "points": 0
+        },
+        {
+          "value": "1",
+          "label": "Kurang dari 1 dari 5 kali",
+          "points": 1
+        },
+        {
+          "value": "2",
+          "label": "Kurang dari separuh waktu",
+          "points": 2
+        },
+        {
+          "value": "3",
+          "label": "Sekitar separuh waktu",
+          "points": 3
+        },
+        {
+          "value": "4",
+          "label": "Lebih dari separuh waktu",
+          "points": 4
+        },
+        {
+          "value": "5",
+          "label": "Hampir selalu",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ipss_6",
+      "text_doctor_style": "Dalam 1 bulan terakhir, seberapa sering Anda Harus mengejan untuk mulai buang air kecil?",
+      "text_plain": "Harus mengejan untuk mulai buang air kecil?",
+      "why_asked": "Butir IPSS (AUA).",
+      "type": "single",
+      "options": [
+        {
+          "value": "0",
+          "label": "Tidak pernah",
+          "points": 0
+        },
+        {
+          "value": "1",
+          "label": "Kurang dari 1 dari 5 kali",
+          "points": 1
+        },
+        {
+          "value": "2",
+          "label": "Kurang dari separuh waktu",
+          "points": 2
+        },
+        {
+          "value": "3",
+          "label": "Sekitar separuh waktu",
+          "points": 3
+        },
+        {
+          "value": "4",
+          "label": "Lebih dari separuh waktu",
+          "points": 4
+        },
+        {
+          "value": "5",
+          "label": "Hampir selalu",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ipss_7",
+      "text_doctor_style": "Berapa kali rata-rata Anda bangun malam untuk buang air kecil?",
+      "text_plain": "Bangun malam untuk BAK?",
+      "why_asked": "Nokturia IPSS.",
+      "type": "single",
+      "options": [
+        {
+          "value": "0",
+          "label": "0 kali",
+          "points": 0
+        },
+        {
+          "value": "1",
+          "label": "1 kali",
+          "points": 1
+        },
+        {
+          "value": "2",
+          "label": "2 kali",
+          "points": 2
+        },
+        {
+          "value": "3",
+          "label": "3 kali",
+          "points": 3
+        },
+        {
+          "value": "4",
+          "label": "4 kali",
+          "points": 4
+        },
+        {
+          "value": "5",
+          "label": "≥5 kali",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ipss_retention",
+      "text_doctor_style": "Apakah saat ini Anda sama sekali tidak bisa buang air kecil disertai nyeri perut bawah, atau kencing berdarah?",
+      "text_plain": "Apakah saat ini Anda sama sekali tidak bisa buang air kecil disertai nyeri perut bawah, atau kencing berdarah?",
+      "why_asked": "Tanda bahaya retensi/hematuria.",
+      "type": "single",
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
+        },
+        {
+          "value": "yes",
+          "label": "Ya",
+          "points": 0
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rule_ipss_retention",
+      "when": {
+        "question_id": "ipss_retention",
+        "equals": "yes"
+      },
+      "risk_level": "emergency",
+      "red_flag": true,
+      "explanation": "Tidak bisa kencing disertai nyeri perut bawah atau hematuria adalah tanda darurat urologi. Segera ke IGD.",
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  ],
+  "scoring": {
+    "thresholds": {
+      "low": [
+        0,
+        7
+      ],
+      "medium": [
+        8,
+        19
+      ],
+      "high": [
+        20,
+        35
+      ]
+    }
+  },
+  "outcomes": {
+    "low": {
+      "risk_level": "low",
+      "title": "Gejala Ringan (IPSS 0–7)",
+      "message": "Keluhan ringan.",
+      "next_steps": [
+        "Pantau berkala; cukup minum di siang hari"
+      ],
+      "handoff": []
+    },
+    "medium": {
+      "risk_level": "medium",
+      "title": "Gejala Sedang (IPSS 8–19)",
+      "message": "Disarankan evaluasi dokter/urologi.",
+      "next_steps": [
+        "Konsultasi ke dokter atau Puskesmas"
+      ],
+      "handoff": [
+        "handshake"
+      ]
+    },
+    "high": {
+      "risk_level": "high",
+      "title": "Gejala Berat (IPSS 20–35)",
+      "message": "Keluhan berat; perlu evaluasi urologi.",
+      "next_steps": [
+        "Jadwalkan pemeriksaan dokter/urologi segera"
+      ],
+      "handoff": [
+        "handshake",
+        "radar"
+      ]
+    },
+    "emergency": {
+      "risk_level": "emergency",
+      "title": "Darurat Urologi",
+      "message": "Segera ke IGD.",
+      "next_steps": [
+        "Hubungi 119 atau ke IGD"
+      ],
+      "handoff": [
+        "sos",
+        "radar"
+      ]
+    }
+  }
+}

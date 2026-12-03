@@ -363,7 +363,7 @@ ClockKinematicsSummary analyzeClockDrawing({
     );
   }
 
-  final nonEmpty = strokes.where((s) => s.isNotEmpty).toList();
+  final nonEmpty = strokes.where((s) => s.length >= 2).toList();
   if (nonEmpty.isEmpty) {
     return const ClockKinematicsSummary(
       strokeCount: 0,

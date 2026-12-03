@@ -62,14 +62,24 @@ ATURAN SITASI & KEAMANAN:
 
 
 def format_screening_context_block(screening_context: Optional[dict]) -> str:
-    """Memformat ringkasan hasil skrining non-PII untuk diinjeksikan ke prompt LLM."""
+    """Memformat ringkasan hasil skrining/deteksi dini non-PII untuk diinjeksikan ke prompt LLM."""
     if not screening_context:
         return ""
-    return (
-        "KONTEKS SKRINING PASIEN (fakta yang sudah dijawab pasien — JANGAN tanyakan ulang):\n"
-        + json.dumps(screening_context, ensure_ascii=False)
-        + "\n\n"
-    )
+    context_type = screening_context.get("context_type")
+    if context_type in ("early_detection", "scanner"):
+        header = (
+            "KONTEKS HASIL DETEKSI DINI / PEMINDAIAN MANDIRI "
+            "(NON-DIAGNOSTIK — rujuk metrik/temuan ini secara akurat, jelaskan maknanya & batasannya, "
+            "dan JANGAN menyebut 'tingkat risiko kuesioner' bila tidak ada):"
+        )
+    elif context_type == "mixed":
+        header = (
+            "KONTEKS SKRINING & HASIL DETEKSI DINI PASIEN "
+            "(fakta skrining + pengukuran mandiri aktif — rujuk keduanya dan JANGAN tanyakan ulang fakta yang sudah ada):"
+        )
+    else:
+        header = "KONTEKS SKRINING PASIEN (fakta yang sudah dijawab pasien — JANGAN tanyakan ulang):"
+    return header + "\n" + json.dumps(screening_context, ensure_ascii=False) + "\n\n"
 
 
 def format_clinical_context_block(clinical_context: Optional[dict]) -> str:
