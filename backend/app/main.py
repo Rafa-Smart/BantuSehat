@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
@@ -20,8 +22,10 @@ from app.presentation.api.v1.routers.account_profile_router import router as acc
 from app.presentation.api.v1.routers.community_router import router as community_router
 from app.presentation.api.v1.upload_validation import MAX_MEDICAL_REQUEST_BODY_BYTES
 from app.presentation.request_body_limit import RequestBodyLimitMiddleware
+from app.infrastructure.notifications.telegram_bot_client import TelegramBotClient
 
 settings = get_settings()
+logger = logging.getLogger("healty.startup")
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -76,6 +80,35 @@ app.include_router(measurement_router, prefix="/api/v1")
 app.include_router(telegram_router, prefix="/api/v1")
 app.include_router(account_profile_router, prefix="/api/v1")
 app.include_router(community_router, prefix="/api/v1")
+
+
+@app.on_event("startup")
+async def validate_telegram_bot_configuration() -> None:
+    """Audit konfigurasi bot tanpa mencatat atau mengekspos token rahasia."""
+    token = (settings.TELEGRAM_BOT_TOKEN or "").strip()
+    expected_username = (settings.TELEGRAM_BOT_USERNAME or "BantuSehatBot").lstrip("@")
+    if not token:
+        logger.warning("Telegram bot startup check: token_not_configured")
+        return
+
+    identity = await TelegramBotClient(token, timeout_seconds=5.0).get_identity()
+    if not identity.get("ok"):
+        logger.error(
+            "Telegram bot startup check failed: code=%s expected=@%s",
+            identity.get("error_code") or "unknown",
+            expected_username,
+        )
+        return
+
+    actual_username = str(identity.get("username") or "").lstrip("@")
+    if actual_username.casefold() != expected_username.casefold():
+        logger.error(
+            "Telegram bot startup check mismatch: expected=@%s actual=@%s",
+            expected_username,
+            actual_username or "unknown",
+        )
+        return
+    logger.info("Telegram bot startup check passed: @%s", actual_username)
 
 
 @app.get("/api/v1", tags=["Root"])
