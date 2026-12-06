@@ -14,6 +14,8 @@ const ALLOWED_PREFIXES = [
   'telegram',
   'measurements',
   'community',
+  'notifications',
+  'profile',
 ];
 const ALLOWED_EXACT = new Set(['health', 'ready', 'auth/me', 'measurements']);
 
