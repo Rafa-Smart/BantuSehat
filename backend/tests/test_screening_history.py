@@ -3,9 +3,9 @@ from datetime import datetime, timezone
 from typing import List, Optional
 from app.domain.entities.screening_record import ScreeningRecord, ScreeningRecordFilter
 from app.domain.repositories.base_screening_repository import BaseScreeningRepository
-from app.application.usecases.screening.save_screening_record import SaveScreeningRecordUseCase
-from app.application.usecases.screening.get_screening_history import GetScreeningHistoryUseCase
-from app.application.usecases.screening.delete_screening_record import DeleteScreeningRecordUseCase
+from app.application.use_cases.screening.save_screening_record import SaveScreeningRecordUseCase
+from app.application.use_cases.screening.get_screening_history import GetScreeningHistoryUseCase
+from app.application.use_cases.screening.delete_screening_record import DeleteScreeningRecordUseCase
 
 
 class FakeScreeningRepository(BaseScreeningRepository):
@@ -184,7 +184,7 @@ class TestScreeningEvaluateRecordId(unittest.TestCase):
         from app.presentation.dependencies import get_save_screening_record_use_case
         from app.presentation.patient_security import get_optional_user_id
         from app.presentation.patient_consent_security import require_patient_consent
-        from app.application.usecases.screening.screening_engine import ScreeningEngine
+        from app.application.use_cases.screening.screening_engine import ScreeningEngine
 
         fake_saved = ScreeningRecord(
             id="rec-uuid-999",

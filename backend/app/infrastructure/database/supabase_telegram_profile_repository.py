@@ -55,6 +55,14 @@ class SupabaseTelegramProfileRepository:
             },
         )
 
+    async def get_profile_by_chat(self, chat_id: int) -> Optional[Dict[str, Any]]:
+        rows = await self._client.get("profiles", params={
+            "telegram_chat_id": f"eq.{chat_id}",
+            "select": "id,telegram_chat_id,telegram_notifications_enabled",
+            "limit": 1,
+        })
+        return rows[0] if rows else None
+
     async def list_active_reminders_for_patient(self, patient_id: str) -> List[Dict[str, Any]]:
         return await self._client.get(
             "patient_reminders",
@@ -66,7 +74,7 @@ class SupabaseTelegramProfileRepository:
         )
 
     async def has_dispatch_record(
-        self, reminder_id: str, scheduled_date: str, scheduled_time: str
+        self, reminder_id: str, scheduled_date: str, scheduled_time: str, phase: str = "due"
     ) -> bool:
         rows = await self._client.get(
             "patient_reminder_telegram_dispatches",
@@ -74,11 +82,21 @@ class SupabaseTelegramProfileRepository:
                 "reminder_id": f"eq.{reminder_id}",
                 "scheduled_date": f"eq.{scheduled_date}",
                 "scheduled_time": f"eq.{scheduled_time}",
+                "phase": f"eq.{phase}",
+                "status": "eq.sent",
                 "select": "id",
                 "limit": 1,
             },
         )
         return bool(rows)
+
+    async def claim_dispatch(self, *, reminder_id: str, patient_id: str, scheduled_date: str,
+                             scheduled_time: str, phase: str, telegram_chat_id: int) -> bool:
+        return bool(await self._client.rpc("claim_telegram_reminder_dispatch", {
+            "p_reminder_id": reminder_id, "p_patient_id": patient_id,
+            "p_scheduled_date": scheduled_date, "p_scheduled_time": scheduled_time,
+            "p_phase": phase, "p_chat_id": telegram_chat_id,
+        }))
 
     async def record_dispatch(
         self,
@@ -89,22 +107,17 @@ class SupabaseTelegramProfileRepository:
         scheduled_time: str,
         telegram_chat_id: int,
         status: str,
+        phase: str = "due",
         telegram_message_id: Optional[int] = None,
         error_detail: Optional[str] = None,
     ) -> None:
         try:
-            await self._client.post(
+            await self._client.patch(
                 "patient_reminder_telegram_dispatches",
-                {
-                    "reminder_id": reminder_id,
-                    "patient_id": patient_id,
-                    "scheduled_date": scheduled_date,
-                    "scheduled_time": scheduled_time,
-                    "telegram_chat_id": int(telegram_chat_id),
-                    "telegram_message_id": telegram_message_id,
-                    "status": status,
-                    "error_detail": error_detail,
-                },
+                params={"reminder_id": f"eq.{reminder_id}", "scheduled_date": f"eq.{scheduled_date}",
+                        "scheduled_time": f"eq.{scheduled_time}", "phase": f"eq.{phase}"},
+                data={"telegram_message_id": telegram_message_id, "status": status,
+                      "error_detail": error_detail},
             )
         except Exception as exc:
             logger.warning("Gagal mencatat log dispatch Telegram (%s): %s", reminder_id, type(exc).__name__)

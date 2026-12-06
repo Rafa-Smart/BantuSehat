@@ -10,7 +10,7 @@ from backend.app.main import app
 from app.presentation.dependencies import get_save_screening_record_use_case
 from app.presentation.patient_security import get_current_user_id
 from app.presentation.patient_consent_security import require_patient_consent
-from app.application.usecases.screening.screening_engine import ScreeningEngine
+from app.application.use_cases.screening.screening_engine import ScreeningEngine
 from app.application.use_cases.evaluate_triage import has_emergency_red_flag
 from app.domain.screening.answer_validation import ScreeningAnswersError
 from app.infrastructure.database.supabase_screening_catalog_repository import SupabaseScreeningCatalogRepository

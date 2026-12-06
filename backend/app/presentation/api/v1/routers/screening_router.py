@@ -1,11 +1,11 @@
 import logging
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from app.application.usecases.screening.screening_engine import ScreeningEngine, ScreeningModuleUnavailable
-from app.application.usecases.screening.save_screening_record import SaveScreeningRecordUseCase
-from app.application.usecases.screening.get_screening_history import GetScreeningHistoryUseCase
-from app.application.usecases.screening.delete_screening_record import DeleteScreeningRecordUseCase
-from app.application.usecases.screening.save_verified_screening_record import SaveVerifiedScreeningRecordUseCase
+from app.application.use_cases.screening.screening_engine import ScreeningEngine, ScreeningModuleUnavailable
+from app.application.use_cases.screening.save_screening_record import SaveScreeningRecordUseCase
+from app.application.use_cases.screening.get_screening_history import GetScreeningHistoryUseCase
+from app.application.use_cases.screening.delete_screening_record import DeleteScreeningRecordUseCase
+from app.application.use_cases.screening.save_verified_screening_record import SaveVerifiedScreeningRecordUseCase
 from app.presentation.patient_security import get_current_user_id, get_optional_user_id
 from app.presentation.patient_consent_security import require_patient_consent
 from app.presentation.dependencies import (

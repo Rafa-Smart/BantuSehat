@@ -7,22 +7,25 @@ from app.domain.entities.patient_reminder import (
     AdherenceAction,
     ReminderSource,
 )
-from app.domain.repositories.base_reminder_repository import BaseReminderRepository
-from app.presentation.api.v1.schemas.reminder_schemas import (
-    ReminderSyncBatchRequest,
-    ReminderSyncResponse,
-    ReminderItemSchema,
+from app.application.dtos.reminder_dtos import (
+    ReminderItemDTO,
+    ReminderSyncBatchInput,
+    ReminderSyncOutput,
 )
+from app.application.ports.dose_repository import DoseRepository
+from app.domain.repositories.base_reminder_repository import BaseReminderRepository
+
 
 class SyncPatientRemindersUseCase:
     """
     Fat Use Case: Orkestrasi sinkronisasi jadwal pengingat offline-first & log kepatuhan pasien.
     """
 
-    def __init__(self, reminder_repo: BaseReminderRepository):
+    def __init__(self, reminder_repo: BaseReminderRepository, dose_repo: Optional[DoseRepository] = None):
         self._repo = reminder_repo
+        self._dose_repo = dose_repo
 
-    async def execute(self, patient_id: str, request: ReminderSyncBatchRequest) -> ReminderSyncResponse:
+    async def execute(self, patient_id: str, request: ReminderSyncBatchInput) -> ReminderSyncOutput:
         # 1. Transform incoming schema to domain entities
         domain_reminders: List[PatientReminder] = []
         for r in request.reminders:
@@ -58,13 +61,35 @@ class SyncPatientRemindersUseCase:
         # 2. Persist batch to repository
         saved_reminders = await self._repo.upsert_reminders(patient_id, domain_reminders)
         saved_logs = await self._repo.append_adherence_logs(patient_id, domain_logs)
+        active_list = await self._repo.get_active_reminders(patient_id)
+        medication_ids = {item.id for item in active_list if item.reminder_type == ReminderType.MEDICATION}
+
+        # Legacy/offline logs are imported into the canonical daily slot. A
+        # correction is never reversed by a later replay of the same local log.
+        for request_log, log in zip(request.adherence_logs, domain_logs) if self._dose_repo else []:
+            if log.action != AdherenceAction.TAKEN or log.reminder_id not in medication_ids:
+                continue
+            try:
+                recorded = datetime.fromisoformat(log.recorded_at.replace("Z", "+00:00"))
+                if request_log.scheduled_date:
+                    slot_date = request_log.scheduled_date
+                    slot_time = request_log.scheduled_time[:5]
+                else:
+                    scheduled = datetime.fromisoformat(log.scheduled_time.replace("Z", "+00:00"))
+                    slot_date = scheduled.date()
+                    slot_time = scheduled.strftime("%H:%M")
+            except (ValueError, TypeError):
+                continue
+            await self._dose_repo.set_state(
+                patient_id=patient_id, reminder_id=log.reminder_id,
+                scheduled_date=slot_date, scheduled_time=slot_time,
+                status="taken", source="sync", taken_at=recorded,
+            )
 
         # 3. Fetch latest active reminders for this patient
-        active_list = await self._repo.get_active_reminders(patient_id)
-
         # 4. Format response
-        active_schemas = [
-            ReminderItemSchema(
+        active_dtos = [
+            ReminderItemDTO(
                 id=item.id,
                 title=item.title,
                 reminder_type=item.reminder_type.value,
@@ -80,10 +105,11 @@ class SyncPatientRemindersUseCase:
         ]
 
         now_utc = datetime.now(timezone.utc).isoformat()
-        return ReminderSyncResponse(
+        return ReminderSyncOutput(
             status="success",
             synced_reminders_count=len(saved_reminders),
             synced_logs_count=len(saved_logs),
-            active_reminders=active_schemas,
+            active_reminders=active_dtos,
+            dose_states=await self._dose_repo.list_states(patient_id) if self._dose_repo else [],
             server_time=now_utc,
         )

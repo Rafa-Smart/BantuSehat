@@ -123,6 +123,9 @@ class ApiEndpoints {
 
   // Feature 7: Android Native Reminders & Adherence Sync + Telegram Bot
   static String get reminderSync => '$baseUrl/reminders/sync';
+  static String get notificationStatus => '$baseUrl/notifications/status';
+  static String get notificationPreferences => '$baseUrl/notifications/preferences';
+  static String get reminderDoseCorrect => '$baseUrl/reminders/doses/correct';
   static String get telegramStatus => '$baseUrl/telegram/status';
   static String get telegramPhone => '$baseUrl/telegram/phone';
   static String get telegramPreferences => '$baseUrl/telegram/preferences';

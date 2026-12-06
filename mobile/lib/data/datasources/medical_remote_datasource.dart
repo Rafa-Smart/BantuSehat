@@ -346,4 +346,27 @@ class MedicalRemoteDataSource {
       authenticated: true,
     );
   }
+
+  Future<Map<String, dynamic>> getNotificationStatus() async {
+    return await _apiClient.get(
+      ApiEndpoints.notificationStatus,
+      authenticated: true,
+    );
+  }
+
+  Future<Map<String, dynamic>> correctDose({
+    required String reminderId,
+    required String scheduledDate,
+    required String scheduledTime,
+  }) async {
+    return await _apiClient.post(
+      ApiEndpoints.reminderDoseCorrect,
+      body: {
+        'reminder_id': reminderId,
+        'scheduled_date': scheduledDate,
+        'scheduled_time': scheduledTime,
+      },
+      authenticated: true,
+    );
+  }
 }

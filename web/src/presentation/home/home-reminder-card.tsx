@@ -1,6 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { readAdherenceLogs, readPatientReminders } from '@/data/reminders/local-reminder-store';
+import { todayDoseSlots } from '@/domain/entities/reminder';
 import type { DashboardSummary } from '@/domain/entities/home-dashboard';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
 import {
@@ -24,6 +27,18 @@ export function HomeReminderCard({
     ? summary.upcomingReminders
     : nextReminder ? [nextReminder] : [];
   const hasReminders = activeRemindersCount > 0;
+  const [todaySlots, setTodaySlots] = useState<ReturnType<typeof todayDoseSlots>>([]);
+
+  useEffect(() => {
+    const refresh = () => setTodaySlots(todayDoseSlots(readPatientReminders(), readAdherenceLogs()));
+    refresh();
+    window.addEventListener('healty:reminders-updated', refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener('healty:reminders-updated', refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, []);
 
   return (
     <FrostedGlassCard
@@ -93,6 +108,10 @@ export function HomeReminderCard({
       )}
 
       {/* 7-Day Adherence Streak Visualizer */}
+      {todaySlots.length > 0 && <div className="space-y-2 border-t border-slate-100 pt-3">
+        <p className="text-xs font-bold text-navy-800">Hari ini · {todaySlots.filter((slot) => slot.status === 'taken').length}/{todaySlots.length} dikonfirmasi</p>
+        {todaySlots.filter((slot) => slot.status !== 'taken').slice(0, 3).map((slot) => <Link key={`${slot.reminder.id}-${slot.time}`} href="/app/pengingat" className="block rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{slot.time} · {slot.reminder.title} · {slot.status === 'overdue' ? 'Belum dikonfirmasi' : 'Menunggu'}</Link>)}
+      </div>}
       <div className="pt-2 border-t border-slate-100 space-y-2.5">
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-1.5 font-bold text-navy-800">

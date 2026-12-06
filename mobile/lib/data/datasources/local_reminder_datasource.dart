@@ -3,10 +3,12 @@ import 'dart:io';
 
 import '../../domain/entities/reminder_entity.dart';
 import '../../domain/entities/adherence_log_entity.dart';
+import '../../core/utils/uuid_v4.dart';
 
 import 'package:path_provider/path_provider.dart';
 
 class LocalReminderDataSource {
+  static final RegExp _uuidPattern = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
   final Map<String, ReminderEntity> _reminders = {};
   final List<AdherenceLogEntity> _logs = [];
   Future<void>? _loading;
@@ -35,6 +37,38 @@ class LocalReminderDataSource {
     return _reminders.values.toList();
   }
 
+  Future<Map<String, ReminderEntity>> migrateLegacyIds() async {
+    await _ensureLoaded();
+    final replacements = <String, ReminderEntity>{};
+    var changed = false;
+    for (final old in _reminders.values.toList()) {
+      if (_uuidPattern.hasMatch(old.id)) continue;
+      final next = old.copyWith(id: generateUuidV4(), synced: false);
+      replacements[old.id] = next;
+      changed = true;
+      _reminders.remove(old.id);
+      _reminders[next.id] = next;
+    }
+    for (var i = 0; i < _logs.length; i++) {
+      final old = _logs[i];
+      if (!replacements.containsKey(old.reminderId) && _uuidPattern.hasMatch(old.id)) continue;
+      _logs[i] = AdherenceLogEntity(
+        id: _uuidPattern.hasMatch(old.id) ? old.id : generateUuidV4(),
+        reminderId: replacements[old.reminderId]?.id ?? old.reminderId,
+        scheduledTime: old.scheduledTime,
+        recordedAt: old.recordedAt,
+        scheduledDate: old.scheduledDate,
+        action: old.action,
+        synced: false,
+      );
+      changed = true;
+    }
+    if (changed) {
+      await _persist();
+    }
+    return replacements;
+  }
+
   Future<ReminderEntity?> getReminderById(String id) async {
     await _ensureLoaded();
     return _reminders[id];
@@ -54,7 +88,46 @@ class LocalReminderDataSource {
 
   Future<void> addAdherenceLog(AdherenceLogEntity log) async {
     await _ensureLoaded();
+    final date = log.scheduledDate ?? log.recordedAt;
+    if (_logs.any((existing) {
+      final other = existing.scheduledDate ?? existing.recordedAt;
+      return existing.reminderId == log.reminderId &&
+          existing.scheduledTime == log.scheduledTime &&
+          other.year == date.year && other.month == date.month && other.day == date.day &&
+          existing.action == log.action;
+    })) {
+      return;
+    }
     _logs.add(log);
+    await _persist();
+  }
+
+  Future<void> reconcileDoseStates(List<dynamic> rows) async {
+    await _ensureLoaded();
+    for (final raw in rows) {
+      if (raw is! Map<String, dynamic>) continue;
+      final reminderId = raw['reminder_id'] as String?;
+      final slot = raw['scheduled_time'] as String?;
+      final date = DateTime.tryParse(raw['scheduled_date'] as String? ?? '');
+      if (reminderId == null || slot == null || date == null) continue;
+      _logs.removeWhere((log) {
+        final existingDate = log.scheduledDate ?? log.recordedAt;
+        return log.reminderId == reminderId && log.scheduledTime == slot &&
+            existingDate.year == date.year && existingDate.month == date.month &&
+            existingDate.day == date.day && log.action == AdherenceAction.taken;
+      });
+      if (raw['status'] == 'taken') {
+        _logs.add(AdherenceLogEntity(
+          id: raw['id'] as String,
+          reminderId: reminderId,
+          scheduledTime: slot,
+          scheduledDate: date,
+          recordedAt: DateTime.tryParse(raw['taken_at'] as String? ?? '')?.toLocal() ?? date,
+          action: AdherenceAction.taken,
+          synced: true,
+        ));
+      }
+    }
     await _persist();
   }
 
@@ -98,6 +171,7 @@ class LocalReminderDataSource {
           reminderId: _logs[i].reminderId,
           scheduledTime: _logs[i].scheduledTime,
           recordedAt: _logs[i].recordedAt,
+          scheduledDate: _logs[i].scheduledDate,
           action: _logs[i].action,
           synced: true,
         );

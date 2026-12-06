@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/uuid_v4.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
@@ -209,7 +210,7 @@ class _ReminderScreenState extends State<ReminderScreen>
       );
       if (scheduledTime == null || !mounted) return;
       setState(() => _pendingAdherenceActions[reminder.id] = action);
-      final logId = 'log_${DateTime.now().microsecondsSinceEpoch}';
+      final logId = generateUuidV4();
       await widget.appState.recordAdherence(
         id: logId,
         reminderId: reminder.id,
@@ -241,6 +242,37 @@ class _ReminderScreenState extends State<ReminderScreen>
     } finally {
       if (mounted && _pendingAdherenceActions.containsKey(reminder.id)) {
         setState(() => _pendingAdherenceActions.remove(reminder.id));
+      }
+    }
+  }
+
+  Future<void> _correctTodayDose(ReminderEntity reminder, List<String> slots) async {
+    if (slots.isEmpty) return;
+    final selected = slots.length == 1 ? slots.first : await showModalBottomSheet<String>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const ListTile(title: Text('Pilih dosis yang ingin dikoreksi')),
+          for (final slot in slots)
+            ListTile(title: Text(slot), onTap: () => Navigator.pop(sheetContext, slot)),
+        ]),
+      ),
+    );
+    if (selected == null) {
+      return;
+    }
+    try {
+      await widget.appState.correctDose(reminder.id, selected, DateTime.now());
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Catatan dosis dikoreksi.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Koreksi gagal disimpan. Periksa koneksi.')),
+        );
       }
     }
   }
@@ -685,7 +717,7 @@ class _ReminderScreenState extends State<ReminderScreen>
                             await widget.appState.updateReminder(updated);
                           } else if (reminderType == ReminderType.medication) {
                             final id =
-                                'rem_${DateTime.now().millisecondsSinceEpoch}';
+                                generateUuidV4();
                             await widget.appState.addMedicationReminder(
                               id: id,
                               medicineName: name,
@@ -696,7 +728,7 @@ class _ReminderScreenState extends State<ReminderScreen>
                             );
                           } else {
                             final id =
-                                'rem_${DateTime.now().millisecondsSinceEpoch}';
+                                generateUuidV4();
                             await widget.appState.addWoundCareReminder(
                               id: id,
                               woundTitle: name,
@@ -1188,6 +1220,10 @@ class _ReminderScreenState extends State<ReminderScreen>
                                   AdherenceAction.skipped;
                               final canChooseAdherenceAction =
                                   canRecordAdherence && !isRecordingAdherence;
+                              final takenTodaySlots = _validScheduledTimes(reminder).where((slot) =>
+                                logs.any((log) => log.reminderId == reminder.id &&
+                                  log.scheduledTime == slot && log.action == AdherenceAction.taken &&
+                                  DateUtils.isSameDay(log.scheduledDate ?? log.recordedAt, now))).toList();
                               final isTogglingReminder =
                                   _pendingReminderToggleIds.contains(
                                     reminder.id,
@@ -1676,6 +1712,11 @@ class _ReminderScreenState extends State<ReminderScreen>
                                                   )
                                                 : null,
                                           ),
+                                          if (reminder.type == ReminderType.medication && takenTodaySlots.isNotEmpty)
+                                            TextButton(
+                                              onPressed: () => _correctTodayDose(reminder, takenTodaySlots),
+                                              child: const Text('Koreksi catatan'),
+                                            ),
                                         ],
                                       ),
                                     ],

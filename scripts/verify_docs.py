@@ -1,0 +1,68 @@
+"""Verify that file links and key repository metrics in docs actually exist and match."""
+
+from __future__ import annotations
+
+import glob
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOC_FILES = [
+    ROOT / "README.md",
+    ROOT / "ARCHITECTURE.md",
+    ROOT / "docs" / "REVIEWER_GUIDE.md",
+    *sorted((ROOT / "docs" / "rubric").glob("*.md")),
+]
+LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+
+
+def check_links() -> list[str]:
+    errors: list[str] = []
+    for doc in DOC_FILES:
+        if not doc.exists():
+            errors.append(f"Missing required doc: {doc.relative_to(ROOT)}")
+            continue
+        text = doc.read_text(encoding="utf-8")
+        for target in LINK_RE.findall(text):
+            if target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            clean = target.split("#", 1)[0]
+            resolved = (doc.parent / clean).resolve()
+            if not resolved.exists():
+                errors.append(f"Broken link in {doc.relative_to(ROOT)}: {target}")
+    return errors
+
+
+def check_metrics() -> list[str]:
+    errors: list[str] = []
+    module_files = sorted(glob.glob(str(ROOT / "backend/app/domain/screening/modules/*.json")))
+    total_q = sum(len(json.loads(Path(p).read_text(encoding="utf-8")).get("questions", [])) for p in module_files)
+    if len(module_files) != 35:
+        errors.append(f"Expected 35 screening modules, found {len(module_files)}")
+    if total_q != 292:
+        errors.append(f"Expected 292 screening questions, found {total_q}")
+
+    sql_texts = [p.read_text(encoding="utf-8", errors="ignore") for p in (ROOT / "scripts").glob("*.sql")]
+    policy_count = sum(len(re.findall(r"CREATE\s+POLICY", t, re.IGNORECASE)) for t in sql_texts)
+    index_count = sum(len(re.findall(r"CREATE\s+INDEX", t, re.IGNORECASE)) for t in sql_texts)
+    if policy_count != 60:
+        errors.append(f"Expected 60 RLS policies, found {policy_count}")
+    if index_count != 49:
+        errors.append(f"Expected 49 SQL indexes, found {index_count}")
+    return errors
+
+
+def main() -> int:
+    errors = check_links() + check_metrics()
+    if errors:
+        for err in errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        return 1
+    print(f"OK: verified {len(DOC_FILES)} documentation files, 35 screening modules (292 questions), 60 RLS policies, 49 indexes.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

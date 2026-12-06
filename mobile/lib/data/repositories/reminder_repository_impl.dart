@@ -10,6 +10,7 @@ class ReminderRepositoryImpl implements IReminderRepository {
   final ReminderNotificationService _alarmService;
   final MedicalRemoteDataSource _remoteDataSource;
   final Future<String?> Function()? currentPatientIdProvider;
+  bool _nativeNotificationsEnabled = true;
 
   ReminderRepositoryImpl({
     LocalReminderDataSource? localDataSource,
@@ -36,7 +37,7 @@ class ReminderRepositoryImpl implements IReminderRepository {
     if (currentPatientIdProvider != null && patientId != reminder.patientId) {
       throw StateError('Pengingat tidak cocok dengan akun yang sedang masuk.');
     }
-    if (reminder.isActive) {
+    if (reminder.isActive && _nativeNotificationsEnabled) {
       if (reminder.scheduledTimes.isEmpty) {
         throw ArgumentError('Minimal satu waktu pengingat harus dipilih.');
       }
@@ -51,13 +52,9 @@ class ReminderRepositoryImpl implements IReminderRepository {
         final alarmId = '${reminder.id}_$time';
         final scheduled = await _alarmService.scheduleExactAlarm(
           reminderId: alarmId,
-          title: reminder.type == ReminderType.medication
-              ? 'Waktunya Minum Obat: ${reminder.title}'
-              : 'Jadwal Rawat Luka: ${reminder.title}',
+          title: 'Pengingat BantuSehat',
           time: time,
-          message:
-              reminder.dosageInstructions ??
-              'Buka BantuSehat untuk detail instruksi.',
+          message: 'Buka aplikasi untuk melihat jadwal Anda.',
           startDate: reminder.startDate,
           endDate: reminder.endDate,
         );
@@ -71,7 +68,7 @@ class ReminderRepositoryImpl implements IReminderRepository {
         }
         scheduledIds.add(alarmId);
       }
-    } else {
+    } else if (!reminder.isActive) {
       for (final time in reminder.scheduledTimes) {
         final cancelled = await _alarmService.cancelAlarm(
           '${reminder.id}_$time',
@@ -182,7 +179,29 @@ class ReminderRepositoryImpl implements IReminderRepository {
         'Pengingat tidak ditemukan untuk akun yang sedang masuk.',
       );
     }
+    final date = log.scheduledDate ?? log.recordedAt;
+    final existing = await _localDataSource.getAdherenceLogs(reminderId: log.reminderId);
+    if (existing.any((item) {
+      final itemDate = item.scheduledDate ?? item.recordedAt;
+      return item.scheduledTime == log.scheduledTime && item.action == log.action &&
+          itemDate.year == date.year && itemDate.month == date.month && itemDate.day == date.day;
+    })) {
+      throw StateError('Jadwal ini sudah dicatat hari ini.');
+    }
     await _localDataSource.addAdherenceLog(log);
+  }
+
+  @override
+  Future<void> correctDose(String reminderId, String scheduledTime, DateTime scheduledDate) async {
+    final ownedIds = await _ownedReminderIds();
+    if (ownedIds != null && !ownedIds.contains(reminderId)) {
+      throw StateError('Pengingat tidak ditemukan untuk akun ini.');
+    }
+    final date = '${scheduledDate.year.toString().padLeft(4, '0')}-${scheduledDate.month.toString().padLeft(2, '0')}-${scheduledDate.day.toString().padLeft(2, '0')}';
+    final state = await _remoteDataSource.correctDose(
+      reminderId: reminderId, scheduledDate: date, scheduledTime: scheduledTime,
+    );
+    await _localDataSource.reconcileDoseStates([state]);
   }
 
   @override
@@ -201,6 +220,12 @@ class ReminderRepositoryImpl implements IReminderRepository {
   Future<int> syncWithCloud() async {
     final currentPatientId = await currentPatientIdProvider?.call();
     if (currentPatientIdProvider != null && currentPatientId == null) return 0;
+    final migrated = await _localDataSource.migrateLegacyIds();
+    for (final entry in migrated.entries) {
+      for (final time in entry.value.scheduledTimes) {
+        await _alarmService.cancelAlarm('${entry.key}_$time');
+      }
+    }
     final ownedIds = await _ownedReminderIds();
     final unsyncedReminders = (await _localDataSource.getUnsyncedReminders())
         .where((item) => ownedIds == null || ownedIds.contains(item.id))
@@ -222,6 +247,12 @@ class ReminderRepositoryImpl implements IReminderRepository {
 
       if (res['status'] != 'success') {
         throw StateError('Sinkronisasi pengingat tidak dikonfirmasi server.');
+      }
+      try {
+        final notificationStatus = await _remoteDataSource.getNotificationStatus();
+        _nativeNotificationsEnabled = notificationStatus['native_enabled'] != false;
+      } catch (_) {
+        // Retain the last known preference if the settings endpoint is offline.
       }
       {
         await _localDataSource.markRemindersSynced(
@@ -247,15 +278,13 @@ class ReminderRepositoryImpl implements IReminderRepository {
                   await _alarmService.cancelAlarm('${parsed.id}_$oldTime');
                 }
               }
-              if (parsed.isActive) {
+              if (parsed.isActive && _nativeNotificationsEnabled) {
                 for (final time in parsed.scheduledTimes) {
                   await _alarmService.scheduleExactAlarm(
                     reminderId: '${parsed.id}_$time',
-                    title: parsed.type == ReminderType.medication
-                        ? 'Waktunya Minum Obat: ${parsed.title}'
-                        : 'Jadwal Rawat Luka: ${parsed.title}',
+                    title: 'Pengingat BantuSehat',
                     time: time,
-                    message: parsed.dosageInstructions ?? 'Buka BantuSehat untuk detail instruksi.',
+                    message: 'Buka aplikasi untuk melihat jadwal Anda.',
                     startDate: parsed.startDate,
                     endDate: parsed.endDate,
                   );
@@ -263,6 +292,37 @@ class ReminderRepositoryImpl implements IReminderRepository {
               }
               await _localDataSource.upsertReminder(parsed);
             }
+          }
+        }
+        final doseStates = res['dose_states'];
+        if (doseStates is List) {
+          await _localDataSource.reconcileDoseStates(doseStates);
+        }
+        final allReminders = await _localDataSource.getAllReminders();
+        if (!_nativeNotificationsEnabled) {
+          for (final reminder in allReminders) {
+            for (final time in reminder.scheduledTimes) {
+              await _alarmService.cancelAlarm('${reminder.id}_$time');
+            }
+          }
+        } else if (doseStates is List) {
+          final today = DateTime.now();
+          final todayString = '${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+          for (final raw in doseStates) {
+            if (raw is! Map<String, dynamic> || raw['status'] != 'taken' || raw['scheduled_date'] != todayString) continue;
+            final reminderId = raw['reminder_id'] as String?;
+            final slot = raw['scheduled_time'] as String?;
+            if (reminderId == null || slot == null) continue;
+            final reminder = allReminders.where((item) => item.id == reminderId).firstOrNull;
+            if (reminder == null) continue;
+            await _alarmService.cancelAlarm('${reminder.id}_$slot');
+            await _alarmService.scheduleExactAlarm(
+              reminderId: '${reminder.id}_$slot',
+              title: 'Pengingat BantuSehat', time: slot,
+              message: 'Buka aplikasi untuk melihat jadwal Anda.',
+              startDate: DateTime(today.year, today.month, today.day + 1),
+              endDate: reminder.endDate,
+            );
           }
         }
       }

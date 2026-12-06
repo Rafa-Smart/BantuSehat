@@ -1,6 +1,6 @@
 """Boundary and red-flag tests for Wave 3 screening modules."""
 
-from app.application.usecases.screening.screening_engine import ScreeningEngine
+from app.application.use_cases.screening.screening_engine import ScreeningEngine
 
 
 def _base_answers(module_id: str, engine: ScreeningEngine, override=None):

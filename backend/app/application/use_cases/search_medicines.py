@@ -4,9 +4,9 @@ from app.application.dtos.medicine_dtos import (
     MedicineSearchOutput,
     MedicineItemDTO,
 )
+from app.application.ports.medicine_provider import ExternalMedicineProvider
 from app.domain.entities.medicine import Medicine
 from app.domain.repositories.base_medicine_repository import BaseMedicineRepository
-from app.infrastructure.external.openfda_medicine_client import OpenFdaMedicineClient
 
 
 class SearchMedicinesUseCase:
@@ -19,7 +19,7 @@ class SearchMedicinesUseCase:
     def __init__(
         self,
         medicine_repo: BaseMedicineRepository,
-        external_client: Optional[OpenFdaMedicineClient] = None,
+        external_client: Optional[ExternalMedicineProvider] = None,
     ):
         self._medicine_repo = medicine_repo
         self._external_client = external_client

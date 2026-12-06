@@ -225,6 +225,9 @@ async def test_community_and_engagement_telegram_notifications():
     )
     assert res_comm["ok"] is True
     assert res_eng["ok"] is True
-    assert "[Komunitas BantuSehat]" in bot.sent_messages[0]["text"]
-    assert "[Info Sistem BantuSehat]" in bot.sent_messages[1]["text"]
+    assert "<b>Diskusi Komunitas Baru</b>" in bot.sent_messages[0]["text"]
+    assert "Dari : Dr. Sari" in bot.sent_messages[0]["text"]
+    assert "Topik : Tips Merawat Luka" in bot.sent_messages[0]["text"]
+    assert "<b>Sudah 2 hari belum cek</b>" in bot.sent_messages[1]["text"]
+    assert "Yuk cek fitur Radar Obat." in bot.sent_messages[1]["text"]
 

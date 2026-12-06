@@ -65,6 +65,7 @@ class TelegramBotClient:
         chat_id: int,
         text: str,
         parse_mode: Optional[str] = "HTML",
+        reply_markup: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         if not self._bot_token:
             return {"ok": False, "error": "TELEGRAM_BOT_TOKEN belum dikonfigurasi di server."}
@@ -77,6 +78,8 @@ class TelegramBotClient:
         }
         if parse_mode:
             body["parse_mode"] = parse_mode
+        if reply_markup:
+            body["reply_markup"] = reply_markup
 
         try:
             async with httpx.AsyncClient(timeout=self._timeout) as client:
@@ -91,3 +94,29 @@ class TelegramBotClient:
         except Exception as exc:
             logger.warning("Telegram sendMessage error jaringan: %s", type(exc).__name__)
             return {"ok": False, "error": f"Gagal terhubung ke Telegram API ({type(exc).__name__})."}
+
+    async def answer_callback(self, callback_id: str, text: str) -> bool:
+        if not self._bot_token:
+            return False
+        url = f"{self.BASE_API_URL}/bot{self._bot_token}/answerCallbackQuery"
+        try:
+            async with httpx.AsyncClient(timeout=self._timeout) as client:
+                response = await client.post(url, json={"callback_query_id": callback_id, "text": text[:200]})
+                return response.status_code == 200 and bool(response.json().get("ok"))
+        except Exception:
+            return False
+
+    async def set_webhook(self, url: str, secret_token: str) -> bool:
+        if not self._bot_token or not url.startswith("https://") or not secret_token:
+            return False
+        endpoint = f"{self.BASE_API_URL}/bot{self._bot_token}/setWebhook"
+        try:
+            async with httpx.AsyncClient(timeout=self._timeout) as client:
+                response = await client.post(endpoint, json={
+                    "url": url, "secret_token": secret_token,
+                    "allowed_updates": ["callback_query"],
+                    "drop_pending_updates": False,
+                })
+                return response.status_code == 200 and bool(response.json().get("ok"))
+        except Exception:
+            return False

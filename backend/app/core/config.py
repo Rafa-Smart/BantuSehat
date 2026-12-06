@@ -57,6 +57,11 @@ class Settings(BaseSettings):
     TELEGRAM_BOT_TOKEN: str = ""
     TELEGRAM_BOT_USERNAME: str = "BantuSehatBot"
     TELEGRAM_DISPATCH_SECRET: str = ""
+    TELEGRAM_WEBHOOK_SECRET_TOKEN: str = ""
+    TELEGRAM_WEBHOOK_PUBLIC_URL: str = "https://rafa-smart-ai-healty-backend.hf.space/api/v1/telegram/webhook"
+    WEB_PUSH_VAPID_PUBLIC_KEY: str = ""
+    WEB_PUSH_VAPID_PRIVATE_KEY: str = ""
+    WEB_PUSH_VAPID_SUBJECT: str = "mailto:admin@bantusehat.web.id"
     DAILY_API_KEY: str = ""
 
 

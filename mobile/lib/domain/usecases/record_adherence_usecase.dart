@@ -18,6 +18,7 @@ class RecordAdherenceUseCase {
       reminderId: reminderId,
       scheduledTime: scheduledTime,
       recordedAt: recordedAt ?? DateTime.now(),
+      scheduledDate: recordedAt ?? DateTime.now(),
       action: action,
       synced: false,
     );

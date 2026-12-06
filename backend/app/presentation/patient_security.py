@@ -1,27 +1,22 @@
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from app.core.config import get_settings
+from app.application.ports.token_verifier import TokenVerifier
 from app.application.use_cases.authorize_patient_access import (
     AuthorizePatientAccessUseCase, PatientAccessDenied,
 )
-from app.infrastructure.auth.supabase_token_verifier import (
-    SupabaseTokenVerifier, InvalidAccessToken, AuthUnavailable,
+from app.composition.container import get_patient_access, get_token_verifier
+from app.core.auth_errors import (
+    AuthUnavailable,
+    InvalidAccessToken,
     RecentAuthenticationRequired,
 )
-from app.infrastructure.database.supabase_patient_access_repository import SupabasePatientAccessRepository
-from app.presentation.dependencies import get_supabase_client
 
 bearer = HTTPBearer(auto_error=False)
 
 
-async def get_token_verifier() -> SupabaseTokenVerifier:
-    settings = get_settings()
-    return SupabaseTokenVerifier(settings.SUPABASE_URL, settings.SUPABASE_ANON_KEY)
-
-
 async def get_current_user_id(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
-    verifier: SupabaseTokenVerifier = Depends(get_token_verifier),
+    verifier: TokenVerifier = Depends(get_token_verifier),
 ) -> str:
     if credentials is None:
         raise HTTPException(401, "Silakan masuk untuk mengakses data pasien.",
@@ -37,7 +32,7 @@ async def get_current_user_id(
 
 async def get_optional_user_id(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
-    verifier: SupabaseTokenVerifier = Depends(get_token_verifier),
+    verifier: TokenVerifier = Depends(get_token_verifier),
 ) -> str | None:
     if credentials is None:
         return None
@@ -49,7 +44,7 @@ async def get_optional_user_id(
 
 async def get_recently_authenticated_user_id(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
-    verifier: SupabaseTokenVerifier = Depends(get_token_verifier),
+    verifier: TokenVerifier = Depends(get_token_verifier),
 ) -> str:
     if credentials is None:
         raise HTTPException(401, "Silakan masuk kembali sebelum menghapus akun.",
@@ -63,10 +58,6 @@ async def get_recently_authenticated_user_id(
         raise HTTPException(403, "Masuk kembali dalam 5 menit terakhir sebelum menghapus akun.") from None
     except AuthUnavailable:
         raise HTTPException(503, "Layanan autentikasi belum tersedia. Coba kembali nanti.") from None
-
-
-async def get_patient_access() -> AuthorizePatientAccessUseCase:
-    return AuthorizePatientAccessUseCase(SupabasePatientAccessRepository(get_supabase_client()))
 
 
 async def authorize_patient(access: AuthorizePatientAccessUseCase, user_id: str,
