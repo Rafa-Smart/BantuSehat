@@ -1,0 +1,9 @@
+"""Consultation notification store port for application use cases."""
+
+from typing import Any, Protocol
+
+
+class ConsultationNotificationStore(Protocol):
+    async def get(self, table: str, params: dict[str, Any] | None = None) -> list[dict]: ...
+    async def patch(self, table: str, params: dict[str, Any], data: dict[str, Any]) -> list[dict]: ...
+    async def rpc(self, function_name: str, payload: dict[str, Any]) -> Any: ...

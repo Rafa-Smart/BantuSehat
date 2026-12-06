@@ -1,0 +1,35 @@
+{
+  "scope": "in-process ASGI (excludes network RTT and external Supabase/Gemini latency)",
+  "results": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "iterations": 30,
+      "status_code": 200,
+      "min_ms": 1.934,
+      "p50_ms": 2.226,
+      "p95_ms": 3.323,
+      "max_ms": 3.528
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/screening/modules",
+      "iterations": 30,
+      "status_code": 200,
+      "min_ms": 2.771,
+      "p50_ms": 3.097,
+      "p95_ms": 3.73,
+      "max_ms": 3.84
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/screening/tbc/next",
+      "iterations": 30,
+      "status_code": 200,
+      "min_ms": 7.845,
+      "p50_ms": 9.19,
+      "p95_ms": 11.364,
+      "max_ms": 11.891
+    }
+  ]
+}

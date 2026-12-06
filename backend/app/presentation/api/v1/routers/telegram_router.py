@@ -1,5 +1,5 @@
 import hmac
-from typing import Literal, Optional
+from typing import Literal, Optional, Any
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, status
 from pydantic import BaseModel, Field
 
@@ -141,3 +141,21 @@ async def dispatch_due_telegram_reminders(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cron secret tidak valid.")
     bounded_window = max(1, min(int(window_minutes), 15))
     return await use_case.dispatch_due_reminders(window_minutes=bounded_window)
+
+
+@router.post("/webhook")
+async def telegram_webhook(
+    payload: dict[str, Any],
+    x_telegram_bot_api_secret_token: Optional[str] = Header(
+        default=None, alias="X-Telegram-Bot-Api-Secret-Token"
+    ),
+    use_case: ManageTelegramNotificationsUseCase = Depends(get_telegram_notifications_use_case),
+):
+    expected = (get_settings().TELEGRAM_WEBHOOK_SECRET_TOKEN or "").strip()
+    if not expected or not x_telegram_bot_api_secret_token or not hmac.compare_digest(
+        expected, x_telegram_bot_api_secret_token
+    ):
+        raise HTTPException(status_code=403, detail="Telegram webhook secret tidak valid.")
+    if "callback_query" not in payload:
+        return {"ok": True, "ignored": True}
+    return await use_case.handle_dose_callback(payload)

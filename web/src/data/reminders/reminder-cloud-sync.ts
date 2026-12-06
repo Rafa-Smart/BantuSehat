@@ -15,6 +15,53 @@ type ApiReminder = {
   updated_at?: string | null;
 };
 
+type ApiDoseState = {
+  id: string;
+  reminder_id: string;
+  scheduled_date: string;
+  scheduled_time: string;
+  status: 'pending' | 'taken';
+  taken_at: string | null;
+};
+
+function reconcileDoseStates(states: ApiDoseState[]): void {
+  const existing = readAdherenceLogs();
+  let next = [...existing];
+  const reminders = readPatientReminders();
+  for (const state of states) {
+    const matches = (log: PatientAdherenceLog) =>
+      log.reminderId === state.reminder_id && log.actionDateIso === state.scheduled_date &&
+      log.scheduledTime === state.scheduled_time;
+    next = next.filter((log) => !matches(log));
+    if (state.status === 'taken') {
+      const takenAt = state.taken_at ? new Date(state.taken_at) : new Date();
+      next.unshift({
+        id: state.id,
+        reminderId: state.reminder_id,
+        reminderTitle: reminders.find((item) => item.id === state.reminder_id)?.title ?? 'Obat',
+        actionDateIso: state.scheduled_date,
+        actionTime: `${String(takenAt.getHours()).padStart(2, '0')}:${String(takenAt.getMinutes()).padStart(2, '0')}`,
+        scheduledTime: state.scheduled_time,
+        status: 'taken',
+      });
+    }
+  }
+  if (JSON.stringify(next) !== JSON.stringify(existing)) writeAdherenceLogs(next);
+}
+
+export async function updateCloudDoseState(
+  reminderId: string, scheduledDate: string, scheduledTime: string, action: 'confirm' | 'correct',
+): Promise<void> {
+  const response = await fetch(`/api/healty/reminders/doses/${action}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', [CSRF_HEADER]: '1' },
+    body: JSON.stringify({ reminder_id: reminderId, scheduled_date: scheduledDate, scheduled_time: scheduledTime }),
+  });
+  if (!response.ok) throw new Error('Status dosis gagal disimpan. Coba lagi saat koneksi tersedia.');
+  const state = await response.json() as ApiDoseState;
+  reconcileDoseStates([state]);
+}
+
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Upgrade IDs created by older browser versions before sending to UUID columns. */
@@ -85,7 +132,7 @@ export async function syncRemindersWithCloud(): Promise<PatientReminder[] | null
         adherence_logs: logs.map((log: PatientAdherenceLog) => ({
           id: log.id,
           reminder_id: log.reminderId,
-          scheduled_time: `${log.actionDateIso}T${log.actionTime}:00`,
+          scheduled_time: `${log.actionDateIso}T${log.scheduledTime ?? log.actionTime}:00`,
           recorded_at: new Date(`${log.actionDateIso}T${log.actionTime}:00`).toISOString(),
           action: log.status === 'taken' ? 'taken' : 'skipped',
         })),
@@ -109,13 +156,14 @@ export async function syncRemindersWithCloud(): Promise<PatientReminder[] | null
       });
       return null;
     }
-    const payload = await response.json() as { active_reminders?: ApiReminder[] };
+    const payload = await response.json() as { active_reminders?: ApiReminder[]; dose_states?: ApiDoseState[] };
     if (!Array.isArray(payload.active_reminders)) return null;
 
     const serverActive = payload.active_reminders.map(fromApiReminder);
     const tombstones = reminders.filter((item) => !item.enabled);
     const merged = [...serverActive, ...tombstones.filter((item) => !serverActive.some((active) => active.id === item.id))];
     writePatientReminders(merged, false);
+    if (Array.isArray(payload.dose_states)) reconcileDoseStates(payload.dose_states);
     return merged;
   } catch {
     return null;

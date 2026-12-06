@@ -1,17 +1,17 @@
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta, time
 from html import escape as html_escape
 from typing import Any, Dict, List, Optional
 from zoneinfo import ZoneInfo
+from app.core.config import get_settings
 
 from app.domain.services.telegram_auth_verifier import (
     get_telegram_login_validation_error,
     normalize_indonesia_phone,
     normalize_timezone,
 )
-from app.infrastructure.database.supabase_telegram_profile_repository import (
-    SupabaseTelegramProfileRepository,
-)
-from app.infrastructure.notifications.telegram_bot_client import TelegramBotClient
+from app.application.ports.dose_repository import DoseRepository
+from app.application.ports.telegram_bot_gateway import TelegramBotGateway
+from app.application.ports.telegram_profile_repository import TelegramProfileRepository
 
 
 class ManageTelegramNotificationsUseCase:
@@ -22,15 +22,17 @@ class ManageTelegramNotificationsUseCase:
 
     def __init__(
         self,
-        repo: SupabaseTelegramProfileRepository,
-        bot_client: TelegramBotClient,
+        repo: TelegramProfileRepository,
+        bot_client: TelegramBotGateway,
         bot_token: str,
         bot_username: str = "BantuSehatBot",
+        dose_repo: Optional[DoseRepository] = None,
     ):
         self._repo = repo
         self._bot = bot_client
         self._bot_token = (bot_token or "").strip()
         self._bot_username = (bot_username or "BantuSehatBot").lstrip("@")
+        self._dose_repo = dose_repo
 
     def _serialize_status(
         self,
@@ -204,22 +206,14 @@ class ManageTelegramNotificationsUseCase:
         chat_id = int(profile["telegram_chat_id"])
         tz_name = profile.get("timezone") or "Asia/Jakarta"
         now_local = datetime.now(ZoneInfo(tz_name)).strftime("%H:%M")
-        if category == "community":
-            text = (
-                "<b>[Komunitas BantuSehat] Tes Notifikasi</b>\n\n"
-                f"Postingan &amp; diskusi baru di Komunitas akan dikirimkan ke chat ini ({now_local} {tz_name})."
-            )
-        elif category == "engagement":
-            text = (
-                "<b>[Sistem BantuSehat] Tes Pengingat Fitur</b>\n\n"
-                f"Pengingat pintar (fitur belum dibuka / tidak aktif 2 hari) siap dikirim ({now_local} {tz_name})."
-            )
-        else:
-            text = (
-                "<b>Tes Notifikasi Pengingat BantuSehat</b>\n\n"
-                f"Pengingat Telegram Anda berfungsi dengan baik ({now_local} {tz_name}).\n"
-                "Jadwal minum obat, info komunitas, dan pengingat sistem siap dikirim ke chat ini."
-            )
+        text = (
+            "<b>Tes Koneksi Telegram BantuSehat</b>\n"
+            "━━━━━━━━━━━━━━━━━━━━\n"
+            f"Waktu : {now_local} {html_escape(tz_name)}\n"
+            "Status : Koneksi berhasil\n"
+            "━━━━━━━━━━━━━━━━━━━━\n"
+            "Ini hanya tes koneksi, bukan pengingat obat."
+        )
         res = await self._bot.send_message(chat_id=chat_id, text=text)
         if not res.get("ok"):
             raise RuntimeError(str(res.get("error") or "Gagal mengirim pesan tes ke Telegram."))
@@ -239,10 +233,12 @@ class ManageTelegramNotificationsUseCase:
         ):
             return {"ok": False, "skipped": True}
         text = (
-            "<b>[Komunitas BantuSehat] Postingan Baru</b>\n\n"
-            f"<b>{html_escape(author_name)}</b> membagikan topik:\n"
-            f"• <i>{html_escape(post_title)}</i>\n\n"
-            "Buka tab Komunitas di BantuSehat untuk membaca &amp; berdiskusi."
+            "<b>Diskusi Komunitas Baru</b>\n"
+            "━━━━━━━━━━━━━━━━━━━━\n"
+            f"Dari : {html_escape(author_name)}\n"
+            f"Topik : {html_escape(post_title)}\n"
+            "━━━━━━━━━━━━━━━━━━━━\n"
+            f'<a href="{html_escape(get_settings().PUBLIC_WEB_URL.rstrip("/"))}/komunitas">Buka komunitas</a>'
         )
         return await self._bot.send_message(chat_id=int(profile["telegram_chat_id"]), text=text)
 
@@ -260,8 +256,11 @@ class ManageTelegramNotificationsUseCase:
         ):
             return {"ok": False, "skipped": True}
         text = (
-            f"<b>[Info Sistem BantuSehat] {html_escape(headline)}</b>\n\n"
-            f"{html_escape(message)}"
+            f"<b>{html_escape(headline)}</b>\n"
+            "━━━━━━━━━━━━━━━━━━━━\n"
+            f"{html_escape(message)}\n"
+            "━━━━━━━━━━━━━━━━━━━━\n"
+            f'<a href="{html_escape(get_settings().PUBLIC_WEB_URL.rstrip("/"))}/app">Buka BantuSehat</a>'
         )
         return await self._bot.send_message(chat_id=int(profile["telegram_chat_id"]), text=text)
 
@@ -323,33 +322,61 @@ class ManageTelegramNotificationsUseCase:
                 local_dt = utc_now.astimezone(ZoneInfo(tz_name))
             except Exception:
                 local_dt = utc_now.astimezone(ZoneInfo("Asia/Jakarta"))
-            today_str = local_dt.strftime("%Y-%m-%d")
-
             reminders = await self._repo.list_active_reminders_for_patient(patient_id)
             for rem in reminders:
-                due_slots = self._is_reminder_due_at(rem, local_dt, window_minutes=window_minutes)
-                for slot in due_slots:
-                    if await self._repo.has_dispatch_record(rem["id"], today_str, slot):
+                for scheduled_date, slot, phase in self._due_phases(rem, local_dt, window_minutes):
+                    date_str = scheduled_date.isoformat()
+                    if self._dose_repo and rem.get("reminder_type") == "medication":
+                        state = await self._dose_repo.get_state(patient_id, rem["id"], scheduled_date, slot)
+                        if state and state.get("status") == "taken":
+                            skipped_count += 1
+                            continue
+                    if self._dose_repo:
+                        claimed = await self._repo.claim_dispatch(
+                            reminder_id=rem["id"], patient_id=patient_id,
+                            scheduled_date=date_str, scheduled_time=slot,
+                            phase=phase, telegram_chat_id=int(chat_id),
+                        )
+                    else:
+                        claimed = not await self._repo.has_dispatch_record(rem["id"], date_str, slot)
+                    if not claimed:
                         skipped_count += 1
                         continue
 
                     r_type = "Perawatan Luka" if rem.get("reminder_type") == "wound_care" else "Minum Obat"
                     title = html_escape(str(rem.get("title") or "Jadwal Terapi"))
-                    dosage = html_escape(str(rem.get("dosage_instructions") or "Ikuti anjuran dokter."))
+                    dosage = html_escape(str(rem.get("dosage_instructions") or ""))
+                    label = "Obat" if rem.get("reminder_type") == "medication" else "Perawatan"
+                    phase_title = {
+                        "pre": "Pengingat Obat — 1 Jam Lagi",
+                        "due": f"Waktunya {r_type}",
+                        "plus30": "Obat Belum Dikonfirmasi",
+                        "plus60": "Obat Belum Dikonfirmasi",
+                        "plus90": "Obat Belum Dikonfirmasi",
+                    }.get(phase, f"Waktunya {r_type}")
                     msg = (
-                        f"<b>Pengingat {r_type} — {slot}</b>\n\n"
-                        f"• <b>{title}</b>\n"
-                        f"• Catatan: {dosage}\n\n"
-                        "Buka aplikasi BantuSehat untuk menandai <i>Sudah Diminum / Selesai</i>."
+                        f"<b>{phase_title}</b>\n"
+                        "━━━━━━━━━━━━━━━━━━━━\n"
+                        f"{label} : <b>{title}</b>\n"
+                        f"Waktu : {scheduled_date.strftime('%d-%m-%Y')} - {slot} {tz_name}\n"
+                        + (f"Catatan : {dosage}\n" if dosage else "")
+                        + ("Status : Belum dikonfirmasi\n" if phase.startswith("plus") else "")
+                        + "━━━━━━━━━━━━━━━━━━━━\n"
+                        + f'<a href="{html_escape(get_settings().PUBLIC_WEB_URL.rstrip("/"))}/app/pengingat">Buka jadwal hari ini</a>'
                     )
-                    res = await self._bot.send_message(chat_id=int(chat_id), text=msg)
+                    markup = None
+                    if self._dose_repo and rem.get("reminder_type") == "medication" and phase != "pre":
+                        callback_data = f"dose:{rem['id']}:{scheduled_date:%Y%m%d}:{slot.replace(':', '')}"
+                        markup = {"inline_keyboard": [[{"text": "Sudah diminum", "callback_data": callback_data}]]}
+                    res = await self._bot.send_message(chat_id=int(chat_id), text=msg, reply_markup=markup) if markup else await self._bot.send_message(chat_id=int(chat_id), text=msg)
                     if res.get("ok"):
                         sent_count += 1
                         await self._repo.record_dispatch(
                             reminder_id=rem["id"],
                             patient_id=patient_id,
-                            scheduled_date=today_str,
+                            scheduled_date=date_str,
                             scheduled_time=slot,
+                            phase=phase,
                             telegram_chat_id=int(chat_id),
                             status="sent",
                             telegram_message_id=res.get("message_id"),
@@ -359,8 +386,9 @@ class ManageTelegramNotificationsUseCase:
                         await self._repo.record_dispatch(
                             reminder_id=rem["id"],
                             patient_id=patient_id,
-                            scheduled_date=today_str,
+                            scheduled_date=date_str,
                             scheduled_time=slot,
+                            phase=phase,
                             telegram_chat_id=int(chat_id),
                             status="failed",
                             error_detail=str(res.get("error") or "unknown"),
@@ -374,3 +402,66 @@ class ManageTelegramNotificationsUseCase:
             "failed": failed_count,
             "dispatched_at_utc": utc_now.isoformat(),
         }
+
+    @staticmethod
+    def _due_phases(reminder: Dict[str, Any], now: datetime, window_minutes: int) -> List[tuple]:
+        phases = [("due", 0)]
+        if reminder.get("reminder_type") == "medication":
+            phases = [("pre", -60), ("due", 0), ("plus30", 30),
+                      ("plus60", 60), ("plus90", 90)]
+        slots = reminder.get("scheduled_times") or []
+        if not isinstance(slots, list):
+            return []
+        result = []
+        for offset in (-1, 0, 1):
+            day = now.date() + timedelta(days=offset)
+            day_text = day.isoformat()
+            if day_text < str(reminder.get("start_date") or day_text)[:10]:
+                continue
+            end = str(reminder.get("end_date") or "")[:10]
+            if end and day_text > end:
+                continue
+            for slot in slots:
+                try:
+                    hour, minute = map(int, slot.split(":"))
+                    if not 0 <= hour <= 23 or not 0 <= minute <= 59:
+                        continue
+                    due_at = datetime.combine(day, time(hour, minute), now.tzinfo)
+                except (ValueError, TypeError, AttributeError):
+                    continue
+                for phase, delta in phases:
+                    elapsed = (now - (due_at + timedelta(minutes=delta))).total_seconds() / 60
+                    if 0 <= elapsed < max(1, window_minutes):
+                        result.append((day, f"{hour:02d}:{minute:02d}", phase))
+        return result
+
+    async def handle_dose_callback(self, update: Dict[str, Any]) -> Dict[str, Any]:
+        callback = update.get("callback_query") or {}
+        callback_id = str(callback.get("id") or "")
+        data = str(callback.get("data") or "")
+        chat_id = ((callback.get("message") or {}).get("chat") or {}).get("id")
+        sender_id = (callback.get("from") or {}).get("id")
+        if not callback_id or not chat_id or int(chat_id) != int(sender_id or 0) or not self._dose_repo:
+            return {"ok": False}
+        import re
+        match = re.fullmatch(r"dose:([0-9a-fA-F-]{36}):(\d{8}):(\d{4})", data)
+        if not match:
+            await self._bot.answer_callback(callback_id, "Tombol ini tidak berlaku.")
+            return {"ok": False}
+        profile = await self._repo.get_profile_by_chat(int(chat_id))
+        if not profile or not profile.get("telegram_notifications_enabled"):
+            await self._bot.answer_callback(callback_id, "Hubungkan kembali Telegram di BantuSehat.")
+            return {"ok": False}
+        try:
+            scheduled_date = datetime.strptime(match.group(2), "%Y%m%d").date()
+            slot = f"{match.group(3)[:2]}:{match.group(3)[2:]}"
+            state = await self._dose_repo.set_state(
+                patient_id=profile["id"], reminder_id=match.group(1),
+                scheduled_date=scheduled_date, scheduled_time=slot,
+                status="taken", source="telegram",
+            )
+        except Exception:
+            await self._bot.answer_callback(callback_id, "Gagal mencatat dosis. Buka halaman Pengingat.")
+            return {"ok": False}
+        await self._bot.answer_callback(callback_id, "Dosis sudah dicatat. Pengingat lanjutan berhenti.")
+        return {"ok": True, "dose_state": state.get("status")}

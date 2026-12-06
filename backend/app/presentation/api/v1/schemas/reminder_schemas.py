@@ -1,4 +1,6 @@
 from typing import List, Optional
+from datetime import date, datetime
+from uuid import UUID
 from pydantic import BaseModel, Field
 
 class ReminderItemSchema(BaseModel):
@@ -17,6 +19,7 @@ class AdherenceLogItemSchema(BaseModel):
     id: str
     reminder_id: str
     scheduled_time: str
+    scheduled_date: Optional[date] = None
     recorded_at: str
     action: str = Field(default="taken", pattern="^(taken|snoozed|skipped)$")
 
@@ -30,4 +33,11 @@ class ReminderSyncResponse(BaseModel):
     synced_reminders_count: int
     synced_logs_count: int
     active_reminders: List[ReminderItemSchema] = Field(default_factory=list)
+    dose_states: List[dict] = Field(default_factory=list)
     server_time: str
+
+class DoseStateRequest(BaseModel):
+    reminder_id: UUID
+    scheduled_date: date
+    scheduled_time: str = Field(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
+    taken_at: Optional[datetime] = None

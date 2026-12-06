@@ -19,6 +19,7 @@ from app.presentation.api.v1.routers.handshake_router import router as handshake
 from app.presentation.api.v1.routers.screening_router import router as screening_router
 from app.presentation.api.v1.routers.measurement_router import router as measurement_router
 from app.presentation.api.v1.routers.telegram_router import router as telegram_router
+from app.presentation.api.v1.routers.web_notifications_router import router as web_notifications_router
 from app.presentation.api.v1.routers.account_profile_router import router as account_profile_router
 from app.presentation.api.v1.routers.community_router import router as community_router
 from app.presentation.api.v1.upload_validation import MAX_MEDICAL_REQUEST_BODY_BYTES
@@ -54,6 +55,12 @@ async def lifespan(_: FastAPI):
                 )
             else:
                 logger.info("Telegram bot startup check passed: @%s", actual_username)
+                if settings.TELEGRAM_WEBHOOK_SECRET_TOKEN:
+                    registered = await TelegramBotClient(token, timeout_seconds=8.0).set_webhook(
+                        settings.TELEGRAM_WEBHOOK_PUBLIC_URL,
+                        settings.TELEGRAM_WEBHOOK_SECRET_TOKEN,
+                    )
+                    logger.info("Telegram webhook registration: %s", "ok" if registered else "failed")
     yield
 
 
@@ -109,6 +116,7 @@ app.include_router(handshake_router, prefix="/api/v1")
 app.include_router(screening_router, prefix="/api/v1")
 app.include_router(measurement_router, prefix="/api/v1")
 app.include_router(telegram_router, prefix="/api/v1")
+app.include_router(web_notifications_router, prefix="/api/v1")
 app.include_router(account_profile_router, prefix="/api/v1")
 app.include_router(community_router, prefix="/api/v1")
 

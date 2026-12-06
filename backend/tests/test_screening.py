@@ -2,8 +2,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.main import app
-from backend.app.application.usecases.screening.screening_engine import ScreeningEngine
-from backend.app.application.usecases.screening.screening_engine import ScreeningModuleUnavailable
+from backend.app.application.use_cases.screening.screening_engine import ScreeningEngine
+from backend.app.application.use_cases.screening.screening_engine import ScreeningModuleUnavailable
 from app.presentation.patient_consent_security import require_patient_consent
 
 

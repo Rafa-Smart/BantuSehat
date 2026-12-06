@@ -10,6 +10,7 @@ from app.domain.entities.clinical_sources import (
 
 APP_ROOT = Path(__file__).resolve().parents[1] / "app"
 ROUTERS_DIR = APP_ROOT / "presentation" / "api" / "v1" / "routers"
+APPLICATION_DIR = APP_ROOT / "application"
 DOMAIN_DIR = APP_ROOT / "domain"
 
 
@@ -40,14 +41,29 @@ def _is_router_endpoint(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
 
 
 class PonytailArchitectureTests(unittest.TestCase):
-    def test_routers_do_not_import_infrastructure(self):
+    def test_presentation_does_not_import_infrastructure(self):
+        presentation_dir = APP_ROOT / "presentation"
         violations: list[str] = []
-        for path in _iter_python_files(ROUTERS_DIR):
+        for path in _iter_python_files(presentation_dir):
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
             for mod in _extract_imported_modules(tree):
                 if mod.startswith("app.infrastructure"):
-                    violations.append(f"{path.name}: {mod}")
-        self.assertEqual(violations, [], f"Routers must not import infrastructure: {violations}")
+                    violations.append(f"{path.relative_to(APP_ROOT)}: {mod}")
+        self.assertEqual(violations, [], f"Presentation layer must not import infrastructure: {violations}")
+
+    def test_application_layer_has_no_infrastructure_or_presentation_imports(self):
+        forbidden_prefixes = ("app.infrastructure", "app.presentation")
+        violations: list[str] = []
+        for path in _iter_python_files(APPLICATION_DIR):
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            for mod in _extract_imported_modules(tree):
+                if mod.startswith(forbidden_prefixes):
+                    violations.append(f"{path.relative_to(APP_ROOT)}: {mod}")
+        self.assertEqual(
+            violations,
+            [],
+            f"Application layer must depend on ports/domain only, not infra/presentation: {violations}",
+        )
 
     def test_all_router_handlers_stay_thin_under_40_lines(self):
         oversized: list[str] = []

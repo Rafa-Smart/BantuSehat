@@ -1,6 +1,6 @@
 import pytest
 from pathlib import Path
-from app.application.usecases.screening.screening_engine import ScreeningEngine
+from app.application.use_cases.screening.screening_engine import ScreeningEngine
 from app.infrastructure.database.supabase_screening_catalog_repository import (
     SupabaseScreeningCatalogRepository,
 )

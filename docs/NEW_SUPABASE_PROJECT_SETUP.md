@@ -52,10 +52,13 @@ scripts/migration_patient_measurement_records_v4.sql
 scripts/migration_patient_measurement_records_v5.sql
 scripts/migration_patient_measurement_records_v6.sql
 scripts/migration_telegram_reminders.sql
+scripts/migration_reminder_dose_state.sql
+scripts/migration_web_push_notifications.sql
 scripts/migration_community_consultation.sql
 scripts/migration_community_social_v2.sql
 scripts/migration_community_media_v3.sql
 scripts/migration_community_dm.sql
+scripts/migration_consultation_notification_dispatch.sql
 ```
 
 Migrasi `migration_multi_account_family_label.sql` menambahkan label tampilan

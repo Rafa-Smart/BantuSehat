@@ -5,6 +5,7 @@ class AdherenceLogEntity {
   final String reminderId;
   final String scheduledTime;
   final DateTime recordedAt;
+  final DateTime? scheduledDate;
   final AdherenceAction action;
   final bool synced;
 
@@ -13,6 +14,7 @@ class AdherenceLogEntity {
     required this.reminderId,
     required this.scheduledTime,
     required this.recordedAt,
+    this.scheduledDate,
     required this.action,
     this.synced = false,
   });
@@ -21,7 +23,8 @@ class AdherenceLogEntity {
     'id': id,
     'reminder_id': reminderId,
     'scheduled_time': scheduledTime,
-    'recorded_at': recordedAt.toIso8601String(),
+    'recorded_at': recordedAt.toUtc().toIso8601String(),
+    'scheduled_date': '${(scheduledDate ?? recordedAt).year.toString().padLeft(4, '0')}-${(scheduledDate ?? recordedAt).month.toString().padLeft(2, '0')}-${(scheduledDate ?? recordedAt).day.toString().padLeft(2, '0')}',
     'action': action == AdherenceAction.taken
         ? 'taken'
         : action == AdherenceAction.snoozed
@@ -38,6 +41,7 @@ class AdherenceLogEntity {
       recordedAt:
           DateTime.tryParse(json['recorded_at'] as String? ?? '') ??
           DateTime.now(),
+      scheduledDate: DateTime.tryParse(json['scheduled_date'] as String? ?? ''),
       action: (json['action'] as String?) == 'snoozed'
           ? AdherenceAction.snoozed
           : (json['action'] as String?) == 'skipped'

@@ -23,7 +23,18 @@ export interface PatientAdherenceLog {
   reminderTitle: string;
   actionDateIso: string; // YYYY-MM-DD
   actionTime: string; // HH:mm
+  scheduledTime?: string; // slot HH:mm; older records may not have this
   status: AdherenceActionType;
+}
+
+export function todayDoseSlots(reminders: PatientReminder[], logs: PatientAdherenceLog[], now = new Date()) {
+  const date = localDateISO(now);
+  return reminders.filter((item) => item.enabled && !item.deletedAtIso && item.startDate <= date && (!item.endDate || item.endDate >= date))
+    .flatMap((reminder) => [...new Set(reminder.times)].sort().map((time) => {
+      const taken = logs.find((log) => log.reminderId === reminder.id && log.actionDateIso === date && log.scheduledTime === time && log.status === 'taken');
+      const elapsed = now.getHours() * 60 + now.getMinutes() - Number(time.slice(0, 2)) * 60 - Number(time.slice(3, 5));
+      return { reminder, time, taken, status: taken ? 'taken' : elapsed > 120 ? 'overdue' : elapsed >= 0 ? 'due' : 'upcoming' };
+    }));
 }
 
 export const STORAGE_KEY_REMINDERS = 'healty_reminders_v1';

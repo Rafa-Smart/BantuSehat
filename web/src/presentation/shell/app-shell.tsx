@@ -37,14 +37,9 @@ import { BrandMark } from '../components/brand-mark';
 import { BinoMascot, type BinoPose } from '../components/bino-mascot';
 import { PatientConsentRepositoryImpl } from '@/data/patient-consent/patient-consent-repository-impl';
 import { readNavCollapsed, writeNavCollapsed } from '@/data/shell/nav-preferences';
-import { notifyDueBrowserReminders } from '@/data/reminders/browser-reminder-notifications';
 import { syncRemindersWithCloud } from '@/data/reminders/reminder-cloud-sync';
 import { CONTRAST_CHANGED_EVENT, readHighContrast } from '@/data/shell/contrast-preferences';
-import {
-  recordFeatureVisit,
-  runSmartEngagementAnalysis,
-} from '@/data/notifications/notification-center-store';
-import { NotificationBell } from '../notifications/notification-bell';
+import { recordFeatureVisit } from '@/data/notifications/notification-center-store';
 
 export interface AppShellProps {
   children: ReactNode;
@@ -164,26 +159,19 @@ export function AppShell({
   useEffect(() => {
     if (memberRole !== 'patient') return;
     recordFeatureVisit(currentPath);
-    runSmartEngagementAnalysis();
   }, [memberRole, currentPath]);
 
   useEffect(() => {
     if (memberRole !== 'patient') return;
-    let disposed = false;
-    const checkReminders = () => {
-      if (disposed || document.visibilityState !== 'visible') return;
-      notifyDueBrowserReminders();
-    };
-    const interval = window.setInterval(checkReminders, 20_000);
-    window.addEventListener('focus', checkReminders);
-    document.addEventListener('visibilitychange', checkReminders);
-    void syncRemindersWithCloud();
-    checkReminders();
+    const sync = () => { if (document.visibilityState === 'visible') void syncRemindersWithCloud(); };
+    const interval = window.setInterval(sync, 60_000);
+    window.addEventListener('focus', sync);
+    document.addEventListener('visibilitychange', sync);
+    sync();
     return () => {
-      disposed = true;
       window.clearInterval(interval);
-      window.removeEventListener('focus', checkReminders);
-      document.removeEventListener('visibilitychange', checkReminders);
+      window.removeEventListener('focus', sync);
+      document.removeEventListener('visibilitychange', sync);
     };
   }, [memberRole]);
 
@@ -319,7 +307,6 @@ export function AppShell({
 
             {isPatientRole ? (
               <div className="flex items-center gap-2 shrink-0">
-                <NotificationBell />
                 <a
                   href="/sos"
                   aria-label="Buka bantuan darurat dan panggilan 119"
@@ -349,13 +336,8 @@ export function AppShell({
                 {title}
               </h1>
               <div className="flex items-center gap-3 shrink-0">
-                {isPatientRole ? <NotificationBell /> : null}
                 <BinoMascot pose={pagePose} className="h-14 w-auto shrink-0" sizes="56px" />
               </div>
-            </div>
-          ) : isPatientRole ? (
-            <div className="mb-4 hidden justify-end md:flex">
-              <NotificationBell />
             </div>
           ) : null}
 

@@ -2,8 +2,8 @@
 
 from typing import Any
 
-from app.application.usecases.screening.screening_engine import ScreeningEngine
-from app.application.usecases.screening.save_screening_record import SaveScreeningRecordUseCase
+from app.application.use_cases.screening.screening_engine import ScreeningEngine
+from app.application.use_cases.screening.save_screening_record import SaveScreeningRecordUseCase
 
 
 class SaveVerifiedScreeningRecordUseCase:

@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/network/api_endpoints.dart';
 import '../../core/services/telegram_notification_service.dart';
+import '../../core/services/native_notification_preference_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
@@ -38,6 +39,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   bool _isAddingGoogle = false;
 
   late final TelegramNotificationService _telegramService;
+  late final NativeNotificationPreferenceService _nativeNotifications;
+  bool _nativeNotificationsEnabled = true;
   final TextEditingController _phoneController = TextEditingController();
   TelegramNotificationStatus _telegramStatus =
       const TelegramNotificationStatus();
@@ -52,7 +55,33 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     _telegramService = TelegramNotificationService(
       auth: widget.appState.authRepository,
     );
+    _nativeNotifications = NativeNotificationPreferenceService(auth: widget.appState.authRepository);
     _loadTelegramStatus();
+    _loadNativeNotifications();
+  }
+
+  Future<void> _loadNativeNotifications() async {
+    try {
+      final enabled = await _nativeNotifications.loadEnabled();
+      if (mounted) setState(() => _nativeNotificationsEnabled = enabled);
+    } catch (_) {
+      // Keep local default if offline.
+    }
+  }
+
+  Future<void> _toggleNativeNotifications(bool enabled) async {
+    try {
+      final saved = await _nativeNotifications.setEnabled(enabled);
+      if (!mounted) return;
+      setState(() => _nativeNotificationsEnabled = saved);
+      await widget.appState.syncReminders();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Preferensi notifikasi native gagal disimpan.')),
+        );
+      }
+    }
   }
 
   @override
@@ -663,7 +692,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
             // Card 4: Privasi Pasien UU PDP No. 27/2022 & Preferensi Notifikasi
             Text(
-              'Notifikasi Sistem & Integrasi Telegram',
+              'Notifikasi Native & Integrasi Telegram',
               style: AppTypography.titleMedium.copyWith(
                 fontWeight: FontWeight.bold,
                 color: AppColors.navy800,
@@ -868,6 +897,13 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 type: MaterialType.transparency,
                 child: Column(
                   children: [
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('Notifikasi Flutter native', style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600)),
+                      subtitle: Text('Alarm jadwal di perangkat ini. Isi layar terkunci tetap umum.', style: AppTypography.caption),
+                      value: _nativeNotificationsEnabled,
+                      onChanged: _toggleNativeNotifications,
+                    ),
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       title: Text(

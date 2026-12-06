@@ -72,6 +72,9 @@ class MockReminderRepository implements IReminderRepository {
   Future<void> recordAdherence(AdherenceLogEntity log) async {}
 
   @override
+  Future<void> correctDose(String reminderId, String scheduledTime, DateTime scheduledDate) async {}
+
+  @override
   Future<List<AdherenceLogEntity>> getAdherenceLogs({String? reminderId}) async =>
       [];
 

@@ -1,16 +1,12 @@
-import { PublicFooter } from '@/presentation/landing/public-footer';
-import { PublicNavbar } from '@/presentation/landing/public-navbar';
-import { LandingExperience } from '@/presentation/landing/landing-experience';
-import { GlassBackdrop } from '@/presentation/components/glass-backdrop';
+import type { Metadata } from "next";
+import { LandingPage } from "@/presentation/landing/landing-page";
+
+export const metadata: Metadata = {
+  title: "BantuSehat — Kesehatan keluarga dalam satu genggaman",
+  description:
+    "Chat AI Klinis RAG, skrining terpandu, tes pancaindra, Radar fasilitas kesehatan, dan konsultasi video dokter sesuai jadwal.",
+};
 
 export default function Home() {
-  return (
-    <GlassBackdrop className="flex min-h-dvh flex-col">
-      <PublicNavbar />
-      <main className="flex-1">
-        <LandingExperience />
-      </main>
-      <PublicFooter />
-    </GlassBackdrop>
-  );
+  return <LandingPage />;
 }

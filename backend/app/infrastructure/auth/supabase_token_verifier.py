@@ -6,16 +6,11 @@ from uuid import UUID
 import httpx
 
 
-class InvalidAccessToken(Exception):
-    pass
-
-
-class AuthUnavailable(Exception):
-    pass
-
-
-class RecentAuthenticationRequired(Exception):
-    pass
+from app.core.auth_errors import (
+    AuthUnavailable,
+    InvalidAccessToken,
+    RecentAuthenticationRequired,
+)
 
 
 class SupabaseTokenVerifier:

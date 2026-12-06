@@ -6,6 +6,7 @@ import { UiGlyph } from '../components/ui-glyph';
 import {
   computeAdherenceStats,
   localDateISO,
+  todayDoseSlots,
   type PatientAdherenceLog,
   type PatientReminder,
   type ReminderCategory,
@@ -16,7 +17,8 @@ import {
   writeAdherenceLogs,
   writePatientReminders,
 } from '@/data/reminders/local-reminder-store';
-import { syncRemindersWithCloud } from '@/data/reminders/reminder-cloud-sync';
+import { syncRemindersWithCloud, updateCloudDoseState } from '@/data/reminders/reminder-cloud-sync';
+import { getWebNotificationStatus, setWebNotificationsEnabled } from '@/data/notifications/web-push-client';
 
 export function ReminderScreen() {
   const [activeTab, setActiveTab] = useState<'reminders' | 'analytics'>('reminders');
@@ -26,6 +28,7 @@ export function ReminderScreen() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | 'unsupported'>('unsupported');
+  const [webNotificationsEnabled, setWebNotificationsEnabledState] = useState(false);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -33,19 +36,25 @@ export function ReminderScreen() {
     });
   }, []);
 
+  useEffect(() => {
+    void getWebNotificationStatus().then((status) => setWebNotificationsEnabledState(status.web_enabled && Boolean(status.this_browser_subscribed))).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const refresh = () => setAdherenceLogs(readAdherenceLogs());
+    window.addEventListener('healty:reminders-updated', refresh);
+    return () => window.removeEventListener('healty:reminders-updated', refresh);
+  }, []);
+
   const requestNotifications = async () => {
-    if (typeof Notification === 'undefined') { showToast('Notifikasi browser tidak didukung.'); return; }
     try {
-      const permission = await Notification.requestPermission();
-      setNotificationPermission(permission);
-      if (permission === 'granted') {
-        new Notification('BantuSehat', { body: 'Notifikasi aktif selama BantuSehat terbuka di browser ini.' });
-        showToast('Notifikasi aktif. Buka BantuSehat agar jadwal dapat dipantau browser.');
-      } else {
-        showToast('Izin notifikasi belum diberikan. Periksa pengaturan izin situs di browser.');
-      }
-    } catch {
-      showToast('Browser tidak dapat mengaktifkan notifikasi.');
+      const status = await getWebNotificationStatus();
+      const updated = await setWebNotificationsEnabled(true, status.vapid_public_key);
+      setWebNotificationsEnabledState(updated.web_enabled && Boolean(updated.this_browser_subscribed));
+      setNotificationPermission(Notification.permission);
+      showToast('Notifikasi web push aktif pada browser ini.');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Browser tidak dapat mengaktifkan notifikasi.');
     }
   };
 
@@ -126,10 +135,27 @@ export function ReminderScreen() {
     showToast('Pengingat telah dihapus.');
   };
 
-  const handleMarkTaken = (reminder: PatientReminder) => {
+  const handleMarkTaken = async (reminder: PatientReminder, scheduledTime: string) => {
     const now = new Date();
     const actionDateIso = localDateISO(now);
+    const existing = readAdherenceLogs();
+    if (existing.some((log) => log.reminderId === reminder.id && log.actionDateIso === actionDateIso && log.scheduledTime === scheduledTime && log.status === 'taken')) {
+      showToast('Dosis pada jadwal ini sudah dicatat hari ini.');
+      return;
+    }
     const actionTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+    if (reminder.type === 'medication') {
+      try {
+        await syncRemindersWithCloud();
+        await updateCloudDoseState(reminder.id, actionDateIso, scheduledTime, 'confirm');
+        setAdherenceLogs(readAdherenceLogs());
+        showToast('Dosis berhasil dicatat. Pengingat lanjutan berhenti.');
+      } catch (error) {
+        showToast(error instanceof Error ? error.message : 'Dosis gagal dicatat.');
+      }
+      return;
+    }
 
     const newLog: PatientAdherenceLog = {
       id: crypto.randomUUID(),
@@ -137,12 +163,30 @@ export function ReminderScreen() {
       reminderTitle: reminder.title,
       actionDateIso,
       actionTime,
+      scheduledTime,
       status: 'taken',
     };
 
-    const updated = [newLog, ...adherenceLogs];
+    const updated = [newLog, ...existing];
     saveLogsToStorage(updated);
+    void syncRemindersWithCloud();
     showToast(`Berhasil dicatat: "${reminder.title}" selesai dijalankan!`);
+  };
+
+  const handleCorrectDose = async (reminder: PatientReminder, scheduledTime: string) => {
+    try {
+      if (reminder.type === 'medication') {
+        await updateCloudDoseState(reminder.id, localDateISO(), scheduledTime, 'correct');
+      } else {
+        writeAdherenceLogs(readAdherenceLogs().filter((log) =>
+          !(log.reminderId === reminder.id && log.actionDateIso === localDateISO() && log.scheduledTime === scheduledTime),
+        ));
+      }
+      setAdherenceLogs(readAdherenceLogs());
+      showToast('Catatan dosis dikoreksi. Jadwal kembali belum dikonfirmasi.');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Koreksi dosis gagal disimpan.');
+    }
   };
 
   const handleAddTimePill = () => {
@@ -188,6 +232,7 @@ export function ReminderScreen() {
   });
 
   const stats = computeAdherenceStats(adherenceLogs);
+  const doseSlots = todayDoseSlots(reminders, adherenceLogs);
 
   return (
     <div className="w-full max-w-5xl mx-auto px-0 sm:px-4 md:px-6 py-4 md:py-8 pb-20 space-y-7 text-left">
@@ -224,8 +269,8 @@ export function ReminderScreen() {
         <button type="button" onClick={downloadCalendar} className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-sky-800 bg-sky-50 border border-sky-200 rounded-xl">
           Unduh Jadwal (.ics)
         </button>
-        <button type="button" onClick={requestNotifications} disabled={notificationPermission === 'granted' || notificationPermission === 'unsupported'} className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-navy-900 rounded-xl disabled:opacity-60">
-          {notificationPermission === 'granted' ? 'Notifikasi Aktif' : notificationPermission === 'unsupported' ? 'Notifikasi Tidak Didukung' : notificationPermission === 'denied' ? 'Izin Notifikasi Ditolak' : 'Aktifkan Notifikasi'}
+        <button type="button" onClick={() => void requestNotifications()} disabled={webNotificationsEnabled || notificationPermission === 'unsupported'} className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-navy-900 rounded-xl disabled:opacity-60">
+          {webNotificationsEnabled ? 'Web Push Aktif' : notificationPermission === 'unsupported' ? 'Notifikasi Tidak Didukung' : 'Aktifkan Web Push'}
         </button>
         <button
           type="button"
@@ -239,7 +284,7 @@ export function ReminderScreen() {
       </div>
 
       <p className="max-w-3xl rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900">
-        Pengingat browser berjalan saat BantuSehat terbuka. Browser biasa tidak menjamin notifikasi terkirim ketika situs ditutup; gunakan Unduh Jadwal (.ics) untuk menambahkan jadwal ke kalender perangkat.
+        Web push dapat mengirim pengingat saat tab BantuSehat tertutup pada browser dan perangkat yang mendukung serta telah memberi izin. Unduh jadwal (.ics) jika Anda juga ingin menambahkannya ke kalender perangkat.
       </p>
 
       <AndroidFeatureLockBanner
@@ -286,6 +331,18 @@ export function ReminderScreen() {
       {/* Tab Content */}
       {activeTab === 'reminders' ? (
         <div className="space-y-4">
+          <section className="rounded-2xl border border-sky-200 bg-white p-4" aria-label="Dosis hari ini">
+            <h2 className="text-sm font-bold text-navy-900">Obat dan perawatan hari ini</h2>
+            <p className="text-xs text-slate-600">{doseSlots.filter((slot) => slot.status === 'taken').length} dari {doseSlots.length} jadwal dikonfirmasi</p>
+            <div className="mt-3 space-y-2">
+              {doseSlots.map(({ reminder, time, status }) => (
+                <div key={`${reminder.id}-${time}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 text-xs">
+                  <div><strong>{time} · {reminder.title}</strong><p>{reminder.instructions || 'Ikuti instruksi tenaga kesehatan.'}</p><p>{status === 'taken' ? 'Sudah dilakukan' : status === 'overdue' ? 'Belum dikonfirmasi · lewat 2 jam' : status === 'due' ? 'Belum dikonfirmasi' : 'Akan datang'}</p></div>
+                  {status !== 'taken' ? <button type="button" onClick={() => void handleMarkTaken(reminder, time)} className="rounded-lg bg-emerald-600 px-3 py-2 font-bold text-white">{reminder.type === 'medication' ? 'Sudah diminum' : 'Sudah selesai'}</button> : <button type="button" onClick={() => void handleCorrectDose(reminder, time)} className="rounded-lg border border-slate-300 px-3 py-2 font-bold text-slate-700">Koreksi</button>}
+                </div>
+              ))}
+            </div>
+          </section>
           {/* Category Filters */}
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -398,14 +455,7 @@ export function ReminderScreen() {
                         Hapus
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => handleMarkTaken(rem)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition active:scale-95"
-                      >
-                        <span>✓</span>
-                        <span>Sudah Dilakukan</span>
-                      </button>
+                      <span className="text-xs text-slate-600">Catat tiap jadwal pada daftar hari ini</span>
                     </div>
                   </div>
                 );
