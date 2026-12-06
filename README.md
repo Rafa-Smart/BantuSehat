@@ -86,7 +86,7 @@ flowchart LR
 | **7. Komunitas, DM & Dokter** | Post, komentar, DM, moderasi, verifikasi peran dokter & admin | [`routers/community/`](backend/app/presentation/api/v1/routers/community) | Dilindungi RLS dan guard peran backend |
 | **8. Pengingat & Notifikasi** | Pengingat obat & perawatan luka, sinkronisasi dosis, **Telegram Bot** & **Web Push** | [`manage_telegram_notifications.py`](backend/app/application/use_cases/manage_telegram_notifications.py), [`manage_web_notifications.py`](backend/app/application/use_cases/manage_web_notifications.py) | Push/Telegram memerlukan konfigurasi token bot & kunci VAPID |
 | **9. SOS Darurat & Profil ICE** | Akses cepat SOS 119 & profil medis darurat (*In Case of Emergency*) | [`emergency_sos_screen.dart`](mobile/lib/presentation/screens/emergency_sos_screen.dart), [`web/src/presentation/sos/`](web/src/presentation/sos) | Panggilan 119 bergantung pada dialer perangkat |
-| **10. SOAP/RME & Doctor Handshake** | Pratinjau ringkasan SOAP, surat rujukan, & sesi sementara dokter–pasien | [`soap_rme_screen.dart`](mobile/lib/presentation/screens/soap_rme_screen.dart), [`doctor_handshake.py`](backend/app/domain/entities/doctor_handshake.py) | Ekspor SOAP berstatus **pratinjau** (bukan RME resmi bertanda tangan); SATUSEHAT nonaktif default |
+| **10. SOAP/RME & Berbagi QR** | Riwayat SOAP pasien, QR publik per SOAP sampai dicabut, salinan riwayat dokter, dan kirim privat saat video call | [`SOAP_SHARING.md`](docs/SOAP_SHARING.md), [`soap_rme_screen.dart`](mobile/lib/presentation/screens/soap_rme_screen.dart) | Ekspor SOAP berstatus **pratinjau** (bukan RME resmi bertanda tangan); SATUSEHAT nonaktif default; handshake 10 menit tetap tersedia di alur lain |
 
 ---
 

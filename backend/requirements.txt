@@ -11,3 +11,4 @@ python-multipart>=0.0.12
 pywebpush>=2.0.0
 pillow>=10.4.0
 markitdown>=0.0.1a4
+cryptography>=44.0.0

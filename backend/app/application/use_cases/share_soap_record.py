@@ -1,0 +1,170 @@
+import hashlib
+import inspect
+import secrets
+from dataclasses import asdict
+from datetime import datetime, timedelta, timezone
+from typing import Any, Optional
+
+from app.domain.repositories.base_patient_profile_repository import BasePatientProfileRepository
+from app.domain.repositories.base_soap_repository import BaseSoapRepository
+from app.domain.repositories.base_soap_share_repository import BaseSoapShareRepository
+
+DEFAULT_SHARE_OPTIONS: dict[str, bool] = {
+    "include_address": False,
+    "include_phone": False,
+    "include_emergency_contact": False,
+    "include_nik": False,
+}
+
+
+def _normalize_share_options(raw: Any) -> dict[str, bool]:
+    if not isinstance(raw, dict):
+        return dict(DEFAULT_SHARE_OPTIONS)
+    return {key: bool(raw.get(key, False)) for key in DEFAULT_SHARE_OPTIONS}
+
+
+def _accepts_kwarg(fn: Any, name: str) -> bool:
+    try:
+        sig = inspect.signature(fn)
+    except (TypeError, ValueError):
+        return True
+    return name in sig.parameters or any(
+        p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+    )
+
+
+class ShareSoapRecordUseCase:
+    def __init__(
+        self,
+        records: BaseSoapRepository,
+        shares: BaseSoapShareRepository,
+        profiles: Optional[BasePatientProfileRepository] = None,
+    ):
+        self.records = records
+        self.shares = shares
+        self.profiles = profiles
+
+    async def create(
+        self,
+        record_id: str,
+        patient_id: str,
+        share_options: dict[str, bool] | None = None,
+    ) -> tuple[str, dict[str, Any]]:
+        record = await self.records.get_soap_record(record_id)
+        if record is None or record.user_id != patient_id:
+            raise LookupError("SOAP tidak ditemukan.")
+        existing = await self.shares.active_for_record(record_id, patient_id)
+        if existing:
+            await self.shares.revoke(existing["id"], patient_id)
+        token = secrets.token_urlsafe(32)
+        token_hash = hashlib.sha256(token.encode()).hexdigest()
+        options = _normalize_share_options(share_options)
+        if _accepts_kwarg(self.shares.create, "share_options"):
+            share = await self.shares.create(record_id, patient_id, token_hash, share_options=options)
+        else:
+            share = await self.shares.create(record_id, patient_id, token_hash)
+        return token, share
+
+    async def _resolve_share_and_record(self, token: str):
+        if len(token) > 128 or not token:
+            raise LookupError("Tautan SOAP tidak valid.")
+        share = await self.shares.by_token(hashlib.sha256(token.encode()).hexdigest())
+        if not share:
+            raise LookupError("Tautan SOAP tidak tersedia.")
+        record = await self.records.get_soap_record(share["record_id"])
+        if record is None or record.user_id != share["patient_id"]:
+            raise LookupError("SOAP tidak tersedia.")
+        return share, record
+
+    async def view(self, token: str):
+        _, record = await self._resolve_share_and_record(token)
+        return record
+
+    async def view_bundle(self, token: str) -> dict[str, Any]:
+        share, record = await self._resolve_share_and_record(token)
+        options = _normalize_share_options(share.get("share_options"))
+        latest_profile: dict[str, Any] | None = None
+
+        if self.profiles is not None:
+            prof = await self.profiles.get_medical_profile(share["patient_id"])
+            latest_profile = {
+                "full_name": prof.full_name.strip() or None,
+                "age_years": prof.age_years(),
+                "gender": prof.gender,
+                "allergies": list(prof.allergies),
+                "chronic_conditions": list(prof.chronic_conditions),
+                "regular_medications": list(prof.regular_medications),
+                "address": prof.address if options["include_address"] else None,
+                "phone": prof.phone if options["include_phone"] else None,
+                "emergency_contact": prof.emergency_contact if options["include_emergency_contact"] else None,
+                "nik": prof.nik if options["include_nik"] else None,
+                "updated_at": prof.medical_profile_updated_at,
+            }
+
+        return {
+            "soap": record,
+            "share_options": options,
+            "latest_medical_profile": latest_profile,
+        }
+
+    async def _save_copy(self, doctor_id: str, source_id: str, snapshot: dict[str, Any], patient_id: str):
+        if _accepts_kwarg(self.shares.save_copy, "patient_id"):
+            return await self.shares.save_copy(doctor_id, source_id, snapshot, patient_id=patient_id)
+        return await self.shares.save_copy(doctor_id, source_id, snapshot)
+
+    async def save(self, token: str, doctor_id: str):
+        if await self.shares.doctor_role(doctor_id) not in ("doctor", "doctor_applicant"):
+            raise PermissionError("Akun dokter diperlukan untuk menyimpan SOAP.")
+        bundle = await self.view_bundle(token)
+        record = bundle["soap"]
+        snapshot = {
+            **asdict(record),
+            "soap_created_at": record.created_at,
+            "latest_medical_profile": bundle["latest_medical_profile"],
+            "share_options": bundle["share_options"],
+            "snapshot_saved_at": datetime.now(timezone.utc).isoformat(),
+        }
+        return await self._save_copy(doctor_id, record.id, snapshot, record.user_id)
+
+    async def _active_appointment(self, appointment_id: str):
+        appointment = await self.shares.appointment(appointment_id)
+        if not appointment or appointment["status"] != "confirmed":
+            raise LookupError("Konsultasi tidak aktif.")
+        slot = await self.shares.slot(appointment["slot_id"])
+        if not slot:
+            raise LookupError("Jadwal konsultasi tidak tersedia.")
+        now = datetime.now(timezone.utc)
+        start = datetime.fromisoformat(slot["starts_at"].replace("Z", "+00:00"))
+        end = datetime.fromisoformat(slot["ends_at"].replace("Z", "+00:00"))
+        if now < start - timedelta(minutes=5) or now >= end:
+            raise LookupError("Sesi konsultasi belum aktif atau sudah selesai.")
+        return appointment
+
+    async def send_private(self, appointment_id: str, record_id: str, patient_id: str):
+        appointment = await self._active_appointment(appointment_id)
+        if appointment["patient_id"] != patient_id:
+            raise LookupError("Konsultasi tidak ditemukan.")
+        record = await self.records.get_soap_record(record_id)
+        if not record or record.user_id != patient_id:
+            raise LookupError("SOAP tidak ditemukan.")
+        await self.shares.send_to_session(appointment_id, record_id, patient_id, appointment["doctor_id"])
+
+    async def private_records(self, appointment_id: str, doctor_id: str):
+        appointment = await self._active_appointment(appointment_id)
+        if appointment["doctor_id"] != doctor_id:
+            raise LookupError("Konsultasi tidak ditemukan.")
+        result = []
+        for item in await self.shares.session_records(appointment_id):
+            if item["patient_id"] != appointment["patient_id"] or item["doctor_id"] != doctor_id:
+                continue
+            record = await self.records.get_soap_record(item["record_id"])
+            if record and record.user_id == item["patient_id"]:
+                result.append(record)
+        return result
+
+    async def save_private(self, appointment_id: str, record_id: str, doctor_id: str):
+        records = await self.private_records(appointment_id, doctor_id)
+        record = next((item for item in records if item.id == record_id), None)
+        if not record:
+            raise LookupError("SOAP sesi tidak tersedia.")
+        return await self._save_copy(doctor_id, record.id, asdict(record), record.user_id)

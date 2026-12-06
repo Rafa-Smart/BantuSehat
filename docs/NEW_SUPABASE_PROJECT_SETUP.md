@@ -59,6 +59,8 @@ scripts/migration_community_social_v2.sql
 scripts/migration_community_media_v3.sql
 scripts/migration_community_dm.sql
 scripts/migration_consultation_notification_dispatch.sql
+scripts/migration_soap_sharing.sql
+scripts/migration_medical_profile_and_soap_encryption.sql
 ```
 
 Migrasi `migration_multi_account_family_label.sql` menambahkan label tampilan

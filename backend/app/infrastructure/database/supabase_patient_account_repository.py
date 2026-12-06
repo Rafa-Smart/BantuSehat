@@ -18,5 +18,9 @@ class SupabasePatientAccountRepository(BasePatientAccountRepository):
     async def delete_medical_scan_paths(self, paths: Sequence[str]) -> None:
         await self._client.delete_storage_objects(self.BUCKET, list(paths))
 
+    async def delete_soap_shares_and_doctor_copies(self, user_id: str) -> None:
+        await self._client.delete("doctor_soap_copies", {"patient_id": f"eq.{user_id}"})
+        await self._client.delete("soap_shares", {"patient_id": f"eq.{user_id}"})
+
     async def delete_auth_user(self, user_id: str) -> None:
         await self._client.delete_auth_user(user_id)

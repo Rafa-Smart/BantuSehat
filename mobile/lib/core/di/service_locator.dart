@@ -9,6 +9,7 @@ import '../../data/repositories/heart_rate_repository_impl.dart';
 import '../../data/repositories/health_measurement_repository_impl.dart';
 import '../../data/repositories/emergency_sos_repository_impl.dart';
 import '../../data/repositories/lab_repository_impl.dart';
+import '../../data/repositories/medical_profile_repository.dart';
 import '../../data/repositories/medicine_repository_impl.dart';
 import '../../data/repositories/radar_repository_impl.dart';
 import '../../data/repositories/reminder_repository_impl.dart';
@@ -16,6 +17,7 @@ import '../../data/repositories/screening_repository_impl.dart';
 import '../../data/repositories/server_health_repository_impl.dart';
 import '../../data/repositories/skin_repository_impl.dart';
 import '../../data/repositories/soap_repository_impl.dart';
+import '../../data/repositories/soap_sharing_repository.dart';
 import '../../data/repositories/wound_repository_impl.dart';
 import '../../data/services/location_service.dart';
 import '../../data/services/notification_center_service.dart';
@@ -156,4 +158,10 @@ abstract final class ServiceLocator {
 
   static INotificationCenterRepository notificationCenterRepository() =>
       NotificationCenterService();
+
+  static MedicalProfileRepository medicalProfileRepository() =>
+      MedicalProfileRepository();
+
+  static SoapSharingRepository soapSharingRepository() =>
+      SoapSharingRepository();
 }

@@ -49,8 +49,8 @@ def check_metrics() -> list[str]:
     index_count = sum(len(re.findall(r"CREATE\s+INDEX", t, re.IGNORECASE)) for t in sql_texts)
     if policy_count != 60:
         errors.append(f"Expected 60 RLS policies, found {policy_count}")
-    if index_count != 49:
-        errors.append(f"Expected 49 SQL indexes, found {index_count}")
+    if index_count != 52:
+        errors.append(f"Expected 52 SQL indexes, found {index_count}")
     return errors
 
 
@@ -60,7 +60,7 @@ def main() -> int:
         for err in errors:
             print(f"ERROR: {err}", file=sys.stderr)
         return 1
-    print(f"OK: verified {len(DOC_FILES)} documentation files, 35 screening modules (292 questions), 60 RLS policies, 49 indexes.")
+    print(f"OK: verified {len(DOC_FILES)} documentation files, 35 screening modules (292 questions), 60 RLS policies, 52 indexes.")
     return 0
 
 

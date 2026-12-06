@@ -8,6 +8,8 @@ import re
 from dataclasses import asdict, is_dataclass
 from enum import Enum
 from typing import Dict, Any, List, Optional
+from app.core.encryption import DataEncryptor, EncryptionError
+from app.core.errors import ThirdPartyServiceError
 from app.domain.entities.soap_record import (
     AssessmentData,
     ObjectiveData,
@@ -16,7 +18,9 @@ from app.domain.entities.soap_record import (
     SubjectiveData,
 )
 from app.domain.repositories.base_soap_repository import BaseSoapRepository
-from app.core.errors import ThirdPartyServiceError
+from app.infrastructure.database.supabase_patient_profile_repository import (
+    SupabasePatientProfileRepository,
+)
 
 logger = logging.getLogger("healty.supabase_soap_repo")
 
@@ -28,8 +32,9 @@ class SupabaseSoapRepository(BaseSoapRepository):
     """
     _SHARED_SOAP_RECORDS: Dict[str, SoapMedicalRecord] = {}
 
-    def __init__(self, supabase_client=None):
+    def __init__(self, supabase_client=None, encryptor: Optional[DataEncryptor] = None):
         self.supabase = supabase_client
+        self.encryptor = encryptor
         self.local_soap_records = self._SHARED_SOAP_RECORDS
 
     async def _read_rows(self, table: str, params: Dict[str, str]) -> List[Dict[str, Any]]:
@@ -46,32 +51,27 @@ class SupabaseSoapRepository(BaseSoapRepository):
 
     async def get_patient_profile(self, user_id: str) -> Dict[str, Any]:
         if self.supabase is not None:
-            rows = await self._read_rows(
-                "profiles", {"id": f"eq.{user_id}", "limit": "1"}
-            )
-            if rows:
-                profile = rows[0]
-                allergies = profile.get("allergies", [])
-                chronic = profile.get("chronic_conditions", [])
-                gender = profile.get("gender")
-                birth_date = profile.get("birth_date")
-                if (
-                    profile.get("id") != user_id
-                    or not isinstance(profile.get("full_name"), str)
-                    or (birth_date is not None and not isinstance(birth_date, str))
-                    or (gender is not None and (not isinstance(gender, str) or gender not in {"male", "female"}))
-                    or not isinstance(allergies, list)
-                    or any(not isinstance(value, str) or not value.strip() for value in allergies)
-                    or not isinstance(chronic, list)
-                    or any(not isinstance(value, str) or not value.strip() for value in chronic)
-                ):
-                    raise ThirdPartyServiceError("Profil pasien tersimpan tidak valid.")
-                if birth_date is not None:
-                    try:
-                        date.fromisoformat(birth_date)
-                    except ValueError as exc:
-                        raise ThirdPartyServiceError("Tanggal lahir pada profil pasien tidak valid.") from exc
-                return profile
+            profile_repo = SupabasePatientProfileRepository(self.supabase, self.encryptor)
+            profile = await profile_repo.get_medical_profile(user_id)
+            if profile.birth_date is not None:
+                try:
+                    date.fromisoformat(profile.birth_date)
+                except ValueError as exc:
+                    raise ThirdPartyServiceError("Tanggal lahir pada profil pasien tidak valid.") from exc
+            return {
+                "id": user_id,
+                "full_name": profile.full_name,
+                "birth_date": profile.birth_date,
+                "gender": profile.gender,
+                "address": profile.address,
+                "phone": profile.phone,
+                "emergency_contact": profile.emergency_contact,
+                "allergies": profile.allergies,
+                "chronic_conditions": profile.chronic_conditions,
+                "regular_medications": profile.regular_medications,
+                "nik": profile.nik,
+                "medical_profile_updated_at": profile.medical_profile_updated_at,
+            }
 
         return {"id": user_id}
 
@@ -244,6 +244,28 @@ class SupabaseSoapRepository(BaseSoapRepository):
             },
         )
 
+    def _encrypt_soap_payload(self, record: SoapMedicalRecord) -> Dict[str, Any]:
+        payload = self._to_jsonable(record)
+        if self.encryptor is not None and self.encryptor.is_configured:
+            try:
+                return {"_encrypted": self.encryptor.encrypt_json(payload, aad=f"soap:{record.id}")}
+            except EncryptionError as exc:
+                raise ThirdPartyServiceError("Gagal mengenkripsi dokumen SOAP.") from exc
+        return payload
+
+    def _decrypt_soap_payload(self, record_id: str, payload: Any) -> Dict[str, Any]:
+        if not isinstance(payload, dict):
+            raise ThirdPartyServiceError("Dokumen SOAP tersimpan tidak valid.")
+        token = payload.get("_encrypted")
+        if not token:
+            return payload
+        if self.encryptor is None or not self.encryptor.is_configured:
+            raise ThirdPartyServiceError("Kunci dekripsi dokumen SOAP tidak tersedia.")
+        try:
+            return self.encryptor.decrypt_json(token, aad=f"soap:{record_id}")
+        except EncryptionError as exc:
+            raise ThirdPartyServiceError("Dokumen SOAP terenkripsi tidak dapat didekripsi.") from exc
+
     async def save_soap_record(self, record: SoapMedicalRecord) -> str:
         if self.supabase is None:
             # Explicit in-memory adapter for unit tests; app dependencies always inject Supabase.
@@ -257,7 +279,7 @@ class SupabaseSoapRepository(BaseSoapRepository):
                     "user_id": record.user_id,
                     "consultation_id": record.consultation_id,
                     "record_number": record.record_number,
-                    "record_payload": self._to_jsonable(record),
+                    "record_payload": self._encrypt_soap_payload(record),
                     "integrity_hash_sha256": record.integrity_hash_sha256,
                     "verification_url": record.verification_url,
                 },
@@ -284,9 +306,7 @@ class SupabaseSoapRepository(BaseSoapRepository):
         )
         if rows:
             row = rows[0]
-            payload = row.get("record_payload")
-            if not isinstance(payload, dict):
-                raise ThirdPartyServiceError("Dokumen SOAP tersimpan tidak valid.")
+            payload = self._decrypt_soap_payload(record_id, row.get("record_payload"))
             try:
                 record = self._from_jsonable(payload)
             except (KeyError, TypeError, ValueError) as exc:
@@ -322,7 +342,7 @@ class SupabaseSoapRepository(BaseSoapRepository):
         )
         records: List[SoapMedicalRecord] = []
         for row in rows:
-            payload = row.get("record_payload")
+            payload = self._decrypt_soap_payload(str(row.get("id", "")), row.get("record_payload"))
             try:
                 if not isinstance(payload, dict):
                     raise ValueError

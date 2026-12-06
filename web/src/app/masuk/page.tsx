@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { GlassBackdrop } from '@/presentation/components/glass-backdrop';
-import { LoginForm } from '@/presentation/auth/login-form';
+import { LoginFormFromQuery } from '@/presentation/auth/login-form-from-query';
 
 export const metadata: Metadata = {
   title: 'Masuk | BantuSehat MediCore AI',
@@ -22,7 +22,7 @@ export default function MasukPage() {
               </div>
             }
           >
-            <LoginForm initialMode="login" />
+            <LoginFormFromQuery />
           </Suspense>
         </FrostedGlassCard>
       </div>

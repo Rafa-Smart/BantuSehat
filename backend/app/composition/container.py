@@ -112,6 +112,19 @@ def get_manage_account_label_use_case() -> ManageAccountLabelUseCase:
         SupabaseAccountLabelRepository(get_supabase_client())
     )
 
+@lru_cache()
+def get_data_encryptor():
+    from app.core.encryption import DataEncryptor
+    return DataEncryptor.from_settings(get_settings())
+
+def get_patient_profile_repository():
+    from app.infrastructure.database.supabase_patient_profile_repository import SupabasePatientProfileRepository
+    return SupabasePatientProfileRepository(get_supabase_client(), get_data_encryptor())
+
+def get_manage_medical_profile_use_case():
+    from app.application.use_cases.manage_medical_profile import ManageMedicalProfileUseCase
+    return ManageMedicalProfileUseCase(get_patient_profile_repository())
+
 def get_medical_scan_storage() -> SupabaseMedicalScanStorage:
     return SupabaseMedicalScanStorage(get_supabase_client())
 
@@ -283,7 +296,17 @@ from app.application.use_cases.render_soap_document import RenderSoapDocumentUse
 @lru_cache()
 def get_soap_repository() -> SupabaseSoapRepository:
     client = get_supabase_client()
-    return SupabaseSoapRepository(client)
+    return SupabaseSoapRepository(client, encryptor=get_data_encryptor())
+
+
+def get_soap_share_use_case():
+    from app.application.use_cases.share_soap_record import ShareSoapRecordUseCase
+    from app.infrastructure.database.supabase_soap_share_repository import SupabaseSoapShareRepository
+    return ShareSoapRecordUseCase(
+        get_soap_repository(),
+        SupabaseSoapShareRepository(get_supabase_client(), encryptor=get_data_encryptor()),
+        profiles=get_patient_profile_repository(),
+    )
 
 
 async def get_generate_soap_preview_use_case() -> GenerateSoapPreviewUseCase:

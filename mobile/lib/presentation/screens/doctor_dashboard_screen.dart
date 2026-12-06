@@ -12,6 +12,7 @@ import '../../domain/entities/community_entities.dart';
 import '../state/healty_app_state.dart';
 import 'consultation_video_screen.dart';
 import 'doctor_handshake_review_screen.dart';
+import 'doctor_soap_screen.dart';
 
 class DoctorDashboardScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -180,6 +181,13 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                         ),
                       ),
                     ),
+                    if (me?.isDoctor == true || (me?.isDoctorApplicant == true && me?.doctorStatus == 'pending')) ...[
+                      const SizedBox(height: 8),
+                      ButtonInButton(
+                        label: 'Pindai QR dan riwayat SOAP',
+                        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DoctorSoapScreen())),
+                      ),
+                    ],
                   ],
                 ),
               ),

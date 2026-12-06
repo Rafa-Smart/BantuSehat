@@ -12,6 +12,7 @@ import {
 } from '../components/icons';
 import { TelegramReminderCard } from './telegram-reminder-card';
 import { NotificationPreferencesCard } from './notification-preferences-card';
+import { MedicalProfileSection } from '../profile/medical-profile-section';
 
 export interface SettingsScreenProps {
   initialAccount?: StoredAccountSession | null;
@@ -387,7 +388,7 @@ export function SettingsScreen({
           <div className="pt-4 border-t border-slate-100 mt-6 flex flex-wrap items-center justify-between gap-3">
             <div className="w-full rounded-2xl border border-rose-200 bg-rose-50 p-4">
               <h4 className="text-sm font-bold text-rose-800">Hapus Akun &amp; Data</h4>
-              <p className="mt-1 text-xs text-rose-700">Penghapusan permanen mencakup akun dan rekam medis yang terkait.</p>
+              <p className="mt-1 text-xs text-rose-700">Penghapusan permanen mencakup akun, rekam medis, seluruh tautan QR SOAP aktif, dan salinan SOAP pasien ini yang sudah tersimpan di riwayat dokter dalam HEALTY.</p>
               {deleteError ? <p role="alert" className="mt-2 text-xs font-semibold text-rose-800">{deleteError}</p> : null}
               <button type="button" onClick={handleDeleteAccount} className="mt-3 rounded-xl bg-rose-700 px-4 py-2 text-xs font-bold text-white hover:bg-rose-800">HAPUS AKUN</button>
             </div>
@@ -411,6 +412,8 @@ export function SettingsScreen({
             ) : null}
           </div>
         </section>
+
+        <MedicalProfileSection />
 
         {/* Card 5: Preferensi Notifikasi Sistem vs Telegram & Analisa Fitur (Span 12) */}
         <NotificationPreferencesCard />

@@ -13,6 +13,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/medical_profile_sheet.dart';
 import 'clinical_info_screen.dart';
 
 class ProfileSettingsScreen extends StatefulWidget {
@@ -301,7 +302,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Tindakan ini menghapus akun dan rekam medis terkait secara permanen. Ketik HAPUS AKUN untuk melanjutkan.',
+              'Tindakan ini menghapus akun, rekam medis, seluruh tautan QR SOAP aktif, dan salinan SOAP pasien ini yang tersimpan di riwayat dokter dalam HEALTY secara permanen. Ketik HAPUS AKUN untuk melanjutkan.',
             ),
             const SizedBox(height: 12),
             TextField(
@@ -775,6 +776,12 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               ),
             ),
             const SizedBox(height: 32),
+            OutlinedButton.icon(
+              onPressed: () => showMedicalProfileSheet(context),
+              icon: const Icon(Icons.medical_information_outlined),
+              label: const Text('Lengkapi / Edit Profil Medis'),
+            ),
+            const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const ClinicalInfoScreen()),

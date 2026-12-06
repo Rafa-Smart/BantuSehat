@@ -7,7 +7,7 @@ import { forbidden, jsonResponse } from './http';
 import { resolveRequestSession } from './session';
 
 const FORWARDED_REQUEST_HEADERS = ['content-type', 'accept', 'accept-language'];
-const FORWARDED_RESPONSE_HEADERS = ['content-type', 'content-disposition', 'retry-after'];
+const FORWARDED_RESPONSE_HEADERS = ['content-type', 'content-disposition', 'retry-after', 'cache-control', 'x-robots-tag', 'referrer-policy'];
 
 function pick(source: Headers, names: string[]): Headers {
   const out = new Headers();

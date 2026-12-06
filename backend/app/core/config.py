@@ -64,6 +64,11 @@ class Settings(BaseSettings):
     WEB_PUSH_VAPID_SUBJECT: str = "mailto:admin@bantusehat.web.id"
     DAILY_API_KEY: str = ""
 
+    # Application-level AEAD encryption (versioned keys for rotation)
+    DATA_ENCRYPTION_KEY: str = ""
+    DATA_ENCRYPTION_KEYS: str = ""
+    DATA_ENCRYPTION_ACTIVE_KEY_ID: str = ""
+
 
 @lru_cache()
 def get_settings() -> Settings:

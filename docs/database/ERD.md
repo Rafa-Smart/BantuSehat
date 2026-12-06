@@ -1,7 +1,7 @@
 # Entity Relationship Diagram (ERD) — BantuSehat
 
 > Dihasilkan otomatis dari `scripts/setup_supabase_db.sql` dan `scripts/migration_*.sql` oleh [`scripts/generate_erd.py`](../../scripts/generate_erd.py).
-> Total tabel terdeteksi: **41** | Relasi foreign key: **54**.
+> Total tabel terdeteksi: **44** | Relasi foreign key: **60**.
 
 ```mermaid
 erDiagram
@@ -27,6 +27,7 @@ erDiagram
     community_posts ||--o{ community_reports : "id"
     community_posts ||--o{ community_saves : "id"
     consultation_appointments ||--o{ consultation_notification_dispatches : "id"
+    consultation_appointments ||--o{ soap_session_shares : "id"
     consultations ||--o{ consultation_messages : "id"
     consultations ||--o{ lab_records : "id"
     consultations ||--o{ skin_records : "id"
@@ -40,13 +41,18 @@ erDiagram
     patient_reminders ||--o{ patient_web_push_dispatches : "id"
     patient_web_push_subscriptions ||--o{ patient_web_push_dispatches : "id"
     profiles ||--o{ consultations : "id"
+    profiles ||--o{ doctor_soap_copies : "id"
     profiles ||--o{ lab_records : "id"
     profiles ||--o{ skin_records : "id"
     profiles ||--o{ soap_records : "id"
+    profiles ||--o{ soap_session_shares : "id"
+    profiles ||--o{ soap_shares : "id"
     profiles ||--o{ wound_records : "id"
     screening_modules ||--o{ screening_outcomes : "id"
     screening_modules ||--o{ screening_questions : "id"
     screening_modules ||--o{ screening_rules : "id"
+    soap_records ||--o{ soap_session_shares : "id"
+    soap_records ||--o{ soap_shares : "id"
     users ||--o{ community_members : "id"
     users ||--o{ consultation_notification_dispatches : "id"
     users ||--o{ patient_adherence_logs : "id"
@@ -219,6 +225,13 @@ erDiagram
         timestamptz ends_at
         boolean is_open
         timestamptz created_at
+    }
+    doctor_soap_copies {
+        uuid id PK
+        uuid doctor_id
+        uuid source_record_id
+        jsonb snapshot
+        timestamptz saved_at
     }
     healthcare_facilities {
         uuid id PK
@@ -489,6 +502,21 @@ erDiagram
         varchar_64 integrity_hash_sha256
         text verification_url
         timestamptz created_at
+    }
+    soap_session_shares {
+        uuid appointment_id
+        uuid record_id
+        uuid patient_id
+        uuid doctor_id
+        timestamptz sent_at
+    }
+    soap_shares {
+        uuid id PK
+        uuid record_id
+        uuid patient_id
+        varchar_64 token_hash
+        timestamptz created_at
+        timestamptz revoked_at
     }
     wound_records {
         uuid id PK

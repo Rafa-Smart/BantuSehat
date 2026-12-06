@@ -21,6 +21,10 @@ class DeletePatientAccountUseCase:
         for offset in range(0, len(paths), 100):
             await self._repository.delete_medical_scan_paths(paths[offset:offset + 100])
 
+        cleanup_shares = getattr(self._repository, "delete_soap_shares_and_doctor_copies", None)
+        if cleanup_shares is not None:
+            await cleanup_shares(owner_id)
+
         # Auth deletion is deliberately last: FK cascades remove patient rows,
         # while a failure before this point leaves the account retryable.
         await self._repository.delete_auth_user(owner_id)

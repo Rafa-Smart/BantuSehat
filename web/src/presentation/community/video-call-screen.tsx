@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { SessionSoapPanel } from './session-soap-panel';
 import {
   communityJson,
   communityRequest,
@@ -84,9 +85,10 @@ export function VideoCallScreen({ appointmentId }: { appointmentId: string }) {
     if (!active || !startsAt || remoteJoinedOnceRef.current) return;
     const noShowDeadlineMs = new Date(startsAt).getTime() + 5 * 60 * 1000;
     if (nowMs >= noShowDeadlineMs) {
-      void leave(
-        'Lawan bicara belum bergabung hingga 5 menit setelah jadwal dimulai. Panggilan diakhiri otomatis untuk menghemat kuota sesi.',
-      );
+      const timer = window.setTimeout(() => {
+        void leave('Lawan bicara belum bergabung hingga 5 menit setelah jadwal dimulai. Panggilan diakhiri otomatis untuk menghemat kuota sesi.');
+      }, 0);
+      return () => window.clearTimeout(timer);
     }
   }, [active, startsAt, nowMs, leave]);
 
@@ -260,6 +262,8 @@ export function VideoCallScreen({ appointmentId }: { appointmentId: string }) {
           </div>
         )}
       </div>
+
+      <SessionSoapPanel appointmentId={appointmentId} isDoctor={isDoctorOwner} active={active && appointment?.status === 'confirmed' && timing.msUntilEnd > 0} />
 
       <div className="relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]">
         <div ref={container} className="h-full w-full" aria-label="Ruang video konsultasi" />

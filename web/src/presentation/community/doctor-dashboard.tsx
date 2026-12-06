@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { DoctorSoapHistory } from './doctor-soap-history';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   communityJson,
@@ -266,6 +267,7 @@ export function DoctorDashboard() {
         </p>
       ) : (
         <>
+          {(me.role === 'doctor' || (me.role === 'doctor_applicant' && me.doctor_status === 'pending')) && <DoctorSoapHistory role={me.role} />}
           {me.role === 'doctor_applicant' && me.doctor_status === 'pending' && !reapplying && (
             <section className="rounded-[28px] border border-sky-200 bg-white p-6 sm:p-8">
               <div className="flex flex-wrap items-center justify-between gap-3">
