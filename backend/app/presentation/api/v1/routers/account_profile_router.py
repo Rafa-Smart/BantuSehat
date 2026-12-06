@@ -1,14 +1,16 @@
-from typing import List, Optional
+from typing import List, Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field, StrictStr
 
 from app.application.use_cases.manage_account_label import ManageAccountLabelUseCase
 from app.application.use_cases.manage_medical_profile import ManageMedicalProfileUseCase
+from app.application.use_cases.suggest_medical_terms import SuggestMedicalTermsUseCase, SuggestionKind
 from app.core.errors import ThirdPartyServiceError
 from app.presentation.dependencies import (
     get_manage_account_label_use_case,
     get_manage_medical_profile_use_case,
+    get_suggest_medical_terms_use_case,
 )
 from app.presentation.patient_security import get_current_user_id
 
@@ -136,3 +138,21 @@ async def skip_medical_profile_onboarding(
         return _profile_to_response(await use_case.skip_onboarding(user_id))
     except ThirdPartyServiceError as exc:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
+
+
+class MedicalSuggestionsResponse(BaseModel):
+    kind: SuggestionKind
+    query: str
+    items: List[str]
+
+
+@router.get("/suggestions", response_model=MedicalSuggestionsResponse)
+async def suggest_medical_terms(
+    kind: SuggestionKind = Query(...),
+    q: str = Query(default="", max_length=80),
+    limit: int = Query(default=12, ge=1, le=25),
+    _user_id: str = Depends(get_current_user_id),
+    use_case: SuggestMedicalTermsUseCase = Depends(get_suggest_medical_terms_use_case),
+):
+    items = await use_case.suggest(kind=kind, query=q, limit=limit)
+    return MedicalSuggestionsResponse(kind=kind, query=q, items=items)
