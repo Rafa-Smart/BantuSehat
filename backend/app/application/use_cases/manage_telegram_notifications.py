@@ -100,12 +100,6 @@ class ManageTelegramNotificationsUseCase:
         *,
         now_ts: Optional[int] = None,
     ) -> Dict[str, Any]:
-        profile = await self._repo.get_profile(user_id)
-        if not profile or not (profile.get("phone_number") or "").strip():
-            raise ValueError(
-                "Simpan nomor HP Anda di Pengaturan terlebih dahulu sebelum menghubungkan Telegram."
-            )
-
         if not self._bot_token:
             raise RuntimeError("TELEGRAM_BOT_TOKEN belum dikonfigurasi di server.")
 
