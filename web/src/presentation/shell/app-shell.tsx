@@ -40,7 +40,7 @@ import { readNavCollapsed, writeNavCollapsed } from '@/data/shell/nav-preference
 import { syncRemindersWithCloud } from '@/data/reminders/reminder-cloud-sync';
 import { CONTRAST_CHANGED_EVENT, readHighContrast } from '@/data/shell/contrast-preferences';
 import { recordFeatureVisit } from '@/data/notifications/notification-center-store';
-import { MedicalProfileOnboardingModal } from '../profile/medical-profile-onboarding-modal';
+import { getMedicalProfile } from '@/data/profile/medical-profile-client';
 
 export interface AppShellProps {
   children: ReactNode;
@@ -211,6 +211,31 @@ export function AppShell({
       isMounted = false;
     };
   }, [currentPath, showNav, memberRole]);
+
+  useEffect(() => {
+    if (!showNav || typeof window === 'undefined') return;
+    if (memberRole !== 'patient' || !consentVerified) return;
+    if (
+      currentPath.startsWith('/onboarding') ||
+      currentPath.startsWith('/settings') ||
+      currentPath.startsWith('/sos')
+    ) {
+      return;
+    }
+
+    let isMounted = true;
+    getMedicalProfile()
+      .then((profile) => {
+        if (!isMounted || !profile.needs_onboarding) return;
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign(`/onboarding/profile?redirect=${encodeURIComponent(currentPath)}`);
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+    };
+  }, [consentVerified, currentPath, showNav, memberRole]);
 
   const executeNavigation = (path: string, index: number) => {
     if (onNavigate) onNavigate(path, index);
@@ -479,7 +504,6 @@ export function AppShell({
             setPendingNavGuard(null);
           }}
         />
-        {isPatientRole && consentVerified ? <MedicalProfileOnboardingModal /> : null}
       </div>
     </GlassBackdrop>
   );

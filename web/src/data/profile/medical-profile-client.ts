@@ -66,3 +66,23 @@ export async function skipMedicalProfileOnboarding(): Promise<MedicalProfileData
     }),
   );
 }
+
+export type MedicalSuggestionKind = 'allergy' | 'condition' | 'medication';
+
+export async function suggestMedicalTerms(
+  kind: MedicalSuggestionKind,
+  query = '',
+  limit = 12,
+): Promise<string[]> {
+  const params = new URLSearchParams({
+    kind,
+    q: query,
+    limit: String(limit),
+  });
+  const res = await fetch(`/api/healty/profile/suggestions?${params.toString()}`, {
+    cache: 'no-store',
+  });
+  if (!res.ok) return [];
+  const data = (await res.json().catch(() => ({ items: [] }))) as { items?: string[] };
+  return Array.isArray(data.items) ? data.items : [];
+}

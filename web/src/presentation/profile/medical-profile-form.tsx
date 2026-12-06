@@ -5,19 +5,13 @@ import {
   updateMedicalProfile,
   type MedicalProfileData,
 } from '@/data/profile/medical-profile-client';
+import { MedicalTagSelector } from './medical-tag-selector';
 
 interface MedicalProfileFormProps {
   initial: MedicalProfileData;
   onSaved?: (updated: MedicalProfileData) => void;
   onSkip?: () => Promise<void> | void;
   compact?: boolean;
-}
-
-function splitCsv(raw: string): string[] {
-  return raw
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
 }
 
 export function MedicalProfileForm({
@@ -32,10 +26,13 @@ export function MedicalProfileForm({
   const [address, setAddress] = useState(initial.address || '');
   const [phone, setPhone] = useState(initial.phone || '');
   const [emergencyContact, setEmergencyContact] = useState(initial.emergency_contact || '');
-  const [allergies, setAllergies] = useState(initial.allergies.join(', '));
-  const [chronicConditions, setChronicConditions] = useState(initial.chronic_conditions.join(', '));
-  const [regularMedications, setRegularMedications] = useState(initial.regular_medications.join(', '));
-  const [nik, setNik] = useState(initial.nik || '');
+  const [allergies, setAllergies] = useState<string[]>(initial.allergies || []);
+  const [chronicConditions, setChronicConditions] = useState<string[]>(
+    initial.chronic_conditions || [],
+  );
+  const [regularMedications, setRegularMedications] = useState<string[]>(
+    initial.regular_medications || [],
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
@@ -53,12 +50,12 @@ export function MedicalProfileForm({
         address: address.trim() || null,
         phone: phone.trim() || null,
         emergency_contact: emergencyContact.trim() || null,
-        allergies: splitCsv(allergies),
-        chronic_conditions: splitCsv(chronicConditions),
-        regular_medications: splitCsv(regularMedications),
-        nik: nik.trim() || null,
+        allergies,
+        chronic_conditions: chronicConditions,
+        regular_medications: regularMedications,
+        nik: initial.nik ?? null,
       });
-      setStatus('Profil medis tersimpan dan terenkripsi.');
+      setStatus('Profil medis tersimpan, terenkripsi, dan tersinkron ke pengingat Telegram.');
       onSaved?.(saved);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menyimpan profil medis.');
@@ -68,8 +65,8 @@ export function MedicalProfileForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className={`grid gap-3 ${compact ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 md:grid-cols-2'}`}>
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <div className={`grid gap-3.5 ${compact ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 md:grid-cols-2'}`}>
         <label className="block text-xs font-semibold text-slate-700">
           Nama lengkap
           <input
@@ -94,7 +91,7 @@ export function MedicalProfileForm({
           <select
             value={gender}
             onChange={(e) => setGender(e.target.value as 'male' | 'female' | '')}
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 bg-white"
+            className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
           >
             <option value="">Belum diisi</option>
             <option value="male">Laki-laki</option>
@@ -102,26 +99,17 @@ export function MedicalProfileForm({
           </select>
         </label>
         <label className="block text-xs font-semibold text-slate-700">
-          NIK (16 digit, opsional)
-          <input
-            type="text"
-            inputMode="numeric"
-            maxLength={16}
-            value={nik}
-            onChange={(e) => setNik(e.target.value)}
-            placeholder="Belum diisi (opsional)"
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
-          />
-        </label>
-        <label className="block text-xs font-semibold text-slate-700">
-          Nomor telepon
+          Nomor HP Pasien (Terdaftar di Telegram)
           <input
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="Belum diisi"
+            placeholder="081234567890 atau +6281234567890"
             className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
           />
+          <span className="mt-1 block text-[11px] font-normal text-slate-500">
+            Otomatis terhubung dengan pengingat obat & luka di Telegram.
+          </span>
         </label>
         <label className="block text-xs font-semibold text-slate-700">
           Kontak darurat
@@ -133,50 +121,42 @@ export function MedicalProfileForm({
             className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
           />
         </label>
+        <label className="block text-xs font-semibold text-slate-700">
+          Alamat
+          <input
+            type="text"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            placeholder="Belum diisi"
+            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
+          />
+        </label>
       </div>
 
-      <label className="block text-xs font-semibold text-slate-700">
-        Alamat
-        <input
-          type="text"
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-          placeholder="Belum diisi"
-          className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
+      <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
+        <MedicalTagSelector
+          kind="allergy"
+          label="Riwayat Alergi"
+          placeholder="Cari alergi obat/makanan atau ketik sendiri..."
+          values={allergies}
+          onChange={setAllergies}
         />
-      </label>
-
-      <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
-        <label className="block text-xs font-semibold text-slate-700">
-          Alergi (pisahkan koma)
-          <input
-            type="text"
-            value={allergies}
-            onChange={(e) => setAllergies(e.target.value)}
-            placeholder="Belum diisi"
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
-          />
-        </label>
-        <label className="block text-xs font-semibold text-slate-700">
-          Penyakit/kondisi kronis
-          <input
-            type="text"
-            value={chronicConditions}
-            onChange={(e) => setChronicConditions(e.target.value)}
-            placeholder="Belum diisi"
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
-          />
-        </label>
-        <label className="block text-xs font-semibold text-slate-700">
-          Obat rutin
-          <input
-            type="text"
-            value={regularMedications}
-            onChange={(e) => setRegularMedications(e.target.value)}
-            placeholder="Belum diisi"
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
-          />
-        </label>
+        <hr className="border-slate-200/70" />
+        <MedicalTagSelector
+          kind="condition"
+          label="Penyakit / Kondisi Kronis"
+          placeholder="Cari kondisi medis atau ketik sendiri..."
+          values={chronicConditions}
+          onChange={setChronicConditions}
+        />
+        <hr className="border-slate-200/70" />
+        <MedicalTagSelector
+          kind="medication"
+          label="Obat Rutin"
+          placeholder="Cari nama obat (BPOM/RxTerms) atau ketik sendiri..."
+          values={regularMedications}
+          onChange={setRegularMedications}
+        />
       </div>
 
       {error && <p role="alert" className="text-xs font-semibold text-rose-700">{error}</p>}

@@ -7,6 +7,7 @@ import {
   PatientConsentRepositoryImpl,
 } from '@/data/patient-consent/patient-consent-repository-impl';
 import { signOutPatient, deletePatientAccount } from '@/data/auth/auth-client';
+import { getMedicalProfile } from '@/data/profile/medical-profile-client';
 import type { PatientConsent } from '@/domain/entities/patient-consent';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
 import { AlertTriangleIcon, CheckIcon, SpinnerIcon } from '../components/icons';
@@ -72,7 +73,12 @@ export function ConsentScreen({
         if (typeof window !== 'undefined') {
           const params = new URLSearchParams(window.location.search);
           const target = params.get('redirect') || '/app';
-          window.location.assign(target);
+          const profile = await getMedicalProfile().catch(() => null);
+          if (profile?.needs_onboarding) {
+            window.location.assign(`/onboarding/profile?redirect=${encodeURIComponent(target)}`);
+          } else {
+            window.location.assign(target);
+          }
         }
       }
     } catch (err: unknown) {
@@ -148,7 +154,7 @@ export function ConsentScreen({
   };
 
   return (
-    <div className={`w-full max-w-2xl mx-auto space-y-6 ${className}`}>
+    <div className={`w-full max-w-2xl mx-auto space-y-6 animate-slide-in-right ${className}`}>
       {/* Header Kartu */}
       <div className="text-center space-y-2">
         <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-700 to-navy-800 text-white font-black text-2xl flex items-center justify-center mx-auto shadow-md">

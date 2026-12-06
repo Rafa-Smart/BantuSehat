@@ -123,7 +123,14 @@ def get_patient_profile_repository():
 
 def get_manage_medical_profile_use_case():
     from app.application.use_cases.manage_medical_profile import ManageMedicalProfileUseCase
-    return ManageMedicalProfileUseCase(get_patient_profile_repository())
+    return ManageMedicalProfileUseCase(
+        get_patient_profile_repository(),
+        telegram_repo=get_telegram_profile_repository(),
+    )
+
+def get_suggest_medical_terms_use_case():
+    from app.application.use_cases.suggest_medical_terms import SuggestMedicalTermsUseCase
+    return SuggestMedicalTermsUseCase(get_supabase_client())
 
 def get_medical_scan_storage() -> SupabaseMedicalScanStorage:
     return SupabaseMedicalScanStorage(get_supabase_client())
