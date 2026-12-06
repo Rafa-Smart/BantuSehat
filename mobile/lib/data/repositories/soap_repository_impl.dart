@@ -144,7 +144,7 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
         rawPlan['nearest_referral_facility'] ?? rawPlan['referral_facility'],
       ),
       suggestedMedications: _stringifyFindings(
-        rawPlan['suggested_medications'],
+        rawPlan['suggested_medications'] ?? rawPlan['prescribed_medications'],
       ),
       firstAidAction:
           rawPlan['first_aid_action'] ??

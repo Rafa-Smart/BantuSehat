@@ -32,6 +32,27 @@ export interface SoapPlan {
   firstAidAction: string;
 }
 
+export interface SoapShareOptions {
+  include_address: boolean;
+  include_phone: boolean;
+  include_emergency_contact: boolean;
+  include_nik: boolean;
+}
+
+export interface LatestMedicalProfile {
+  fullName: string | null;
+  ageYears: number | null;
+  gender: string | null;
+  allergies: string[];
+  chronicConditions: string[];
+  regularMedications: string[];
+  address: string | null;
+  phone: string | null;
+  emergencyContact: string | null;
+  nik: string | null;
+  updatedAt: string | null;
+}
+
 export interface SoapRecord {
   recordId: string;
   recordNumber: string;
@@ -44,6 +65,8 @@ export interface SoapRecord {
   digitalSignatureSha256: string;
   verificationQrUrl: string;
   legalDisclaimer: string;
+  latestMedicalProfile?: LatestMedicalProfile | null;
+  shareOptions?: SoapShareOptions | null;
 }
 
 export interface ExportedDocument {

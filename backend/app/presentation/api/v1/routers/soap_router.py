@@ -6,12 +6,13 @@ from app.presentation.patient_security import (
 from app.application.use_cases.authorize_patient_access import AuthorizePatientAccessUseCase
 from fastapi import APIRouter, Depends, HTTPException, status
 import re
+from typing import Optional
 from app.application.dtos.soap_dtos import GenerateSoapInput, ExportSoapDocumentInput
 from app.application.use_cases.generate_soap_preview import GenerateSoapPreviewUseCase
 from app.application.use_cases.render_soap_document import RenderSoapDocumentUseCase
 from app.presentation.api.v1.schemas.soap_schemas import (
     SoapPreviewRequest, SoapPreviewResponse, SoapExportRequest, SoapExportResponse,
-    SoapHistoryResponse, SoapHistoryItemResponse,
+    SoapHistoryResponse, SoapHistoryItemResponse, SoapShareOptionsRequest,
 )
 from app.presentation.dependencies import (
     get_generate_soap_preview_use_case, get_render_soap_document_use_case, get_soap_repository,
@@ -19,11 +20,151 @@ from app.presentation.dependencies import (
 from app.domain.repositories.base_soap_repository import BaseSoapRepository
 from app.presentation.rate_limiting import patient_rate_limit
 from app.presentation.patient_consent_security import require_patient_consent
+from app.application.use_cases.share_soap_record import ShareSoapRecordUseCase
+from app.composition.container import get_soap_share_use_case
+from app.core.config import get_settings
+from fastapi import Response
+from pydantic import BaseModel
 
 router = APIRouter(prefix="/soap", tags=["SOAP & RME Permenkes No. 24/2022"])
 
 
-def _soap_record_response(record) -> SoapPreviewResponse:
+class SessionSoapRequest(BaseModel):
+    record_id: str
+
+
+@router.post("/session/{appointment_id}")
+async def send_session_soap(appointment_id: str, body: SessionSoapRequest,
+                            user_id: str = Depends(get_current_user_id),
+                            use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)):
+    try:
+        await use_case.send_private(appointment_id, body.record_id, user_id)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from None
+    except ThirdPartyServiceError:
+        raise HTTPException(503, "SOAP sesi belum dapat dikirim.") from None
+    return {"sent": True}
+
+
+@router.get("/session/{appointment_id}")
+async def get_session_soap(appointment_id: str, user_id: str = Depends(get_current_user_id),
+                           use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)):
+    try:
+        records = await use_case.private_records(appointment_id, user_id)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from None
+    except ThirdPartyServiceError:
+        raise HTTPException(503, "SOAP sesi belum dapat dimuat.") from None
+    return {"records": [_soap_record_response(record) for record in records]}
+
+
+@router.post("/session/{appointment_id}/{record_id}/save")
+async def save_session_soap(appointment_id: str, record_id: str,
+                            user_id: str = Depends(get_current_user_id),
+                            use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)):
+    try:
+        copy = await use_case.save_private(appointment_id, record_id, user_id)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from None
+    except ThirdPartyServiceError:
+        raise HTTPException(503, "SOAP sesi belum dapat disimpan.") from None
+    return {"copy_id": copy["id"], "saved_at": copy["saved_at"]}
+
+
+@router.post("/history/{record_id}/share")
+async def share_soap_record(
+    record_id: str,
+    payload: Optional[SoapShareOptionsRequest] = None,
+    user_id: str = Depends(get_current_user_id),
+    use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case),
+):
+    try:
+        opts = payload.model_dump() if payload is not None else None
+        token, share = await use_case.create(record_id, user_id, share_options=opts)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from None
+    except ThirdPartyServiceError:
+        raise HTTPException(503, "Tautan SOAP belum dapat dibuat.") from None
+    return {
+        "share_id": share["id"],
+        "url": f"{get_settings().PUBLIC_WEB_URL.rstrip('/')}/soap/share#token={token}",
+        "created_at": share["created_at"],
+        "share_options": share.get("share_options"),
+    }
+
+
+@router.get("/history/{record_id}/share")
+async def soap_share_status(record_id: str, user_id: str = Depends(get_current_user_id),
+                            use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)):
+    try:
+        record = await use_case.records.get_soap_record(record_id)
+        if record is None or record.user_id != user_id:
+            raise HTTPException(404, "SOAP tidak ditemukan.")
+        share = await use_case.shares.active_for_record(record_id, user_id)
+        return {"active": bool(share), "created_at": share["created_at"] if share else None}
+    except ThirdPartyServiceError:
+        raise HTTPException(503, "Status QR SOAP belum dapat dimuat.") from None
+
+
+@router.delete("/history/{record_id}/share")
+async def revoke_soap_share(record_id: str, user_id: str = Depends(get_current_user_id),
+                            use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)):
+    try:
+        share = await use_case.shares.active_for_record(record_id, user_id)
+        if not share or not await use_case.shares.revoke(share["id"], user_id):
+            raise HTTPException(404, "Tautan SOAP aktif tidak ditemukan.")
+        return {"revoked": True}
+    except ThirdPartyServiceError:
+        raise HTTPException(503, "Akses SOAP belum dapat dicabut.") from None
+
+
+@router.get("/share/{token}", response_model=SoapPreviewResponse)
+async def view_shared_soap(token: str, response: Response,
+                           use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)):
+    response.headers.update({"Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer"})
+    try:
+        bundle = await use_case.view_bundle(token)
+        return _soap_record_response(
+            bundle["soap"],
+            latest_medical_profile=bundle.get("latest_medical_profile"),
+            share_options=bundle.get("share_options"),
+        )
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from None
+    except ThirdPartyServiceError:
+        raise HTTPException(503, "SOAP belum dapat dibuka.") from None
+
+
+@router.post("/share/{token}/save")
+async def save_shared_soap(token: str, user_id: str = Depends(get_current_user_id),
+                           use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)):
+    try:
+        copy = await use_case.save(token, user_id)
+    except PermissionError as exc:
+        raise HTTPException(403, str(exc)) from None
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from None
+    except ThirdPartyServiceError:
+        raise HTTPException(503, "SOAP belum dapat disimpan.") from None
+    return {"copy_id": copy["id"], "saved_at": copy["saved_at"]}
+
+
+@router.get("/doctor/history")
+async def doctor_soap_history(user_id: str = Depends(get_current_user_id),
+                              use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)):
+    try:
+        if await use_case.shares.doctor_role(user_id) not in ("doctor", "doctor_applicant"):
+            raise HTTPException(403, "Akun dokter diperlukan.")
+        return {"records": await use_case.shares.list_copies(user_id)}
+    except ThirdPartyServiceError:
+        raise HTTPException(503, "Riwayat SOAP dokter belum dapat dimuat.") from None
+
+
+def _soap_record_response(
+    record,
+    latest_medical_profile=None,
+    share_options=None,
+) -> SoapPreviewResponse:
     duration_text = record.subjective.onset_duration or ""
     duration_match = re.match(r"^(\d+)\s+hari", duration_text.strip(), re.IGNORECASE)
     return SoapPreviewResponse(
@@ -66,6 +207,8 @@ def _soap_record_response(record) -> SoapPreviewResponse:
         integrity_hash_sha256=record.integrity_hash_sha256,
         verification_url=record.verification_url,
         legal_disclaimer=record.legal_disclaimer,
+        latest_medical_profile=latest_medical_profile,
+        share_options=share_options,
     )
 
 

@@ -30,8 +30,7 @@ import { SoapPlanCard } from './soap-plan-card';
 import { IntegritySealCard } from './integrity-seal-card';
 import { SoapActionToolbar } from './soap-action-toolbar';
 import { SoapExportModal } from './soap-export-modal';
-import { ScreeningRepositoryImpl } from '@/data/screening/screening-repository-impl';
-import { ScreeningHandshakeCard } from '@/presentation/screening/components/screening-handshake-card';
+import { SoapShareCard } from './soap-share-card';
 
 export function SoapJourneyContextCard({ journey }: { journey: ClinicalJourney }) {
   const returnHref = buildScreeningReturnHref(journey);
@@ -125,17 +124,6 @@ export function SoapScreen({
   const [manualNote, setManualNote] = useState('');
   const [isSavingNote, setIsSavingNote] = useState(false);
 
-  // Doctor Handshake (QR / PIN) State (Paritas Mobile SoapRmeScreen)
-  const screeningRepo = useMemo(() => new ScreeningRepositoryImpl(), []);
-  const [isCreatingHandshake, setIsCreatingHandshake] = useState(false);
-  const [handshakeError, setHandshakeError] = useState<string | null>(null);
-  const [copiedHandshakeId, setCopiedHandshakeId] = useState(false);
-  const [handshakeSession, setHandshakeSession] = useState<{
-    handshakeId: string;
-    pin: string;
-    expiresAt: string;
-    webReviewUrl?: string;
-  } | null>(null);
 
   // Obtain geolocation if available in browser
   useEffect(() => {
@@ -488,73 +476,7 @@ export function SoapScreen({
             isExporting={isExporting}
           />
 
-          {/* Bagikan ke Dokter (QR / PIN Handshake — Paritas Mobile SoapRmeScreen) */}
-          <section
-            aria-label="Bagikan ringkasan SOAP ke dokter"
-            className="rounded-2xl border border-teal-200 bg-teal-50/60 p-4 sm:p-5 space-y-4"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-extrabold text-navy-800">
-                  Bagikan ke Dokter (Doctor Handshake QR / PIN)
-                </h3>
-                <p className="text-xs text-text-muted mt-0.5">
-                  Buat sesi 10 menit dengan PIN 4-digit agar dokter dapat membuka lembar SOAP ini langsung di portal /periksa tanpa login.
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={isCreatingHandshake}
-                onClick={async () => {
-                  setIsCreatingHandshake(true);
-                  setHandshakeError(null);
-                  try {
-                    const data = await screeningRepo.createHandshakeSession({
-                      record_number: record.recordNumber,
-                      patient: record.patient,
-                      subjective: record.subjective,
-                      objective: record.objective,
-                      assessment: record.assessment,
-                      plan: record.plan,
-                    });
-                    setHandshakeSession(data);
-                  } catch (err) {
-                    setHandshakeError(
-                      err instanceof Error
-                        ? err.message
-                        : 'Gagal membuat sesi Doctor Handshake.',
-                    );
-                  } finally {
-                    setIsCreatingHandshake(false);
-                  }
-                }}
-                className="inline-flex items-center justify-center min-h-11 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shrink-0 cursor-pointer disabled:opacity-50 transition-colors"
-              >
-                {isCreatingHandshake ? 'Membuat PIN...' : 'Buat PIN / Sesi Dokter'}
-              </button>
-            </div>
-
-            {handshakeError && !handshakeSession && (
-              <p role="alert" className="text-xs font-semibold text-rose-700">
-                {handshakeError}
-              </p>
-            )}
-
-            {handshakeSession && (
-              <ScreeningHandshakeCard
-                handshakeSession={handshakeSession}
-                copiedSessionId={copiedHandshakeId}
-                handshakeError={handshakeError}
-                onCopySessionId={(id) => {
-                  if (typeof navigator !== 'undefined' && navigator.clipboard) {
-                    void navigator.clipboard.writeText(id);
-                  }
-                  setCopiedHandshakeId(true);
-                  setTimeout(() => setCopiedHandshakeId(false), 2500);
-                }}
-              />
-            )}
-          </section>
+          <SoapShareCard key={record.recordId} recordId={record.recordId} />
         </div>
       )}
 

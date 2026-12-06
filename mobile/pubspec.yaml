@@ -52,6 +52,7 @@ dependencies:
   sensors_plus: ^7.1.1
   lottie: ^3.8.2
   daily_flutter: ^0.41.0
+  mobile_scanner: ^7.5.0
 
 
 dev_dependencies:

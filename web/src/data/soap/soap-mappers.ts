@@ -230,7 +230,7 @@ export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
       typeof rawObj.summary === 'string'
         ? rawObj.summary.trim()
         : rawObj.vital_signs != null
-          ? String(rawObj.vital_signs).trim()
+          ? JSON.stringify(rawObj.vital_signs)
           : '',
   };
 
@@ -257,7 +257,7 @@ export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
     nearestReferralFacility: parseFacilityName(
       rawPlan.nearest_referral_facility ?? rawPlan.referral_facility,
     ),
-    suggestedMedications: stringifyFindings(rawPlan.suggested_medications),
+    suggestedMedications: stringifyFindings(rawPlan.suggested_medications ?? rawPlan.prescribed_medications),
     firstAidAction:
       typeof rawPlan.first_aid_action === 'string'
         ? rawPlan.first_aid_action.trim()
@@ -271,6 +271,33 @@ export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
         ? data.verification_qr_url.trim()
         : '';
 
+  const rawLatest = data.latest_medical_profile as Record<string, unknown> | null | undefined;
+  const latestMedicalProfile = rawLatest && typeof rawLatest === 'object'
+    ? {
+        fullName: typeof rawLatest.full_name === 'string' && rawLatest.full_name.trim() ? rawLatest.full_name.trim() : null,
+        ageYears: typeof rawLatest.age_years === 'number' ? rawLatest.age_years : null,
+        gender: typeof rawLatest.gender === 'string' && rawLatest.gender.trim() ? rawLatest.gender.trim() : null,
+        allergies: stringifyFindings(rawLatest.allergies),
+        chronicConditions: stringifyFindings(rawLatest.chronic_conditions),
+        regularMedications: stringifyFindings(rawLatest.regular_medications),
+        address: typeof rawLatest.address === 'string' && rawLatest.address.trim() ? rawLatest.address.trim() : null,
+        phone: typeof rawLatest.phone === 'string' && rawLatest.phone.trim() ? rawLatest.phone.trim() : null,
+        emergencyContact: typeof rawLatest.emergency_contact === 'string' && rawLatest.emergency_contact.trim() ? rawLatest.emergency_contact.trim() : null,
+        nik: typeof rawLatest.nik === 'string' && rawLatest.nik.trim() ? rawLatest.nik.trim() : null,
+        updatedAt: typeof rawLatest.updated_at === 'string' && rawLatest.updated_at.trim() ? rawLatest.updated_at.trim() : null,
+      }
+    : null;
+
+  const rawOpts = data.share_options as Record<string, unknown> | null | undefined;
+  const shareOptions = rawOpts && typeof rawOpts === 'object'
+    ? {
+        include_address: Boolean(rawOpts.include_address),
+        include_phone: Boolean(rawOpts.include_phone),
+        include_emergency_contact: Boolean(rawOpts.include_emergency_contact),
+        include_nik: Boolean(rawOpts.include_nik),
+      }
+    : null;
+
   return {
     recordId,
     recordNumber,
@@ -283,6 +310,8 @@ export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
     digitalSignatureSha256: integrityHash,
     verificationQrUrl: verificationUrl,
     legalDisclaimer: disclaimer,
+    latestMedicalProfile,
+    shareOptions,
   };
 }
 

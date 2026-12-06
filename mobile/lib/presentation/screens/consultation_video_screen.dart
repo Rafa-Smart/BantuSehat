@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../domain/repositories/i_community_repository.dart';
 import '../state/healty_app_state.dart';
+import '../../core/di/service_locator.dart';
 
 class ConsultationVideoScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -24,6 +25,9 @@ class ConsultationVideoScreen extends StatefulWidget {
 }
 
 class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
+  final _soapSharing = ServiceLocator.soapSharingRepository();
+  List<Map<String, dynamic>> _sessionSoaps = [];
+  Timer? _soapTimer;
   late final ICommunityRepository _repository;
   final VideoViewController _localVideo = VideoViewController();
   final VideoViewController _remoteVideo = VideoViewController();
@@ -51,6 +55,65 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
       _checkNoShowBudgetGuard();
       if (mounted && _joined) setState(() {});
     });
+    _soapTimer = Timer.periodic(const Duration(seconds: 5), (_) => _loadSessionSoaps());
+  }
+
+  Future<void> _loadSessionSoaps() async {
+    if (!_joined || _me?['user_id'] != _appointment?['doctor_id']) return;
+    try {
+      final rows = await _soapSharing.sessionRecords(widget.appointmentId);
+      if (mounted) setState(() => _sessionSoaps = rows);
+    } catch (_) { /* sesi dapat berakhir saat pemuatan */ }
+  }
+
+  Future<void> _sendSoap() async {
+    await widget.appState.loadSoapHistory();
+    if (!mounted) return;
+    final item = await showModalBottomSheet<dynamic>(context: context, builder: (context) => ListView(
+      children: [
+        const ListTile(title: Text('Pilih SOAP untuk dokter di sesi ini')),
+        for (final record in widget.appState.soapHistoryItems) ListTile(
+          title: Text(record.chiefComplaint), subtitle: Text(record.recordNumber),
+          onTap: () => Navigator.pop(context, record),
+        ),
+      ],
+    ));
+    if (item == null) return;
+    try {
+      await _soapSharing.sendToSession(widget.appointmentId, item.recordId as String);
+      if (mounted) setState(() => _status = 'SOAP dikirim privat ke dokter di sesi ini.');
+    } catch (error) {
+      if (mounted) setState(() => _status = error.toString());
+    }
+  }
+
+  Future<void> _saveSessionSoap(String recordId) async {
+    try {
+      await _soapSharing.saveSession(widget.appointmentId, recordId);
+      if (mounted) setState(() => _status = 'SOAP tersimpan di riwayat dokter.');
+    } catch (error) {
+      if (mounted) setState(() => _status = error.toString());
+    }
+  }
+
+  Future<void> _showSessionSoaps() async {
+    await _loadSessionSoaps();
+    if (!mounted) return;
+    await showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (sheetContext) => SafeArea(
+      child: SizedBox(height: MediaQuery.sizeOf(sheetContext).height * 0.75, child: ListView(padding: const EdgeInsets.all(16), children: [
+        const Text('SOAP pasien dalam sesi ini', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        const Text('Akses berakhir saat konsultasi selesai. Simpan salinan sebelum sesi berakhir.'),
+        if (_sessionSoaps.isEmpty) const ListTile(title: Text('Belum ada SOAP yang dikirim pasien.')),
+        for (final soap in _sessionSoaps) Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(soap['patient_name']?.toString() ?? 'Pasien', style: const TextStyle(fontWeight: FontWeight.bold)),
+          Text('Subjektif: ${soap['subjective']}'),
+          Text('Objektif: ${soap['objective']}'),
+          Text('Asesmen: ${soap['assessment']}'),
+          Text('Rencana: ${soap['plan']}'),
+          FilledButton(onPressed: () async { await _saveSessionSoap(soap['record_id'].toString()); if (sheetContext.mounted) Navigator.pop(sheetContext); }, child: const Text('Simpan ke riwayat')),
+        ]))),
+      ])),
+    ));
   }
 
   Future<void> _loadMetadata() async {
@@ -282,6 +345,7 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
   @override
   void dispose() {
     _clockTimer?.cancel();
+    _soapTimer?.cancel();
     final events = _events;
     if (events != null) unawaited(events.cancel());
     final call = _call;
@@ -417,6 +481,11 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
                 _status,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.sky100),
+              ),
+              if (_joined) TextButton.icon(
+                onPressed: isDoctorOwner ? _showSessionSoaps : _sendSoap,
+                icon: const Icon(Icons.description_outlined),
+                label: Text(isDoctorOwner ? 'SOAP pasien (${_sessionSoaps.length})' : 'Kirim SOAP'),
               ),
               const SizedBox(height: 16),
               if (!_joined)

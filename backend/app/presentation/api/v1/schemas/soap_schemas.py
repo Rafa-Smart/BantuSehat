@@ -20,6 +20,27 @@ class SoapPreviewRequest(BaseModel):
                 raise ValueError("ID rekam scan tidak valid.")
         return self
 
+class SoapShareOptionsRequest(BaseModel):
+    include_address: bool = False
+    include_phone: bool = False
+    include_emergency_contact: bool = False
+    include_nik: bool = False
+
+
+class LatestMedicalProfileResponse(BaseModel):
+    full_name: Optional[str] = None
+    age_years: Optional[int] = None
+    gender: Optional[str] = None
+    allergies: List[str] = Field(default_factory=list)
+    chronic_conditions: List[str] = Field(default_factory=list)
+    regular_medications: List[str] = Field(default_factory=list)
+    address: Optional[str] = None
+    phone: Optional[str] = None
+    emergency_contact: Optional[str] = None
+    nik: Optional[str] = None
+    updated_at: Optional[str] = None
+
+
 class SoapPreviewResponse(BaseModel):
     record_id: str
     record_number: str
@@ -35,6 +56,8 @@ class SoapPreviewResponse(BaseModel):
     integrity_hash_sha256: str
     verification_url: str
     legal_disclaimer: str
+    latest_medical_profile: Optional[LatestMedicalProfileResponse] = None
+    share_options: Optional[Dict[str, bool]] = None
 
 
 class SoapHistoryItemResponse(BaseModel):

@@ -40,6 +40,7 @@ import { readNavCollapsed, writeNavCollapsed } from '@/data/shell/nav-preference
 import { syncRemindersWithCloud } from '@/data/reminders/reminder-cloud-sync';
 import { CONTRAST_CHANGED_EVENT, readHighContrast } from '@/data/shell/contrast-preferences';
 import { recordFeatureVisit } from '@/data/notifications/notification-center-store';
+import { MedicalProfileOnboardingModal } from '../profile/medical-profile-onboarding-modal';
 
 export interface AppShellProps {
   children: ReactNode;
@@ -88,6 +89,7 @@ export function AppShell({
   const currentIndex = PATH_TO_INDEX[currentPath] ?? 0;
   const pagePose = PAGE_POSE[currentPath] ?? 'happy';
   const [needsConsent, setNeedsConsent] = useState(false);
+  const [consentVerified, setConsentVerified] = useState(false);
   const [memberRole, setMemberRole] = useState<CommunityMember['role'] | null>(null);
   const [roleChecked, setRoleChecked] = useState(false);
   const [isNavCollapsed, setIsNavCollapsed] = useState(false);
@@ -193,10 +195,14 @@ export function AppShell({
     repo
       .getStatus()
       .then((status) => {
-        if (isMounted && !status.accepted) {
+        if (!isMounted) return;
+        if (!status.accepted) {
           setNeedsConsent(true);
+          setConsentVerified(false);
           // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           window.location.assign(`/consent?redirect=${encodeURIComponent(currentPath)}`);
+        } else {
+          setConsentVerified(true);
         }
       })
       .catch(() => {});
@@ -473,6 +479,7 @@ export function AppShell({
             setPendingNavGuard(null);
           }}
         />
+        {isPatientRole && consentVerified ? <MedicalProfileOnboardingModal /> : null}
       </div>
     </GlassBackdrop>
   );
