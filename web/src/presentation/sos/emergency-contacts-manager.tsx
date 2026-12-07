@@ -105,23 +105,37 @@ export function EmergencyContactsManager({
     }
   };
 
-  const handleValidatePhone = async () => {
-    const clean = phoneInput.trim();
+  const runPhoneValidation = useCallback(async (rawPhone: string) => {
+    const clean = rawPhone.trim();
     if (clean.length < 8) {
-      setError('Nomor telepon minimal 8 digit.');
-      return;
+      setPhoneCheck(null);
+      return null;
     }
     setValidating(true);
     setError(null);
     try {
       const res = await validateSosPhone(clean);
       setPhoneCheck(res);
+      return res;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memvalidasi nomor.');
+      return null;
     } finally {
       setValidating(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const clean = phoneInput.trim();
+    if (clean.length < 8) {
+      setPhoneCheck(null);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void runPhoneValidation(clean);
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [phoneInput, runPhoneValidation]);
 
   const resetForm = () => {
     setEditingId(null);
@@ -269,7 +283,7 @@ export function EmergencyContactsManager({
             placeholder="Nama (mis. Ibu, Budi)"
             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-teal-500"
           />
-          <div className="flex gap-1.5">
+          <div className="relative">
             <input
               type="tel"
               value={phoneInput}
@@ -277,17 +291,14 @@ export function EmergencyContactsManager({
                 setPhoneInput(e.target.value);
                 setPhoneCheck(null);
               }}
-              placeholder="No HP (0812xxx)"
+              placeholder="No HP (0812xxx) — dicek otomatis"
               className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-teal-500"
             />
-            <button
-              type="button"
-              disabled={validating}
-              onClick={() => void handleValidatePhone()}
-              className="shrink-0 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-2 text-[11px] font-bold text-teal-800 hover:bg-teal-100 disabled:opacity-60"
-            >
-              {validating ? 'Cek...' : 'Cek DB'}
-            </button>
+            {validating ? (
+              <span className="mt-1 block text-[10px] font-medium text-teal-700">
+                Memeriksa status Telegram otomatis...
+              </span>
+            ) : null}
           </div>
           <input
             type="text"
