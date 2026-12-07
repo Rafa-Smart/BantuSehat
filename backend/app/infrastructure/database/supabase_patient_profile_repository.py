@@ -209,20 +209,23 @@ class SupabasePatientProfileRepository(BasePatientProfileRepository):
         }
         try:
             encrypted = enc.encrypt_json(payload, aad=f"profile:{profile.user_id}")
+            upsert_row: dict[str, Any] = {
+                "id": profile.user_id,
+                "full_name": "",
+                "birth_date": None,
+                "gender": None,
+                "allergies": [],
+                "chronic_conditions": [],
+                "emergency_contact": None,
+                "encrypted_medical_profile": encrypted,
+                "medical_profile_updated_at": now_iso,
+                "medical_profile_prompted_at": profile.medical_profile_prompted_at or now_iso,
+            }
+            if (profile.phone or "").strip():
+                upsert_row["phone_number"] = profile.phone.strip()
             await self._client.upsert(
                 "profiles",
-                {
-                    "id": profile.user_id,
-                    "full_name": "",
-                    "birth_date": None,
-                    "gender": None,
-                    "allergies": [],
-                    "chronic_conditions": [],
-                    "emergency_contact": None,
-                    "encrypted_medical_profile": encrypted,
-                    "medical_profile_updated_at": now_iso,
-                    "medical_profile_prompted_at": profile.medical_profile_prompted_at or now_iso,
-                },
+                upsert_row,
                 on_conflict="id",
             )
         except EncryptionError as exc:
@@ -256,52 +259,60 @@ class SupabasePatientProfileRepository(BasePatientProfileRepository):
             raise ThirdPartyServiceError("Status onboarding profil gagal diperbarui.") from exc
 
     async def lookup_telegram_by_phone(self, phone: str) -> dict[str, Any]:
-        """Check whether a phone number is registered and linked to a Telegram chat_id."""
+        """Check whether a phone number exists in BantuSehat AND has logged in/linked Telegram."""
         self._ready()
         candidates = _normalize_id_phone_candidates(phone)
+        empty_res = {
+            "found": False,
+            "has_account": False,
+            "telegram_logged_in": False,
+            "telegram_chat_id": None,
+            "telegram_username": None,
+            "full_name": None,
+        }
         if not candidates:
-            return {
-                "found": False,
-                "telegram_chat_id": None,
-                "telegram_username": None,
-                "full_name": None,
-            }
+            return empty_res
         try:
             in_list = ",".join(candidates)
             rows = await self._client.get(
                 "profiles",
                 {
                     "phone_number": f"in.({in_list})",
-                    "telegram_chat_id": "not.is.null",
-                    "select": "id,full_name,phone_number,telegram_chat_id,telegram_username",
-                    "limit": "1",
+                    "select": "id,full_name,phone_number,telegram_chat_id,telegram_username,telegram_linked_at",
+                    "limit": "5",
                 },
             )
         except Exception as exc:
             raise ThirdPartyServiceError("Gagal memeriksa nomor di database Telegram.") from exc
 
         if not rows:
-            return {
-                "found": False,
-                "telegram_chat_id": None,
-                "telegram_username": None,
-                "full_name": None,
-            }
-        row = rows[0]
-        raw_chat_id = row.get("telegram_chat_id")
-        chat_id = int(raw_chat_id) if isinstance(raw_chat_id, int) and not isinstance(raw_chat_id, bool) else None
-        if not chat_id:
-            return {
-                "found": False,
-                "telegram_chat_id": None,
-                "telegram_username": None,
-                "full_name": None,
-            }
+            return empty_res
+
+        for row in rows:
+            raw_chat_id = row.get("telegram_chat_id")
+            chat_id = (
+                int(raw_chat_id)
+                if isinstance(raw_chat_id, int) and not isinstance(raw_chat_id, bool) and raw_chat_id > 0
+                else None
+            )
+            has_tg_login = bool(chat_id and (row.get("telegram_linked_at") or row.get("telegram_username") or chat_id))
+            if chat_id and has_tg_login:
+                return {
+                    "found": True,
+                    "has_account": True,
+                    "telegram_logged_in": True,
+                    "telegram_chat_id": chat_id,
+                    "telegram_username": row.get("telegram_username"),
+                    "full_name": row.get("full_name"),
+                }
+
         return {
-            "found": True,
-            "telegram_chat_id": chat_id,
-            "telegram_username": row.get("telegram_username"),
-            "full_name": row.get("full_name"),
+            "found": False,
+            "has_account": True,
+            "telegram_logged_in": False,
+            "telegram_chat_id": None,
+            "telegram_username": None,
+            "full_name": rows[0].get("full_name"),
         }
 
     async def bind_emergency_contact_by_invite_token(
