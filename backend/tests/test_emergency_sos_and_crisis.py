@@ -60,7 +60,7 @@ async def test_validate_phone_telegram_three_states():
         ]
     )
     tg = MagicMock()
-    tg.is_configured.return_value = True
+    tg.is_configured = True
     tg.get_identity = AsyncMock(return_value={"username": "BantuSehatBot"})
 
     uc = ManageEmergencySosUseCase(_profile_repo=repo, _telegram_client=tg)
@@ -135,7 +135,7 @@ async def test_upsert_contacts_add_edit_delete_and_auto_link():
         }
     )
     tg = MagicMock()
-    tg.is_configured.return_value = True
+    tg.is_configured = True
     tg.get_identity = AsyncMock(return_value={"username": "BantuSehatBot"})
 
     uc = ManageEmergencySosUseCase(_profile_repo=repo, _telegram_client=tg)
@@ -193,7 +193,7 @@ async def test_trigger_sos_alert_sends_formatted_message_and_location():
     repo.get_medical_profile = AsyncMock(return_value=profile)
 
     tg = MagicMock()
-    tg.is_configured.return_value = True
+    tg.is_configured = True
     tg.send_message = AsyncMock(return_value={"ok": True})
     tg.send_location = AsyncMock(return_value={"ok": True})
 

@@ -70,7 +70,7 @@ class ManageEmergencySosUseCase:
     _telegram_client: TelegramBotClient
 
     async def _get_bot_username(self) -> Optional[str]:
-        if not self._telegram_client.is_configured():
+        if not self._telegram_client.is_configured:
             return None
         try:
             identity = await self._telegram_client.get_identity()
@@ -103,7 +103,7 @@ class ManageEmergencySosUseCase:
         contacts = profile.emergency_contacts if profile else []
         settings = profile.sos_settings if profile else EmergencySosSettings()
         return {
-            "bot_configured": self._telegram_client.is_configured(),
+            "bot_configured": self._telegram_client.is_configured,
             "bot_username": bot_username,
             "patient_name": (profile.full_name if profile else None) or "Pengguna BantuSehat",
             "emergency_contacts": [
@@ -297,7 +297,7 @@ class ManageEmergencySosUseCase:
         longitude: Optional[float] = None,
         accuracy_meters: Optional[float] = None,
     ) -> dict[str, Any]:
-        if not self._telegram_client.is_configured():
+        if not self._telegram_client.is_configured:
             raise ThirdPartyServiceError("Telegram bot belum dikonfigurasi di server.")
 
         profile = await self._profile_repo.get_medical_profile(user_id)
