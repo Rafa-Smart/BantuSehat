@@ -100,6 +100,7 @@ class ClinicalChatOutput:
     follow_up_questions: List[ChatFollowUpQuestion] = field(default_factory=list)
     thinking_steps: List[ChatThinkingStep] = field(default_factory=list)
     deepen_round: int = 0
+    crisis_detected: bool = False
 
 
 @dataclass(frozen=True)

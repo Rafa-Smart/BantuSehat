@@ -464,6 +464,17 @@ def get_telegram_notifications_use_case() -> ManageTelegramNotificationsUseCase:
     )
 
 
+def get_manage_emergency_sos_use_case():
+    from app.application.use_cases.manage_emergency_sos import ManageEmergencySosUseCase
+
+    settings = get_settings()
+    bot_token = getattr(settings, "TELEGRAM_BOT_TOKEN", "")
+    return ManageEmergencySosUseCase(
+        _profile_repo=get_patient_profile_repository(),
+        _telegram_client=TelegramBotClient(bot_token=bot_token),
+    )
+
+
 async def get_token_verifier():
     from app.infrastructure.auth.supabase_token_verifier import SupabaseTokenVerifier
 

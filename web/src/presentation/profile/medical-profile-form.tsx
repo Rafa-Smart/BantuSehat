@@ -5,6 +5,7 @@ import {
   updateMedicalProfile,
   type MedicalProfileData,
 } from '@/data/profile/medical-profile-client';
+import { EmergencyContactsManager } from '../sos/emergency-contacts-manager';
 import { MedicalTagSelector } from './medical-tag-selector';
 
 interface MedicalProfileFormProps {
@@ -131,6 +132,17 @@ export function MedicalProfileForm({
             className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
           />
         </label>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
+        <EmergencyContactsManager
+          onSaved={(contacts) => {
+            const first = contacts[0];
+            if (first) {
+              setEmergencyContact(`${first.name} (${first.phone})`);
+            }
+          }}
+        />
       </div>
 
       <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">

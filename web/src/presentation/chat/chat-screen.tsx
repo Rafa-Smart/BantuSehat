@@ -23,6 +23,7 @@ import {
 } from '@/data/journey/journey-storage';
 import { useActiveJourney } from '@/presentation/journey/use-active-journey';
 import { scheduleLocalReminder } from '@/data/reminders/local-reminder-store';
+import { SosCountdownModal } from '@/presentation/sos/sos-countdown-modal';
 import { syncRemindersWithCloud } from '@/data/reminders/reminder-cloud-sync';
 import type { IChatRepository } from '@/domain/repositories/chat-repository';
 import { ConductClinicalChatUseCase } from '@/domain/usecases/conduct-clinical-chat';
@@ -130,6 +131,8 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   const [emergencyInstruction, setEmergencyInstruction] = useState<string | undefined>(
     initialHistory?.emergencyInstruction,
   );
+  const [isCrisisSosOpen, setIsCrisisSosOpen] = useState(false);
+  const lastCrisisAutoTriggerRef = useRef<number>(0);
 
   const [text, setText] = useState('');
 
@@ -342,6 +345,13 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
         setHasEmergency(true);
         if (aiReply.emergencyInstruction) {
           setEmergencyInstruction(aiReply.emergencyInstruction);
+        }
+      }
+      if (aiReply.crisisDetected) {
+        const now = Date.now();
+        if (now - lastCrisisAutoTriggerRef.current >= 15 * 60 * 1000) {
+          lastCrisisAutoTriggerRef.current = now;
+          setIsCrisisSosOpen(true);
         }
       }
 
@@ -856,6 +866,11 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
           </div>
         </div>
       )}
+      <SosCountdownModal
+        open={isCrisisSosOpen}
+        triggerSource="crisis_chat"
+        onClose={() => setIsCrisisSosOpen(false)}
+      />
     </div>
   );
 }
