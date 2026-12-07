@@ -308,16 +308,22 @@ export function EmergencyContactsManager({
           >
             {phoneCheck.found ? (
               <p className="font-semibold">
-                ✅ Nomor ditemukan di server Telegram
+                ✅ Nomor terdaftar di BantuSehat &amp; sudah login Telegram
                 {phoneCheck.telegram_username ? ` (@${phoneCheck.telegram_username})` : ''}. Siap menerima SOS otomatis!
               </p>
             ) : (
               <div className="space-y-1.5">
                 <p className="font-semibold">
-                  ⚠️ Nomor belum terhubung di database Telegram BantuSehat.
+                  {phoneCheck.has_account
+                    ? '⚠️ Nomor ada di BantuSehat, tetapi pemiliknya belum pernah login Telegram di aplikasi.'
+                    : '⚠️ Nomor belum terdaftar & belum pernah login Telegram di BantuSehat.'}
                 </p>
                 <p className="text-[11px]">
-                  Simpan kontak lalu kirim tautan undangan ini agar penerima menekan <b>Start</b> di Telegram 1x:
+                  {phoneCheck.has_account
+                    ? 'Minta penerima login Telegram di aplikasi BantuSehat, atau kirim link undangan ini agar mereka tekan Start di Telegram 1x:'
+                    : 'Simpan kontak lalu kirim tautan undangan ini agar penerima menekan '}
+                  {!phoneCheck.has_account ? <b>Start</b> : null}
+                  {!phoneCheck.has_account ? ' di Telegram 1x:' : null}
                 </p>
                 {phoneCheck.invite_link ? (
                   <div className="flex flex-wrap items-center gap-2">

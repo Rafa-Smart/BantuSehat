@@ -28,19 +28,31 @@ def test_crisis_detector_ignores_normal_medical_symptoms():
 
 
 @pytest.mark.asyncio
-async def test_validate_phone_telegram_found_and_not_found():
+async def test_validate_phone_telegram_three_states():
     user_id = str(uuid.uuid4())
     repo = MagicMock()
     repo.lookup_telegram_by_phone = AsyncMock(
         side_effect=[
             {
                 "found": True,
+                "has_account": True,
+                "telegram_logged_in": True,
                 "telegram_chat_id": 123456789,
                 "telegram_username": "budi_tg",
                 "full_name": "Budi Santoso",
             },
             {
                 "found": False,
+                "has_account": True,
+                "telegram_logged_in": False,
+                "telegram_chat_id": None,
+                "telegram_username": None,
+                "full_name": "Ani",
+            },
+            {
+                "found": False,
+                "has_account": False,
+                "telegram_logged_in": False,
                 "telegram_chat_id": None,
                 "telegram_username": None,
                 "full_name": None,
@@ -55,13 +67,56 @@ async def test_validate_phone_telegram_found_and_not_found():
 
     res_found = await uc.validate_phone_telegram(user_id, "08123456789")
     assert res_found["found"] is True
+    assert res_found["has_account"] is True
+    assert res_found["telegram_logged_in"] is True
     assert res_found["telegram_username"] == "budi_tg"
+
+    res_no_tg = await uc.validate_phone_telegram(user_id, "08111111111")
+    assert res_no_tg["found"] is False
+    assert res_no_tg["has_account"] is True
+    assert res_no_tg["telegram_logged_in"] is False
 
     res_missing = await uc.validate_phone_telegram(user_id, "08999999999")
     assert res_missing["found"] is False
+    assert res_missing["has_account"] is False
+    assert res_missing["telegram_logged_in"] is False
     assert res_missing["invite_link"].startswith(
         f"https://t.me/BantuSehatBot?start=sos_{user_id.replace('-', '')}_"
     )
+
+
+@pytest.mark.asyncio
+async def test_repository_lookup_telegram_by_phone_distinguishes_login_status():
+    from app.infrastructure.database.supabase_patient_profile_repository import (
+        SupabasePatientProfileRepository,
+    )
+
+    mock_client = MagicMock()
+    mock_client.is_configured.return_value = True
+    mock_client.get = AsyncMock(
+        side_effect=[
+            [{"id": "u1", "full_name": "Budi", "phone_number": "08123456789", "telegram_chat_id": None, "telegram_username": None, "telegram_linked_at": None}],
+            [{"id": "u2", "full_name": "Siti", "phone_number": "628123456789", "telegram_chat_id": 555666, "telegram_username": "siti_tg", "telegram_linked_at": "2026-12-07T00:00:00Z"}],
+            [],
+        ]
+    )
+    repo = SupabasePatientProfileRepository(client=mock_client, encryptor=MagicMock())
+
+    no_tg = await repo.lookup_telegram_by_phone("08123456789")
+    assert no_tg["found"] is False
+    assert no_tg["has_account"] is True
+    assert no_tg["telegram_logged_in"] is False
+
+    with_tg = await repo.lookup_telegram_by_phone("08123456789")
+    assert with_tg["found"] is True
+    assert with_tg["has_account"] is True
+    assert with_tg["telegram_logged_in"] is True
+    assert with_tg["telegram_chat_id"] == 555666
+
+    missing = await repo.lookup_telegram_by_phone("08999999999")
+    assert missing["found"] is False
+    assert missing["has_account"] is False
+    assert missing["telegram_logged_in"] is False
 
 
 @pytest.mark.asyncio

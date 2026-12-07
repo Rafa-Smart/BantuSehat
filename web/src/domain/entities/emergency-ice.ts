@@ -136,6 +136,8 @@ export interface SosConfigResponse {
 
 export interface SosValidatePhoneResponse {
   found: boolean;
+  has_account?: boolean;
+  telegram_logged_in?: boolean;
   telegram_username: string | null;
   full_name: string | null;
   invite_token: string;

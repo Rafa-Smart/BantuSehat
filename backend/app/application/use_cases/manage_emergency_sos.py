@@ -126,6 +126,8 @@ class ManageEmergencySosUseCase:
         invite_token = secrets.token_hex(8)
         return {
             "found": bool(lookup.get("found")),
+            "has_account": bool(lookup.get("has_account")),
+            "telegram_logged_in": bool(lookup.get("telegram_logged_in")),
             "telegram_username": lookup.get("telegram_username"),
             "full_name": lookup.get("full_name"),
             "invite_token": invite_token,
