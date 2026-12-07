@@ -6,6 +6,7 @@ import { parseSoapPreviewResponse } from '@/data/soap/soap-mappers';
 import { readSoapShare, saveSoapShare } from '@/data/soap/soap-sharing-client';
 import { formatSoapDateIndonesian, type SoapRecord } from '@/domain/entities/soap';
 import { clearPendingSoapToken, readPendingSoapToken, writePendingSoapToken } from '@/data/soap/pending-soap-share';
+import { SoapNarrativeTimeline } from './soap-narrative-timeline';
 
 export function SharedSoapScreen() {
   const [record, setRecord] = useState<SoapRecord | null>(null);
@@ -102,6 +103,8 @@ export function SharedSoapScreen() {
             {line('Usia saat SOAP dibuat', record.patient.ageYears, 'Belum tercatat')}
             {line('Jenis kelamin', record.patient.gender, 'Belum tercatat')}
           </section>
+
+          <SoapNarrativeTimeline record={record} />
 
           <section className="rounded-2xl border p-5 space-y-1">
             <h2 className="text-xl font-bold">S · Subjektif</h2>

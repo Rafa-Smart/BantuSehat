@@ -23,3 +23,7 @@ class BaseClinicalAIService(ABC):
         self, abnormal_items: list,
         context_chunks: Optional[List[MedicalKnowledgeChunk]] = None
     ) -> str: ...
+
+    def generate_soap_narrative(self, evidence_payload: dict) -> dict:
+        """Generate structured doctor-facing SOAP narrative JSON from de-identified evidence."""
+        raise NotImplementedError

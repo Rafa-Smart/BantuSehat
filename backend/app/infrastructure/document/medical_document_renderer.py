@@ -262,6 +262,12 @@ class MedicalDocumentRenderer(BaseMedicalDocumentRenderer):
             <div><strong>Status Triase:</strong> <span style="font-weight: bold; color: {urgency_color};">{urgency_label}</span></div>
         </div>
 
+        <!-- RINGKASAN TERPADU & LINIMASA ENTRI (jika ada) -->
+        {"".join([
+            f'<div class="section-soap"><div class="soap-title">Ringkasan Klinis Terpadu (v{getattr(record, "version", 1)})</div>'
+            f'<div style="padding: 0 4px; font-size: 13.5px;"><p>{html.escape(record.unified_summary)}</p></div></div>'
+        ]) if getattr(record, "unified_summary", "") else ""}
+
         <!-- [S] SUBJECTIVE -->
         <div class="section-soap">
             <div class="soap-title">[S] Subjective (Anamnesis & Keluhan Pasien)</div>
@@ -270,6 +276,7 @@ class MedicalDocumentRenderer(BaseMedicalDocumentRenderer):
                 <p><strong>Riwayat Penyakit Sekarang:</strong> {html.escape(record.subjective.history_of_present_illness)}</p>
                 <p><strong>Riwayat Alergi:</strong> <span style="color: #b91c1c; font-weight: 500;">{html.escape(allergies_str)}</span></p>
                 <p><strong>Penyakit Penyerta (Komorbid):</strong> {html.escape(chronic_str)}</p>
+                <p><strong>Obat Rutin:</strong> {html.escape(", ".join(getattr(record, "regular_medications", []) or []) or "Belum tercatat")}</p>
             </div>
         </div>
 

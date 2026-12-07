@@ -321,6 +321,26 @@ async def get_generate_soap_preview_use_case() -> GenerateSoapPreviewUseCase:
     radar_use_case = await get_find_nearby_facilities_use_case()
     return GenerateSoapPreviewUseCase(soap_repository=soap_repo, radar_use_case=radar_use_case)
 
+
+def get_collect_soap_evidence_use_case():
+    from app.application.use_cases.collect_soap_evidence import CollectSoapEvidenceUseCase
+    return CollectSoapEvidenceUseCase(soap_repo=get_soap_repository())
+
+
+def get_generate_soap_narrative_use_case():
+    from app.application.use_cases.generate_soap_narrative import GenerateSoapNarrativeUseCase
+    return GenerateSoapNarrativeUseCase(ai_service=get_gemini_service())
+
+
+def get_save_to_soap_use_case():
+    from app.application.use_cases.save_to_soap import SaveToSoapUseCase
+    return SaveToSoapUseCase(
+        soap_repo=get_soap_repository(),
+        collector=get_collect_soap_evidence_use_case(),
+        narrator=get_generate_soap_narrative_use_case(),
+    )
+
+
 async def get_render_soap_document_use_case() -> RenderSoapDocumentUseCase:
     soap_repo = get_soap_repository()
     from app.infrastructure.document.medical_document_renderer import MedicalDocumentRenderer

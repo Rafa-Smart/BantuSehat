@@ -1,12 +1,9 @@
-import hashlib
 import hmac
 import json
 import logging
 import math
 from datetime import date
 import re
-from dataclasses import asdict, is_dataclass
-from enum import Enum
 from typing import Dict, Any, List, Optional
 from app.core.encryption import DataEncryptor, EncryptionError
 from app.core.errors import ThirdPartyServiceError
@@ -14,10 +11,15 @@ from app.domain.entities.soap_record import (
     AssessmentData,
     ObjectiveData,
     PlanData,
+    SoapEntry,
     SoapMedicalRecord,
     SubjectiveData,
 )
 from app.domain.repositories.base_soap_repository import BaseSoapRepository
+from app.domain.services.soap_integrity import (
+    calculate_soap_integrity_hash,
+    to_jsonable,
+)
 from app.infrastructure.database.supabase_patient_profile_repository import (
     SupabasePatientProfileRepository,
 )
@@ -75,6 +77,75 @@ class SupabaseSoapRepository(BaseSoapRepository):
 
         return {"id": user_id}
 
+    async def get_consultation_full_data(
+        self, user_id: str, consultation_id: str
+    ) -> Optional[Dict[str, Any]]:
+        """Ambil sesi konsultasi lengkap dengan percakapan pasien dan AI (maks 100 pesan)."""
+        if self.supabase is None:
+            return None
+        rows = await self._read_rows(
+            "consultations",
+            {
+                "id": f"eq.{consultation_id}",
+                "user_id": f"eq.{user_id}",
+                "limit": "1",
+            },
+        )
+        if not rows:
+            return None
+        consultation = rows[0]
+        self._validate_consultation_row(consultation, user_id, consultation_id)
+        message_rows = await self._read_rows(
+            "consultation_messages",
+            {
+                "consultation_id": f"eq.{consultation_id}",
+                "order": "created_at.asc",
+                "limit": "100",
+            },
+        )
+        messages: List[Dict[str, Any]] = []
+        for row in message_rows:
+            text = row.get("message_text")
+            if not isinstance(text, str) or not text.strip():
+                continue
+            sender_raw = str(row.get("sender") or "").lower()
+            sender_label = "pasien" if sender_raw == "user" else "AI"
+            messages.append(
+                {
+                    "sender": sender_label,
+                    "content": text.strip()[:2000],
+                    "created_at": str(row.get("created_at") or ""),
+                }
+            )
+        consultation["messages"] = messages
+        consultation["patient_messages"] = [m["content"] for m in messages if m["sender"] == "pasien"]
+        consultation["truncated"] = len(message_rows) >= 100
+        return consultation
+
+    @staticmethod
+    def _validate_consultation_row(
+        consultation: Dict[str, Any], user_id: str, consultation_id: str
+    ) -> None:
+        urgency = consultation.get("urgency")
+        emergency = consultation.get("is_emergency")
+        duration_days = consultation.get("duration_days")
+        pain_scale = consultation.get("pain_scale")
+        cited_sources = consultation.get("cited_sources", [])
+        if (
+            consultation.get("id") != consultation_id
+            or consultation.get("user_id") != user_id
+            or not isinstance(consultation.get("chief_complaint"), str)
+            or not consultation["chief_complaint"].strip()
+            or not isinstance(urgency, str)
+            or urgency not in {"green", "yellow", "red", "unknown"}
+            or not isinstance(emergency, bool)
+            or (duration_days is not None and (type(duration_days) is not int or not 0 <= duration_days <= 365))
+            or (pain_scale is not None and (type(pain_scale) is not int or not 0 <= pain_scale <= 10))
+            or not isinstance(cited_sources, list)
+            or any(not isinstance(source, str) for source in cited_sources)
+        ):
+            raise ThirdPartyServiceError("Data konsultasi tersimpan tidak valid atau bukan milik pasien.")
+
     async def get_consultation_data(
         self, user_id: str, consultation_id: str
     ) -> Optional[Dict[str, Any]]:
@@ -89,25 +160,7 @@ class SupabaseSoapRepository(BaseSoapRepository):
             )
             if rows:
                 consultation = rows[0]
-                urgency = consultation.get("urgency")
-                emergency = consultation.get("is_emergency")
-                duration_days = consultation.get("duration_days")
-                pain_scale = consultation.get("pain_scale")
-                cited_sources = consultation.get("cited_sources", [])
-                if (
-                    consultation.get("id") != consultation_id
-                    or consultation.get("user_id") != user_id
-                    or not isinstance(consultation.get("chief_complaint"), str)
-                    or not consultation["chief_complaint"].strip()
-                    or not isinstance(urgency, str)
-                    or urgency not in {"green", "yellow", "red", "unknown"}
-                    or not isinstance(emergency, bool)
-                    or (duration_days is not None and (type(duration_days) is not int or not 0 <= duration_days <= 365))
-                    or (pain_scale is not None and (type(pain_scale) is not int or not 0 <= pain_scale <= 10))
-                    or not isinstance(cited_sources, list)
-                    or any(not isinstance(source, str) for source in cited_sources)
-                ):
-                    raise ThirdPartyServiceError("Data konsultasi tersimpan tidak valid atau bukan milik pasien.")
+                self._validate_consultation_row(consultation, user_id, consultation_id)
                 message_rows = await self._read_rows(
                     "consultation_messages",
                     {
@@ -182,21 +235,8 @@ class SupabaseSoapRepository(BaseSoapRepository):
 
         return []
 
-    async def get_latest_screening_record(self, user_id: str) -> Optional[Dict[str, Any]]:
-        if self.supabase is None:
-            return None
-        rows = await self._read_rows(
-            "patient_screening_records",
-            {
-                "user_id": f"eq.{user_id}",
-                "select": "id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at",
-                "order": "created_at.desc",
-                "limit": "1",
-            },
-        )
-        if not rows:
-            return None
-        record = rows[0]
+    @staticmethod
+    def _validate_screening_record(user_id: str, record: Dict[str, Any]) -> Dict[str, Any]:
         if (
             record.get("user_id") != user_id
             or not isinstance(record.get("id"), str)
@@ -213,6 +253,40 @@ class SupabaseSoapRepository(BaseSoapRepository):
             raise ThirdPartyServiceError("Hasil skrining tersimpan tidak valid atau bukan milik pasien.")
         return record
 
+    async def get_latest_screening_record(self, user_id: str) -> Optional[Dict[str, Any]]:
+        if self.supabase is None:
+            return None
+        rows = await self._read_rows(
+            "patient_screening_records",
+            {
+                "user_id": f"eq.{user_id}",
+                "select": "id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at",
+                "order": "created_at.desc",
+                "limit": "1",
+            },
+        )
+        if not rows:
+            return None
+        return self._validate_screening_record(user_id, rows[0])
+
+    async def get_screening_record_by_id(
+        self, user_id: str, record_id: str
+    ) -> Optional[Dict[str, Any]]:
+        if self.supabase is None:
+            return None
+        rows = await self._read_rows(
+            "patient_screening_records",
+            {
+                "id": f"eq.{record_id}",
+                "user_id": f"eq.{user_id}",
+                "select": "id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at",
+                "limit": "1",
+            },
+        )
+        if not rows:
+            return None
+        return self._validate_screening_record(user_id, rows[0])
+
     async def get_patient_measurements(
         self, user_id: str, limit: int = 20
     ) -> List[Dict[str, Any]]:
@@ -225,6 +299,21 @@ class SupabaseSoapRepository(BaseSoapRepository):
                 "select": "id,user_id,instrument_id,quality_status,result,measured_at",
                 "order": "measured_at.desc",
                 "limit": str(limit),
+            },
+        )
+
+    async def get_measurements_by_ids(
+        self, user_id: str, record_ids: List[str]
+    ) -> List[Dict[str, Any]]:
+        if self.supabase is None or not record_ids:
+            return []
+        return await self._read_rows(
+            "patient_measurement_records",
+            {
+                "user_id": f"eq.{user_id}",
+                "id": f"in.({','.join(record_ids)})",
+                "select": "id,user_id,instrument_id,quality_status,result,measured_at",
+                "order": "measured_at.desc",
             },
         )
 
@@ -293,6 +382,38 @@ class SupabaseSoapRepository(BaseSoapRepository):
         except Exception as e:
             logger.warning("Gagal menyimpan SOAP persisten (%s).", type(e).__name__)
             raise ThirdPartyServiceError("Pratinjau SOAP belum berhasil disimpan. Coba lagi.") from e
+
+    async def update_soap_record(self, record: SoapMedicalRecord) -> str:
+        """Perbarui record_payload terenkripsi dan hash integritas untuk SOAP milik user."""
+        if self.supabase is None:
+            if record.id not in self.local_soap_records:
+                raise ThirdPartyServiceError("Dokumen SOAP tujuan tidak ditemukan.")
+            existing = self.local_soap_records[record.id]
+            if existing.user_id != record.user_id:
+                raise PermissionError("Tidak diizinkan memperbarui SOAP milik pengguna lain.")
+            self.local_soap_records[record.id] = record
+            return record.id
+        try:
+            rows = await self.supabase.patch(
+                "soap_records",
+                {
+                    "id": f"eq.{record.id}",
+                    "user_id": f"eq.{record.user_id}",
+                },
+                {
+                    "record_payload": self._encrypt_soap_payload(record),
+                    "integrity_hash_sha256": record.integrity_hash_sha256,
+                },
+            )
+            if isinstance(rows, list) and any(str(row.get("id")) == record.id for row in rows):
+                self.local_soap_records[record.id] = record
+                return record.id
+            raise ThirdPartyServiceError("Dokumen SOAP tujuan tidak ditemukan atau bukan milik pengguna.")
+        except (ThirdPartyServiceError, PermissionError):
+            raise
+        except Exception as e:
+            logger.warning("Gagal memperbarui SOAP persisten (%s).", type(e).__name__)
+            raise ThirdPartyServiceError("Dokumen SOAP belum berhasil diperbarui. Coba lagi.") from e
 
     async def get_soap_record(self, record_id: str) -> Optional[SoapMedicalRecord]:
         record = self.local_soap_records.get(record_id)
@@ -368,15 +489,7 @@ class SupabaseSoapRepository(BaseSoapRepository):
         return records
 
     def _to_jsonable(self, value: Any) -> Any:
-        if isinstance(value, Enum):
-            return value.value
-        if is_dataclass(value):
-            return {key: self._to_jsonable(item) for key, item in asdict(value).items()}
-        if isinstance(value, dict):
-            return {key: self._to_jsonable(item) for key, item in value.items()}
-        if isinstance(value, (list, tuple)):
-            return [self._to_jsonable(item) for item in value]
-        return value
+        return to_jsonable(value)
 
     def _from_jsonable(self, payload: Dict[str, Any]) -> SoapMedicalRecord:
         required_strings = (
@@ -408,6 +521,22 @@ class SupabaseSoapRepository(BaseSoapRepository):
         ):
             raise ValueError("SOAP fields are missing.")
         self._validate_soap_payload(payload)
+        raw_entries = payload.get("entries") or []
+        entries = [
+            SoapEntry(
+                entry_id=str(item["entry_id"]),
+                created_at=str(item["created_at"]),
+                sources=list(item.get("sources") or []),
+                subjective_narrative=str(item.get("subjective_narrative", "")),
+                objective_narrative=str(item.get("objective_narrative", "")),
+                assessment_narrative=str(item.get("assessment_narrative", "")),
+                plan_narrative=str(item.get("plan_narrative", "")),
+                evidence_refs=list(item.get("evidence_refs") or []),
+                ai_status=str(item.get("ai_status", "ai")),
+                completeness_warnings=list(item.get("completeness_warnings") or []),
+            )
+            for item in raw_entries
+        ]
         return SoapMedicalRecord(
             id=str(payload["id"]),
             record_number=str(payload["record_number"]),
@@ -425,6 +554,11 @@ class SupabaseSoapRepository(BaseSoapRepository):
             integrity_hash_sha256=str(payload.get("integrity_hash_sha256", "")),
             verification_url=str(payload.get("verification_url", "")),
             legal_disclaimer=str(payload.get("legal_disclaimer", "")),
+            entries=entries,
+            unified_summary=str(payload.get("unified_summary", "")),
+            version=int(payload.get("version", 1)),
+            regular_medications=list(payload.get("regular_medications") or []),
+            ai_status=str(payload.get("ai_status", "template")),
         )
 
     @staticmethod
@@ -506,24 +640,26 @@ class SupabaseSoapRepository(BaseSoapRepository):
         ):
             raise ValueError("SOAP wound findings are malformed.")
 
+        if "entries" in payload:
+            entries = payload["entries"]
+            if not isinstance(entries, list) or any(
+                not isinstance(entry, dict)
+                or not isinstance(entry.get("entry_id"), str)
+                or not isinstance(entry.get("created_at"), str)
+                for entry in entries
+            ):
+                raise ValueError("SOAP entries are malformed.")
+        if "unified_summary" in payload and not isinstance(payload["unified_summary"], str):
+            raise ValueError("SOAP unified_summary is malformed.")
+        if "version" in payload and (type(payload["version"]) is not int or payload["version"] < 1):
+            raise ValueError("SOAP version is malformed.")
+        if "regular_medications" in payload and not strings(payload["regular_medications"]):
+            raise ValueError("SOAP regular_medications are malformed.")
+        if "ai_status" in payload and (
+            not isinstance(payload["ai_status"], str)
+            or payload["ai_status"] not in {"template", "ai", "fallback"}
+        ):
+            raise ValueError("SOAP ai_status is malformed.")
+
     def _calculate_integrity_hash(self, record: SoapMedicalRecord) -> str:
-        integrity_payload = {
-            "user_id": record.user_id,
-            "record_number": record.record_number,
-            "patient_name": record.patient_name,
-            "patient_nik_masked": record.patient_nik_masked,
-            "patient_age": record.patient_age,
-            "patient_gender": record.patient_gender,
-            "created_at": record.created_at,
-            "subjective": self._to_jsonable(record.subjective),
-            "objective": self._to_jsonable(record.objective),
-            "assessment": self._to_jsonable(record.assessment),
-            "plan": self._to_jsonable(record.plan),
-        }
-        serialized = json.dumps(
-            integrity_payload,
-            sort_keys=True,
-            separators=(",", ":"),
-            ensure_ascii=False,
-        )
-        return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+        return calculate_soap_integrity_hash(record)

@@ -12,6 +12,7 @@ import {
   writeScanChatHandoff,
 } from '@/data/scanner/scan-chat-handoff';
 import { FrostedGlassCard } from './frosted-glass-card';
+import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
 
 export type ScreeningStage = 'prepare' | 'practice' | 'active' | 'result';
 export type IndicativeStatus = 'normal' | 'monitor' | 'consult';
@@ -388,13 +389,23 @@ export function ScreeningResultCard({
       </div>
 
       {chatHandoff ? (
-        <button
-          type="button"
-          onClick={handleConsultAi}
-          className="w-full rounded-xl bg-teal-700 px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-teal-800"
-        >
-          Konsultasikan Hasil Ini ke Chat AI →
-        </button>
+        <div className="space-y-2">
+          {chatHandoff.measurementId ? (
+            <SaveToSoapButton
+              sources={{ measurement_record_ids: [chatHandoff.measurementId] }}
+              label="Simpan Hasil ke SOAP"
+              variant="secondary"
+              className="w-full"
+            />
+          ) : null}
+          <button
+            type="button"
+            onClick={handleConsultAi}
+            className="w-full rounded-xl bg-teal-700 px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-teal-800"
+          >
+            Konsultasikan Hasil Ini ke Chat AI →
+          </button>
+        </div>
       ) : null}
 
       <div className="flex flex-wrap gap-3">

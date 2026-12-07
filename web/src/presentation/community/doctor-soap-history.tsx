@@ -5,6 +5,7 @@ import { getDoctorSoapHistory, readSoapShare, saveSoapShare } from '@/data/soap/
 import { parseSoapPreviewResponse } from '@/data/soap/soap-mappers';
 import { formatSoapFullText } from '@/domain/entities/soap';
 import { clearPendingSoapToken, readPendingSoapToken } from '@/data/soap/pending-soap-share';
+import { SoapNarrativeTimeline } from '../soap/soap-narrative-timeline';
 
 type Copy = { id: string; saved_at: string; snapshot: Record<string, unknown> };
 type Detector = { detect(source: HTMLVideoElement): Promise<Array<{ rawValue: string }>> };
@@ -91,6 +92,19 @@ export function DoctorSoapHistory({ role }: { role: string }) {
     {message && <p role="status" className="text-sm text-slate-700">{message}</p>}
     <h3 className="font-bold">Riwayat tersimpan</h3>
     {copies.length === 0 ? <p className="text-sm text-slate-600">Belum ada SOAP yang disimpan.</p> : <div className="space-y-2">{copies.map((copy) => <button key={copy.id} type="button" onClick={() => setSelected(copy)} className="block w-full rounded-xl border p-3 text-left hover:bg-teal-50"><strong>{String(copy.snapshot.patient_name || 'Pasien')}</strong> · {new Date(copy.saved_at).toLocaleString('id-ID')}<br /><span className="text-sm">{String(copy.snapshot.record_number || '')}</span></button>)}</div>}
-    {selected && <div className="rounded-xl bg-slate-50 p-4"><button type="button" onClick={() => setSelected(null)} className="mb-3 text-sm underline">Tutup</button><pre className="whitespace-pre-wrap text-sm">{formatSoapFullText(parseSoapPreviewResponse({ ...selected.snapshot, record_id: selected.snapshot.id }))}</pre><details className="mt-4"><summary className="cursor-pointer font-bold">Seluruh data SOAP tersimpan</summary><pre className="overflow-x-auto whitespace-pre-wrap break-words text-xs">{JSON.stringify(selected.snapshot, null, 2)}</pre></details></div>}
+    {selected && (() => {
+      const parsed = parseSoapPreviewResponse({ ...selected.snapshot, record_id: selected.snapshot.id });
+      return (
+        <div className="rounded-xl bg-slate-50 p-4 space-y-4">
+          <button type="button" onClick={() => setSelected(null)} className="text-sm underline">Tutup</button>
+          <SoapNarrativeTimeline record={parsed} />
+          <pre className="whitespace-pre-wrap text-sm">{formatSoapFullText(parsed)}</pre>
+          <details className="mt-4">
+            <summary className="cursor-pointer font-bold">Seluruh data SOAP tersimpan</summary>
+            <pre className="overflow-x-auto whitespace-pre-wrap break-words text-xs">{JSON.stringify(selected.snapshot, null, 2)}</pre>
+          </details>
+        </div>
+      );
+    })()}
   </section>;
 }

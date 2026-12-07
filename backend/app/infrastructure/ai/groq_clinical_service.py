@@ -194,3 +194,37 @@ class GroqClinicalService(BaseClinicalAIService):
         except Exception as e:
             logger.info("Groq lab interpretation gagal (%s); fallback ke Gemini.", type(e).__name__)
             return self.gemini_fallback.generate_lab_interpretation(abnormal_items, context_chunks)
+
+    def generate_soap_narrative(self, evidence_payload: dict) -> dict:
+        """Susun narasi SOAP deskriptif terstruktur dari evidence via Groq dengan fallback ke Gemini."""
+        if not self.api_keys:
+            return self.gemini_fallback.generate_soap_narrative(evidence_payload)
+
+        from app.infrastructure.ai.soap_narrative_prompt import (
+            build_soap_narrative_prompt,
+            parse_soap_narrative_json,
+        )
+
+        system_prompt, user_prompt = build_soap_narrative_prompt(evidence_payload)
+        try:
+            payload = {
+                "model": self.model,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "temperature": 0.2,
+                "max_tokens": 1600,
+                "response_format": {"type": "json_object"},
+            }
+            data = post_groq_sync_with_round_robin(
+                "https://api.groq.com/openai/v1/chat/completions",
+                payload=payload,
+                api_keys=self.api_keys,
+                timeout=20.0,
+            )
+            raw_text = data["choices"][0]["message"]["content"]
+            return parse_soap_narrative_json(raw_text)
+        except Exception as e:
+            logger.info("Groq SOAP narrative gagal (%s); fallback ke Gemini.", type(e).__name__)
+            return self.gemini_fallback.generate_soap_narrative(evidence_payload)

@@ -394,3 +394,55 @@ class GeminiClinicalService(BaseClinicalAIService):
             "Silakan konsultasikan hasil ini dengan dokter untuk evaluasi klinis lebih lanjut."
         )
 
+    def generate_soap_narrative(self, evidence_payload: dict) -> dict:
+        """Susun narasi SOAP deskriptif terstruktur dari evidence via Gemini."""
+        if not self.api_key:
+            raise ThirdPartyServiceError("Kunci API Gemini untuk narasi SOAP tidak tersedia.")
+
+        from app.infrastructure.ai.soap_narrative_prompt import (
+            build_soap_narrative_prompt,
+            parse_soap_narrative_json,
+        )
+
+        system_prompt, user_prompt = build_soap_narrative_prompt(evidence_payload)
+        payload = {
+            "systemInstruction": {"parts": [{"text": system_prompt}]},
+            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+            "generationConfig": {
+                "temperature": 0.2,
+                "maxOutputTokens": 1800,
+                "responseMimeType": "application/json",
+            },
+        }
+        data_bytes = json.dumps(payload).encode("utf-8")
+
+        last_error: Optional[Exception] = None
+        for model_name in self.candidate_chat_models:
+            endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+            req = urllib.request.Request(
+                endpoint,
+                data=data_bytes,
+                headers={"Content-Type": "application/json", "x-goog-api-key": self.api_key},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=20) as resp:
+                    res_json = json.loads(resp.read().decode("utf-8"))
+                    candidates = res_json.get("candidates", [])
+                    if candidates and "content" in candidates[0]:
+                        parts = candidates[0]["content"].get("parts", [])
+                        if parts and "text" in parts[0]:
+                            return parse_soap_narrative_json(parts[0]["text"])
+            except urllib.error.HTTPError as e:
+                last_error = e
+                if e.code == 404:
+                    logger.info("Model Gemini %s tidak tersedia untuk SOAP; mencoba kandidat berikutnya.", model_name)
+                    continue
+                raise ThirdPartyServiceError(f"Gemini menolak permintaan narasi SOAP (HTTP {e.code}).") from None
+            except Exception as e:
+                last_error = e
+                logger.info("Gemini SOAP narrative pada %s gagal (%s).", model_name, type(e).__name__)
+                continue
+
+        raise ThirdPartyServiceError("Layanan AI narasi SOAP sementara tidak tersedia.") from last_error
+

@@ -1,7 +1,10 @@
 import type {
+  EvidenceItem,
   ExportedDocument,
   PatientProfile,
   SoapAssessment,
+  SoapEntry,
+  SoapEvidencePreview,
   SoapObjective,
   SoapPlan,
   SoapRecord,
@@ -219,6 +222,9 @@ export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
         : typeof rawSub.history_of_present_illness === 'string' && rawSub.history_of_present_illness.trim().length > 0
           ? rawSub.history_of_present_illness.trim()
           : null,
+    allergies: stringifyFindings(rawSub.allergies),
+    chronicConditions: stringifyFindings(rawSub.chronic_conditions),
+    regularMedications: stringifyFindings(rawSub.regular_medications ?? data.regular_medications),
   };
 
   const rawObj = (data.objective as Record<string, unknown> | null) ?? {};
@@ -298,6 +304,24 @@ export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
       }
     : null;
 
+  const rawEntries = Array.isArray(data.entries) ? data.entries : [];
+  const entries: SoapEntry[] = rawEntries
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((entry) => ({
+      entryId: String(entry.entry_id ?? ''),
+      createdAt: String(entry.created_at ?? ''),
+      sources: Array.isArray(entry.sources)
+        ? (entry.sources as SoapEntry['sources'])
+        : [],
+      subjectiveNarrative: String(entry.subjective_narrative ?? ''),
+      objectiveNarrative: String(entry.objective_narrative ?? ''),
+      assessmentNarrative: String(entry.assessment_narrative ?? ''),
+      planNarrative: String(entry.plan_narrative ?? ''),
+      evidenceRefs: stringifyFindings(entry.evidence_refs),
+      aiStatus: String(entry.ai_status ?? 'ai'),
+      completenessWarnings: stringifyFindings(entry.completeness_warnings),
+    }));
+
   return {
     recordId,
     recordNumber,
@@ -312,6 +336,43 @@ export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
     legalDisclaimer: disclaimer,
     latestMedicalProfile,
     shareOptions,
+    entries,
+    unifiedSummary: typeof data.unified_summary === 'string' ? data.unified_summary.trim() : '',
+    version: typeof data.version === 'number' ? data.version : 1,
+    regularMedications: stringifyFindings(data.regular_medications),
+    aiStatus: typeof data.ai_status === 'string' ? data.ai_status : 'template',
+  };
+}
+
+export function parseSoapEvidencePreviewResponse(raw: unknown): SoapEvidencePreview {
+  if (!raw || typeof raw !== 'object') {
+    throw new Error('Respons pratinjau data klinis tidak valid.');
+  }
+  const data = raw as Record<string, unknown>;
+  const rawProfile = (data.profile ?? {}) as Record<string, unknown>;
+  const rawItems = Array.isArray(data.items) ? data.items : [];
+  const items: EvidenceItem[] = rawItems
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((item) => ({
+      sourceType: String(item.source_type ?? ''),
+      sourceId: String(item.source_id ?? ''),
+      capturedAt: String(item.captured_at ?? ''),
+      title: String(item.title ?? ''),
+      facts: (item.facts && typeof item.facts === 'object' ? item.facts : {}) as Record<string, unknown>,
+      quality: item.quality === 'partial' ? 'partial' : 'complete',
+      missing: stringifyFindings(item.missing),
+    }));
+
+  return {
+    profile: {
+      age: typeof rawProfile.age === 'number' ? rawProfile.age : null,
+      gender: typeof rawProfile.gender === 'string' ? rawProfile.gender : null,
+      allergies: stringifyFindings(rawProfile.allergies),
+      chronic_conditions: stringifyFindings(rawProfile.chronic_conditions),
+      regular_medications: stringifyFindings(rawProfile.regular_medications),
+    },
+    items,
+    completeness: stringifyFindings(data.completeness),
   };
 }
 

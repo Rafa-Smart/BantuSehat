@@ -61,10 +61,32 @@ class BaseSoapRepository(ABC):
         """Ambil pengingat obat/perawatan luka aktif milik pasien."""
         return []
 
+    async def get_consultation_full_data(
+        self, user_id: str, consultation_id: str
+    ) -> Optional[Dict[str, Any]]:
+        """Ambil sesi konsultasi lengkap dengan percakapan pasien dan AI."""
+        return await self.get_consultation_data(user_id, consultation_id)
+
+    async def get_screening_record_by_id(
+        self, user_id: str, record_id: str
+    ) -> Optional[Dict[str, Any]]:
+        """Ambil hasil skrining klinis berdasarkan ID spesifik milik pasien."""
+        return None
+
+    async def get_measurements_by_ids(
+        self, user_id: str, record_ids: List[str]
+    ) -> List[Dict[str, Any]]:
+        """Ambil riwayat pengukuran deteksi dini berdasarkan daftar ID spesifik milik pasien."""
+        return []
+
     @abstractmethod
     async def save_soap_record(self, record: SoapMedicalRecord) -> str:
         """Simpan dokumen SOAP yang telah diverifikasi ke basis data."""
         pass
+
+    async def update_soap_record(self, record: SoapMedicalRecord) -> str:
+        """Perbarui dokumen SOAP yang sudah ada (append entri terenkripsi & hash baru)."""
+        raise NotImplementedError
 
     async def get_soap_record(self, record_id: str) -> Optional[SoapMedicalRecord]:
         """Ambil dokumen SOAP untuk proses render/export."""

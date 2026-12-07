@@ -19,6 +19,7 @@ import {
   NearMeIcon,
 } from '../../components/icons';
 import { ScreeningHandshakeCard } from './screening-handshake-card';
+import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
 
 export interface ScreeningResultViewProps {
   className?: string;
@@ -273,7 +274,14 @@ export function ScreeningResultView({
               </button>
             ) : null}
 
-            <div className="pt-1">
+            <div className="pt-1 space-y-2">
+              <SaveToSoapButton
+                sources={{ screening_record_id: evaluation.recordId }}
+                disabled={!evaluation.recordId}
+                label="Simpan Hasil Skrining ke SOAP"
+                variant="secondary"
+                className="w-full"
+              />
               <Link
                 href={`/app/chat?prefill=${prefillPrompt}&send=1`}
                 className="w-full py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer no-underline border border-slate-200"
@@ -288,6 +296,13 @@ export function ScreeningResultView({
           </div>
         ) : (
           <>
+            <SaveToSoapButton
+              sources={{ screening_record_id: evaluation.recordId }}
+              disabled={!evaluation.recordId}
+              label="Simpan Langsung ke SOAP"
+              variant="secondary"
+              className="w-full py-3.5"
+            />
             <button
               type="button"
               onClick={() =>

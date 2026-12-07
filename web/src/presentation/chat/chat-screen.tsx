@@ -33,6 +33,7 @@ import {
   TuneIcon,
 } from '@/presentation/components/icons';
 import { ChatComposer } from './chat-composer';
+import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
 import { ChatMessageBubble } from './chat-message-bubble';
 import { ChatThinkingSteps } from './chat-thinking-steps';
 import { ClinicalParametersDialog } from './clinical-parameters-dialog';
@@ -571,15 +572,12 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
           >
             Riwayat
           </button>
-          <Link
-            href={consultationId ? `/app/catatan?consultation_id=${encodeURIComponent(consultationId)}` : '/app/catatan'}
-            title="Selesaikan Konsultasi & Masukkan ke Rekam Medis (SOAP)"
-            aria-label="Simpan ke SOAP"
-            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] px-1.5 py-1.5 text-xs font-bold text-white shadow-2xs transition-all hover:bg-[#1E293B] sm:px-3 cursor-pointer"
-          >
-            <DocumentIcon size={14} />
-            <span className="hidden sm:inline">Simpan ke SOAP</span>
-          </Link>
+          <SaveToSoapButton
+            sources={{ consultation_id: consultationId ?? undefined }}
+            disabled={!consultationId}
+            label="Simpan ke SOAP"
+            className="min-h-10 !rounded-xl !bg-[#0F172A] !px-2.5 !py-1.5 !text-xs !font-bold hover:!bg-[#1E293B]"
+          />
           <button
             type="button"
             onClick={() => setIsParametersOpen(true)}
