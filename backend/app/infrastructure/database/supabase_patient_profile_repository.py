@@ -223,7 +223,6 @@ class SupabasePatientProfileRepository(BasePatientProfileRepository):
                     "medical_profile_updated_at": now_iso,
                     "medical_profile_prompted_at": profile.medical_profile_prompted_at or now_iso,
                 },
-                on_conflict="id",
             )
             if (profile.phone or "").strip():
                 try:
@@ -260,7 +259,6 @@ class SupabasePatientProfileRepository(BasePatientProfileRepository):
                 await self._client.upsert(
                     "profiles",
                     {"id": user_id, "full_name": "", "medical_profile_prompted_at": now_iso},
-                    on_conflict="id",
                 )
         except Exception as exc:
             raise ThirdPartyServiceError("Status onboarding profil gagal diperbarui.") from exc
