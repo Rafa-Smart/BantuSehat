@@ -1,0 +1,248 @@
+"""Application use case for collecting and validating real, user-owned SOAP clinical evidence."""
+
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple
+
+from app.domain.entities.soap_evidence import EvidenceBundle, EvidenceItem
+from app.domain.repositories.base_soap_repository import BaseSoapRepository
+from app.domain.services.soap_evidence_validator import (
+    build_deidentified_profile,
+    validate_evidence_item,
+)
+
+_INSTRUMENT_TITLES: Dict[str, str] = {
+    "visual_acuity": "Ketajaman Penglihatan (Snellen)",
+    "astigmatism": "Skrining Astigmatisma",
+    "color_vision": "Tes Buta Warna (Ishihara)",
+    "hearing_screening": "Skrining Pendengaran Nada Murni",
+    "heart_rate": "Detak Jantung (PPG / Manual)",
+    "hand_tremor": "Analisis Tremor Tangan",
+    "cognitive": "Skrining Kognitif",
+    "motor": "Tes Koordinasi Motorik",
+    "blood_pressure": "Catatan Tekanan Darah",
+    "blood_glucose": "Catatan Gula Darah",
+}
+
+
+@dataclass(frozen=True)
+class SoapSourcesInput:
+    """Explicitly selected clinical source IDs for building or appending a SOAP entry."""
+
+    user_id: str
+    consultation_id: Optional[str] = None
+    screening_record_id: Optional[str] = None
+    measurement_record_ids: List[str] = field(default_factory=list)
+    lab_record_ids: List[str] = field(default_factory=list)
+    skin_record_ids: List[str] = field(default_factory=list)
+    wound_record_ids: List[str] = field(default_factory=list)
+    manual_note: Optional[str] = None
+
+
+class CollectSoapEvidenceUseCase:
+    """Gather and validate multimodal clinical evidence strictly from explicit user-owned records."""
+
+    def __init__(self, soap_repo: BaseSoapRepository) -> None:
+        self.soap_repo = soap_repo
+
+    async def execute(self, inp: SoapSourcesInput) -> Tuple[EvidenceBundle, Dict[str, Any]]:
+        """Collect evidence items and return (deidentified_bundle, raw_profile)."""
+        raw_profile = await self.soap_repo.get_patient_profile(inp.user_id)
+        deidentified_profile, completeness = build_deidentified_profile(raw_profile)
+
+        items: List[EvidenceItem] = []
+
+        if inp.consultation_id:
+            item = await self._collect_consultation(inp.user_id, inp.consultation_id)
+            if item is not None:
+                items.append(item)
+
+        if inp.screening_record_id:
+            item = await self._collect_screening(inp.user_id, inp.screening_record_id)
+            if item is not None:
+                items.append(item)
+
+        if inp.measurement_record_ids:
+            items.extend(await self._collect_measurements(inp.user_id, inp.measurement_record_ids))
+
+        if inp.lab_record_ids:
+            items.extend(await self._collect_labs(inp.user_id, inp.lab_record_ids))
+
+        if inp.skin_record_ids:
+            items.extend(await self._collect_skins(inp.user_id, inp.skin_record_ids))
+
+        if inp.wound_record_ids:
+            items.extend(await self._collect_wounds(inp.user_id, inp.wound_record_ids))
+
+        if inp.manual_note and inp.manual_note.strip():
+            items.append(self._collect_manual_note(inp.user_id, inp.manual_note.strip()))
+
+        for item in items:
+            for reason in item.missing:
+                completeness.append(f"{item.title}: {reason}")
+
+        return EvidenceBundle(profile=deidentified_profile, items=items, completeness=completeness), raw_profile
+
+    async def _collect_consultation(self, user_id: str, consultation_id: str) -> Optional[EvidenceItem]:
+        cons = await self.soap_repo.get_consultation_full_data(user_id, consultation_id)
+        if not cons:
+            raise ValueError("Sesi konsultasi tidak ditemukan atau bukan milik pengguna.")
+        messages = cons.get("messages")
+        if not messages and cons.get("patient_messages"):
+            messages = [{"sender": "pasien", "content": m} for m in cons["patient_messages"]]
+        facts = {
+            "chief_complaint": cons.get("chief_complaint", ""),
+            "urgency": cons.get("urgency", "unknown"),
+            "is_emergency": bool(cons.get("is_emergency", False)),
+            "duration_days": cons.get("duration_days"),
+            "pain_scale": cons.get("pain_scale"),
+            "cited_sources": cons.get("cited_sources") or [],
+            "messages": messages or [],
+            "truncated": bool(cons.get("truncated", False)),
+        }
+        return validate_evidence_item(
+            source_type="consultation",
+            source_id=consultation_id,
+            owner_user_id=cons.get("user_id"),
+            current_user_id=user_id,
+            captured_at=cons.get("created_at") or datetime.now(timezone.utc).isoformat(),
+            title=f"Konsultasi AI: {cons.get('chief_complaint', 'Keluhan Pasien')}",
+            facts=facts,
+        )
+
+    async def _collect_screening(self, user_id: str, record_id: str) -> Optional[EvidenceItem]:
+        rec = await self.soap_repo.get_screening_record_by_id(user_id, record_id)
+        if not rec:
+            raise ValueError("Hasil skrining klinis tidak ditemukan atau bukan milik pengguna.")
+        facts = {
+            "module_title": rec.get("module_title", ""),
+            "title": rec.get("title", ""),
+            "risk_level": rec.get("risk_level", "unknown"),
+            "score": rec.get("score"),
+            "summary": rec.get("summary", ""),
+            "answers": rec.get("answers") or {},
+            "triggered_rules": rec.get("triggered_rules") or [],
+            "red_flags": rec.get("red_flags") or [],
+        }
+        return validate_evidence_item(
+            source_type="screening",
+            source_id=str(rec.get("id") or record_id),
+            owner_user_id=rec.get("user_id"),
+            current_user_id=user_id,
+            captured_at=rec.get("created_at"),
+            title=f"Skrining Klinis: {rec.get('module_title') or rec.get('title') or 'Wawancara AI'}",
+            facts=facts,
+        )
+
+    async def _collect_measurements(self, user_id: str, record_ids: List[str]) -> List[EvidenceItem]:
+        rows = await self.soap_repo.get_measurements_by_ids(user_id, record_ids)
+        items: List[EvidenceItem] = []
+        for row in rows:
+            instrument_id = str(row.get("instrument_id") or "")
+            metrics = row.get("result") if isinstance(row.get("result"), dict) else {}
+            title = _INSTRUMENT_TITLES.get(instrument_id, f"Deteksi Dini ({instrument_id or 'Alat'})")
+            facts = {
+                "instrument": instrument_id,
+                "quality_status": row.get("quality_status", "unknown"),
+                "metrics": metrics,
+            }
+            items.append(
+                validate_evidence_item(
+                    source_type="measurement",
+                    source_id=str(row.get("id") or ""),
+                    owner_user_id=row.get("user_id"),
+                    current_user_id=user_id,
+                    captured_at=row.get("measured_at"),
+                    title=title,
+                    facts=facts,
+                    explicitly_selected=True,
+                )
+            )
+        return items
+
+    async def _collect_labs(self, user_id: str, record_ids: List[str]) -> List[EvidenceItem]:
+        rows = await self.soap_repo.get_patient_lab_records(user_id, record_ids=record_ids)
+        items: List[EvidenceItem] = []
+        for row in rows:
+            facts = {
+                "test_name": row.get("test_name", ""),
+                "loinc_code": row.get("loinc_code", ""),
+                "value": row.get("value"),
+                "unit": row.get("unit", ""),
+                "status": row.get("status", "unknown"),
+                "ref_range": row.get("ref_range", ""),
+            }
+            items.append(
+                validate_evidence_item(
+                    source_type="lab",
+                    source_id=str(row.get("id") or ""),
+                    owner_user_id=row.get("user_id"),
+                    current_user_id=user_id,
+                    captured_at=row.get("created_at"),
+                    title=f"Hasil Lab: {row.get('test_name') or 'Parameter Lab'}",
+                    facts=facts,
+                )
+            )
+        return items
+
+    async def _collect_skins(self, user_id: str, record_ids: List[str]) -> List[EvidenceItem]:
+        rows = await self.soap_repo.get_patient_skin_records(user_id, record_ids=record_ids)
+        items: List[EvidenceItem] = []
+        for row in rows:
+            facts = {
+                "predicted_class": row.get("predicted_class", ""),
+                "risk_level": row.get("risk_level", "unknown"),
+                "confidence": row.get("confidence"),
+                "abcde_score": row.get("abcde_score", ""),
+            }
+            items.append(
+                validate_evidence_item(
+                    source_type="skin",
+                    source_id=str(row.get("id") or ""),
+                    owner_user_id=row.get("user_id"),
+                    current_user_id=user_id,
+                    captured_at=row.get("created_at"),
+                    title=f"DermaScan: {row.get('predicted_class') or 'Lesi Kulit'}",
+                    facts=facts,
+                )
+            )
+        return items
+
+    async def _collect_wounds(self, user_id: str, record_ids: List[str]) -> List[EvidenceItem]:
+        rows = await self.soap_repo.get_patient_wound_records(user_id, record_ids=record_ids)
+        items: List[EvidenceItem] = []
+        for row in rows:
+            facts = {
+                "wound_type": row.get("wound_type", ""),
+                "healing_phase": row.get("healing_phase", ""),
+                "estimated_days": row.get("estimated_days", ""),
+                "infection_signs": row.get("infection_signs"),
+                "tetanus_risk": row.get("tetanus_risk"),
+                "emergency_level": row.get("emergency_level"),
+                "clinical_summary": row.get("clinical_summary", ""),
+            }
+            items.append(
+                validate_evidence_item(
+                    source_type="wound",
+                    source_id=str(row.get("id") or ""),
+                    owner_user_id=row.get("user_id"),
+                    current_user_id=user_id,
+                    captured_at=row.get("created_at"),
+                    title=f"WoundScan: {row.get('wound_type') or 'Pemeriksaan Luka'}",
+                    facts=facts,
+                )
+            )
+        return items
+
+    @staticmethod
+    def _collect_manual_note(user_id: str, note: str) -> EvidenceItem:
+        now_iso = datetime.now(timezone.utc).isoformat()
+        return validate_evidence_item(
+            source_type="manual_note",
+            source_id=f"note-{now_iso}",
+            owner_user_id=user_id,
+            current_user_id=user_id,
+            captured_at=now_iso,
+            title="Catatan Tambahan Pasien",
+            facts={"note": note},
+        )

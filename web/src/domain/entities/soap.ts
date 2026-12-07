@@ -10,6 +10,9 @@ export interface SoapSubjective {
   durationDays?: number | null;
   painScale?: number | null;
   consultationSummary?: string | null;
+  allergies?: string[];
+  chronicConditions?: string[];
+  regularMedications?: string[];
 }
 
 export interface SoapObjective {
@@ -53,6 +56,70 @@ export interface LatestMedicalProfile {
   updatedAt: string | null;
 }
 
+export interface SoapSourcesPayload {
+  consultation_id?: string;
+  screening_record_id?: string;
+  measurement_record_ids?: string[];
+  lab_record_ids?: string[];
+  skin_record_ids?: string[];
+  wound_record_ids?: string[];
+  manual_note?: string;
+}
+
+export interface EvidenceItem {
+  sourceType: string;
+  sourceId: string;
+  capturedAt: string;
+  title: string;
+  facts: Record<string, unknown>;
+  quality: 'complete' | 'partial';
+  missing: string[];
+}
+
+export interface SoapEvidencePreview {
+  profile: {
+    age: number | null;
+    gender: string | null;
+    allergies: string[];
+    chronic_conditions: string[];
+    regular_medications: string[];
+  };
+  items: EvidenceItem[];
+  completeness: string[];
+}
+
+export interface SoapEntrySourceMeta {
+  source_type: string;
+  source_id: string;
+  title: string;
+  captured_at?: string;
+  quality?: string;
+}
+
+export interface SoapEntry {
+  entryId: string;
+  createdAt: string;
+  sources: SoapEntrySourceMeta[];
+  subjectiveNarrative: string;
+  objectiveNarrative: string;
+  assessmentNarrative: string;
+  planNarrative: string;
+  evidenceRefs: string[];
+  aiStatus: string;
+  completenessWarnings: string[];
+}
+
+export interface SoapHistorySummary {
+  recordId: string;
+  recordNumber: string;
+  createdAt: string;
+  consultationId?: string | null;
+  chiefComplaint: string;
+  clinicalSummary: string;
+  version: number;
+  entriesCount: number;
+}
+
 export interface SoapRecord {
   recordId: string;
   recordNumber: string;
@@ -67,6 +134,11 @@ export interface SoapRecord {
   legalDisclaimer: string;
   latestMedicalProfile?: LatestMedicalProfile | null;
   shareOptions?: SoapShareOptions | null;
+  entries?: SoapEntry[];
+  unifiedSummary?: string;
+  version?: number;
+  regularMedications?: string[];
+  aiStatus?: string;
 }
 
 export interface ExportedDocument {
@@ -158,6 +230,20 @@ export function formatSoapFullText(record: SoapRecord): string {
     record.plan.nearestReferralFacility ? `- Fasilitas Rujukan: ${record.plan.nearestReferralFacility}` : '',
     record.plan.suggestedMedications.length > 0 ? `- Saran Terapi Simtomatik: ${record.plan.suggestedMedications.join(', ')}` : '',
     record.plan.firstAidAction ? `- Tindakan Pertama / Perawatan: ${record.plan.firstAidAction}` : '',
+    record.regularMedications && record.regularMedications.length > 0
+      ? `- Obat Rutin Profil: ${record.regularMedications.join(', ')}`
+      : '',
+    record.unifiedSummary ? `\nRINGKASAN TERPADU (v${record.version ?? 1}):\n${record.unifiedSummary}` : '',
+    ...(record.entries && record.entries.length > 0
+      ? [
+          `\nLINIMASA ENTRI KLINIS (${record.entries.length} entri):`,
+          ...record.entries.map(
+            (e, idx) =>
+              `--- Entri #${idx + 1} (${formatSoapDateIndonesian(e.createdAt)}, status: ${e.aiStatus}) ---\n` +
+              `S: ${e.subjectiveNarrative}\nO: ${e.objectiveNarrative}\nA: ${e.assessmentNarrative}\nP: ${e.planNarrative}`,
+          ),
+        ]
+      : []),
     `----------------------------------------`,
     `INTEGRITAS DATA:`,
     `- Hash SHA-256: ${record.digitalSignatureSha256}`,

@@ -20,6 +20,77 @@ class SoapPreviewRequest(BaseModel):
                 raise ValueError("ID rekam scan tidak valid.")
         return self
 
+def _validate_record_ids(ids: List[str]) -> None:
+    for record_id in ids:
+        if not record_id or len(record_id) > 64 or not all(c.isalnum() or c in "-_" for c in record_id):
+            raise ValueError("ID rekam tidak valid.")
+
+
+class SoapSourcesRequest(BaseModel):
+    consultation_id: Optional[str] = Field(default=None, max_length=64)
+    screening_record_id: Optional[str] = Field(default=None, max_length=64)
+    measurement_record_ids: List[str] = Field(default_factory=list, max_length=20)
+    lab_record_ids: List[str] = Field(default_factory=list, max_length=20)
+    skin_record_ids: List[str] = Field(default_factory=list, max_length=10)
+    wound_record_ids: List[str] = Field(default_factory=list, max_length=10)
+    manual_note: Optional[str] = Field(default=None, max_length=2000)
+
+    @model_validator(mode="after")
+    def validate_source_ids(self):
+        single_ids = [x for x in (self.consultation_id, self.screening_record_id) if x]
+        _validate_record_ids(
+            single_ids
+            + self.measurement_record_ids
+            + self.lab_record_ids
+            + self.skin_record_ids
+            + self.wound_record_ids
+        )
+        return self
+
+
+class SoapSaveRequest(BaseModel):
+    mode: Literal["new", "append"]
+    target_record_id: Optional[str] = Field(default=None, max_length=64)
+    sources: SoapSourcesRequest
+
+    @model_validator(mode="after")
+    def validate_target(self):
+        if self.mode == "append" and not self.target_record_id:
+            raise ValueError("target_record_id wajib diisi saat mode='append'.")
+        if self.target_record_id:
+            _validate_record_ids([self.target_record_id])
+        return self
+
+
+class EvidenceItemResponse(BaseModel):
+    source_type: str
+    source_id: str
+    captured_at: str
+    title: str
+    facts: Dict[str, Any]
+    quality: Literal["complete", "partial"]
+    missing: List[str] = Field(default_factory=list)
+
+
+class SoapEvidencePreviewResponse(BaseModel):
+    profile: Dict[str, Any]
+    items: List[EvidenceItemResponse]
+    completeness: List[str] = Field(default_factory=list)
+
+
+class SoapEntryResponse(BaseModel):
+    entry_id: str
+    created_at: str
+    sources: List[Dict[str, Any]] = Field(default_factory=list)
+    subjective_narrative: str
+    objective_narrative: str
+    assessment_narrative: str
+    plan_narrative: str
+    evidence_refs: List[str] = Field(default_factory=list)
+    ai_status: str = "ai"
+    completeness_warnings: List[str] = Field(default_factory=list)
+
+
 class SoapShareOptionsRequest(BaseModel):
     include_address: bool = False
     include_phone: bool = False
@@ -58,6 +129,11 @@ class SoapPreviewResponse(BaseModel):
     legal_disclaimer: str
     latest_medical_profile: Optional[LatestMedicalProfileResponse] = None
     share_options: Optional[Dict[str, bool]] = None
+    entries: List[SoapEntryResponse] = Field(default_factory=list)
+    unified_summary: str = ""
+    version: int = 1
+    regular_medications: List[str] = Field(default_factory=list)
+    ai_status: str = "template"
 
 
 class SoapHistoryItemResponse(BaseModel):
@@ -67,6 +143,8 @@ class SoapHistoryItemResponse(BaseModel):
     consultation_id: Optional[str] = None
     chief_complaint: str
     clinical_summary: str
+    version: int = 1
+    entries_count: int = 0
 
 
 class SoapHistoryResponse(BaseModel):

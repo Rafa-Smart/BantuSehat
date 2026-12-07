@@ -8,14 +8,33 @@ from fastapi import APIRouter, Depends, HTTPException, status
 import re
 from typing import Optional
 from app.application.dtos.soap_dtos import GenerateSoapInput, ExportSoapDocumentInput
+from app.application.use_cases.collect_soap_evidence import (
+    CollectSoapEvidenceUseCase,
+    SoapSourcesInput,
+)
 from app.application.use_cases.generate_soap_preview import GenerateSoapPreviewUseCase
 from app.application.use_cases.render_soap_document import RenderSoapDocumentUseCase
+from app.application.use_cases.save_to_soap import SaveToSoapInput, SaveToSoapUseCase
 from app.presentation.api.v1.schemas.soap_schemas import (
-    SoapPreviewRequest, SoapPreviewResponse, SoapExportRequest, SoapExportResponse,
-    SoapHistoryResponse, SoapHistoryItemResponse, SoapShareOptionsRequest,
+    EvidenceItemResponse,
+    SoapEntryResponse,
+    SoapEvidencePreviewResponse,
+    SoapExportRequest,
+    SoapExportResponse,
+    SoapHistoryItemResponse,
+    SoapHistoryResponse,
+    SoapPreviewRequest,
+    SoapPreviewResponse,
+    SoapSaveRequest,
+    SoapShareOptionsRequest,
+    SoapSourcesRequest,
 )
 from app.presentation.dependencies import (
-    get_generate_soap_preview_use_case, get_render_soap_document_use_case, get_soap_repository,
+    get_collect_soap_evidence_use_case,
+    get_generate_soap_preview_use_case,
+    get_render_soap_document_use_case,
+    get_save_to_soap_use_case,
+    get_soap_repository,
 )
 from app.domain.repositories.base_soap_repository import BaseSoapRepository
 from app.presentation.rate_limiting import patient_rate_limit
@@ -182,6 +201,7 @@ def _soap_record_response(
             "onset_duration": record.subjective.onset_duration,
             "allergies": record.subjective.allergies,
             "chronic_conditions": record.subjective.chronic_conditions,
+            "regular_medications": list(getattr(record, "regular_medications", []) or []),
             "pain_scale": record.subjective.pain_scale,
         },
         objective={
@@ -209,7 +229,113 @@ def _soap_record_response(
         legal_disclaimer=record.legal_disclaimer,
         latest_medical_profile=latest_medical_profile,
         share_options=share_options,
+        entries=[
+            SoapEntryResponse(
+                entry_id=entry.entry_id,
+                created_at=entry.created_at,
+                sources=entry.sources,
+                subjective_narrative=entry.subjective_narrative,
+                objective_narrative=entry.objective_narrative,
+                assessment_narrative=entry.assessment_narrative,
+                plan_narrative=entry.plan_narrative,
+                evidence_refs=entry.evidence_refs,
+                ai_status=entry.ai_status,
+                completeness_warnings=entry.completeness_warnings,
+            )
+            for entry in (getattr(record, "entries", None) or [])
+        ],
+        unified_summary=getattr(record, "unified_summary", "") or "",
+        version=getattr(record, "version", 1) or 1,
+        regular_medications=list(getattr(record, "regular_medications", []) or []),
+        ai_status=getattr(record, "ai_status", "template") or "template",
     )
+
+
+def _to_sources_input(user_id: str, sources: SoapSourcesRequest) -> SoapSourcesInput:
+    return SoapSourcesInput(
+        user_id=user_id,
+        consultation_id=sources.consultation_id,
+        screening_record_id=sources.screening_record_id,
+        measurement_record_ids=list(sources.measurement_record_ids),
+        lab_record_ids=list(sources.lab_record_ids),
+        skin_record_ids=list(sources.skin_record_ids),
+        wound_record_ids=list(sources.wound_record_ids),
+        manual_note=sources.manual_note.strip() if sources.manual_note and sources.manual_note.strip() else None,
+    )
+
+
+@router.post(
+    "/evidence/preview",
+    response_model=SoapEvidencePreviewResponse,
+    status_code=status.HTTP_200_OK,
+    dependencies=[
+        Depends(require_patient_consent),
+        Depends(patient_rate_limit("soap_evidence_preview", per_minute=20, per_hour=100)),
+    ],
+)
+async def preview_soap_evidence(
+    req: SoapSourcesRequest,
+    authenticated_user: str = Depends(get_current_user_id),
+    use_case: CollectSoapEvidenceUseCase = Depends(get_collect_soap_evidence_use_case),
+):
+    try:
+        bundle, _ = await use_case.execute(_to_sources_input(authenticated_user, req))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from None
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    except ThirdPartyServiceError:
+        raise HTTPException(status_code=503, detail="Data klinis belum dapat dimuat.") from None
+
+    return SoapEvidencePreviewResponse(
+        profile=bundle.profile,
+        items=[
+            EvidenceItemResponse(
+                source_type=item.source_type,
+                source_id=item.source_id,
+                captured_at=item.captured_at,
+                title=item.title,
+                facts=item.facts,
+                quality=item.quality,
+                missing=item.missing,
+            )
+            for item in bundle.items
+        ],
+        completeness=bundle.completeness,
+    )
+
+
+@router.post(
+    "/save",
+    response_model=SoapPreviewResponse,
+    status_code=status.HTTP_200_OK,
+    dependencies=[
+        Depends(require_patient_consent),
+        Depends(patient_rate_limit("soap_save_ai", per_minute=6, per_hour=30)),
+    ],
+)
+async def save_to_soap(
+    req: SoapSaveRequest,
+    authenticated_user: str = Depends(get_current_user_id),
+    use_case: SaveToSoapUseCase = Depends(get_save_to_soap_use_case),
+):
+    try:
+        result = await use_case.execute(
+            SaveToSoapInput(
+                user_id=authenticated_user,
+                mode=req.mode,
+                target_record_id=req.target_record_id,
+                sources=_to_sources_input(authenticated_user, req.sources),
+            )
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from None
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    except ThirdPartyServiceError:
+        raise HTTPException(status_code=503, detail="Dokumen SOAP belum berhasil disimpan. Coba lagi.") from None
+
+    return _soap_record_response(result.record)
 
 
 @router.get(
@@ -232,7 +358,9 @@ async def list_soap_history(
             created_at=record.created_at,
             consultation_id=record.consultation_id,
             chief_complaint=record.subjective.chief_complaint,
-            clinical_summary=record.assessment.clinical_summary,
+            clinical_summary=getattr(record, "unified_summary", "") or record.assessment.clinical_summary,
+            version=getattr(record, "version", 1) or 1,
+            entries_count=len(getattr(record, "entries", None) or []),
         )
         for record in records
     ])

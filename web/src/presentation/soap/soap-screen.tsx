@@ -31,6 +31,8 @@ import { IntegritySealCard } from './integrity-seal-card';
 import { SoapActionToolbar } from './soap-action-toolbar';
 import { SoapExportModal } from './soap-export-modal';
 import { SoapShareCard } from './soap-share-card';
+import { SaveToSoapButton } from './save-to-soap-button';
+import { SoapNarrativeTimeline } from './soap-narrative-timeline';
 
 export function SoapJourneyContextCard({ journey }: { journey: ClinicalJourney }) {
   const returnHref = buildScreeningReturnHref(journey);
@@ -96,6 +98,7 @@ export function SoapScreen({
 }: SoapScreenProps) {
   const searchParams = useSearchParams();
   const requestedConsultationId = searchParams?.get('consultation_id') ?? undefined;
+  const requestedRecordId = searchParams?.get('record_id') ?? undefined;
   const activeJourney = useActiveJourney();
   const hasSoapSource = Boolean(
     requestedConsultationId ||
@@ -192,26 +195,27 @@ export function SoapScreen({
       void (async () => {
         const items = await refreshHistoryList();
         if (isCancelled) return;
-        if (requestedConsultationId) {
-          await loadRecord();
+        const targetId = requestedRecordId || items[0]?.record_id;
+        if (!targetId) {
           return;
         }
-        if (items.length > 0 && items[0]) {
-          try {
-            const latest = parseSoapPreviewResponse(await loadSoapHistoryRecord(items[0].record_id));
-            if (!isCancelled) {
-              setRecord(latest);
-              recordLastSoapDate(latest.createdAt);
-            }
-          } catch {
-            if (!isCancelled && hasSoapSource) {
-              await loadRecord();
-            }
+        setIsLoading(true);
+        try {
+          const loaded = parseSoapPreviewResponse(await loadSoapHistoryRecord(targetId));
+          if (!isCancelled) {
+            setRecord(loaded);
+            recordLastSoapDate(loaded.createdAt);
           }
-          return;
-        }
-        if (hasSoapSource) {
-          await loadRecord();
+        } catch (err: unknown) {
+          if (!isCancelled) {
+            setErrorMessage(
+              err instanceof Error ? err.message : 'Dokumen SOAP belum dapat dibuka.',
+            );
+          }
+        } finally {
+          if (!isCancelled) {
+            setIsLoading(false);
+          }
         }
       })();
     }, 0);
@@ -219,7 +223,7 @@ export function SoapScreen({
       isCancelled = true;
       clearTimeout(timer);
     };
-  }, [loadRecord, hasSoapSource, requestedConsultationId, refreshHistoryList]);
+  }, [requestedRecordId, refreshHistoryList]);
 
   const handleSaveManualNote = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -444,6 +448,33 @@ export function SoapScreen({
         </div>
       )}
 
+      {/* Empty State (no auto-create) */}
+      {!isLoading && !errorMessage && !record && (
+        <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center space-y-3 shadow-xs">
+          <h3 className="text-base font-bold text-navy-900">
+            Belum Ada Catatan SOAP yang Dibuka
+          </h3>
+          <p className="text-xs text-slate-600 max-w-md mx-auto">
+            Membuka halaman ini tidak membuat SOAP baru secara otomatis. Gunakan tombol di bawah
+            atau tombol <strong>Simpan ke SOAP</strong> dari Chat AI, Skrining, Deteksi Dini, atau Scanner.
+          </p>
+          <div className="pt-2 flex justify-center">
+            <SaveToSoapButton
+              sources={{
+                consultation_id: requestedConsultationId ?? activeJourney?.chatConsultationId ?? undefined,
+                screening_record_id: activeJourney?.screening?.recordId ?? undefined,
+              }}
+              label="Buat atau Tambah ke SOAP"
+              onSaved={(saved) => {
+                setRecord(saved);
+                recordLastSoapDate(saved.createdAt);
+                void refreshHistoryList();
+              }}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Record Content */}
       {!isLoading && record && (
         <div className="space-y-6 animate-fade-in">
@@ -453,6 +484,9 @@ export function SoapScreen({
             recordNumber={record.recordNumber}
             createdAt={record.createdAt}
           />
+
+          {/* AI Narrative, Unified Summary, Entries Timeline & Medications */}
+          <SoapNarrativeTimeline record={record} />
 
           {/* S-O-A-P Section Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">

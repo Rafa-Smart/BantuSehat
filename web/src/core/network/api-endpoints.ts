@@ -15,6 +15,8 @@ export const ApiEndpoints = {
   radarGeocode: '/radar/geocode',
   pharmacySearch: '/pharmacy/search',
   soapPreview: '/soap/preview',
+  soapEvidencePreview: '/soap/evidence/preview',
+  soapSave: '/soap/save',
   soapExport: '/soap/export',
   reminderSync: '/reminders/sync',
   deleteMyAccount: '/auth/me',

@@ -23,6 +23,8 @@ import { LabResultsView } from '@/presentation/scanner/lab-results-view';
 import { DermaResultsView } from '@/presentation/scanner/derma-results-view';
 import { WoundResultsView } from '@/presentation/scanner/wound-results-view';
 import { ScannerHistoryPanel } from '@/presentation/scanner/scanner-history-panel';
+import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
+import type { SoapSourcesPayload } from '@/domain/entities/soap';
 import type {
   LabScanResult,
   SkinScanHistoryItem,
@@ -66,14 +68,22 @@ export function PostScanJourneyCard({
   scanSummary,
   journeyId,
   chatHandoff,
+  soapSources,
 }: {
   returnHref: string | null;
   moduleTitle?: string;
   scanSummary: string;
   journeyId?: string | null;
   chatHandoff?: Omit<ScanChatHandoff, 'createdAt'> | null;
+  soapSources?: SoapSourcesPayload;
 }) {
   const journeyQuery = journeyId ? `?journey=${encodeURIComponent(journeyId)}` : '';
+  const hasSoapSources = Boolean(
+    soapSources &&
+      ((soapSources.lab_record_ids?.length ?? 0) > 0 ||
+        (soapSources.skin_record_ids?.length ?? 0) > 0 ||
+        (soapSources.wound_record_ids?.length ?? 0) > 0),
+  );
   return (
     <section
       aria-label="Langkah lanjutan setelah pemindaian"
@@ -106,12 +116,13 @@ export function PostScanJourneyCard({
         >
           Diskusikan di Chat AI
         </Link>
-        <Link
-          href={`/app/catatan${journeyQuery}`}
-          className="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-navy-800 text-xs font-bold transition-colors"
-        >
-          Buat Ringkasan Dokter (SOAP)
-        </Link>
+        <SaveToSoapButton
+          sources={soapSources ?? {}}
+          disabled={!hasSoapSources}
+          label="Simpan ke SOAP"
+          variant="secondary"
+          className="min-h-11 !text-xs"
+        />
       </div>
     </section>
   );
@@ -603,6 +614,11 @@ export function ScannerHubScreen({
             scanSummary={activeCompletedScanSummary}
             journeyId={activeJourney?.id}
             chatHandoff={activeChatHandoff}
+            soapSources={{
+              lab_record_ids: labResult?.recordId ? [labResult.recordId] : [],
+              skin_record_ids: skinResult?.recordId ? [skinResult.recordId] : [],
+              wound_record_ids: woundResult?.recordId ? [woundResult.recordId] : [],
+            }}
           />
         )}
       </div>

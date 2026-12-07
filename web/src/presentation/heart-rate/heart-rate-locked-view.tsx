@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
 import { deleteHeartRateRecord, loadHeartRateRecords, saveManualHeartRate, type HeartRateRecord } from '@/data/measurements/heart-rate-client';
 import { ANDROID_APK_URL } from '@/data/distribution/android-apk-url';
+import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
 
 export interface HeartRateLockedViewProps {
   apkDownloadUrl?: string;
@@ -28,6 +29,7 @@ export function HeartRateLockedView({
 }: HeartRateLockedViewProps) {
   const [manualInput, setManualInput] = useState('');
   const [savedBpm, setSavedBpm] = useState<number | null>(null);
+  const [savedRecordId, setSavedRecordId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<HeartRateRecord[]>([]);
   const [historyError, setHistoryError] = useState<string | null>(null);
@@ -51,6 +53,7 @@ export function HeartRateLockedView({
     if (!Number.isFinite(parsed) || parsed < 30 || parsed > 240) {
       setError('Masukkan angka BPM valid antara 30 hingga 240.');
       setSavedBpm(null);
+      setSavedRecordId(null);
       return;
     }
     setError(null);
@@ -59,7 +62,11 @@ export function HeartRateLockedView({
       await saveManualHeartRate(parsed);
       setSavedBpm(parsed);
       setManualInput('');
-      await loadHistory();
+      const records = await loadHeartRateRecords();
+      setHistory(records);
+      setHistoryError(null);
+      setHistoryLoaded(true);
+      setSavedRecordId(records[0]?.id ?? null);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Nilai tidak dapat disimpan.');
     } finally {
@@ -211,7 +218,15 @@ export function HeartRateLockedView({
               bukan diagnosis dan dapat dipengaruhi usia, aktivitas, kondisi, obat, serta
               gejala. Nilai ini tidak menggantikan EKG atau tenaga medis.
             </p>
-            <div className="pt-1">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              {savedRecordId && (
+                <SaveToSoapButton
+                  sources={{ measurement_record_ids: [savedRecordId] }}
+                  label="Simpan ke SOAP"
+                  variant="secondary"
+                  className="!py-2 !text-xs"
+                />
+              )}
               <Link
                 href={`/app/chat?prompt=${encodeURIComponent(
                   `Halo Dokter AI, detak jantung istirahat saya tercatat ${savedBpm} BPM (${classification.label}). Mohon evaluasi apakah ini normal.`,
