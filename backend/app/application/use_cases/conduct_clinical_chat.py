@@ -24,6 +24,7 @@ from app.domain.services.clinical_context_pack import (
     filter_unknown_questions,
     text_similarity,
 )
+from app.domain.services.crisis_detector import detect_self_harm_crisis
 
 logger = logging.getLogger(__name__)
 
@@ -172,6 +173,68 @@ class ConductClinicalChatUseCase(ClinicalChatHelpersMixin):
             except Exception as exc:
                 logger.warning("Pesan pasien gagal disimpan ke audit trail (%s).", type(exc).__name__)
                 conversation_persisted = False
+
+        crisis_res = detect_self_harm_crisis(inp.message)
+        if crisis_res.detected:
+            yield _make_step(
+                "triage",
+                "Memeriksa keselamatan & tanda krisis darurat",
+                "done",
+                "Terdeteksi indikasi krisis keselamatan diri — prioritas dukungan darurat 119 (tekan 8).",
+            )
+            crisis_reply = (
+                "🆘 **DUKUNGAN DARURAT KRISIS — KAMU TIDAK SENDIRIAN** 🆘\n\n"
+                "Saya mendengar bahwa kamu sedang berada dalam situasi yang sangat berat. "
+                "Keselamatanmu adalah yang paling utama saat ini.\n\n"
+                "**Langkah Segera:**\n"
+                "1. **Hubungi Layanan Darurat Kemenkes 119 (tekan 8)** atau layanan konseling krisis terdekat.\n"
+                "2. **Jangan sendirian** — segera hubungi keluarga, sahabat, atau orang terpercaya di dekatmu.\n"
+                "3. Jika kamu sudah mengaktifkan kontak darurat Telegram di BantuSehat, "
+                "notifikasi darurat akan segera disiapkan dengan hitungan mundur yang bisa dibatalkan."
+            )
+            if consultation_id:
+                try:
+                    await self._knowledge_repo.save_chat_message(
+                        consultation_id=consultation_id,
+                        sender="ai",
+                        message_text=crisis_reply,
+                        citation_metadata=[],
+                    )
+                except Exception as exc:
+                    logger.warning("Respons krisis gagal disimpan ke audit trail (%s).", type(exc).__name__)
+                    conversation_persisted = False
+            yield {
+                "type": "final",
+                "output": ClinicalChatOutput(
+                    consultation_id=consultation_id,
+                    reply=crisis_reply,
+                    urgency=TriageUrgency.RED,
+                    is_emergency=True,
+                    emergency_instruction="Segera hubungi 119 (tekan 8) atau orang terdekat yang Anda percaya.",
+                    citations=[],
+                    conversation_persisted=conversation_persisted,
+                    suggested_actions=[
+                        ChatSuggestedAction(
+                            id="call_119_crisis",
+                            label="Hubungi 119 (Tekan 8)",
+                            kind="emergency_call",
+                            tone="danger",
+                            href="tel:119",
+                        ),
+                        ChatSuggestedAction(
+                            id="open_sos_page",
+                            label="Buka Halaman Darurat SOS",
+                            kind="navigate",
+                            tone="secondary",
+                            href="/sos",
+                        ),
+                    ],
+                    thinking_steps=list(completed_steps),
+                    deepen_round=next_deepen_round,
+                    crisis_detected=True,
+                ),
+            }
+            return
 
         if triage_res.is_emergency:
             yield _make_step(

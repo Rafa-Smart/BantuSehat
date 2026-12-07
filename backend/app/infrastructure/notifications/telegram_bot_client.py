@@ -95,6 +95,34 @@ class TelegramBotClient:
             logger.warning("Telegram sendMessage error jaringan: %s", type(exc).__name__)
             return {"ok": False, "error": f"Gagal terhubung ke Telegram API ({type(exc).__name__})."}
 
+    async def send_location(
+        self,
+        chat_id: int,
+        latitude: float,
+        longitude: float,
+    ) -> Dict[str, Any]:
+        """Kirim pin lokasi GPS interaktif ke chat Telegram."""
+        if not self._bot_token:
+            return {"ok": False, "error": "TELEGRAM_BOT_TOKEN belum dikonfigurasi di server."}
+        url = f"{self.BASE_API_URL}/bot{self._bot_token}/sendLocation"
+        try:
+            async with httpx.AsyncClient(timeout=self._timeout) as client:
+                resp = await client.post(
+                    url,
+                    json={
+                        "chat_id": int(chat_id),
+                        "latitude": float(latitude),
+                        "longitude": float(longitude),
+                    },
+                )
+                data = resp.json() if resp.content else {}
+                if resp.status_code == 200 and data.get("ok"):
+                    return {"ok": True, "message_id": (data.get("result") or {}).get("message_id")}
+                desc = data.get("description") or f"HTTP {resp.status_code}"
+                return {"ok": False, "error": str(desc)}
+        except Exception as exc:
+            return {"ok": False, "error": f"Gagal kirim lokasi ({type(exc).__name__})."}
+
     async def answer_callback(self, callback_id: str, text: str) -> bool:
         if not self._bot_token:
             return False
@@ -114,7 +142,7 @@ class TelegramBotClient:
             async with httpx.AsyncClient(timeout=self._timeout) as client:
                 response = await client.post(endpoint, json={
                     "url": url, "secret_token": secret_token,
-                    "allowed_updates": ["callback_query"],
+                    "allowed_updates": ["message", "callback_query"],
                     "drop_pending_updates": False,
                 })
                 return response.status_code == 200 and bool(response.json().get("ok"))

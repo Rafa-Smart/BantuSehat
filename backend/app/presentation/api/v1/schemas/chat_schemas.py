@@ -160,6 +160,7 @@ class ChatResponse(BaseModel):
     follow_up_questions: List[FollowUpQuestionSchema] = Field(default_factory=list)
     thinking_steps: List[ThinkingStepSchema] = Field(default_factory=list)
     deepen_round: int = 0
+    crisis_detected: bool = False
 
     @classmethod
     def from_output(cls, output: Any) -> "ChatResponse":
@@ -206,6 +207,7 @@ class ChatResponse(BaseModel):
                 for s in getattr(output, "thinking_steps", [])
             ],
             deepen_round=getattr(output, "deepen_round", 0),
+            crisis_detected=getattr(output, "crisis_detected", False),
         )
 
 

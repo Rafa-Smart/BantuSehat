@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { GlassBackdrop } from '../components/glass-backdrop';
+import { SosCountdownModal } from '../sos/sos-countdown-modal';
 import {
   DEFAULT_NAV_DESTINATIONS,
   FloatingNavDock,
@@ -100,6 +101,7 @@ export function AppShell({
   } | null>(null);
   const [isSavingGuardSoap, setIsSavingGuardSoap] = useState(false);
   const [guardSoapError, setGuardSoapError] = useState<string | null>(null);
+  const [isSosModalOpen, setIsSosModalOpen] = useState(false);
 
   useEffect(() => {
     queueMicrotask(() => setSavedHighContrast(readHighContrast()));
@@ -337,15 +339,24 @@ export function AppShell({
             </div>
 
             {isPatientRole ? (
-              <div className="flex items-center gap-2 shrink-0">
-                <a
-                  href="/sos"
-                  aria-label="Buka bantuan darurat dan panggilan 119"
-                  className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-rose-50 px-3.5 text-rose-800 ring-1 ring-rose-200/80 text-xs font-bold transition-[background-color,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-rose-500"
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsSosModalOpen(true)}
+                  aria-label="Kirim darurat SOS dengan countdown"
+                  className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-rose-50 px-3.5 text-rose-800 ring-1 ring-rose-200/80 text-xs font-bold transition-[background-color,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-rose-100 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-rose-500"
                 >
                   <span className="h-2 w-2 rounded-full bg-rose-600" />
                   119 SOS
-                </a>
+                </button>
+                <Link
+                  href="/sos"
+                  aria-label="Buka halaman pengaturan darurat SOS"
+                  title="Pengaturan & Panduan SOS"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-rose-200/80 bg-white/80 text-[11px] font-bold text-rose-700 hover:bg-rose-50"
+                >
+                  ⚙️
+                </Link>
               </div>
             ) : (
               <span className="rounded-full bg-sky-50 px-3 py-1.5 text-[11px] font-bold text-sky-800 ring-1 ring-sky-200/80">
@@ -503,6 +514,11 @@ export function AppShell({
             setGuardSoapError(null);
             setPendingNavGuard(null);
           }}
+        />
+        <SosCountdownModal
+          open={isSosModalOpen}
+          triggerSource="manual_sos"
+          onClose={() => setIsSosModalOpen(false)}
         />
       </div>
     </GlassBackdrop>

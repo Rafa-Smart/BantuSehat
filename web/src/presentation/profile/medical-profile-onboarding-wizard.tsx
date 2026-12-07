@@ -8,6 +8,7 @@ import {
   type MedicalProfileData,
 } from '@/data/profile/medical-profile-client';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
+import { EmergencyContactsManager } from '../sos/emergency-contacts-manager';
 import { MedicalTagSelector } from './medical-tag-selector';
 
 const TOTAL_STEPS = 7;
@@ -294,17 +295,25 @@ export function MedicalProfileOnboardingWizard() {
 
         {step === 3 && (
           <div className="space-y-4">
+            <EmergencyContactsManager
+              compact
+              onSaved={(contacts) => {
+                const first = contacts[0];
+                if (first) {
+                  setEmergencyContact(`${first.name} (${first.phone})`);
+                }
+              }}
+            />
             <div className="space-y-2">
               <label htmlFor="onb-emergency" className="block text-xs font-semibold text-slate-700">
-                Kontak darurat (Nama &amp; Nomor HP)
+                Ringkasan kontak darurat utama (opsional)
               </label>
               <input
                 id="onb-emergency"
                 type="text"
-                autoFocus
                 value={emergencyContact}
                 onChange={(e) => setEmergencyContact(e.target.value)}
-                placeholder="Contoh: Siti (Istri) — 081298765432"
+                placeholder="Terisi otomatis dari kontak pertama di atas"
                 className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
               />
             </div>

@@ -28,4 +28,7 @@ export const ApiEndpoints = {
   handshakeStatus: '/handshake/status',
   screeningModules: '/screening/modules',
   screeningHistory: '/screening/history',
+  sosConfig: '/sos/config',
+  sosValidatePhone: '/sos/validate-phone',
+  sosTrigger: '/sos/trigger',
 } as const;

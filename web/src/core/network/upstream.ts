@@ -16,6 +16,7 @@ const ALLOWED_PREFIXES = [
   'community',
   'notifications',
   'profile',
+  'sos',
 ];
 const ALLOWED_EXACT = new Set(['health', 'ready', 'auth/me', 'measurements']);
 

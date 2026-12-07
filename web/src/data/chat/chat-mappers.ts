@@ -285,6 +285,7 @@ export function parseClinicalChatResponse(res: unknown, receivedAt?: Date): Chat
     followUpQuestions,
     thinkingSteps: thinkingSteps.length > 0 ? thinkingSteps : undefined,
     deepenRound,
+    crisisDetected: Boolean(res.crisis_detected),
   };
 }
 

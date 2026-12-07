@@ -151,11 +151,30 @@ async def telegram_webhook(
     ),
     use_case: ManageTelegramNotificationsUseCase = Depends(get_telegram_notifications_use_case),
 ):
+    from app.presentation.dependencies import get_manage_emergency_sos_use_case
+
     expected = (get_settings().TELEGRAM_WEBHOOK_SECRET_TOKEN or "").strip()
     if not expected or not x_telegram_bot_api_secret_token or not hmac.compare_digest(
         expected, x_telegram_bot_api_secret_token
     ):
         raise HTTPException(status_code=403, detail="Telegram webhook secret tidak valid.")
+
+    message = payload.get("message")
+    if isinstance(message, dict):
+        text = str(message.get("text") or "").strip()
+        if text.startswith("/start sos_"):
+            start_arg = text.split(None, 1)[1].strip() if " " in text else text.replace("/start", "", 1).strip()
+            chat = message.get("chat") or {}
+            sender = message.get("from") or {}
+            chat_id = chat.get("id")
+            if isinstance(chat_id, int) and not isinstance(chat_id, bool):
+                sos_use_case = get_manage_emergency_sos_use_case()
+                return await sos_use_case.bind_invite_start_command(
+                    start_arg=start_arg,
+                    chat_id=chat_id,
+                    username=sender.get("username"),
+                )
+
     if "callback_query" not in payload:
         return {"ok": True, "ignored": True}
     return await use_case.handle_dose_callback(payload)

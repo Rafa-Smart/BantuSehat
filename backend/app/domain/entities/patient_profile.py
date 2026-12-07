@@ -8,6 +8,32 @@ from typing import Optional
 
 
 @dataclass
+class EmergencyContactItem:
+    """Single emergency contact capable of receiving Telegram SOS alerts."""
+
+    id: str
+    name: str
+    relationship: str = ""
+    phone: Optional[str] = None
+    telegram_chat_id: Optional[int] = None
+    telegram_username: Optional[str] = None
+    enabled_for_sos: bool = True
+    invite_token: Optional[str] = None
+
+
+@dataclass
+class EmergencySosSettings:
+    """Patient-customizable SOS message template and location sharing preferences."""
+
+    message_template: str = (
+        "DARURAT! {nama} membutuhkan bantuan segera. "
+        "Pemicu: {pemicu}. Waktu: {waktu}."
+    )
+    include_location: bool = True
+    auto_alert_on_crisis_chat: bool = True
+
+
+@dataclass
 class PatientMedicalProfile:
     user_id: str
     full_name: str = ""
@@ -16,6 +42,8 @@ class PatientMedicalProfile:
     address: Optional[str] = None
     phone: Optional[str] = None
     emergency_contact: Optional[str] = None
+    emergency_contacts: list[EmergencyContactItem] = field(default_factory=list)
+    sos_settings: EmergencySosSettings = field(default_factory=EmergencySosSettings)
     allergies: list[str] = field(default_factory=list)
     chronic_conditions: list[str] = field(default_factory=list)
     regular_medications: list[str] = field(default_factory=list)
@@ -52,6 +80,7 @@ class PatientMedicalProfile:
             bool(self.address),
             bool(self.phone),
             bool(self.emergency_contact),
+            bool(self.emergency_contacts),
             bool(self.allergies),
             bool(self.chronic_conditions),
             bool(self.regular_medications),

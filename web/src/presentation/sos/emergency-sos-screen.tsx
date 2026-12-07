@@ -5,6 +5,8 @@ import { UiGlyph } from '../components/ui-glyph';
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { EmergencyContactsManager } from './emergency-contacts-manager';
+import { SosCountdownModal } from './sos-countdown-modal';
 import {
   DEFAULT_ICE_PROFILE,
   EMERGENCY_FIRST_AID_GUIDES,
@@ -25,6 +27,7 @@ export function EmergencySosScreen() {
   const [locationError, setLocationError] = useState<string | null>(null);
   const [copiedCoords, setCopiedCoords] = useState(false);
   const [activeGuideId, setActiveGuideId] = useState<string | null>('cpr');
+  const [isCountdownOpen, setIsCountdownOpen] = useState(false);
 
   // Load ICE Profile via data store on client
   useEffect(() => {
@@ -153,8 +156,29 @@ export function EmergencySosScreen() {
           ]}
         />
 
-        {/* 2. Direct Calling Actions (119 Ambulans & ICE Contact) */}
+        {/* 2. Direct Calling & Telegram SOS Actions */}
         <div className="space-y-3">
+          <button
+            type="button"
+            onClick={() => setIsCountdownOpen(true)}
+            className="w-full flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between p-5 rounded-3xl bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 text-white shadow-lg border border-amber-400/60 hover:scale-[1.01] active:scale-[0.98] transition-all text-left"
+          >
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-amber-100">
+                Otomatis di Background (100% Gratis)
+              </div>
+              <div className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                KIRIM SOS KE TELEGRAM
+              </div>
+              <div className="text-xs text-amber-50 mt-0.5">
+                Mengirim pesan darurat &amp; pin lokasi GPS ke semua kontak aktif dengan countdown yang dapat dibatalkan.
+              </div>
+            </div>
+            <span className="rounded-xl bg-white px-3.5 py-2 text-xs font-extrabold text-rose-700 shadow-sm shrink-0">
+              MULAI SOS
+            </span>
+          </button>
+
           <a
             href="tel:119"
             aria-label="Panggil Ambulans 119 sekarang"
@@ -557,6 +581,16 @@ export function EmergencySosScreen() {
           </div>
         </div>
       )}
+
+      <div className="p-4 sm:p-5 rounded-3xl bg-surface-pure border border-sky-200">
+        <EmergencyContactsManager />
+      </div>
+
+      <SosCountdownModal
+        open={isCountdownOpen}
+        triggerSource="manual_sos"
+        onClose={() => setIsCountdownOpen(false)}
+      />
     </div>
   );
 }

@@ -110,6 +110,7 @@ export interface ChatMessage {
   readonly followUpQuestions?: readonly ChatFollowUpQuestion[];
   readonly thinkingSteps?: readonly ChatThinkingStep[];
   readonly deepenRound?: number;
+  readonly crisisDetected?: boolean;
 }
 
 export interface ChatConversationHistory {

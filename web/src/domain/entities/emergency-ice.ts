@@ -105,3 +105,52 @@ export const EMERGENCY_FIRST_AID_GUIDES: FirstAidGuide[] = [
     warningNote: 'JANGAN PERNAH memasukkan sendok, jari, atau benda apapun ke dalam mulut korban saat sedang kejang.',
   },
 ];
+
+export interface EmergencyContactItem {
+  id: string;
+  name: string;
+  phone: string;
+  relation?: string | null;
+  is_active: boolean;
+  telegram_linked: boolean;
+  telegram_chat_id?: number | null;
+  telegram_username?: string | null;
+  invite_token?: string | null;
+  invite_link?: string | null;
+}
+
+export interface EmergencySosSettings {
+  message_template: string;
+  include_location: boolean;
+  auto_alert_on_crisis_chat?: boolean;
+  countdown_seconds: number;
+}
+
+export interface SosConfigResponse {
+  bot_configured: boolean;
+  bot_username: string | null;
+  patient_name: string;
+  emergency_contacts: EmergencyContactItem[];
+  sos_settings: EmergencySosSettings;
+}
+
+export interface SosValidatePhoneResponse {
+  found: boolean;
+  telegram_username: string | null;
+  full_name: string | null;
+  invite_token: string;
+  invite_link: string | null;
+  bot_username: string | null;
+}
+
+export interface SosTriggerResponse {
+  ok: boolean;
+  sent_count: number;
+  failed_count: number;
+  total_active: number;
+  sent_to: Array<{ id: string; name: string; phone: string | null }>;
+  failed_to: Array<{ id: string; name: string; error: string }>;
+  location_included: boolean;
+  dispatched_at: string;
+}
+
