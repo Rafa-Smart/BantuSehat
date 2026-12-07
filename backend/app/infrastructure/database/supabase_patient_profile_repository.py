@@ -280,7 +280,7 @@ class SupabasePatientProfileRepository(BasePatientProfileRepository):
         if not candidates:
             return empty_res
         try:
-            in_list = ",".join(candidates)
+            in_list = ",".join(f'"{c}"' for c in candidates)
             rows = await self._client.get(
                 "profiles",
                 {
