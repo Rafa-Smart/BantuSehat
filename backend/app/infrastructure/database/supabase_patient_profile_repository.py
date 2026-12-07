@@ -209,25 +209,32 @@ class SupabasePatientProfileRepository(BasePatientProfileRepository):
         }
         try:
             encrypted = enc.encrypt_json(payload, aad=f"profile:{profile.user_id}")
-            upsert_row: dict[str, Any] = {
-                "id": profile.user_id,
-                "full_name": "",
-                "birth_date": None,
-                "gender": None,
-                "allergies": [],
-                "chronic_conditions": [],
-                "emergency_contact": None,
-                "encrypted_medical_profile": encrypted,
-                "medical_profile_updated_at": now_iso,
-                "medical_profile_prompted_at": profile.medical_profile_prompted_at or now_iso,
-            }
-            if (profile.phone or "").strip():
-                upsert_row["phone_number"] = profile.phone.strip()
             await self._client.upsert(
                 "profiles",
-                upsert_row,
+                {
+                    "id": profile.user_id,
+                    "full_name": "",
+                    "birth_date": None,
+                    "gender": None,
+                    "allergies": [],
+                    "chronic_conditions": [],
+                    "emergency_contact": None,
+                    "encrypted_medical_profile": encrypted,
+                    "medical_profile_updated_at": now_iso,
+                    "medical_profile_prompted_at": profile.medical_profile_prompted_at or now_iso,
+                },
                 on_conflict="id",
             )
+            if (profile.phone or "").strip():
+                try:
+                    await self._client.patch(
+                        "profiles",
+                        {"id": f"eq.{profile.user_id}"},
+                        {"phone_number": profile.phone.strip()},
+                    )
+                except Exception:
+                    # Best-effort phone_number sync; never block encrypted profile save.
+                    pass
         except EncryptionError as exc:
             raise ThirdPartyServiceError("Gagal mengenkripsi profil pasien.") from exc
         except Exception as exc:

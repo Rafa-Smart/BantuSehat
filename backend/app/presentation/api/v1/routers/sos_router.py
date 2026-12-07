@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from typing import Optional
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
 from app.application.use_cases.manage_emergency_sos import ManageEmergencySosUseCase
+from app.core.errors import ThirdPartyServiceError, ValidationException
 from app.presentation.dependencies import get_manage_emergency_sos_use_case
 from app.presentation.patient_security import get_current_user_id
 from app.presentation.rate_limiting import patient_rate_limit
@@ -47,12 +48,23 @@ class TriggerSosRequest(BaseModel):
     accuracy_meters: Optional[float] = Field(default=None, ge=0)
 
 
+def _translate_sos_error(exc: Exception) -> HTTPException:
+    if isinstance(exc, ValidationException):
+        return HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc))
+    if isinstance(exc, ThirdPartyServiceError):
+        return HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc))
+    return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Terjadi kesalahan pada layanan SOS.")
+
+
 @router.get("/config")
 async def get_sos_config(
     user_id: str = Depends(get_current_user_id),
     use_case: ManageEmergencySosUseCase = Depends(get_manage_emergency_sos_use_case),
 ):
-    return await use_case.get_sos_config(user_id)
+    try:
+        return await use_case.get_sos_config(user_id)
+    except (ValidationException, ThirdPartyServiceError) as exc:
+        raise _translate_sos_error(exc) from exc
 
 
 @router.put(
@@ -64,23 +76,29 @@ async def upsert_sos_config(
     user_id: str = Depends(get_current_user_id),
     use_case: ManageEmergencySosUseCase = Depends(get_manage_emergency_sos_use_case),
 ):
-    return await use_case.upsert_contacts_and_settings(
-        user_id=user_id,
-        contacts_payload=[c.model_dump() for c in body.emergency_contacts],
-        sos_settings_payload=body.sos_settings.model_dump() if body.sos_settings else None,
-    )
+    try:
+        return await use_case.upsert_contacts_and_settings(
+            user_id=user_id,
+            contacts_payload=[c.model_dump() for c in body.emergency_contacts],
+            sos_settings_payload=body.sos_settings.model_dump() if body.sos_settings else None,
+        )
+    except (ValidationException, ThirdPartyServiceError) as exc:
+        raise _translate_sos_error(exc) from exc
 
 
 @router.post(
     "/validate-phone",
-    dependencies=[Depends(patient_rate_limit("sos_validate_phone", per_minute=20, per_hour=120))],
+    dependencies=[Depends(patient_rate_limit("sos_validate_phone", per_minute=30, per_hour=200))],
 )
 async def validate_sos_phone(
     body: ValidatePhoneRequest,
     user_id: str = Depends(get_current_user_id),
     use_case: ManageEmergencySosUseCase = Depends(get_manage_emergency_sos_use_case),
 ):
-    return await use_case.validate_phone_telegram(user_id=user_id, phone=body.phone)
+    try:
+        return await use_case.validate_phone_telegram(user_id=user_id, phone=body.phone)
+    except (ValidationException, ThirdPartyServiceError) as exc:
+        raise _translate_sos_error(exc) from exc
 
 
 @router.post(
@@ -92,11 +110,14 @@ async def trigger_sos_alert(
     user_id: str = Depends(get_current_user_id),
     use_case: ManageEmergencySosUseCase = Depends(get_manage_emergency_sos_use_case),
 ):
-    return await use_case.trigger_sos_alert(
-        user_id=user_id,
-        trigger_source=body.trigger_source,
-        custom_message=body.custom_message,
-        latitude=body.latitude,
-        longitude=body.longitude,
-        accuracy_meters=body.accuracy_meters,
-    )
+    try:
+        return await use_case.trigger_sos_alert(
+            user_id=user_id,
+            trigger_source=body.trigger_source,
+            custom_message=body.custom_message,
+            latitude=body.latitude,
+            longitude=body.longitude,
+            accuracy_meters=body.accuracy_meters,
+        )
+    except (ValidationException, ThirdPartyServiceError) as exc:
+        raise _translate_sos_error(exc) from exc
