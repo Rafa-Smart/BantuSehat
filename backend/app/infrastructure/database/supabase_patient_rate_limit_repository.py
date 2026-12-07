@@ -13,6 +13,7 @@ class SupabasePatientRateLimitRepository(BasePatientRateLimitRepository):
         "skin_scan", "wound_scan", "radar_nearby", "radar_geocode",
         "soap_preview", "soap_export", "pharmacy_search", "handshake_create",
         "reminder_sync", "telegram_phone", "telegram_link", "telegram_test",
+        "sos_config", "sos_validate_phone", "sos_trigger",
     }
 
     def __init__(self, client: SupabaseClient):
