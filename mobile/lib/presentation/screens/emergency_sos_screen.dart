@@ -10,6 +10,7 @@ import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/emergency_ice_profile_entity.dart';
 import '../../domain/repositories/i_emergency_sos_repository.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/telegram_sos_section.dart';
 
 class EmergencySosScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -660,6 +661,9 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 16),
+
+            TelegramSosSection(appState: widget.appState),
             const SizedBox(height: 16),
 
             // Secondary Action: Radar Faskes Terdekat

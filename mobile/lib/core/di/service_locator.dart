@@ -18,6 +18,7 @@ import '../../data/repositories/server_health_repository_impl.dart';
 import '../../data/repositories/skin_repository_impl.dart';
 import '../../data/repositories/soap_repository_impl.dart';
 import '../../data/repositories/soap_sharing_repository.dart';
+import '../../data/repositories/sos_config_repository.dart';
 import '../../data/repositories/wound_repository_impl.dart';
 import '../../data/services/location_service.dart';
 import '../../data/services/notification_center_service.dart';
@@ -164,4 +165,9 @@ abstract final class ServiceLocator {
 
   static SoapSharingRepository soapSharingRepository() =>
       SoapSharingRepository();
+
+  static ISosConfigRepository sosConfigRepository([Object? remoteDataSource]) =>
+      SosConfigRepository(
+        apiClient: _resolveRemote(remoteDataSource).apiClient,
+      );
 }

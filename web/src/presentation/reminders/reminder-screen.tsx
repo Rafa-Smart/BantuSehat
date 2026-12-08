@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { AndroidFeatureLockBanner } from '@/presentation/components/android-feature-lock-banner';
+import { LockedFeatureTrigger } from '@/presentation/components/locked-feature-trigger';
 import { UiGlyph } from '../components/ui-glyph';
 import {
   computeAdherenceStats,
@@ -301,6 +302,29 @@ export function ReminderScreen() {
           href: '/app/pengaturan',
         }}
       />
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <LockedFeatureTrigger
+          title="Widget Layar Utama Android"
+          buttonLabel="Buka Widget"
+          description="Menampilkan jadwal minum obat & rawat luka berikutnya langsung di Home Screen Android tanpa membuka aplikasi."
+          highlights={[
+            'Update otomatis via AppWidgetProvider',
+            'Tampil di layar utama HP Android',
+            'Ketuk widget untuk langsung buka jadwal',
+          ]}
+        />
+        <LockedFeatureTrigger
+          title="Alarm Presisi Native (AlarmManager)"
+          buttonLabel="Aktifkan Alarm"
+          description="Penjadwalan exact alarm Android yang tetap berbunyi meski HP direstart atau browser ditutup."
+          highlights={[
+            'Exact Alarm Android (setExactAndAllowWhileIdle)',
+            'Reschedule otomatis setelah HP restart',
+            'Di Web, gunakan Web Push atau ekspor .ics',
+          ]}
+        />
+      </div>
 
       {/* Mode Switcher Tabs */}
       <div className="flex items-center gap-1 p-1 bg-surface-pure border border-sky-200 rounded-2xl w-fit text-xs font-bold shadow-xs">

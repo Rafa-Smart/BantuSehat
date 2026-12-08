@@ -18,6 +18,7 @@ import {
 } from '@/domain/services/motor-assessment';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { AndroidFeatureLockBanner } from '@/presentation/components/android-feature-lock-banner';
+import { LockedFeatureTrigger } from '@/presentation/components/locked-feature-trigger';
 import { BarComparisonChart } from '@/presentation/components/screening-charts';
 import {
   ScreeningResultCard,
@@ -392,6 +393,16 @@ export function MotorScreeningScreen() {
         description="Web mendukung tugas spiral dan finger tapping. Pengukuran Romberg memerlukan sensor gerak ponsel Android; riwayat yang tersimpan ke akun dapat dimuat pada halaman ini."
         highlights={['Sensor IMU Android', 'Riwayat akun dapat dibuka di web']}
         manualOpenInstructions="Jika aplikasi sudah terpasang, buka BantuSehat di Android → Deteksi dini → Motorik & keseimbangan."
+      />
+
+      <LockedFeatureTrigger
+        title="Tes Keseimbangan Romberg 2D (Sensor IMU)"
+        buttonLabel="Mulai Tes Romberg"
+        description="Pengukuran keseimbangan Romberg membutuhkan sensor gerak (akselerometer & giroskop) di aplikasi Flutter Android."
+        highlights={[
+          'Sensor gerak ponsel Android (sensors_plus)',
+          'Tugas Spiral & Finger Tapping tetap dapat dijalankan di Web',
+        ]}
       />
 
       <FrostedGlassCard padding="p-6" className="space-y-3">

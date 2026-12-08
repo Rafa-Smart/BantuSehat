@@ -15,6 +15,7 @@ import { PinVerificationCard } from './pin-verification-card';
 import { ClinicalQuickSheet } from './clinical-quick-sheet';
 import { PrescriptionFormModal } from './prescription-form-modal';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
+import { LockedFeatureTrigger } from '../components/locked-feature-trigger';
 import { BinoMascot } from '../components/bino-mascot';
 import { BrandMark } from '../components/brand-mark';
 import { UiGlyph } from '../components/ui-glyph';
@@ -127,7 +128,18 @@ export function HandshakeReviewScreen({
                 <BinoMascot pose="doctor" className="absolute bottom-0 right-8 h-[155px] w-auto" sizes="155px" />
               </div>
             </div>
-            <PinVerificationCard initialSessionId={initialSessionId} initialPin={initialPin} isLoading={isLoading} errorMessage={errorMessage} onVerify={handleVerifyPin} />
+            <div className="space-y-4">
+              <PinVerificationCard initialSessionId={initialSessionId} initialPin={initialPin} isLoading={isLoading} errorMessage={errorMessage} onVerify={handleVerifyPin} />
+              <LockedFeatureTrigger
+                title="Scan QR Kamera Langsung (Native)"
+                buttonLabel="Scan QR Kamera"
+                description="Pemindaian kamera QR langsung untuk menerima lembar SOAP pasien di Portal Dokter tersedia secara native di aplikasi Flutter BantuSehat."
+                highlights={[
+                  'Kamera scanner cepat via mobile_scanner',
+                  'Di Web, masukkan ID Sesi & PIN 4-digit di atas atau buka tautan share',
+                ]}
+              />
+            </div>
           </div>
         )}
 

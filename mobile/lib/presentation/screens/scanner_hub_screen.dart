@@ -24,6 +24,7 @@ import '../widgets/scanner_result_cards.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/clone_section_header.dart';
 import '../state/healty_app_state.dart';
+import 'soap_rme_screen.dart';
 
 class ScannerHubScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -1248,6 +1249,26 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SoapRmeScreen(appState: widget.appState),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.assignment_add),
+              label: const Text('Simpan ke Ringkasan SOAP'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.emerald600,
+                minimumSize: const Size.fromHeight(46),
+                side: const BorderSide(color: AppColors.emerald600),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -1374,6 +1395,26 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                     ? AppColors.rose500
                     : AppColors.navy800,
                 minimumSize: const Size.fromHeight(48),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SoapRmeScreen(appState: widget.appState),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.assignment_add),
+              label: const Text('Simpan ke Ringkasan SOAP'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.emerald600,
+                minimumSize: const Size.fromHeight(46),
+                side: const BorderSide(color: AppColors.emerald600),
               ),
             ),
           ),
@@ -1603,6 +1644,24 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                         minimumSize: const Size.fromHeight(48),
                       ),
                     ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              SoapRmeScreen(appState: widget.appState),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.assignment_add),
+                    label: const Text('Simpan ke Ringkasan SOAP'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.emerald600,
+                      minimumSize: const Size.fromHeight(46),
+                      side: const BorderSide(color: AppColors.emerald600),
+                    ),
+                  ),
                 ],
               );
             },

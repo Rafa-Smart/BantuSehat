@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
 import { deleteHeartRateRecord, loadHeartRateRecords, saveManualHeartRate, type HeartRateRecord } from '@/data/measurements/heart-rate-client';
 import { ANDROID_APK_URL } from '@/data/distribution/android-apk-url';
+import { LockedFeatureTrigger } from '@/presentation/components/locked-feature-trigger';
 import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
 
 export interface HeartRateLockedViewProps {
@@ -137,6 +138,18 @@ export function HeartRateLockedView({
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
+            <LockedFeatureTrigger
+              compact
+              title="Ukur Detak Jantung dengan Kamera (PPG)"
+              buttonLabel="Ukur dengan Kamera (PPG)"
+              description="Pengukuran contact PPG membutuhkan kamera belakang, flash/torch, dan frame rate stabil dari perangkat Android melalui aplikasi Flutter BantuSehat."
+              highlights={[
+                'Akses kamera belakang + flash real-time',
+                'Pipeline sinyal PPG tervalidasi di Android',
+                'Di Web, Anda tetap dapat mencatat BPM manual di bawah',
+              ]}
+              apkDownloadUrl={apkDownloadUrl}
+            />
             {apkDownloadUrl ? (
               <a
                 href={apkDownloadUrl}
