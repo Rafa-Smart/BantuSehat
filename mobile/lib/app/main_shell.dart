@@ -345,7 +345,7 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
                       backgroundColor: Colors.transparent,
                       // Each tab owns a Scaffold that resizes its content for the keyboard.
                       resizeToAvoidBottomInset: false,
-                      appBar: AppBar(
+                      appBar: roleKey == 'patient' && currentIndex == 0 ? null : AppBar(
                         toolbarHeight: 66,
                         backgroundColor: Colors.transparent,
                         titleSpacing: 22,
@@ -429,7 +429,7 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
                       ),
                       body: _buildScreenStack(roleKey, currentIndex),
                       bottomNavigationBar:
-                          MediaQuery.viewInsetsOf(context).bottom > 0
+                          (roleKey == 'patient' && currentIndex == 0) || MediaQuery.viewInsetsOf(context).bottom > 0
                           ? null
                           : FloatingNavDock(
                               currentIndex: currentIndex,
