@@ -84,8 +84,12 @@ flutter:
     - assets/mascot/brand-mark.png
     - assets/mascot/animated/
     - assets/lottie/
+    - assets/dashboard-clone/
 
   fonts:
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/figtree/Figtree.ttf
     - family: Outfit
       fonts:
         - asset: assets/fonts/outfit/Outfit-Regular.ttf

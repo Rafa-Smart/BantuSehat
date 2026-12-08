@@ -19,6 +19,12 @@ import 'screening_interview_screen.dart';
 import 'screening_history_screen.dart';
 import 'profile_settings_screen.dart';
 import 'community_screen.dart';
+import 'patient_dashboard_clone_mobile.dart';
+import 'patient_consultations_screen.dart';
+import 'reminder_screen.dart';
+import 'vision_suite_screen.dart';
+import 'hearing_screening_screen.dart';
+import 'early_detection_hub_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final HealtyAppState appState;
@@ -164,7 +170,56 @@ class HomeScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PatientDashboardCloneMobile(
+    appState: appState,
+    onScreening: (module, title) => _openScreening(context, module, title),
+    onScreeningHome: () => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => FractionallySizedBox(
+        heightFactor: 0.85,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: _screeningHubSection(sheetContext),
+        ),
+      ),
+    ),
+    onConsultation: () => Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PatientConsultationsScreen(appState: appState),
+      ),
+    ),
+    onReminders: () => Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => ReminderScreen(appState: appState)),
+    ),
+    onEarlyDetection: () => Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EarlyDetectionHubScreen(appState: appState),
+      ),
+    ),
+    onVision: () => Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => VisionSuiteScreen(appState: appState)),
+    ),
+    onHearing: () => Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HearingScreeningScreen(appState: appState),
+      ),
+    ),
+    onSos: () => Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => EmergencySosScreen(appState: appState)),
+    ),
+    onChat: _openChat,
+    onRecords: _openRecords,
+    legacy: _buildLegacy(context),
+  );
+
+  Widget _buildLegacy(BuildContext context) {
     final highContrast = MediaQuery.highContrastOf(context);
     final compactWidth = MediaQuery.sizeOf(context).width < 380;
     final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;

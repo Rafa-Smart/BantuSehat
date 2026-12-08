@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { HomeDashboardRepositoryImpl } from '@/data/home/home-dashboard-repository-impl';
-import { HomeDashboard } from '@/presentation/home/home-dashboard';
+import { PatientDashboardClone } from '@/presentation/home/patient-dashboard-clone';
 import { AppShell } from '@/presentation/shell/app-shell';
 
 export const metadata: Metadata = {
@@ -15,7 +15,7 @@ export default async function AppPage() {
 
   return (
     <AppShell currentPath="/app" title="Beranda">
-      <HomeDashboard initialSummary={summary} />
+      <PatientDashboardClone initialSummary={summary} />
     </AppShell>
   );
 }
