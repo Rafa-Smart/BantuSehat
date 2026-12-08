@@ -24,6 +24,7 @@ import {
   evaluateThi25,
 } from '@/domain/services/thi-questionnaire';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
+import { LockedFeatureTrigger } from '@/presentation/components/locked-feature-trigger';
 import {
   AudiogramCurveChart,
   BarComparisonChart,
@@ -610,6 +611,16 @@ export function HearingScreeningScreen() {
                   bukan audiometri klinis, dan bukan alat diagnosis.
                 </p>
               </div>
+              <LockedFeatureTrigger
+                compact
+                title="Mode Kalibrasi Audiometri Native (AudioTrack 44.1kHz)"
+                buttonLabel="Mode Kalibrasi Native"
+                description="Generasi nada murni 44.1kHz stereo dan pink-noise terkalibrasi lewat Android AudioTrack native hanya tersedia di aplikasi Flutter BantuSehat."
+                highlights={[
+                  'Routing stereo kiri/kanan tingkat OS Android (AudioTrack)',
+                  'Di Web, tetap tersedia uji Web Audio indikatif di bawah',
+                ]}
+              />
               <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs font-medium text-amber-900">
                 Keamanan volume: atur volume perangkat sekitar 40–50% sebelum mulai. Lepas earphone bila tidak nyaman.
               </div>

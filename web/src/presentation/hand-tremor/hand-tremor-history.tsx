@@ -14,6 +14,7 @@ import {
 import { upsertEarlyDetectionJourney } from '@/domain/entities/clinical-journey';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { AndroidFeatureLockBanner } from '@/presentation/components/android-feature-lock-banner';
+import { LockedFeatureTrigger } from '@/presentation/components/locked-feature-trigger';
 
 export function HandTremorHistory() {
   const [records, setRecords] = useState<MeasurementRecordDto[] | null>(null);
@@ -83,6 +84,16 @@ export function HandTremorHistory() {
           'Sinkron Otomatis ke Akun Web',
         ]}
         manualOpenInstructions="Jika aplikasi sudah terpasang, buka BantuSehat di Android → Deteksi dini → Motorik → Gerakan tangan. Pengukuran sensor baru belum dapat dimulai dari web."
+      />
+
+      <LockedFeatureTrigger
+        title="Rekam Tremor via Sensor IMU HP"
+        buttonLabel="Mulai Rekam Sensor"
+        description="Perekaman 3 postur tremor menggunakan akselerometer & giroskop hardware ponsel hanya tersedia di aplikasi Flutter Android."
+        highlights={[
+          'Sampling sensor akselerometer & giroskop langsung',
+          'Analisis spektrum Hann DFT 1–15 Hz',
+        ]}
       />
 
       <FrostedGlassCard padding="p-5 sm:p-7" className="border border-sky-200/80">

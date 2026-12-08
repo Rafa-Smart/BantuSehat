@@ -1,6 +1,7 @@
 'use client';
 
 import { AndroidFeatureLockBanner } from '@/presentation/components/android-feature-lock-banner';
+import { LockedFeatureTrigger } from '@/presentation/components/locked-feature-trigger';
 import { UiGlyph } from '../components/ui-glyph';
 
 import { useState, useEffect } from 'react';
@@ -155,6 +156,27 @@ export function EmergencySosScreen() {
             'Kartu ICE Tersimpan Lokal',
           ]}
         />
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <LockedFeatureTrigger
+            title="Quick Settings Tile SOS 119"
+            buttonLabel="Pasang Tile"
+            description="Menambahkan tombol darurat BantuSehat SOS 119 ke panel Quick Settings Android agar dapat diakses dalam satu usapan meski sebelum login."
+            highlights={[
+              'Integrasi Android TileService native',
+              'Bypass layar login saat darurat',
+            ]}
+          />
+          <LockedFeatureTrigger
+            title="Brankas ICE Offline Terenkripsi (AndroidKeyStore)"
+            buttonLabel="Buka Brankas"
+            description="Menyimpan profil medis darurat (ICE) terenkripsi AES/GCM di perangkat Android untuk akses cepat tanpa koneksi internet."
+            highlights={[
+              'Enkripsi AndroidKeyStore AES/GCM',
+              'Akses offline & dialer native tel:119',
+            ]}
+          />
+        </div>
 
         {/* 2. Direct Calling & Telegram SOS Actions */}
         <div className="space-y-3">

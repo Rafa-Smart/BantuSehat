@@ -131,6 +131,9 @@ class ApiEndpoints {
   static String get telegramPreferences => '$baseUrl/telegram/preferences';
   static String get telegramLink => '$baseUrl/telegram/link';
   static String get telegramTest => '$baseUrl/telegram/test';
+  static String get sosConfig => '$baseUrl/sos/config';
+  static String get sosValidatePhone => '$baseUrl/sos/validate-phone';
+  static String get sosTrigger => '$baseUrl/sos/trigger';
 
   static String get webBaseUrl {
     const configured = String.fromEnvironment('HEALTY_WEB_URL');

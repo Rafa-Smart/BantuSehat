@@ -8,16 +8,21 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../state/healty_app_state.dart';
+import 'anthropometry_screen.dart';
 import 'astigmatism_screen.dart';
+import 'bp_log_screen.dart';
 import 'cognitive_screening_screen.dart';
 import 'color_vision_screen.dart';
+import 'early_detection_summary_screen.dart';
+import 'fetal_movement_screen.dart';
+import 'glucose_log_screen.dart';
 import 'hand_tremor_screen.dart';
 import 'hearing_screening_screen.dart';
 import 'motor_screening_screen.dart';
 import 'vision_suite_screen.dart';
 import 'visual_acuity_screen.dart';
 
-enum EarlyDetectionDomain { vision, hearing, cognitive, motor }
+enum EarlyDetectionDomain { vision, hearing, cognitive, motor, metabolic }
 
 class EarlyDetectionHubScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -89,7 +94,7 @@ class _EarlyDetectionHubScreenState extends State<EarlyDetectionHubScreen> {
                           children: [
                             Text('SKRINING MANDIRI TERSTANDAR', style: AppTypography.eyebrow),
                             Text(
-                              '4 Domain · 22 Modul Uji Psikometrik',
+                              '5 Domain · 26 Modul Deteksi Dini',
                               style: AppTypography.titleLarge,
                             ),
                           ],
@@ -101,6 +106,14 @@ class _EarlyDetectionHubScreenState extends State<EarlyDetectionHubScreen> {
                   Text(
                     'Setiap pemeriksaan dilengkapi panduan persiapan, mode latihan, indikator reliabilitas, dan visualisasi hasil. Bersifat indikatif non-diagnostik.',
                     style: AppTypography.bodySmall,
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: () => _push(
+                      EarlyDetectionSummaryScreen(appState: widget.appState),
+                    ),
+                    icon: const Icon(Icons.summarize_rounded, size: 18),
+                    label: const Text('Lihat Ringkasan Deteksi Dini'),
                   ),
                 ],
               ),
@@ -136,6 +149,13 @@ class _EarlyDetectionHubScreenState extends State<EarlyDetectionHubScreen> {
                     'Motorik',
                     Icons.gesture_rounded,
                     const Color(0xFFD97706),
+                  ),
+                  const SizedBox(width: 8),
+                  _domainTab(
+                    EarlyDetectionDomain.metabolic,
+                    'Metabolik & Maternal',
+                    Icons.monitor_heart_rounded,
+                    const Color(0xFFDC2626),
                   ),
                 ],
               ),
@@ -290,6 +310,44 @@ class _EarlyDetectionHubScreenState extends State<EarlyDetectionHubScreen> {
             duration: '±1 mnt',
             badge: 'IMU 50Hz + Spektrum',
             onTap: () => _push(HandTremorScreen(appState: widget.appState)),
+          ),
+        ],
+      EarlyDetectionDomain.metabolic => [
+          _moduleCard(
+            icon: Icons.favorite_border_rounded,
+            accent: const Color(0xFFE11D48),
+            title: 'Catat Tekanan Darah (Tensi)',
+            subtitle: 'Sistolik, diastolik, MAP otomatis & kategori AHA/ESC',
+            duration: '±1 mnt',
+            badge: 'Klasifikasi AHA',
+            onTap: () => _push(BpLogScreen(appState: widget.appState)),
+          ),
+          _moduleCard(
+            icon: Icons.water_drop_outlined,
+            accent: const Color(0xFF0284C7),
+            title: 'Catat Gula Darah',
+            subtitle: 'GDP / GDS / 2JPP dengan klasifikasi PERKENI/ADA',
+            duration: '±1 mnt',
+            badge: 'PERKENI / ADA',
+            onTap: () => _push(GlucoseLogScreen(appState: widget.appState)),
+          ),
+          _moduleCard(
+            icon: Icons.monitor_weight_outlined,
+            accent: const Color(0xFF0D9488),
+            title: 'Antropometri (BB, TB & IMT)',
+            subtitle: 'Kalkulasi IMT otomatis & klasifikasi Asia-Pasifik Kemenkes',
+            duration: '±1 mnt',
+            badge: 'IMT Kemenkes',
+            onTap: () => _push(AnthropometryScreen(appState: widget.appState)),
+          ),
+          _moduleCard(
+            icon: Icons.child_friendly_rounded,
+            accent: const Color(0xFFDB2777),
+            title: 'Gerak Janin (Cardiff Count-to-Ten)',
+            subtitle: 'Penghitung tendangan janin interaktif & alarm penurunan gerak',
+            duration: '±10–60 mnt',
+            badge: 'Obstetri / ANC',
+            onTap: () => _push(FetalMovementScreen(appState: widget.appState)),
           ),
         ],
     };
