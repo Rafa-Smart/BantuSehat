@@ -1,5 +1,7 @@
 import ast
+from collections import deque
 from pathlib import Path
+import tempfile
 import unittest
 
 from app.application.use_cases.get_loinc_dictionary import GetLoincDictionaryUseCase
@@ -30,15 +32,26 @@ APP_LAYER_FORBIDDEN_IMPORTS = (
 )
 PRESENTATION_FORBIDDEN_IMPORTS = ("httpx", "PIL", "supabase", "app.infrastructure")
 MAIN_FORBIDDEN_IMPORTS = ("app.infrastructure",)
+# The composition root is the sanctioned seam: wiring legitimately imports
+# infrastructure, so the presentation closure stops at these modules.
+PRESENTATION_TRANSITIVE_BARRIERS = ("app.composition", "app.presentation.dependencies")
 
 
 def _iter_python_files(root: Path) -> list[Path]:
-    return sorted(p for p in root.rglob("*.py") if p.name != "__init__.py")
+    return sorted(root.rglob("*.py"))
 
 
-def _package_of(path: Path) -> str:
-    """Dotted package of a file under APP_ROOT, e.g. app.application.services."""
-    return ".".join(("app", *path.relative_to(APP_ROOT).parent.parts))
+def _package_of(path: Path, root: Path = APP_ROOT) -> str:
+    """Dotted package of a file under root, e.g. app.application.services."""
+    return ".".join(("app", *path.relative_to(root).parent.parts))
+
+
+def _module_name(path: Path, root: Path = APP_ROOT) -> str:
+    """Dotted module of a file under root; a package __init__ maps to the package."""
+    parts = path.relative_to(root).with_suffix("").parts
+    if parts[-1] == "__init__":
+        parts = parts[:-1]
+    return ".".join(("app", *parts))
 
 
 def _extract_imported_modules(tree: ast.AST, package: str = "") -> list[str]:
@@ -71,24 +84,80 @@ def _is_router_endpoint(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
     return False
 
 
-def _app_key(path: Path) -> str:
-    return "app/" + path.relative_to(APP_ROOT).as_posix()
+def _app_key(path: Path, root: Path = APP_ROOT) -> str:
+    return "app/" + path.relative_to(root).as_posix()
 
 
 def _matches_prefix(module: str, prefix: str) -> bool:
     return module == prefix or module.startswith(prefix + ".")
 
 
-def _forbidden_import_hits(paths: list[Path], forbidden: tuple[str, ...]) -> dict[str, set[str]]:
+def _forbidden_import_hits(
+    paths: list[Path], forbidden: tuple[str, ...], root: Path = APP_ROOT
+) -> dict[str, set[str]]:
     """Map "app/<path>" -> set of forbidden rule prefixes the file still imports."""
     hits: dict[str, set[str]] = {}
     for path in paths:
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        for mod in _extract_imported_modules(tree, _package_of(path)):
+        for mod in _extract_imported_modules(tree, _package_of(path, root)):
             for rule in forbidden:
                 if _matches_prefix(mod, rule):
-                    hits.setdefault(_app_key(path), set()).add(rule)
+                    hits.setdefault(_app_key(path, root), set()).add(rule)
     return hits
+
+
+def _build_import_graph(root: Path = APP_ROOT) -> dict[str, list[str]]:
+    """Map every app module -> the dotted names it imports (any depth, any scope)."""
+    graph: dict[str, list[str]] = {}
+    for path in sorted(root.rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        graph[_module_name(path, root)] = _extract_imported_modules(tree, _package_of(path, root))
+    return graph
+
+
+def _app_edges(module: str, imported: list[str], modules: dict[str, list[str]]) -> list[str]:
+    """App modules executed when `module` runs: its parent packages and every
+    existing module that is a dotted prefix of an imported name."""
+    edges: list[str] = []
+    candidates = [module.rsplit(".", 1)[0]] if "." in module else []
+    candidates += imported
+    for name in candidates:
+        parts = name.split(".")
+        for i in range(1, len(parts) + 1):
+            prefix = ".".join(parts[:i])
+            if prefix in modules and prefix != module and prefix not in edges:
+                edges.append(prefix)
+    return edges
+
+
+def _transitive_violations(
+    graph: dict[str, list[str]],
+    starts: list[str],
+    forbidden: tuple[str, ...],
+    barriers: tuple[str, ...] = (),
+) -> list[str]:
+    """Follow app.* imports from each start; report forbidden imports reachable on
+    any path that does not pass through a barrier module."""
+    problems: set[str] = set()
+    for start in starts:
+        parent: dict[str, str | None] = {start: None}
+        queue = deque([start])
+        while queue:
+            current = queue.popleft()
+            for rule in forbidden:
+                for mod in graph[current]:
+                    if _matches_prefix(mod, rule):
+                        chain = [current]
+                        while parent[chain[-1]] is not None:
+                            chain.append(parent[chain[-1]])
+                        path = " -> ".join(reversed(chain))
+                        problems.add(f"{start}: {path} mengimpor {rule} (terlarang)")
+            for nxt in _app_edges(current, graph[current], graph):
+                if nxt in parent or any(_matches_prefix(nxt, b) for b in barriers):
+                    continue
+                parent[nxt] = current
+                queue.append(nxt)
+    return sorted(problems)
 
 
 def _collect_function_lengths() -> dict[str, int]:
@@ -130,12 +199,93 @@ def _size_violations(current: dict[str, int], limit: int) -> list[str]:
     ]
 
 
-def _import_violations(paths: list[Path], forbidden: tuple[str, ...]) -> list[str]:
+def _import_violations(
+    paths: list[Path], forbidden: tuple[str, ...], root: Path = APP_ROOT
+) -> list[str]:
     return [
         f"{key}: mengimpor {rule} (terlarang)"
-        for key, rules in sorted(_forbidden_import_hits(paths, forbidden).items())
+        for key, rules in sorted(_forbidden_import_hits(paths, forbidden, root).items())
         for rule in sorted(rules)
     ]
+
+
+class GateHelperSelfTests(unittest.TestCase):
+    """Guard the gate helpers so the gate can never silently become a no-op."""
+
+    def test_size_violations_flags_only_over_limit(self):
+        self.assertEqual(len(_size_violations({"k": 61}, 60)), 1)
+        self.assertEqual(_size_violations({"k": 60}, 60), [])
+        self.assertEqual(_size_violations({}, 60), [])
+
+    def _write_app(self, files: dict[str, str]) -> Path:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name) / "app"
+        for rel, text in files.items():
+            target = root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+        return root
+
+    def test_import_violations_flags_forbidden_direct_import(self):
+        root = self._write_app(
+            {
+                "application/__init__.py": "import httpx\n",
+                "application/bad.py": "from app.core import config\n",
+                "application/good.py": "import json\n",
+            }
+        )
+        problems = _import_violations(_iter_python_files(root), ("httpx", "app.core.config"), root)
+        self.assertEqual(
+            problems,
+            [
+                "app/application/__init__.py: mengimpor httpx (terlarang)",
+                "app/application/bad.py: mengimpor app.core.config (terlarang)",
+            ],
+        )
+        clean = _import_violations([root / "application" / "good.py"], ("httpx",), root)
+        self.assertEqual(clean, [])
+
+    def test_transitive_violations_follow_app_imports(self):
+        root = self._write_app(
+            {
+                "__init__.py": "",
+                "application/__init__.py": "",
+                "application/uc.py": "from app.core.helper import f\n",
+                "core/__init__.py": "",
+                "core/helper.py": "def f():\n    from app.core import config\n",
+                "core/config.py": "import pydantic_settings\n",
+                "core/pure.py": "import json\n",
+            }
+        )
+        graph = _build_import_graph(root)
+        problems = _transitive_violations(graph, ["app.application.uc"], ("app.core.config",))
+        self.assertEqual(
+            problems,
+            [
+                "app.application.uc: app.application.uc -> app.core.helper "
+                "mengimpor app.core.config (terlarang)"
+            ],
+        )
+        self.assertEqual(_transitive_violations(graph, ["app.core.pure"], ("app.core.config",)), [])
+
+    def test_transitive_violations_see_package_init_and_stop_at_barriers(self):
+        graph = {
+            "app": [],
+            "app.presentation": [],
+            "app.presentation.r": ["app.wiring.x", "app.pkg.leaf"],
+            "app.wiring": [],
+            "app.wiring.x": ["httpx"],
+            "app.pkg": ["httpx"],
+            "app.pkg.leaf": [],
+        }
+        with_barrier = _transitive_violations(graph, ["app.presentation.r"], ("httpx",), ("app.wiring",))
+        self.assertEqual(
+            with_barrier,
+            ["app.presentation.r: app.presentation.r -> app.pkg mengimpor httpx (terlarang)"],
+        )
+        without_barrier = _transitive_violations(graph, ["app.presentation.r"], ("httpx",))
+        self.assertEqual(len(without_barrier), 2)
 
 
 class ImportExtractionTests(unittest.TestCase):
@@ -206,6 +356,23 @@ class PonytailArchitectureTests(unittest.TestCase):
         paths = _iter_python_files(APP_ROOT / "presentation")
         problems = _import_violations(paths, PRESENTATION_FORBIDDEN_IMPORTS)
         self.assertEqual(problems, [], f"Presentation forbidden imports: {problems}")
+
+    def test_application_and_domain_closure_avoids_forbidden_modules(self):
+        graph = _build_import_graph()
+        starts = [m for m in graph if _matches_prefix(m, "app.application") or _matches_prefix(m, "app.domain")]
+        self.assertGreater(len(starts), 50)
+        problems = _transitive_violations(graph, starts, APP_LAYER_FORBIDDEN_IMPORTS)
+        self.assertEqual(problems, [], f"Application/domain transitive forbidden imports: {problems}")
+
+    def test_presentation_closure_avoids_io_libraries_outside_composition_seam(self):
+        graph = _build_import_graph()
+        starts = [m for m in graph if _matches_prefix(m, "app.presentation")]
+        starts = [m for m in starts if not _matches_prefix(m, "app.presentation.dependencies")]
+        self.assertGreater(len(starts), 20)
+        problems = _transitive_violations(
+            graph, starts, PRESENTATION_FORBIDDEN_IMPORTS, PRESENTATION_TRANSITIVE_BARRIERS
+        )
+        self.assertEqual(problems, [], f"Presentation transitive forbidden imports: {problems}")
 
     def test_main_does_not_import_infrastructure(self):
         problems = _import_violations([APP_ROOT / "main.py"], MAIN_FORBIDDEN_IMPORTS)
