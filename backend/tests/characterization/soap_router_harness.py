@@ -52,6 +52,33 @@ def route_snapshot():
     return rows
 
 
+def _closure_values(call):
+    code = getattr(call, "__code__", None)
+    cells = getattr(call, "__closure__", None) or ()
+    if code is None:
+        return ()
+    return tuple(sorted((n, c.cell_contents) for n, c in zip(code.co_freevars, cells)
+                        if isinstance(c.cell_contents, (str, int, float, bool))))
+
+
+def _call_name(call):
+    owner = call if hasattr(call, "__qualname__") else type(call)
+    return f"{owner.__module__}.{owner.__qualname__}"
+
+
+def dependency_tree(dependant):
+    """Nested (module.qualname, closure scalars such as rate-limit bucket/limits, children)."""
+    return tuple(
+        (_call_name(d.call), _closure_values(d.call), dependency_tree(d))
+        for d in dependant.dependencies
+    )
+
+
+def dependency_snapshot():
+    """Registration-ordered (route name, full dependant tree incl. route-level dependencies)."""
+    return [(r.name, dependency_tree(r.dependant)) for r in soap_routes()]
+
+
 def endpoint(name):
     for route in soap_routes():
         if route.name == name:
