@@ -177,7 +177,7 @@ export function ScannerFilePicker({
     (currentTab === 0 && (!labGender || patientAgeYears === null));
 
   return (
-    <FrostedGlassCard className="p-4 sm:p-5">
+    <FrostedGlassCard className="scanner-picker p-4 sm:p-6">
       {/* Header Info */}
       <div className="flex items-start gap-3">
         <div className="p-2.5 rounded-xl bg-sky-100 border border-sky-200 shrink-0">
@@ -205,7 +205,7 @@ export function ScannerFilePicker({
 
       {/* Tab 0: Lab Gender Reference Selector */}
       {currentTab === 0 && (
-        <div className="mt-4 pt-3 border-t border-sky-100">
+        <div className="scanner-picker__fields mt-4 pt-4 border-t border-sky-100">
           <label htmlFor="lab-patient-age" className="block text-xs font-semibold text-navy-800 mb-2">
             Umur pasien (tahun)
           </label>
@@ -388,11 +388,20 @@ export function ScannerFilePicker({
       <div className="mt-4">
         {!selectedFile ? (
           <div
+            role="button"
+            tabIndex={isScanning ? -1 : 0}
+            aria-label={tabConfig.buttonLabel}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             onClick={openFileDialog}
-            className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openFileDialog();
+              }
+            }}
+            className={`scanner-picker__dropzone border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
               isDragging
                 ? 'border-navy-800 bg-sky-100/60 scale-[1.01]'
                 : 'border-sky-200 hover:border-sky-300 hover:bg-sky-50/40 bg-white/40'
@@ -520,7 +529,7 @@ export function ScannerFilePicker({
               >
                 {isScanning ? (
                   <>
-                    <SpinnerIcon size={18} className="animate-spin text-white" />
+                    <SpinnerIcon size={18} className="text-white" />
                     <span>Sedang menganalisis…</span>
                   </>
                 ) : (

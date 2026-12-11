@@ -1,6 +1,8 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   communityRequest, decideDm, getCommunityMember, getDmThread, getDmThreadWith, listDmMessages,
@@ -9,6 +11,7 @@ import {
 } from '@/data/community/community-api';
 import { hasMoreDmMessages, mergeOlderDmMessages, mergeRefreshedDmMessages } from '@/data/community/community-feed-logic';
 import { CommunityIcon } from './community-icon';
+import './chats-screen.css';
 
 const clock = (value: string) => new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' }).format(new Date(value));
 const date = (value: string) => new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(value));
@@ -170,24 +173,210 @@ export function ChatsScreen({ toMemberId }: { toMemberId?: string }) {
   const conversationOpen = Boolean(peer);
   const canSend = Boolean(draftPeer || (active?.status === 'active' && !active.blocked_by_me && !active.blocked_by_peer));
 
-  return <div className="mx-auto max-w-[1180px]">
-    <div className="mb-4 flex flex-wrap items-end justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-teal-700">Komunitas BantuSehat</p><h1 className="mt-1 text-2xl font-extrabold text-navy-900">Chats</h1></div><Link href="/komunitas" className="text-sm font-semibold text-sky-700 hover:underline">Kembali ke komunitas →</Link></div>
-    {error && <p role="alert" className="mb-3 rounded-xl bg-rose-50 px-4 py-2 text-sm text-rose-800">{error}</p>}
-    <div className="grid min-h-[620px] overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-[0_16px_55px_rgba(20,68,82,.07)] md:h-[min(75dvh,780px)] md:grid-cols-[minmax(250px,320px)_minmax(0,1fr)]">
-      <aside className={`${conversationOpen ? 'hidden md:flex' : 'flex'} min-h-[620px] flex-col border-r border-slate-200 md:min-h-0`} aria-label="Daftar chats">
-        <div className="border-b border-slate-100 p-4"><label className="flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2.5"><CommunityIcon name="search" className="text-slate-500" /><span className="sr-only">Cari percakapan</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari percakapan" className="w-full min-w-0 bg-transparent text-sm outline-none" /></label><div className="mt-3 flex gap-2"><button type="button" onClick={() => setShowRequests(false)} aria-pressed={!showRequests} className={`rounded-full px-3 py-1.5 text-xs font-bold ${!showRequests ? 'bg-teal-50 text-teal-800' : 'text-slate-500'}`}>Semua</button><button type="button" onClick={() => setShowRequests(true)} aria-pressed={showRequests} className={`rounded-full px-3 py-1.5 text-xs font-bold ${showRequests ? 'bg-teal-50 text-teal-800' : 'text-slate-500'}`}>Permintaan{threads.filter((item) => item.status === 'pending' && !item.requested_by_me).length > 0 ? ` (${threads.filter((item) => item.status === 'pending' && !item.requested_by_me).length})` : ''}</button></div></div>
-        <div className="flex-1 overflow-y-auto p-2">{loading ? <p role="status" className="p-4 text-sm text-slate-500">Memuat chats…</p> : filtered.length === 0 ? <p className="p-5 text-center text-sm text-slate-500">{showRequests ? 'Belum ada permintaan chat.' : 'Belum ada percakapan. Buka profil anggota untuk memulai chat.'}</p> : filtered.map((thread) => <button key={thread.id} type="button" onClick={() => { setDraftPeer(null); setSelectedThread(null); setMessages([]); setSelectedId(thread.id); setError(''); }} className={`flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left hover:bg-slate-50 ${selectedId === thread.id ? 'bg-teal-50' : ''}`}><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-100 font-bold text-navy-800">{thread.peer.display_name[0]?.toUpperCase()}</span><span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><strong className="truncate text-sm text-navy-900">{thread.peer.display_name}</strong>{thread.last_message_at && <small className="shrink-0 text-[10px] text-slate-500">{clock(thread.last_message_at)}</small>}</span><span className="mt-0.5 flex items-center justify-between gap-2"><span className="truncate text-xs text-slate-500">{thread.status === 'pending' ? (thread.requested_by_me ? 'Menunggu persetujuan · ' : 'Permintaan chat · ') : ''}{thread.last_message_preview}</span>{thread.unread_count > 0 && <span className="flex min-w-5 items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white">{thread.unread_count}</span>}</span></span></button>)}{hasMoreThreads && !showRequests && <button type="button" onClick={() => void loadMoreThreads()} className="mt-2 w-full rounded-xl px-4 py-3 text-xs font-bold text-sky-700 hover:bg-sky-50">Muat chats lainnya</button>}</div>
-      </aside>
-      <section className={`${conversationOpen ? 'flex' : 'hidden md:flex'} min-h-[620px] min-w-0 flex-col md:min-h-0`} aria-label="Ruang chat">
-        {!peer ? <div className="flex flex-1 flex-col items-center justify-center p-8 text-center text-slate-500"><CommunityIcon name="comment" className="h-12 w-12 text-teal-600" /><p className="mt-4 font-bold text-navy-900">Pilih percakapan</p><p className="mt-1 max-w-xs text-sm">Pesan pribadi dari Community tampil di sini.</p></div> : <>
-          <header className="flex items-center gap-3 border-b border-slate-100 px-4 py-3"><button type="button" onClick={() => { setSelectedId(null); setSelectedThread(null); setMessages([]); setDraftPeer(null); }} aria-label="Kembali ke daftar chats" className="rounded-full p-2 text-slate-600 hover:bg-slate-100 md:hidden">←</button><Link href={`/komunitas/anggota/${peer.user_id}`} className="flex min-w-0 flex-1 items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-100 font-bold text-teal-800">{peer.display_name[0]?.toUpperCase()}</span><span className="min-w-0"><strong className="block truncate text-sm text-navy-900">{peer.display_name}</strong><small className="block text-slate-500">{peer.role === 'doctor' && peer.doctor_status === 'approved' ? 'Dokter terverifikasi' : 'Anggota komunitas'}</small></span></Link>{active && <button type="button" onClick={() => void toggleBlock()} disabled={busy} className="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50">{active.blocked_by_me ? 'Buka blokir' : 'Blokir'}</button>}</header>
-          {active?.status === 'pending' && !active.requested_by_me && <div className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-100 bg-amber-50 p-4 text-sm"><p className="font-semibold text-amber-900">{peer.display_name} ingin memulai chat.</p><div className="flex gap-2"><button type="button" disabled={busy} onClick={() => void decide(false)} className="rounded-full border border-amber-200 px-4 py-2 text-xs font-bold text-amber-900">Abaikan</button><button type="button" disabled={busy} onClick={() => void decide(true)} className="rounded-full bg-teal-800 px-4 py-2 text-xs font-bold text-white">Terima</button></div></div>}
-          {active?.status === 'pending' && active.requested_by_me && <p className="border-b border-amber-100 bg-amber-50 px-4 py-2 text-xs text-amber-900">Menunggu {peer.display_name} menerima permintaan chat.</p>}
-          {(active?.blocked_by_me || active?.blocked_by_peer) && <p className="border-b border-slate-100 bg-slate-50 px-4 py-2 text-xs text-slate-600">Percakapan diblokir. Pesan baru tidak dapat dikirim.</p>}
-          <div className="flex-1 space-y-3 overflow-y-auto bg-[#f8fafb] p-4 sm:p-6">{hasMore && <button type="button" onClick={() => void loadOlder()} className="mx-auto block rounded-full bg-white px-4 py-2 text-xs font-bold text-sky-700 shadow-sm">Muat pesan lama</button>}{draftPeer && <div className="mx-auto max-w-sm rounded-2xl bg-white p-4 text-center text-xs leading-relaxed text-slate-600">Pesan pertama akan masuk sebagai permintaan chat. Penerima dapat menerima atau mengabaikannya.</div>}{messages.map((message, index) => <div key={message.id}>{(index === 0 || (messages[index - 1] && date(messages[index - 1]!.created_at) !== date(message.created_at))) && <div className="my-4 text-center text-[11px] font-semibold text-slate-400">{date(message.created_at)}</div>}<div className={`flex ${message.sender_id === me?.user_id ? 'justify-end' : 'justify-start'}`}><div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 shadow-sm sm:max-w-[70%] ${message.sender_id === me?.user_id ? 'rounded-br-md bg-teal-700 text-white' : 'rounded-bl-md bg-white text-slate-800'}`}><p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{message.body}</p><div className={`mt-1 text-right text-[10px] ${message.sender_id === me?.user_id ? 'text-teal-100' : 'text-slate-400'}`}>{clock(message.created_at)}{message.sender_id === me?.user_id ? (message.read_at ? ' · Dibaca' : ' · Terkirim') : ''}</div></div></div></div>)}<div ref={bottom} /></div>
-          <form onSubmit={(event) => void submit(event)} className="flex items-end gap-2 border-t border-slate-100 bg-white p-3 sm:p-4"><label htmlFor="dm-body" className="sr-only">Tulis pesan</label><textarea id="dm-body" value={body} onChange={(event) => { setBody(event.target.value); if (pendingSend.current?.body !== event.target.value.trim()) pendingSend.current = null; }} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} disabled={!canSend || busy} maxLength={2000} rows={1} placeholder={canSend ? 'Tulis pesan…' : 'Pesan tidak dapat dikirim'} className="max-h-28 min-h-11 min-w-0 flex-1 resize-y rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-teal-500 disabled:opacity-60" /><button type="submit" disabled={!canSend || busy || !body.trim()} className="min-h-11 rounded-full bg-teal-700 px-5 text-sm font-bold text-white hover:bg-teal-800 disabled:opacity-50">{busy ? 'Mengirim…' : 'Kirim'}</button></form>
-        </>}
-      </section>
+  const requestCount = threads.filter((item) => item.status === 'pending' && !item.requested_by_me).length;
+
+  function closeConversation() {
+    setSelectedId(null);
+    setSelectedThread(null);
+    setMessages([]);
+    setDraftPeer(null);
+  }
+
+  return (
+    <div className={`chats-page ${conversationOpen ? 'chats-page--conversation' : ''}`}>
+      <div className="chats-hero">
+        <div className="chats-hero__copy">
+          <span className="chats-hero__eyebrow">KOMUNITAS BANTUSEHAT</span>
+          <h1>Chats</h1>
+          <p>Ruang percakapan pribadi dengan anggota komunitas.</p>
+          <Link href="/komunitas" className="chats-hero__link">
+            Kembali ke komunitas <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+        <Image
+          src="/dashboard-clone/67925a58.webp"
+          alt=""
+          width={200}
+          height={200}
+          className="chats-hero__mascot"
+          priority
+        />
+      </div>
+
+      {error && <p role="alert" className="chats-alert">{error}</p>}
+
+      <div className="chats-workspace">
+        <aside className={`chats-inbox ${conversationOpen ? 'chats-inbox--hidden' : ''}`} aria-label="Daftar chats">
+          <div className="chats-inbox__head">
+            <div className="chats-inbox__title-row">
+              <div>
+                <p className="chats-inbox__eyebrow">PESAN PRIBADI</p>
+                <h2>Percakapan</h2>
+              </div>
+              <span className="chats-inbox__count">{threads.length}</span>
+            </div>
+            <label className="chats-search">
+              <CommunityIcon name="search" className="chats-search__icon" />
+              <span className="sr-only">Cari percakapan</span>
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Cari nama anggota"
+              />
+            </label>
+            <div className="chats-tabs" role="group" aria-label="Filter percakapan">
+              <button type="button" onClick={() => setShowRequests(false)} aria-pressed={!showRequests}>
+                Semua
+              </button>
+              <button type="button" onClick={() => setShowRequests(true)} aria-pressed={showRequests}>
+                Permintaan {requestCount > 0 && <span className="chats-tabs__badge">{requestCount}</span>}
+              </button>
+            </div>
+          </div>
+
+          <div className="chats-inbox__list">
+            {loading ? (
+              <LoadingSkeleton variant="list" label="Memuat percakapan" />
+            ) : filtered.length === 0 ? (
+              <div className="chats-list-state">
+                <span className="chats-list-state__icon"><CommunityIcon name="comment" /></span>
+                <strong>{search ? 'Tidak ada hasil' : showRequests ? 'Belum ada permintaan' : 'Belum ada percakapan'}</strong>
+                <p>{search ? 'Coba nama anggota lain.' : showRequests ? 'Permintaan chat baru akan tampil di sini.' : 'Mulai dari profil anggota di komunitas.'}</p>
+                {!search && !showRequests && <Link href="/komunitas">Jelajahi komunitas <span aria-hidden="true">→</span></Link>}
+              </div>
+            ) : (
+              filtered.map((thread) => (
+                <button
+                  key={thread.id}
+                  type="button"
+                  onClick={() => {
+                    setDraftPeer(null);
+                    setSelectedThread(null);
+                    setMessages([]);
+                    setSelectedId(thread.id);
+                    setError('');
+                  }}
+                  aria-current={selectedId === thread.id ? 'true' : undefined}
+                  className="chats-thread"
+                >
+                  <span className="chats-avatar" aria-hidden="true">{thread.peer.display_name[0]?.toUpperCase()}</span>
+                  <span className="chats-thread__content">
+                    <span className="chats-thread__top">
+                      <strong>{thread.peer.display_name}</strong>
+                      {thread.last_message_at && <time>{clock(thread.last_message_at)}</time>}
+                    </span>
+                    <span className="chats-thread__bottom">
+                      <span>
+                        {thread.status === 'pending' && (thread.requested_by_me ? 'Menunggu persetujuan · ' : 'Permintaan chat · ')}
+                        {thread.last_message_preview || 'Belum ada pesan'}
+                      </span>
+                      {thread.unread_count > 0 && <b aria-label={`${thread.unread_count} pesan belum dibaca`}>{thread.unread_count}</b>}
+                    </span>
+                  </span>
+                </button>
+              ))
+            )}
+            {hasMoreThreads && !showRequests && (
+              <button type="button" onClick={() => void loadMoreThreads()} className="chats-load-more">
+                Muat percakapan lainnya
+              </button>
+            )}
+          </div>
+        </aside>
+
+        <section className={`chats-conversation ${conversationOpen ? 'chats-conversation--open' : ''}`} aria-label="Ruang chat">
+          {!peer ? (
+            <div className="chats-empty-conversation">
+              <div className="chats-empty-conversation__symbol"><CommunityIcon name="comment" /></div>
+              <h2>Pilih percakapan</h2>
+              <p>Pilih anggota dari daftar untuk membaca dan membalas pesan.</p>
+              <Link href="/komunitas">Temukan anggota komunitas <span aria-hidden="true">→</span></Link>
+            </div>
+          ) : (
+            <>
+              <header className="chats-conversation__head">
+                <button type="button" onClick={closeConversation} aria-label="Kembali ke daftar chats" className="chats-back">←</button>
+                <Link href={`/komunitas/anggota/${peer.user_id}`} className="chats-peer">
+                  <span className="chats-avatar" aria-hidden="true">{peer.display_name[0]?.toUpperCase()}</span>
+                  <span>
+                    <strong>{peer.display_name}</strong>
+                    <small>{peer.role === 'doctor' && peer.doctor_status === 'approved' ? 'Dokter terverifikasi' : 'Anggota komunitas'}</small>
+                  </span>
+                </Link>
+                {active && (
+                  <button type="button" onClick={() => void toggleBlock()} disabled={busy} className="chats-block">
+                    {active.blocked_by_me ? 'Buka blokir' : 'Blokir'}
+                  </button>
+                )}
+              </header>
+
+              {active?.status === 'pending' && !active.requested_by_me && (
+                <div className="chats-request">
+                  <p><strong>{peer.display_name}</strong> ingin memulai chat.</p>
+                  <div>
+                    <button type="button" disabled={busy} onClick={() => void decide(false)}>Abaikan</button>
+                    <button type="button" disabled={busy} onClick={() => void decide(true)}>Terima</button>
+                  </div>
+                </div>
+              )}
+              {active?.status === 'pending' && active.requested_by_me && (
+                <p className="chats-note">Menunggu {peer.display_name} menerima permintaan chat.</p>
+              )}
+              {(active?.blocked_by_me || active?.blocked_by_peer) && (
+                <p className="chats-note">Percakapan diblokir. Pesan baru tidak dapat dikirim.</p>
+              )}
+
+              <div className="chats-messages">
+                {hasMore && <button type="button" onClick={() => void loadOlder()} className="chats-load-older">Muat pesan lama</button>}
+                {draftPeer && (
+                  <p className="chats-first-note">Pesan pertama akan masuk sebagai permintaan chat. Penerima dapat menerima atau mengabaikannya.</p>
+                )}
+                {messages.map((message, index) => {
+                  const mine = message.sender_id === me?.user_id;
+                  const showDate = index === 0 || (messages[index - 1] && date(messages[index - 1]!.created_at) !== date(message.created_at));
+                  return (
+                    <div key={message.id}>
+                      {showDate && <div className="chats-date">{date(message.created_at)}</div>}
+                      <div className={`chats-message-row ${mine ? 'chats-message-row--mine' : ''}`}>
+                        <div className="chats-bubble">
+                          <p>{message.body}</p>
+                          <small>{clock(message.created_at)}{mine ? (message.read_at ? ' · Dibaca' : ' · Terkirim') : ''}</small>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+                <div ref={bottom} />
+              </div>
+
+              <form onSubmit={(event) => void submit(event)} className="chats-composer">
+                <label htmlFor="dm-body" className="sr-only">Tulis pesan</label>
+                <textarea
+                  id="dm-body"
+                  value={body}
+                  onChange={(event) => {
+                    setBody(event.target.value);
+                    if (pendingSend.current?.body !== event.target.value.trim()) pendingSend.current = null;
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' && !event.shiftKey) {
+                      event.preventDefault();
+                      event.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                  disabled={!canSend || busy}
+                  maxLength={2000}
+                  rows={1}
+                  placeholder={canSend ? 'Tulis pesan…' : 'Pesan tidak dapat dikirim'}
+                />
+                <button type="submit" disabled={!canSend || busy || !body.trim()} aria-label={busy ? 'Mengirim pesan' : 'Kirim pesan'}>
+                  {busy ? 'Mengirim…' : <><span>Kirim</span><span aria-hidden="true">↗</span></>}
+                </button>
+              </form>
+            </>
+          )}
+        </section>
+      </div>
     </div>
-  </div>;
+  );
 }

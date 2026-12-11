@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -262,7 +263,7 @@ export function ScreeningResultView({
               >
                 {isGeneratingHandshake ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <LoadingSkeleton variant="inline" label="Memproses hasil" />
                     <span>Menyiapkan Doctor Handshake...</span>
                   </>
                 ) : (
@@ -329,7 +330,7 @@ export function ScreeningResultView({
               >
                 {isGeneratingHandshake ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <LoadingSkeleton variant="inline" label="Memproses hasil" />
                     <span>Menyiapkan Doctor Handshake...</span>
                   </>
                 ) : (

@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import Link from 'next/link';
 import { DoctorSoapHistory } from './doctor-soap-history';
@@ -260,9 +261,7 @@ export function DoctorDashboard() {
       )}
 
       {loading ? (
-        <div className="rounded-2xl bg-white p-8 text-center text-sm text-text-muted">
-          Memuat dashboard dokter…
-        </div>
+        <LoadingSkeleton variant="page" label="Memuat dashboard dokter" />
       ) : !me ? (
         <p className="rounded-2xl bg-white p-6 text-text-body">
           Masuk untuk membuka dashboard dokter.{' '}

@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import Link from 'next/link';
 import {
   type SkinScanResult,
@@ -107,16 +108,7 @@ export function DermaResultsView({
   onRetry,
   onNavigateToRadar,
 }: DermaResultsViewProps) {
-  if (isScanning) {
-    return (
-      <div className="p-8 text-center" role="status" aria-live="polite">
-        <div className="inline-block w-8 h-8 border-3 border-sky-200 border-t-navy800 rounded-full animate-spin mb-3" />
-        <p className="text-xs sm:text-sm font-medium text-navy-800">
-          Menganalisis lesi kulit dan memperkirakan area fokus model...
-        </p>
-      </div>
-    );
-  }
+  if (isScanning) return <LoadingSkeleton variant="cards" count={2} label="Menganalisis foto kulit" />;
 
   if (errorMessage && !result) {
     return (

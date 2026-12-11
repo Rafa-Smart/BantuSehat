@@ -134,7 +134,7 @@ export function MedicalProfileForm({
         </label>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
+      <div className="settings-tile p-4">
         <EmergencyContactsManager
           onSaved={(contacts) => {
             const first = contacts[0];
@@ -145,7 +145,7 @@ export function MedicalProfileForm({
         />
       </div>
 
-      <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
+      <div className="settings-tile space-y-4 p-4">
         <MedicalTagSelector
           kind="allergy"
           label="Riwayat Alergi"
@@ -153,7 +153,7 @@ export function MedicalProfileForm({
           values={allergies}
           onChange={setAllergies}
         />
-        <hr className="border-slate-200/70" />
+        <hr className="border-[#e1eaef]" />
         <MedicalTagSelector
           kind="condition"
           label="Penyakit / Kondisi Kronis"
@@ -161,7 +161,7 @@ export function MedicalProfileForm({
           values={chronicConditions}
           onChange={setChronicConditions}
         />
-        <hr className="border-slate-200/70" />
+        <hr className="border-[#e1eaef]" />
         <MedicalTagSelector
           kind="medication"
           label="Obat Rutin"
@@ -178,7 +178,7 @@ export function MedicalProfileForm({
         <button
           type="submit"
           disabled={saving}
-          className="rounded-xl bg-teal-700 px-4 py-2 text-xs font-bold text-white hover:bg-teal-800 disabled:opacity-50"
+          className="rounded-xl bg-[#0d6873] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#0b5360] disabled:opacity-50 transition-colors cursor-pointer active:scale-[0.98]"
         >
           {saving ? 'Menyimpan...' : 'Simpan Profil Medis'}
         </button>

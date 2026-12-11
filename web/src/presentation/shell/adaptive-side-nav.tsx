@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 import { BinoMascot } from '../components/bino-mascot';
 import { BrandMark } from '../components/brand-mark';
 import {
@@ -147,7 +148,11 @@ export function AdaptiveSideNav({
         {!hidePatientExtras && !collapsed && !highContrast ? (
           <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-sky-100/85 to-white/75 p-3 ring-1 ring-white/90">
             <div className="flex items-center gap-2.5">
-              <BinoMascot pose="waving" className="h-16 w-14 shrink-0" sizes="56px" />
+              {['/app', '/app/chat'].includes(currentPath) ? (
+                <Image src="/dashboard-clone/bce57c5a.webp" alt="Bino 3D" width={348} height={470} unoptimized className="h-16 w-14 shrink-0 object-contain" />
+              ) : (
+                <BinoMascot pose="waving" className="h-16 w-14 shrink-0" sizes="56px" />
+              )}
               <p className="text-[11px] font-semibold leading-snug text-navy-800">Bino menemani langkah pertama Anda.</p>
             </div>
           </div>

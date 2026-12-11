@@ -20,7 +20,7 @@ describe('ChatComposer and ChatScreen components', () => {
           isVoiceSupported={true}
         />,
       );
-      expect(html).toContain('Ketik keluhan atau pertanyaan Anda...');
+      expect(html).toContain('Tulis keluhanmu...');
       expect(html).toContain('Batuk sejak 2 hari');
       expect(html).toContain('Atur Parameter Klinis');
       expect(html).toContain('Input suara');
@@ -81,12 +81,12 @@ describe('ChatComposer and ChatScreen components', () => {
 
     it('renders initial ChatScreen with header and welcome greeting', () => {
       const html = renderToString(<ChatScreen repository={mockRepo} initialHistory={null} />);
-      expect(html).toContain('ASISTEN KESEHATAN');
-      expect(html).toContain('Chat AI');
+      expect(html).toContain('RUANG TANYA KESEHATAN');
+      expect(html).toContain('Chat AI bersama Bino');
       expect(html).toContain('Konsultasi baru');
       expect(html).toContain('Asisten BantuSehat');
       expect(html).toContain('KMK No. 1186/2022');
-      expect(html).toContain('Ketik keluhan atau pertanyaan Anda...');
+      expect(html).toContain('Tulis keluhanmu...');
     });
 
     it('renders restored history messages when initialHistory is provided', () => {

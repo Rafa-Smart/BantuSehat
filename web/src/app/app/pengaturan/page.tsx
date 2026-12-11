@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { AppShell } from '@/presentation/shell/app-shell';
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export default function PengaturanPage() {
   return (
     <AppShell currentPath="/app/pengaturan" title="Pengaturan">
-      <Suspense fallback={<div className="p-8 text-center text-sm text-[#64748B]">Memuat pengaturan akun...</div>}>
+      <Suspense fallback={<LoadingSkeleton variant="page" label="Memuat pengaturan akun" />}>
         <SettingsScreenContainer />
       </Suspense>
     </AppShell>

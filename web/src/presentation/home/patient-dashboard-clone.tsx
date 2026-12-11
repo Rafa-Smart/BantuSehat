@@ -23,8 +23,6 @@ import { localDateISO, type PatientReminder } from "@/domain/entities/reminder";
 import type { SoapHistorySummary, SoapRecord } from "@/domain/entities/soap";
 import type { DashboardSummary } from "@/domain/entities/home-dashboard";
 import { HomeDashboard } from "./home-dashboard";
-import { UiGlyph, type GlyphName } from "../components/ui-glyph";
-import { SosCountdownModal } from "../sos/sos-countdown-modal";
 import "./patient-dashboard-clone.css";
 
 type Agenda = {
@@ -48,27 +46,16 @@ const shortDate = new Intl.DateTimeFormat("id-ID", {
   month: "short",
 });
 const chevron = <span aria-hidden="true">›</span>;
-const navGlyphs: Record<string, GlyphName> = {
-  Dashboard: "health",
-  "Skrining Kesehatan": "heart",
-  "Konsultasi Online": "phone",
-  "Obat & Pengingat": "medicine",
-  "Riwayat Kesehatan": "document",
-  Jadwal: "calendar",
-  Komunitas: "user",
-  Pengaturan: "settings",
-  Bantuan: "info",
-};
-const nav: [string, string, string][] = [
-  ["⌂", "Dashboard", "/app"],
-  ["♡", "Skrining Kesehatan", "/app/skrining"],
-  ["▢", "Konsultasi Online", "/app/konsultasi"],
-  ["◇", "Obat & Pengingat", "/app/pengingat"],
-  ["▤", "Riwayat Kesehatan", "/app/catatan"],
-  ["▦", "Jadwal", "/app/pengingat"],
-  ["♧", "Komunitas", "/komunitas"],
-  ["⚙", "Pengaturan", "/app/pengaturan"],
-  ["?", "Bantuan", "/app/chat"],
+const nav: [string, string][] = [
+  ["Dashboard", "/app"],
+  ["Skrining Kesehatan", "/app/skrining"],
+  ["Konsultasi Online", "/app/konsultasi"],
+  ["Obat & Pengingat", "/app/pengingat"],
+  ["Riwayat Kesehatan", "/app/catatan"],
+  ["Jadwal", "/app/pengingat"],
+  ["Komunitas", "/komunitas"],
+  ["Pengaturan", "/app/pengaturan"],
+  ["Bantuan", "/app/chat"],
 ];
 function weekDates(now: Date) {
   const first = new Date(
@@ -109,7 +96,6 @@ export function PatientDashboardClone({
   const [selected, setSelected] = useState<number | null>(null);
   const [weekOpen, setWeekOpen] = useState(false);
   const [soapOpen, setSoapOpen] = useState(false);
-  const [sosOpen, setSosOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -238,7 +224,7 @@ export function PatientDashboardClone({
         Date.parse(b.doctor_slots!.starts_at),
     )[0];
   const searchDestinations = [
-    ...nav.map(([, label, href]) => ({ label, href })),
+    ...nav.map(([label, href]) => ({ label, href })),
     { label: "Tes Mata", href: "/app/tes-penglihatan" },
     { label: "Tes Pendengaran", href: "/app/tes-pendengaran" },
     { label: "Diabetes Melitus", href: "/app/skrining?module=diabetes" },
@@ -399,36 +385,6 @@ export function PatientDashboardClone({
   );
   return (
     <div className="healty-dashboard">
-      <aside className="hc-sidebar">
-        <div className="hc-brand">
-          <span>✚</span>
-          <b>
-            Bantu<i>Sehat</i>
-          </b>
-        </div>
-        <nav>
-          {nav.map(([, label, href], i) => (
-            <Link href={href} key={label} className={i === 0 ? "active" : ""}>
-              <span>
-                <UiGlyph name={navGlyphs[label] ?? "info"} size={25} />
-              </span>
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="hc-help">
-          <Image
-            width={400}
-            height={400}
-            unoptimized
-            src={asset("bce57c5a")}
-            alt="Bino"
-          />
-          <b>Butuh bantuan?</b>
-          <p>Tanya Bino kapan saja.</p>
-          <Link href="/app/chat">Chat dengan Bino →</Link>
-        </div>
-      </aside>
       <main className="hc-content">
         <div className="hc-desktop">
           <label className="hc-search">
@@ -468,22 +424,28 @@ export function PatientDashboardClone({
           )}
           <div className="hc-desktop-grid">
             <section className="hc-welcome">
+              <div className="hc-hero-main">
+                <div className="hc-welcome-copy">
+                  <h1>{greeting}! 👋</h1>
+                  <p>
+                    Jaga kesehatanmu hari ini bersama
+                    <br />
+                    Bino, asisten kesehatan pribadimu.
+                  </p>
+                </div>
+              </div>
+              <div className="hc-hero-footer">
+                <Link href="/app/skrining">Mulai skrining →</Link>
+                <div className="hc-hero-mascot-base" aria-hidden="true" />
+              </div>
               <Image
-                width={400}
-                height={400}
+                width={341}
+                height={457}
                 unoptimized
                 src={asset("67925a58")}
-                alt="Bino melambaikan tangan"
+                alt="Bino 3D melambaikan tangan"
+                className="hc-welcome-mascot"
               />
-              <div>
-                <h1>{greeting}! 👋</h1>
-                <p>
-                  Jaga kesehatanmu hari ini bersama
-                  <br />
-                  Bino, asisten kesehatan pribadimu.
-                </p>
-                <Link href="/app/skrining">Mulai skrining sekarang →</Link>
-              </div>
             </section>
             {week}
             <h2 className="hc-summary-title">
@@ -539,11 +501,12 @@ export function PatientDashboardClone({
             </section>
             <section className="hc-doctor hc-card">
               <Image
-                width={400}
-                height={400}
+                width={342}
+                height={600}
                 unoptimized
                 src={asset("12e6fa55")}
-                alt="Bino berjas dokter"
+                alt="Bino 3D berjas dokter"
+                className="hc-doctor-mascot"
               />
               <div>
                 <h2>Konsultasi dengan Dokter</h2>
@@ -608,25 +571,29 @@ export function PatientDashboardClone({
                   month: "long",
                 })}
               </small>
-              <h1>{greeting}</h1>
             </div>
-            <button type="button" onClick={() => setSosOpen(true)}>
-              SOS 119
-            </button>
           </header>
           <section className="hc-mobile-hero">
-            <p>
-              Cek kesehatanmu
-              <br />
-              hari ini
-            </p>
-            <Link href="/app/skrining">Mulai skrining</Link>
+            <div className="hc-hero-main">
+              <div className="hc-mobile-hero-copy">
+                <h1>{greeting}! 👋</h1>
+                <p>
+                  Jaga kesehatanmu hari ini bersama<br />
+                  Bino, asisten kesehatan pribadimu.
+                </p>
+              </div>
+            </div>
+            <div className="hc-hero-footer">
+              <Link href="/app/skrining">Mulai skrining →</Link>
+              <div className="hc-hero-mascot-base" aria-hidden="true" />
+            </div>
             <Image
-              width={400}
-              height={400}
+              width={224}
+              height={300}
               unoptimized
               src={asset("c578557c")}
-              alt="Bino"
+              alt="Bino 3D melambaikan tangan"
+              className="hc-mobile-mascot"
             />
           </section>
           {week}
@@ -679,40 +646,12 @@ export function PatientDashboardClone({
               )}
             </div>
           </section>
-          <nav className="hc-mobile-tab">
-            <Link href="/app">
-              ⌂<small>Beranda</small>
-            </Link>
-            <Link href="/app/skrining">
-              ♡<small>Skrining</small>
-            </Link>
-            <Link href="/app/chat" className="bino">
-              <Image
-                width={400}
-                height={400}
-                unoptimized
-                src={asset("3ce15641")}
-                alt="Chat dengan Bino"
-              />
-            </Link>
-            <Link href="/app/konsultasi">
-              ▢<small>Konsultasi</small>
-            </Link>
-            <Link href="/app/catatan">
-              ▤<small>Riwayat</small>
-            </Link>
-          </nav>
         </div>
         <details className="hc-more">
           <summary>Fitur BantuSehat lainnya</summary>
           <HomeDashboard initialSummary={initialSummary} />
         </details>
       </main>
-      <SosCountdownModal
-        open={sosOpen}
-        triggerSource="manual_sos"
-        onClose={() => setSosOpen(false)}
-      />
     </div>
   );
 }

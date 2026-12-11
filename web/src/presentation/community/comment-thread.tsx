@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
@@ -15,6 +16,7 @@ import {
   type CommunityComment,
   type CommunityMember,
 } from '@/data/community/community-api';
+import { CommunityIcon } from './community-icon';
 
 const formatTime = (value: string) =>
   new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
@@ -240,9 +242,10 @@ export function CommentThread({ postId, me, onNotify, onCountChange }: CommentTh
                 type="button"
                 onClick={() => void handleToggleLike(node)}
                 aria-pressed={Boolean(node.viewer_liked)}
-                className={node.viewer_liked ? 'text-navy-900 underline' : 'text-sky-700 hover:text-navy-900'}
+                aria-label={`${node.viewer_liked ? 'Batal suka' : 'Suka'} komentar, ${node.likes_count ?? 0} suka`}
+                className={`inline-flex items-center gap-1.5 ${node.viewer_liked ? 'text-rose-700' : 'text-sky-700 hover:text-navy-900'}`}
               >
-                {node.viewer_liked ? 'Disukai' : 'Suka'} · {node.likes_count ?? 0}
+                <CommunityIcon name="heart" className={node.viewer_liked ? 'fill-current' : ''} /> <span>{node.likes_count ?? 0}</span>
               </button>
               {me && (
                 <button
@@ -367,7 +370,7 @@ export function CommentThread({ postId, me, onNotify, onCountChange }: CommentTh
       )}
 
       {loading ? (
-        <p className="text-xs text-text-muted">Memuat komentar…</p>
+        <LoadingSkeleton variant="list" count={2} label="Memuat komentar" />
       ) : tree.length === 0 ? (
         <p className="text-xs text-text-muted">Belum ada komentar. Mulai diskusi pertama.</p>
       ) : (

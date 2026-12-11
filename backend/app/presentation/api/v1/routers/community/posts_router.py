@@ -39,11 +39,12 @@ router = APIRouter()
 async def posts(limit: int = Query(20, ge=1, le=30), before: datetime | None = None,
                 sort: str = Query("new", pattern="^(new|hot|top)$"),
                 offset: int = Query(0, ge=0, le=100),
+                q: str = Query("", max_length=100),
                 user_id: str | None = Depends(get_optional_user_id),
                 use_case: CommunityService = Depends(service)):
     try:
         return await use_case.list_posts(
-            limit, before.isoformat() if before else None, user_id, sort=sort, offset=offset,
+            limit, before.isoformat() if before else None, user_id, sort=sort, offset=offset, search=q,
         )
     except Exception as exc:
         raise translate(exc) from exc

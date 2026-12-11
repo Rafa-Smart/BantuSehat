@@ -17,6 +17,7 @@ import {
 import { useActiveJourney } from '@/presentation/journey/use-active-journey';
 import { scheduleLocalReminder } from '@/data/reminders/local-reminder-store';
 import { GlassSegmentedControl, type SegmentItem } from '@/presentation/components/glass-segmented-control';
+import { BiotechIcon, CameraIcon, HealingIcon } from '@/presentation/components/icons';
 import { ScannerHeader } from '@/presentation/scanner/scanner-header';
 import { ScannerFilePicker } from '@/presentation/scanner/scanner-file-picker';
 import { LabResultsView } from '@/presentation/scanner/lab-results-view';
@@ -47,6 +48,7 @@ import {
   ScanWoundUseCase,
 } from '@/domain/usecases/scan-medical-document';
 import type { ReminderData } from '@/presentation/chat/reminder-suggestion-dialog';
+import './scanner-hub-screen.css';
 
 export function resolveScannerReturnHref(
   fromParam: string | null | undefined,
@@ -226,8 +228,11 @@ export function ScannerHubScreen({
   useEffect(() => {
     if (currentTab !== 1 && currentTab !== 2) return;
     let active = true;
-    setHistoryLoading(true);
-    setHistoryError(null);
+    queueMicrotask(() => {
+      if (!active) return;
+      setHistoryLoading(true);
+      setHistoryError(null);
+    });
     const request = currentTab === 1
       ? repo.listSkinScanHistory(20)
       : repo.listWoundScanHistory(20);
@@ -475,10 +480,28 @@ export function ScannerHubScreen({
   };
 
   const tabItems: SegmentItem[] = [
-    { label: 'Hasil Lab' },
-    { label: 'Kulit' },
-    { label: 'Luka' },
+    { label: 'Hasil Lab', icon: <BiotechIcon size={18} /> },
+    { label: 'Kulit', icon: <CameraIcon size={18} /> },
+    { label: 'Luka', icon: <HealingIcon size={18} /> },
   ];
+
+  const activeGuide = [
+    {
+      title: 'Dokumen laboratorium',
+      detail: 'Siapkan hasil lab yang terbaca jelas beserta rentang rujukannya.',
+      format: 'PDF, DOCX, XLSX, PNG, atau JPG · maksimal 10 MB',
+    },
+    {
+      title: 'Foto kulit',
+      detail: 'Foto lesi dengan cahaya cukup, fokus tajam, dan tanpa filter.',
+      format: 'PNG, JPG, atau WEBP · maksimal 10 MB',
+    },
+    {
+      title: 'Foto luka',
+      detail: 'Pastikan tepi dan dasar luka terlihat jelas di dalam foto.',
+      format: 'PNG, JPG, atau WEBP · maksimal 10 MB',
+    },
+  ][currentTab]!;
 
   const screeningReturnHref = resolveScannerReturnHref(
     arrivalFrom,
@@ -507,7 +530,7 @@ export function ScannerHubScreen({
           : null;
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-0 sm:px-4 py-4 md:py-8 space-y-7">
+    <div className="scanner-page">
       {/* Header */}
       <ScannerHeader />
 
@@ -539,16 +562,25 @@ export function ScannerHubScreen({
       )}
 
       {/* Segmented Control */}
-      <div className="mb-4">
+      <div className="scanner-modes">
+        <div className="scanner-modes__heading">
+          <div>
+            <span className="scanner-section-label">PILIH PEMERIKSAAN</span>
+            <h2>Ingin memindai apa?</h2>
+          </div>
+          <p>Pilih jenis berkas, lengkapi keterangan yang diperlukan, lalu mulai analisis.</p>
+        </div>
         <GlassSegmentedControl
           items={tabItems}
           selectedIndex={currentTab}
           onChanged={handleTabChange}
           enabled={!isScanningActive}
+          className="scanner-modes__tabs"
         />
       </div>
 
       {/* Input Dropzone & Options */}
+      <div className="scanner-input-layout">
       <ScannerFilePicker
         currentTab={currentTab}
         selectedFile={activeSelectedFile}
@@ -572,9 +604,23 @@ export function ScannerHubScreen({
         onClearFile={handleActiveClearFile}
         onAnalyze={handleActiveAnalyze}
       />
+      <aside className="scanner-guide" aria-label="Panduan pemindaian">
+        <span className="scanner-section-label">PANDUAN SINGKAT</span>
+        <h2>{activeGuide.title}</h2>
+        <p>{activeGuide.detail}</p>
+        <div className="scanner-guide__format">
+          <strong>Format berkas</strong>
+          <span>{activeGuide.format}</span>
+        </div>
+        <div className="scanner-guide__privacy">
+          <strong>Kendali ada pada Anda</strong>
+          <p>Berkas baru dikirim saat Anda menekan tombol analisis. Periksa area foto sebelum mengirimnya.</p>
+        </div>
+      </aside>
+      </div>
 
       {/* Results Section */}
-      <div ref={resultsRef} className="pt-2">
+      <div ref={resultsRef} className="scanner-results">
         {currentTab === 0 && (
           <LabResultsView
             result={labResult}

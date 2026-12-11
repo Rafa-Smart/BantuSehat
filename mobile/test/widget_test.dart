@@ -14,6 +14,7 @@ import 'package:healty_mobile/presentation/screens/home_screen.dart';
 import 'package:healty_mobile/presentation/screens/radar_screen.dart';
 import 'package:healty_mobile/presentation/screens/scanner_hub_screen.dart';
 import 'package:healty_mobile/presentation/screens/soap_rme_screen.dart';
+import 'package:healty_mobile/presentation/screens/profile_settings_screen.dart';
 import 'package:healty_mobile/core/widgets/bino_mascot.dart';
 import 'package:healty_mobile/data/datasources/multi_account_vault.dart';
 
@@ -138,7 +139,15 @@ void main() {
     expect(find.byType(HomeScreen), findsOneWidget);
     await tester.tap(find.byTooltip('Akun'));
     await _pumpUi(tester);
-    await tester.tap(find.text('Keluar'));
+    await tester.scrollUntilVisible(
+      find.text('Keluar dari Akun Aktif'),
+      400,
+      scrollable: find.descendant(
+        of: find.byType(ProfileSettingsScreen),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
+    await tester.tap(find.text('Keluar dari Akun Aktif'));
     await _pumpUi(tester);
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.byType(HomeScreen), findsNothing);
@@ -164,12 +173,13 @@ void main() {
 
     // Verify HomeScreen elements
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('BantuSehat'), findsOneWidget);
-    expect(find.text('Mulai dari yang Anda rasakan'), findsOneWidget);
-    expect(find.text('Hasil lab'), findsOneWidget);
-    expect(find.text('Kulit'), findsOneWidget);
-    expect(find.text('Luka'), findsOneWidget);
-    expect(find.text('Cari layanan kesehatan'), findsOneWidget);
+    expect(find.text('Mulai skrining'), findsOneWidget);
+    expect(find.text('Jadwal Minggu Ini'), findsOneWidget);
+
+    // The home dashboard links to scanner; other tabs use the floating dock.
+    await tester.tap(find.text('Pindai kesehatan'));
+    await _pumpUi(tester);
+    expect(find.byType(ScannerHubScreen), findsOneWidget);
 
     // Navigate to Chat AI tab (index 1) via floating dock icon
     await tester.tap(find.byKey(const ValueKey('nav-1')));
@@ -214,8 +224,8 @@ void main() {
     );
     await _pumpUi(tester);
 
-    expect(find.text('BantuSehat'), findsOneWidget);
-    expect(find.byType(BinoMascot), findsWidgets);
+    expect(find.text('Mulai skrining'), findsOneWidget);
+    expect(find.text('Jadwal Minggu Ini'), findsOneWidget);
   });
 
   testWidgets('login and home stay usable at 320 px with larger text', (
@@ -254,11 +264,8 @@ void main() {
     await _pumpUi(tester);
     expect(find.byType(HomeScreen), findsOneWidget);
 
-    final homeScroll = find.byType(CustomScrollView).first;
-    for (var index = 0; index < 5; index++) {
-      await tester.drag(homeScroll, const Offset(0, -480));
-      await _pumpUi(tester);
-    }
+    await tester.tap(find.text('Pindai kesehatan'));
+    await _pumpUi(tester);
     for (var index = 1; index <= 4; index++) {
       await tester.tap(find.byKey(ValueKey('nav-$index')));
       await _pumpUi(tester);

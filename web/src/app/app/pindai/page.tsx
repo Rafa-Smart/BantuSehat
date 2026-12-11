@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PindaiPage() {
   return (
-    <AppShell currentPath="/app/pindai" title="Pindai Kesehatan">
+    <AppShell currentPath="/app/pindai">
       <ScannerHubScreen />
     </AppShell>
   );

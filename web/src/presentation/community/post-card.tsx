@@ -187,12 +187,14 @@ export function PostCard({
         </div>
 
         {commentsOpen && (
-          <CommentThread
-            postId={post.id}
-            me={me}
-            onNotify={onNotify}
-            onCountChange={(delta) => onCommentCountChange?.(post.id, delta)}
-          />
+          <div id={`community-comments-${post.id}`}>
+            <CommentThread
+              postId={post.id}
+              me={me}
+              onNotify={onNotify}
+              onCountChange={(delta) => onCommentCountChange?.(post.id, delta)}
+            />
+          </div>
         )}
       </div>
     </article>

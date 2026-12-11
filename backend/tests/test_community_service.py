@@ -19,6 +19,16 @@ class CommunityServiceTests(IsolatedAsyncioTestCase):
         )
         self.service = CommunityService(self.db)
 
+    async def test_search_filters_captions_in_database(self):
+        self.db.get.return_value = []
+        result = await self.service.list_posts(search="tekanan darah")
+        self.assertEqual(result, [])
+        self.db.rpc.assert_not_awaited()
+        self.db.get.assert_awaited_once()
+        table, params = self.db.get.await_args.args
+        self.assertEqual(table, "community_posts")
+        self.assertEqual(params["caption"], "ilike.*tekanan darah*")
+
     async def test_anonymous_post_hides_author_identity(self):
         author = str(uuid4())
         post_id = str(uuid4())

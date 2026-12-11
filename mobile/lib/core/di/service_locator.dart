@@ -170,11 +170,13 @@ abstract final class ServiceLocator {
   static INotificationCenterRepository notificationCenterRepository() =>
       NotificationCenterService();
 
-  static MedicalProfileRepository medicalProfileRepository() =>
-      MedicalProfileRepository();
+  static MedicalProfileRepository medicalProfileRepository({
+    required IAuthRepository auth,
+  }) => MedicalProfileRepository(ApiClient(auth: auth));
 
-  static SoapSharingRepository soapSharingRepository() =>
-      SoapSharingRepository();
+  static SoapSharingRepository soapSharingRepository({
+    required IAuthRepository auth,
+  }) => SoapSharingRepository(ApiClient(auth: auth));
 
   static ISosConfigRepository sosConfigRepository([Object? remoteDataSource]) =>
       SosConfigRepository(

@@ -56,7 +56,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     _telegramService = TelegramNotificationService(
       auth: widget.appState.authRepository,
     );
-    _nativeNotifications = NativeNotificationPreferenceService(auth: widget.appState.authRepository);
+    _nativeNotifications = NativeNotificationPreferenceService(
+      auth: widget.appState.authRepository,
+    );
     _loadTelegramStatus();
     _loadNativeNotifications();
   }
@@ -79,7 +81,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Preferensi notifikasi native gagal disimpan.')),
+          const SnackBar(
+            content: Text('Preferensi notifikasi native gagal disimpan.'),
+          ),
         );
       }
     }
@@ -777,7 +781,10 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             ),
             const SizedBox(height: 32),
             OutlinedButton.icon(
-              onPressed: () => showMedicalProfileSheet(context),
+              onPressed: () => showMedicalProfileSheet(
+                context,
+                auth: widget.appState.authRepository!,
+              ),
               icon: const Icon(Icons.medical_information_outlined),
               label: const Text('Lengkapi / Edit Profil Medis'),
             ),
@@ -867,7 +874,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: highContrast ? Colors.white : Colors.white.withValues(alpha: 0.88),
+            color: highContrast
+                ? Colors.white
+                : Colors.white.withValues(alpha: 0.88),
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: highContrast ? AppColors.textMain : AppColors.sky200,
@@ -898,7 +907,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               const SizedBox(height: 4),
               Text(
                 'Terpisah dari Telegram. Mengelola lencana notifikasi di dalam aplikasi dan pengingat pintar saat fitur lama tidak dibuka.',
-                style: AppTypography.caption.copyWith(color: AppColors.textMuted),
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.textMuted,
+                ),
               ),
               Material(
                 type: MaterialType.transparency,
@@ -906,8 +917,16 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   children: [
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
-                      title: Text('Notifikasi Flutter native', style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600)),
-                      subtitle: Text('Alarm jadwal di perangkat ini. Isi layar terkunci tetap umum.', style: AppTypography.caption),
+                      title: Text(
+                        'Notifikasi Flutter native',
+                        style: AppTypography.bodySmall.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'Alarm jadwal di perangkat ini. Isi layar terkunci tetap umum.',
+                        style: AppTypography.caption,
+                      ),
                       value: _nativeNotificationsEnabled,
                       onChanged: _toggleNativeNotifications,
                     ),
@@ -924,9 +943,10 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                         style: AppTypography.caption,
                       ),
                       value: prefs.systemNotificationsEnabled,
-                      onChanged: (v) => widget.appState.updateNotificationPreferences(
-                        prefs.copyWith(systemNotificationsEnabled: v),
-                      ),
+                      onChanged: (v) =>
+                          widget.appState.updateNotificationPreferences(
+                            prefs.copyWith(systemNotificationsEnabled: v),
+                          ),
                     ),
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
@@ -942,9 +962,10 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       ),
                       value: prefs.inactivityRemindersEnabled,
                       onChanged: prefs.systemNotificationsEnabled
-                          ? (v) => widget.appState.updateNotificationPreferences(
-                                prefs.copyWith(inactivityRemindersEnabled: v),
-                              )
+                          ? (v) =>
+                                widget.appState.updateNotificationPreferences(
+                                  prefs.copyWith(inactivityRemindersEnabled: v),
+                                )
                           : null,
                     ),
                   ],
@@ -960,8 +981,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       ChoiceChip(
                         label: Text('$days hari'),
                         selected: prefs.inactivityThresholdDays == days,
-                        onSelected: (_) => widget.appState
-                            .updateNotificationPreferences(
+                        onSelected: (_) =>
+                            widget.appState.updateNotificationPreferences(
                               prefs.copyWith(inactivityThresholdDays: days),
                             ),
                       ),

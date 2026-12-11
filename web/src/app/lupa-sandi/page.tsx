@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
@@ -17,9 +18,7 @@ export default function LupaSandiPage() {
         <FrostedGlassCard enableDoubleBezel padding="p-6 sm:p-8" className="shadow-2xl">
           <Suspense
             fallback={
-              <div className="text-center text-xs py-8 text-text-muted">
-                Memuat formulir...
-              </div>
+              <LoadingSkeleton variant="page" count={1} label="Memuat formulir" />
             }
           >
             <RecoverPasswordForm />
