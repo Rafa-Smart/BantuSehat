@@ -82,7 +82,11 @@ export function createGoldenStore(area: string): GoldenStore {
   return {
     recording: RECORD_GOLDEN,
     names: () => Object.keys(golden.scenarios),
-    expected: (name) => expandScenario(golden.scenarios[name], golden.html),
+    expected(name) {
+      const scenario = golden.scenarios[name];
+      if (!scenario) throw new Error(`skenario ${name} tidak ada di golden`);
+      return expandScenario(scenario, golden.html);
+    },
     record(name, value) {
       recorded.scenarios[name] = compactScenario(value, recorded.html);
     },
