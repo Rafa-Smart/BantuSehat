@@ -50,6 +50,7 @@ describe('characterization suite penglihatan', () => {
       expect(actual.ssr, 'ssr').toEqual(expected.ssr);
       expect(actual.calls, 'calls').toEqual(expected.calls);
       expect(actual.storage, 'storage').toEqual(expected.storage);
+      expect(actual.post, 'post').toEqual(expected.post);
       expect(actual.steps.length, 'jumlah langkah').toBe(expected.steps.length);
       actual.steps.forEach((step, i) => {
         const want = expected.steps[i]!;
