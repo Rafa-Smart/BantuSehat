@@ -10,6 +10,167 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-11-android-web-parity-design.md`
 
+## Status (diperbarui 2026-12-11, untuk dilanjutkan sesi lain)
+
+Branch `feat/android-web-parity`, dieksekusi inline (superpowers:executing-plans), lalu dihentikan atas permintaan rafa untuk dilanjutkan di cloud. **rafa sudah menyetujui pengerjaan temuan Fase 0 poin 13–21** (pesannya: "bener-bener harus sinkron ya, sistem di baliknya juga") — kerjakan setelah T8–T9, masing-masing dengan fixture bersama + tes paritas dua sisi.
+
+| Task | Status | Commit |
+|------|--------|--------|
+| T0 Fase 0 audit + kerangka paritas | ✅ selesai | ebc138b (plan), b5fb39a |
+| T1 Validasi unggah + umur LabScan | ✅ selesai | 11ef9c6 |
+| T2 Rujukan scan→chat | ✅ selesai | 3c10f7c |
+| (keputusan rafa) lacak `mobile/lib/presentation/state/parts/` | ✅ | cdd2c3e |
+| T3 Tombol saran AI | ✅ selesai | bc70d1f |
+| T4 Krisis & darurat | ✅ selesai | f0db6f8 |
+| T5 Simpan ke SOAP | ✅ selesai | 191c23c |
+| T6 Layar SOAP | ✅ selesai | a730526, ebcf119 |
+| T7 Wizard profil medis | ✅ selesai | 5297312 |
+| T8 Dokter/admin/komunitas | 🟡 WIP | 88718f6 |
+| T9 Panduan | ⬜ belum | — |
+| Temuan Fase 0 poin 13–21 | ⬜ belum (disetujui rafa) | — |
+| T10 Review akhir + laporan | ⬜ belum | — |
+
+**Sisa T8:** semua logika + controller sudah ada dan teruji (`DoctorApplicationController`, `filterDoctorApplications`, `countApplicationsByStatus` di `mobile/lib/domain/services/doctor_application_status.dart`). Belum dipasang ke layar:
+1. `mobile/lib/presentation/screens/doctor_dashboard_screen.dart`: kartu pending ("Pengajuan dokter sedang ditinjau", tombol "Perbarui Pengajuan", unggah bukti susulan bila `!hasProof`), rejected ("Pengajuan Perlu Perbaikan", "Catatan admin:", "Ajukan Ulang Verifikasi"), suspended ("Akses konsultasi dokter sedang ditangguhkan"), form ajukan ulang (bidang praktik, STR/SIP, foto bukti, "Kirim untuk diverifikasi", "Batal"). Teks persis di `web/src/presentation/community/doctor-dashboard.tsx`. Repo: `applyDoctor`, `uploadDoctorProof`, reload = `refreshMemberRole` + muat ulang.
+2. `mobile/lib/presentation/screens/admin_dashboard_screen.dart`: chip "Menunggu (n)" / "Ditolak (n)" di tab pengajuan (web `admin-dashboard.tsx`).
+3. Lalu gate + tandai T8 selesai.
+
+**Temuan di luar cakupan (belum dikerjakan):** backend `conduct_clinical_chat.py:229` mengirim tombol saran dengan `href='/sos'`; web dan Android hanya menerima `/app/...` atau `tel:119`, sehingga tombol "Buka SOS" tidak pernah tampil di kedua sisi. Perbaikan: backend kirim rute yang diterima, atau web+Android menerima `/sos` (ubah `isSafeActionHref` di dua sisi + fixture `contracts/parity/chat_actions`).
+
+### Ketergantungan pada perubahan lokal rafa yang BELUM di-commit (penting untuk clone bersih)
+
+Branch ini dikerjakan di atas working tree rafa yang punya banyak perubahan belum di-commit. Hunk saya di file yang juga diubah rafa di-stage terpisah (rafa's hunk tidak ikut). Saat dihentikan: **117 entri** di `git status --porcelain` (100 modified, 17 untracked), semuanya milik rafa (kecuali spec yang ikut di-commit bersama status ini). Ringkasan per folder (jumlah file):
+
+```
+      1 backend/app/application/services/
+      1 backend/app/presentation/api/
+      1 backend/tests/test_community_service.py
+      1 docs/FLUTTER_FUNCTIONAL_AUDIT.md
+      1 docs/NEW_SUPABASE_PROJECT_SETUP.md
+      1 .github/workflows/notification-dispatch.yml
+      1 mobile/lib/app/healty_app.dart
+      1 mobile/lib/core/di/
+      1 mobile/lib/data/auth/
+      3 mobile/lib/data/repositories/
+      7 mobile/lib/presentation/screens/
+      3 mobile/lib/presentation/widgets/
+      1 mobile/macos/Flutter/GeneratedPluginRegistrant.swift
+      1 mobile/pubspec.yaml
+      1 mobile/test/onboarding_lottie_assets_test.dart
+      1 mobile/test/profile_soap_active_session_test.dart
+      1 mobile/test/screening_hub_parity_test.dart
+      1 mobile/test/screening_interview_auth_contract_test.dart
+      1 mobile/test/widget_test.dart
+      1 mobile/windows/flutter/generated_plugin_registrant.cc
+      1 mobile/windows/flutter/generated_plugins.cmake
+      1 RUNBOOK.md
+      7 web/src/app/app/
+      1 web/src/app/atur-ulang-sandi/
+      1 web/src/app/consent/
+      1 web/src/app/daftar/
+      1 web/src/app/lupa-sandi/
+      1 web/src/app/masuk/
+      1 web/src/data/community/
+      1 web/src/presentation/auth/
+      8 web/src/presentation/chat/
+      1 web/src/presentation/cognitive/
+     10 web/src/presentation/community/
+      5 web/src/presentation/components/
+      2 web/src/presentation/handshake/
+      1 web/src/presentation/health-logs/
+      1 web/src/presentation/hearing/
+      2 web/src/presentation/home/
+      1 web/src/presentation/motor/
+      2 web/src/presentation/profile/
+      7 web/src/presentation/radar/
+      7 web/src/presentation/scanner/
+      3 web/src/presentation/screening/
+      4 web/src/presentation/settings/
+      2 web/src/presentation/shell/
+      6 web/src/presentation/soap/
+      2 web/src/presentation/sos/
+      2 web/tests/unit/chat/
+      1 web/tests/unit/community/
+      1 web/tests/unit/components/
+      1 web/tests/unit/scanner/
+      1 web/tests/unit/settings/
+```
+
+Hasil cek salinan bersih `git archive HEAD` (tanpa file di atas):
+- `flutter analyze`: bersih. `flutter test`: 6 tes gagal (`widget_test.dart` ×5, `screening_hub_parity_test.dart` ×1, "setState() called during build" dari HomeScreen). Gagal yang sama sudah ada di cdd2c3e (sebelum T3), jadi bukan dari branch ini; versi lokal rafa memperbaikinya.
+- Web `tsc`: 1 error dan 4 tes paritas `community_query` gagal karena parameter `search` di `listCommunityPosts` (`web/src/data/community/community-api.ts`) adalah perubahan lokal rafa yang belum di-commit. Tes lain lulus (106/110).
+- Kesimpulan: sesi cloud butuh perubahan lokal rafa di-commit/push dulu (keputusan rafa), atau menerima kegagalan di atas sebagai baseline.
+
+### Cara menjalankan tes
+
+```bash
+cd web && npx vitest run tests/contract/parity          # paritas web
+cd web && npm run typecheck && node scripts/check-architecture.mjs
+cd web && npx eslint <file-baru>                         # lint hanya file baru (baseline lint lama merah)
+cd mobile && flutter test test/parity                    # paritas Android
+cd mobile && flutter test && flutter analyze             # suite penuh
+cd mobile && flutter test test/architecture_boundary_test.dart
+```
+
+Gate tiap task: paritas dua sisi hijau, `flutter test` + `flutter analyze` hijau, typecheck web 0, eslint file baru 0, `check-architecture.mjs` OK. Baseline web penuh: 9 tes gagal di file yang sedang diubah rafa (auth-pages, button-in-button, state-builders, landing, 4 scanner spinner, telegram-reminder-card).
+
+**Teknik staging di file yang juga diubah rafa** (skrip ada di `.superpowers/` yang di-gitignore, jadi tidak ikut clone): stage hanya hunk sendiri dengan `git show HEAD:<path>` + penggantian teks → `git hash-object -w --stdin` → `git update-index --cacheinfo 100644,<hash>,<path>`. Di clone cloud ini tidak diperlukan (tidak ada perubahan lokal rafa di sana).
+
+### Ledger eksekusi (salinan `.superpowers/sdd/2026-12-11-android-web-parity/progress.md`, berisi semua Ruling)
+
+```
+Setup: Ruling: kerja di branch feat/android-web-parity di folder lokal, tanpa worktree — brief melarang worktree karena perubahan lokal rafa belum di-commit — biaya bila salah: tidak ada isolasi; mitigasi = stage file eksplisit saja.
+Setup: Ruling: gate web = tokens/arch/typecheck hijau, tidak ada lint error di file baru, tes gagal tetap 9 (baseline 9 gagal/527 lulus; lint baseline 30 error di file rafa) — npm run verify sudah merah sebelum mulai — biaya: regresi lint di file lama tak terdeteksi otomatis.
+Setup: baseline flutter test 202 lulus, flutter analyze bersih.
+Pre-flight: T2 konsumsi formatJsNumber (dibuat T0 di test helper) — Ruling: pindahkan formatJsNumber ke lib/domain/services/js_number_format.dart di T2, loader tes T0 tidak memerlukannya — tak ada konflik lain.
+Pre-flight: T5 menambah field SoapRecordEntity (aiStatus, entries, version...) yang dikonsumsi T6 formatter — urutan T5→T6 sudah benar.
+Task 0: complete (commits ebc138b..b5fb39a, tests: bash -c 'cd web && npx vitest run tests/contract/parity && cd ../mobile && flutter test test/parity' → 00:00 +1: All tests passed!)
+Task 0: temuan Fase 0 = poin 13-21, dilaporkan tidak dikerjakan.
+Task 1: Ruling: input umur LabScan dibuat WAJIB di UI (tombol pilih/analisis nonaktif tanpa umur, pesan 'Isi umur pasien dan pilih jenis acuan laboratorium sebelum memindai.'), use case tetap opsional — web mewajibkan di UI dan backend lab_router Form(...) mewajibkan patient_age_years; spec menulis 'opsional' — biaya: bila rafa ingin opsional, cukup hapus syarat _labAgeYears di layar.
+Task 1: Ruling: state umur disimpan sebagai state form lokal layar (seperti _labGender yang sudah ada), bukan controller baru — input form murni, aturan parse ada di MedicalUploadPolicy.parseAge — biaya: kecil.
+Task 1: Ruling: .gitignore baris 'parts/' (template Python) mengabaikan mobile/lib/presentation/state/parts/*.dart; perubahan saya di scanner_part.dart (parameter patientAgeYears) TIDAK ter-commit dan tidak di-force-add karena isi file milik rafa & belum pernah di-commit — biaya: branch tidak bisa dibangun dari git saja (memang sudah begitu sebelum saya); rafa perlu menambah '!mobile/lib/presentation/state/parts/' dan commit folder itu.
+Task 1: complete (commits b5fb39a..11ef9c6, tests: bash -c 'cd web && npx vitest run tests/contract/parity && cd ../mobile && flutter test test/parity test/scan_validation_usecase_test.dart test/scan_request_generation_test.dart test/architecture_boundary_test.dart' → 00:02 +37: All tests passed!)
+Task 2: Ruling: service_locator.dart punya perubahan lokal rafa (auth di medicalProfile/soapSharing) — hanya hunk saya (import + singleton scanChatHandoffController) yang di-stage via stage-mine.sh (git merge-file HEAD/orig/work) — biaya: bila salah, hunk rafa ikut ter-commit; diverifikasi lewat git diff --cached.
+Task 2: Ruling: builder earlyDetection di-port & diuji paritas, tetapi 10 layar deteksi dini Android (heart_rate, hand_tremor, vision_suite, dst.) TETAP memakai prepareChatDraft lama — ringkasan per instrumen di web dibangun per layar ScreeningFlowShell dengan bentuk hasil berbeda; menyamakan tiap layar = pekerjaan per-instrumen di luar poin 1–3 inti — biaya: teks rujukan deteksi dini Android masih beda dari web; dicatat sebagai sisa paritas.
+Task 2: Ruling: mapper kulit kini mewajibkan visual_description (≥20 char) seperti web; sebelumnya diambil di repo impl tanpa entity — dipindah ke lib/data/mappers/skin_scan_mapper.dart murni — biaya: respons backend lama tanpa visual_description ditolak (sama dengan web).
+Task 2: complete (commits 11ef9c6..3c10f7c, tests: bash -c 'cd web && npx vitest run tests/contract/parity && cd ../mobile && flutter test test/parity test/scan_chat_handoff_controller_test.dart test/skin_scan_mapper_test.dart test/chat_scan_handoff_widget_test.dart test/architecture_boundary_test.dart' → 00:10 +46: All tests passed!)
+Task 2→3: Ruling: (keputusan rafa via kartu) .gitignore diberi pengecualian '!mobile/lib/presentation/state/parts/'; semua part di-commit tersendiri — menggantikan Ruling Task 1 soal scanner_part — biaya: konten part milik rafa kini ikut di branch ini.
+Task 3: Ruling: quick_reply di pesan AI lama DITAMPILKAN tapi nonaktif (bukan disembunyikan) — web merender tombol disabled (isQuickReplyDisabled), brief menulis 'hanya di pesan AI terakhir' — biaya: kecil.
+Task 3: Ruling: tujuan /app/skrining?module=X membuka ScreeningInterviewScreen dengan judul = label tombol; rute /app/scan juga menerima alias /app/pindai; /app/chat ditambahkan; SOS tidak punya rute /app/ di web sehingga href '/sos' dari backend dibuang di kedua sisi (temuan baru: backend conduct_clinical_chat.py:229 mengirim href='/sos' yang selalu dibuang web) — biaya: tombol "Buka SOS" dari backend tidak pernah tampil di web maupun Android.
+Task 3: Ruling: widget test layar untuk tombol saran tidak ditambah — logika ada di resolver (tes unit) dan mapper (paritas); layar hanya menerjemahkan intent — biaya: regresi visual chip tak terdeteksi otomatis.
+Task 3: complete (commits cdd2c3e..bc70d1f, tests: bash -c 'cd web && npx vitest run tests/contract/parity && cd ../mobile && flutter test test/parity test/chat_action_resolver_test.dart test/chat_quality_overhaul_test.dart test/architecture_boundary_test.dart' → 00:08 +68: All tests passed!)
+Task 4: Ruling: TIDAK menambah badge darurat di daftar riwayat Android — web memetakan is_emergency tapi tidak merendernya di daftar; field isEmergency tetap dipetakan — biaya: bila rafa ingin badge, tambahkan di dua sisi.
+Task 4: Ruling: daftar riwayat Android kini longgar seperti web (item rusak dilewati, default judul 'Konsultasi Klinis'/urgency 'unknown', judul kosong tampil 'Konsultasi kesehatan', tanggal tak valid → subtitle kosong) — sebelumnya satu item rusak menggagalkan seluruh daftar — biaya: item rusak tak terlihat.
+Task 4: Ruling: lokasi cadangan (isFallback, bukan GPS nyata) tidak dikirim di SOS; accuracy_meters tidak dikirim karena UserLocation tidak membawanya — biaya: pesan SOS tanpa pin bila GPS gagal (web juga mengirim kosong bila GPS gagal).
+Task 4: Ruling: SOS manual lama (telegram_sos_section) tidak diganti panel baru — di luar poin 5; repository kini menerima triggerSource/customMessage (temuan 18 sebagian tertutup) — biaya: dua UI hitung mundur di Android.
+Task 4: complete (commits bc70d1f..f0db6f8, tests: bash -c 'cd web && npx vitest run tests/contract/parity && cd ../mobile && flutter test test/parity test/sos_countdown_controller_test.dart test/architecture_boundary_test.dart' → 00:03 +69: All tests passed!)
+Task 5: Ruling: repository save mengembalikan SoapSavedRecord ringkas (record_id/number/version/ai_status), bukan SoapRecordEntity penuh — validasi identik parseSoapPreviewResponse web (hash 64-hex, disclaimer, 4 bagian), dialog hanya menampilkan itu lalu membuka dokumen via openSavedSoapRecord — biaya: field lengkap baru dimuat saat dibuka.
+Task 5: Ruling: body simpan web ditulis inline di handleSave (tidak diekspor) — tes paritas web menyalin logikanya ke fungsi uji kecil — biaya: bila komponen web berubah, tes uji tidak ikut otomatis.
+Task 5: Ruling: tombol lama chat "Simpan ke SOAP" (loadSoapPreview + pindah tab, tampil bila ≥2 pesan) diganti SaveToSoapButton web (aktif bila consultation_id ada) — perilaku web — biaya: alur pratinjau SOAP lama dari chat hilang.
+Task 5: Ruling: ScreeningEvaluationEntity mendapat recordId (record_id|recordId, trim) seperti mapper web; tombol hanya tampil bila ada recordId. Detak jantung: tombol tampil setelah pengukuran tersimpan (id server non-kosong), setara savedRecordId web.
+Task 5: Ruling: SoapHistoryItemEntity + version/entriesCount; riwayat untuk dialog memakai mapper longgar web (record_id kosong dibuang, judul default 'Keluhan pasien'); listSoapHistory lama tidak diubah.
+Task 5: complete (commits f0db6f8..191c23c, tests: bash -c 'cd web && npx vitest run tests/contract/parity && cd ../mobile && flutter test test/parity test/save_to_soap_controller_test.dart test/architecture_boundary_test.dart' → 00:04 +84: All tests passed!)
+Task 6: Ruling: formatter tanggal SOAP menerima toZone (default toLocal); tes paritas memakai TZ=UTC di web (process.env.TZ) dan toZone=toUtc di Dart — tanggal tampil di zona perangkat seperti web — biaya: kasus zona lain tidak diuji otomatis.
+Task 6: Ruling: tombol "Ekspor Dokumen Resmi" = bagikan berkas .html (share_plus, direktori sementara) sesuai spec §8; modal "Lihat & salin HTML" milik rafa dipertahankan; tombol Salin Hash sudah ada sebelumnya — biaya: dua cara ekspor di layar.
+Task 6: Ruling: UI tambahan (aksi cepat, form catatan manual, ringkasan terpadu + linimasa entri dengan lencana Cadangan/Narasi AI) ditaruh di widget baru widgets/soap/soap_document_extras.dart agar soap_rme_screen.dart (punya perubahan lokal rafa) hanya disisipi 3 pemanggilan — biaya: kecil.
+Task 6: Ruling: loadSoapPreview kini Future<bool> dengan {manualNote}; catatan dikirim sebagai manual_note seperti web — biaya: pemanggil lama tak terpengaruh (tear-off tetap valid).
+Task 6: Ruling: langkah RED Dart untuk formatter tidak teramati (implementasi ditulis sebelum menjalankan tes paritas Dart); fixture dihasilkan dari formatter web sehingga tetap menjadi oracle independen — biaya: kecil.
+Task 6: Ruling: stage-mine.sh gagal (git merge-file konflik) untuk soap_rme_screen.dart & pubspec.yaml karena hunk saya bersebelahan dengan perubahan rafa — hunk saya diterapkan langsung ke versi HEAD lalu di-stage (commit lanjutan ebcf119); perubahan lokal rafa tetap tidak ter-commit — biaya: versi ter-commit layar SOAP = HEAD rafa lama + sisipan saya.
+Task 6: complete (commits 191c23c..ebcf119, tests: bash -c 'cd web && npx vitest run tests/contract/parity && cd ../mobile && flutter test test/parity test/soap_document_controller_test.dart test/soap_request_generation_test.dart test/architecture_boundary_test.dart' → 00:06 +87: All tests passed!)
+Task 7: Ruling: web — hasAnyMedicalProfileField + buildMedicalProfileUpdatePayload diekstrak ke web/src/data/profile/medical-profile-payload.ts, wizard memakainya (refactor tanpa ubah perilaku, spec §8 "ekspor fungsi") — biaya: kecil.
+Task 7: Ruling: pengalihan ke wizard dipasang sebagai MedicalProfileOnboardingGate yang membungkus MainShell (healty_app.dart punya perubahan lokal rafa → hunk saya di-stage ke versi HEAD via stage-head-edit.py). Syarat sama seperti app-shell web: role patient terselesaikan + consent diterima; dicek sekali per akun aktif (key = userId) — biaya: web mengecek ulang di tiap navigasi, Android sekali per sesi.
+Task 7: Ruling: langkah 3 web (EmergencyContactsManager) tidak diport ke wizard; Android hanya field ringkasan kontak darurat + alamat (pengelola kontak SOS Android sudah ada di menu SOS) — biaya: pengguna isi kontak SOS terpisah.
+Task 7: Ruling: MedicalProfileRepository lama (Map) dibiarkan untuk medical_profile_sheet (file rafa); impl baru bertipe dipakai wizard — biaya: dua repo untuk endpoint sama sementara.
+Task 7: Ruling: suite web penuh 9 gagal (auth-pages, button-in-button, state-builders, landing, 4 scanner spinner, telegram-reminder-card) — semuanya berkas yang sedang diubah rafa, bukan dari branch ini; parity 80/80 hijau.
+Task 7: complete (commits ebcf119..5297312, tests: bash -c 'cd web && npx vitest run tests/contract/parity && cd ../mobile && flutter test test/parity test/medical_profile_wizard_controller_test.dart test/architecture_boundary_test.dart' → 00:07 +95: All tests passed!)
+Task 8: Ruling: web — logika status pengajuan dokter, filter admin, saringan lokal feed, dan paging/merge DM diekstrak ke web/src/data/community/{doctor-application-view,community-feed-logic}.ts dan dipakai layar web (refactor tanpa ubah perilaku); query feed diuji lewat listCommunityPosts asli dengan fetch di-stub — biaya: kecil.
+Task 8: Ruling: Android DM sebelumnya membalik urutan (terbaru di atas) dan mengganti daftar tiap muat; kini urut naik + digabung per id seperti web, tombol "Muat pesan lama", polling 3 detik saat app aktif (setara web saat tab terlihat) — biaya: polling memakai jaringan selama layar DM terbuka.
+Task 8: Ruling: encoder query Dart ditulis sendiri agar identik URLSearchParams (~ di-encode, * tidak) — Uri.encodeQueryComponent berbeda — biaya: kecil.
+Task 8: Ruling: feed Android memakai limit 30 seperti web (sebelumnya 20).
+Task 8: Ruling: validasi form pengajuan dokter Android memberi teks (web memakai validasi bawaan browser required/minLength) — biaya: teks pesan khusus Android.
+Task 8: WIP — berhenti atas permintaan rafa (pindah ke cloud). Sisa: pasang DoctorApplicationController ke doctor_dashboard_screen.dart (kartu pending/rejected/suspended + form ajukan ulang + unggah bukti susulan; file punya perubahan lokal rafa), chip filter Menunggu/Ditolak (+jumlah) di admin_dashboard_screen.dart memakai filterDoctorApplications/countApplicationsByStatus, lalu task-done 8.
+```
+
 ## Global Constraints
 
 - Web = sumber kebenaran. Web hanya mendapat tes baru (+ ekspor fungsi bila perlu); perilaku web tidak berubah.
