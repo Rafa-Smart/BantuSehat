@@ -61,10 +61,10 @@ class GeminiClinicalService(BaseClinicalAIService):
         """Menghasilkan vektor embedding 768 dimensi via gemini-embedding-001."""
         if not self.api_key:
             raise ThirdPartyServiceError("GEMINI_API_KEY belum dikonfigurasi.")
+        # Payload encoding and Request construction stay outside the try, as in the original.
+        req = gemini_http.build_embed_request(self.embed_model, self.api_key, text, EMBEDDING_DIMENSIONS)
         try:
-            res_json = gemini_http.post_embed_content(
-                self.embed_model, self.api_key, text, EMBEDDING_DIMENSIONS, timeout=12
-            )
+            res_json = gemini_http.send_request(req, timeout=12)
             return parse_embedding_values(res_json, EMBEDDING_DIMENSIONS)
         except Exception as e:
             logger.error("Gagal menghasilkan embedding Gemini (%s).", type(e).__name__)

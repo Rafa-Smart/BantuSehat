@@ -20,24 +20,32 @@ def encode_payload(payload: dict) -> bytes:
     return json.dumps(payload).encode("utf-8")
 
 
-def _post_json(endpoint: str, api_key: str, data_bytes: bytes, timeout: int) -> dict:
-    req = urllib.request.Request(
+def _build_request(endpoint: str, api_key: str, data_bytes: bytes) -> urllib.request.Request:
+    return urllib.request.Request(
         endpoint,
         data=data_bytes,
         headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
         method="POST",
     )
+
+
+def send_request(req: urllib.request.Request, timeout: int) -> dict:
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def _post_json(endpoint: str, api_key: str, data_bytes: bytes, timeout: int) -> dict:
+    return send_request(_build_request(endpoint, api_key, data_bytes), timeout)
 
 
 def post_generate_content(model_name: str, api_key: str, data_bytes: bytes, timeout: int) -> dict:
     return _post_json(f"{GEMINI_MODELS_URL}/{model_name}:generateContent", api_key, data_bytes, timeout)
 
 
-def post_embed_content(embed_model: str, api_key: str, text: str, dimensions: int, timeout: int = 12) -> dict:
+def build_embed_request(embed_model: str, api_key: str, text: str, dimensions: int) -> urllib.request.Request:
+    """embedContent request; the caller sends it with send_request inside its own error handling."""
     payload = {
         "content": {"parts": [{"text": text}]},
         "outputDimensionality": dimensions,
     }
-    return _post_json(f"{GEMINI_MODELS_URL}/{embed_model}:embedContent", api_key, encode_payload(payload), timeout)
+    return _build_request(f"{GEMINI_MODELS_URL}/{embed_model}:embedContent", api_key, encode_payload(payload))
