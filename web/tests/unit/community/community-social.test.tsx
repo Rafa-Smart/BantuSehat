@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import {
   buildCommentTree,
+  listCommunityPosts,
   type CommunityComment,
   type CommunityPost,
 } from '@/data/community/community-api';
@@ -9,6 +10,18 @@ import { PostCard } from '@/presentation/community/post-card';
 import { VideoCallScreen } from '@/presentation/community/video-call-screen';
 
 describe('Community Social v2 (Web)', () => {
+  it('sends the search term to the community feed API', async () => {
+    const originalFetch = globalThis.fetch;
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL) => new Response('[]', { status: 200 }));
+    globalThis.fetch = fetchMock as typeof fetch;
+    try {
+      await listCommunityPosts('new', 30, 0, 'tekanan darah');
+      expect(fetchMock.mock.calls[0]?.[0]).toContain('q=tekanan+darah');
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
   it('builds nested comment trees cleanly from flat API rows', () => {
     const flat: CommunityComment[] = [
       {

@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -36,9 +37,9 @@ export function PatientConsultationsScreen() {
   }, []);
 
   useEffect(() => {
-    void load();
+    const initialLoad = window.setTimeout(() => { void load(); }, 0);
     const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
-    return () => window.clearInterval(timer);
+    return () => { window.clearTimeout(initialLoad); window.clearInterval(timer); };
   }, [load]);
 
   async function cancelAppointment(id: string) {
@@ -110,9 +111,7 @@ export function PatientConsultationsScreen() {
       </div>
 
       {loading ? (
-        <div className="rounded-2xl bg-white p-8 text-center text-sm text-text-muted">
-          Memuat daftar konsultasi…
-        </div>
+        <LoadingSkeleton variant="cards" label="Memuat daftar konsultasi" />
       ) : visible.length === 0 ? (
         <div className="rounded-[28px] border border-sky-100 bg-white p-8 text-center">
           <p className="text-sm text-text-body">

@@ -85,6 +85,7 @@ flutter:
     - assets/mascot/brand-mark.png
     - assets/mascot/animated/
     - assets/lottie/
+    - assets/lottie/introduction/
     - assets/dashboard-clone/
 
   fonts:

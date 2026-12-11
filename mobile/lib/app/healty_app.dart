@@ -197,6 +197,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
       _consentChecked = false;
       _logoutWarning = warning;
     });
+    _navigatorKey.currentState?.popUntil((route) => route.isFirst);
   }
 
   Future<void> _handleDeleteAccount() async {

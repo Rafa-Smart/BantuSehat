@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import QRCode from 'qrcode';
 import { createSoapShare, getSoapShareStatus, revokeSoapShare } from '@/data/soap/soap-sharing-client';
 import type { SoapShareOptions } from '@/domain/entities/soap';
@@ -72,7 +73,7 @@ export function SoapShareCard({ recordId }: { recordId: string }) {
   };
 
   return (
-    <section className="rounded-2xl border border-teal-200 bg-teal-50 p-5 space-y-3">
+    <section className="soap-share rounded-2xl border border-teal-200 bg-teal-50 p-5 space-y-3">
       <h3 className="font-bold text-slate-900">Bagikan SOAP ini</h3>
       <p className="text-sm text-slate-700">
         Tautan QR dapat dibuka siapa saja yang memilikinya sampai Anda mencabut akses. Secara bawaan, QR menampilkan SOAP serta identitas klinis dasar (nama, usia, jenis kelamin) dan profil medis terbaru. Salinan yang sudah disimpan dokter tetap ada jika QR dicabut.
@@ -117,7 +118,7 @@ export function SoapShareCard({ recordId }: { recordId: string }) {
       )}
       {url && (
         <>
-          {qr && <img src={qr} width={240} height={240} alt="QR untuk membuka SOAP ini" />}
+          {qr && <Image src={qr} width={240} height={240} alt="QR untuk membuka SOAP ini" unoptimized />}
           <a href={url} className="block break-all text-sm text-teal-800 underline">{url}</a>
         </>
       )}

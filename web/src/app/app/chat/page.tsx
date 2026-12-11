@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import type { Metadata } from 'next';
 import { ChatRepositoryImpl } from '@/data/chat/chat-repository-impl';
 import { ChatScreen } from '@/presentation/chat/chat-screen';
@@ -21,8 +22,8 @@ export default async function ChatPage() {
   }
 
   return (
-    <AppShell currentPath="/app/chat" title="Chat AI">
-      <Suspense fallback={<div className="p-4 text-center text-sm text-[#64748B]">Memuat konsultasi dokter AI...</div>}>
+    <AppShell currentPath="/app/chat">
+      <Suspense fallback={<LoadingSkeleton variant="page" label="Memuat konsultasi dokter AI" />}>
         <ChatScreen initialHistory={initialHistory} />
       </Suspense>
     </AppShell>

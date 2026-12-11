@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import {
   loadSoapHistoryRecord,
@@ -33,6 +34,7 @@ import { SoapExportModal } from './soap-export-modal';
 import { SoapShareCard } from './soap-share-card';
 import { SaveToSoapButton } from './save-to-soap-button';
 import { SoapNarrativeTimeline } from './soap-narrative-timeline';
+import './soap-screen.css';
 
 export function SoapJourneyContextCard({ journey }: { journey: ClinicalJourney }) {
   const returnHref = buildScreeningReturnHref(journey);
@@ -177,16 +179,35 @@ export function SoapScreen({
       setRecord(res);
       recordLastSoapDate(res.createdAt);
       void refreshHistoryList();
+      return true;
     } catch (err: unknown) {
       const msg =
         err instanceof Error
           ? err.message
           : 'Gagal memuat catatan rekam medis SOAP. Silakan coba beberapa saat lagi.';
       setErrorMessage(msg);
+      return false;
     } finally {
       setIsLoading(false);
     }
   }, [previewUseCase, coords.latitude, coords.longitude, activeJourney, requestedConsultationId, refreshHistoryList]);
+
+  const refreshCurrentRecord = async () => {
+    if (!record) {
+      await refreshHistoryList();
+      return;
+    }
+    setIsLoading(true);
+    setErrorMessage(null);
+    try {
+      setRecord(parseSoapPreviewResponse(await loadSoapHistoryRecord(record.recordId)));
+      await refreshHistoryList();
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Catatan SOAP gagal diperbarui.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
     let isCancelled = false;
@@ -231,8 +252,8 @@ export function SoapScreen({
     if (!trimmed || isSavingNote) return;
     setIsSavingNote(true);
     try {
-      await loadRecord(trimmed);
-      setManualNote('');
+      const saved = await loadRecord(trimmed);
+      if (saved) setManualNote('');
     } finally {
       setIsSavingNote(false);
     }
@@ -279,14 +300,14 @@ export function SoapScreen({
   };
 
   return (
-    <div className={`w-full max-w-6xl mx-auto px-0 sm:px-4 md:px-6 py-4 md:py-8 pb-20 space-y-7 ${className}`}>
+    <div className={`soap-page ${className}`}>
       {/* Header */}
       <SoapHeader
-        isLoading={isLoading}
-        onRefresh={() => void loadRecord()}
+        isLoading={isLoading || isHistoryLoading}
+        onRefresh={() => void refreshCurrentRecord()}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="soap-actions-overview">
         <p className="text-xs text-text-muted">
           Setiap penyusunan atau catatan baru otomatis disimpan ke <strong>Riwayat SOAP</strong> tanpa menimpa catatan lama.
         </p>
@@ -295,14 +316,14 @@ export function SoapScreen({
             type="button"
             disabled={isLoading}
             onClick={() => void loadRecord()}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-800 disabled:opacity-50"
+            className="soap-primary-action inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-800 disabled:opacity-50"
           >
             + Susun SOAP Baru dari Semua Data
           </button>
           <button
             type="button"
             onClick={openSoapHistory}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-sky-200 bg-white px-4 py-2 text-xs font-bold text-navy-800 shadow-xs hover:bg-sky-50"
+            className="soap-history-action inline-flex min-h-11 items-center gap-2 rounded-xl border border-sky-200 bg-white px-4 py-2 text-xs font-bold text-navy-800 shadow-xs hover:bg-sky-50"
           >
             <span aria-hidden="true">◷</span> Riwayat SOAP ({soapHistory.length})
           </button>
@@ -311,7 +332,7 @@ export function SoapScreen({
 
       <form
         onSubmit={handleSaveManualNote}
-        className="rounded-2xl border border-sky-200 bg-white p-4 shadow-xs space-y-3"
+        className="soap-manual-form rounded-2xl border border-sky-200 bg-white p-4 shadow-xs space-y-3"
       >
         <label htmlFor="soap-manual-note" className="block text-xs font-extrabold text-navy-900">
           Tambah Catatan Keluhan / Observasi Baru ke Riwayat SOAP
@@ -337,7 +358,7 @@ export function SoapScreen({
       </form>
 
       {soapHistory.length > 0 && (
-        <section aria-label="Daftar riwayat SOAP" className="rounded-2xl border border-sky-100 bg-white p-4 shadow-xs space-y-3">
+        <section aria-label="Daftar riwayat SOAP" className="soap-history-preview rounded-2xl border border-sky-100 bg-white p-4 shadow-xs space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-extrabold text-navy-900">
               Riwayat Catatan SOAP Tersimpan ({soapHistory.length})
@@ -386,21 +407,7 @@ export function SoapScreen({
 
       {/* Loading State */}
       {isLoading && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="p-12 text-center bg-surface-pure border border-sky-200 rounded-3xl shadow-xs"
-        >
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200 text-sky-600 font-mono text-xl animate-spin mb-3">
-            ↻
-          </div>
-          <h3 className="text-sm font-bold text-navy-900">
-            Menyusun Catatan Medis S-O-A-P…
-          </h3>
-          <p className="text-xs text-text-muted mt-1">
-            Mengolah sintesis klinis, anamnesis, temuan skrining, dan stempel digital SHA-256.
-          </p>
-        </div>
+        <LoadingSkeleton variant="page" label="Menyusun Catatan Medis S-O-A-P" />
       )}
 
       {/* Error Banner */}
@@ -450,13 +457,14 @@ export function SoapScreen({
 
       {/* Empty State (no auto-create) */}
       {!isLoading && !errorMessage && !record && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center space-y-3 shadow-xs">
+        <div className="soap-empty rounded-3xl border border-slate-200 bg-white p-8 text-center space-y-3 shadow-xs">
+          <span className="soap-empty__icon" aria-hidden="true">S·O·A·P</span>
           <h3 className="text-base font-bold text-navy-900">
             Belum Ada Catatan SOAP yang Dibuka
           </h3>
           <p className="text-xs text-slate-600 max-w-md mx-auto">
-            Membuka halaman ini tidak membuat SOAP baru secara otomatis. Gunakan tombol di bawah
-            atau tombol <strong>Simpan ke SOAP</strong> dari Chat AI, Skrining, Deteksi Dini, atau Scanner.
+            SOAP dibuat saat Anda memilih data yang akan disimpan. Mulai di sini atau gunakan
+            tombol <strong>Simpan ke SOAP</strong> dari Chat AI, Skrining, Deteksi Dini, atau Pindai.
           </p>
           <div className="pt-2 flex justify-center">
             <SaveToSoapButton
@@ -472,12 +480,16 @@ export function SoapScreen({
               }}
             />
           </div>
+          <div className="soap-empty__links">
+            <Link href="/app/chat">Buka Chat AI</Link>
+            <Link href="/app/pindai">Buka Pindai</Link>
+          </div>
         </div>
       )}
 
       {/* Record Content */}
       {!isLoading && record && (
-        <div className="space-y-6 animate-fade-in">
+        <div className="soap-record space-y-6 animate-fade-in">
           {/* Patient Meta Banner */}
           <PatientMetaBanner
             patient={record.patient}
@@ -514,14 +526,6 @@ export function SoapScreen({
         </div>
       )}
 
-      {!isLoading && !record && !errorMessage && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xs">
-          <h2 className="font-bold text-slate-900">Belum ada catatan SOAP aktif</h2>
-          <p className="mt-2 text-sm text-slate-600">SOAP disusun dari konsultasi, skrining, atau hasil pemindaian yang tersimpan pada akun Anda.</p>
-          <button type="button" onClick={() => void loadRecord()} className="mt-4 min-h-11 rounded-xl bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800">Buat dari data tersimpan</button>
-        </section>
-      )}
-
       {/* Export Modal */}
       {exportedDoc && (
         <SoapExportModal
@@ -533,13 +537,13 @@ export function SoapScreen({
 
       {isHistoryOpen && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/45 p-4">
-          <section role="dialog" aria-modal="true" aria-labelledby="soap-history-title" className="w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+          <section role="dialog" aria-modal="true" aria-labelledby="soap-history-title" className="soap-history-dialog w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 p-4">
               <div><h2 id="soap-history-title" className="font-bold text-slate-900">Riwayat SOAP</h2><p className="text-xs text-slate-500">Dokumen tersimpan pada akun Anda</p></div>
               <button type="button" onClick={() => setIsHistoryOpen(false)} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Tutup</button>
             </div>
             <div className="max-h-[70dvh] space-y-2 overflow-y-auto p-4">
-              {isHistoryLoading ? <div role="status" className="py-10 text-center text-sm text-slate-500">Memuat dokumen SOAP…</div> : historyError ? <p role="alert" className="py-8 text-center text-sm text-rose-700">{historyError}</p> : soapHistory.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">Belum ada dokumen SOAP tersimpan. Buat dari chat atau konsultasi terlebih dahulu.</p> : soapHistory.map((item) => (
+              {isHistoryLoading ? <LoadingSkeleton variant="list" label="Memuat dokumen SOAP" /> : historyError ? <p role="alert" className="py-8 text-center text-sm text-rose-700">{historyError}</p> : soapHistory.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">Belum ada dokumen SOAP tersimpan. Buat dari chat atau konsultasi terlebih dahulu.</p> : soapHistory.map((item) => (
                 <button key={item.record_id} type="button" onClick={() => void openSavedSoapRecord(item.record_id)} className="w-full rounded-xl border border-slate-200 p-3 text-left hover:border-sky-400 hover:bg-sky-50">
                   <span className="block break-words text-sm font-semibold text-slate-800">{item.chief_complaint || 'Ringkasan konsultasi'}</span>
                   <span className="mt-1 block text-xs text-slate-600">{new Date(item.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} · {new Date(item.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>

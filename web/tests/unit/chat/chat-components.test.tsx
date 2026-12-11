@@ -35,7 +35,7 @@ describe('Chat presentation components', () => {
     it('renders prompt chips with exact mobile text', () => {
       const onSelect = vi.fn();
       const html = renderToString(<StarterPrompts onSelectPrompt={onSelect} />);
-      expect(html).toContain('Mulai dengan contoh');
+      expect(html).toContain('Coba mulai dari sini');
       expect(html).toContain('Saya demam sejak kemarin');
       expect(html).toContain('Saya batuk dan pilek');
       expect(html).toContain('Saya merasa nyeri');

@@ -193,9 +193,12 @@ flutter run \
 ```
 
 `GOOGLE_IOS_CLIENT_ID` hanya dibutuhkan untuk build iOS. OAuth client ID adalah
-identifier publik, tetapi jangan gunakan client secret. Untuk distribusi,
-tambahkan nilai `--dart-define` yang sama ke konfigurasi build rilis/CI dengan
-secret manager untuk menjaga URL/key proyek tidak tersimpan pada command history.
+identifier publik, tetapi jangan gunakan client secret. Build bawaan HEALTY
+sekarang memakai Web Client ID publik proyek yang sudah dikonfirmasi; argumen
+`GOOGLE_WEB_CLIENT_ID` di atas tetap tersedia bila memakai proyek OAuth lain.
+Untuk distribusi, tambahkan nilai `--dart-define` yang sama ke konfigurasi build
+rilis/CI dengan secret manager untuk menjaga URL/key proyek tidak tersimpan pada
+command history.
 
 ## 7. Verifikasi staging sebelum rilis
 

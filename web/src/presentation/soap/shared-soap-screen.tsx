@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -68,7 +69,7 @@ export function SharedSoapScreen() {
       </header>
       {error && <p role="alert" className="rounded-xl bg-rose-50 p-4 text-rose-800">{error}</p>}
       {message && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-emerald-800">{message}</p>}
-      {!record && !error && <p>Memuat SOAP…</p>}
+      {!record && !error && <LoadingSkeleton variant="page" label="Memuat SOAP" />}
       {record && (
         <>
           {latest && (

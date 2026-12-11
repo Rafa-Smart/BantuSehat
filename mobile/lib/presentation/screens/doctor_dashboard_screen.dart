@@ -143,9 +143,8 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
               tooltip: 'Buka Portal Periksa PIN Pasien',
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => DoctorHandshakeReviewScreen(
-                    appState: widget.appState,
-                  ),
+                  builder: (_) =>
+                      DoctorHandshakeReviewScreen(appState: widget.appState),
                 ),
               ),
               icon: const Icon(Icons.qr_code_scanner_rounded),
@@ -181,11 +180,19 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                         ),
                       ),
                     ),
-                    if (me?.isDoctor == true || (me?.isDoctorApplicant == true && me?.doctorStatus == 'pending')) ...[
+                    if (me?.isDoctor == true ||
+                        (me?.isDoctorApplicant == true &&
+                            me?.doctorStatus == 'pending')) ...[
                       const SizedBox(height: 8),
                       ButtonInButton(
                         label: 'Pindai QR dan riwayat SOAP',
-                        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DoctorSoapScreen())),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => DoctorSoapScreen(
+                              auth: widget.appState.authRepository!,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ],
@@ -204,9 +211,8 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                   ),
                 ],
                 selectedIndex: _tab == 'slots' ? 1 : 0,
-                onChanged: (idx) => setState(
-                  () => _tab = idx == 1 ? 'slots' : 'appointments',
-                ),
+                onChanged: (idx) =>
+                    setState(() => _tab = idx == 1 ? 'slots' : 'appointments'),
               ),
               const SizedBox(height: 14),
               if (_error != null)

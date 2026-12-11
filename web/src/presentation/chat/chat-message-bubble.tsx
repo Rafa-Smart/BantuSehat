@@ -89,19 +89,19 @@ export function ChatMessageBubble({
 
   return (
     <div
-      className={`w-full flex my-2 ${isAi ? 'justify-start' : 'justify-end'}`}
+      className={`w-full flex my-3 ${isAi ? 'justify-start' : 'justify-end'}`}
       role="article"
       aria-label={`${isAi ? 'Pesan dari Asisten BantuSehat' : 'Pesan Anda'}: ${message.text.slice(0, 50)}`}
     >
       <div
-        className={`max-w-[88%] sm:max-w-[78%] rounded-2xl p-4 transition-all shadow-xs ${
+        className={`max-w-[92%] sm:max-w-[76%] rounded-[20px] p-4 transition-all shadow-[0_5px_18px_rgba(27,83,101,0.06)] ${
           isAi
             ? isEmergency
               ? 'bg-[#FFF1F2]/80 border border-[#F43F5E] rounded-bl-sm text-[#1E293B]'
               : isError
               ? 'bg-[#FFFBEB]/70 border border-[#F59E0B] rounded-bl-sm text-[#1E293B]'
-              : 'bg-white border border-[#BAE6FD] rounded-bl-sm text-[#1E293B]'
-            : 'bg-[#1E293B] border border-[#334155] rounded-br-sm text-white shadow-md'
+              : 'bg-white border border-[#dcebf0] rounded-bl-md text-[#1E293B]'
+            : 'bg-[#0b4057] border border-[#0b4057] rounded-br-md text-white shadow-[0_7px_20px_rgba(11,64,87,0.16)]'
         }`}
       >
         {isAi && (
@@ -112,7 +112,7 @@ export function ChatMessageBubble({
               ) : isEmergency ? (
                 <AlertTriangleIcon size={16} className="text-[#E11D48]" />
               ) : (
-                <HealthAndSafetyIcon size={16} className="text-[#0284C7]" />
+                <HealthAndSafetyIcon size={16} className="text-[#226b86]" />
               )}
               <span
                 className={`text-xs font-bold tracking-wide uppercase ${
@@ -120,7 +120,7 @@ export function ChatMessageBubble({
                     ? 'text-[#D97706]'
                     : isEmergency
                     ? 'text-[#E11D48]'
-                    : 'text-[#0284C7]'
+                    : 'text-[#226b86]'
                 }`}
               >
                 {isError

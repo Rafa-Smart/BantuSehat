@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -87,7 +88,7 @@ export function EarlyDetectionSummaryScreen() {
         </div>
 
         {loading ? (
-          <p className="text-sm text-text-muted">Memuat riwayat pengukuran...</p>
+          <LoadingSkeleton variant="list" label="Memuat riwayat pengukuran" />
         ) : records.length === 0 ? (
           <p className="text-sm text-text-muted">
             Belum ada catatan pengukuran tersimpan pada akun ini.

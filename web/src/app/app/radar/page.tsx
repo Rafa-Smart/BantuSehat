@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function RadarPage() {
   return (
-    <AppShell currentPath="/app/radar" title="Radar Faskes & Apotek">
+    <AppShell currentPath="/app/radar">
       <RadarScreen />
     </AppShell>
   );

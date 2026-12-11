@@ -68,7 +68,7 @@ export function ButtonInButton({
           aria-label="Sedang memproses"
           className="w-[30px] h-[30px] flex items-center justify-center shrink-0"
         >
-          <SpinnerIcon size={20} className="animate-spin text-current" />
+          <SpinnerIcon size={20} className="text-current" />
         </span>
       ) : (
         <span

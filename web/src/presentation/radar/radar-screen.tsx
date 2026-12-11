@@ -23,6 +23,7 @@ import { MedicineCard } from './medicine-card';
 import type { ReminderData } from '@/presentation/chat/reminder-suggestion-dialog';
 import { UiGlyph } from '../components/ui-glyph';
 import { FacilityMapView } from './facility-map-view';
+import './radar-screen.css';
 
 export interface RadarScreenProps {
   repository?: IRadarRepository;
@@ -378,7 +379,7 @@ export function RadarScreen({
   const recommendedMedicines = facilitiesResult?.recommendedMedicines ?? [];
 
   return (
-    <div className={`w-full max-w-5xl mx-auto px-0 sm:px-4 py-4 md:py-8 ${className}`}>
+    <div className={`radar-page ${className}`}>
       {/* Toast Feedback */}
       {reminderToast && (
         <div
@@ -394,18 +395,28 @@ export function RadarScreen({
       <RadarHeader />
 
       {/* Segmented Tab Control */}
-      <RadarSegmentedControl
-        selectedIndex={activeTab}
-        onChanged={setActiveTab}
-        facilitiesCount={facilitiesResult ? facilities.length : undefined}
-        medicinesCount={medicinesResult ? medicinesResult.items.length : undefined}
-      />
+      <div className="radar-mode-panel">
+        <div className="radar-mode-panel__heading">
+          <div>
+            <span className="radar-section-label">JELAJAHI RADAR</span>
+            <h2>Yang ingin Anda cari</h2>
+          </div>
+          <p>Lihat layanan kesehatan di sekitar lokasi atau periksa informasi obat.</p>
+        </div>
+        <RadarSegmentedControl
+          selectedIndex={activeTab}
+          onChanged={setActiveTab}
+          facilitiesCount={facilitiesResult ? facilities.length : undefined}
+          medicinesCount={medicinesResult ? medicinesResult.items.length : undefined}
+        />
+      </div>
 
       {/* TAB 0: RADAR FASKES */}
       {activeTab === 0 && (
-        <div className="space-y-6">
+        <div className="radar-content">
           {/* Location Banner */}
           <RadarLocationBanner
+            className="radar-location"
             isGpsActive={isGpsActive}
             latitude={coords.latitude}
             longitude={coords.longitude}
@@ -419,6 +430,7 @@ export function RadarScreen({
 
           {/* Category Chips & Filter Controls */}
           <RadarCategoryChips
+            className="radar-filters-panel"
             selectedCategory={selectedCategory}
             onSelectCategory={handleCategoryChange}
             selectedRadiusKm={selectedRadiusKm}
@@ -466,8 +478,8 @@ export function RadarScreen({
 
           {/* Facilities List */}
           {!isLoadingFacilities && facilities.length > 0 && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs text-text-muted px-1">
+            <div className="radar-results-list">
+              <div className="radar-results-list__heading flex items-center justify-between text-xs text-text-muted px-1">
                 <span className="font-bold uppercase tracking-wider">
                   {`Ditemukan ${facilities.length} Fasilitas Kesehatan`}
                 </span>
@@ -482,7 +494,7 @@ export function RadarScreen({
 
           {/* Empty State */}
           {!isLoadingFacilities && !facilitiesError && facilities.length === 0 && (
-            <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-slate-300 bg-white/60">
+            <div className="radar-empty text-center py-12 px-4 rounded-2xl border border-dashed border-slate-300 bg-white/60">
               <UiGlyph name="health" size={30} className="mx-auto text-sky-700" />
               <h3 className="text-base font-bold text-navy-900 mt-2">
                 Tidak ada faskes ditemukan dalam radius ini
@@ -506,9 +518,10 @@ export function RadarScreen({
 
       {/* TAB 1: DIREKTORI OBAT BPOM */}
       {activeTab === 1 && (
-        <div className="space-y-6">
+        <div className="radar-content">
           {/* Medicine Search Bar */}
           <MedicineSearchBar
+            className="radar-medicine-search"
             query={medicineQuery}
             onQueryChange={handleMedicineQueryChange}
             selectedClass={selectedDrugClass}
@@ -545,8 +558,8 @@ export function RadarScreen({
 
           {/* Search Results List */}
           {!isSearchingMedicines && medicinesResult && medicinesResult.items.length > 0 && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs text-text-muted px-1">
+            <div className="radar-results-list radar-results-list--medicines">
+              <div className="radar-results-list__heading flex items-center justify-between text-xs text-text-muted px-1">
                 <span className="font-bold uppercase tracking-wider">
                   {medicinesResult.query
                     ? `Ditemukan ${medicinesResult.totalFound} Obat`
@@ -574,7 +587,7 @@ export function RadarScreen({
             medicinesResult &&
             medicinesResult.items.length === 0 &&
             medicineQuery.trim().length > 0 && (
-              <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-slate-300 bg-white/60">
+              <div className="radar-empty text-center py-12 px-4 rounded-2xl border border-dashed border-slate-300 bg-white/60">
                 <UiGlyph name="medicine" size={30} className="mx-auto text-sky-700" />
                 <h3 className="text-base font-bold text-navy-900 mt-2">
                   Obat tidak ditemukan
@@ -589,7 +602,7 @@ export function RadarScreen({
           {!isSearchingMedicines && !medicinesResult && medicineQuery.trim().length === 0 && (
             <div>
               {recommendedMedicines.length > 0 ? (
-                <div className="space-y-3">
+                <div className="radar-results-list radar-results-list--medicines">
                   <div className="flex items-center gap-2 px-1 mb-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
                       Obat &amp; Suplemen Terverifikasi dari Faskes Sekitar
@@ -604,7 +617,7 @@ export function RadarScreen({
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-slate-300 bg-white/60">
+                <div className="radar-empty text-center py-12 px-4 rounded-2xl border border-dashed border-slate-300 bg-white/60">
                   <UiGlyph name="search" size={30} className="mx-auto text-sky-700" />
                   <h3 className="text-base font-bold text-navy-900 mt-2">
                     Pencarian Katalog Obat Resmi BPOM

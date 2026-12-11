@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -78,7 +79,7 @@ export function MemberProfileScreen({ memberId }: { memberId: string }) {
     } finally { setSaving(false); }
   }
 
-  if (loading) return <div role="status" className="mx-auto max-w-4xl px-4 py-16 text-center text-slate-500">Memuat profil…</div>;
+  if (loading) return <LoadingSkeleton variant="page" label="Memuat profil anggota" className="mx-auto max-w-4xl px-4 py-8" />;
   if (!member) return <div className="mx-auto max-w-4xl px-4 py-16 text-center"><p role="alert">{error || 'Profil tidak ditemukan.'}</p><Link href="/komunitas" className="mt-4 inline-block text-sky-700 underline">Kembali ke komunitas</Link></div>;
 
   const isSelf = me?.user_id === member.user_id;

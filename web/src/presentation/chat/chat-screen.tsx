@@ -1,7 +1,9 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import type {
   ChatClarificationAnswer,
@@ -51,6 +53,7 @@ import { isSpeechSynthesisSupported, plainTextForCopy, speakText } from './speec
 import { StarterPrompts } from './starter-prompts';
 import { ChatRepositoryImpl } from '@/data/chat/chat-repository-impl';
 import { consumeScanChatHandoff } from '@/data/scanner/scan-chat-handoff';
+import './chat-screen.css';
 
 export function buildJourneyChatPrompt(journey: ClinicalJourney): string {
   const summary = buildJourneySummaryText(journey);
@@ -549,7 +552,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   };
 
   return (
-    <div className="w-full flex flex-col min-h-[360px] h-[calc(100dvh-190px)] md:h-[calc(100dvh-150px)] max-w-5xl mx-auto px-3 sm:px-4 md:px-6 rounded-[28px] md:bg-white/55 md:ring-1 md:ring-white/80 md:shadow-[0_20px_60px_rgba(27,83,101,0.08)]">
+    <div className="chat-workspace w-full flex flex-col min-h-0 h-[calc(100dvh-247px)] md:min-h-[390px] md:h-[calc(100dvh-60px)] max-w-6xl mx-auto">
       {/* Toast Feedback */}
       {feedback && (
         <div
@@ -561,250 +564,260 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
         </div>
       )}
 
-      {/* Area Chat Header */}
-      <div className="flex flex-col gap-2 py-2 border-b border-[#F1F5F9] sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <span className="text-[11px] font-bold text-[#0284C7] uppercase tracking-wider block">
-            ASISTEN KESEHATAN
-          </span>
-          <h1 className="text-base sm:text-lg font-extrabold text-[#1E293B] flex items-center gap-1.5">
-            <span>Chat AI</span>
-            <span className="text-[#0284C7] font-bold">✳</span>
-          </h1>
+      <header className="chat-hero">
+        <div className="chat-hero-copy">
+          <span className="chat-hero-eyebrow">RUANG TANYA KESEHATAN</span>
+          <h1>Chat AI bersama Bino</h1>
+          <p>Ceritakan keluhanmu. Bino memberi panduan awal yang aman.</p>
         </div>
+        <Image
+          src="/dashboard-clone/67925a58.webp"
+          alt="Bino 3D menyapa"
+          width={341}
+          height={457}
+          unoptimized
+          className="chat-hero-mascot"
+        />
+      </header>
 
-        <div className="grid w-full grid-cols-4 gap-1 sm:flex sm:w-auto sm:items-center sm:gap-2">
-          <button
-            type="button"
-            onClick={loadConversationList}
-            disabled={isLoading || isLoadingHistory}
-            className="min-h-10 whitespace-nowrap rounded-xl border border-[#CBD5E1] px-1.5 py-1.5 text-[10px] font-bold text-[#0369A1] transition-colors hover:bg-[#F0F9FF] disabled:opacity-40 sm:px-3 sm:text-xs"
-          >
-            Riwayat
-          </button>
-          <SaveToSoapButton
-            sources={{ consultation_id: consultationId ?? undefined }}
-            disabled={!consultationId}
-            label="Simpan ke SOAP"
-            className="min-h-10 !rounded-xl !bg-[#0F172A] !px-2.5 !py-1.5 !text-xs !font-bold hover:!bg-[#1E293B]"
-          />
-          <button
-            type="button"
-            onClick={() => setIsParametersOpen(true)}
-            title="Atur Parameter Klinis (Nyeri & Durasi)"
-            className="flex min-h-10 items-center justify-center rounded-xl border border-[#BAE6FD] p-2 text-[#0284C7] transition-colors hover:bg-[#F0F9FF] cursor-pointer"
-          >
-            <TuneIcon size={18} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsNewConsultationConfirmOpen(true)}
-            disabled={isLoading || isLoadingHistory}
-            aria-label="Mulai konsultasi baru"
-            className="min-h-10 whitespace-nowrap rounded-xl border border-[#CBD5E1] px-1.5 py-1.5 text-[10px] font-bold text-[#0369A1] transition-colors hover:bg-[#F0F9FF] cursor-pointer disabled:opacity-40 sm:px-3 sm:text-xs"
-          >
-            <span className="sm:hidden">Baru</span>
-            <span className="hidden sm:inline">Konsultasi baru</span>
-          </button>
-        </div>
-      </div>
-
-      {isHistoryOpen && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4" role="presentation">
-          <section role="dialog" aria-modal="true" aria-labelledby="chat-history-title" className="w-full max-w-lg max-h-[80dvh] overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 p-4">
-              <div><h2 id="chat-history-title" className="font-bold text-slate-900">Riwayat Chat</h2><p className="text-xs text-slate-500">Percakapan tersimpan di akun Anda</p></div>
-              <button type="button" onClick={() => setIsHistoryOpen(false)} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Tutup</button>
-            </div>
-            <div className="max-h-[65dvh] space-y-2 overflow-y-auto p-4">
-              {isLoadingHistory ? <div role="status" className="flex items-center justify-center gap-2 py-10 text-sm text-slate-500"><SpinnerIcon size={18} className="animate-spin" />Memuat riwayat chat…</div> : historyError ? <p role="alert" className="py-8 text-center text-sm text-rose-700">{historyError}</p> : conversationHistory.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">Belum ada percakapan tersimpan.</p> : conversationHistory.map((item) => (
-                <button key={item.consultationId} type="button" onClick={() => void openConversation(item.consultationId)} className="w-full rounded-xl border border-slate-200 p-3 text-left hover:border-sky-400 hover:bg-sky-50">
-                  <span className="block truncate text-sm font-semibold text-slate-800">{item.title || 'Konsultasi kesehatan'}</span>
-                  <span className="mt-1 block text-xs text-slate-500">{new Date(item.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} · {new Date(item.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        </div>
-      )}
-
-      {/* Area Pesan Scrollable */}
-      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto py-3 space-y-2">
-        <ClinicalScopeBanner />
-
-        {/* Loading Riwayat */}
-        {isLoadingHistory && !isHistoryOpen && (
-          <div className="w-full flex items-center justify-center gap-2 py-3 text-xs text-[#0284C7]">
-            <SpinnerIcon size={18} className="animate-spin" />
-            <span>Memuat riwayat percakapan...</span>
+      <section className="chat-panel" aria-label="Percakapan dengan Bino">
+        {/* Aksi percakapan */}
+        <div className="chat-toolbar">
+          <div className="chat-toolbar-label">
+            <span className="chat-toolbar-dot" aria-hidden="true" />
+            <span>{consultationId ? 'Percakapan aktif' : 'Percakapan baru'}</span>
           </div>
-        )}
-
-        {/* Error Riwayat */}
-        {historyError && !isHistoryOpen && (
-          <div className="w-full flex items-center justify-between p-3 rounded-xl bg-[#FFFBEB] border border-[#F59E0B] text-xs text-[#92400E]">
-            <div className="flex items-center gap-2">
-              <AlertTriangleIcon size={18} className="text-[#D97706] shrink-0" />
-              <span>{historyError}</span>
-            </div>
+          <div className="chat-toolbar-actions">
             <button
               type="button"
               onClick={loadConversationList}
-              className="font-bold underline hover:text-[#B45309] cursor-pointer"
+              disabled={isLoading || isLoadingHistory}
+              className="chat-toolbar-button"
             >
-              Coba lagi
+              Riwayat
+            </button>
+            <SaveToSoapButton
+              sources={{ consultation_id: consultationId ?? undefined }}
+              disabled={!consultationId}
+              label="Simpan ke SOAP"
+              className="chat-toolbar-soap !min-h-10 !rounded-xl !bg-[#0b4057] !px-3 !py-2 !text-xs !font-bold hover:!bg-[#14566f]"
+            />
+            <button
+              type="button"
+              onClick={() => setIsParametersOpen(true)}
+              title="Atur Parameter Klinis (Nyeri & Durasi)"
+              aria-label="Atur Parameter Klinis (Nyeri & Durasi)"
+              className="chat-toolbar-button chat-toolbar-icon"
+            >
+              <TuneIcon size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsNewConsultationConfirmOpen(true)}
+              disabled={isLoading || isLoadingHistory}
+              aria-label="Mulai konsultasi baru"
+              className="chat-toolbar-button"
+            >
+              <span className="sm:hidden">Baru</span>
+              <span className="hidden sm:inline">Konsultasi baru</span>
+            </button>
+          </div>
+        </div>
+
+        {isHistoryOpen && (
+          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4" role="presentation">
+            <section role="dialog" aria-modal="true" aria-labelledby="chat-history-title" className="w-full max-w-lg max-h-[80dvh] overflow-hidden rounded-[24px] bg-[#f8fbfc] shadow-[0_24px_70px_rgba(11,64,87,0.22)]">
+              <div className="flex items-center justify-between border-b border-[#dcebf0] p-5">
+                <div><h2 id="chat-history-title" className="font-bold text-[#153746]">Riwayat chat</h2><p className="text-xs text-[#57717d]">Percakapan tersimpan di akun Anda</p></div>
+                <button type="button" onClick={() => setIsHistoryOpen(false)} className="rounded-xl px-3 py-2 text-sm font-semibold text-[#17495c] hover:bg-[#eaf5f7]">Tutup</button>
+              </div>
+              <div className="max-h-[65dvh] space-y-2 overflow-y-auto p-4">
+                {isLoadingHistory ? <LoadingSkeleton variant="list" label="Memuat riwayat chat" /> : historyError ? <p role="alert" className="py-8 text-center text-sm text-rose-700">{historyError}</p> : conversationHistory.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">Belum ada percakapan tersimpan.</p> : conversationHistory.map((item) => (
+                  <button key={item.consultationId} type="button" onClick={() => void openConversation(item.consultationId)} className="w-full rounded-2xl border border-[#dcebf0] bg-white p-3 text-left transition-colors hover:border-[#a9d5df] hover:bg-[#eaf5f7]">
+                    <span className="block truncate text-sm font-semibold text-[#153746]">{item.title || 'Konsultasi kesehatan'}</span>
+                    <span className="mt-1 block text-xs text-[#57717d]">{new Date(item.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} · {new Date(item.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* Area Pesan Scrollable */}
+        <div className="chat-timeline min-h-0 min-w-0 flex-1 overflow-y-auto space-y-2">
+          <ClinicalScopeBanner />
+
+          {/* Loading Riwayat */}
+          {isLoadingHistory && !isHistoryOpen && (
+            <LoadingSkeleton variant="list" count={2} label="Memuat riwayat percakapan" />
+          )}
+
+          {/* Error Riwayat */}
+          {historyError && !isHistoryOpen && (
+            <div className="w-full flex items-center justify-between p-3 rounded-xl bg-[#FFFBEB] border border-[#F59E0B] text-xs text-[#92400E]">
+              <div className="flex items-center gap-2">
+                <AlertTriangleIcon size={18} className="text-[#D97706] shrink-0" />
+                <span>{historyError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={loadConversationList}
+                className="font-bold underline hover:text-[#B45309] cursor-pointer"
+              >
+                Coba lagi
+              </button>
+            </div>
+          )}
+
+          {/* Banner Kedaruratan Red-Flag */}
+          {hasEmergency && (
+            <RedFlagEmergencyNotice instruction={emergencyInstruction} />
+          )}
+
+          {/* Lampirkan Ringkasan Perjalanan Aktif (Fase 2) */}
+          {activeJourney &&
+            (activeJourney.screening || activeJourney.scans.length > 0) &&
+            !prefill &&
+            text.trim().length === 0 && (
+              <ChatJourneyAttachBar
+                journey={activeJourney}
+                onAttach={(promptText) => {
+                  setText(promptText);
+                  setClinicalReferralSource('Konteks Perjalanan Klinis Aktif');
+                }}
+              />
+            )}
+
+          {/* Contoh Pertanyaan jika baru ada pesan selamat datang */}
+          {messages.length === 1 && !isLoadingHistory && (
+            <StarterPrompts onSelectPrompt={(p) => setText(p)} />
+          )}
+
+          {/* Daftar Gelembung Pesan */}
+          {(() => {
+            const latestAiMessageId = [...messages]
+              .reverse()
+              .find((m) => m.sender === 'ai' && !m.isError)?.id;
+
+            return messages.map((msg) => (
+              <ChatMessageBubble
+                key={msg.id}
+                message={msg}
+                isLatestAiMessage={msg.id === latestAiMessageId}
+                isSending={isLoading}
+                isSpeaking={speakingMessageId === msg.id}
+                onSpeak={handleSpeak}
+                onStopSpeak={handleStopSpeak}
+                onCopy={handleCopy}
+                onOpenReminderSuggestion={(title) => {
+                  setReminderTitle(title);
+                  setIsReminderOpen(true);
+                }}
+                onOpenRadar={(medTitle) => {
+                  setActiveRadarMedicine(medTitle);
+                  setIsRadarDrawerOpen(true);
+                }}
+                onSuggestedAction={handleSuggestedAction}
+                onCompleteFollowUpWizard={async (summaryText, patches, entries) => {
+                  const nextPain =
+                    patches.painScale !== undefined ? patches.painScale : painScale;
+                  const nextDuration =
+                    patches.durationDays !== undefined ? patches.durationDays : durationDays;
+                  if (patches.painScale !== undefined) setPainScale(patches.painScale);
+                  if (patches.durationDays !== undefined) setDurationDays(patches.durationDays);
+                  await sendClinicalQuery(summaryText, nextPain, nextDuration, {
+                    clarificationAnswers: entries?.map((e) => ({
+                      questionId: e.questionId,
+                      question: e.question,
+                      answer: e.answer,
+                    })),
+                  });
+                }}
+              />
+            ));
+          })()}
+
+          {/* Progres Tahapan Berpikir AI (ala aplikasi chat modern, bisa di-expand) */}
+          {isLoading && (
+            <div className="flex justify-start my-2">
+              <div className="w-full max-w-[88%] sm:max-w-[78%] rounded-2xl rounded-bl-sm bg-white border border-[#BAE6FD] p-3.5 shadow-xs">
+                <ChatThinkingSteps steps={activeThinkingSteps} isStreaming={true} />
+                <div className="flex items-center gap-2 text-[11px] text-[#64748B]">
+                  <SpinnerIcon size={13} className="text-[#0284C7]" />
+                  <span>Menyusun panduan klinis yang aman untuk Anda…</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* Pill Konteks Skrining Aktif (Otomatis terbaca AI) */}
+        {activeScreeningContext && (
+          <div
+            role="status"
+            aria-label="Konteks skrining terhubung ke AI"
+            className="mb-2 flex items-center justify-between gap-2 rounded-2xl bg-teal-50 border border-teal-200 px-4 py-2 text-xs text-teal-900 shadow-2xs"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="h-2 w-2 rounded-full bg-teal-600 shrink-0" />
+              <span className="font-bold truncate">
+                Konteks Aktif: {activeScreeningContext.moduleTitle}
+              </span>
+              <span className="hidden sm:inline text-teal-800/80 text-[11px]">
+                • Jawaban skrining otomatis dibaca AI
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUseJourneyContext(false)}
+              className="text-xs font-semibold text-teal-800 hover:text-teal-950 hover:underline shrink-0 cursor-pointer"
+            >
+              Lepas Konteks
             </button>
           </div>
         )}
 
-        {/* Banner Kedaruratan Red-Flag */}
-        {hasEmergency && (
-          <RedFlagEmergencyNotice instruction={emergencyInstruction} />
-        )}
-
-        {/* Lampirkan Ringkasan Perjalanan Aktif (Fase 2) */}
-        {activeJourney &&
-          (activeJourney.screening || activeJourney.scans.length > 0) &&
-          !prefill &&
-          text.trim().length === 0 && (
-            <ChatJourneyAttachBar
-              journey={activeJourney}
-              onAttach={(promptText) => {
-                setText(promptText);
-                setClinicalReferralSource('Konteks Perjalanan Klinis Aktif');
-              }}
-            />
-          )}
-
-        {/* Contoh Pertanyaan jika baru ada pesan selamat datang */}
-        {messages.length === 1 && !isLoadingHistory && (
-          <StarterPrompts onSelectPrompt={(p) => setText(p)} />
-        )}
-
-        {/* Daftar Gelembung Pesan */}
-        {(() => {
-          const latestAiMessageId = [...messages]
-            .reverse()
-            .find((m) => m.sender === 'ai' && !m.isError)?.id;
-
-          return messages.map((msg) => (
-            <ChatMessageBubble
-              key={msg.id}
-              message={msg}
-              isLatestAiMessage={msg.id === latestAiMessageId}
-              isSending={isLoading}
-              isSpeaking={speakingMessageId === msg.id}
-              onSpeak={handleSpeak}
-              onStopSpeak={handleStopSpeak}
-              onCopy={handleCopy}
-              onOpenReminderSuggestion={(title) => {
-                setReminderTitle(title);
-                setIsReminderOpen(true);
-              }}
-              onOpenRadar={(medTitle) => {
-                setActiveRadarMedicine(medTitle);
-                setIsRadarDrawerOpen(true);
-              }}
-              onSuggestedAction={handleSuggestedAction}
-              onCompleteFollowUpWizard={async (summaryText, patches, entries) => {
-                const nextPain =
-                  patches.painScale !== undefined ? patches.painScale : painScale;
-                const nextDuration =
-                  patches.durationDays !== undefined ? patches.durationDays : durationDays;
-                if (patches.painScale !== undefined) setPainScale(patches.painScale);
-                if (patches.durationDays !== undefined) setDurationDays(patches.durationDays);
-                await sendClinicalQuery(summaryText, nextPain, nextDuration, {
-                  clarificationAnswers: entries?.map((e) => ({
-                    questionId: e.questionId,
-                    question: e.question,
-                    answer: e.answer,
-                  })),
-                });
-              }}
-            />
-          ));
-        })()}
-
-        {/* Progres Tahapan Berpikir AI (ala aplikasi chat modern, bisa di-expand) */}
-        {isLoading && (
-          <div className="flex justify-start my-2">
-            <div className="w-full max-w-[88%] sm:max-w-[78%] rounded-2xl rounded-bl-sm bg-white border border-[#BAE6FD] p-3.5 shadow-xs">
-              <ChatThinkingSteps steps={activeThinkingSteps} isStreaming={true} />
-              <div className="flex items-center gap-2 text-[11px] text-[#64748B]">
-                <SpinnerIcon size={13} className="animate-spin text-[#0284C7]" />
-                <span>Menyusun panduan klinis yang aman untuk Anda…</span>
-              </div>
+        {/* Chip Atribusi Rujukan Klinis (Zero-Retype) */}
+        {clinicalReferralSource && text.trim().length > 0 && (
+          <div className="mb-2 flex items-center justify-between gap-2 rounded-2xl bg-sky-50 border border-sky-200 px-4 py-2 text-xs text-sky-900 shadow-2xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-base shrink-0">📋</span>
+              <span className="font-bold truncate">
+                {clinicalReferralSource}
+              </span>
+              <span className="hidden sm:inline text-sky-700/80 text-[11px]">
+                • Draf keluhan terstruktur siap dikirim
+              </span>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                setText('');
+                setClinicalReferralSource(null);
+              }}
+              className="text-xs font-semibold text-sky-700 hover:text-sky-900 hover:underline shrink-0 cursor-pointer"
+            >
+              Bersihkan
+            </button>
           </div>
         )}
 
-        <div ref={messagesEndRef} />
-      </div>
-
-      {/* Pill Konteks Skrining Aktif (Otomatis terbaca AI) */}
-      {activeScreeningContext && (
-        <div
-          role="status"
-          aria-label="Konteks skrining terhubung ke AI"
-          className="mb-2 flex items-center justify-between gap-2 rounded-2xl bg-teal-50 border border-teal-200 px-4 py-2 text-xs text-teal-900 shadow-2xs"
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="h-2 w-2 rounded-full bg-teal-600 shrink-0" />
-            <span className="font-bold truncate">
-              Konteks Aktif: {activeScreeningContext.moduleTitle}
-            </span>
-            <span className="hidden sm:inline text-teal-800/80 text-[11px]">
-              • Jawaban skrining otomatis dibaca AI
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setUseJourneyContext(false)}
-            className="text-xs font-semibold text-teal-800 hover:text-teal-950 hover:underline shrink-0 cursor-pointer"
-          >
-            Lepas Konteks
-          </button>
+        {/* Composer Input Area */}
+        <div className="chat-composer-wrap">
+          <ChatComposer
+            text={text}
+            onChangeText={setText}
+            onSendMessage={handleSendMessage}
+            onOpenParameters={() => setIsParametersOpen(true)}
+            onToggleVoice={handleToggleVoice}
+            isListening={isListening}
+            isLoading={isLoading}
+            isVoiceSupported={isVoiceSupported}
+          />
         </div>
-      )}
-
-      {/* Chip Atribusi Rujukan Klinis (Zero-Retype) */}
-      {clinicalReferralSource && text.trim().length > 0 && (
-        <div className="mb-2 flex items-center justify-between gap-2 rounded-2xl bg-sky-50 border border-sky-200 px-4 py-2 text-xs text-sky-900 shadow-2xs">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-base shrink-0">📋</span>
-            <span className="font-bold truncate">
-              {clinicalReferralSource}
-            </span>
-            <span className="hidden sm:inline text-sky-700/80 text-[11px]">
-              • Draf keluhan terstruktur siap dikirim
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setText('');
-              setClinicalReferralSource(null);
-            }}
-            className="text-xs font-semibold text-sky-700 hover:text-sky-900 hover:underline shrink-0 cursor-pointer"
-          >
-            Bersihkan
-          </button>
-        </div>
-      )}
-
-      {/* Composer Input Area */}
-      <div className="py-2">
-        <ChatComposer
-          text={text}
-          onChangeText={setText}
-          onSendMessage={handleSendMessage}
-          onOpenParameters={() => setIsParametersOpen(true)}
-          onToggleVoice={handleToggleVoice}
-          isListening={isListening}
-          isLoading={isLoading}
-          isVoiceSupported={isVoiceSupported}
-        />
-      </div>
+      </section>
 
       {/* Dialog Parameter Klinis */}
       <ClinicalParametersDialog
@@ -842,23 +855,23 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs transition-opacity"
         >
-          <div className="w-full max-w-sm bg-white rounded-3xl border border-[#BAE6FD] p-5 shadow-2xl">
-            <h3 className="text-base font-bold text-[#1E293B]">Mulai konsultasi baru?</h3>
-            <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
+          <div className="w-full max-w-sm bg-white rounded-[24px] border border-[#dcebf0] p-5 shadow-[0_24px_70px_rgba(11,64,87,0.22)]">
+            <h3 className="text-base font-bold text-[#153746]">Mulai konsultasi baru?</h3>
+            <p className="text-xs text-[#57717d] mt-1.5 leading-relaxed">
               Percakapan ini tetap tersimpan. Keluhan baru dimulai dengan konteks yang terpisah.
             </p>
             <div className="flex items-center justify-end gap-2 mt-5">
               <button
                 type="button"
                 onClick={() => setIsNewConsultationConfirmOpen(false)}
-                className="px-3 py-2 rounded-xl text-xs font-semibold text-[#64748B] hover:bg-[#F1F5F9] cursor-pointer"
+                className="px-3 py-2 rounded-xl text-xs font-semibold text-[#57717d] hover:bg-[#eaf5f7] cursor-pointer"
               >
                 Lanjutkan percakapan
               </button>
               <button
                 type="button"
                 onClick={handleConfirmNewConsultation}
-                className="px-4 py-2 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold shadow-xs cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#0b4057] hover:bg-[#14566f] text-white text-xs font-bold shadow-xs cursor-pointer"
               >
                 Konsultasi baru
               </button>

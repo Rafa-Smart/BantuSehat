@@ -56,7 +56,7 @@ export function MedicineSearchBar({
         <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1.5">
           Golongan Obat Resmi BPOM
         </label>
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+        <div className="flex flex-wrap items-center gap-2">
           {DRUG_CLASS_FILTERS.map((item) => {
             const isSelected = selectedClass === item.id;
             return (

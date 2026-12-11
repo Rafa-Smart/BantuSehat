@@ -159,7 +159,7 @@ export function SosCountdownModal({
 
         {sending ? (
           <div className="flex items-center justify-center gap-2 rounded-2xl bg-slate-50 p-5 text-sm font-semibold text-slate-700">
-            <SpinnerIcon className="h-5 w-5 animate-spin text-rose-600" />
+            <SpinnerIcon className="h-5 w-5 text-rose-600" />
             <span>Mengambil lokasi & mengirim pesan Telegram...</span>
           </div>
         ) : null}

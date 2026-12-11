@@ -109,12 +109,19 @@ export function RadarLocationBanner({
         </div>
       </div>
 
+      {geocodeError && !isSearchOpen && (
+        <p role="alert" className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+          {geocodeError}
+        </p>
+      )}
+
       {/* Manual Search Expandable Box */}
       {isSearchOpen && (
         <form onSubmit={handleSubmitSearch} className="mt-3 pt-3 border-t border-slate-100">
           <div className="flex items-center gap-2">
             <input
               type="text"
+              aria-label="Cari kota atau alamat"
               value={manualQuery}
               onChange={(e) => setManualQuery(e.target.value)}
               placeholder="Ketik nama kota, kecamatan, atau alamat (mis: Bandung, Tebet)..."
@@ -130,7 +137,7 @@ export function RadarLocationBanner({
             </button>
           </div>
           {geocodeError && (
-            <p className="text-[11px] text-red-600 mt-1.5 font-medium">{geocodeError}</p>
+            <p role="alert" className="text-[11px] text-red-600 mt-1.5 font-medium">{geocodeError}</p>
           )}
         </form>
       )}

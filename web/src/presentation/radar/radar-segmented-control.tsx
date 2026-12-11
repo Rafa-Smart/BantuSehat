@@ -34,7 +34,7 @@ export function RadarSegmentedControl({
   ];
 
   return (
-    <div className={`w-full max-w-md mx-auto mb-6 ${className}`}>
+    <div className={`radar-tabs ${className}`}>
       <GlassSegmentedControl
         items={items}
         selectedIndex={selectedIndex}

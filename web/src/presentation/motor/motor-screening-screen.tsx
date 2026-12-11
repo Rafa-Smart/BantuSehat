@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import {
@@ -737,9 +738,7 @@ export function MotorScreeningScreen() {
         </p>
         {historyError ? <p className="text-xs text-rose-600">{historyError}</p> : null}
         {history == null ? (
-          <p className="text-xs text-text-muted">
-            Memuat riwayat spiral, finger tapping, dan Romberg secara otomatis...
-          </p>
+          <LoadingSkeleton variant="list" count={2} label="Memuat riwayat skrining motorik" />
         ) : history.length === 0 ? (
           <p className="text-xs text-text-muted">Belum ada riwayat skrining motorik.</p>
         ) : (
