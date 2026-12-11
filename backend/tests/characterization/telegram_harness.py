@@ -9,7 +9,7 @@ due boundary and across midnight in Asia/Jakarta (UTC+7).
 import copy
 import hashlib
 import hmac
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 from app.application.use_cases.dispatch_consultation_notifications import DispatchConsultationNotificationsUseCase
 from app.application.use_cases.manage_telegram_notifications import ManageTelegramNotificationsUseCase

@@ -1,18 +1,10 @@
 """Ratchet baseline for test_ponytail_architecture; later tasks only remove entries."""
 
 FUNCTION_LENGTH_ALLOWLIST: dict[str, int] = {
-    "app/application/services/community/comments_mixin.py::CommunityCommentsMixin.list_comments": 63,
-    "app/application/services/community/posts_mixin.py::CommunityPostsMixin._hydrate_posts": 72,
-    "app/application/use_cases/dispatch_consultation_notifications.py::DispatchConsultationNotificationsUseCase.dispatch_due": 83,
     "app/application/use_cases/evaluate_triage.py::EvaluateTriageUseCase.execute": 86,
-    "app/application/use_cases/manage_emergency_sos.py::ManageEmergencySosUseCase.trigger_sos_alert": 66,
-    "app/application/use_cases/manage_emergency_sos.py::ManageEmergencySosUseCase.upsert_contacts_and_settings": 67,
     "app/application/use_cases/manage_measurements.py::validate_instrument_result": 64,
-    "app/application/use_cases/manage_telegram_notifications.py::ManageTelegramNotificationsUseCase.dispatch_due_reminders": 104,
-    "app/application/use_cases/manage_telegram_notifications.py::ManageTelegramNotificationsUseCase.link_telegram": 68,
     "app/application/use_cases/screening/screening_engine.py::ScreeningEngine._evaluate_answered_subset": 116,
     "app/application/use_cases/screening/screening_engine.py::ScreeningEngine.evaluate_condition": 70,
-    "app/application/use_cases/sync_patient_reminders.py::SyncPatientRemindersUseCase.execute": 88,
     "app/infrastructure/database/supabase_client.py::SupabaseClient.list_owned_storage_objects": 64,
     "app/infrastructure/database/supabase_patient_profile_repository.py::SupabasePatientProfileRepository.get_medical_profile": 77,
     "app/infrastructure/database/supabase_patient_profile_repository.py::SupabasePatientProfileRepository.save_medical_profile": 72,
@@ -22,8 +14,6 @@ FUNCTION_LENGTH_ALLOWLIST: dict[str, int] = {
 }
 
 FILE_LENGTH_ALLOWLIST: dict[str, int] = {
-    "app/application/services/community/posts_mixin.py": 455,
-    "app/application/use_cases/manage_telegram_notifications.py": 461,
     "app/composition/container.py": 494,
 }
 
