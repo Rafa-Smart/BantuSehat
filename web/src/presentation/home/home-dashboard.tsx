@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { HomeDashboardRepositoryImpl } from '@/data/home/home-dashboard-repository-impl';
+import { HomeDashboardRepositoryImpl } from '@/composition/home';
 import type { DashboardSummary } from '@/domain/entities/home-dashboard';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
 import {

@@ -3,48 +3,7 @@
 // dan entri stale membuat scripts/check-architecture.mjs gagal.
 
 // Impor lapisan terlarang yang masih ada: path file -> spec import.
-export const IMPORT_ALLOWLIST = {
-  'src/presentation/astigmatism/astigmatism-screen.tsx': ['@/data/measurements/measurement-client'],
-  'src/presentation/auth/login-form.tsx': ['@/data/community/community-api'],
-  'src/presentation/chat/chat-screen.tsx': ['@/data/journey/journey-storage', '@/data/reminders/local-reminder-store', '@/data/reminders/reminder-cloud-sync', '@/data/chat/chat-repository-impl', '@/data/scanner/scan-chat-handoff'],
-  'src/presentation/chat/radar-medicine-drawer.tsx': ['@/data/radar/radar-repository-impl'],
-  'src/presentation/cognitive/cognitive-screening-screen.tsx': ['@/data/measurements/measurement-client'],
-  'src/presentation/color-vision/color-vision-screen.tsx': ['@/data/measurements/measurement-client'],
-  'src/presentation/community/admin-dashboard.tsx': ['@/data/community/doctor-application-view', '@/data/community/community-api'],
-  'src/presentation/community/chats-screen.tsx': ['@/data/community/community-api', '@/data/community/community-feed-logic'],
-  'src/presentation/community/comment-thread.tsx': ['@/data/community/community-api'],
-  'src/presentation/community/community-screen.tsx': ['@/data/community/community-feed-logic', '@/data/community/community-api'],
-  'src/presentation/community/doctor-dashboard.tsx': ['@/data/community/doctor-application-view', '@/data/community/community-api'],
-  'src/presentation/community/member-profile-screen.tsx': ['@/data/community/community-api'],
-  'src/presentation/community/patient-consultations-screen.tsx': ['@/data/community/community-api'],
-  'src/presentation/community/post-card.tsx': ['@/data/community/community-api'],
-  'src/presentation/community/post-detail-screen.tsx': ['@/data/community/community-api'],
-  'src/presentation/community/video-call-screen.tsx': ['@/data/community/community-api'],
-  'src/presentation/components/screening-flow-shell.tsx': ['@/data/journey/journey-storage', '@/data/scanner/scan-chat-handoff'],
-  'src/presentation/hand-tremor/hand-tremor-history.tsx': ['@/data/measurements/measurement-client', '@/data/journey/journey-storage', '@/data/scanner/scan-chat-handoff'],
-  'src/presentation/handshake/handshake-review-screen.tsx': ['@/data/handshake/handshake-repository-impl'],
-  'src/presentation/health-logs/anthropometry-screen.tsx': ['@/data/measurements/measurement-client'],
-  'src/presentation/health-logs/bp-log-screen.tsx': ['@/data/measurements/measurement-client'],
-  'src/presentation/health-logs/early-detection-summary.tsx': ['@/data/measurements/measurement-client'],
-  'src/presentation/health-logs/glucose-log-screen.tsx': ['@/data/measurements/measurement-client'],
-  'src/presentation/hearing/hearing-screening-screen.tsx': ['@/data/measurements/measurement-client'],
-  'src/presentation/heart-rate/heart-rate-locked-view.tsx': ['@/data/measurements/heart-rate-client'],
-  'src/presentation/home/home-dashboard.tsx': ['@/data/home/home-dashboard-repository-impl'],
-  'src/presentation/home/home-reminder-card.tsx': ['@/data/reminders/local-reminder-store'],
-  'src/presentation/home/patient-dashboard-clone.tsx': ['@/data/home/home-dashboard-repository-impl', '@/data/screening/screening-repository-impl', '@/data/reminders/local-reminder-store', '@/data/community/community-api'],
-  'src/presentation/home/server-config-dialog.tsx': ['@/data/home/health-client'],
-  'src/presentation/journey/active-journey-banner.tsx': ['@/data/journey/journey-storage'],
-  'src/presentation/journey/use-active-journey.ts': ['@/data/journey/journey-storage'],
-  'src/presentation/motor/motor-screening-screen.tsx': ['@/data/measurements/measurement-client'],
-  'src/presentation/radar/radar-screen.tsx': ['@/data/radar/radar-repository-impl', '@/data/reminders/local-reminder-store'],
-  'src/presentation/reminders/reminder-screen.tsx': ['@/data/reminders/local-reminder-store', '@/data/reminders/reminder-cloud-sync'],
-  'src/presentation/scanner/scanner-hub-screen.tsx': ['@/data/journey/journey-storage', '@/data/reminders/local-reminder-store', '@/data/scanner/scanner-repository-impl', '@/data/scanner/scan-chat-handoff'],
-  'src/presentation/screening/components/screening-result-view.tsx': ['@/data/journey/journey-storage'],
-  'src/presentation/screening/screening-screen.tsx': ['@/data/screening/screening-repository-impl', '@/data/journey/journey-storage'],
-  'src/presentation/shell/app-shell.tsx': ['@/data/community/community-api', '@/data/journey/journey-storage', '@/data/reminders/reminder-cloud-sync'],
-  'src/presentation/vision/vision-suite-screen.tsx': ['@/data/measurements/display-calibration-store', '@/data/measurements/measurement-client'],
-  'src/presentation/visual-acuity/visual-acuity-screen.tsx': ['@/data/measurements/display-calibration-store', '@/data/measurements/measurement-client'],
-};
+export const IMPORT_ALLOWLIST = {};
 
 // Fungsi di atas 150 baris: src/<path>::<nama> -> panjang saat ini.
 export const FUNCTION_LENGTH_ALLOWLIST = {
@@ -121,8 +80,6 @@ export const FUNCTION_LENGTH_ALLOWLIST = {
 
 // File di atas 400 baris: path file -> panjang saat ini.
 export const FILE_LENGTH_ALLOWLIST = {
-  'src/data/community/community-api.ts': 469,
-  'src/data/scanner/scanner-mappers.ts': 430,
   'src/domain/entities/clinical-journey.ts': 426,
   'src/presentation/astigmatism/astigmatism-screen.tsx': 451,
   'src/presentation/auth/login-form.tsx': 405,

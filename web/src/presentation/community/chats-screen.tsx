@@ -8,8 +8,8 @@ import {
   communityRequest, decideDm, getCommunityMember, getDmThread, getDmThreadWith, listDmMessages,
   listDmThreads, markDmRead, sendDm, setDmBlocked, startDm,
   type CommunityMember, type DmMessage, type DmThread,
-} from '@/data/community/community-api';
-import { hasMoreDmMessages, mergeOlderDmMessages, mergeRefreshedDmMessages } from '@/data/community/community-feed-logic';
+} from '@/composition/community';
+import { hasMoreDmMessages, mergeOlderDmMessages, mergeRefreshedDmMessages } from '@/domain/community/community-feed-logic';
 import { CommunityIcon } from './community-icon';
 import './chats-screen.css';
 

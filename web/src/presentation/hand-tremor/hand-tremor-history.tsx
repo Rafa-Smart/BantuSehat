@@ -5,12 +5,12 @@ import {
   deleteMeasurementRecord,
   listMeasurementRecords,
   type MeasurementRecordDto,
-} from '@/data/measurements/measurement-client';
-import { readActiveJourney, writeActiveJourney } from '@/data/journey/journey-storage';
+} from '@/composition/measurements';
+import { readActiveJourney, writeActiveJourney } from '@/composition/journey';
 import {
   buildEarlyDetectionChatHandoff,
   writeScanChatHandoff,
-} from '@/data/scanner/scan-chat-handoff';
+} from '@/composition/scanner';
 import { upsertEarlyDetectionJourney } from '@/domain/entities/clinical-journey';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { AndroidFeatureLockBanner } from '@/presentation/components/android-feature-lock-banner';

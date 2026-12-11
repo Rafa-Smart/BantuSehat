@@ -7,8 +7,8 @@ import type {
   RadarNearbyResult,
 } from '@/domain/entities/radar';
 import type { IRadarRepository } from '@/domain/repositories/radar-repository';
-import { RadarRepositoryImpl } from '@/data/radar/radar-repository-impl';
-import { scheduleLocalReminder } from '@/data/reminders/local-reminder-store';
+import { RadarRepositoryImpl } from '@/composition/radar';
+import { scheduleLocalReminder } from '@/composition/reminders';
 import { FindNearbyFacilitiesUseCase } from '@/domain/usecases/find-nearby-facilities';
 import { SearchBpomMedicinesUseCase } from '@/domain/usecases/search-bpom-medicines';
 import { GeocodeAddressUseCase } from '@/domain/usecases/geocode-address';

@@ -13,7 +13,7 @@ import {
   type Appointment,
   type CommunityMember,
   type JoinCredentials,
-} from '@/data/community/community-api';
+} from '@/composition/community';
 
 const formatDateTime = (value: string) =>
   new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));

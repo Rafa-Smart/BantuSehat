@@ -10,7 +10,7 @@ import {
   formatCountdown,
   getAppointmentTimeState,
   type Appointment,
-} from '@/data/community/community-api';
+} from '@/composition/community';
 
 type ConsultationTab = 'active' | 'history';
 

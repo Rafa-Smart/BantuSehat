@@ -16,14 +16,14 @@ import {
   type JourneyScanTab,
 } from '@/domain/entities/clinical-journey';
 import type { IScreeningRepository } from '@/domain/repositories/screening-repository';
-import { ScreeningRepositoryImpl } from '@/data/screening/screening-repository-impl';
+import { ScreeningRepositoryImpl } from '@/composition/screening';
 import {
   clearScreeningDraft,
   loadScreeningDraft,
   readActiveJourney,
   saveScreeningDraft,
   writeActiveJourney,
-} from '@/data/journey/journey-storage';
+} from '@/composition/journey';
 import { EvaluateScreeningUseCase } from '@/domain/usecases/evaluate-screening';
 import { GetNextScreeningQuestionUseCase } from '@/domain/usecases/get-next-screening-question';
 import { GetScreeningModulesUseCase } from '@/domain/usecases/get-screening-modules';

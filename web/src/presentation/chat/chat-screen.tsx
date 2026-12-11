@@ -22,11 +22,10 @@ import {
 import {
   readActiveJourney,
   writeActiveJourney,
-} from '@/data/journey/journey-storage';
+} from '@/composition/journey';
 import { useActiveJourney } from '@/presentation/journey/use-active-journey';
-import { scheduleLocalReminder } from '@/data/reminders/local-reminder-store';
+import { scheduleLocalReminder, syncRemindersWithCloud } from '@/composition/reminders';
 import { SosCountdownModal } from '@/presentation/sos/sos-countdown-modal';
-import { syncRemindersWithCloud } from '@/data/reminders/reminder-cloud-sync';
 import type { IChatRepository } from '@/domain/repositories/chat-repository';
 import { ConductClinicalChatUseCase } from '@/domain/usecases/conduct-clinical-chat';
 import {
@@ -51,8 +50,8 @@ import {
 } from './speech-recognition';
 import { isSpeechSynthesisSupported, plainTextForCopy, speakText } from './speech-synthesis';
 import { StarterPrompts } from './starter-prompts';
-import { ChatRepositoryImpl } from '@/data/chat/chat-repository-impl';
-import { consumeScanChatHandoff } from '@/data/scanner/scan-chat-handoff';
+import { ChatRepositoryImpl } from '@/composition/chat';
+import { consumeScanChatHandoff } from '@/composition/scanner';
 import './chat-screen.css';
 
 export function buildJourneyChatPrompt(journey: ClinicalJourney): string {

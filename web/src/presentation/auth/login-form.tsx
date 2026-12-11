@@ -14,7 +14,7 @@ import {
   resolveRoleLandingPath,
   writeCachedMemberRole,
   type CommunityMember,
-} from '@/data/community/community-api';
+} from '@/composition/community';
 import { SpinnerIcon } from '../components/icons';
 import { UiGlyph } from '../components/ui-glyph';
 import { BinoMascot } from '../components/bino-mascot';

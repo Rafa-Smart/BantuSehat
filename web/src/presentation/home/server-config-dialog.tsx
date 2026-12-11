@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { checkServerReadiness, type ServerReadiness } from '@/data/home/health-client';
+import { checkServerReadiness, type ServerReadiness } from '@/composition/home';
 import { CheckIcon, SpinnerIcon } from '../components/icons';
 import { UiGlyph } from '../components/ui-glyph';
 

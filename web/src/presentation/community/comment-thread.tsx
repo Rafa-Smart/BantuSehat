@@ -15,7 +15,7 @@ import {
   type CommentSort,
   type CommunityComment,
   type CommunityMember,
-} from '@/data/community/community-api';
+} from '@/composition/community';
 import { CommunityIcon } from './community-icon';
 
 const formatTime = (value: string) =>

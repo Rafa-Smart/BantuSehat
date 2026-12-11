@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { BpomMedicine, RadarFacility } from '@/domain/entities/radar';
-import { RadarRepositoryImpl } from '@/data/radar/radar-repository-impl';
+import { RadarRepositoryImpl } from '@/composition/radar';
 import {
   AlarmIcon,
   CloseIcon,

@@ -13,9 +13,9 @@ import {
 import {
   readActiveJourney,
   writeActiveJourney,
-} from '@/data/journey/journey-storage';
+} from '@/composition/journey';
 import { useActiveJourney } from '@/presentation/journey/use-active-journey';
-import { scheduleLocalReminder } from '@/data/reminders/local-reminder-store';
+import { scheduleLocalReminder } from '@/composition/reminders';
 import { GlassSegmentedControl, type SegmentItem } from '@/presentation/components/glass-segmented-control';
 import { BiotechIcon, CameraIcon, HealingIcon } from '@/presentation/components/icons';
 import { ScannerHeader } from '@/presentation/scanner/scanner-header';
@@ -34,14 +34,14 @@ import type {
   WoundScanResult,
 } from '@/domain/entities/scanner';
 import type { IScannerRepository } from '@/domain/repositories/scanner-repository';
-import { ScannerRepositoryImpl } from '@/data/scanner/scanner-repository-impl';
 import {
+  ScannerRepositoryImpl,
   buildLabChatHandoff,
   buildSkinChatHandoff,
   buildWoundChatHandoff,
   writeScanChatHandoff,
   type ScanChatHandoff,
-} from '@/data/scanner/scan-chat-handoff';
+} from '@/composition/scanner';
 import {
   ScanLabDocumentUseCase,
   ScanSkinLesionUseCase,

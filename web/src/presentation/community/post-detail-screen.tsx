@@ -12,7 +12,7 @@ import {
   toggleCommunityPostSave,
   type CommunityMember,
   type CommunityPost,
-} from '@/data/community/community-api';
+} from '@/composition/community';
 import { PostCard } from './post-card';
 
 export function PostDetailScreen({ postId }: { postId: string }) {

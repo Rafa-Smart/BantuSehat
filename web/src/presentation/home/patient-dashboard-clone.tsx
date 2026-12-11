@@ -4,21 +4,21 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { HomeDashboardRepositoryImpl } from "@/data/home/home-dashboard-repository-impl";
+import { HomeDashboardRepositoryImpl } from "@/composition/home";
 import {
   loadSoapHistorySummaries,
   loadSoapHistoryRecord,
 } from "@/composition/soap";
 import { parseSoapPreviewResponse } from "@/domain/soap/soap-preview-parser";
-import { ScreeningRepositoryImpl } from "@/data/screening/screening-repository-impl";
+import { ScreeningRepositoryImpl } from "@/composition/screening";
 import {
   readPatientReminders,
   readAdherenceLogs,
-} from "@/data/reminders/local-reminder-store";
+} from "@/composition/reminders";
 import {
   communityRequest,
   type Appointment,
-} from "@/data/community/community-api";
+} from "@/composition/community";
 import { localDateISO, type PatientReminder } from "@/domain/entities/reminder";
 import type { SoapHistorySummary, SoapRecord } from "@/domain/entities/soap";
 import type { DashboardSummary } from "@/domain/entities/home-dashboard";

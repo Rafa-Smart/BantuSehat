@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { JourneyScanTab } from '@/domain/entities/clinical-journey';
 import type { ScreeningEvaluation, ScreeningModule } from '@/domain/entities/screening';
-import { clearActiveJourney } from '@/data/journey/journey-storage';
+import { clearActiveJourney } from '@/composition/journey';
 import {
   JourneyContextGuardModal,
   resolveJourneyTargetLabel,

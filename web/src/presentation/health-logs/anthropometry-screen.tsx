@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { createUuidV4, saveMeasurementRecord } from '@/data/measurements/measurement-client';
+import { createUuidV4, saveMeasurementRecord } from '@/composition/measurements';
 import { evaluateAnthropometry, type BiologicalSex } from '@/domain/services/anthropometry';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
