@@ -88,63 +88,66 @@ class SupabaseWoundRepository(BaseWoundRepository):
 
     @staticmethod
     def _map_row_to_record(row: dict) -> WoundScanRecord:
-        record_id = row.get("id")
-        user_id = row.get("user_id")
-        wound_type = row.get("wound_type")
         phase_value = row.get("healing_phase")
-        min_days = row.get("estimated_healing_min_days")
-        max_days = row.get("estimated_healing_max_days")
-        infection_signs = row.get("infection_signs")
-        first_aid_steps = row.get("first_aid_steps")
-        consultation_id = row.get("consultation_id")
-        image_path = row.get("image_path")
-        tetanus_risk = row.get("tetanus_risk")
-        emergency_level = row.get("emergency_level")
-        clinical_summary = row.get("clinical_summary")
-        created_at = row.get("created_at")
         try:
             phase = WoundHealingPhase(phase_value) if phase_value is not None else None
         except (ValueError, TypeError) as exc:
             raise ThirdPartyServiceError("Fase penyembuhan tersimpan tidak valid.") from exc
-        phase_data_valid = (
-            phase is None and min_days is None and max_days is None
-        ) or (
-            phase is not None
-            and isinstance(min_days, int) and not isinstance(min_days, bool) and min_days >= 0
-            and isinstance(max_days, int) and not isinstance(max_days, bool) and max_days >= min_days
-        )
-        if (
-            not isinstance(record_id, str) or not record_id.strip()
-            or not isinstance(user_id, str) or not user_id.strip()
-            or not isinstance(wound_type, str) or not wound_type.strip()
-            or not phase_data_valid
-            or not isinstance(infection_signs, bool)
-            or not isinstance(first_aid_steps, list)
-            or any(not isinstance(step, dict) for step in first_aid_steps)
-            or (tetanus_risk is not None and not isinstance(tetanus_risk, bool))
-            or (emergency_level is not None and (
-                not isinstance(emergency_level, str)
-                or emergency_level not in {"green", "yellow", "red"}
-            ))
-            or (clinical_summary is not None and not isinstance(clinical_summary, str))
-            or (consultation_id is not None and not isinstance(consultation_id, str))
-            or (image_path is not None and not isinstance(image_path, str))
-            or (created_at is not None and not isinstance(created_at, str))
-        ):
+        if not _is_valid_wound_row(row, phase):
             raise ThirdPartyServiceError("Data WoundScan tersimpan tidak lengkap.")
         return WoundScanRecord(
-            id=record_id,
-            user_id=user_id,
-            consultation_id=consultation_id,
-            wound_type=wound_type,
+            id=row.get("id"),
+            user_id=row.get("user_id"),
+            consultation_id=row.get("consultation_id"),
+            wound_type=row.get("wound_type"),
             healing_phase=phase,
-            estimated_healing_min_days=min_days,
-            estimated_healing_max_days=max_days,
-            infection_signs=infection_signs,
-            first_aid_steps=first_aid_steps,
-            image_path=image_path,
-            tetanus_risk=tetanus_risk,
-            emergency_level=emergency_level,
-            clinical_summary=clinical_summary,
-            created_at=created_at,
+            estimated_healing_min_days=row.get("estimated_healing_min_days"),
+            estimated_healing_max_days=row.get("estimated_healing_max_days"),
+            infection_signs=row.get("infection_signs"),
+            first_aid_steps=row.get("first_aid_steps"),
+            image_path=row.get("image_path"),
+            tetanus_risk=row.get("tetanus_risk"),
+            emergency_level=row.get("emergency_level"),
+            clinical_summary=row.get("clinical_summary"),
+            created_at=row.get("created_at"),
         )
+
+
+def _is_nonblank_str(value) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _is_optional(value, kind) -> bool:
+    return value is None or isinstance(value, kind)
+
+
+def _is_valid_phase_data(phase, min_days, max_days) -> bool:
+    return (
+        phase is None and min_days is None and max_days is None
+    ) or (
+        phase is not None
+        and isinstance(min_days, int) and not isinstance(min_days, bool) and min_days >= 0
+        and isinstance(max_days, int) and not isinstance(max_days, bool) and max_days >= min_days
+    )
+
+
+def _is_valid_wound_row(row: dict, phase) -> bool:
+    first_aid_steps = row.get("first_aid_steps")
+    emergency_level = row.get("emergency_level")
+    return (
+        _is_nonblank_str(row.get("id"))
+        and _is_nonblank_str(row.get("user_id"))
+        and _is_nonblank_str(row.get("wound_type"))
+        and _is_valid_phase_data(
+            phase, row.get("estimated_healing_min_days"), row.get("estimated_healing_max_days"))
+        and isinstance(row.get("infection_signs"), bool)
+        and isinstance(first_aid_steps, list)
+        and all(isinstance(step, dict) for step in first_aid_steps)
+        and _is_optional(row.get("tetanus_risk"), bool)
+        and (emergency_level is None or (
+            isinstance(emergency_level, str) and emergency_level in {"green", "yellow", "red"}))
+        and _is_optional(row.get("clinical_summary"), str)
+        and _is_optional(row.get("consultation_id"), str)
+        and _is_optional(row.get("image_path"), str)
+        and _is_optional(row.get("created_at"), str)
+    )
