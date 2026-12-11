@@ -1,0 +1,1 @@
+{"description":"bagian plan hilang → error","input":{"record_id":"r","record_number":"n","created_at":"x","integrity_hash_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","legal_disclaimer":"D","subjective":{},"objective":{},"assessment":{}},"expected":{"error":"Respons SOAP tidak lengkap atau gagal validasi integritas hash SHA-256."}}

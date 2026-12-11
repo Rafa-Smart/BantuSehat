@@ -1,0 +1,1 @@
+{"description":"quality asing menjadi complete; field hilang menjadi string kosong","input":{"items":[{"quality":"unknown"}]},"expected":{"profile":{"age":null,"gender":null,"allergies":[],"chronic_conditions":[],"regular_medications":[]},"items":[{"sourceType":"","sourceId":"","capturedAt":"","title":"","facts":{},"quality":"complete","missing":[]}],"completeness":[]}}

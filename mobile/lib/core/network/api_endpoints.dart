@@ -120,6 +120,8 @@ class ApiEndpoints {
   static String get soapExport => '$baseUrl/soap/export';
   static String get soapHistory => '$baseUrl/soap/history';
   static String soapHistoryRecord(String id) => '$baseUrl/soap/history/$id';
+  static String get soapEvidencePreview => '$baseUrl/soap/evidence/preview';
+  static String get soapSave => '$baseUrl/soap/save';
 
   // Feature 7: Android Native Reminders & Adherence Sync + Telegram Bot
   static String get reminderSync => '$baseUrl/reminders/sync';
