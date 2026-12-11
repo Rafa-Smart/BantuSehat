@@ -8,8 +8,8 @@ import { HomeDashboardRepositoryImpl } from "@/data/home/home-dashboard-reposito
 import {
   loadSoapHistorySummaries,
   loadSoapHistoryRecord,
-} from "@/data/soap/soap-history-client";
-import { parseSoapPreviewResponse } from "@/data/soap/soap-mappers";
+} from "@/composition/soap";
+import { parseSoapPreviewResponse } from "@/domain/soap/soap-preview-parser";
 import { ScreeningRepositoryImpl } from "@/data/screening/screening-repository-impl";
 import {
   readPatientReminders,

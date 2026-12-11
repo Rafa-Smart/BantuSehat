@@ -24,12 +24,9 @@ import {
   type SoapRecord,
   type SoapSourcesPayload,
 } from '@/domain/entities/soap';
-import { defaultSoapClient } from '@/data/soap/soap-client';
-import { loadSoapHistorySummaries } from '@/data/soap/soap-history-client';
-import {
-  parseSoapEvidencePreviewResponse,
-  parseSoapPreviewResponse,
-} from '@/data/soap/soap-mappers';
+import { defaultSoapClient, loadSoapHistorySummaries } from '@/composition/soap';
+import { parseSoapEvidencePreviewResponse } from '@/domain/soap/soap-document-parsers';
+import { parseSoapPreviewResponse } from '@/domain/soap/soap-preview-parser';
 
 interface SaveToSoapDialogProps {
   open: boolean;

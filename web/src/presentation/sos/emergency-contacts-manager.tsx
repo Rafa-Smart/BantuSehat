@@ -5,7 +5,7 @@ import {
   getSosConfig,
   saveSosConfig,
   validateSosPhone,
-} from '@/data/sos/sos-client';
+} from '@/composition/sos';
 import type {
   EmergencyContactItem,
   EmergencySosSettings,

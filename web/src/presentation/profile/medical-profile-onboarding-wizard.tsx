@@ -6,12 +6,12 @@ import {
   skipMedicalProfileOnboarding,
   updateMedicalProfile,
   type MedicalProfileData,
-} from '@/data/profile/medical-profile-client';
+} from '@/composition/profile';
 import {
   buildMedicalProfileUpdatePayload,
   hasAnyMedicalProfileField,
   type MedicalProfileDraft,
-} from '@/data/profile/medical-profile-payload';
+} from '@/domain/profile/medical-profile-payload';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
 import { EmergencyContactsManager } from '../sos/emergency-contacts-manager';
 import { MedicalTagSelector } from './medical-tag-selector';

@@ -9,7 +9,7 @@ import {
   unlinkTelegramAccount,
   type TelegramNotificationStatus,
   type TelegramWidgetUser,
-} from '@/data/settings/telegram-client';
+} from '@/composition/settings';
 import { AlertTriangleIcon, CheckCircleIcon } from '../components/icons';
 import { TelegramLoginWidget } from './telegram-login-widget';
 

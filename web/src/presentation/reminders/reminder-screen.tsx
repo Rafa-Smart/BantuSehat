@@ -19,7 +19,7 @@ import {
   writePatientReminders,
 } from '@/data/reminders/local-reminder-store';
 import { syncRemindersWithCloud, updateCloudDoseState } from '@/data/reminders/reminder-cloud-sync';
-import { getWebNotificationStatus, setWebNotificationsEnabled } from '@/data/notifications/web-push-client';
+import { getWebNotificationStatus, setWebNotificationsEnabled } from '@/composition/notifications';
 
 export function ReminderScreen() {
   const [activeTab, setActiveTab] = useState<'reminders' | 'analytics'>('reminders');
