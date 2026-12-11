@@ -3,9 +3,11 @@
 import type { ChatMessage, ChatSuggestedAction } from '@/domain/entities/chat';
 import { extractMedicationTitle, mentionsMedication } from '@/domain/chat/chat-medication-hint';
 import { ClinicalMarkdownText } from '@/presentation/components/clinical-markdown-text';
-import { ChatFollowUpWizard, type FollowUpAnswerEntry } from './chat-follow-up-wizard';
+import type { FollowUpAnswerEntry } from './chat-follow-up-wizard';
 import { ChatSuggestedActions } from './chat-suggested-actions';
 import { ChatThinkingSteps } from './chat-thinking-steps';
+import { BubbleEmergencyInstruction } from './chat-message-bubble/bubble-emergency-instruction';
+import { BubbleFollowUp } from './chat-message-bubble/bubble-follow-up';
 import { BubbleCitations } from './chat-message-bubble/bubble-citations';
 import { BubbleFooter } from './chat-message-bubble/bubble-footer';
 import { BubbleHeader } from './chat-message-bubble/bubble-header';
@@ -95,12 +97,7 @@ export function ChatMessageBubble({
         </div>
 
         {isEmergency && message.emergencyInstruction && (
-          <div className="mt-2.5 p-3 rounded-xl bg-[#FFE4E6]/50 border border-[#F43F5E] text-[#881337] text-xs sm:text-[13px] font-semibold leading-relaxed">
-            <ClinicalMarkdownText
-              content={message.emergencyInstruction}
-              className="text-[#881337]"
-            />
-          </div>
+          <BubbleEmergencyInstruction instruction={message.emergencyInstruction} />
         )}
 
         {isAi && message.conversationPersisted === false && (
@@ -114,12 +111,10 @@ export function ChatMessageBubble({
           isLatestAiMessage &&
           message.followUpQuestions &&
           message.followUpQuestions.length > 0 && (
-            <ChatFollowUpWizard
+            <BubbleFollowUp
               questions={message.followUpQuestions}
               disabled={isSending}
-              onComplete={(summaryText, patches, entries) =>
-                onCompleteFollowUpWizard?.(summaryText, patches, entries)
-              }
+              onComplete={onCompleteFollowUpWizard}
             />
           )}
 

@@ -36,6 +36,8 @@ interface ScenarioState {
   list: () => Promise<ChatConversationSummary[]>;
   byId: (id: string) => Promise<ChatConversationHistory | null>;
   clipboardFails: boolean;
+  /** Pasang fake speechSynthesis dan webkitSpeechRecognition (diisi `setup`). */
+  speech: boolean;
 }
 
 function freshState(): ScenarioState {
@@ -47,6 +49,7 @@ function freshState(): ScenarioState {
     list: async () => [],
     byId: async () => null,
     clipboardFails: false,
+    speech: false,
   };
 }
 
@@ -316,6 +319,104 @@ const SUMMARIES: ChatConversationSummary[] = [
   { consultationId: 'c-emg', createdAt: '2026-01-12T05:30:00.000Z', title: '', urgency: 'red', isEmergency: true },
 ];
 
+// ----- fake suara (STT dan TTS) -----
+
+interface RecognitionResultEvent {
+  resultIndex: number;
+  results: { length: number; [index: number]: { isFinal: boolean; 0: { transcript: string } } };
+}
+
+class FakeSpeechRecognition {
+  lang = '';
+  continuous = false;
+  interimResults = false;
+  onresult: ((event: RecognitionResultEvent) => void) | null = null;
+  onerror: ((event: { error: string }) => void) | null = null;
+  onend: (() => void) | null = null;
+  constructor() {
+    activeRecognition = this;
+    log('recognition.create');
+  }
+  start() {
+    log('recognition.start');
+  }
+  stop() {
+    log('recognition.stop');
+  }
+  abort() {
+    log('recognition.abort');
+  }
+}
+
+class FakeUtterance {
+  lang = '';
+  rate = 1;
+  pitch = 1;
+  volume = 1;
+  onend: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  constructor(readonly text: string) {}
+}
+
+let activeRecognition: FakeSpeechRecognition | null = null;
+let activeUtterance: FakeUtterance | null = null;
+
+/** Hasil pengenalan suara dari fake. */
+export function recognitionResult(transcript: string, isFinal: boolean): void {
+  if (!activeRecognition?.onresult) throw new Error('recognizer belum dibuat');
+  log('recognition.emit', { type: 'result', transcript, isFinal });
+  activeRecognition.onresult({ resultIndex: 0, results: { length: 1, 0: { isFinal, 0: { transcript } } } });
+}
+
+export function recognitionEnd(): void {
+  if (!activeRecognition?.onend) throw new Error('recognizer belum dibuat');
+  log('recognition.emit', { type: 'end' });
+  activeRecognition.onend();
+}
+
+export function utteranceEnd(): void {
+  if (!activeUtterance?.onend) throw new Error('belum ada ucapan');
+  log('speech.emit', { type: 'end' });
+  activeUtterance.onend();
+}
+
+export function utteranceError(): void {
+  if (!activeUtterance?.onerror) throw new Error('belum ada ucapan');
+  log('speech.emit', { type: 'error' });
+  activeUtterance.onerror();
+}
+
+const speechSynthesisFake = {
+  speak: (utterance: FakeUtterance) => {
+    activeUtterance = utterance;
+    log('speech.speak', { text: utterance.text, lang: utterance.lang });
+  },
+  cancel: () => log('speech.cancel'),
+};
+
+function installSpeechFakes(): () => void {
+  const win = window as unknown as Record<string, unknown>;
+  const g = globalThis as unknown as Record<string, unknown>;
+  const synthDescriptor = Object.getOwnPropertyDescriptor(window, 'speechSynthesis');
+  const hadUtterance = 'SpeechSynthesisUtterance' in g;
+  const originalUtterance = g.SpeechSynthesisUtterance;
+  const hadWebkit = 'webkitSpeechRecognition' in win;
+  const originalWebkit = win.webkitSpeechRecognition;
+  activeRecognition = null;
+  activeUtterance = null;
+  Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: speechSynthesisFake });
+  g.SpeechSynthesisUtterance = FakeUtterance;
+  win.webkitSpeechRecognition = FakeSpeechRecognition;
+  return () => {
+    if (synthDescriptor) Object.defineProperty(window, 'speechSynthesis', synthDescriptor);
+    else delete win.speechSynthesis;
+    if (hadUtterance) g.SpeechSynthesisUtterance = originalUtterance;
+    else delete g.SpeechSynthesisUtterance;
+    if (hadWebkit) win.webkitSpeechRecognition = originalWebkit;
+    else delete win.webkitSpeechRecognition;
+  };
+}
+
 // ----- driver DOM -----
 
 function buttons(root: HTMLElement, text: string): HTMLButtonElement[] {
@@ -342,6 +443,16 @@ class Driver {
     const found = buttons(this.root, text)[index];
     if (!found) throw new Error(`tombol "${text}" #${index} tidak ditemukan`);
     await this.act(() => fireEvent.click(found), label);
+  }
+
+  async clickLabelAt(ariaLabel: string, index: number, label?: string): Promise<void> {
+    const found = this.root.querySelectorAll(`[aria-label="${ariaLabel}"]`)[index];
+    if (!found) throw new Error(`elemen aria-label "${ariaLabel}" #${index} tidak ditemukan`);
+    await this.act(() => fireEvent.click(found), label);
+  }
+
+  async emit(label: string, action: () => void): Promise<void> {
+    await this.rec.step(label, action);
   }
 
   async clickStarting(prefix: string, label?: string): Promise<void> {
@@ -534,6 +645,86 @@ export const SCENARIOS: Scenario[] = [
       await d.send('Saya butuh bantuan', 'kirim ketiga krisis');
       await d.pump('krisis ketiga sesudah 15 menit', { type: 'reply', raw: rawReply({ reply: 'Bantuan dikirim.', crisis_detected: true }) });
       await d.advance(1000, 'modal terbuka lagi');
+    },
+  },
+  {
+    name: 'suara masuk: mulai, hasil, onEnd, kirim dan konsultasi baru menghentikan perekaman',
+    setup: () => {
+      state.speech = true;
+    },
+    play: async (d) => {
+      await d.flushMount();
+      await d.send('Kirim tanpa mendengarkan', 'kirim saat tidak mendengarkan');
+      await d.pump('jawaban', { type: 'reply', raw: rawReply() });
+      await d.clickLabel('Input suara', 'mulai mendengarkan');
+      await d.emit('hasil sementara', () => recognitionResult('batuk berdahak', false));
+      await d.emit('hasil sementara kedua', () => recognitionResult('sejak tiga hari', false));
+      await d.emit('perekam berhenti sendiri', () => recognitionEnd());
+      await d.clickLabel('Input suara', 'mulai mendengarkan lagi');
+      await d.emit('hasil akhir menghentikan mendengarkan', () => recognitionResult('dan demam', true));
+      await d.clickLabel('Input suara', 'mulai lagi lalu hentikan dengan tombol');
+      await d.clickLabel('Hentikan input suara', 'hentikan dengan tombol');
+      await d.send('Kirim setelah berhenti', 'kirim saat perekam ada tetapi tidak mendengarkan');
+      await d.pump('jawaban setelah berhenti', { type: 'reply', raw: rawReply({ reply: 'Dicatat.' }) });
+      await d.clickLabel('Input suara', 'mulai mendengarkan sebelum kirim');
+      await d.emit('hasil sementara sebelum kirim', () => recognitionResult('sesak ringan', false));
+      await d.clickLabel('Kirim pesan', 'kirim saat mendengarkan');
+      await d.pump('jawaban kedua', { type: 'reply', raw: rawReply({ reply: 'Baik.' }) });
+      await d.clickLabel('Input suara', 'mulai mendengarkan sebelum konsultasi baru');
+      await d.clickLabel('Mulai konsultasi baru', 'buka konfirmasi');
+      await d.click('Konsultasi baru', 'konsultasi baru saat mendengarkan');
+    },
+  },
+  {
+    name: 'suara keluar: bacakan, ketuk lagi menghentikan, pindah pesan membatalkan, selesai dan galat',
+    setup: () => {
+      state.speech = true;
+    },
+    play: async (d) => {
+      await d.flushMount();
+      await d.send('Saya demam', 'kirim pesan');
+      await d.pump('jawaban', { type: 'reply', raw: rawReply({ reply: 'Minum air **putih** yang cukup.' }) });
+      await d.clickLabelAt('Bacakan jawaban', 0, 'bacakan pesan A');
+      await d.clickLabelAt('Hentikan suara', 0, 'ketuk lagi pesan A menghentikan');
+      await d.clickLabelAt('Bacakan jawaban', 0, 'bacakan pesan A lagi');
+      await d.clickLabelAt('Bacakan jawaban', 0, 'bacakan pesan B membatalkan A');
+      await d.emit('ucapan B selesai', () => utteranceEnd());
+      await d.clickLabelAt('Bacakan jawaban', 1, 'bacakan pesan B lagi');
+      await d.emit('ucapan B galat', () => utteranceError());
+      await d.advance(4000, 'toast galat suara hilang');
+      await d.clickLabelAt('Bacakan jawaban', 0, 'bacakan pesan A');
+      await d.clickLabel('Mulai konsultasi baru', 'buka konfirmasi');
+      await d.click('Konsultasi baru', 'konsultasi baru menghentikan suara');
+    },
+  },
+  {
+    name: 'radar: alarm pengingat dari drawer membuka dialog pengingat',
+    play: async (d) => {
+      await d.flushMount();
+      await d.send('Saya demam', 'kirim pesan');
+      await d.pump('jawaban kaya', { type: 'reply', raw: RICH_REPLY });
+      await d.click('Cari di Radar Apotek', 'buka radar');
+      await d.advance(10, 'radar memuat');
+      await d.click('Pasang Alarm Pengingat Obat Ini', 'pasang alarm dari radar');
+      await d.click('Simpan Pengingat', 'simpan pengingat');
+      await d.advance(4000, 'toast hilang');
+    },
+  },
+  {
+    name: 'krisis tepat di batas 15 menit membuka modal lagi',
+    play: async (d) => {
+      await d.flushMount();
+      await d.send('Saya tidak ingin hidup lagi', 'kirim pesan krisis');
+      await d.pump('jawaban krisis pertama', { type: 'reply', raw: rawReply({ reply: 'Anda tidak sendirian.', crisis_detected: true }) });
+      await d.click('Batalkan', 'tutup modal SOS');
+      // Jam hanya maju lewat `advance`: balasan berikut tiba tepat 15 menit sesudah pemicu pertama.
+      await d.advance(15 * 60 * 1000, 'tepat 15 menit berlalu');
+      await d.send('Saya butuh bantuan', 'kirim krisis kedua');
+      await d.pump('krisis kedua tepat di batas', { type: 'reply', raw: rawReply({ reply: 'Saya di sini.', crisis_detected: true }) });
+      await d.click('Batalkan', 'tutup modal SOS lagi');
+      await d.advance(15 * 60 * 1000 - 1, 'satu milidetik kurang dari 15 menit');
+      await d.send('Masih butuh', 'kirim krisis ketiga');
+      await d.pump('krisis ketiga sebelum batas', { type: 'reply', raw: rawReply({ reply: 'Tetap bersama saya.', crisis_detected: true }) });
     },
   },
   {
@@ -784,7 +975,9 @@ function installGlobals(): () => void {
       },
     },
   });
+  const restoreSpeech = state.speech ? installSpeechFakes() : () => undefined;
   return () => {
+    restoreSpeech();
     if (originalScroll) proto.scrollIntoView = originalScroll;
     else delete proto.scrollIntoView;
     if (clipboardDescriptor) Object.defineProperty(navigator, 'clipboard', clipboardDescriptor);
