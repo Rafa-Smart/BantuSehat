@@ -1,6 +1,6 @@
 # Kepatuhan Clean Architecture (Ponytail) Penuh: Backend, Web, Mobile
 
-Tanggal: 2026-12-11. Status: menunggu persetujuan rafa.
+Tanggal: 2026-12-11. Status: disetujui rafa.
 
 ## Maksud dan alasan
 
@@ -109,6 +109,6 @@ Keputusan yang saya ambil sendiri (rafa bisa mengoreksi):
 - **Tes komunitas/DM backend:** sudah memakai fake store (`FakeDmStore`, `FakeSocialStore`), jadi tidak perlu Supabase hidup. Fake yang sama dipakai ulang untuk port baru.
 - **Push:** setelah tiap tahap hijau, di-push ke `claude/determined-wright-6e29sk` agar tiap tahap bisa di-revert terpisah. Tidak ada PR kecuali diminta.
 
-## Keputusan yang menunggu rafa
+## Keputusan rafa
 
-- Jika Flutter tidak bisa dipasang di sini, apakah layar mobile raksasa tetap dipecah tanpa compiler (risiko rusak diam-diam lebih tinggi, rafa yang memverifikasi), atau di tahap mobile hanya pelanggaran lapisan yang diperbaiki (service locator/ApiClient keluar dari presentation) dan pemecahan layar ditunda sampai bisa diverifikasi? Jawaban ini juga menentukan apakah daftar pengecualian gate mobile bisa benar-benar kosong di akhir.
+- Layar mobile raksasa tetap dipecah (opsi 1). Flutter dicoba dipasang di sini lebih dulu. Jika gagal, perubahan mobile dibuat semekanis mungkin dan rafa menjalankan `flutter analyze && flutter test` sebelum merge. Daftar pengecualian gate mobile ditargetkan kosong di akhir.
