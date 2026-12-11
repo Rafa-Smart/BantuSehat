@@ -4,17 +4,6 @@
 
 // Impor lapisan terlarang yang masih ada: path file -> spec import.
 export const IMPORT_ALLOWLIST = {
-  'src/app/api/_lib/context.ts': ['@/data/auth/supabase-auth-repository'],
-  'src/app/api/_lib/session.ts': ['@/data/auth/next-cookie-store', '@/data/auth/session-cookies', '@/data/auth/account-session-cookies', '@/data/auth/jwt-claims'],
-  'src/app/api/auth/account-label/route.ts': ['@/data/auth/account-session-cookies', '@/data/auth/jwt-claims', '@/data/auth/session-cookies', '@/data/auth/next-cookie-store'],
-  'src/app/api/auth/callback/route.ts': ['@/data/auth/next-cookie-store', '@/data/auth/session-cookies', '@/data/auth/account-session-cookies', '@/data/auth/jwt-claims'],
-  'src/app/api/auth/login/route.ts': ['@/data/auth/next-cookie-store', '@/data/auth/session-cookies', '@/data/auth/account-session-cookies', '@/data/auth/jwt-claims'],
-  'src/app/api/auth/logout/route.ts': ['@/data/auth/next-cookie-store', '@/data/auth/session-cookies', '@/data/auth/account-session-cookies'],
-  'src/app/api/auth/session/route.ts': ['@/data/auth/jwt-claims'],
-  'src/app/api/auth/signup/route.ts': ['@/data/auth/next-cookie-store', '@/data/auth/session-cookies', '@/data/auth/account-session-cookies', '@/data/auth/jwt-claims'],
-  'src/app/api/auth/switch-account/route.ts': ['@/data/auth/next-cookie-store', '@/data/auth/session-cookies', '@/data/auth/account-session-cookies', '@/data/auth/jwt-claims'],
-  'src/app/app/chat/page.tsx': ['@/data/chat/chat-repository-impl'],
-  'src/app/app/page.tsx': ['@/data/home/home-dashboard-repository-impl'],
   'src/presentation/astigmatism/astigmatism-screen.tsx': ['@/data/measurements/measurement-client'],
   'src/presentation/auth/login-form.tsx': ['@/data/auth/auth-client', '@/data/patient-consent/patient-consent-repository-impl', '@/data/community/community-api'],
   'src/presentation/auth/oauth-hash-handler.tsx': ['@/data/auth/auth-client', '@/data/auth/multi-account-vault'],

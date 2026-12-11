@@ -1,6 +1,6 @@
 import { isRequestAllowed } from '@/core/security/csrf';
 import { RequestPasswordRecoveryUseCase } from '@/domain/usecases/request-password-recovery';
-import { createAuthRepository } from '../../_lib/context';
+import { createAuthRepository } from '@/composition/auth';
 import { errorResponse, forbidden, jsonResponse, readJsonBody } from '../../_lib/http';
 
 export async function POST(request: Request) {
