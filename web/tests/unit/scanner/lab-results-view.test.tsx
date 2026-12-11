@@ -43,7 +43,7 @@ describe('LabResultsView Component', () => {
   it('renders scanning spinner state when isScanning is true', () => {
     const html = renderToString(<LabResultsView result={null} isScanning={true} />);
 
-    expect(html).toContain('Mengekstrak teks dan mencocokkan hasil dengan kamus LOINC Kemenkes...');
+    expect(html).toContain('Mengekstrak hasil laboratorium');
   });
 
   it('renders error state when errorMessage is provided without result', () => {

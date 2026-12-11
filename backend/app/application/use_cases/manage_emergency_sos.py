@@ -15,10 +15,8 @@ from app.domain.entities.patient_profile import (
     EmergencySosSettings,
     PatientMedicalProfile,
 )
-from app.infrastructure.database.supabase_patient_profile_repository import (
-    SupabasePatientProfileRepository,
-)
-from app.infrastructure.notifications.telegram_bot_client import TelegramBotClient
+from app.application.ports.emergency_sos_profile_repository import EmergencySosProfileRepository
+from app.application.ports.telegram_bot_gateway import TelegramBotGateway
 
 DEFAULT_SOS_TEMPLATE = (
     "Saya sedang dalam kondisi darurat dan membutuhkan bantuan segera. "
@@ -66,8 +64,8 @@ def _parse_sos_start_payload(start_arg: str) -> Optional[tuple[str, str]]:
 class ManageEmergencySosUseCase:
     """Orchestrates emergency contacts, Telegram DB validation, invite binding, and SOS dispatch."""
 
-    _profile_repo: SupabasePatientProfileRepository
-    _telegram_client: TelegramBotClient
+    _profile_repo: EmergencySosProfileRepository
+    _telegram_client: TelegramBotGateway
 
     async def _get_bot_username(self) -> Optional[str]:
         if not self._telegram_client.is_configured:

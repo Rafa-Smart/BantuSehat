@@ -24,7 +24,7 @@ function LandingBrandMark({ small = false }: { small?: boolean }) {
 
 function LandingHeader() {
   return (
-    <header className="nav">
+    <header className="nav" role="banner">
       <Link className="logo" href="/">
         <LandingBrandMark />
         BantuSehat
@@ -599,7 +599,7 @@ function LandingClosing() {
 
 function LandingFooter() {
   return (
-    <footer>
+    <footer role="contentinfo">
       <div className="wrap">
         <span className="footer-brand">
           <LandingBrandMark small /> &copy; 2026 BantuSehat
@@ -607,7 +607,8 @@ function LandingFooter() {
         <span>
           <Link href="/privasi">Kebijakan privasi</Link> &nbsp;{" "}
           <Link href="/disclaimer-medis">Batasan medis</Link> &nbsp;{" "}
-          <Link href="/panduan">Bantuan</Link>
+          <Link href="/panduan">Bantuan</Link> &nbsp;{" "}
+          <Link href="/sos">Darurat 119</Link>
         </span>
       </div>
     </footer>
