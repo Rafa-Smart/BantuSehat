@@ -1,12 +1,78 @@
 import logging
 import math
-from typing import List, Optional
+from typing import List, Optional, Tuple
 from app.domain.entities.lab_record import LabTestItem, LabValueStatus, LabAnalysisResult
 from app.domain.repositories.base_lab_repository import BaseLabRepository
 from app.infrastructure.database.supabase_client import SupabaseClient
 from app.core.errors import ThirdPartyServiceError
 
 logger = logging.getLogger("healty.supabase_lab_repo")
+
+
+def _is_finite_number(value) -> bool:
+    return not isinstance(value, bool) and isinstance(value, (float, int)) and math.isfinite(value)
+
+
+def _parse_history_row(row: dict) -> Tuple[Tuple[Optional[str], str], LabTestItem]:
+    """Validasi satu baris lab_records; kembalikan ((consultation_id, created_at), item)."""
+    test_name = row.get("test_name")
+    loinc_code = row.get("loinc_code")
+    unit = row.get("unit")
+    value = row.get("extracted_value")
+    ref_min = row.get("ref_min")
+    ref_max = row.get("ref_max")
+    created_at = row.get("created_at")
+    consultation_id = row.get("consultation_id")
+    try:
+        status = LabValueStatus(row.get("status"))
+    except (ValueError, TypeError) as exc:
+        raise ThirdPartyServiceError("Status hasil lab tersimpan tidak valid.") from exc
+    if (
+        not isinstance(test_name, str) or not test_name.strip()
+        or not isinstance(loinc_code, str) or not loinc_code.strip()
+        or not isinstance(unit, str) or not unit.strip()
+        or not isinstance(created_at, str) or not created_at.strip()
+        or (consultation_id is not None and not isinstance(consultation_id, str))
+        or not all(_is_finite_number(v) for v in (value, ref_min, ref_max))
+        or ref_min > ref_max
+    ):
+        raise ThirdPartyServiceError("Data hasil lab tersimpan tidak lengkap.")
+    item = LabTestItem(
+        test_name=test_name,
+        loinc_code=loinc_code,
+        extracted_value=float(value),
+        unit=unit,
+        ref_min=float(ref_min),
+        ref_max=float(ref_max),
+        status=status,
+        is_panic=status == LabValueStatus.PANIC,
+    )
+    return (consultation_id, created_at), item
+
+
+def _group_history_rows(user_id: str, rows: List[dict]) -> List[LabAnalysisResult]:
+    """Kelompokkan baris per (consultation_id, created_at) menjadi satu analisis."""
+    grouped_items: dict[Tuple[Optional[str], str], List[LabTestItem]] = {}
+    for row in rows:
+        key, item = _parse_history_row(row)
+        grouped_items.setdefault(key, []).append(item)
+
+    analyses = []
+    for (consultation_id, created_at), items in grouped_items.items():
+        abnormal_count = sum(item.status != LabValueStatus.NORMAL for item in items)
+        panic_count = sum(item.is_panic for item in items)
+        analyses.append(LabAnalysisResult(
+            user_id=user_id,
+            consultation_id=consultation_id,
+            items=items,
+            total_tests=len(items),
+            abnormal_count=abnormal_count,
+            panic_count=panic_count,
+            clinical_summary="Riwayat hasil laboratorium tersimpan; bukan diagnosis.",
+            has_panic_alert=panic_count > 0,
+            created_at=created_at,
+        ))
+    return analyses
 
 class SupabaseLabRepository(BaseLabRepository):
     """
@@ -77,61 +143,7 @@ class SupabaseLabRepository(BaseLabRepository):
                 raise ThirdPartyServiceError("Respons riwayat lab tidak valid.")
             if not res:
                 return []
-
-            grouped_items: dict[tuple[Optional[str], str], List[LabTestItem]] = {}
-            for row in res:
-                test_name = row.get("test_name")
-                loinc_code = row.get("loinc_code")
-                unit = row.get("unit")
-                status_value = row.get("status")
-                value = row.get("extracted_value")
-                ref_min = row.get("ref_min")
-                ref_max = row.get("ref_max")
-                created_at = row.get("created_at")
-                consultation_id = row.get("consultation_id")
-                try:
-                    status = LabValueStatus(status_value)
-                except (ValueError, TypeError) as exc:
-                    raise ThirdPartyServiceError("Status hasil lab tersimpan tidak valid.") from exc
-                numeric_values = (value, ref_min, ref_max)
-                if (
-                    not isinstance(test_name, str) or not test_name.strip()
-                    or not isinstance(loinc_code, str) or not loinc_code.strip()
-                    or not isinstance(unit, str) or not unit.strip()
-                    or not isinstance(created_at, str) or not created_at.strip()
-                    or (consultation_id is not None and not isinstance(consultation_id, str))
-                    or any(isinstance(v, bool) or not isinstance(v, (float, int)) or not math.isfinite(v) for v in numeric_values)
-                    or ref_min > ref_max
-                ):
-                    raise ThirdPartyServiceError("Data hasil lab tersimpan tidak lengkap.")
-                item = LabTestItem(
-                    test_name=test_name,
-                    loinc_code=loinc_code,
-                    extracted_value=float(value),
-                    unit=unit,
-                    ref_min=float(ref_min),
-                    ref_max=float(ref_max),
-                    status=status,
-                    is_panic=status == LabValueStatus.PANIC,
-                )
-                grouped_items.setdefault((consultation_id, created_at), []).append(item)
-
-            analyses = []
-            for (consultation_id, created_at), items in grouped_items.items():
-                abnormal_count = sum(item.status != LabValueStatus.NORMAL for item in items)
-                panic_count = sum(item.is_panic for item in items)
-                analyses.append(LabAnalysisResult(
-                    user_id=user_id,
-                    consultation_id=consultation_id,
-                    items=items,
-                    total_tests=len(items),
-                    abnormal_count=abnormal_count,
-                    panic_count=panic_count,
-                    clinical_summary="Riwayat hasil laboratorium tersimpan; bukan diagnosis.",
-                    has_panic_alert=panic_count > 0,
-                    created_at=created_at,
-                ))
-            return analyses[:limit]
+            return _group_history_rows(user_id, res)[:limit]
         except ThirdPartyServiceError:
             raise
         except Exception as exc:
