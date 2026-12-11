@@ -10,7 +10,7 @@ from app.presentation.api.v1.routers.lab_router import router as lab_router
 from app.presentation.api.v1.routers.skin_router import router as skin_router
 from app.presentation.api.v1.routers.wound_router import router as wound_router
 from app.presentation.api.v1.routers.radar_router import router as radar_router
-from app.presentation.api.v1.routers.soap_router import router as soap_router
+from app.presentation.api.v1.routers.soap import router as soap_router
 from app.presentation.api.v1.routers.patient_account_router import router as patient_account_router
 from app.presentation.api.v1.routers.privacy_router import router as privacy_router
 from app.presentation.api.v1.routers.reminder_router import router as reminder_router

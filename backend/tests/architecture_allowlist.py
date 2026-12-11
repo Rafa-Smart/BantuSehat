@@ -28,11 +28,8 @@ FUNCTION_LENGTH_ALLOWLIST: dict[str, int] = {
     "app/infrastructure/database/supabase_patient_profile_repository.py::SupabasePatientProfileRepository.get_medical_profile": 77,
     "app/infrastructure/database/supabase_patient_profile_repository.py::SupabasePatientProfileRepository.save_medical_profile": 72,
     "app/infrastructure/database/supabase_screening_catalog_repository.py::SupabaseScreeningCatalogRepository.load_all_modules": 93,
-    "app/infrastructure/database/supabase_soap_repository.py::SupabaseSoapRepository._from_jsonable": 69,
-    "app/infrastructure/database/supabase_soap_repository.py::SupabaseSoapRepository._validate_soap_payload": 98,
     "app/infrastructure/database/supabase_triage_repository.py::SupabaseTriageRepository.save_triage_session": 66,
     "app/infrastructure/database/supabase_wound_repository.py::SupabaseWoundRepository._map_row_to_record": 61,
-    "app/infrastructure/document/medical_document_renderer.py::MedicalDocumentRenderer.render_html_document": 337,
     "app/infrastructure/external/openfda_medicine_client.py::OpenFdaMedicineClient._map_openfda_row": 61,
     "app/infrastructure/ocr/document_extractor.py::DocumentExtractor._extract_scanned_pdf_text": 80,
     "app/infrastructure/ocr/document_extractor.py::DocumentExtractor.convert_document_to_markdown": 74,
@@ -43,7 +40,6 @@ FUNCTION_LENGTH_ALLOWLIST: dict[str, int] = {
     "app/infrastructure/vision/gemini_wound_classifier.py::GeminiWoundClassifierGateway.classify_wound": 109,
     "app/infrastructure/vision/groq_skin_classifier.py::GroqSkinClassifierGateway._classify_with_groq": 119,
     "app/infrastructure/vision/groq_wound_classifier.py::GroqWoundClassifierGateway._classify_with_groq": 78,
-    "app/presentation/api/v1/routers/soap_router.py::_soap_record_response": 70,
 }
 
 FILE_LENGTH_ALLOWLIST: dict[str, int] = {
@@ -51,9 +47,7 @@ FILE_LENGTH_ALLOWLIST: dict[str, int] = {
     "app/application/use_cases/manage_telegram_notifications.py": 461,
     "app/composition/container.py": 494,
     "app/infrastructure/ai/gemini_clinical_service.py": 448,
-    "app/infrastructure/database/supabase_soap_repository.py": 665,
     "app/infrastructure/ocr/document_extractor.py": 628,
-    "app/presentation/api/v1/routers/soap_router.py": 435,
 }
 
 IMPORT_ALLOWLIST: dict[str, set[str]] = {}

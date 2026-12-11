@@ -194,7 +194,7 @@ class PatientConsentMigrationTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         router_paths = (
             "triage_router.py", "lab_router.py", "skin_router.py", "wound_router.py",
-            "soap_router.py", "radar_router.py",
+            "soap/history.py", "radar_router.py",
         )
         for router_name in router_paths:
             source = (root / "backend/app/presentation/api/v1/routers" / router_name).read_text()

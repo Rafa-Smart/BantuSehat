@@ -376,6 +376,9 @@ MUTATIONS: Dict[str, tuple] = {
     "disclaimer_blank": (("legal_disclaimer",), ""),
     # accepted variations
     "ok_skin_none": (("objective", "skin_findings"), None), "ok_wound_none": (("objective", "wound_findings"), None),
+    "ok_pain_ten": (("subjective", "pain_scale"), 10), "ok_pain_zero": (("subjective", "pain_scale"), 0),
+    "ok_age_zero": (("patient_age",), 0), "ok_conf_zero": (("objective", "skin_findings", "confidence"), 0.0),
+    "ok_version_one": (("version",), 1), "ok_conf_over_by_epsilon": (("objective", "skin_findings", "confidence"), 1.0000001),
     "ok_gender_female": (("patient_gender",), "female"), "ok_age_none": (("patient_age",), None),
     "ok_conf_int": (("objective", "skin_findings", "confidence"), 1),
     "ok_no_entries_key": (("entries",), _DELETE), "ok_entries_none_value_defaults": (("entries",), [{"entry_id": "e", "created_at": "t"}]),
