@@ -6,13 +6,7 @@ import subprocess
 
 import httpx
 
-
-def _is_configured_secret(value: str) -> bool:
-    normalized = value.strip().lower()
-    return bool(normalized) and not any(
-        marker in normalized
-        for marker in ("...", "your-", "your_", "replace-me", "changeme", "placeholder")
-    )
+from app.core.secret_values import is_configured_secret
 
 
 async def is_gemini_runtime_ready(
@@ -20,7 +14,7 @@ async def is_gemini_runtime_ready(
     chat_model: str = "gemini-2.5-flash",
 ) -> bool:
     """Validate key and the model capabilities the app actually depends on."""
-    if not _is_configured_secret(api_key):
+    if not is_configured_secret(api_key):
         return False
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
