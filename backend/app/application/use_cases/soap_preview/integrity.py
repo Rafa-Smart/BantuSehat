@@ -7,6 +7,8 @@ from dataclasses import asdict
 from datetime import datetime
 from typing import Any, Dict
 
+from app.application.dtos.soap_dtos import GenerateSoapInput
+from app.application.use_cases.soap_preview.subjective import PatientProfile
 from app.domain.entities.soap_record import (
     AssessmentData, ObjectiveData, PlanData, SoapMedicalRecord, SubjectiveData,
 )
@@ -29,8 +31,8 @@ def integrity_hash(integrity_payload: Dict[str, Any]) -> str:
 
 
 def build_soap_record(
-    inp,
-    profile,
+    inp: GenerateSoapInput,
+    profile: PatientProfile,
     subjective: SubjectiveData,
     objective: ObjectiveData,
     assessment: AssessmentData,

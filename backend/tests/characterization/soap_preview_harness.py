@@ -386,6 +386,19 @@ SCENARIOS: Dict[str, Scenario] = {
     "radar_hospital_without_er": full_scenario(
         radar_result=radar_output(facility("rs3", "hospital", "Terverifikasi Kemenkes; x", has_er=None)),
     ),
+    "radar_runtime_error_is_non_blocking": full_scenario(radar_result=RuntimeError("bug di radar")),
+    "radar_malformed_result_is_non_blocking": full_scenario(radar_result="bukan RadarQueryOutput"),
+    "radar_facility_without_source_is_non_blocking": full_scenario(
+        radar_result=radar_output(facility("rs4", "hospital", None)),
+    ),
+    "radar_longitude_without_latitude": full_scenario(
+        inp=GenerateSoapInput(user_id=USER, patient_longitude=107.6),
+    ),
+    "radar_location_without_radar_use_case": full_scenario(use_radar=False),
+    "require_clinical_data_without_data_radar_not_called": Scenario(
+        inp=_inp(require_clinical_data=True, patient_latitude=-6.9, patient_longitude=107.6),
+        use_radar=True, radar_result=radar_output(facility("rs", "hospital", "OSM")),
+    ),
     # --- subjective branches ---
     "screening_only_emergency": Scenario(
         inp=_inp(), profile={"full_name": "", "birth_date": "bukan-tanggal", "gender": ""},

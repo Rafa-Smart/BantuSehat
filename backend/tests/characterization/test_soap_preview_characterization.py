@@ -74,7 +74,11 @@ def test_nik_is_masked_and_never_leaves_the_use_case():
         assert secret not in repr(result.calls)
 
 
-@pytest.mark.parametrize("name", ["radar_repository_error_is_non_blocking", "radar_timeout_is_non_blocking"])
+@pytest.mark.parametrize("name", [
+    "radar_repository_error_is_non_blocking", "radar_timeout_is_non_blocking",
+    "radar_runtime_error_is_non_blocking", "radar_malformed_result_is_non_blocking",
+    "radar_facility_without_source_is_non_blocking",
+])
 def test_radar_failure_does_not_fail_the_preview(name):
     result = run_preview(SCENARIOS[name])
 
@@ -101,3 +105,13 @@ def test_review_focus_4_without_consultation_location_or_lab():
     assert result.outcome.objective["lab_findings"] == []
     assert result.outcome.plan["referral_facility"] is None
     assert "repo.get_consultation_data" not in [c[0] for c in result.calls]
+
+
+@pytest.mark.parametrize("name", [
+    "no_consultation_radar_present_but_no_location", "radar_longitude_without_latitude",
+    "radar_location_without_radar_use_case", "require_clinical_data_without_data_radar_not_called",
+])
+def test_radar_is_not_called_without_full_location_use_case_or_clinical_data(name):
+    result = run_preview(SCENARIOS[name])
+
+    assert "radar.execute" not in [c[0] for c in result.calls]
