@@ -3,8 +3,6 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
-import httpx
-
 from app.application.ports.community_store import CommunityStore
 from .constants import (
     ALLOWED_MEDIA_MIME,

@@ -3,9 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
-import httpx
-
-from app.application.ports.community_store import CommunityStore
+from app.application.ports.community_store import CommunityStore, StoreRequestError
 from .constants import (
     ALLOWED_MEDIA_MIME,
     COMMUNITY_RATE_LIMIT_ACTIONS,
@@ -55,8 +53,8 @@ class CommunityConsultationsMixin:
             closed = await self.db.rpc("close_community_doctor_slot", {
                 "p_doctor": doctor_id, "p_slot": str(slot_id),
             })
-        except httpx.HTTPStatusError as exc:
-            if exc.response.status_code == 400:
+        except StoreRequestError as exc:
+            if exc.status_code == 400:
                 raise CommunityError("Jadwal sudah dipesan. Proses janji terlebih dahulu.", 409) from exc
             raise
         if closed is not True:
@@ -75,10 +73,10 @@ class CommunityConsultationsMixin:
             booked = await self.db.rpc("book_community_consultation", {
                 "p_slot": str(slot_id), "p_patient": patient_id, "p_note": note.strip(),
             })
-        except httpx.HTTPStatusError as exc:
-            if exc.response.status_code == 409:
+        except StoreRequestError as exc:
+            if exc.status_code == 409:
                 raise CommunityError("Jadwal baru saja dipesan. Pilih waktu lain.", 409) from exc
-            if exc.response.status_code == 400:
+            if exc.status_code == 400:
                 raise CommunityError("Jadwal atau kuota bulan ini sudah tidak tersedia.", 409) from exc
             raise
         return booked[0] if isinstance(booked, list) else booked

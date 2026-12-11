@@ -1,6 +1,8 @@
 from functools import lru_cache
 from app.core.config import get_settings
+from app.application.ports.community_store import CommunityStore
 from app.infrastructure.database.supabase_client import SupabaseClient
+from app.infrastructure.database.supabase_community_store import SupabaseCommunityStore
 from app.infrastructure.database.supabase_dose_repository import SupabaseDoseRepository
 from app.application.use_cases.manage_dose_state import ManageDoseStateUseCase
 from app.infrastructure.database.supabase_web_push_repository import SupabaseWebPushRepository
@@ -46,6 +48,10 @@ from app.infrastructure.video.daily_client import DailyClient
 def get_supabase_client() -> SupabaseClient:
     return SupabaseClient()
 
+@lru_cache()
+def get_community_store() -> CommunityStore:
+    return SupabaseCommunityStore(get_supabase_client())
+
 def get_manage_dose_state_use_case() -> ManageDoseStateUseCase:
     return ManageDoseStateUseCase(SupabaseDoseRepository(get_supabase_client()))
 
@@ -70,7 +76,7 @@ def get_consultation_notification_dispatcher() -> DispatchConsultationNotificati
 
 def get_consultation_video_service() -> ConsultationVideoService:
     return ConsultationVideoService(
-        CommunityService(get_supabase_client()),
+        CommunityService(get_community_store()),
         DailyClient(get_settings().DAILY_API_KEY),
     )
 
@@ -193,8 +199,6 @@ async def get_normalize_lab_report_use_case() -> NormalizeLabReportUseCase:
         gemini_service=gemini_service
     )
 
-
-
 from app.infrastructure.database.supabase_skin_repository import SupabaseSkinRepository
 from app.domain.repositories.base_skin_classifier_gateway import BaseSkinClassifierGateway
 from app.infrastructure.vision.gemini_skin_classifier import GeminiSkinClassifierGateway
@@ -305,7 +309,6 @@ def get_soap_repository() -> SupabaseSoapRepository:
     client = get_supabase_client()
     return SupabaseSoapRepository(client, encryptor=get_data_encryptor())
 
-
 def get_soap_share_use_case():
     from app.application.use_cases.share_soap_record import ShareSoapRecordUseCase
     from app.infrastructure.database.supabase_soap_share_repository import SupabaseSoapShareRepository
@@ -315,17 +318,14 @@ def get_soap_share_use_case():
         profiles=get_patient_profile_repository(),
     )
 
-
 async def get_generate_soap_preview_use_case() -> GenerateSoapPreviewUseCase:
     soap_repo = get_soap_repository()
     radar_use_case = await get_find_nearby_facilities_use_case()
     return GenerateSoapPreviewUseCase(soap_repository=soap_repo, radar_use_case=radar_use_case)
 
-
 def get_collect_soap_evidence_use_case():
     from app.application.use_cases.collect_soap_evidence import CollectSoapEvidenceUseCase
     return CollectSoapEvidenceUseCase(soap_repo=get_soap_repository())
-
 
 def get_generate_soap_narrative_use_case():
     from app.application.use_cases.generate_soap_narrative import GenerateSoapNarrativeUseCase

@@ -3,9 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
-import httpx
-
-from app.application.ports.community_store import CommunityStore
+from app.application.ports.community_store import CommunityStore, StoreRequestError
 from .constants import (
     ALLOWED_MEDIA_MIME,
     COMMUNITY_RATE_LIMIT_ACTIONS,
@@ -179,8 +177,8 @@ class CommunityPostsMixin:
             })
             if isinstance(rpc_rows, list):
                 return [self._format_rpc_post(row) for row in rpc_rows]
-        except httpx.HTTPStatusError as exc:
-            if exc.response.status_code not in (400, 404):
+        except StoreRequestError as exc:
+            if exc.status_code not in (400, 404):
                 raise
         except Exception:
             pass
