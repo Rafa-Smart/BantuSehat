@@ -85,6 +85,8 @@ class Net:
             "method": req.get_method(),
             "headers": sorted((k.lower(), v) for k, v in req.header_items()),
             "payload": _shrink(json.loads(req.data)) if req.data else None,
+            "raw_body": req.data.decode("utf-8").replace(json.dumps(CLINICAL_SYSTEM_PROMPT), '"<CLINICAL_SYSTEM_PROMPT>"')
+            if req.data else None,
             "timeout": timeout,
         })
         item = self.script.pop(0) if self.script else {}
