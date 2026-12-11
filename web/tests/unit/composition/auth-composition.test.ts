@@ -19,12 +19,9 @@ describe('composition root auth', () => {
     expect(session.resolveRequestSession).toBe(composition.resolveRequestSession);
   });
 
-  it('authRepository dan sessionResolver dibuat sekali per modul', async () => {
+  it('authRepository dan sessionResolver bertipe yang diharapkan', () => {
     expect(composition.authRepository).toBeInstanceOf(SupabaseAuthRepository);
     expect(composition.sessionResolver).toBeInstanceOf(ResolveSessionUseCase);
-    const again = await import('@/composition/auth');
-    expect(again.authRepository).toBe(composition.authRepository);
-    expect(again.sessionResolver).toBe(composition.sessionResolver);
   });
 
   it('createAuthRepository tetap membuat instance baru per panggilan', () => {

@@ -1,9 +1,6 @@
 import { isRequestAllowed } from "@/core/security/csrf";
-import {
-  resolveAccountAccess,
-  upstreamRequest,
-  validUserId,
-} from "@/composition/auth";
+import { resolveAccountAccess } from "@/composition/auth";
+import { upstreamRequest, validUserId } from "@/domain/auth/account-request";
 import {
   errorResponse,
   forbidden,
