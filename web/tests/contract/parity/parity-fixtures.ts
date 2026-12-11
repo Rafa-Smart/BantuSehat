@@ -4,9 +4,7 @@ import { join } from 'node:path';
 export interface ParityCase {
   file: string;
   description: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   input: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   expected: any;
 }
 

@@ -19,6 +19,7 @@ class _UnusedLabRepository implements ILabRepository {
   Future<LabScanResultEntity> uploadAndAnalyzeLabDocument({
     required File file,
     required String gender,
+    int? patientAgeYears,
     String? consultationId,
   }) => throw UnimplementedError();
 }
@@ -32,6 +33,7 @@ class _ControlledLabUseCase extends AnalyzeLabDocumentUseCase {
   Future<LabScanResultEntity> execute({
     required File file,
     required String gender,
+    int? patientAgeYears,
     String? consultationId,
   }) {
     final completer = Completer<LabScanResultEntity>();

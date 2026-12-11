@@ -1,0 +1,13 @@
+{
+  "description": "WEBP tidak diterima untuk lab",
+  "input": {
+    "kind": "lab",
+    "file_name": "foto.webp",
+    "size_bytes": 10,
+    "gender": "male"
+  },
+  "expected": {
+    "error": "Format file tidak didukung. Pilih PDF, DOCX, XLSX, PNG, atau JPG yang tersimpan di perangkat.",
+    "notes": null
+  }
+}

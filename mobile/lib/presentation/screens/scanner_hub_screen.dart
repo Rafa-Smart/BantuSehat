@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +18,7 @@ import '../../core/widgets/focus_overlay_comparison_slider.dart';
 import '../../domain/entities/lab_entity.dart';
 import '../../domain/entities/clinical_citation_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
+import '../../domain/services/medical_upload_policy.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
 import '../widgets/scanner/image_focus_editor_sheet.dart';
 import '../widgets/scanner/scanner_history_sheet.dart';
@@ -36,13 +38,14 @@ class ScannerHubScreen extends StatefulWidget {
 }
 
 class _ScannerHubScreenState extends State<ScannerHubScreen> {
-  static const int _maxMedicalUploadBytes = 10 * 1024 * 1024;
 
   final ImagePicker _picker = ImagePicker();
   final GlobalKey _resultsKey = GlobalKey();
   final TextEditingController _skinNotesController = TextEditingController();
   final TextEditingController _woundNotesController = TextEditingController();
+  final TextEditingController _labAgeController = TextEditingController();
   String? _labGender;
+  int? _labAgeYears;
   bool? _skinEvolvingSigns;
   bool _skinEvolutionAnswered = false;
   bool _isPickingInput = false;
@@ -54,18 +57,15 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
   void dispose() {
     _skinNotesController.dispose();
     _woundNotesController.dispose();
+    _labAgeController.dispose();
     super.dispose();
   }
 
   Future<void> _pickImage(ImageSource source) async {
     if (_isPickingInput || !mounted) return;
     final targetTab = widget.appState.scannerTab;
-    if (targetTab == 0 && _labGender == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Pilih jenis acuan laboratorium sebelum memindai.'),
-        ),
-      );
+    if (targetTab == 0 && !_labInputsReady) {
+      _showPickerError(_labInputsMissingMessage);
       return;
     }
     final pickerLabel = source == ImageSource.camera ? 'kamera' : 'galeri';
@@ -90,7 +90,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
         );
         return;
       }
-      if (!await _validatePickedFile(file)) return;
+      if (!await _validatePickedFile(file, targetTab)) return;
 
       if (targetTab == 0) {
         _selectLabFile(file);
@@ -121,12 +121,8 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
 
   Future<void> _pickDocument() async {
     if (_isPickingInput || !mounted) return;
-    if (_labGender == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Pilih jenis acuan laboratorium sebelum memindai.'),
-        ),
-      );
+    if (!_labInputsReady) {
+      _showPickerError(_labInputsMissingMessage);
       return;
     }
     setState(() {
@@ -154,7 +150,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
         );
         return;
       }
-      if (!await _validatePickedFile(file)) return;
+      if (!await _validatePickedFile(file, 0)) return;
       _selectLabFile(file);
     } on PlatformException {
       _showPickerError(
@@ -419,19 +415,27 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
     ];
   }
 
-  Future<bool> _validatePickedFile(File file) async {
+  static const String _labInputsMissingMessage =
+      'Isi umur pasien dan pilih jenis acuan laboratorium sebelum memindai.';
+
+  bool get _labInputsReady => _labGender != null && _labAgeYears != null;
+
+  /// Pemeriksaan awal saat memilih file memakai aturan domain yang sama
+  /// dengan use case (identik web), agar pengguna langsung mendapat pesan.
+  Future<bool> _validatePickedFile(File file, int tab) async {
     try {
       final size = await file.length();
-      if (size <= 0) {
-        _showPickerError(
-          'File kosong atau tidak dapat dibaca. Pilih file lain.',
-        );
-        return false;
-      }
-      if (size > _maxMedicalUploadBytes) {
-        _showPickerError(
-          'Ukuran file maksimal 10 MB. Pilih file yang lebih kecil atau kompres dokumen terlebih dahulu.',
-        );
+      final name = file.uri.pathSegments.last;
+      final error = tab == 0
+          ? MedicalUploadPolicy.validateLab(
+              fileName: name,
+              sizeBytes: size,
+              gender: _labGender,
+              patientAgeYears: _labAgeYears,
+            )
+          : MedicalUploadPolicy.validateImage(fileName: name, sizeBytes: size);
+      if (error != null) {
+        _showPickerError(error);
         return false;
       }
       return true;
@@ -605,6 +609,33 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           ),
           const SizedBox(height: 16),
           if (currentTab == 0) ...[
+            _buildInputPrompt('Umur pasien (tahun)', highContrast: highContrast),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: 160,
+              child: TextField(
+                key: const Key('lab-patient-age'),
+                controller: _labAgeController,
+                enabled: !isScanning,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  isDense: true,
+                  border: OutlineInputBorder(),
+                  hintText: '0–120',
+                ),
+                onChanged: (value) => setState(
+                  () => _labAgeYears = MedicalUploadPolicy.parseAge(value),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Umur diperlukan karena ambang nilai kritis berbeda untuk pasien dewasa dan anak.',
+              style: AppTypography.caption.copyWith(
+                color: highContrast ? AppColors.textMain : AppColors.textMuted,
+              ),
+            ),
+            const SizedBox(height: 12),
             _buildInputPrompt(
               'Jenis rentang rujukan pada hasil lab',
               highContrast: highContrast,
@@ -786,7 +817,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                 onPressed:
                     isScanning ||
                         _isPickingInput ||
-                        (currentTab == 0 && _labGender == null)
+                        (currentTab == 0 && !_labInputsReady)
                     ? null
                     : () => _analyzeSelectedFile(currentTab),
                 icon: isScanning || _isPickingInput
@@ -1108,7 +1139,11 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
     // Selecting a replacement file clears the previous selection and result.
     // There is no repository operation for deleting a locally selected file.
     setState(() {
-      if (tab == 0) _labGender = null;
+      if (tab == 0) {
+        _labGender = null;
+        _labAgeYears = null;
+        _labAgeController.clear();
+      }
     });
     if (tab == 1) _clearFocusOverlayCache();
     widget.appState.clearSelectedScanFile(tab);
@@ -1118,7 +1153,12 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
     FocusScope.of(context).unfocus();
     if (tab == 0) {
       final gender = _labGender;
-      if (gender != null) widget.appState.analyzeLabReport(gender: gender);
+      if (gender != null) {
+        widget.appState.analyzeLabReport(
+          gender: gender,
+          patientAgeYears: _labAgeYears,
+        );
+      }
     } else if (tab == 1) {
       _clearFocusOverlayCache();
       widget.appState.analyzeSkinLesion(
@@ -1171,7 +1211,10 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
             onRetry: () {
               final gender = _labGender;
               if (gender != null) {
-                widget.appState.analyzeLabReport(gender: gender);
+                widget.appState.analyzeLabReport(
+                  gender: gender,
+                  patientAgeYears: _labAgeYears,
+                );
               }
             },
           );

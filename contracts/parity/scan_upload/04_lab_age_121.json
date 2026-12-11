@@ -1,0 +1,14 @@
+{
+  "description": "Umur di atas 120",
+  "input": {
+    "kind": "lab",
+    "file_name": "hasil.pdf",
+    "size_bytes": 10,
+    "gender": "male",
+    "patient_age_years": 121
+  },
+  "expected": {
+    "error": "Umur pasien harus berupa bilangan bulat antara 0 dan 120 tahun.",
+    "notes": null
+  }
+}

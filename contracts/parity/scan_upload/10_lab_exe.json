@@ -1,0 +1,13 @@
+{
+  "description": "Ekstensi tidak didukung",
+  "input": {
+    "kind": "lab",
+    "file_name": "virus.exe",
+    "size_bytes": 10,
+    "gender": "male"
+  },
+  "expected": {
+    "error": "Format file tidak didukung. Pilih PDF, DOCX, XLSX, PNG, atau JPG yang tersimpan di perangkat.",
+    "notes": null
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "description": "PDF bukan gambar",
+  "input": {
+    "kind": "skin",
+    "file_name": "lesi.pdf",
+    "size_bytes": 500
+  },
+  "expected": {
+    "error": "Format gambar tidak didukung. Pilih foto JPG, PNG, atau WEBP yang jelas dan fokus.",
+    "notes": null
+  }
+}
