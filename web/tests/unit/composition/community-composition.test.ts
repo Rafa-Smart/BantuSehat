@@ -11,6 +11,9 @@ import * as legacyFeedLogic from '@/data/community/community-feed-logic';
 import * as feedLogic from '@/domain/community/community-feed-logic';
 import * as legacyApplicationView from '@/data/community/doctor-application-view';
 import * as applicationView from '@/domain/community/doctor-application-view';
+import * as memberRoles from '@/domain/community/member-roles';
+import * as appointmentSchedule from '@/domain/community/appointment-schedule';
+import * as commentTree from '@/domain/community/comment-tree';
 import { expectOnlyExports, expectSameExports, type ReexportSource } from './reexport-assertions';
 
 // Daftar ekspor runtime `web/src/data/community/community-api.ts` pada base 56a4214
@@ -143,5 +146,18 @@ describe('logika komunitas murni di domain', () => {
     expectSameExports(legacyApplicationView, [[applicationView, names]]);
     expectOnlyExports(legacyApplicationView, [[applicationView, names]]);
     expectOnlyExports(applicationView, [[applicationView, names]]);
+  });
+
+  it('helper murni community-api diteruskan dari domain dengan identitas sama', () => {
+    const roles: ReexportSource = [memberRoles, ['inferPathRoleHint', 'isPathAllowedForRole', 'resolveRoleLandingPath']];
+    const schedule: ReexportSource = [appointmentSchedule, ['formatAppointmentStatus', 'formatCountdown', 'getAppointmentTimeState']];
+    const tree: ReexportSource = [commentTree, ['buildCommentTree']];
+    const domainSources = [roles, schedule, tree];
+    expectSameExports(members, [roles]);
+    expectSameExports(doctor, [schedule]);
+    expectSameExports(comments, [tree]);
+    expectSameExports(communityApi, domainSources);
+    expectSameExports(composition, domainSources);
+    for (const source of domainSources) expectOnlyExports(source[0], [source]);
   });
 });
