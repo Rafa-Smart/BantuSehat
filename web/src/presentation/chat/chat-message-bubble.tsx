@@ -1,21 +1,15 @@
 'use client';
 
-import Link from 'next/link';
 import type { ChatMessage, ChatSuggestedAction } from '@/domain/entities/chat';
-import { getTriageUrgencyDisplayName, formatClinicalCitation } from '@/domain/entities/chat';
-import {
-  AlarmIcon,
-  AlertTriangleIcon,
-  BookmarkOutlineIcon,
-  CopyIcon,
-  HealthAndSafetyIcon,
-  NearMeIcon,
-  StopCircleIcon,
-  VolumeUpIcon,
-} from '@/presentation/components/icons';
+import { extractMedicationTitle, mentionsMedication } from '@/domain/chat/chat-medication-hint';
 import { ClinicalMarkdownText } from '@/presentation/components/clinical-markdown-text';
 import { ChatFollowUpWizard, type FollowUpAnswerEntry } from './chat-follow-up-wizard';
+import { ChatSuggestedActions } from './chat-suggested-actions';
 import { ChatThinkingSteps } from './chat-thinking-steps';
+import { BubbleCitations } from './chat-message-bubble/bubble-citations';
+import { BubbleFooter } from './chat-message-bubble/bubble-footer';
+import { BubbleHeader } from './chat-message-bubble/bubble-header';
+import { BubbleMedicationHint } from './chat-message-bubble/bubble-medication-hint';
 
 export interface ChatMessageBubbleProps {
   message: ChatMessage;
@@ -55,37 +49,13 @@ export function ChatMessageBubble({
 
   // Deteksi anjuran obat untuk tombol 1-ketuk pengingat
   const lowerText = message.text.toLowerCase();
-  const hasMedHint =
-    isAi &&
-    !isError &&
-    (lowerText.includes('obat') ||
-      lowerText.includes('tablet') ||
-      lowerText.includes('parasetamol') ||
-      lowerText.includes('diminum') ||
-      lowerText.includes('kapsul') ||
-      lowerText.includes('sirup') ||
-      lowerText.includes('dosis'));
-
-  // Ekstrak perkiraan judul obat bila terdeteksi
-  const extractMedTitle = (): string => {
-    if (lowerText.includes('parasetamol')) return 'Parasetamol 500mg';
-    if (lowerText.includes('amoksisilin')) return 'Amoksisilin 500mg';
-    if (lowerText.includes('antasida')) return 'Antasida Tablet Kunyah';
-    return 'Obat / Terapi Lanjutan';
-  };
+  const hasMedHint = isAi && !isError && mentionsMedication(lowerText);
 
   const formattedTime = new Intl.DateTimeFormat('id-ID', {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   }).format(message.timestamp);
-
-  const urgencyBadgeStyle = {
-    green: 'bg-[#ECFDF5] text-[#059669] border-[#10B981]',
-    yellow: 'bg-[#FFFBEB] text-[#D97706] border-[#F59E0B]',
-    red: 'bg-[#FFF1F2] text-[#E11D48] border-[#F43F5E]',
-    unknown: 'bg-[#F8FAFC] text-[#64748B] border-[#94A3B8]',
-  }[message.urgency];
 
   return (
     <div
@@ -105,42 +75,12 @@ export function ChatMessageBubble({
         }`}
       >
         {isAi && (
-          <div className="flex flex-col mb-2">
-            <div className="flex items-center gap-1.5">
-              {isError ? (
-                <AlertTriangleIcon size={16} className="text-[#D97706]" />
-              ) : isEmergency ? (
-                <AlertTriangleIcon size={16} className="text-[#E11D48]" />
-              ) : (
-                <HealthAndSafetyIcon size={16} className="text-[#226b86]" />
-              )}
-              <span
-                className={`text-xs font-bold tracking-wide uppercase ${
-                  isError
-                    ? 'text-[#D97706]'
-                    : isEmergency
-                    ? 'text-[#E11D48]'
-                    : 'text-[#226b86]'
-                }`}
-              >
-                {isError
-                  ? 'Pesan belum terkirim'
-                  : isEmergency
-                  ? 'Peringatan darurat'
-                  : 'Asisten BantuSehat'}
-              </span>
-            </div>
-
-            {!isWelcome && !isError && (
-              <div className="mt-1.5 self-start">
-                <span
-                  className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${urgencyBadgeStyle}`}
-                >
-                  {isEmergency ? 'KODE MERAH • DARURAT' : getTriageUrgencyDisplayName(message.urgency)}
-                </span>
-              </div>
-            )}
-          </div>
+          <BubbleHeader
+            isError={isError}
+            isEmergency={isEmergency}
+            isWelcome={isWelcome}
+            urgency={message.urgency}
+          />
         )}
 
         {isAi && !isError && message.thinkingSteps && message.thinkingSteps.length > 0 && (
@@ -184,163 +124,33 @@ export function ChatMessageBubble({
           )}
 
         {isAi && !isError && message.suggestedActions && message.suggestedActions.length > 0 && (
-          <div
-            className="mt-3 pt-2.5 border-t border-[#E2E8F0]/70 flex flex-wrap items-center gap-2"
-            aria-label="Pilihan dan langkah lanjutan"
-          >
-            {message.suggestedActions.map((action) => {
-              const toneClass =
-                action.tone === 'danger'
-                  ? 'bg-[#E11D48] hover:bg-[#BE123C] text-white border-[#BE123C]'
-                  : action.tone === 'primary'
-                  ? 'bg-[#0284C7] hover:bg-[#0369A1] text-white border-[#0284C7]'
-                  : 'bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0369A1] border-[#BAE6FD]';
-
-              if (action.kind === 'navigate' && action.href) {
-                return (
-                  <Link
-                    key={action.id}
-                    href={action.href}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all active:scale-[0.98] shadow-2xs ${toneClass}`}
-                  >
-                    <span>{action.label}</span>
-                  </Link>
-                );
-              }
-
-              if (action.kind === 'emergency_call' && action.href) {
-                return (
-                  <a
-                    key={action.id}
-                    href={action.href}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all active:scale-[0.98] shadow-2xs ${toneClass}`}
-                  >
-                    <span>{action.label}</span>
-                  </a>
-                );
-              }
-
-              const isQuickReplyDisabled = action.kind === 'quick_reply' && !isLatestAiMessage;
-              if (isQuickReplyDisabled) {
-                return null;
-              }
-
-              return (
-                <button
-                  key={action.id}
-                  type="button"
-                  onClick={() => onSuggestedAction?.(action)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all active:scale-[0.98] shadow-2xs cursor-pointer ${toneClass}`}
-                >
-                  <span>{action.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <ChatSuggestedActions
+            actions={message.suggestedActions}
+            isLatestAiMessage={isLatestAiMessage}
+            onSuggestedAction={onSuggestedAction}
+          />
         )}
 
         {hasMedHint && (
-          <div className="mt-3 pt-2.5 border-t border-[#E2E8F0]/70 flex flex-col gap-2">
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
-              <span className="text-base">💊</span>
-              <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-bold text-[#0F172A] truncate">
-                  {extractMedTitle()}
-                </p>
-                <p className="text-[10px] text-[#64748B]">
-                  Terindikasi dalam anjuran terapi klinis
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {onOpenRadar ? (
-                <button
-                  type="button"
-                  onClick={() => onOpenRadar(extractMedTitle())}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] hover:bg-[#E0F2FE] active:scale-[0.98] text-[#0369A1] text-xs font-bold transition-all shadow-2xs cursor-pointer"
-                >
-                  <NearMeIcon size={14} />
-                  <span>Cari di Radar Apotek</span>
-                </button>
-              ) : (
-                <Link
-                  href={`/app/radar?query=${encodeURIComponent(extractMedTitle())}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] hover:bg-[#E0F2FE] active:scale-[0.98] text-[#0369A1] text-xs font-bold transition-all shadow-2xs cursor-pointer"
-                >
-                  <NearMeIcon size={14} />
-                  <span>Cari di Radar Apotek</span>
-                </Link>
-              )}
-              <button
-                type="button"
-                onClick={() => onOpenReminderSuggestion(extractMedTitle(), 'Sesuai anjuran konsultasi kesehatan')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] active:scale-[0.98] text-white text-xs font-bold transition-all shadow-2xs cursor-pointer"
-              >
-                <AlarmIcon size={14} />
-                <span>Pasang Alarm Obat</span>
-              </button>
-            </div>
-          </div>
+          <BubbleMedicationHint
+            medicationTitle={extractMedicationTitle(lowerText)}
+            onOpenRadar={onOpenRadar}
+            onOpenReminderSuggestion={onOpenReminderSuggestion}
+          />
         )}
 
-        {message.citations.length > 0 && (
-          <div className="mt-3 pt-2 border-t border-[#F1F5F9] flex flex-wrap gap-1.5">
-            {message.citations.map((c) => (
-              <a
-                key={`${c.sourceTitle}-${c.pageNumber}`}
-                href={c.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Buka sumber rujukan di browser"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] hover:bg-[#E0F2FE] text-[#0369A1] text-[11px] font-semibold transition-all max-w-full truncate"
-              >
-                <BookmarkOutlineIcon size={12} className="shrink-0" />
-                <span className="truncate">{formatClinicalCitation(c)}</span>
-              </a>
-            ))}
-          </div>
-        )}
+        {message.citations.length > 0 && <BubbleCitations citations={message.citations} />}
 
-        <div className="mt-2 flex items-center justify-between gap-2 pt-1">
-          {isAi && !isError ? (
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => onCopy(message)}
-                title="Salin jawaban dan rujukan"
-                aria-label="Salin jawaban dan rujukan"
-                className="p-1.5 rounded-lg bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD] transition-colors cursor-pointer"
-              >
-                <CopyIcon size={14} />
-              </button>
-              {message.text.trim().length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => (isSpeaking ? onStopSpeak() : onSpeak(message))}
-                  title={isSpeaking ? 'Hentikan suara' : 'Bacakan jawaban'}
-                  aria-label={isSpeaking ? 'Hentikan suara' : 'Bacakan jawaban'}
-                  className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
-                    isSpeaking
-                      ? 'bg-[#E11D48] text-white border-[#BE123C]'
-                      : 'bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0369A1] border-[#BAE6FD]'
-                  }`}
-                >
-                  {isSpeaking ? <StopCircleIcon size={14} /> : <VolumeUpIcon size={14} />}
-                </button>
-              )}
-            </div>
-          ) : (
-            <div />
-          )}
-
-          <span
-            className={`text-[10px] sm:text-[11px] shrink-0 ${
-              isAi ? 'text-[#94A3B8]' : 'text-[#94A3B8]'
-            }`}
-          >
-            {formattedTime}
-          </span>
-        </div>
+        <BubbleFooter
+          message={message}
+          isAi={isAi}
+          isError={isError}
+          isSpeaking={isSpeaking}
+          formattedTime={formattedTime}
+          onSpeak={onSpeak}
+          onStopSpeak={onStopSpeak}
+          onCopy={onCopy}
+        />
       </div>
     </div>
   );
