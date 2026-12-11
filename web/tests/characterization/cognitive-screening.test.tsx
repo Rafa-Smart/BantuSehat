@@ -47,8 +47,9 @@ describe('characterization skrining kognitif', () => {
       expect(actual.storage, 'storage').toEqual(expected.storage);
       expect(actual.steps.length, 'jumlah langkah').toBe(expected.steps.length);
       actual.steps.forEach((step, i) => {
-        expect(step.label, `label langkah ${i}`).toBe(expected.steps[i].label);
-        expect(step.html, `langkah ${i} (${expected.steps[i].label})`).toBe(expected.steps[i].html);
+        const want = expected.steps[i]!;
+        expect(step.label, `label langkah ${i}`).toBe(want.label);
+        expect(step.html, `langkah ${i} (${want.label})`).toBe(want.html);
       });
       expect(actual).toEqual(expected);
     });
