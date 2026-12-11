@@ -1,0 +1,22 @@
+{
+  "description": "LabScan normal tanpa ID",
+  "input": {
+    "kind": "lab",
+    "result": {
+      "record_id": null,
+      "summary": "Semua nilai dalam rentang rujukan.",
+      "biomarkers": [
+        {
+          "test_name": "Hemoglobin",
+          "value": 13.5,
+          "unit": "g/dL",
+          "status": "normal"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "prompt": "Saya ingin mendiskusikan hasil LabScan berikut. Tolong jelaskan maknanya, keterbatasan pembacaan dokumen, dan langkah aman berikutnya.\nRingkasan: Semua nilai dalam rentang rujukan.\nTidak ada nilai di luar rentang yang ditandai aplikasi.",
+    "referral_source": "Rujukan Hasil LabScan"
+  }
+}

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/di/service_locator.dart';
 import '../../core/network/phone_uri.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
@@ -18,7 +19,9 @@ import '../../core/widgets/focus_overlay_comparison_slider.dart';
 import '../../domain/entities/lab_entity.dart';
 import '../../domain/entities/clinical_citation_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
+import '../../domain/entities/scan_chat_handoff.dart';
 import '../../domain/services/medical_upload_policy.dart';
+import '../../domain/services/scan_chat_handoff_builder.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
 import '../widgets/scanner/image_focus_editor_sheet.dart';
 import '../widgets/scanner/scanner_history_sheet.dart';
@@ -389,14 +392,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  onPressed: () {
-                    final summary =
-                        'Halo Dokter AI, saya baru saja memindai hasil laboratorium dengan LabScan. '
-                        'Ringkasan hasil: ${res.summary}. '
-                        'Parameter terdeteksi: ${res.biomarkers.map((b) => "${b.testName}: ${b.value} ${b.unit} (${b.status.name})").join(", ")}. '
-                        'Mohon evaluasi klinis dan rekomendasi langkah berikutnya.';
-                    widget.appState.prepareChatDraft(summary);
-                  },
+                  onPressed: () => _discussInChat(ScanChatHandoffBuilder.lab(res)),
                   icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
                   label: const Text(
                     'Konsultasikan Hasil Lab Ini ke Dokter AI',
@@ -1183,6 +1179,12 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
     });
   }
 
+  /// Rujukan terstruktur identik web, berlaku 15 menit dan sekali pakai.
+  void _discussInChat(ScanChatHandoff handoff) {
+    ServiceLocator.scanChatHandoffController().write(handoff);
+    widget.appState.setTabIndex(1);
+  }
+
   Future<void> _callEmergency119() async {
     final uri = safePhoneUri('119');
     try {
@@ -1465,14 +1467,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              onPressed: () {
-                final summary =
-                    'Halo Dokter AI, saya baru saja melakukan observasi kulit dengan DermaScan. '
-                    'Hasil skrining: ${res.label} (Tingkat Risiko: $riskLabel, Keyakinan: ${(res.confidence * 100).toStringAsFixed(1)}%). '
-                    'Rekomendasi sistem: ${res.recommendation}. '
-                    'Mohon evaluasi klinis dan saran tindakan selanjutnya.';
-                widget.appState.prepareChatDraft(summary);
-              },
+              onPressed: () => _discussInChat(ScanChatHandoffBuilder.skin(res)),
               icon: const Icon(Icons.chat_bubble_outline_rounded),
               label: const Text('Konsultasikan Hasil Kulit Ini ke Dokter AI'),
               style: FilledButton.styleFrom(
@@ -1988,14 +1983,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
-            onPressed: () {
-              final summary =
-                  'Halo Dokter AI, saya baru saja melakukan observasi luka dengan WoundScan. '
-                  'Penilaian awal: ${res.woundType} (Tingkat Urgensi: ${res.emergencyLevel.toUpperCase()}, Perlu Penanganan Segera: ${res.emergencyLevel != "green" ? "Ya" : "Tidak"}). '
-                  'Panduan pertolongan pertama terdeteksi: ${res.firstAid.dos.join(", ")}. '
-                  'Mohon evaluasi klinis dan anjuran penanganan lebih lanjut.';
-              widget.appState.prepareChatDraft(summary);
-            },
+            onPressed: () => _discussInChat(ScanChatHandoffBuilder.wound(res)),
             icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
             label: const Text(
               'Konsultasikan Kondisi Luka Ini ke Dokter AI',

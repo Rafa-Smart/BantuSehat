@@ -47,6 +47,7 @@ import '../../domain/usecases/export_soap_record_usecase.dart';
 import '../../domain/usecases/find_nearby_facilities_usecase.dart';
 import '../../domain/usecases/generate_soap_rme_usecase.dart';
 import '../../domain/usecases/search_medicines_usecase.dart';
+import '../../presentation/controllers/scan_chat_handoff_controller.dart';
 
 /// Composition Root for wiring concrete Data implementations to Domain contracts.
 abstract final class ServiceLocator {
@@ -170,4 +171,11 @@ abstract final class ServiceLocator {
       SosConfigRepository(
         apiClient: _resolveRemote(remoteDataSource).apiClient,
       );
+
+  // --- Controller fitur paritas web (satu ChangeNotifier per fitur) ---
+  static ScanChatHandoffController? _scanChatHandoffController;
+
+  /// Satu instance per proses: rujukan scan→chat hidup di memori.
+  static ScanChatHandoffController scanChatHandoffController() =>
+      _scanChatHandoffController ??= ScanChatHandoffController();
 }

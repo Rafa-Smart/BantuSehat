@@ -1,0 +1,23 @@
+{
+  "description": "DermaScan dengan asimetri, variasi warna, dan berubah",
+  "input": {
+    "kind": "skin",
+    "result": {
+      "record_id": "skin-001",
+      "label": "Nevus melanositik",
+      "risk_category": "high",
+      "visual_description": "Lesi cokelat bulat dengan tepi rata dan warna seragam.",
+      "recommendation": "Pantau perubahan ukuran dan warna setiap bulan.",
+      "abcde": {
+        "asymmetry": true,
+        "border_irregularity": false,
+        "color_variegation": true,
+        "evolving": true
+      }
+    }
+  },
+  "expected": {
+    "prompt": "Saya ingin mendiskusikan hasil DermaScan berikut. Tolong jelaskan artinya, keterbatasannya, tanda bahaya, dan langkah aman berikutnya tanpa menganggap hasil ini sebagai diagnosis.\nHasil skrining visual: Nevus melanositik\nKategori risiko aplikasi: high\nDeskripsi yang tampak pada foto: Lesi cokelat bulat dengan tepi rata dan warna seragam.\nTemuan visual tercatat: asimetri, variasi warna, dilaporkan berubah\nRekomendasi hasil: Pantau perubahan ukuran dan warna setiap bulan.\nID pemeriksaan: skin-001",
+    "referral_source": "Rujukan Foto DermaScan (Kulit)"
+  }
+}
