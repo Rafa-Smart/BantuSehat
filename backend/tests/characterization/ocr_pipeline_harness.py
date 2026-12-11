@@ -289,8 +289,8 @@ def run(name):
         patches = [
             patch.dict(os.environ, {"PATH": "/usr/bin", "LANG": "id_ID.UTF-8", "LC_ALL": "id_ID.UTF-8",
                                     "GEMINI_API_KEY": "secret", **spec.get("env", {})}),
-            patch("app.infrastructure.ocr.document_extractor.subprocess.Popen", env.popen),
-            patch("app.infrastructure.ocr.document_extractor.subprocess.run", env.run),
+            patch("subprocess.Popen", env.popen),
+            patch("subprocess.run", env.run),
             patch("tempfile.tempdir", root),
         ]
         if spec.get("no_pil"):
@@ -329,6 +329,6 @@ def run_constructor(name):
                  "none_which_hit": "/opt/bin/markitdown", "none_which_miss": None, "empty_string": None}[name]
         arg = {"explicit_existing": existing.name, "explicit_missing_which_hit": "/no/such/path",
                "none_which_hit": None, "none_which_miss": None, "empty_string": ""}[name]
-        with patch("app.infrastructure.ocr.document_extractor.shutil.which", return_value=which):
+        with patch("shutil.which", return_value=which):
             extractor = DocumentExtractor(arg) if arg is not None else DocumentExtractor()
         return extractor.markitdown_bin.replace(existing.name, "<EXISTING>").replace(os.path.expanduser("~"), "<HOME>")
