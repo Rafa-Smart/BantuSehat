@@ -6,6 +6,13 @@ from typing import Any, Dict, List, Optional
 from app.domain.screening.answer_validation import active_screening_answers, validate_screening_answers
 from app.domain.screening.module_contract import validate_screening_module
 from app.domain.repositories.base_screening_catalog_repository import BaseScreeningCatalogRepository
+from app.application.use_cases.screening.screening_conditions import evaluate_leaf_condition
+from app.application.use_cases.screening.screening_scoring import (
+    apply_rules,
+    final_risk_level,
+    score_direct_answers,
+    select_outcome,
+)
 
 logger = logging.getLogger("healty.screening")
 
@@ -150,58 +157,7 @@ class ScreeningEngine:
         if not q_id:
             return False
 
-        user_val = answers.get(q_id)
-
-        if "equals" in condition:
-            return user_val == condition["equals"]
-
-        if "not_equals" in condition:
-            return user_val is not None and user_val != condition["not_equals"]
-
-        if "in" in condition:
-            return user_val in condition["in"]
-
-        if "contains" in condition:
-            target = condition["contains"]
-            if isinstance(user_val, (list, tuple, set)):
-                return target in user_val
-            elif isinstance(user_val, str):
-                return target in user_val
-            return False
-
-        if "contains_any" in condition:
-            targets = condition["contains_any"]
-            if isinstance(user_val, (list, tuple, set)):
-                return any(t in user_val for t in targets)
-            elif isinstance(user_val, str):
-                return user_val in targets
-            return False
-
-        if "contains_all" in condition:
-            targets = condition["contains_all"]
-            if isinstance(user_val, (list, tuple, set)):
-                return all(t in user_val for t in targets)
-            elif isinstance(user_val, str):
-                return len(targets) == 1 and user_val == targets[0]
-            return False
-
-        if "greater_than_or_equal" in condition:
-            if user_val is None:
-                return False
-            try:
-                return float(user_val) >= float(condition["greater_than_or_equal"])
-            except (ValueError, TypeError):
-                return False
-
-        if "less_than_or_equal" in condition:
-            if user_val is None:
-                return False
-            try:
-                return float(user_val) <= float(condition["less_than_or_equal"])
-            except (ValueError, TypeError):
-                return False
-
-        return False
+        return evaluate_leaf_condition(condition, answers.get(q_id))
 
     def next_question(self, module_id: str, answers: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """Menentukan pertanyaan berikutnya berdasarkan urutan dan logika show_if."""
@@ -245,98 +201,13 @@ class ScreeningEngine:
         thresholds = module.get("scoring", {}).get("thresholds", {})
         active_answers, _ = active_screening_answers(questions, answers, self.evaluate_condition)
 
-        total_score = 0
-        triggered_rules: List[Dict[str, Any]] = []
-        red_flags: List[str] = []
         handoff_triggers: set = set()
-        explicit_risk_level: Optional[str] = None
-
-        severity_rank = {"low": 1, "medium": 2, "high": 3, "emergency": 4}
-
-        # 1. Hitung poin dari jawaban langsung
-        for q in questions:
-            q_id = q.get("id")
-            if q_id not in active_answers or active_answers[q_id] is None:
-                continue
-
-            val = active_answers[q_id]
-            q_type = q.get("type", "single")
-            options = q.get("options", [])
-            opt_map = {opt.get("value"): opt for opt in options if "value" in opt}
-
-            if q_type == "single":
-                opt = opt_map.get(val)
-                if opt:
-                    total_score += opt.get("points", 0)
-                    if opt.get("handoff"):
-                        handoff_triggers.add(opt["handoff"])
-            elif q_type == "multi" and isinstance(val, list):
-                for item in val:
-                    opt = opt_map.get(item)
-                    if opt:
-                        total_score += opt.get("points", 0)
-                        if opt.get("handoff"):
-                            handoff_triggers.add(opt["handoff"])
-
-            # Cek handoff di level question bila relevan
-            if q.get("handoff"):
-                if val == "yes" or (isinstance(val, str) and val not in ("no", "none", "")) or (isinstance(val, list) and len(val) > 0):
-                    handoff_triggers.add(q["handoff"])
-
-        # 2. Evaluasi aturan kombinasi (rules)
-        for rule in rules:
-            when_cond = rule.get("when", {})
-            if self.evaluate_condition(when_cond, active_answers):
-                rule_pts = rule.get("points", 0)
-                total_score += rule_pts
-                rule_risk = rule.get("risk_level")
-                is_red_flag = rule.get("red_flag", False)
-
-                triggered_rules.append({
-                    "id": rule.get("id"),
-                    "explanation": rule.get("explanation", ""),
-                    "points": rule_pts,
-                    "risk_level": rule_risk,
-                    "red_flag": is_red_flag,
-                })
-
-                if is_red_flag:
-                    red_flags.append(rule.get("explanation", ""))
-                    explicit_risk_level = "emergency"
-                elif rule_risk:
-                    if explicit_risk_level is None or severity_rank.get(rule_risk, 0) > severity_rank.get(explicit_risk_level, 0):
-                        explicit_risk_level = rule_risk
-
-                if rule.get("handoff"):
-                    r_h = rule["handoff"]
-                    if isinstance(r_h, list):
-                        handoff_triggers.update(r_h)
-                    else:
-                        handoff_triggers.add(r_h)
-
-        # 3. Tentukan risk_level final secara monotonik (aturan eksplisit tidak boleh menurunkan skor ambang)
-        threshold_risk = "high" if total_score > thresholds["high"][1] else "low"
-        for r_level in ["emergency", "high", "medium", "low"]:
-            if r_level in thresholds:
-                min_val, max_val = thresholds[r_level]
-                if min_val <= total_score <= max_val:
-                    threshold_risk = r_level
-                    break
-
-        if red_flags or explicit_risk_level == "emergency":
-            final_risk = "emergency"
-        elif explicit_risk_level and severity_rank.get(explicit_risk_level, 0) > severity_rank.get(threshold_risk, 0):
-            final_risk = explicit_risk_level
-        else:
-            final_risk = threshold_risk
-
-        # 4. Ambil muatan outcome
-        outcome = outcomes.get(final_risk, outcomes.get("low", {}))
-        outcome_handoffs = outcome.get("handoff", [])
-        if isinstance(outcome_handoffs, list):
-            handoff_triggers.update(outcome_handoffs)
-        elif isinstance(outcome_handoffs, str):
-            handoff_triggers.add(outcome_handoffs)
+        total_score = score_direct_answers(questions, active_answers, handoff_triggers)
+        total_score, triggered_rules, red_flags, explicit_risk_level = apply_rules(
+            rules, active_answers, self.evaluate_condition, total_score, handoff_triggers,
+        )
+        final_risk = final_risk_level(total_score, thresholds, red_flags, explicit_risk_level)
+        outcome = select_outcome(outcomes, final_risk, handoff_triggers)
 
         return {
             "module_id": module_id,

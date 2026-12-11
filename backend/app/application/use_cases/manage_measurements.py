@@ -17,65 +17,10 @@ def validate_instrument_result(
     source_type: str,
     result: dict[str, Any],
 ) -> None:
-    if instrument_id == "heart_rate_ppg":
-        bpm = result.get("bpm")
-        if not isinstance(bpm, int) or isinstance(bpm, bool) or not 30 <= bpm <= 240:
-            raise MeasurementValidationError("Nilai BPM harus berupa bilangan bulat 30–240.")
-        if source_type not in {"camera_ppg", "manual"}:
-            raise MeasurementValidationError("Sumber pengukuran BPM tidak sesuai.")
-    elif instrument_id == "visual_acuity":
-        for eye in ("right", "left"):
-            correct = result.get(f"{eye}_correct")
-            trials = result.get(f"{eye}_trials")
-            if (
-                not isinstance(correct, int)
-                or isinstance(correct, bool)
-                or not isinstance(trials, int)
-                or isinstance(trials, bool)
-                or trials < 1
-                or trials > 60
-                or correct < 0
-                or correct > trials
-            ):
-                raise MeasurementValidationError("Ringkasan jawaban tes penglihatan tidak valid.")
-        if source_type != "tumbling_e_response":
-            raise MeasurementValidationError("Sumber tes ketajaman penglihatan tidak sesuai.")
-    elif instrument_id == "hand_tremor":
-        rms = result.get("rms_acceleration_m_s2")
-        frequency = result.get("dominant_frequency_hz")
-        count = result.get("sample_count")
-        if (
-            not isinstance(rms, (int, float))
-            or isinstance(rms, bool)
-            or not math.isfinite(rms)
-            or not 0 <= rms <= 50
-            or not isinstance(frequency, (int, float))
-            or isinstance(frequency, bool)
-            or not math.isfinite(frequency)
-            or not 0 <= frequency <= 25
-            or not isinstance(count, int)
-            or isinstance(count, bool)
-            or not 300 <= count <= 5000
-        ):
-            raise MeasurementValidationError("Ringkasan sinyal sensor tremor tidak valid.")
-        if source_type != "accelerometer":
-            raise MeasurementValidationError("Sumber tes tremor tidak sesuai.")
-    elif instrument_id == "astigmatism":
-        for flag in ("right_uniform", "left_uniform", "uses_corrective_lens"):
-            if not isinstance(result.get(flag), bool):
-                raise MeasurementValidationError("Status keseragaman garis astigmatisme tidak valid.")
-        for eye in ("right", "left"):
-            axes = result.get(f"{eye}_darker_axes", [])
-            if not isinstance(axes, list) or len(axes) > 12:
-                raise MeasurementValidationError("Daftar arah garis astigmatisme tidak valid.")
-            if any(not isinstance(a, int) or isinstance(a, bool) or not 1 <= a <= 12 for a in axes):
-                raise MeasurementValidationError("Posisi jam arah garis harus bilangan bulat 1–12.")
-            if result[f"{eye}_uniform"] and axes:
-                raise MeasurementValidationError("Arah garis lebih gelap harus kosong bila semua garis seragam.")
-        if source_type != "astigmatic_dial_response":
-            raise MeasurementValidationError("Sumber tes astigmatisme tidak sesuai.")
-    elif instrument_id in _EXTRA_VALIDATORS:
-        _EXTRA_VALIDATORS[instrument_id](source_type, result)
+    """Dispatch to the instrument's validator; unknown instruments are accepted unchanged."""
+    validator = _INSTRUMENT_VALIDATORS.get(instrument_id)
+    if validator is not None:
+        validator(source_type, result)
 
 
 def _is_int(value: Any, low: int, high: int) -> bool:
@@ -273,6 +218,49 @@ def _validate_anthropometry(source_type: str, result: dict[str, Any]) -> None:
         raise MeasurementValidationError("Sumber antropometri tidak sesuai.")
 
 
+def _validate_heart_rate(source_type: str, result: dict[str, Any]) -> None:
+    if not _is_int(result.get("bpm"), 30, 240):
+        raise MeasurementValidationError("Nilai BPM harus berupa bilangan bulat 30–240.")
+    if source_type not in {"camera_ppg", "manual"}:
+        raise MeasurementValidationError("Sumber pengukuran BPM tidak sesuai.")
+
+
+def _validate_visual_acuity(source_type: str, result: dict[str, Any]) -> None:
+    for eye in ("right", "left"):
+        correct = result.get(f"{eye}_correct")
+        trials = result.get(f"{eye}_trials")
+        if not _is_int(trials, 1, 60) or not _is_int(correct, 0, trials):
+            raise MeasurementValidationError("Ringkasan jawaban tes penglihatan tidak valid.")
+    if source_type != "tumbling_e_response":
+        raise MeasurementValidationError("Sumber tes ketajaman penglihatan tidak sesuai.")
+
+
+def _validate_hand_tremor(source_type: str, result: dict[str, Any]) -> None:
+    rms = result.get("rms_acceleration_m_s2")
+    frequency = result.get("dominant_frequency_hz")
+    count = result.get("sample_count")
+    if not _is_num(rms, 0, 50) or not _is_num(frequency, 0, 25) or not _is_int(count, 300, 5000):
+        raise MeasurementValidationError("Ringkasan sinyal sensor tremor tidak valid.")
+    if source_type != "accelerometer":
+        raise MeasurementValidationError("Sumber tes tremor tidak sesuai.")
+
+
+def _validate_astigmatism(source_type: str, result: dict[str, Any]) -> None:
+    for flag in ("right_uniform", "left_uniform", "uses_corrective_lens"):
+        if not isinstance(result.get(flag), bool):
+            raise MeasurementValidationError("Status keseragaman garis astigmatisme tidak valid.")
+    for eye in ("right", "left"):
+        axes = result.get(f"{eye}_darker_axes", [])
+        if not isinstance(axes, list) or len(axes) > 12:
+            raise MeasurementValidationError("Daftar arah garis astigmatisme tidak valid.")
+        if any(not isinstance(a, int) or isinstance(a, bool) or not 1 <= a <= 12 for a in axes):
+            raise MeasurementValidationError("Posisi jam arah garis harus bilangan bulat 1–12.")
+        if result[f"{eye}_uniform"] and axes:
+            raise MeasurementValidationError("Arah garis lebih gelap harus kosong bila semua garis seragam.")
+    if source_type != "astigmatic_dial_response":
+        raise MeasurementValidationError("Sumber tes astigmatisme tidak sesuai.")
+
+
 _EXTRA_VALIDATORS = {
     "color_vision": _validate_color_vision,
     "hearing_screening": _validate_hearing,
@@ -290,6 +278,14 @@ _EXTRA_VALIDATORS = {
     "blood_pressure_log": _validate_bp_log,
     "glucose_log": _validate_glucose_log,
     "anthropometry": _validate_anthropometry,
+}
+
+_INSTRUMENT_VALIDATORS = {
+    "heart_rate_ppg": _validate_heart_rate,
+    "visual_acuity": _validate_visual_acuity,
+    "hand_tremor": _validate_hand_tremor,
+    "astigmatism": _validate_astigmatism,
+    **_EXTRA_VALIDATORS,
 }
 
 

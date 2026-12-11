@@ -191,9 +191,9 @@ class CommunityStoreErrorTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((mapped.status_code, mapped.detail), (status, detail))
 
     def test_container_and_router_wiring_use_community_store(self):
-        from app.composition import container
+        from app.composition import community
         from app.presentation.api.v1.routers.community import shared
-        for obj in (container.get_consultation_video_service().community,
+        for obj in (community.get_consultation_video_service().community,
                     shared.service(), shared.dm_service().community):
             self.assertIsInstance(obj.db, SupabaseCommunityStore)
         self.assertIsInstance(shared.dm_service().db, SupabaseCommunityStore)

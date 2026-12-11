@@ -3,7 +3,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Response
 
 from app.application.use_cases.share_soap_record import ShareSoapRecordUseCase
-from app.composition.container import get_soap_share_use_case
+from app.composition.soap import get_soap_share_use_case
 from app.core.config import get_settings
 from app.core.errors import ThirdPartyServiceError
 from app.presentation.api.v1.routers.soap.mappers import _soap_record_response

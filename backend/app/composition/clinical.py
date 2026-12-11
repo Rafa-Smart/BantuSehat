@@ -1,0 +1,111 @@
+"""Clinical composition: triage, chat, medicines, lab, measurements and medical profile."""
+
+from functools import lru_cache
+
+from app.application.use_cases.conduct_clinical_chat import ConductClinicalChatUseCase
+from app.application.use_cases.evaluate_triage import EvaluateTriageUseCase
+from app.application.use_cases.get_loinc_dictionary import GetLoincDictionaryUseCase
+from app.application.use_cases.load_latest_clinical_chat_history import LoadLatestClinicalChatHistoryUseCase
+from app.application.use_cases.manage_measurements import ManageMeasurementsUseCase
+from app.application.use_cases.normalize_lab_report import NormalizeLabReportUseCase
+from app.application.use_cases.search_medicines import SearchMedicinesUseCase
+from app.composition.core import (
+    get_gemini_service,
+    get_knowledge_repository,
+    get_patient_profile_repository,
+    get_supabase_client,
+    get_telegram_profile_repository,
+)
+from app.infrastructure.database.supabase_lab_repository import SupabaseLabRepository
+from app.infrastructure.database.supabase_measurement_repository import SupabaseMeasurementRepository
+from app.infrastructure.database.supabase_medicine_repository import SupabaseMedicineRepository
+from app.infrastructure.database.supabase_triage_repository import SupabaseTriageRepository
+from app.infrastructure.ocr.document_extractor import DocumentExtractor
+from app.infrastructure.standards.loinc_kemenkes_dictionary import LOINC_KEMENKES_MASTER
+
+
+@lru_cache()
+def get_document_extractor() -> DocumentExtractor:
+    return DocumentExtractor()
+
+
+def get_triage_repository() -> SupabaseTriageRepository:
+    client = get_supabase_client()
+    return SupabaseTriageRepository(client)
+
+
+def get_medicine_repository() -> SupabaseMedicineRepository:
+    client = get_supabase_client()
+    return SupabaseMedicineRepository(client)
+
+
+def get_lab_repository() -> SupabaseLabRepository:
+    client = get_supabase_client()
+    return SupabaseLabRepository(client)
+
+
+def get_measurement_repository() -> SupabaseMeasurementRepository:
+    return SupabaseMeasurementRepository(get_supabase_client())
+
+
+def get_manage_measurements_use_case() -> ManageMeasurementsUseCase:
+    return ManageMeasurementsUseCase(get_measurement_repository())
+
+
+def get_manage_medical_profile_use_case():
+    from app.application.use_cases.manage_medical_profile import ManageMedicalProfileUseCase
+    return ManageMedicalProfileUseCase(
+        get_patient_profile_repository(),
+        telegram_repo=get_telegram_profile_repository(),
+    )
+
+
+def get_suggest_medical_terms_use_case():
+    from app.application.use_cases.suggest_medical_terms import SuggestMedicalTermsUseCase
+    from app.infrastructure.external.nlm_clinical_tables_client import NlmClinicalTablesClient
+    return SuggestMedicalTermsUseCase(get_supabase_client(), NlmClinicalTablesClient())
+
+
+async def get_triage_use_case() -> EvaluateTriageUseCase:
+    repo = get_triage_repository()
+    return EvaluateTriageUseCase(repo)
+
+
+async def get_search_medicines_use_case() -> SearchMedicinesUseCase:
+    from app.infrastructure.external.openfda_medicine_client import OpenFdaMedicineClient
+    repo = get_medicine_repository()
+    return SearchMedicinesUseCase(repo, external_client=OpenFdaMedicineClient())
+
+
+async def get_clinical_chat_use_case() -> ConductClinicalChatUseCase:
+    triage_use_case = await get_triage_use_case()
+    knowledge_repo = get_knowledge_repository()
+    triage_repo = get_triage_repository()
+    gemini_service = get_gemini_service()
+    return ConductClinicalChatUseCase(
+        triage_use_case=triage_use_case,
+        knowledge_repo=knowledge_repo,
+        triage_repo=triage_repo,
+        gemini_service=gemini_service
+    )
+
+
+async def get_load_latest_clinical_chat_history_use_case() -> LoadLatestClinicalChatHistoryUseCase:
+    return LoadLatestClinicalChatHistoryUseCase(get_knowledge_repository())
+
+
+async def get_normalize_lab_report_use_case() -> NormalizeLabReportUseCase:
+    extractor = get_document_extractor()
+    lab_repo = get_lab_repository()
+    knowledge_repo = get_knowledge_repository()
+    gemini_service = get_gemini_service()
+    return NormalizeLabReportUseCase(
+        extractor=extractor,
+        lab_repo=lab_repo,
+        knowledge_repo=knowledge_repo,
+        gemini_service=gemini_service
+    )
+
+
+def get_loinc_dictionary_use_case() -> GetLoincDictionaryUseCase:
+    return GetLoincDictionaryUseCase(entries=LOINC_KEMENKES_MASTER)

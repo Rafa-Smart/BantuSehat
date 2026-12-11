@@ -5,7 +5,7 @@ from app.application.use_cases.authorize_patient_access import AuthorizePatientA
 from app.application.use_cases.generate_soap_preview import GenerateSoapPreviewUseCase
 from app.application.use_cases.render_soap_document import RenderSoapDocumentUseCase
 from app.application.use_cases.share_soap_record import ShareSoapRecordUseCase
-from app.composition.container import get_soap_share_use_case
+from app.composition.soap import get_soap_share_use_case
 from app.core.errors import EntityNotFoundException, ThirdPartyServiceError
 from app.domain.repositories.base_soap_repository import BaseSoapRepository
 from app.presentation.api.v1.routers.soap.mappers import _soap_record_response
