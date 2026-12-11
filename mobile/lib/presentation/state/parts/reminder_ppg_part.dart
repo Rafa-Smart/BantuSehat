@@ -89,7 +89,7 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
     required List<String> scheduledTimes,
     DateTime? startDate,
     DateTime? endDate,
-    ReminderSource source = ReminderSource.manual,
+    ReminderSource? source,
   }) async {
     final patientId = await _requireCurrentPatientId();
     final reminder = await _scheduleMedicationUseCase.execute(
