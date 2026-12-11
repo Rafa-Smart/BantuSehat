@@ -7,9 +7,12 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
+import '../../core/di/service_locator.dart';
 import '../../core/widgets/glass_segmented_control.dart';
 import '../../domain/entities/community_entities.dart';
+import '../controllers/doctor_application_controller.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/doctor_application_card.dart';
 import 'consultation_video_screen.dart';
 import 'doctor_handshake_review_screen.dart';
 import 'doctor_soap_screen.dart';
@@ -30,11 +33,22 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
   String _tab = 'appointments';
   bool _loading = true;
   String? _error;
+  late final DoctorApplicationController _apply;
 
   @override
   void initState() {
     super.initState();
+    _apply = ServiceLocator.doctorApplicationController(
+      repository: widget.appState.communityRepository,
+      reload: _load,
+    );
     unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    _apply.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -57,6 +71,11 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
         _appointments = appointments;
         _slots = slots;
       });
+      _apply.update(
+        role: me.role,
+        doctorStatus: me.doctorStatus,
+        note: me.verificationNote,
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
@@ -199,6 +218,10 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                 ),
               ),
               const SizedBox(height: 14),
+              if (me != null) ...[
+                DoctorApplicationCard(controller: _apply, member: me),
+                const SizedBox(height: 14),
+              ],
               GlassSegmentedControl(
                 items: [
                   (

@@ -25,7 +25,7 @@ Branch `feat/android-web-parity`, dieksekusi inline (superpowers:executing-plans
 | T5 Simpan ke SOAP | ✅ selesai | 191c23c |
 | T6 Layar SOAP | ✅ selesai | a730526, ebcf119 |
 | T7 Wizard profil medis | ✅ selesai | 5297312 |
-| T8 Dokter/admin/komunitas | 🟡 WIP | 88718f6 |
+| T8 Dokter/admin/komunitas | ✅ selesai (kartu status dokter dan chip filter admin dipasang di sesi cloud) | 88718f6, lanjutan cloud |
 | T9 Panduan | ⬜ belum | — |
 | Temuan Fase 0 poin 13–21 | ⬜ belum (disetujui rafa) | — |
 | T10 Review akhir + laporan | ⬜ belum | — |
@@ -350,3 +350,11 @@ Fixture `input` = objek `suggested_actions` mentah; `expected` = `toParityJson` 
 - Nama file controller dokter yang sebenarnya: `mobile/lib/presentation/controllers/doctor_application_controller.dart` (bukan `doctor_profile_controller.dart` seperti tertulis di Task 8). Logika ada di `mobile/lib/domain/services/doctor_application_status.dart`.
 - Belum dikerjakan di sesi cloud: wiring T8 ke `doctor_dashboard_screen.dart` dan `admin_dashboard_screen.dart`, T9 Panduan, Fase 0 poin 13–21, T10.
 - `git status` bersih setelah `flutter pub get` (file generated windows dikembalikan, tidak ikut commit).
+
+## Update sesi cloud: T8 selesai
+
+- Kartu status pengajuan dokter (`mobile/lib/presentation/widgets/doctor_application_card.dart`) memakai `DoctorApplicationController` yang dibuat lewat `ServiceLocator.doctorApplicationController`. Dipasang di `doctor_dashboard_screen.dart`. Status diisi dari `me.role`, `me.doctorStatus`, `me.verificationNote`.
+- Chip "Menunggu (n)" dan "Ditolak (n)" di tab pengajuan admin memakai `filterDoctorApplications` dan `countApplicationsByStatus`.
+- Tes baru `mobile/test/doctor_application_card_test.dart` (3 kasus: rejected, pending, suspended). Ditulis setelah implementasi, jadi tidak ada langkah RED yang teramati untuk widget ini.
+- Hasil: `flutter test` 374 lulus. `flutter analyze` 0 error, 0 warning, hanya info deprecation Flutter 3.50.3.
+- Sisa: T9 Panduan, Fase 0 poin 13–21, T10 review akhir.
