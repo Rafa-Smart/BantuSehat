@@ -1,0 +1,14 @@
+{
+  "description": "Deteksi dini hanya ringkasan",
+  "input": {
+    "kind": "early",
+    "result": {
+      "instrument_label": "Detak Jantung",
+      "summary": "Rata-rata 78 bpm."
+    }
+  },
+  "expected": {
+    "prompt": "Saya ingin mendiskusikan hasil Deteksi Dini (Detak Jantung) berikut. Tolong jelaskan maknanya, keterbatasan skrining layar/sensor ini, tanda bahaya, dan langkah tindak lanjut aman tanpa menganggapnya sebagai diagnosis pasti.\nRingkasan hasil: Rata-rata 78 bpm.",
+    "referral_source": "Rujukan Deteksi Dini · Detak Jantung"
+  }
+}

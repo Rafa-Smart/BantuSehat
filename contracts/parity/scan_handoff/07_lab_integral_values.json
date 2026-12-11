@@ -1,0 +1,40 @@
+{
+  "description": "LabScan nilai integral ditulis tanpa .0 seperti JS",
+  "input": {
+    "kind": "lab",
+    "result": {
+      "record_id": "lab-77",
+      "summary": "Ada nilai di luar rentang.",
+      "biomarkers": [
+        {
+          "test_name": "Glukosa Puasa",
+          "value": 126.0,
+          "unit": "mg/dL",
+          "status": "high"
+        },
+        {
+          "test_name": "Kalium",
+          "value": 2.4,
+          "unit": "mmol/L",
+          "status": "panic"
+        },
+        {
+          "test_name": "Natrium",
+          "value": 140,
+          "unit": "mmol/L",
+          "status": "normal"
+        },
+        {
+          "test_name": "Trombosit",
+          "value": 90000,
+          "unit": "/uL",
+          "status": "low"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "prompt": "Saya ingin mendiskusikan hasil LabScan berikut. Tolong jelaskan maknanya, keterbatasan pembacaan dokumen, dan langkah aman berikutnya.\nRingkasan: Ada nilai di luar rentang.\nNilai yang ditandai:\n- Glukosa Puasa: 126 mg/dL (high)\n- Kalium: 2.4 mmol/L (panic)\n- Trombosit: 90000 /uL (low)\nID pemeriksaan: lab-77",
+    "referral_source": "Rujukan Hasil LabScan"
+  }
+}

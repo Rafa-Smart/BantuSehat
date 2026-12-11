@@ -1,0 +1,18 @@
+{
+  "description": "WoundScan terinfeksi + risiko tetanus",
+  "input": {
+    "kind": "wound",
+    "result": {
+      "record_id": "wound-9",
+      "label": "Luka robek (laserasi)",
+      "emergency_level": "yellow",
+      "is_infected": true,
+      "tetanus_risk": true,
+      "recommendation": "Bersihkan dengan air mengalir dan periksa ke puskesmas."
+    }
+  },
+  "expected": {
+    "prompt": "Saya ingin mendiskusikan hasil WoundScan berikut. Tolong jelaskan pertolongan pertama, tanda bahaya, dan kapan saya perlu diperiksa langsung. Jangan anggap hasil foto ini sebagai diagnosis.\nPola luka: Luka robek (laserasi)\nTingkat triase aplikasi: yellow\nTanda yang dapat sesuai infeksi: ya\nPerlu penilaian riwayat tetanus: ya\nRekomendasi hasil: Bersihkan dengan air mengalir dan periksa ke puskesmas.\nID pemeriksaan: wound-9",
+    "referral_source": "Rujukan Foto WoundScan (Luka)"
+  }
+}

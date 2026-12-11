@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/di/service_locator.dart';
 import '../../core/network/phone_uri.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
@@ -562,6 +563,20 @@ class _ChatScreenState extends State<ChatScreen> {
         final pendingDraft = widget.appState.consumePendingChatDraft();
         final shouldSendPendingDraft =
             pendingDraft != null && widget.appState.consumePendingChatDraftSendFlag();
+        final handoffs = ServiceLocator.scanChatHandoffController();
+        if (pendingDraft != null) {
+          handoffs.clearActiveReferral();
+        } else if (handoffs.hasPending) {
+          // Rujukan scan→chat terstruktur (15 menit, sekali pakai) seperti web.
+          final handoff = handoffs.consume();
+          if (handoff != null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              _controller.text = handoff.prompt;
+              _composerFocusNode.requestFocus();
+            });
+          }
+        }
         if (pendingDraft != null && pendingDraft.isNotEmpty) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             _controller.text = pendingDraft;
@@ -1829,6 +1844,53 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  /// Chip atribusi rujukan klinis (setara web): tampil selama draf terisi.
+  Widget _buildReferralChip() {
+    final handoffs = ServiceLocator.scanChatHandoffController();
+    return ListenableBuilder(
+      listenable: Listenable.merge([handoffs, _controller]),
+      builder: (context, _) {
+        final source = handoffs.activeReferralSource;
+        if (source == null || _controller.text.trim().isEmpty) {
+          return const SizedBox.shrink();
+        }
+        return Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: AppColors.sky100,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.sky200),
+          ),
+          child: Row(
+            children: [
+              const Text('📋'),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  source,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.navy800,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () {
+                  _controller.clear();
+                  handoffs.clearActiveReferral();
+                },
+                child: const Text('Bersihkan'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildInputArea(
     bool isLoading, {
     required bool isLoadingHistory,
@@ -1862,6 +1924,7 @@ class _ChatScreenState extends State<ChatScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            _buildReferralChip(),
             if (_isListening || _isInitializingSpeech) ...[
               Semantics(
                 liveRegion: true,
@@ -1947,6 +2010,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
                     ),
                     child: TextField(
+                      key: const Key('chat-composer'),
                       controller: _controller,
                       focusNode: _composerFocusNode,
                       enabled: !isLoadingHistory,
