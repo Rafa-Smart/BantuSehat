@@ -1,25 +1,10 @@
 import { communityJson, communityRequest } from '@/data/community/api/shared';
+import type { CommunityComment } from '@/domain/entities/community';
+
+export type { CommentNode, CommunityComment } from '@/domain/entities/community';
+export { buildCommentTree } from '@/domain/community/comment-tree';
 
 export type CommentSort = 'best' | 'new';
-
-export interface CommunityComment {
-  id: string;
-  post_id?: string;
-  parent_id?: string | null;
-  depth?: number;
-  body: string;
-  created_at: string;
-  edited_at?: string | null;
-  deleted_at?: string | null;
-  likes_count?: number;
-  viewer_liked?: boolean;
-  viewer_is_author?: boolean;
-  author: { user_id?: string; display_name: string; role?: string };
-}
-
-export interface CommentNode extends CommunityComment {
-  replies: CommentNode[];
-}
 
 export function listPostComments(postId: string, sort: CommentSort = 'best'): Promise<CommunityComment[]> {
   return communityRequest<CommunityComment[]>(`/posts/${postId}/comments?sort=${sort}`);
@@ -55,25 +40,4 @@ export function reportPostComment(commentId: string, reason: string): Promise<{ 
     `/comments/${commentId}/report`,
     communityJson('POST', { reason }),
   );
-}
-
-/**
- * Pure helper to build a nested comment tree from a flat list returned by the API.
- */
-export function buildCommentTree(flat: readonly CommunityComment[]): CommentNode[] {
-  const byId = new Map<string, CommentNode>();
-  const roots: CommentNode[] = [];
-  for (const item of flat) {
-    byId.set(item.id, { ...item, replies: [] });
-  }
-  for (const item of flat) {
-    const node = byId.get(item.id)!;
-    const parent = item.parent_id ? byId.get(item.parent_id) : undefined;
-    if (parent) {
-      parent.replies.push(node);
-    } else {
-      roots.push(node);
-    }
-  }
-  return roots;
 }

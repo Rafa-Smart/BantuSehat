@@ -83,7 +83,7 @@ export const FILE_LENGTH_ALLOWLIST = {
   'src/domain/entities/clinical-journey.ts': 426,
   'src/presentation/astigmatism/astigmatism-screen.tsx': 451,
   'src/presentation/auth/login-form.tsx': 405,
-  'src/presentation/chat/chat-screen.tsx': 889,
+  'src/presentation/chat/chat-screen.tsx': 888,
   'src/presentation/cognitive/cognitive-screening-screen.tsx': 1648,
   'src/presentation/community/admin-dashboard.tsx': 515,
   'src/presentation/community/community-screen.tsx': 755,
@@ -108,6 +108,6 @@ export const FILE_LENGTH_ALLOWLIST = {
   'src/presentation/soap/soap-screen.tsx': 559,
   'src/presentation/sos/emergency-contacts-manager.tsx': 536,
   'src/presentation/sos/emergency-sos-screen.tsx': 618,
-  'src/presentation/vision/vision-suite-screen.tsx': 1334,
-  'src/presentation/visual-acuity/visual-acuity-screen.tsx': 683,
+  'src/presentation/vision/vision-suite-screen.tsx': 1332,
+  'src/presentation/visual-acuity/visual-acuity-screen.tsx': 681,
 };
