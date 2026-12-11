@@ -199,7 +199,12 @@ class AnalyzeSkinLesionUseCase:
         triage_guideline = _triage_guideline(predicted_code, final_risk)
 
         saved_id = await self._persist(
-            input_dto, sanitized_bytes, focus_overlay_png, pred_class, conf, final_risk
+            input_dto=input_dto,
+            sanitized_bytes=sanitized_bytes,
+            focus_overlay_png=focus_overlay_png,
+            pred_class=pred_class,
+            conf=conf,
+            final_risk=final_risk,
         )
         return SkinScanOutput(
             record_id=saved_id,
@@ -247,7 +252,16 @@ class AnalyzeSkinLesionUseCase:
                 logger.warning("Gagal mengambil sitasi RAG (%s).", type(e).__name__)
         return citations
 
-    async def _persist(self, input_dto, sanitized_bytes, focus_overlay_png, pred_class, conf, final_risk) -> str:
+    async def _persist(
+        self,
+        *,
+        input_dto: SkinScanInput,
+        sanitized_bytes: bytes,
+        focus_overlay_png: bytes,
+        pred_class: str,
+        conf: float,
+        final_risk: LesionRiskLevel,
+    ) -> str:
         """Simpan artefak ke storage lalu metadata ke database; bersihkan artefak bila metadata gagal."""
         scan_id = str(uuid.uuid4())
         image_path = None

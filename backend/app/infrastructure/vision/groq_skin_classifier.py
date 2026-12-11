@@ -9,9 +9,7 @@ Implementasi inferensi penglihatan medis lesi kulit menggunakan Groq LPU Multimo
 import base64
 import logging
 from typing import Dict, Any, Optional, Tuple
-import httpx
 from app.core.config import get_settings
-from app.core.errors import ThirdPartyServiceError
 from app.domain.entities.skin_record import LesionRiskLevel
 from app.domain.repositories.base_skin_classifier_gateway import BaseSkinClassifierGateway
 from app.domain.services.dermascan_taxonomy import DERMASCAN_TAXONOMY

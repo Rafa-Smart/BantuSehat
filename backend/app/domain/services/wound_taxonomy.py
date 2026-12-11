@@ -123,7 +123,8 @@ _BURN_FOLLOW_UP: Dict[str, Tuple[_StepSpec, ...]] = {
     ),
 }
 
-# Dipakai untuk setiap kunci "burn..." selain derajat 1 dan 2 (derajat 3 dan kunci tak dikenal).
+# Dipakai untuk setiap kunci yang MENGANDUNG substring "burn" (mis. "sunburn", "xburnx") selain
+# burn_degree_1 dan burn_degree_2, yaitu derajat 3 dan kunci tak dikenal.
 _BURN_SEVERE_FOLLOW_UP: Tuple[_StepSpec, ...] = (
     (
         "🚨 HUBUNGI AMBULANS 119 / BAWA KE IGD SEGERA",

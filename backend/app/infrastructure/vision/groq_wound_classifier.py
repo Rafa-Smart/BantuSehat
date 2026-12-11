@@ -9,9 +9,7 @@ Implementasi inferensi penglihatan medis analisis luka berbasis Groq Multimodal 
 import base64
 import logging
 from typing import Dict, Any, Optional, Tuple
-import httpx
 from app.core.config import get_settings
-from app.core.errors import ThirdPartyServiceError
 from app.domain.entities.wound_record import WoundHealingPhase
 from app.domain.repositories.base_wound_classifier_gateway import BaseWoundClassifierGateway
 from app.domain.services.wound_taxonomy import WOUND_TAXONOMY
