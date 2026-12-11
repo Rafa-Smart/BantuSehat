@@ -37,69 +37,14 @@ Branch `feat/android-web-parity`, dieksekusi inline (superpowers:executing-plans
 
 **Temuan di luar cakupan (belum dikerjakan):** backend `conduct_clinical_chat.py:229` mengirim tombol saran dengan `href='/sos'`; web dan Android hanya menerima `/app/...` atau `tel:119`, sehingga tombol "Buka SOS" tidak pernah tampil di kedua sisi. Perbaikan: backend kirim rute yang diterima, atau web+Android menerima `/sos` (ubah `isSafeActionHref` di dua sisi + fixture `contracts/parity/chat_actions`).
 
-### Ketergantungan pada perubahan lokal rafa yang BELUM di-commit (penting untuk clone bersih)
+### Perubahan lokal rafa — sudah di-commit (3547e43)
 
-Branch ini dikerjakan di atas working tree rafa yang punya banyak perubahan belum di-commit. Hunk saya di file yang juga diubah rafa di-stage terpisah (rafa's hunk tidak ikut). Saat dihentikan: **117 entri** di `git status --porcelain` (100 modified, 17 untracked), semuanya milik rafa (kecuali spec yang ikut di-commit bersama status ini). Ringkasan per folder (jumlah file):
+Atas keputusan rafa (kartu "Commit ke branch paritas"), semua 116 file lokal miliknya (99 diubah, 17 untracked: layar/CSS web, loading-skeleton, sebagian `mobile/lib`, tes, `backend/` community posts, `RUNBOOK.md`, `.github/workflows/notification-dispatch.yml`, dokumen) di-commit sebagai satu commit terpisah `3547e43`. Tidak ada file yang dikecualikan: pemeriksaan tidak menemukan rahasia (.env, kunci, keystore, token) atau berkas >300 KB.
 
-```
-      1 backend/app/application/services/
-      1 backend/app/presentation/api/
-      1 backend/tests/test_community_service.py
-      1 docs/FLUTTER_FUNCTIONAL_AUDIT.md
-      1 docs/NEW_SUPABASE_PROJECT_SETUP.md
-      1 .github/workflows/notification-dispatch.yml
-      1 mobile/lib/app/healty_app.dart
-      1 mobile/lib/core/di/
-      1 mobile/lib/data/auth/
-      3 mobile/lib/data/repositories/
-      7 mobile/lib/presentation/screens/
-      3 mobile/lib/presentation/widgets/
-      1 mobile/macos/Flutter/GeneratedPluginRegistrant.swift
-      1 mobile/pubspec.yaml
-      1 mobile/test/onboarding_lottie_assets_test.dart
-      1 mobile/test/profile_soap_active_session_test.dart
-      1 mobile/test/screening_hub_parity_test.dart
-      1 mobile/test/screening_interview_auth_contract_test.dart
-      1 mobile/test/widget_test.dart
-      1 mobile/windows/flutter/generated_plugin_registrant.cc
-      1 mobile/windows/flutter/generated_plugins.cmake
-      1 RUNBOOK.md
-      7 web/src/app/app/
-      1 web/src/app/atur-ulang-sandi/
-      1 web/src/app/consent/
-      1 web/src/app/daftar/
-      1 web/src/app/lupa-sandi/
-      1 web/src/app/masuk/
-      1 web/src/data/community/
-      1 web/src/presentation/auth/
-      8 web/src/presentation/chat/
-      1 web/src/presentation/cognitive/
-     10 web/src/presentation/community/
-      5 web/src/presentation/components/
-      2 web/src/presentation/handshake/
-      1 web/src/presentation/health-logs/
-      1 web/src/presentation/hearing/
-      2 web/src/presentation/home/
-      1 web/src/presentation/motor/
-      2 web/src/presentation/profile/
-      7 web/src/presentation/radar/
-      7 web/src/presentation/scanner/
-      3 web/src/presentation/screening/
-      4 web/src/presentation/settings/
-      2 web/src/presentation/shell/
-      6 web/src/presentation/soap/
-      2 web/src/presentation/sos/
-      2 web/tests/unit/chat/
-      1 web/tests/unit/community/
-      1 web/tests/unit/components/
-      1 web/tests/unit/scanner/
-      1 web/tests/unit/settings/
-```
-
-Hasil cek salinan bersih `git archive HEAD` (tanpa file di atas):
-- `flutter analyze`: bersih. `flutter test`: 6 tes gagal (`widget_test.dart` ×5, `screening_hub_parity_test.dart` ×1, "setState() called during build" dari HomeScreen). Gagal yang sama sudah ada di cdd2c3e (sebelum T3), jadi bukan dari branch ini; versi lokal rafa memperbaikinya.
-- Web `tsc`: 1 error dan 4 tes paritas `community_query` gagal karena parameter `search` di `listCommunityPosts` (`web/src/data/community/community-api.ts`) adalah perubahan lokal rafa yang belum di-commit. Tes lain lulus (106/110).
-- Kesimpulan: sesi cloud butuh perubahan lokal rafa di-commit/push dulu (keputusan rafa), atau menerima kegagalan di atas sebagai baseline.
+Hasil cek salinan bersih `git archive HEAD` setelah commit itu:
+- `flutter analyze`: bersih. `flutter test`: 371 lulus.
+- Web: `tsc` 0 error, paritas 110/110, `check-architecture.mjs` OK.
+- Suite web penuh: 637 lulus, 9 gagal. Ini baseline lama yang sama (auth-pages, button-in-button, state-builders, landing, 4 scanner spinner, telegram-reminder-card), bukan dari branch ini.
 
 ### Cara menjalankan tes
 
