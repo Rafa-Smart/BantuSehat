@@ -6,13 +6,11 @@ import {
   REFERENCE_CARD_WIDTH_MM,
   readDisplayCalibration,
   saveDisplayCalibration,
-} from '@/data/measurements/display-calibration-store';
-import {
   createUuidV4,
   listMeasurementRecords,
   saveMeasurementRecord,
   type MeasurementRecordDto,
-} from '@/data/measurements/measurement-client';
+} from '@/composition/measurements';
 import {
   VisualAcuityStaircase,
   type AcuityDirection,

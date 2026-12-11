@@ -17,8 +17,8 @@ import {
   readPatientReminders,
   writeAdherenceLogs,
   writePatientReminders,
-} from '@/data/reminders/local-reminder-store';
-import { syncRemindersWithCloud, updateCloudDoseState } from '@/data/reminders/reminder-cloud-sync';
+} from '@/composition/reminders';
+import { syncRemindersWithCloud, updateCloudDoseState } from '@/composition/reminders';
 import { getWebNotificationStatus, setWebNotificationsEnabled } from '@/composition/notifications';
 
 export function ReminderScreen() {

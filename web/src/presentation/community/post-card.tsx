@@ -7,7 +7,7 @@ import {
   communityRequest,
   type CommunityMember,
   type CommunityPost,
-} from '@/data/community/community-api';
+} from '@/composition/community';
 import { CommentThread } from './comment-thread';
 import { CommunityIcon } from './community-icon';
 

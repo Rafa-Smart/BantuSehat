@@ -5,12 +5,10 @@ import Link from 'next/link';
 import {
   REFERENCE_CARD_WIDTH_MM,
   readDisplayCalibration,
-} from '@/data/measurements/display-calibration-store';
-import {
   createUuidV4,
   listMeasurementRecords,
   saveMeasurementRecord,
-} from '@/data/measurements/measurement-client';
+} from '@/composition/measurements';
 import {
   AMSLER_GRID_DIMENSION,
   CONTRAST_LOG_CS_LEVELS,

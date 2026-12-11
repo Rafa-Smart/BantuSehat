@@ -24,7 +24,7 @@ import {
   resolveRoleLandingPath,
   writeCachedMemberRole,
   type CommunityMember,
-} from '@/data/community/community-api';
+} from '@/composition/community';
 import { ActiveJourneyBanner } from '../journey/active-journey-banner';
 import {
   JourneyContextGuardModal,
@@ -33,12 +33,12 @@ import {
   shouldPromptJourneyContextGuard,
 } from '../journey/journey-context-guard-modal';
 import { useActiveJourney } from '../journey/use-active-journey';
-import { clearActiveJourney } from '@/data/journey/journey-storage';
+import { clearActiveJourney } from '@/composition/journey';
 import { BrandMark } from '../components/brand-mark';
 import { BinoMascot, type BinoPose } from '../components/bino-mascot';
 import { PatientConsentRepositoryImpl } from '@/composition/consent';
 import { CONTRAST_CHANGED_EVENT, readHighContrast, readNavCollapsed, writeNavCollapsed } from '@/composition/shell';
-import { syncRemindersWithCloud } from '@/data/reminders/reminder-cloud-sync';
+import { syncRemindersWithCloud } from '@/composition/reminders';
 import { recordFeatureVisit } from '@/composition/notifications';
 import { getMedicalProfile } from '@/composition/profile';
 

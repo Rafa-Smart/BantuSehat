@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   countApplicationsByStatus,
   filterDoctorApplications,
-} from '@/data/community/doctor-application-view';
+} from '@/domain/community/doctor-application-view';
 import {
   communityJson,
   communityRequest,
@@ -14,7 +14,7 @@ import {
   type AdminReport,
   type AdminUsage,
   type CommunityMember,
-} from '@/data/community/community-api';
+} from '@/composition/community';
 
 type AdminTab = 'applications' | 'doctors' | 'reports' | 'audit';
 

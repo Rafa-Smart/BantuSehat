@@ -6,7 +6,7 @@ import {
   getActiveJourneySnapshot,
   getServerJourneySnapshot,
   subscribeJourneyChanges,
-} from '@/data/journey/journey-storage';
+} from '@/composition/journey';
 
 /**
  * Langganan reaktif perjalanan klinis aktif yang menggunakan referensi snapshot ter-cache

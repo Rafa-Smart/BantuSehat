@@ -6,7 +6,7 @@ import Link from 'next/link';
 import {
   listMeasurementRecords,
   type MeasurementRecordDto,
-} from '@/data/measurements/measurement-client';
+} from '@/composition/measurements';
 import { getJourneyTabDisplayName } from '@/domain/entities/clinical-journey';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 

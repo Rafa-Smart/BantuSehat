@@ -6,11 +6,11 @@ import {
   upsertEarlyDetectionJourney,
   type JourneyScanTab,
 } from '@/domain/entities/clinical-journey';
-import { readActiveJourney, writeActiveJourney } from '@/data/journey/journey-storage';
+import { readActiveJourney, writeActiveJourney } from '@/composition/journey';
 import {
   buildEarlyDetectionChatHandoff,
   writeScanChatHandoff,
-} from '@/data/scanner/scan-chat-handoff';
+} from '@/composition/scanner';
 import { FrostedGlassCard } from './frosted-glass-card';
 import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
 

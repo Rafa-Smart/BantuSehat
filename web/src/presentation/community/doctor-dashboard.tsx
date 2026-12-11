@@ -3,7 +3,7 @@ import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import Link from 'next/link';
 import { DoctorSoapHistory } from './doctor-soap-history';
-import { resolveDoctorApplicationView } from '@/data/community/doctor-application-view';
+import { resolveDoctorApplicationView } from '@/domain/community/doctor-application-view';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   communityJson,
@@ -13,7 +13,7 @@ import {
   type Appointment,
   type CommunityMember,
   type DoctorSlot,
-} from '@/data/community/community-api';
+} from '@/composition/community';
 
 const formatDate = (date: string) =>
   new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date));

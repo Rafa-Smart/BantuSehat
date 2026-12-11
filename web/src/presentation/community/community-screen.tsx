@@ -1,6 +1,6 @@
 'use client';
 
-import { matchesCommunitySearch } from '@/data/community/community-feed-logic';
+import { matchesCommunitySearch } from '@/domain/community/community-feed-logic';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -24,7 +24,7 @@ import {
   uploadPostVideo,
   type DoctorSlot,
   type FeedSort,
-} from '@/data/community/community-api';
+} from '@/composition/community';
 import { PostCard } from './post-card';
 import { BrandMark } from '../components/brand-mark';
 import { CommunityIcon, type CommunityIconName } from './community-icon';

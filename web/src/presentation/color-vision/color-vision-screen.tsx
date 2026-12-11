@@ -8,7 +8,7 @@ import {
   listMeasurementRecords,
   saveMeasurementRecord,
   type MeasurementRecordDto,
-} from '@/data/measurements/measurement-client';
+} from '@/composition/measurements';
 import {
   buildColorDigitChoices,
   buildExtendedColorSession,

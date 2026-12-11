@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { readAdherenceLogs, readPatientReminders } from '@/data/reminders/local-reminder-store';
+import { readAdherenceLogs, readPatientReminders } from '@/composition/reminders';
 import { todayDoseSlots } from '@/domain/entities/reminder';
 import type { DashboardSummary } from '@/domain/entities/home-dashboard';
 import { FrostedGlassCard } from '../components/frosted-glass-card';

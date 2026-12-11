@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
-import { deleteHeartRateRecord, loadHeartRateRecords, saveManualHeartRate, type HeartRateRecord } from '@/data/measurements/heart-rate-client';
+import { deleteHeartRateRecord, loadHeartRateRecords, saveManualHeartRate, type HeartRateRecord } from '@/composition/measurements';
 import { ANDROID_APK_URL } from '@/composition/shell';
 import { LockedFeatureTrigger } from '@/presentation/components/locked-feature-trigger';
 import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
