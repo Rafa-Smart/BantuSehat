@@ -1,0 +1,19 @@
+'use client';
+
+import { useState } from 'react';
+import { buildScreeningContextForChat } from '@/domain/entities/clinical-journey';
+import { useActiveJourney } from '@/presentation/journey/use-active-journey';
+
+export function useChatJourneyContext() {
+  const activeJourney = useActiveJourney();
+  const [useJourneyContext, setUseJourneyContext] = useState(true);
+  const activeScreeningContext = useJourneyContext
+    ? buildScreeningContextForChat(activeJourney)
+    : undefined;
+
+  return {
+    activeJourney,
+    activeScreeningContext,
+    releaseJourneyContext: () => setUseJourneyContext(false),
+  };
+}
