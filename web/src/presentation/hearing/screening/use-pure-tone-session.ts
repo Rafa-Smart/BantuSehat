@@ -125,6 +125,9 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
     }
   };
 
+  const readMeasurementId = () => hwIdRef.current ?? undefined;
+  const measurementId = readMeasurementId();
+
   return {
     headphoneConfirmed,
     setHeadphoneConfirmed,
@@ -137,7 +140,7 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
     hwSummary,
     hwSaving,
     hwSaveError,
-    getMeasurementId: () => hwIdRef.current ?? undefined,
+    measurementId,
     effectiveHwReliability,
     startHwTest,
     playCurrentHwPrompt,

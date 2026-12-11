@@ -130,7 +130,7 @@ function PureToneTab({
       hwSaveError={pure.hwSaveError}
       saveHwResult={pure.saveHwResult}
       startHwTest={pure.startHwTest}
-      getMeasurementId={pure.getMeasurementId}
+      measurementId={pure.measurementId}
     />
   );
 }
@@ -156,7 +156,7 @@ function DinTab({ din, audio }: { din: ReturnType<typeof useDinSession>; audio: 
       dinSaveError={din.dinSaveError}
       saveDinResult={din.saveDinResult}
       startDinTest={din.startDinTest}
-      getMeasurementId={din.getMeasurementId}
+      measurementId={din.measurementId}
     />
   );
 }
@@ -173,7 +173,7 @@ function TinnitusTab({ tinnitus, playTone }: { tinnitus: ReturnType<typeof useTi
         tinnitusSaveError={tinnitus.tinnitusSaveError}
         saveTinnitus={tinnitus.saveTinnitus}
         retakeTinnitus={tinnitus.retakeTinnitus}
-        getMeasurementId={tinnitus.getMeasurementId}
+        measurementId={tinnitus.measurementId}
       />
     );
   }
