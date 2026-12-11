@@ -1,0 +1,13 @@
+{
+  "description": "Ekstensi huruf besar dinormalisasi",
+  "input": {
+    "kind": "lab",
+    "file_name": "DATA.XLSX",
+    "size_bytes": 10,
+    "gender": "female"
+  },
+  "expected": {
+    "error": null,
+    "notes": null
+  }
+}

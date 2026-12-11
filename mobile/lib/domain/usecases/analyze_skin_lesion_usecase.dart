@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import '../entities/skin_entity.dart';
+import '../errors/scan_validation_exception.dart';
 import '../repositories/i_skin_repository.dart';
+import '../services/medical_upload_policy.dart';
 
 class AnalyzeSkinLesionUseCase {
   final ISkinRepository _repository;
@@ -14,17 +16,16 @@ class AnalyzeSkinLesionUseCase {
     bool? evolvingSigns,
     String? consultationId,
   }) async {
-    if (!file.existsSync()) {
-      throw ArgumentError('Berkas foto lesi kulit tidak ditemukan');
-    }
-    final length = await file.length();
-    if (length < 100) {
-      throw ArgumentError('Ukuran gambar lesi kulit terlalu kecil atau korup');
-    }
+    final size = await file.exists() ? await file.length() : 0;
+    final error = MedicalUploadPolicy.validateImage(
+      fileName: file.uri.pathSegments.last,
+      sizeBytes: size,
+    );
+    if (error != null) throw ScanValidationException(error);
 
-    return await _repository.uploadAndAnalyzeSkinLesion(
+    return _repository.uploadAndAnalyzeSkinLesion(
       file: file,
-      patientNotes: patientNotes,
+      patientNotes: MedicalUploadPolicy.sanitizeNotes(patientNotes),
       evolvingSigns: evolvingSigns,
       consultationId: consultationId,
     );

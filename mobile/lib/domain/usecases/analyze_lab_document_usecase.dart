@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import '../entities/lab_entity.dart';
+import '../errors/scan_validation_exception.dart';
 import '../repositories/i_lab_repository.dart';
+import '../services/medical_upload_policy.dart';
 
 class AnalyzeLabDocumentUseCase {
   final ILabRepository _repository;
@@ -11,22 +13,22 @@ class AnalyzeLabDocumentUseCase {
   Future<LabScanResultEntity> execute({
     required File file,
     required String gender,
+    int? patientAgeYears,
     String? consultationId,
   }) async {
-    if (gender != 'male' && gender != 'female') {
-      throw ArgumentError('Pilih jenis acuan laboratorium terlebih dahulu.');
-    }
-    if (!file.existsSync()) {
-      throw ArgumentError('Berkas laboratorium tidak ditemukan di perangkat');
-    }
-    final length = await file.length();
-    if (length == 0) {
-      throw ArgumentError('Ukuran berkas laboratorium kosong (0 byte)');
-    }
+    final size = await file.exists() ? await file.length() : 0;
+    final error = MedicalUploadPolicy.validateLab(
+      fileName: file.uri.pathSegments.last,
+      sizeBytes: size,
+      gender: gender,
+      patientAgeYears: patientAgeYears,
+    );
+    if (error != null) throw ScanValidationException(error);
 
-    return await _repository.uploadAndAnalyzeLabDocument(
+    return _repository.uploadAndAnalyzeLabDocument(
       file: file,
       gender: gender,
+      patientAgeYears: patientAgeYears,
       consultationId: consultationId,
     );
   }

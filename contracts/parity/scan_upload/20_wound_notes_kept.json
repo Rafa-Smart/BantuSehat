@@ -1,0 +1,13 @@
+{
+  "description": "Catatan normal dipangkas",
+  "input": {
+    "kind": "wound",
+    "file_name": "a.jpeg",
+    "size_bytes": 500,
+    "notes": "  luka bakar dapur "
+  },
+  "expected": {
+    "error": null,
+    "notes": "luka bakar dapur"
+  }
+}

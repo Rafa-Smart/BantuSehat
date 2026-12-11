@@ -1,0 +1,12 @@
+{
+  "description": "WEBP sah untuk gambar",
+  "input": {
+    "kind": "skin",
+    "file_name": "lesi.webp",
+    "size_bytes": 500
+  },
+  "expected": {
+    "error": null,
+    "notes": null
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "description": "Tepat 10 MB masih diterima",
+  "input": {
+    "kind": "lab",
+    "file_name": "hasil.pdf",
+    "size_bytes": 10485760,
+    "gender": "male"
+  },
+  "expected": {
+    "error": null,
+    "notes": null
+  }
+}

@@ -24,6 +24,7 @@ import '../../domain/entities/soap_entity.dart';
 import '../../domain/entities/user_location.dart';
 import '../../domain/entities/wound_entity.dart';
 import '../../domain/errors/account_label_update_failure.dart';
+import '../../domain/errors/scan_validation_exception.dart';
 import '../../domain/repositories/i_auth_repository.dart';
 import '../../domain/repositories/i_community_repository.dart';
 import '../../domain/repositories/i_account_label_repository.dart';
@@ -74,7 +75,11 @@ class HealtyAppState extends ChangeNotifier {
   bool _disposed = false;
 
   String _scanErrorMessage(Object error, {required String fallback}) =>
-      error is ApiException ? error.message : fallback;
+      switch (error) {
+        ApiException(:final message) => message,
+        ScanValidationException(:final message) => message,
+        _ => fallback,
+      };
 
   @override
   void dispose() {

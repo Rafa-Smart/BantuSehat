@@ -1,0 +1,12 @@
+{
+  "description": "Gambar lebih dari 10 MB",
+  "input": {
+    "kind": "wound",
+    "file_name": "a.jpg",
+    "size_bytes": 10485761
+  },
+  "expected": {
+    "error": "Ukuran file maksimal 10 MB. Pilih file yang lebih kecil atau kompres dokumen terlebih dahulu.",
+    "notes": null
+  }
+}

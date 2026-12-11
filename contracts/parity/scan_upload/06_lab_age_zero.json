@@ -1,0 +1,14 @@
+{
+  "description": "Umur 0 (bayi) sah",
+  "input": {
+    "kind": "lab",
+    "file_name": "hasil.pdf",
+    "size_bytes": 10,
+    "gender": "male",
+    "patient_age_years": 0
+  },
+  "expected": {
+    "error": null,
+    "notes": null
+  }
+}
