@@ -17,6 +17,7 @@ import '../presentation/screens/login_screen.dart';
 import '../presentation/screens/onboarding_screen.dart';
 import '../presentation/screens/password_reset_screen.dart';
 import '../presentation/screens/privacy_consent_screen.dart';
+import '../presentation/widgets/medical_profile_onboarding_gate.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -331,12 +332,16 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
         onEmergency: _openEmergencySos,
       );
     }
-    return MainShell(
+    return MedicalProfileOnboardingGate(
+      key: ValueKey(_appState.activeAccount?.userId),
       appState: _appState,
-      onSignOut: () => unawaited(_handleSignOutActive()),
-      onDeleteAccount: _handleDeleteAccount,
-      onWithdrawConsent: _withdrawPrivacyNotice,
-      onSignOutAll: _handleSignOutAll,
+      child: MainShell(
+        appState: _appState,
+        onSignOut: () => unawaited(_handleSignOutActive()),
+        onDeleteAccount: _handleDeleteAccount,
+        onWithdrawConsent: _withdrawPrivacyNotice,
+        onSignOutAll: _handleSignOutAll,
+      ),
     );
   }
 

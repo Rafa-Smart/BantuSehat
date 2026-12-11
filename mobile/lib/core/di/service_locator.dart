@@ -51,6 +51,8 @@ import '../../domain/services/crisis_sos_throttle.dart';
 import '../../data/repositories/soap_save_repository_impl.dart';
 import '../../domain/entities/soap_save_entities.dart';
 import '../../data/services/file_share_service.dart';
+import '../../data/repositories/medical_profile_repository_impl.dart';
+import '../../presentation/controllers/medical_profile_wizard_controller.dart';
 import '../../presentation/controllers/save_to_soap_controller.dart';
 import '../../presentation/controllers/soap_document_controller.dart';
 import '../../presentation/controllers/scan_chat_handoff_controller.dart';
@@ -225,4 +227,11 @@ abstract final class ServiceLocator {
         exportUseCase: exportSoapUseCase(remoteDataSource),
         share: FileShareService(),
       );
+
+  /// Controller wizard profil medis (satu per tampilan wizard).
+  static MedicalProfileWizardController medicalProfileWizardController({
+    required IAuthRepository auth,
+  }) => MedicalProfileWizardController(
+    repository: MedicalProfileRepositoryImpl(ApiClient(auth: auth)),
+  );
 }
