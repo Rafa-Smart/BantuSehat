@@ -1,0 +1,110 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "BantuSehat: Setup",
+      "type": "shell",
+      "command": "./bantusehat setup",
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "new" },
+      "problemMatcher": []
+    },
+    {
+      "label": "BantuSehat: Doctor",
+      "type": "shell",
+      "command": "./bantusehat doctor",
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "BantuSehat: Run Web",
+      "type": "shell",
+      "command": "./bantusehat run web",
+      "group": "build",
+      "isBackground": true,
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": {
+        "pattern": { "regexp": "^$" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "starting",
+          "endsPattern": "localhost:3000"
+        }
+      }
+    },
+    {
+      "label": "BantuSehat: Run Backend (lokal)",
+      "type": "shell",
+      "command": "./bantusehat run backend",
+      "group": "build",
+      "isBackground": true,
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "BantuSehat: Test (semua)",
+      "type": "shell",
+      "command": "./bantusehat test",
+      "group": { "kind": "test", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "BantuSehat: Test Backend",
+      "type": "shell",
+      "command": "./bantusehat test backend",
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "BantuSehat: Test Web",
+      "type": "shell",
+      "command": "./bantusehat test web",
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "BantuSehat: Test Mobile",
+      "type": "shell",
+      "command": "./bantusehat test mobile",
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "BantuSehat: Lint (semua)",
+      "type": "shell",
+      "command": "./bantusehat lint",
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "BantuSehat: Build APK",
+      "type": "shell",
+      "command": "./bantusehat build apk",
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "new" },
+      "problemMatcher": []
+    },
+    {
+      "label": "BantuSehat: Check (ping live services)",
+      "type": "shell",
+      "command": "./bantusehat check",
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "BantuSehat: Wake HF Space",
+      "type": "shell",
+      "command": "./bantusehat wake",
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    }
+  ]
+}
