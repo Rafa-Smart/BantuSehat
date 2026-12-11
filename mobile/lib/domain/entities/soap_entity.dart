@@ -66,8 +66,37 @@ class SoapPlanEntity {
   });
 }
 
+/// Entri bertanggal di linimasa SOAP (setara `SoapEntry` web).
+class SoapEntryEntity {
+  final String entryId;
+  final String createdAt;
+  final String subjectiveNarrative;
+  final String objectiveNarrative;
+  final String assessmentNarrative;
+  final String planNarrative;
+  final String aiStatus; // ai | fallback
+
+  const SoapEntryEntity({
+    required this.entryId,
+    required this.createdAt,
+    required this.subjectiveNarrative,
+    required this.objectiveNarrative,
+    required this.assessmentNarrative,
+    required this.planNarrative,
+    this.aiStatus = 'ai',
+  });
+
+  bool get isFallback => aiStatus == 'fallback';
+}
+
 class SoapRecordEntity {
   final String recordId;
+  final String recordNumber;
+  final List<String> regularMedications;
+  final String unifiedSummary;
+  final num version;
+  final String aiStatus; // ai | fallback | template
+  final List<SoapEntryEntity> entries;
   final String createdAt;
   final PatientProfileEntity patient;
   final SoapSubjectiveEntity subjective;
@@ -89,7 +118,15 @@ class SoapRecordEntity {
     required this.digitalSignatureSha256,
     required this.verificationQrUrl,
     required this.permenkesStandard,
+    this.recordNumber = '',
+    this.regularMedications = const [],
+    this.unifiedSummary = '',
+    this.version = 1,
+    this.aiStatus = 'template',
+    this.entries = const [],
   });
+
+  bool get isFallback => aiStatus == 'fallback';
 
   Map<String, dynamic> toJsonBundle() {
     return {

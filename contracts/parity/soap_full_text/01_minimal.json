@@ -1,0 +1,43 @@
+{
+  "description": "record minimal: baris opsional dibuang, tanggal UTC",
+  "input": {
+    "timezone": "UTC",
+    "record": {
+      "recordId": "r1",
+      "recordNumber": "RME-001",
+      "createdAt": "2026-12-10T08:05:00Z",
+      "patient": {
+        "fullName": "Budi",
+        "maskedNik": "3201********0001",
+        "gender": "Laki-laki",
+        "ageYears": null
+      },
+      "subjective": {
+        "chiefComplaint": "Demam",
+        "durationDays": null,
+        "painScale": null
+      },
+      "objective": {
+        "labFindings": [],
+        "skinFindings": [],
+        "woundFindings": [],
+        "summary": ""
+      },
+      "assessment": {
+        "primaryDiagnoses": [],
+        "icd10Codes": [],
+        "clinicalImpression": ""
+      },
+      "plan": {
+        "referralRecommendation": "Observasi di rumah",
+        "nearestReferralFacility": null,
+        "suggestedMedications": [],
+        "firstAidAction": ""
+      },
+      "digitalSignatureSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "verificationQrUrl": "",
+      "legalDisclaimer": "Bukan diagnosis final."
+    }
+  },
+  "expected": "REKAM MEDIS ELEKTRONIK (RME) — FORMAT S-O-A-P\nNomor RME: RME-001\nWaktu Penerbitan: 10 Desember 2026 • 08:05\nStandar: Permenkes No. 24/2022 & UU PDP No. 27/2022\n----------------------------------------\nIDENTITAS PASIEN:\n- Nama: Budi\n- NIK: 3201********0001\n- Jenis Kelamin: Laki-laki\n- Usia: Belum tercatat\n[S] SUBJECTIVE (Keluhan Pasien):\n- Keluhan Utama: Demam\n- Durasi: Belum tercatat\n- Skala Nyeri: Belum tercatat\n[O] OBJECTIVE (Hasil Pemeriksaan & Skrining):\n[A] ASSESSMENT (Penilaian Klinis):\n- Dugaan Klinis: Belum ada dugaan primer\n[P] PLAN (Rencana & Tindak Lanjut):\n- Rujukan: Observasi di rumah\n----------------------------------------\nINTEGRITAS DATA:\n- Hash SHA-256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n- Verifikasi Daring: Belum tersedia\n- Catatan Hukum: Bukan diagnosis final."
+}
