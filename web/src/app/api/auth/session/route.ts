@@ -1,6 +1,6 @@
 import { errorResponse, jsonResponse } from '../../_lib/http';
-import { resolveRequestSession } from '../../_lib/session';
-import { readAuthUserClaims } from '@/data/auth/jwt-claims';
+import { resolveRequestSession } from '@/composition/auth';
+import { readAuthUserClaims } from '@/domain/auth/jwt-claims';
 
 export async function GET() {
   try {
