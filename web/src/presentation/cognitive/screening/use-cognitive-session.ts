@@ -170,7 +170,11 @@ export function useCognitiveMountEffect(
   }, [setHistory, pvtTimerRef, digitTimerRef, sdmtTimerRef]);
 }
 
-/** Membaca `.current` saat cleanup berjalan (timer terakhir yang dijadwalkan hook tugas). */
+/**
+ * Membaca `.current` saat cleanup berjalan (timer terakhir yang dijadwalkan hook tugas).
+ * Peringatan exhaustive-deps pada efek pemanggilnya false positive: cleanup memang butuh id timer
+ * terbaru, bukan nilai `.current` saat efek dipasang.
+ */
 function clearTaskTimers(
   pvtTimerRef: RefObject<ReturnType<typeof setTimeout> | null>,
   digitTimerRef: RefObject<ReturnType<typeof setInterval> | null>,
