@@ -6,7 +6,7 @@ from typing import Literal, Optional
 
 import httpx
 
-from app.infrastructure.database.supabase_client import SupabaseClient
+from app.application.ports.rest_table_gateway import RestTableGateway
 
 SuggestionKind = Literal["allergy", "condition", "medication"]
 
@@ -97,7 +97,7 @@ def _dedupe_merge(primary: list[str], extra: list[str], limit: int) -> list[str]
 class SuggestMedicalTermsUseCase:
     """Provides curated + live DB/API medical suggestions for interactive tag inputs."""
 
-    def __init__(self, supabase_client: Optional[SupabaseClient] = None):
+    def __init__(self, supabase_client: Optional[RestTableGateway] = None):
         self._client = supabase_client
 
     async def suggest(

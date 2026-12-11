@@ -25,7 +25,7 @@ describe('ButtonInButton (Paritas Mobile 1:1)', () => {
     expect(res.hasAria('live', 'polite')).toBe(true);
     expect(res.hasAria('busy', 'true')).toBe(true);
     expect(res.html).toContain('aria-label="Sedang memproses"');
-    expect(res.html).toContain('animate-spin');
+    expect(res.html).toContain('animate-pulse');
     expect(res.html).toContain('disabled');
   });
 
