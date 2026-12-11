@@ -374,3 +374,10 @@ Fixture `input` = objek `suggested_actions` mentah; `expected` = `toParityJson` 
 - **14 Radar geocode:** Ruling: Android hanya memeriksa minimal 2 karakter setelah trim, tanpa batas 160 karakter, sama dengan web. Biaya bila salah: backend mungkin menolak alamat sangat panjang dan Android akan melihat error dari server. Fixture: `contracts/parity/radar_geocode/`.
 - Tes: `flutter test` 386 lulus, tes paritas web 121 lulus.
 - Sisa: poin 15 sampai 21, T10.
+
+## Temuan Fase 0 poin 15–16 (sesi cloud)
+
+- **15 Radar pemetaan respons:** Ruling (keputusan rafa, 2026-12-11): Android TETAP memakai penyaringan keamanan yang lebih ketat (IGD harus terverifikasi Kemenkes, obat tanpa provenance BPOM disembunyikan dengan peringatan). Tidak diubah di Android. Biaya bila salah: web menampilkan lebih banyak fasilitas/obat daripada Android sampai web disamakan. Tindak lanjut: web perlu disamakan dengan penyaringan ini (di luar cakupan branch ini).
+- **16 Pengingat bawaan:** Ruling: `ScheduleMedicationReminderUseCase` memakai jam bawaan 08:00 bila kosong, sumber bawaan `triageChat`, dan tanggal mulai hari ini (tanpa jam). Layar pengingat manual sekarang mengirim `ReminderSource.manual` secara eksplisit (sama dengan form manual web). Dialog saran dari chat memakai bawaan triage_chat, sama dengan web. Biaya bila salah: pengingat manual lain yang tidak mengirim sumber akan tercatat sebagai triage_chat. Fixture: `contracts/parity/reminder_defaults/`.
+- Tes: `flutter test` 389 lulus, tes paritas web 124 lulus.
+- Sisa: temuan 17–21, T10.

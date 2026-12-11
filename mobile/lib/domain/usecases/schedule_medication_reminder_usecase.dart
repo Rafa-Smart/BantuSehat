@@ -1,4 +1,5 @@
 import '../entities/reminder_entity.dart';
+import '../services/reminder_defaults.dart';
 import '../repositories/i_reminder_repository.dart';
 
 class ScheduleMedicationReminderUseCase {
@@ -14,20 +15,21 @@ class ScheduleMedicationReminderUseCase {
     required List<String> scheduledTimes,
     DateTime? startDate,
     DateTime? endDate,
-    ReminderSource source = ReminderSource.manual,
+    ReminderSource? source,
   }) async {
-    final start = startDate ?? DateTime.now();
+    final start = resolveReminderStartDate(startDate, DateTime.now());
     final reminder = ReminderEntity(
       id: id,
       patientId: patientId,
       title: medicineName.trim(),
       type: ReminderType.medication,
       dosageInstructions: dosageInstructions,
-      scheduledTimes: scheduledTimes,
+      scheduledTimes: resolveReminderTimes(scheduledTimes),
       startDate: start,
       endDate: endDate,
       isActive: true,
-      source: source,
+      // Sumber bawaan triage_chat, seperti web, kecuali pemanggil memberi sumber lain.
+      source: source ?? ReminderSource.triageChat,
       updatedAt: DateTime.now(),
       synced: false,
     );
