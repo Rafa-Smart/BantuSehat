@@ -28,6 +28,7 @@ class ScreeningRepositoryImpl implements IScreeningRepository {
     final response = await apiClient.post(
       ApiEndpoints.screeningNext(moduleId),
       body: {'answers': answers},
+      authenticated: true,
     );
     if (response is Map<String, dynamic>) {
       final nextQ = response['next_question'] ?? response['nextQuestion'];
@@ -46,6 +47,7 @@ class ScreeningRepositoryImpl implements IScreeningRepository {
     final response = await apiClient.post(
       ApiEndpoints.screeningEvaluate(moduleId),
       body: {'answers': answers},
+      authenticated: true,
     );
     if (response is Map<String, dynamic>) {
       return ScreeningEvaluationEntity.fromJson(response);
@@ -90,7 +92,9 @@ class ScreeningRepositoryImpl implements IScreeningRepository {
   }
 
   @override
-  Future<ScreeningRecordEntity?> getScreeningRecordDetail(String recordId) async {
+  Future<ScreeningRecordEntity?> getScreeningRecordDetail(
+    String recordId,
+  ) async {
     final response = await apiClient.get(
       ApiEndpoints.screeningHistoryDetail(recordId),
       authenticated: true,

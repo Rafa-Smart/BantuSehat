@@ -1,0 +1,1 @@
+{"description":"role patient + rejected → tidak ada kartu (seperti web)","input":{"role":"patient","doctorStatus":"rejected","reapplying":false},"expected":{"view":"none"}}

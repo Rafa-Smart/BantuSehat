@@ -391,17 +391,25 @@ class _HomeScreeningHubSectionState extends State<HomeScreeningHubSection> {
           ),
         ),
         const SizedBox(height: 12),
-        // Filter Chips (Semua, Keluhan Ringan, Prioritas, Riwayat)
+        // Filter counts follow the catalog actually shown to the patient.
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
           child: Row(
             children: [
-              _filterChip('all', 'Semua (9)', highContrast),
+              _filterChip('all', 'Semua (${modules.length})', highContrast),
               const SizedBox(width: 8),
-              _filterChip('mild', 'Keluhan Ringan (5)', highContrast),
+              _filterChip(
+                'mild',
+                'Keluhan Ringan (${modules.where((m) => m['category'] == 'mild').length})',
+                highContrast,
+              ),
               const SizedBox(width: 8),
-              _filterChip('priority', 'Prioritas (4)', highContrast),
+              _filterChip(
+                'priority',
+                'Prioritas (${modules.where((m) => m['category'] == 'priority').length})',
+                highContrast,
+              ),
               const SizedBox(width: 8),
               ActionChip(
                 avatar: const Icon(

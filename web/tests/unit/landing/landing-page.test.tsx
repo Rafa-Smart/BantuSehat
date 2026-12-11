@@ -8,14 +8,9 @@ describe('Home (Landing Page)', () => {
 
     expect(res.hasRole('banner')).toBe(true);
     expect(res.hasRole('contentinfo')).toBe(true);
-    expect(res.hasText('Mulai dari yang Anda rasakan')).toBe(true);
-    expect(res.hasText('Ceritakan keluhan')).toBe(true);
-    expect(res.hasText('Baca hasil pemeriksaan')).toBe(true);
-    expect(res.hasText('Temukan layanan')).toBe(true);
-    expect(res.hasText('Tiga langkah, tanpa rumit')).toBe(true);
-    expect(res.html).toContain('/mascot/animated/wave.svg');
-    expect(res.hasText('Apa yang bisa kami bantu?')).toBe(false);
-    expect(res.hasText('Hasil BantuSehat adalah panduan awal, bukan diagnosis')).toBe(true);
+    expect(res.hasText('Satu hari bersama BantuSehat')).toBe(true);
+    expect(res.hasText('Konsultasi dokter sesuai jadwal.')).toBe(true);
+    expect(res.html).toContain('href="/disclaimer-medis"');
     expect(res.html).toContain('href="/app"');
     expect(res.html).toContain('href="/sos"');
     expect(res.html).not.toContain('Terakreditasi');

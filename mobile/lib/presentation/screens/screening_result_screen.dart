@@ -4,8 +4,10 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../domain/entities/screening_entities.dart';
+import '../../domain/entities/soap_save_entities.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/doctor_handshake_dialog.dart';
+import '../widgets/save_to_soap_sheet.dart';
 import 'emergency_sos_screen.dart';
 import 'radar_screen.dart';
 import 'reminder_screen.dart';
@@ -815,6 +817,22 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
           ),
         ],
         const SizedBox(height: 12),
+
+        if (widget.evaluation.recordId != null) ...[
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: SaveToSoapButton(
+              secondary: true,
+              sources: SoapSources(
+                screeningRecordId: widget.evaluation.recordId,
+              ),
+              onOpenRecord: (id) =>
+                  openSavedSoapInApp(context, widget.appState, id),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
 
         // Reminder Button
         SizedBox(

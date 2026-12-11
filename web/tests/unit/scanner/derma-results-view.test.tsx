@@ -46,7 +46,7 @@ describe('DermaResultsView Component', () => {
   it('renders scanning spinner state when isScanning is true', () => {
     const html = renderToString(<DermaResultsView result={null} isScanning={true} />);
 
-    expect(html).toContain('Menganalisis lesi kulit dan memperkirakan area fokus model...');
+    expect(html).toContain('Menganalisis foto kulit');
   });
 
   it('renders error state when errorMessage is provided without result', () => {

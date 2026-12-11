@@ -14,11 +14,13 @@ class LabRepositoryImpl implements ILabRepository {
   Future<LabScanResultEntity> uploadAndAnalyzeLabDocument({
     required File file,
     required String gender,
+    int? patientAgeYears,
     String? consultationId,
   }) async {
     final res = await _remoteDataSource.uploadLabDocument(
       file: file,
       gender: gender,
+      patientAgeYears: patientAgeYears,
       consultationId: consultationId,
     );
     return parseLabScanResponse(res);

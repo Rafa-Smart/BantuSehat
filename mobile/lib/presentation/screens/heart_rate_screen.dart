@@ -9,8 +9,10 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/heart_rate_entity.dart';
+import '../../domain/entities/soap_save_entities.dart';
 import '../../domain/services/ppg_signal_processor.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/save_to_soap_sheet.dart';
 
 enum _PpgPhase { idle, measuring, completed, rejected }
 
@@ -654,6 +656,23 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
                         'Konsultasikan ke Dokter AI',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
+                    ),
+                    // Seperti web: tombol muncul setelah pengukuran tersimpan.
+                    ListenableBuilder(
+                      listenable: widget.appState,
+                      builder: (context, _) {
+                        final savedId = widget.appState.latestHeartRate?.id ?? '';
+                        if (savedId.isEmpty) return const SizedBox.shrink();
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: SaveToSoapButton(
+                            secondary: true,
+                            sources: SoapSources(measurementRecordIds: [savedId]),
+                            onOpenRecord: (id) =>
+                                openSavedSoapInApp(context, widget.appState, id),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),

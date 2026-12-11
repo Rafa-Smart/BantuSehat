@@ -1,0 +1,1 @@
+{ "description": "Loader membaca fixture dan input sama dengan expected.", "input": { "a": 1 }, "expected": { "a": 1 } }

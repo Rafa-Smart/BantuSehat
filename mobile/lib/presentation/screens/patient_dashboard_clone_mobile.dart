@@ -57,6 +57,9 @@ class PatientDashboardCloneMobile extends StatefulWidget {
       onVision,
       onHearing,
       onSos,
+      onProfile,
+      onScanner,
+      onRadar,
       onChat,
       onRecords;
   final Widget legacy;
@@ -71,6 +74,9 @@ class PatientDashboardCloneMobile extends StatefulWidget {
     required this.onVision,
     required this.onHearing,
     required this.onSos,
+    required this.onProfile,
+    required this.onScanner,
+    required this.onRadar,
     required this.onChat,
     required this.onRecords,
     required this.legacy,
@@ -139,9 +145,14 @@ class _PatientDashboardCloneMobileState
   @override
   void initState() {
     super.initState();
-    unawaited(widget.appState.loadReminders());
-    unawaited(_loadSoap());
-    unawaited(_loadAppointments());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(widget.appState.loadReminders());
+      if (widget.appState.canLoadRemoteData) {
+        unawaited(_loadSoap());
+        unawaited(_loadAppointments());
+      }
+    });
   }
 
   Future<void> _loadSoap() async {
@@ -180,8 +191,10 @@ class _PatientDashboardCloneMobileState
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
               Text(
                 title,
@@ -271,8 +284,11 @@ class _PatientDashboardCloneMobileState
             builder: (context, _) => ListView(
               padding: const EdgeInsets.fromLTRB(18, 14, 18, 110),
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -302,6 +318,14 @@ class _PatientDashboardCloneMobileState
                       style: TextButton.styleFrom(
                         backgroundColor: Colors.white,
                         foregroundColor: const Color(0xffb42318),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Akun',
+                      onPressed: widget.onProfile,
+                      icon: const Icon(
+                        Icons.account_circle_outlined,
+                        color: _ink,
                       ),
                     ),
                   ],
@@ -367,8 +391,50 @@ class _PatientDashboardCloneMobileState
                 _panel(
                   Column(
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      Material(
+                        color: Colors.transparent,
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(
+                            Icons.document_scanner_outlined,
+                            color: _blue,
+                          ),
+                          title: const Text('Pindai kesehatan'),
+                          trailing: const Icon(
+                            Icons.chevron_right,
+                            color: _blue,
+                          ),
+                          onTap: widget.onScanner,
+                        ),
+                      ),
+                      const Divider(height: 1, color: _border),
+                      Material(
+                        color: Colors.transparent,
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(
+                            Icons.location_on_outlined,
+                            color: _blue,
+                          ),
+                          title: const Text('Radar kesehatan'),
+                          trailing: const Icon(
+                            Icons.chevron_right,
+                            color: _blue,
+                          ),
+                          onTap: widget.onRadar,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _panel(
+                  Column(
+                    children: [
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 8,
+                        runSpacing: 4,
                         children: [
                           const Text(
                             'Jadwal Minggu Ini',
@@ -446,12 +512,16 @@ class _PatientDashboardCloneMobileState
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                '${selected == n.weekday - 1 ? 'Hari ini' : _fullDays[selected]} · ${events.length} agenda',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: _ink,
+                              Expanded(
+                                child: Text(
+                                  '${selected == n.weekday - 1 ? 'Hari ini' : _fullDays[selected]} · ${events.length} agenda',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: _ink,
+                                  ),
                                 ),
                               ),
                               Icon(
@@ -644,11 +714,13 @@ class _PatientDashboardCloneMobileState
                         child: const Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'Buka catatan lengkap',
-                              style: TextStyle(
-                                color: _blue,
-                                fontWeight: FontWeight.w700,
+                            Expanded(
+                              child: Text(
+                                'Buka catatan lengkap',
+                                style: TextStyle(
+                                  color: _blue,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                             Icon(Icons.chevron_right, color: _blue),
@@ -712,22 +784,45 @@ class _PatientDashboardCloneMobileState
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _tab(Icons.home_outlined, 'Beranda', () => setState(() {})),
-                _tab(Icons.favorite_border, 'Skrining', widget.onScreeningHome),
-                InkWell(
-                  onTap: widget.onChat,
-                  child: Image.asset(
-                    'assets/dashboard-clone/3ce15641.webp',
-                    width: 56,
-                    height: 56,
+                Expanded(
+                  child: _tab(
+                    Icons.home_outlined,
+                    'Beranda',
+                    () => setState(() {}),
                   ),
                 ),
-                _tab(
-                  Icons.chat_bubble_outline,
-                  'Konsultasi',
-                  widget.onConsultation,
+                Expanded(
+                  child: _tab(
+                    Icons.favorite_border,
+                    'Skrining',
+                    widget.onScreeningHome,
+                  ),
                 ),
-                _tab(Icons.description_outlined, 'Riwayat', widget.onRecords),
+                SizedBox(
+                  width: 56,
+                  child: InkWell(
+                    onTap: widget.onChat,
+                    child: Image.asset(
+                      'assets/dashboard-clone/3ce15641.webp',
+                      width: 56,
+                      height: 56,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: _tab(
+                    Icons.chat_bubble_outline,
+                    'Konsultasi',
+                    widget.onConsultation,
+                  ),
+                ),
+                Expanded(
+                  child: _tab(
+                    Icons.description_outlined,
+                    'Riwayat',
+                    widget.onRecords,
+                  ),
+                ),
               ],
             ),
           ),
@@ -742,7 +837,12 @@ class _PatientDashboardCloneMobileState
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(icon, color: _blue),
-        Text(label, style: const TextStyle(fontSize: 10, color: _muted)),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 10, color: _muted),
+        ),
       ],
     ),
   );

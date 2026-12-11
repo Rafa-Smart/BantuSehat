@@ -13,6 +13,7 @@ import '../state/healty_app_state.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/soap_share_card.dart';
+import '../widgets/soap/soap_document_extras.dart';
 
 class SoapRmeScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -24,7 +25,6 @@ class SoapRmeScreen extends StatefulWidget {
 }
 
 class _SoapRmeScreenState extends State<SoapRmeScreen> {
-
   @override
   void initState() {
     super.initState();
@@ -131,35 +131,57 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
               children: [
                 Text('Riwayat SOAP', style: AppTypography.titleLarge),
                 const SizedBox(height: 4),
-                const Text('Dokumen yang benar-benar tersimpan pada akun Anda.'),
+                const Text(
+                  'Dokumen yang benar-benar tersimpan pada akun Anda.',
+                ),
                 const SizedBox(height: 12),
                 Expanded(
                   child: widget.appState.isLoadingSoapHistory
                       ? const Center(child: CircularProgressIndicator())
                       : widget.appState.soapHistoryErrorMessage != null
-                          ? Center(child: Text(widget.appState.soapHistoryErrorMessage!))
-                          : widget.appState.soapHistoryItems.isEmpty
-                              ? const Center(child: Text('Belum ada dokumen SOAP tersimpan.'))
-                              : ListView.separated(
-                                  itemCount: widget.appState.soapHistoryItems.length,
-                                  separatorBuilder: (_, _) => const Divider(height: 1),
-                                  itemBuilder: (context, index) {
-                                    final item = widget.appState.soapHistoryItems[index];
-                                    final date = DateTime.parse(item.createdAt).toLocal();
-                                    final dateLabel = MaterialLocalizations.of(context).formatMediumDate(date);
-                                    final timeLabel = MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(date));
-                                    return ListTile(
-                                      leading: const Icon(Icons.description_outlined),
-                                      title: Text(item.chiefComplaint, maxLines: 1, overflow: TextOverflow.ellipsis),
-                                      subtitle: Text('$dateLabel · $timeLabel\n${item.clinicalSummary.isEmpty ? item.recordNumber : item.clinicalSummary}', maxLines: 2, overflow: TextOverflow.ellipsis),
-                                      isThreeLine: true,
-                                      onTap: () {
-                                        Navigator.pop(sheetContext);
-                                        unawaited(widget.appState.openSavedSoapRecord(item.recordId));
-                                      },
-                                    );
-                                  },
-                                ),
+                      ? Center(
+                          child: Text(widget.appState.soapHistoryErrorMessage!),
+                        )
+                      : widget.appState.soapHistoryItems.isEmpty
+                      ? const Center(
+                          child: Text('Belum ada dokumen SOAP tersimpan.'),
+                        )
+                      : ListView.separated(
+                          itemCount: widget.appState.soapHistoryItems.length,
+                          separatorBuilder: (_, _) => const Divider(height: 1),
+                          itemBuilder: (context, index) {
+                            final item =
+                                widget.appState.soapHistoryItems[index];
+                            final date = DateTime.parse(item.createdAt)
+                                .toLocal();
+                            final dateLabel = MaterialLocalizations.of(context)
+                                .formatMediumDate(date);
+                            final timeLabel = MaterialLocalizations.of(context)
+                                .formatTimeOfDay(TimeOfDay.fromDateTime(date));
+                            return ListTile(
+                              leading: const Icon(Icons.description_outlined),
+                              title: Text(
+                                item.chiefComplaint,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              subtitle: Text(
+                                '$dateLabel · $timeLabel\n${item.clinicalSummary.isEmpty ? item.recordNumber : item.clinicalSummary}',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              isThreeLine: true,
+                              onTap: () {
+                                Navigator.pop(sheetContext);
+                                unawaited(
+                                  widget.appState.openSavedSoapRecord(
+                                    item.recordId,
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        ),
                 ),
               ],
             ),
@@ -218,70 +240,94 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
           },
           child: Scaffold(
             backgroundColor: Colors.transparent,
-          body: SafeArea(
-            bottom: false,
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(
-                compactWidth ? 16 : 20,
-                10,
-                compactWidth ? 16 : 20,
-                28,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildHeader(),
-                  const SizedBox(height: 18),
-                  if (widget.appState.activeJourney?.hasContext == true) ...[
-                    Card(color: AppColors.sky100, child: ListTile(leading: const Icon(Icons.timeline_rounded), title: const Text('Konteks perjalanan klinis'), subtitle: Text(widget.appState.activeJourney!.buildSummaryText()))),
-                    const SizedBox(height: 12),
-                  ],
-                  if (isLoading) ...[
-                    _buildLoadingState(),
-                  ] else if (err != null) ...[
-                    _buildErrorCard(
-                      message: err,
-                      onRetry: () {
-                        widget.appState.loadSoapPreview();
-                      },
-                    ),
-                  ] else if (record != null) ...[
-                    _buildRecordNotice(record),
-                    const SizedBox(height: 12),
-                    _buildPatientCard(record.patient),
-                    const SizedBox(height: 16),
-                    _buildSubjectiveSection(record.subjective),
-                    const SizedBox(height: 12),
-                    _buildObjectiveSection(record.objective),
-                    const SizedBox(height: 12),
-                    _buildAssessmentSection(record.assessment),
-                    const SizedBox(height: 12),
-                    _buildPlanSection(record.plan),
-                    const SizedBox(height: 12),
-                    _buildIntegrityHashCard(record),
-                    const SizedBox(height: 20),
-                    SoapShareCard(key: ValueKey(record.recordId), recordId: record.recordId),
-                    const SizedBox(height: 12),
-                    _buildExportAction(),
-                  ] else ...[
-                    _buildEmptyState(),
-                    const SizedBox(height: 8),
-                    Center(
-                      child: OutlinedButton.icon(
-                        onPressed: widget.appState.isLoadingSoap
-                            ? null
-                            : widget.appState.loadSoapPreview,
-                        icon: const Icon(Icons.auto_awesome_outlined),
-                        label: const Text('Buat dari skrining/pemindaian tersimpan'),
+            body: SafeArea(
+              bottom: false,
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                  compactWidth ? 16 : 20,
+                  10,
+                  compactWidth ? 16 : 20,
+                  28,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildHeader(),
+                    const SizedBox(height: 18),
+                    if (widget.appState.activeJourney?.hasContext == true) ...[
+                      Card(
+                        color: AppColors.sky100,
+                        child: ListTile(
+                          leading: const Icon(Icons.timeline_rounded),
+                          title: const Text('Konteks perjalanan klinis'),
+                          subtitle: Text(
+                            widget.appState.activeJourney!.buildSummaryText(),
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 12),
+                    ],
+                    if (isLoading) ...[
+                      _buildLoadingState(),
+                    ] else if (err != null) ...[
+                      _buildErrorCard(
+                        message: err,
+                        onRetry: () {
+                          widget.appState.loadSoapPreview();
+                        },
+                      ),
+                    ] else if (record != null) ...[
+                      _buildRecordNotice(record),
+                      const SizedBox(height: 12),
+                      _buildPatientCard(record.patient),
+                      const SizedBox(height: 16),
+                      _buildSubjectiveSection(record.subjective),
+                      const SizedBox(height: 12),
+                      _buildObjectiveSection(record.objective),
+                      const SizedBox(height: 12),
+                      _buildAssessmentSection(record.assessment),
+                      const SizedBox(height: 12),
+                      _buildPlanSection(record.plan),
+                      const SizedBox(height: 12),
+                      SoapNarrativeTimeline(record: record),
+                      const SizedBox(height: 12),
+                      _buildIntegrityHashCard(record),
+                      const SizedBox(height: 12),
+                      SoapQuickActions(
+                        key: ValueKey('actions-${record.recordId}'),
+                        record: record,
+                      ),
+                      const SizedBox(height: 20),
+                      SoapShareCard(
+                        key: ValueKey(record.recordId),
+                        recordId: record.recordId,
+                        auth: widget.appState.authRepository!,
+                      ),
+                      const SizedBox(height: 12),
+                      _buildExportAction(),
+                      const SizedBox(height: 12),
+                      SoapManualNoteForm(appState: widget.appState),
+                    ] else ...[
+                      _buildEmptyState(),
+                      const SizedBox(height: 8),
+                      Center(
+                        child: OutlinedButton.icon(
+                          onPressed: widget.appState.isLoadingSoap
+                              ? null
+                              : widget.appState.loadSoapPreview,
+                          icon: const Icon(Icons.auto_awesome_outlined),
+                          label: const Text(
+                            'Buat dari skrining/pemindaian tersimpan',
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
-        ),
         );
       },
     );

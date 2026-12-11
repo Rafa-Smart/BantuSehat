@@ -725,6 +725,7 @@ class _ReminderScreenState extends State<ReminderScreen>
                               scheduledTimes: times,
                               startDate: startDate,
                               endDate: endDate,
+                              source: ReminderSource.manual,
                             );
                           } else {
                             final id =

@@ -298,8 +298,9 @@ export function communityJson(method: string, body: unknown): RequestInit {
   return { method, body: JSON.stringify(body) };
 }
 
-export function listCommunityPosts(sort: FeedSort = 'new', limit = 20, offset = 0): Promise<CommunityPost[]> {
+export function listCommunityPosts(sort: FeedSort = 'new', limit = 20, offset = 0, search = ''): Promise<CommunityPost[]> {
   const params = new URLSearchParams({ sort, limit: String(limit) });
+  if (search.trim()) params.set('q', search.trim());
   if (sort !== 'new' && offset > 0) params.set('offset', String(offset));
   return communityRequest<CommunityPost[]>(`/posts?${params.toString()}`);
 }

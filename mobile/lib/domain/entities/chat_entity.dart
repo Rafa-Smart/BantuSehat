@@ -1,5 +1,7 @@
+import 'chat_suggested_action.dart';
 import 'clinical_citation_entity.dart';
 
+export 'chat_suggested_action.dart';
 export 'clinical_citation_entity.dart';
 
 enum TriageUrgencyLevel {
@@ -87,26 +89,6 @@ class ChatClarificationAnswerEntity {
       };
 }
 
-class SuggestedActionEntity {
-  final String id;
-  final String label;
-  final String target; // 'scanner' | 'radar' | 'sos' | 'soap' | 'reminders' | 'reply'
-  final String? tab; // 'lab' | 'derma' | 'wound'
-  final String? prompt;
-  final String? description;
-  final int? deepenRound;
-
-  const SuggestedActionEntity({
-    required this.id,
-    required this.label,
-    required this.target,
-    this.tab,
-    this.prompt,
-    this.description,
-    this.deepenRound,
-  });
-}
-
 class ChatMessageEntity {
   final String id;
   final String? consultationId;
@@ -116,10 +98,11 @@ class ChatMessageEntity {
   final DateTime timestamp;
   final TriageUrgencyLevel urgency;
   final bool isEmergency;
+  final bool crisisDetected;
   final bool isError;
   final String? emergencyInstruction;
   final List<ClinicalCitationEntity> citations;
-  final List<SuggestedActionEntity> suggestedActions;
+  final List<ChatSuggestedAction> suggestedActions;
   final List<ChatFollowUpQuestionEntity> followUpQuestions;
   final List<ChatThinkingStepEntity> thinkingSteps;
   final int deepenRound;
@@ -133,6 +116,7 @@ class ChatMessageEntity {
     required this.timestamp,
     this.urgency = TriageUrgencyLevel.unknown,
     this.isEmergency = false,
+    this.crisisDetected = false,
     this.isError = false,
     this.emergencyInstruction,
     this.citations = const [],
@@ -166,11 +150,13 @@ class ChatConversationSummaryEntity {
   final String createdAt;
   final String title;
   final String urgency;
+  final bool isEmergency;
 
   const ChatConversationSummaryEntity({
     required this.consultationId,
     required this.createdAt,
     required this.title,
     required this.urgency,
+    this.isEmergency = false,
   });
 }

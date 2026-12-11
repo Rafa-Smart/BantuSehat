@@ -1,0 +1,1 @@
+{"description":"title default Konsultasi Klinis, urgency default unknown, created_at default kosong","input":{"conversations":[{"consultation_id":"c4"}]},"expected":[{"consultationId":"c4","createdAt":"","title":"Konsultasi Klinis","urgency":"unknown","isEmergency":false}]}

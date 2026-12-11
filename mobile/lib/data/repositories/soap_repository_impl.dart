@@ -1,3 +1,5 @@
+import '../mappers/soap_evidence_mapper.dart' show stringifyFindings;
+import '../mappers/soap_record_extras_mapper.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../../domain/repositories/i_soap_repository.dart';
 import '../datasources/medical_remote_datasource.dart';
@@ -71,11 +73,13 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
     String? consultationId,
     double? latitude,
     double? longitude,
+    String? manualNote,
   }) async {
     final res = await _remoteDataSource.getSoapPreview(
       consultationId: consultationId,
       latitude: latitude,
       longitude: longitude,
+      manualNote: manualNote,
     );
     validatePreviewResponse(res);
 
@@ -151,6 +155,7 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
           _stringifyFindings(rawPlan['first_aid_and_care']).join('\n'),
     );
 
+    final extras = mapSoapRecordExtras(res, stringify: stringifyFindings);
     return SoapRecordEntity(
       recordId: recordId,
       createdAt: createdAt,
@@ -166,6 +171,12 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
       permenkesStandard:
           res['legal_disclaimer'] ??
           'Pratinjau otomatis; bukan rekam medis resmi.',
+      recordNumber: extras.recordNumber,
+      regularMedications: extras.regularMedications,
+      unifiedSummary: extras.unifiedSummary,
+      version: extras.version,
+      aiStatus: extras.aiStatus,
+      entries: extras.entries,
     );
   }
 
@@ -210,6 +221,7 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
     final objective = response['objective'] as Map<String, dynamic>;
     final assessment = response['assessment'] as Map<String, dynamic>;
     final plan = response['plan'] as Map<String, dynamic>;
+    final extras = mapSoapRecordExtras(response, stringify: stringifyFindings);
     return SoapRecordEntity(
       recordId: response['record_id'] as String,
       createdAt: response['created_at'] as String,
@@ -245,6 +257,12 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
       digitalSignatureSha256: response['integrity_hash_sha256'] as String,
       verificationQrUrl: response['verification_url']?.toString() ?? '',
       permenkesStandard: response['legal_disclaimer']?.toString() ?? '',
+      recordNumber: extras.recordNumber,
+      regularMedications: extras.regularMedications,
+      unifiedSummary: extras.unifiedSummary,
+      version: extras.version,
+      aiStatus: extras.aiStatus,
+      entries: extras.entries,
     );
   }
 

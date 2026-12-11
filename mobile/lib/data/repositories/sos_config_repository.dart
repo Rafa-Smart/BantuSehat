@@ -1,6 +1,7 @@
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../domain/repositories/i_sos_config_repository.dart';
+import '../mappers/sos_trigger_mapper.dart';
 
 export '../../domain/repositories/i_sos_config_repository.dart';
 
@@ -57,15 +58,18 @@ class SosConfigRepository implements ISosConfigRepository {
     double? latitude,
     double? longitude,
     double? accuracyMeters,
+    String triggerSource = 'manual_sos',
+    String? customMessage,
   }) async {
     final res = await apiClient.post(
       ApiEndpoints.sosTrigger,
-      body: {
-        'trigger_source': 'manual_sos',
-        if (latitude != null && longitude != null) 'latitude': latitude,
-        if (latitude != null && longitude != null) 'longitude': longitude,
-        'accuracy_meters': ?accuracyMeters,
-      },
+      body: buildSosTriggerBody(
+        triggerSource: triggerSource,
+        customMessage: customMessage,
+        latitude: latitude,
+        longitude: longitude,
+        accuracyMeters: accuracyMeters,
+      ),
       authenticated: true,
     );
     if (res is Map<String, dynamic>) return res;

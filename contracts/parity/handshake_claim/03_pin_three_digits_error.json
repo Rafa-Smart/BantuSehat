@@ -1,0 +1,1 @@
+{"description":"PIN 3 digit ditolak","input":{"handshake_id":"abc-123","pin":"482"},"expected":{"error":"PIN verifikasi harus berupa 4 digit angka."}}

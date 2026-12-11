@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function ScanPage() {
   return (
-    <AppShell currentPath="/app/scan" title="Pindai Kesehatan">
+    <AppShell currentPath="/app/scan">
       <ScannerHubScreen />
     </AppShell>
   );

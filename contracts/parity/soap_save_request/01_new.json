@@ -1,0 +1,1 @@
+{"description":"mode new: tanpa target, catatan dipangkas","input":{"mode":"new","target_record_id":"r-1","sources":{"consultation_id":"c-1"},"manual_note":"  nyeri sejak kemarin  "},"expected":{"mode":"new","sources":{"consultation_id":"c-1","manual_note":"nyeri sejak kemarin"}}}

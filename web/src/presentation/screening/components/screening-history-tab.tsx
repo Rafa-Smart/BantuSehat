@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import type {
@@ -216,10 +217,7 @@ export function ScreeningHistoryTab({
 
       {/* Loading & Error States */}
       {isLoading && (
-        <div className="py-16 text-center">
-          <div className="inline-block w-8 h-8 border-2 border-sky-400 border-t-transparent rounded-full animate-spin mb-3" />
-          <p className="text-sm text-slate-400">Memuat riwayat skrining mandiri...</p>
-        </div>
+        <LoadingSkeleton variant="list" label="Memuat riwayat skrining mandiri" />
       )}
 
       {error && !isLoading && (

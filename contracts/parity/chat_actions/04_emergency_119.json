@@ -1,0 +1,1 @@
+{"description":"emergency_call tel:119","input":{"id":"call","label":"Telepon 119","kind":"emergency_call","tone":"danger","href":"tel:119"},"expected":{"id":"call","label":"Telepon 119","kind":"emergency_call","tone":"danger","href":"tel:119"}}

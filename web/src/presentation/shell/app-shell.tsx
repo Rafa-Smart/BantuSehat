@@ -88,7 +88,6 @@ export function AppShell({
   const router = useRouter();
   const activeJourney = useActiveJourney();
   const currentIndex = PATH_TO_INDEX[currentPath] ?? 0;
-  const useCloneDashboardShell = showNav && currentPath === '/app';
   const pagePose = PAGE_POSE[currentPath] ?? 'happy';
   const [needsConsent, setNeedsConsent] = useState(false);
   const [consentVerified, setConsentVerified] = useState(false);
@@ -301,7 +300,7 @@ export function AppShell({
   return (
     <GlassBackdrop highContrast={highContrast || savedHighContrast} className="flex min-h-dvh">
       {/* Sidebar Desktop (>= 1024px) */}
-      {showNav && !useCloneDashboardShell ? (
+      {showNav ? (
         <div className="md:block hidden shrink-0">
           <AdaptiveSideNav
             currentPath={currentPath}
@@ -319,9 +318,9 @@ export function AppShell({
       ) : null}
 
       {/* Kontainer Konten Utama */}
-      <div className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${showNav && !useCloneDashboardShell ? (isNavCollapsed ? 'md:pl-[88px]' : 'md:pl-[224px] xl:pl-64') : ''}`}>
+      <div className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${showNav ? (isNavCollapsed ? 'md:pl-[88px]' : 'md:pl-[224px] xl:pl-64') : ''}`}>
         {/* Header ponsel */}
-        <header className={`${useCloneDashboardShell ? 'hidden' : 'md:hidden'} sticky top-0 z-30 px-3 pt-3 pb-2 sm:px-5`}>
+        <header className="md:hidden sticky top-0 z-30 px-3 pt-3 pb-2 sm:px-5">
           <div className="flex min-h-[60px] items-center justify-between gap-3 rounded-[24px] bg-white/88 px-3.5 shadow-[0_10px_35px_rgba(16,72,86,0.08)] ring-1 ring-white/90 backdrop-blur-xl">
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-sky-100 ring-1 ring-white/90">
@@ -371,7 +370,7 @@ export function AppShell({
         <main
           className={`min-w-0 flex-1 w-full max-w-[1480px] mx-auto p-4 md:px-7 md:py-8 xl:px-12 2xl:px-16 ${
             showNav ? 'pb-40 md:pb-10' : ''
-          } ${useCloneDashboardShell ? '!max-w-none !p-0' : ''} ${className}`}
+          } ${className}`}
         >
           {title && currentPath !== '/app' && !isRestrictedRole ? (
             <div className="mb-8 hidden items-center justify-between gap-4 rounded-[26px] bg-white/55 px-5 py-3 ring-1 ring-white/90 md:flex">
@@ -437,7 +436,7 @@ export function AppShell({
         </main>
 
         {/* Dock Bawah Mobile (< 1024px) */}
-        {showNav && !useCloneDashboardShell ? (
+        {showNav ? (
           <div className="md:hidden">
             <FloatingNavDock
               currentIndex={activeMobileIndex}

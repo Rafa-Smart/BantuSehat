@@ -1,0 +1,1 @@
+{"description":"latitude 91 ditolak dengan pesan web","input":{"latitude":91,"longitude":106.8,"radius_km":5.5},"expected":{"error":"Koordinat latitude tidak valid (-90 hingga 90)."}}

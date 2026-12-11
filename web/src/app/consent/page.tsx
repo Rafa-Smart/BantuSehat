@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { GlassBackdrop } from '@/presentation/components/glass-backdrop';
@@ -15,9 +16,7 @@ export default function ConsentPage() {
       <div className="w-full max-w-2xl my-auto">
         <Suspense
           fallback={
-            <div className="text-center text-xs py-8 text-text-muted">
-              Memuat lembar persetujuan privasi...
-            </div>
+            <LoadingSkeleton variant="page" count={1} label="Memuat lembar persetujuan privasi" />
           }
         >
           <ConsentScreen />

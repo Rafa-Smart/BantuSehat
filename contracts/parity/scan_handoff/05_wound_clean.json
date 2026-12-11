@@ -1,0 +1,18 @@
+{
+  "description": "WoundScan tanpa infeksi",
+  "input": {
+    "kind": "wound",
+    "result": {
+      "record_id": "wound-10",
+      "label": "Luka lecet",
+      "emergency_level": "green",
+      "is_infected": false,
+      "tetanus_risk": false,
+      "recommendation": "Rawat luka di rumah."
+    }
+  },
+  "expected": {
+    "prompt": "Saya ingin mendiskusikan hasil WoundScan berikut. Tolong jelaskan pertolongan pertama, tanda bahaya, dan kapan saya perlu diperiksa langsung. Jangan anggap hasil foto ini sebagai diagnosis.\nPola luka: Luka lecet\nTingkat triase aplikasi: green\nTanda yang dapat sesuai infeksi: tidak\nPerlu penilaian riwayat tetanus: tidak\nRekomendasi hasil: Rawat luka di rumah.\nID pemeriksaan: wound-10",
+    "referral_source": "Rujukan Foto WoundScan (Luka)"
+  }
+}

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'guide_screen.dart';
+
 class ClinicalInfoScreen extends StatefulWidget {
   const ClinicalInfoScreen({super.key});
 
@@ -12,10 +14,26 @@ class _ClinicalInfoScreenState extends State<ClinicalInfoScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Panduan Penggunaan, Kebijakan Privasi & Disclaimer Medis'),
+        title: const Text(
+          'Panduan Penggunaan, Kebijakan Privasi & Disclaimer Medis',
+        ),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
-      body: _buildContent(context),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const GuideScreen()),
+              ),
+              icon: const Icon(Icons.menu_book_rounded),
+              label: const Text('Buka Panduan Lengkap'),
+            ),
+          ),
+          Expanded(child: _buildContent(context)),
+        ],
+      ),
     );
   }
 

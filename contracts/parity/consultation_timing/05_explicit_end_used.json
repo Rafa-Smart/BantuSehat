@@ -1,0 +1,1 @@
+{"description": "ends_at eksplisit dipakai (45 menit), 30 menit setelah mulai: live", "input": {"starts_at": "2026-12-11T08:00:00Z", "ends_at": "2026-12-11T08:45:00Z", "now_ms": 1796977800000}, "expected": {"state": "live", "ms_until_open": 0, "ms_until_end": 900000}}

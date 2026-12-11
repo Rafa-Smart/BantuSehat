@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -114,9 +115,7 @@ export function PostDetailScreen({ postId }: { postId: string }) {
       )}
 
       {loading ? (
-        <div className="rounded-2xl border border-sky-100 bg-white p-8 text-center text-sm text-text-muted">
-          Memuat cerita…
-        </div>
+        <LoadingSkeleton variant="cards" count={1} label="Memuat cerita" />
       ) : post ? (
         <PostCard
           post={post}

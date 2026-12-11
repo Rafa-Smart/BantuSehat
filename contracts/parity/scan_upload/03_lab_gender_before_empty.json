@@ -1,0 +1,13 @@
+{
+  "description": "Gender dicek sebelum file kosong",
+  "input": {
+    "kind": "lab",
+    "file_name": "hasil.pdf",
+    "size_bytes": 0,
+    "gender": "other"
+  },
+  "expected": {
+    "error": "Pilih jenis acuan laboratorium sebelum memindai.",
+    "notes": null
+  }
+}

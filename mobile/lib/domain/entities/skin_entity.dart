@@ -42,6 +42,7 @@ class SkinScanResultEntity {
   final AbcdeCriteriaEntity abcde;
   final List<HamClassProbabilityEntity> classProbabilities;
   final String riskCategory; // unknown, low, moderate, high, urgent
+  final String visualDescription;
   final String recommendation;
   final String? focusOverlayBase64;
   final List<ClinicalCitationEntity> citations;
@@ -54,6 +55,7 @@ class SkinScanResultEntity {
     required this.abcde,
     required this.classProbabilities,
     required this.riskCategory,
+    this.visualDescription = '',
     required this.recommendation,
     this.focusOverlayBase64,
     this.citations = const [],

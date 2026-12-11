@@ -60,6 +60,7 @@ class _ControlledSoapRepository implements ISoapRepository {
     String? consultationId,
     double? latitude,
     double? longitude,
+    String? manualNote,
   }) {
     final preview = Completer<SoapRecordEntity>();
     previews.add(preview);
@@ -87,6 +88,7 @@ class _ControlledSoapPreview extends GenerateSoapRmeUseCase {
     String? consultationId,
     double? latitude,
     double? longitude,
+    String? manualNote,
   }) {
     final result = Completer<SoapRecordEntity>();
     previews.add(result);

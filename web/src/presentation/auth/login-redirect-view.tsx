@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import { useEffect } from 'react';
 
@@ -13,7 +14,7 @@ export function LoginRedirectView() {
   return (
     <div className="min-h-dvh flex items-center justify-center bg-slate-50 font-sans text-sm text-slate-600">
       <div className="text-center p-6 bg-white rounded-2xl shadow-sm border border-slate-200">
-        <div className="w-8 h-8 border-3 border-sky-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+        <LoadingSkeleton variant="inline" label="Mengalihkan ke halaman masuk" className="mx-auto mb-3" />
         <p className="font-semibold text-slate-800">Mengalihkan ke halaman masuk BantuSehat...</p>
       </div>
     </div>

@@ -14,9 +14,9 @@ export function mapScreeningOption(raw: unknown): ScreeningOption {
   return {
     label: String(obj.label || ''),
     value: String(obj.value || ''),
-    score: Number(obj.score ?? 0),
+    points: Number(obj.points ?? 0),
     redFlag: Boolean(obj.red_flag ?? obj.redFlag ?? false),
-    triggersHandoff: typeof obj.triggers_handoff === 'string' ? obj.triggers_handoff : (typeof obj.triggersHandoff === 'string' ? obj.triggersHandoff : undefined),
+    triggersHandoff: typeof obj.handoff === 'string' ? obj.handoff : undefined,
   };
 }
 
@@ -28,7 +28,9 @@ export function mapScreeningQuestion(raw: unknown): ScreeningQuestion | null {
     id: String(obj.id || ''),
     type: typeof obj.type === 'string' ? obj.type : 'single',
     textDoctorStyle: String(obj.text_doctor_style || obj.textDoctorStyle || ''),
+    textPlain: String(obj.text_plain || obj.textPlain || ''),
     whyAsked: typeof obj.why_asked === 'string' ? obj.why_asked : (typeof obj.whyAsked === 'string' ? obj.whyAsked : undefined),
+    showIf: obj.show_if && typeof obj.show_if === 'object' ? (obj.show_if as Record<string, unknown>) : undefined,
     options: optionsRaw.map(mapScreeningOption),
     isCriticalRedFlag: Boolean(obj.is_critical_red_flag ?? obj.isCriticalRedFlag ?? false),
   };

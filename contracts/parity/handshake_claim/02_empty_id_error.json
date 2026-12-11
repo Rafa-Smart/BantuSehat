@@ -1,0 +1,1 @@
+{"description":"ID sesi kosong setelah dipangkas","input":{"handshake_id":"  ","pin":"4821"},"expected":{"error":"Kode sesi handshake tidak ditemukan."}}

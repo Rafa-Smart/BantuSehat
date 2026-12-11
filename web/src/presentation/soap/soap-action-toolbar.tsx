@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import { UiGlyph } from '../components/ui-glyph';
 
@@ -78,12 +79,7 @@ export function SoapActionToolbar({
           aria-label={isExporting ? 'Menyiapkan dokumen HTML' : 'Ekspor dokumen resmi HTML'}
           className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-sky-600 rounded-xl hover:bg-sky-700 active:scale-95 transition shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          <span
-            className={`font-mono text-sm leading-none ${isExporting ? 'animate-spin' : ''}`}
-            aria-hidden="true"
-          >
-            <UiGlyph name={isExporting ? 'refresh' : 'document'} size={16} />
-          </span>
+          {isExporting ? <LoadingSkeleton variant="inline" label="Menyiapkan dokumen" /> : <UiGlyph name="document" size={16} />}
           <span>{isExporting ? 'Menyiapkan Dokumen…' : 'Ekspor Dokumen Resmi'}</span>
         </button>
       </div>

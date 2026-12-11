@@ -1,11 +1,9 @@
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
-import '../auth/supabase_auth_repository.dart';
 
 class MedicalProfileRepository {
   final ApiClient _client;
-  MedicalProfileRepository({ApiClient? client})
-      : _client = client ?? ApiClient(auth: SupabaseAuthRepository.instance);
+  MedicalProfileRepository(this._client);
 
   String get _endpoint => '${ApiEndpoints.baseUrl}/profile/medical';
 
@@ -17,8 +15,14 @@ class MedicalProfileRepository {
     return data;
   }
 
-  Future<Map<String, dynamic>> updateProfile(Map<String, dynamic> payload) async {
-    final data = await _client.put(_endpoint, authenticated: true, body: payload);
+  Future<Map<String, dynamic>> updateProfile(
+    Map<String, dynamic> payload,
+  ) async {
+    final data = await _client.put(
+      _endpoint,
+      authenticated: true,
+      body: payload,
+    );
     if (data is! Map<String, dynamic>) {
       throw const FormatException('Respons pembaruan profil tidak valid.');
     }

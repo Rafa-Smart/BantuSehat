@@ -1,0 +1,1 @@
+{"description":"navigate ke scan tab lab","input":{"id":"open_scan","label":"Buka LabScan","kind":"navigate","tone":"secondary","href":"/app/scan?tab=lab"},"expected":{"id":"open_scan","label":"Buka LabScan","kind":"navigate","tone":"secondary","href":"/app/scan?tab=lab"}}

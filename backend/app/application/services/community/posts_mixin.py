@@ -163,13 +163,14 @@ class CommunityPostsMixin:
 
     async def list_posts(self, limit: int = 20, before: str | None = None,
                          viewer_id: str | None = None, sort: str = "new",
-                         offset: int = 0) -> list[dict]:
+                         offset: int = 0, search: str = "") -> list[dict]:
         self.ready()
         safe_sort = sort if sort in VALID_FEED_SORTS else "new"
         safe_limit = min(max(limit, 1), 30)
         safe_offset = min(max(offset, 0), 100)
+        safe_search = search.strip().replace("%", "").replace("_", "").replace("*", "")[:100]
         try:
-            rpc_rows = await self.db.rpc("community_feed", {
+            rpc_rows = None if safe_search else await self.db.rpc("community_feed", {
                 "p_viewer": viewer_id,
                 "p_sort": safe_sort,
                 "p_limit": safe_limit,
@@ -186,6 +187,9 @@ class CommunityPostsMixin:
 
         params = {"select": "id,author_id,caption,anonymous,image_path,media_items,created_at", "hidden_at": "is.null",
                   "order": "created_at.desc", "limit": safe_limit}
+        if safe_search:
+            params["caption"] = f"ilike.*{safe_search}*"
+            params["offset"] = safe_offset
         if before and safe_sort == "new":
             params["created_at"] = f"lt.{before}"
         posts = await self.db.get("community_posts", params)

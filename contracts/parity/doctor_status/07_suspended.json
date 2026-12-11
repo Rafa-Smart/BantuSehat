@@ -1,0 +1,1 @@
+{"description":"ditangguhkan tanpa catatan","input":{"role":"doctor_applicant","doctorStatus":"suspended","reapplying":false,"note":null},"expected":{"view":"suspended","note":"Hubungi admin BantuSehat untuk informasi lebih lanjut."}}

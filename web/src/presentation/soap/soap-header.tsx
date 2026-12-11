@@ -1,3 +1,6 @@
+import Image from 'next/image';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
+
 export interface SoapHeaderProps {
   eyebrow?: string;
   title?: string;
@@ -16,38 +19,25 @@ export function SoapHeader({
   onRefresh,
 }: SoapHeaderProps) {
   return (
-    <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <div className="flex items-center gap-2 mb-1">
-          <span className="font-mono text-xs font-bold text-sky-600 select-none">{glyph}</span>
-          <span className="text-[11px] font-bold tracking-wider text-text-muted uppercase">
-            {eyebrow}
-          </span>
-        </div>
-        <h1 className="font-heading text-2xl sm:text-3xl font-bold text-navy-900 tracking-tight">
-          {title}
-        </h1>
-        <p className="text-xs sm:text-sm text-text-muted mt-1">{description}</p>
-      </div>
-      {onRefresh && (
+    <header className="soap-hero">
+      <div className="soap-hero__copy">
+        <div className="soap-hero__eyebrow"><span aria-hidden="true">{glyph}</span>{eyebrow}</div>
+        <h1>{title}</h1>
+        <p>{description}</p>
+        {onRefresh && (
         <button
           type="button"
           onClick={onRefresh}
           disabled={isLoading}
           aria-label={isLoading ? 'Sedang memuat catatan' : 'Muat ulang catatan'}
-          className="self-start sm:self-auto inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-navy-800 bg-surface-pure border border-sky-200 rounded-xl hover:bg-sky-50 active:scale-95 transition disabled:opacity-60 disabled:cursor-not-allowed shadow-xs"
+          className="soap-hero__refresh"
         >
-          <span
-            className={`font-mono text-sm leading-none transition-transform ${
-              isLoading ? 'animate-spin' : ''
-            }`}
-            aria-hidden="true"
-          >
-            ↻
-          </span>
+          {isLoading ? <LoadingSkeleton variant="inline" label="Memuat catatan" /> : <span aria-hidden="true">↻</span>}
           <span>{isLoading ? 'Memuat…' : 'Perbarui'}</span>
         </button>
-      )}
-    </div>
+        )}
+      </div>
+      <Image src="/dashboard-clone/67925a58.webp" width={180} height={200} alt="" className="soap-hero__mascot" priority />
+    </header>
   );
 }

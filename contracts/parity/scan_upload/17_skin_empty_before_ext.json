@@ -1,0 +1,12 @@
+{
+  "description": "Kosong dicek sebelum ekstensi",
+  "input": {
+    "kind": "skin",
+    "file_name": "x.exe",
+    "size_bytes": 0
+  },
+  "expected": {
+    "error": "File kosong atau tidak dapat dibaca. Pilih file lain.",
+    "notes": null
+  }
+}

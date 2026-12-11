@@ -1,0 +1,1 @@
+{"description": "65 detik menjadi 01:05", "input": {"ms": 65000}, "expected": {"text": "01:05"}}

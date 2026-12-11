@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -1317,7 +1318,7 @@ export function HearingScreeningScreen() {
         </div>
         {historyError ? <p className="text-xs text-rose-600">{historyError}</p> : null}
         {history == null ? (
-          <p className="text-xs text-text-muted">Memuat riwayat skrining pendengaran...</p>
+          <LoadingSkeleton variant="list" count={2} label="Memuat riwayat skrining pendengaran" />
         ) : history.length === 0 && dinHistory.length === 0 && tinnitusHistory.length === 0 ? (
           <p className="text-xs text-text-muted">Belum ada riwayat skrining pendengaran.</p>
         ) : (

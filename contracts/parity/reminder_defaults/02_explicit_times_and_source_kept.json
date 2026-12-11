@@ -1,0 +1,1 @@
+{"description":"jam dan sumber yang diberikan tetap dipakai","input":{"times":["07:00","13:00"],"source":"manual","start_date":null},"expected":{"times":["07:00","13:00"],"source":"manual","start_date":"today"}}
