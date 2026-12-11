@@ -12,6 +12,7 @@ from .posts_query_mixin import CommunityPostsQueryMixin
 class CommunityPostsMixin(CommunityPostsQueryMixin, CommunityPostsMediaMixin):
     """Post authoring, follows and saves; reads live in posts_query_mixin, media in posts_media_mixin."""
 
+    # Kept as a method so moderation_mixin can keep calling self._extract_media_paths.
     @staticmethod
     def _extract_media_paths(post: dict) -> list[str]:
         return extract_media_paths(post)

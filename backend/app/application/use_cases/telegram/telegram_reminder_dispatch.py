@@ -111,8 +111,8 @@ class ReminderPhaseSender:
         self.skipped = 0
         self.failed = 0
 
-    async def _claim(self, rem: Dict[str, Any], patient_id: str, chat_id: Any,
-                     scheduled_date: date, slot: str, phase: str) -> bool:
+    async def _should_send(self, rem: Dict[str, Any], patient_id: str, chat_id: Any,
+                           scheduled_date: date, slot: str, phase: str) -> bool:
         date_str = scheduled_date.isoformat()
         if self._dose_repo and rem.get("reminder_type") == "medication":
             state = await self._dose_repo.get_state(patient_id, rem["id"], scheduled_date, slot)
@@ -128,7 +128,7 @@ class ReminderPhaseSender:
 
     async def send(self, rem: Dict[str, Any], patient_id: str, chat_id: Any, tz_name: str,
                    scheduled_date: date, slot: str, phase: str) -> None:
-        if not await self._claim(rem, patient_id, chat_id, scheduled_date, slot, phase):
+        if not await self._should_send(rem, patient_id, chat_id, scheduled_date, slot, phase):
             self.skipped += 1
             return
         msg = build_reminder_text(rem, scheduled_date, slot, phase, tz_name, self._public_web_url)

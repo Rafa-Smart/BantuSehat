@@ -1,3 +1,5 @@
+"""Startup composition: Telegram bot identity audit run once when the app starts."""
+
 import logging
 
 from app.infrastructure.notifications.telegram_bot_client import TelegramBotClient

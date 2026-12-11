@@ -1,3 +1,5 @@
+"""Health composition: system readiness use case wired to the runtime probe callables."""
+
 from app.application.use_cases.check_system_readiness import CheckSystemReadinessUseCase
 from app.infrastructure.health import runtime_probes
 

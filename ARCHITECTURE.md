@@ -35,6 +35,7 @@ Infrastructure / Data  ───────────────────
 **Automated Gate:** `backend/tests/test_ponytail_architecture.py` (nol pelanggaran, tanpa allowlist/pengecualian)
 - `domain` dan `application` tidak boleh mengimpor: `httpx`, `requests`, `PIL`, `supabase`, `subprocess`, `shutil`, `pydantic_settings`, `app.core.config`, `app.core.encryption`, `app.infrastructure`, `app.presentation` (domain juga bebas `fastapi`/`starlette`). `app.core.errors` dan `app.core.supabase_credentials` (fungsi murni) tetap boleh.
 - `presentation` tidak boleh mengimpor `httpx`, `PIL`, `supabase`, atau `app.infrastructure`.
+- Kedua aturan di atas juga diperiksa secara transitif (rantai impor `app.*`, termasuk `__init__.py`). Untuk `presentation`, rantai berhenti di `app.composition` dan `app.presentation.dependencies`: composition root adalah seam resmi yang memang merakit infrastructure.
 - `app/main.py` tidak boleh mengimpor `app.infrastructure`.
 - Setiap fungsi `<= 60` baris dan setiap file `.py` `<= 400` baris di `app/`.
 - Setiap handler router `<= 40` baris.
@@ -45,7 +46,7 @@ Infrastructure / Data  ───────────────────
 | `community_store.py`: `CommunityStore`, `StoreRequestError` (galat netral agar application tidak bergantung pada `httpx`/`supabase`) | `database/supabase_community_store.py`: `SupabaseCommunityStore` |
 | `medical_term_lookup.py`: `MedicalTermLookup` | `external/nlm_clinical_tables_client.py`: `NlmClinicalTablesClient` (NLM Clinical Tables) |
 | `image_inspector.py`: `ImageInspector`, `InvalidImageError` | `media/pillow_image_inspector.py`: `PillowImageInspector` |
-| Kesiapan sistem: `CheckSystemReadinessUseCase` | `health/runtime_probes.py` (probe runtime, mis. `is_ocr_runtime_ready`), dirakit di `app/composition/health.py` |
+| Kesiapan sistem: callable probe yang diinjeksikan ke use case `CheckSystemReadinessUseCase` (`ocr_probe`, `gemini_probe`) | `health/runtime_probes.py` (`is_ocr_runtime_ready`, `is_gemini_runtime_ready`), dirakit di `app/composition/health.py` |
 
 ### Web (`web/src/`)
 | Layer | Path | Responsibility |
@@ -75,7 +76,7 @@ Infrastructure / Data  ───────────────────
 Run all three platform gates before submitting or merging:
 
 ```bash
-# Backend (4000+ tests including Ponytail Architecture gate)
+# Backend (4068 tests including Ponytail Architecture gate)
 PYTHONPATH=.:backend .venv/bin/python -m pytest backend/tests/ -q
 
 # Web (architecture gate + unit tests)
