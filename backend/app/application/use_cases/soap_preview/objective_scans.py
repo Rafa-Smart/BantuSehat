@@ -3,9 +3,11 @@
 import math
 from typing import Any, Dict, List, Optional, Tuple
 
+from app.application.dtos.soap_dtos import GenerateSoapInput
 from app.application.use_cases.soap_preview.record_scope import fetch_scoped_records
 from app.core.errors import ThirdPartyServiceError
 from app.domain.entities.skin_record import LesionRiskLevel
+from app.domain.repositories.base_soap_repository import BaseSoapRepository
 
 _INVALID_STEPS = "Langkah pertolongan pertama pada rekam luka tidak valid."
 
@@ -33,7 +35,9 @@ def skin_finding(top_skin: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-async def collect_skin_finding(soap_repo, inp) -> Tuple[Any, Optional[Dict[str, Any]]]:
+async def collect_skin_finding(
+    soap_repo: BaseSoapRepository, inp: GenerateSoapInput
+) -> Tuple[Any, Optional[Dict[str, Any]]]:
     """Return the validated skin records and the finding of the first one."""
     skin_records = await fetch_scoped_records(
         soap_repo.get_patient_skin_records, inp, inp.skin_record_ids
@@ -79,7 +83,7 @@ def wound_finding(top_wound: Dict[str, Any]) -> Dict[str, Any]:
 
 
 async def collect_wound_finding(
-    soap_repo, inp
+    soap_repo: BaseSoapRepository, inp: GenerateSoapInput
 ) -> Tuple[Any, Optional[Dict[str, Any]], List[str]]:
     """Return the validated wound records, the first one's finding and its first-aid steps."""
     wound_records = await fetch_scoped_records(

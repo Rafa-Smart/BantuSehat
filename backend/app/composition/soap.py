@@ -1,6 +1,7 @@
 """SOAP composition: RME/SOAP repository, preview, save, render, sharing and doctor handshake."""
 
 from functools import lru_cache
+from typing import TYPE_CHECKING
 
 from app.application.use_cases.claim_doctor_handshake_session import ClaimDoctorHandshakeSessionUseCase
 from app.application.use_cases.complete_doctor_handshake_session import CompleteDoctorHandshakeSessionUseCase
@@ -19,6 +20,12 @@ from app.core.config import get_settings
 from app.infrastructure.database.supabase_doctor_handshake_repository import SupabaseDoctorHandshakeRepository
 from app.infrastructure.database.supabase_soap_repository import SupabaseSoapRepository
 
+if TYPE_CHECKING:  # annotation-only imports; runtime imports stay lazy in the providers
+    from app.application.use_cases.collect_soap_evidence import CollectSoapEvidenceUseCase
+    from app.application.use_cases.generate_soap_narrative import GenerateSoapNarrativeUseCase
+    from app.application.use_cases.save_to_soap import SaveToSoapUseCase
+    from app.application.use_cases.share_soap_record import ShareSoapRecordUseCase
+
 
 @lru_cache()
 def get_soap_repository() -> SupabaseSoapRepository:
@@ -26,7 +33,7 @@ def get_soap_repository() -> SupabaseSoapRepository:
     return SupabaseSoapRepository(client, encryptor=get_data_encryptor())
 
 
-def get_soap_share_use_case():
+def get_soap_share_use_case() -> "ShareSoapRecordUseCase":
     from app.application.use_cases.share_soap_record import ShareSoapRecordUseCase
     from app.infrastructure.database.supabase_soap_share_repository import SupabaseSoapShareRepository
     return ShareSoapRecordUseCase(
@@ -42,17 +49,17 @@ async def get_generate_soap_preview_use_case() -> GenerateSoapPreviewUseCase:
     return GenerateSoapPreviewUseCase(soap_repository=soap_repo, radar_use_case=radar_use_case)
 
 
-def get_collect_soap_evidence_use_case():
+def get_collect_soap_evidence_use_case() -> "CollectSoapEvidenceUseCase":
     from app.application.use_cases.collect_soap_evidence import CollectSoapEvidenceUseCase
     return CollectSoapEvidenceUseCase(soap_repo=get_soap_repository())
 
 
-def get_generate_soap_narrative_use_case():
+def get_generate_soap_narrative_use_case() -> "GenerateSoapNarrativeUseCase":
     from app.application.use_cases.generate_soap_narrative import GenerateSoapNarrativeUseCase
     return GenerateSoapNarrativeUseCase(ai_service=get_gemini_service())
 
 
-def get_save_to_soap_use_case():
+def get_save_to_soap_use_case() -> "SaveToSoapUseCase":
     from app.application.use_cases.save_to_soap import SaveToSoapUseCase
     return SaveToSoapUseCase(
         soap_repo=get_soap_repository(),

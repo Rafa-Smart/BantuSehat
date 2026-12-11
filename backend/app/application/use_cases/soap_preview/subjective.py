@@ -4,7 +4,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Callable, Dict, List, Optional
 
+from app.application.dtos.soap_dtos import GenerateSoapInput
 from app.domain.entities.soap_record import SubjectiveData
+from app.domain.repositories.base_soap_repository import BaseSoapRepository
 
 NOT_RECORDED = "Belum tercatat"
 
@@ -53,7 +55,7 @@ def calculate_age(birth_date_str: str) -> Optional[int]:
 
 
 async def load_patient_profile(
-    soap_repo, user_id: str, age_of: Callable[[str], Optional[int]]
+    soap_repo: BaseSoapRepository, user_id: str, age_of: Callable[[str], Optional[int]]
 ) -> PatientProfile:
     """Step 1: read the patient profile with the preview's placeholders for missing fields."""
     profile = await soap_repo.get_patient_profile(user_id)
@@ -128,7 +130,9 @@ def _apply_manual_note(draft: _SubjectiveDraft, manual_note: str) -> None:
         draft.history_present = f"{draft.history_present} | Catatan pasien: {manual_note}"[:8000]
 
 
-async def collect_subjective(soap_repo, inp, profile: PatientProfile) -> SubjectivePhase:
+async def collect_subjective(
+    soap_repo: BaseSoapRepository, inp: GenerateSoapInput, profile: PatientProfile
+) -> SubjectivePhase:
     """Step 2: consultation, latest screening and manual note merged into the Subjective section."""
     draft = _SubjectiveDraft()
     cons = None

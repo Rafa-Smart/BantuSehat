@@ -1,6 +1,8 @@
 import re
+from typing import Any, Optional
 
 from app.application.use_cases.collect_soap_evidence import SoapSourcesInput
+from app.domain.entities.soap_record import SoapEntry, SoapMedicalRecord
 from app.presentation.api.v1.schemas.soap_schemas import (
     SoapEntryResponse,
     SoapPreviewResponse,
@@ -8,7 +10,7 @@ from app.presentation.api.v1.schemas.soap_schemas import (
 )
 
 
-def _subjective_response(record) -> dict:
+def _subjective_response(record: SoapMedicalRecord) -> dict:
     duration_text = record.subjective.onset_duration or ""
     duration_match = re.match(r"^(\d+)\s+hari", duration_text.strip(), re.IGNORECASE)
     return {
@@ -23,7 +25,7 @@ def _subjective_response(record) -> dict:
     }
 
 
-def _objective_response(record) -> dict:
+def _objective_response(record: SoapMedicalRecord) -> dict:
     return {
         "vital_signs": record.objective.vital_signs,
         "lab_findings": record.objective.lab_findings,
@@ -32,7 +34,7 @@ def _objective_response(record) -> dict:
     }
 
 
-def _assessment_response(record) -> dict:
+def _assessment_response(record: SoapMedicalRecord) -> dict:
     return {
         "primary_diagnosis": record.assessment.primary_diagnosis,
         "differential_diagnoses": record.assessment.differential_diagnoses,
@@ -43,7 +45,7 @@ def _assessment_response(record) -> dict:
     }
 
 
-def _plan_response(record) -> dict:
+def _plan_response(record: SoapMedicalRecord) -> dict:
     return {
         "prescribed_medications": record.plan.prescribed_medications,
         "first_aid_and_care": record.plan.first_aid_and_care,
@@ -52,7 +54,7 @@ def _plan_response(record) -> dict:
     }
 
 
-def _entry_response(entry) -> SoapEntryResponse:
+def _entry_response(entry: SoapEntry) -> SoapEntryResponse:
     return SoapEntryResponse(
         entry_id=entry.entry_id,
         created_at=entry.created_at,
@@ -68,9 +70,9 @@ def _entry_response(entry) -> SoapEntryResponse:
 
 
 def _soap_record_response(
-    record,
-    latest_medical_profile=None,
-    share_options=None,
+    record: SoapMedicalRecord,
+    latest_medical_profile: Optional[dict[str, Any]] = None,
+    share_options: Optional[dict[str, bool]] = None,
 ) -> SoapPreviewResponse:
     return SoapPreviewResponse(
         record_id=record.id,

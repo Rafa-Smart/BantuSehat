@@ -54,7 +54,7 @@ async def doctor_soap_history(user_id: str = Depends(get_current_user_id),
 async def list_soap_history(
     authenticated_user: str = Depends(get_current_user_id),
     repository: BaseSoapRepository = Depends(get_soap_repository),
-):
+) -> SoapHistoryResponse:
     try:
         records = await repository.list_soap_records(authenticated_user)
     except ThirdPartyServiceError:
@@ -83,7 +83,7 @@ async def get_soap_history_record(
     record_id: str,
     authenticated_user: str = Depends(get_current_user_id),
     repository: BaseSoapRepository = Depends(get_soap_repository),
-):
+) -> SoapPreviewResponse:
     try:
         record = await repository.get_soap_record(record_id)
     except ThirdPartyServiceError:
@@ -102,7 +102,7 @@ async def preview_soap_record(
     authenticated_user: str = Depends(get_current_user_id),
     access: AuthorizePatientAccessUseCase = Depends(get_patient_access),
     use_case: GenerateSoapPreviewUseCase = Depends(get_generate_soap_preview_use_case)
-):
+) -> SoapPreviewResponse:
     await authorize_patient(access, authenticated_user, req.user_id, req.consultation_id)
     inp = GenerateSoapInput(
         user_id=authenticated_user, consultation_id=req.consultation_id,
@@ -130,7 +130,7 @@ async def export_soap_document(
     authenticated_user: str = Depends(get_current_user_id),
     access: AuthorizePatientAccessUseCase = Depends(get_patient_access),
     use_case: RenderSoapDocumentUseCase = Depends(get_render_soap_document_use_case)
-):
+) -> SoapExportResponse:
     inp = ExportSoapDocumentInput(record_id=req.record_id, format=req.format, user_id=authenticated_user)
     try:
         res = await use_case.execute(inp)

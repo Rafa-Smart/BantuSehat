@@ -1,13 +1,13 @@
 """Fetch and validate the scan records (lab, skin, wound) that a SOAP preview may use."""
 
-from typing import Any, Awaitable, Callable, List, Optional
+from typing import Any, Awaitable, Callable, Dict, List, Optional
 
 from app.application.dtos.soap_dtos import GenerateSoapInput
 
 from app.core.errors import ThirdPartyServiceError
 
 
-def validate_scan_record_scope(records, user_id: str, consultation_id: Optional[str]) -> None:
+def validate_scan_record_scope(records: Any, user_id: str, consultation_id: Optional[str]) -> None:
     if not isinstance(records, list) or any(not isinstance(record, dict) for record in records):
         raise ThirdPartyServiceError("Respons rekam scan untuk SOAP tidak valid.")
     for record in records:
@@ -17,7 +17,7 @@ def validate_scan_record_scope(records, user_id: str, consultation_id: Optional[
             raise ThirdPartyServiceError("Rekam scan tidak cocok dengan konsultasi SOAP.")
 
 
-def validate_selected_record_ids(records, selected_ids: List[str]) -> None:
+def validate_selected_record_ids(records: List[Dict[str, Any]], selected_ids: List[str]) -> None:
     if not selected_ids:
         return
     returned_ids = {record.get("id") for record in records}

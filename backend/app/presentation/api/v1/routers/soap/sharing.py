@@ -62,7 +62,7 @@ async def revoke_soap_share(record_id: str, user_id: str = Depends(get_current_u
 
 @router.get("/share/{token}", response_model=SoapPreviewResponse)
 async def view_shared_soap(token: str, response: Response,
-                           use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)):
+                           use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)) -> SoapPreviewResponse:
     response.headers.update({"Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer"})
     try:
         bundle = await use_case.view_bundle(token)

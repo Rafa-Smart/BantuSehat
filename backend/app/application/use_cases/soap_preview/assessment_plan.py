@@ -4,7 +4,7 @@ import asyncio
 import logging
 from typing import Any, Dict, List, Optional
 
-from app.application.dtos.radar_dtos import RadarQueryInput
+from app.application.dtos.radar_dtos import HealthcareFacilityDTO, RadarQueryInput
 from app.application.dtos.soap_dtos import GenerateSoapInput
 from app.application.use_cases.find_nearby_facilities import FindNearbyFacilitiesUseCase
 from app.domain.entities.soap_record import AssessmentData, PlanData
@@ -42,7 +42,7 @@ def reminder_care_steps(reminder_rows: Any) -> List[str]:
     return steps
 
 
-def _facility_payload(top_fac) -> Dict[str, Any]:
+def _facility_payload(top_fac: HealthcareFacilityDTO) -> Dict[str, Any]:
     return {
         "facility_name": top_fac.name,
         "type": top_fac.type,
