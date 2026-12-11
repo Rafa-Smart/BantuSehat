@@ -9,19 +9,19 @@ from app.domain.services.telegram_auth_verifier import (
 from app.application.ports.dose_repository import DoseRepository
 from app.application.ports.telegram_bot_gateway import TelegramBotGateway
 from app.application.ports.telegram_profile_repository import TelegramProfileRepository
-from app.application.use_cases.telegram_linking import (
+from app.application.use_cases.telegram.telegram_linking import (
     ensure_bot_identity,
     linked_profile_fields,
     raise_for_login_error,
     serialize_status,
 )
-from app.application.use_cases.telegram_messages import (
+from app.application.use_cases.telegram.telegram_messages import (
     build_community_text,
     build_engagement_text,
     build_test_text,
     build_welcome_text,
 )
-from app.application.use_cases.telegram_reminder_dispatch import (
+from app.application.use_cases.telegram.telegram_reminder_dispatch import (
     ReminderPhaseSender,
     due_phases,
     is_reminder_due_at,

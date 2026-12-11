@@ -16,7 +16,7 @@ from app.application.dtos.radar_dtos import (
     HealthcareFacilityDTO,
     PharmacyProductLinkDTO
 )
-from app.application.use_cases.radar_medicine_links import (
+from app.application.use_cases.radar.radar_medicine_links import (
     build_medicine_link,
     match_catalog_entries,
     normalize_medicine_name,

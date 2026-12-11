@@ -15,4 +15,10 @@ class ImageInspector(Protocol):
         """Raise InvalidImageError unless data is a safe image matching extension."""
 
     def sanitize_community_photo(self, raw: bytes) -> bytes:
-        """Return a re-encoded JPEG; raise CommunityError for unacceptable photos."""
+        """Return raw re-encoded as a JPEG.
+
+        Unlike verify_signature, this does not raise InvalidImageError: an
+        unreadable, unsupported or oversized photo raises ``CommunityError``
+        (defined in ``app.application.services.community.constants``) carrying a
+        415 or 413 status code.
+        """

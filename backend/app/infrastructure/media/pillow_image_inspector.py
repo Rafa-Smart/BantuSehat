@@ -4,7 +4,7 @@ import warnings
 from PIL import Image, UnidentifiedImageError
 
 from app.application.ports.image_inspector import InvalidImageError
-from app.application.services.community_service import CommunityError
+from app.application.services.community.constants import CommunityError
 
 MAX_IMAGE_PIXELS = 40_000_000
 
