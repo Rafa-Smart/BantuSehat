@@ -20,6 +20,7 @@ import '../widgets/chat_thinking_steps_widget.dart';
 import '../widgets/clinical_markdown_text.dart';
 import '../widgets/radar_medicine_sheet.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
+import '../widgets/sos_countdown_sheet.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/clone_section_header.dart';
 import '../state/healty_app_state.dart';
@@ -62,6 +63,26 @@ class _ChatScreenState extends State<ChatScreen> {
     _composerFocusNode.addListener(_onComposerFocusChanged);
     _ttsInitialization = _initializeTts();
     unawaited(_ttsInitialization!);
+    final existing = widget.appState.chatMessages;
+    _lastCrisisCheckedId = existing.isEmpty ? null : existing.last.id;
+  }
+
+  /// Pesan AI terakhir yang sudah diperiksa untuk panel SOS krisis.
+  String? _lastCrisisCheckedId;
+
+  /// Seperti web: pesan AI baru dengan crisis_detected membuka panel SOS
+  /// otomatis, paling sering sekali per 15 menit.
+  void _maybeOpenCrisisSos(List<ChatMessageEntity> messages) {
+    if (messages.isEmpty) return;
+    final latest = messages.last;
+    if (latest.id == _lastCrisisCheckedId) return;
+    _lastCrisisCheckedId = latest.id;
+    if (!latest.isAi || !latest.crisisDetected) return;
+    if (!ServiceLocator.crisisSosThrottle().tryAcquire()) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(showSosCountdownSheet(context, triggerSource: 'crisis_chat'));
+    });
   }
 
   @override
@@ -493,12 +514,15 @@ class _ChatScreenState extends State<ChatScreen> {
                             separatorBuilder: (_, _) => const Divider(height: 1),
                             itemBuilder: (context, index) {
                               final item = widget.appState.chatHistoryItems[index];
-                              final date = DateTime.parse(item.createdAt).toLocal();
-                              final dateLabel = MaterialLocalizations.of(context).formatMediumDate(date);
-                              final timeLabel = MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(date));
+                              final date = DateTime.tryParse(item.createdAt)?.toLocal();
+                              final localizations = MaterialLocalizations.of(context);
+                              final subtitle = date == null
+                                  ? ''
+                                  : '${localizations.formatMediumDate(date)} · ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(date))}';
                               return ListTile(
-                                title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                                subtitle: Text('$dateLabel · $timeLabel'),
+                                // Judul kosong memakai label web.
+                                title: Text(item.title.isEmpty ? 'Konsultasi kesehatan' : item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                subtitle: Text(subtitle),
                                 onTap: () {
                                   Navigator.pop(dialogContext);
                                   unawaited(widget.appState.openChatConversation(item.consultationId));
@@ -562,6 +586,7 @@ class _ChatScreenState extends State<ChatScreen> {
         final messages = widget.appState.chatMessages;
         final isLoading = widget.appState.isChatLoading;
         final isLoadingHistory = widget.appState.isLoadingChatHistory;
+        _maybeOpenCrisisSos(messages);
 
         // Auto-consume prefilled context message if set from Screening / Scanner
         final pendingDraft = widget.appState.consumePendingChatDraft();

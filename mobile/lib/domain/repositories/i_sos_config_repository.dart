@@ -138,5 +138,7 @@ abstract interface class ISosConfigRepository {
     double? latitude,
     double? longitude,
     double? accuracyMeters,
+    String triggerSource = 'manual_sos',
+    String? customMessage,
   });
 }

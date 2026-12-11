@@ -1,7 +1,9 @@
 import '../../domain/entities/chat_entity.dart';
 import '../../domain/repositories/i_chat_repository.dart';
 import '../../domain/repositories/i_chat_repository.dart' as chat_contract;
+import '../mappers/chat_conversation_list_mapper.dart';
 import '../mappers/chat_suggested_action_mapper.dart';
+import '../mappers/js_coercion.dart';
 import '../mappers/clinical_citation_mapper.dart';
 import '../datasources/medical_remote_datasource.dart';
 
@@ -19,25 +21,7 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
   @override
   Future<List<ChatConversationSummaryEntity>> loadConversationList() async {
     final response = await _remoteDataSource.getChatHistoryList();
-    final raw = response['conversations'];
-    if (raw is! List) throw const FormatException('Daftar riwayat chat tidak valid.');
-    return raw.map((item) {
-      if (item is! Map) throw const FormatException('Ringkasan percakapan tidak valid.');
-      final id = item['consultation_id'];
-      final createdAt = item['created_at'];
-      final title = item['title'];
-      final urgency = item['urgency'];
-      if (id is! String || id.isEmpty || createdAt is! String ||
-          DateTime.tryParse(createdAt) == null || title is! String || urgency is! String) {
-        throw const FormatException('Ringkasan percakapan tidak lengkap.');
-      }
-      return ChatConversationSummaryEntity(
-        consultationId: id,
-        createdAt: createdAt,
-        title: title,
-        urgency: urgency,
-      );
-    }).toList(growable: false);
+    return mapChatConversationList(response);
   }
 
   @override
@@ -283,6 +267,7 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
       timestamp: receivedAt ?? DateTime.now(),
       urgency: urgency,
       isEmergency: isEmergency,
+      crisisDetected: jsTruthy(res['crisis_detected']),
       emergencyInstruction: emergencyInstruction as String?,
       citations: citations,
       suggestedActions: suggestedActions,
