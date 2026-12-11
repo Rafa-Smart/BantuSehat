@@ -3,6 +3,15 @@
 from typing import Any, Protocol
 
 
+class StoreRequestError(Exception):
+    """A storage request was rejected; `code` is the Postgres error code when known."""
+
+    def __init__(self, message: str, status_code: int, code: str | None = None):
+        super().__init__(message)
+        self.status_code = status_code
+        self.code = code
+
+
 class CommunityStore(Protocol):
     is_configured: bool
     base_url: str

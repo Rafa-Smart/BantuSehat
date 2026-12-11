@@ -3,9 +3,7 @@
 from typing import Any
 from uuid import UUID
 
-import httpx
-
-from app.application.ports.community_store import CommunityStore
+from app.application.ports.community_store import CommunityStore, StoreRequestError
 from app.application.services.community_service import CommunityError, CommunityService
 
 
@@ -17,12 +15,8 @@ class CommunityDmService:
     async def _rpc(self, name: str, payload: dict) -> Any:
         try:
             return await self.db.rpc(name, payload)
-        except httpx.HTTPStatusError as exc:
-            try:
-                code = exc.response.json().get("code")
-            except (ValueError, AttributeError):
-                code = None
-            if code in ("P0001", "22023"):
+        except StoreRequestError as exc:
+            if exc.code in ("P0001", "22023"):
                 raise CommunityError("Percakapan tidak tersedia untuk tindakan ini.", 403) from exc
             raise
 

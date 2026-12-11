@@ -4,31 +4,31 @@ from datetime import datetime
 from io import BytesIO
 from uuid import UUID
 
-import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, Response
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field, field_validator
 
+from app.application.ports.community_store import StoreRequestError
 from app.application.services.community_service import CommunityError, CommunityService
 from app.application.services.community_dm_service import CommunityDmService
 from app.application.services.consultation_video_service import ConsultationVideoService
-from app.presentation.dependencies import get_consultation_video_service, get_supabase_client
+from app.presentation.dependencies import get_community_store, get_consultation_video_service
 from app.presentation.patient_security import get_current_user_id, get_optional_user_id
 
 
 def service() -> CommunityService:
-    return CommunityService(get_supabase_client())
+    return CommunityService(get_community_store())
 
 
 def dm_service() -> CommunityDmService:
-    return CommunityDmService(get_supabase_client())
+    return CommunityDmService(get_community_store())
 
 
 def translate(exc: Exception) -> HTTPException:
     if isinstance(exc, CommunityError):
         return HTTPException(exc.status_code, str(exc))
-    if isinstance(exc, httpx.HTTPStatusError):
-        if exc.response.status_code == 409:
+    if isinstance(exc, StoreRequestError):
+        if exc.status_code == 409:
             return HTTPException(409, "Data sudah berubah. Muat ulang lalu coba lagi.")
         return HTTPException(503, "Penyimpanan komunitas belum siap. Periksa migrasi Supabase.")
     return HTTPException(503, "Layanan komunitas sementara tidak tersedia.")
