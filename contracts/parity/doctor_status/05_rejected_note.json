@@ -1,0 +1,1 @@
+{"description":"ditolak + catatan","input":{"role":"doctor_applicant","doctorStatus":"rejected","reapplying":false,"note":"STR buram"},"expected":{"view":"rejected","note":"STR buram"}}

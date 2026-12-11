@@ -1,0 +1,1 @@
+{"description":"dokter terverifikasi → tanpa kartu status","input":{"role":"doctor","doctorStatus":"approved","reapplying":false},"expected":{"view":"none"}}

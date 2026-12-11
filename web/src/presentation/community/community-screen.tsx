@@ -1,5 +1,6 @@
 'use client';
 
+import { matchesCommunitySearch } from '@/data/community/community-feed-logic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
@@ -300,10 +301,7 @@ export function CommunityScreen() {
     }
   }
 
-  const visiblePosts = posts.filter((post) => {
-    const query = search.trim().toLocaleLowerCase('id-ID');
-    return !query || `${post.caption} ${post.author.display_name}`.toLocaleLowerCase('id-ID').includes(query);
-  });
+  const visiblePosts = posts.filter((post) => matchesCommunitySearch(post.caption, post.author.display_name, search));
   const profileHref = !me ? '/masuk' : me.role === 'doctor' || me.role === 'doctor_applicant' ? '/app/dokter' : '/app/pengaturan';
   const navItems: { label: string; icon: CommunityIconName; view?: typeof view; action?: () => void }[] = [
     { label: 'For You', icon: 'home', view: 'for-you' },
