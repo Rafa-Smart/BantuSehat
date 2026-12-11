@@ -2,11 +2,6 @@ import ast
 from pathlib import Path
 import unittest
 
-from backend.tests.architecture_allowlist import (
-    FILE_LENGTH_ALLOWLIST,
-    FUNCTION_LENGTH_ALLOWLIST,
-    IMPORT_ALLOWLIST,
-)
 from app.application.use_cases.get_loinc_dictionary import GetLoincDictionaryUseCase
 from app.domain.entities.clinical_sources import (
     OFFICIAL_CLINICAL_SOURCES,
@@ -127,91 +122,23 @@ def _collect_file_lengths() -> dict[str, int]:
     }
 
 
-def _ratchet_size_problems(
-    current: dict[str, int], allowlist: dict[str, int], limit: int
-) -> list[str]:
-    problems: list[str] = []
-    for key, size in sorted(current.items()):
-        if size <= limit:
-            continue
-        if key not in allowlist:
-            problems.append(f"{key}: {size} baris melebihi batas {limit} dan tidak ada di allowlist")
-        elif size > allowlist[key]:
-            problems.append(f"{key}: tumbuh dari {allowlist[key]} menjadi {size} baris")
-    for key in sorted(allowlist):
-        if current.get(key, 0) <= limit:
-            problems.append(f"hapus entri {key} dari architecture_allowlist.py")
-    return problems
+def _size_violations(current: dict[str, int], limit: int) -> list[str]:
+    return [
+        f"{key}: {size} baris melebihi batas {limit}"
+        for key, size in sorted(current.items())
+        if size > limit
+    ]
 
 
-def _ratchet_import_problems(
-    current: dict[str, set[str]],
-    allowlist: dict[str, set[str]],
-    scanned_keys: set[str],
-    app_root: Path = APP_ROOT,
-) -> list[str]:
-    problems: list[str] = []
-    for key, rules in sorted(current.items()):
-        for rule in sorted(rules - allowlist.get(key, set())):
-            problems.append(f"{key}: mengimpor {rule} (terlarang) dan tidak ada di allowlist")
-    for key in sorted(allowlist):
-        if not (app_root / key.removeprefix("app/")).is_file():
-            problems.append(f"hapus entri {key} dari architecture_allowlist.py (file tidak ada)")
-            continue
-        if key not in scanned_keys:
-            continue
-        for rule in sorted(allowlist[key] - current.get(key, set())):
-            problems.append(f"hapus entri {key} ({rule}) dari architecture_allowlist.py")
-    return problems
+def _import_violations(paths: list[Path], forbidden: tuple[str, ...]) -> list[str]:
+    return [
+        f"{key}: mengimpor {rule} (terlarang)"
+        for key, rules in sorted(_forbidden_import_hits(paths, forbidden).items())
+        for rule in sorted(rules)
+    ]
 
 
-def _import_problems(paths: list[Path], forbidden: tuple[str, ...]) -> list[str]:
-    return _ratchet_import_problems(
-        _forbidden_import_hits(paths, forbidden),
-        IMPORT_ALLOWLIST,
-        {_app_key(p) for p in paths},
-    )
-
-
-class RatchetHelperTests(unittest.TestCase):
-    def test_size_ratchet_new_grown_and_stale(self):
-        current = {"app/a.py": 90, "app/b.py": 70, "app/c.py": 50, "app/d.py": 61}
-        allowlist = {"app/b.py": 70, "app/c.py": 80, "app/d.py": 60, "app/gone.py": 99}
-        problems = _ratchet_size_problems(current, allowlist, 60)
-        self.assertEqual(
-            problems,
-            [
-                "app/a.py: 90 baris melebihi batas 60 dan tidak ada di allowlist",
-                "app/d.py: tumbuh dari 60 menjadi 61 baris",
-                "hapus entri app/c.py dari architecture_allowlist.py",
-                "hapus entri app/gone.py dari architecture_allowlist.py",
-            ],
-        )
-
-    def test_import_ratchet_new_and_stale(self):
-        import tempfile
-
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            for name in ("new.py", "ok.py", "stale.py"):
-                (root / name).write_text("", encoding="utf-8")
-            current = {"app/new.py": {"httpx"}, "app/ok.py": {"PIL"}}
-            allowlist = {
-                "app/ok.py": {"PIL"},
-                "app/stale.py": {"httpx"},
-                "app/missing.py": {"httpx"},
-            }
-            scanned = {"app/new.py", "app/ok.py", "app/stale.py"}
-            problems = _ratchet_import_problems(current, allowlist, scanned, root)
-        self.assertEqual(
-            problems,
-            [
-                "app/new.py: mengimpor httpx (terlarang) dan tidak ada di allowlist",
-                "hapus entri app/missing.py dari architecture_allowlist.py (file tidak ada)",
-                "hapus entri app/stale.py (httpx) dari architecture_allowlist.py",
-            ],
-        )
-
+class ImportExtractionTests(unittest.TestCase):
     def test_import_extraction_catches_submodule_and_relative_imports(self):
         tree = ast.parse("from app.core import config\nfrom app import infrastructure\nfrom ..infra import x\nfrom . import y")
         mods = _extract_imported_modules(tree, "app.application.services")
@@ -272,29 +199,25 @@ class PonytailArchitectureTests(unittest.TestCase):
 
     def test_application_and_domain_avoid_io_and_config_modules(self):
         paths = _iter_python_files(APPLICATION_DIR) + _iter_python_files(DOMAIN_DIR)
-        problems = _import_problems(paths, APP_LAYER_FORBIDDEN_IMPORTS)
-        self.assertEqual(problems, [], f"Application/domain import ratchet: {problems}")
+        problems = _import_violations(paths, APP_LAYER_FORBIDDEN_IMPORTS)
+        self.assertEqual(problems, [], f"Application/domain forbidden imports: {problems}")
 
     def test_presentation_avoids_io_libraries(self):
         paths = _iter_python_files(APP_ROOT / "presentation")
-        problems = _import_problems(paths, PRESENTATION_FORBIDDEN_IMPORTS)
-        self.assertEqual(problems, [], f"Presentation import ratchet: {problems}")
+        problems = _import_violations(paths, PRESENTATION_FORBIDDEN_IMPORTS)
+        self.assertEqual(problems, [], f"Presentation forbidden imports: {problems}")
 
     def test_main_does_not_import_infrastructure(self):
-        problems = _import_problems([APP_ROOT / "main.py"], MAIN_FORBIDDEN_IMPORTS)
-        self.assertEqual(problems, [], f"main.py import ratchet: {problems}")
+        problems = _import_violations([APP_ROOT / "main.py"], MAIN_FORBIDDEN_IMPORTS)
+        self.assertEqual(problems, [], f"main.py forbidden imports: {problems}")
 
     def test_functions_stay_within_60_lines(self):
-        problems = _ratchet_size_problems(
-            _collect_function_lengths(), FUNCTION_LENGTH_ALLOWLIST, MAX_FUNCTION_LINES
-        )
-        self.assertEqual(problems, [], f"Function length ratchet: {problems}")
+        problems = _size_violations(_collect_function_lengths(), MAX_FUNCTION_LINES)
+        self.assertEqual(problems, [], f"Function length violations: {problems}")
 
     def test_files_stay_within_400_lines(self):
-        problems = _ratchet_size_problems(
-            _collect_file_lengths(), FILE_LENGTH_ALLOWLIST, MAX_FILE_LINES
-        )
-        self.assertEqual(problems, [], f"File length ratchet: {problems}")
+        problems = _size_violations(_collect_file_lengths(), MAX_FILE_LINES)
+        self.assertEqual(problems, [], f"File length violations: {problems}")
 
     def test_get_loinc_dictionary_use_case_returns_immutable_entries(self):
         sample = [{"canonical_name": "Hemoglobin", "loinc_code": "718-7"}]
