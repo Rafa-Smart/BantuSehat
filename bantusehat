@@ -1,0 +1,723 @@
+#!/usr/bin/env python3
+"""
+BantuSehat CLI — Developer convenience tool
+Jalankan: ./bantusehat help
+"""
+import sys
+import os
+import subprocess
+import shutil
+import threading
+import signal
+import time
+import urllib.request
+import urllib.error
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+
+# ─── ANSI Colors ──────────────────────────────────────────────────────────────
+R    = "\033[0m"
+BOLD = "\033[1m"
+DIM  = "\033[2m"
+RED  = "\033[91m"
+GRN  = "\033[92m"
+YLW  = "\033[93m"
+BLU  = "\033[94m"
+MAG  = "\033[95m"
+CYN  = "\033[96m"
+WHT  = "\033[97m"
+
+def ok(msg):   print(f"  {GRN}✓{R}  {msg}")
+def fail(msg): print(f"  {RED}✗{R}  {msg}")
+def warn(msg): print(f"  {YLW}⚠{R}  {msg}")
+def info(msg): print(f"  {CYN}→{R}  {msg}")
+
+def step(title):
+    bar = "─" * max(0, 52 - len(title))
+    print(f"\n{BOLD}{WHT}  {title}  {bar}{R}")
+
+def banner():
+    print(f"""\n{BOLD}{CYN}\
+  ╔══════════════════════════════════════════════╗
+  ║   BantuSehat CLI  ·  Platform Kesehatan      ║
+  ║   FastAPI · Next.js · Flutter · Supabase     ║
+  ╚══════════════════════════════════════════════╝{R}
+""")
+
+
+# ─── Utilities ────────────────────────────────────────────────────────────────
+
+def read_env(path: Path = ROOT / ".env") -> dict:
+    if not path.exists():
+        return {}
+    result = {}
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, _, v = line.partition("=")
+        result[k.strip()] = v.strip()
+    return result
+
+def _sh(cmd, cwd=None, check=True, capture=False, env=None):
+    kwargs: dict = dict(
+        cwd=cwd or ROOT,
+        check=check,
+        shell=isinstance(cmd, str),
+    )
+    if capture:
+        kwargs.update(capture_output=True, text=True)
+    if env is not None:
+        kwargs["env"] = env
+    return subprocess.run(cmd, **kwargs)
+
+def _python():
+    p = ROOT / ".venv" / "bin" / "python"
+    return str(p) if p.exists() else sys.executable
+
+def _require_venv():
+    if not (ROOT / ".venv").exists():
+        fail("Virtual environment tidak ditemukan. Jalankan: ./bantusehat setup")
+        sys.exit(1)
+
+def _ping_url(url: str, timeout: int = 10):
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as r:
+            return True, r.status
+    except urllib.error.HTTPError as e:
+        return True, e.code
+    except Exception:
+        return False, 0
+
+def _is_placeholder(val: str) -> bool:
+    flags = {"replace-me", "your-project-id", "AIzaSy...", "sb_publishable_", "sb_secret_", ""}
+    return not val or any(f in val for f in flags)
+
+
+# ─── help ─────────────────────────────────────────────────────────────────────
+
+HELP_GROUPS = [
+    ("Setup & Diagnostik", [
+        ("setup",           "Pasang semua dependensi: backend (.venv), web (npm), mobile (flutter)"),
+        ("doctor",          "Periksa tools, versi Python/Node/Flutter, dan konfigurasi .env"),
+        ("check",           "Ping HF Space + Supabase, verifikasi koneksi live"),
+        ("wake",            "Bangunkan HF Space dari cold start (tunggu hingga merespons)"),
+    ]),
+    ("Development", [
+        ("run",             "Jalankan web dev server + cek HF Space di background"),
+        ("run web",         "Hanya Next.js di http://localhost:3000"),
+        ("run backend",     "Hanya FastAPI lokal di http://localhost:8000 (uvicorn --reload)"),
+    ]),
+    ("Pengujian & Kualitas", [
+        ("test",            "Semua tes: pytest + web verify + flutter test"),
+        ("test backend",    "Hanya pytest backend/tests/"),
+        ("test web",        "Hanya arch:check + typecheck + vitest"),
+        ("test mobile",     "Hanya flutter analyze + flutter test"),
+        ("lint",            "Ruff (backend) + ESLint (web) + flutter analyze (mobile)"),
+    ]),
+    ("Data", [
+        ("seed",            "Seed semua: skrining, knowledge klinis, obat BPOM, faskes"),
+        ("seed screening",  "Hanya 35 modul skrining klinis"),
+        ("seed knowledge",  "Hanya knowledge klinis (KMK/WHO)"),
+        ("seed medicines",  "Hanya database obat BPOM PIONAS"),
+        ("seed facilities", "Hanya fasilitas kesehatan (Puskesmas, RS)"),
+    ]),
+    ("Build & Deploy", [
+        ("build apk",       "Build release APK (--dart-define dibaca otomatis dari .env)"),
+        ("deploy backend",  "Push backend ke Hugging Face Space"),
+        ("deploy web",      "Deploy web ke Vercel (butuh Vercel CLI)"),
+    ]),
+]
+
+def cmd_help(_args):
+    banner()
+    print(f"  {BOLD}Penggunaan:{R}  ./bantusehat <perintah> [opsi]\n")
+    for group, cmds in HELP_GROUPS:
+        print(f"  {BOLD}{CYN}{group}{R}")
+        for name, desc in cmds:
+            print(f"    {GRN}{name:<22}{R} {DIM}{desc}{R}")
+        print()
+    print(f"  {DIM}Mulai cepat:{R}")
+    print(f"    ./bantusehat setup && ./bantusehat doctor && ./bantusehat run\n")
+
+
+# ─── setup ────────────────────────────────────────────────────────────────────
+
+def cmd_setup(_args):
+    step("Setup — Pasang Semua Dependensi")
+
+    # Env templates
+    for src, dst, label in [
+        (ROOT / ".env.example",         ROOT / ".env",             ".env"),
+        (ROOT / "web" / ".env.example", ROOT / "web" / ".env.local", "web/.env.local"),
+    ]:
+        if not dst.exists() and src.exists():
+            shutil.copy(src, dst)
+            ok(f"{label} dibuat dari template")
+        elif dst.exists():
+            ok(f"{label} sudah ada")
+        else:
+            warn(f"Template {src.name} tidak ditemukan — lewati")
+
+    # Python venv
+    step("Backend — Python virtual environment")
+    venv = ROOT / ".venv"
+    if not venv.exists():
+        info("Membuat .venv ...")
+        _sh([sys.executable, "-m", "venv", str(venv)])
+        ok(".venv dibuat")
+    else:
+        ok(".venv sudah ada")
+
+    info("Memasang dependensi backend ...")
+    _sh([str(venv / "bin" / "pip"), "install", "-q", "-r",
+         str(ROOT / "backend" / "requirements.txt")])
+    ok("Dependensi backend terpasang")
+
+    # Web
+    step("Web — npm install")
+    if shutil.which("npm"):
+        _sh(["npm", "ci", "--prefer-offline"], cwd=ROOT / "web")
+        ok("Dependensi web terpasang")
+    else:
+        warn("npm tidak ditemukan — lewati web setup")
+
+    # Mobile
+    step("Mobile — flutter pub get")
+    if shutil.which("flutter"):
+        _sh(["flutter", "pub", "get"], cwd=ROOT / "mobile")
+        ok("Dependensi mobile terpasang")
+    else:
+        warn("flutter tidak ditemukan — lewati mobile setup")
+
+    print(f"\n  {BOLD}{GRN}Setup selesai!{R}")
+    info("Jalankan ./bantusehat doctor untuk memeriksa kesiapan lingkungan")
+    info("Jalankan ./bantusehat run untuk memulai development\n")
+
+
+# ─── doctor ───────────────────────────────────────────────────────────────────
+
+REQUIRED_ENV = [
+    ("SUPABASE_URL",             "URL proyek Supabase"),
+    ("SUPABASE_PUBLISHABLE_KEY", "Publishable key Supabase"),
+    ("GEMINI_API_KEY",           "API key Google AI Studio"),
+    ("GEMINI_MODEL",             "Model Gemini (harus: gemini-2.5-flash)"),
+    ("DATA_ENCRYPTION_KEY",      "Kunci enkripsi AES-256-GCM profil medis"),
+]
+OPTIONAL_ENV = [
+    ("DAILY_API_KEY",             "Daily.co — konsultasi video"),
+    ("TELEGRAM_BOT_TOKEN",        "Telegram bot @BantuSehatBot"),
+    ("WEB_PUSH_VAPID_PUBLIC_KEY", "VAPID key Web Push"),
+    ("GROQ_API_KEY",              "Groq Cloud — LLM backup"),
+]
+
+def cmd_doctor(_args):
+    step("Doctor — Pemeriksaan Lingkungan Pengembangan")
+    has_errors = False
+
+    # Tools
+    print(f"\n  {BOLD}Perangkat yang dibutuhkan:{R}")
+    for binary, label, min_ver in [
+        ("python3", "Python 3.11+", None),
+        ("node",    "Node.js 18+",  None),
+        ("npm",     "npm",          None),
+        ("git",     "Git",          None),
+        ("flutter", "Flutter 3.x",  None),
+    ]:
+        found = shutil.which(binary)
+        if found:
+            try:
+                res = _sh([binary, "--version"], capture=True, check=False)
+                ver = (res.stdout or res.stderr or "").strip().splitlines()[0]
+                ok(f"{label:<26} {DIM}{ver}{R}")
+            except Exception:
+                ok(f"{label}")
+        else:
+            if binary == "flutter":
+                warn(f"{label:<26} {DIM}Tidak ditemukan — mobile build tidak tersedia{R}")
+            else:
+                fail(f"{label:<26} Tidak ditemukan")
+                has_errors = True
+
+    # Venv & deps
+    print(f"\n  {BOLD}Dependensi Terpasang:{R}")
+    for path, label, fix in [
+        (ROOT / ".venv",             ".venv (Python)",          "setup"),
+        (ROOT / "web/node_modules",  "web/node_modules",        "setup"),
+    ]:
+        if path.exists():
+            ok(f"{label}")
+        else:
+            fail(f"{label} tidak ada")
+            warn(f"  Perbaiki dengan: ./bantusehat setup")
+            has_errors = True
+
+    flutter_tool = ROOT / "mobile" / ".dart_tool"
+    if flutter_tool.exists():
+        ok("mobile/.dart_tool (Flutter packages)")
+    else:
+        warn("mobile/.dart_tool belum ada — jalankan: ./bantusehat setup")
+
+    # .env
+    print(f"\n  {BOLD}Konfigurasi .env (wajib):{R}")
+    env = read_env()
+    if not (ROOT / ".env").exists():
+        fail(".env tidak ditemukan")
+        warn("Jalankan ./bantusehat setup lalu isi variabel yang diperlukan")
+        has_errors = True
+    else:
+        for key, label in REQUIRED_ENV:
+            val = env.get(key, "")
+            if _is_placeholder(val):
+                fail(f"{key:<42} {DIM}Belum diisi — {label}{R}")
+                has_errors = True
+            else:
+                masked = val if len(val) < 20 else val[:16] + "..."
+                ok(f"{key:<42} {DIM}{masked}{R}")
+
+        print(f"\n  {BOLD}Konfigurasi .env (opsional):{R}")
+        for key, label in OPTIONAL_ENV:
+            val = env.get(key, "")
+            if _is_placeholder(val):
+                warn(f"{key:<42} {DIM}Kosong — {label}{R}")
+            else:
+                ok(f"{key:<42} {DIM}✓ terisi{R}")
+
+    # Gemini model sanity check
+    gemini_model = env.get("GEMINI_MODEL", "")
+    if gemini_model and gemini_model != "gemini-2.5-flash":
+        warn(f"GEMINI_MODEL={gemini_model!r} — disarankan: gemini-2.5-flash")
+
+    print()
+    if has_errors:
+        fail(f"{BOLD}Ada masalah. Perbaiki di atas sebelum development.{R}")
+        info("Jalankan ./bantusehat setup untuk memperbaiki sebagian besar masalah")
+        sys.exit(1)
+    else:
+        ok(f"{BOLD}Semua pemeriksaan lolos! Lingkungan siap.{R}")
+        info("Jalankan ./bantusehat run untuk memulai\n")
+
+
+# ─── check ────────────────────────────────────────────────────────────────────
+
+def cmd_check(_args):
+    step("Check — Verifikasi Koneksi Live")
+    env = read_env()
+    checks = []
+
+    checks.append((
+        "HF Space Backend",
+        "https://rafa-smart-ai-healty-backend.hf.space/health",
+        "Backend aktif",
+        "Cold start atau offline — coba: ./bantusehat wake",
+    ))
+
+    supabase_url = env.get("SUPABASE_URL", "").rstrip("/")
+    if supabase_url and not _is_placeholder(supabase_url):
+        checks.append((
+            "Supabase REST",
+            f"{supabase_url}/rest/v1/",
+            "Supabase dapat dijangkau",
+            "Periksa SUPABASE_URL di .env",
+        ))
+
+    all_ok = True
+    for label, url, ok_msg, fail_msg in checks:
+        info(f"Memeriksa {label} ...")
+        reachable, status = _ping_url(url, timeout=20)
+        if reachable:
+            ok(f"{label:<32} {DIM}HTTP {status}{R}  — {ok_msg}")
+        else:
+            fail(f"{label:<32} Tidak merespons — {fail_msg}")
+            all_ok = False
+
+    print()
+    if all_ok:
+        ok(f"{BOLD}Semua layanan live dapat dijangkau.{R}\n")
+    else:
+        warn("Beberapa layanan tidak merespons. Lihat pesan di atas.\n")
+
+
+# ─── wake ─────────────────────────────────────────────────────────────────────
+
+def cmd_wake(_args):
+    step("Wake — Bangunkan HF Space dari Cold Start")
+    url = "https://rafa-smart-ai-healty-backend.hf.space/health"
+    info(f"Ping ke {DIM}{url}{R}")
+    info("HF Space bisa membutuhkan 25–75 detik untuk menyala ...\n")
+
+    for attempt in range(1, 7):
+        reachable, status = _ping_url(url, timeout=25)
+        if reachable and status < 500:
+            ok(f"Backend aktif! HTTP {status} (percobaan {attempt})\n")
+            return
+        warn(f"Percobaan {attempt}/6 — belum merespons, menunggu 15 detik ...")
+        if attempt < 6:
+            time.sleep(15)
+
+    fail("Backend tidak merespons setelah 6 percobaan (~90 detik).")
+    info("Periksa: https://huggingface.co/spaces/rafa-smart-ai/healty-backend\n")
+
+
+# ─── run ──────────────────────────────────────────────────────────────────────
+
+def cmd_run(args):
+    target = args[0] if args else ""
+
+    if target == "backend":
+        step("Run — FastAPI Backend Lokal (uvicorn --reload)")
+        _require_venv()
+        uvicorn = ROOT / ".venv" / "bin" / "uvicorn"
+        if not uvicorn.exists():
+            fail("uvicorn tidak ditemukan di .venv. Jalankan: ./bantusehat setup")
+            sys.exit(1)
+        env_vars = {**os.environ, **read_env()}
+        info("FastAPI berjalan di http://localhost:8000")
+        info("Dokumentasi API: http://localhost:8000/docs")
+        info("Tekan Ctrl+C untuk berhenti.\n")
+        try:
+            _sh(
+                [str(uvicorn), "backend.app.main:app", "--reload", "--port", "8000"],
+                env=env_vars,
+            )
+        except (KeyboardInterrupt, subprocess.CalledProcessError):
+            pass
+        return
+
+    if target == "web":
+        step("Run — Next.js Web Dev Server")
+        if not shutil.which("npm"):
+            fail("npm tidak ditemukan.")
+            sys.exit(1)
+        info("Next.js berjalan di http://localhost:3000")
+        info("Tekan Ctrl+C untuk berhenti.\n")
+        try:
+            _sh(["npm", "run", "dev"], cwd=ROOT / "web")
+        except (KeyboardInterrupt, subprocess.CalledProcessError):
+            pass
+        return
+
+    # Default: web + ping backend
+    step("Run — Development Servers")
+
+    if not shutil.which("npm"):
+        fail("npm tidak ditemukan.")
+        sys.exit(1)
+    if not (ROOT / "web" / "node_modules").exists():
+        fail("web/node_modules tidak ada. Jalankan: ./bantusehat setup")
+        sys.exit(1)
+
+    hf_url = "https://rafa-smart-ai-healty-backend.hf.space/api/v1"
+    info(f"Backend : {DIM}{hf_url}{R}")
+    info(f"Web     : {DIM}http://localhost:3000{R}")
+    info(f"API Docs: {DIM}https://rafa-smart-ai-healty-backend.hf.space/docs{R}\n")
+
+    def _ping_hf():
+        time.sleep(2)
+        reachable, status = _ping_url(
+            "https://rafa-smart-ai-healty-backend.hf.space/health", timeout=30
+        )
+        tag = f"{GRN}aktif (HTTP {status}){R}" if reachable else f"{YLW}belum merespons — coba ./bantusehat wake{R}"
+        print(f"\n  {CYN}→{R}  HF Space: {tag}\n")
+
+    threading.Thread(target=_ping_hf, daemon=True).start()
+
+    info("Memulai web dev server ... (Ctrl+C untuk berhenti)\n")
+    try:
+        _sh(["npm", "run", "dev"], cwd=ROOT / "web")
+    except (KeyboardInterrupt, subprocess.CalledProcessError):
+        print(f"\n  {YLW}⚠{R}  Dev server dihentikan.\n")
+
+
+# ─── test ─────────────────────────────────────────────────────────────────────
+
+def cmd_test(args):
+    target = args[0] if args else ""
+    _require_venv()
+    results: list[tuple[str, bool]] = []
+
+    def _run(label, cmd_list, cwd=ROOT):
+        step(f"Test — {label}")
+        try:
+            _sh(cmd_list, cwd=cwd)
+            results.append((label, True))
+        except subprocess.CalledProcessError:
+            results.append((label, False))
+
+    if not target or target == "backend":
+        _run(
+            "Backend (pytest)",
+            [_python(), "-m", "pytest", "backend/tests/", "-q", "--tb=short"],
+        )
+
+    if not target or target == "web":
+        _run("Web (arch + typecheck + vitest)", ["npm", "run", "verify"], ROOT / "web")
+
+    if not target or target == "mobile":
+        if shutil.which("flutter"):
+            _run("Mobile (flutter analyze + test)", ["flutter", "test"], ROOT / "mobile")
+        else:
+            warn("flutter tidak ditemukan — lewati mobile test")
+
+    step("Ringkasan")
+    all_pass = True
+    for label, passed in results:
+        (ok if passed else fail)(label)
+        if not passed:
+            all_pass = False
+
+    print()
+    if all_pass and results:
+        ok(f"{BOLD}Semua tes lulus!{R}\n")
+    elif not all_pass:
+        fail("Beberapa tes gagal. Periksa output di atas.\n")
+        sys.exit(1)
+
+
+# ─── lint ─────────────────────────────────────────────────────────────────────
+
+def cmd_lint(_args):
+    step("Lint — Semua Platform")
+    _require_venv()
+    results: list[tuple[str, bool]] = []
+
+    # Ruff
+    ruff = ROOT / ".venv" / "bin" / "ruff"
+    if ruff.exists():
+        info("Backend: ruff check ...")
+        try:
+            _sh([str(ruff), "check", "backend/app/"])
+            results.append(("Backend (Ruff)", True))
+            ok("Backend (Ruff) lulus")
+        except subprocess.CalledProcessError:
+            results.append(("Backend (Ruff)", False))
+            fail("Backend (Ruff) ada pelanggaran")
+    else:
+        warn("ruff tidak ada di .venv — lewati backend lint")
+
+    # ESLint
+    info("Web: eslint ...")
+    try:
+        _sh(["npm", "run", "lint"], cwd=ROOT / "web")
+        results.append(("Web (ESLint)", True))
+        ok("Web (ESLint) lulus")
+    except subprocess.CalledProcessError:
+        results.append(("Web (ESLint)", False))
+        fail("Web (ESLint) ada pelanggaran")
+
+    # Flutter analyze
+    if shutil.which("flutter"):
+        info("Mobile: flutter analyze ...")
+        try:
+            _sh(["flutter", "analyze"], cwd=ROOT / "mobile")
+            results.append(("Mobile (flutter analyze)", True))
+            ok("Mobile (flutter analyze) lulus")
+        except subprocess.CalledProcessError:
+            results.append(("Mobile (flutter analyze)", False))
+            fail("Mobile (flutter analyze) ada masalah")
+
+    print()
+    if any(not p for _, p in results):
+        sys.exit(1)
+
+
+# ─── seed ─────────────────────────────────────────────────────────────────────
+
+SEED_SCRIPTS = [
+    ("screening",  "scripts/sync_screening_to_supabase.py", "35 modul skrining klinis (292 pertanyaan)"),
+    ("knowledge",  "scripts/seed_medical_knowledge.py",     "Knowledge klinis (KMK, WHO, BPOM)"),
+    ("medicines",  "scripts/seed_medicines.py",             "Database obat BPOM PIONAS"),
+    ("lab",        "scripts/seed_lab_guidelines.py",        "Panduan nilai lab laboratorium"),
+    ("facilities", "scripts/seed_healthcare_facilities.py", "Fasilitas kesehatan (Puskesmas, RS)"),
+]
+
+def cmd_seed(args):
+    step("Seed — Isi Database")
+    _require_venv()
+
+    env = read_env()
+    if _is_placeholder(env.get("SUPABASE_URL", "")):
+        fail("SUPABASE_URL belum diisi di .env — seed membutuhkan koneksi database.")
+        info("Isi SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, dan SUPABASE_SECRET_KEY di .env")
+        sys.exit(1)
+
+    filter_key = args[0].lower() if args else ""
+    targets = [
+        (k, p, l) for k, p, l in SEED_SCRIPTS
+        if not filter_key or filter_key in k or filter_key in l.lower()
+    ]
+
+    if not targets:
+        fail(f"Tidak ada seed cocok dengan '{filter_key}'")
+        info("Tersedia: " + ", ".join(k for k, _, _ in SEED_SCRIPTS))
+        sys.exit(1)
+
+    env_vars = {**os.environ, **env, "PYTHONPATH": str(ROOT)}
+
+    for _, script_path, label in targets:
+        full = ROOT / script_path
+        if not full.exists():
+            warn(f"Script tidak ditemukan: {script_path} — lewati")
+            continue
+        info(f"Menjalankan: {label} ...")
+        try:
+            _sh([_python(), str(full)], env=env_vars)
+            ok(label)
+        except subprocess.CalledProcessError:
+            fail(f"{label} — gagal. Periksa koneksi Supabase dan API key.")
+    print()
+
+
+# ─── build ────────────────────────────────────────────────────────────────────
+
+def cmd_build(args):
+    if not args or args[0] != "apk":
+        fail("Gunakan: ./bantusehat build apk")
+        sys.exit(1)
+
+    step("Build — Flutter Release APK")
+
+    if not shutil.which("flutter"):
+        fail("flutter tidak ditemukan. Pasang Flutter SDK terlebih dahulu.")
+        sys.exit(1)
+
+    env = read_env()
+    supabase_url = env.get("SUPABASE_URL", "")
+    supabase_key = (
+        env.get("SUPABASE_PUBLISHABLE_KEY")
+        or env.get("SUPABASE_ANON_KEY", "")
+    )
+    api_url = env.get(
+        "HEALTY_API_URL",
+        "https://rafa-smart-ai-healty-backend.hf.space/api/v1",
+    )
+    google_id = env.get(
+        "GOOGLE_WEB_CLIENT_ID",
+        "563508472365-ihajk446173g1bvoklei5eqcqf7kb8tg.apps.googleusercontent.com",
+    )
+
+    if _is_placeholder(supabase_url):
+        fail("SUPABASE_URL belum diisi di .env")
+        sys.exit(1)
+    if _is_placeholder(supabase_key):
+        fail("SUPABASE_PUBLISHABLE_KEY belum diisi di .env")
+        sys.exit(1)
+
+    info(f"API URL  : {DIM}{api_url}{R}")
+    info(f"Supabase : {DIM}{supabase_url}{R}")
+    info(f"Key      : {DIM}{supabase_key[:20]}...{R}")
+
+    key_props = ROOT / "mobile" / "android" / "key.properties"
+    if not key_props.exists():
+        warn("key.properties tidak ditemukan — build menggunakan debug keystore")
+
+    info("Memperbarui dependensi mobile ...")
+    _sh(["flutter", "pub", "get"], cwd=ROOT / "mobile")
+
+    build_cmd = [
+        "flutter", "build", "apk", "--release",
+        f"--dart-define=HEALTY_API_URL={api_url}",
+        f"--dart-define=SUPABASE_URL={supabase_url}",
+        f"--dart-define=SUPABASE_PUBLISHABLE_KEY={supabase_key}",
+        f"--dart-define=GOOGLE_WEB_CLIENT_ID={google_id}",
+    ]
+
+    info("Memulai build APK release (2–5 menit) ...\n")
+    try:
+        _sh(build_cmd, cwd=ROOT / "mobile")
+        apk = ROOT / "mobile/build/app/outputs/flutter-apk/app-release.apk"
+        print()
+        ok(f"{BOLD}APK berhasil di-build!{R}")
+        if apk.exists():
+            mb = apk.stat().st_size / (1024 * 1024)
+            info(f"Lokasi : {DIM}{apk}{R}")
+            info(f"Ukuran : {DIM}{mb:.1f} MB{R}")
+    except subprocess.CalledProcessError:
+        fail("Build APK gagal. Periksa output di atas.")
+        sys.exit(1)
+    print()
+
+
+# ─── deploy ───────────────────────────────────────────────────────────────────
+
+def cmd_deploy(args):
+    target = args[0] if args else ""
+
+    if target == "backend":
+        step("Deploy — Backend ke Hugging Face Space")
+        script = ROOT / "deploy" / "huggingface" / "push_to_hf.sh"
+        if not script.exists():
+            fail(f"Script tidak ditemukan: {script}")
+            sys.exit(1)
+        hf_url = "https://huggingface.co/spaces/rafa-smart-ai/healty-backend"
+        info(f"Target: {DIM}{hf_url}{R}")
+        warn("Siapkan Hugging Face Access Token dengan role Write.")
+        try:
+            _sh(["bash", str(script), hf_url])
+            ok("Deploy backend selesai.")
+        except subprocess.CalledProcessError:
+            fail("Deploy backend gagal.")
+            sys.exit(1)
+
+    elif target == "web":
+        step("Deploy — Web ke Vercel")
+        if not shutil.which("vercel"):
+            fail("Vercel CLI tidak ditemukan.")
+            info("Pasang dengan: npm install -g vercel")
+            sys.exit(1)
+        try:
+            _sh(["vercel", "--prod"])
+            ok("Deploy web selesai.")
+        except subprocess.CalledProcessError:
+            fail("Deploy web gagal.")
+            sys.exit(1)
+
+    else:
+        fail("Tentukan target: backend atau web")
+        info("Contoh: ./bantusehat deploy backend")
+        info("        ./bantusehat deploy web")
+        sys.exit(1)
+    print()
+
+
+# ─── Dispatcher ───────────────────────────────────────────────────────────────
+
+DISPATCH = {
+    "help":    cmd_help,
+    "setup":   cmd_setup,
+    "doctor":  cmd_doctor,
+    "check":   cmd_check,
+    "wake":    cmd_wake,
+    "run":     cmd_run,
+    "test":    cmd_test,
+    "lint":    cmd_lint,
+    "seed":    cmd_seed,
+    "build":   cmd_build,
+    "deploy":  cmd_deploy,
+}
+
+def main():
+    argv = sys.argv[1:]
+    if not argv or argv[0] in ("-h", "--help"):
+        cmd_help([])
+        return
+
+    command = argv[0].lower()
+    args = argv[1:]
+
+    fn = DISPATCH.get(command)
+    if fn is None:
+        print(f"\n  {RED}✗{R}  Perintah {BOLD}'{command}'{R} tidak dikenal.\n")
+        print(f"  Jalankan {BOLD}./bantusehat help{R} untuk daftar perintah.\n")
+        sys.exit(1)
+
+    try:
+        fn(args)
+    except KeyboardInterrupt:
+        print(f"\n  {YLW}⚠{R}  Dibatalkan.\n")
+        sys.exit(130)
+
+
+if __name__ == "__main__":
+    main()
