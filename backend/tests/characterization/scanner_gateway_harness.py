@@ -201,7 +201,7 @@ def _bad_skin_cases():
     cases = {k: skin(focal_box=v) for k, v in boxes.items()}
     cases.update({
         "conf_bool": skin(confidence=True), "conf_string": skin(confidence="0.5"), "conf_high": skin(confidence=1.5),
-        "conf_negative": skin(confidence=-0.1), "conf_nan_text": '{"predicted_class_code": "nv", "confidence": NaN, "focal_box": [1,2,30,40], "asymmetry_detected": false, "border_irregular": false, "detected_colors": ["a"], "clinical_notes": "%s"}' % NOTES,
+        "conf_negative": skin(confidence=-0.1), "conf_just_over": skin(confidence=1.01), "conf_nan_text": '{"predicted_class_code": "nv", "confidence": NaN, "focal_box": [1,2,30,40], "asymmetry_detected": false, "border_irregular": false, "detected_colors": ["a"], "clinical_notes": "%s"}' % NOTES,
         "conf_int_one": skin(confidence=1), "conf_zero": skin(confidence=0),
         "code_unknown": skin(predicted_class_code="zzz"), "code_upper": skin(predicted_class_code="NV"),
         "code_int": skin(predicted_class_code=7),
