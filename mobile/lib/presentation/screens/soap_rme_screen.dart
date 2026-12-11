@@ -13,6 +13,7 @@ import '../state/healty_app_state.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/soap_share_card.dart';
+import '../widgets/soap/soap_document_extras.dart';
 
 class SoapRmeScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -259,11 +260,20 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                     const SizedBox(height: 12),
                     _buildPlanSection(record.plan),
                     const SizedBox(height: 12),
+                    SoapNarrativeTimeline(record: record),
+                    const SizedBox(height: 12),
                     _buildIntegrityHashCard(record),
+                    const SizedBox(height: 12),
+                    SoapQuickActions(
+                      key: ValueKey('actions-${record.recordId}'),
+                      record: record,
+                    ),
                     const SizedBox(height: 20),
                     SoapShareCard(key: ValueKey(record.recordId), recordId: record.recordId),
                     const SizedBox(height: 12),
                     _buildExportAction(),
+                    const SizedBox(height: 12),
+                    SoapManualNoteForm(appState: widget.appState),
                   ] else ...[
                     _buildEmptyState(),
                     const SizedBox(height: 8),
