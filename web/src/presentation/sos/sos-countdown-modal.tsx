@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getSosConfig, triggerSosAlert } from '@/data/sos/sos-client';
+import { getSosConfig, triggerSosAlert } from '@/composition/sos';
 import type { SosTriggerResponse } from '@/domain/entities/emergency-ice';
 import {
   AlertTriangleIcon,

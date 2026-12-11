@@ -5,9 +5,9 @@ import { useEffect, useState } from 'react';
 import {
   FALLBACK_PATIENT_CONSENT,
   PatientConsentRepositoryImpl,
-} from '@/data/patient-consent/patient-consent-repository-impl';
-import { signOutPatient, deletePatientAccount } from '@/data/auth/auth-client';
-import { getMedicalProfile } from '@/data/profile/medical-profile-client';
+} from '@/composition/consent';
+import { signOutPatient, deletePatientAccount } from '@/composition/account';
+import { getMedicalProfile } from '@/composition/profile';
 import type { PatientConsent } from '@/domain/entities/patient-consent';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
 import { AlertTriangleIcon, CheckIcon, SpinnerIcon } from '../components/icons';

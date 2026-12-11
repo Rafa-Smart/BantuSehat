@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { readNotificationPreferences, writeNotificationPreferences } from '@/data/notifications/notification-center-store';
 import {
   getWebNotificationStatus,
+  readNotificationPreferences,
   setWebNotificationsEnabled,
   testWebPushConnection,
+  writeNotificationPreferences,
   type WebNotificationStatus,
-} from '@/data/notifications/web-push-client';
+} from '@/composition/notifications';
 import { CheckCircleIcon } from '../components/icons';
 
 export function NotificationPreferencesCard() {

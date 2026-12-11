@@ -36,12 +36,11 @@ import { useActiveJourney } from '../journey/use-active-journey';
 import { clearActiveJourney } from '@/data/journey/journey-storage';
 import { BrandMark } from '../components/brand-mark';
 import { BinoMascot, type BinoPose } from '../components/bino-mascot';
-import { PatientConsentRepositoryImpl } from '@/data/patient-consent/patient-consent-repository-impl';
-import { readNavCollapsed, writeNavCollapsed } from '@/data/shell/nav-preferences';
+import { PatientConsentRepositoryImpl } from '@/composition/consent';
+import { CONTRAST_CHANGED_EVENT, readHighContrast, readNavCollapsed, writeNavCollapsed } from '@/composition/shell';
 import { syncRemindersWithCloud } from '@/data/reminders/reminder-cloud-sync';
-import { CONTRAST_CHANGED_EVENT, readHighContrast } from '@/data/shell/contrast-preferences';
-import { recordFeatureVisit } from '@/data/notifications/notification-center-store';
-import { getMedicalProfile } from '@/data/profile/medical-profile-client';
+import { recordFeatureVisit } from '@/composition/notifications';
+import { getMedicalProfile } from '@/composition/profile';
 
 export interface AppShellProps {
   children: ReactNode;
@@ -470,10 +469,7 @@ export function AppShell({
             setIsSavingGuardSoap(true);
             setGuardSoapError(null);
             try {
-              const [{ DefaultSoapClient }, { recordLastSoapDate }] = await Promise.all([
-                import('@/data/soap/soap-client'),
-                import('@/data/soap/soap-history-client'),
-              ]);
+              const { DefaultSoapClient, recordLastSoapDate } = await import('@/composition/soap');
               await new DefaultSoapClient().fetchSoapPreview({
                 consultation_id: activeJourney?.chatConsultationId,
               });

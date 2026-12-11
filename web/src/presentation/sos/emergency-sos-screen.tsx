@@ -13,8 +13,8 @@ import {
   EMERGENCY_FIRST_AID_GUIDES,
   type EmergencyIceProfile,
 } from '@/domain/entities/emergency-ice';
-import { readIceProfile, saveIceProfile } from '@/data/sos/ice-profile-store';
-import { MultiAccountVault } from '@/data/auth/multi-account-vault';
+import { readIceProfile, saveIceProfile } from '@/composition/sos';
+import { MultiAccountVault } from '@/composition/account';
 
 export function EmergencySosScreen() {
   const [patientKey, setPatientKey] = useState<string | null>(null);

@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { MultiAccountVault } from '@/data/auth/multi-account-vault';
-import { AccountSessionUnavailableError, buildGoogleOAuthUrl, getAccountLabelFromServer, getCurrentAccountFromServer, removeStoredAccountOnServer, signOutPatient, switchActiveAccountOnServer, updateAccountLabelOnServer } from '@/data/auth/auth-client';
+import { AccountSessionUnavailableError, buildGoogleOAuthUrl, getAccountLabelFromServer, getCurrentAccountFromServer, MultiAccountVault, removeStoredAccountOnServer, signOutPatient, switchActiveAccountOnServer, updateAccountLabelOnServer } from '@/composition/account';
 import type { StoredAccountSession } from '@/domain/entities/multi-account';
-import { readHighContrast, writeHighContrast } from '@/data/shell/contrast-preferences';
+import { readHighContrast, writeHighContrast } from '@/composition/shell';
 import { SettingsScreen } from './settings-screen';
 
 export function SettingsScreenContainer() {

@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import {
   updateMedicalProfile,
   type MedicalProfileData,
-} from '@/data/profile/medical-profile-client';
+} from '@/composition/profile';
 import { EmergencyContactsManager } from '../sos/emergency-contacts-manager';
 import { MedicalTagSelector } from './medical-tag-selector';
 

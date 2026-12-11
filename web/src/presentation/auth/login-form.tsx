@@ -7,8 +7,8 @@ import {
   buildGoogleOAuthUrl,
   signInWithEmail,
   signUpWithEmail,
-} from '@/data/auth/auth-client';
-import { PatientConsentRepositoryImpl } from '@/data/patient-consent/patient-consent-repository-impl';
+} from '@/composition/account';
+import { PatientConsentRepositoryImpl } from '@/composition/consent';
 import {
   communityRequest,
   resolveRoleLandingPath,

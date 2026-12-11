@@ -5,7 +5,8 @@ import {
   loadSoapHistoryRecord,
   loadSoapHistoryRecords,
   recordLastSoapDate,
-} from '@/data/soap/soap-history-client';
+  SoapRepositoryImpl,
+} from '@/composition/soap';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
@@ -17,9 +18,8 @@ import {
 } from '@/domain/entities/clinical-journey';
 import { useActiveJourney } from '@/presentation/journey/use-active-journey';
 import type { ExportedDocument, SoapRecord } from '@/domain/entities/soap';
-import { parseSoapPreviewResponse } from '@/data/soap/soap-mappers';
+import { parseSoapPreviewResponse } from '@/domain/soap/soap-preview-parser';
 import type { ISoapRepository } from '@/domain/repositories/soap-repository';
-import { SoapRepositoryImpl } from '@/data/soap/soap-repository-impl';
 import { GetSoapPreviewUseCase } from '@/domain/usecases/get-soap-preview';
 import { ExportSoapDocumentUseCase } from '@/domain/usecases/export-soap-document';
 import { SoapHeader } from './soap-header';

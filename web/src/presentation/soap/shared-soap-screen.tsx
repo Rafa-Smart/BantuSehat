@@ -3,10 +3,15 @@ import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { parseSoapPreviewResponse } from '@/data/soap/soap-mappers';
-import { readSoapShare, saveSoapShare } from '@/data/soap/soap-sharing-client';
+import { parseSoapPreviewResponse } from '@/domain/soap/soap-preview-parser';
+import {
+  clearPendingSoapToken,
+  readPendingSoapToken,
+  readSoapShare,
+  saveSoapShare,
+  writePendingSoapToken,
+} from '@/composition/soap';
 import { formatSoapDateIndonesian, type SoapRecord } from '@/domain/entities/soap';
-import { clearPendingSoapToken, readPendingSoapToken, writePendingSoapToken } from '@/data/soap/pending-soap-share';
 import { SoapNarrativeTimeline } from './soap-narrative-timeline';
 
 export function SharedSoapScreen() {

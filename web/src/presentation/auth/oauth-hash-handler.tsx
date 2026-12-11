@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 import {
   consumeOAuthNextPath,
   sanitizeRelativeRedirectPath,
+  saveOAuthSessionToVault,
   switchActiveAccountOnServer,
-} from '@/data/auth/auth-client';
-import { saveOAuthSessionToVault } from '@/data/auth/multi-account-vault';
+} from '@/composition/account';
 import { SpinnerIcon } from '../components/icons';
 
 /**

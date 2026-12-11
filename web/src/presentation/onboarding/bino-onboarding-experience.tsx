@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Lottie } from "lottie-react";
-import { markOnboardingSeen } from '@/data/onboarding/onboarding-store';
-import { ANDROID_APK_URL } from '@/data/distribution/android-apk-url';
+import { ANDROID_APK_URL, markOnboardingSeen } from '@/composition/shell';
 import { BinoMascot, type BinoPose } from "../components/bino-mascot";
 import { FrostedGlassCard } from "../components/frosted-glass-card";
 
