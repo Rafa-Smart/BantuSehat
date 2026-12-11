@@ -1,6 +1,8 @@
 """Fetch and validate the scan records (lab, skin, wound) that a SOAP preview may use."""
 
-from typing import Any, List, Optional
+from typing import Any, Awaitable, Callable, List, Optional
+
+from app.application.dtos.soap_dtos import GenerateSoapInput
 
 from app.core.errors import ThirdPartyServiceError
 
@@ -26,7 +28,9 @@ def validate_selected_record_ids(records, selected_ids: List[str]) -> None:
         )
 
 
-async def fetch_scoped_records(fetch, inp, selected_ids: List[str]) -> Any:
+async def fetch_scoped_records(
+    fetch: Callable[..., Awaitable[Any]], inp: GenerateSoapInput, selected_ids: List[str]
+) -> Any:
     """Fetch explicitly selected records, or the consultation-scoped default set, then validate them."""
     records = (
         await fetch(inp.user_id, inp.consultation_id, selected_ids)
