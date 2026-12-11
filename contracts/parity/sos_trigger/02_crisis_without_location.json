@@ -1,0 +1,1 @@
+{"description":"SOS krisis dari chat tanpa lokasi (GPS gagal) hanya mengirim sumbernya","input":{"trigger_source":"crisis_chat","custom_message":null,"latitude":null,"longitude":null,"accuracy_meters":null},"expected":{"trigger_source":"crisis_chat"}}

@@ -389,3 +389,10 @@ Fixture `input` = objek `suggested_actions` mentah; `expected` = `toParityJson` 
 - Tes lama yang masih memakai kunci buggy (`score`, `triggers_handoff`) diperbarui: `web/tests/unit/screening/*`, `web/tests/contract/screening-contract.test.ts`. Biaya bila salah: tidak ada; kunci lama tidak dikirim backend.
 - Fixture: `contracts/parity/screening_option/` (3 kasus). Tes web merah sebelum perbaikan (3 gagal), Android sudah hijau.
 - Tes: `flutter test` 392 lulus. Web: paritas + unit screening + kontrak screening hijau, typecheck 0 error. Suite web penuh tetap 9 gagal (baseline lama, bukan dari perubahan ini).
+
+## Temuan Fase 0 poin 18 (sesi cloud): selesai
+
+- Web: tombol manual memakai `manual_sos`; chat memakai `crisis_chat`; `custom_message` tidak pernah diisi oleh pemanggil mana pun. Android: panel krisis dari chat memakai `crisis_chat` (sudah dari poin 5), SOS manual memakai `manual_sos`.
+- Yang berbeda hanya bentuk body. Dipindah ke `mobile/lib/data/mappers/sos_trigger_mapper.dart` (`buildSosTriggerBody`), dan repositori memakainya. Kunci tanpa nilai tidak dikirim, sama dengan JSON.stringify web.
+- Fixture: `contracts/parity/sos_trigger/` (3 kasus). Tes web membaca body dari pemanggilan `triggerSosAlert` sungguhan dengan `fetch` ditiru. Tes Dart merah sebelum mapper dibuat.
+- Tes: `flutter test` 395 lulus. Paritas web hijau.
