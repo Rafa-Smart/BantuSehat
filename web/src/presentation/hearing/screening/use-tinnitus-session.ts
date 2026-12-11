@@ -78,6 +78,9 @@ export function useTinnitusSession(loadHistory: () => Promise<void>) {
     setThiAnswers({});
   };
 
+  const readMeasurementId = () => tinnitusIdRef.current ?? undefined;
+  const measurementId = readMeasurementId();
+
   return {
     hasTinnitus,
     setHasTinnitus,
@@ -93,7 +96,7 @@ export function useTinnitusSession(loadHistory: () => Promise<void>) {
     tinnitusSaving,
     tinnitusSaveError,
     tinnitusStatus,
-    getMeasurementId: () => tinnitusIdRef.current ?? undefined,
+    measurementId,
     thiEval,
     answeredCount,
     saveTinnitus,

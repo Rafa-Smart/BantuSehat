@@ -109,6 +109,9 @@ export function useDinSession({ audio, loadHistory, headphoneConfirmed, quietRoo
     }
   };
 
+  const readMeasurementId = () => dinIdRef.current ?? undefined;
+  const measurementId = readMeasurementId();
+
   return {
     dinStarted,
     dinView,
@@ -117,7 +120,7 @@ export function useDinSession({ audio, loadHistory, headphoneConfirmed, quietRoo
     setDinInput,
     dinSaving,
     dinSaveError,
-    getMeasurementId: () => dinIdRef.current ?? undefined,
+    measurementId,
     startDinTest,
     playDinStimulus,
     saveDinResult,
