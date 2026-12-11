@@ -1,0 +1,88 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import { createUuidV4 } from '@/composition/measurements';
+import { JAEGER_LEVELS, JAEGER_PASSAGES } from '@/domain/services/vision-suite';
+import type { PersistMeasurement } from './use-vision-save';
+
+export function useJaegerSession(persistMeasurement: PersistMeasurement, pixelsPerMm: number) {
+  const [jaegerEye, setJaegerEye] = useState<0 | 1>(0);
+  const [jaegerStepIdx, setJaegerStepIdx] = useState(0);
+  const [jaegerRight, setJaegerRight] = useState<number | null>(null);
+  const [jaegerLeft, setJaegerLeft] = useState<number | null>(null);
+  const [jaegerDone, setJaegerDone] = useState(false);
+  const jaegerIdRef = useRef<string | null>(null);
+
+  const persistJaeger = (id: string, right: number | null, left: number | null) => {
+    void persistMeasurement(
+      'near_vision_jaeger',
+      'jaeger_response',
+      {
+        right_best_j: right ?? 15,
+        left_best_j: left ?? 15,
+        pixels_per_mm: Number(pixelsPerMm.toFixed(2)),
+      },
+      'Baca Dekat Jaeger',
+      undefined,
+      'indicative',
+      id,
+    );
+  };
+
+  const handleJaegerOption = (option: string | null) => {
+    const j = JAEGER_LEVELS[jaegerStepIdx] ?? 14;
+    const passage = JAEGER_PASSAGES[j];
+    const ok = option !== null && passage !== undefined && option === passage.keyword;
+    let nextRight = jaegerRight;
+    let nextLeft = jaegerLeft;
+    if (ok) {
+      if (jaegerEye === 0) {
+        nextRight = j;
+        setJaegerRight(j);
+      } else {
+        nextLeft = j;
+        setJaegerLeft(j);
+      }
+      if (jaegerStepIdx + 1 < JAEGER_LEVELS.length) {
+        setJaegerStepIdx(jaegerStepIdx + 1);
+        return;
+      }
+    }
+    if (jaegerEye === 0) {
+      setJaegerEye(1);
+      setJaegerStepIdx(0);
+    } else {
+      setJaegerDone(true);
+      const id = (jaegerIdRef.current ??= createUuidV4());
+      persistJaeger(id, nextRight, nextLeft);
+    }
+  };
+
+  const retrySaveJaeger = () => {
+    const id = (jaegerIdRef.current ??= createUuidV4());
+    persistJaeger(id, jaegerRight, jaegerLeft);
+  };
+
+  const retakeJaeger = () => {
+    jaegerIdRef.current = null;
+    setJaegerEye(0);
+    setJaegerStepIdx(0);
+    setJaegerRight(null);
+    setJaegerLeft(null);
+    setJaegerDone(false);
+  };
+
+  return {
+    jaegerEye,
+    jaegerStepIdx,
+    jaegerRight,
+    jaegerLeft,
+    jaegerDone,
+    measurementIdRef: jaegerIdRef,
+    handleJaegerOption,
+    retrySaveJaeger,
+    retakeJaeger,
+  };
+}
+
+export type JaegerSession = ReturnType<typeof useJaegerSession>;
