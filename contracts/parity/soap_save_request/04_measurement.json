@@ -1,0 +1,1 @@
+{"description":"sumber pengukuran","input":{"mode":"append","target_record_id":"r-2","sources":{"measurement_record_ids":["m1"]},"manual_note":"cek ulang"},"expected":{"mode":"append","target_record_id":"r-2","sources":{"measurement_record_ids":["m1"],"manual_note":"cek ulang"}}}

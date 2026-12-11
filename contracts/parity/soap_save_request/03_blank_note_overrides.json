@@ -1,0 +1,1 @@
+{"description":"catatan kosong menghapus manual_note bawaan sumber","input":{"mode":"new","sources":{"screening_record_id":"s-1","manual_note":"lama"},"manual_note":"   "},"expected":{"mode":"new","sources":{"screening_record_id":"s-1"}}}

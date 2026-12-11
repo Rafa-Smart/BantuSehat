@@ -20,9 +20,11 @@ import '../../domain/entities/lab_entity.dart';
 import '../../domain/entities/clinical_citation_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../../domain/entities/scan_chat_handoff.dart';
+import '../../domain/entities/soap_save_entities.dart';
 import '../../domain/services/medical_upload_policy.dart';
 import '../../domain/services/scan_chat_handoff_builder.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
+import '../widgets/save_to_soap_sheet.dart';
 import '../widgets/scanner/image_focus_editor_sheet.dart';
 import '../widgets/scanner/scanner_history_sheet.dart';
 import '../widgets/scanner_result_cards.dart';
@@ -400,6 +402,10 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                   ),
                 ),
               ),
+              if (res.recordId != null && res.recordId!.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                _saveToSoapButton(SoapSources(labRecordIds: [res.recordId!])),
+              ],
               const SizedBox(height: 12),
             ],
           ),
@@ -1179,6 +1185,15 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
     });
   }
 
+  Widget _saveToSoapButton(SoapSources sources) => SizedBox(
+    width: double.infinity,
+    child: SaveToSoapButton(
+      secondary: true,
+      sources: sources,
+      onOpenRecord: (id) => openSavedSoapInApp(context, widget.appState, id),
+    ),
+  );
+
   /// Rujukan terstruktur identik web, berlaku 15 menit dan sekali pakai.
   void _discussInChat(ScanChatHandoff handoff) {
     ServiceLocator.scanChatHandoffController().write(handoff);
@@ -1476,6 +1491,10 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
               ),
             ),
           ),
+          if (res.recordId.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            _saveToSoapButton(SoapSources(skinRecordIds: [res.recordId])),
+          ],
           const SizedBox(height: 14),
         ],
         const ScannerDisclaimerBanner(
@@ -1991,6 +2010,10 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
             ),
           ),
         ),
+        if (res.recordId.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          _saveToSoapButton(SoapSources(woundRecordIds: [res.recordId])),
+        ],
       ],
     );
   }

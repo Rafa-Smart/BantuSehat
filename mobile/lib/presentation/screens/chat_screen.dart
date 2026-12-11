@@ -13,6 +13,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/chat_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
+import '../../domain/entities/soap_save_entities.dart';
 import '../../domain/services/app_route_mapper.dart';
 import '../../domain/services/chat_action_resolver.dart';
 import '../widgets/chat_clarification_card.dart';
@@ -20,6 +21,7 @@ import '../widgets/chat_thinking_steps_widget.dart';
 import '../widgets/clinical_markdown_text.dart';
 import '../widgets/radar_medicine_sheet.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
+import '../widgets/save_to_soap_sheet.dart';
 import '../widgets/sos_countdown_sheet.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/clone_section_header.dart';
@@ -666,35 +668,18 @@ class _ChatScreenState extends State<ChatScreen> {
                                   onPressed: isLoading || isLoadingHistory ? null : _showChatHistory,
                                   icon: const Icon(Icons.history_rounded),
                                 ),
-                                if (messages.length >= 2) ...[
-                                  OutlinedButton.icon(
-                                    onPressed: isLoading || isLoadingHistory
-                                        ? null
-                                        : _completeConsultationAndOpenSoap,
-                                    icon: const Icon(
-                                      Icons.assignment_turned_in_rounded,
-                                      size: 16,
-                                      color: AppColors.navy800,
-                                    ),
-                                    label: const Text(
-                                      'Simpan ke SOAP',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.navy800,
-                                      ),
-                                    ),
-                                    style: OutlinedButton.styleFrom(
-                                      side: const BorderSide(
-                                        color: AppColors.sky300,
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 8,
-                                      ),
-                                    ),
+                                // Setara web: simpan percakapan tersimpan ke SOAP (aktif bila ada consultation_id).
+                                SaveToSoapButton(
+                                  secondary: true,
+                                  enabled: !isLoading &&
+                                      !isLoadingHistory &&
+                                      widget.appState.consultationId != null,
+                                  sources: SoapSources(
+                                    consultationId: widget.appState.consultationId,
                                   ),
-                                ],
+                                  onOpenRecord: (id) =>
+                                      openSavedSoapInApp(context, widget.appState, id),
+                                ),
                                 IconButton(
                                   tooltip:
                                       'Atur Parameter Klinis (Nyeri & Durasi)',
@@ -2436,25 +2421,4 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Future<void> _completeConsultationAndOpenSoap() async {
-    HapticFeedback.mediumImpact();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Menyintesis percakapan ke lembar Rekam Medis (SOAP)...'),
-        duration: Duration(seconds: 1),
-      ),
-    );
-    try {
-      await widget.appState.loadSoapPreview();
-      widget.appState.setTabIndex(4);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Gagal membuat SOAP: $e'),
-          backgroundColor: AppColors.rose500,
-        ),
-      );
-    }
-  }
 }

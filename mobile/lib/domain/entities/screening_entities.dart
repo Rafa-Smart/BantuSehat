@@ -143,6 +143,8 @@ class ScreeningTriggeredRuleEntity {
 }
 
 class ScreeningEvaluationEntity {
+  /// ID rekaman skrining tersimpan (untuk "Simpan ke SOAP"), seperti web.
+  final String? recordId;
   final bool? historySaved;
   final String moduleId;
   final String riskLevel; // 'low' | 'medium' | 'high' | 'emergency'
@@ -157,6 +159,7 @@ class ScreeningEvaluationEntity {
 
   const ScreeningEvaluationEntity({
     this.historySaved,
+    this.recordId,
     required this.moduleId,
     required this.riskLevel,
     required this.score,
@@ -195,7 +198,11 @@ class ScreeningEvaluationEntity {
             .toList() ??
         const [];
 
+    final rawRecordId = json['record_id'] ?? json['recordId'];
     return ScreeningEvaluationEntity(
+      recordId: rawRecordId is String && rawRecordId.trim().isNotEmpty
+          ? rawRecordId.trim()
+          : null,
       historySaved: json['history_saved'] is bool
           ? json['history_saved'] as bool
           : null,

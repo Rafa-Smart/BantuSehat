@@ -48,6 +48,9 @@ import '../../domain/usecases/find_nearby_facilities_usecase.dart';
 import '../../domain/usecases/generate_soap_rme_usecase.dart';
 import '../../domain/usecases/search_medicines_usecase.dart';
 import '../../domain/services/crisis_sos_throttle.dart';
+import '../../data/repositories/soap_save_repository_impl.dart';
+import '../../domain/entities/soap_save_entities.dart';
+import '../../presentation/controllers/save_to_soap_controller.dart';
 import '../../presentation/controllers/scan_chat_handoff_controller.dart';
 import '../../presentation/controllers/sos_countdown_controller.dart';
 
@@ -203,5 +206,14 @@ abstract final class ServiceLocator {
         return (lat: null, lng: null, accuracy: null);
       }
     },
+  );
+
+  /// Controller baru per sheet "Simpan ke SOAP".
+  static SaveToSoapController saveToSoapController({
+    required SoapSources sources,
+    Object? remoteDataSource,
+  }) => SaveToSoapController(
+    repository: SoapSaveRepositoryImpl(_resolveRemote(remoteDataSource).apiClient),
+    sources: sources,
   );
 }

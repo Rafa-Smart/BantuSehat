@@ -136,6 +136,8 @@ class SoapHistoryItemEntity {
   final String createdAt;
   final String chiefComplaint;
   final String clinicalSummary;
+  final num version;
+  final int entriesCount;
 
   const SoapHistoryItemEntity({
     required this.recordId,
@@ -143,5 +145,7 @@ class SoapHistoryItemEntity {
     required this.createdAt,
     required this.chiefComplaint,
     required this.clinicalSummary,
+    this.version = 1,
+    this.entriesCount = 0,
   });
 }
