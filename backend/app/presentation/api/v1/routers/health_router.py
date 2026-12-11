@@ -38,7 +38,7 @@ async def check_readiness(
     active_use_case = (
         use_case
         if isinstance(use_case, CheckSystemReadinessUseCase)
-        else CheckSystemReadinessUseCase()
+        else get_check_system_readiness_use_case()
     )
     evaluation = await active_use_case.execute(settings=settings, supabase=supabase)
     return JSONResponse(

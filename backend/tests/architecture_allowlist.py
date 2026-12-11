@@ -67,11 +67,6 @@ FILE_LENGTH_ALLOWLIST: dict[str, int] = {
 }
 
 IMPORT_ALLOWLIST: dict[str, set[str]] = {
-    "app/application/use_cases/check_system_readiness.py": {"httpx", "shutil", "subprocess"},
-    "app/application/use_cases/dispatch_consultation_notifications.py": {"app.core.config"},
-    "app/application/use_cases/manage_telegram_notifications.py": {"app.core.config"},
-    "app/application/use_cases/suggest_medical_terms.py": {"httpx"},
-    "app/main.py": {"app.infrastructure"},
     "app/presentation/api/v1/routers/community/shared.py": {"PIL"},
     "app/presentation/api/v1/upload_validation.py": {"PIL"},
 }

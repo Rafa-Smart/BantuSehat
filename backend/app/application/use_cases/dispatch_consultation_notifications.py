@@ -6,7 +6,6 @@ from app.application.ports.consultation_notification_store import ConsultationNo
 from app.application.ports.telegram_bot_gateway import TelegramBotGateway
 from app.application.ports.web_push_gateway import WebPushGateway
 from app.application.ports.web_push_repository import WebPushRepository
-from app.core.config import get_settings
 
 
 class DispatchConsultationNotificationsUseCase:
@@ -16,11 +15,14 @@ class DispatchConsultationNotificationsUseCase:
         web_repo: WebPushRepository,
         bot: TelegramBotGateway,
         push: WebPushGateway,
+        *,
+        public_web_url: str,
     ):
         self._db = db
         self._web_repo = web_repo
         self._bot = bot
         self._push = push
+        self._public_web_url = public_web_url
 
     async def _claim(self, appointment_id: str, recipient_id: str, channel: str,
                      destination: str, phase: str) -> bool:
@@ -84,7 +86,7 @@ class DispatchConsultationNotificationsUseCase:
                 except Exception:
                     local = starts.astimezone(ZoneInfo("Asia/Jakarta"))
                     tz_name = "Asia/Jakarta"
-                url = f"{get_settings().PUBLIC_WEB_URL.rstrip('/')}/app/konsultasi/{appointment['id']}"
+                url = f"{self._public_web_url.rstrip('/')}/app/konsultasi/{appointment['id']}"
                 message = (
                     f"<b>{'Pengingat Konsultasi — Besok' if phase == 'day_before' else 'Pengingat Konsultasi — 1 Jam Lagi'}</b>\n━━━━━━━━━━━━━━━━━━━━\n"
                     f"Dokter : {html_escape(names.get(appointment['doctor_id'], 'Dokter'))}\n"

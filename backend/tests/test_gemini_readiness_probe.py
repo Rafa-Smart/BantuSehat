@@ -6,7 +6,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.application.use_cases.check_system_readiness import _is_gemini_runtime_ready
+from app.infrastructure.health.runtime_probes import is_gemini_runtime_ready
 
 
 class _Response:
@@ -50,10 +50,10 @@ class GeminiReadinessProbeTests(unittest.IsolatedAsyncioTestCase):
             {"name": "models/gemini-embedding-001", "supportedGenerationMethods": ["embedContent"]},
         ]})
         with patch(
-            "app.application.use_cases.check_system_readiness.httpx.AsyncClient",
+            "app.infrastructure.health.runtime_probes.httpx.AsyncClient",
             _Client,
         ):
-            self.assertTrue(await _is_gemini_runtime_ready("private-gemini-key"))
+            self.assertTrue(await is_gemini_runtime_ready("private-gemini-key"))
 
         url, params, headers, timeout = _Client.requests[0]
         self.assertEqual(url, "https://generativelanguage.googleapis.com/v1beta/models")
@@ -65,11 +65,11 @@ class GeminiReadinessProbeTests(unittest.IsolatedAsyncioTestCase):
     async def test_rejects_invalid_key_or_malformed_model_list(self):
         _Client.response = _Response({"models": []}, status_code=403)
         with patch(
-            "app.application.use_cases.check_system_readiness.httpx.AsyncClient",
+            "app.infrastructure.health.runtime_probes.httpx.AsyncClient",
             _Client,
         ):
-            self.assertFalse(await _is_gemini_runtime_ready("configured-key"))
-            self.assertFalse(await _is_gemini_runtime_ready("replace-me"))
+            self.assertFalse(await is_gemini_runtime_ready("configured-key"))
+            self.assertFalse(await is_gemini_runtime_ready("replace-me"))
 
         self.assertEqual(len(_Client.requests), 1)
 
