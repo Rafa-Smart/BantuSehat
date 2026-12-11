@@ -1,0 +1,1 @@
+{"description":"opsi dengan points dan handoff dari backend","input":{"value":"6_to_9","label":"6 – 9 kali per hari","points":3,"handoff":"lab"},"expected":{"value":"6_to_9","label":"6 – 9 kali per hari","points":3,"handoff":"lab"}}

@@ -381,3 +381,11 @@ Fixture `input` = objek `suggested_actions` mentah; `expected` = `toParityJson` 
 - **16 Pengingat bawaan:** Ruling: `ScheduleMedicationReminderUseCase` memakai jam bawaan 08:00 bila kosong, sumber bawaan `triageChat`, dan tanggal mulai hari ini (tanpa jam). Layar pengingat manual sekarang mengirim `ReminderSource.manual` secara eksplisit (sama dengan form manual web). Dialog saran dari chat memakai bawaan triage_chat, sama dengan web. Biaya bila salah: pengingat manual lain yang tidak mengirim sumber akan tercatat sebagai triage_chat. Fixture: `contracts/parity/reminder_defaults/`.
 - Tes: `flutter test` 389 lulus, tes paritas web 124 lulus.
 - Sisa: temuan 17–21, T10.
+
+## Temuan Fase 0 poin 17 (sesi cloud): bug di web, diperbaiki di web
+
+- Backend mengirim `points` dan `handoff` per opsi (`backend/app/domain/screening/modules/*.json`). Web membaca `score` dan `triggers_handoff`, sehingga poin selalu 0 dan banner rujukan (`triggersHandoff`) tidak pernah muncul di web.
+- Ruling: web diperbaiki (bukan Android, yang sudah benar). `ScreeningOption.score` diganti `points`, `triggersHandoff` membaca `handoff`. Tambahan: `ScreeningQuestion.textPlain` dan `showIf` ikut dipetakan agar sama dengan entity Android (data saja; urutan pertanyaan tetap ditentukan backend lewat `next_question`).
+- Tes lama yang masih memakai kunci buggy (`score`, `triggers_handoff`) diperbarui: `web/tests/unit/screening/*`, `web/tests/contract/screening-contract.test.ts`. Biaya bila salah: tidak ada; kunci lama tidak dikirim backend.
+- Fixture: `contracts/parity/screening_option/` (3 kasus). Tes web merah sebelum perbaikan (3 gagal), Android sudah hijau.
+- Tes: `flutter test` 392 lulus. Web: paritas + unit screening + kontrak screening hijau, typecheck 0 error. Suite web penuh tetap 9 gagal (baseline lama, bukan dari perubahan ini).
