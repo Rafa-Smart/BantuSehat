@@ -5,9 +5,6 @@ FUNCTION_LENGTH_ALLOWLIST: dict[str, int] = {
     "app/application/services/community/posts_mixin.py::CommunityPostsMixin._hydrate_posts": 72,
     "app/application/use_cases/analyze_skin_lesion.py::AnalyzeSkinLesionUseCase.execute": 187,
     "app/application/use_cases/analyze_wound.py::AnalyzeWoundUseCase.execute": 155,
-    "app/application/use_cases/clinical_chat/helpers_mixin.py::ClinicalChatHelpersMixin._augment_and_dedup_follow_up_questions": 81,
-    "app/application/use_cases/clinical_chat/helpers_mixin.py::ClinicalChatHelpersMixin._build_suggested_actions": 68,
-    "app/application/use_cases/conduct_clinical_chat.py::ConductClinicalChatUseCase.execute_stream": 470,
     "app/application/use_cases/dispatch_consultation_notifications.py::DispatchConsultationNotificationsUseCase.dispatch_due": 83,
     "app/application/use_cases/evaluate_triage.py::EvaluateTriageUseCase.execute": 86,
     "app/application/use_cases/find_nearby_facilities.py::FindNearbyFacilitiesUseCase._generate_bpom_medicine_links": 79,
@@ -55,8 +52,6 @@ FUNCTION_LENGTH_ALLOWLIST: dict[str, int] = {
 
 FILE_LENGTH_ALLOWLIST: dict[str, int] = {
     "app/application/services/community/posts_mixin.py": 455,
-    "app/application/use_cases/clinical_chat/helpers_mixin.py": 557,
-    "app/application/use_cases/conduct_clinical_chat.py": 538,
     "app/application/use_cases/generate_soap_preview.py": 612,
     "app/application/use_cases/manage_telegram_notifications.py": 461,
     "app/composition/container.py": 494,
