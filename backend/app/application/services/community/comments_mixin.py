@@ -18,6 +18,39 @@ from .constants import (
     CommunityError,
 )
 
+def _enrich_comment(raw: dict, post: dict, names: dict, like_counts: dict[str, int],
+                    viewer_liked_ids: set[str], viewer_id: str | None) -> dict:
+    row = dict(raw)
+    is_deleted = row.get("deleted_at") is not None
+    row["viewer_is_author"] = (not is_deleted) and bool(viewer_id and row["author_id"] == viewer_id)
+    if is_deleted:
+        row["body"] = DELETED_COMMENT_PLACEHOLDER
+        row["author"] = {"display_name": "Dihapus", "role": "patient"}
+    elif post["anonymous"] and row["author_id"] == post["author_id"]:
+        row["author"] = {"display_name": "Anggota anonim", "role": "patient"}
+    else:
+        row["author"] = names.get(row["author_id"], {"display_name": "Anggota"})
+    row.pop("author_id", None)
+    row["parent_id"] = row.get("parent_id")
+    row["depth"] = int(row.get("depth") or 0)
+    row["likes_count"] = int(row.get("like_count")) if row.get("like_count") is not None else like_counts.get(row["id"], 0)
+    row.pop("like_count", None)
+    row["viewer_liked"] = row["id"] in viewer_liked_ids
+    row["edited_at"] = row.get("edited_at")
+    row["deleted_at"] = row.get("deleted_at")
+    return row
+
+
+def _thread_order(enriched: list[dict], safe_sort: str) -> list[dict]:
+    roots = [c for c in enriched if not c.get("parent_id")]
+    children = [c for c in enriched if c.get("parent_id")]
+    if safe_sort == "best":
+        roots.sort(key=lambda c: (-c["likes_count"], c.get("created_at", "")))
+    else:
+        roots.sort(key=lambda c: c.get("created_at", ""), reverse=True)
+    return roots + children
+
+
 class CommunityCommentsMixin:
     async def add_comment(self, user_id: str, post_id: UUID, body: str,
                           parent_id: UUID | None = None) -> dict:
@@ -48,6 +81,22 @@ class CommunityCommentsMixin:
         rows = await self.db.post("community_comments", payload)
         return rows[0]
 
+    async def _comment_like_stats(self, comment_ids: list[str], viewer_id: str | None) -> tuple[dict[str, int], set[str]]:
+        like_counts: dict[str, int] = {}
+        viewer_liked_ids: set[str] = set()
+        try:
+            likes = await self.db.get("community_comment_likes", {
+                "comment_id": f"in.({','.join(comment_ids)})", "select": "comment_id,user_id", "limit": 1000,
+            })
+            for item in likes:
+                cid = item["comment_id"]
+                like_counts[cid] = like_counts.get(cid, 0) + 1
+                if viewer_id and item.get("user_id") == viewer_id:
+                    viewer_liked_ids.add(cid)
+        except Exception:
+            pass
+        return like_counts, viewer_liked_ids
+
     async def list_comments(self, post_id: UUID, viewer_id: str | None = None,
                             sort: str = "best") -> list[dict]:
         self.ready()
@@ -65,52 +114,11 @@ class CommunityCommentsMixin:
             "select": "user_id,display_name,role",
         })
         names = {r["user_id"]: r for r in owners}
-        comment_ids = [r["id"] for r in rows]
-        like_counts: dict[str, int] = {}
-        viewer_liked_ids: set[str] = set()
-        try:
-            likes = await self.db.get("community_comment_likes", {
-                "comment_id": f"in.({','.join(comment_ids)})", "select": "comment_id,user_id", "limit": 1000,
-            })
-            for item in likes:
-                cid = item["comment_id"]
-                like_counts[cid] = like_counts.get(cid, 0) + 1
-                if viewer_id and item.get("user_id") == viewer_id:
-                    viewer_liked_ids.add(cid)
-        except Exception:
-            pass
-
-        enriched: list[dict] = []
-        for raw in rows:
-            row = dict(raw)
-            is_deleted = row.get("deleted_at") is not None
-            row["viewer_is_author"] = (not is_deleted) and bool(viewer_id and row["author_id"] == viewer_id)
-            if is_deleted:
-                row["body"] = DELETED_COMMENT_PLACEHOLDER
-                row["author"] = {"display_name": "Dihapus", "role": "patient"}
-            elif posts[0]["anonymous"] and row["author_id"] == posts[0]["author_id"]:
-                row["author"] = {"display_name": "Anggota anonim", "role": "patient"}
-            else:
-                row["author"] = names.get(row["author_id"], {"display_name": "Anggota"})
-            row.pop("author_id", None)
-            row["parent_id"] = row.get("parent_id")
-            row["depth"] = int(row.get("depth") or 0)
-            row["likes_count"] = int(row.get("like_count")) if row.get("like_count") is not None else like_counts.get(row["id"], 0)
-            row.pop("like_count", None)
-            row["viewer_liked"] = row["id"] in viewer_liked_ids
-            row["edited_at"] = row.get("edited_at")
-            row["deleted_at"] = row.get("deleted_at")
-            enriched.append(row)
-
-        if safe_sort == "best":
-            roots = [c for c in enriched if not c.get("parent_id")]
-            children = [c for c in enriched if c.get("parent_id")]
-            roots.sort(key=lambda c: (-c["likes_count"], c.get("created_at", "")))
-            return roots + children
-        roots = [c for c in enriched if not c.get("parent_id")]
-        children = [c for c in enriched if c.get("parent_id")]
-        roots.sort(key=lambda c: c.get("created_at", ""), reverse=True)
-        return roots + children
+        like_counts, viewer_liked_ids = await self._comment_like_stats([r["id"] for r in rows], viewer_id)
+        enriched = [
+            _enrich_comment(raw, posts[0], names, like_counts, viewer_liked_ids, viewer_id) for raw in rows
+        ]
+        return _thread_order(enriched, safe_sort)
 
     async def edit_comment(self, user_id: str, comment_id: UUID, body: str) -> dict:
         await self.member(user_id)
