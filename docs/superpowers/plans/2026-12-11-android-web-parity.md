@@ -367,3 +367,10 @@ Fixture `input` = objek `suggested_actions` mentah; `expected` = `toParityJson` 
 - Ruling: tautan `/sos` di halaman web tidak diport, karena rute itu dibuang oleh resolver (lihat temuan `href '/sos'`). Tombol "Panggil 119 Sekarang" tetap ada.
 - Tes paritas web sebelum implementasi sudah hijau, karena fixture ditulis dari sumber yang sama. Tes Dart dibuktikan merah dulu (berkas domain belum ada).
 - Sisa: temuan Fase 0 poin 13–21, T10 review akhir.
+
+## Temuan Fase 0 poin 13–14: selesai (sesi cloud)
+
+- **13 Radar radius:** Ruling: Android menolak radius di luar 0.5–50 km dengan pesan web, tidak lagi meng-clamp. Biaya bila salah: pencarian dengan radius di luar rentang tidak lagi diam-diam disesuaikan. Pesan koordinat juga disamakan dengan web. Fixture: `contracts/parity/radar_validation/`.
+- **14 Radar geocode:** Ruling: Android hanya memeriksa minimal 2 karakter setelah trim, tanpa batas 160 karakter, sama dengan web. Biaya bila salah: backend mungkin menolak alamat sangat panjang dan Android akan melihat error dari server. Fixture: `contracts/parity/radar_geocode/`.
+- Tes: `flutter test` 386 lulus, tes paritas web 121 lulus.
+- Sisa: poin 15 sampai 21, T10.
