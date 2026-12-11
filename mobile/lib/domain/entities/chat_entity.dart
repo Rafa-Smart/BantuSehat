@@ -98,6 +98,7 @@ class ChatMessageEntity {
   final DateTime timestamp;
   final TriageUrgencyLevel urgency;
   final bool isEmergency;
+  final bool crisisDetected;
   final bool isError;
   final String? emergencyInstruction;
   final List<ClinicalCitationEntity> citations;
@@ -115,6 +116,7 @@ class ChatMessageEntity {
     required this.timestamp,
     this.urgency = TriageUrgencyLevel.unknown,
     this.isEmergency = false,
+    this.crisisDetected = false,
     this.isError = false,
     this.emergencyInstruction,
     this.citations = const [],
@@ -148,11 +150,13 @@ class ChatConversationSummaryEntity {
   final String createdAt;
   final String title;
   final String urgency;
+  final bool isEmergency;
 
   const ChatConversationSummaryEntity({
     required this.consultationId,
     required this.createdAt,
     required this.title,
     required this.urgency,
+    this.isEmergency = false,
   });
 }

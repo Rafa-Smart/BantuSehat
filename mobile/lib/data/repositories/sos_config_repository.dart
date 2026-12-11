@@ -57,11 +57,14 @@ class SosConfigRepository implements ISosConfigRepository {
     double? latitude,
     double? longitude,
     double? accuracyMeters,
+    String triggerSource = 'manual_sos',
+    String? customMessage,
   }) async {
     final res = await apiClient.post(
       ApiEndpoints.sosTrigger,
       body: {
-        'trigger_source': 'manual_sos',
+        'trigger_source': triggerSource,
+        'custom_message': ?customMessage,
         if (latitude != null && longitude != null) 'latitude': latitude,
         if (latitude != null && longitude != null) 'longitude': longitude,
         'accuracy_meters': ?accuracyMeters,

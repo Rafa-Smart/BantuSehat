@@ -47,7 +47,9 @@ import '../../domain/usecases/export_soap_record_usecase.dart';
 import '../../domain/usecases/find_nearby_facilities_usecase.dart';
 import '../../domain/usecases/generate_soap_rme_usecase.dart';
 import '../../domain/usecases/search_medicines_usecase.dart';
+import '../../domain/services/crisis_sos_throttle.dart';
 import '../../presentation/controllers/scan_chat_handoff_controller.dart';
+import '../../presentation/controllers/sos_countdown_controller.dart';
 
 /// Composition Root for wiring concrete Data implementations to Domain contracts.
 abstract final class ServiceLocator {
@@ -178,4 +180,28 @@ abstract final class ServiceLocator {
   /// Satu instance per proses: rujukan scan→chat hidup di memori.
   static ScanChatHandoffController scanChatHandoffController() =>
       _scanChatHandoffController ??= ScanChatHandoffController();
+
+  static CrisisSosThrottle? _crisisSosThrottle;
+
+  /// Satu jendela 15 menit per proses untuk panel SOS otomatis dari chat krisis.
+  static CrisisSosThrottle crisisSosThrottle() =>
+      _crisisSosThrottle ??= CrisisSosThrottle();
+
+  /// Controller baru per panel SOS (hitung mundur tidak dibagi antar panel).
+  static SosCountdownController sosCountdownController({
+    required String triggerSource,
+  }) => SosCountdownController(
+    repository: sosConfigRepository(),
+    triggerSource: triggerSource,
+    readLocation: () async {
+      try {
+        final location = await locationService().getCurrent();
+        // Lokasi cadangan (bukan GPS nyata) tidak dikirim ke kontak darurat.
+        if (location.isFallback) return (lat: null, lng: null, accuracy: null);
+        return (lat: location.latitude, lng: location.longitude, accuracy: null);
+      } catch (_) {
+        return (lat: null, lng: null, accuracy: null);
+      }
+    },
+  );
 }

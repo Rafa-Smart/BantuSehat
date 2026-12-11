@@ -1,0 +1,1 @@
+{"description":"item bukan objek dilewati","input":{"conversations":["x",null,5,[1],{"consultation_id":"c5","title":"E","urgency":"green","created_at":"2026-12-02T00:00:00Z"}]},"expected":[{"consultationId":"c5","createdAt":"2026-12-02T00:00:00Z","title":"E","urgency":"green","isEmergency":false}]}
