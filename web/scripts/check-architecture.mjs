@@ -63,15 +63,30 @@ export function findLayerImports(files) {
   return out;
 }
 
+function propertyName(name) {
+  return ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isPrivateIdentifier(name) ? name.text : name.getText();
+}
+
+// Nama anggota kelas diberi awalan `Kelas.`; anggota objek literal memakai nama polos.
+function memberName(owner, name) {
+  return ts.isClassLike(owner) ? `${owner.name?.text ?? '<anonymous>'}.${name}` : name;
+}
+
 function functionName(node) {
   if (ts.isFunctionDeclaration(node)) return node.name?.text ?? '<anonymous>';
-  if (ts.isMethodDeclaration(node)) {
-    const method = node.name.getText();
-    const owner = node.parent;
-    if (ts.isClassLike(owner)) return `${owner.name?.text ?? '<anonymous>'}.${method}`;
-    return method;
+  if (ts.isConstructorDeclaration(node)) return memberName(node.parent, 'constructor');
+  if (ts.isMethodDeclaration(node)) return memberName(node.parent, propertyName(node.name));
+  if (ts.isGetAccessorDeclaration(node)) return memberName(node.parent, `get ${propertyName(node.name)}`);
+  if (ts.isSetAccessorDeclaration(node)) return memberName(node.parent, `set ${propertyName(node.name)}`);
+  const parent = node.parent;
+  if (ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name)) return parent.name.text;
+  if (
+    (ts.isPropertyDeclaration(parent) || ts.isPropertyAssignment(parent)) &&
+    parent.initializer === node &&
+    (ts.isIdentifier(parent.name) || ts.isStringLiteral(parent.name))
+  ) {
+    return memberName(parent.parent, parent.name.text);
   }
-  if (ts.isVariableDeclaration(node.parent) && ts.isIdentifier(node.parent.name)) return node.parent.name.text;
   if (ts.isFunctionExpression(node) && node.name) return node.name.text;
   return '<anonymous>';
 }
@@ -87,7 +102,10 @@ export function measureFunctionLengths(path, content) {
       ts.isFunctionDeclaration(node) ||
       ts.isArrowFunction(node) ||
       ts.isFunctionExpression(node) ||
-      ts.isMethodDeclaration(node)
+      ts.isMethodDeclaration(node) ||
+      ts.isConstructorDeclaration(node) ||
+      ts.isGetAccessorDeclaration(node) ||
+      ts.isSetAccessorDeclaration(node)
     ) {
       const base = `${path}::${functionName(node)}`;
       const count = (seen.get(base) ?? 0) + 1;
