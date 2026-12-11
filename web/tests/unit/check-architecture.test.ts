@@ -257,3 +257,43 @@ describe('check-architecture: ratchetProblems', () => {
     expect(ratchetProblems({ 'src/a.tsx': ['@/data/a'] }, { 'src/a.tsx': ['@/data/a', '@/data/b'] })).toHaveLength(1);
   });
 });
+
+describe('check-architecture: penamaan constructor, accessor, dan properti', () => {
+  const body = (lines: number) => Array.from({ length: lines - 2 }, () => '    x();').join('\n');
+  const keysOver150 = (path: string, content: string) =>
+    measureFunctionLengths(path, content)
+      .filter((m: { lines: number }) => m.lines > 150)
+      .map((m: { key: string }) => m.key);
+
+  it('melaporkan method objek literal, constructor, getter, dan arrow field kelas di atas 150 baris', () => {
+    const content = [
+      'const obj = {',
+      `  metode() {\n${body(151)}\n  },`,
+      `  get nilai() {\n${body(151)}\n  },`,
+      `  set nilai(v) {\n${body(151)}\n  },`,
+      `  panah: () => {\n${body(151)}\n  },`,
+      '};',
+      'class Kelas {',
+      `  constructor() {\n${body(151)}\n  }`,
+      `  get ukuran() {\n${body(151)}\n  }`,
+      `  set ukuran(v) {\n${body(151)}\n  }`,
+      `  field = () => {\n${body(151)}\n  };`,
+      '}',
+    ].join('\n');
+    expect(keysOver150('src/a.ts', content)).toEqual([
+      'src/a.ts::metode',
+      'src/a.ts::get nilai',
+      'src/a.ts::set nilai',
+      'src/a.ts::panah',
+      'src/a.ts::Kelas.constructor',
+      'src/a.ts::Kelas.get ukuran',
+      'src/a.ts::Kelas.set ukuran',
+      'src/a.ts::Kelas.field',
+    ]);
+  });
+
+  it('melaporkan constructor panjang lewat gate', () => {
+    const result = check(file('src/domain/a.ts', `class K {\n  constructor() {\n${body(151)}\n  }\n}`));
+    expect(result.some((p: string) => p.includes('src/domain/a.ts::K.constructor'))).toBe(true);
+  });
+});
