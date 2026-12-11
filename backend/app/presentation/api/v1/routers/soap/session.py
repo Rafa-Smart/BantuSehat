@@ -1,0 +1,52 @@
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+
+from app.application.use_cases.share_soap_record import ShareSoapRecordUseCase
+from app.composition.container import get_soap_share_use_case
+from app.core.errors import ThirdPartyServiceError
+from app.presentation.api.v1.routers.soap.mappers import _soap_record_response
+from app.presentation.patient_security import get_current_user_id
+
+router = APIRouter()
+
+
+class SessionSoapRequest(BaseModel):
+    record_id: str
+
+
+@router.post("/session/{appointment_id}")
+async def send_session_soap(appointment_id: str, body: SessionSoapRequest,
+                            user_id: str = Depends(get_current_user_id),
+                            use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)):
+    try:
+        await use_case.send_private(appointment_id, body.record_id, user_id)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from None
+    except ThirdPartyServiceError:
+        raise HTTPException(503, "SOAP sesi belum dapat dikirim.") from None
+    return {"sent": True}
+
+
+@router.get("/session/{appointment_id}")
+async def get_session_soap(appointment_id: str, user_id: str = Depends(get_current_user_id),
+                           use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)):
+    try:
+        records = await use_case.private_records(appointment_id, user_id)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from None
+    except ThirdPartyServiceError:
+        raise HTTPException(503, "SOAP sesi belum dapat dimuat.") from None
+    return {"records": [_soap_record_response(record) for record in records]}
+
+
+@router.post("/session/{appointment_id}/{record_id}/save")
+async def save_session_soap(appointment_id: str, record_id: str,
+                            user_id: str = Depends(get_current_user_id),
+                            use_case: ShareSoapRecordUseCase = Depends(get_soap_share_use_case)):
+    try:
+        copy = await use_case.save_private(appointment_id, record_id, user_id)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from None
+    except ThirdPartyServiceError:
+        raise HTTPException(503, "SOAP sesi belum dapat disimpan.") from None
+    return {"copy_id": copy["id"], "saved_at": copy["saved_at"]}
