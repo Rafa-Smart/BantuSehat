@@ -5,7 +5,7 @@ from typing import List, Optional
 
 from app.domain.entities.lab_record import LabTestItem
 from app.domain.repositories.base_document_extractor import BaseDocumentExtractor
-from app.infrastructure.ocr.bounded_subprocess import MAX_EXTRACTED_MARKDOWN_BYTES  # noqa: F401
+from app.infrastructure.ocr.bounded_subprocess import MAX_EXTRACTED_MARKDOWN_BYTES  # noqa: F401 - kept for direct callers/tests; not used by this facade
 from app.infrastructure.ocr.document_conversion import convert_document_to_markdown
 from app.infrastructure.ocr.image_ocr import (  # noqa: F401
     TESSERACT_LANGUAGE_DEFAULT,
@@ -41,6 +41,7 @@ class DocumentExtractor(BaseDocumentExtractor):
         return convert_document_to_markdown(self.markitdown_bin, file_path)
 
     @staticmethod
+    # Kept for direct callers (tests); the OCR pipeline calls image_ocr.preprocess_lab_image_for_ocr itself.
     def _preprocess_lab_image_for_ocr(file_path: str, work_dir: str) -> str:
         return preprocess_lab_image_for_ocr(file_path, work_dir)
 

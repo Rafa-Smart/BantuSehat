@@ -110,6 +110,8 @@ TEXTS = {
     "multi_group_commas": "Kreatinin 1,234,567 mg/dL",
     "bad_number_two_dots": "Hemoglobin 1.2.3 g/dL",
     "reference_keyword_first": "Rujukan Hemoglobin 14 g/dL",
+    "second_alias_no_unit": "Hb 14 g/dL normal Hemoglobin (12 - 16)",
+    "second_alias_unit_mismatch": "Hb 14 g/dL normal Hemoglobin (12 - 16 U/L)",
     "mixed_report": (
         "LABORATORIUM\nNama: Tn. X\n\nHemoglobin\n9,4 g/dL 13,0 - 17,0\nHematokrit 28 % 40 - 52\n"
         "Leukosit 3.100 /uL 4.000 - 10.000\nTrombosit 38.000 /uL 150.000 - 450.000\n"
@@ -122,7 +124,7 @@ CASES = []
 for _key in TEXTS:
     for _gender, _age in (("male", None), ("female", 30)):
         CASES.append((f"{_key}|{_gender}|{_age}", _key, _gender, _age))
-for _key in ("hb_with_range", "hb_comma_decimal", "table_basic", "mixed_report", "plt_ribu", "single_hb"):
+for _key in ("second_alias_no_unit", "second_alias_unit_mismatch", "hb_with_range", "hb_comma_decimal", "table_basic", "mixed_report", "plt_ribu", "single_hb"):
     for _gender, _age in (("male", 10), ("female", 17), ("male", 18), ("female", 0), ("male", 90)):
         CASES.append((f"{_key}|{_gender}|{_age}", _key, _gender, _age))
 CASES += [
