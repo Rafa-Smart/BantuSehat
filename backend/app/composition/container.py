@@ -1,5 +1,6 @@
 from functools import lru_cache
 from app.core.config import get_settings
+from app.composition.media import get_image_inspector
 from app.application.ports.community_store import CommunityStore
 from app.infrastructure.database.supabase_client import SupabaseClient
 from app.infrastructure.database.supabase_community_store import SupabaseCommunityStore

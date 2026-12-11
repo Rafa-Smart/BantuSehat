@@ -66,7 +66,4 @@ FILE_LENGTH_ALLOWLIST: dict[str, int] = {
     "app/presentation/api/v1/routers/soap_router.py": 435,
 }
 
-IMPORT_ALLOWLIST: dict[str, set[str]] = {
-    "app/presentation/api/v1/routers/community/shared.py": {"PIL"},
-    "app/presentation/api/v1/upload_validation.py": {"PIL"},
-}
+IMPORT_ALLOWLIST: dict[str, set[str]] = {}
