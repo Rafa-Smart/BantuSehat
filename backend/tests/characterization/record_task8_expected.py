@@ -1,5 +1,9 @@
 """Regenerate the Task 8 golden file from the CURRENT code under test.
 
+WARNING: this OVERWRITES golden/scanner.json from the CURRENT code. Only run it against the base
+commit (a81cf45, e.g. in a throwaway git worktree with these harness files copied in); never on
+refactored code, or the goldens stop pinning the old behavior.
+
 Run once against the pre-refactor code:  PYTHONPATH=.:backend python3 backend/tests/characterization/record_task8_expected.py
 """
 

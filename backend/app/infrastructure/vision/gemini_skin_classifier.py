@@ -79,9 +79,11 @@ class GeminiSkinClassifierGateway(BaseSkinClassifierGateway):
                     patient_context=patient_context,
                 )
                 if _is_borderline(code, confidence, parsed):
-                    code, confidence, parsed = await self._crop_review(
-                        client, normalized_bytes, focal_box, patient_context, (code, confidence, parsed)
+                    reviewed = await self._crop_review(
+                        client, normalized_bytes, focal_box, patient_context, confidence
                     )
+                    if reviewed is not None:
+                        code, confidence, parsed = reviewed
 
                 risk_level = derive_skin_risk_level(code, parsed)
                 return DERMASCAN_TAXONOMY[code]["indonesian_name"], confidence, risk_level, focal_box, parsed
@@ -89,8 +91,15 @@ class GeminiSkinClassifierGateway(BaseSkinClassifierGateway):
         except Exception as e:
             raise ThirdPartyServiceError("Gemini Vision DermaScan tidak tersedia atau mengembalikan respons tidak valid.") from e
 
-    async def _crop_review(self, client, normalized_bytes, focal_box, patient_context, first_pass):
-        """Second pass on the padded focal crop; keep it only when it is at least as confident."""
+    async def _crop_review(
+        self,
+        client: httpx.AsyncClient,
+        normalized_bytes: bytes,
+        focal_box: Tuple[int, int, int, int],
+        patient_context: Optional[str],
+        first_pass_confidence: float,
+    ) -> Optional[Tuple[str, float, Dict[str, Any]]]:
+        """Second pass on the padded focal crop; returns it only when at least as confident, else None."""
         ymin, xmin, ymax, xmax = focal_box
         scaled_box = (
             int(ymin * 1000 / 224),
@@ -103,10 +112,9 @@ class GeminiSkinClassifierGateway(BaseSkinClassifierGateway):
             client, cropped, is_crop_review=True,
             patient_context=patient_context,
         )
-        _, confidence, _ = first_pass
-        if conf2 >= confidence:
+        if conf2 >= first_pass_confidence:
             return c2, conf2, parsed2
-        return first_pass
+        return None
 
 
 def _is_borderline(code: str, confidence: float, parsed: Dict[str, Any]) -> bool:

@@ -151,8 +151,11 @@ class AnalyzeWoundUseCase:
         first_aid_dicts = _first_aid_to_dicts(first_aid_objs)
 
         saved_id = await self._persist(
-            input_dto, sanitized_bytes, wound_type, healing_phase, min_days, max_days,
-            infection_signs, first_aid_dicts, tetanus_assessment_recommended, emergency_level, summary,
+            input_dto=input_dto, sanitized_bytes=sanitized_bytes, wound_type=wound_type,
+            healing_phase=healing_phase, min_days=min_days, max_days=max_days,
+            infection_signs=infection_signs, first_aid_dicts=first_aid_dicts,
+            tetanus_risk=tetanus_assessment_recommended, emergency_level=emergency_level,
+            summary=summary,
         )
         return WoundScanOutput(
             record_id=saved_id,
@@ -204,8 +207,19 @@ class AnalyzeWoundUseCase:
         return citations
 
     async def _persist(
-        self, input_dto, sanitized_bytes, wound_type, healing_phase, min_days, max_days,
-        infection_signs, first_aid_dicts, tetanus_assessment_recommended, emergency_level, summary,
+        self,
+        *,
+        input_dto: WoundScanInput,
+        sanitized_bytes: bytes,
+        wound_type: str,
+        healing_phase: Optional[WoundHealingPhase],
+        min_days: Optional[int],
+        max_days: Optional[int],
+        infection_signs: bool,
+        first_aid_dicts: List[Dict[str, Any]],
+        tetanus_risk: bool,
+        emergency_level: str,
+        summary: str,
     ) -> str:
         """Simpan gambar ke storage lalu metadata ke public.wound_records; bersihkan bila metadata gagal."""
         image_path = None
@@ -227,7 +241,7 @@ class AnalyzeWoundUseCase:
             infection_signs=infection_signs,
             first_aid_steps=first_aid_dicts,
             image_path=image_path,
-            tetanus_risk=tetanus_assessment_recommended,
+            tetanus_risk=tetanus_risk,
             emergency_level=emergency_level,
             clinical_summary=summary.strip(),
         )
