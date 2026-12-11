@@ -3,6 +3,7 @@ from typing import Any, Awaitable, Callable
 from urllib.parse import urlparse
 
 from app.core.supabase_credentials import is_service_key
+from app.core.secret_values import is_configured_secret
 
 REQUIRED_SCHEMA_CHECKS = frozenset(
     {
@@ -44,14 +45,6 @@ PRODUCT_DATA_COUNT_KEYS = {
     "verified_medicine_count": "katalog obat",
     "verified_facility_count": "fasilitas resmi",
 }
-
-
-def _is_configured_secret(value: str) -> bool:
-    normalized = value.strip().lower()
-    return bool(normalized) and not any(
-        marker in normalized
-        for marker in ("...", "your-", "your_", "replace-me", "changeme", "placeholder")
-    )
 
 
 def _is_configured_supabase_url(value: str, *, allow_local: bool) -> bool:
@@ -118,7 +111,7 @@ class CheckSystemReadinessUseCase:
 
         gemini_probe = self._gemini_probe
         ocr_probe = self._ocr_probe
-        gemini_key_configured = _is_configured_secret(settings.GEMINI_API_KEY)
+        gemini_key_configured = is_configured_secret(settings.GEMINI_API_KEY)
         checks = {
             "supabase": configured and bool(getattr(supabase, "is_configured", False)) and isinstance(raw_probe, dict),
             "schema": schema_ready,
