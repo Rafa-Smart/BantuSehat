@@ -3,8 +3,6 @@
 FUNCTION_LENGTH_ALLOWLIST: dict[str, int] = {
     "app/application/services/community/comments_mixin.py::CommunityCommentsMixin.list_comments": 63,
     "app/application/services/community/posts_mixin.py::CommunityPostsMixin._hydrate_posts": 72,
-    "app/application/use_cases/analyze_skin_lesion.py::AnalyzeSkinLesionUseCase.execute": 187,
-    "app/application/use_cases/analyze_wound.py::AnalyzeWoundUseCase.execute": 155,
     "app/application/use_cases/dispatch_consultation_notifications.py::DispatchConsultationNotificationsUseCase.dispatch_due": 83,
     "app/application/use_cases/evaluate_triage.py::EvaluateTriageUseCase.execute": 86,
     "app/application/use_cases/find_nearby_facilities.py::FindNearbyFacilitiesUseCase._generate_bpom_medicine_links": 79,
@@ -18,7 +16,6 @@ FUNCTION_LENGTH_ALLOWLIST: dict[str, int] = {
     "app/application/use_cases/screening/screening_engine.py::ScreeningEngine._evaluate_answered_subset": 116,
     "app/application/use_cases/screening/screening_engine.py::ScreeningEngine.evaluate_condition": 70,
     "app/application/use_cases/sync_patient_reminders.py::SyncPatientRemindersUseCase.execute": 88,
-    "app/domain/services/wound_taxonomy.py::generate_first_aid_steps": 102,
     "app/infrastructure/ai/gemini_clinical_service.py::GeminiClinicalService.generate_clinical_response": 108,
     "app/infrastructure/ai/gemini_clinical_service.py::GeminiClinicalService.generate_lab_interpretation": 117,
     "app/infrastructure/ai/groq_clinical_service.py::GroqClinicalService._call_groq_chat": 71,
@@ -35,11 +32,6 @@ FUNCTION_LENGTH_ALLOWLIST: dict[str, int] = {
     "app/infrastructure/ocr/document_extractor.py::DocumentExtractor.convert_document_to_markdown": 74,
     "app/infrastructure/ocr/document_extractor.py::DocumentExtractor.parse_lab_text": 107,
     "app/infrastructure/spatial/osm_overpass_gateway.py::OsmOverpassGateway._parse_elements": 104,
-    "app/infrastructure/vision/gemini_skin_classifier.py::GeminiSkinClassifierGateway._infer_single_pass": 133,
-    "app/infrastructure/vision/gemini_skin_classifier.py::GeminiSkinClassifierGateway.classify_and_locate": 62,
-    "app/infrastructure/vision/gemini_wound_classifier.py::GeminiWoundClassifierGateway.classify_wound": 109,
-    "app/infrastructure/vision/groq_skin_classifier.py::GroqSkinClassifierGateway._classify_with_groq": 119,
-    "app/infrastructure/vision/groq_wound_classifier.py::GroqWoundClassifierGateway._classify_with_groq": 78,
 }
 
 FILE_LENGTH_ALLOWLIST: dict[str, int] = {
