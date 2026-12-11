@@ -1,0 +1,1 @@
+{"description":"offset dikirim untuk sort selain new","input":{"sort":"top","limit":20,"offset":40,"search":"batuk"},"expected":"sort=top&limit=20&q=batuk&offset=40"}

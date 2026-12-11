@@ -44,6 +44,7 @@ abstract interface class ICommunityRepository {
     String sort = 'new',
     int limit = 20,
     int offset = 0,
+    String search = '',
     bool authenticated = true,
   });
   Future<CommunityPostEntity> fetchPostDetailTyped(String postId);

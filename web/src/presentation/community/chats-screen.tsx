@@ -7,6 +7,7 @@ import {
   listDmThreads, markDmRead, sendDm, setDmBlocked, startDm,
   type CommunityMember, type DmMessage, type DmThread,
 } from '@/data/community/community-api';
+import { hasMoreDmMessages, mergeOlderDmMessages, mergeRefreshedDmMessages } from '@/data/community/community-feed-logic';
 import { CommunityIcon } from './community-icon';
 
 const clock = (value: string) => new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' }).format(new Date(value));
@@ -75,11 +76,8 @@ export function ChatsScreen({ toMemberId }: { toMemberId?: string }) {
         const [thread, rows] = await Promise.all([getDmThread(selectedId), listDmMessages(selectedId)]);
         if (cancelled) return;
         setSelectedThread(thread);
-        setMessages((current) => {
-          const merged = new Map([...current, ...rows].map((message) => [message.id, message]));
-          return [...merged.values()].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
-        });
-        if (!initialLoaded) { setHasMore(rows.length === 50); initialLoaded = true; }
+        setMessages((current) => mergeRefreshedDmMessages(current, rows));
+        if (!initialLoaded) { setHasMore(hasMoreDmMessages(rows.length)); initialLoaded = true; }
         if (thread.unread_count > 0) {
           await markDmRead(selectedId);
           if (!cancelled) void refreshInbox().catch(() => {});
@@ -150,8 +148,8 @@ export function ChatsScreen({ toMemberId }: { toMemberId?: string }) {
     if (!selectedId || !messages[0]) return;
     try {
       const older = await listDmMessages(selectedId, messages[0].created_at);
-      setMessages((current) => [...older.filter((item) => !current.some((existing) => existing.id === item.id)), ...current]);
-      setHasMore(older.length === 50);
+      setMessages((current) => mergeOlderDmMessages(older, current));
+      setHasMore(hasMoreDmMessages(older.length));
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Pesan lama gagal dimuat.'); }
   }
 

@@ -1,0 +1,1 @@
+{"description":"offset diabaikan untuk sort new","input":{"sort":"new","limit":20,"offset":40,"search":""},"expected":"sort=new&limit=20"}

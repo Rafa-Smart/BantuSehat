@@ -9,6 +9,7 @@ import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
 import '../../core/widgets/glass_segmented_control.dart';
 import '../../domain/entities/community_entities.dart';
+import '../controllers/dm_messages_controller.dart';
 import '../state/healty_app_state.dart';
 
 class DmChatsScreen extends StatefulWidget {
@@ -219,42 +220,62 @@ class DmThreadDetailScreen extends StatefulWidget {
 class _DmThreadDetailScreenState extends State<DmThreadDetailScreen> {
   final _msgCtrl = TextEditingController();
   DmThreadEntity? _thread;
-  List<DmMessageEntity> _messages = const [];
+  late final DmMessagesController _dm = DmMessagesController(
+    fetch: (before) => widget.appState.communityRepository.listDmMessages(
+      widget.threadId,
+      before: before,
+    ),
+  );
+  Timer? _poll;
   bool _loading = true;
   bool _sending = false;
+
+  List<DmMessageEntity> get _messages => _dm.messages;
 
   @override
   void initState() {
     super.initState();
     _thread = widget.initialThread;
+    _dm.addListener(_onMessages);
     unawaited(_load());
+    // Web memperbarui utas tiap 3 detik selama halaman terlihat.
+    _poll = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        unawaited(_load(silent: true));
+      }
+    });
   }
 
   @override
   void dispose() {
+    _poll?.cancel();
+    _dm
+      ..removeListener(_onMessages)
+      ..dispose();
     _msgCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() => _loading = true);
+  void _onMessages() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _load({bool silent = false}) async {
+    if (!silent) setState(() => _loading = true);
     try {
-      final results = await Future.wait([
-        widget.appState.communityRepository.getDmThread(widget.threadId),
-        widget.appState.communityRepository.listDmMessages(widget.threadId),
+      final repo = widget.appState.communityRepository;
+      final results = await Future.wait<Object?>([
+        repo.getDmThread(widget.threadId),
+        _dm.refresh(),
       ]);
-      unawaited(
-        widget.appState.communityRepository.markDmRead(widget.threadId),
-      );
+      final thread = results[0] as DmThreadEntity;
+      if (thread.unreadCount > 0) unawaited(repo.markDmRead(widget.threadId));
       if (!mounted) return;
-      setState(() {
-        _thread = results[0] as DmThreadEntity;
-        _messages = (results[1] as List<DmMessageEntity>).reversed.toList();
-      });
+      setState(() => _thread = thread);
     } catch (_) {
       // Ignore transient refresh failure.
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && !silent) setState(() => _loading = false);
     }
   }
 
@@ -376,9 +397,29 @@ class _DmThreadDetailScreenState extends State<DmThreadDetailScreen> {
                     ? const Center(child: CircularProgressIndicator())
                     : ListView.builder(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                        itemCount: _messages.length,
-                        itemBuilder: (_, idx) {
-                          final msg = _messages[idx];
+                        itemCount: _messages.length + 1,
+                        itemBuilder: (_, rawIdx) {
+                          if (rawIdx == 0) {
+                            return Column(
+                              children: [
+                                if (_dm.hasMore)
+                                  TextButton(
+                                    onPressed: _dm.loadingOlder
+                                        ? null
+                                        : () => unawaited(_dm.loadOlder()),
+                                    child: const Text('Muat pesan lama'),
+                                  ),
+                                if (_dm.error != null)
+                                  Text(
+                                    _dm.error!,
+                                    style: AppTypography.bodySmall.copyWith(
+                                      color: AppColors.triageRed,
+                                    ),
+                                  ),
+                              ],
+                            );
+                          }
+                          final msg = _messages[rawIdx - 1];
                           final isMine =
                               myUserId != null && msg.senderId == myUserId;
                           return Align(

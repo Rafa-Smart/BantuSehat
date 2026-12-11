@@ -1,0 +1,1 @@
+{"description":"filter rejected","input":{"filter":"rejected","statuses":["pending","rejected","suspended","rejected"]},"expected":{"indexes":[1,3],"pendingCount":1,"rejectedCount":2}}

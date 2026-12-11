@@ -1,0 +1,1 @@
+{"description":"q dipangkas","input":{"sort":"new","limit":30,"offset":0,"search":"  demam anak "},"expected":"sort=new&limit=30&q=demam+anak"}

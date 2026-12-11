@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/network/api_endpoints.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/frosted_glass_card.dart';
@@ -35,6 +36,16 @@ class CommunityPostCard extends StatefulWidget {
 
 class _CommunityPostCardState extends State<CommunityPostCard> {
   int _mediaIndex = 0;
+
+  Future<void> _copyLink(String postId) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await Clipboard.setData(
+      ClipboardData(text: '${ApiEndpoints.webBaseUrl}/komunitas/$postId'),
+    );
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Tautan cerita disalin ke papan klip.')),
+    );
+  }
 
   Future<void> _openVideo(String url) async {
     final uri = Uri.tryParse(url);
@@ -186,6 +197,11 @@ class _CommunityPostCardState extends State<CommunityPostCard> {
                   onTap: widget.onOpenDetail,
                 ),
                 const Spacer(),
+                IconButton(
+                  tooltip: 'Salin tautan',
+                  onPressed: () => _copyLink(post.id),
+                  icon: const Icon(Icons.link_rounded, color: AppColors.textMuted),
+                ),
                 IconButton(
                   tooltip: post.viewerSaved ? 'Hapus simpanan' : 'Simpan',
                   onPressed: () {

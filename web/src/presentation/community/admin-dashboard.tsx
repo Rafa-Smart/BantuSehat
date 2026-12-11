@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  countApplicationsByStatus,
+  filterDoctorApplications,
+} from '@/data/community/doctor-application-view';
+import {
   communityJson,
   communityRequest,
   type AdminApplication,
@@ -128,11 +132,11 @@ export function AdminDashboard() {
   }
 
   const filteredApps = useMemo(
-    () => applications.filter((a) => (appFilter === 'pending' ? a.doctor_status === 'pending' : a.doctor_status === 'rejected')),
+    () => filterDoctorApplications(applications, appFilter),
     [applications, appFilter],
   );
 
-  const pendingCount = applications.filter((a) => a.doctor_status === 'pending').length;
+  const pendingCount = countApplicationsByStatus(applications, 'pending');
   const openReportCount = reports.length + commentReports.length;
 
   return (
@@ -237,7 +241,7 @@ export function AdminDashboard() {
                       appFilter === 'rejected' ? 'bg-navy-900 text-white' : 'text-text-muted'
                     }`}
                   >
-                    Ditolak ({applications.filter((a) => a.doctor_status === 'rejected').length})
+                    Ditolak ({countApplicationsByStatus(applications, 'rejected')})
                   </button>
                 </div>
               </div>
