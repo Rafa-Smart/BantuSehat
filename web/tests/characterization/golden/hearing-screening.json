@@ -227,6 +227,18 @@
         {
           "fn": "speech.cancel",
           "args": []
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "speech.cancel",
+          "args": []
+        },
+        {
+          "fn": "audio.close",
+          "args": []
         }
       ],
       "storage": {
@@ -332,6 +344,14 @@
         {
           "fn": "speech.cancel",
           "args": []
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "speech.cancel",
+          "args": []
         }
       ],
       "storage": {
@@ -422,13 +442,6 @@
           ]
         },
         {
-          "fn": "audio.pan.setValueAtTime",
-          "args": [
-            1,
-            0
-          ]
-        },
-        {
           "fn": "audio.connect",
           "args": [
             "oscillator",
@@ -439,13 +452,6 @@
           "fn": "audio.connect",
           "args": [
             "gain",
-            "panner"
-          ]
-        },
-        {
-          "fn": "audio.connect",
-          "args": [
-            "panner",
             "destination"
           ]
         },
@@ -461,6 +467,18 @@
           "args": [
             0.7
           ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "speech.cancel",
+          "args": []
+        },
+        {
+          "fn": "audio.close",
+          "args": []
         }
       ],
       "storage": {
@@ -4980,6 +4998,18 @@
         {
           "fn": "speech.cancel",
           "args": []
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "speech.cancel",
+          "args": []
+        },
+        {
+          "fn": "audio.close",
+          "args": []
         }
       ],
       "storage": {
@@ -6739,6 +6769,18 @@
           "args": [
             "tinnitus_screening"
           ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "speech.cancel",
+          "args": []
+        },
+        {
+          "fn": "audio.close",
+          "args": []
         }
       ],
       "storage": {
@@ -11006,6 +11048,18 @@
           "args": [
             "tinnitus_screening"
           ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "speech.cancel",
+          "args": []
+        },
+        {
+          "fn": "audio.close",
+          "args": []
         }
       ],
       "storage": {
@@ -11453,6 +11507,18 @@
           "args": [
             "tinnitus_screening"
           ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "speech.cancel",
+          "args": []
+        },
+        {
+          "fn": "audio.close",
+          "args": []
         }
       ],
       "storage": {
@@ -12286,6 +12352,18 @@
           "args": [
             "tinnitus_screening"
           ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "speech.cancel",
+          "args": []
+        },
+        {
+          "fn": "audio.close",
+          "args": []
         }
       ],
       "storage": {
@@ -13173,6 +13251,18 @@
         {
           "fn": "speech.cancel",
           "args": []
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "speech.cancel",
+          "args": []
+        },
+        {
+          "fn": "audio.close",
+          "args": []
         }
       ],
       "storage": {
@@ -13276,6 +13366,14 @@
           "args": [
             "tinnitus_screening"
           ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "speech.cancel",
+          "args": []
         }
       ],
       "storage": {
@@ -13628,6 +13726,18 @@
           "args": [
             "tinnitus_screening"
           ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "speech.cancel",
+          "args": []
+        },
+        {
+          "fn": "audio.close",
+          "args": []
         }
       ],
       "storage": {
@@ -13773,6 +13883,14 @@
           "args": [
             "tinnitus_screening"
           ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "speech.cancel",
+          "args": []
         }
       ],
       "storage": {
@@ -13879,6 +13997,14 @@
           "args": [
             "tinnitus_screening"
           ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "speech.cancel",
+          "args": []
         }
       ],
       "storage": {
@@ -14002,6 +14128,14 @@
           "args": [
             "tinnitus_screening"
           ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "speech.cancel",
+          "args": []
         }
       ],
       "storage": {
@@ -14039,6 +14173,14 @@
           "args": [
             "tinnitus_screening"
           ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "speech.cancel",
+          "args": []
         }
       ],
       "storage": {
