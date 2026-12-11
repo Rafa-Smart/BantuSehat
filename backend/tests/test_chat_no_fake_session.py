@@ -54,7 +54,7 @@ class ChatNoFakeSessionTests(unittest.IsolatedAsyncioTestCase):
         use_case, knowledge = self._grounded_chat("Jawaban tanpa ID sumber.", chunks)
 
         with patch(
-            "app.application.use_cases.conduct_clinical_chat.asyncio.to_thread",
+            "app.application.use_cases.clinical_chat.stage_retrieval.asyncio.to_thread",
             new=self._inline_to_thread,
         ):
             result = await use_case.execute(ClinicalChatInput(user_id="patient", message="Demam"))
@@ -69,7 +69,7 @@ class ChatNoFakeSessionTests(unittest.IsolatedAsyncioTestCase):
         use_case, _ = self._grounded_chat("Klaim [R2], tambahan [R9].", chunks)
 
         with patch(
-            "app.application.use_cases.conduct_clinical_chat.asyncio.to_thread",
+            "app.application.use_cases.clinical_chat.stage_retrieval.asyncio.to_thread",
             new=self._inline_to_thread,
         ):
             result = await use_case.execute(ClinicalChatInput(user_id="patient", message="Demam"))
