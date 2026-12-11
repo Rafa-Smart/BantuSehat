@@ -173,6 +173,37 @@ def _extract_triage(bundle: EvidenceBundle) -> tuple[str, Optional[bool], List[s
     return urgency, is_emergency, cited_sources, onset_duration, pain_scale
 
 
+def _new_record_sections(
+    bundle: EvidenceBundle, narrative: SoapNarrativeResult
+) -> tuple[SubjectiveData, ObjectiveData, AssessmentData, PlanData]:
+    urgency, is_emergency, cited_sources, onset_duration, pain_scale = _extract_triage(bundle)
+    subjective = SubjectiveData(
+        chief_complaint=_extract_chief_complaint(bundle),
+        history_of_present_illness=narrative.subjective_narrative,
+        allergies=list(bundle.profile.get("allergies") or []),
+        chronic_conditions=list(bundle.profile.get("chronic_conditions") or []),
+        onset_duration=onset_duration,
+        pain_scale=pain_scale,
+    )
+    objective = _extract_objective_sections(bundle)
+    assessment = AssessmentData(
+        primary_diagnosis={"icd10": "Belum ditetapkan", "name": "Pertimbangan klinis memerlukan konfirmasi dokter"},
+        differential_diagnoses=[],
+        triage_urgency=urgency,
+        is_emergency=is_emergency,
+        clinical_summary=narrative.assessment_narrative,
+        cited_guidelines=cited_sources,
+    )
+    plan_lines = [line.lstrip("- ").strip() for line in narrative.plan_narrative.splitlines() if line.strip()]
+    plan = PlanData(
+        prescribed_medications=[],
+        first_aid_and_care=plan_lines,
+        referral_facility=None,
+        doctor_instructions=narrative.plan_narrative,
+    )
+    return subjective, objective, assessment, plan
+
+
 class SaveToSoapUseCase:
     """Create a new AI-narrated SOAP record or append a dated entry to an existing one."""
 
@@ -214,31 +245,7 @@ class SaveToSoapUseCase:
         narrative = self.narrator.execute(bundle)
         entry = _build_entry(bundle, narrative, now_iso)
 
-        urgency, is_emergency, cited_sources, onset_duration, pain_scale = _extract_triage(bundle)
-        subjective = SubjectiveData(
-            chief_complaint=_extract_chief_complaint(bundle),
-            history_of_present_illness=narrative.subjective_narrative,
-            allergies=list(bundle.profile.get("allergies") or []),
-            chronic_conditions=list(bundle.profile.get("chronic_conditions") or []),
-            onset_duration=onset_duration,
-            pain_scale=pain_scale,
-        )
-        objective = _extract_objective_sections(bundle)
-        assessment = AssessmentData(
-            primary_diagnosis={"icd10": "Belum ditetapkan", "name": "Pertimbangan klinis memerlukan konfirmasi dokter"},
-            differential_diagnoses=[],
-            triage_urgency=urgency,
-            is_emergency=is_emergency,
-            clinical_summary=narrative.assessment_narrative,
-            cited_guidelines=cited_sources,
-        )
-        plan_lines = [line.lstrip("- ").strip() for line in narrative.plan_narrative.splitlines() if line.strip()]
-        plan = PlanData(
-            prescribed_medications=[],
-            first_aid_and_care=plan_lines,
-            referral_facility=None,
-            doctor_instructions=narrative.plan_narrative,
-        )
+        subjective, objective, assessment, plan = _new_record_sections(bundle, narrative)
 
         record_id = str(uuid.uuid4())
         record_number = f"RM-{now_dt.strftime('%Y%m%d')}-{record_id[:6].upper()}"
