@@ -2,8 +2,6 @@ from datetime import datetime, timezone, timedelta, time
 from html import escape as html_escape
 from typing import Any, Dict, List, Optional
 from zoneinfo import ZoneInfo
-from app.core.config import get_settings
-
 from app.domain.services.telegram_auth_verifier import (
     get_telegram_login_validation_error,
     normalize_indonesia_phone,
@@ -27,12 +25,14 @@ class ManageTelegramNotificationsUseCase:
         bot_token: str,
         bot_username: str = "BantuSehatBot",
         dose_repo: Optional[DoseRepository] = None,
+        *, public_web_url: str,
     ):
         self._repo = repo
         self._bot = bot_client
         self._bot_token = (bot_token or "").strip()
         self._bot_username = (bot_username or "BantuSehatBot").lstrip("@")
         self._dose_repo = dose_repo
+        self._public_web_url = public_web_url
 
     def _serialize_status(
         self,
@@ -232,7 +232,7 @@ class ManageTelegramNotificationsUseCase:
             f"Dari : {html_escape(author_name)}\n"
             f"Topik : {html_escape(post_title)}\n"
             "━━━━━━━━━━━━━━━━━━━━\n"
-            f'<a href="{html_escape(get_settings().PUBLIC_WEB_URL.rstrip("/"))}/komunitas">Buka komunitas</a>'
+            f'<a href="{html_escape(self._public_web_url.rstrip("/"))}/komunitas">Buka komunitas</a>'
         )
         return await self._bot.send_message(chat_id=int(profile["telegram_chat_id"]), text=text)
 
@@ -254,7 +254,7 @@ class ManageTelegramNotificationsUseCase:
             "━━━━━━━━━━━━━━━━━━━━\n"
             f"{html_escape(message)}\n"
             "━━━━━━━━━━━━━━━━━━━━\n"
-            f'<a href="{html_escape(get_settings().PUBLIC_WEB_URL.rstrip("/"))}/app">Buka BantuSehat</a>'
+            f'<a href="{html_escape(self._public_web_url.rstrip("/"))}/app">Buka BantuSehat</a>'
         )
         return await self._bot.send_message(chat_id=int(profile["telegram_chat_id"]), text=text)
 
@@ -356,7 +356,7 @@ class ManageTelegramNotificationsUseCase:
                         + (f"Catatan : {dosage}\n" if dosage else "")
                         + ("Status : Belum dikonfirmasi\n" if phase.startswith("plus") else "")
                         + "━━━━━━━━━━━━━━━━━━━━\n"
-                        + f'<a href="{html_escape(get_settings().PUBLIC_WEB_URL.rstrip("/"))}/app/pengingat">Buka jadwal hari ini</a>'
+                        + f'<a href="{html_escape(self._public_web_url.rstrip("/"))}/app/pengingat">Buka jadwal hari ini</a>'
                     )
                     markup = None
                     if self._dose_repo and rem.get("reminder_type") == "medication" and phase != "pre":

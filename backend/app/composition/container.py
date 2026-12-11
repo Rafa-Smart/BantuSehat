@@ -72,6 +72,7 @@ def get_consultation_notification_dispatcher() -> DispatchConsultationNotificati
         client, SupabaseWebPushRepository(client),
         TelegramBotClient(settings.TELEGRAM_BOT_TOKEN),
         WebPushClient(settings.WEB_PUSH_VAPID_PRIVATE_KEY, settings.WEB_PUSH_VAPID_SUBJECT),
+        public_web_url=settings.PUBLIC_WEB_URL,
     )
 
 def get_consultation_video_service() -> ConsultationVideoService:
@@ -136,7 +137,8 @@ def get_manage_medical_profile_use_case():
 
 def get_suggest_medical_terms_use_case():
     from app.application.use_cases.suggest_medical_terms import SuggestMedicalTermsUseCase
-    return SuggestMedicalTermsUseCase(get_supabase_client())
+    from app.infrastructure.external.nlm_clinical_tables_client import NlmClinicalTablesClient
+    return SuggestMedicalTermsUseCase(get_supabase_client(), NlmClinicalTablesClient())
 
 def get_medical_scan_storage() -> SupabaseMedicalScanStorage:
     return SupabaseMedicalScanStorage(get_supabase_client())
@@ -426,13 +428,9 @@ async def get_delete_screening_record_use_case() -> DeleteScreeningRecordUseCase
     return DeleteScreeningRecordUseCase(repository=repo)
 
 
-from app.application.use_cases.check_system_readiness import CheckSystemReadinessUseCase
+from app.composition.health import get_check_system_readiness_use_case
 from app.application.use_cases.get_loinc_dictionary import GetLoincDictionaryUseCase
 from app.infrastructure.standards.loinc_kemenkes_dictionary import LOINC_KEMENKES_MASTER
-
-def get_check_system_readiness_use_case() -> CheckSystemReadinessUseCase:
-    return CheckSystemReadinessUseCase()
-
 
 def get_loinc_dictionary_use_case() -> GetLoincDictionaryUseCase:
     return GetLoincDictionaryUseCase(entries=LOINC_KEMENKES_MASTER)
@@ -461,6 +459,7 @@ def get_telegram_notifications_use_case() -> ManageTelegramNotificationsUseCase:
         bot_token=bot_token,
         bot_username=bot_username,
         dose_repo=SupabaseDoseRepository(get_supabase_client()),
+        public_web_url=settings.PUBLIC_WEB_URL,
     )
 
 
