@@ -341,3 +341,12 @@ Fixture `input` = objek `suggested_actions` mentah; `expected` = `toParityJson` 
 ### Task 10: Review akhir & laporan
 
 - [ ] Gate penuh kedua sisi; review seluruh branch oleh subagent reviewer; perbaiki temuan penting; laporan ke rafa (commit, angka tes, Rulings, Deferred minors, temuan Fase 0, uji di HP asli: kamera, telepon 119, bagikan berkas SOAP).
+
+## Catatan verifikasi cloud (2026-12-11, sesi cloud)
+
+- Clone cloud dari `feat/android-web-parity` @ c296910: `npm ci` di web OK; `npx vitest run tests/contract/parity` 110/110 lulus.
+- `flutter test` (Flutter 3.50.3 stable): 371 lulus, 0 gagal.
+- `flutter analyze`: 0 error, 0 warning, 108 info `deprecated_member_use` (`package:flutter/material.dart` dan `GlobalMaterialLocalizations` dianggap usang oleh Flutter 3.50.3). Versi lokal rafa tidak memunculkan info ini; kode belum diubah. Keputusan: biarkan dulu, tangani di Task 10 bila rafa mau.
+- Nama file controller dokter yang sebenarnya: `mobile/lib/presentation/controllers/doctor_application_controller.dart` (bukan `doctor_profile_controller.dart` seperti tertulis di Task 8). Logika ada di `mobile/lib/domain/services/doctor_application_status.dart`.
+- Belum dikerjakan di sesi cloud: wiring T8 ke `doctor_dashboard_screen.dart` dan `admin_dashboard_screen.dart`, T9 Panduan, Fase 0 poin 13–21, T10.
+- `git status` bersih setelah `flutter pub get` (file generated windows dikembalikan, tidak ikut commit).
