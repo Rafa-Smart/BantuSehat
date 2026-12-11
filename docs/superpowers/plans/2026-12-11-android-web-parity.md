@@ -396,3 +396,10 @@ Fixture `input` = objek `suggested_actions` mentah; `expected` = `toParityJson` 
 - Yang berbeda hanya bentuk body. Dipindah ke `mobile/lib/data/mappers/sos_trigger_mapper.dart` (`buildSosTriggerBody`), dan repositori memakainya. Kunci tanpa nilai tidak dikirim, sama dengan JSON.stringify web.
 - Fixture: `contracts/parity/sos_trigger/` (3 kasus). Tes web membaca body dari pemanggilan `triggerSosAlert` sungguhan dengan `fetch` ditiru. Tes Dart merah sebelum mapper dibuat.
 - Tes: `flutter test` 395 lulus. Paritas web hijau.
+
+## Temuan Fase 0 poin 19 (sesi cloud): selesai
+
+- Validasi klaim handshake dipindah dari layar ke domain: `mobile/lib/domain/services/handshake_claim_validation.dart`. Pesan persis web: `Kode sesi handshake tidak ditemukan.` dan `PIN verifikasi harus berupa 4 digit angka.`
+- Layar `doctor_handshake_review_screen.dart` hanya memanggil validator dan menampilkan pesannya.
+- Fixture: `contracts/parity/handshake_claim/` (5 kasus). Web: `web/tests/contract/parity/handshake-claim.test.ts`.
+- Tes: `flutter test` 400 lulus.
