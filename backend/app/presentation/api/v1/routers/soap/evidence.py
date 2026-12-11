@@ -35,7 +35,7 @@ async def preview_soap_evidence(
     req: SoapSourcesRequest,
     authenticated_user: str = Depends(get_current_user_id),
     use_case: CollectSoapEvidenceUseCase = Depends(get_collect_soap_evidence_use_case),
-):
+) -> SoapEvidencePreviewResponse:
     try:
         bundle, _ = await use_case.execute(_to_sources_input(authenticated_user, req))
     except PermissionError as exc:
@@ -76,7 +76,7 @@ async def save_to_soap(
     req: SoapSaveRequest,
     authenticated_user: str = Depends(get_current_user_id),
     use_case: SaveToSoapUseCase = Depends(get_save_to_soap_use_case),
-):
+) -> SoapPreviewResponse:
     try:
         result = await use_case.execute(
             SaveToSoapInput(

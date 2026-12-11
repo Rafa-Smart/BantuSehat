@@ -3,12 +3,14 @@
 import math
 from typing import Any, Dict, List, Tuple
 
+from app.application.dtos.soap_dtos import GenerateSoapInput
 from app.application.use_cases.soap_preview.record_scope import fetch_scoped_records
 from app.core.errors import ThirdPartyServiceError
 from app.domain.entities.lab_record import LabValueStatus
+from app.domain.repositories.base_soap_repository import BaseSoapRepository
 
 
-def _valid_number(candidate) -> bool:
+def _valid_number(candidate: Any) -> bool:
     return (
         isinstance(candidate, (int, float))
         and not isinstance(candidate, bool)
@@ -16,7 +18,9 @@ def _valid_number(candidate) -> bool:
     )
 
 
-def validate_lab_value_and_range(value, unit, test_name, loinc_code, ref_min, ref_max) -> None:
+def validate_lab_value_and_range(
+    value: Any, unit: Any, test_name: Any, loinc_code: Any, ref_min: Any, ref_max: Any
+) -> None:
     if (
         not isinstance(test_name, str) or not test_name.strip()
         or not isinstance(unit, str) or not unit.strip()
@@ -56,7 +60,9 @@ def lab_finding(lr: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-async def collect_lab_findings(soap_repo, inp) -> Tuple[Any, List[Dict[str, Any]]]:
+async def collect_lab_findings(
+    soap_repo: BaseSoapRepository, inp: GenerateSoapInput
+) -> Tuple[Any, List[Dict[str, Any]]]:
     """Return the validated lab records and their rendered findings."""
     lab_records = await fetch_scoped_records(
         soap_repo.get_patient_lab_records, inp, inp.lab_record_ids

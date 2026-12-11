@@ -1,6 +1,7 @@
 """[O] Objective section of the SOAP HTML: lab table, skin and wound findings."""
 
 import html
+from typing import Any
 
 from app.domain.entities.soap_record import SoapMedicalRecord
 
@@ -38,7 +39,7 @@ def _derma_section(record: SoapMedicalRecord) -> str:
     return derma_section
 
 
-def _infection_alert(infection_signs) -> str:
+def _infection_alert(infection_signs: Any) -> str:
     return (
         "<span style='color: #ef4444; font-weight: bold;'>Model melihat kemungkinan tanda infeksi; perlu penilaian tenaga kesehatan</span>"
         if infection_signs is True else
@@ -48,7 +49,7 @@ def _infection_alert(infection_signs) -> str:
     )
 
 
-def _healing_phase(raw_phase):
+def _healing_phase(raw_phase: Any) -> Any:
     return (
         "Belum dapat dinilai dari foto"
         if raw_phase is None or str(raw_phase).strip().casefold() in {"", "belum dinilai", "belum tercatat"}
@@ -56,7 +57,7 @@ def _healing_phase(raw_phase):
     )
 
 
-def _estimated_days(raw_days):
+def _estimated_days(raw_days: Any) -> Any:
     return (
         "Belum diketahui"
         if raw_days is None or str(raw_days).strip().casefold() in {
@@ -66,7 +67,7 @@ def _estimated_days(raw_days):
     )
 
 
-def _tetanus_text(tetanus_risk) -> str:
+def _tetanus_text(tetanus_risk: Any) -> str:
     return (
         "Perlu penilaian tenaga kesehatan berdasarkan riwayat imunisasi dan kondisi luka"
         if tetanus_risk is True else
@@ -76,7 +77,7 @@ def _tetanus_text(tetanus_risk) -> str:
     )
 
 
-def _emergency_text(emergency_level) -> str:
+def _emergency_text(emergency_level: Any) -> str:
     return (
         {"green": "Temuan foto tidak menunjukkan tanda prioritas lebih tinggi",
          "yellow": "Perlu penilaian tenaga kesehatan",

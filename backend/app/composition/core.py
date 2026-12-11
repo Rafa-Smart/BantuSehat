@@ -1,6 +1,7 @@
 """Shared composition: Supabase client, encryption, AI service, auth, consent and account wiring."""
 
 from functools import lru_cache
+from typing import TYPE_CHECKING
 
 from app.application.use_cases.consume_patient_rate_limit import ConsumePatientRateLimitUseCase
 from app.application.use_cases.delete_patient_account import DeletePatientAccountUseCase
@@ -23,6 +24,12 @@ from app.infrastructure.database.supabase_telegram_profile_repository import (
     SupabaseTelegramProfileRepository,
 )
 
+if TYPE_CHECKING:  # annotation-only imports; runtime imports stay lazy in the providers
+    from app.application.use_cases.authorize_patient_access import AuthorizePatientAccessUseCase
+    from app.core.encryption import DataEncryptor
+    from app.infrastructure.auth.supabase_token_verifier import SupabaseTokenVerifier
+    from app.infrastructure.database.supabase_patient_profile_repository import SupabasePatientProfileRepository
+
 
 @lru_cache()
 def get_supabase_client() -> SupabaseClient:
@@ -38,7 +45,7 @@ def get_gemini_service() -> BaseClinicalAIService:
 
 
 @lru_cache()
-def get_data_encryptor():
+def get_data_encryptor() -> "DataEncryptor":
     from app.core.encryption import DataEncryptor
     return DataEncryptor.from_settings(get_settings())
 
@@ -52,7 +59,7 @@ def get_medical_scan_storage() -> SupabaseMedicalScanStorage:
     return SupabaseMedicalScanStorage(get_supabase_client())
 
 
-def get_patient_profile_repository():
+def get_patient_profile_repository() -> "SupabasePatientProfileRepository":
     from app.infrastructure.database.supabase_patient_profile_repository import SupabasePatientProfileRepository
     return SupabasePatientProfileRepository(get_supabase_client(), get_data_encryptor())
 
@@ -95,14 +102,14 @@ def get_withdraw_patient_consent_use_case() -> WithdrawPatientConsentUseCase:
     return WithdrawPatientConsentUseCase(get_patient_consent_repository())
 
 
-async def get_token_verifier():
+async def get_token_verifier() -> "SupabaseTokenVerifier":
     from app.infrastructure.auth.supabase_token_verifier import SupabaseTokenVerifier
 
     settings = get_settings()
     return SupabaseTokenVerifier(settings.SUPABASE_URL, settings.SUPABASE_ANON_KEY)
 
 
-async def get_patient_access():
+async def get_patient_access() -> "AuthorizePatientAccessUseCase":
     from app.application.use_cases.authorize_patient_access import AuthorizePatientAccessUseCase
     from app.infrastructure.database.supabase_patient_access_repository import (
         SupabasePatientAccessRepository,
