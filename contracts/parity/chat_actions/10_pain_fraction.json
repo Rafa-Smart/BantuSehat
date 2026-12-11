@@ -1,0 +1,1 @@
+{"description":"patch_pain_scale 5.5 dibuang","input":{"id":"p","label":"Nyeri","kind":"quick_reply","reply_text":"nyeri","patch_pain_scale":5.5},"expected":{"id":"p","label":"Nyeri","kind":"quick_reply","tone":"secondary","replyText":"nyeri"}}

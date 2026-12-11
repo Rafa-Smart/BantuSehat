@@ -1,0 +1,1 @@
+{"description":"tone asing menjadi secondary","input":{"id":"a","label":"A","kind":"open_parameters","tone":"warning"},"expected":{"id":"a","label":"A","kind":"open_parameters","tone":"secondary"}}

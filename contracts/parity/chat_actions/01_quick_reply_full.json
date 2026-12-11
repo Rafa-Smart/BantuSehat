@@ -1,0 +1,1 @@
+{"description":"quick_reply lengkap dengan deepen_round","input":{"id":" deepen_symptoms ","label":" Perdalam gejala ","kind":"quick_reply","tone":"primary","reply_text":" Tolong perdalam ","deepen_round":2},"expected":{"id":"deepen_symptoms","label":"Perdalam gejala","kind":"quick_reply","tone":"primary","replyText":"Tolong perdalam","deepenRound":2}}

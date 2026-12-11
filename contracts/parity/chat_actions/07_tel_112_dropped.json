@@ -1,0 +1,1 @@
+{"description":"emergency_call tel:112 dibuang","input":{"id":"call","label":"Telepon 112","kind":"emergency_call","tone":"danger","href":"tel:112"},"expected":null}

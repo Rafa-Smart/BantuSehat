@@ -1,0 +1,1 @@
+{"description":"open_parameters tanpa href","input":{"id":"params","label":"Atur nyeri","kind":"open_parameters","tone":"secondary"},"expected":{"id":"params","label":"Atur nyeri","kind":"open_parameters","tone":"secondary"}}
