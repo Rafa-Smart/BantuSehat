@@ -1,0 +1,86 @@
+{
+  "description": "record lengkap dengan entri, obat rutin, ringkasan terpadu",
+  "input": {
+    "timezone": "UTC",
+    "record": {
+      "recordId": "r2",
+      "recordNumber": "RME-002",
+      "createdAt": "2026-01-31T23:59:00Z",
+      "patient": {
+        "fullName": "Sari",
+        "maskedNik": "3171********0002",
+        "gender": "Perempuan",
+        "ageYears": 29
+      },
+      "subjective": {
+        "chiefComplaint": "Batuk",
+        "durationDays": 3,
+        "painScale": 4,
+        "consultationSummary": "Batuk kering malam hari"
+      },
+      "objective": {
+        "labFindings": [
+          "Hb 12 g/dL",
+          "Leukosit 11000"
+        ],
+        "skinFindings": [
+          "Ruam ringan"
+        ],
+        "woundFindings": [
+          "Luka lecet"
+        ],
+        "summary": "Suhu 37.8"
+      },
+      "assessment": {
+        "primaryDiagnoses": [
+          "ISPA",
+          "Faringitis"
+        ],
+        "icd10Codes": [
+          "J06.9",
+          "J02.9"
+        ],
+        "clinicalImpression": "Infeksi saluran napas atas"
+      },
+      "plan": {
+        "referralRecommendation": "Puskesmas bila memburuk",
+        "nearestReferralFacility": "Puskesmas Menteng",
+        "suggestedMedications": [
+          "Parasetamol",
+          "Air hangat"
+        ],
+        "firstAidAction": "Istirahat cukup"
+      },
+      "digitalSignatureSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "verificationQrUrl": "https://verify.example/r2",
+      "legalDisclaimer": "Disusun AI, perlu konfirmasi dokter.",
+      "regularMedications": [
+        "Salbutamol"
+      ],
+      "unifiedSummary": "Batuk 3 hari membaik.",
+      "version": 2,
+      "aiStatus": "ai",
+      "entries": [
+        {
+          "entryId": "e1",
+          "createdAt": "2026-01-30T10:00:00Z",
+          "subjectiveNarrative": "S1",
+          "objectiveNarrative": "O1",
+          "assessmentNarrative": "A1",
+          "planNarrative": "P1",
+          "aiStatus": "ai"
+        },
+        {
+          "entryId": "e2",
+          "createdAt": "bukan-tanggal",
+          "subjectiveNarrative": "S2",
+          "objectiveNarrative": "O2",
+          "assessmentNarrative": "A2",
+          "planNarrative": "P2",
+          "aiStatus": "fallback"
+        }
+      ]
+    }
+  },
+  "expected": "REKAM MEDIS ELEKTRONIK (RME) — FORMAT S-O-A-P\nNomor RME: RME-002\nWaktu Penerbitan: 31 Januari 2026 • 23:59\nStandar: Permenkes No. 24/2022 & UU PDP No. 27/2022\n----------------------------------------\nIDENTITAS PASIEN:\n- Nama: Sari\n- NIK: 3171********0002\n- Jenis Kelamin: Perempuan\n- Usia: 29 tahun\n[S] SUBJECTIVE (Keluhan Pasien):\n- Keluhan Utama: Batuk\n- Durasi: 3 hari\n- Skala Nyeri: 4/10\n- Ringkasan Anamnesis: Batuk kering malam hari\n[O] OBJECTIVE (Hasil Pemeriksaan & Skrining):\n- LabScan: Hb 12 g/dL; Leukosit 11000\n- DermaScan: Ruam ringan\n- WoundScan: Luka lecet\n- Pemeriksaan Fisik: Suhu 37.8\n[A] ASSESSMENT (Penilaian Klinis):\n- Dugaan Klinis: ISPA, Faringitis\n- Kode ICD-10: J06.9, J02.9\n- Impresi Klinis: Infeksi saluran napas atas\n[P] PLAN (Rencana & Tindak Lanjut):\n- Rujukan: Puskesmas bila memburuk\n- Fasilitas Rujukan: Puskesmas Menteng\n- Saran Terapi Simtomatik: Parasetamol, Air hangat\n- Tindakan Pertama / Perawatan: Istirahat cukup\n- Obat Rutin Profil: Salbutamol\n\nRINGKASAN TERPADU (v2):\nBatuk 3 hari membaik.\n\nLINIMASA ENTRI KLINIS (2 entri):\n--- Entri #1 (30 Januari 2026 • 10:00, status: ai) ---\nS: S1\nO: O1\nA: A1\nP: P1\n--- Entri #2 (Waktu pembuatan belum dapat ditampilkan., status: fallback) ---\nS: S2\nO: O2\nA: A2\nP: P2\n----------------------------------------\nINTEGRITAS DATA:\n- Hash SHA-256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n- Verifikasi Daring: https://verify.example/r2\n- Catatan Hukum: Disusun AI, perlu konfirmasi dokter."
+}

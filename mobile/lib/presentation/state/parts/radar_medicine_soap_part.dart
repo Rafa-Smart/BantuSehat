@@ -208,7 +208,9 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
     _exportedHtml = null;
     _isExportingSoap = false;
   }
-  Future<void> loadSoapPreview() async {
+  /// [manualNote] = catatan keluhan/observasi baru (form "Simpan ke Riwayat SOAP" web).
+  /// Mengembalikan true bila dokumen berhasil dimuat.
+  Future<bool> loadSoapPreview({String? manualNote}) async {
     final requestId = ++_soapPreviewRequestId;
     _soapExportRequestId++;
     _isLoadingSoap = true;
@@ -225,12 +227,15 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
         consultationId: consultationId,
         latitude: location.isFallback ? null : location.latitude,
         longitude: location.isFallback ? null : location.longitude,
+        manualNote: manualNote,
       );
       if (requestId == _soapPreviewRequestId) _soapRecord = record;
+      return requestId == _soapPreviewRequestId;
     } catch (e) {
       if (requestId == _soapPreviewRequestId) {
         _soapErrorMessage = e.toString();
       }
+      return false;
     } finally {
       if (requestId == _soapPreviewRequestId) {
         _isLoadingSoap = false;

@@ -5,6 +5,7 @@ abstract class ISoapRepository {
     String? consultationId,
     double? latitude,
     double? longitude,
+    String? manualNote,
   });
 
   Future<Map<String, dynamic>> exportSoap({

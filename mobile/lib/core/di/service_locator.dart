@@ -50,7 +50,9 @@ import '../../domain/usecases/search_medicines_usecase.dart';
 import '../../domain/services/crisis_sos_throttle.dart';
 import '../../data/repositories/soap_save_repository_impl.dart';
 import '../../domain/entities/soap_save_entities.dart';
+import '../../data/services/file_share_service.dart';
 import '../../presentation/controllers/save_to_soap_controller.dart';
+import '../../presentation/controllers/soap_document_controller.dart';
 import '../../presentation/controllers/scan_chat_handoff_controller.dart';
 import '../../presentation/controllers/sos_countdown_controller.dart';
 
@@ -216,4 +218,11 @@ abstract final class ServiceLocator {
     repository: SoapSaveRepositoryImpl(_resolveRemote(remoteDataSource).apiClient),
     sources: sources,
   );
+
+  /// Bagikan dokumen SOAP (HTML) sebagai berkas lewat menu berbagi Android.
+  static SoapDocumentController soapDocumentController([Object? remoteDataSource]) =>
+      SoapDocumentController(
+        exportUseCase: exportSoapUseCase(remoteDataSource),
+        share: FileShareService(),
+      );
 }

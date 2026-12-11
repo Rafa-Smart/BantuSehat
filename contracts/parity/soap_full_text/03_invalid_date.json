@@ -1,0 +1,44 @@
+{
+  "description": "tanggal tak valid dan versi bawaan",
+  "input": {
+    "timezone": "UTC",
+    "record": {
+      "recordId": "r3",
+      "recordNumber": "RME-003",
+      "createdAt": "",
+      "patient": {
+        "fullName": "A",
+        "maskedNik": "-",
+        "gender": "-",
+        "ageYears": 0
+      },
+      "subjective": {
+        "chiefComplaint": "X",
+        "durationDays": 0,
+        "painScale": 0
+      },
+      "objective": {
+        "labFindings": [],
+        "skinFindings": [],
+        "woundFindings": [],
+        "summary": ""
+      },
+      "assessment": {
+        "primaryDiagnoses": [],
+        "icd10Codes": [],
+        "clinicalImpression": ""
+      },
+      "plan": {
+        "referralRecommendation": "",
+        "nearestReferralFacility": null,
+        "suggestedMedications": [],
+        "firstAidAction": ""
+      },
+      "digitalSignatureSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "verificationQrUrl": "",
+      "legalDisclaimer": "D",
+      "unifiedSummary": "Ringkas"
+    }
+  },
+  "expected": "REKAM MEDIS ELEKTRONIK (RME) — FORMAT S-O-A-P\nNomor RME: RME-003\nWaktu Penerbitan: Waktu pembuatan belum dapat ditampilkan.\nStandar: Permenkes No. 24/2022 & UU PDP No. 27/2022\n----------------------------------------\nIDENTITAS PASIEN:\n- Nama: A\n- NIK: -\n- Jenis Kelamin: -\n- Usia: 0 tahun\n[S] SUBJECTIVE (Keluhan Pasien):\n- Keluhan Utama: X\n- Durasi: 0 hari\n- Skala Nyeri: 0/10\n[O] OBJECTIVE (Hasil Pemeriksaan & Skrining):\n[A] ASSESSMENT (Penilaian Klinis):\n- Dugaan Klinis: Belum ada dugaan primer\n[P] PLAN (Rencana & Tindak Lanjut):\n- Rujukan: \n\nRINGKASAN TERPADU (v1):\nRingkas\n----------------------------------------\nINTEGRITAS DATA:\n- Hash SHA-256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n- Verifikasi Daring: Belum tersedia\n- Catatan Hukum: D"
+}
