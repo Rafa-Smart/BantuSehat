@@ -3,11 +3,11 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Response
 
 from app.application.use_cases.share_soap_record import ShareSoapRecordUseCase
-from app.composition.soap import get_soap_share_use_case
 from app.core.config import get_settings
 from app.core.errors import ThirdPartyServiceError
 from app.presentation.api.v1.routers.soap.mappers import _soap_record_response
 from app.presentation.api.v1.schemas.soap_schemas import SoapPreviewResponse, SoapShareOptionsRequest
+from app.presentation.dependencies import get_soap_share_use_case
 from app.presentation.patient_security import get_current_user_id
 
 router = APIRouter()

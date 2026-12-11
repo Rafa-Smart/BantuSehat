@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 from app.application.ports.dose_repository import DoseRepository
 from app.application.ports.telegram_bot_gateway import TelegramBotGateway
 from app.application.ports.telegram_profile_repository import TelegramProfileRepository
-from app.application.use_cases.telegram_messages import build_dose_markup, build_reminder_text
+from app.application.use_cases.telegram.telegram_messages import build_dose_markup, build_reminder_text
 
 MEDICATION_PHASES = [("pre", -60), ("due", 0), ("plus30", 30), ("plus60", 60), ("plus90", 90)]
 
