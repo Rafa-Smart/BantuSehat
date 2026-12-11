@@ -403,3 +403,11 @@ Fixture `input` = objek `suggested_actions` mentah; `expected` = `toParityJson` 
 - Layar `doctor_handshake_review_screen.dart` hanya memanggil validator dan menampilkan pesannya.
 - Fixture: `contracts/parity/handshake_claim/` (5 kasus). Web: `web/tests/contract/parity/handshake-claim.test.ts`.
 - Tes: `flutter test` 400 lulus.
+
+## Temuan Fase 0 poin 20 (sesi cloud): selesai
+
+- Web: `parseClinicalBundle` diekspor (tidak mengubah perilaku). Fixture `contracts/parity/simpus_summary/` (3 kasus) dibuat dari keluaran formatter web sendiri, jadi oracle-nya web.
+- Android: `mobile/lib/domain/entities/clinical_quick_sheet_entity.dart` (entity), `mobile/lib/domain/services/clinical_bundle_parser.dart` (port parser dengan aturan JavaScript `||`, `??`, `String()`, `Boolean()`), `mobile/lib/domain/services/simpus_soap_formatter.dart` (port `formatSimpusSoapSummary`).
+- Tombol "Salin ringkasan untuk SIMPUS" (label dan status "Ringkasan tersalin" persis web) di `mobile/lib/presentation/widgets/simpus_copy_button.dart`, dipasang di `doctor_handshake_review_screen.dart` di atas kartu ringkasan.
+- Ruling: parser ditaruh di domain (bukan data/mappers) karena presentation tidak boleh mengimpor data/ (dijaga `architecture_boundary_test.dart`). Biaya bila salah: tidak ada; parser murni tanpa dependensi.
+- Tes: `flutter test` 404 lulus. Paritas web 138 lulus, typecheck 0 error.
