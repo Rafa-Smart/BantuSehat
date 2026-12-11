@@ -27,8 +27,8 @@ Branch `feat/android-web-parity`, dieksekusi inline (superpowers:executing-plans
 | T7 Wizard profil medis | ✅ selesai | 5297312 |
 | T8 Dokter/admin/komunitas | ✅ selesai (kartu status dokter dan chip filter admin dipasang di sesi cloud) | 88718f6, lanjutan cloud |
 | T9 Panduan | ✅ selesai (sesi cloud) | ini |
-| Temuan Fase 0 poin 13–21 | ⬜ belum (disetujui rafa) | — |
-| T10 Review akhir + laporan | ⬜ belum | — |
+| Temuan Fase 0 poin 13–21 | ✅ selesai (15 keputusan rafa: Android tetap ketat; 17 bug web diperbaiki) | 5685040, dcd01ea, 97d2942, 49b2546, 2b2b086, 59c2026, 4b9ad1a |
+| T10 Review akhir + laporan | ✅ self-review (tanpa subagent, sesuai permintaan rafa) | ini |
 
 **Sisa T8:** semua logika + controller sudah ada dan teruji (`DoctorApplicationController`, `filterDoctorApplications`, `countApplicationsByStatus` di `mobile/lib/domain/services/doctor_application_status.dart`). Belum dipasang ke layar:
 1. `mobile/lib/presentation/screens/doctor_dashboard_screen.dart`: kartu pending ("Pengajuan dokter sedang ditinjau", tombol "Perbarui Pengajuan", unggah bukti susulan bila `!hasProof`), rejected ("Pengajuan Perlu Perbaikan", "Catatan admin:", "Ajukan Ulang Verifikasi"), suspended ("Akses konsultasi dokter sedang ditangguhkan"), form ajukan ulang (bidang praktik, STR/SIP, foto bukti, "Kirim untuk diverifikasi", "Batal"). Teks persis di `web/src/presentation/community/doctor-dashboard.tsx`. Repo: `applyDoctor`, `uploadDoctorProof`, reload = `refreshMemberRole` + muat ulang.
@@ -420,3 +420,22 @@ Fixture `input` = objek `suggested_actions` mentah; `expected` = `toParityJson` 
 - Ruling: tombol "Masuk Video" di sisi dokter dibiarkan selalu tampil untuk janji terkonfirmasi, karena aturan tampilannya di web dokter tidak terlihat di pembacaan kode ini. Biaya bila salah: dokter bisa membuka video di luar jendela, tetapi itu sama dengan perilaku Android sebelumnya. Perlu dicek di web dokter.
 - Ruling: tombol ruang tunggu pada janji yang belum dibuka membuka layar video yang sama, seperti tautan web ke rute yang sama. Biaya: layar video harus menangani kondisi menunggu sendiri (sudah ada sebelumnya).
 - Tes: `flutter test` 414 lulus. Paritas web hijau. Tidak ada tes widget untuk perubahan tampilan ini (logika dites lewat fixture); perlu dicek di HP.
+
+## T10 Review akhir (sesi cloud): self-review
+
+Final review: self-review (no subagent tool) — tidak ada reviewer terpisah yang dijalankan.
+
+Gate akhir pada HEAD 4b9ad1a:
+- `node scripts/check-architecture.mjs`: OK, 337 berkas.
+- `npx vitest run` (web penuh): 675 lulus, 9 gagal. Kesembilan kegagalan sama dengan baseline lama (auth-pages, button-in-button, state-builders, landing, 4 scanner, telegram-reminder-card). Tidak ada kegagalan baru.
+- `npx vitest run tests/contract/parity`: 148 lulus. `npm run typecheck`: 0 error.
+- `flutter test`: 414 lulus, 0 gagal. `flutter analyze`: 0 error, 0 warning; 114 info `deprecated_member_use` dari Flutter 3.50.3 (bukan dari perubahan paritas, sudah ada di baseline cloud).
+
+Yang belum diverifikasi:
+- Tampilan layar baru (kartu status dokter, tombol ruang tunggu, tombol salin SIMPUS, layar Panduan) hanya dites lewat widget test sederhana atau logika fixture. Perlu dicek di HP asli.
+- Kamera scan, telepon 119, berbagi berkas SOAP, dan panel SOS krisis: perlu dicek di HP asli.
+
+Temuan di luar cakupan (perlu tindak lanjut):
+- Backend `conduct_clinical_chat.py` mengirim `href='/sos'` yang selalu dibuang web dan Android.
+- Web perlu disamakan dengan penyaringan radar yang lebih ketat dari Android (poin 15).
+- Web dokter: aturan tampilan tombol "Masuk Video" perlu dicek (lihat ruling poin 21).
