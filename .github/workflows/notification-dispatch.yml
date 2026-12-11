@@ -1,0 +1,23 @@
+name: Dispatch notifications
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/dispatch_notifications.py
+        env:
+          HEALTY_BACKEND_URL: ${{ secrets.HEALTY_BACKEND_URL }}
+          HEALTY_NOTIFICATION_CRON_SECRET: ${{ secrets.HEALTY_NOTIFICATION_CRON_SECRET }}
