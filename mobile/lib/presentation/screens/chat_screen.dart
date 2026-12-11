@@ -13,6 +13,8 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/chat_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
+import '../../domain/services/app_route_mapper.dart';
+import '../../domain/services/chat_action_resolver.dart';
 import '../widgets/chat_clarification_card.dart';
 import '../widgets/chat_thinking_steps_widget.dart';
 import '../widgets/clinical_markdown_text.dart';
@@ -22,6 +24,8 @@ import '../widgets/tab_state_builder.dart';
 import '../widgets/clone_section_header.dart';
 import '../state/healty_app_state.dart';
 import 'emergency_sos_screen.dart';
+import 'reminder_screen.dart';
+import 'screening_interview_screen.dart';
 
 class ChatScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -849,42 +853,24 @@ class _ChatScreenState extends State<ChatScreen> {
                                 },
                               ),
                             ),
-                          if (msg.isAi && msg.suggestedActions.isNotEmpty)
+                          if (msg.isAi && !msg.isError && msg.suggestedActions.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(left: 8, bottom: 10),
-                              child: Wrap(spacing: 6, runSpacing: 6, children: msg.suggestedActions.map((action) => ActionChip(
-                                label: Text(action.label),
-                                onPressed: () {
-                                  switch (action.target.toLowerCase()) {
-                                    case 'scanner':
-                                      widget.appState.setScannerTab(switch (action.tab) { 'lab' => 0, 'derma' => 1, 'wound' => 2, _ => 0 });
-                                      widget.appState.setTabIndex(2);
-                                      break;
-                                    case 'radar': widget.appState.setTabIndex(3); break;
-                                    case 'soap': widget.appState.setTabIndex(4); break;
-                                    case 'reminders': widget.appState.setTabIndex(0); break;
-                                    case 'reply':
-                                      final isDeepen = action.id == 'deepen_symptoms';
-                                      final promptText = action.prompt ?? action.label;
-                                      if (isDeepen) {
-                                        unawaited(
-                                          widget.appState.sendChatMessage(
-                                            promptText,
-                                            mode: 'deepen',
-                                            deepenRound: action.deepenRound ?? 1,
-                                          ),
-                                        );
-                                      } else {
-                                        _controller.text = promptText;
-                                        _composerFocusNode.requestFocus();
-                                      }
-                                      break;
-                                    case 'sos':
-                                      Navigator.of(context).push(MaterialPageRoute(builder: (_) => EmergencySosScreen(appState: widget.appState)));
-                                      break;
-                                  }
-                                },
-                              )).toList()),
+                              child: Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: msg.suggestedActions
+                                    .map(
+                                      (action) => _buildSuggestedActionChip(
+                                        action,
+                                        // Seperti web: balasan cepat hanya aktif di pesan AI terakhir.
+                                        enabled: !(action.kind ==
+                                                ChatSuggestedActionKind.quickReply &&
+                                            !isLatestAi),
+                                      ),
+                                    )
+                                    .toList(),
+                              ),
                             ),
                         ],
                       );
@@ -1842,6 +1828,115 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
       ),
     );
+  }
+
+  Widget _buildSuggestedActionChip(
+    ChatSuggestedAction action, {
+    required bool enabled,
+  }) {
+    final (Color background, Color foreground, Color border) = switch (action.tone) {
+      ChatSuggestedActionTone.danger => (AppColors.rose600, Colors.white, AppColors.rose600),
+      ChatSuggestedActionTone.primary => (AppColors.sky100, AppColors.navy800, AppColors.sky200),
+      ChatSuggestedActionTone.secondary => (AppColors.surfacePure, AppColors.textMain, AppColors.sky200),
+    };
+    final icon = switch (action.kind) {
+      ChatSuggestedActionKind.emergencyCall => Icons.call_rounded,
+      ChatSuggestedActionKind.navigate => Icons.arrow_forward_rounded,
+      ChatSuggestedActionKind.openParameters => Icons.tune_rounded,
+      ChatSuggestedActionKind.quickReply => Icons.reply_rounded,
+    };
+    return ActionChip(
+      key: Key('chat-action-${action.id}'),
+      avatar: Icon(icon, size: 16, color: foreground),
+      label: Text(action.label),
+      labelStyle: AppTypography.caption.copyWith(
+        fontWeight: FontWeight.w700,
+        color: foreground,
+      ),
+      backgroundColor: background,
+      side: BorderSide(color: border),
+      onPressed: enabled ? () => unawaited(_onSuggestedAction(action)) : null,
+    );
+  }
+
+  Future<void> _onSuggestedAction(ChatSuggestedAction action) async {
+    final state = widget.appState;
+    final intent = resolveChatAction(
+      action,
+      currentPainScale: state.painScale,
+      currentDurationDays: state.durationDays,
+    );
+    switch (intent) {
+      case OpenParametersIntent():
+        _showClinicalParameters();
+      case SendQuickReplyIntent():
+        if (action.patchPainScale != null) state.setPainScale(intent.painScale);
+        if (action.patchDurationDays != null && intent.durationDays != null) {
+          state.setDurationDays(intent.durationDays!);
+        }
+        await state.sendChatMessage(
+          intent.text,
+          mode: intent.mode,
+          deepenRound: intent.deepenRound ?? 0,
+        );
+      case NavigateIntent(:final destination):
+        _navigateTo(destination, title: action.label);
+      case CallIntent(:final uri):
+        try {
+          await launchUrl(uri);
+        } catch (_) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Tidak dapat membuka panggilan 119.')),
+          );
+        }
+      case NoopIntent():
+        break;
+    }
+  }
+
+  void _navigateTo(AppDestination destination, {required String title}) {
+    final state = widget.appState;
+    switch (destination.section) {
+      case AppSection.scanner:
+        state.setScannerTab(switch (destination.scanTab) {
+          'derma' => 1,
+          'wound' => 2,
+          _ => 0,
+        });
+        state.setTabIndex(2);
+      case AppSection.radar:
+        state.setTabIndex(3);
+      case AppSection.soap:
+        state.setTabIndex(4);
+      case AppSection.chat:
+        break;
+      case AppSection.home:
+        state.setTabIndex(0);
+      case AppSection.reminders:
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => ReminderScreen(appState: state)),
+        );
+      case AppSection.screening:
+        final module = destination.screeningModule;
+        if (module == null) {
+          state.setTabIndex(0);
+          return;
+        }
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ScreeningInterviewScreen(
+              appState: state,
+              moduleId: module,
+              moduleTitle: title,
+            ),
+          ),
+        );
+      case AppSection.sos:
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => EmergencySosScreen(appState: state)),
+        );
+    }
   }
 
   /// Chip atribusi rujukan klinis (setara web): tampil selama draf terisi.

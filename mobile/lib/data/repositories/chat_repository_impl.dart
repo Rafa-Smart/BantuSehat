@@ -1,6 +1,7 @@
 import '../../domain/entities/chat_entity.dart';
 import '../../domain/repositories/i_chat_repository.dart';
 import '../../domain/repositories/i_chat_repository.dart' as chat_contract;
+import '../mappers/chat_suggested_action_mapper.dart';
 import '../mappers/clinical_citation_mapper.dart';
 import '../datasources/medical_remote_datasource.dart';
 
@@ -225,45 +226,7 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
       throw const FormatException('Status triase chatbot tidak konsisten.');
     }
 
-    final rawActions = res['suggested_actions'];
-    final suggestedActions = <SuggestedActionEntity>[];
-    if (rawActions is List) {
-      for (var i = 0; i < rawActions.length; i++) {
-        final item = rawActions[i];
-        if (item is Map) {
-          final label = (item['label'] ?? '').toString().trim();
-          final href = (item['href'] ?? '').toString().trim().toLowerCase();
-          var target = (item['target'] ?? '').toString().trim().toLowerCase();
-          if (target.isEmpty) {
-            if (href.contains('/radar')) {
-              target = 'radar';
-            } else if (href.contains('/scan')) {
-              target = 'scanner';
-            } else if (href.contains('/catatan') || href.contains('/soap')) {
-              target = 'soap';
-            } else if (href.contains('/sos')) {
-              target = 'sos';
-            } else if ((item['kind'] ?? '').toString() == 'quick_reply') {
-              target = 'reply';
-            }
-          }
-          if (label.isNotEmpty && target.isNotEmpty) {
-            final rawDeepen = item['deepen_round'];
-            suggestedActions.add(
-              SuggestedActionEntity(
-                id: (item['id'] ?? 'action-$i').toString(),
-                label: label,
-                target: target,
-                tab: item['tab']?.toString() ?? Uri.tryParse(href)?.queryParameters['tab'],
-                prompt: item['prompt']?.toString() ?? item['reply_text']?.toString(),
-                description: item['description']?.toString(),
-                deepenRound: rawDeepen is int ? rawDeepen : null,
-              ),
-            );
-          }
-        }
-      }
-    }
+    final suggestedActions = mapChatSuggestedActions(res['suggested_actions']);
 
     final rawQuestions = res['follow_up_questions'];
     final followUpQuestions = <ChatFollowUpQuestionEntity>[];
@@ -322,7 +285,7 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
       isEmergency: isEmergency,
       emergencyInstruction: emergencyInstruction as String?,
       citations: citations,
-      suggestedActions: List.unmodifiable(suggestedActions),
+      suggestedActions: suggestedActions,
       followUpQuestions: List.unmodifiable(followUpQuestions),
       thinkingSteps: List.unmodifiable(thinkingSteps),
       deepenRound: deepenRound,

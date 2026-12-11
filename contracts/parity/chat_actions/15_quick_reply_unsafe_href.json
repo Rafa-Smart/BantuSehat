@@ -1,0 +1,1 @@
+{"description":"quick_reply dengan href tidak aman: aksi tetap, href dibuang; reply kosong dibuang","input":{"id":"q","label":"Q","kind":"quick_reply","reply_text":"  ","href":"https://evil.example"},"expected":{"id":"q","label":"Q","kind":"quick_reply","tone":"secondary"}}
