@@ -10,6 +10,7 @@ import '../../core/widgets/glass_backdrop.dart';
 import '../../core/di/service_locator.dart';
 import '../../core/widgets/glass_segmented_control.dart';
 import '../../domain/entities/community_entities.dart';
+import '../../domain/services/consultation_timing.dart';
 import '../controllers/doctor_application_controller.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/doctor_application_card.dart';
@@ -106,6 +107,20 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
     );
     await widget.appState.communityRepository.createSlot(scheduled);
     await _load();
+  }
+
+  AppointmentTiming _timingOf(AppointmentEntity appt) => getAppointmentTimeState(
+    startsAt: DateTime.tryParse(appt.slot?.startsAt ?? ''),
+    endsAt: DateTime.tryParse(appt.slot?.endsAt ?? ''),
+    nowMs: DateTime.now().millisecondsSinceEpoch,
+  );
+
+  /// Selesai hanya bisa ditandai saat sesi sudah siap, berjalan, atau berakhir (seperti web).
+  bool _canComplete(AppointmentEntity appt) {
+    final state = _timingOf(appt).state;
+    return state == AppointmentTimeState.ready ||
+        state == AppointmentTimeState.live ||
+        state == AppointmentTimeState.ended;
   }
 
   Future<void> _act(String id, String action) async {
@@ -358,7 +373,11 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                               children: [
                                 if (appt.status == 'requested') ...[
                                   FilledButton(
-                                    onPressed: () => _act(appt.id, 'confirm'),
+                                    onPressed:
+                                        _timingOf(appt).state ==
+                                            AppointmentTimeState.upcoming
+                                        ? () => _act(appt.id, 'confirm')
+                                        : null,
                                     child: const Text('Terima'),
                                   ),
                                   OutlinedButton(
@@ -382,6 +401,7 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                                     ),
                                     label: const Text('Masuk Video'),
                                   ),
+                                  if (_canComplete(appt))
                                   OutlinedButton(
                                     onPressed: () => _act(appt.id, 'complete'),
                                     child: const Text('Selesaikan'),

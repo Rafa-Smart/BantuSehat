@@ -411,3 +411,12 @@ Fixture `input` = objek `suggested_actions` mentah; `expected` = `toParityJson` 
 - Tombol "Salin ringkasan untuk SIMPUS" (label dan status "Ringkasan tersalin" persis web) di `mobile/lib/presentation/widgets/simpus_copy_button.dart`, dipasang di `doctor_handshake_review_screen.dart` di atas kartu ringkasan.
 - Ruling: parser ditaruh di domain (bukan data/mappers) karena presentation tidak boleh mengimpor data/ (dijaga `architecture_boundary_test.dart`). Biaya bila salah: tidak ada; parser murni tanpa dependensi.
 - Tes: `flutter test` 404 lulus. Paritas web 138 lulus, typecheck 0 error.
+
+## Temuan Fase 0 poin 21 (sesi cloud): selesai
+
+- Domain: `mobile/lib/domain/services/consultation_timing.dart` (`getAppointmentTimeState`, `formatCountdown`, port persis web). Fixture: `contracts/parity/consultation_timing/` (6 kasus) dan `contracts/parity/consultation_countdown/` (4 kasus). Web: `web/tests/contract/parity/consultation-timing.test.ts`.
+- Pasien (`patient_consultations_screen.dart`): tombol "Masuk ruang video" hanya saat siap atau berlangsung. Saat menunggu, tombol "Buka ruang tunggu (buka dalam mm:ss)" dengan hitung mundur (ticker 1 detik). Saat berakhir, teks "Waktu sesi telah berakhir.". "Batalkan janji" hanya saat masih upcoming.
+- Dokter (`doctor_dashboard_screen.dart`): "Terima" nonaktif kecuali saat upcoming; "Selesaikan" hanya saat siap, berlangsung, atau berakhir (sama dengan `canComplete` web).
+- Ruling: tombol "Masuk Video" di sisi dokter dibiarkan selalu tampil untuk janji terkonfirmasi, karena aturan tampilannya di web dokter tidak terlihat di pembacaan kode ini. Biaya bila salah: dokter bisa membuka video di luar jendela, tetapi itu sama dengan perilaku Android sebelumnya. Perlu dicek di web dokter.
+- Ruling: tombol ruang tunggu pada janji yang belum dibuka membuka layar video yang sama, seperti tautan web ke rute yang sama. Biaya: layar video harus menangani kondisi menunggu sendiri (sudah ada sebelumnya).
+- Tes: `flutter test` 414 lulus. Paritas web hijau. Tidak ada tes widget untuk perubahan tampilan ini (logika dites lewat fixture); perlu dicek di HP.
