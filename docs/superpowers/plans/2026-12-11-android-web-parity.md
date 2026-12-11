@@ -37,9 +37,9 @@ Branch `feat/android-web-parity`, dieksekusi inline (superpowers:executing-plans
 
 **Temuan di luar cakupan (belum dikerjakan):** backend `conduct_clinical_chat.py:229` mengirim tombol saran dengan `href='/sos'`; web dan Android hanya menerima `/app/...` atau `tel:119`, sehingga tombol "Buka SOS" tidak pernah tampil di kedua sisi. Perbaikan: backend kirim rute yang diterima, atau web+Android menerima `/sos` (ubah `isSafeActionHref` di dua sisi + fixture `contracts/parity/chat_actions`).
 
-### Perubahan lokal rafa — sudah di-commit (3547e43)
+### Perubahan lokal rafa — sudah di-commit (ba946fa)
 
-Atas keputusan rafa (kartu "Commit ke branch paritas"), semua 116 file lokal miliknya (99 diubah, 17 untracked: layar/CSS web, loading-skeleton, sebagian `mobile/lib`, tes, `backend/` community posts, `RUNBOOK.md`, `.github/workflows/notification-dispatch.yml`, dokumen) di-commit sebagai satu commit terpisah `3547e43`. Tidak ada file yang dikecualikan: pemeriksaan tidak menemukan rahasia (.env, kunci, keystore, token) atau berkas >300 KB.
+Atas keputusan rafa (kartu "Commit ke branch paritas"), semua 116 file lokal miliknya (99 diubah, 17 untracked: layar/CSS web, loading-skeleton, sebagian `mobile/lib`, tes, `backend/` community posts, `RUNBOOK.md`, `.github/workflows/notification-dispatch.yml`, dokumen) di-commit sebagai satu commit terpisah `ba946fa`. Tidak ada rahasia (.env, kunci, keystore, token) atau berkas >300 KB. **Satu file dikecualikan:** `.github/workflows/notification-dispatch.yml`. Push ditolak GitHub karena token OAuth di mesin lokal tidak punya scope `workflow`. File itu masih ada di folder lokal rafa (untracked) dan perlu di-push rafa sendiri, misalnya lewat `gh auth refresh -s workflow` lalu commit + push. Build dan tes tidak bergantung pada file ini.
 
 Hasil cek salinan bersih `git archive HEAD` setelah commit itu:
 - `flutter analyze`: bersih. `flutter test`: 371 lulus.
