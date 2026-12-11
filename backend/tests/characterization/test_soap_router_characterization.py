@@ -27,6 +27,12 @@ def test_route_table_is_unchanged_and_in_registration_order():
     assert len(h.route_snapshot()) == 15
 
 
+def test_dependency_identities_incl_rate_limit_buckets_are_unchanged():
+    snapshot = repr(h.dependency_snapshot())
+    assert snapshot == GOLDEN["dependencies"]
+    assert "soap_preview" in snapshot and "soap_export" in snapshot and "require_patient_consent" in snapshot
+
+
 def test_openapi_contract_of_soap_routes_is_unchanged():
     assert json.dumps(h.openapi_soap_paths(), sort_keys=True) == GOLDEN["openapi"]
 

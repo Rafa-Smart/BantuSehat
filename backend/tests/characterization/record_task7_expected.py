@@ -32,7 +32,7 @@ def main():
     finally:
         restore()
     (GOLDEN / "soap_router.json").write_text(json.dumps(
-        {"routes": repr(h.route_snapshot()), "openapi": json.dumps(h.openapi_soap_paths(), sort_keys=True), "scenarios": router}, indent=1, ensure_ascii=False), encoding="utf-8")
+        {"routes": repr(h.route_snapshot()), "dependencies": repr(h.dependency_snapshot()), "openapi": json.dumps(h.openapi_soap_paths(), sort_keys=True), "scenarios": router}, indent=1, ensure_ascii=False), encoding="utf-8")
 
     repo = {}
     for name in ph.S:
