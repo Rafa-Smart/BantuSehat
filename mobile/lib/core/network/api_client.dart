@@ -152,14 +152,31 @@ class ApiClient {
     final uri = Uri.parse(url);
     try {
       _requireSecureTransport(uri);
-      final request = http.Request('POST', uri)..followRedirects = false;
-      request.headers.addAll({
-        ..._headers,
-        'Accept': 'application/x-ndjson, application/json',
-        if (authenticated) 'Authorization': 'Bearer ${await _accessToken()}',
-      });
-      if (body != null) request.body = jsonEncode(body);
-      final streamed = await _client.send(request).timeout(timeout);
+
+      Future<http.StreamedResponse> sendRequest() async {
+        final request = http.Request('POST', uri)..followRedirects = false;
+        request.headers.addAll({
+          ..._headers,
+          'Accept': 'application/x-ndjson, application/json',
+          if (authenticated) 'Authorization': 'Bearer ${await _accessToken()}',
+        });
+        if (body != null) request.body = jsonEncode(body);
+        return _client.send(request).timeout(timeout);
+      }
+
+      var streamed = await sendRequest();
+
+      // HF Space cold start: retry on 503
+      if (streamed.statusCode == 503 && _isHfSpaceUri(uri)) {
+        await streamed.stream.drain<void>();
+        for (final delay in _coldStartRetryDelays) {
+          await Future.delayed(delay);
+          streamed = await sendRequest();
+          if (streamed.statusCode != 503) break;
+          await streamed.stream.drain<void>();
+        }
+      }
+
       if (streamed.statusCode == 404 || streamed.statusCode == 405) {
         await streamed.stream.drain<void>();
         return false;
@@ -276,48 +293,45 @@ class ApiClient {
     final uri = Uri.parse(url);
     try {
       _requireSecureTransport(uri);
-      final request = http.MultipartRequest('POST', uri)
-        ..followRedirects = false;
-      request.headers['Authorization'] = 'Bearer ${await _accessToken()}';
-      if (fields != null) {
-        request.fields.addAll(fields);
+
+      Future<http.Response> sendMultipart() async {
+        final request = http.MultipartRequest('POST', uri)
+          ..followRedirects = false;
+        request.headers['Authorization'] = 'Bearer ${await _accessToken()}';
+        if (fields != null) request.fields.addAll(fields);
+        request.files.add(await http.MultipartFile.fromPath(fileField, file.path));
+        final streamed = await _client.send(request).timeout(timeout);
+        return http.Response.fromStream(streamed);
       }
 
-      final multipartFile = await http.MultipartFile.fromPath(
-        fileField,
-        file.path,
-      );
-      request.files.add(multipartFile);
+      var response = await sendMultipart();
 
-      final streamedResponse = await _client.send(request).timeout(timeout);
-      var response = await http.Response.fromStream(streamedResponse);
-      if (!url.contains('/privacy/consent') &&
-          _isConsentMissingError(response)) {
-        final synced = await _attemptConsentAutoSync();
-        if (synced) {
-          final retryRequest = http.MultipartRequest('POST', uri)
-            ..followRedirects = false;
-          retryRequest.headers['Authorization'] =
-              'Bearer ${await _accessToken()}';
-          if (fields != null) {
-            retryRequest.fields.addAll(fields);
-          }
-          final retryFile = await http.MultipartFile.fromPath(
-            fileField,
-            file.path,
-          );
-          retryRequest.files.add(retryFile);
-          final retryStreamed = await _client
-              .send(retryRequest)
-              .timeout(timeout);
-          response = await http.Response.fromStream(retryStreamed);
+      // HF Space cold start retry
+      if (response.statusCode == 503 && _isHfSpaceUri(uri)) {
+        for (final delay in _coldStartRetryDelays) {
+          await Future.delayed(delay);
+          response = await sendMultipart();
+          if (response.statusCode != 503) break;
         }
+      }
+
+      if (!url.contains('/privacy/consent') && _isConsentMissingError(response)) {
+        final synced = await _attemptConsentAutoSync();
+        if (synced) response = await sendMultipart();
       }
       return _processResponse(response);
     } catch (e) {
       throw _handleException(e);
     }
   }
+
+  static bool _isHfSpaceUri(Uri uri) => uri.host.contains('hf.space');
+
+  static const List<Duration> _coldStartRetryDelays = [
+    Duration(seconds: 15),
+    Duration(seconds: 20),
+    Duration(seconds: 25),
+  ];
 
   Future<http.Response> _sendJsonRequest(
     String method,
@@ -326,14 +340,27 @@ class ApiClient {
     Map<String, dynamic>? body,
     Duration timeout = timeoutDuration,
   }) async {
-    final request = http.Request(method, uri)..followRedirects = false;
-    request.headers.addAll({
-      ..._headers,
-      if (authenticated) 'Authorization': 'Bearer ${await _accessToken()}',
-    });
-    if (body != null) request.body = jsonEncode(body);
-    final streamed = await _client.send(request).timeout(timeout);
-    return http.Response.fromStream(streamed);
+    Future<http.Response> doRequest() async {
+      final request = http.Request(method, uri)..followRedirects = false;
+      request.headers.addAll({
+        ..._headers,
+        if (authenticated) 'Authorization': 'Bearer ${await _accessToken()}',
+      });
+      if (body != null) request.body = jsonEncode(body);
+      final streamed = await _client.send(request).timeout(timeout);
+      return http.Response.fromStream(streamed);
+    }
+
+    final response = await doRequest();
+    if (response.statusCode != 503 || !_isHfSpaceUri(uri)) return response;
+
+    // HF Space cold start: auto-retry with backoff
+    for (final delay in _coldStartRetryDelays) {
+      await Future.delayed(delay);
+      final retried = await doRequest();
+      if (retried.statusCode != 503) return retried;
+    }
+    return await doRequest();
   }
 
   ApiException _handleException(dynamic e) {
@@ -345,7 +372,8 @@ class ApiClient {
     }
     if (e is TimeoutException) {
       return ApiException(
-        'Layanan Healty belum merespons. Periksa koneksi internet lalu coba lagi.',
+        'Server Healty sedang menyala. Tunggu sebentar lalu coba lagi.',
+        isWarmingUp: true,
       );
     }
     return ApiException(
@@ -373,6 +401,7 @@ class ApiClient {
         401 => 'Sesi login berakhir. Silakan masuk kembali.',
         403 => 'Anda tidak memiliki akses untuk data ini.',
         404 => 'Layanan yang diminta belum tersedia. Coba lagi nanti.',
+        503 => 'Server Healty sedang menyala. Tunggu sebentar lalu coba lagi.',
         >= 500 => 'Layanan Healty sedang mengalami gangguan. Coba lagi nanti.',
         _ => 'Permintaan belum dapat diproses. Periksa data lalu coba lagi.',
       };
@@ -392,8 +421,9 @@ class ApiClient {
 class ApiException implements Exception {
   final String message;
   final int? statusCode;
+  final bool isWarmingUp;
 
-  ApiException(this.message, {this.statusCode});
+  ApiException(this.message, {this.statusCode, this.isWarmingUp = false});
 
   @override
   String toString() => message;
