@@ -68,7 +68,8 @@
     "4ac048942966d32c2417d7fd55b69b803e4cf432": "<main class=\"mx-auto max-w-3xl space-y-5 px-4 py-8\"><div class=\"flex items-center justify-between gap-4\"><div><p class=\"text-xs font-extrabold uppercase tracking-wider text-sky-700\">Penglihatan Lanjutan · 5 Modul Psikometrik</p><h1 class=\"text-2xl font-bold text-navy-800\">Tes Penglihatan Lanjutan</h1></div><a class=\"rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-navy-800 hover:bg-slate-50\" href=\"/app/deteksi-dini\">Katalog Tes</a></div><div class=\"space-y-3\"><div class=\"flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200/80 bg-white/95 px-4 py-3 shadow-xs\"><ol class=\"flex flex-1 items-center gap-2\" aria-label=\"Tahapan pemeriksaan\"><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-sky-600 text-white\">✓</span><span class=\"text-xs font-semibold text-text-muted\">Siap</span><span class=\"h-0.5 flex-1 rounded-full bg-sky-500\"></span></li><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-sky-600 text-white\">✓</span><span class=\"text-xs font-semibold text-text-muted\">Uji</span><span class=\"h-0.5 flex-1 rounded-full bg-sky-500\"></span></li><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-navy-800 text-white\">3</span><span class=\"text-xs font-semibold text-navy-800\">Hasil</span></li></ol><button type=\"button\" class=\"rounded-xl bg-sky-100 px-3 py-1.5 text-xs font-bold text-navy-800 transition hover:bg-sky-200\">Metodologi &amp; Referensi</button></div></div><div class=\"flex flex-wrap gap-2\"><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Sensitivitas Kontras</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Amsler Grid</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Baca Dekat (Jaeger)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Duokrom</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition bg-navy-800 text-white\">Lapang Pandang</button></div><div class=\"rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800\">Hasil Lapang Pandang tersimpan.</div><div class=\"min-w-0 p-6 border border-solid shadow-[0_10px_24px_rgba(42,86,96,0.09)]   space-y-4\" style=\"background-color: rgba(255, 255, 255, 0.96); border-radius: 24px; border-color: rgba(255, 255, 255, 0.92); border-width: 1px;\"><div class=\"rounded-2xl border p-4 border-amber-200 bg-amber-50/90\"><p class=\"text-xs font-extrabold uppercase tracking-wide text-amber-800\">Ulangi atau pantau hasil</p><h2 class=\"mt-1 text-xl font-bold text-navy-800\">Tugas Deteksi Stimulus di Layar (Eksploratif)</h2></div><div class=\"flex flex-wrap items-center gap-2\"><span class=\"rounded-full border px-3 py-1 text-xs font-bold border-rose-300 bg-rose-50 text-rose-800\">Respons sesi tidak konsisten</span><span class=\"text-xs text-text-muted\">FP Ka 3/Ki 0 · Fixation Loss Ka 2/Ki 0</span></div><div class=\"grid grid-cols-2 gap-3 sm:grid-cols-3\"><div class=\"rounded-xl border border-sky-200/70 bg-slate-50/80 p-3\"><p class=\"text-xs text-text-muted\">Total Terlewat</p><p class=\"mt-0.5 text-lg font-extrabold text-navy-800\">0</p><p class=\"text-[11px] text-text-muted\">dari 32 paparan</p></div><div class=\"rounded-xl border border-sky-200/70 bg-slate-50/80 p-3\"><p class=\"text-xs text-text-muted\">Terlewat Kanan</p><p class=\"mt-0.5 text-lg font-extrabold text-navy-800\">0/16</p><p class=\"text-[11px] text-text-muted\">RT 59 ms</p></div><div class=\"rounded-xl border border-sky-200/70 bg-slate-50/80 p-3\"><p class=\"text-xs text-text-muted\">Terlewat Kiri</p><p class=\"mt-0.5 text-lg font-extrabold text-navy-800\">0/16</p><p class=\"text-[11px] text-text-muted\">RT 69 ms</p></div></div><div><div class=\"space-y-3 rounded-2xl border border-sky-200/80 bg-slate-50/70 p-4\"><h4 class=\"text-sm font-bold text-navy-800\">Peta Persentase Terlihat Per Kuadran</h4><div class=\"grid grid-cols-2 gap-4\"><div class=\"space-y-1.5\"><p class=\"text-center text-xs font-bold text-navy-800\">Mata Kanan</p><div class=\"grid grid-cols-2 gap-1.5\"><div class=\"rounded-lg border px-2 py-2.5 text-center border-emerald-200 bg-emerald-50 text-emerald-800\"><p class=\"text-[10px] font-medium\">Kiri Atas</p><p class=\"text-sm font-extrabold\">100%</p></div><div class=\"rounded-lg border px-2 py-2.5 text-center border-emerald-200 bg-emerald-50 text-emerald-800\"><p class=\"text-[10px] font-medium\">Kanan Atas</p><p class=\"text-sm font-extrabold\">100%</p></div><div class=\"rounded-lg border px-2 py-2.5 text-center border-emerald-200 bg-emerald-50 text-emerald-800\"><p class=\"text-[10px] font-medium\">Kiri Bawah</p><p class=\"text-sm font-extrabold\">100%</p></div><div class=\"rounded-lg border px-2 py-2.5 text-center border-emerald-200 bg-emerald-50 text-emerald-800\"><p class=\"text-[10px] font-medium\">Kanan Bawah</p><p class=\"text-sm font-extrabold\">100%</p></div></div></div><div class=\"space-y-1.5\"><p class=\"text-center text-xs font-bold text-navy-800\">Mata Kiri</p><div class=\"grid grid-cols-2 gap-1.5\"><div class=\"rounded-lg border px-2 py-2.5 text-center border-emerald-200 bg-emerald-50 text-emerald-800\"><p class=\"text-[10px] font-medium\">Kiri Atas</p><p class=\"text-sm font-extrabold\">100%</p></div><div class=\"rounded-lg border px-2 py-2.5 text-center border-emerald-200 bg-emerald-50 text-emerald-800\"><p class=\"text-[10px] font-medium\">Kanan Atas</p><p class=\"text-sm font-extrabold\">100%</p></div><div class=\"rounded-lg border px-2 py-2.5 text-center border-emerald-200 bg-emerald-50 text-emerald-800\"><p class=\"text-[10px] font-medium\">Kiri Bawah</p><p class=\"text-sm font-extrabold\">100%</p></div><div class=\"rounded-lg border px-2 py-2.5 text-center border-emerald-200 bg-emerald-50 text-emerald-800\"><p class=\"text-[10px] font-medium\">Kanan Bawah</p><p class=\"text-sm font-extrabold\">100%</p></div></div></div></div></div></div><div class=\"space-y-1\"><h3 class=\"text-sm font-bold text-navy-800\">Interpretasi Ringkas</h3><p class=\"text-sm leading-relaxed text-text-body whitespace-pre-line\">Terdapat 0 stimulus yang terlewat atau kehilangan fiksasi (2). Coba ulangi di ruangan redup sambil menjaga pandangan tetap lurus ke tanda + tengah.</p></div><div class=\"rounded-xl border border-sky-200 bg-sky-50/70 p-3.5\"><p class=\"text-xs font-bold text-navy-800\">Kapan Harus ke Dokter</p><p class=\"mt-1 text-xs leading-relaxed text-text-body\">Segera periksa dokter mata bila lapang pandang terasa menyempit atau memiliki riwayat glaukoma.</p></div><div class=\"text-xs\"><p class=\"font-medium text-emerald-700\">Tersimpan ke riwayat pengukuran &amp; siap dibaca di ringkasan RME/Chat AI.</p></div><div class=\"space-y-2\"><button type=\"button\" class=\"inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 border border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100 w-full\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" class=\"\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"></path><polyline points=\"14 2 14 8 20 8\"></polyline><line x1=\"16\" y1=\"13\" x2=\"8\" y2=\"13\"></line><line x1=\"16\" y1=\"17\" x2=\"8\" y2=\"17\"></line><line x1=\"10\" y1=\"9\" x2=\"8\" y2=\"9\"></line></svg><span>Simpan Hasil ke SOAP</span></button><button type=\"button\" class=\"w-full rounded-xl bg-teal-700 px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-teal-800\">Konsultasikan Hasil Ini ke Chat AI →</button></div><div class=\"flex flex-wrap gap-3\"><button type=\"button\" class=\"flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-navy-800 hover:bg-slate-50\">Ulangi Tes</button><button type=\"button\" class=\"flex-1 rounded-xl bg-navy-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-700\">Salin Ringkasan</button></div><p class=\"text-[11px] leading-relaxed text-text-muted\">Hasil skrining mandiri bersifat indikatif non-diagnostik dan tidak menggantikan pemeriksaan dokter atau instrumen klinis terkalibrasi.</p></div></main>",
     "df40640c6aa6c182114c4641be6b51d26d122b6c": "<main class=\"mx-auto max-w-3xl space-y-5 px-4 py-8\"><div class=\"flex items-center justify-between gap-4\"><div><p class=\"text-xs font-extrabold uppercase tracking-wider text-sky-700\">Penglihatan Lanjutan · 5 Modul Psikometrik</p><h1 class=\"text-2xl font-bold text-navy-800\">Tes Penglihatan Lanjutan</h1></div><a class=\"rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-navy-800 hover:bg-slate-50\" href=\"/app/deteksi-dini\">Katalog Tes</a></div><div class=\"space-y-3\"><div class=\"flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200/80 bg-white/95 px-4 py-3 shadow-xs\"><ol class=\"flex flex-1 items-center gap-2\" aria-label=\"Tahapan pemeriksaan\"><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-sky-600 text-white\">✓</span><span class=\"text-xs font-semibold text-text-muted\">Siap</span><span class=\"h-0.5 flex-1 rounded-full bg-sky-500\"></span></li><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-navy-800 text-white\">2</span><span class=\"text-xs font-semibold text-navy-800\">Uji</span><span class=\"h-0.5 flex-1 rounded-full bg-sky-100\"></span></li><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-sky-100 text-text-muted\">3</span><span class=\"text-xs font-semibold text-text-muted\">Hasil</span></li></ol><button type=\"button\" class=\"rounded-xl bg-sky-100 px-3 py-1.5 text-xs font-bold text-navy-800 transition hover:bg-sky-200\">Metodologi &amp; Referensi</button></div></div><div class=\"flex flex-wrap gap-2\"><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Sensitivitas Kontras</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Amsler Grid</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Baca Dekat (Jaeger)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Duokrom</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition bg-navy-800 text-white\">Lapang Pandang</button></div><div class=\"min-w-0 p-6 border border-solid shadow-[0_10px_24px_rgba(42,86,96,0.09)]   space-y-4\" style=\"background-color: rgba(255, 255, 255, 0.96); border-radius: 24px; border-color: rgba(255, 255, 255, 0.92); border-width: 1px;\"><h2 class=\"text-lg font-bold text-navy-800\">Skrining Lapang Pandang Sentral (20 Trial · 4 Kuadran)</h2><p class=\"text-xs text-text-muted\">Fokus pada tanda + di tengah. Klik \"Kilat Terlihat!\" saat titik muncul di sudut, atau \"Tanda + Biru\" jika tanda + pusat berkedip biru.</p><div class=\"relative h-60 rounded-2xl bg-slate-900\"><span class=\"absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl font-bold transition text-white\">+</span></div><div class=\"grid grid-cols-3 gap-2\"><button type=\"button\" class=\"col-span-2 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300\">Kilat Terlihat! (2/20)</button><button type=\"button\" class=\"rounded-xl border border-cyan-400 bg-cyan-50 px-3 py-3 text-xs font-bold text-cyan-900 hover:bg-cyan-100\">Tanda + Biru</button></div></div></main>",
     "b7e5550b848f92f9c36f1d989acf81e41d997af7": "<main class=\"mx-auto max-w-3xl space-y-5 px-4 py-8\"><div class=\"flex items-center justify-between gap-4\"><div><p class=\"text-xs font-extrabold uppercase tracking-wider text-sky-700\">Penglihatan Lanjutan · 5 Modul Psikometrik</p><h1 class=\"text-2xl font-bold text-navy-800\">Tes Penglihatan Lanjutan</h1></div><a class=\"rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-navy-800 hover:bg-slate-50\" href=\"/app/deteksi-dini\">Katalog Tes</a></div><div class=\"space-y-3\"><div class=\"flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200/80 bg-white/95 px-4 py-3 shadow-xs\"><ol class=\"flex flex-1 items-center gap-2\" aria-label=\"Tahapan pemeriksaan\"><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-sky-600 text-white\">✓</span><span class=\"text-xs font-semibold text-text-muted\">Siap</span><span class=\"h-0.5 flex-1 rounded-full bg-sky-500\"></span></li><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-navy-800 text-white\">2</span><span class=\"text-xs font-semibold text-navy-800\">Uji</span><span class=\"h-0.5 flex-1 rounded-full bg-sky-100\"></span></li><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-sky-100 text-text-muted\">3</span><span class=\"text-xs font-semibold text-text-muted\">Hasil</span></li></ol><button type=\"button\" class=\"rounded-xl bg-sky-100 px-3 py-1.5 text-xs font-bold text-navy-800 transition hover:bg-sky-200\">Metodologi &amp; Referensi</button></div></div><div class=\"flex flex-wrap gap-2\"><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Sensitivitas Kontras</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Amsler Grid</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Baca Dekat (Jaeger)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Duokrom</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition bg-navy-800 text-white\">Lapang Pandang</button></div><div class=\"min-w-0 p-6 border border-solid shadow-[0_10px_24px_rgba(42,86,96,0.09)]   space-y-4\" style=\"background-color: rgba(255, 255, 255, 0.96); border-radius: 24px; border-color: rgba(255, 255, 255, 0.92); border-width: 1px;\"><h2 class=\"text-lg font-bold text-navy-800\">Skrining Lapang Pandang Sentral (20 Trial · 4 Kuadran)</h2><p class=\"text-xs text-text-muted\">Fokus pada tanda + di tengah. Klik \"Kilat Terlihat!\" saat titik muncul di sudut, atau \"Tanda + Biru\" jika tanda + pusat berkedip biru.</p><div class=\"relative h-60 rounded-2xl bg-slate-900\"><span class=\"absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl font-bold transition text-white\">+</span><span class=\"absolute h-4 w-4 rounded-full bg-amber-300 opacity-100\" style=\"bottom: 18px; left: 22px;\"></span></div><div class=\"grid grid-cols-3 gap-2\"><button type=\"button\" class=\"col-span-2 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300\">Kilat Terlihat! (3/20)</button><button type=\"button\" class=\"rounded-xl border border-cyan-400 bg-cyan-50 px-3 py-3 text-xs font-bold text-cyan-900 hover:bg-cyan-100\">Tanda + Biru</button></div></div></main>",
-    "ffb63e3d2dd45a3919148ec7b90c8bbc0fd1a0bc": "<main class=\"mx-auto max-w-3xl space-y-5 px-4 py-8\"><div class=\"flex items-center justify-between gap-4\"><div><p class=\"text-xs font-extrabold uppercase tracking-wider text-sky-700\">Penglihatan Lanjutan · 5 Modul Psikometrik</p><h1 class=\"text-2xl font-bold text-navy-800\">Tes Penglihatan Lanjutan</h1></div><a class=\"rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-navy-800 hover:bg-slate-50\" href=\"/app/deteksi-dini\">Katalog Tes</a></div><div class=\"space-y-3\"><div class=\"flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200/80 bg-white/95 px-4 py-3 shadow-xs\"><ol class=\"flex flex-1 items-center gap-2\" aria-label=\"Tahapan pemeriksaan\"><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-sky-600 text-white\">✓</span><span class=\"text-xs font-semibold text-text-muted\">Siap</span><span class=\"h-0.5 flex-1 rounded-full bg-sky-500\"></span></li><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-navy-800 text-white\">2</span><span class=\"text-xs font-semibold text-navy-800\">Uji</span><span class=\"h-0.5 flex-1 rounded-full bg-sky-100\"></span></li><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-sky-100 text-text-muted\">3</span><span class=\"text-xs font-semibold text-text-muted\">Hasil</span></li></ol><button type=\"button\" class=\"rounded-xl bg-sky-100 px-3 py-1.5 text-xs font-bold text-navy-800 transition hover:bg-sky-200\">Metodologi &amp; Referensi</button></div></div><div class=\"flex flex-wrap gap-2\"><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Sensitivitas Kontras</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Amsler Grid</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Baca Dekat (Jaeger)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Duokrom</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition bg-navy-800 text-white\">Lapang Pandang</button></div><div class=\"min-w-0 p-6 border border-solid shadow-[0_10px_24px_rgba(42,86,96,0.09)]   space-y-4\" style=\"background-color: rgba(255, 255, 255, 0.96); border-radius: 24px; border-color: rgba(255, 255, 255, 0.92); border-width: 1px;\"><h2 class=\"text-lg font-bold text-navy-800\">Skrining Lapang Pandang Sentral (20 Trial · 4 Kuadran)</h2><p class=\"text-xs text-text-muted\">Fokus pada tanda + di tengah. Klik \"Kilat Terlihat!\" saat titik muncul di sudut, atau \"Tanda + Biru\" jika tanda + pusat berkedip biru.</p><div class=\"relative h-60 rounded-2xl bg-slate-900\"><span class=\"absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl font-bold transition text-white\">+</span></div><div class=\"grid grid-cols-3 gap-2\"><button type=\"button\" class=\"col-span-2 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300\">Kilat Terlihat! (4/20)</button><button type=\"button\" class=\"rounded-xl border border-cyan-400 bg-cyan-50 px-3 py-3 text-xs font-bold text-cyan-900 hover:bg-cyan-100\">Tanda + Biru</button></div></div></main>"
+    "ffb63e3d2dd45a3919148ec7b90c8bbc0fd1a0bc": "<main class=\"mx-auto max-w-3xl space-y-5 px-4 py-8\"><div class=\"flex items-center justify-between gap-4\"><div><p class=\"text-xs font-extrabold uppercase tracking-wider text-sky-700\">Penglihatan Lanjutan · 5 Modul Psikometrik</p><h1 class=\"text-2xl font-bold text-navy-800\">Tes Penglihatan Lanjutan</h1></div><a class=\"rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-navy-800 hover:bg-slate-50\" href=\"/app/deteksi-dini\">Katalog Tes</a></div><div class=\"space-y-3\"><div class=\"flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200/80 bg-white/95 px-4 py-3 shadow-xs\"><ol class=\"flex flex-1 items-center gap-2\" aria-label=\"Tahapan pemeriksaan\"><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-sky-600 text-white\">✓</span><span class=\"text-xs font-semibold text-text-muted\">Siap</span><span class=\"h-0.5 flex-1 rounded-full bg-sky-500\"></span></li><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-navy-800 text-white\">2</span><span class=\"text-xs font-semibold text-navy-800\">Uji</span><span class=\"h-0.5 flex-1 rounded-full bg-sky-100\"></span></li><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-sky-100 text-text-muted\">3</span><span class=\"text-xs font-semibold text-text-muted\">Hasil</span></li></ol><button type=\"button\" class=\"rounded-xl bg-sky-100 px-3 py-1.5 text-xs font-bold text-navy-800 transition hover:bg-sky-200\">Metodologi &amp; Referensi</button></div></div><div class=\"flex flex-wrap gap-2\"><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Sensitivitas Kontras</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Amsler Grid</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Baca Dekat (Jaeger)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Duokrom</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition bg-navy-800 text-white\">Lapang Pandang</button></div><div class=\"min-w-0 p-6 border border-solid shadow-[0_10px_24px_rgba(42,86,96,0.09)]   space-y-4\" style=\"background-color: rgba(255, 255, 255, 0.96); border-radius: 24px; border-color: rgba(255, 255, 255, 0.92); border-width: 1px;\"><h2 class=\"text-lg font-bold text-navy-800\">Skrining Lapang Pandang Sentral (20 Trial · 4 Kuadran)</h2><p class=\"text-xs text-text-muted\">Fokus pada tanda + di tengah. Klik \"Kilat Terlihat!\" saat titik muncul di sudut, atau \"Tanda + Biru\" jika tanda + pusat berkedip biru.</p><div class=\"relative h-60 rounded-2xl bg-slate-900\"><span class=\"absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl font-bold transition text-white\">+</span></div><div class=\"grid grid-cols-3 gap-2\"><button type=\"button\" class=\"col-span-2 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300\">Kilat Terlihat! (4/20)</button><button type=\"button\" class=\"rounded-xl border border-cyan-400 bg-cyan-50 px-3 py-3 text-xs font-bold text-cyan-900 hover:bg-cyan-100\">Tanda + Biru</button></div></div></main>",
+    "e010055f523f4e792ed1dbbf55b148b735d34a64": "<main class=\"mx-auto max-w-3xl space-y-5 px-4 py-8\"><div class=\"flex items-center justify-between gap-4\"><div><p class=\"text-xs font-extrabold uppercase tracking-wider text-sky-700\">Penglihatan Lanjutan · 5 Modul Psikometrik</p><h1 class=\"text-2xl font-bold text-navy-800\">Tes Penglihatan Lanjutan</h1></div><a class=\"rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-navy-800 hover:bg-slate-50\" href=\"/app/deteksi-dini\">Katalog Tes</a></div><div class=\"space-y-3\"><div class=\"flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200/80 bg-white/95 px-4 py-3 shadow-xs\"><ol class=\"flex flex-1 items-center gap-2\" aria-label=\"Tahapan pemeriksaan\"><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-sky-600 text-white\">✓</span><span class=\"text-xs font-semibold text-text-muted\">Siap</span><span class=\"h-0.5 flex-1 rounded-full bg-sky-500\"></span></li><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-navy-800 text-white\">2</span><span class=\"text-xs font-semibold text-navy-800\">Uji</span><span class=\"h-0.5 flex-1 rounded-full bg-sky-100\"></span></li><li class=\"flex flex-1 items-center gap-2 last:flex-none\"><span class=\"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-sky-100 text-text-muted\">3</span><span class=\"text-xs font-semibold text-text-muted\">Hasil</span></li></ol><button type=\"button\" class=\"rounded-xl bg-sky-100 px-3 py-1.5 text-xs font-bold text-navy-800 transition hover:bg-sky-200\">Metodologi &amp; Referensi</button></div></div><div class=\"flex flex-wrap gap-2\"><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Sensitivitas Kontras</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Amsler Grid</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Baca Dekat (Jaeger)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-800 hover:bg-sky-50\">Duokrom</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition bg-navy-800 text-white\">Lapang Pandang</button></div><div class=\"min-w-0 p-6 border border-solid shadow-[0_10px_24px_rgba(42,86,96,0.09)]   space-y-4\" style=\"background-color: rgba(255, 255, 255, 0.96); border-radius: 24px; border-color: rgba(255, 255, 255, 0.92); border-width: 1px;\"><h2 class=\"text-lg font-bold text-navy-800\">Skrining Lapang Pandang Sentral (20 Trial · 4 Kuadran)</h2><p class=\"text-xs text-text-muted\">Fokus pada tanda + di tengah. Klik \"Kilat Terlihat!\" saat titik muncul di sudut, atau \"Tanda + Biru\" jika tanda + pusat berkedip biru.</p><div class=\"relative h-60 rounded-2xl bg-slate-900\"><span class=\"absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl font-bold transition text-white\">+</span><span class=\"absolute h-4 w-4 rounded-full bg-amber-300 opacity-100\" style=\"top: 18px; right: 22px;\"></span></div><div class=\"grid grid-cols-3 gap-2\"><button type=\"button\" class=\"col-span-2 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300\">Kilat Terlihat! (2/20)</button><button type=\"button\" class=\"rounded-xl border border-cyan-400 bg-cyan-50 px-3 py-3 text-xs font-bold text-cyan-900 hover:bg-cyan-100\">Tanda + Biru</button></div></div></main>"
   },
   "scenarios": {
     "SSR awal, tab, dan galat riwayat Amsler diabaikan": {
@@ -123,6 +124,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "kontras: semua benar, simpan gagal, coba lagi, dan ulang": {
@@ -269,6 +273,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "kontras: pemantauan dan tidak terlihat": {
@@ -343,6 +350,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "kontras: pemantauan dengan mata kanan lebih rendah dari kiri": {
@@ -409,6 +419,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "kontras: pemantauan dengan mata kiri lebih rendah dari kanan": {
@@ -475,6 +488,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "Amsler: tandai sel, ghost overlay, simpan, ulang": {
@@ -621,6 +637,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "Amsler: tanpa tanda dan simpan gagal": {
@@ -753,6 +772,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "Amsler: riwayat tanpa sel di sisi tertentu": {
@@ -795,6 +817,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "Jaeger: belum terkalibrasi, semua benar, dan ulang": {
@@ -876,6 +901,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "Jaeger: terkalibrasi, pemantauan, dan opsi salah": {
@@ -953,6 +981,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "Jaeger: konsultasi dan simpan gagal": {
@@ -1053,6 +1084,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "duokrom: konsisten sama jelas sampai hasil dan ulang": {
@@ -1136,6 +1170,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "duokrom: campuran, melewati 3 percobaan, dan simpan gagal": {
@@ -1256,6 +1293,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "duokrom: satu percobaan per mata dan tanpa percobaan": {
@@ -1372,6 +1412,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "lapang pandang: semua terlihat sampai hasil dan ulang": {
@@ -1469,6 +1512,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "lapang pandang: tidak ada respons dan simpan gagal": {
@@ -1577,6 +1623,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "lapang pandang: tap berlebihan (false positive) dan tombol fiksasi": {
@@ -1654,6 +1703,9 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     },
     "lapang pandang: pindah tab saat berjalan lalu unmount": {
@@ -1716,6 +1768,58 @@
       "storage": {
         "local": {},
         "session": {}
+      },
+      "post": {
+        "timerCount": 0
+      }
+    },
+    "lapang pandang: unmount saat mata kiri berjalan lalu jadwal dihabiskan": {
+      "ssr": "8c285967abc634ad64da37967e00a0f0421ced60",
+      "steps": [
+        {
+          "label": "render",
+          "html": "55fef1fd849f09241ae5b04d1d0d327afd70c7e3"
+        },
+        {
+          "label": "mount selesai",
+          "html": "55fef1fd849f09241ae5b04d1d0d327afd70c7e3"
+        },
+        {
+          "label": "tab lapang pandang",
+          "html": "571b37d657914f4f1cd8df68e7b25b910a288070"
+        },
+        {
+          "label": "mulai mata kiri",
+          "html": "39b5dc28140244d2430c508b64be7f1dbece7ee2"
+        },
+        {
+          "label": "mata kiri berjalan 5 detik",
+          "html": "e010055f523f4e792ed1dbbf55b148b735d34a64"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "measurement-client.listMeasurementRecords",
+          "args": [
+            "amsler_grid",
+            1
+          ]
+        },
+        {
+          "fn": "display-calibration.readDisplayCalibration",
+          "args": []
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCount": 0
       }
     }
   }

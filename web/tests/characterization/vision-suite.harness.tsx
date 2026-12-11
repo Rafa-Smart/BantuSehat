@@ -226,6 +226,8 @@ export interface Scenario {
   name: string;
   setup?: () => void;
   play: (d: Driver) => Promise<void>;
+  /** Berjalan SETELAH unmount (jam palsu tetap aktif); apa pun yang terjadi dicatat di `calls` dan `post`. */
+  afterUnmount?: () => Promise<void>;
 }
 
 const failSave = (message: unknown) => ({ saveMeasurementRecord: async () => Promise.reject(message) });
@@ -482,6 +484,21 @@ export const SCENARIOS: Scenario[] = [
       await d.advance(1000, 'unmount saat berjalan');
     },
   },
+  {
+    name: 'lapang pandang: unmount saat mata kiri berjalan lalu jadwal dihabiskan',
+    play: async (d) => {
+      await d.flushMount();
+      await d.click('Lapang Pandang', 'tab lapang pandang');
+      await d.click('Mulai Mata Kanan (20 Trial)');
+      await playVfEye(d, 'all');
+      await d.clickStarting('Lanjut Mata Kiri', 'mulai mata kiri');
+      await d.advance(5000, 'mata kiri berjalan 5 detik');
+    },
+    // Tanpa pembersihan timer, jadwal kiri selesai sendiri: createUuidV4 dan saveMeasurementRecord muncul di `calls`.
+    afterUnmount: async () => {
+      await vi.advanceTimersByTimeAsync(120_000);
+    },
+  },
 ];
 
 export interface ScenarioOutput {
@@ -489,6 +506,8 @@ export interface ScenarioOutput {
   steps: StepRecorder['steps'];
   calls: RecordedCall[];
   storage: { local: Record<string, string>; session: Record<string, string> };
+  /** Keadaan setelah unmount (dan `afterUnmount`): timer palsu yang masih tertunda. */
+  post: { timerCount: number };
 }
 
 function dumpStorage(storage: Storage): Record<string, string> {
@@ -525,11 +544,13 @@ export async function runScenario(Screen: ComponentType, scenario: Scenario): Pr
     await act(async () => {
       mounted.unmount();
     });
+    await scenario.afterUnmount?.();
     return {
       ssr,
       steps: rec.steps,
       calls: [...calls],
       storage: { local: dumpStorage(window.localStorage), session: dumpStorage(window.sessionStorage) },
+      post: { timerCount: vi.getTimerCount() },
     };
   } finally {
     rec?.unmount();
