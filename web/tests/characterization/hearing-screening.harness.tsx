@@ -1,7 +1,7 @@
 // Harness characterization tes pendengaran (Task 6). Mengunci SSR, langkah DOM, panggilan ke
 // `@/data/measurements/measurement-client`, rekaman Web Audio / speechSynthesis, dan isi storage.
 // Layar dimuat dinamis oleh berkas tes SETELAH `vi.mock` terpasang (factory mock mengimpor modul ini).
-import { fireEvent } from '@testing-library/react';
+import { act, fireEvent } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { renderToString } from 'react-dom/server';
 import { vi } from 'vitest';
@@ -580,13 +580,21 @@ export async function runScenario(Screen: ComponentType, scenario: Scenario): Pr
   window.localStorage.clear();
   window.sessionStorage.clear();
   const restore = freezeEnvironment();
-  const restoreAudio = installAudio(scenario.audio !== false);
+  // `setup` lebih dulu: `installAudio` membaca `audioFlags` (mis. tanpa stereo panner) saat dipasang.
+  let restoreAudio: (() => void) | null = null;
   let rec: StepRecorder | null = null;
   try {
     scenario.setup?.();
+    restoreAudio = installAudio(scenario.audio !== false);
     const ssr = renderToString(<Screen />);
     rec = renderWithSteps(<Screen />);
     await scenario.play(new Driver(rec));
+    // Unmount adalah langkah akhir yang direkam: pembersihan (audio.close, speech.cancel) masuk ke `calls`.
+    const mounted = rec;
+    log('harness.unmount');
+    await act(async () => {
+      mounted.unmount();
+    });
     return {
       ssr,
       steps: rec.steps,
@@ -595,7 +603,7 @@ export async function runScenario(Screen: ComponentType, scenario: Scenario): Pr
     };
   } finally {
     rec?.unmount();
-    restoreAudio();
+    restoreAudio?.();
     restore();
   }
 }
