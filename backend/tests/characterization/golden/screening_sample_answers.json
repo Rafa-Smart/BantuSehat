@@ -1,0 +1,756 @@
+[
+ {
+  "module_id": "diabetes",
+  "answers": {
+   "age_group": "55_64",
+   "waist_circumference": "high",
+   "physical_activity": "no",
+   "family_history": "yes_first_degree",
+   "trias_symptoms": [
+    "polyuria",
+    "polydipsia",
+    "polyphagia"
+   ],
+   "has_leg_wound": "yes",
+   "leg_wound_severity": "slow_healing",
+   "has_lab_paper": "no"
+  }
+ },
+ {
+  "module_id": "dengue",
+  "answers": {
+   "fever_day": 4,
+   "headache_retro_orbital": "yes",
+   "bleeding_signs": [
+    "petechiae"
+   ],
+   "critical_phase_warning": "yes",
+   "shock_signs": "yes"
+  }
+ },
+ {
+  "module_id": "tbc",
+  "answers": {
+   "cough_duration": "two_weeks_or_more",
+   "cough_characteristics": "phlegm",
+   "night_fever": "yes",
+   "night_sweats": "yes",
+   "weight_loss": "yes",
+   "close_contact": "yes",
+   "has_chest_xray_or_sputum": "no"
+  }
+ },
+ {
+  "module_id": "malaria",
+  "answers": {
+   "travel_endemic": "yes",
+   "fever_paroxysm": "yes",
+   "systemic_symptoms": [
+    "headache",
+    "muscle_pain",
+    "nausea"
+   ],
+   "severe_signs": "no",
+   "has_rdt_or_blood_smear": "no"
+  }
+ },
+ {
+  "module_id": "anemia",
+  "answers": {
+   "fatigue_5l_symptoms": "none",
+   "dizziness_concentration": "no",
+   "visible_pallor_iron_signs": [],
+   "exertional_dyspnea_palpitation": "no",
+   "reproductive_menstrual_risk": "not_applicable_or_normal",
+   "dietary_iron_habits": "balanced",
+   "chronic_blood_loss_risk": [],
+   "prior_hb_history": "no",
+   "severe_anemia_decompensation_alarm": "no",
+   "has_cbc_hb_lab": "no"
+  }
+ },
+ {
+  "module_id": "hypertension",
+  "answers": {
+   "last_bp_reading": "crisis_180_120",
+   "hypertensive_emergency_signs": "yes"
+  }
+ },
+ {
+  "module_id": "hypertension",
+  "answers": {
+   "age_bracket": "under_40",
+   "last_bp_reading": "normal_under_130",
+   "known_hypertension_meds": "no",
+   "family_hypertension_cvd": "no",
+   "sodium_smoking_lifestyle": [
+    "none"
+   ],
+   "metabolic_comorbidities": [
+    "none"
+   ],
+   "target_organ_warning_symptoms": [
+    "none"
+   ],
+   "hypertensive_emergency_signs": "no"
+  }
+ },
+ {
+  "module_id": "uti",
+  "answers": {
+   "dysuria_pain": "moderate_severe",
+   "frequency_urgency": "severe",
+   "pyelonephritis_upper_signs": [
+    "fever_chills",
+    "flank_back_pain"
+   ],
+   "urosepsis_or_retention_alarm": "no"
+  }
+ },
+ {
+  "module_id": "uti",
+  "answers": {
+   "urosepsis_or_retention_alarm": "yes"
+  }
+ },
+ {
+  "module_id": "asthma",
+  "answers": {
+   "recurrent_wheeze_tightness": "recurrent_clear",
+   "gina_daytime_symptoms": "yes",
+   "gina_night_waking": "yes",
+   "gina_reliever_use": "yes",
+   "gina_activity_limitation": "yes",
+   "acute_severe_asthma_alarm": "no"
+  }
+ },
+ {
+  "module_id": "asthma",
+  "answers": {
+   "acute_severe_asthma_alarm": "yes"
+  }
+ },
+ {
+  "module_id": "typhoid",
+  "answers": {
+   "fever_duration_days": "7_plus_days",
+   "fever_step_ladder": "evening_step_ladder",
+   "gi_symptoms_nelwan": [
+    "constipation_or_diarrhea",
+    "nausea_anorexia"
+   ],
+   "coated_tongue_mouth": "yes",
+   "typhoid_complication_alarm": "no"
+  }
+ },
+ {
+  "module_id": "typhoid",
+  "answers": {
+   "typhoid_complication_alarm": "yes"
+  }
+ },
+ {
+  "module_id": "anemia",
+  "answers": {
+   "fatigue_5l_symptoms": "persistent_severe",
+   "visible_pallor_iron_signs": [
+    "pale_conjunctiva_palms"
+   ],
+   "reproductive_menstrual_risk": "pregnant_or_postpartum",
+   "exertional_dyspnea_palpitation": "yes",
+   "severe_anemia_decompensation_alarm": "no"
+  }
+ },
+ {
+  "module_id": "anemia",
+  "answers": {
+   "severe_anemia_decompensation_alarm": "yes"
+  }
+ },
+ {
+  "module_id": "diabetes",
+  "answers": {
+   "age_group": "65_plus",
+   "waist_circumference": "high",
+   "physical_activity": "no",
+   "family_history": "yes_second_degree",
+   "trias_symptoms": [],
+   "has_leg_wound": "no",
+   "bmi_category": "obese_over_30",
+   "daily_produce": "not_every_day",
+   "antihypertensive_meds": "yes",
+   "history_high_glucose": "no",
+   "neuropathy_vision_signs": [],
+   "has_lab_paper": "no"
+  }
+ },
+ {
+  "module_id": "diabetes",
+  "answers": {
+   "has_leg_wound": "no"
+  }
+ },
+ {
+  "module_id": "diabetes",
+  "answers": {
+   "has_leg_wound": "no",
+   "leg_wound_severity": "infected_or_dark"
+  }
+ },
+ {
+  "module_id": "srq20",
+  "answers": {
+   "srq_1": "yes",
+   "srq_2": "yes",
+   "srq_3": "yes",
+   "srq_4": "yes",
+   "srq_5": "yes",
+   "srq_6": "no",
+   "srq_7": "no",
+   "srq_8": "no",
+   "srq_9": "no",
+   "srq_10": "no",
+   "srq_11": "no",
+   "srq_12": "no",
+   "srq_13": "no",
+   "srq_14": "no",
+   "srq_15": "no",
+   "srq_16": "no",
+   "srq_17": "no",
+   "srq_18": "no",
+   "srq_19": "no",
+   "srq_20": "no"
+  }
+ },
+ {
+  "module_id": "srq20",
+  "answers": {
+   "srq_1": "yes",
+   "srq_2": "yes",
+   "srq_3": "yes",
+   "srq_4": "yes",
+   "srq_5": "yes",
+   "srq_6": "yes",
+   "srq_7": "no",
+   "srq_8": "no",
+   "srq_9": "no",
+   "srq_10": "no",
+   "srq_11": "no",
+   "srq_12": "no",
+   "srq_13": "no",
+   "srq_14": "no",
+   "srq_15": "no",
+   "srq_16": "no",
+   "srq_17": "no",
+   "srq_18": "no",
+   "srq_19": "no",
+   "srq_20": "no"
+  }
+ },
+ {
+  "module_id": "srq20",
+  "answers": {
+   "srq_1": "no",
+   "srq_2": "no",
+   "srq_3": "no",
+   "srq_4": "no",
+   "srq_5": "no",
+   "srq_6": "no",
+   "srq_7": "no",
+   "srq_8": "no",
+   "srq_9": "no",
+   "srq_10": "no",
+   "srq_11": "no",
+   "srq_12": "no",
+   "srq_13": "no",
+   "srq_14": "no",
+   "srq_15": "no",
+   "srq_16": "no",
+   "srq_17": "yes",
+   "srq_18": "no",
+   "srq_19": "no",
+   "srq_20": "no"
+  }
+ },
+ {
+  "module_id": "phq9",
+  "answers": {
+   "phq9_1": "more_than_half",
+   "phq9_2": "more_than_half",
+   "phq9_3": "not_at_all",
+   "phq9_4": "not_at_all",
+   "phq9_5": "not_at_all",
+   "phq9_6": "not_at_all",
+   "phq9_7": "not_at_all",
+   "phq9_8": "not_at_all",
+   "phq9_9": "not_at_all",
+   "phq9_function": "not_difficult"
+  }
+ },
+ {
+  "module_id": "phq9",
+  "answers": {
+   "phq9_1": "nearly_every_day",
+   "phq9_2": "more_than_half",
+   "phq9_3": "not_at_all",
+   "phq9_4": "not_at_all",
+   "phq9_5": "not_at_all",
+   "phq9_6": "not_at_all",
+   "phq9_7": "not_at_all",
+   "phq9_8": "not_at_all",
+   "phq9_9": "not_at_all",
+   "phq9_function": "not_difficult"
+  }
+ },
+ {
+  "module_id": "phq9",
+  "answers": {
+   "phq9_1": "nearly_every_day",
+   "phq9_2": "nearly_every_day",
+   "phq9_3": "nearly_every_day",
+   "phq9_4": "several_days",
+   "phq9_5": "not_at_all",
+   "phq9_6": "not_at_all",
+   "phq9_7": "not_at_all",
+   "phq9_8": "not_at_all",
+   "phq9_9": "not_at_all",
+   "phq9_function": "not_difficult"
+  }
+ },
+ {
+  "module_id": "phq9",
+  "answers": {
+   "phq9_1": "not_at_all",
+   "phq9_2": "not_at_all",
+   "phq9_3": "not_at_all",
+   "phq9_4": "not_at_all",
+   "phq9_5": "not_at_all",
+   "phq9_6": "not_at_all",
+   "phq9_7": "not_at_all",
+   "phq9_8": "not_at_all",
+   "phq9_9": "several_days",
+   "phq9_function": "not_difficult"
+  }
+ },
+ {
+  "module_id": "gad7",
+  "answers": {
+   "gad7_1": "more_than_half",
+   "gad7_2": "more_than_half",
+   "gad7_3": "not_at_all",
+   "gad7_4": "not_at_all",
+   "gad7_5": "not_at_all",
+   "gad7_6": "not_at_all",
+   "gad7_7": "not_at_all"
+  }
+ },
+ {
+  "module_id": "gad7",
+  "answers": {
+   "gad7_1": "nearly_every_day",
+   "gad7_2": "more_than_half",
+   "gad7_3": "not_at_all",
+   "gad7_4": "not_at_all",
+   "gad7_5": "not_at_all",
+   "gad7_6": "not_at_all",
+   "gad7_7": "not_at_all"
+  }
+ },
+ {
+  "module_id": "gad7",
+  "answers": {
+   "gad7_1": "nearly_every_day",
+   "gad7_2": "nearly_every_day",
+   "gad7_3": "nearly_every_day",
+   "gad7_4": "several_days",
+   "gad7_5": "not_at_all",
+   "gad7_6": "not_at_all",
+   "gad7_7": "not_at_all"
+  }
+ },
+ {
+  "module_id": "pregnancy_danger_signs",
+  "answers": {
+   "stage": "pregnant",
+   "emergency_signs": [
+    "vaginal_bleeding"
+   ],
+   "warning_signs": [
+    "none"
+   ]
+  }
+ },
+ {
+  "module_id": "child_illness_imci",
+  "answers": {
+   "age_band": "under_2_months",
+   "general_danger": [
+    "convulsion"
+   ],
+   "cough_breathing": "no",
+   "diarrhea": "no",
+   "fever": "no",
+   "feeding_growth": "no"
+  }
+ },
+ {
+  "module_id": "child_illness_imci",
+  "answers": {
+   "age_band": "under_2_months",
+   "general_danger": [
+    "none"
+   ],
+   "cough_breathing": "no",
+   "diarrhea": "no",
+   "fever": "no",
+   "feeding_growth": "no"
+  }
+ },
+ {
+  "module_id": "diabetes_risk_findrisc",
+  "answers": {
+   "age": "under_45",
+   "bmi": "under_25",
+   "sex": "male",
+   "waist_male": "under_94",
+   "activity": "yes",
+   "veg_fruit": "every_day",
+   "bp_meds": "no",
+   "high_glucose": "no",
+   "family": "no",
+   "symptoms": [
+    "none"
+   ],
+   "dka_signs": "no"
+  }
+ },
+ {
+  "module_id": "diabetes_risk_findrisc",
+  "answers": {
+   "age": "45_54",
+   "bmi": "under_25",
+   "sex": "male",
+   "waist_male": "under_94",
+   "activity": "yes",
+   "veg_fruit": "every_day",
+   "bp_meds": "no",
+   "high_glucose": "yes",
+   "family": "no",
+   "symptoms": [
+    "none"
+   ],
+   "dka_signs": "no"
+  }
+ },
+ {
+  "module_id": "diabetes_risk_findrisc",
+  "answers": {
+   "age": "under_45",
+   "bmi": "under_25",
+   "sex": "male",
+   "waist_male": "under_94",
+   "activity": "yes",
+   "veg_fruit": "every_day",
+   "bp_meds": "no",
+   "high_glucose": "no",
+   "family": "no",
+   "symptoms": [
+    "none"
+   ],
+   "dka_signs": "yes"
+  }
+ },
+ {
+  "module_id": "sleep_apnea_stopbang",
+  "answers": {
+   "snoring": "yes",
+   "tired": "yes",
+   "observed": "no",
+   "pressure": "no",
+   "bmi": "no",
+   "age": "no",
+   "neck": "no",
+   "gender": "no",
+   "drowsy_driving": "no"
+  }
+ },
+ {
+  "module_id": "sleep_apnea_stopbang",
+  "answers": {
+   "snoring": "yes",
+   "tired": "yes",
+   "observed": "no",
+   "pressure": "yes",
+   "bmi": "no",
+   "age": "no",
+   "neck": "no",
+   "gender": "no",
+   "drowsy_driving": "no"
+  }
+ },
+ {
+  "module_id": "sleep_apnea_stopbang",
+  "answers": {
+   "snoring": "no",
+   "tired": "no",
+   "observed": "no",
+   "pressure": "no",
+   "bmi": "no",
+   "age": "no",
+   "neck": "no",
+   "gender": "no",
+   "drowsy_driving": "yes"
+  }
+ },
+ {
+  "module_id": "epds",
+  "answers": {
+   "epds_1": "d",
+   "epds_2": "d",
+   "epds_3": "d",
+   "epds_4": "a",
+   "epds_5": "a",
+   "epds_6": "a",
+   "epds_7": "a",
+   "epds_8": "a",
+   "epds_9": "a",
+   "epds_10": "a"
+  }
+ },
+ {
+  "module_id": "epds",
+  "answers": {
+   "epds_1": "d",
+   "epds_2": "d",
+   "epds_3": "d",
+   "epds_4": "b",
+   "epds_5": "a",
+   "epds_6": "a",
+   "epds_7": "a",
+   "epds_8": "a",
+   "epds_9": "a",
+   "epds_10": "a"
+  }
+ },
+ {
+  "module_id": "epds",
+  "answers": {
+   "epds_1": "a",
+   "epds_2": "a",
+   "epds_3": "a",
+   "epds_4": "a",
+   "epds_5": "a",
+   "epds_6": "a",
+   "epds_7": "a",
+   "epds_8": "a",
+   "epds_9": "a",
+   "epds_10": "b"
+  }
+ },
+ {
+  "module_id": "isi",
+  "answers": {
+   "isi_1": "very_severe",
+   "isi_2": "very_severe",
+   "isi_3": "none",
+   "isi_4": "very_sat",
+   "isi_5": "not",
+   "isi_6": "not",
+   "isi_7": "not"
+  }
+ },
+ {
+  "module_id": "isi",
+  "answers": {
+   "isi_1": "very_severe",
+   "isi_2": "very_severe",
+   "isi_3": "very_severe",
+   "isi_4": "very_dissat",
+   "isi_5": "not",
+   "isi_6": "not",
+   "isi_7": "not"
+  }
+ },
+ {
+  "module_id": "ipss",
+  "answers": {
+   "ipss_1": "5",
+   "ipss_2": "3",
+   "ipss_3": "0",
+   "ipss_4": "0",
+   "ipss_5": "0",
+   "ipss_6": "0",
+   "ipss_7": "0",
+   "ipss_retention": "no"
+  }
+ },
+ {
+  "module_id": "ipss",
+  "answers": {
+   "ipss_1": "0",
+   "ipss_2": "0",
+   "ipss_3": "0",
+   "ipss_4": "0",
+   "ipss_5": "0",
+   "ipss_6": "0",
+   "ipss_7": "0",
+   "ipss_retention": "yes"
+  }
+ },
+ {
+  "module_id": "frailty_frail",
+  "answers": {
+   "frail_f": "yes",
+   "frail_r": "no",
+   "frail_a": "no",
+   "frail_i": "no",
+   "frail_l": "no",
+   "fall_recent": "no"
+  }
+ },
+ {
+  "module_id": "frailty_frail",
+  "answers": {
+   "frail_f": "yes",
+   "frail_r": "yes",
+   "frail_a": "yes",
+   "frail_i": "no",
+   "frail_l": "no",
+   "fall_recent": "no"
+  }
+ },
+ {
+  "module_id": "gerd_gerdq",
+  "answers": {
+   "gerd_1": "0",
+   "gerd_2": "0",
+   "gerd_3": "3",
+   "gerd_4": "3",
+   "gerd_5": "0",
+   "gerd_6": "0",
+   "gerd_alarm": "no"
+  }
+ },
+ {
+  "module_id": "gerd_gerdq",
+  "answers": {
+   "gerd_1": "0",
+   "gerd_2": "0",
+   "gerd_3": "3",
+   "gerd_4": "3",
+   "gerd_5": "0",
+   "gerd_6": "0",
+   "gerd_alarm": "yes"
+  }
+ },
+ {
+  "module_id": "copd_capture",
+  "answers": {
+   "cap_1": "yes",
+   "cap_2": "yes",
+   "cap_3": "no",
+   "cap_4": "no",
+   "cap_5": "0",
+   "copd_redflag": "no"
+  }
+ },
+ {
+  "module_id": "copd_capture",
+  "answers": {
+   "cap_1": "no",
+   "cap_2": "no",
+   "cap_3": "no",
+   "cap_4": "no",
+   "cap_5": "0",
+   "copd_redflag": "yes"
+  }
+ },
+ {
+  "module_id": "hepatitis_risk",
+  "answers": {
+   "hep_mother": "no",
+   "hep_transfusion": "no",
+   "hep_needle": "yes",
+   "hep_household": "no",
+   "hep_jaundice": "no"
+  }
+ },
+ {
+  "module_id": "hiv_sti_risk",
+  "answers": {
+   "hiv_sex": "no",
+   "hiv_sti": "no",
+   "hiv_needle": "no",
+   "hiv_pregnant": "no",
+   "hiv_acute": "yes"
+  }
+ },
+ {
+  "module_id": "ibs_rome4",
+  "answers": {
+   "ibs_onset_6m": "yes",
+   "ibs_pain_weekly": "yes",
+   "ibs_features": [
+    "none"
+   ],
+   "ibs_alarm": "no"
+  }
+ },
+ {
+  "module_id": "ibs_rome4",
+  "answers": {
+   "ibs_onset_6m": "no",
+   "ibs_pain_weekly": "no",
+   "ibs_features": [
+    "none"
+   ],
+   "ibs_alarm": "yes"
+  }
+ },
+ {
+  "module_id": "osteoporosis_osta",
+  "answers": {
+   "osta_age_band": "under_50",
+   "osta_weight_band": "over_60",
+   "osta_fracture": "yes",
+   "osta_steroid": "no"
+  }
+ },
+ {
+  "module_id": "cancer_awareness",
+  "answers": {
+   "ca_sex_age": "female_30_50",
+   "ca_breast_lump": "yes",
+   "ca_cervix_bleed": "no",
+   "ca_iva_due": "no"
+  }
+ },
+ {
+  "module_id": "ili_covid",
+  "answers": {
+   "ili_fever": "no",
+   "ili_cough": "no",
+   "ili_anosmia": "no",
+   "ili_high_risk": "no",
+   "ili_redflag": "yes"
+  }
+ },
+ {
+  "module_id": "dental",
+  "answers": {
+   "den_pain": "no",
+   "den_bleed": "no",
+   "den_checkup": "no",
+   "den_emergency": "yes"
+  }
+ },
+ {
+  "module_id": "eye_ear_triage",
+  "answers": {
+   "ee_vision_loss": "yes",
+   "ee_chemical": "no",
+   "ee_red_mild": "no",
+   "ee_ear_discharge": "no"
+  }
+ }
+]
