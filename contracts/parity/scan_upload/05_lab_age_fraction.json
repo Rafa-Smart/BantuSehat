@@ -1,0 +1,14 @@
+{
+  "description": "Umur pecahan",
+  "input": {
+    "kind": "lab",
+    "file_name": "hasil.pdf",
+    "size_bytes": 10,
+    "gender": "male",
+    "patient_age_years": 7.5
+  },
+  "expected": {
+    "error": "Umur pasien harus berupa bilangan bulat antara 0 dan 120 tahun.",
+    "notes": null
+  }
+}

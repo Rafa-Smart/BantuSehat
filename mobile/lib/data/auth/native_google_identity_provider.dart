@@ -7,18 +7,22 @@ import '../../domain/repositories/i_google_identity_provider.dart';
 /// secrets must only be stored in Supabase's provider configuration.
 class NativeGoogleIdentityProvider implements IGoogleIdentityProvider {
   NativeGoogleIdentityProvider({GoogleSignIn? googleSignIn})
-    : _webClientId = const String.fromEnvironment('GOOGLE_WEB_CLIENT_ID'),
+    : _webClientId = _configuredWebClientId,
       _googleSignIn = googleSignIn ?? _createGoogleSignIn();
+
+  static const _configuredWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+    defaultValue: '563508472365-ihajk446173g1bvoklei5eqcqf7kb8tg.apps.googleusercontent.com',
+  );
 
   final GoogleSignIn _googleSignIn;
   final String _webClientId;
 
   static GoogleSignIn _createGoogleSignIn() {
-    const webClientId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
     const iosClientId = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
     return GoogleSignIn(
       clientId: iosClientId.isEmpty ? null : iosClientId,
-      serverClientId: webClientId.isEmpty ? null : webClientId,
+      serverClientId: _configuredWebClientId,
       scopes: const ['email', 'profile', 'openid'],
     );
   }

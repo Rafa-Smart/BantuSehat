@@ -10,11 +10,14 @@ class GenerateSoapRmeUseCase {
     String? consultationId,
     double? latitude,
     double? longitude,
+    String? manualNote,
   }) async {
+    final note = manualNote?.trim();
     return await _repository.getSoapPreview(
       consultationId: consultationId,
       latitude: latitude,
       longitude: longitude,
+      manualNote: note == null || note.isEmpty ? null : note,
     );
   }
 

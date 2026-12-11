@@ -1,0 +1,1 @@
+{"description":"opsi tanpa handoff, handoff menjadi null","input":{"value":"3_to_5","label":"3 – 5 kali per hari","points":1},"expected":{"value":"3_to_5","label":"3 – 5 kali per hari","points":1,"handoff":null}}

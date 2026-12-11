@@ -118,34 +118,33 @@ export function TelegramReminderCard({
     <section
       id="telegram"
       aria-labelledby="telegram-reminder-heading"
-      className="lg:col-span-12 bg-white/85 backdrop-blur-xl border border-sky-200/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5"
+      className="settings-card w-full p-6 sm:p-7 flex flex-col justify-between space-y-5"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#edf3f5] pb-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-sky-800">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf6f7] border border-[#d7ecee] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0c5260]">
             Bot @{botUsername}
           </span>
           <h3
             id="telegram-reminder-heading"
-            className="text-lg font-extrabold text-navy-800 mt-1.5"
+            className="text-base font-extrabold text-[#0b2d3d] tracking-tight mt-1.5"
           >
             Notifikasi Pengingat Obat &amp; Luka via Telegram
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5 max-w-2xl">
-            Selain alarm native &amp; widget Android, aktifkan pengiriman jadwal pengingat otomatis ke
-            Telegram setelah akun terhubung dan percakapan dengan bot dimulai melalui tombol Start.
+          <p className="text-xs text-[#526e7b] mt-0.5 leading-relaxed">
+            Aktifkan pengiriman jadwal pengingat otomatis ke Telegram setelah akun terhubung dan percakapan dengan bot dimulai.
           </p>
         </div>
 
         {status?.is_linked ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800">
-            <CheckCircleIcon size={15} className="text-emerald-700" />
+            <CheckCircleIcon size={14} className="text-emerald-700" />
             <span>
               Terhubung {status.telegram_username ? `(@${status.telegram_username})` : ''}
             </span>
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3f7f8] border border-[#e1eaef] px-3 py-1 text-xs font-bold text-[#526e7b]">
             Belum Terhubung
           </span>
         )}
@@ -194,11 +193,11 @@ export function TelegramReminderCard({
       ) : null}
 
       {loading ? (
-        <p className="text-xs text-slate-500">Memuat status koneksi Telegram...</p>
+        <div className="h-28 rounded-2xl bg-[#f3f7f8] animate-pulse" aria-label="Memuat status koneksi Telegram" />
       ) : (
-        <div className="rounded-2xl border border-sky-200/80 bg-sky-50/40 p-5 flex flex-col justify-between space-y-4">
+        <div className="settings-tile p-4 sm:p-5 flex flex-col justify-between space-y-4">
           <div className="space-y-3">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-navy-800">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0b2d3d]">
               Hubungkan Akun Telegram
             </p>
 

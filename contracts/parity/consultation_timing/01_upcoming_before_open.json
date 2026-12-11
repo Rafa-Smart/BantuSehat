@@ -1,0 +1,1 @@
+{"description": "sebelum 5 menit sebelum mulai: upcoming, countdown buka 5 menit", "input": {"starts_at": "2026-12-11T08:00:00Z", "ends_at": null, "now_ms": 1796975400000}, "expected": {"state": "upcoming", "ms_until_open": 300000, "ms_until_end": 1800000}}

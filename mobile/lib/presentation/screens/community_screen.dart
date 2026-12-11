@@ -12,6 +12,7 @@ import '../../core/widgets/glass_backdrop.dart';
 import '../../core/widgets/glass_segmented_control.dart';
 import '../../domain/entities/community_entities.dart';
 import '../../domain/repositories/i_community_repository.dart';
+import '../controllers/community_feed_search_controller.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/community/community_composer_sheet.dart';
 import '../widgets/community/community_post_card.dart';
@@ -40,13 +41,25 @@ class _CommunityScreenState extends State<CommunityScreen> {
   bool _loading = true;
   bool _submitting = false;
   String? _error;
+  final _search = CommunityFeedSearchController();
 
   @override
   void initState() {
     super.initState();
     _repo = widget.appState.communityRepository;
+    _search.addListener(_onSearchSettled);
     unawaited(_load());
   }
+
+  @override
+  void dispose() {
+    _search
+      ..removeListener(_onSearchSettled)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onSearchSettled() => unawaited(_load());
 
   Future<void> _load() async {
     setState(() => _error = null);
@@ -58,10 +71,15 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
       final authed = me != null;
       final Future<List<CommunityPostEntity>> postsFuture = switch (_filter) {
-        'saved' when authed => _repo.fetchSavedPostsTyped(),
-        'liked' when authed => _repo.fetchLikedPostsTyped(),
-        'following' when authed => _repo.fetchFollowedPostsTyped(),
-        _ => _repo.fetchPostsTyped(sort: _sort, authenticated: authed),
+        'saved' when authed => _repo.fetchSavedPostsTyped(limit: 30),
+        'liked' when authed => _repo.fetchLikedPostsTyped(limit: 30),
+        'following' when authed => _repo.fetchFollowedPostsTyped(limit: 30),
+        _ => _repo.fetchPostsTyped(
+          sort: _sort,
+          limit: 30,
+          search: _search.debouncedQuery,
+          authenticated: authed,
+        ),
       };
 
       final results = await Future.wait([
@@ -419,6 +437,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
   Widget build(BuildContext context) {
     final isDoctor = _me?.isDoctor == true || _me?.isDoctorApplicant == true;
     final isAdmin = _me?.isAdmin == true;
+    final visiblePosts = _posts
+        .where((p) => _search.matches(caption: p.caption, authorName: p.authorName))
+        .toList();
 
     return GlassBackdrop(
       child: Scaffold(
@@ -463,6 +484,22 @@ class _CommunityScreenState extends State<CommunityScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 100),
             children: [
+              TextField(
+                key: const Key('community-search'),
+                onChanged: (v) => setState(() => _search.setQuery(v)),
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: 'Cari di komunitas',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  filled: true,
+                  fillColor: Colors.white.withValues(alpha: 0.7),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(999),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -631,16 +668,18 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         ),
                       ),
                     ),
-              ] else if (_posts.isEmpty)
+              ] else if (visiblePosts.isEmpty)
                 FrostedGlassCard(
                   padding: const EdgeInsets.all(18),
                   child: Text(
-                    'Belum ada postingan pada kategori ini.',
+                    _search.query.trim().isNotEmpty
+                        ? 'Tidak ada posting yang cocok dengan pencarian.'
+                        : 'Belum ada postingan pada kategori ini.',
                     style: AppTypography.bodyMedium,
                   ),
                 )
               else
-                for (final post in _posts)
+                for (final post in visiblePosts)
                   CommunityPostCard(
                     post: post,
                     onOpenDetail: () async {

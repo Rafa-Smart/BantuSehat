@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { AppShell } from '@/presentation/shell/app-shell';
@@ -11,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function CatatanPage() {
   return (
-    <AppShell currentPath="/app/catatan" title="Catatan Medis S-O-A-P">
-      <Suspense fallback={<div className="p-6 text-sm text-text-muted">Memuat catatan medis…</div>}>
+    <AppShell currentPath="/app/catatan">
+      <Suspense fallback={<LoadingSkeleton variant="page" label="Memuat catatan medis" />}>
         <SoapScreen />
       </Suspense>
     </AppShell>

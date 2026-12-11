@@ -1,0 +1,1 @@
+{"description":"ditolak tanpa catatan → teks bawaan","input":{"role":"doctor_applicant","doctorStatus":"rejected","reapplying":false,"note":""},"expected":{"view":"rejected","note":"Periksa kembali dokumen STR/SIP Anda."}}

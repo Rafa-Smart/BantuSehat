@@ -1,0 +1,1 @@
+{"description":"href javascript: dibuang","input":{"id":"x","label":"X","kind":"navigate","href":"javascript:alert(1)"},"expected":null}

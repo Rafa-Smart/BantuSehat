@@ -1,0 +1,1 @@
+{"description":"gabung by id, urut created_at lalu id","input":{"current":[{"id":"b","created_at":"2026-01-01T10:00:00Z"},{"id":"a","created_at":"2026-01-01T09:00:00Z"}],"rows":[{"id":"c","created_at":"2026-01-01T10:00:00Z"},{"id":"b","created_at":"2026-01-01T10:00:00Z"}]},"expected":["a","b","c"]}

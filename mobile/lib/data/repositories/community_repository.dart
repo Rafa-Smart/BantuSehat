@@ -8,6 +8,7 @@ import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../domain/entities/community_entities.dart';
 import '../../domain/repositories/i_community_repository.dart';
+import '../../domain/services/community_query.dart';
 
 class CommunityRepository implements ICommunityRepository {
   final ApiClient _client;
@@ -277,11 +278,15 @@ class CommunityRepository implements ICommunityRepository {
     String sort = 'new',
     int limit = 20,
     int offset = 0,
+    String search = '',
     bool authenticated = true,
   }) async {
-    final query = sort != 'new' && offset > 0
-        ? 'sort=$sort&limit=$limit&offset=$offset'
-        : 'sort=$sort&limit=$limit';
+    final query = buildCommunityPostsQuery(
+      sort: sort,
+      limit: limit,
+      offset: offset,
+      search: search,
+    );
     final raw = await _client.get(
       '$_base/posts?$query',
       authenticated: authenticated,

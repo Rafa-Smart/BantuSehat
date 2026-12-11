@@ -1,0 +1,1 @@
+{"description":"mode append menyertakan target","input":{"mode":"append","target_record_id":"r-9","sources":{"lab_record_ids":["l1","l2"]},"manual_note":""},"expected":{"mode":"append","target_record_id":"r-9","sources":{"lab_record_ids":["l1","l2"]}}}

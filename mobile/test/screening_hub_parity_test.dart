@@ -97,7 +97,7 @@ void main() {
   });
 
   testWidgets(
-    'HomeScreen renders all 9 screening modules and filters correctly',
+    'HomeScreen opens screening catalog and filters its available modules',
     (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.0;
@@ -117,15 +117,14 @@ void main() {
 
       expect(find.byType(HomeScreen), findsOneWidget);
 
-      // Scroll down to reveal screening hub fully
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+      await tester.tap(find.text('Mulai skrining'));
       await _pumpUi(tester);
 
       // Verify screening hub header & filter chips
       expect(find.text('Pusat Deteksi Dini'), findsOneWidget);
-      expect(find.text('Semua (9)'), findsOneWidget);
+      expect(find.text('Semua (14)'), findsOneWidget);
       expect(find.text('Keluhan Ringan (5)'), findsOneWidget);
-      expect(find.text('Prioritas (4)'), findsOneWidget);
+      expect(find.text('Prioritas (9)'), findsOneWidget);
 
       // Verify mild module card is present initially
       expect(find.text('Flu & Batuk'), findsOneWidget);
@@ -140,19 +139,19 @@ void main() {
       expect(find.text('Flu & Batuk'), findsOneWidget);
       expect(find.text('Sakit Maag'), findsOneWidget);
 
-      // Switch to Prioritas (4)
-      await tester.ensureVisible(find.text('Prioritas (4)'));
+      // Switch to Prioritas
+      await tester.ensureVisible(find.text('Prioritas (9)'));
       await _pumpUi(tester);
-      await tester.tap(find.text('Prioritas (4)'));
+      await tester.tap(find.text('Prioritas (9)'));
       await _pumpUi(tester);
 
       expect(find.text('Diabetes'), findsOneWidget);
       expect(find.text('DBD (Dengue)'), findsOneWidget);
 
-      // Switch back to Semua (9)
-      await tester.ensureVisible(find.text('Semua (9)'));
+      // Switch back to Semua
+      await tester.ensureVisible(find.text('Semua (14)'));
       await _pumpUi(tester);
-      await tester.tap(find.text('Semua (9)'));
+      await tester.tap(find.text('Semua (14)'));
       await _pumpUi(tester);
 
       expect(find.text('Flu & Batuk'), findsOneWidget);

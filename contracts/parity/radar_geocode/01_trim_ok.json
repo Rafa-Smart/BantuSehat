@@ -1,0 +1,1 @@
+{"description":"alamat dipangkas spasi sebelum dikirim","input":{"query":"  Bandung "},"expected":{"ok":"Bandung"}}

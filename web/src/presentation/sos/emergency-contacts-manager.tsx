@@ -233,7 +233,7 @@ export function EmergencyContactsManager({
   if (loading) {
     return (
       <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-500">
-        <SpinnerIcon className="h-4 w-4 animate-spin" />
+        <SpinnerIcon className="h-4 w-4" />
         <span>Memuat kontak darurat Telegram...</span>
       </div>
     );

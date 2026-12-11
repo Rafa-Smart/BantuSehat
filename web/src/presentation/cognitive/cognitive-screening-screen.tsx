@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import {
@@ -1593,9 +1594,7 @@ export function CognitiveScreeningScreen() {
         </div>
         {historyError ? <p className="text-xs text-rose-600">{historyError}</p> : null}
         {history == null ? (
-          <p className="text-xs text-text-muted">
-            Memuat riwayat tugas kognitif tersimpan secara otomatis...
-          </p>
+          <LoadingSkeleton variant="list" count={2} label="Memuat riwayat tugas kognitif" />
         ) : history.length === 0 ? (
           <p className="text-xs text-text-muted">Belum ada riwayat tugas kognitif.</p>
         ) : (

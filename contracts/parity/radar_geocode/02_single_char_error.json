@@ -1,0 +1,1 @@
+{"description":"satu karakter setelah dipangkas ditolak","input":{"query":" a "},"expected":{"error":"Masukkan nama kota atau alamat minimal 2 karakter."}}

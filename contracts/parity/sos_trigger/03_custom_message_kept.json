@@ -1,0 +1,1 @@
+{"description":"pesan kustom ikut dikirim bila ada","input":{"trigger_source":"manual_sos","custom_message":"Tolong saya","latitude":null,"longitude":null,"accuracy_meters":null},"expected":{"trigger_source":"manual_sos","custom_message":"Tolong saya"}}

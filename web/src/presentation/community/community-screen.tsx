@@ -1,6 +1,8 @@
 'use client';
 
+import { matchesCommunitySearch } from '@/data/community/community-feed-logic';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
@@ -26,16 +28,17 @@ import {
 import { PostCard } from './post-card';
 import { BrandMark } from '../components/brand-mark';
 import { CommunityIcon, type CommunityIconName } from './community-icon';
+import './community-screen.css';
 
 const time = (value: string) =>
   new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 
 type FeedTab = 'all' | 'saved' | 'following' | 'liked';
-const fetchFeed = (tab: FeedTab, sort: FeedSort) => {
+const fetchFeed = (tab: FeedTab, sort: FeedSort, search = '') => {
   if (tab === 'saved') return listSavedCommunityPosts(30);
   if (tab === 'liked') return listLikedCommunityPosts(30);
   if (tab === 'following') return listFollowedCommunityPosts(30);
-  return listCommunityPosts(sort, 30);
+  return listCommunityPosts(sort, 30, 0, search);
 };
 
 export function CommunityScreen() {
@@ -47,6 +50,7 @@ export function CommunityScreen() {
   const [profileName, setProfileName] = useState('');
   const [profileBio, setProfileBio] = useState('');
   const [editingProfile, setEditingProfile] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
   const [caption, setCaption] = useState('');
   const [anonymous, setAnonymous] = useState(false);
   const [photos, setPhotos] = useState<File[]>([]);
@@ -57,6 +61,7 @@ export function CommunityScreen() {
   const [feedTab, setFeedTab] = useState<FeedTab>('all');
   const [view, setView] = useState<'for-you' | 'following' | 'saved' | 'liked'>('for-you');
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [composerOpen, setComposerOpen] = useState(false);
   const [feedSort, setFeedSort] = useState<FeedSort>('new');
   const [compactPosts, setCompactPosts] = useState(false);
@@ -72,20 +77,25 @@ export function CommunityScreen() {
     window.setTimeout(() => document.getElementById('community-caption')?.focus(), 0);
   };
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
   const loadFeed = useCallback(async (tab: FeedTab, sort: FeedSort) => {
     try {
-      const nextPosts = await fetchFeed(tab, sort);
+      const nextPosts = await fetchFeed(tab, sort, debouncedSearch);
       setPosts(nextPosts);
       setFeedLoadFailed(false);
     } catch (cause) {
       setFeedLoadFailed(true);
       setError(cause instanceof Error ? cause.message : 'Feed belum dapat dimuat.');
     }
-  }, []);
+  }, [debouncedSearch]);
 
   const load = useCallback(async () => {
     const results = await Promise.allSettled([
-      fetchFeed(feedTab, feedSort),
+      fetchFeed(feedTab, feedSort, debouncedSearch),
       communityRequest<CommunityMember[]>('/doctors'),
       communityRequest<CommunityMember>('/me'),
     ]);
@@ -109,7 +119,7 @@ export function CommunityScreen() {
         /* Feed remains public. */
       }
     }
-  }, [feedSort, feedTab]);
+  }, [feedSort, feedTab, debouncedSearch]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -266,16 +276,23 @@ export function CommunityScreen() {
 
   async function saveProfile(event: FormEvent) {
     event.preventDefault();
+    if (profileSaving) return;
+    setProfileSaving(true);
     try {
-      await communityRequest(
+      const updated = await communityRequest<CommunityMember>(
         '/me',
         communityJson('PUT', { display_name: profileName.trim(), bio: profileBio.trim() }),
       );
+      setMe(updated);
+      setProfileName(updated.display_name);
+      setProfileBio(updated.bio ?? '');
       setEditingProfile(false);
-      await load();
       setError('Profil komunitas tersimpan.');
+      void loadFeed(feedTab, feedSort);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Profil gagal disimpan.');
+    } finally {
+      setProfileSaving(false);
     }
   }
 
@@ -300,11 +317,18 @@ export function CommunityScreen() {
     }
   }
 
-  const visiblePosts = posts.filter((post) => {
-    const query = search.trim().toLocaleLowerCase('id-ID');
-    return !query || `${post.caption} ${post.author.display_name}`.toLocaleLowerCase('id-ID').includes(query);
-  });
+  const visiblePosts = posts.filter((post) => matchesCommunitySearch(post.caption, post.author.display_name, search));
   const profileHref = !me ? '/masuk' : me.role === 'doctor' || me.role === 'doctor_applicant' ? '/app/dokter' : '/app/pengaturan';
+  const dashboardHref = !me ? '/app' : me.role === 'admin' ? '/app/admin' : me.role === 'doctor' || me.role === 'doctor_applicant' ? '/app/dokter' : '/app';
+  const openComments = (postId: string) => {
+    setActivePost((current) => current === postId ? null : postId);
+    window.setTimeout(() => document.getElementById(`community-comments-${postId}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+  };
+  const selectSort = (sort: FeedSort) => {
+    setView('for-you');
+    setFeedTab('all');
+    setFeedSort(sort);
+  };
   const navItems: { label: string; icon: CommunityIconName; view?: typeof view; action?: () => void }[] = [
     { label: 'For You', icon: 'home', view: 'for-you' },
     { label: 'Yang kamu ikuti', icon: 'users', view: 'following' },
@@ -314,29 +338,37 @@ export function CommunityScreen() {
   ];
 
   return (
-    <div className="min-h-[100dvh] bg-[#f8fafb] text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
+    <div className="community-page min-h-[100dvh] text-slate-900">
+      <header className="community-topbar sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex min-h-[76px] max-w-[1600px] items-center gap-3 px-4 sm:px-6 lg:gap-8 lg:px-8">
           <Link href="/" aria-label="BantuSehat beranda" className="flex shrink-0 items-center gap-2.5 text-xl font-bold tracking-tight text-navy-900"><BrandMark className="h-9 w-9" /><span className="hidden sm:inline">BantuSehat</span></Link>
           <label className="flex min-w-0 max-w-[720px] flex-1 items-center gap-3 rounded-full border border-slate-200 bg-slate-100 px-4 py-3 text-slate-500 focus-within:border-sky-500 focus-within:bg-white"><CommunityIcon name="search" className="shrink-0" /><span className="sr-only">Cari posting komunitas</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari di komunitas" className="min-w-0 w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500" /></label>
+          <Link href={dashboardHref} className="community-topbar__return">← Dashboard</Link><Link href="/" className="community-topbar__return community-topbar__landing">Landing page</Link>
           <button type="button" onClick={openComposer} className="hidden shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-navy-900 hover:bg-slate-100 md:inline-flex"><CommunityIcon name="plus" /> Buat posting</button>
           <Link href={profileHref} aria-label={me ? `Buka dashboard ${me.display_name}` : 'Masuk ke akun'} title={me ? `Dashboard ${me.display_name}` : 'Masuk'} className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-100 font-bold text-teal-900 ring-2 ring-white shadow-sm">{me?.display_name[0]?.toUpperCase() ?? '?'}</Link>
         </div>
       </header>
-      <div className="mx-auto grid max-w-[1600px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[220px_minmax(0,720px)] lg:gap-8 lg:px-8 xl:grid-cols-[240px_minmax(0,720px)_270px] xl:justify-between">
-      <aside className="lg:sticky lg:top-[100px] lg:h-fit">
-        <nav aria-label="Navigasi komunitas" className="grid grid-cols-2 gap-1 rounded-2xl bg-white p-2 shadow-sm sm:grid-cols-3 lg:flex lg:flex-col lg:bg-transparent lg:p-0 lg:shadow-none">
+      <div className="community-layout mx-auto grid max-w-[1600px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[220px_minmax(0,720px)] lg:gap-8 lg:px-8 xl:grid-cols-[240px_minmax(0,720px)_270px] xl:justify-between">
+      <aside className="community-sidebar lg:sticky lg:top-[100px] lg:h-fit">
+        <nav aria-label="Navigasi komunitas" className="community-nav grid grid-cols-2 gap-1 rounded-2xl bg-white p-2 shadow-sm sm:grid-cols-3 lg:flex lg:flex-col">
           {navItems.map((item) => <button key={item.label} type="button" onClick={() => { if (item.action) item.action(); else if (item.view) { if (item.view !== 'for-you' && !me) { router.push('/masuk'); return; } setView(item.view); setFeedTab(item.view === 'for-you' ? 'all' : item.view); } }} aria-current={item.view === view ? 'page' : undefined} className={`flex min-h-11 min-w-0 items-center gap-2 rounded-xl px-2 py-2.5 text-left text-xs font-semibold transition-colors sm:px-3 sm:text-sm lg:w-full ${item.view === view ? 'bg-teal-50 text-teal-900' : 'text-slate-600 hover:bg-slate-100 hover:text-navy-900'}`}><CommunityIcon name={item.icon} className="shrink-0" /><span>{item.label}</span></button>)}
         </nav>
         <p className="mt-6 hidden border-t border-slate-200 pt-5 text-xs leading-relaxed text-slate-500 lg:block">Ruang untuk berbagi pengalaman kesehatan. Jaga privasi Anda saat menulis cerita.</p>
       </aside>
-      <div className="min-w-0">
-        <div className="mb-5 flex items-end justify-between gap-3 border-b border-slate-200 pb-4"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700">Ruang bersama</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl">Komunitas</h1></div><span className="hidden text-xs text-slate-500 sm:block">Berbagi cerita, saling mendukung</span></div>
+      <div className="community-main min-w-0">
+        <section className="community-hero" aria-labelledby="community-title">
+          <div className="community-hero__copy"><span className="community-hero__eyebrow">RUANG BERSAMA BANTUSEHAT</span><h1 id="community-title">Cerita sehat, tumbuh bersama.</h1><p>Berbagi pengalaman, saling mendukung, dan bertemu orang yang memahami perjalanan kesehatanmu.</p><button type="button" onClick={openComposer} className="community-hero__action"><CommunityIcon name="plus" /> Bagikan cerita</button></div>
+          <Image src="/dashboard-clone/67925a58.webp" alt="" width={220} height={220} className="community-hero__mascot" priority />
+        </section>
+
+        <div className="community-feed-heading"><div><span className="community-section-eyebrow">CERITA KOMUNITAS</span><h2>{view === 'following' ? 'Yang kamu ikuti' : view === 'saved' ? 'Cerita tersimpan' : view === 'liked' ? 'Cerita disukai' : 'Untuk kamu'}</h2></div><span className="community-feed-heading__count">{visiblePosts.length} cerita</span></div>
+
+        {me && !composerOpen && <button type="button" onClick={openComposer} className="community-composer-prompt"><span className="community-composer-prompt__avatar">{me.display_name[0]?.toUpperCase()}</span><span>Apa yang ingin kamu bagikan hari ini?</span><span className="community-composer-prompt__icon"><CommunityIcon name="plus" /></span></button>}
 
         {me && composerOpen ? (
           <form
             onSubmit={publish}
-            className="mb-5 rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+            className="community-composer mb-5 rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
           >
             <div className="mb-4 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 font-bold text-navy-800">
@@ -407,7 +439,7 @@ export function CommunityScreen() {
             </div>
           </form>
         ) : !me ? (
-          <div className="mb-8 rounded-3xl border border-sky-100 bg-white p-6 text-text-body">
+          <div className="community-signin mb-8 rounded-3xl border border-sky-100 bg-white p-6 text-text-body">
             Masuk untuk berbagi cerita dan berdiskusi.{' '}
             <Link href="/masuk" className="font-bold text-sky-700 underline">
               Masuk ke akun
@@ -421,14 +453,13 @@ export function CommunityScreen() {
           </p>
         )}
 
-        <div className="space-y-4" aria-label="Feed komunitas">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-transparent px-1 py-2">
+        <div className="community-feed space-y-4" aria-label="Feed komunitas">
+          <div className="community-feed-toolbar mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-transparent px-1 py-2">
             <div className="flex flex-wrap items-center gap-1" aria-label="Filter dan urutan posting">
               <button
                 type="button"
                 onClick={() => {
-                  setFeedTab('all');
-                  setFeedSort('new');
+                  selectSort('new');
                 }}
                 aria-pressed={feedTab === 'all' && feedSort === 'new'}
                 className={`rounded-full px-3 py-2 text-xs font-bold ${
@@ -442,8 +473,7 @@ export function CommunityScreen() {
               <button
                 type="button"
                 onClick={() => {
-                  setFeedTab('all');
-                  setFeedSort('hot');
+                  selectSort('hot');
                 }}
                 aria-pressed={feedTab === 'all' && feedSort === 'hot'}
                 className={`rounded-full px-3 py-2 text-xs font-bold ${
@@ -457,8 +487,7 @@ export function CommunityScreen() {
               <button
                 type="button"
                 onClick={() => {
-                  setFeedTab('all');
-                  setFeedSort('top');
+                  selectSort('top');
                 }}
                 aria-pressed={feedTab === 'all' && feedSort === 'top'}
                 className={`rounded-full px-3 py-2 text-xs font-bold ${
@@ -495,9 +524,8 @@ export function CommunityScreen() {
               me={me}
               compact={compactPosts}
               commentsOpen={activePost === post.id}
-              onToggleComments={(postId) =>
-                setActivePost((current) => (current === postId ? null : postId))
-              }
+              showDetailLink={false}
+              onToggleComments={openComments}
               onToggleLike={handleToggleLike}
               onToggleSave={handleToggleSave}
               onEdit={editPost}
@@ -517,8 +545,8 @@ export function CommunityScreen() {
         </div>
       </div>
 
-      <aside className="space-y-5 lg:col-start-2 xl:col-start-3 xl:row-start-1">
-        <div className="rounded-[28px] bg-navy-900 p-6 text-white">
+      <aside className="community-rightbar space-y-5 lg:col-start-2 xl:col-start-3 xl:row-start-1">
+        <div className="community-consult-card rounded-[28px] bg-navy-900 p-6 text-white">
           <p className="text-sm font-bold text-sky-200">Konsultasi terarah</p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight">Temukan dokter yang tepat.</h2>
           <p className="mt-3 text-sm leading-relaxed text-sky-100">
@@ -541,7 +569,7 @@ export function CommunityScreen() {
             {editingProfile ? (
               <form onSubmit={saveProfile} className="mt-4 space-y-3">
                 <label className="block text-xs font-bold text-navy-900">
-                  Nama tampilan
+                  Nama pengguna di komunitas
                   <input
                     value={profileName}
                     onChange={(event) => setProfileName(event.target.value)}
@@ -560,8 +588,8 @@ export function CommunityScreen() {
                     className="mt-1 min-h-20 w-full rounded-xl border border-sky-200 p-2.5 text-sm"
                   />
                 </label>
-                <button className="rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white">
-                  Simpan
+                <button disabled={profileSaving} className="rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">
+                  {profileSaving ? 'Menyimpan…' : 'Simpan'}
                 </button>
               </form>
             ) : (

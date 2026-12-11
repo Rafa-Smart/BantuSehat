@@ -1,0 +1,1 @@
+{"description":"hash bukan 64 hex → error","input":{"record_id":"r","record_number":"n","created_at":"x","integrity_hash_sha256":"abc","legal_disclaimer":"D","subjective":{},"objective":{},"assessment":{},"plan":{}},"expected":{"error":"Respons SOAP tidak lengkap atau gagal validasi integritas hash SHA-256."}}

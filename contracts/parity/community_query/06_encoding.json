@@ -1,0 +1,1 @@
+{"description":"karakter khusus di-encode seperti URLSearchParams","input":{"sort":"new","limit":20,"offset":0,"search":"a&b=c/ä"},"expected":"sort=new&limit=20&q=a%26b%3Dc%2F%C3%A4"}

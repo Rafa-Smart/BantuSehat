@@ -37,13 +37,13 @@ export function RadarCategoryChips({
   className = '',
 }: RadarCategoryChipsProps) {
   return (
-    <div className={`space-y-3 mb-6 ${className}`}>
+    <div className={`radar-filters space-y-3 ${className}`}>
       {/* Category Choice Chips */}
       <div>
         <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1.5">
           Kategori Fasilitas
         </label>
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+        <div className="radar-filters__categories flex flex-wrap items-center gap-2">
           {CATEGORIES.map((cat) => {
             const isSelected = selectedCategory === cat.id;
             return (
@@ -55,7 +55,7 @@ export function RadarCategoryChips({
                 aria-pressed={isSelected}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   isSelected
-                    ? 'bg-teal-600 text-white shadow-xs'
+                    ? 'bg-teal-700 text-white shadow-xs'
                     : 'bg-white/80 hover:bg-slate-100 text-navy-900 border border-slate-200'
                 }`}
               >
@@ -70,7 +70,7 @@ export function RadarCategoryChips({
       {/* Radius & Toggles Filter Row */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
         {/* Radius selector */}
-        <div className="flex items-center gap-1.5">
+        <div className="radar-filters__radius flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
             Radius:
           </span>
@@ -105,7 +105,7 @@ export function RadarCategoryChips({
             aria-pressed={onlyOpen24h}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50 ${
               onlyOpen24h
-                ? 'bg-indigo-600 text-white shadow-xs'
+                ? 'bg-teal-700 text-white shadow-xs'
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
             }`}
           >

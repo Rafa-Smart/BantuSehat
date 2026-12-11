@@ -1,0 +1,13 @@
+{
+  "description": "10 MB + 1 byte ditolak",
+  "input": {
+    "kind": "lab",
+    "file_name": "hasil.pdf",
+    "size_bytes": 10485761,
+    "gender": "male"
+  },
+  "expected": {
+    "error": "Ukuran file maksimal 10 MB. Pilih file yang lebih kecil atau kompres dokumen terlebih dahulu.",
+    "notes": null
+  }
+}

@@ -163,7 +163,7 @@ export function RadarMedicineDrawer({
           {/* Loading state */}
           {isLoading && (
             <div className="flex flex-col items-center justify-center py-10 text-slate-400">
-              <SpinnerIcon size={24} className="animate-spin text-sky-600 mb-2" />
+              <SpinnerIcon size={24} className="text-sky-600 mb-2" />
               <p className="text-xs">Mencari apotek dan faskes terdekat...</p>
             </div>
           )}

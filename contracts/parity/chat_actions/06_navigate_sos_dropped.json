@@ -1,0 +1,1 @@
+{"description":"navigate ke /sos (di luar /app/) dibuang","input":{"id":"sos","label":"Buka SOS","kind":"navigate","tone":"danger","href":"/sos"},"expected":null}

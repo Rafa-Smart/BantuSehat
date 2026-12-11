@@ -1,0 +1,1 @@
+{"description": "5 menit setelah mulai: live", "input": {"starts_at": "2026-12-11T08:00:00Z", "ends_at": null, "now_ms": 1796976300000}, "expected": {"state": "live", "ms_until_open": 0, "ms_until_end": 900000}}

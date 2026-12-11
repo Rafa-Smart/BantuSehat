@@ -96,7 +96,7 @@ describe('ScannerFilePicker Component', () => {
     );
 
     expect(html).toContain('Sedang menganalisis…');
-    expect(html).toContain('animate-spin');
+    expect(html).toContain('animate-pulse');
   });
 
   it('renders a draggable focus editor for skin and wound photos', () => {

@@ -1,0 +1,1 @@
+{"description":"draft kosong (spasi saja) → skip","input":{"draft":{"fullName":"   ","birthDate":"","gender":"","phone":" ","emergencyContact":"","address":"","allergies":[],"chronicConditions":[],"regularMedications":[]},"nik":null},"expected":{"action":"skip"}}

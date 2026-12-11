@@ -1,0 +1,17 @@
+{
+  "description": "Deteksi dini lengkap",
+  "input": {
+    "kind": "early",
+    "result": {
+      "instrument_label": "Tremor Tangan",
+      "summary": "Amplitudo tremor rendah.",
+      "status": "Normal",
+      "reliability": "Konsisten (3 sesi)",
+      "measurement_id": "m-123"
+    }
+  },
+  "expected": {
+    "prompt": "Saya ingin mendiskusikan hasil Deteksi Dini (Tremor Tangan) berikut. Tolong jelaskan maknanya, keterbatasan skrining layar/sensor ini, tanda bahaya, dan langkah tindak lanjut aman tanpa menganggapnya sebagai diagnosis pasti.\nRingkasan hasil: Amplitudo tremor rendah.\nStatus indikatif: Normal\nKonsistensi sesi: Konsisten (3 sesi)\nID pengukuran: m-123",
+    "referral_source": "Rujukan Deteksi Dini · Tremor Tangan"
+  }
+}

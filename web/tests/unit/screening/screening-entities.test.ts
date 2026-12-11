@@ -37,14 +37,14 @@ describe('Screening Domain Mappers & Entities', () => {
         {
           label: 'Ya, ada luka yang sulit sembuh',
           value: 'ya',
-          score: 3,
+          points: 3,
           red_flag: false,
-          triggers_handoff: 'wound_scan',
+          handoff: 'wound_scan',
         },
         {
           label: 'Tidak ada luka',
           value: 'tidak',
-          score: 0,
+          points: 0,
         },
       ],
     };
@@ -58,7 +58,7 @@ describe('Screening Domain Mappers & Entities', () => {
 
     const opt1 = question?.options[0];
     expect(opt1?.label).toBe('Ya, ada luka yang sulit sembuh');
-    expect(opt1?.score).toBe(3);
+    expect(opt1?.points).toBe(3);
     expect(opt1?.triggersHandoff).toBe('wound_scan');
     expect(opt1?.redFlag).toBe(false);
   });

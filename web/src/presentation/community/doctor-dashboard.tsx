@@ -1,7 +1,9 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import Link from 'next/link';
 import { DoctorSoapHistory } from './doctor-soap-history';
+import { resolveDoctorApplicationView } from '@/data/community/doctor-application-view';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   communityJson,
@@ -232,11 +234,15 @@ export function DoctorDashboard() {
     return appointments.filter((a) => a.status === apptTab);
   }, [appointments, apptTab]);
 
-  const showApplyForm =
-    me &&
-    me.role !== 'doctor' &&
-    me.role !== 'admin' &&
-    (me.doctor_status === 'none' || !me.doctor_status || reapplying);
+  const applicationState = me
+    ? resolveDoctorApplicationView({
+        role: me.role,
+        doctorStatus: me.doctor_status,
+        reapplying,
+        note: me.verification_note,
+      })
+    : null;
+  const showApplyForm = applicationState?.view === 'form';
 
   return (
     <div className="mx-auto max-w-6xl space-y-7 pb-16">
@@ -255,9 +261,7 @@ export function DoctorDashboard() {
       )}
 
       {loading ? (
-        <div className="rounded-2xl bg-white p-8 text-center text-sm text-text-muted">
-          Memuat dashboard dokter…
-        </div>
+        <LoadingSkeleton variant="page" label="Memuat dashboard dokter" />
       ) : !me ? (
         <p className="rounded-2xl bg-white p-6 text-text-body">
           Masuk untuk membuka dashboard dokter.{' '}
@@ -268,7 +272,7 @@ export function DoctorDashboard() {
       ) : (
         <>
           {(me.role === 'doctor' || (me.role === 'doctor_applicant' && me.doctor_status === 'pending')) && <DoctorSoapHistory role={me.role} />}
-          {me.role === 'doctor_applicant' && me.doctor_status === 'pending' && !reapplying && (
+          {applicationState?.view === 'pending' && (
             <section className="rounded-[28px] border border-sky-200 bg-white p-6 sm:p-8">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -311,14 +315,14 @@ export function DoctorDashboard() {
             </section>
           )}
 
-          {me.role === 'doctor_applicant' && me.doctor_status === 'rejected' && !reapplying && (
+          {applicationState?.view === 'rejected' && (
             <section className="rounded-[28px] border border-rose-200 bg-rose-50/70 p-6 sm:p-8">
               <span className="inline-block rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-900">
                 Pengajuan Perlu Perbaikan
               </span>
               <h2 className="mt-2 text-xl font-bold text-navy-900">Pengajuan dokter ditolak</h2>
               <p className="mt-2 rounded-xl bg-white p-3.5 text-sm text-navy-900">
-                <strong>Catatan admin:</strong> {me.verification_note || 'Periksa kembali dokumen STR/SIP Anda.'}
+                <strong>Catatan admin:</strong> {applicationState.note}
               </p>
               <button
                 type="button"
@@ -330,7 +334,7 @@ export function DoctorDashboard() {
             </section>
           )}
 
-          {me.role === 'doctor_applicant' && me.doctor_status === 'suspended' && (
+          {applicationState?.view === 'suspended' && (
             <section className="rounded-[28px] border border-rose-200 bg-rose-50/70 p-6 sm:p-8">
               <span className="inline-block rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-900">
                 Akun Ditangguhkan
@@ -339,7 +343,7 @@ export function DoctorDashboard() {
                 Akses konsultasi dokter sedang ditangguhkan
               </h2>
               <p className="mt-2 text-sm text-navy-900">
-                {me.verification_note || 'Hubungi admin BantuSehat untuk informasi lebih lanjut.'}
+                {applicationState.note}
               </p>
             </section>
           )}

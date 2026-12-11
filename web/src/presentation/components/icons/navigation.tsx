@@ -251,10 +251,10 @@ export function SpinnerIcon({ size = 20, className = '', ...props }: IconProps) 
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className={`animate-spin ${className}`}
+      className={`animate-pulse ${className}`}
       {...props}
     >
-      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      <rect x="2" y="8" width="20" height="8" rx="4" fill="currentColor" stroke="none" opacity="0.35" />
     </svg>
   );
 }

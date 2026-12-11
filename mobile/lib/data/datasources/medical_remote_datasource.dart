@@ -177,9 +177,13 @@ class MedicalRemoteDataSource {
   Future<Map<String, dynamic>> uploadLabDocument({
     required File file,
     required String gender,
+    int? patientAgeYears,
     String? consultationId,
   }) async {
     final fields = <String, String>{'gender': gender};
+    if (patientAgeYears != null) {
+      fields['patient_age_years'] = patientAgeYears.toString();
+    }
     if (consultationId != null) fields['consultation_id'] = consultationId;
     return await _apiClient.postMultipart(
       url: ApiEndpoints.labUploadDocument,
@@ -292,9 +296,11 @@ class MedicalRemoteDataSource {
     String? consultationId,
     double? latitude,
     double? longitude,
+    String? manualNote,
   }) async {
     final payload = <String, dynamic>{};
     if (consultationId != null) payload['consultation_id'] = consultationId;
+    if (manualNote != null) payload['manual_note'] = manualNote;
     if (latitude != null) payload['patient_latitude'] = latitude;
     if (longitude != null) payload['patient_longitude'] = longitude;
 

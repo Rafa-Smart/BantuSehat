@@ -25,7 +25,9 @@ class ConsultationVideoScreen extends StatefulWidget {
 }
 
 class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
-  final _soapSharing = ServiceLocator.soapSharingRepository();
+  late final _soapSharing = ServiceLocator.soapSharingRepository(
+    auth: widget.appState.authRepository!,
+  );
   List<Map<String, dynamic>> _sessionSoaps = [];
   Timer? _soapTimer;
   late final ICommunityRepository _repository;
@@ -55,7 +57,10 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
       _checkNoShowBudgetGuard();
       if (mounted && _joined) setState(() {});
     });
-    _soapTimer = Timer.periodic(const Duration(seconds: 5), (_) => _loadSessionSoaps());
+    _soapTimer = Timer.periodic(
+      const Duration(seconds: 5),
+      (_) => _loadSessionSoaps(),
+    );
   }
 
   Future<void> _loadSessionSoaps() async {
@@ -63,25 +68,37 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
     try {
       final rows = await _soapSharing.sessionRecords(widget.appointmentId);
       if (mounted) setState(() => _sessionSoaps = rows);
-    } catch (_) { /* sesi dapat berakhir saat pemuatan */ }
+    } catch (_) {
+      /* sesi dapat berakhir saat pemuatan */
+    }
   }
 
   Future<void> _sendSoap() async {
     await widget.appState.loadSoapHistory();
     if (!mounted) return;
-    final item = await showModalBottomSheet<dynamic>(context: context, builder: (context) => ListView(
-      children: [
-        const ListTile(title: Text('Pilih SOAP untuk dokter di sesi ini')),
-        for (final record in widget.appState.soapHistoryItems) ListTile(
-          title: Text(record.chiefComplaint), subtitle: Text(record.recordNumber),
-          onTap: () => Navigator.pop(context, record),
-        ),
-      ],
-    ));
+    final item = await showModalBottomSheet<dynamic>(
+      context: context,
+      builder: (context) => ListView(
+        children: [
+          const ListTile(title: Text('Pilih SOAP untuk dokter di sesi ini')),
+          for (final record in widget.appState.soapHistoryItems)
+            ListTile(
+              title: Text(record.chiefComplaint),
+              subtitle: Text(record.recordNumber),
+              onTap: () => Navigator.pop(context, record),
+            ),
+        ],
+      ),
+    );
     if (item == null) return;
     try {
-      await _soapSharing.sendToSession(widget.appointmentId, item.recordId as String);
-      if (mounted) setState(() => _status = 'SOAP dikirim privat ke dokter di sesi ini.');
+      await _soapSharing.sendToSession(
+        widget.appointmentId,
+        item.recordId as String,
+      );
+      if (mounted) {
+        setState(() => _status = 'SOAP dikirim privat ke dokter di sesi ini.');
+      }
     } catch (error) {
       if (mounted) setState(() => _status = error.toString());
     }
@@ -90,7 +107,9 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
   Future<void> _saveSessionSoap(String recordId) async {
     try {
       await _soapSharing.saveSession(widget.appointmentId, recordId);
-      if (mounted) setState(() => _status = 'SOAP tersimpan di riwayat dokter.');
+      if (mounted) {
+        setState(() => _status = 'SOAP tersimpan di riwayat dokter.');
+      }
     } catch (error) {
       if (mounted) setState(() => _status = error.toString());
     }
@@ -99,21 +118,61 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
   Future<void> _showSessionSoaps() async {
     await _loadSessionSoaps();
     if (!mounted) return;
-    await showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (sheetContext) => SafeArea(
-      child: SizedBox(height: MediaQuery.sizeOf(sheetContext).height * 0.75, child: ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('SOAP pasien dalam sesi ini', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-        const Text('Akses berakhir saat konsultasi selesai. Simpan salinan sebelum sesi berakhir.'),
-        if (_sessionSoaps.isEmpty) const ListTile(title: Text('Belum ada SOAP yang dikirim pasien.')),
-        for (final soap in _sessionSoaps) Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(soap['patient_name']?.toString() ?? 'Pasien', style: const TextStyle(fontWeight: FontWeight.bold)),
-          Text('Subjektif: ${soap['subjective']}'),
-          Text('Objektif: ${soap['objective']}'),
-          Text('Asesmen: ${soap['assessment']}'),
-          Text('Rencana: ${soap['plan']}'),
-          FilledButton(onPressed: () async { await _saveSessionSoap(soap['record_id'].toString()); if (sheetContext.mounted) Navigator.pop(sheetContext); }, child: const Text('Simpan ke riwayat')),
-        ]))),
-      ])),
-    ));
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.sizeOf(sheetContext).height * 0.75,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              const Text(
+                'SOAP pasien dalam sesi ini',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const Text(
+                'Akses berakhir saat konsultasi selesai. Simpan salinan sebelum sesi berakhir.',
+              ),
+              if (_sessionSoaps.isEmpty)
+                const ListTile(
+                  title: Text('Belum ada SOAP yang dikirim pasien.'),
+                ),
+              for (final soap in _sessionSoaps)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          soap['patient_name']?.toString() ?? 'Pasien',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text('Subjektif: ${soap['subjective']}'),
+                        Text('Objektif: ${soap['objective']}'),
+                        Text('Asesmen: ${soap['assessment']}'),
+                        Text('Rencana: ${soap['plan']}'),
+                        FilledButton(
+                          onPressed: () async {
+                            await _saveSessionSoap(
+                              soap['record_id'].toString(),
+                            );
+                            if (sheetContext.mounted) {
+                              Navigator.pop(sheetContext);
+                            }
+                          },
+                          child: const Text('Simpan ke riwayat'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _loadMetadata() async {
@@ -142,8 +201,7 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
     if (DateTime.now().toUtc().isAfter(deadline.toUtc())) {
       unawaited(
         _leave(
-          reason:
-              'Lawan bicara belum bergabung hingga 5 menit setelah jadwal dimulai. Panggilan diakhiri otomatis untuk menghemat kuota sesi.',
+          reason: 'Lawan bicara belum bergabung hingga 5 menit setelah jadwal dimulai. Panggilan diakhiri otomatis untuk menghemat kuota sesi.',
         ),
       );
     }
@@ -188,8 +246,7 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
       if (!permitted) {
         if (mounted) {
           setState(() {
-            _status =
-                'Izin kamera dan mikrofon diperlukan untuk konsultasi video. Aktifkan di Pengaturan aplikasi lalu coba lagi.';
+            _status = 'Izin kamera dan mikrofon diperlukan untuk konsultasi video. Aktifkan di Pengaturan aplikasi lalu coba lagi.';
           });
         }
         return;
@@ -407,7 +464,10 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
                   ),
                   child: Text(
                     'Keluhan: $complaint',
-                    style: const TextStyle(color: AppColors.sky100, fontSize: 13),
+                    style: const TextStyle(
+                      color: AppColors.sky100,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               Expanded(
@@ -482,11 +542,16 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.sky100),
               ),
-              if (_joined) TextButton.icon(
-                onPressed: isDoctorOwner ? _showSessionSoaps : _sendSoap,
-                icon: const Icon(Icons.description_outlined),
-                label: Text(isDoctorOwner ? 'SOAP pasien (${_sessionSoaps.length})' : 'Kirim SOAP'),
-              ),
+              if (_joined)
+                TextButton.icon(
+                  onPressed: isDoctorOwner ? _showSessionSoaps : _sendSoap,
+                  icon: const Icon(Icons.description_outlined),
+                  label: Text(
+                    isDoctorOwner
+                        ? 'SOAP pasien (${_sessionSoaps.length})'
+                        : 'Kirim SOAP',
+                  ),
+                ),
               const SizedBox(height: 16),
               if (!_joined)
                 FilledButton.icon(

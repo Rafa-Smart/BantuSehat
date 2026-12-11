@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 export interface RadarHeaderProps {
   eyebrow?: string;
   title?: string;
@@ -8,21 +10,17 @@ export interface RadarHeaderProps {
 export function RadarHeader({
   eyebrow = 'RADAR KESEHATAN',
   title = 'Fasilitas & Apotek Terdekat',
-  description = 'Deteksi faskes siaga 24 jam, IGD, dan apotek berizin resmi BPOM terdekat dari lokasi Anda.',
+  description = 'Deteksi faskes siaga 24 jam dan IGD terdekat, serta cari obat terdaftar BPOM.',
   glyph = '⌗',
 }: RadarHeaderProps) {
   return (
-    <div className="mb-6">
-      <div className="flex items-center gap-2 mb-1">
-        <span className="font-mono text-xs font-bold text-sky-600 select-none">{glyph}</span>
-        <span className="text-[11px] font-bold tracking-wider text-text-muted uppercase">
-          {eyebrow}
-        </span>
+    <header className="radar-hero">
+      <div className="radar-hero__copy">
+        <div className="radar-hero__eyebrow"><span aria-hidden="true">{glyph}</span>{eyebrow}</div>
+        <h1>{title}</h1>
+        <p>{description}</p>
       </div>
-      <h1 className="font-heading text-2xl sm:text-3xl font-bold text-navy-900 tracking-tight">
-        {title}
-      </h1>
-      <p className="text-xs sm:text-sm text-text-muted mt-1">{description}</p>
-    </div>
+      <Image src="/dashboard-clone/67925a58.webp" width={180} height={200} alt="" className="radar-hero__mascot" priority />
+    </header>
   );
 }

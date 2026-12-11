@@ -1,0 +1,1 @@
+{"description":"deepen_round 0 dibuang","input":{"id":"d","label":"Perdalam","kind":"quick_reply","reply_text":"lanjut","deepen_round":0},"expected":{"id":"d","label":"Perdalam","kind":"quick_reply","tone":"secondary","replyText":"lanjut"}}

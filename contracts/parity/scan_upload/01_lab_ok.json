@@ -1,0 +1,14 @@
+{
+  "description": "Lab PDF valid dengan umur",
+  "input": {
+    "kind": "lab",
+    "file_name": "hasil-lab.pdf",
+    "size_bytes": 2048,
+    "gender": "female",
+    "patient_age_years": 34
+  },
+  "expected": {
+    "error": null,
+    "notes": null
+  }
+}

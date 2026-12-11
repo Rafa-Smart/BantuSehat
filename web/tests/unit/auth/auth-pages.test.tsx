@@ -4,6 +4,7 @@ import MasukPage from '@/app/masuk/page';
 import { render } from '../helpers/render';
 
 vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({
     push: vi.fn(),
     replace: vi.fn(),

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { EmptyState } from './empty-state';
-import { SpinnerIcon } from './icons';
+import { LoadingSkeleton } from './loading-skeleton';
 
 export interface TabStateBuilderProps {
   isLoading: boolean;
@@ -26,19 +26,7 @@ export function TabStateBuilder({
   if (isLoading) {
     if (loadingFallback) return <>{loadingFallback}</>;
 
-    return (
-      <div
-        role="status"
-        aria-busy="true"
-        aria-live="polite"
-        className="p-8 rounded-[24px] bg-white/70 backdrop-blur-md border border-white/80 flex flex-col items-center justify-center text-center shadow-xs select-none"
-      >
-        <SpinnerIcon size={32} className="text-navy-800 animate-spin mb-3" />
-        <span className="text-[14px] font-semibold text-text-main">
-          Memuat data klinis...
-        </span>
-      </div>
-    );
+    return <LoadingSkeleton variant="cards" count={2} label="Memuat data klinis" />;
   }
 
   if (error) {

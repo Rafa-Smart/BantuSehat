@@ -1,0 +1,1 @@
+{"description":"~ di-encode, * tidak (URLSearchParams)","input":{"sort":"new","limit":20,"offset":0,"search":"a~b*c(d)"},"expected":"sort=new&limit=20&q=a%7Eb*c%28d%29"}

@@ -7,6 +7,11 @@ import {
   updateMedicalProfile,
   type MedicalProfileData,
 } from '@/data/profile/medical-profile-client';
+import {
+  buildMedicalProfileUpdatePayload,
+  hasAnyMedicalProfileField,
+  type MedicalProfileDraft,
+} from '@/data/profile/medical-profile-payload';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
 import { EmergencyContactsManager } from '../sos/emergency-contacts-manager';
 import { MedicalTagSelector } from './medical-tag-selector';
@@ -98,37 +103,25 @@ export function MedicalProfileOnboardingWizard() {
     };
   }, []);
 
-  const hasAnyFilled = () =>
-    Boolean(
-      fullName.trim() ||
-        birthDate.trim() ||
-        gender ||
-        phone.trim() ||
-        emergencyContact.trim() ||
-        address.trim() ||
-        allergies.length ||
-        chronicConditions.length ||
-        regularMedications.length,
-    );
+  const draft: MedicalProfileDraft = {
+    fullName,
+    birthDate,
+    gender,
+    phone,
+    emergencyContact,
+    address,
+    allergies,
+    chronicConditions,
+    regularMedications,
+  };
 
   const finishAndSave = async () => {
     if (busy) return;
     setBusy(true);
     setError('');
     try {
-      if (hasAnyFilled()) {
-        await updateMedicalProfile({
-          full_name: fullName.trim(),
-          birth_date: birthDate.trim() || null,
-          gender: gender === 'male' || gender === 'female' ? gender : null,
-          address: address.trim() || null,
-          phone: phone.trim() || null,
-          emergency_contact: emergencyContact.trim() || null,
-          allergies,
-          chronic_conditions: chronicConditions,
-          regular_medications: regularMedications,
-          nik: initial?.nik ?? null,
-        });
+      if (hasAnyMedicalProfileField(draft)) {
+        await updateMedicalProfile(buildMedicalProfileUpdatePayload(draft, initial?.nik ?? null));
       } else {
         await skipMedicalProfileOnboarding();
       }

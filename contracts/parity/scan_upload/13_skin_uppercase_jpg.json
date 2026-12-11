@@ -1,0 +1,12 @@
+{
+  "description": "Foto JPG huruf besar",
+  "input": {
+    "kind": "skin",
+    "file_name": "FOTO.JPG",
+    "size_bytes": 500
+  },
+  "expected": {
+    "error": null,
+    "notes": null
+  }
+}

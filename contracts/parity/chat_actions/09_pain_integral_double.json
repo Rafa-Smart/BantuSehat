@@ -1,0 +1,1 @@
+{"description":"patch_pain_scale 5.0 diterima sebagai 5","input":{"id":"p","label":"Nyeri 5","kind":"quick_reply","reply_text":"nyeri 5","patch_pain_scale":5.0,"patch_duration_days":3},"expected":{"id":"p","label":"Nyeri 5","kind":"quick_reply","tone":"secondary","replyText":"nyeri 5","patchPainScale":5,"patchDurationDays":3}}

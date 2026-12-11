@@ -47,6 +47,17 @@ import '../../domain/usecases/export_soap_record_usecase.dart';
 import '../../domain/usecases/find_nearby_facilities_usecase.dart';
 import '../../domain/usecases/generate_soap_rme_usecase.dart';
 import '../../domain/usecases/search_medicines_usecase.dart';
+import '../../domain/services/crisis_sos_throttle.dart';
+import '../../data/repositories/soap_save_repository_impl.dart';
+import '../../domain/entities/soap_save_entities.dart';
+import '../../data/services/file_share_service.dart';
+import '../../data/repositories/medical_profile_repository_impl.dart';
+import '../../presentation/controllers/doctor_application_controller.dart';
+import '../../presentation/controllers/medical_profile_wizard_controller.dart';
+import '../../presentation/controllers/save_to_soap_controller.dart';
+import '../../presentation/controllers/soap_document_controller.dart';
+import '../../presentation/controllers/scan_chat_handoff_controller.dart';
+import '../../presentation/controllers/sos_countdown_controller.dart';
 
 /// Composition Root for wiring concrete Data implementations to Domain contracts.
 abstract final class ServiceLocator {
@@ -160,14 +171,80 @@ abstract final class ServiceLocator {
   static INotificationCenterRepository notificationCenterRepository() =>
       NotificationCenterService();
 
-  static MedicalProfileRepository medicalProfileRepository() =>
-      MedicalProfileRepository();
+  static MedicalProfileRepository medicalProfileRepository({
+    required IAuthRepository auth,
+  }) => MedicalProfileRepository(ApiClient(auth: auth));
 
-  static SoapSharingRepository soapSharingRepository() =>
-      SoapSharingRepository();
+  static SoapSharingRepository soapSharingRepository({
+    required IAuthRepository auth,
+  }) => SoapSharingRepository(ApiClient(auth: auth));
 
   static ISosConfigRepository sosConfigRepository([Object? remoteDataSource]) =>
       SosConfigRepository(
         apiClient: _resolveRemote(remoteDataSource).apiClient,
       );
+
+  // --- Controller fitur paritas web (satu ChangeNotifier per fitur) ---
+  static ScanChatHandoffController? _scanChatHandoffController;
+
+  /// Satu instance per proses: rujukan scan→chat hidup di memori.
+  static ScanChatHandoffController scanChatHandoffController() =>
+      _scanChatHandoffController ??= ScanChatHandoffController();
+
+  static CrisisSosThrottle? _crisisSosThrottle;
+
+  /// Satu jendela 15 menit per proses untuk panel SOS otomatis dari chat krisis.
+  static CrisisSosThrottle crisisSosThrottle() =>
+      _crisisSosThrottle ??= CrisisSosThrottle();
+
+  /// Controller baru per panel SOS (hitung mundur tidak dibagi antar panel).
+  static SosCountdownController sosCountdownController({
+    required String triggerSource,
+  }) => SosCountdownController(
+    repository: sosConfigRepository(),
+    triggerSource: triggerSource,
+    readLocation: () async {
+      try {
+        final location = await locationService().getCurrent();
+        // Lokasi cadangan (bukan GPS nyata) tidak dikirim ke kontak darurat.
+        if (location.isFallback) return (lat: null, lng: null, accuracy: null);
+        return (lat: location.latitude, lng: location.longitude, accuracy: null);
+      } catch (_) {
+        return (lat: null, lng: null, accuracy: null);
+      }
+    },
+  );
+
+  /// Controller baru per sheet "Simpan ke SOAP".
+  static SaveToSoapController saveToSoapController({
+    required SoapSources sources,
+    Object? remoteDataSource,
+  }) => SaveToSoapController(
+    repository: SoapSaveRepositoryImpl(_resolveRemote(remoteDataSource).apiClient),
+    sources: sources,
+  );
+
+  /// Bagikan dokumen SOAP (HTML) sebagai berkas lewat menu berbagi Android.
+  static SoapDocumentController soapDocumentController([Object? remoteDataSource]) =>
+      SoapDocumentController(
+        exportUseCase: exportSoapUseCase(remoteDataSource),
+        share: FileShareService(),
+      );
+
+  /// Controller status & pengajuan ulang dokter (satu per dashboard dokter).
+  static DoctorApplicationController doctorApplicationController({
+    required ICommunityRepository repository,
+    required Future<void> Function() reload,
+  }) => DoctorApplicationController(
+    applyProfile: repository.applyDoctor,
+    uploadProof: repository.uploadDoctorProof,
+    reload: reload,
+  );
+
+  /// Controller wizard profil medis (satu per tampilan wizard).
+  static MedicalProfileWizardController medicalProfileWizardController({
+    required IAuthRepository auth,
+  }) => MedicalProfileWizardController(
+    repository: MedicalProfileRepositoryImpl(ApiClient(auth: auth)),
+  );
 }

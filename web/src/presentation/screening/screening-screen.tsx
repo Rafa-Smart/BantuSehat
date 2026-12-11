@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type {
@@ -589,7 +590,7 @@ export function ScreeningScreen({
   if (isLoading && !currentQuestion && !evaluation) {
     return (
       <div className={`w-full max-w-xl mx-auto py-12 text-center space-y-3 ${className}`}>
-        <div className="w-8 h-8 border-3 border-teal-600 border-t-transparent rounded-full animate-spin mx-auto" />
+        <LoadingSkeleton variant="inline" label="Menyiapkan wawancara" className="mx-auto" />
         <p className="text-xs text-text-muted">
           {selectedModule
             ? `Menyiapkan wawancara ${selectedModule.title}...`

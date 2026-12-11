@@ -1,0 +1,13 @@
+{
+  "description": "Lab tanpa jenis acuan",
+  "input": {
+    "kind": "lab",
+    "file_name": "hasil.pdf",
+    "size_bytes": 2048,
+    "gender": null
+  },
+  "expected": {
+    "error": "Pilih jenis acuan laboratorium sebelum memindai.",
+    "notes": null
+  }
+}

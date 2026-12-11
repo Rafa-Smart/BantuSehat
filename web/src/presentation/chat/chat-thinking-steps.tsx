@@ -1,4 +1,5 @@
 'use client';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import { useState } from 'react';
 import type { ChatThinkingStep } from '@/domain/entities/chat';
@@ -95,7 +96,7 @@ export function ChatThinkingSteps({
                     <path d="M20 6 9 17l-5-5" />
                   </svg>
                 ) : step.status === 'active' ? (
-                  <span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-[#0284C7] border-t-transparent animate-spin" />
+                  <LoadingSkeleton variant="inline" label="Memproses langkah" />
                 ) : (
                   <span className="inline-block h-2.5 w-2.5 mt-0.5 ml-0.5 rounded-full bg-[#CBD5E1]" />
                 )}

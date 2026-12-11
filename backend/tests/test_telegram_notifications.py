@@ -132,7 +132,9 @@ async def test_link_telegram_rejects_token_for_different_bot():
 
 
 @pytest.mark.asyncio
-async def test_link_telegram_requires_phone_number_first():
+async def test_link_telegram_does_not_require_saved_phone_number():
+    # Telegram Login Widget meminta nomor HP langsung di aplikasi Telegram,
+    # sehingga penautan boleh berhasil walau nomor HP belum tersimpan di profil.
     repo = _FakeTelegramRepo()
     bot = _FakeBotClient()
     uc = ManageTelegramNotificationsUseCase(repo, bot, TEST_BOT_TOKEN, "BantuSehatBot")
@@ -140,20 +142,13 @@ async def test_link_telegram_requires_phone_number_first():
     now_ts = int(time.time())
     payload = _sign_widget_payload({"id": 776655, "first_name": "Siti", "auth_date": now_ts})
 
-    with pytest.raises(ValueError, match="nomor HP"):
-        await uc.link_telegram("user-1", payload, now_ts=now_ts)
+    status = await uc.link_telegram("user-1", payload, now_ts=now_ts)
+    assert status["is_linked"] is True
+    assert status["has_phone_number"] is False
 
-    # Setelah simpan nomor HP, penautan harus berhasil dan mengirim pesan sambutan
     status_after_phone = await uc.update_phone("user-1", "081234567890", "Asia/Jakarta")
     assert status_after_phone["has_phone_number"] is True
     assert status_after_phone["phone_number"] == "+6281234567890"
-
-    linked = await uc.link_telegram("user-1", payload, now_ts=now_ts)
-    assert linked["is_linked"] is True
-    assert linked["telegram_notifications_enabled"] is True
-    assert linked["welcome_sent"] is True
-    assert len(bot.sent_messages) == 1
-    assert bot.sent_messages[0]["chat_id"] == 776655
 
 
 @pytest.mark.asyncio
