@@ -10,6 +10,7 @@ import '../../core/widgets/glass_backdrop.dart';
 import '../state/healty_app_state.dart';
 import 'package:flutter/services.dart';
 import '../../domain/services/handshake_claim_validation.dart';
+import '../widgets/simpus_copy_button.dart';
 
 class DoctorHandshakeReviewScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -267,6 +268,8 @@ class _DoctorHandshakeReviewScreenState
                 ),
               )
             else ...[
+              SimpusCopyButton(bundle: bundle),
+              const SizedBox(height: 14),
               FrostedGlassCard(
                 padding: const EdgeInsets.all(16),
                 child: Column(
