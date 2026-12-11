@@ -26,7 +26,7 @@ Branch `feat/android-web-parity`, dieksekusi inline (superpowers:executing-plans
 | T6 Layar SOAP | ✅ selesai | a730526, ebcf119 |
 | T7 Wizard profil medis | ✅ selesai | 5297312 |
 | T8 Dokter/admin/komunitas | ✅ selesai (kartu status dokter dan chip filter admin dipasang di sesi cloud) | 88718f6, lanjutan cloud |
-| T9 Panduan | ⬜ belum | — |
+| T9 Panduan | ✅ selesai (sesi cloud) | ini |
 | Temuan Fase 0 poin 13–21 | ⬜ belum (disetujui rafa) | — |
 | T10 Review akhir + laporan | ⬜ belum | — |
 
@@ -358,3 +358,12 @@ Fixture `input` = objek `suggested_actions` mentah; `expected` = `toParityJson` 
 - Tes baru `mobile/test/doctor_application_card_test.dart` (3 kasus: rejected, pending, suspended). Ditulis setelah implementasi, jadi tidak ada langkah RED yang teramati untuk widget ini.
 - Hasil: `flutter test` 374 lulus. `flutter analyze` 0 error, 0 warning, hanya info deprecation Flutter 3.50.3.
 - Sisa: T9 Panduan, Fase 0 poin 13–21, T10 review akhir.
+
+## T9 Panduan: selesai (sesi cloud)
+
+- Fixture bersama `contracts/parity/panduan/headings.json` (16 judul h2/h3 berurutan). Web: `web/tests/contract/parity/panduan.test.ts` membaca `src/app/panduan/page.tsx` langsung. Android: `mobile/test/parity/panduan_test.dart` membandingkan `guideHeadings()`.
+- Konten di `mobile/lib/domain/entities/guide_content.dart`, layar di `mobile/lib/presentation/screens/guide_screen.dart`, tes `mobile/test/guide_screen_test.dart`.
+- Ruling: layar Panduan baru dibuka dari tombol "Buka Panduan Lengkap" di `clinical_info_screen.dart`. Bagian privasi dan disclaimer di layar lama dibiarkan.
+- Ruling: tautan `/sos` di halaman web tidak diport, karena rute itu dibuang oleh resolver (lihat temuan `href '/sos'`). Tombol "Panggil 119 Sekarang" tetap ada.
+- Tes paritas web sebelum implementasi sudah hijau, karena fixture ditulis dari sumber yang sama. Tes Dart dibuktikan merah dulu (berkas domain belum ada).
+- Sisa: temuan Fase 0 poin 13–21, T10 review akhir.
