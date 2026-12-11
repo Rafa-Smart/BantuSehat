@@ -2,6 +2,7 @@
 import type { ComponentType } from 'react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SCENARIOS, runScenario } from './cognitive-screening.harness';
+import { freezeEnvironment } from './support/deterministic-env';
 import { createGoldenStore, toPlain } from './support/golden';
 
 // Target mock = modul data yang di-re-export `@/composition/measurements` (ada di BASE dan HEAD).
@@ -15,7 +16,13 @@ const golden = createGoldenStore('cognitive-screening');
 let Screen: ComponentType;
 
 beforeAll(async () => {
-  Screen = (await import('@/presentation/cognitive/cognitive-screening-screen')).CognitiveScreeningScreen;
+  // Jam dibekukan sebelum import dinamis agar efek tingkat-modul memakai waktu yang sama dengan rekaman.
+  const restore = freezeEnvironment();
+  try {
+    Screen = (await import('@/presentation/cognitive/cognitive-screening-screen')).CognitiveScreeningScreen;
+  } finally {
+    restore();
+  }
 });
 
 afterAll(() => golden.flush());
@@ -29,8 +36,21 @@ describe('characterization skrining kognitif', () => {
   for (const scenario of SCENARIOS) {
     it(scenario.name, async () => {
       const result = await runScenario(Screen, scenario);
-      if (golden.recording) golden.record(scenario.name, result);
-      else expect(toPlain(result)).toEqual(golden.expected(scenario.name));
+      if (golden.recording) {
+        golden.record(scenario.name, result);
+        return;
+      }
+      const actual = toPlain(result) as typeof result;
+      const expected = golden.expected(scenario.name) as typeof result;
+      expect(actual.ssr, 'ssr').toEqual(expected.ssr);
+      expect(actual.calls, 'calls').toEqual(expected.calls);
+      expect(actual.storage, 'storage').toEqual(expected.storage);
+      expect(actual.steps.length, 'jumlah langkah').toBe(expected.steps.length);
+      actual.steps.forEach((step, i) => {
+        expect(step.label, `label langkah ${i}`).toBe(expected.steps[i].label);
+        expect(step.html, `langkah ${i} (${expected.steps[i].label})`).toBe(expected.steps[i].html);
+      });
+      expect(actual).toEqual(expected);
     });
   }
 });

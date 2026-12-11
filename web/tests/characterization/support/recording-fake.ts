@@ -12,7 +12,10 @@ type ModuleShape<T> = { [K in keyof T]: ModuleFn };
 export interface RecordingFake<T extends ModuleShape<T>> {
   /** Objek yang dikembalikan factory `vi.mock`; identitas fungsinya stabil. */
   readonly exports: T;
-  /** Ganti sebagian implementasi untuk skenario berjalan. */
+  /**
+   * Ganti sebagian implementasi untuk skenario berjalan. Selalu dihitung dari implementasi bawaan:
+   * pemanggilan `use` berikutnya MENGGANTI (bukan menggabung) override sebelumnya.
+   */
   use(overrides: Partial<T>): void;
   /** Kembali ke implementasi bawaan. Log tidak dikosongkan (log milik pemanggil). */
   reset(): void;
