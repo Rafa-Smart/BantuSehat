@@ -1,0 +1,315 @@
+part of '../healty_app_state.dart';
+
+extension HealtyAppStateChat on HealtyAppState {
+  List<ChatMessageEntity> get chatMessages => List.unmodifiable(_chatMessages);
+  String? get pendingChatDraft => _pendingChatDraft;
+  void prepareChatDraft(String draftText, {bool sendImmediately = false}) {
+    _pendingChatDraft = draftText;
+    _pendingChatDraftShouldSend = sendImmediately;
+    setTabIndex(1);
+    notifyListeners();
+  }
+  String? consumePendingChatDraft() {
+    final draft = _pendingChatDraft;
+    _pendingChatDraft = null;
+    return draft;
+  }
+  bool consumePendingChatDraftSendFlag() {
+    final shouldSend = _pendingChatDraftShouldSend;
+    _pendingChatDraftShouldSend = false;
+    return shouldSend;
+  }
+  bool get isChatLoading => _isChatLoading;
+  bool get isLoadingChatHistory => _isLoadingChatHistory;
+  String? get chatHistoryErrorMessage => _chatHistoryErrorMessage;
+  List<ChatConversationSummaryEntity> get chatHistoryItems =>
+      List.unmodifiable(_chatHistoryItems);
+  String? get consultationId => _consultationId;
+  bool get chatSessionIsEmergency => _chatSessionIsEmergency;
+  String? get chatEmergencyInstruction => _chatEmergencyInstruction;
+  int? get painScale => _painScale;
+  void setPainScale(int? val) {
+    _painScale = val?.clamp(0, 10);
+    notifyListeners();
+  }
+  int? get durationDays => _durationDays;
+  void setDurationDays(int days) {
+    _durationDays = days == -1 ? null : days.clamp(0, 365);
+    notifyListeners();
+  }
+  void _initDefaultState() {
+    _chatMessages.add(
+      ChatMessageEntity(
+        id: 'welcome-001',
+        sender: 'ai',
+        text: 'Halo, saya asisten AI Healty. Apa yang Anda rasakan hari ini? Ceritakan keluhan dan sejak kapan keluhan mulai muncul.',
+        timestamp: DateTime.now(),
+        urgency: TriageUrgencyLevel.unknown,
+        citations: const [],
+      ),
+    );
+  }
+  void _clearPatientScopedState() {
+    _patientContextGeneration++;
+    _activeJourney = null;
+    _memberRole = 'patient';
+    _roleResolved = false;
+    _notificationSnapshot = const NotificationCenterSnapshot(
+      items: [],
+      prefs: NotificationPreferencesEntity(),
+      activity: FeatureActivitySnapshot(),
+    );
+    _chatMessages.clear();
+    _initDefaultState();
+    _chatHistoryItems = const [];
+    _pendingChatDraft = null;
+    _pendingChatDraftShouldSend = false;
+    _isChatLoading = false;
+    _isLoadingChatHistory = false;
+    _chatHistoryErrorMessage = null;
+    _consultationId = null;
+    _chatSessionIsEmergency = false;
+    _chatEmergencyInstruction = null;
+    _painScale = null;
+    _durationDays = null;
+    _activeThinkingSteps = const [];
+
+    _labAnalysisRequestId++;
+    _selectedLabFile = null;
+    _labResult = null;
+    _isScanningLab = false;
+    _labErrorMessage = null;
+    _skinAnalysisRequestId++;
+    _selectedSkinFile = null;
+    _skinResult = null;
+    _isScanningSkin = false;
+    _skinErrorMessage = null;
+    _woundAnalysisRequestId++;
+    _selectedWoundFile = null;
+    _woundResult = null;
+    _isScanningWound = false;
+    _woundErrorMessage = null;
+
+    _radarRequestId++;
+    _radarResult = null;
+    _isLoadingRadar = false;
+    _radarErrorMessage = null;
+    _medicineSearchRequestId++;
+    _medicineSearchQuery = '';
+    _searchedMedicines = [];
+    _isSearchingMedicines = false;
+    _medicineSearchErrorMessage = null;
+    _selectedMedicineGuard = null;
+
+    _invalidateSoapPreview();
+    _soapRecord = null;
+    _soapErrorMessage = null;
+    _soapHistoryItems = const [];
+    _isLoadingSoapHistory = false;
+    _soapHistoryErrorMessage = null;
+    _exportedHtml = null;
+    _isExportingSoap = false;
+
+    _reminders = const [];
+    _adherenceLogs = const [];
+    _remindersLoadRequestId++;
+    _isLoadingReminders = false;
+    _remindersLoadError = null;
+    _isSyncingReminders = false;
+    _latestHeartRate = null;
+    _heartRateHistoryError = null;
+    _updateNativeWidgetWithNextReminder();
+  }
+  Future<void> restoreLatestChatHistory() async {
+    if (_isLoadingChatHistory || _isChatLoading) return;
+    final contextGeneration = _patientContextGeneration;
+    _isLoadingChatHistory = true;
+    _chatHistoryErrorMessage = null;
+    notifyListeners();
+    try {
+      final history = await _chatUseCase.loadLatestHistory();
+      if (contextGeneration != _patientContextGeneration) return;
+      if (history != null && history.messages.isNotEmpty) {
+        _invalidateSoapPreview();
+        _consultationId = history.consultationId;
+        _chatSessionIsEmergency = history.isEmergency;
+        _chatEmergencyInstruction = history.emergencyInstruction;
+        _chatMessages
+          ..clear()
+          ..addAll(history.messages);
+      }
+    } catch (_) {
+      if (contextGeneration != _patientContextGeneration) return;
+      _chatHistoryErrorMessage = 'Riwayat percakapan belum dapat dimuat. Pesan lama belum dipulihkan; coba lagi saat koneksi tersedia.';
+    } finally {
+      if (contextGeneration == _patientContextGeneration) {
+        _isLoadingChatHistory = false;
+        notifyListeners();
+      }
+    }
+  }
+  Future<void> loadChatHistoryList() async {
+    final contextGeneration = _patientContextGeneration;
+    _isLoadingChatHistory = true;
+    _chatHistoryErrorMessage = null;
+    notifyListeners();
+    try {
+      final historyItems = await _chatUseCase.loadConversationList();
+      if (contextGeneration != _patientContextGeneration) return;
+      _chatHistoryItems = historyItems;
+    } catch (_) {
+      if (contextGeneration != _patientContextGeneration) return;
+      _chatHistoryErrorMessage = 'Riwayat percakapan belum dapat dimuat.';
+    } finally {
+      if (contextGeneration == _patientContextGeneration) {
+        _isLoadingChatHistory = false;
+        notifyListeners();
+      }
+    }
+  }
+  Future<void> openChatConversation(String consultationId) async {
+    if (_isChatLoading || _isLoadingChatHistory) return;
+    final contextGeneration = _patientContextGeneration;
+    _isLoadingChatHistory = true;
+    _chatHistoryErrorMessage = null;
+    notifyListeners();
+    try {
+      final history = await _chatUseCase.loadConversation(consultationId);
+      if (contextGeneration != _patientContextGeneration) return;
+      if (history == null || history.messages.isEmpty) {
+        throw StateError('Percakapan tidak memiliki pesan tersimpan.');
+      }
+      _consultationId = history.consultationId;
+      _chatSessionIsEmergency = history.isEmergency;
+      _chatEmergencyInstruction = history.emergencyInstruction;
+      _chatMessages
+        ..clear()
+        ..addAll(history.messages);
+    } catch (_) {
+      if (contextGeneration != _patientContextGeneration) return;
+      _chatHistoryErrorMessage = 'Percakapan ini belum dapat dimuat.';
+    } finally {
+      if (contextGeneration == _patientContextGeneration) {
+        _isLoadingChatHistory = false;
+        notifyListeners();
+      }
+    }
+  }
+  void startNewConsultation() {
+    if (_isChatLoading || _isLoadingChatHistory) return;
+    _consultationId = null;
+    _chatSessionIsEmergency = false;
+    _chatEmergencyInstruction = null;
+    _painScale = null;
+    _durationDays = null;
+    _chatHistoryErrorMessage = null;
+    _chatMessages
+      ..clear()
+      ..add(
+        ChatMessageEntity(
+          id: 'welcome-${DateTime.now().microsecondsSinceEpoch}',
+          sender: 'ai',
+          text: 'Halo, saya asisten AI Healty. Apa yang Anda rasakan hari ini? Ceritakan keluhan dan sejak kapan keluhan mulai muncul.',
+          timestamp: DateTime.now(),
+          urgency: TriageUrgencyLevel.unknown,
+          citations: const [],
+        ),
+      );
+    _invalidateSoapPreview();
+    notifyListeners();
+  }
+  List<ChatThinkingStepEntity> get activeThinkingSteps =>
+      List.unmodifiable(_activeThinkingSteps);
+  void _upsertThinkingStep(ChatThinkingStepEntity step) {
+    final next = List<ChatThinkingStepEntity>.from(_activeThinkingSteps);
+    final idx = next.indexWhere((s) => s.id == step.id);
+    if (idx == -1) {
+      next.add(step);
+    } else {
+      next[idx] = step;
+    }
+    _activeThinkingSteps = next;
+    notifyListeners();
+  }
+  Future<bool> sendChatMessage(
+    String message, {
+    String mode = 'standard',
+    int deepenRound = 0,
+    List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
+  }) async {
+    final trimmed = message.trim();
+    if (trimmed.isEmpty || _isChatLoading || _isLoadingChatHistory) {
+      return false;
+    }
+    final contextGeneration = _patientContextGeneration;
+
+    final userMsg = ChatMessageEntity(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      sender: 'user',
+      text: trimmed,
+      timestamp: DateTime.now(),
+      urgency: TriageUrgencyLevel.unknown,
+    );
+    _chatMessages.add(userMsg);
+    _isChatLoading = true;
+    _activeThinkingSteps = const [
+      ChatThinkingStepEntity(
+        id: 'context',
+        label: 'Membaca konteks keluhan & hasil skrining',
+        status: 'active',
+        detail: 'Menyiapkan data klinis agar tidak mengulang pertanyaan.',
+      ),
+    ];
+    notifyListeners();
+    var sent = false;
+
+    try {
+      final aiMsg = await _chatUseCase.execute(
+        message: trimmed,
+        consultationId: _consultationId,
+        painScale: _painScale,
+        durationDays: _durationDays,
+        screeningContext: _activeJourney?.toScreeningContextPayload(),
+        mode: mode,
+        deepenRound: deepenRound,
+        clarificationAnswers: clarificationAnswers,
+        onThinkingStep: (step) {
+          if (contextGeneration == _patientContextGeneration) {
+            _upsertThinkingStep(step);
+          }
+        },
+      );
+      if (contextGeneration != _patientContextGeneration) return false;
+      _consultationId = aiMsg.consultationId;
+      _invalidateSoapPreview();
+      _chatMessages.add(aiMsg);
+      sent = true;
+      if (aiMsg.isEmergency) {
+        _chatSessionIsEmergency = true;
+        _chatEmergencyInstruction = aiMsg.emergencyInstruction;
+      }
+    } catch (e) {
+      if (contextGeneration != _patientContextGeneration) return false;
+      final messageText = e is ApiException
+          ? e.message
+          : 'Maaf, analisis keluhan belum selesai. Periksa koneksi internet lalu coba kirim kembali. Pesan Anda tetap ada di percakapan ini.';
+      _chatMessages.add(
+        ChatMessageEntity(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          sender: 'ai',
+          text: messageText,
+          timestamp: DateTime.now(),
+          urgency: TriageUrgencyLevel.unknown,
+          isError: true,
+        ),
+      );
+    } finally {
+      if (contextGeneration == _patientContextGeneration) {
+        _isChatLoading = false;
+        _activeThinkingSteps = const [];
+        notifyListeners();
+      }
+    }
+    return sent;
+  }
+}
