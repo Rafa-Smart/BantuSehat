@@ -34,8 +34,6 @@ export const FUNCTION_LENGTH_ALLOWLIST = {
   'src/presentation/scanner/derma-results-view.tsx::DermaResultsView': 227,
   'src/presentation/scanner/image-focus-editor.tsx::ImageFocusEditor': 179,
   'src/presentation/scanner/lab-results-view.tsx::LabResultsView': 173,
-  'src/presentation/scanner/scanner-file-picker.tsx::ScannerFilePicker': 509,
-  'src/presentation/scanner/scanner-hub-screen.tsx::ScannerHubScreen': 544,
   'src/presentation/scanner/wound-results-view.tsx::WoundResultsView': 285,
   'src/presentation/screening/components/screening-catalog-view.tsx::ScreeningCatalogView': 236,
   'src/presentation/screening/components/screening-history-detail-modal.tsx::ScreeningHistoryDetailModal': 187,
@@ -44,7 +42,6 @@ export const FUNCTION_LENGTH_ALLOWLIST = {
   'src/presentation/soap/save-to-soap-dialog.tsx::SaveToSoapDialog': 346,
   'src/presentation/soap/shared-soap-screen.tsx::SharedSoapScreen': 173,
   'src/presentation/soap/soap-export-modal.tsx::SoapExportModal': 186,
-  'src/presentation/soap/soap-screen.tsx::SoapScreen': 464,
   'src/presentation/visual-acuity/visual-acuity-screen.tsx::VisualAcuityScreen': 477,
 };
 
@@ -56,8 +53,5 @@ export const FILE_LENGTH_ALLOWLIST = {
   'src/presentation/handshake/clinical-quick-sheet.tsx': 477,
   'src/presentation/onboarding/bino-onboarding-experience.tsx': 410,
   'src/presentation/profile/medical-profile-onboarding-wizard.tsx': 410,
-  'src/presentation/scanner/scanner-file-picker.tsx': 548,
-  'src/presentation/scanner/scanner-hub-screen.tsx': 683,
-  'src/presentation/soap/soap-screen.tsx': 559,
   'src/presentation/visual-acuity/visual-acuity-screen.tsx': 681,
 };
