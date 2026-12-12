@@ -23,7 +23,6 @@ export const FUNCTION_LENGTH_ALLOWLIST = {
   'src/presentation/community/doctor-dashboard.tsx::DoctorDashboard': 662,
   'src/presentation/community/patient-consultations-screen.tsx::PatientConsultationsScreen': 209,
   'src/presentation/community/post-card.tsx::PostCard': 171,
-  'src/presentation/community/video-call-screen.tsx::VideoCallScreen': 368,
   'src/presentation/components/focus-overlay-comparison-slider.tsx::FocusOverlayComparisonSlider': 184,
   'src/presentation/components/uikit-showcase-screen.tsx::UiKitShowcaseScreen': 251,
   'src/presentation/consent/consent-screen.tsx::ConsentScreen': 344,
