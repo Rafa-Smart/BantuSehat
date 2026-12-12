@@ -12,10 +12,10 @@ vi.mock('leaflet', async () => {
   // Elemen DOM tidak direkam (sirkular); yang direkam hanya pemanggilan dan koordinatnya.
   const { leafletFake } = await import('./radar-screen.harness');
   const e = leafletFake.exports as unknown as Record<string, (...a: unknown[]) => unknown>;
-  const chain = (): Record<string, unknown> => new Proxy({}, { get: (_t, key) => (key === 'setView' ? (...a: unknown[]) => { e.setView(...a); return chain(); } : () => layer()) });
+  const chain = (): Record<string, unknown> => new Proxy({}, { get: (_t, key) => (key === 'setView' ? (...a: unknown[]) => { e.setView!(...a); return chain(); } : () => layer()) });
   const layer = (): Record<string, unknown> => new Proxy({}, { get: (_t, key) => (key === 'addTo' || key === 'remove' || key === 'bindPopup' || key === 'setLatLng' ? () => layer() : () => layer()) });
   const generic = (name: string) => (...a: unknown[]) => { e[name]?.(...a); return layer(); };
-  return { map: (_el: unknown, opts: unknown) => { e.map(opts); return chain(); }, tileLayer: generic('tileLayer'), marker: generic('marker'), circleMarker: generic('circleMarker'), circle: generic('circle'), polyline: generic('polyline'), icon: generic('icon'), divIcon: generic('divIcon'), default: {} };
+  return { map: (_el: unknown, opts: unknown) => { e.map!(opts); return chain(); }, tileLayer: generic('tileLayer'), marker: generic('marker'), circleMarker: generic('circleMarker'), circle: generic('circle'), polyline: generic('polyline'), icon: generic('icon'), divIcon: generic('divIcon'), default: {} };
 });
 
 const base: RadarScreenProps = { repository: radarRepository, initialCoords: undefined };
