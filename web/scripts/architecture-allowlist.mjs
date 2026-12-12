@@ -19,8 +19,6 @@ export const FUNCTION_LENGTH_ALLOWLIST = {
   'src/presentation/color-vision/color-vision-screen.tsx::ColorVisionScreen': 282,
   'src/presentation/community/admin-dashboard.tsx::AdminDashboard': 492,
   'src/presentation/community/chats-screen.tsx::ChatsScreen': 363,
-  'src/presentation/community/comment-thread.tsx::CommentThread': 351,
-  'src/presentation/community/comment-thread.tsx::renderNode': 154,
   'src/presentation/community/community-screen.tsx::CommunityScreen': 712,
   'src/presentation/community/doctor-dashboard.tsx::DoctorDashboard': 662,
   'src/presentation/community/patient-consultations-screen.tsx::PatientConsultationsScreen': 209,
