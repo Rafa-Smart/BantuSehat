@@ -86,22 +86,32 @@ class _DoctorCalendarTabState extends State<DoctorCalendarTab> {
             onSelectDay: (day) => setState(() => _selectedDay = day),
           ),
         ),
+        const CalendarLegend(tones: CalendarTone.values),
         if (_selectedDay != null)
           FrostedGlassCard(
             padding: const EdgeInsets.all(14),
-            child: SlotDayList(
-              slots: byDay[_selectedDay] ?? const [],
-              subtitle: (slot) => _bookingText(slot, widget.appointments),
-              trailing: (slot) => slot.bookingStatus != null
-                  ? null
-                  : IconButton(
-                      tooltip: 'Tutup jadwal',
-                      onPressed: () => widget.onClose(slot.id),
-                      icon: const Icon(
-                        Icons.delete_outline_rounded,
-                        color: AppColors.rose600,
-                      ),
-                    ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DayHeading(
+                  dayKeyValue: _selectedDay!,
+                  count: byDay[_selectedDay]?.length ?? 0,
+                ),
+                SlotDayList(
+                  slots: byDay[_selectedDay] ?? const [],
+                  subtitle: (slot) => _bookingText(slot, widget.appointments),
+                  trailing: (slot) => slot.bookingStatus != null
+                      ? null
+                      : IconButton(
+                          tooltip: 'Tutup jadwal',
+                          onPressed: () => widget.onClose(slot.id),
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            color: AppColors.rose600,
+                          ),
+                        ),
+                ),
+              ],
             ),
           ),
       ],

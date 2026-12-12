@@ -4,11 +4,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/services/schedule_calendar.dart';
 
-const _monthNames = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
-];
-
 Color _toneColor(CalendarTone tone) => switch (tone) {
   CalendarTone.open => AppColors.sky500,
   CalendarTone.pending => AppColors.amber600,
@@ -33,6 +28,7 @@ class ScheduleCalendar extends StatefulWidget {
 }
 
 class _ScheduleCalendarState extends State<ScheduleCalendar> {
+  late final String _todayKey = dayKey(DateTime.now());
   late DateTime _cursor = DateTime(DateTime.now().year, DateTime.now().month);
 
   void _shift(int delta) =>
@@ -52,7 +48,7 @@ class _ScheduleCalendarState extends State<ScheduleCalendar> {
               icon: const Icon(Icons.chevron_left_rounded),
             ),
             Text(
-              '${_monthNames[_cursor.month - 1]} ${_cursor.year}',
+              '${monthNames[_cursor.month - 1]} ${_cursor.year}',
               style: AppTypography.titleMedium,
             ),
             IconButton(
@@ -83,6 +79,8 @@ class _ScheduleCalendarState extends State<ScheduleCalendar> {
                 cell: cell,
                 mark: widget.marks[cell.key],
                 selected: widget.selectedDay == cell.key,
+                today: cell.key == _todayKey,
+                past: cell.key.compareTo(_todayKey) < 0,
                 onTap: () => widget.onSelectDay(cell.key),
               ),
           ],
@@ -96,22 +94,27 @@ class _DayCell extends StatelessWidget {
   final CalendarCell cell;
   final CalendarMark? mark;
   final bool selected;
+  final bool today;
+  final bool past;
   final VoidCallback onTap;
 
   const _DayCell({
     required this.cell,
     required this.mark,
     required this.selected,
+    required this.today,
+    required this.past,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final textColor = selected
+    final base = selected
         ? Colors.white
         : cell.inMonth
         ? AppColors.textMain
         : AppColors.textSubtle.withValues(alpha: 0.4);
+    final textColor = past && !selected ? base.withValues(alpha: 0.5) : base;
     return Semantics(
       button: true,
       selected: selected,
@@ -124,6 +127,9 @@ class _DayCell extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? AppColors.navy900 : null,
             borderRadius: BorderRadius.circular(12),
+            border: today && !selected
+                ? Border.all(color: AppColors.sky500, width: 2)
+                : null,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -145,6 +151,67 @@ class _DayCell extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Keterangan warna titik pada kalender.
+class CalendarLegend extends StatelessWidget {
+  final List<CalendarTone> tones;
+
+  const CalendarLegend({super.key, required this.tones});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Wrap(
+        spacing: 14,
+        runSpacing: 4,
+        children: [
+          for (final tone in tones)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _toneColor(tone),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(calendarToneLabels[tone]!, style: AppTypography.caption),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Judul detail hari beserta jumlah jadwal.
+class DayHeading extends StatelessWidget {
+  final String dayKeyValue;
+  final int count;
+
+  const DayHeading({super.key, required this.dayKeyValue, required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            formatDayHeading(dayKeyValue),
+            style: AppTypography.titleMedium,
+          ),
+          Text('$count jadwal', style: AppTypography.caption),
+        ],
       ),
     );
   }

@@ -50,7 +50,12 @@ class _BookingCalendarSheetState extends State<BookingCalendarSheet> {
               selectedDay: _selectedDay,
               onSelectDay: (day) => setState(() => _selectedDay = day),
             ),
-            if (_selectedDay != null)
+            const CalendarLegend(tones: [CalendarTone.open]),
+            if (_selectedDay != null) ...[
+              DayHeading(
+                dayKeyValue: _selectedDay!,
+                count: byDay[_selectedDay]?.length ?? 0,
+              ),
               SlotDayList(
                 slots: byDay[_selectedDay] ?? const [],
                 emptyText: 'Tidak ada jadwal tersedia di tanggal ini.',
@@ -59,6 +64,7 @@ class _BookingCalendarSheetState extends State<BookingCalendarSheet> {
                   child: const Text('Pesan'),
                 ),
               ),
+            ],
           ],
         ],
       ),

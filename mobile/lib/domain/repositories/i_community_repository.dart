@@ -10,6 +10,9 @@ abstract interface class ICommunityRepository {
   Future<void> followDoctor(String doctorId, {required bool follow});
   Future<Map<String, dynamic>> me();
   Future<void> updateProfile(String name, String bio);
+
+  /// Mengganti username unik; server membatasi sekali tiap 30 hari.
+  Future<void> changeUsername(String username);
   Future<List<Map<String, dynamic>>> slots(String doctorId);
   Future<List<Map<String, dynamic>>> appointments();
   Future<Map<String, dynamic>> appointmentDetail(String appointmentId);

@@ -52,6 +52,15 @@ class CommunityRepository implements ICommunityRepository {
       _map(await _client.get('$_base/me', authenticated: true));
 
   @override
+  Future<void> changeUsername(String username) async {
+    await _client.put(
+      '$_base/me/username',
+      authenticated: true,
+      body: {'username': username},
+    );
+  }
+
+  @override
   Future<void> updateProfile(String name, String bio) async {
     await _client.put(
       '$_base/me',
