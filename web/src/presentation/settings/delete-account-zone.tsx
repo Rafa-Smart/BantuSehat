@@ -1,3 +1,5 @@
+'use client';
+
 import { AlertTriangleIcon } from '../components/icons';
 import type { PatientDataRights } from './use-patient-data-rights';
 

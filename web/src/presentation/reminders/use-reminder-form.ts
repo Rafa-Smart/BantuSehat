@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, type FormEvent } from 'react';
 import { localDateISO, type PatientReminder, type ReminderCategory } from '@/domain/entities/reminder';
 

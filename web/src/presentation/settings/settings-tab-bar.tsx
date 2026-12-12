@@ -1,3 +1,5 @@
+'use client';
+
 import { SETTINGS_TABS, type SettingsTabId } from './settings-tabs';
 
 interface SettingsTabBarProps {

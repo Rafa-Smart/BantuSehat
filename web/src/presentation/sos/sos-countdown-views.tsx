@@ -1,3 +1,5 @@
+'use client';
+
 import type { SosTriggerResponse } from '@/domain/entities/emergency-ice';
 import { CheckCircleIcon, SpinnerIcon } from '@/presentation/components/icons';
 

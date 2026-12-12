@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import type { StoredAccountSession } from '@/domain/entities/multi-account';
 

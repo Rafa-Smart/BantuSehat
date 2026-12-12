@@ -1,3 +1,5 @@
+'use client';
+
 export type ReminderTab = 'reminders' | 'analytics';
 
 interface ReminderTabSwitcherProps {

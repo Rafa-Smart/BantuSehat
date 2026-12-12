@@ -1,3 +1,5 @@
+'use client';
+
 import type { PatientReminder, ReminderCategory } from '@/domain/entities/reminder';
 
 interface ReminderFiltersProps {

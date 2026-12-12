@@ -1,3 +1,5 @@
+'use client';
+
 import type { EmergencyIceProfile } from '@/domain/entities/emergency-ice';
 import { UiGlyph } from '../components/ui-glyph';
 

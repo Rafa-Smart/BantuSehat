@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import type { PatientAdherenceLog, PatientReminder } from '@/domain/entities/reminder';
 import {

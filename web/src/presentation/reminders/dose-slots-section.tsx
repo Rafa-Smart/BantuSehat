@@ -1,3 +1,5 @@
+'use client';
+
 import type { PatientReminder, todayDoseSlots } from '@/domain/entities/reminder';
 
 type DoseSlots = ReturnType<typeof todayDoseSlots>;

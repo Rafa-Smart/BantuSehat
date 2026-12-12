@@ -1,3 +1,5 @@
+'use client';
+
 import type { EmergencyContactItem } from '@/domain/entities/emergency-ice';
 
 interface ContactListProps {

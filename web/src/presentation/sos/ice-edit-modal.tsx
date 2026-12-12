@@ -1,3 +1,5 @@
+'use client';
+
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import type { EmergencyIceProfile } from '@/domain/entities/emergency-ice';
 import { IceEditFields } from './ice-edit-fields';

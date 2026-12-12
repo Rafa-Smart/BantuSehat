@@ -1,3 +1,5 @@
+'use client';
+
 import type { SosValidatePhoneResponse } from '@/domain/entities/emergency-ice';
 
 interface ContactPhoneCheckProps {
