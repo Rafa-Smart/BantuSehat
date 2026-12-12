@@ -162,6 +162,8 @@ export const webPushFake = createRecordingFake(
   'webPush',
   {
     getWebNotificationStatus: async (): Promise<WebNotificationStatus> => {
+      // Microtask perekam: membuat urutan efek mount (izin Notification vs status push) teramati lewat urutan antrean microtask.
+      queueMicrotask(() => log('webPush.getWebNotificationStatus.microtask'));
       if (state.pushStatus instanceof Error) throw state.pushStatus;
       return { ...state.pushStatus };
     },
