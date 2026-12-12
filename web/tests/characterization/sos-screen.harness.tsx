@@ -284,6 +284,19 @@ export function ModalToggle({ Modal }: { Modal: ComponentType<Record<string, unk
   );
 }
 
+/** Pembungkus yang mengganti `initialSeconds` lewat tombol, agar efek konfigurasi berjalan ulang saat modal tetap terbuka. */
+export function SecondsToggle({ Modal }: { Modal: ComponentType<Record<string, unknown>> }): ReactElement {
+  const [seconds, setSeconds] = useState(7);
+  return (
+    <div>
+      <button type="button" onClick={() => setSeconds((prev) => (prev === 7 ? 8 : 7))}>
+        ganti-detik
+      </button>
+      <Modal open initialSeconds={seconds} onClose={() => log('props.onClose')} />
+    </div>
+  );
+}
+
 export interface Components {
   Screen: ComponentType<Record<string, unknown>>;
   Manager: ComponentType<Record<string, unknown>>;
@@ -567,6 +580,21 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    name: 'modal: initialSeconds berubah setelah terkirim mengatur ulang penjaga dan mengirim lagi',
+    setup: () => {
+      state.config = baseConfig([], { include_location: false });
+    },
+    element: (c) => <SecondsToggle Modal={c.Modal} />,
+    play: async (d) => {
+      await d.mount();
+      await d.click('Kirim Sekarang', 'kirim sekarang');
+      await d.advance(0, 'hasil tampil');
+      await d.click('ganti-detik', 'ganti initialSeconds: hitung mundur mulai lagi');
+      await d.tick(9);
+      await d.advance(0, 'hitung mundur habis: kirim kedua');
+    },
+  },
+  {
     name: 'modal: klik Kirim Sekarang dua kali dalam satu tindakan hanya mengirim sekali',
     setup: () => {
       state.config = baseConfig([], { include_location: false });
@@ -736,6 +764,8 @@ export const SCENARIOS: Scenario[] = [
       await d.advance(0, 'muat selesai');
       await d.type(PHONE, '0811', 'nomor terlalu pendek');
       await d.advance(1000, 'tidak ada validasi untuk nomor pendek');
+      await d.type(PHONE, '0811111', 'nomor tujuh digit (batas bawah)');
+      await d.advance(1000, 'tujuh digit tetap tidak divalidasi');
       await d.type(PHONE, '0811111111', 'nomor terdaftar diketik');
       await d.advance(599, 'belum 600 ms');
       await d.advance(1, 'validasi selesai: terdaftar');
@@ -763,6 +793,8 @@ export const SCENARIOS: Scenario[] = [
       await d.type(NAME, 'Rina', 'isi nama');
       await d.type(PHONE, '0811', 'isi nomor pendek');
       await d.click('+ Tambah Kontak Darurat', 'tambah nomor pendek ditolak');
+      await d.type(PHONE, '0811111', 'isi nomor tujuh digit');
+      await d.click('+ Tambah Kontak Darurat', 'tambah tujuh digit ditolak');
       await d.type(PHONE, '0811111111', 'isi nomor lengkap');
       await d.type(RELATION, '  Kakak  ', 'isi hubungan');
       await d.click('+ Tambah Kontak Darurat', 'tambah sebelum validasi otomatis selesai');
@@ -806,6 +838,34 @@ export const SCENARIOS: Scenario[] = [
       });
       await d.type(PHONE, '0811111114', 'ganti nomor ketiga');
       await d.click('+ Tambah Kontak Darurat', 'tambah sebelum validasi: gagal Error');
+    },
+  },
+  {
+    name: 'layar: edit profil ICE tersimpan membuka formulir berisi data tersimpan',
+    setup: () => {
+      seedVault();
+      state.ice['user-a'] = { ...defaultIce, fullName: 'Ani Wulandari', bloodType: 'O (Rhesus +)', allergies: 'Penisilin', emergencyContactName: 'Siti', emergencyContactPhone: '081234567890' };
+    },
+    element: (c) => <c.Screen />,
+    play: async (d) => {
+      await d.mount();
+      await d.click('Ubah Data ICE', 'buka edit: formulir berisi data tersimpan');
+      await d.click('Simpan Profil ICE', 'simpan tanpa ubahan');
+    },
+  },
+  {
+    name: 'kontak: salin dua tautan undangan berurutan, pengatur waktu pertama tidak menghapus label kedua',
+    setup: () => {
+      state.config = baseConfig([CONTACT_PENDING, { ...CONTACT_PENDING, id: 'c-pending-2', name: 'Sari', invite_link: 'https://t.me/BantuSehatBot?start=tok-sari' }]);
+    },
+    element: (c) => <c.Manager />,
+    play: async (d) => {
+      await d.advance(0, 'muat selesai');
+      await d.click('Salin Link', 'salin tautan pertama', 0);
+      await d.advance(1000, 'satu detik berlalu');
+      await d.click('Salin Link', 'salin tautan kedua', 0);
+      await d.advance(1500, 'pengatur waktu pertama habis: label kedua tetap');
+      await d.advance(1000, 'pengatur waktu kedua habis');
     },
   },
   {
