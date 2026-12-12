@@ -23,6 +23,7 @@ from app.domain.entities.soap_record import (
     SubjectiveData,
 )
 from app.domain.repositories.base_soap_repository import BaseSoapRepository
+from app.domain.services.soap_basis import build_basis, build_plain_summary
 from app.domain.services.soap_integrity import calculate_soap_integrity_hash, to_jsonable
 
 _LEGAL_DISCLAIMER = (
@@ -73,6 +74,8 @@ def _build_entry(bundle: EvidenceBundle, narrative: SoapNarrativeResult, now_iso
         evidence_refs=narrative.evidence_refs,
         ai_status=narrative.ai_status,
         completeness_warnings=list(bundle.completeness),
+        plain_summary=build_plain_summary(bundle),
+        basis=build_basis(bundle),
     )
 
 

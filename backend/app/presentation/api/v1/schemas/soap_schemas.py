@@ -89,6 +89,8 @@ class SoapEntryResponse(BaseModel):
     evidence_refs: List[str] = Field(default_factory=list)
     ai_status: str = "ai"
     completeness_warnings: List[str] = Field(default_factory=list)
+    plain_summary: str = ""
+    basis: List[Dict[str, Any]] = Field(default_factory=list)
 
 
 class SoapShareOptionsRequest(BaseModel):
