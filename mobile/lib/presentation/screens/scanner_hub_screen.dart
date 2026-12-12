@@ -16,11 +16,13 @@ import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_segmented_control.dart';
 import '../../core/widgets/focus_overlay_comparison_slider.dart';
+import '../../domain/entities/demo_scan_sample_entity.dart';
 import '../../domain/entities/lab_entity.dart';
 import '../../domain/entities/clinical_citation_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../../domain/entities/scan_chat_handoff.dart';
 import '../../domain/entities/soap_save_entities.dart';
+import '../../domain/repositories/i_demo_scan_repository.dart';
 import '../../domain/services/medical_upload_policy.dart';
 import '../../domain/services/scan_chat_handoff_builder.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
@@ -45,6 +47,7 @@ class ScannerHubScreen extends StatefulWidget {
 class _ScannerHubScreenState extends State<ScannerHubScreen> {
 
   final ImagePicker _picker = ImagePicker();
+  final IDemoScanRepository _demoScans = ServiceLocator.demoScanRepository();
   final GlobalKey _resultsKey = GlobalKey();
   final TextEditingController _skinNotesController = TextEditingController();
   final TextEditingController _woundNotesController = TextEditingController();
@@ -121,6 +124,55 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           _activePickerLabel = null;
         });
       }
+    }
+  }
+
+  Future<void> _pickDemoSample(int tab) async {
+    if (_isPickingInput || !mounted) return;
+    final kind = tab == 1 ? DemoScanKind.skin : DemoScanKind.wound;
+    final List<DemoScanSampleEntity> samples;
+    try {
+      samples = (await _demoScans.catalog())
+          .where((sample) => sample.kind == kind)
+          .toList(growable: false);
+    } catch (_) {
+      _showPickerError('Daftar contoh foto belum dapat dimuat.');
+      return;
+    }
+    if (!mounted) return;
+    final sample = await showModalBottomSheet<DemoScanSampleEntity>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final item in samples)
+              ListTile(
+                leading: const Icon(Icons.science_rounded),
+                title: Text(item.title),
+                onTap: () => Navigator.pop(sheetContext, item),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (sample == null || !mounted) return;
+    setState(() => _isPickingInput = true);
+    try {
+      final file = await _demoScans.materialize(sample);
+      if (!mounted) return;
+      if (!await _validatePickedFile(file, tab)) return;
+      if (tab == 1) {
+        _clearFocusOverlayCache();
+        _selectSkinFile(file);
+      } else {
+        _selectWoundFile(file);
+      }
+    } catch (_) {
+      _showPickerError('Contoh foto belum dapat dimuat. Coba lagi.');
+    } finally {
+      if (mounted) setState(() => _isPickingInput = false);
     }
   }
 
@@ -801,6 +853,19 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                         : () => _pickImage(ImageSource.gallery),
                   ),
                 ),
+                if (currentTab != 0) ...[
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: isScanning || _isPickingInput
+                          ? null
+                          : () => _pickDemoSample(currentTab),
+                      icon: const Icon(Icons.science_rounded),
+                      label: const Text('Pakai contoh medis (demo)'),
+                    ),
+                  ),
+                ],
               ],
             ],
           ),
