@@ -6,6 +6,7 @@ import { buildErrorChatMessage, buildUserChatMessage } from '@/domain/chat/chat-
 import type { ChatScreeningContext } from '@/domain/entities/clinical-journey';
 import type { ConductClinicalChatUseCase } from '@/domain/usecases/conduct-clinical-chat';
 import { readActiveJourney, writeActiveJourney } from '@/composition/journey';
+import { useScanProfilePreference } from '@/presentation/scanner/use-scan-profile-preference';
 import type { ChatConversation } from './use-chat-conversation';
 
 export interface ChatSendOptions {
@@ -51,6 +52,7 @@ export function useChatSend({
   openCrisisSos,
 }: UseChatSendParams) {
   const { messages, setMessages, consultationId, setConsultationId, painScale, durationDays } = conversation;
+  const [includeProfile] = useScanProfilePreference();
   const [isLoading, setIsLoading] = useState(false);
   const [activeThinkingSteps, setActiveThinkingSteps] = useState<ChatThinkingStep[]>([]);
   const lastCrisisAutoTriggerRef = useRef<number>(0);
@@ -143,6 +145,7 @@ export function useChatSend({
         mode: options?.mode,
         deepenRound: options?.deepenRound,
         clarificationAnswers: options?.clarificationAnswers,
+        includeProfile,
         onThinkingStep: upsertThinkingStep,
       });
       applyAiReply(aiReply);

@@ -80,4 +80,15 @@ describe('ConductClinicalChatUseCase', () => {
       durationDays: 3,
     });
   });
+
+  it('forwards the profile opt-in so the backend can use the medical profile', async () => {
+    const repo = createMockRepository();
+    const useCase = new ConductClinicalChatUseCase(repo);
+
+    await useCase.execute({ message: 'Saya demam', includeProfile: true });
+
+    expect(repo.sendClinicalMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Saya demam', includeProfile: true }),
+    );
+  });
 });

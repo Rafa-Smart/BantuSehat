@@ -5,6 +5,7 @@ import type { IChatRepository } from '@/domain/repositories/chat-repository';
 import { SosCountdownModal } from '@/presentation/sos/sos-countdown-modal';
 import { ChatComposer } from './chat-composer';
 import { ChatContextChips } from './chat-context-chips';
+import { ChatProfileToggle } from './chat-profile-toggle';
 import { ChatHero } from './chat-hero';
 import { ChatHistoryDialog } from './chat-history-dialog';
 import { ChatMessageList } from './chat-message-list';
@@ -93,6 +94,10 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
           onSuggestedAction={session.handleSuggestedAction}
           onCompleteFollowUpWizard={session.handleCompleteFollowUpWizard}
         />
+
+        <div className="mb-2">
+          <ChatProfileToggle />
+        </div>
 
         {/* Pill Konteks Skrining Aktif (Otomatis terbaca AI) dan Chip Atribusi Rujukan Klinis (Zero-Retype) */}
         <ChatContextChips
