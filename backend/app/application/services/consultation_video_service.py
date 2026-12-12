@@ -23,6 +23,8 @@ class ConsultationVideoService:
         slots = await self.community.db.get("doctor_slots", {"id": f"eq.{appointment['slot_id']}", "limit": 1})
         if not slots:
             raise CommunityError("Jadwal konsultasi tidak ditemukan.", 404)
+        if slots[0].get("kind", "video") != "video":
+            raise CommunityError("Janji ini tatap muka, tidak memakai ruang video.", 409)
         start = datetime.fromisoformat(slots[0]["starts_at"].replace("Z", "+00:00"))
         end = datetime.fromisoformat(slots[0]["ends_at"].replace("Z", "+00:00"))
         now = datetime.now(timezone.utc)

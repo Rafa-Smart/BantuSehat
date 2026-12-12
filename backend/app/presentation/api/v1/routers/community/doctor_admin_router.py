@@ -26,6 +26,7 @@ from .shared import (
     ReportInput,
     ReportReviewInput,
     ReviewInput,
+    BulkSlotInput,
     SlotInput,
     clean_image,
     dm_service,
@@ -175,7 +176,31 @@ async def slots(doctor_id: UUID, use_case: CommunityService = Depends(service)):
 async def create_slot(payload: SlotInput, user_id: str = Depends(get_current_user_id),
                       use_case: CommunityService = Depends(service)):
     try:
-        return await use_case.create_slot(user_id, payload.starts_at)
+        return await use_case.create_slot(
+            user_id, payload.starts_at, duration_minutes=payload.duration_minutes,
+            kind=payload.kind, location=payload.location,
+        )
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.post("/doctor/slots/bulk", status_code=201)
+async def create_slots(payload: BulkSlotInput, user_id: str = Depends(get_current_user_id),
+                       use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.create_slots(
+            user_id, payload.starts_at, duration_minutes=payload.duration_minutes,
+            kind=payload.kind, location=payload.location,
+        )
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/doctor/slots")
+async def my_slots(user_id: str = Depends(get_current_user_id),
+                   use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.my_slots(user_id)
     except Exception as exc:
         raise translate(exc) from exc
 

@@ -57,7 +57,7 @@ class SupabaseClient:
             resp.raise_for_status()
             return resp.json()
 
-    async def post(self, table: str, data: Dict[str, Any]) -> List[Dict[str, Any]]:
+    async def post(self, table: str, data: Dict[str, Any] | List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         if not self.is_configured:
             return []
         url = f"{self.base_url}/rest/v1/{table}"

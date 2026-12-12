@@ -45,3 +45,18 @@ class CommunityError(Exception):
         super().__init__(message)
         self.status_code = status_code
 
+
+SLOT_DURATIONS = (15, 20, 30, 45)
+SLOT_KINDS = ("video", "in_person")
+MAX_SLOTS_PER_REQUEST = 60
+
+
+def validate_slot_options(duration_minutes: int, kind: str, location: str) -> None:
+    if duration_minutes not in SLOT_DURATIONS:
+        raise CommunityError("Durasi jadwal harus 15, 20, 30, atau 45 menit.")
+    if kind not in SLOT_KINDS:
+        raise CommunityError("Jenis jadwal harus video atau tatap muka.")
+    if kind == "in_person" and len(location.strip()) < 3:
+        raise CommunityError("Janji tatap muka wajib mencantumkan lokasi.")
+    if len(location.strip()) > 160:
+        raise CommunityError("Lokasi maksimal 160 karakter.")
