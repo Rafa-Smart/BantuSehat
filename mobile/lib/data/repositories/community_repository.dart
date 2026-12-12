@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../core/services/upload_image_sanitizer.dart';
 import '../../domain/entities/community_entities.dart';
 import '../../domain/repositories/i_community_repository.dart';
 import '../../domain/services/community_query.dart';
@@ -153,7 +154,8 @@ class CommunityRepository implements ICommunityRepository {
     }
     final request = http.MultipartRequest('POST', Uri.parse(url));
     request.headers['Authorization'] = 'Bearer ${await provider()}';
-    request.files.add(await http.MultipartFile.fromPath('photo', file.path));
+    final upload = await sanitizeImageForUpload(file);
+    request.files.add(await http.MultipartFile.fromPath('photo', upload.path));
     final response = await http.Response.fromStream(await request.send());
     if (response.statusCode < 200 || response.statusCode >= 300) {
       try {
