@@ -5,6 +5,8 @@ import '../../core/network/api_client.dart';
 import '../../data/repositories/chat_repository_impl.dart';
 import '../../data/repositories/account_label_repository_impl.dart';
 import '../../data/repositories/doctor_handshake_repository_impl.dart';
+import '../../data/repositories/demo_scan_repository_impl.dart';
+import '../../domain/repositories/i_demo_scan_repository.dart';
 import '../../data/repositories/heart_rate_repository_impl.dart';
 import '../../data/repositories/health_measurement_repository_impl.dart';
 import '../../data/repositories/emergency_sos_repository_impl.dart';
@@ -183,6 +185,8 @@ abstract final class ServiceLocator {
       SosConfigRepository(
         apiClient: _resolveRemote(remoteDataSource).apiClient,
       );
+
+  static IDemoScanRepository demoScanRepository() => DemoScanRepositoryImpl();
 
   // --- Controller fitur paritas web (satu ChangeNotifier per fitur) ---
   static ScanChatHandoffController? _scanChatHandoffController;

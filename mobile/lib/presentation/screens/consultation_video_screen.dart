@@ -36,6 +36,7 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
   CallClient? _call;
   StreamSubscription<Event>? _events;
   Timer? _clockTimer;
+  final ValueNotifier<String> _remainingLabel = ValueNotifier('');
   DateTime? _startsAt;
   DateTime? _expiresAt;
   Map<String, dynamic>? _appointment;
@@ -55,7 +56,7 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
     unawaited(_loadMetadata());
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       _checkNoShowBudgetGuard();
-      if (mounted && _joined) setState(() {});
+      if (_joined) _remainingLabel.value = _remainingText();
     });
     _soapTimer = Timer.periodic(
       const Duration(seconds: 5),
@@ -415,6 +416,7 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
         await call.dispose();
       }());
     }
+    _remainingLabel.dispose();
     _localVideo.dispose();
     _remoteVideo.dispose();
     super.dispose();
@@ -521,12 +523,15 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
                                 color: Colors.black54,
                                 borderRadius: BorderRadius.circular(20),
                               ),
-                              child: Text(
-                                'Sisa ${_remainingText()}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                              child: ValueListenableBuilder<String>(
+                                valueListenable: _remainingLabel,
+                                builder: (_, remaining, _) => Text(
+                                  'Sisa $remaining',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ),
