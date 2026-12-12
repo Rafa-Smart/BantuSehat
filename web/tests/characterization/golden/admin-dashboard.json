@@ -39,7 +39,10 @@
     "d108f6bac4d593659043d5ed80d8776452301bf2": "<div class=\"mx-auto max-w-6xl space-y-7 pb-16\"><div class=\"rounded-[32px] bg-navy-900 p-8 text-white\"><p class=\"text-sm font-semibold text-sky-200\">Pengelolaan BantuSehat</p><h1 class=\"mt-2 text-3xl font-bold tracking-tight\">Dashboard admin</h1><p class=\"mt-2 text-sm text-sky-100\">Verifikasi dokter, kelola dokter aktif, moderasi laporan posting/komentar, dan pantau kuota Daily.</p></div><div class=\"rounded-2xl bg-white p-6 text-text-body\">Akses hanya untuk admin BantuSehat yang ditetapkan pada server.</div></div>",
     "39dad3e5a7f00398812fcc66e11fb7dc33acdbdb": "<div class=\"mx-auto max-w-6xl space-y-7 pb-16\"><div class=\"rounded-[32px] bg-navy-900 p-8 text-white\"><p class=\"text-sm font-semibold text-sky-200\">Pengelolaan BantuSehat</p><h1 class=\"mt-2 text-3xl font-bold tracking-tight\">Dashboard admin</h1><p class=\"mt-2 text-sm text-sky-100\">Verifikasi dokter, kelola dokter aktif, moderasi laporan posting/komentar, dan pantau kuota Daily.</p></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Kuota Daily tidak tersedia.</p><div class=\"grid gap-4 sm:grid-cols-2 lg:grid-cols-4\"><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-amber-700\">Verifikasi Menunggu</p><p class=\"mt-2 text-3xl font-extrabold text-navy-900\">0</p></div><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-teal-800\">Dokter Aktif</p><p class=\"mt-2 text-3xl font-extrabold text-teal-800\">0</p></div><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-rose-700\">Laporan Terbuka</p><p class=\"mt-2 text-3xl font-extrabold text-rose-700\">0</p></div><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-700\">Sisa Slot Daily Bulan Ini</p><p class=\"mt-2 text-3xl font-extrabold text-navy-900\">-</p></div></div><div class=\"flex flex-wrap gap-2\"><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition bg-navy-900 text-white\">Verifikasi Dokter (0)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-900 hover:bg-sky-50\">Dokter Aktif (0)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-900 hover:bg-sky-50\">Moderasi Laporan (0)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-900 hover:bg-sky-50\">Kapasitas &amp; Log Audit</button></div><section class=\"rounded-[28px] bg-white p-6\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><h2 class=\"text-xl font-bold text-navy-900\">Pengajuan dokter</h2><div class=\"flex gap-1 rounded-full bg-sky-50 p-1 text-xs font-bold\"><button type=\"button\" class=\"rounded-full px-3 py-1.5 bg-navy-900 text-white\">Menunggu (0)</button><button type=\"button\" class=\"rounded-full px-3 py-1.5 text-text-muted\">Ditolak (0)</button></div></div><div class=\"mt-5 space-y-4\"><p class=\"text-sm text-text-muted\">Tidak ada pengajuan pada kategori ini.</p></div></section></div>",
     "fce5e1cecb6a45e02446eafc9ed1ea6fa031d85a": "<div class=\"mx-auto max-w-6xl space-y-7 pb-16\"><div class=\"rounded-[32px] bg-navy-900 p-8 text-white\"><p class=\"text-sm font-semibold text-sky-200\">Pengelolaan BantuSehat</p><h1 class=\"mt-2 text-3xl font-bold tracking-tight\">Dashboard admin</h1><p class=\"mt-2 text-sm text-sky-100\">Verifikasi dokter, kelola dokter aktif, moderasi laporan posting/komentar, dan pantau kuota Daily.</p></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Kuota Daily tidak tersedia.</p><div class=\"grid gap-4 sm:grid-cols-2 lg:grid-cols-4\"><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-amber-700\">Verifikasi Menunggu</p><p class=\"mt-2 text-3xl font-extrabold text-navy-900\">0</p></div><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-teal-800\">Dokter Aktif</p><p class=\"mt-2 text-3xl font-extrabold text-teal-800\">0</p></div><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-rose-700\">Laporan Terbuka</p><p class=\"mt-2 text-3xl font-extrabold text-rose-700\">0</p></div><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-700\">Sisa Slot Daily Bulan Ini</p><p class=\"mt-2 text-3xl font-extrabold text-navy-900\">-</p></div></div><div class=\"flex flex-wrap gap-2\"><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-900 hover:bg-sky-50\">Verifikasi Dokter (0)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-900 hover:bg-sky-50\">Dokter Aktif (0)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition bg-navy-900 text-white\">Moderasi Laporan (0)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-900 hover:bg-sky-50\">Kapasitas &amp; Log Audit</button></div><div class=\"grid gap-6 lg:grid-cols-2\"><section class=\"rounded-[28px] bg-white p-6\"><h2 class=\"text-xl font-bold text-navy-900\">Laporan posting <span class=\"text-sky-700\">0</span></h2><div class=\"mt-5 space-y-4\"><p class=\"text-sm text-text-muted\">Belum ada laporan posting terbuka.</p></div></section><section class=\"rounded-[28px] bg-white p-6\"><h2 class=\"text-xl font-bold text-navy-900\">Laporan komentar <span class=\"text-sky-700\">0</span></h2><div class=\"mt-5 space-y-4\"><p class=\"text-sm text-text-muted\">Belum ada laporan komentar terbuka.</p></div></section></div></div>",
-    "235fd8a0b0670b15067b5230539132f2b1fadeee": "<div class=\"mx-auto max-w-6xl space-y-7 pb-16\"><div class=\"rounded-[32px] bg-navy-900 p-8 text-white\"><p class=\"text-sm font-semibold text-sky-200\">Pengelolaan BantuSehat</p><h1 class=\"mt-2 text-3xl font-bold tracking-tight\">Dashboard admin</h1><p class=\"mt-2 text-sm text-sky-100\">Verifikasi dokter, kelola dokter aktif, moderasi laporan posting/komentar, dan pantau kuota Daily.</p></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Dashboard admin belum tersedia.</p><div class=\"rounded-2xl bg-white p-6 text-text-body\">Akses hanya untuk admin BantuSehat yang ditetapkan pada server.</div></div>"
+    "235fd8a0b0670b15067b5230539132f2b1fadeee": "<div class=\"mx-auto max-w-6xl space-y-7 pb-16\"><div class=\"rounded-[32px] bg-navy-900 p-8 text-white\"><p class=\"text-sm font-semibold text-sky-200\">Pengelolaan BantuSehat</p><h1 class=\"mt-2 text-3xl font-bold tracking-tight\">Dashboard admin</h1><p class=\"mt-2 text-sm text-sky-100\">Verifikasi dokter, kelola dokter aktif, moderasi laporan posting/komentar, dan pantau kuota Daily.</p></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Dashboard admin belum tersedia.</p><div class=\"rounded-2xl bg-white p-6 text-text-body\">Akses hanya untuk admin BantuSehat yang ditetapkan pada server.</div></div>",
+    "7c9aa7d35218724163b75fc28b0c0c4e254076c4": "<div class=\"mx-auto max-w-6xl space-y-7 pb-16\"><div class=\"rounded-[32px] bg-navy-900 p-8 text-white\"><p class=\"text-sm font-semibold text-sky-200\">Pengelolaan BantuSehat</p><h1 class=\"mt-2 text-3xl font-bold tracking-tight\">Dashboard admin</h1><p class=\"mt-2 text-sm text-sky-100\">Verifikasi dokter, kelola dokter aktif, moderasi laporan posting/komentar, dan pantau kuota Daily.</p></div><div class=\"grid gap-4 sm:grid-cols-2 lg:grid-cols-4\"><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-amber-700\">Verifikasi Menunggu</p><p class=\"mt-2 text-3xl font-extrabold text-navy-900\">2</p></div><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-teal-800\">Dokter Aktif</p><p class=\"mt-2 text-3xl font-extrabold text-teal-800\">1</p></div><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-rose-700\">Laporan Terbuka</p><p class=\"mt-2 text-3xl font-extrabold text-rose-700\">4</p></div><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-700\">Sisa Slot Daily Bulan Ini</p><p class=\"mt-2 text-3xl font-extrabold text-navy-900\">88</p></div></div><div class=\"flex flex-wrap gap-2\"><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition bg-navy-900 text-white\">Verifikasi Dokter (2)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-900 hover:bg-sky-50\">Dokter Aktif (2)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-900 hover:bg-sky-50\">Moderasi Laporan (4)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-900 hover:bg-sky-50\">Kapasitas &amp; Log Audit</button></div><section class=\"rounded-[28px] bg-white p-6\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><h2 class=\"text-xl font-bold text-navy-900\">Pengajuan dokter</h2><div class=\"flex gap-1 rounded-full bg-sky-50 p-1 text-xs font-bold\"><button type=\"button\" class=\"rounded-full px-3 py-1.5 bg-navy-900 text-white\">Menunggu (2)</button><button type=\"button\" class=\"rounded-full px-3 py-1.5 text-text-muted\">Ditolak (1)</button></div></div><div class=\"mt-5 space-y-4\"><article class=\"rounded-2xl border border-sky-100 p-4\"><div class=\"flex flex-wrap items-center justify-between gap-2\"><h3 class=\"font-bold text-navy-900\">dr. Ayu</h3><span class=\"rounded-full px-2.5 py-1 text-[11px] font-bold bg-teal-50 text-teal-800\">Bukti tersedia</span></div><p class=\"mt-1 text-sm text-text-body\">Penyakit Dalam · Referensi izin: STR-a-1</p><a href=\"/api/healty/community/admin/applications/a-1/proof\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"mt-2 inline-block text-sm font-bold text-sky-700 underline\">Lihat bukti privat</a><div class=\"mt-3\"><input placeholder=\"Catatan verifikasi atau alasan penolakan (wajib min. 5 karakter jika ditolak)\" class=\"w-full rounded-xl border border-sky-200 px-3 py-2 text-xs\" type=\"text\" value=\"abcd\"></div><div class=\"mt-3 flex gap-2\"><button type=\"button\" class=\"rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white disabled:opacity-40\">Setujui</button><button type=\"button\" class=\"rounded-full border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700\">Tolak</button></div></article><article class=\"rounded-2xl border border-sky-100 p-4\"><div class=\"flex flex-wrap items-center justify-between gap-2\"><h3 class=\"font-bold text-navy-900\">dr. Bayu</h3><span class=\"rounded-full px-2.5 py-1 text-[11px] font-bold bg-amber-100 text-amber-900\">Belum unggah bukti</span></div><p class=\"mt-1 text-sm text-text-body\">Dokter Umum · Referensi izin: STR-a-2</p><div class=\"mt-3\"><input placeholder=\"Catatan verifikasi atau alasan penolakan (wajib min. 5 karakter jika ditolak)\" class=\"w-full rounded-xl border border-sky-200 px-3 py-2 text-xs\" type=\"text\" value=\"\"></div><div class=\"mt-3 flex gap-2\"><button type=\"button\" disabled=\"\" class=\"rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white disabled:opacity-40\">Setujui</button><button type=\"button\" class=\"rounded-full border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700\">Tolak</button></div></article></div></section></div>",
+    "0c191cb2e14824b0b0cbb52703ab8fe879045fed": "<div class=\"mx-auto max-w-6xl space-y-7 pb-16\"><div class=\"rounded-[32px] bg-navy-900 p-8 text-white\"><p class=\"text-sm font-semibold text-sky-200\">Pengelolaan BantuSehat</p><h1 class=\"mt-2 text-3xl font-bold tracking-tight\">Dashboard admin</h1><p class=\"mt-2 text-sm text-sky-100\">Verifikasi dokter, kelola dokter aktif, moderasi laporan posting/komentar, dan pantau kuota Daily.</p></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Sertakan alasan penolakan minimal 5 karakter pada kolom catatan.</p><div class=\"grid gap-4 sm:grid-cols-2 lg:grid-cols-4\"><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-amber-700\">Verifikasi Menunggu</p><p class=\"mt-2 text-3xl font-extrabold text-navy-900\">2</p></div><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-teal-800\">Dokter Aktif</p><p class=\"mt-2 text-3xl font-extrabold text-teal-800\">1</p></div><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-rose-700\">Laporan Terbuka</p><p class=\"mt-2 text-3xl font-extrabold text-rose-700\">4</p></div><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-700\">Sisa Slot Daily Bulan Ini</p><p class=\"mt-2 text-3xl font-extrabold text-navy-900\">88</p></div></div><div class=\"flex flex-wrap gap-2\"><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition bg-navy-900 text-white\">Verifikasi Dokter (2)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-900 hover:bg-sky-50\">Dokter Aktif (2)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-900 hover:bg-sky-50\">Moderasi Laporan (4)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-900 hover:bg-sky-50\">Kapasitas &amp; Log Audit</button></div><section class=\"rounded-[28px] bg-white p-6\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><h2 class=\"text-xl font-bold text-navy-900\">Pengajuan dokter</h2><div class=\"flex gap-1 rounded-full bg-sky-50 p-1 text-xs font-bold\"><button type=\"button\" class=\"rounded-full px-3 py-1.5 bg-navy-900 text-white\">Menunggu (2)</button><button type=\"button\" class=\"rounded-full px-3 py-1.5 text-text-muted\">Ditolak (1)</button></div></div><div class=\"mt-5 space-y-4\"><article class=\"rounded-2xl border border-sky-100 p-4\"><div class=\"flex flex-wrap items-center justify-between gap-2\"><h3 class=\"font-bold text-navy-900\">dr. Ayu</h3><span class=\"rounded-full px-2.5 py-1 text-[11px] font-bold bg-teal-50 text-teal-800\">Bukti tersedia</span></div><p class=\"mt-1 text-sm text-text-body\">Penyakit Dalam · Referensi izin: STR-a-1</p><a href=\"/api/healty/community/admin/applications/a-1/proof\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"mt-2 inline-block text-sm font-bold text-sky-700 underline\">Lihat bukti privat</a><div class=\"mt-3\"><input placeholder=\"Catatan verifikasi atau alasan penolakan (wajib min. 5 karakter jika ditolak)\" class=\"w-full rounded-xl border border-sky-200 px-3 py-2 text-xs\" type=\"text\" value=\"abcd\"></div><div class=\"mt-3 flex gap-2\"><button type=\"button\" class=\"rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white disabled:opacity-40\">Setujui</button><button type=\"button\" class=\"rounded-full border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700\">Tolak</button></div></article><article class=\"rounded-2xl border border-sky-100 p-4\"><div class=\"flex flex-wrap items-center justify-between gap-2\"><h3 class=\"font-bold text-navy-900\">dr. Bayu</h3><span class=\"rounded-full px-2.5 py-1 text-[11px] font-bold bg-amber-100 text-amber-900\">Belum unggah bukti</span></div><p class=\"mt-1 text-sm text-text-body\">Dokter Umum · Referensi izin: STR-a-2</p><div class=\"mt-3\"><input placeholder=\"Catatan verifikasi atau alasan penolakan (wajib min. 5 karakter jika ditolak)\" class=\"w-full rounded-xl border border-sky-200 px-3 py-2 text-xs\" type=\"text\" value=\"\"></div><div class=\"mt-3 flex gap-2\"><button type=\"button\" disabled=\"\" class=\"rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white disabled:opacity-40\">Setujui</button><button type=\"button\" class=\"rounded-full border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700\">Tolak</button></div></article></div></section></div>",
+    "117d009e84d592cc7e5de5fb3dbd8f08b13e2435": "<div class=\"mx-auto max-w-6xl space-y-7 pb-16\"><div class=\"rounded-[32px] bg-navy-900 p-8 text-white\"><p class=\"text-sm font-semibold text-sky-200\">Pengelolaan BantuSehat</p><h1 class=\"mt-2 text-3xl font-bold tracking-tight\">Dashboard admin</h1><p class=\"mt-2 text-sm text-sky-100\">Verifikasi dokter, kelola dokter aktif, moderasi laporan posting/komentar, dan pantau kuota Daily.</p></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Sertakan alasan penolakan minimal 5 karakter pada kolom catatan.</p><div class=\"grid gap-4 sm:grid-cols-2 lg:grid-cols-4\"><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-amber-700\">Verifikasi Menunggu</p><p class=\"mt-2 text-3xl font-extrabold text-navy-900\">2</p></div><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-teal-800\">Dokter Aktif</p><p class=\"mt-2 text-3xl font-extrabold text-teal-800\">1</p></div><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-rose-700\">Laporan Terbuka</p><p class=\"mt-2 text-3xl font-extrabold text-rose-700\">4</p></div><div class=\"rounded-2xl border border-sky-100 bg-white p-5\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-700\">Sisa Slot Daily Bulan Ini</p><p class=\"mt-2 text-3xl font-extrabold text-navy-900\">88</p></div></div><div class=\"flex flex-wrap gap-2\"><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition bg-navy-900 text-white\">Verifikasi Dokter (2)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-900 hover:bg-sky-50\">Dokter Aktif (2)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-900 hover:bg-sky-50\">Moderasi Laporan (4)</button><button type=\"button\" class=\"rounded-full px-4 py-2 text-xs font-bold transition border border-sky-200 bg-white text-navy-900 hover:bg-sky-50\">Kapasitas &amp; Log Audit</button></div><section class=\"rounded-[28px] bg-white p-6\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><h2 class=\"text-xl font-bold text-navy-900\">Pengajuan dokter</h2><div class=\"flex gap-1 rounded-full bg-sky-50 p-1 text-xs font-bold\"><button type=\"button\" class=\"rounded-full px-3 py-1.5 bg-navy-900 text-white\">Menunggu (2)</button><button type=\"button\" class=\"rounded-full px-3 py-1.5 text-text-muted\">Ditolak (1)</button></div></div><div class=\"mt-5 space-y-4\"><article class=\"rounded-2xl border border-sky-100 p-4\"><div class=\"flex flex-wrap items-center justify-between gap-2\"><h3 class=\"font-bold text-navy-900\">dr. Ayu</h3><span class=\"rounded-full px-2.5 py-1 text-[11px] font-bold bg-teal-50 text-teal-800\">Bukti tersedia</span></div><p class=\"mt-1 text-sm text-text-body\">Penyakit Dalam · Referensi izin: STR-a-1</p><a href=\"/api/healty/community/admin/applications/a-1/proof\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"mt-2 inline-block text-sm font-bold text-sky-700 underline\">Lihat bukti privat</a><div class=\"mt-3\"><input placeholder=\"Catatan verifikasi atau alasan penolakan (wajib min. 5 karakter jika ditolak)\" class=\"w-full rounded-xl border border-sky-200 px-3 py-2 text-xs\" type=\"text\" value=\"abcde\"></div><div class=\"mt-3 flex gap-2\"><button type=\"button\" class=\"rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white disabled:opacity-40\">Setujui</button><button type=\"button\" class=\"rounded-full border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700\">Tolak</button></div></article><article class=\"rounded-2xl border border-sky-100 p-4\"><div class=\"flex flex-wrap items-center justify-between gap-2\"><h3 class=\"font-bold text-navy-900\">dr. Bayu</h3><span class=\"rounded-full px-2.5 py-1 text-[11px] font-bold bg-amber-100 text-amber-900\">Belum unggah bukti</span></div><p class=\"mt-1 text-sm text-text-body\">Dokter Umum · Referensi izin: STR-a-2</p><div class=\"mt-3\"><input placeholder=\"Catatan verifikasi atau alasan penolakan (wajib min. 5 karakter jika ditolak)\" class=\"w-full rounded-xl border border-sky-200 px-3 py-2 text-xs\" type=\"text\" value=\"\"></div><div class=\"mt-3 flex gap-2\"><button type=\"button\" disabled=\"\" class=\"rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white disabled:opacity-40\">Setujui</button><button type=\"button\" class=\"rounded-full border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700\">Tolak</button></div></article></div></section></div>"
   },
   "scenarios": {
     "admin: muat, hitung, tab verifikasi, filter ditolak, setujui dan tolak pengajuan": {
@@ -1257,6 +1260,143 @@
           "args": [
             "/admin/audit?limit=25"
           ]
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "admin: catatan penolakan tepat empat karakter ditolak, lima karakter diterima": {
+      "ssr": "60f14a39f0b472914c386076bb4fb856e0ea506d",
+      "steps": [
+        {
+          "label": "render",
+          "html": "60f14a39f0b472914c386076bb4fb856e0ea506d"
+        },
+        {
+          "label": "mount selesai",
+          "html": "635b431c7e9161a02c6521ab7d122d8b51935da2"
+        },
+        {
+          "label": "isi empat karakter",
+          "html": "7c9aa7d35218724163b75fc28b0c0c4e254076c4"
+        },
+        {
+          "label": "tolak empat karakter",
+          "html": "0c191cb2e14824b0b0cbb52703ab8fe879045fed"
+        },
+        {
+          "label": "isi lima karakter",
+          "html": "117d009e84d592cc7e5de5fb3dbd8f08b13e2435"
+        },
+        {
+          "label": "tolak lima karakter",
+          "html": "b5d07f5786bcc8f0b941c43223a3b343a2326a0c"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/admin/applications"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/admin/doctors"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/admin/reports"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/admin/comment-reports"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/admin/usage"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/admin/audit?limit=25"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/admin/applications/a-1/review",
+            {
+              "method": "POST",
+              "body": "{\"approved\":false,\"note\":\"abcde\"}"
+            }
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/admin/applications"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/admin/doctors"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/admin/reports"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/admin/comment-reports"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/admin/usage"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/admin/audit?limit=25"
+          ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
         }
       ],
       "storage": {

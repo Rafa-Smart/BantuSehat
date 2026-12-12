@@ -345,4 +345,22 @@ export const SCENARIOS: Scenario[] = [
       await vi.advanceTimersByTimeAsync(2000);
     },
   },
+  {
+    name: 'hapus komentar saat hitungan kartu nol: hitungan tidak negatif',
+    setup: () => {
+      loggedIn();
+      state.fns.listPostComments = async () => [{ ...COMMENTS[0]!, id: 'c-9', post_id: 'p-2', viewer_is_author: true }];
+      state.fns.removeComment = async () => ({});
+      state.confirms = [true];
+    },
+    play: async (d) => {
+      await d.advance(0, 'mount selesai');
+      await d.clickLabel('Komentar, 0', 'buka komentar');
+      await d.advance(100, 'komentar dimuat dan scroll');
+      await d.click('Hapus', 'hapus komentar', 1);
+    },
+    afterUnmount: async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    },
+  },
 ];

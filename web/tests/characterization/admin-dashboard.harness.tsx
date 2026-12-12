@@ -198,4 +198,15 @@ export const SCENARIOS: Scenario[] = [
       await vi.advanceTimersByTimeAsync(1000);
     },
   },
+  {
+    name: 'admin: catatan penolakan tepat empat karakter ditolak, lima karakter diterima',
+    setup: () => adminRoutes({ 'POST /admin/applications/a-1/review': {}, 'POST /admin/applications/a-2/review': {} }),
+    play: async (d) => {
+      await d.advance(0, 'mount selesai');
+      await d.fill('input[placeholder^="Catatan verifikasi"]', 'abcd', 'isi empat karakter');
+      await d.click('Tolak', 'tolak empat karakter', 0);
+      await d.fill('input[placeholder^="Catatan verifikasi"]', 'abcde', 'isi lima karakter');
+      await d.click('Tolak', 'tolak lima karakter', 0);
+    },
+  },
 ];

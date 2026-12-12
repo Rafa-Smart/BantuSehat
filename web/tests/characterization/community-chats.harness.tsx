@@ -393,6 +393,51 @@ export const SCENARIOS: Scenario[] = [
       await vi.advanceTimersByTimeAsync(1000);
     },
   },
+  {
+    name: 'kirim pesan: teks diubah lalu dikembalikan memakai nonce baru',
+    setup: () => {
+      host.toMemberId = undefined;
+      dm();
+      state.fns.sendDm = async () => Promise.reject(new Error(CONFLICT_SEND));
+    },
+    play: async (d) => {
+      await d.advance(0, 'daftar dimuat');
+      await d.clickSelector('.chats-thread', 'pilih percakapan', 0);
+      await d.advance(0, 'percakapan dimuat');
+      await d.fill('#dm-body', 'Pesan bentrok', 'ketik pesan');
+      await d.submit('form.chats-composer', 'kirim ditolak 409');
+      await d.fill('#dm-body', 'Pesan lain', 'ubah teks');
+      await d.fill('#dm-body', 'Pesan bentrok', 'kembalikan teks');
+      await d.submit('form.chats-composer', 'kirim ulang teks yang sama setelah diubah');
+    },
+  },
+  {
+    name: 'muat pesan lama gagal dengan galat server',
+    setup: () => {
+      host.toMemberId = undefined;
+      dm({ threads: manyThreads(50), messages: { 'n-0': manyMessages('n-0', 50, 100) } });
+    },
+    play: async (d) => {
+      await d.advance(0, 'daftar dimuat');
+      await d.clickSelector('.chats-thread', 'pilih percakapan', 0);
+      await d.advance(0, 'percakapan dimuat');
+      state.fns.listDmMessages = async () => Promise.reject(new Error('Pesan lama tidak tersedia.'));
+      await d.click('Muat pesan lama', 'muat pesan lama gagal');
+    },
+  },
+  {
+    name: 'daftar lebih dari 50: penyegaran inbox mempertahankan halaman tambahan',
+    setup: () => {
+      host.toMemberId = undefined;
+      dm({ threads: manyThreads(50), messages: {} });
+      store.threads = [...manyThreads(50), ...manyThreads(60).slice(50).map((item) => ({ ...item, id: `x-${item.id}` }))];
+    },
+    play: async (d) => {
+      await d.advance(0, 'daftar dimuat');
+      await d.click('Muat percakapan lainnya', 'muat percakapan berikutnya');
+      await d.advance(8000, 'inbox disegarkan');
+    },
+  },
 ];
 
 let gate = deferred<DmThread[]>();
