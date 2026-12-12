@@ -3,6 +3,7 @@ import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { SlotKindBadge } from './slot-badge';
 import {
   communityJson,
   communityRequest,
@@ -50,7 +51,9 @@ function AppointmentCard({ item, nowMs, onCancel }: { item: Appointment; nowMs: 
 
       {item.status === 'confirmed' && (
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          {canJoin ? (
+          {item.doctor_slots?.kind === 'in_person' ? (
+            <SlotKindBadge slot={item.doctor_slots} />
+          ) : canJoin ? (
             <Link href={`/app/konsultasi/${item.id}`} className="rounded-full bg-teal-700 px-5 py-2.5 text-xs font-bold text-white hover:bg-teal-800">Masuk ruang video</Link>
           ) : timing.state === 'upcoming' ? (
             <Link href={`/app/konsultasi/${item.id}`} className="rounded-full border border-sky-200 px-4 py-2 text-xs font-bold text-navy-900 hover:bg-sky-50">

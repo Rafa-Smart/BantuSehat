@@ -43,7 +43,7 @@ export function useDoctorDashboard() {
       if (profile.role === 'doctor') {
         const [upcoming, available] = await Promise.all([
           communityRequest<Appointment[]>('/appointments'),
-          communityRequest<DoctorSlot[]>(`/doctors/${profile.user_id}/slots`),
+          communityRequest<DoctorSlot[]>('/doctor/slots'),
         ]);
         setAppointments(upcoming);
         setDoctorNotes((prev) => {

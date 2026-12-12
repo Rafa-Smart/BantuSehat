@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { formatCommunityDateTime } from '@/domain/community/community-format';
 import { formatAppointmentStatus } from '@/composition/community';
+import { SlotKindBadge } from './slot-badge';
 import type { CommunityScreenState } from './use-community-screen';
 
 export function CommunityAppointmentsCard({ screen }: { screen: CommunityScreenState }) {
@@ -25,6 +26,7 @@ export function CommunityAppointmentsCard({ screen }: { screen: CommunityScreenS
               <p className="text-xs text-text-muted">
                 {item.doctor_slots?.starts_at ? formatCommunityDateTime(item.doctor_slots.starts_at) : 'Konsultasi dokter'}
               </p>
+              {item.doctor_slots && <SlotKindBadge slot={item.doctor_slots} />}
               <p className="mt-0.5 text-xs font-semibold text-sky-800">
                 Status: {formatAppointmentStatus(item.status)}
               </p>
@@ -33,7 +35,7 @@ export function CommunityAppointmentsCard({ screen }: { screen: CommunityScreenS
                   Catatan dokter: {item.doctor_note}
                 </p>
               )}
-              {item.status === 'confirmed' && (
+              {item.status === 'confirmed' && item.doctor_slots?.kind !== 'in_person' && (
                 <Link
                   href={`/app/konsultasi/${item.id}`}
                   className="mt-2 inline-block font-bold text-teal-800 underline"

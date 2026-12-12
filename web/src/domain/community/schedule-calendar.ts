@@ -1,0 +1,107 @@
+import type { DoctorSlot, SlotKind } from '@/domain/entities/community';
+
+export const SLOT_KIND_LABELS: Record<SlotKind, string> = {
+  video: 'Video call',
+  in_person: 'Tatap muka',
+};
+
+export const SLOT_DURATIONS = [15, 20, 30, 45] as const;
+export const MAX_SLOTS_PER_REQUEST = 60;
+export const WEEKDAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as const;
+
+export function slotKindLabel(kind?: SlotKind): string {
+  return SLOT_KIND_LABELS[kind ?? 'video'];
+}
+
+function pad(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+export function toDayKey(date: Date): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export interface CalendarCell {
+  key: string;
+  day: number;
+  inMonth: boolean;
+}
+
+/** Grid bulan 6 baris x 7 kolom, minggu dimulai hari Minggu. */
+export function buildMonthGrid(year: number, month: number): CalendarCell[] {
+  const first = new Date(year, month, 1);
+  return Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(year, month, 1 - first.getDay() + index);
+    return { key: toDayKey(date), day: date.getDate(), inMonth: date.getMonth() === month };
+  });
+}
+
+export function groupByDay<T>(items: T[], startsAt: (item: T) => string): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const key = toDayKey(new Date(startsAt(item)));
+    groups.set(key, [...(groups.get(key) ?? []), item]);
+  }
+  for (const list of groups.values()) {
+    list.sort((a, b) => startsAt(a).localeCompare(startsAt(b)));
+  }
+  return groups;
+}
+
+export interface RecurrenceInput {
+  fromDay: string;
+  toDay: string;
+  weekdays: number[];
+  startTime: string;
+  endTime: string;
+  durationMinutes: number;
+}
+
+function parseLocal(day: string, time: string): Date {
+  const [y = 0, m = 1, d = 1] = day.split('-').map(Number);
+  const [hh = 0, mm = 0] = time.split(':').map(Number);
+  return new Date(y, m - 1, d, hh, mm, 0, 0);
+}
+
+/**
+ * Menyusun waktu mulai tiap slot: pada setiap hari terpilih, slot berurutan dari
+ * jam mulai hingga jam selesai tanpa celah. Dipangkas di batas permintaan server.
+ */
+export function expandSlotStarts(input: RecurrenceInput): Date[] {
+  const step = input.durationMinutes * 60_000;
+  const starts: Date[] = [];
+  const last = parseLocal(input.toDay, '00:00');
+  for (let day = parseLocal(input.fromDay, '00:00'); day <= last; day.setDate(day.getDate() + 1)) {
+    if (!input.weekdays.includes(day.getDay())) continue;
+    const key = toDayKey(day);
+    const windowEnd = parseLocal(key, input.endTime).getTime();
+    for (let t = parseLocal(key, input.startTime).getTime(); t + step <= windowEnd; t += step) {
+      starts.push(new Date(t));
+      if (starts.length >= MAX_SLOTS_PER_REQUEST) return starts;
+    }
+  }
+  return starts;
+}
+
+export type CalendarTone = 'open' | 'pending' | 'confirmed';
+export interface CalendarMark {
+  count: number;
+  tone: CalendarTone;
+}
+
+const TONE_PRIORITY: CalendarTone[] = ['pending', 'confirmed', 'open'];
+
+function slotTone(slot: DoctorSlot): CalendarTone {
+  if (slot.booking_status === 'requested') return 'pending';
+  return slot.booking_status === 'confirmed' ? 'confirmed' : 'open';
+}
+
+/** Penanda per hari; nada paling mendesak (menunggu konfirmasi) menang. */
+export function buildSlotMarks(slots: DoctorSlot[]): Record<string, CalendarMark> {
+  const marks: Record<string, CalendarMark> = {};
+  for (const [day, list] of groupByDay(slots, (slot) => slot.starts_at)) {
+    const tones = list.map(slotTone);
+    marks[day] = { count: list.length, tone: TONE_PRIORITY.find((t) => tones.includes(t)) ?? 'open' };
+  }
+  return marks;
+}

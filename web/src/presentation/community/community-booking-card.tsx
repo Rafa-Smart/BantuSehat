@@ -1,38 +1,62 @@
 'use client';
 
-import { formatCommunityDateTime } from '@/domain/community/community-format';
+import { useMemo, useState } from 'react';
+import { buildSlotMarks, groupByDay } from '@/domain/community/schedule-calendar';
+import { ScheduleCalendar } from './schedule-calendar';
+import { SlotKindBadge } from './slot-badge';
 import type { CommunityScreenState } from './use-community-screen';
+
+const timeOf = (iso: string) =>
+  new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
 export function CommunityBookingCard({ screen }: { screen: CommunityScreenState }) {
   const {
     selectedDoctor, slots, selectedSlot, setSelectedSlot, bookingNote, setBookingNote, bookingBusy, book,
   } = screen.rail;
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const marks = useMemo(() => buildSlotMarks(slots), [slots]);
+  const daySlots = useMemo(
+    () => (selectedDay ? groupByDay(slots, (slot) => slot.starts_at).get(selectedDay) ?? [] : []),
+    [slots, selectedDay],
+  );
   if (!selectedDoctor) return null;
 
   return (
         <div className="rounded-[28px] border border-sky-100 bg-white p-5">
           <h3 className="font-bold text-navy-900">Jadwal {selectedDoctor.display_name}</h3>
           <p className="mt-1 text-sm text-text-muted">{selectedDoctor.bio}</p>
-          <div className="mt-4 space-y-2">
-            {slots.length === 0 && (
+          <div className="mt-4">
+            {slots.length === 0 ? (
               <p className="text-sm text-text-muted">Belum ada jadwal tersedia.</p>
+            ) : (
+              <ScheduleCalendar marks={marks} selectedDay={selectedDay} onSelectDay={setSelectedDay} />
             )}
-            {slots.map((slot) => (
-              <button
-                key={slot.id}
-                type="button"
-                onClick={() => setSelectedSlot(slot)}
-                className={`flex w-full items-center justify-between rounded-xl p-3 text-left text-sm font-semibold ${
-                  selectedSlot?.id === slot.id
-                    ? 'bg-navy-900 text-white'
-                    : 'bg-sky-50 text-navy-800 hover:bg-sky-100'
-                }`}
-              >
-                <span>{formatCommunityDateTime(slot.starts_at)}</span>
-                <span>{selectedSlot?.id === slot.id ? 'Dipilih' : 'Pilih'}</span>
-              </button>
-            ))}
           </div>
+          {selectedDay && (
+            <div className="mt-3 space-y-2" aria-live="polite">
+              {daySlots.length === 0 && (
+                <p className="text-sm text-text-muted">Tidak ada jadwal tersedia di tanggal ini.</p>
+              )}
+              {daySlots.map((slot) => (
+                <button
+                  key={slot.id}
+                  type="button"
+                  onClick={() => setSelectedSlot(slot)}
+                  className={`flex w-full items-center justify-between gap-2 rounded-xl p-3 text-left text-sm font-semibold ${
+                    selectedSlot?.id === slot.id ? 'bg-navy-900 text-white' : 'bg-sky-50 text-navy-800 hover:bg-sky-100'
+                  }`}
+                >
+                  <span>
+                    {timeOf(slot.starts_at)}–{timeOf(slot.ends_at)}
+                    <span className={selectedSlot?.id === slot.id ? 'block text-sky-100' : 'block'}>
+                      <SlotKindBadge slot={slot} />
+                    </span>
+                  </span>
+                  <span>{selectedSlot?.id === slot.id ? 'Dipilih' : 'Pilih'}</span>
+                </button>
+              ))}
+            </div>
+          )}
           {selectedSlot && (
             <form
               onSubmit={(event) => {

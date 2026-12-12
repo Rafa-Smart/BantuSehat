@@ -2,6 +2,7 @@
 
 import { useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
 import { communityJson, communityRequest } from '@/composition/community';
+import { useSlotForm } from './use-slot-form';
 
 export interface DoctorActionContext {
   load: () => Promise<void>;
@@ -83,21 +84,23 @@ export function useDoctorApplication(
 }
 
 export function useDoctorSlotActions({ load, setMessage, setBusy }: DoctorActionContext) {
-  const [start, setStart] = useState('');
+  const form = useSlotForm();
 
-  async function addSlot(event: FormEvent) {
+  async function addSlots(event: FormEvent) {
     event.preventDefault();
-    if (!start) return;
+    if (form.starts.length === 0) {
+      setMessage('Tidak ada jadwal yang dapat dibuat dari pilihan ini.');
+      return;
+    }
     setBusy(true);
     setMessage('');
     try {
       await communityRequest(
-        '/doctor/slots',
-        communityJson('POST', { starts_at: new Date(start).toISOString() }),
+        '/doctor/slots/bulk',
+        communityJson('POST', { ...form.payload, starts_at: form.starts.map((d) => d.toISOString()) }),
       );
-      setStart('');
       await load();
-      setMessage('Jadwal 20 menit ditambahkan.');
+      setMessage(`${form.starts.length} jadwal ditambahkan ke kalender.`);
     } catch (cause) {
       setMessage(cause instanceof Error ? cause.message : 'Jadwal gagal ditambahkan.');
     } finally {
@@ -115,7 +118,7 @@ export function useDoctorSlotActions({ load, setMessage, setBusy }: DoctorAction
     }
   }
 
-  return { start, setStart, addSlot, closeSlot };
+  return { slotForm: form, addSlots, closeSlot };
 }
 
 export function useDoctorAppointmentActions(

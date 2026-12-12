@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { SlotKindBadge } from './slot-badge';
 import { formatCommunityDateTime } from '@/domain/community/community-format';
 import { formatAppointmentStatus, getAppointmentTimeState, type Appointment } from '@/composition/community';
 import type { DoctorDashboardState } from './use-doctor-dashboard';
@@ -62,12 +63,16 @@ export function DoctorAppointmentItem({ item, dash }: { item: Appointment; dash:
       )}
       {item.status === 'confirmed' && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <Link
-            href={`/app/konsultasi/${item.id}`}
-            className="inline-flex rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white"
-          >
-            {timing.state === 'upcoming' ? 'Buka ruang tunggu' : 'Masuk video'}
-          </Link>
+          {item.doctor_slots?.kind === 'in_person' ? (
+            <SlotKindBadge slot={item.doctor_slots} />
+          ) : (
+            <Link
+              href={`/app/konsultasi/${item.id}`}
+              className="inline-flex rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white"
+            >
+              {timing.state === 'upcoming' ? 'Buka ruang tunggu' : 'Masuk video'}
+            </Link>
+          )}
           <button
             type="button"
             disabled={!canComplete}
