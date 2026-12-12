@@ -11,8 +11,8 @@ from app.domain.services.dermascan_taxonomy import (
 )
 from app.infrastructure.vision.skin_prompts import build_gemini_skin_prompt
 from app.infrastructure.vision.skin_response_parser import (
-    REQUIRED_SKIN_FIELDS,
     derive_skin_risk_level,
+    missing_skin_fields,
     validate_skin_vision_parsed,
 )
 from app.infrastructure.vision.vision_http import (
@@ -57,7 +57,7 @@ class GeminiSkinClassifierGateway(BaseSkinClassifierGateway):
             client, self.endpoint, self.candidate_models, self.api_key, payload
         )
 
-        missing = REQUIRED_SKIN_FIELDS.difference(parsed)
+        missing = missing_skin_fields(parsed)
         if missing:
             raise ValueError(f"Respons vision tidak lengkap: {', '.join(sorted(missing))}")
 
