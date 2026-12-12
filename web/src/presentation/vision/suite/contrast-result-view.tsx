@@ -11,7 +11,7 @@ interface Props {
 }
 
 export function ContrastResultView({ session, saving, saveError }: Props) {
-  const { csRightLogCs, csLeftLogCs, measurementIdRef, resetContrast, retrySaveContrast } = session;
+  const { csRightLogCs, csLeftLogCs, measurementId, resetContrast, retrySaveContrast } = session;
   const minLogCs = Math.min(csRightLogCs, csLeftLogCs);
   const csStatus =
     minLogCs >= 1.5 ? 'normal' : minLogCs >= 1.2 ? 'monitor' : 'consult';
@@ -51,7 +51,7 @@ export function ContrastResultView({ session, saving, saveError }: Props) {
         instrumentTab: 'contrast_sensitivity',
         instrumentLabel: 'Tes Sensitivitas Kontras',
         summary: `Ka ${csRightLogCs.toFixed(2)} logCS · Ki ${csLeftLogCs.toFixed(2)} logCS`,
-        measurementId: measurementIdRef.current ?? undefined,
+        measurementId,
       }}
     />
   );

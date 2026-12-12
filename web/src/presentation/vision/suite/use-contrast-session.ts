@@ -107,6 +107,9 @@ export function useContrastSession(persistMeasurement: PersistMeasurement) {
 
   const retrySaveContrast = () => persistContrast(csRightLogCs, csLeftLogCs);
 
+  const readMeasurementId = () => csIdRef.current ?? undefined;
+  const measurementId = readMeasurementId();
+
   return {
     csEye,
     csTripletIdx,
@@ -116,7 +119,7 @@ export function useContrastSession(persistMeasurement: PersistMeasurement) {
     csRightLogCs,
     csLeftLogCs,
     csDone,
-    measurementIdRef: csIdRef,
+    measurementId,
     handleContrastChoice,
     resetContrast,
     retrySaveContrast,

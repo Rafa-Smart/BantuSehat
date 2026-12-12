@@ -10,7 +10,7 @@ interface Props {
 }
 
 export function AmslerResultView({ session, saving, saveError }: Props) {
-  const { amslerUsesLens, rightAmslerSum, leftAmslerSum, measurementIdRef, retrySaveAmsler, retakeAmsler } = session;
+  const { amslerUsesLens, rightAmslerSum, leftAmslerSum, measurementId, retrySaveAmsler, retakeAmsler } = session;
   const totalMarked = rightAmslerSum.markedCount + leftAmslerSum.markedCount;
   const amslerStatus = totalMarked === 0 ? 'normal' : 'consult';
   const amslerInterp =
@@ -51,7 +51,7 @@ export function AmslerResultView({ session, saving, saveError }: Props) {
         instrumentTab: 'amsler_grid',
         instrumentLabel: 'Tes Amsler Grid 20×20',
         summary: amslerSummaryText,
-        measurementId: measurementIdRef.current ?? undefined,
+        measurementId,
       }}
     />
   );
