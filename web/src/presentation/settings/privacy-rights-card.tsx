@@ -1,3 +1,5 @@
+'use client';
+
 import { CheckCircleIcon, HealthAndSafetyIcon } from '../components/icons';
 import { DeleteAccountZone } from './delete-account-zone';
 import type { PatientDataRights } from './use-patient-data-rights';

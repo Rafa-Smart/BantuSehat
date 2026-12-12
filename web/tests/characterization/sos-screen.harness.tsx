@@ -869,6 +869,45 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    name: 'kontak: nomor tepat delapan digit divalidasi dan bisa ditambahkan',
+    setup: () => {
+      state.config = baseConfig([]);
+    },
+    element: (c) => <c.Manager />,
+    play: async (d) => {
+      await d.advance(0, 'muat selesai');
+      await d.type(NAME, 'Lina', 'isi nama');
+      await d.type(PHONE, '08111111', 'isi nomor delapan digit');
+      await d.advance(600, 'validasi delapan digit selesai');
+      await d.click('+ Tambah Kontak Darurat', 'tambah kontak delapan digit');
+    },
+  },
+  {
+    name: 'kontak: mulai edit menghapus hasil validasi nomor sebelumnya',
+    setup: () => {
+      state.config = baseConfig([CONTACT_PENDING]);
+    },
+    element: (c) => <c.Manager />,
+    play: async (d) => {
+      await d.advance(0, 'muat selesai');
+      await d.type(PHONE, '0899999999', 'ketik nomor');
+      await d.advance(600, 'validasi selesai: hasil tampil');
+      await d.click('Edit', 'mulai edit: hasil validasi lama hilang');
+      await d.advance(600, 'validasi nomor kontak yang diedit');
+    },
+  },
+  {
+    name: 'kontak: countdown_seconds nol dari server dipertahankan saat disimpan',
+    setup: () => {
+      state.config = baseConfig([], { countdown_seconds: 0 });
+    },
+    element: (c) => <c.Manager />,
+    play: async (d) => {
+      await d.advance(0, 'muat selesai');
+      await d.click('Simpan Template & Pengaturan SOS', 'simpan dengan countdown nol');
+    },
+  },
+  {
     name: 'kontak: edit, perbarui, batal edit, aktif/nonaktif, dan hapus',
     setup: () => {
       state.config = baseConfig([CONTACT_LINKED, CONTACT_PENDING]);

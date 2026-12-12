@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { deletePatientAccount, loadPatientDataCopy } from '@/composition/settings';
 import type { StoredAccountSession } from '@/domain/entities/multi-account';

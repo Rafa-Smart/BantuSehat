@@ -1,3 +1,5 @@
+'use client';
+
 import type { StoredAccountSession } from '@/domain/entities/multi-account';
 import { CheckCircleIcon } from '../components/icons';
 

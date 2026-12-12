@@ -1,3 +1,5 @@
+'use client';
+
 import { TuneIcon } from '../components/icons';
 
 interface AccessibilityCardProps {

@@ -1,3 +1,5 @@
+'use client';
+
 import { UiGlyph } from '../components/ui-glyph';
 import type { useReminderForm } from './use-reminder-form';
 

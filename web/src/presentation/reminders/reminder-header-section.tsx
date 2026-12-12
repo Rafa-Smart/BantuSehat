@@ -1,3 +1,5 @@
+'use client';
+
 import { AndroidFeatureLockBanner } from '@/presentation/components/android-feature-lock-banner';
 import { LockedFeatureTrigger } from '@/presentation/components/locked-feature-trigger';
 

@@ -1,3 +1,5 @@
+'use client';
+
 import { UiGlyph } from '../components/ui-glyph';
 import type { EmergencyShareCoords } from '@/domain/entities/emergency-share';
 

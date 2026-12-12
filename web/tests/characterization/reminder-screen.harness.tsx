@@ -419,6 +419,41 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    name: 'log hari sebelumnya dan status bukan taken tidak dianggap duplikat; koreksi luka hanya menghapus hari ini',
+    setup: () => {
+      state.reminders = [MED, WOUND];
+      state.logs = [
+        takenLog('prev-med', MED, '2026-01-14', '02:00'),
+        takenLog('prev-wound', WOUND, '2026-01-14', '03:00'),
+        { ...takenLog('missed-med', MED, '2026-01-15', '04:30'), status: 'missed' },
+      ];
+      state.cloudResult = null;
+    },
+    play: async (d) => {
+      await d.mount();
+      await d.click('Sudah diminum', 'tandai obat 02:00: log kemarin bukan duplikat', 0);
+      await d.click('Sudah diminum', 'tandai obat 04:30: log missed bukan duplikat', 0);
+      await d.click('Sudah selesai', 'tandai luka: log kemarin bukan duplikat', 0);
+      await d.click('Koreksi', 'koreksi luka: hanya log hari ini dihapus', 2);
+    },
+  },
+  {
+    name: 'buka modal lagi setelah simpan: jam kembali ke bawaan',
+    setup: () => {
+      state.reminders = [];
+      state.cloudResult = null;
+    },
+    play: async (d) => {
+      await d.mount();
+      await d.openAdd('buka modal');
+      await d.type(TITLE, 'Metformin', 'isi judul');
+      await d.type(TIME, '20:00', 'jam malam');
+      await d.click('+ Tambah Jam', 'tambah jam malam');
+      await d.submit('simpan obat');
+      await d.openAdd('buka modal lagi: formulir bersih');
+    },
+  },
+  {
     name: 'obat sudah tercatat: klik tandai terdeteksi duplikat',
     setup: () => {
       state.reminders = [MED];

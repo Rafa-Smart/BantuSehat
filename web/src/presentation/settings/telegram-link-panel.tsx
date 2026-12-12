@@ -1,3 +1,5 @@
+'use client';
+
 import type { TelegramNotificationStatus, TelegramWidgetUser } from '@/composition/settings';
 import { TelegramLoginWidget } from './telegram-login-widget';
 

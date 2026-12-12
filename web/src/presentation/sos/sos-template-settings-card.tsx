@@ -1,3 +1,5 @@
+'use client';
+
 import type { Dispatch, SetStateAction } from 'react';
 import type { EmergencySosSettings } from '@/domain/entities/emergency-ice';
 
