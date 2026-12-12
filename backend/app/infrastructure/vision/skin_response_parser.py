@@ -67,10 +67,39 @@ def _validate_visual_findings(parsed: Dict[str, Any]) -> None:
         raise ValueError("Catatan klinis vision tidak valid.")
 
 
+_FULL_FRAME = (0, 0, 224, 224)
+_OUT_OF_SCOPE_REQUIRED_FIELDS = {"predicted_class_code", "confidence"}
+
+
+def missing_skin_fields(parsed: Dict[str, Any]) -> set:
+    """Fields missing from a skin response. Out-of-scope answers need only the class and confidence."""
+    code = str(parsed.get("predicted_class_code", "")).lower() if isinstance(parsed, dict) else ""
+    required = (
+        _OUT_OF_SCOPE_REQUIRED_FIELDS if code in DERMASCAN_OUT_OF_SCOPE_CODES else REQUIRED_SKIN_FIELDS
+    )
+    return set(required).difference(parsed)
+
+
+def _out_of_scope_focal_box(parsed: Dict[str, Any]) -> Tuple[int, int, int, int]:
+    """Out-of-scope answers often carry an empty box such as [0, 0, 0, 0]; treat that as no lesion box."""
+    if "focal_box" not in parsed:
+        return _FULL_FRAME
+    try:
+        return _validate_focal_box(parsed)
+    except ValueError:
+        return _FULL_FRAME
+
+
 def validate_skin_vision_parsed(parsed: Dict[str, Any]) -> Tuple[str, float, Tuple[int, int, int, int]]:
-    """Validate a complete skin response; return (class code, confidence, focal box in 0..224)."""
+    """Validate a skin response; return (class code, confidence, focal box in 0..224).
+
+    Out-of-scope answers (not a lesion, wound, inflammation) are valid without a lesion
+    box or ABCDE findings, so a correct refusal is not reported as a vision failure.
+    """
     code = _validate_class_code(parsed)
     confidence = _validate_confidence(parsed)
+    if code in DERMASCAN_OUT_OF_SCOPE_CODES:
+        return code, confidence, _out_of_scope_focal_box(parsed)
     focal_box = _validate_focal_box(parsed)
     _validate_visual_findings(parsed)
     return code, confidence, focal_box

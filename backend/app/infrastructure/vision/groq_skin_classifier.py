@@ -20,8 +20,8 @@ from app.infrastructure.ai.groq_key_pool import (
 from app.infrastructure.vision.gemini_skin_classifier import GeminiSkinClassifierGateway
 from app.infrastructure.vision.skin_prompts import build_groq_skin_prompt
 from app.infrastructure.vision.skin_response_parser import (
-    REQUIRED_SKIN_FIELDS,
     derive_skin_risk_level,
+    missing_skin_fields,
     validate_skin_vision_parsed,
 )
 from app.infrastructure.vision.vision_http import build_groq_payload, parse_groq_json_content
@@ -73,7 +73,7 @@ class GroqSkinClassifierGateway(BaseSkinClassifierGateway):
         )
         parsed = parse_groq_json_content(data)
 
-        missing = REQUIRED_SKIN_FIELDS.difference(parsed)
+        missing = missing_skin_fields(parsed)
         if missing:
             raise ValueError(f"Respons Groq vision tidak lengkap: {', '.join(sorted(missing))}")
 
