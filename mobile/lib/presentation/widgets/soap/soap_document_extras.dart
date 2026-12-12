@@ -284,16 +284,76 @@ class SoapNarrativeTimeline extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (entry.plainSummary.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'Rangkuman',
+                        style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      Text(entry.plainSummary),
+                    ],
                     const SizedBox(height: 6),
                     Text('S: ${entry.subjectiveNarrative}'),
                     Text('O: ${entry.objectiveNarrative}'),
                     Text('A: ${entry.assessmentNarrative}'),
                     Text('P: ${entry.planNarrative}'),
+                    if (entry.basis.isNotEmpty) _SoapEntryBasisTile(entry.basis),
                   ],
                 ),
               ),
             ),
         ],
+      ],
+    );
+  }
+}
+
+/// Penjelasan per sumber: mengapa catatan berisi demikian.
+class _SoapEntryBasisTile extends StatelessWidget {
+  const _SoapEntryBasisTile(this.basis);
+
+  final List<SoapEntryBasisEntity> basis;
+
+  Widget _lines(String heading, List<String> items) {
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(heading, style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700)),
+        for (final item in items) Text('• $item'),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      title: Text(
+        'Mengapa catatan ini berisi demikian (${basis.length} sumber)',
+        style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
+      ),
+      children: [
+        for (final b in basis)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    b.title.isEmpty ? b.label : '${b.label} • ${b.title}',
+                    style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  if (b.reason.isNotEmpty) Text(b.reason),
+                  _lines('Yang diambil', b.taken),
+                  _lines('Memengaruhi', b.affects),
+                  _lines('Batasan', b.limits),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }

@@ -67,6 +67,25 @@ class SoapPlanEntity {
 }
 
 /// Entri bertanggal di linimasa SOAP (setara `SoapEntry` web).
+/// Dasar satu sumber data pada entri catatan ("mengapa catatan berisi demikian").
+class SoapEntryBasisEntity {
+  final String label;
+  final String title;
+  final String reason;
+  final List<String> taken;
+  final List<String> affects;
+  final List<String> limits;
+
+  const SoapEntryBasisEntity({
+    required this.label,
+    required this.title,
+    required this.reason,
+    this.taken = const [],
+    this.affects = const [],
+    this.limits = const [],
+  });
+}
+
 class SoapEntryEntity {
   final String entryId;
   final String createdAt;
@@ -75,6 +94,8 @@ class SoapEntryEntity {
   final String assessmentNarrative;
   final String planNarrative;
   final String aiStatus; // ai | fallback
+  final String plainSummary;
+  final List<SoapEntryBasisEntity> basis;
 
   const SoapEntryEntity({
     required this.entryId,
@@ -84,6 +105,8 @@ class SoapEntryEntity {
     required this.assessmentNarrative,
     required this.planNarrative,
     this.aiStatus = 'ai',
+    this.plainSummary = '',
+    this.basis = const [],
   });
 
   bool get isFallback => aiStatus == 'fallback';
