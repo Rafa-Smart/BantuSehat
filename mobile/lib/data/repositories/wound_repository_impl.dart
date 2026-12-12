@@ -6,6 +6,7 @@ import '../../domain/repositories/i_wound_repository.dart';
 import '../datasources/medical_remote_datasource.dart';
 import '../mappers/clinical_citation_mapper.dart';
 import '../mappers/profile_risk_flags_mapper.dart';
+import '../mappers/scan_explanation_mapper.dart';
 import '../mappers/scan_trace_mapper.dart';
 
 class WoundRepositoryImpl implements IWoundRepository {
@@ -132,6 +133,7 @@ class WoundRepositoryImpl implements IWoundRepository {
       citations: citations,
       profileRiskFlags: mapProfileRiskFlags(res['profile_risk_flags']),
       analysisTrace: mapScanTrace(res['analysis_trace']),
+      explanation: mapScanExplanation(res['explanation']),
     );
   }
 
