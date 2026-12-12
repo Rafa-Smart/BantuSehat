@@ -1,13 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { getSosConfig, triggerSosAlert } from '@/composition/sos';
-import type { SosTriggerResponse } from '@/domain/entities/emergency-ice';
+import { AlertTriangleIcon } from '@/presentation/components/icons';
 import {
-  AlertTriangleIcon,
-  CheckCircleIcon,
-  SpinnerIcon,
-} from '@/presentation/components/icons';
+  SosCountdownActions,
+  SosCountdownTicker,
+  SosErrorPanel,
+  SosResultPanel,
+  SosSendingNotice,
+} from './sos-countdown-views';
+import { useSosCountdown } from './use-sos-countdown';
 
 interface SosCountdownModalProps {
   open: boolean;
@@ -24,96 +25,16 @@ export function SosCountdownModal({
   customMessage,
   onClose,
 }: SosCountdownModalProps) {
-  const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
-  const [sending, setSending] = useState(false);
-  const [result, setResult] = useState<SosTriggerResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [includeLocation, setIncludeLocation] = useState(true);
-  const dispatchedRef = useRef(false);
-
-  const readGps = (): Promise<{ latitude?: number; longitude?: number; accuracy_meters?: number }> =>
-    new Promise((resolve) => {
-      if (typeof navigator === 'undefined' || !navigator.geolocation) {
-        resolve({});
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(
-        (pos) =>
-          resolve({
-            latitude: pos.coords.latitude,
-            longitude: pos.coords.longitude,
-            accuracy_meters: pos.coords.accuracy,
-          }),
-        () => resolve({}),
-        { enableHighAccuracy: true, timeout: 4000, maximumAge: 15000 },
-      );
-    });
-
-  const dispatchNow = useCallback(async () => {
-    if (dispatchedRef.current) return;
-    dispatchedRef.current = true;
-    setSending(true);
-    setError(null);
-    try {
-      const coords = includeLocation ? await readGps() : {};
-      const res = await triggerSosAlert({
-        trigger_source: triggerSource,
-        custom_message: customMessage,
-        ...coords,
-      });
-      setResult(res);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal mengirim sinyal darurat SOS.');
-    } finally {
-      setSending(false);
-    }
-  }, [customMessage, includeLocation, triggerSource]);
-
-  useEffect(() => {
-    if (!open) {
-      dispatchedRef.current = false;
-      setResult(null);
-      setError(null);
-      setSending(false);
-      return;
-    }
-    let active = true;
-    dispatchedRef.current = false;
-    setResult(null);
-    setError(null);
-    setSending(false);
-    setSecondsLeft(Math.max(5, Math.min(10, initialSeconds)));
-
-    void getSosConfig()
-      .then((cfg) => {
-        if (!active) return;
-        setIncludeLocation(cfg.sos_settings?.include_location ?? true);
-        if (cfg.sos_settings?.countdown_seconds) {
-          setSecondsLeft(Math.max(5, Math.min(10, cfg.sos_settings.countdown_seconds)));
-        }
-      })
-      .catch(() => {
-        // Use defaults
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [open, initialSeconds]);
-
-  useEffect(() => {
-    if (!open || sending || result || error) return;
-    if (secondsLeft <= 0) {
-      void dispatchNow();
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      setSecondsLeft((prev) => prev - 1);
-    }, 1000);
-    return () => window.clearTimeout(timer);
-  }, [open, secondsLeft, sending, result, error, dispatchNow]);
+  const { secondsLeft, sending, result, error, dispatchNow } = useSosCountdown({
+    open,
+    triggerSource,
+    initialSeconds,
+    customMessage,
+  });
 
   if (!open) return null;
+
+  const pending = !result && !error && !sending;
 
   return (
     <div
@@ -145,91 +66,16 @@ export function SosCountdownModal({
           </div>
         </div>
 
-        {!result && !error && !sending ? (
-          <div className="rounded-2xl bg-rose-50 p-4 text-center space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-wider text-rose-700">
-              Mengirim otomatis dalam
-            </p>
-            <p className="text-4xl font-black text-rose-700 tabular-nums">{secondsLeft}</p>
-            <p className="text-[11px] text-rose-600">
-              Tekan Batalkan jika tombol tertekan tidak sengaja.
-            </p>
-          </div>
-        ) : null}
+        {pending ? <SosCountdownTicker secondsLeft={secondsLeft} /> : null}
+        {sending ? <SosSendingNotice /> : null}
+        {result ? <SosResultPanel result={result} /> : null}
+        {error ? <SosErrorPanel error={error} /> : null}
 
-        {sending ? (
-          <div className="flex items-center justify-center gap-2 rounded-2xl bg-slate-50 p-5 text-sm font-semibold text-slate-700">
-            <SpinnerIcon className="h-5 w-5 text-rose-600" />
-            <span>Mengambil lokasi & mengirim pesan Telegram...</span>
-          </div>
-        ) : null}
-
-        {result ? (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 space-y-2 text-xs text-emerald-900">
-            <div className="flex items-center gap-2 font-bold">
-              <CheckCircleIcon className="h-4 w-4 text-emerald-700" />
-              <span>
-                Terkirim ke {result.sent_count} dari {result.total_active} kontak aktif
-                {result.location_included ? ' (dengan Pin Lokasi GPS)' : ''}.
-              </span>
-            </div>
-            {result.sent_to.length > 0 ? (
-              <ul className="list-disc pl-5 text-[11px]">
-                {result.sent_to.map((r) => (
-                  <li key={r.id}>
-                    {r.name} ({r.phone})
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        ) : null}
-
-        {error ? (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900 space-y-2">
-            <p className="font-bold">{error}</p>
-            <p className="text-[11px]">
-              Anda tetap dapat menghubungi layanan darurat nasional <b>119</b> secara langsung.
-            </p>
-          </div>
-        ) : null}
-
-        <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-          {!result && !error && !sending ? (
-            <>
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
-              >
-                Batalkan
-              </button>
-              <button
-                type="button"
-                onClick={() => void dispatchNow()}
-                className="rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-rose-700"
-              >
-                Kirim Sekarang
-              </button>
-            </>
-          ) : (
-            <>
-              <a
-                href="tel:119"
-                className="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-800"
-              >
-                Telepon 119
-              </a>
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white"
-              >
-                Tutup
-              </button>
-            </>
-          )}
-        </div>
+        <SosCountdownActions
+          pending={pending}
+          onClose={onClose}
+          onSendNow={() => void dispatchNow()}
+        />
       </div>
     </div>
   );

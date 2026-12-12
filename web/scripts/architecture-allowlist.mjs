@@ -51,9 +51,6 @@ export const FUNCTION_LENGTH_ALLOWLIST = {
   'src/presentation/soap/shared-soap-screen.tsx::SharedSoapScreen': 173,
   'src/presentation/soap/soap-export-modal.tsx::SoapExportModal': 186,
   'src/presentation/soap/soap-screen.tsx::SoapScreen': 464,
-  'src/presentation/sos/emergency-contacts-manager.tsx::EmergencyContactsManager': 509,
-  'src/presentation/sos/emergency-sos-screen.tsx::EmergencySosScreen': 600,
-  'src/presentation/sos/sos-countdown-modal.tsx::SosCountdownModal': 217,
   'src/presentation/visual-acuity/visual-acuity-screen.tsx::VisualAcuityScreen': 477,
 };
 
@@ -73,7 +70,5 @@ export const FILE_LENGTH_ALLOWLIST = {
   'src/presentation/scanner/scanner-hub-screen.tsx': 683,
   'src/presentation/shell/app-shell.tsx': 526,
   'src/presentation/soap/soap-screen.tsx': 559,
-  'src/presentation/sos/emergency-contacts-manager.tsx': 536,
-  'src/presentation/sos/emergency-sos-screen.tsx': 618,
   'src/presentation/visual-acuity/visual-acuity-screen.tsx': 681,
 };
