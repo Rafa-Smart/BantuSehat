@@ -19,7 +19,7 @@ Agar aplikasi dapat diuji secara instan oleh juri tanpa perlu mencari pasien nya
 *Lisensi: Edukasi Medis / Public Clinical Domain*
 * **Sampel 5: Luka Sayat Bersih (`sample_cut_superficial.jpg`)** — Luka tajam dangkal tepi rata; dataset demo tidak menetapkan fase atau waktu pemulihan.
 * **Sampel 6: Luka Bakar Ringan Derajat 1 (`sample_burn_degree1.jpg`)** — Eritema kemerahan tanpa bula; dataset demo tidak menetapkan fase atau waktu pemulihan.
-* **Sampel 7: Luka Lecet Terbuka (`sample_cut_superficial.jpg`)** — Luka gesek dangkal pada lutut/siku (Panduan pembersihan NaCl dan pembalutan steril).
+* **Sampel 7: Luka Lecet Terbuka (belum ada file sampel)** — Luka gesek dangkal pada lutut/siku (Panduan pembersihan NaCl dan pembalutan steril).
 * **Sampel 8: Luka dengan Tanda Infeksi (`sample_infected_wound.jpg`)** — Luka bernanah (*pus*), tepi merah meluas (Memicu tanda bahaya Red Flag rujukan Puskesmas).
 
 ### C. Dokumen Hasil Uji Laboratorium Kertas (Sintetis & Anonim)
