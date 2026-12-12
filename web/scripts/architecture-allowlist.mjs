@@ -9,7 +9,6 @@ export const IMPORT_ALLOWLIST = {};
 export const FUNCTION_LENGTH_ALLOWLIST = {
   'src/app/panduan/page.tsx::PanduanPage': 333,
   'src/domain/soap/soap-preview-parser.ts::parseSoapPreviewResponse': 196,
-  'src/presentation/astigmatism/astigmatism-screen.tsx::AstigmatismScreen': 417,
   'src/presentation/auth/login-form.tsx::LoginForm': 375,
   'src/presentation/auth/reset-password-form.tsx::ResetPasswordForm': 164,
   'src/presentation/chat/chat-follow-up-wizard.tsx::ChatFollowUpWizard': 214,
@@ -42,16 +41,13 @@ export const FUNCTION_LENGTH_ALLOWLIST = {
   'src/presentation/soap/save-to-soap-dialog.tsx::SaveToSoapDialog': 346,
   'src/presentation/soap/shared-soap-screen.tsx::SharedSoapScreen': 173,
   'src/presentation/soap/soap-export-modal.tsx::SoapExportModal': 186,
-  'src/presentation/visual-acuity/visual-acuity-screen.tsx::VisualAcuityScreen': 477,
 };
 
 // File di atas 400 baris: path file -> panjang saat ini.
 export const FILE_LENGTH_ALLOWLIST = {
   'src/domain/entities/clinical-journey.ts': 426,
-  'src/presentation/astigmatism/astigmatism-screen.tsx': 451,
   'src/presentation/auth/login-form.tsx': 405,
   'src/presentation/handshake/clinical-quick-sheet.tsx': 477,
   'src/presentation/onboarding/bino-onboarding-experience.tsx': 410,
   'src/presentation/profile/medical-profile-onboarding-wizard.tsx': 410,
-  'src/presentation/visual-acuity/visual-acuity-screen.tsx': 681,
 };
