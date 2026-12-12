@@ -16,6 +16,22 @@ class ScanTraceStepSchema(BaseModel):
     detail: str
 
 
+class ScanExplanationItemSchema(BaseModel):
+    text: str
+    source: str  # ai | aturan | pasien | profil
+
+
+class ScanExplanationSectionSchema(BaseModel):
+    id: str
+    title: str
+    items: List[ScanExplanationItemSchema]
+
+
+class ScanExplanationSchema(BaseModel):
+    notice: str
+    sections: List[ScanExplanationSectionSchema]
+
+
 class WoundScanResponse(BaseModel):
     record_id: str
     user_id: str
@@ -33,6 +49,7 @@ class WoundScanResponse(BaseModel):
     citations: List[CitationSchema] = Field(default_factory=list)
     profile_risk_flags: List[str] = Field(default_factory=list)
     analysis_trace: List[ScanTraceStepSchema] = Field(default_factory=list)
+    explanation: Optional[ScanExplanationSchema] = None
 
     @classmethod
     def from_result(cls, res: Any) -> "WoundScanResponse":
@@ -53,6 +70,7 @@ class WoundScanResponse(BaseModel):
             citations=CitationSchema.from_domain_list(res.citations),
             profile_risk_flags=list(res.profile_risk_flags),
             analysis_trace=[ScanTraceStepSchema(**step) for step in res.analysis_trace],
+            explanation=ScanExplanationSchema(**res.explanation) if res.explanation else None,
         )
 
 

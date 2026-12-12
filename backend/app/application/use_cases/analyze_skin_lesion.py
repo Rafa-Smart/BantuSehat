@@ -11,6 +11,7 @@ from app.domain.repositories.base_medical_image_processor import BaseMedicalImag
 from app.domain.repositories.base_medical_scan_storage import BaseMedicalScanStorage
 from app.application.use_cases.scan_profile_loader import load_scan_profile_context
 from app.application.use_cases.scan_trace_logging import emit_scan_trace
+from app.domain.services.scan_explanation import build_skin_explanation
 from app.domain.services.scan_trace import build_skin_trace
 from app.domain.services.scan_profile_context import merge_patient_context
 from app.domain.services.dermascan_taxonomy import (
@@ -153,6 +154,18 @@ def _triage_guideline(predicted_code: str, final_risk: LesionRiskLevel) -> str:
     )
 
 
+def _explain(pred_class, conf, final_risk, initial_risk, abcde_eval, visual_description, predicted_code,
+             profile_risk_flags, citations) -> dict:
+    """Penjelasan hasil dari data yang sudah dihitung; lihat domain.services.scan_explanation."""
+    return build_skin_explanation(
+        predicted_class=pred_class, confidence=conf, final_risk=final_risk.value,
+        initial_high=initial_risk == LesionRiskLevel.HIGH, abcde=abcde_eval,
+        visual_description=visual_description,
+        scope_passed=predicted_code not in DERMASCAN_OUT_OF_SCOPE_CODES,
+        profile_flags=profile_risk_flags, citation_count=len(citations),
+    )
+
+
 class AnalyzeSkinLesionUseCase:
     """
     Fat Use Case untuk skrining lesi kulit terpadu DermaScan:
@@ -250,6 +263,8 @@ class AnalyzeSkinLesionUseCase:
             citations=citations,
             profile_risk_flags=profile_risk_flags,
             analysis_trace=analysis_trace,
+            explanation=_explain(pred_class, conf, final_risk, initial_risk, abcde_eval, visual_description,
+                                 predicted_code, profile_risk_flags, citations),
         )
 
     def _sanitize_and_check_quality(self, image_bytes: bytes):

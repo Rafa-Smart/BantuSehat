@@ -29,3 +29,4 @@ class SkinScanOutput:
     citations: List[MedicalKnowledgeChunk] = field(default_factory=list)
     profile_risk_flags: List[str] = field(default_factory=list)
     analysis_trace: List[dict] = field(default_factory=list)
+    explanation: dict = field(default_factory=dict)

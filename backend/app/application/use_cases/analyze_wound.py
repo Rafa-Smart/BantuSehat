@@ -10,6 +10,7 @@ from app.domain.repositories.base_medical_image_processor import BaseMedicalImag
 from app.domain.repositories.base_medical_scan_storage import BaseMedicalScanStorage
 from app.application.use_cases.scan_profile_loader import load_scan_profile_context
 from app.application.use_cases.scan_trace_logging import emit_scan_trace
+from app.domain.services.scan_explanation import build_wound_explanation
 from app.domain.services.scan_trace import build_wound_trace
 from app.domain.services.scan_profile_context import merge_patient_context
 from app.domain.services.wound_taxonomy import (
@@ -97,6 +98,18 @@ def _first_aid_to_dicts(first_aid_objs) -> List[Dict[str, Any]]:
     ]
 
 
+def _explain(raw_meta, tax_info, outcome, profile_risk_flags, citations, first_aid_objs) -> dict:
+    """Penjelasan hasil dari data yang sudah dihitung; lihat domain.services.scan_explanation."""
+    wound_type, level, infection_signs, tetanus_flag, min_days, max_days, healing_phase = outcome
+    return build_wound_explanation(
+        wound_type=wound_type, description=_extract_wound_description(raw_meta),
+        base_level=tax_info["emergency_level"], final_level=level,
+        infection_signs=infection_signs, tetanus_flag=tetanus_flag,
+        min_days=min_days, max_days=max_days, healing_phase=healing_phase,
+        profile_flags=profile_risk_flags, citation_count=len(citations), first_aid_count=len(first_aid_objs),
+    )
+
+
 class AnalyzeWoundUseCase:
     """
     Fat Use Case untuk analisis komprehensif luka dan pertolongan pertama (WoundScan):
@@ -169,11 +182,7 @@ class AnalyzeWoundUseCase:
         tetanus_assessment_recommended = bool(tetanus_risk or tax_info["tetanus_risk"])
         emergency_level = _resolve_emergency_level(tax_info, infection_signs, tetanus_assessment_recommended)
 
-        first_aid_objs = generate_first_aid_steps(
-            wound_key=wound_key,
-            infection_signs=infection_signs,
-            tetanus_risk=tetanus_assessment_recommended
-        )
+        first_aid_objs = generate_first_aid_steps(wound_key, infection_signs, tetanus_assessment_recommended)
 
         citations = await self._retrieve_citations(
             wound_type, infection_signs, tetanus_assessment_recommended, raw_meta, input_dto.patient_notes
@@ -208,6 +217,7 @@ class AnalyzeWoundUseCase:
             citations=citations,
             profile_risk_flags=profile_risk_flags,
             analysis_trace=self._finish_trace(input_dto, profile_loaded, profile_risk_flags, first_aid_objs, citations, emergency_level, saved_id),
+            explanation=_explain(raw_meta, tax_info, (wound_type, emergency_level, infection_signs, tetanus_assessment_recommended, min_days, max_days, healing_phase), profile_risk_flags, citations, first_aid_objs),
         )
 
     def _sanitize_and_check_quality(self, image_bytes: bytes) -> bytes:
