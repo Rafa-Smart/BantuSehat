@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { buildSlotMarks, groupByDay } from '@/domain/community/schedule-calendar';
-import { ScheduleCalendar } from './schedule-calendar';
+import { CalendarLegend, DayHeading, ScheduleCalendar } from './schedule-calendar';
 import { SlotKindBadge } from './slot-badge';
 import type { CommunityScreenState } from './use-community-screen';
 
@@ -29,11 +29,15 @@ export function CommunityBookingCard({ screen }: { screen: CommunityScreenState 
             {slots.length === 0 ? (
               <p className="text-sm text-text-muted">Belum ada jadwal tersedia.</p>
             ) : (
-              <ScheduleCalendar marks={marks} selectedDay={selectedDay} onSelectDay={setSelectedDay} />
+              <>
+                <ScheduleCalendar marks={marks} selectedDay={selectedDay} onSelectDay={setSelectedDay} />
+                <CalendarLegend tones={['open']} />
+              </>
             )}
           </div>
           {selectedDay && (
-            <div className="mt-3 space-y-2" aria-live="polite">
+            <div className="space-y-2" aria-live="polite">
+              <DayHeading dayKey={selectedDay} count={daySlots.length} />
               {daySlots.length === 0 && (
                 <p className="text-sm text-text-muted">Tidak ada jadwal tersedia di tanggal ini.</p>
               )}

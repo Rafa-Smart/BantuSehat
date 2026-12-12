@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import {
   buildMonthGrid,
+  CALENDAR_TONE_LABELS,
+  formatDayHeading,
+  toDayKey,
   WEEKDAY_LABELS,
   type CalendarMark,
   type CalendarTone,
@@ -21,6 +24,7 @@ interface ScheduleCalendarProps {
 }
 
 export function ScheduleCalendar({ marks, selectedDay, onSelectDay }: ScheduleCalendarProps) {
+  const [todayKey] = useState(() => toDayKey(new Date()));
   const [cursor, setCursor] = useState(() => {
     const now = new Date();
     return { year: now.getFullYear(), month: now.getMonth() };
@@ -48,6 +52,8 @@ export function ScheduleCalendar({ marks, selectedDay, onSelectDay }: ScheduleCa
         {buildMonthGrid(cursor.year, cursor.month).map((cell) => {
           const mark = marks[cell.key];
           const selected = selectedDay === cell.key;
+          const isToday = cell.key === todayKey;
+          const isPast = cell.key < todayKey;
           return (
             <button
               key={cell.key}
@@ -55,9 +61,9 @@ export function ScheduleCalendar({ marks, selectedDay, onSelectDay }: ScheduleCa
               onClick={() => onSelectDay(cell.key)}
               aria-pressed={selected}
               aria-label={`${cell.key}${mark ? `, ${mark.count} jadwal` : ''}`}
-              className={`flex h-11 flex-col items-center justify-center rounded-xl text-sm font-semibold ${
+              className={`flex h-11 flex-col items-center justify-center rounded-xl text-sm font-semibold transition-colors ${
                 selected ? 'bg-navy-900 text-white' : cell.inMonth ? 'text-navy-900 hover:bg-sky-50' : 'text-slate-300'
-              }`}
+              } ${isPast && !selected ? 'opacity-50' : ''} ${isToday && !selected ? 'ring-2 ring-sky-400' : ''}`}
             >
               {cell.day}
               {mark && <span className={`mt-0.5 h-1.5 w-1.5 rounded-full ${selected ? 'bg-white' : TONE_CLASS[mark.tone]}`} />}
@@ -66,5 +72,28 @@ export function ScheduleCalendar({ marks, selectedDay, onSelectDay }: ScheduleCa
         })}
       </div>
     </div>
+  );
+}
+
+/** Keterangan warna titik pada kalender; hanya nada yang dipakai yang ditampilkan. */
+export function CalendarLegend({ tones }: { tones: CalendarTone[] }) {
+  return (
+    <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-text-muted" aria-label="Keterangan warna">
+      {tones.map((tone) => (
+        <li key={tone} className="flex items-center gap-1.5">
+          <span className={`h-2 w-2 rounded-full ${TONE_CLASS[tone]}`} />
+          {CALENDAR_TONE_LABELS[tone]}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function DayHeading({ dayKey, count }: { dayKey: string; count: number }) {
+  return (
+    <h3 className="mt-4 flex items-baseline justify-between gap-2 border-t border-sky-100 pt-4 text-sm font-bold text-navy-900">
+      {formatDayHeading(dayKey)}
+      <span className="text-xs font-semibold text-text-muted">{count} jadwal</span>
+    </h3>
   );
 }

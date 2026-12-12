@@ -78,3 +78,10 @@ describe('buildSlotMarks', () => {
     expect(marks['2026-12-15']).toEqual({ count: 1, tone: 'confirmed' });
   });
 });
+
+describe('formatDayHeading', () => {
+  it('writes the weekday and full date in Indonesian', async () => {
+    const { formatDayHeading } = await import('@/domain/community/schedule-calendar');
+    expect(formatDayHeading('2026-12-14')).toBe('Senin, 14 Desember 2026');
+  });
+});

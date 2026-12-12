@@ -13,6 +13,7 @@ export function useCommunityRail(feed: CommunityFeedState) {
   const { loadFeed, load, feedTab, feedSort, profileName, profileBio, setMe, setProfileName, setProfileBio, setError } = feed;
   const [editingProfile, setEditingProfile] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
+  const [usernameDraft, setUsernameDraft] = useState<string | null>(null);
   const [selectedDoctor, setSelectedDoctor] = useState<CommunityMember | null>(null);
   const [slots, setSlots] = useState<DoctorSlot[]>([]);
   const [selectedSlot, setSelectedSlot] = useState<DoctorSlot | null>(null);
@@ -78,10 +79,18 @@ export function useCommunityRail(feed: CommunityFeedState) {
     if (profileSaving) return;
     setProfileSaving(true);
     try {
-      const updated = await communityRequest<CommunityMember>(
+      let updated = await communityRequest<CommunityMember>(
         '/me',
         communityJson('PUT', { display_name: profileName.trim(), bio: profileBio.trim() }),
       );
+      const wanted = usernameDraft?.trim().replace(/^@/, '').toLowerCase();
+      if (wanted && wanted !== feed.me?.username) {
+        updated = await communityRequest<CommunityMember>(
+          '/me/username',
+          communityJson('PUT', { username: wanted }),
+        );
+      }
+      setUsernameDraft(null);
       setMe(updated);
       setProfileName(updated.display_name);
       setProfileBio(updated.bio ?? '');
@@ -96,7 +105,7 @@ export function useCommunityRail(feed: CommunityFeedState) {
   }
 
   return {
-    editingProfile, setEditingProfile, profileSaving, saveProfile, selectedDoctor, slots, selectedSlot,
+    editingProfile, setEditingProfile, profileSaving, saveProfile, usernameDraft, setUsernameDraft, selectedDoctor, slots, selectedSlot,
     setSelectedSlot, bookingNote, setBookingNote, bookingBusy, openDoctor, followDoctor, book, cancelAppointment,
   };
 }
