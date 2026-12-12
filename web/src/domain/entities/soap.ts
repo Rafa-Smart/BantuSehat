@@ -107,6 +107,19 @@ export interface SoapEntry {
   evidenceRefs: string[];
   aiStatus: string;
   completenessWarnings: string[];
+  /** Rangkuman awam yang disusun sistem dari sumber yang disimpan (bukan AI). */
+  plainSummary?: string;
+  /** Dasar penyusunan: dari sumber mana tiap isi catatan berasal. */
+  basis?: SoapEntryBasis[];
+}
+
+export interface SoapEntryBasis {
+  label: string;
+  title: string;
+  reason: string;
+  taken: string[];
+  affects: string[];
+  limits: string[];
 }
 
 export interface SoapHistorySummary {
