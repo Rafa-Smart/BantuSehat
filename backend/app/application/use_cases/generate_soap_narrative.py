@@ -214,9 +214,9 @@ class GenerateSoapNarrativeUseCase:
 
 
 _FALLBACK_PLAN = (
-    "- Konfirmasi keluhan dan hasil pemeriksaan langsung dengan dokter.\n"
-    "- Verifikasi riwayat alergi, penyakit kronis, dan obat rutin yang sedang dikonsumsi.\n"
-    "- Bawa hasil pemeriksaan penunjang asli saat konsultasi."
+    "- Bawa catatan ini saat berkonsultasi dan ceritakan keluhan Anda langsung kepada dokter.\n"
+    "- Beri tahu dokter tentang alergi, penyakit yang sudah ada, dan obat rutin yang Anda minum.\n"
+    "- Bawa hasil pemeriksaan asli (misalnya hasil lab) agar dokter dapat memeriksanya."
 )
 
 
@@ -266,8 +266,8 @@ def _fallback_assessment(bundle: EvidenceBundle, verbatim_flags: List[str]) -> s
         completeness_note = " Catatan kelengkapan data: " + "; ".join(bundle.completeness[:5]) + "."
 
     assessment = (
-        "Ringkasan klinis disusun secara deterministik karena layanan narasi AI sedang tidak tersedia. "
-        "Pertimbangan klinis memerlukan konfirmasi dokter berdasarkan data subjektif dan objektif di atas."
+        "Bagian ini belum berisi penilaian medis. Catatan disusun otomatis dari data yang Anda simpan "
+        "karena layanan AI sedang tidak tersedia. Dokter perlu menilai arti keluhan dan hasil di atas."
         + completeness_note
     )
     return _ensure_verbatim_red_flags(assessment, verbatim_flags)
