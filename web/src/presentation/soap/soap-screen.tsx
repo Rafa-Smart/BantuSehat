@@ -1,77 +1,14 @@
 'use client';
+
 import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
-
-import {
-  loadSoapHistoryRecord,
-  loadSoapHistoryRecords,
-  recordLastSoapDate,
-  SoapRepositoryImpl,
-} from '@/composition/soap';
-
-import { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import {
-  buildJourneySummaryText,
-  buildScreeningReturnHref,
-  type ClinicalJourney,
-} from '@/domain/entities/clinical-journey';
-import { useActiveJourney } from '@/presentation/journey/use-active-journey';
-import type { ExportedDocument, SoapRecord } from '@/domain/entities/soap';
-import { parseSoapPreviewResponse } from '@/domain/soap/soap-preview-parser';
+import { buildJourneySummaryText, buildScreeningReturnHref, type ClinicalJourney } from '@/domain/entities/clinical-journey';
 import type { ISoapRepository } from '@/domain/repositories/soap-repository';
-import { GetSoapPreviewUseCase } from '@/domain/usecases/get-soap-preview';
-import { ExportSoapDocumentUseCase } from '@/domain/usecases/export-soap-document';
 import { SoapHeader } from './soap-header';
-import { PatientMetaBanner } from './patient-meta-banner';
-import { SoapSubjectiveCard } from './soap-subjective-card';
-import { SoapObjectiveCard } from './soap-objective-card';
-import { SoapAssessmentCard } from './soap-assessment-card';
-import { SoapPlanCard } from './soap-plan-card';
-import { IntegritySealCard } from './integrity-seal-card';
-import { SoapActionToolbar } from './soap-action-toolbar';
 import { SoapExportModal } from './soap-export-modal';
-import { SoapShareCard } from './soap-share-card';
-import { SaveToSoapButton } from './save-to-soap-button';
-import { SoapNarrativeTimeline } from './soap-narrative-timeline';
+import { useSoapScreen } from './use-soap-screen';
+import { SoapHistoryPreview, SoapHistoryDialog, SoapEmptyState, SoapRecordContent } from './soap-screen-sections';
 import './soap-screen.css';
-
-export function SoapJourneyContextCard({ journey }: { journey: ClinicalJourney }) {
-  const returnHref = buildScreeningReturnHref(journey);
-  const summary = buildJourneySummaryText(journey);
-
-  return (
-    <section
-      aria-label="Konteks perjalanan aktif"
-      className="rounded-2xl border border-teal-200 bg-teal-50/75 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-    >
-      <div className="min-w-0 space-y-1">
-        <p className="text-xs font-extrabold text-teal-900">
-          Konteks Perjalanan Aktif
-        </p>
-        <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed">
-          {summary}
-        </p>
-      </div>
-      <div className="flex flex-wrap gap-2 shrink-0">
-        {journey.screening && (
-          <Link
-            href={returnHref}
-            className="min-h-11 inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-white hover:bg-teal-100/70 border border-teal-300 text-teal-900 text-xs font-bold transition-colors"
-          >
-            &larr; Kembali ke Hasil Skrining
-          </Link>
-        )}
-        <Link
-          href={`/app/chat?journey=${encodeURIComponent(journey.id)}`}
-          className="min-h-11 inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition-colors"
-        >
-          Diskusikan di Chat AI
-        </Link>
-      </div>
-    </section>
-  );
-}
 
 export interface SoapScreenProps {
   repository?: ISoapRepository;
@@ -79,481 +16,97 @@ export interface SoapScreenProps {
   className?: string;
 }
 
-interface SoapHistoryItem {
-  record_id: string;
-  record_number: string;
-  created_at: string;
-  consultation_id?: string | null;
-  chief_complaint: string;
-  clinical_summary: string;
+export function SoapJourneyContextCard({ journey }: { journey: ClinicalJourney }) {
+  const returnHref = buildScreeningReturnHref(journey);
+  const summary = buildJourneySummaryText(journey);
+  return (
+    <section aria-label="Konteks perjalanan aktif" className="rounded-2xl border border-teal-200 bg-teal-50/75 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="min-w-0 space-y-1">
+        <p className="text-xs font-extrabold text-teal-900">Konteks Perjalanan Aktif</p>
+        <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed">{summary}</p>
+      </div>
+      <div className="flex flex-wrap gap-2 shrink-0">
+        {journey.screening && (
+          <Link href={returnHref} className="min-h-11 inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-white hover:bg-teal-100/70 border border-teal-300 text-teal-900 text-xs font-bold transition-colors">
+            &larr; Kembali ke Hasil Skrining
+          </Link>
+        )}
+        <Link href={`/app/chat?journey=${encodeURIComponent(journey.id)}`} className="min-h-11 inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition-colors">
+          Diskusikan di Chat AI
+        </Link>
+      </div>
+    </section>
+  );
 }
 
-const DEFAULT_COORDS = {
-  latitude: -6.175392,
-  longitude: 106.827153,
-}; // Jakarta Pusat / Monas fallback
-
-export function SoapScreen({
-  repository,
-  initialCoords,
-  className = '',
-}: SoapScreenProps) {
-  const searchParams = useSearchParams();
-  const requestedConsultationId = searchParams?.get('consultation_id') ?? undefined;
-  const requestedRecordId = searchParams?.get('record_id') ?? undefined;
-  const activeJourney = useActiveJourney();
-  const hasSoapSource = Boolean(
-    requestedConsultationId ||
-      activeJourney?.chatConsultationId ||
-      activeJourney?.screening ||
-      activeJourney?.scans.length,
-  );
-  const repo = useMemo(() => repository ?? new SoapRepositoryImpl(), [repository]);
-  const previewUseCase = useMemo(() => new GetSoapPreviewUseCase(repo), [repo]);
-  const exportUseCase = useMemo(() => new ExportSoapDocumentUseCase(repo), [repo]);
-
-  const [coords, setCoords] = useState(initialCoords ?? DEFAULT_COORDS);
-  const [record, setRecord] = useState<SoapRecord | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // Document Export State
-  const [isExporting, setIsExporting] = useState(false);
-  const [exportedDoc, setExportedDoc] = useState<ExportedDocument | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [exportError, setExportError] = useState<string | null>(null);
-  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const [isHistoryLoading, setIsHistoryLoading] = useState(false);
-  const [historyError, setHistoryError] = useState<string | null>(null);
-  const [soapHistory, setSoapHistory] = useState<SoapHistoryItem[]>([]);
-  const [manualNote, setManualNote] = useState('');
-  const [isSavingNote, setIsSavingNote] = useState(false);
-
-
-  // Obtain geolocation if available in browser
-  useEffect(() => {
-    if (typeof navigator !== 'undefined' && navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setCoords({
-            latitude: pos.coords.latitude,
-            longitude: pos.coords.longitude,
-          });
-        },
-        () => {
-          // Keep default coords
-        },
-        { timeout: 5000 },
-      );
-    }
-  }, []);
-
-  const refreshHistoryList = useCallback(async (): Promise<SoapHistoryItem[]> => {
-    setIsHistoryLoading(true);
-    setHistoryError(null);
-    try {
-      const items = (await loadSoapHistoryRecords()) as SoapHistoryItem[];
-      setSoapHistory(items);
-      return items;
-    } catch (error) {
-      setHistoryError(error instanceof Error ? error.message : 'Riwayat SOAP belum dapat dimuat.');
-      return [];
-    } finally {
-      setIsHistoryLoading(false);
-    }
-  }, []);
-
-  const loadRecord = useCallback(async (noteOverride?: string) => {
-    setIsLoading(true);
-    setErrorMessage(null);
-    try {
-      const res = await previewUseCase.execute({
-        consultationId: requestedConsultationId ?? activeJourney?.chatConsultationId,
-        labRecordIds: activeJourney?.scans.find((scan) => scan.tab === 'lab')?.recordIds.slice(),
-        skinRecordIds: activeJourney?.scans.find((scan) => scan.tab === 'derma')?.recordIds.slice(),
-        woundRecordIds: activeJourney?.scans.find((scan) => scan.tab === 'wound')?.recordIds.slice(),
-        latitude: coords.latitude,
-        longitude: coords.longitude,
-        manualNote: noteOverride?.trim() || undefined,
-      });
-      setRecord(res);
-      recordLastSoapDate(res.createdAt);
-      void refreshHistoryList();
-      return true;
-    } catch (err: unknown) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : 'Gagal memuat catatan rekam medis SOAP. Silakan coba beberapa saat lagi.';
-      setErrorMessage(msg);
-      return false;
-    } finally {
-      setIsLoading(false);
-    }
-  }, [previewUseCase, coords.latitude, coords.longitude, activeJourney, requestedConsultationId, refreshHistoryList]);
-
-  const refreshCurrentRecord = async () => {
-    if (!record) {
-      await refreshHistoryList();
-      return;
-    }
-    setIsLoading(true);
-    setErrorMessage(null);
-    try {
-      setRecord(parseSoapPreviewResponse(await loadSoapHistoryRecord(record.recordId)));
-      await refreshHistoryList();
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Catatan SOAP gagal diperbarui.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    let isCancelled = false;
-    const timer = setTimeout(() => {
-      if (isCancelled) return;
-      void (async () => {
-        const items = await refreshHistoryList();
-        if (isCancelled) return;
-        const targetId = requestedRecordId || items[0]?.record_id;
-        if (!targetId) {
-          return;
-        }
-        setIsLoading(true);
-        try {
-          const loaded = parseSoapPreviewResponse(await loadSoapHistoryRecord(targetId));
-          if (!isCancelled) {
-            setRecord(loaded);
-            recordLastSoapDate(loaded.createdAt);
-          }
-        } catch (err: unknown) {
-          if (!isCancelled) {
-            setErrorMessage(
-              err instanceof Error ? err.message : 'Dokumen SOAP belum dapat dibuka.',
-            );
-          }
-        } finally {
-          if (!isCancelled) {
-            setIsLoading(false);
-          }
-        }
-      })();
-    }, 0);
-    return () => {
-      isCancelled = true;
-      clearTimeout(timer);
-    };
-  }, [requestedRecordId, refreshHistoryList]);
-
-  const handleSaveManualNote = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const trimmed = manualNote.trim();
-    if (!trimmed || isSavingNote) return;
-    setIsSavingNote(true);
-    try {
-      const saved = await loadRecord(trimmed);
-      if (saved) setManualNote('');
-    } finally {
-      setIsSavingNote(false);
-    }
-  };
-
-  const handleExport = async () => {
-    if (!record) return;
-    setIsExporting(true);
-    setExportError(null);
-    try {
-      const doc = await exportUseCase.execute({
-        recordId: record.recordId,
-        format: 'html',
-      });
-      setExportedDoc(doc);
-      setIsModalOpen(true);
-    } catch (err: unknown) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : 'Gagal mengekspor dokumen rekam medis. Periksa koneksi internet Anda.';
-      setExportError(msg);
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  const openSoapHistory = async () => {
-    setIsHistoryOpen(true);
-    await refreshHistoryList();
-  };
-
-  const openSavedSoapRecord = async (recordId: string) => {
-    setIsHistoryLoading(true);
-    setHistoryError(null);
-    try {
-      setRecord(parseSoapPreviewResponse(await loadSoapHistoryRecord(recordId)));
-      setIsHistoryOpen(false);
-    } catch (error) {
-      setHistoryError(error instanceof Error ? error.message : 'Dokumen SOAP ini belum dapat dibuka.');
-    } finally {
-      setIsHistoryLoading(false);
-    }
-  };
+export function SoapScreen({ repository, initialCoords, className = '' }: SoapScreenProps) {
+  const {
+    requestedConsultationId, activeJourney, record, isLoading, errorMessage,
+    isExporting, exportedDoc, isModalOpen, setIsModalOpen, exportError, setExportError,
+    isHistoryOpen, setIsHistoryOpen, isHistoryLoading, historyError, soapHistory,
+    manualNote, setManualNote, isSavingNote,
+    loadRecord, refreshHistoryList, refreshCurrentRecord, setRecord, handleSaveManualNote, handleExport,
+    openSoapHistory, openSavedSoapRecord,
+  } = useSoapScreen({ repository, initialCoords });
 
   return (
     <div className={`soap-page ${className}`}>
-      {/* Header */}
-      <SoapHeader
-        isLoading={isLoading || isHistoryLoading}
-        onRefresh={() => void refreshCurrentRecord()}
-      />
+      <SoapHeader isLoading={isLoading || isHistoryLoading} onRefresh={() => void refreshCurrentRecord()} />
 
       <div className="soap-actions-overview">
-        <p className="text-xs text-text-muted">
-          Setiap penyusunan atau catatan baru otomatis disimpan ke <strong>Riwayat SOAP</strong> tanpa menimpa catatan lama.
-        </p>
+        <p className="text-xs text-text-muted">Setiap penyusunan atau catatan baru otomatis disimpan ke <strong>Riwayat SOAP</strong> tanpa menimpa catatan lama.</p>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            disabled={isLoading}
-            onClick={() => void loadRecord()}
-            className="soap-primary-action inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-800 disabled:opacity-50"
-          >
+          <button type="button" disabled={isLoading} onClick={() => void loadRecord()} className="soap-primary-action inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-800 disabled:opacity-50">
             + Susun SOAP Baru dari Semua Data
           </button>
-          <button
-            type="button"
-            onClick={openSoapHistory}
-            className="soap-history-action inline-flex min-h-11 items-center gap-2 rounded-xl border border-sky-200 bg-white px-4 py-2 text-xs font-bold text-navy-800 shadow-xs hover:bg-sky-50"
-          >
+          <button type="button" onClick={openSoapHistory} className="soap-history-action inline-flex min-h-11 items-center gap-2 rounded-xl border border-sky-200 bg-white px-4 py-2 text-xs font-bold text-navy-800 shadow-xs hover:bg-sky-50">
             <span aria-hidden="true">◷</span> Riwayat SOAP ({soapHistory.length})
           </button>
         </div>
       </div>
 
-      <form
-        onSubmit={handleSaveManualNote}
-        className="soap-manual-form rounded-2xl border border-sky-200 bg-white p-4 shadow-xs space-y-3"
-      >
-        <label htmlFor="soap-manual-note" className="block text-xs font-extrabold text-navy-900">
-          Tambah Catatan Keluhan / Observasi Baru ke Riwayat SOAP
-        </label>
+      <form onSubmit={handleSaveManualNote} className="soap-manual-form rounded-2xl border border-sky-200 bg-white p-4 shadow-xs space-y-3">
+        <label htmlFor="soap-manual-note" className="block text-xs font-extrabold text-navy-900">Tambah Catatan Keluhan / Observasi Baru ke Riwayat SOAP</label>
         <div className="flex flex-col sm:flex-row gap-2">
-          <textarea
-            id="soap-manual-note"
-            rows={2}
-            maxLength={2000}
-            value={manualNote}
-            onChange={(event) => setManualNote(event.target.value)}
-            placeholder="Contoh: Hari ini pusing berkurang, suhu pagi 36.9 C, obat diminum setelah makan…"
-            className="flex-1 rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500"
-          />
-          <button
-            type="submit"
-            disabled={isSavingNote || isLoading || !manualNote.trim()}
-            className="min-h-11 shrink-0 rounded-xl bg-navy-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-navy-800 disabled:opacity-50"
-          >
+          <textarea id="soap-manual-note" rows={2} maxLength={2000} value={manualNote} onChange={(e) => setManualNote(e.target.value)} placeholder="Contoh: Hari ini pusing berkurang, suhu pagi 36.9 C, obat diminum setelah makan…" className="flex-1 rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500" />
+          <button type="submit" disabled={isSavingNote || isLoading || !manualNote.trim()} className="min-h-11 shrink-0 rounded-xl bg-navy-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-navy-800 disabled:opacity-50">
             {isSavingNote ? 'Menyimpan…' : 'Simpan ke Riwayat SOAP'}
           </button>
         </div>
       </form>
 
-      {soapHistory.length > 0 && (
-        <section aria-label="Daftar riwayat SOAP" className="soap-history-preview rounded-2xl border border-sky-100 bg-white p-4 shadow-xs space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-extrabold text-navy-900">
-              Riwayat Catatan SOAP Tersimpan ({soapHistory.length})
-            </h2>
-            <span className="text-[11px] text-text-muted">Klik untuk melihat catatan lama tanpa menghapus yang baru</span>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {soapHistory.slice(0, 6).map((item) => {
-              const isSelected = record?.recordId === item.record_id;
-              return (
-                <button
-                  key={item.record_id}
-                  type="button"
-                  onClick={() => void openSavedSoapRecord(item.record_id)}
-                  className={`rounded-xl border p-3 text-left transition ${
-                    isSelected
-                      ? 'border-teal-500 bg-teal-50/70 ring-1 ring-teal-500'
-                      : 'border-slate-200 hover:border-sky-400 hover:bg-sky-50/50'
-                  }`}
-                >
-                  <span className="block truncate text-xs font-bold text-navy-900">
-                    {item.chief_complaint || 'Ringkasan konsultasi'}
-                  </span>
-                  <span className="mt-1 block text-[11px] text-slate-600">
-                    {new Date(item.created_at).toLocaleDateString('id-ID', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })}{' '}
-                    ·{' '}
-                    {new Date(item.created_at).toLocaleTimeString('id-ID', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      <SoapHistoryPreview soapHistory={soapHistory} selectedRecordId={record?.recordId} onSelectRecord={(id) => void openSavedSoapRecord(id)} />
 
-      {activeJourney && (activeJourney.screening || activeJourney.scans.length > 0) && (
-        <SoapJourneyContextCard journey={activeJourney} />
-      )}
+      {activeJourney && (activeJourney.screening || activeJourney.scans.length > 0) && <SoapJourneyContextCard journey={activeJourney} />}
 
-      {/* Loading State */}
-      {isLoading && (
-        <LoadingSkeleton variant="page" label="Menyusun Catatan Medis S-O-A-P" />
-      )}
+      {isLoading && <LoadingSkeleton variant="page" label="Menyusun Catatan Medis S-O-A-P" />}
 
-      {/* Error Banner */}
       {!isLoading && errorMessage && (
-        <div
-          role="alert"
-          className="p-6 bg-rose-50 border border-rose-200 rounded-3xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
+        <div role="alert" className="p-6 bg-rose-50 border border-rose-200 rounded-3xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <span aria-hidden="true" className="text-rose-600 text-lg">⚠️</span>
-            <div>
-              <h3 className="text-sm font-bold text-rose-900">
-                Gagal Memuat Rekam Medis Elektronik
-              </h3>
-              <p className="text-xs text-rose-700 mt-0.5">{errorMessage}</p>
-            </div>
+            <div><h3 className="text-sm font-bold text-rose-900">Gagal Memuat Rekam Medis Elektronik</h3><p className="text-xs text-rose-700 mt-0.5">{errorMessage}</p></div>
           </div>
-          <button
-            type="button"
-            onClick={() => void loadRecord()}
-            className="self-start sm:self-auto px-4 py-2 text-xs font-bold text-white bg-rose-600 rounded-xl hover:bg-rose-700 active:scale-95 transition shadow-xs"
-          >
-            Coba Lagi
-          </button>
+          <button type="button" onClick={() => void loadRecord()} className="self-start sm:self-auto px-4 py-2 text-xs font-bold text-white bg-rose-600 rounded-xl hover:bg-rose-700 active:scale-95 transition shadow-xs">Coba Lagi</button>
         </div>
       )}
 
-      {/* Export Error Toast */}
       {exportError && (
-        <div
-          role="alert"
-          className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-800 flex items-center justify-between gap-2"
-        >
-          <div className="flex items-center gap-2">
-            <span>⚠️</span>
-            <span>{exportError}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setExportError(null)}
-            className="text-amber-800 hover:text-amber-950 font-bold px-2 py-0.5"
-          >
-            ✕
-          </button>
+        <div role="alert" className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-800 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2"><span>⚠️</span><span>{exportError}</span></div>
+          <button type="button" onClick={() => setExportError(null)} className="text-amber-800 hover:text-amber-950 font-bold px-2 py-0.5">✕</button>
         </div>
       )}
 
-      {/* Empty State (no auto-create) */}
       {!isLoading && !errorMessage && !record && (
-        <div className="soap-empty rounded-3xl border border-slate-200 bg-white p-8 text-center space-y-3 shadow-xs">
-          <span className="soap-empty__icon" aria-hidden="true">S·O·A·P</span>
-          <h3 className="text-base font-bold text-navy-900">
-            Belum Ada Catatan SOAP yang Dibuka
-          </h3>
-          <p className="text-xs text-slate-600 max-w-md mx-auto">
-            SOAP dibuat saat Anda memilih data yang akan disimpan. Mulai di sini atau gunakan
-            tombol <strong>Simpan ke SOAP</strong> dari Chat AI, Skrining, Deteksi Dini, atau Pindai.
-          </p>
-          <div className="pt-2 flex justify-center">
-            <SaveToSoapButton
-              sources={{
-                consultation_id: requestedConsultationId ?? activeJourney?.chatConsultationId ?? undefined,
-                screening_record_id: activeJourney?.screening?.recordId ?? undefined,
-              }}
-              label="Buat atau Tambah ke SOAP"
-              onSaved={(saved) => {
-                setRecord(saved);
-                recordLastSoapDate(saved.createdAt);
-                void refreshHistoryList();
-              }}
-            />
-          </div>
-          <div className="soap-empty__links">
-            <Link href="/app/chat">Buka Chat AI</Link>
-            <Link href="/app/pindai">Buka Pindai</Link>
-          </div>
-        </div>
+        <SoapEmptyState requestedConsultationId={requestedConsultationId} activeJourney={activeJourney} onSaved={(saved) => { setRecord(saved); void refreshHistoryList(); }} />
       )}
 
-      {/* Record Content */}
-      {!isLoading && record && (
-        <div className="soap-record space-y-6 animate-fade-in">
-          {/* Patient Meta Banner */}
-          <PatientMetaBanner
-            patient={record.patient}
-            recordNumber={record.recordNumber}
-            createdAt={record.createdAt}
-          />
+      {!isLoading && record && <SoapRecordContent record={record} onExport={handleExport} isExporting={isExporting} />}
 
-          {/* AI Narrative, Unified Summary, Entries Timeline & Medications */}
-          <SoapNarrativeTimeline record={record} />
+      {exportedDoc && <SoapExportModal document={exportedDoc} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />}
 
-          {/* S-O-A-P Section Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-            <SoapSubjectiveCard subjective={record.subjective} />
-            <SoapObjectiveCard objective={record.objective} />
-            <SoapAssessmentCard assessment={record.assessment} />
-            <SoapPlanCard plan={record.plan} />
-          </div>
-
-          {/* Integrity Seal Card */}
-          <IntegritySealCard
-            digitalSignatureSha256={record.digitalSignatureSha256}
-            verificationQrUrl={record.verificationQrUrl}
-            legalDisclaimer={record.legalDisclaimer}
-          />
-
-          {/* Action Toolbar */}
-          <SoapActionToolbar
-            record={record}
-            onExport={handleExport}
-            isExporting={isExporting}
-          />
-
-          <SoapShareCard key={record.recordId} recordId={record.recordId} />
-        </div>
-      )}
-
-      {/* Export Modal */}
-      {exportedDoc && (
-        <SoapExportModal
-          document={exportedDoc}
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-        />
-      )}
-
-      {isHistoryOpen && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/45 p-4">
-          <section role="dialog" aria-modal="true" aria-labelledby="soap-history-title" className="soap-history-dialog w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 p-4">
-              <div><h2 id="soap-history-title" className="font-bold text-slate-900">Riwayat SOAP</h2><p className="text-xs text-slate-500">Dokumen tersimpan pada akun Anda</p></div>
-              <button type="button" onClick={() => setIsHistoryOpen(false)} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Tutup</button>
-            </div>
-            <div className="max-h-[70dvh] space-y-2 overflow-y-auto p-4">
-              {isHistoryLoading ? <LoadingSkeleton variant="list" label="Memuat dokumen SOAP" /> : historyError ? <p role="alert" className="py-8 text-center text-sm text-rose-700">{historyError}</p> : soapHistory.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">Belum ada dokumen SOAP tersimpan. Buat dari chat atau konsultasi terlebih dahulu.</p> : soapHistory.map((item) => (
-                <button key={item.record_id} type="button" onClick={() => void openSavedSoapRecord(item.record_id)} className="w-full rounded-xl border border-slate-200 p-3 text-left hover:border-sky-400 hover:bg-sky-50">
-                  <span className="block break-words text-sm font-semibold text-slate-800">{item.chief_complaint || 'Ringkasan konsultasi'}</span>
-                  <span className="mt-1 block text-xs text-slate-600">{new Date(item.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} · {new Date(item.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
-                  <span className="mt-1 block break-words text-xs text-slate-500">{item.clinical_summary || item.record_number}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        </div>
-      )}
+      <SoapHistoryDialog isOpen={isHistoryOpen} onClose={() => setIsHistoryOpen(false)} isHistoryLoading={isHistoryLoading} historyError={historyError} soapHistory={soapHistory} onSelectRecord={(id) => void openSavedSoapRecord(id)} />
     </div>
   );
 }
