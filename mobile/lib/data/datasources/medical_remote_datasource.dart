@@ -41,6 +41,7 @@ class MedicalRemoteDataSource {
     String mode = 'standard',
     int deepenRound = 0,
     List<Map<String, dynamic>> clarificationAnswers = const [],
+    bool includeProfile = false,
   }) async {
     final payload = _buildChatPayload(
       message: message,
@@ -51,6 +52,7 @@ class MedicalRemoteDataSource {
       mode: mode,
       deepenRound: deepenRound,
       clarificationAnswers: clarificationAnswers,
+      includeProfile: includeProfile,
     );
     return await _apiClient.post(
       ApiEndpoints.triageChat,
@@ -69,6 +71,7 @@ class MedicalRemoteDataSource {
     String mode = 'standard',
     int deepenRound = 0,
     List<Map<String, dynamic>> clarificationAnswers = const [],
+    bool includeProfile = false,
     required void Function(Map<String, dynamic> step) onStep,
   }) async {
     final payload = _buildChatPayload(
@@ -80,6 +83,7 @@ class MedicalRemoteDataSource {
       mode: mode,
       deepenRound: deepenRound,
       clarificationAnswers: clarificationAnswers,
+      includeProfile: includeProfile,
     );
     Map<String, dynamic>? finalData;
     String? streamError;
@@ -111,6 +115,7 @@ class MedicalRemoteDataSource {
         mode: mode,
         deepenRound: deepenRound,
         clarificationAnswers: clarificationAnswers,
+        includeProfile: includeProfile,
       );
     }
     if (streamError != null) {
@@ -131,6 +136,7 @@ class MedicalRemoteDataSource {
     String mode = 'standard',
     int deepenRound = 0,
     List<Map<String, dynamic>> clarificationAnswers = const [],
+    bool includeProfile = false,
   }) {
     final payload = <String, dynamic>{
       'message': message,
@@ -146,6 +152,7 @@ class MedicalRemoteDataSource {
     if (clarificationAnswers.isNotEmpty) {
       payload['clarification_answers'] = clarificationAnswers;
     }
+    if (includeProfile) payload['include_profile'] = true;
     return payload;
   }
 

@@ -20,6 +20,7 @@ import '../widgets/chat_clarification_card.dart';
 import '../widgets/chat_thinking_steps_widget.dart';
 import '../widgets/clinical_markdown_text.dart';
 import '../widgets/radar_medicine_sheet.dart';
+import '../widgets/scan_profile_toggle.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
 import '../widgets/save_to_soap_sheet.dart';
 import '../widgets/sos_countdown_sheet.dart';
@@ -65,6 +66,7 @@ class _ChatScreenState extends State<ChatScreen> {
     _composerFocusNode.addListener(_onComposerFocusChanged);
     _ttsInitialization = _initializeTts();
     unawaited(_ttsInitialization!);
+    unawaited(widget.appState.loadScanProfilePreference());
     final existing = widget.appState.chatMessages;
     _lastCrisisCheckedId = existing.isEmpty ? null : existing.last.id;
   }
@@ -885,6 +887,18 @@ class _ChatScreenState extends State<ChatScreen> {
                         ],
                       );
                     },
+                  ),
+                ),
+                ListenableBuilder(
+                  listenable: widget.appState,
+                  builder: (context, _) => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: ScanProfileToggle(
+                      value: widget.appState.includeScanProfile,
+                      enabled: !isLoading,
+                      onChanged: (value) =>
+                          unawaited(widget.appState.setIncludeScanProfile(value)),
+                    ),
                   ),
                 ),
                 _buildInputArea(
