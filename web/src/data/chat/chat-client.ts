@@ -40,6 +40,7 @@ export interface PostChatMessagePayload {
   readonly mode?: 'standard' | 'deepen';
   readonly deepen_round?: number;
   readonly clarification_answers?: readonly ClarificationAnswerPayload[];
+  readonly include_profile?: boolean;
 }
 
 export interface ChatClient {
