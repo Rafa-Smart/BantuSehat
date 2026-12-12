@@ -178,6 +178,9 @@ export function useVisualFieldSession(persistMeasurement: PersistMeasurement) {
     startVisualField(0);
   };
 
+  const readMeasurementId = () => vfIdRef.current ?? undefined;
+  const measurementId = readMeasurementId();
+
   return {
     vfEye,
     vfRunning,
@@ -187,7 +190,7 @@ export function useVisualFieldSession(persistMeasurement: PersistMeasurement) {
     vfFixFlash,
     vfRightSummary,
     vfLeftSummary,
-    measurementIdRef: vfIdRef,
+    measurementId,
     startVisualField,
     tapVisualField,
     retrySaveVisualField,

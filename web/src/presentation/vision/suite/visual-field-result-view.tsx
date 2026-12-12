@@ -14,7 +14,7 @@ interface Props {
 }
 
 export function VisualFieldResultView({ session, vfRightSummary, vfLeftSummary, saving, saveError }: Props) {
-  const { measurementIdRef, retrySaveVisualField, retakeVisualField } = session;
+  const { measurementId, retrySaveVisualField, retakeVisualField } = session;
   const totalMissed = vfRightSummary.missedCount + vfLeftSummary.missedCount;
   const totalFixLoss = vfRightSummary.fixationLosses + vfLeftSummary.fixationLosses;
   const fixLossRate = totalFixLoss / 4;
@@ -72,7 +72,7 @@ export function VisualFieldResultView({ session, vfRightSummary, vfLeftSummary, 
         instrumentTab: 'visual_field_screening',
         instrumentLabel: 'Skrining Lapang Pandang (20 Trial)',
         summary: `Total terlewat ${totalMissed} (Ka ${vfRightSummary.missedCount}/${vfRightSummary.totalTrials}, Ki ${vfLeftSummary.missedCount}/${vfLeftSummary.totalTrials})`,
-        measurementId: measurementIdRef.current ?? undefined,
+        measurementId,
       }}
     />
   );

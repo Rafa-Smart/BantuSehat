@@ -72,13 +72,16 @@ export function useJaegerSession(persistMeasurement: PersistMeasurement, pixelsP
     setJaegerDone(false);
   };
 
+  const readMeasurementId = () => jaegerIdRef.current ?? undefined;
+  const measurementId = readMeasurementId();
+
   return {
     jaegerEye,
     jaegerStepIdx,
     jaegerRight,
     jaegerLeft,
     jaegerDone,
-    measurementIdRef: jaegerIdRef,
+    measurementId,
     handleJaegerOption,
     retrySaveJaeger,
     retakeJaeger,

@@ -94,6 +94,9 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
     else setAmslerLeftMarks({});
   };
 
+  const readMeasurementId = () => amslerIdRef.current ?? undefined;
+  const measurementId = readMeasurementId();
+
   return {
     amslerEye,
     setAmslerEye,
@@ -110,7 +113,7 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
     activeGhost,
     rightAmslerSum,
     leftAmslerSum,
-    measurementIdRef: amslerIdRef,
+    measurementId,
     toggleAmslerCell,
     saveAmsler,
     retrySaveAmsler,

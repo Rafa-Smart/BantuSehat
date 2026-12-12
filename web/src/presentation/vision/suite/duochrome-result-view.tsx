@@ -17,7 +17,7 @@ export function DuochromeResultView({ session, saving, saveError }: Props) {
     leftDuoSum,
     rPref,
     lPref,
-    measurementIdRef,
+    measurementId,
     retrySaveDuochrome,
     retakeDuochrome,
   } = session;
@@ -61,7 +61,7 @@ export function DuochromeResultView({ session, saving, saveError }: Props) {
         instrumentTab: 'duochrome_balance',
         instrumentLabel: 'Tes Duokrom (Merah–Hijau)',
         summary: `Ka ${prefLabel(rPref)} · Ki ${prefLabel(lPref)}`,
-        measurementId: measurementIdRef.current ?? undefined,
+        measurementId,
       }}
     />
   );

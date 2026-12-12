@@ -64,6 +64,9 @@ export function useDuochromeSession(persistMeasurement: PersistMeasurement) {
     setDuoDone(false);
   };
 
+  const readMeasurementId = () => duoIdRef.current ?? undefined;
+  const measurementId = readMeasurementId();
+
   return {
     duoRightTrials,
     duoLeftTrials,
@@ -73,7 +76,7 @@ export function useDuochromeSession(persistMeasurement: PersistMeasurement) {
     leftDuoSum,
     rPref,
     lPref,
-    measurementIdRef: duoIdRef,
+    measurementId,
     recordDuochromeChoice,
     saveDuochrome,
     retrySaveDuochrome,

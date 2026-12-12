@@ -12,7 +12,7 @@ interface Props {
 }
 
 export function JaegerResultView({ session, saving, saveError, savedPpm }: Props) {
-  const { jaegerRight, jaegerLeft, measurementIdRef, retrySaveJaeger, retakeJaeger } = session;
+  const { jaegerRight, jaegerLeft, measurementId, retrySaveJaeger, retakeJaeger } = session;
   const rLabel = jaegerRight === null ? '> J14' : `J${jaegerRight}`;
   const lLabel = jaegerLeft === null ? '> J14' : `J${jaegerLeft}`;
   const jaegerStatus =
@@ -60,7 +60,7 @@ export function JaegerResultView({ session, saving, saveError, savedPpm }: Props
         instrumentTab: 'near_vision_jaeger',
         instrumentLabel: 'Tes Baca Dekat Jaeger',
         summary: `Ka ${rLabel} · Ki ${lLabel}`,
-        measurementId: measurementIdRef.current ?? undefined,
+        measurementId,
       }}
     />
   );
