@@ -27,6 +27,16 @@ export function InterviewHeader({ onGoBack, questionNumber, selectedModule }: {
   );
 }
 
+/** Kalimat utama untuk pasien: bahasa awam bila ada, istilah dokter sebagai cadangan. */
+function questionHeadline(question: ScreeningQuestion): string {
+  return question.textPlain.trim() || question.textDoctorStyle;
+}
+
+function hasPlainRewrite(question: ScreeningQuestion): boolean {
+  const plain = question.textPlain.trim();
+  return plain !== '' && plain !== question.textDoctorStyle.trim();
+}
+
 export function InterviewQuestionCard({ currentQuestion }: { currentQuestion: ScreeningQuestion }) {
   return (
     <FrostedGlassCard radius={22} padding="p-5" className="bg-white/95 border-slate-200/90 shadow-sm space-y-3">
@@ -39,8 +49,13 @@ export function InterviewQuestionCard({ currentQuestion }: { currentQuestion: Sc
             Pertanyaan dari HEALTY
           </span>
           <p className="text-sm sm:text-base font-extrabold text-navy-800 leading-snug">
-            {currentQuestion.textDoctorStyle}
+            {questionHeadline(currentQuestion)}
           </p>
+          {hasPlainRewrite(currentQuestion) && (
+            <p className="text-xs text-text-muted leading-relaxed">
+              Istilah medis: {currentQuestion.textDoctorStyle}
+            </p>
+          )}
         </div>
       </div>
 
@@ -86,11 +101,16 @@ export function InterviewHandoffShortcuts({ currentQuestion }: { currentQuestion
   );
 }
 
-export function InterviewNumberInput({ numericInput, onChangeNumericInput, onCommitNumericAnswer }: {
+export function InterviewNumberInput({ question, numericInput, onChangeNumericInput, onCommitNumericAnswer }: {
+  question: ScreeningQuestion;
   numericInput: number;
   onChangeNumericInput: (next: number) => void;
   onCommitNumericAnswer: (val: number) => void;
 }) {
+  const min = question.min ?? 1;
+  const max = question.max;
+  const unit = question.unit ?? '';
+  const value = Math.min(Math.max(numericInput, min), max ?? Number.MAX_SAFE_INTEGER);
   return (
       <div className="p-6 bg-white rounded-3xl border border-slate-200/90 shadow-xs text-center space-y-5">
         <div className="space-y-1">
@@ -98,31 +118,33 @@ export function InterviewNumberInput({ numericInput, onChangeNumericInput, onCom
             Pilih atau Masukkan Jumlah
           </span>
           <span className="text-xs text-text-muted">
-            Gunakan tombol minus (-) atau plus (+) di bawah:
+            Gunakan tombol minus (-) atau plus (+) di bawah
+            {max !== undefined ? ` (${min} – ${max}${unit ? ` ${unit}` : ''})` : ''}:
           </span>
         </div>
 
         <div className="flex items-center justify-center gap-6 py-2">
           <button
             type="button"
-            onClick={() => onChangeNumericInput(Math.max(1, numericInput - 1))}
-            disabled={numericInput <= 1}
-            aria-label="Kurangi hari"
+            onClick={() => onChangeNumericInput(Math.max(min, value - 1))}
+            disabled={value <= min}
+            aria-label={`Kurangi ${unit || 'angka'}`}
             className="w-13 h-13 rounded-2xl bg-sky-100 hover:bg-sky-200 active:scale-95 disabled:opacity-30 text-sky-800 font-extrabold text-2xl flex items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed shadow-xs"
           >
             -
           </button>
           <div className="text-center min-w-[100px]">
             <span className="text-4xl sm:text-5xl font-black text-navy-800 font-mono tracking-tight">
-              {numericInput}
+              {value}
             </span>
-            <span className="text-xs text-text-muted font-bold block mt-1">Hari</span>
+            {unit && <span className="text-xs text-text-muted font-bold block mt-1 capitalize">{unit}</span>}
           </div>
           <button
             type="button"
-            onClick={() => onChangeNumericInput(numericInput + 1)}
-            aria-label="Tambah hari"
-            className="w-13 h-13 rounded-2xl bg-sky-100 hover:bg-sky-200 active:scale-95 text-sky-800 font-extrabold text-2xl flex items-center justify-center transition-all cursor-pointer shadow-xs"
+            onClick={() => onChangeNumericInput(value + 1)}
+            disabled={max !== undefined && value >= max}
+            aria-label={`Tambah ${unit || 'angka'}`}
+            className="w-13 h-13 rounded-2xl bg-sky-100 hover:bg-sky-200 active:scale-95 disabled:opacity-30 text-sky-800 font-extrabold text-2xl flex items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed shadow-xs"
           >
             +
           </button>
@@ -130,7 +152,7 @@ export function InterviewNumberInput({ numericInput, onChangeNumericInput, onCom
 
         <button
           type="button"
-          onClick={() => onCommitNumericAnswer(numericInput)}
+          onClick={() => onCommitNumericAnswer(value)}
           className="w-full py-4 px-4 bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white font-extrabold rounded-2xl text-xs sm:text-sm transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
         >
           <span>Simpan & Lanjut ke Pertanyaan Berikutnya</span>
@@ -231,13 +253,12 @@ export function InterviewSingleInput({ currentQuestion, onSelectOption }: {
   );
 }
 
-export function InterviewFooter({ canGoBack, onGoBack, onSkipOrUnknown }: {
+export function InterviewFooter({ canGoBack, onGoBack }: {
   canGoBack: boolean;
   onGoBack: () => void;
-  onSkipOrUnknown: (answerValue: 'tidak_tahu' | 'dilewati') => void;
 }) {
   return (
-    <div className="pt-2 flex flex-wrap items-center justify-between gap-3 text-xs border-t border-slate-100">
+    <div className="pt-2 flex items-center justify-between gap-3 text-xs border-t border-slate-100">
       <button
         type="button"
         onClick={onGoBack}
@@ -247,23 +268,6 @@ export function InterviewFooter({ canGoBack, onGoBack, onSkipOrUnknown }: {
         <span>&larr;</span>
         <span>Pertanyaan Sebelumnya</span>
       </button>
-
-      <div className="flex items-center gap-4">
-        <button
-          type="button"
-          onClick={() => onSkipOrUnknown('tidak_tahu')}
-          className="text-text-muted hover:text-navy-800 font-semibold cursor-pointer underline"
-        >
-          Saya Tidak Tahu
-        </button>
-        <button
-          type="button"
-          onClick={() => onSkipOrUnknown('dilewati')}
-          className="text-text-muted hover:text-navy-800 font-semibold cursor-pointer underline"
-        >
-          Lewati Pertanyaan &rarr;
-        </button>
-      </div>
     </div>
   );
 }
