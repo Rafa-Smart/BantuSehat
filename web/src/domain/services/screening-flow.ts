@@ -208,3 +208,12 @@ export function buildScreeningPrefillQuery(
     }`,
   );
 }
+
+const NONE_VALUE = 'none';
+
+/** Memilih "tidak ada" membatalkan pilihan lain, dan memilih gejala membatalkan "tidak ada". */
+export function toggleMultiValue(selected: string[], value: string): string[] {
+  if (selected.includes(value)) return selected.filter((v) => v !== value);
+  if (value === NONE_VALUE) return [NONE_VALUE];
+  return [...selected.filter((v) => v !== NONE_VALUE), value];
+}

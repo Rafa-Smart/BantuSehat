@@ -5,6 +5,7 @@ import { saveScreeningDraft } from '@/composition/journey';
 import type { ScreeningSession } from './use-screening-session';
 import type { useScreeningUseCases } from './use-screening-use-cases';
 import { advanceScreening } from './screening-progress';
+import { toggleMultiValue } from '@/domain/services/screening-flow';
 
 interface AnswersParams {
   session: ScreeningSession;
@@ -77,19 +78,12 @@ export function useScreeningAnswers({ session, useCases }: AnswersParams) {
       setShowRedFlagDialog(true);
     }
 
-    setSelectedMultiOptions((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
-    );
+    setSelectedMultiOptions((prev) => toggleMultiValue(prev, value));
   };
 
   const handleCommitMultiAnswer = async () => {
     if (!currentQuestion) return;
     await submitAnswerValue(currentQuestion.id, selectedMultiOptions);
-  };
-
-  const handleSkipOrUnknown = (_value: string) => {
-    if (!currentQuestion) return;
-    setError('Jawaban ini diperlukan untuk menghitung hasil. Jika belum tahu, hentikan skrining dan lanjutkan setelah informasi tersedia.');
   };
 
   const handleGoBack = async () => {
@@ -133,7 +127,6 @@ export function useScreeningAnswers({ session, useCases }: AnswersParams) {
     handleCommitNumericAnswer,
     handleToggleMultiOption,
     handleCommitMultiAnswer,
-    handleSkipOrUnknown,
     handleGoBack,
   };
 }

@@ -96,7 +96,6 @@ export function ScreeningInterviewStage({ className, session, handlers }: Interv
       onCommitMultiAnswer={handlers.handleCommitMultiAnswer}
       onSelectOption={handlers.handleSelectOption}
       onGoBack={handlers.handleGoBack}
-      onSkipOrUnknown={handlers.handleSkipOrUnknown}
       showRedFlagDialog={session.showRedFlagDialog}
       lastRedFlagText={session.lastRedFlagText}
       onDismissRedFlagDialog={() => session.setShowRedFlagDialog(false)}

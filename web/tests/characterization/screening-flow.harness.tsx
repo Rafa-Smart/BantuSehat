@@ -82,6 +82,9 @@ const DAYS: ScreeningQuestion = {
   type: 'number',
   textDoctorStyle: 'Sudah berapa hari keluhan ini?',
   textPlain: 'Hari?',
+  min: 1,
+  max: 14,
+  unit: 'hari',
   options: [],
 };
 
@@ -427,7 +430,6 @@ const interviewViewProps = (question: ScreeningQuestion, over: Record<string, un
   onCommitMultiAnswer: () => undefined,
   onSelectOption: (_option: ScreeningOption) => undefined,
   onGoBack: () => undefined,
-  onSkipOrUnknown: () => undefined,
   showRedFlagDialog: false,
   lastRedFlagText: null,
   onDismissRedFlagDialog: () => undefined,
@@ -617,13 +619,11 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    name: 'kembali, tidak tahu, lewati, dan draf dilanjutkan',
+    name: 'kembali dan draf dilanjutkan',
     play: async (d) => {
       await d.flushMount();
       await d.clickLabel('Mulai Pilek dan Batuk', 'mulai wawancara');
       await d.option('Demam ringan', 'jawab demam');
-      await d.click('Saya Tidak Tahu', 'tidak tahu ditolak');
-      await d.clickStarting('Lewati Pertanyaan', 'lewati ditolak');
       await d.click('←Pertanyaan Sebelumnya', 'kembali ke demam');
       await d.option('Demam ringan', 'jawab demam lagi');
       await d.click('← Kembali', 'kembali lewat header');
@@ -844,7 +844,7 @@ export const SCENARIOS: Scenario[] = [
     play: async (d) => {
       await d.flushMount();
       await d.clickLabel('Mulai Pilek dan Batuk', 'mulai');
-      await d.clickLabel('Tambah hari', 'tambah');
+      await d.clickLabel('Tambah angka', 'tambah');
       await d.clickStarting('Simpan & Lanjut', 'simpan angka');
     },
   },

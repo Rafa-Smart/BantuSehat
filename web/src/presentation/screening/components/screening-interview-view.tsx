@@ -30,7 +30,6 @@ export interface ScreeningInterviewViewProps {
   onCommitMultiAnswer: () => void;
   onSelectOption: (option: ScreeningOption) => void;
   onGoBack: () => void;
-  onSkipOrUnknown: (answerValue: 'tidak_tahu' | 'dilewati') => void;
   showRedFlagDialog: boolean;
   lastRedFlagText: string | null;
   onDismissRedFlagDialog: () => void;
@@ -50,7 +49,6 @@ export function ScreeningInterviewView({
   onCommitMultiAnswer,
   onSelectOption,
   onGoBack,
-  onSkipOrUnknown,
   showRedFlagDialog,
   lastRedFlagText,
   onDismissRedFlagDialog,
@@ -75,6 +73,7 @@ export function ScreeningInterviewView({
       {/* Elderly-Friendly Option Buttons & Input Modes */}
       {currentQuestion.type === 'number' || currentQuestion.options.length === 0 ? (
         <InterviewNumberInput
+          question={currentQuestion}
           numericInput={numericInput}
           onChangeNumericInput={onChangeNumericInput}
           onCommitNumericAnswer={onCommitNumericAnswer}
@@ -90,8 +89,8 @@ export function ScreeningInterviewView({
         <InterviewSingleInput currentQuestion={currentQuestion} onSelectOption={onSelectOption} />
       )}
 
-      {/* Bottom Navigation: Back, Don't Know, Skip */}
-      <InterviewFooter canGoBack={canGoBack} onGoBack={onGoBack} onSkipOrUnknown={onSkipOrUnknown} />
+      {/* Bottom Navigation: Back */}
+      <InterviewFooter canGoBack={canGoBack} onGoBack={onGoBack} />
 
       {/* Red Flag Warning Dialog */}
       {showRedFlagDialog && (
