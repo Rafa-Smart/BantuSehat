@@ -8,7 +8,6 @@ export const IMPORT_ALLOWLIST = {};
 // Fungsi di atas 150 baris: src/<path>::<nama> -> panjang saat ini.
 export const FUNCTION_LENGTH_ALLOWLIST = {
   'src/app/panduan/page.tsx::PanduanPage': 333,
-  'src/app/privasi/page.tsx::PrivasiPage': 168,
   'src/domain/soap/soap-preview-parser.ts::parseSoapPreviewResponse': 196,
   'src/presentation/astigmatism/astigmatism-screen.tsx::AstigmatismScreen': 417,
   'src/presentation/auth/login-form.tsx::LoginForm': 375,
@@ -30,7 +29,6 @@ export const FUNCTION_LENGTH_ALLOWLIST = {
   'src/presentation/home/home-dashboard.tsx::HomeDashboard': 615,
   'src/presentation/home/home-reminder-card.tsx::HomeReminderCard': 162,
   'src/presentation/home/patient-dashboard-clone.tsx::PatientDashboardClone': 575,
-  'src/presentation/landing/landing-page.tsx::LandingHero': 177,
   'src/presentation/onboarding/bino-onboarding-experience.tsx::BinoOnboardingExperience': 289,
   'src/presentation/profile/medical-profile-form.tsx::MedicalProfileForm': 181,
   'src/presentation/profile/medical-profile-onboarding-wizard.tsx::MedicalProfileOnboardingWizard': 359,
@@ -62,7 +60,6 @@ export const FILE_LENGTH_ALLOWLIST = {
   'src/presentation/handshake/clinical-quick-sheet.tsx': 477,
   'src/presentation/home/home-dashboard.tsx': 642,
   'src/presentation/home/patient-dashboard-clone.tsx': 657,
-  'src/presentation/landing/landing-page.tsx': 640,
   'src/presentation/onboarding/bino-onboarding-experience.tsx': 410,
   'src/presentation/profile/medical-profile-onboarding-wizard.tsx': 410,
   'src/presentation/radar/radar-screen.tsx': 636,
