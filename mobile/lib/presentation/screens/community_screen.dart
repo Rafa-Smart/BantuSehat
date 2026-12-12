@@ -16,6 +16,7 @@ import '../controllers/community_feed_search_controller.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/community/booking_calendar_sheet.dart';
 import '../widgets/community/community_composer_sheet.dart';
+import '../widgets/community/community_profile_sheet.dart';
 import '../widgets/community/member_search_sheet.dart';
 import '../widgets/community/community_post_card.dart';
 import 'admin_dashboard_screen.dart';
@@ -254,6 +255,35 @@ class _CommunityScreenState extends State<CommunityScreen> {
     }
   }
 
+  Future<void> _openProfile() async {
+    final me = _me;
+    if (me == null) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetCtx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          16,
+          20,
+          MediaQuery.viewInsetsOf(sheetCtx).bottom + 24,
+        ),
+        child: CommunityProfileSheet(
+          repository: _repo,
+          member: me,
+          onSaved: () {
+            _notice('Profil komunitas tersimpan.');
+            _load();
+          },
+        ),
+      ),
+    );
+  }
+
   Future<void> _openMemberSearch() async {
     await showModalBottomSheet<void>(
       context: context,
@@ -453,6 +483,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
           elevation: 0,
           title: Text('Komunitas BantuSehat', style: AppTypography.titleLarge),
           actions: [
+            if (_me != null)
+              IconButton(
+                tooltip: _me!.username.isEmpty
+                    ? 'Profil komunitas'
+                    : 'Profil komunitas (@${_me!.username})',
+                icon: const Icon(Icons.account_circle_outlined),
+                onPressed: _openProfile,
+              ),
             if (_me != null)
               IconButton(
                 tooltip: 'Cari dokter',

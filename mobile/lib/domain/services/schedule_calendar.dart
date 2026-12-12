@@ -3,6 +3,13 @@ import '../entities/community_entities.dart';
 const slotDurations = [15, 20, 30, 45];
 const maxSlotsPerRequest = 60;
 const weekdayLabels = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const monthNames = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+];
+const _fullWeekdays = [
+  'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu',
+];
 
 String slotKindLabel(String kind) =>
     kind == DoctorSlotEntity.kindInPerson ? 'Tatap muka' : 'Video call';
@@ -38,6 +45,19 @@ List<CalendarCell> buildMonthGrid(int year, int month) {
 }
 
 enum CalendarTone { open, pending, confirmed }
+
+const calendarToneLabels = {
+  CalendarTone.open: 'Tersedia',
+  CalendarTone.pending: 'Menunggu konfirmasi',
+  CalendarTone.confirmed: 'Terkonfirmasi',
+};
+
+/// Judul detail hari, mis. "Senin, 14 Desember 2026".
+String formatDayHeading(String key) {
+  final date = DateTime.parse(key);
+  return '${_fullWeekdays[date.weekday - 1]}, ${date.day} '
+      '${monthNames[date.month - 1]} ${date.year}';
+}
 
 class CalendarMark {
   final int count;

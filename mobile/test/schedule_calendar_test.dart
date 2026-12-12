@@ -87,4 +87,8 @@ void main() {
     expect(slot.isInPerson, isFalse);
     expect(slotKindLabel(slot.kind), 'Video call');
   });
+
+  test('day heading uses Indonesian weekday and month names', () {
+    expect(formatDayHeading('2026-12-14'), 'Senin, 14 Desember 2026');
+  });
 }
