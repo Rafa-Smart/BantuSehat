@@ -9,7 +9,6 @@ export const IMPORT_ALLOWLIST = {};
 export const FUNCTION_LENGTH_ALLOWLIST = {
   'src/app/panduan/page.tsx::PanduanPage': 333,
   'src/domain/soap/soap-preview-parser.ts::parseSoapPreviewResponse': 196,
-  'src/presentation/auth/login-form.tsx::LoginForm': 375,
   'src/presentation/auth/reset-password-form.tsx::ResetPasswordForm': 164,
   'src/presentation/chat/chat-follow-up-wizard.tsx::ChatFollowUpWizard': 214,
   'src/presentation/chat/radar-medicine-drawer.tsx::RadarMedicineDrawer': 230,
@@ -21,7 +20,6 @@ export const FUNCTION_LENGTH_ALLOWLIST = {
   'src/presentation/components/uikit-showcase-screen.tsx::UiKitShowcaseScreen': 251,
   'src/presentation/consent/consent-screen.tsx::ConsentScreen': 344,
   'src/presentation/hand-tremor/hand-tremor-history.tsx::HandTremorHistory': 200,
-  'src/presentation/handshake/clinical-quick-sheet.tsx::ClinicalQuickSheet': 448,
   'src/presentation/handshake/prescription-form-modal.tsx::PrescriptionFormModal': 256,
   'src/presentation/handshake/web-qr-scanner-card.tsx::WebQrScannerCard': 250,
   'src/presentation/heart-rate/heart-rate-locked-view.tsx::HeartRateLockedView': 254,
@@ -46,8 +44,6 @@ export const FUNCTION_LENGTH_ALLOWLIST = {
 // File di atas 400 baris: path file -> panjang saat ini.
 export const FILE_LENGTH_ALLOWLIST = {
   'src/domain/entities/clinical-journey.ts': 426,
-  'src/presentation/auth/login-form.tsx': 405,
-  'src/presentation/handshake/clinical-quick-sheet.tsx': 477,
   'src/presentation/onboarding/bino-onboarding-experience.tsx': 410,
   'src/presentation/profile/medical-profile-onboarding-wizard.tsx': 410,
 };
