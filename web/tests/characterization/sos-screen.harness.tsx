@@ -11,6 +11,7 @@
 import { act, fireEvent } from '@testing-library/react';
 import type { ComponentType, ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
+import { useState } from 'react';
 import { vi } from 'vitest';
 import type {
   EmergencyContactItem,
@@ -35,6 +36,8 @@ function log(fn: string, ...args: unknown[]): void {
 
 interface ScenarioState {
   config: SosConfigResponse;
+  /** Jawaban `getSosConfig` per panggilan (didahulukan sebelum `config`); `gate` menunda jawabannya. */
+  configQueue: Array<{ value: SosConfigResponse; gate?: Promise<void> }>;
   configFailure: unknown;
   configGate: Promise<void> | null;
   saveFailure: unknown;
@@ -104,6 +107,7 @@ const TRIGGER_OK: SosTriggerResponse = {
 function freshState(): ScenarioState {
   return {
     config: baseConfig([]),
+    configQueue: [],
     configFailure: null,
     configGate: null,
     saveFailure: null,
@@ -130,6 +134,11 @@ export const sosFake = createRecordingFake(
   'sos',
   {
     getSosConfig: async (): Promise<SosConfigResponse> => {
+      const queued = state.configQueue.shift();
+      if (queued) {
+        if (queued.gate) await queued.gate;
+        return JSON.parse(JSON.stringify(queued.value)) as SosConfigResponse;
+      }
       if (state.configGate) await state.configGate;
       if (state.configFailure !== null) throw state.configFailure;
       return JSON.parse(JSON.stringify(state.config)) as SosConfigResponse;
@@ -261,6 +270,19 @@ function installGlobals(): () => void {
 }
 
 // ----- komponen dan props -----
+
+/** Pembungkus yang membuka dan menutup modal lewat tombol, agar efek `open` berjalan ulang pada instance yang sama. */
+export function ModalToggle({ Modal }: { Modal: ComponentType<Record<string, unknown>> }): ReactElement {
+  const [open, setOpen] = useState(true);
+  return (
+    <div>
+      <button type="button" onClick={() => setOpen((prev) => !prev)}>
+        ganti-modal
+      </button>
+      <Modal open={open} onClose={() => log('props.onClose')} />
+    </div>
+  );
+}
 
 export interface Components {
   Screen: ComponentType<Record<string, unknown>>;
@@ -522,6 +544,41 @@ export const SCENARIOS: Scenario[] = [
     },
     afterUnmount: async () => {
       await vi.advanceTimersByTimeAsync(20_000);
+    },
+  },
+  {
+    name: 'modal: ketepatan satu detik, konfigurasi basi diabaikan setelah ditutup lalu dibuka kembali',
+    setup: () => {
+      state.configQueue = [
+        { value: baseConfig([], { countdown_seconds: 9 }), gate: new Promise<void>((resolve) => { release.stale = resolve; }) },
+        { value: baseConfig([], { countdown_seconds: 6 }) },
+      ];
+    },
+    element: (c) => <ModalToggle Modal={c.Modal} />,
+    play: async (d) => {
+      await d.mount();
+      await d.advance(999, '999 ms: belum berubah');
+      await d.advance(1, '1000 ms: berkurang satu');
+      await d.click('ganti-modal', 'tutup modal');
+      await d.click('ganti-modal', 'buka kembali: konfigurasi kedua langsung 6');
+      await d.emit('lepas konfigurasi basi (9)', () => release.stale!());
+      await d.advance(999, 'konfigurasi basi tidak mengubah hitungan');
+      await d.advance(1, 'satu detik kemudian');
+    },
+  },
+  {
+    name: 'modal: klik Kirim Sekarang dua kali dalam satu tindakan hanya mengirim sekali',
+    setup: () => {
+      state.config = baseConfig([], { include_location: false });
+    },
+    element: (c) => <c.Modal open onClose={() => log('props.onClose')} />,
+    play: async (d) => {
+      await d.mount();
+      await d.act(() => {
+        const button = [...d.root.querySelectorAll('button')].find((b) => (b.textContent ?? '').trim() === 'Kirim Sekarang')!;
+        fireEvent.click(button);
+        fireEvent.click(button);
+      }, 'dua klik beruntun');
     },
   },
   {
