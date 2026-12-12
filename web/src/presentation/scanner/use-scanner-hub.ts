@@ -12,6 +12,7 @@ import type { ReminderData } from '@/presentation/chat/reminder-suggestion-dialo
 import { useScannerLab } from './use-scanner-lab';
 import { useScannerSkin } from './use-scanner-skin';
 import { useScannerWound } from './use-scanner-wound';
+import { useScanProfilePreference } from './use-scan-profile-preference';
 import { resolveScannerReturnHref } from './scanner-hub-screen';
 
 export interface ScannerHubProps {
@@ -71,8 +72,9 @@ export function useScannerHub({ repository, initialTab = 0, onNavigateToRadar, o
 
   const onHistoryRefresh = () => setHistoryRefreshKey((v) => v + 1);
   const lab = useScannerLab({ repo, activeJourney, onProgress: recordScanProgress, onScrollToResults: scrollToResults });
-  const skin = useScannerSkin({ repo, activeJourney, onProgress: recordScanProgress, onScrollToResults: scrollToResults, onHistoryRefresh });
-  const wound = useScannerWound({ repo, activeJourney, onProgress: recordScanProgress, onScrollToResults: scrollToResults, onHistoryRefresh, onScheduleReminder });
+  const [includeProfile, setIncludeProfile] = useScanProfilePreference();
+  const skin = useScannerSkin({ repo, activeJourney, includeProfile, onProgress: recordScanProgress, onScrollToResults: scrollToResults, onHistoryRefresh });
+  const wound = useScannerWound({ repo, activeJourney, includeProfile, onProgress: recordScanProgress, onScrollToResults: scrollToResults, onHistoryRefresh, onScheduleReminder });
 
   const handleTabChange = (index: number) => setCurrentTab(index);
   const handleRadarNavigation = () => { if (onNavigateToRadar) onNavigateToRadar(); else router.push('/app/radar'); };
@@ -91,7 +93,7 @@ export function useScannerHub({ repository, initialTab = 0, onNavigateToRadar, o
     : null;
 
   return {
-    currentTab, resultsRef, activeJourney, screeningReturnHref, activeChatHandoff,
+    currentTab, resultsRef, activeJourney, screeningReturnHref, activeChatHandoff, includeProfile, setIncludeProfile,
     skinHistory, woundHistory, historyLoading, historyError,
     activeSelectedFile, isScanningActive,
     handleTabChange, handleRadarNavigation, handleActiveFileSelected, handleActiveClearFile, handleActiveAnalyze, onHistoryRefresh,

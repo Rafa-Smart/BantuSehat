@@ -12,6 +12,7 @@ from app.composition.core import (
     get_gemini_service,
     get_knowledge_repository,
     get_medical_scan_storage,
+    get_patient_profile_repository,
     get_supabase_client,
 )
 from app.core.config import get_settings
@@ -50,6 +51,7 @@ async def get_analyze_skin_lesion_use_case() -> AnalyzeSkinLesionUseCase:
         embedding_generator=get_gemini_service().generate_embedding,
         image_processor=HeatmapGenerator(),
         scan_storage=get_medical_scan_storage(),
+        profile_repository=get_patient_profile_repository(),
     )
 
 
@@ -85,4 +87,5 @@ async def get_analyze_wound_use_case() -> AnalyzeWoundUseCase:
         embedding_generator=get_gemini_service().generate_embedding,
         image_processor=HeatmapGenerator(),
         scan_storage=get_medical_scan_storage(),
+        profile_repository=get_patient_profile_repository(),
     )

@@ -11,6 +11,7 @@ import type { ReminderData } from '@/presentation/chat/reminder-suggestion-dialo
 interface UseScannerWoundOptions {
   repo: IScannerRepository;
   activeJourney: ClinicalJourney | null;
+  includeProfile: boolean;
   onProgress: (tab: JourneyScanTab, recordIds: readonly string[], highlight: string) => void;
   onScrollToResults: () => void;
   onHistoryRefresh: () => void;
@@ -18,7 +19,7 @@ interface UseScannerWoundOptions {
 }
 
 /** State dan handler tab WoundScan (luka) pada layar scanner. */
-export function useScannerWound({ repo, activeJourney, onProgress, onScrollToResults, onHistoryRefresh, onScheduleReminder }: UseScannerWoundOptions) {
+export function useScannerWound({ repo, activeJourney, includeProfile, onProgress, onScrollToResults, onHistoryRefresh, onScheduleReminder }: UseScannerWoundOptions) {
   const scanWoundUseCase = useMemo(() => new ScanWoundUseCase(repo), [repo]);
 
   const [woundFile, setWoundFile] = useState<File | null>(null);
@@ -59,6 +60,7 @@ export function useScannerWound({ repo, activeJourney, onProgress, onScrollToRes
         file: fileToAnalyze,
         patientNotes: woundNotes.trim(),
         consultationId: activeJourney?.chatConsultationId,
+        includeProfile,
       });
       setWoundResult(res);
       onProgress('wound', res.recordId ? [res.recordId] : [], `${res.label} (triase ${res.emergencyLevel})`);

@@ -1,6 +1,7 @@
 import { type WoundEmergencyLevel, type WoundScanResult } from '@/domain/entities/scanner';
 import { mapClinicalCitation } from '@/domain/chat/chat-mappers';
 import { isRecord } from '@/domain/scanner/scanner-parse-guards';
+import { parseProfileRiskFlags } from '@/domain/scanner/scan-profile-flags';
 
 export function parseWoundScanResponse(res: unknown): WoundScanResult {
   if (!isRecord(res)) {
@@ -105,5 +106,6 @@ export function parseWoundScanResponse(res: unknown): WoundScanResult {
     },
     recommendation: clinicalSummary.trim(),
     citations,
+    profileRiskFlags: parseProfileRiskFlags(res.profile_risk_flags),
   };
 }

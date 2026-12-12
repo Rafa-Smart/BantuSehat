@@ -27,6 +27,7 @@ class WoundScanResultEntity {
   final WoundFirstAidGuidanceEntity firstAid;
   final String recommendation;
   final List<ClinicalCitationEntity> citations;
+  final List<String> profileRiskFlags;
 
   const WoundScanResultEntity({
     required this.recordId,
@@ -43,6 +44,7 @@ class WoundScanResultEntity {
     required this.firstAid,
     required this.recommendation,
     this.citations = const [],
+    this.profileRiskFlags = const [],
   });
 
   bool get isSevere => emergencyLevel != 'green';

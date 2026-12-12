@@ -14,6 +14,7 @@ class AnalyzeWoundUseCase {
     required File file,
     String? patientNotes,
     String? consultationId,
+    bool includeProfile = false,
   }) async {
     final size = await file.exists() ? await file.length() : 0;
     final error = MedicalUploadPolicy.validateImage(
@@ -26,6 +27,7 @@ class AnalyzeWoundUseCase {
       file: file,
       patientNotes: MedicalUploadPolicy.sanitizeNotes(patientNotes),
       consultationId: consultationId,
+      includeProfile: includeProfile,
     );
   }
 }

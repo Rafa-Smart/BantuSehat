@@ -9,3 +9,8 @@ export {
   writeScanChatHandoff,
   type ScanChatHandoff,
 } from '@/data/scanner/scan-chat-handoff';
+export {
+  readScanProfilePreference,
+  subscribeScanProfilePreference,
+  writeScanProfilePreference,
+} from '@/data/scanner/scan-profile-preference-storage';

@@ -96,6 +96,22 @@ extension HealtyAppStateScanner on HealtyAppState {
     _isScanningSkin = false;
     notifyListeners();
   }
+  bool get includeScanProfile => _includeScanProfile;
+
+  Future<void> loadScanProfilePreference() async {
+    final value = await ServiceLocator.scanProfilePreferenceRepository().getIncludeProfile();
+    if (value == _includeScanProfile) return;
+    _includeScanProfile = value;
+    notifyListeners();
+  }
+
+  Future<void> setIncludeScanProfile(bool value) async {
+    if (value == _includeScanProfile) return;
+    _includeScanProfile = value;
+    notifyListeners();
+    await ServiceLocator.scanProfilePreferenceRepository().setIncludeProfile(value);
+  }
+
   Future<void> analyzeSkinLesion({String? notes, bool? evolvingSigns}) async {
     if (_selectedSkinFile == null) return;
     final requestId = ++_skinAnalysisRequestId;
@@ -112,6 +128,7 @@ extension HealtyAppStateScanner on HealtyAppState {
         patientNotes: notes,
         evolvingSigns: evolvingSigns,
         consultationId: consultationId,
+        includeProfile: _includeScanProfile,
       );
       if (requestId != _skinAnalysisRequestId) return;
       _skinResult = result;
@@ -160,6 +177,7 @@ extension HealtyAppStateScanner on HealtyAppState {
         file: file,
         patientNotes: notes,
         consultationId: consultationId,
+        includeProfile: _includeScanProfile,
       );
       if (requestId != _woundAnalysisRequestId) return;
       _woundResult = result;

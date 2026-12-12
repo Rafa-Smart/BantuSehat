@@ -92,6 +92,7 @@ export interface SkinScanResult {
   recommendation: string;
   focusOverlayBase64?: string | null;
   citations: ClinicalCitation[];
+  profileRiskFlags?: string[];
 }
 
 export function isSkinMalignantRisk(result: SkinScanResult): boolean {
@@ -132,6 +133,7 @@ export interface WoundScanResult {
   firstAid: WoundFirstAidGuidance;
   recommendation: string;
   citations: ClinicalCitation[];
+  profileRiskFlags?: string[];
 }
 
 export function isWoundSevere(result: WoundScanResult): boolean {

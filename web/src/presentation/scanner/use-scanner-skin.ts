@@ -9,13 +9,14 @@ import { ScanSkinLesionUseCase } from '@/domain/usecases/scan-medical-document';
 interface UseScannerSkinOptions {
   repo: IScannerRepository;
   activeJourney: ClinicalJourney | null;
+  includeProfile: boolean;
   onProgress: (tab: JourneyScanTab, recordIds: readonly string[], highlight: string) => void;
   onScrollToResults: () => void;
   onHistoryRefresh: () => void;
 }
 
 /** State dan handler tab DermaScan (kulit) pada layar scanner. */
-export function useScannerSkin({ repo, activeJourney, onProgress, onScrollToResults, onHistoryRefresh }: UseScannerSkinOptions) {
+export function useScannerSkin({ repo, activeJourney, includeProfile, onProgress, onScrollToResults, onHistoryRefresh }: UseScannerSkinOptions) {
   const scanSkinUseCase = useMemo(() => new ScanSkinLesionUseCase(repo), [repo]);
 
   const [skinFile, setSkinFile] = useState<File | null>(null);
@@ -63,6 +64,7 @@ export function useScannerSkin({ repo, activeJourney, onProgress, onScrollToResu
         patientNotes: skinNotes.trim(),
         evolvingSigns: skinEvolvingSigns,
         consultationId: activeJourney?.chatConsultationId,
+        includeProfile,
       });
       setSkinResult(res);
       if (analyzedPreviewUrl) {

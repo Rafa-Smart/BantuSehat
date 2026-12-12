@@ -30,6 +30,7 @@ class SkinScanResponse(BaseModel):
     kemenkes_triage_guideline: str
     medical_disclaimer: str
     citations: List[CitationSchema] = Field(default_factory=list)
+    profile_risk_flags: List[str] = Field(default_factory=list)
 
     @classmethod
     def from_result(cls, res: Any) -> "SkinScanResponse":
@@ -47,6 +48,7 @@ class SkinScanResponse(BaseModel):
             kemenkes_triage_guideline=res.kemenkes_triage_guideline,
             medical_disclaimer=res.medical_disclaimer,
             citations=CitationSchema.from_domain_list(res.citations),
+            profile_risk_flags=list(res.profile_risk_flags),
         )
 
 

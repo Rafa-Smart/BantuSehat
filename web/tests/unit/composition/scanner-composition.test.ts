@@ -2,6 +2,7 @@ import { describe, it } from 'vitest';
 import * as composition from '@/composition/scanner';
 import * as repository from '@/data/scanner/scanner-repository-impl';
 import * as handoff from '@/data/scanner/scan-chat-handoff';
+import * as profilePreference from '@/data/scanner/scan-profile-preference-storage';
 import * as legacyMappers from '@/data/scanner/scanner-mappers';
 import * as historyParsers from '@/domain/scanner/scan-history-parsers';
 import * as labParser from '@/domain/scanner/lab-scan-parser';
@@ -12,6 +13,10 @@ import { expectOnlyExports, expectSameExports, type ReexportSource } from './ree
 
 const SOURCES: readonly ReexportSource[] = [
   [repository, ['ScannerRepositoryImpl']],
+  [
+    profilePreference,
+    ['readScanProfilePreference', 'subscribeScanProfilePreference', 'writeScanProfilePreference'],
+  ],
   [
     handoff,
     [

@@ -24,6 +24,7 @@ class WoundScanResponse(BaseModel):
     anti_myth_warnings: List[str]
     medical_disclaimer: str
     citations: List[CitationSchema] = Field(default_factory=list)
+    profile_risk_flags: List[str] = Field(default_factory=list)
 
     @classmethod
     def from_result(cls, res: Any) -> "WoundScanResponse":
@@ -42,6 +43,7 @@ class WoundScanResponse(BaseModel):
             anti_myth_warnings=res.anti_myth_warnings,
             medical_disclaimer=res.medical_disclaimer,
             citations=CitationSchema.from_domain_list(res.citations),
+            profile_risk_flags=list(res.profile_risk_flags),
         )
 
 

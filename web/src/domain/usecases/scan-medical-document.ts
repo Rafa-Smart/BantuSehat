@@ -67,8 +67,9 @@ export class ScanSkinLesionUseCase {
     patientNotes?: string;
     evolvingSigns?: boolean | null;
     consultationId?: string;
+    includeProfile?: boolean;
   }): Promise<SkinScanResult> {
-    const { file, patientNotes, evolvingSigns, consultationId } = params;
+    const { file, patientNotes, evolvingSigns, consultationId, includeProfile } = params;
 
     if (!file || file.size <= 0) {
       throw new Error('File kosong atau tidak dapat dibaca. Pilih file lain.');
@@ -94,6 +95,7 @@ export class ScanSkinLesionUseCase {
       patientNotes: sanitizedNotes,
       evolvingSigns: evolvingSigns ?? null,
       consultationId,
+      includeProfile: includeProfile ?? false,
     });
   }
 }
@@ -105,8 +107,9 @@ export class ScanWoundUseCase {
     file: File;
     patientNotes?: string;
     consultationId?: string;
+    includeProfile?: boolean;
   }): Promise<WoundScanResult> {
-    const { file, patientNotes, consultationId } = params;
+    const { file, patientNotes, consultationId, includeProfile } = params;
 
     if (!file || file.size <= 0) {
       throw new Error('File kosong atau tidak dapat dibaca. Pilih file lain.');
@@ -131,6 +134,7 @@ export class ScanWoundUseCase {
       file,
       patientNotes: sanitizedNotes,
       consultationId,
+      includeProfile: includeProfile ?? false,
     });
   }
 }

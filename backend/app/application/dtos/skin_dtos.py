@@ -11,6 +11,7 @@ class SkinScanInput:
     consultation_id: Optional[str] = None
     patient_notes: Optional[str] = None  # Riwayat rasa gatal, perdarahan, atau riwayat keluarga
     evolving_signs: Optional[bool] = None  # Self-reported; null means not answered.
+    include_profile: bool = False  # Pengguna memilih menyertakan data profil medis
 
 @dataclass(frozen=True)
 class SkinScanOutput:
@@ -26,3 +27,4 @@ class SkinScanOutput:
     kemenkes_triage_guideline: str
     medical_disclaimer: str
     citations: List[MedicalKnowledgeChunk] = field(default_factory=list)
+    profile_risk_flags: List[str] = field(default_factory=list)

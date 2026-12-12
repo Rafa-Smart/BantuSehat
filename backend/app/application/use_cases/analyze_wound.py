@@ -8,6 +8,8 @@ from app.domain.repositories.base_wound_classifier_gateway import BaseWoundClass
 from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
 from app.domain.repositories.base_medical_image_processor import BaseMedicalImageProcessor
 from app.domain.repositories.base_medical_scan_storage import BaseMedicalScanStorage
+from app.application.use_cases.scan_profile_loader import load_scan_profile_context
+from app.domain.services.scan_profile_context import merge_patient_context
 from app.domain.services.wound_taxonomy import (
     WOUND_TAXONOMY,
     ANTI_MYTH_WARNINGS,
@@ -57,7 +59,10 @@ def _extract_wound_description(raw_meta: Dict[str, Any]) -> str:
     return " ".join(visual_description.strip().split())
 
 
-def _build_clinical_summary(visual_description, wound_type, patient_context, infection_signs, tetanus_assessment_recommended) -> str:
+def _build_clinical_summary(
+    visual_description, wound_type, patient_context, infection_signs, tetanus_assessment_recommended,
+    profile_risk_flags=(),
+) -> str:
     summary = (
         f"Temuan yang tampak pada foto: {visual_description} "
         f"Pola visual paling menyerupai: {wound_type}. "
@@ -72,6 +77,8 @@ def _build_clinical_summary(visual_description, wound_type, patient_context, inf
             "Jenis luka ini perlu dinilai untuk pencegahan tetanus. Tenaga kesehatan menentukan kebutuhan "
             "vaksin atau imunoglobulin berdasarkan kondisi luka dan riwayat imunisasi. "
         )
+    if profile_risk_flags:
+        summary += "Faktor profil yang dipertimbangkan: " + " ".join(profile_risk_flags)
     return summary
 
 
@@ -106,19 +113,31 @@ class AnalyzeWoundUseCase:
         embedding_generator: Optional[Callable[[str], List[float]]] = None,
         image_processor: Optional[BaseMedicalImageProcessor] = None,
         scan_storage: Optional[BaseMedicalScanStorage] = None,
+        profile_repository: Optional[Any] = None,
     ):
         self._classifier = classifier_gateway
         self._wound_repo = wound_repository
+        self._profile_repo = profile_repository
         self._knowledge_repo = knowledge_repository
         self._embedding_generator = embedding_generator
         self._image_processor = image_processor
         self._scan_storage = scan_storage
 
+    async def _resolve_patient_context(self, input_dto: WoundScanInput):
+        """Gabungkan catatan pasien dengan profil medis bila pengguna memilih menyertakannya."""
+        profile_context = await load_scan_profile_context(
+            self._profile_repo, input_dto.user_id, input_dto.include_profile
+        )
+        notes_context = (input_dto.patient_notes or "").strip() or None
+        patient_context = merge_patient_context(notes_context, profile_context.text if profile_context else None)
+        profile_risk_flags = list(profile_context.risk_flags) if profile_context else []
+        return patient_context, profile_risk_flags
+
     async def execute(self, input_dto: WoundScanInput) -> WoundScanOutput:
         _validate_wound_input(input_dto)
         sanitized_bytes = self._sanitize_and_check_quality(input_dto.image_bytes)
 
-        patient_context = (input_dto.patient_notes or "").strip() or None
+        patient_context, profile_risk_flags = await self._resolve_patient_context(input_dto)
         wound_type, healing_phase, min_days, max_days, infection_signs, tetanus_risk, raw_meta = (
             await self._classifier.classify_wound(
                 sanitized_bytes, patient_context=patient_context
@@ -146,7 +165,7 @@ class AnalyzeWoundUseCase:
 
         summary = _build_clinical_summary(
             _extract_wound_description(raw_meta), wound_type, patient_context,
-            infection_signs, tetanus_assessment_recommended,
+            infection_signs, tetanus_assessment_recommended, profile_risk_flags,
         )
         first_aid_dicts = _first_aid_to_dicts(first_aid_objs)
 
@@ -171,7 +190,8 @@ class AnalyzeWoundUseCase:
             first_aid_steps=first_aid_objs,
             anti_myth_warnings=ANTI_MYTH_WARNINGS,
             medical_disclaimer=LEGAL_MEDICAL_DISCLAIMER,
-            citations=citations
+            citations=citations,
+            profile_risk_flags=profile_risk_flags,
         )
 
     def _sanitize_and_check_quality(self, image_bytes: bytes) -> bytes:

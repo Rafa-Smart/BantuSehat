@@ -198,8 +198,10 @@ class MedicalRemoteDataSource {
     String? notes,
     bool? evolvingSigns,
     String? consultationId,
+    bool includeProfile = false,
   }) async {
     final fields = <String, String>{};
+    fields['include_profile'] = includeProfile.toString();
     if (notes != null) fields['patient_notes'] = notes;
     if (consultationId != null) fields['consultation_id'] = consultationId;
     if (evolvingSigns != null) {
@@ -218,8 +220,10 @@ class MedicalRemoteDataSource {
     required File file,
     String? notes,
     String? consultationId,
+    bool includeProfile = false,
   }) async {
     final fields = <String, String>{};
+    fields['include_profile'] = includeProfile.toString();
     if (notes != null) fields['patient_notes'] = notes;
     if (consultationId != null) fields['consultation_id'] = consultationId;
 
