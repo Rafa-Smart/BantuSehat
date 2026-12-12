@@ -14,7 +14,9 @@ import '../../domain/entities/community_entities.dart';
 import '../../domain/repositories/i_community_repository.dart';
 import '../controllers/community_feed_search_controller.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/community/booking_calendar_sheet.dart';
 import '../widgets/community/community_composer_sheet.dart';
+import '../widgets/community/member_search_sheet.dart';
 import '../widgets/community/community_post_card.dart';
 import 'admin_dashboard_screen.dart';
 import 'dm_chats_screen.dart';
@@ -252,6 +254,44 @@ class _CommunityScreenState extends State<CommunityScreen> {
     }
   }
 
+  Future<void> _openMemberSearch() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetCtx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          16,
+          20,
+          MediaQuery.viewInsetsOf(sheetCtx).bottom + 24,
+        ),
+        child: MemberSearchSheet(
+          repository: _repo,
+          viewerIsDoctor: _me?.isDoctor ?? false,
+          onChat: (member) {
+            Navigator.pop(sheetCtx);
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MemberProfileScreen(
+                  appState: widget.appState,
+                  memberId: member.userId,
+                ),
+              ),
+            );
+          },
+          onSchedule: (member) {
+            Navigator.pop(sheetCtx);
+            _openDoctorBooking(member);
+          },
+        ),
+      ),
+    );
+  }
+
   Future<void> _openDoctorBooking(CommunityMemberEntity doctor) async {
     try {
       final slots = await _repo.fetchDoctorSlotsTyped(doctor.userId);
@@ -270,49 +310,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
             20,
             MediaQuery.viewInsetsOf(sheetCtx).bottom + 24,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(doctor.displayName, style: AppTypography.titleLarge),
-              if (doctor.specialty != null && doctor.specialty!.isNotEmpty)
-                Text(doctor.specialty!, style: AppTypography.bodySmall),
-              const SizedBox(height: 12),
-              Text('Pilih Jadwal 20 Menit', style: AppTypography.titleMedium),
-              const SizedBox(height: 8),
-              if (slots.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Text('Belum ada jadwal tersedia saat ini.'),
-                )
-              else
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 280),
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: slots.length,
-                    itemBuilder: (_, idx) {
-                      final slot = slots[idx];
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(
-                          Icons.calendar_today_rounded,
-                          color: AppColors.navy700,
-                        ),
-                        title: Text(formatRelativeTimeId(slot.startsAt)),
-                        subtitle: Text(slot.startsAt),
-                        trailing: FilledButton(
-                          onPressed: () async {
-                            Navigator.pop(sheetCtx);
-                            await _confirmBookSlot(slot);
-                          },
-                          child: const Text('Pesan'),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-            ],
+          child: BookingCalendarSheet(
+            doctor: doctor,
+            slots: slots,
+            onBook: (slot) async {
+              Navigator.pop(sheetCtx);
+              await _confirmBookSlot(slot);
+            },
           ),
         ),
       );
@@ -449,6 +453,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
           elevation: 0,
           title: Text('Komunitas BantuSehat', style: AppTypography.titleLarge),
           actions: [
+            if (_me != null)
+              IconButton(
+                tooltip: 'Cari dokter',
+                icon: const Icon(Icons.person_search_outlined),
+                onPressed: _openMemberSearch,
+              ),
             IconButton(
               tooltip: 'Pesan Langsung (DM)',
               icon: const Icon(Icons.mark_chat_unread_outlined),

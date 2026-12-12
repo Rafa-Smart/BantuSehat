@@ -10,6 +10,7 @@ import '../../core/widgets/glass_segmented_control.dart';
 import '../../domain/entities/community_entities.dart';
 import '../../domain/services/consultation_timing.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/community/slot_kind_chip.dart';
 import 'consultation_video_screen.dart';
 
 class PatientConsultationsScreen extends StatefulWidget {
@@ -262,7 +263,9 @@ class _PatientConsultationsScreenState
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  if (canJoin)
+                  if (item.slot?.isInPerson ?? false)
+                    SlotKindChip(slot: item.slot!)
+                  else if (canJoin)
                     FilledButton.icon(
                       onPressed: () => _openVideo(item.id),
                       icon: const Icon(Icons.video_call_rounded, size: 18),
