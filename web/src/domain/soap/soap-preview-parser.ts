@@ -10,6 +10,76 @@ import type {
 import { parseDiagnosisCodes, parseDiagnosisNames, parseFacilityName, stringifyFindings } from './soap-field-parsers';
 import { summarizeSkinFindings, summarizeWoundFindings } from './soap-findings';
 
+function parsePatientProfile(
+  data: Record<string, unknown>,
+  rawPatient: Record<string, unknown>,
+): PatientProfile {
+  return {
+    fullName:
+      typeof rawPatient.full_name === 'string' && rawPatient.full_name.trim().length > 0
+        ? rawPatient.full_name.trim()
+        : typeof data.patient_name === 'string' && data.patient_name.trim().length > 0
+          ? data.patient_name.trim()
+          : 'Belum tercatat',
+    maskedNik:
+      typeof rawPatient.masked_nik === 'string' && rawPatient.masked_nik.trim().length > 0
+        ? rawPatient.masked_nik.trim()
+        : typeof data.patient_nik_masked === 'string' && data.patient_nik_masked.trim().length > 0
+          ? data.patient_nik_masked.trim()
+          : 'Belum tersedia',
+    gender:
+      typeof rawPatient.gender === 'string' && rawPatient.gender.trim().length > 0
+        ? rawPatient.gender.trim()
+        : typeof data.patient_gender === 'string' && data.patient_gender.trim().length > 0
+          ? data.patient_gender.trim()
+          : 'Belum tercatat',
+    ageYears:
+      typeof rawPatient.age_years === 'number'
+        ? rawPatient.age_years
+        : typeof data.patient_age === 'number'
+          ? data.patient_age
+          : null,
+  };
+}
+
+function parseLatestMedicalProfile(
+  rawLatest: Record<string, unknown> | null | undefined,
+) {
+  if (!rawLatest || typeof rawLatest !== 'object') return null;
+  return {
+    fullName: typeof rawLatest.full_name === 'string' && rawLatest.full_name.trim() ? rawLatest.full_name.trim() : null,
+    ageYears: typeof rawLatest.age_years === 'number' ? rawLatest.age_years : null,
+    gender: typeof rawLatest.gender === 'string' && rawLatest.gender.trim() ? rawLatest.gender.trim() : null,
+    allergies: stringifyFindings(rawLatest.allergies),
+    chronicConditions: stringifyFindings(rawLatest.chronic_conditions),
+    regularMedications: stringifyFindings(rawLatest.regular_medications),
+    address: typeof rawLatest.address === 'string' && rawLatest.address.trim() ? rawLatest.address.trim() : null,
+    phone: typeof rawLatest.phone === 'string' && rawLatest.phone.trim() ? rawLatest.phone.trim() : null,
+    emergencyContact: typeof rawLatest.emergency_contact === 'string' && rawLatest.emergency_contact.trim() ? rawLatest.emergency_contact.trim() : null,
+    nik: typeof rawLatest.nik === 'string' && rawLatest.nik.trim() ? rawLatest.nik.trim() : null,
+    updatedAt: typeof rawLatest.updated_at === 'string' && rawLatest.updated_at.trim() ? rawLatest.updated_at.trim() : null,
+  };
+}
+
+function parseSoapEntries(rawEntries: unknown[]): SoapEntry[] {
+  return rawEntries
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((entry) => ({
+      entryId: String(entry.entry_id ?? ''),
+      createdAt: String(entry.created_at ?? ''),
+      sources: Array.isArray(entry.sources)
+        ? (entry.sources as SoapEntry['sources'])
+        : [],
+      subjectiveNarrative: String(entry.subjective_narrative ?? ''),
+      objectiveNarrative: String(entry.objective_narrative ?? ''),
+      assessmentNarrative: String(entry.assessment_narrative ?? ''),
+      planNarrative: String(entry.plan_narrative ?? ''),
+      evidenceRefs: stringifyFindings(entry.evidence_refs),
+      aiStatus: String(entry.ai_status ?? 'ai'),
+      completenessWarnings: stringifyFindings(entry.completeness_warnings),
+    }));
+}
+
 export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
   if (!raw || typeof raw !== 'object') {
     throw new Error('Format data pratinjau SOAP tidak valid.');
@@ -44,32 +114,7 @@ export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
   }
 
   const rawPatient = (data.patient as Record<string, unknown> | null) ?? {};
-  const patient: PatientProfile = {
-    fullName:
-      typeof rawPatient.full_name === 'string' && rawPatient.full_name.trim().length > 0
-        ? rawPatient.full_name.trim()
-        : typeof data.patient_name === 'string' && data.patient_name.trim().length > 0
-          ? data.patient_name.trim()
-          : 'Belum tercatat',
-    maskedNik:
-      typeof rawPatient.masked_nik === 'string' && rawPatient.masked_nik.trim().length > 0
-        ? rawPatient.masked_nik.trim()
-        : typeof data.patient_nik_masked === 'string' && data.patient_nik_masked.trim().length > 0
-          ? data.patient_nik_masked.trim()
-          : 'Belum tersedia',
-    gender:
-      typeof rawPatient.gender === 'string' && rawPatient.gender.trim().length > 0
-        ? rawPatient.gender.trim()
-        : typeof data.patient_gender === 'string' && data.patient_gender.trim().length > 0
-          ? data.patient_gender.trim()
-          : 'Belum tercatat',
-    ageYears:
-      typeof rawPatient.age_years === 'number'
-        ? rawPatient.age_years
-        : typeof data.patient_age === 'number'
-          ? data.patient_age
-          : null,
-  };
+  const patient = parsePatientProfile(data, rawPatient);
 
   const rawSub = (data.subjective as Record<string, unknown> | null) ?? {};
   const subjective: SoapSubjective = {
@@ -141,21 +186,7 @@ export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
         : '';
 
   const rawLatest = data.latest_medical_profile as Record<string, unknown> | null | undefined;
-  const latestMedicalProfile = rawLatest && typeof rawLatest === 'object'
-    ? {
-        fullName: typeof rawLatest.full_name === 'string' && rawLatest.full_name.trim() ? rawLatest.full_name.trim() : null,
-        ageYears: typeof rawLatest.age_years === 'number' ? rawLatest.age_years : null,
-        gender: typeof rawLatest.gender === 'string' && rawLatest.gender.trim() ? rawLatest.gender.trim() : null,
-        allergies: stringifyFindings(rawLatest.allergies),
-        chronicConditions: stringifyFindings(rawLatest.chronic_conditions),
-        regularMedications: stringifyFindings(rawLatest.regular_medications),
-        address: typeof rawLatest.address === 'string' && rawLatest.address.trim() ? rawLatest.address.trim() : null,
-        phone: typeof rawLatest.phone === 'string' && rawLatest.phone.trim() ? rawLatest.phone.trim() : null,
-        emergencyContact: typeof rawLatest.emergency_contact === 'string' && rawLatest.emergency_contact.trim() ? rawLatest.emergency_contact.trim() : null,
-        nik: typeof rawLatest.nik === 'string' && rawLatest.nik.trim() ? rawLatest.nik.trim() : null,
-        updatedAt: typeof rawLatest.updated_at === 'string' && rawLatest.updated_at.trim() ? rawLatest.updated_at.trim() : null,
-      }
-    : null;
+  const latestMedicalProfile = parseLatestMedicalProfile(rawLatest);
 
   const rawOpts = data.share_options as Record<string, unknown> | null | undefined;
   const shareOptions = rawOpts && typeof rawOpts === 'object'
@@ -168,22 +199,7 @@ export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
     : null;
 
   const rawEntries = Array.isArray(data.entries) ? data.entries : [];
-  const entries: SoapEntry[] = rawEntries
-    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
-    .map((entry) => ({
-      entryId: String(entry.entry_id ?? ''),
-      createdAt: String(entry.created_at ?? ''),
-      sources: Array.isArray(entry.sources)
-        ? (entry.sources as SoapEntry['sources'])
-        : [],
-      subjectiveNarrative: String(entry.subjective_narrative ?? ''),
-      objectiveNarrative: String(entry.objective_narrative ?? ''),
-      assessmentNarrative: String(entry.assessment_narrative ?? ''),
-      planNarrative: String(entry.plan_narrative ?? ''),
-      evidenceRefs: stringifyFindings(entry.evidence_refs),
-      aiStatus: String(entry.ai_status ?? 'ai'),
-      completenessWarnings: stringifyFindings(entry.completeness_warnings),
-    }));
+  const entries = parseSoapEntries(rawEntries);
 
   return {
     recordId,
