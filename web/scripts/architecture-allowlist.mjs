@@ -18,7 +18,6 @@ export const FUNCTION_LENGTH_ALLOWLIST = {
   'src/presentation/community/post-card.tsx::PostCard': 171,
   'src/presentation/components/focus-overlay-comparison-slider.tsx::FocusOverlayComparisonSlider': 184,
   'src/presentation/components/uikit-showcase-screen.tsx::UiKitShowcaseScreen': 251,
-  'src/presentation/consent/consent-screen.tsx::ConsentScreen': 344,
   'src/presentation/hand-tremor/hand-tremor-history.tsx::HandTremorHistory': 200,
   'src/presentation/handshake/prescription-form-modal.tsx::PrescriptionFormModal': 256,
   'src/presentation/handshake/web-qr-scanner-card.tsx::WebQrScannerCard': 250,
@@ -26,7 +25,6 @@ export const FUNCTION_LENGTH_ALLOWLIST = {
   'src/presentation/home/home-reminder-card.tsx::HomeReminderCard': 162,
   'src/presentation/onboarding/bino-onboarding-experience.tsx::BinoOnboardingExperience': 289,
   'src/presentation/profile/medical-profile-form.tsx::MedicalProfileForm': 181,
-  'src/presentation/profile/medical-profile-onboarding-wizard.tsx::MedicalProfileOnboardingWizard': 359,
   'src/presentation/radar/medicine-card.tsx::MedicineCard': 152,
   'src/presentation/scanner/derma-results-view.tsx::DermaResultsView': 227,
   'src/presentation/scanner/image-focus-editor.tsx::ImageFocusEditor': 179,
@@ -36,7 +34,6 @@ export const FUNCTION_LENGTH_ALLOWLIST = {
   'src/presentation/screening/components/screening-history-detail-modal.tsx::ScreeningHistoryDetailModal': 187,
   'src/presentation/settings/settings-screen-container.tsx::SettingsScreenContainer': 157,
   'src/presentation/shell/adaptive-side-nav.tsx::AdaptiveSideNav': 154,
-  'src/presentation/soap/save-to-soap-dialog.tsx::SaveToSoapDialog': 346,
   'src/presentation/soap/shared-soap-screen.tsx::SharedSoapScreen': 173,
   'src/presentation/soap/soap-export-modal.tsx::SoapExportModal': 186,
 };
@@ -45,5 +42,4 @@ export const FUNCTION_LENGTH_ALLOWLIST = {
 export const FILE_LENGTH_ALLOWLIST = {
   'src/domain/entities/clinical-journey.ts': 426,
   'src/presentation/onboarding/bino-onboarding-experience.tsx': 410,
-  'src/presentation/profile/medical-profile-onboarding-wizard.tsx': 410,
 };
