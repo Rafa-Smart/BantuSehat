@@ -62,7 +62,10 @@
     "2f4620d70d94d4e01f89e64f65c2e9775f89b69b": "<section id=\"telegram\" aria-labelledby=\"telegram-reminder-heading\" class=\"settings-card w-full p-6 sm:p-7 flex flex-col justify-between space-y-5\"><div class=\"flex flex-wrap items-start justify-between gap-3 border-b border-[#edf3f5] pb-4\"><div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-[#eaf6f7] border border-[#d7ecee] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0c5260]\">Bot @BantuSehatBot</span><h3 id=\"telegram-reminder-heading\" class=\"text-base font-extrabold text-[#0b2d3d] tracking-tight mt-1.5\">Notifikasi Pengingat Obat &amp; Luka via Telegram</h3><p class=\"text-xs text-[#526e7b] mt-0.5 leading-relaxed\">Aktifkan pengiriman jadwal pengingat otomatis ke Telegram setelah akun terhubung dan percakapan dengan bot dimulai.</p></div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-[#f3f7f8] border border-[#e1eaef] px-3 py-1 text-xs font-bold text-[#526e7b]\">Belum Terhubung</span></div><div class=\"rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs text-amber-900 space-y-1\"><p class=\"font-bold\">Bot Telegram Belum Dikonfigurasi di Server (TELEGRAM_BOT_TOKEN kosong)</p><p class=\"leading-relaxed\">Untuk mengirim pesan asli ke Telegram: buat bot di <strong>@BotFather</strong> (<code class=\"bg-amber-100 px-1 rounded\">/newbot</code>), isi <code class=\"bg-amber-100 px-1 rounded\">TELEGRAM_BOT_TOKEN</code> &amp; <code class=\"bg-amber-100 px-1 rounded\">TELEGRAM_BOT_USERNAME</code> di <code class=\"bg-amber-100 px-1 rounded\">backend/.env</code>, lalu klik Start pada bot Anda.</p></div><div class=\"settings-tile p-4 sm:p-5 flex flex-col justify-between space-y-4\"><div class=\"space-y-3\"><p class=\"text-[11px] font-extrabold uppercase tracking-wider text-[#0b2d3d]\">Hubungkan Akun Telegram</p><div class=\"space-y-3\"><p class=\"text-xs text-slate-600 leading-relaxed\">Klik tombol resmi di bawah untuk masuk ke Telegram (Telegram akan meminta nomor HP Anda secara langsung) lalu centang izin pesan dari <strong>@BantuSehatBot</strong>. Pengingat otomatis akan langsung aktif tanpa perlu mengetik <code>/start</code>.</p><div data-testid=\"telegram-login-widget\" class=\"min-h-[44px] flex items-center\"><script async=\"\" src=\"https://telegram.org/js/telegram-widget.js?22\" data-telegram-login=\"BantuSehatBot\" data-size=\"large\" data-radius=\"12\" data-request-access=\"write\" data-onauth=\"onBantuSehatTelegramAuth(user)\"></script></div></div></div><p class=\"text-[11px] text-slate-500\">Keamanan: Tanda tangan login diverifikasi kriptografis (HMAC-SHA256) di server. Anda dapat menjeda atau memutuskan tautan kapan saja.</p></div></section>",
     "676e55ef4108964f9cf369a0aa8cc9348048c3d4": "<section id=\"telegram\" aria-labelledby=\"telegram-reminder-heading\" class=\"settings-card w-full p-6 sm:p-7 flex flex-col justify-between space-y-5\"><div class=\"flex flex-wrap items-start justify-between gap-3 border-b border-[#edf3f5] pb-4\"><div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-[#eaf6f7] border border-[#d7ecee] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0c5260]\">Bot @BotLain</span><h3 id=\"telegram-reminder-heading\" class=\"text-base font-extrabold text-[#0b2d3d] tracking-tight mt-1.5\">Notifikasi Pengingat Obat &amp; Luka via Telegram</h3><p class=\"text-xs text-[#526e7b] mt-0.5 leading-relaxed\">Aktifkan pengiriman jadwal pengingat otomatis ke Telegram setelah akun terhubung dan percakapan dengan bot dimulai.</p></div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-[#f3f7f8] border border-[#e1eaef] px-3 py-1 text-xs font-bold text-[#526e7b]\">Belum Terhubung</span></div><div role=\"alert\" class=\"rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900 space-y-1\"><p class=\"font-bold\">Token bot Telegram di server tidak cocok dengan @BotLain</p><p class=\"leading-relaxed\">Administrator perlu memasang token terbaru milik <strong>@BotLain</strong> pada <code class=\"rounded bg-rose-100 px-1\">TELEGRAM_BOT_TOKEN</code>, lalu me-restart backend. Tombol login dinonaktifkan sementara agar akun tidak terus menerima error 403.</p></div><div class=\"settings-tile p-4 sm:p-5 flex flex-col justify-between space-y-4\"><div class=\"space-y-3\"><p class=\"text-[11px] font-extrabold uppercase tracking-wider text-[#0b2d3d]\">Hubungkan Akun Telegram</p><div class=\"space-y-3\"><p class=\"text-xs text-slate-600 leading-relaxed\">Klik tombol resmi di bawah untuk masuk ke Telegram (Telegram akan meminta nomor HP Anda secara langsung) lalu centang izin pesan dari <strong>@BotLain</strong>. Pengingat otomatis akan langsung aktif tanpa perlu mengetik <code>/start</code>.</p><p class=\"text-xs font-bold text-rose-700\">Login Telegram belum tersedia sampai konfigurasi token bot diperbaiki.</p></div></div><p class=\"text-[11px] text-slate-500\">Keamanan: Tanda tangan login diverifikasi kriptografis (HMAC-SHA256) di server. Anda dapat menjeda atau memutuskan tautan kapan saja.</p></div></section>",
     "9046a23062cc5cf11079a6b9f4ecc9f2253748c9": "<section id=\"telegram\" aria-labelledby=\"telegram-reminder-heading\" class=\"settings-card w-full p-6 sm:p-7 flex flex-col justify-between space-y-5\"><div class=\"flex flex-wrap items-start justify-between gap-3 border-b border-[#edf3f5] pb-4\"><div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-[#eaf6f7] border border-[#d7ecee] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0c5260]\">Bot @<!-- -->BantuSehatBot</span><h3 id=\"telegram-reminder-heading\" class=\"text-base font-extrabold text-[#0b2d3d] tracking-tight mt-1.5\">Notifikasi Pengingat Obat &amp; Luka via Telegram</h3><p class=\"text-xs text-[#526e7b] mt-0.5 leading-relaxed\">Aktifkan pengiriman jadwal pengingat otomatis ke Telegram setelah akun terhubung dan percakapan dengan bot dimulai.</p></div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" class=\"text-emerald-700\"><path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"></path><polyline points=\"22 4 12 14.01 9 11.01\"></polyline></svg><span>Terhubung </span></span></div><div class=\"settings-tile p-4 sm:p-5 flex flex-col justify-between space-y-4\"><div class=\"space-y-3\"><p class=\"text-[11px] font-extrabold uppercase tracking-wider text-[#0b2d3d]\">Hubungkan Akun Telegram</p><div class=\"space-y-3\"><div class=\"rounded-xl border border-emerald-200 bg-white p-3.5 text-xs space-y-1\"><p class=\"font-bold text-emerald-900\">Akun terhubung: <!-- -->Pengguna Telegram<!-- --> </p><p class=\"text-slate-600\">Zona waktu: <strong>Asia/Jakarta</strong></p></div><div class=\"flex flex-wrap items-center gap-2\"><button type=\"button\" class=\"rounded-xl px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white\">Notifikasi Aktif</button><button type=\"button\" class=\"rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 px-3.5 py-2 text-xs font-bold text-white transition-colors cursor-pointer\">Kirim Tes Notifikasi</button><button type=\"button\" class=\"rounded-xl border border-rose-200 bg-white hover:bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 transition-colors cursor-pointer\">Putuskan Telegram</button></div></div></div><p class=\"text-[11px] text-slate-500\">Keamanan: Tanda tangan login diverifikasi kriptografis (HMAC-SHA256) di server. Anda dapat menjeda atau memutuskan tautan kapan saja.</p></div></section>",
-    "db4612bf0212d44c9289e492dd31d8c23df5ea3a": "<section id=\"telegram\" aria-labelledby=\"telegram-reminder-heading\" class=\"settings-card w-full p-6 sm:p-7 flex flex-col justify-between space-y-5\"><div class=\"flex flex-wrap items-start justify-between gap-3 border-b border-[#edf3f5] pb-4\"><div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-[#eaf6f7] border border-[#d7ecee] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0c5260]\">Bot @BantuSehatBot</span><h3 id=\"telegram-reminder-heading\" class=\"text-base font-extrabold text-[#0b2d3d] tracking-tight mt-1.5\">Notifikasi Pengingat Obat &amp; Luka via Telegram</h3><p class=\"text-xs text-[#526e7b] mt-0.5 leading-relaxed\">Aktifkan pengiriman jadwal pengingat otomatis ke Telegram setelah akun terhubung dan percakapan dengan bot dimulai.</p></div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" class=\"text-emerald-700\"><path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"></path><polyline points=\"22 4 12 14.01 9 11.01\"></polyline></svg><span>Terhubung </span></span></div><div class=\"settings-tile p-4 sm:p-5 flex flex-col justify-between space-y-4\"><div class=\"space-y-3\"><p class=\"text-[11px] font-extrabold uppercase tracking-wider text-[#0b2d3d]\">Hubungkan Akun Telegram</p><div class=\"space-y-3\"><div class=\"rounded-xl border border-emerald-200 bg-white p-3.5 text-xs space-y-1\"><p class=\"font-bold text-emerald-900\">Akun terhubung: Pengguna Telegram </p><p class=\"text-slate-600\">Zona waktu: <strong>Asia/Jakarta</strong></p></div><div class=\"flex flex-wrap items-center gap-2\"><button type=\"button\" class=\"rounded-xl px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white\">Notifikasi Aktif</button><button type=\"button\" class=\"rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 px-3.5 py-2 text-xs font-bold text-white transition-colors cursor-pointer\">Kirim Tes Notifikasi</button><button type=\"button\" class=\"rounded-xl border border-rose-200 bg-white hover:bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 transition-colors cursor-pointer\">Putuskan Telegram</button></div></div></div><p class=\"text-[11px] text-slate-500\">Keamanan: Tanda tangan login diverifikasi kriptografis (HMAC-SHA256) di server. Anda dapat menjeda atau memutuskan tautan kapan saja.</p></div></section>"
+    "db4612bf0212d44c9289e492dd31d8c23df5ea3a": "<section id=\"telegram\" aria-labelledby=\"telegram-reminder-heading\" class=\"settings-card w-full p-6 sm:p-7 flex flex-col justify-between space-y-5\"><div class=\"flex flex-wrap items-start justify-between gap-3 border-b border-[#edf3f5] pb-4\"><div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-[#eaf6f7] border border-[#d7ecee] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0c5260]\">Bot @BantuSehatBot</span><h3 id=\"telegram-reminder-heading\" class=\"text-base font-extrabold text-[#0b2d3d] tracking-tight mt-1.5\">Notifikasi Pengingat Obat &amp; Luka via Telegram</h3><p class=\"text-xs text-[#526e7b] mt-0.5 leading-relaxed\">Aktifkan pengiriman jadwal pengingat otomatis ke Telegram setelah akun terhubung dan percakapan dengan bot dimulai.</p></div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" class=\"text-emerald-700\"><path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"></path><polyline points=\"22 4 12 14.01 9 11.01\"></polyline></svg><span>Terhubung </span></span></div><div class=\"settings-tile p-4 sm:p-5 flex flex-col justify-between space-y-4\"><div class=\"space-y-3\"><p class=\"text-[11px] font-extrabold uppercase tracking-wider text-[#0b2d3d]\">Hubungkan Akun Telegram</p><div class=\"space-y-3\"><div class=\"rounded-xl border border-emerald-200 bg-white p-3.5 text-xs space-y-1\"><p class=\"font-bold text-emerald-900\">Akun terhubung: Pengguna Telegram </p><p class=\"text-slate-600\">Zona waktu: <strong>Asia/Jakarta</strong></p></div><div class=\"flex flex-wrap items-center gap-2\"><button type=\"button\" class=\"rounded-xl px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white\">Notifikasi Aktif</button><button type=\"button\" class=\"rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 px-3.5 py-2 text-xs font-bold text-white transition-colors cursor-pointer\">Kirim Tes Notifikasi</button><button type=\"button\" class=\"rounded-xl border border-rose-200 bg-white hover:bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 transition-colors cursor-pointer\">Putuskan Telegram</button></div></div></div><p class=\"text-[11px] text-slate-500\">Keamanan: Tanda tangan login diverifikasi kriptografis (HMAC-SHA256) di server. Anda dapat menjeda atau memutuskan tautan kapan saja.</p></div></section>",
+    "4c77a4716693d2caf955482996dcf18816b2b84c": "<div><button type=\"button\">ganti-skip</button><section id=\"telegram\" aria-labelledby=\"telegram-reminder-heading\" class=\"settings-card w-full p-6 sm:p-7 flex flex-col justify-between space-y-5\"><div class=\"flex flex-wrap items-start justify-between gap-3 border-b border-[#edf3f5] pb-4\"><div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-[#eaf6f7] border border-[#d7ecee] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0c5260]\">Bot @<!-- -->BantuSehatBot</span><h3 id=\"telegram-reminder-heading\" class=\"text-base font-extrabold text-[#0b2d3d] tracking-tight mt-1.5\">Notifikasi Pengingat Obat &amp; Luka via Telegram</h3><p class=\"text-xs text-[#526e7b] mt-0.5 leading-relaxed\">Aktifkan pengiriman jadwal pengingat otomatis ke Telegram setelah akun terhubung dan percakapan dengan bot dimulai.</p></div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-[#f3f7f8] border border-[#e1eaef] px-3 py-1 text-xs font-bold text-[#526e7b]\">Belum Terhubung</span></div><div class=\"h-28 rounded-2xl bg-[#f3f7f8] animate-pulse\" aria-label=\"Memuat status koneksi Telegram\"></div></section></div>",
+    "5f00bc567234a93cecea29b15a7ba51f9d147e3f": "<div><button type=\"button\">ganti-skip</button><section id=\"telegram\" aria-labelledby=\"telegram-reminder-heading\" class=\"settings-card w-full p-6 sm:p-7 flex flex-col justify-between space-y-5\"><div class=\"flex flex-wrap items-start justify-between gap-3 border-b border-[#edf3f5] pb-4\"><div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-[#eaf6f7] border border-[#d7ecee] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0c5260]\">Bot @BantuSehatBot</span><h3 id=\"telegram-reminder-heading\" class=\"text-base font-extrabold text-[#0b2d3d] tracking-tight mt-1.5\">Notifikasi Pengingat Obat &amp; Luka via Telegram</h3><p class=\"text-xs text-[#526e7b] mt-0.5 leading-relaxed\">Aktifkan pengiriman jadwal pengingat otomatis ke Telegram setelah akun terhubung dan percakapan dengan bot dimulai.</p></div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-[#f3f7f8] border border-[#e1eaef] px-3 py-1 text-xs font-bold text-[#526e7b]\">Belum Terhubung</span></div><div class=\"h-28 rounded-2xl bg-[#f3f7f8] animate-pulse\" aria-label=\"Memuat status koneksi Telegram\"></div></section></div>",
+    "09ba0bffe8b17a1a1d0bd3ac9ef1b84872f6a07a": "<div><button type=\"button\">ganti-skip</button><section id=\"telegram\" aria-labelledby=\"telegram-reminder-heading\" class=\"settings-card w-full p-6 sm:p-7 flex flex-col justify-between space-y-5\"><div class=\"flex flex-wrap items-start justify-between gap-3 border-b border-[#edf3f5] pb-4\"><div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-[#eaf6f7] border border-[#d7ecee] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0c5260]\">Bot @BantuSehatBot</span><h3 id=\"telegram-reminder-heading\" class=\"text-base font-extrabold text-[#0b2d3d] tracking-tight mt-1.5\">Notifikasi Pengingat Obat &amp; Luka via Telegram</h3><p class=\"text-xs text-[#526e7b] mt-0.5 leading-relaxed\">Aktifkan pengiriman jadwal pengingat otomatis ke Telegram setelah akun terhubung dan percakapan dengan bot dimulai.</p></div><span class=\"inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" class=\"text-emerald-700\"><path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"></path><polyline points=\"22 4 12 14.01 9 11.01\"></polyline></svg><span>Terhubung (@budi_s)</span></span></div><div class=\"settings-tile p-4 sm:p-5 flex flex-col justify-between space-y-4\"><div class=\"space-y-3\"><p class=\"text-[11px] font-extrabold uppercase tracking-wider text-[#0b2d3d]\">Hubungkan Akun Telegram</p><div class=\"space-y-3\"><div class=\"rounded-xl border border-emerald-200 bg-white p-3.5 text-xs space-y-1\"><p class=\"font-bold text-emerald-900\">Akun terhubung: Budi (@budi_s)</p><p class=\"text-slate-600\">Nomor terdaftar: <strong>+628123456789</strong> · Zona waktu: <strong>Asia/Jakarta</strong></p></div><div class=\"flex flex-wrap items-center gap-2\"><button type=\"button\" class=\"rounded-xl px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white\">Notifikasi Aktif</button><button type=\"button\" class=\"rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 px-3.5 py-2 text-xs font-bold text-white transition-colors cursor-pointer\">Kirim Tes Notifikasi</button><button type=\"button\" class=\"rounded-xl border border-rose-200 bg-white hover:bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 transition-colors cursor-pointer\">Putuskan Telegram</button></div></div></div><p class=\"text-[11px] text-slate-500\">Keamanan: Tanda tangan login diverifikasi kriptografis (HMAC-SHA256) di server. Anda dapat menjeda atau memutuskan tautan kapan saja.</p></div></section></div>"
   },
   "scenarios": {
     "tab akun: beralih akun tertunda, hapus akun, tautan Google, dan keluar": {
@@ -785,6 +788,10 @@
         {
           "label": "batal membersihkan konfirmasi dan galat",
           "html": "03cd3e41c970ed3386f75c76d9da852df47e3ec0"
+        },
+        {
+          "label": "buka konfirmasi lagi: isian kosong",
+          "html": "1da8a76b4cbf9a481bef5e9aae7b7bb1871a6311"
         }
       ],
       "calls": [
@@ -1614,6 +1621,92 @@
               "currentDomain": "localhost"
             }
           ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "kartu Telegram: prop skipInitialFetch berubah saat status tertunda (hasil basi diabaikan, efek berjalan ulang)": {
+      "ssr": "4c77a4716693d2caf955482996dcf18816b2b84c",
+      "steps": [
+        {
+          "label": "render",
+          "html": "5f00bc567234a93cecea29b15a7ba51f9d147e3f"
+        },
+        {
+          "label": "mount selesai",
+          "html": "5f00bc567234a93cecea29b15a7ba51f9d147e3f"
+        },
+        {
+          "label": "lewati ambil status saat permintaan tertunda",
+          "html": "5f00bc567234a93cecea29b15a7ba51f9d147e3f"
+        },
+        {
+          "label": "lepas status basi",
+          "html": "5f00bc567234a93cecea29b15a7ba51f9d147e3f"
+        },
+        {
+          "label": "ambil status lagi (gate sudah terbuka)",
+          "html": "09ba0bffe8b17a1a1d0bd3ac9ef1b84872f6a07a"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "telegram.getTelegramStatus",
+          "args": []
+        },
+        {
+          "fn": "telegram.getTelegramStatus",
+          "args": []
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "kartu Telegram: prop skipInitialFetch berubah saat status gagal tertunda (galat basi diabaikan)": {
+      "ssr": "4c77a4716693d2caf955482996dcf18816b2b84c",
+      "steps": [
+        {
+          "label": "render",
+          "html": "5f00bc567234a93cecea29b15a7ba51f9d147e3f"
+        },
+        {
+          "label": "mount selesai",
+          "html": "5f00bc567234a93cecea29b15a7ba51f9d147e3f"
+        },
+        {
+          "label": "lewati ambil status saat permintaan tertunda",
+          "html": "5f00bc567234a93cecea29b15a7ba51f9d147e3f"
+        },
+        {
+          "label": "lepas galat basi",
+          "html": "5f00bc567234a93cecea29b15a7ba51f9d147e3f"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "telegram.getTelegramStatus",
+          "args": []
         },
         {
           "fn": "harness.unmount",
