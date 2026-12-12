@@ -7,7 +7,9 @@ import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
+import '../../domain/services/fetal_movement.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/screening_flow_shell.dart';
 
 class FetalMovementScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -21,10 +23,19 @@ class FetalMovementScreen extends StatefulWidget {
 class _FetalMovementScreenState extends State<FetalMovementScreen> {
   int _kicks = 0;
   DateTime? _startedAt;
+  DateTime? _stoppedAt;
   Timer? _ticker;
   int _elapsedSeconds = 0;
   bool _saving = false;
+  String? _saveError;
+  bool _saved = false;
   List<HealthMeasurementEntity> _history = const [];
+
+  FetalSessionEvaluation get _evaluation => evaluateFetalSession(
+        kickCount: _kicks,
+        elapsedSeconds: _elapsedSeconds,
+        stoppedByUser: _stoppedAt != null,
+      );
 
   @override
   void initState() {
@@ -42,21 +53,44 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
     try {
       final rows = await widget.appState.getHealthMeasurementHistory(instrumentId: 'fetal_movement', limit: 20);
       if (mounted) setState(() => _history = rows);
-    } catch (_) {}
+    } catch (_) {
+      // History is optional; the counter still works offline.
+    }
+  }
+
+  void _startTicker() {
+    _startedAt = DateTime.now();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || _startedAt == null) return;
+      setState(() => _elapsedSeconds = DateTime.now().difference(_startedAt!).inSeconds);
+      _finishIfDone();
+    });
   }
 
   void _recordKick() {
-    if (_startedAt == null) {
-      _startedAt = DateTime.now();
-      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (mounted && _startedAt != null) {
-          setState(() {
-            _elapsedSeconds = DateTime.now().difference(_startedAt!).inSeconds;
-          });
-        }
-      });
-    }
-    setState(() => _kicks += 1);
+    if (_evaluation.finished) return;
+    if (_startedAt == null) _startTicker();
+    setState(() {
+      _kicks += 1;
+      _elapsedSeconds = DateTime.now().difference(_startedAt!).inSeconds;
+    });
+    _finishIfDone();
+  }
+
+  void _stopSession() {
+    setState(() {
+      _stoppedAt = DateTime.now();
+      _elapsedSeconds = DateTime.now().difference(_startedAt!).inSeconds;
+    });
+    _finishIfDone();
+  }
+
+  /// Stops the clock and saves exactly once when the session reaches a final status.
+  void _finishIfDone() {
+    if (!_evaluation.finished || _saved) return;
+    _saved = true;
+    _ticker?.cancel();
+    _save();
   }
 
   void _reset() {
@@ -64,45 +98,39 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
     setState(() {
       _kicks = 0;
       _startedAt = null;
+      _stoppedAt = null;
       _elapsedSeconds = 0;
+      _saved = false;
+      _saveError = null;
     });
   }
 
   Future<void> _save() async {
-    if (_kicks == 0) return;
-    setState(() => _saving = true);
+    final evaluation = _evaluation;
+    setState(() {
+      _saving = true;
+      _saveError = null;
+    });
     try {
-      final minutes = (_elapsedSeconds / 60.0).toStringAsFixed(1);
-      final status = _kicks >= 10
-          ? 'Target 10 gerakan tercapai ($minutes mnt)'
-          : 'Tercatat $_kicks gerakan ($minutes mnt)';
       await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
           id: generateUuidV4(),
           instrumentId: 'fetal_movement',
-          sourceType: 'manual_entry',
+          sourceType: 'manual',
           measuredAt: DateTime.now(),
-          qualityStatus: 'indicative',
+          qualityStatus: 'manual',
           protocolVersion: 'count-to-10-1.0',
           algorithmVersion: 'acog-count-to-10',
           result: {
             'kick_count': _kicks,
-            'duration_seconds': _elapsedSeconds,
-            'status': status,
+            'duration_seconds': _elapsedSeconds > fetalWindowSeconds ? fetalWindowSeconds : _elapsedSeconds,
+            'status': evaluation.status.key,
           },
         ),
       );
-      _reset();
       await _loadHistory();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Tersimpan: $status')),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
-      }
+    } catch (_) {
+      if (mounted) setState(() => _saveError = 'Hasil belum tersimpan ke akun. Hasil di layar tetap berlaku.');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -110,8 +138,9 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final mins = (_elapsedSeconds ~/ 60).toString().padLeft(2, '0');
-    final secs = (_elapsedSeconds % 60).toString().padLeft(2, '0');
+    final evaluation = _evaluation;
+    final running = _startedAt != null && !evaluation.finished;
+    final remaining = fetalWindowSeconds - _elapsedSeconds;
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: AppBar(
@@ -129,46 +158,63 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
                 Text('Metode Count-to-10 (Trimester 3)', style: AppTypography.titleMedium),
                 const SizedBox(height: 6),
                 Text(
-                  'Ketuk tombol setiap kali merasakan gerakan janin hingga mencapai 10 gerakan.',
+                  'Ketuk tombol setiap kali janin terasa bergerak. Idealnya 10 gerakan tercapai dalam 2 jam saat ibu rileks atau miring ke kiri.',
                   textAlign: TextAlign.center,
                   style: AppTypography.bodySmall,
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  '$_kicks / 10',
+                  '$_kicks / $fetalTargetKicks',
                   style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: Color(0xFF0F766E)),
                 ),
-                Text('Durasi: $mins:$secs', style: AppTypography.caption),
+                Text(
+                  _startedAt == null
+                      ? 'Penghitung waktu 2 jam mulai pada gerakan pertama.'
+                      : 'Waktu ${formatClock(_elapsedSeconds)}${evaluation.finished ? '' : ' · sisa ${formatClock(remaining)} dari 2 jam'}',
+                  style: AppTypography.caption,
+                ),
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: _recordKick,
+                    onPressed: evaluation.finished ? null : _recordKick,
                     icon: const Icon(Icons.touch_app_rounded),
                     label: const Text('Catat 1 Gerakan Janin'),
                   ),
                 ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: _reset,
-                        child: const Text('Reset'),
-                      ),
+                if (running) ...[
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: _stopSession,
+                      child: const Text('Selesaikan Sesi'),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: (_kicks == 0 || _saving) ? null : _save,
-                        child: Text(_saving ? 'Menyimpan...' : 'Simpan Sesi'),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ],
             ),
           ),
+          if (evaluation.finished) ...[
+            const SizedBox(height: 16),
+            ScreeningResultCard(
+              title: evaluation.title,
+              status: evaluation.severity,
+              reliability: ReliabilityGrade.high,
+              metrics: [
+                ScreeningMetricTile(label: 'Jumlah Gerakan', value: '$_kicks×'),
+                ScreeningMetricTile(label: 'Durasi', value: formatClock(_elapsedSeconds)),
+              ],
+              interpretation: evaluation.interpretation,
+              whenToSeeDoctor:
+                  'Segera ke bidan, Puskesmas, atau IGD bila gerakan janin <10 kali dalam 2 jam, terasa jauh berkurang dari biasanya, atau tidak terasa bergerak sama sekali.',
+              shareableSummary: 'Hitung Gerakan Janin: $_kicks gerakan dalam ${formatClock(_elapsedSeconds)}.',
+              saving: _saving,
+              saveError: _saveError,
+              onRetrySave: _save,
+              onRetake: _reset,
+            ),
+          ],
           const SizedBox(height: 16),
           Text('Riwayat Gerakan Janin', style: AppTypography.titleMedium),
           const SizedBox(height: 8),
@@ -181,7 +227,7 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
                 child: ListTile(
                   leading: const Icon(Icons.child_care_rounded, color: Color(0xFFDB2777)),
                   title: Text('${r.result['kick_count'] ?? 0} gerakan'),
-                  subtitle: Text('${r.result['status'] ?? ''} • ${r.measuredAt.toString().substring(0, 16)}'),
+                  subtitle: Text('${_statusLabel(r.result['status'])} • ${r.measuredAt.toString().substring(0, 16)}'),
                 ),
               ),
             ),
@@ -189,4 +235,11 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
       ),
     );
   }
+
+  String _statusLabel(Object? status) => switch (status) {
+        'reached' => 'Target 10 tercapai',
+        'window_elapsed' => 'Kurang dari 10 dalam 2 jam',
+        'stopped_early' => 'Dihentikan sebelum target',
+        _ => '-',
+      };
 }
