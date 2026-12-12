@@ -7,6 +7,7 @@
 // (hanya galat). Handler props (onSwitchAccount dll.) juga merekam panggilannya. API browser (Blob, URL.createObjectURL,
 // anchor.click, console) dipasang sebagai fake perekam SETELAH `setup()`.
 import { act, fireEvent } from '@testing-library/react';
+import { useState } from 'react';
 import type { ComponentType, ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { vi } from 'vitest';
@@ -221,6 +222,19 @@ function installGlobals(): () => void {
 export interface Components {
   SettingsScreen: ComponentType<Record<string, unknown>>;
   TelegramReminderCard: ComponentType<Record<string, unknown>>;
+}
+
+/** Pembungkus yang mengganti prop `skipInitialFetch` lewat tombol, agar efek ambil status berjalan ulang pada instance yang sama. */
+export function SkipFetchToggle({ Card }: { Card: ComponentType<Record<string, unknown>> }): ReactElement {
+  const [skip, setSkip] = useState(false);
+  return (
+    <div>
+      <button type="button" onClick={() => setSkip((prev) => !prev)}>
+        ganti-skip
+      </button>
+      <Card skipInitialFetch={skip} />
+    </div>
+  );
 }
 
 export const ACCOUNT_A: StoredAccountSession = {
@@ -488,6 +502,7 @@ export const SCENARIOS: Scenario[] = [
       });
       await d.click('Konfirmasi Hapus Permanen', 'hapus gagal non-Error');
       await d.click('Batal', 'batal membersihkan konfirmasi dan galat');
+      await d.click('HAPUS AKUN', 'buka konfirmasi lagi: isian kosong');
     },
   },
   {
@@ -643,6 +658,33 @@ export const SCENARIOS: Scenario[] = [
     element: (c) => <c.TelegramReminderCard initialStatus={{ ...STATUS_LINKED, telegram_username: null, telegram_first_name: null, phone_number: null, timezone: '' }} />,
     play: async (d) => {
       await d.mount();
+    },
+  },
+  {
+    name: 'kartu Telegram: prop skipInitialFetch berubah saat status tertunda (hasil basi diabaikan, efek berjalan ulang)',
+    setup: () => {
+      state.telegramStatus = STATUS_LINKED;
+      hold('status', 'telegramStatusGate');
+    },
+    element: (c) => <SkipFetchToggle Card={c.TelegramReminderCard} />,
+    play: async (d) => {
+      await d.mount();
+      await d.click('ganti-skip', 'lewati ambil status saat permintaan tertunda');
+      await d.emit('lepas status basi', () => release.status!());
+      await d.click('ganti-skip', 'ambil status lagi (gate sudah terbuka)');
+    },
+  },
+  {
+    name: 'kartu Telegram: prop skipInitialFetch berubah saat status gagal tertunda (galat basi diabaikan)',
+    setup: () => {
+      state.telegramStatusFailure = new Error('Status basi gagal.');
+      hold('status', 'telegramStatusGate');
+    },
+    element: (c) => <SkipFetchToggle Card={c.TelegramReminderCard} />,
+    play: async (d) => {
+      await d.mount();
+      await d.click('ganti-skip', 'lewati ambil status saat permintaan tertunda');
+      await d.emit('lepas galat basi', () => release.status!());
     },
   },
   {
