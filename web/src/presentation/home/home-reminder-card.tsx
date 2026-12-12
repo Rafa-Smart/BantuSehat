@@ -13,6 +13,35 @@ import {
 } from '../components/icons';
 import { UiGlyph } from '../components/ui-glyph';
 
+function AdherenceDotsRow({ streak }: { streak: DashboardSummary['streak'] }) {
+  return (
+    <div className="pt-2 border-t border-slate-100 space-y-2.5">
+      <div className="flex items-center justify-between text-xs">
+        <div className="flex items-center gap-1.5 font-bold text-navy-800">
+          <span>Kepatuhan 7 Hari</span>
+          <span className="text-[11px] font-extrabold px-1.5 py-0.5 rounded-md bg-sky-100 text-navy-800 border border-sky-200">{streak.totalScheduled > 0 ? `${streak.adherencePercentage}%` : '—'}</span>
+        </div>
+        <span className="text-[11px] font-bold text-text-body">{streak.currentStreakDays > 0 ? `${streak.currentStreakDays} hari berturut-turut` : 'Mulai kepatuhan hari ini'}</span>
+      </div>
+      <div className="grid grid-cols-7 gap-1.5 sm:gap-2 text-center">
+        {streak.last7Days.map((day, idx) => {
+          const isTaken = day.status === 'taken';
+          const isMissed = day.status === 'missed';
+          const isPending = day.status === 'pending';
+          return (
+            <div key={idx} className="flex flex-col items-center gap-1">
+              <span className="text-[10px] font-bold text-text-muted">{day.dayLabel}</span>
+              <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${isTaken ? 'bg-sky-500 text-white shadow-xs' : isMissed ? 'bg-rose-100 text-rose-700 border border-rose-300' : isPending ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-slate-100 text-slate-600 border border-slate-200'}`} title={`${day.dateIso}: ${day.status}`}>
+                {isTaken ? <CheckIcon size={14} /> : isMissed ? '✕' : isPending ? <UiGlyph name="time" size={14} /> : '—'}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export interface HomeReminderCardProps {
   summary: DashboardSummary;
   className?: string;
@@ -112,58 +141,7 @@ export function HomeReminderCard({
         <p className="text-xs font-bold text-navy-800">Hari ini · {todaySlots.filter((slot) => slot.status === 'taken').length}/{todaySlots.length} dikonfirmasi</p>
         {todaySlots.filter((slot) => slot.status !== 'taken').slice(0, 3).map((slot) => <Link key={`${slot.reminder.id}-${slot.time}`} href="/app/pengingat" className="block rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{slot.time} · {slot.reminder.title} · {slot.status === 'overdue' ? 'Belum dikonfirmasi' : 'Menunggu'}</Link>)}
       </div>}
-      <div className="pt-2 border-t border-slate-100 space-y-2.5">
-        <div className="flex items-center justify-between text-xs">
-          <div className="flex items-center gap-1.5 font-bold text-navy-800">
-            <span>Kepatuhan 7 Hari</span>
-            <span className="text-[11px] font-extrabold px-1.5 py-0.5 rounded-md bg-sky-100 text-navy-800 border border-sky-200">
-              {streak.totalScheduled > 0 ? `${streak.adherencePercentage}%` : '—'}
-            </span>
-          </div>
-          <span className="text-[11px] font-bold text-text-body">
-            {streak.currentStreakDays > 0
-              ? `${streak.currentStreakDays} hari berturut-turut`
-              : 'Mulai kepatuhan hari ini'}
-          </span>
-        </div>
-
-        {/* 7 Day Dots Row */}
-        <div className="grid grid-cols-7 gap-1.5 sm:gap-2 text-center">
-          {streak.last7Days.map((day, idx) => {
-            const isTaken = day.status === 'taken';
-            const isMissed = day.status === 'missed';
-            const isPending = day.status === 'pending';
-
-            return (
-              <div key={idx} className="flex flex-col items-center gap-1">
-                <span className="text-[10px] font-bold text-text-muted">{day.dayLabel}</span>
-                <div
-                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
-                    isTaken
-                      ? 'bg-sky-500 text-white shadow-xs'
-                      : isMissed
-                        ? 'bg-rose-100 text-rose-700 border border-rose-300'
-                        : isPending
-                          ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                          : 'bg-slate-100 text-slate-600 border border-slate-200'
-                  }`}
-                  title={`${day.dateIso}: ${day.status}`}
-                >
-                  {isTaken ? (
-                    <CheckIcon size={14} />
-                  ) : isMissed ? (
-                    '✕'
-                  ) : isPending ? (
-                    <UiGlyph name="time" size={14} />
-                  ) : (
-                    '—'
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      <AdherenceDotsRow streak={streak} />
 
       {/* Footer Navigation Link */}
       <div className="pt-1 flex items-center justify-end">

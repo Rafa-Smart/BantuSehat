@@ -29,6 +29,61 @@ export interface PostCardProps {
   onNotify: (message: string) => void;
 }
 
+function PostCardActions({ post, commentsOpen, onToggleComments, onToggleLike, onToggleSave, onEdit, onDelete, onNotify }: { post: CommunityPost; commentsOpen: boolean; onToggleComments: (id: string) => void; onToggleLike: (p: CommunityPost) => Promise<void>; onToggleSave: (p: CommunityPost) => Promise<void>; onEdit: (p: CommunityPost) => Promise<void>; onDelete: (p: CommunityPost) => Promise<void>; onNotify: (msg: string) => void }) {
+  const liked = Boolean(post.viewer_liked);
+  const saved = Boolean(post.viewer_saved);
+  const commentCount = post.comments_count ?? 0;
+
+  async function handleShare() {
+    const shareUrl = `${window.location.origin}/komunitas/${post.id}`;
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share({ title: 'Cerita Komunitas BantuSehat', text: post.caption.slice(0, 140), url: shareUrl });
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(shareUrl);
+        onNotify('Tautan cerita disalin ke papan klip.');
+        return;
+      }
+      onNotify(`Bagikan tautan: ${shareUrl}`);
+    } catch { /* User cancelled */ }
+  }
+
+  async function handleReport() {
+    const reason = window.prompt('Alasan laporan (minimal 5 karakter):')?.trim();
+    if (!reason || reason.length < 5) return;
+    try {
+      await communityRequest(`/posts/${post.id}/report`, communityJson('POST', { reason }));
+      onNotify('Laporan diterima.');
+    } catch { onNotify('Masuk untuk melaporkan posting.'); }
+  }
+
+  return (
+    <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3 text-sm font-semibold text-slate-600">
+      <button type="button" onClick={() => void onToggleLike(post)} aria-pressed={liked} aria-label={liked ? `Disukai, ${post.likes_count} suka` : `Suka, ${post.likes_count} suka`} title={liked ? 'Disukai' : 'Suka'} className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 hover:bg-rose-50 ${liked ? 'bg-rose-50 text-rose-700' : ''}`}>
+        <CommunityIcon name="heart" className={liked ? 'fill-current' : ''} /> <span>{post.likes_count}</span>
+      </button>
+      <button type="button" onClick={() => onToggleComments(post.id)} aria-expanded={commentsOpen} aria-label={`Komentar, ${commentCount}`} title="Komentar" className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 hover:bg-sky-50">
+        <CommunityIcon name="comment" /> <span>{commentCount}</span>
+      </button>
+      <button type="button" onClick={() => void onToggleSave(post)} aria-pressed={saved} aria-label={saved ? 'Tersimpan' : 'Simpan'} title={saved ? 'Tersimpan' : 'Simpan'} className={`inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-teal-50 ${saved ? 'bg-teal-50 text-teal-800' : ''}`}>
+        <CommunityIcon name="bookmark" className={saved ? 'fill-current' : ''} />
+      </button>
+      <button type="button" onClick={() => void handleShare()} aria-label="Bagikan" title="Bagikan" className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-sky-50">
+        <CommunityIcon name="share" />
+      </button>
+      {post.viewer_is_author && (
+        <>
+          <button type="button" onClick={() => void onEdit(post)} className="text-navy-700 hover:underline">Ubah</button>
+          <button type="button" onClick={() => void onDelete(post)} className="text-rose-700 hover:underline">Hapus</button>
+        </>
+      )}
+      <button type="button" onClick={() => void handleReport()} className="ml-auto text-xs text-text-muted hover:text-navy-900">Laporkan</button>
+    </div>
+  );
+}
+
 export function PostCard({
   post,
   me,
@@ -43,43 +98,6 @@ export function PostCard({
   onCommentCountChange,
   onNotify,
 }: PostCardProps) {
-  async function handleShare() {
-    const shareUrl = `${window.location.origin}/komunitas/${post.id}`;
-    try {
-      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-        await navigator.share({
-          title: 'Cerita Komunitas BantuSehat',
-          text: post.caption.slice(0, 140),
-          url: shareUrl,
-        });
-        return;
-      }
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(shareUrl);
-        onNotify('Tautan cerita disalin ke papan klip.');
-        return;
-      }
-      onNotify(`Bagikan tautan: ${shareUrl}`);
-    } catch {
-      // User cancelled native share sheet or clipboard unavailable
-    }
-  }
-
-  async function handleReport() {
-    const reason = window.prompt('Alasan laporan (minimal 5 karakter):')?.trim();
-    if (!reason || reason.length < 5) return;
-    try {
-      await communityRequest(`/posts/${post.id}/report`, communityJson('POST', { reason }));
-      onNotify('Laporan diterima.');
-    } catch {
-      onNotify('Masuk untuk melaporkan posting.');
-    }
-  }
-
-  const liked = Boolean(post.viewer_liked);
-  const saved = Boolean(post.viewer_saved);
-  const commentCount = post.comments_count ?? 0;
-
   return (
     <article
       className={`overflow-hidden rounded-[24px] border border-slate-200 bg-white ${
@@ -114,77 +132,7 @@ export function PostCard({
 
         <PostMedia post={post} compact={compact} />
 
-        <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3 text-sm font-semibold text-slate-600">
-          <button
-            type="button"
-            onClick={() => void onToggleLike(post)}
-            aria-pressed={liked}
-            aria-label={liked ? `Disukai, ${post.likes_count} suka` : `Suka, ${post.likes_count} suka`}
-            title={liked ? 'Disukai' : 'Suka'}
-            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 hover:bg-rose-50 ${liked ? 'bg-rose-50 text-rose-700' : ''}`}
-          >
-            <CommunityIcon name="heart" className={liked ? 'fill-current' : ''} /> <span>{post.likes_count}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onToggleComments(post.id)}
-            aria-expanded={commentsOpen}
-            aria-label={`Komentar, ${commentCount}`}
-            title="Komentar"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 hover:bg-sky-50"
-          >
-            <CommunityIcon name="comment" /> <span>{commentCount}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void onToggleSave(post)}
-            aria-pressed={saved}
-            aria-label={saved ? 'Tersimpan' : 'Simpan'}
-            title={saved ? 'Tersimpan' : 'Simpan'}
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-teal-50 ${saved ? 'bg-teal-50 text-teal-800' : ''}`}
-          >
-            <CommunityIcon name="bookmark" className={saved ? 'fill-current' : ''} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void handleShare()}
-            aria-label="Bagikan"
-            title="Bagikan"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-sky-50"
-          >
-            <CommunityIcon name="share" />
-          </button>
-
-          {post.viewer_is_author && (
-            <>
-              <button
-                type="button"
-                onClick={() => void onEdit(post)}
-                className="text-navy-700 hover:underline"
-              >
-                Ubah
-              </button>
-              <button
-                type="button"
-                onClick={() => void onDelete(post)}
-                className="text-rose-700 hover:underline"
-              >
-                Hapus
-              </button>
-            </>
-          )}
-
-          <button
-            type="button"
-            onClick={() => void handleReport()}
-            className="ml-auto text-xs text-text-muted hover:text-navy-900"
-          >
-            Laporkan
-          </button>
-        </div>
+        <PostCardActions post={post} commentsOpen={commentsOpen} onToggleComments={onToggleComments} onToggleLike={onToggleLike} onToggleSave={onToggleSave} onEdit={onEdit} onDelete={onDelete} onNotify={onNotify} />
 
         {commentsOpen && (
           <div id={`community-comments-${post.id}`}>
