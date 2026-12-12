@@ -42,7 +42,6 @@ export const FUNCTION_LENGTH_ALLOWLIST = {
   'src/presentation/screening/components/screening-history-detail-modal.tsx::ScreeningHistoryDetailModal': 187,
   'src/presentation/settings/settings-screen-container.tsx::SettingsScreenContainer': 157,
   'src/presentation/shell/adaptive-side-nav.tsx::AdaptiveSideNav': 154,
-  'src/presentation/shell/app-shell.tsx::AppShell': 450,
   'src/presentation/soap/save-to-soap-dialog.tsx::SaveToSoapDialog': 346,
   'src/presentation/soap/shared-soap-screen.tsx::SharedSoapScreen': 173,
   'src/presentation/soap/soap-export-modal.tsx::SoapExportModal': 186,
@@ -61,7 +60,6 @@ export const FILE_LENGTH_ALLOWLIST = {
   'src/presentation/radar/radar-screen.tsx': 636,
   'src/presentation/scanner/scanner-file-picker.tsx': 548,
   'src/presentation/scanner/scanner-hub-screen.tsx': 683,
-  'src/presentation/shell/app-shell.tsx': 526,
   'src/presentation/soap/soap-screen.tsx': 559,
   'src/presentation/visual-acuity/visual-acuity-screen.tsx': 681,
 };
