@@ -2726,6 +2726,279 @@
         "timerCount": 0
       }
     },
+    "unmount saat getRecordDetail tertunda: tidak ada jurnal ditulis sesudahnya": {
+      "ssr": "a56f8ba6146f4289d030372012584c7bdd69f5bb",
+      "steps": [
+        {
+          "label": "render",
+          "html": "da51cb9a6d549acb042c0daad1adb7384fdb3333"
+        },
+        {
+          "label": "mount selesai",
+          "html": "da51cb9a6d549acb042c0daad1adb7384fdb3333"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "repo.getModules",
+          "args": []
+        },
+        {
+          "fn": "repo.getRecordDetail",
+          "args": [
+            "rec-a"
+          ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "handshake berhasil lalu ulangi skrining: kartu handshake direset": {
+      "ssr": "a56f8ba6146f4289d030372012584c7bdd69f5bb",
+      "steps": [
+        {
+          "label": "render",
+          "html": "da51cb9a6d549acb042c0daad1adb7384fdb3333"
+        },
+        {
+          "label": "mount selesai",
+          "html": "5172b90936339a4f9567a7de9a9c0509de322640"
+        },
+        {
+          "label": "mulai wawancara",
+          "html": "7761b1b6d7e9fcb93a8c728f7a5f31a599e8fa3d"
+        },
+        {
+          "label": "handshake berhasil",
+          "html": "4ed0b86eade0fb21a3d440c489fe4855e33f1887"
+        },
+        {
+          "label": "ulangi skrining",
+          "html": "7761b1b6d7e9fcb93a8c728f7a5f31a599e8fa3d"
+        },
+        {
+          "label": "mount selesai",
+          "html": "7761b1b6d7e9fcb93a8c728f7a5f31a599e8fa3d"
+        },
+        {
+          "label": "hasil kedua tanpa kartu handshake lama",
+          "html": "19aa49bbb66961215f5198c24e307e6a6ef79b33"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "repo.getModules",
+          "args": []
+        },
+        {
+          "fn": "repo.getNextQuestion",
+          "args": [
+            "common_cold",
+            {}
+          ]
+        },
+        {
+          "fn": "repo.getModules",
+          "args": []
+        },
+        {
+          "fn": "repo.getNextQuestion",
+          "args": [
+            "common_cold",
+            {
+              "q_fever": "mild"
+            }
+          ]
+        },
+        {
+          "fn": "repo.getModules",
+          "args": []
+        },
+        {
+          "fn": "repo.getNextQuestion",
+          "args": [
+            "common_cold",
+            {
+              "q_fever": "mild",
+              "q_symptoms": [
+                "cough"
+              ]
+            }
+          ]
+        },
+        {
+          "fn": "repo.getModules",
+          "args": []
+        },
+        {
+          "fn": "repo.getNextQuestion",
+          "args": [
+            "common_cold",
+            {
+              "q_fever": "mild",
+              "q_symptoms": [
+                "cough"
+              ],
+              "q_days": 1
+            }
+          ]
+        },
+        {
+          "fn": "repo.evaluate",
+          "args": [
+            "common_cold",
+            {
+              "q_fever": "mild",
+              "q_symptoms": [
+                "cough"
+              ],
+              "q_days": 1
+            }
+          ]
+        },
+        {
+          "fn": "history.replaceState",
+          "args": [
+            null,
+            "",
+            "/app/skrining?record=rec-common_cold"
+          ]
+        },
+        {
+          "fn": "repo.createHandshakeSession",
+          "args": [
+            {
+              "subjective": "Hasil Skrining Wawancara Terpandu: Pilek dan Batuk\nJawaban Pasien:\n- q_fever: mild\n- q_symptoms: cough\n- q_days: 1",
+              "objective": "Tingkat Risiko: MEDIUM (Skor: 5)\nFaktor Terpicu:\n- Demam ringan (+1 poin)",
+              "assessment": "Terduga/Skrining Risiko: Risiko Sedang\nRingkasan Klinis: Perlu dipantau.",
+              "plan": "Langkah yang disarankan:\n- Istirahat cukup\n- Minum air putih",
+              "prescriptions": [],
+              "screening_result": {
+                "module_id": "common_cold",
+                "module_title": "Pilek dan Batuk",
+                "risk_level": "medium",
+                "score": 5,
+                "title": "Risiko Sedang",
+                "summary": "Perlu dipantau.",
+                "triggered_rules": [
+                  {
+                    "rule_id": "r-mild",
+                    "description": "Demam ringan",
+                    "score_impact": 1
+                  }
+                ],
+                "red_flags": [],
+                "answers": {
+                  "q_fever": "mild",
+                  "q_symptoms": [
+                    "cough"
+                  ],
+                  "q_days": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "fn": "repo.getNextQuestion",
+          "args": [
+            "common_cold",
+            {}
+          ]
+        },
+        {
+          "fn": "repo.getModules",
+          "args": []
+        },
+        {
+          "fn": "repo.getNextQuestion",
+          "args": [
+            "common_cold",
+            {
+              "q_fever": "mild"
+            }
+          ]
+        },
+        {
+          "fn": "repo.getModules",
+          "args": []
+        },
+        {
+          "fn": "repo.getNextQuestion",
+          "args": [
+            "common_cold",
+            {
+              "q_fever": "mild",
+              "q_symptoms": [
+                "cough"
+              ]
+            }
+          ]
+        },
+        {
+          "fn": "repo.getModules",
+          "args": []
+        },
+        {
+          "fn": "repo.getNextQuestion",
+          "args": [
+            "common_cold",
+            {
+              "q_fever": "mild",
+              "q_symptoms": [
+                "cough"
+              ],
+              "q_days": 1
+            }
+          ]
+        },
+        {
+          "fn": "repo.evaluate",
+          "args": [
+            "common_cold",
+            {
+              "q_fever": "mild",
+              "q_symptoms": [
+                "cough"
+              ],
+              "q_days": 1
+            }
+          ]
+        },
+        {
+          "fn": "history.replaceState",
+          "args": [
+            null,
+            "",
+            "/app/skrining?record=rec-common_cold"
+          ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {
+          "healty_journey_v1:anon": "{\"id\":\"jrn-1768442400000-common_cold\",\"status\":\"active\",\"createdAt\":\"2026-01-15T02:00:00.000Z\",\"updatedAt\":\"2026-01-15T02:00:00.000Z\",\"expiresAt\":\"2026-01-17T02:00:00.000Z\",\"screening\":{\"recordId\":\"rec-common_cold\",\"moduleId\":\"common_cold\",\"moduleTitle\":\"Pilek dan Batuk\",\"riskLevel\":\"medium\",\"score\":5,\"summaryHighlight\":\"Perlu dipantau.\",\"completedAt\":\"2026-01-15T02:00:00.000Z\",\"redFlags\":[],\"triggeredRules\":[\"Demam ringan\"],\"answeredFacts\":[{\"questionId\":\"q_fever\",\"label\":\"Apakah Anda demam beberapa hari ini?\",\"answerSummary\":\"mild\"},{\"questionId\":\"q_symptoms\",\"label\":\"Gejala apa saja yang menyertai?\",\"answerSummary\":\"cough\"},{\"questionId\":\"q_days\",\"label\":\"Sudah berapa hari keluhan ini?\",\"answerSummary\":\"1\"}],\"fallbackSnapshot\":{\"title\":\"Risiko Sedang\",\"summary\":\"Perlu dipantau.\",\"nextSteps\":[\"Istirahat cukup\",\"Minum air putih\"],\"redFlags\":[],\"handoffTriggers\":[]}},\"scans\":[]}"
+        },
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
     "unmount saat riwayat dimuat lalu dituntaskan": {
       "ssr": "a56f8ba6146f4289d030372012584c7bdd69f5bb",
       "steps": [
