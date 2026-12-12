@@ -7,7 +7,6 @@ export const IMPORT_ALLOWLIST = {};
 
 // Fungsi di atas 150 baris: src/<path>::<nama> -> panjang saat ini.
 export const FUNCTION_LENGTH_ALLOWLIST = {
-  'src/app/panduan/page.tsx::PanduanPage': 333,
   'src/domain/soap/soap-preview-parser.ts::parseSoapPreviewResponse': 196,
   'src/presentation/auth/reset-password-form.tsx::ResetPasswordForm': 164,
   'src/presentation/chat/chat-follow-up-wizard.tsx::ChatFollowUpWizard': 214,
