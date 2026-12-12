@@ -32,7 +32,7 @@ function doctorRoutes(extra: Record<string, unknown> = {}): void {
   state.routes = {
     'GET /me': DOCTOR,
     'GET /appointments': APPOINTMENTS,
-    'GET /doctors/u-dr/slots': SLOTS,
+    'GET /doctor/slots': SLOTS,
     ...extra,
   };
 }
@@ -89,19 +89,20 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     name: 'dokter: tambah jadwal, tutup jadwal, simpan profil, dan galat',
-    setup: () => doctorRoutes({ 'POST /doctor/slots': {}, 'DELETE /doctor/slots/s-1': {}, 'PUT /me': {} }),
+    setup: () => doctorRoutes({ 'POST /doctor/slots/bulk': {}, 'DELETE /doctor/slots/s-1': {}, 'PUT /me': {} }),
     play: async (d) => {
       await d.advance(0, 'mount selesai');
       await d.submit('aside form', 'tambah jadwal kosong diabaikan');
-      await d.fill('input[type="datetime-local"]', '2026-01-17T10:00', 'isi tanggal');
+      await d.fill('input[type="date"]', '2026-01-17', 'isi tanggal');
       await d.submit('aside form', 'tambah jadwal');
-      state.routes['POST /doctor/slots'] = new Error('Slot bentrok dengan jadwal lain.');
-      await d.fill('input[type="datetime-local"]', '2026-01-17T11:00', 'isi tanggal lagi');
+      state.routes['POST /doctor/slots/bulk'] = new Error('Slot bentrok dengan jadwal lain.');
+      await d.fill('input[type="date"]', '2026-01-18', 'isi tanggal lagi');
       await d.submit('aside form', 'tambah jadwal gagal');
-      state.routes['POST /doctor/slots'] = 'x';
+      state.routes['POST /doctor/slots/bulk'] = 'x';
       state.fns.communityRequest = async () => Promise.reject('putus');
       await d.submit('aside form', 'tambah jadwal gagal bukan Error');
       delete state.fns.communityRequest;
+      await d.clickSelector('button[aria-label^="2026-01-16"]', 'buka detail tanggal');
       await d.click('Tutup', 'tutup jadwal', 0);
       state.routes['DELETE /doctor/slots/s-1'] = new Error('Slot sudah dipesan.');
       await d.click('Tutup', 'tutup jadwal gagal', 0);

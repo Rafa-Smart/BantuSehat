@@ -263,6 +263,7 @@ export const SCENARIOS: Scenario[] = [
     play: async (d) => {
       await d.advance(0, 'mount selesai');
       await d.clickStarting('Ddr. Ayu Lestari', 'buka jadwal dokter 1');
+      await d.clickSelector('button[aria-label^="2026-01-16"]', 'buka tanggal jadwal');
       await d.clickSelector('aside button.w-full.p-3', 'pilih slot pertama');
       await d.select('textarea[maxlength="500"][rows="2"]', '  Demam 2 hari  ', 'isi keluhan');
       await d.click('Batal', 'batal pilih slot');

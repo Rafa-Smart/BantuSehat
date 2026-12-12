@@ -7,6 +7,7 @@ import { CommunityComposer } from './community-composer';
 import { CommunityDoctorDirectory } from './community-doctor-directory';
 import { CommunityFeed } from './community-feed';
 import { CommunityIntro } from './community-intro';
+import { CommunityMemberSearch } from './community-member-search';
 import { CommunityProfileCard } from './community-profile-card';
 import { CommunitySidebar } from './community-sidebar';
 import { CommunityTopbar } from './community-topbar';
@@ -41,6 +42,8 @@ export function CommunityScreen() {
         {me && <CommunityProfileCard screen={screen} />}
 
         {me && appointments.length > 0 && <CommunityAppointmentsCard screen={screen} />}
+
+        <CommunityMemberSearch screen={screen} />
 
         <CommunityDoctorDirectory screen={screen} />
 

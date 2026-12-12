@@ -1,62 +1,67 @@
 'use client';
 
 import Link from 'next/link';
-import { formatCommunityDateTime } from '@/domain/community/community-format';
-import { minSlotDateTimeLocal } from '@/domain/community/doctor-appointments';
+import { useMemo, useState } from 'react';
+import { formatAppointmentStatus } from '@/domain/community/appointment-schedule';
+import { buildSlotMarks, groupByDay } from '@/domain/community/schedule-calendar';
+import { DoctorSlotForm } from './doctor-slot-form';
+import { ScheduleCalendar } from './schedule-calendar';
+import { SlotKindBadge } from './slot-badge';
 import type { DoctorDashboardState } from './use-doctor-dashboard';
 
+const timeOf = (iso: string) =>
+  new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
 export function DoctorSchedulePanel({ dash }: { dash: DoctorDashboardState }) {
-  const { addSlot, start, setStart, busy, slots, closeSlot } = dash;
+  const { addSlots, slotForm, busy, slots, closeSlot, appointments } = dash;
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const marks = useMemo(() => buildSlotMarks(slots), [slots]);
+  const dayItems = useMemo(
+    () => (selectedDay ? groupByDay(slots, (slot) => slot.starts_at).get(selectedDay) ?? [] : []),
+    [slots, selectedDay],
+  );
+
+  function selectDay(day: string) {
+    setSelectedDay(day);
+    slotForm.setFromDay(day);
+  }
 
   return (
     <aside className="space-y-6">
       <section className="rounded-[28px] bg-white p-6">
-        <h2 className="text-lg font-bold text-navy-900">Tambah jadwal</h2>
-        <p className="mt-2 text-sm text-text-muted">
-          Setiap slot berdurasi 20 menit (minimal 30 menit dari sekarang).
+        <h2 className="text-lg font-bold text-navy-900">Kalender jadwal</h2>
+        <p className="mb-4 mt-1 text-xs text-text-muted">
+          Chat tidak perlu jadwal. Kalender ini untuk video call dan janji tatap muka.
         </p>
-        <form onSubmit={addSlot} className="mt-4 space-y-3">
-          <label className="block text-sm font-semibold text-navy-900">
-            Tanggal dan waktu
-            <input
-              type="datetime-local"
-              required
-              min={minSlotDateTimeLocal()}
-              value={start}
-              onChange={(e) => setStart(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-sky-200 p-3"
-            />
-          </label>
-          <button
-            disabled={busy}
-            className="w-full rounded-full bg-navy-900 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
-          >
-            Simpan jadwal
-          </button>
-        </form>
-        <div className="mt-5 space-y-2">
-          {slots.map((slot) => (
-            <div
-              key={slot.id}
-              className="flex items-center justify-between gap-2 rounded-xl bg-sky-50 p-3 text-sm text-navy-800"
-            >
-              <span>{formatCommunityDateTime(slot.starts_at)}</span>
-              <button
-                type="button"
-                onClick={() => void closeSlot(slot.id)}
-                className="font-bold text-rose-700"
-              >
-                Tutup
-              </button>
-            </div>
-          ))}
-        </div>
+        <ScheduleCalendar marks={marks} selectedDay={selectedDay} onSelectDay={selectDay} />
+        {selectedDay && (
+          <div className="mt-4 space-y-2" aria-live="polite">
+            {dayItems.length === 0 && <p className="text-sm text-text-muted">Belum ada jadwal di tanggal ini.</p>}
+            {dayItems.map((slot) => {
+              const booked = appointments.find((a) => a.id === slot.appointment_id);
+              return (
+                <div key={slot.id} className="rounded-xl bg-sky-50 p-3 text-sm text-navy-800">
+                  <div className="flex items-center justify-between gap-2">
+                    <strong>{timeOf(slot.starts_at)}–{timeOf(slot.ends_at)}</strong>
+                    {!slot.booking_status && (
+                      <button type="button" onClick={() => void closeSlot(slot.id)} className="font-bold text-rose-700">Tutup</button>
+                    )}
+                  </div>
+                  <SlotKindBadge slot={slot} />
+                  <p className="mt-1 text-xs">
+                    {slot.booking_status
+                      ? `${booked?.patient_name ?? 'Pasien'} — ${formatAppointmentStatus(slot.booking_status)}`
+                      : 'Belum dipesan'}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        <DoctorSlotForm form={slotForm} busy={busy} onSubmit={addSlots} />
       </section>
 
-      <Link
-        href="/komunitas"
-        className="block rounded-[28px] bg-teal-50 p-6 text-sm font-bold text-teal-800"
-      >
+      <Link href="/komunitas" className="block rounded-[28px] bg-teal-50 p-6 text-sm font-bold text-teal-800">
         Lihat komunitas dan diskusi →
       </Link>
     </aside>
