@@ -31,7 +31,14 @@ _NESTED_REQUIRED = {
 
 
 def to_jsonable(value: Any) -> Any:
-    return _domain_to_jsonable(value)
+    payload = _domain_to_jsonable(value)
+    if isinstance(payload, dict):
+        for entry in payload.get("entries") or []:
+            # Entri lama tetap tersimpan persis seperti sebelumnya: kunci baru hanya ditulis bila berisi.
+            for key in ("plain_summary", "basis"):
+                if isinstance(entry, dict) and not entry.get(key):
+                    entry.pop(key, None)
+    return payload
 
 
 def _strings(value) -> bool:
@@ -74,6 +81,8 @@ def _build_entries(payload: Dict[str, Any]):
             evidence_refs=list(item.get("evidence_refs") or []),
             ai_status=str(item.get("ai_status", "ai")),
             completeness_warnings=list(item.get("completeness_warnings") or []),
+            plain_summary=str(item.get("plain_summary", "")),
+            basis=list(item.get("basis") or []),
         )
         for item in raw_entries
     ]

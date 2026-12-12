@@ -66,6 +66,8 @@ def _entry_response(entry: SoapEntry) -> SoapEntryResponse:
         evidence_refs=entry.evidence_refs,
         ai_status=entry.ai_status,
         completeness_warnings=entry.completeness_warnings,
+        plain_summary=entry.plain_summary,
+        basis=entry.basis,
     )
 
 

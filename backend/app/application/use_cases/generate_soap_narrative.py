@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from app.domain.entities.soap_evidence import EvidenceBundle, EvidenceItem
 from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
+from app.domain.services.soap_basis import describe_item
 from app.domain.services.soap_integrity import to_jsonable
 
 logger = logging.getLogger("healty.generate_soap_narrative")
@@ -254,9 +255,8 @@ def _fallback_evidence_parts(bundle: EvidenceBundle) -> Tuple[List[str], List[st
         elif item.source_type == "manual_note":
             subj_parts.append(f"Catatan pasien ({item.captured_at}): {item.facts.get('note')}")
         else:
-            obj_parts.append(
-                f"- {item.title} ({item.captured_at}, kualitas {item.quality}): {item.facts}"
-            )
+            detail = " ".join(describe_item(item))
+            obj_parts.append(f"- {item.title} ({str(item.captured_at)[:10]}, kualitas {item.quality}): {detail}")
     return subj_parts, obj_parts, refs
 
 
