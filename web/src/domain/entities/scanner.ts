@@ -1,3 +1,4 @@
+import type { ScanTraceStep } from '@/domain/scanner/scan-trace';
 import type { ClinicalCitation } from './chat';
 
 export type { ClinicalCitation };
@@ -93,6 +94,7 @@ export interface SkinScanResult {
   focusOverlayBase64?: string | null;
   citations: ClinicalCitation[];
   profileRiskFlags?: string[];
+  analysisTrace?: ScanTraceStep[];
 }
 
 export function isSkinMalignantRisk(result: SkinScanResult): boolean {
@@ -134,6 +136,7 @@ export interface WoundScanResult {
   recommendation: string;
   citations: ClinicalCitation[];
   profileRiskFlags?: string[];
+  analysisTrace?: ScanTraceStep[];
 }
 
 export function isWoundSevere(result: WoundScanResult): boolean {

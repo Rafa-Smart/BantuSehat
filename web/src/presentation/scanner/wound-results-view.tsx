@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type { WoundScanResult } from '@/domain/entities/scanner';
 import { formatClinicalCitation } from '@/domain/entities/chat';
 import { ScanProfileFlagsNote } from '@/presentation/scanner/scan-profile-flags-note';
+import { ScanTracePanel } from '@/presentation/scanner/scan-trace-panel';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { ReminderSuggestionDialog, type ReminderData } from '@/presentation/chat/reminder-suggestion-dialog';
 import {
@@ -74,6 +75,7 @@ function WoundPatternCard({ result }: { result: WoundScanResult }) {
         <p className="text-xs text-text-muted mb-2">Fase dan lama pemulihan belum dapat dinilai dari satu foto. Pantau perubahan dan minta penilaian tenaga kesehatan bila luka memburuk.</p>
         <p className="text-xs sm:text-sm text-text-body leading-relaxed whitespace-pre-line">{result.recommendation}</p>
         <ScanProfileFlagsNote flags={result.profileRiskFlags ?? []} />
+        <ScanTracePanel steps={result.analysisTrace ?? []} />
         {result.citations && result.citations.length > 0 && (
           <div className="mt-3">
             <h4 className="text-[11px] font-semibold text-text-muted mb-2">Dasar Pedoman &amp; Kepustakaan Klinis:</h4>

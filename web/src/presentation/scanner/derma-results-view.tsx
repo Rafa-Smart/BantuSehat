@@ -8,6 +8,7 @@ import {
 } from '@/domain/entities/scanner';
 import { formatClinicalCitation } from '@/domain/entities/chat';
 import { ScanProfileFlagsNote } from '@/presentation/scanner/scan-profile-flags-note';
+import { ScanTracePanel } from '@/presentation/scanner/scan-trace-panel';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { FocusOverlayComparisonSlider } from '@/presentation/components/focus-overlay-comparison-slider';
 import {
@@ -118,6 +119,7 @@ function DermaSummaryCard({ result, riskBadge, originalImageUrl }: { result: Ski
         </FrostedGlassCard>
       </div>
       <ScanProfileFlagsNote flags={result.profileRiskFlags ?? []} />
+      <ScanTracePanel steps={result.analysisTrace ?? []} />
       {result.citations && result.citations.length > 0 && (
         <div>
           <h4 className="text-[11px] font-semibold text-text-muted mb-2">Dasar Pedoman &amp; Kepustakaan Klinis:</h4>

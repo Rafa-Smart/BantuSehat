@@ -27,6 +27,7 @@ import '../../domain/services/medical_upload_policy.dart';
 import '../../domain/services/scan_chat_handoff_builder.dart';
 import '../widgets/scan_profile_flags_note.dart';
 import '../widgets/scan_profile_toggle.dart';
+import '../widgets/scan_trace_panel.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
 import '../widgets/save_to_soap_sheet.dart';
 import '../widgets/scanner/image_focus_editor_sheet.dart';
@@ -1661,6 +1662,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           ),
         ),
         ScanProfileFlagsNote(flags: res.profileRiskFlags),
+        ScanTracePanel(steps: res.analysisTrace),
         if (res.citations.isNotEmpty) ...[
           const SizedBox(height: 16),
           _buildClinicalCitations(res.citations),
@@ -1934,6 +1936,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           ),
         ),
         ScanProfileFlagsNote(flags: res.profileRiskFlags),
+        ScanTracePanel(steps: res.analysisTrace),
         if (res.citations.isNotEmpty) ...[
           const SizedBox(height: 16),
           _buildClinicalCitations(res.citations),

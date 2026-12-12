@@ -10,6 +10,8 @@ from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepos
 from app.domain.repositories.base_medical_image_processor import BaseMedicalImageProcessor
 from app.domain.repositories.base_medical_scan_storage import BaseMedicalScanStorage
 from app.application.use_cases.scan_profile_loader import load_scan_profile_context
+from app.application.use_cases.scan_trace_logging import emit_scan_trace
+from app.domain.services.scan_trace import build_skin_trace
 from app.domain.services.scan_profile_context import merge_patient_context
 from app.domain.services.dermascan_taxonomy import (
     DERMASCAN_OUT_OF_SCOPE_CODES,
@@ -180,6 +182,20 @@ class AnalyzeSkinLesionUseCase:
         self._image_processor = image_processor
         self._scan_storage = scan_storage
 
+    def _finish_trace(self, input_dto, profile_loaded, profile_risk_flags, final_risk, citations, predicted_code, pred_class, saved_id):
+        """Bentuk jejak langkah dari hasil nyata pipeline, catat nama dan status ke log, lalu kembalikan."""
+        trace = build_skin_trace(
+            include_profile=input_dto.include_profile,
+            profile_loaded=profile_loaded,
+            profile_factor_count=len(profile_risk_flags),
+            risk_level=final_risk.value,
+            citation_count=len(citations),
+            saved=bool(saved_id),
+            scope_passed=predicted_code not in DERMASCAN_OUT_OF_SCOPE_CODES,
+        )
+        emit_scan_trace(logger, trace, saved_id)
+        return trace.as_dicts()
+
     async def execute(self, input_dto: SkinScanInput) -> SkinScanOutput:
         _validate_skin_input(input_dto)
         sanitized_bytes, base_img = self._sanitize_and_check_quality(input_dto.image_bytes)
@@ -216,6 +232,10 @@ class AnalyzeSkinLesionUseCase:
             conf=conf,
             final_risk=final_risk,
         )
+        analysis_trace = self._finish_trace(
+            input_dto, profile_context is not None, profile_risk_flags, final_risk, citations, predicted_code,
+            pred_class, saved_id,
+        )
         return SkinScanOutput(
             record_id=saved_id,
             user_id=input_dto.user_id,
@@ -229,6 +249,7 @@ class AnalyzeSkinLesionUseCase:
             medical_disclaimer=LEGAL_MEDICAL_DISCLAIMER,
             citations=citations,
             profile_risk_flags=profile_risk_flags,
+            analysis_trace=analysis_trace,
         )
 
     def _sanitize_and_check_quality(self, image_bytes: bytes):
