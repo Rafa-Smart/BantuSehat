@@ -163,7 +163,20 @@ export function AppShell({
         <ShellMobileHeader title={title} isPatientRole={isPatientRole} setIsSosModalOpen={setIsSosModalOpen} navSubtitle={navSubtitle} />
 
         {/* Area Utama */}
-        <ShellMain showNav={showNav} className={className} title={title} currentPath={currentPath} isRestrictedRole={isRestrictedRole} pagePose={pagePose} needsConsent={needsConsent} isPatientRole={isPatientRole} isUnauthorizedRoute={isUnauthorizedRoute} navSubtitle={navSubtitle} children={children} />
+        <ShellMain
+          showNav={showNav}
+          className={className}
+          title={title}
+          currentPath={currentPath}
+          isRestrictedRole={isRestrictedRole}
+          pagePose={pagePose}
+          needsConsent={needsConsent}
+          isPatientRole={isPatientRole}
+          isUnauthorizedRoute={isUnauthorizedRoute}
+          navSubtitle={navSubtitle}
+        >
+          {children}
+        </ShellMain>
 
         {/* Dock Bawah Mobile (< 1024px) */}
         {showNav ? (
