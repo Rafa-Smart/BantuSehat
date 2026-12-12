@@ -1,4 +1,5 @@
 import 'clinical_citation_entity.dart';
+import 'scan_explanation_entity.dart';
 import 'scan_trace_entity.dart';
 
 class WoundFirstAidGuidanceEntity {
@@ -30,6 +31,7 @@ class WoundScanResultEntity {
   final List<ClinicalCitationEntity> citations;
   final List<String> profileRiskFlags;
   final List<ScanTraceStepEntity> analysisTrace;
+  final ScanExplanationEntity? explanation;
 
   const WoundScanResultEntity({
     required this.recordId,
@@ -48,6 +50,7 @@ class WoundScanResultEntity {
     this.citations = const [],
     this.profileRiskFlags = const [],
     this.analysisTrace = const [],
+    this.explanation,
   });
 
   bool get isSevere => emergencyLevel != 'green';
