@@ -9,6 +9,8 @@ from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepos
 from app.domain.repositories.base_medical_image_processor import BaseMedicalImageProcessor
 from app.domain.repositories.base_medical_scan_storage import BaseMedicalScanStorage
 from app.application.use_cases.scan_profile_loader import load_scan_profile_context
+from app.application.use_cases.scan_trace_logging import emit_scan_trace
+from app.domain.services.scan_trace import build_wound_trace
 from app.domain.services.scan_profile_context import merge_patient_context
 from app.domain.services.wound_taxonomy import (
     WOUND_TAXONOMY,
@@ -131,13 +133,27 @@ class AnalyzeWoundUseCase:
         notes_context = (input_dto.patient_notes or "").strip() or None
         patient_context = merge_patient_context(notes_context, profile_context.text if profile_context else None)
         profile_risk_flags = list(profile_context.risk_flags) if profile_context else []
-        return patient_context, profile_risk_flags
+        return patient_context, profile_risk_flags, profile_context is not None
+
+    def _finish_trace(self, input_dto, profile_loaded, profile_risk_flags, first_aid_objs, citations, emergency_level, saved_id):
+        """Bentuk jejak langkah dari hasil nyata pipeline, catat nama dan status ke log, lalu kembalikan."""
+        trace = build_wound_trace(
+            include_profile=input_dto.include_profile,
+            profile_loaded=profile_loaded,
+            profile_factor_count=len(profile_risk_flags),
+            first_aid_count=len(first_aid_objs),
+            citation_count=len(citations),
+            emergency_level=emergency_level,
+            saved=bool(saved_id),
+        )
+        emit_scan_trace(logger, trace, saved_id)
+        return trace.as_dicts()
 
     async def execute(self, input_dto: WoundScanInput) -> WoundScanOutput:
         _validate_wound_input(input_dto)
         sanitized_bytes = self._sanitize_and_check_quality(input_dto.image_bytes)
 
-        patient_context, profile_risk_flags = await self._resolve_patient_context(input_dto)
+        patient_context, profile_risk_flags, profile_loaded = await self._resolve_patient_context(input_dto)
         wound_type, healing_phase, min_days, max_days, infection_signs, tetanus_risk, raw_meta = (
             await self._classifier.classify_wound(
                 sanitized_bytes, patient_context=patient_context
@@ -167,12 +183,11 @@ class AnalyzeWoundUseCase:
             _extract_wound_description(raw_meta), wound_type, patient_context,
             infection_signs, tetanus_assessment_recommended, profile_risk_flags,
         )
-        first_aid_dicts = _first_aid_to_dicts(first_aid_objs)
 
         saved_id = await self._persist(
             input_dto=input_dto, sanitized_bytes=sanitized_bytes, wound_type=wound_type,
             healing_phase=healing_phase, min_days=min_days, max_days=max_days,
-            infection_signs=infection_signs, first_aid_dicts=first_aid_dicts,
+            infection_signs=infection_signs, first_aid_dicts=_first_aid_to_dicts(first_aid_objs),
             tetanus_risk=tetanus_assessment_recommended, emergency_level=emergency_level,
             summary=summary,
         )
@@ -192,6 +207,7 @@ class AnalyzeWoundUseCase:
             medical_disclaimer=LEGAL_MEDICAL_DISCLAIMER,
             citations=citations,
             profile_risk_flags=profile_risk_flags,
+            analysis_trace=self._finish_trace(input_dto, profile_loaded, profile_risk_flags, first_aid_objs, citations, emergency_level, saved_id),
         )
 
     def _sanitize_and_check_quality(self, image_bytes: bytes) -> bytes:

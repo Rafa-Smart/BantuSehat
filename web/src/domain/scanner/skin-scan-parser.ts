@@ -2,6 +2,7 @@ import { type SkinRiskCategory, type SkinScanResult } from '@/domain/entities/sc
 import { mapClinicalCitation } from '@/domain/chat/chat-mappers';
 import { isRecord } from '@/domain/scanner/scanner-parse-guards';
 import { parseProfileRiskFlags } from '@/domain/scanner/scan-profile-flags';
+import { parseScanTrace } from '@/domain/scanner/scan-trace';
 
 // Check PNG magic bytes: 0x89 0x50 0x4E 0x47 0x0D 0x0A 0x1A 0x0A
 function isValidPngBase64(base64Str: string): boolean {
@@ -133,5 +134,6 @@ export function parseSkinScanResponse(res: unknown): SkinScanResult {
     focusOverlayBase64,
     citations,
     profileRiskFlags: parseProfileRiskFlags(res.profile_risk_flags),
+    analysisTrace: parseScanTrace(res.analysis_trace),
   };
 }

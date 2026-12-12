@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../domain/entities/skin_entity.dart';
 import 'clinical_citation_mapper.dart';
 import 'profile_risk_flags_mapper.dart';
+import 'scan_trace_mapper.dart';
 
 /// Memetakan respons DermaScan backend ke entity; aturan setara
 /// `parseSkinScanResponse` di `web/src/data/scanner/scanner-mappers.ts`.
@@ -137,5 +138,6 @@ SkinScanResultEntity mapSkinScanResponse(Map<String, dynamic> res) {
     focusOverlayBase64: validPng ? overlay : null,
     citations: citations,
     profileRiskFlags: mapProfileRiskFlags(res['profile_risk_flags']),
+    analysisTrace: mapScanTrace(res['analysis_trace']),
   );
 }
