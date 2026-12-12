@@ -245,4 +245,20 @@ export const SCENARIOS: Scenario[] = [
       await vi.advanceTimersByTimeAsync(1000);
     },
   },
+  {
+    name: 'pelamar: perbarui pengajuan, bukti gagal diunggah kembali ke kartu menunggu dan bukti dilepas',
+    setup: () => applicant(
+      { user_id: 'u-a', display_name: 'dr. Baru', role: 'doctor_applicant', doctor_status: 'pending', specialty: 'Anak', has_proof: true },
+      { 'POST /doctor/apply': {}, 'POST /doctor/proof': new Error('Foto bukti rusak.') },
+    ),
+    play: async (d) => {
+      await d.advance(0, 'mount selesai');
+      await d.click('Perbarui Pengajuan', 'perbarui pengajuan');
+      await d.fill('input[placeholder^="Contoh: STR"]', 'STR-98765', 'isi izin');
+      await d.setFiles('input[type="file"]', [new File(['x'], 'str.png', { type: 'image/png' })], 'pilih bukti');
+      await d.submit('form.grid', 'kirim, bukti gagal diunggah');
+      await d.click('Perbarui Pengajuan', 'perbarui lagi');
+      await d.submit('form.grid', 'kirim tanpa bukti baru');
+    },
+  },
 ];
