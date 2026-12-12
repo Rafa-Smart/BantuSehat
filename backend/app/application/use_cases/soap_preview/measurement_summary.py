@@ -126,6 +126,11 @@ def _anthropometry(res: Result) -> str:
     return f"IMT {res.get('bmi', '-')} kg/m²{waist_txt}"
 
 
+def _fetal_movement(res: Result) -> str:
+    minutes = round(int(res.get("duration_seconds") or 0) / 60)
+    return f"{res.get('kick_count', '-')} gerakan dalam {minutes} menit ({res.get('status', '-')})"
+
+
 _INSTRUMENTS: Dict[str, Tuple[str, Callable[[Result], str]]] = {
     "visual_acuity": ("Ketajaman Penglihatan", _visual_acuity),
     "hand_tremor": ("Tremor Tangan", _hand_tremor),
@@ -145,6 +150,7 @@ _INSTRUMENTS: Dict[str, Tuple[str, Callable[[Result], str]]] = {
     "blood_pressure_log": ("Log Tekanan Darah", _blood_pressure),
     "glucose_log": ("Log Gula Darah", _glucose),
     "anthropometry": ("Antropometri (IMT & LP)", _anthropometry),
+    "fetal_movement": ("Hitung Gerakan Janin", _fetal_movement),
 }
 
 _COGNITIVE_TASKS: Dict[str, Callable[[Result], str]] = {

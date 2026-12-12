@@ -5,7 +5,9 @@ import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
+import '../../domain/services/blood_pressure_log.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/health_log_result_banner.dart';
 
 class BpLogScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -21,6 +23,7 @@ class _BpLogScreenState extends State<BpLogScreen> {
   final _diaCtrl = TextEditingController();
   final _pulseCtrl = TextEditingController();
   bool _saving = false;
+  BpClassification? _lastResult;
   bool _loading = true;
   List<HealthMeasurementEntity> _history = const [];
 
@@ -40,7 +43,7 @@ class _BpLogScreenState extends State<BpLogScreen> {
 
   Future<void> _loadHistory() async {
     try {
-      final rows = await widget.appState.getHealthMeasurementHistory(instrumentId: 'bp_log', limit: 20);
+      final rows = await widget.appState.getHealthMeasurementHistory(instrumentId: 'blood_pressure_log', limit: 20);
       if (mounted) {
         setState(() {
           _history = rows;
@@ -52,54 +55,40 @@ class _BpLogScreenState extends State<BpLogScreen> {
     }
   }
 
-  String _classifyBp(int sys, int dia) {
-    if (sys >= 180 || dia >= 120) return 'Krisis Hipertensi — Segera ke IGD';
-    if (sys >= 140 || dia >= 90) return 'Hipertensi Tingkat 2';
-    if (sys >= 130 || dia >= 80) return 'Hipertensi Tingkat 1';
-    if (sys >= 120 && dia < 80) return 'Meningkat (Elevated)';
-    if (sys < 90 || dia < 60) return 'Tekanan Darah Rendah';
-    return 'Normal';
-  }
-
   Future<void> _save() async {
     final sys = int.tryParse(_sysCtrl.text.trim());
     final dia = int.tryParse(_diaCtrl.text.trim());
     final pulse = int.tryParse(_pulseCtrl.text.trim());
-    if (sys == null || dia == null || sys < 50 || sys > 260 || dia < 30 || dia > 160) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Masukkan nilai sistolik & diastolik yang valid.')),
-      );
+    final error = validateBloodPressure(sys, dia, pulse);
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
       return;
     }
     setState(() => _saving = true);
     try {
-      final category = _classifyBp(sys, dia);
+      final classification = classifyBloodPressure(sys!, dia!);
       await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
           id: generateUuidV4(),
-          instrumentId: 'bp_log',
-          sourceType: 'manual_entry',
+          instrumentId: 'blood_pressure_log',
+          sourceType: 'manual',
           measuredAt: DateTime.now(),
-          qualityStatus: 'indicative',
-          protocolVersion: 'bp-log-1.0',
-          algorithmVersion: 'aha-2017',
+          qualityStatus: 'manual',
+          protocolVersion: 'hbpm-1',
+          algorithmVersion: 'perhi-esc-1',
           result: {
             'systolic_mmhg': sys,
             'diastolic_mmhg': dia,
             'pulse_bpm': ?pulse,
-            'category': category,
+            'band': classification.band.key,
           },
         ),
       );
       _sysCtrl.clear();
       _diaCtrl.clear();
       _pulseCtrl.clear();
+      if (mounted) setState(() => _lastResult = classification);
       await _loadHistory();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Tersimpan ($sys/$dia mmHg · $category).')),
-        );
-      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -175,6 +164,14 @@ class _BpLogScreenState extends State<BpLogScreen> {
               ],
             ),
           ),
+          if (_lastResult != null) ...[
+            const SizedBox(height: 16),
+            HealthLogResultBanner(
+              status: _lastResult!.status,
+              label: _lastResult!.label,
+              summary: _lastResult!.summary,
+            ),
+          ],
           const SizedBox(height: 16),
           Text('Riwayat Terbaru', style: AppTypography.titleMedium),
           const SizedBox(height: 8),
@@ -192,12 +189,20 @@ class _BpLogScreenState extends State<BpLogScreen> {
                     '${r.result['systolic_mmhg'] ?? '-'}/${r.result['diastolic_mmhg'] ?? '-'} mmHg',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text('${r.result['category'] ?? ''} • ${r.measuredAt.toString().substring(0, 16)}'),
+                  subtitle: Text('${_bandLabel(r.result)} • ${r.measuredAt.toString().substring(0, 16)}'),
                 ),
               ),
             ),
         ],
       ),
     );
+  }
+
+  /// History rows may come from the web app, so classify from the stored numbers.
+  String _bandLabel(Map<String, dynamic> result) {
+    final sys = (result['systolic_mmhg'] as num?)?.toInt();
+    final dia = (result['diastolic_mmhg'] as num?)?.toInt();
+    if (sys == null || dia == null) return '';
+    return classifyBloodPressure(sys, dia).label;
   }
 }

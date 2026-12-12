@@ -218,6 +218,20 @@ def _validate_anthropometry(source_type: str, result: dict[str, Any]) -> None:
         raise MeasurementValidationError("Sumber antropometri tidak sesuai.")
 
 
+_FETAL_STATUSES = {"reached", "window_elapsed", "stopped_early"}
+
+
+def _validate_fetal_movement(source_type: str, result: dict[str, Any]) -> None:
+    if not _is_int(result.get("kick_count"), 0, 200):
+        raise MeasurementValidationError("Jumlah gerakan janin harus 0–200.")
+    if not _is_int(result.get("duration_seconds"), 0, 86400):
+        raise MeasurementValidationError("Durasi hitung gerakan janin tidak valid.")
+    if result.get("status") not in _FETAL_STATUSES:
+        raise MeasurementValidationError("Status hitung gerakan janin tidak valid.")
+    if source_type != "manual":
+        raise MeasurementValidationError("Sumber hitung gerakan janin tidak sesuai.")
+
+
 def _validate_heart_rate(source_type: str, result: dict[str, Any]) -> None:
     if not _is_int(result.get("bpm"), 30, 240):
         raise MeasurementValidationError("Nilai BPM harus berupa bilangan bulat 30–240.")
@@ -278,6 +292,7 @@ _EXTRA_VALIDATORS = {
     "blood_pressure_log": _validate_bp_log,
     "glucose_log": _validate_glucose_log,
     "anthropometry": _validate_anthropometry,
+    "fetal_movement": _validate_fetal_movement,
 }
 
 _INSTRUMENT_VALIDATORS = {

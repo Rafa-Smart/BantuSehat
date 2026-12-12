@@ -52,6 +52,7 @@ scripts/migration_patient_measurement_records_v3.sql
 scripts/migration_patient_measurement_records_v4.sql
 scripts/migration_patient_measurement_records_v5.sql
 scripts/migration_patient_measurement_records_v6.sql
+scripts/migration_patient_measurement_records_v7.sql
 scripts/migration_telegram_reminders.sql
 scripts/migration_reminder_dose_state.sql
 scripts/migration_web_push_notifications.sql
