@@ -434,12 +434,18 @@ const interviewViewProps = (question: ScreeningQuestion, over: Record<string, un
   ...over,
 });
 
-async function answerAll(d: Driver, fever: string, symptoms: string[], days: number): Promise<void> {
+async function answerAll(
+  d: Driver,
+  fever: string,
+  symptoms: string[],
+  days: number,
+  finishLabel?: string,
+): Promise<void> {
   await d.option(fever);
   for (const symptom of symptoms) await d.click(symptom);
   await d.clickStarting('Lanjut');
   for (let i = 1; i < days; i += 1) await d.clickLabel('Tambah hari');
-  await d.clickStarting('Simpan & Lanjut');
+  await d.clickStarting('Simpan & Lanjut', finishLabel);
 }
 
 export const SCENARIOS: Scenario[] = [
@@ -934,6 +940,33 @@ export const SCENARIOS: Scenario[] = [
     afterUnmount: async () => {
       for (const release of gateReleases) release();
       await vi.advanceTimersByTimeAsync(10);
+    },
+  },
+  {
+    name: 'unmount saat getRecordDetail tertunda: tidak ada jurnal ditulis sesudahnya',
+    props: { initialRecordId: 'rec-a' },
+    setup: () => {
+      state.records = RECORDS;
+      holdGate('getRecordDetail');
+    },
+    play: async (d) => {
+      await d.flushMount();
+    },
+    afterUnmount: async () => {
+      for (const release of gateReleases) release();
+      await vi.advanceTimersByTimeAsync(10);
+    },
+  },
+  {
+    name: 'handshake berhasil lalu ulangi skrining: kartu handshake direset',
+    play: async (d) => {
+      await d.flushMount();
+      await d.clickLabel('Mulai Pilek dan Batuk', 'mulai wawancara');
+      await answerAll(d, 'Demam ringan', ['Batuk'], 1);
+      await d.click('Serahkan ke Dokter (Doctor Handshake)', 'handshake berhasil');
+      await d.click('Ulangi Skrining', 'ulangi skrining');
+      await d.flushMount();
+      await answerAll(d, 'Demam ringan', ['Batuk'], 1, 'hasil kedua tanpa kartu handshake lama');
     },
   },
   {

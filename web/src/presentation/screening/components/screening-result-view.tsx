@@ -105,7 +105,6 @@ export function ScreeningResultView({
         ) : (
           <ScreeningStandardActions
             evaluation={evaluation}
-            prefillPrompt={prefillPrompt}
             showHandshakeSuccess={showHandshakeSuccess}
             isGeneratingHandshake={isGeneratingHandshake}
             onGenerateHandshake={onGenerateHandshake}

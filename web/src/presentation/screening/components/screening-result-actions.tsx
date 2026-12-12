@@ -41,12 +41,16 @@ function HandshakeButton({ show, generating, onClick, className, idleLabel }: Ha
   );
 }
 
-interface ActionsProps {
+interface StandardActionsProps {
   evaluation: ScreeningEvaluation;
-  prefillPrompt: string;
   showHandshakeSuccess: boolean;
   isGeneratingHandshake: boolean;
   onGenerateHandshake: () => void;
+  onConsultAi: () => void;
+}
+
+interface ActionsProps extends Omit<StandardActionsProps, 'onConsultAi'> {
+  prefillPrompt: string;
 }
 
 export function ScreeningEmergencyActions({
@@ -104,10 +108,6 @@ export function ScreeningEmergencyActions({
       </div>
     </div>
   );
-}
-
-interface StandardActionsProps extends ActionsProps {
-  onConsultAi: () => void;
 }
 
 export function ScreeningStandardActions({

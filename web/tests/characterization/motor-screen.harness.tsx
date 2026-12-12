@@ -291,6 +291,7 @@ export const SCENARIOS: Scenario[] = [
       await d.click('Konsultasikan Hasil Ini ke Chat AI →', 'konsultasi ke Chat AI');
       await d.click('Ulangi Tes', 'ulangi tes');
       await d.click('Spiral Archimedes', 'ganti tab saat tapping berjalan');
+      await d.click('Finger Tapping (10s)', 'kembali ke tab tapping');
     },
   },
   {
