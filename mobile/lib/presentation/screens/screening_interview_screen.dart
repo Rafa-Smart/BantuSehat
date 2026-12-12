@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../domain/entities/screening_entities.dart';
+import '../../domain/services/screening_selection.dart';
 import '../state/healty_app_state.dart';
 import 'emergency_sos_screen.dart';
 import 'radar_screen.dart';
@@ -95,15 +96,11 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
     if (q == null || _isSubmittingAnswer) return;
 
     if (q.type == 'multi') {
-      final list = List<String>.from((_selectedAnswer as List<dynamic>?) ?? []);
-      final valStr = value.toString();
-      if (list.contains(valStr)) {
-        list.remove(valStr);
-      } else {
-        list.add(valStr);
-      }
+      final current = List<String>.from(
+        (_selectedAnswer as List<dynamic>?) ?? [],
+      );
       setState(() {
-        _selectedAnswer = list;
+        _selectedAnswer = toggleMultiValue(current, value.toString());
       });
     } else {
       setState(() {
@@ -224,16 +221,6 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
         ],
       ),
     );
-  }
-
-  void _onSkipQuestion() {
-    setState(
-      () => _errorMessage = 'Jawaban diperlukan untuk menghitung hasil. Lanjutkan setelah informasi tersedia.',
-    );
-  }
-
-  void _onDontKnow() {
-    _onSkipQuestion();
   }
 
   void _onPreviousQuestion() {
@@ -453,7 +440,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
           ),
         ),
 
-        // Bottom Controls: Kembali, Tidak Tahu, Lewati
+        // Bottom Controls: Kembali
         _buildBottomBar(q, highContrast),
       ],
     );
@@ -506,7 +493,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  q.textDoctorStyle,
+                  q.headline,
                   style: AppTypography.titleLarge.copyWith(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
@@ -514,6 +501,17 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                     color: AppColors.textMain,
                   ),
                 ),
+                if (q.hasPlainRewrite) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Istilah medis: ${q.textDoctorStyle}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      height: 1.4,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -614,7 +612,13 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
 
   Widget _buildAnswerInput(ScreeningQuestionEntity q, bool highContrast) {
     if (q.type == 'number') {
-      final currentNum = (_selectedAnswer as int?) ?? 1;
+      final minNum = q.minValue ?? 1;
+      final maxNum = q.maxValue;
+      final unit = q.unit ?? '';
+      final rawNum = (_selectedAnswer as int?) ?? minNum;
+      final int currentNum = rawNum < minNum
+          ? minNum
+          : (maxNum != null && rawNum > maxNum ? maxNum : rawNum);
       return Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
@@ -624,9 +628,11 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
         ),
         child: Column(
           children: [
-            const Text(
-              'Hari ke-',
-              style: TextStyle(fontSize: 14, color: AppColors.textMuted),
+            Text(
+              maxNum == null
+                  ? 'Pilih jumlah'
+                  : 'Pilih jumlah ($minNum – $maxNum${unit.isEmpty ? '' : ' $unit'})',
+              style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
             ),
             const SizedBox(height: 10),
             Row(
@@ -638,22 +644,30 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                     foregroundColor: AppColors.sky600,
                   ),
                   icon: const Icon(Icons.remove),
-                  onPressed: () {
-                    if (currentNum > 1) {
-                      setState(() {
-                        _selectedAnswer = currentNum - 1;
-                      });
-                    }
-                  },
+                  onPressed: currentNum > minNum
+                      ? () => setState(() => _selectedAnswer = currentNum - 1)
+                      : null,
                 ),
                 const SizedBox(width: 24),
-                Text(
-                  '$currentNum',
-                  style: const TextStyle(
-                    fontSize: 38,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textMain,
-                  ),
+                Column(
+                  children: [
+                    Text(
+                      '$currentNum',
+                      style: const TextStyle(
+                        fontSize: 38,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textMain,
+                      ),
+                    ),
+                    if (unit.isNotEmpty)
+                      Text(
+                        unit,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(width: 24),
                 IconButton.filled(
@@ -662,11 +676,9 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                     foregroundColor: AppColors.sky600,
                   ),
                   icon: const Icon(Icons.add),
-                  onPressed: () {
-                    setState(() {
-                      _selectedAnswer = currentNum + 1;
-                    });
-                  },
+                  onPressed: maxNum == null || currentNum < maxNum
+                      ? () => setState(() => _selectedAnswer = currentNum + 1)
+                      : null,
                 ),
               ],
             ),
@@ -828,28 +840,6 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                 alpha: 0.35,
               ),
             ),
-          ),
-          Row(
-            children: [
-              TextButton(
-                onPressed: _onDontKnow,
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.textMuted,
-                ),
-                child: const Text('Tidak Tahu'),
-              ),
-              const SizedBox(width: 8),
-              OutlinedButton(
-                onPressed: _onSkipQuestion,
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFFCBD5E1)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                child: const Text('Lewati'),
-              ),
-            ],
           ),
         ],
       ),
