@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from app.domain.screening.answer_validation import active_screening_answers, validate_screening_answers
 from app.domain.screening.module_contract import validate_screening_module
+from app.domain.screening.red_flag_options import with_red_flag_options
 from app.domain.repositories.base_screening_catalog_repository import BaseScreeningCatalogRepository
 from app.application.use_cases.screening.screening_conditions import evaluate_leaf_condition
 from app.application.use_cases.screening.screening_scoring import (
@@ -174,7 +175,7 @@ class ScreeningEngine:
 
             # Jika pertanyaan belum dijawab
             if q_id not in answers or answers[q_id] is None:
-                return q
+                return with_red_flag_options(q, module)
 
         return None
 

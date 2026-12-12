@@ -97283,7 +97283,7 @@
      "module_version": "2.0.0",
      "catalog_source": "local_fallback",
      "risk_level": "emergency",
-     "score": 36,
+     "score": 32,
      "triggered_rules": [
       {
        "id": "rule_typhoid_complication_emergency",
@@ -97332,7 +97332,7 @@
      "module_version": "2.0.0",
      "catalog_source": "local_fallback",
      "risk_level": "emergency",
-     "score": 36,
+     "score": 32,
      "triggered_rules": [
       {
        "id": "rule_typhoid_complication_emergency",
@@ -97386,8 +97386,15 @@
      "module_version": "2.0.0",
      "catalog_source": "local_fallback",
      "risk_level": "high",
-     "score": 10,
+     "score": 17,
      "triggered_rules": [
+      {
+       "id": "rule_typhoid_classic_nelwan_high",
+       "explanation": "sha256:b7dd5c10d8df32dea0cb",
+       "points": 4,
+       "risk_level": "high",
+       "red_flag": false
+      },
       {
        "id": "rule_typhoid_prolonged_fever_differential",
        "explanation": "sha256:4d795312a8bf9c9f95ab",
@@ -97418,8 +97425,15 @@
      "module_version": "2.0.0",
      "catalog_source": "local_fallback",
      "risk_level": "high",
-     "score": 10,
+     "score": 17,
      "triggered_rules": [
+      {
+       "id": "rule_typhoid_classic_nelwan_high",
+       "explanation": "sha256:b7dd5c10d8df32dea0cb",
+       "points": 4,
+       "risk_level": "high",
+       "red_flag": false
+      },
       {
        "id": "rule_typhoid_prolonged_fever_differential",
        "explanation": "sha256:4d795312a8bf9c9f95ab",
@@ -97455,7 +97469,7 @@
      "module_version": "2.0.0",
      "catalog_source": "local_fallback",
      "risk_level": "emergency",
-     "score": 29,
+     "score": 26,
      "triggered_rules": [
       {
        "id": "rule_typhoid_complication_emergency",
@@ -97490,7 +97504,7 @@
      "module_version": "2.0.0",
      "catalog_source": "local_fallback",
      "risk_level": "emergency",
-     "score": 29,
+     "score": 26,
      "triggered_rules": [
       {
        "id": "rule_typhoid_complication_emergency",
@@ -97530,7 +97544,7 @@
      "module_version": "2.0.0",
      "catalog_source": "local_fallback",
      "risk_level": "low",
-     "score": 4,
+     "score": 3,
      "triggered_rules": [],
      "red_flags": [],
      "handoff_triggers": [],
@@ -97550,7 +97564,7 @@
      "module_version": "2.0.0",
      "catalog_source": "local_fallback",
      "risk_level": "low",
-     "score": 4,
+     "score": 3,
      "triggered_rules": [],
      "red_flags": [],
      "handoff_triggers": [],
@@ -98062,6 +98076,51 @@
      "catalog_source": "local_fallback",
      "risk_level": "low",
      "score": 2,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
+     "title": "Risiko Demam Tifoid Rendah",
+     "summary": "sha256:13a2676a35df89a7319a",
+     "next_steps": [
+      "sha256:c865f96a4b1735e50c1c",
+      "sha256:a8f477f04fe172ced2be",
+      "sha256:67add5ab76da94dd55bc"
+     ],
+     "disclaimer": "sha256:8aa321998f0f6f458203"
+    }
+   },
+   "next": {
+    "result": null
+   }
+  },
+  "fever_step_ladder=no_clear_pattern": {
+   "subset": {
+    "result": {
+     "module_id": "typhoid",
+     "module_version": "2.0.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 1,
+     "triggered_rules": [],
+     "red_flags": [],
+     "handoff_triggers": [],
+     "title": "Risiko Demam Tifoid Rendah",
+     "summary": "sha256:13a2676a35df89a7319a",
+     "next_steps": [
+      "sha256:c865f96a4b1735e50c1c",
+      "sha256:a8f477f04fe172ced2be",
+      "sha256:67add5ab76da94dd55bc"
+     ],
+     "disclaimer": "sha256:8aa321998f0f6f458203"
+    }
+   },
+   "final": {
+    "result": {
+     "module_id": "typhoid",
+     "module_version": "2.0.0",
+     "catalog_source": "local_fallback",
+     "risk_level": "low",
+     "score": 1,
      "triggered_rules": [],
      "red_flags": [],
      "handoff_triggers": [],

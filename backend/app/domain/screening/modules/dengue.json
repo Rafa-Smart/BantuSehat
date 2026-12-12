@@ -127,12 +127,12 @@
     {
       "id": "vulnerable_host",
       "text_doctor_style": "Apakah pasien termasuk kelompok berisiko tinggi komplikasi (bayi/anak kecil, ibu hamil, lansia ≥65 tahun, obesitas, diabetes, atau gagal ginjal)?",
-      "text_plain": "Apakah pasien termasuk kelompok rentan?",
+      "text_plain": "Apakah pasien bayi/anak kecil, ibu hamil, lansia (65 tahun ke atas), atau punya obesitas, diabetes, atau penyakit ginjal?",
       "why_asked": "WHO 2009 menempatkan pasien dengue dengan kondisi ko-eksisting (Grup B) dalam prioritas observasi medis ketat.",
       "type": "single",
       "options": [
-        {"value": "no", "label": "Bukan kelompok rentan", "points": 0},
-        {"value": "yes", "label": "Ya, termasuk kelompok rentan / memiliki komorbid", "points": 3}
+        {"value": "no", "label": "Tidak, bukan salah satu dari kelompok tersebut", "points": 0},
+        {"value": "yes", "label": "Ya, termasuk salah satu kelompok tersebut", "points": 3}
       ]
     },
     {
