@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/di/service_locator.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
@@ -19,7 +18,6 @@ class EarlyDetectionSummaryScreen extends StatefulWidget {
 
 class _EarlyDetectionSummaryScreenState
     extends State<EarlyDetectionSummaryScreen> {
-  final _repo = ServiceLocator.healthMeasurementRepository();
   bool _loading = true;
   final Map<String, List<HealthMeasurementEntity>> _byInstrument = {};
 
@@ -47,7 +45,7 @@ class _EarlyDetectionSummaryScreenState
     final entries = await Future.wait(
       _instruments.keys.map((id) async {
         try {
-          final rows = await _repo.getHistory(instrumentId: id, limit: 3);
+          final rows = await widget.appState.getHealthMeasurementHistory(instrumentId: id, limit: 3);
           return MapEntry(id, rows);
         } catch (_) {
           return MapEntry(id, const <HealthMeasurementEntity>[]);
