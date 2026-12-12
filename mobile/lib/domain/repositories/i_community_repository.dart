@@ -28,7 +28,7 @@ abstract interface class ICommunityRepository {
   Future<void> book(String slotId, {String note = ''});
   Future<void> saveAppointmentNote(String appointmentId, String doctorNote);
   Future<void> applyDoctor(String specialty, String license);
-  Future<void> createSlot(DateTime time);
+  Future<void> createSlots(SlotBatch batch);
   Future<void> closeSlot(String id);
   Future<void> act(String id, String action);
   Future<void> reviewDoctor(String id, bool approved, String note);
@@ -109,6 +109,12 @@ abstract interface class ICommunityRepository {
     bool authenticated = true,
   });
   Future<List<DoctorSlotEntity>> fetchDoctorSlotsTyped(String doctorId);
+
+  /// Seluruh jadwal mendatang milik dokter yang login, termasuk yang sudah dipesan.
+  Future<List<DoctorSlotEntity>> fetchMySlotsTyped();
+
+  /// Pasien menemukan dokter; dokter juga menemukan pasien lewat username lengkap.
+  Future<List<CommunityMemberEntity>> searchMembersTyped(String query);
   Future<List<AppointmentEntity>> fetchAppointmentsTyped();
   Future<AppointmentEntity> fetchAppointmentDetailTyped(String appointmentId);
   Future<List<AdminApplicationEntity>> fetchApplicationsTyped();

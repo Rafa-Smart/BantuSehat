@@ -198,11 +198,11 @@ class CommunityRepository implements ICommunityRepository {
   }
 
   @override
-  Future<void> createSlot(DateTime time) async {
+  Future<void> createSlots(SlotBatch batch) async {
     await _client.post(
-      '$_base/doctor/slots',
+      '$_base/doctor/slots/bulk',
       authenticated: true,
-      body: {'starts_at': time.toUtc().toIso8601String()},
+      body: batch.toJson(),
     );
   }
 
@@ -626,6 +626,21 @@ class CommunityRepository implements ICommunityRepository {
   }) async => (await doctors(authenticated: authenticated))
       .map(CommunityMemberEntity.fromJson)
       .toList();
+
+  @override
+  Future<List<DoctorSlotEntity>> fetchMySlotsTyped() async =>
+      (_list(await _client.get('$_base/doctor/slots', authenticated: true)))
+          .map(DoctorSlotEntity.fromJson)
+          .toList();
+
+  @override
+  Future<List<CommunityMemberEntity>> searchMembersTyped(String query) async =>
+      (_list(
+        await _client.get(
+          '$_base/members/search?q=${Uri.encodeQueryComponent(query.trim())}',
+          authenticated: true,
+        ),
+      )).map(CommunityMemberEntity.fromJson).toList();
 
   @override
   Future<List<DoctorSlotEntity>> fetchDoctorSlotsTyped(String doctorId) async =>
