@@ -60,7 +60,7 @@ class TestChatSuggestedActionsAndWizard(unittest.IsolatedAsyncioTestCase):
             gemini_service=_FakeGeminiService(),
         )
 
-    async def test_extracts_follow_up_json_and_adds_missing_duration_and_pain(self):
+    async def test_extracts_follow_up_json_and_adds_duration_but_not_irrelevant_pain(self):
         out = await self.use_case.execute(
             ClinicalChatInput(
                 user_id="user-1",
@@ -71,7 +71,7 @@ class TestChatSuggestedActionsAndWizard(unittest.IsolatedAsyncioTestCase):
         )
         self.assertNotIn("Penilaian urgensi belum lengkap", out.reply)
         self.assertNotIn("[FOLLOW_UP_JSON]", out.reply)
-        self.assertEqual([q.id for q in out.follow_up_questions], ["duration_days", "preg", "meds", "pain_scale"])
+        self.assertEqual([q.id for q in out.follow_up_questions], ["duration_days", "preg", "meds"])
         self.assertEqual(out.follow_up_questions[0].options[0], "Baru hari ini (< 1 hari)")
         self.assertTrue(out.follow_up_questions[1].allow_custom)
 

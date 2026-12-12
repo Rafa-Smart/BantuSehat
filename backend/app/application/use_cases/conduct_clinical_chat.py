@@ -1,4 +1,4 @@
-from typing import AsyncIterator, Dict, Optional
+from typing import Any, AsyncIterator, Dict, Optional
 
 from app.application.dtos.chat_dtos import ClinicalChatInput, ClinicalChatOutput
 from app.application.use_cases.clinical_chat import (
@@ -37,11 +37,13 @@ class ConductClinicalChatUseCase(ClinicalChatHelpersMixin):
         knowledge_repo: BaseKnowledgeRepository,
         triage_repo: BaseTriageRepository,
         gemini_service: BaseClinicalAIService,
+        profile_repository: Optional[Any] = None,
     ):
         self._triage_use_case = triage_use_case
         self._knowledge_repo = knowledge_repo
         self._triage_repo = triage_repo
         self._gemini_service = gemini_service
+        self._profile_repository = profile_repository
 
     async def execute(self, inp: ClinicalChatInput) -> ClinicalChatOutput:
         final_output: Optional[ClinicalChatOutput] = None

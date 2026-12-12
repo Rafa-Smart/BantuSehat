@@ -2,7 +2,7 @@
 
 import logging
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Dict, List, Optional, Set
+from typing import TYPE_CHECKING, Dict, List, Optional, Set, Tuple
 
 from app.application.dtos.chat_dtos import (
     ChatFollowUpQuestion,
@@ -12,6 +12,7 @@ from app.application.dtos.chat_dtos import (
 )
 from app.application.dtos.triage_dtos import TriageEvaluationOutput
 from app.domain.entities.medical_knowledge import ClinicalCitation, MedicalKnowledgeChunk
+from app.domain.services.chat_profile_context import ChatProfileContext
 
 if TYPE_CHECKING:
     from app.application.use_cases.conduct_clinical_chat import ConductClinicalChatUseCase
@@ -35,6 +36,10 @@ class ChatTurnState:
     asked_keys: Set[str] = field(default_factory=set)
     known_texts: List[str] = field(default_factory=list)
     previous_ai_reply: Optional[str] = None
+    profile_context: Optional[ChatProfileContext] = None
+    profile_status: str = "skipped"
+    known_sources: Dict[str, str] = field(default_factory=dict)
+    dropped_questions: List[Tuple[str, str]] = field(default_factory=list)
     # LANGKAH 2: triase & krisis
     triage_res: Optional[TriageEvaluationOutput] = None
     consultation_id: Optional[str] = None

@@ -8,6 +8,7 @@ from app.application.dtos.chat_dtos import ChatFollowUpQuestion, ClinicalChatInp
 from app.domain.entities.triage import TriageUrgency
 from app.domain.services.clinical_context_pack import filter_unknown_questions
 
+_PAIN_HINT = re.compile(r"\b(nyeri|sakit|perih|ngilu|pegal|linu|kram|cenut|nyut|luka|memar)\w*", re.IGNORECASE)
 _ALLOWED_INPUT_TYPES = {"single", "multi", "scale", "duration", "text"}
 
 
@@ -170,7 +171,8 @@ def augment_and_dedup_follow_up_questions(
     has_pain_question = bool(
         re.search(r"\b(skala nyeri|rasa nyeri|merasakan nyeri|nyeri)\b", existing_text)
     )
-    if not has_screening and not pain_known and not has_pain_question:
+    pain_relevant = bool(_PAIN_HINT.search(inp.message))
+    if not has_screening and pain_relevant and not pain_known and not has_pain_question:
         questions.append(_pain_question())
 
     if triage_urgency == TriageUrgency.UNKNOWN and not questions:

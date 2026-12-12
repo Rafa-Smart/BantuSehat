@@ -7,11 +7,25 @@ from app.application.use_cases.clinical_chat.follow_up_questions import (
 )
 from app.application.use_cases.clinical_chat.suggested_actions import build_suggested_actions
 from app.application.use_cases.clinical_chat.turn_state import ChatTurnState
+from app.domain.services.clinical_context_pack import drop_known_questions
 
 if TYPE_CHECKING:
     from app.application.use_cases.conduct_clinical_chat import ConductClinicalChatUseCase
 
 _STEP_LABEL = "Menyiapkan klarifikasi interaktif & langkah lanjutan"
+
+
+def _clarification_detail(state: ChatTurnState) -> str:
+    count = len(state.follow_up_questions)
+    base = (
+        f"Menyiapkan {count} pertanyaan klarifikasi cepat (tanpa duplikasi)."
+        if count
+        else "Data sudah memadai; rekomendasi tindak lanjut siap."
+    )
+    if not state.dropped_questions:
+        return base
+    sources = sorted({source for _, source in state.dropped_questions})
+    return f"{base} {len(state.dropped_questions)} pertanyaan dilewati karena sudah diketahui dari {', '.join(sources)}."
 
 
 async def run(uc: "ConductClinicalChatUseCase", state: ChatTurnState) -> AsyncIterator[Dict]:
@@ -22,6 +36,9 @@ async def run(uc: "ConductClinicalChatUseCase", state: ChatTurnState) -> AsyncIt
         "Menyaring pertanyaan agar tidak mengulang data skrining/chat yang sudah diketahui.",
     )
 
+    state.extracted_questions, state.dropped_questions = drop_known_questions(
+        state.extracted_questions, state.known_sources, state.asked_keys
+    )
     state.follow_up_questions = augment_and_dedup_follow_up_questions(
         state.inp,
         state.extracted_questions,
@@ -37,9 +54,5 @@ async def run(uc: "ConductClinicalChatUseCase", state: ChatTurnState) -> AsyncIt
         current_deepen_round=state.next_deepen_round,
     )
 
-    clarif_detail = (
-        f"Menyiapkan {len(state.follow_up_questions)} pertanyaan klarifikasi cepat (tanpa duplikasi)."
-        if state.follow_up_questions
-        else "Data sudah memadai; rekomendasi tindak lanjut siap."
-    )
+    clarif_detail = _clarification_detail(state)
     yield state.make_step("clarification", _STEP_LABEL, "done", clarif_detail)

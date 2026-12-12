@@ -86,7 +86,8 @@ async def get_clinical_chat_use_case() -> ConductClinicalChatUseCase:
         triage_use_case=triage_use_case,
         knowledge_repo=knowledge_repo,
         triage_repo=triage_repo,
-        gemini_service=gemini_service
+        gemini_service=gemini_service,
+        profile_repository=get_patient_profile_repository(),
     )
 
 

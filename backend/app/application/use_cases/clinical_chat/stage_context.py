@@ -4,12 +4,19 @@ from typing import TYPE_CHECKING, AsyncIterator, Dict, List, Optional, Set, Tupl
 
 from app.application.dtos.chat_dtos import ClinicalChatInput
 from app.application.use_cases.clinical_chat.turn_state import ChatTurnState, logger
-from app.domain.services.clinical_context_pack import detect_fact_keys
+from app.application.use_cases.chat_profile_loader import (
+    PROFILE_EMPTY,
+    PROFILE_SKIPPED,
+    PROFILE_UNAVAILABLE,
+    load_chat_profile_context,
+)
+from app.domain.services.clinical_context_pack import attribute_known_sources, detect_fact_keys
 
 if TYPE_CHECKING:
     from app.application.use_cases.conduct_clinical_chat import ConductClinicalChatUseCase
 
 _STEP_LABEL = "Membaca konteks keluhan & hasil skrining"
+_PROFILE_LABEL = "Memeriksa profil medis Anda"
 
 
 def is_deepen_message(message: str) -> bool:
@@ -63,6 +70,31 @@ def collect_known_context(
 
     known_keys = detect_fact_keys(fact_texts)
     return known_keys, asked_keys, known_texts
+
+
+def collect_known_sources(
+    inp: ClinicalChatInput,
+    history: List[dict],
+    effective_duration: Optional[int],
+    effective_pain: Optional[int],
+    profile_keys,
+) -> dict:
+    """Atribusikan setiap fakta yang sudah diketahui ke sumbernya (untuk transparansi langkah berpikir)."""
+    interview: List[str] = []
+    if inp.screening_context is not None:
+        ctx = inp.screening_context
+        interview += [f"{f.question_id} {f.label or ''} {f.answer_summary}" for f in ctx.answered_facts]
+        if ctx.known_duration_days is not None:
+            interview.append("durasi")
+        if ctx.known_pain_scale is not None:
+            interview.append("skala nyeri")
+    answers = [f"{ca.question_id} {ca.question or ''} {ca.answer}" for ca in inp.clarification_answers]
+    chat = [inp.message] + [str(m.get("text", "")) for m in history if m.get("role") == "user"]
+    if inp.duration_days is not None:
+        chat.append("durasi")
+    if inp.pain_scale is not None:
+        chat.append("skala nyeri")
+    return attribute_known_sources(profile_keys, interview, answers, chat)
 
 
 def resolve_effective_parameters(inp: ClinicalChatInput) -> Tuple[int | None, int | None]:
@@ -133,6 +165,20 @@ def _context_detail(inp: ClinicalChatInput, history: List[dict]) -> str:
     )
 
 
+def _profile_detail(state: ChatTurnState) -> str:
+    status = state.profile_status
+    if status == PROFILE_SKIPPED:
+        return "Profil tidak disertakan (dimatikan oleh Anda); AI hanya memakai isi percakapan."
+    if status == PROFILE_UNAVAILABLE:
+        return "Profil tidak dapat dimuat; analisis dilanjutkan tanpa profil."
+    if status == PROFILE_EMPTY:
+        return "Profil belum diisi; AI akan menanyakan hal penting yang belum diketahui."
+    covered = state.profile_context.covered_labels if state.profile_context else []
+    if covered:
+        return "Profil dipakai; tidak akan ditanyakan ulang: " + ", ".join(covered) + "."
+    return "Profil dipakai (usia/jenis kelamin); riwayat medis belum tercatat sehingga akan ditanyakan bila perlu."
+
+
 async def run(uc: "ConductClinicalChatUseCase", state: ChatTurnState) -> AsyncIterator[Dict]:
     inp = state.inp
     state.is_deepen = inp.mode == "deepen" or is_deepen_message(inp.message)
@@ -152,4 +198,15 @@ async def run(uc: "ConductClinicalChatUseCase", state: ChatTurnState) -> AsyncIt
     )
     state.previous_ai_reply = last_ai_reply(state.history)
 
+    state.profile_context, state.profile_status = await load_chat_profile_context(
+        uc._profile_repository, inp.user_id, inp.include_profile
+    )
+    profile_keys = state.profile_context.known_keys if state.profile_context else frozenset()
+    state.known_keys = state.known_keys | set(profile_keys)
+    state.known_sources = collect_known_sources(
+        inp, state.history, state.effective_duration, state.effective_pain, profile_keys
+    )
+
     yield state.make_step("context", _STEP_LABEL, "done", _context_detail(inp, state.history))
+    if inp.include_profile:
+        yield state.make_step("profile", _PROFILE_LABEL, "done", _profile_detail(state))
