@@ -61,6 +61,22 @@ function parseLatestMedicalProfile(
   };
 }
 
+function parseBasis(raw: unknown): SoapEntry['basis'] {
+  if (!Array.isArray(raw)) return undefined;
+  const rows = raw
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((row) => ({
+      label: String(row.label ?? ''),
+      title: String(row.title ?? ''),
+      reason: String(row.reason ?? ''),
+      taken: stringifyFindings(row.taken),
+      affects: stringifyFindings(row.affects),
+      limits: stringifyFindings(row.limits),
+    }))
+    .filter((row) => row.label && row.reason);
+  return rows.length > 0 ? rows : undefined;
+}
+
 function parseSoapEntries(rawEntries: unknown[]): SoapEntry[] {
   return rawEntries
     .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
@@ -77,6 +93,8 @@ function parseSoapEntries(rawEntries: unknown[]): SoapEntry[] {
       evidenceRefs: stringifyFindings(entry.evidence_refs),
       aiStatus: String(entry.ai_status ?? 'ai'),
       completenessWarnings: stringifyFindings(entry.completeness_warnings),
+      plainSummary: typeof entry.plain_summary === 'string' && entry.plain_summary.trim() ? entry.plain_summary.trim() : undefined,
+      basis: parseBasis(entry.basis),
     }));
 }
 
