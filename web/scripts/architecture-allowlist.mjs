@@ -6,18 +6,7 @@
 export const IMPORT_ALLOWLIST = {};
 
 // Fungsi di atas 150 baris: src/<path>::<nama> -> panjang saat ini.
-export const FUNCTION_LENGTH_ALLOWLIST = {
-  'src/domain/soap/soap-preview-parser.ts::parseSoapPreviewResponse': 196,
-  'src/presentation/auth/reset-password-form.tsx::ResetPasswordForm': 164,
-  'src/presentation/components/focus-overlay-comparison-slider.tsx::FocusOverlayComparisonSlider': 184,
-  'src/presentation/profile/medical-profile-form.tsx::MedicalProfileForm': 181,
-  'src/presentation/radar/medicine-card.tsx::MedicineCard': 152,
-  'src/presentation/scanner/image-focus-editor.tsx::ImageFocusEditor': 179,
-  'src/presentation/screening/components/screening-history-detail-modal.tsx::ScreeningHistoryDetailModal': 187,
-  'src/presentation/settings/settings-screen-container.tsx::SettingsScreenContainer': 157,
-  'src/presentation/shell/adaptive-side-nav.tsx::AdaptiveSideNav': 154,
-  'src/presentation/soap/soap-export-modal.tsx::SoapExportModal': 186,
-};
+export const FUNCTION_LENGTH_ALLOWLIST = {};
 
 // File di atas 400 baris: path file -> panjang saat ini.
 export const FILE_LENGTH_ALLOWLIST = {
