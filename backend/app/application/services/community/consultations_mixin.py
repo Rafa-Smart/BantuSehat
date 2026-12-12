@@ -5,6 +5,8 @@ from uuid import UUID, uuid4
 
 from app.application.ports.community_store import CommunityStore, StoreRequestError
 from .constants import (
+    MAX_SLOTS_PER_REQUEST,
+    validate_slot_options,
     ALLOWED_MEDIA_MIME,
     COMMUNITY_RATE_LIMIT_ACTIONS,
     DELETED_COMMENT_PLACEHOLDER,
@@ -35,17 +37,61 @@ class CommunityConsultationsMixin:
         booked_ids = {row["slot_id"] for row in active}
         return [row for row in slots if row["id"] not in booked_ids]
 
-    async def create_slot(self, doctor_id: str, start: datetime) -> dict:
+    async def create_slot(
+        self, doctor_id: str, start: datetime, *,
+        duration_minutes: int = 20, kind: str = "video", location: str = "",
+    ) -> dict:
+        rows = await self.create_slots(
+            doctor_id, [start], duration_minutes=duration_minutes, kind=kind, location=location,
+        )
+        return rows[0]
+
+    async def create_slots(
+        self, doctor_id: str, starts: list[datetime], *,
+        duration_minutes: int, kind: str, location: str,
+    ) -> list[dict]:
         await self.require_role(doctor_id, "doctor")
         await self.limit(doctor_id, "slot", 100)
-        start = start.astimezone(timezone.utc)
-        if not datetime.now(timezone.utc) + timedelta(minutes=30) <= start <= datetime.now(timezone.utc) + timedelta(days=60):
+        validate_slot_options(duration_minutes, kind, location)
+        now = datetime.now(timezone.utc)
+        utc_starts = sorted({start.astimezone(timezone.utc) for start in starts})
+        if not utc_starts or len(utc_starts) > MAX_SLOTS_PER_REQUEST:
+            raise CommunityError(f"Pilih 1 sampai {MAX_SLOTS_PER_REQUEST} jadwal sekaligus.")
+        if utc_starts[0] < now + timedelta(minutes=30) or utc_starts[-1] > now + timedelta(days=60):
             raise CommunityError("Jadwal harus 30 menit sampai 60 hari dari sekarang.")
-        rows = await self.db.post("doctor_slots", {
-            "doctor_id": doctor_id, "starts_at": start.isoformat(),
-            "ends_at": (start + timedelta(minutes=20)).isoformat(),
+        length = timedelta(minutes=duration_minutes)
+        if any(a + length > b for a, b in zip(utc_starts, utc_starts[1:])):
+            raise CommunityError("Ada jadwal yang saling bertumpuk. Atur ulang jam atau durasinya.", 409)
+        try:
+            return await self.db.post("doctor_slots", [{
+                "doctor_id": doctor_id, "starts_at": start.isoformat(),
+                "ends_at": (start + length).isoformat(), "kind": kind, "location": location.strip(),
+            } for start in utc_starts])
+        except StoreRequestError as exc:
+            if exc.status_code in (409, 400):
+                raise CommunityError("Jadwal bentrok dengan jadwal Anda yang sudah ada.", 409) from exc
+            raise
+
+    async def my_slots(self, doctor_id: str) -> list[dict]:
+        """Seluruh jadwal mendatang milik dokter beserta status pemesanannya (untuk kalender)."""
+        await self.require_role(doctor_id, "doctor")
+        slots = await self.db.get("doctor_slots", {
+            "doctor_id": f"eq.{doctor_id}", "is_open": "eq.true",
+            "starts_at": f"gt.{(datetime.now(timezone.utc) - timedelta(days=1)).isoformat()}",
+            "order": "starts_at.asc", "limit": 300,
         })
-        return rows[0]
+        if not slots:
+            return []
+        active = await self.db.get("consultation_appointments", {
+            "slot_id": f"in.({','.join(row['id'] for row in slots)})",
+            "status": "in.(requested,confirmed)", "select": "id,slot_id,status", "limit": 300,
+        })
+        by_slot = {row["slot_id"]: row for row in active}
+        return [{
+            **slot,
+            "appointment_id": by_slot.get(slot["id"], {}).get("id"),
+            "booking_status": by_slot.get(slot["id"], {}).get("status"),
+        } for slot in slots]
 
     async def close_slot(self, doctor_id: str, slot_id: UUID) -> None:
         await self.require_role(doctor_id, "doctor")
@@ -86,7 +132,7 @@ class CommunityConsultationsMixin:
         field = "doctor_id" if member["role"] == "doctor" else "patient_id"
         rows = await self.db.get("consultation_appointments", {
             field: f"eq.{user_id}", "order": "created_at.desc", "limit": 100,
-            "select": "id,slot_id,patient_id,doctor_id,status,note,doctor_note,created_at,doctor_slots(starts_at,ends_at)",
+            "select": "id,slot_id,patient_id,doctor_id,status,note,doctor_note,created_at,doctor_slots(starts_at,ends_at,kind,location)",
         })
         if not rows:
             return []
@@ -116,7 +162,7 @@ class CommunityConsultationsMixin:
     async def appointment_detail(self, user_id: str, appointment_id: UUID) -> dict:
         rows = await self.db.get("consultation_appointments", {
             "id": f"eq.{appointment_id}",
-            "select": "id,slot_id,patient_id,doctor_id,status,note,doctor_note,daily_room_name,daily_room_expires_at,created_at,doctor_slots(starts_at,ends_at)",
+            "select": "id,slot_id,patient_id,doctor_id,status,note,doctor_note,daily_room_name,daily_room_expires_at,created_at,doctor_slots(starts_at,ends_at,kind,location)",
             "limit": 1,
         })
         if not rows:

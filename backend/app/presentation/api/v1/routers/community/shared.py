@@ -87,6 +87,9 @@ class AppointmentNoteInput(BaseModel):
 
 class SlotInput(BaseModel):
     starts_at: datetime
+    duration_minutes: int = Field(default=20, ge=15, le=45)
+    kind: str = Field(default="video", pattern="^(video|in_person)$")
+    location: str = Field(default="", max_length=160)
 
     @field_validator("starts_at")
     @classmethod
@@ -94,6 +97,24 @@ class SlotInput(BaseModel):
         if value.tzinfo is None:
             raise ValueError("Zona waktu jadwal wajib disertakan.")
         return value
+
+
+class BulkSlotInput(BaseModel):
+    starts_at: list[datetime] = Field(min_length=1, max_length=60)
+    duration_minutes: int = Field(ge=15, le=45)
+    kind: str = Field(pattern="^(video|in_person)$")
+    location: str = Field(default="", max_length=160)
+
+    @field_validator("starts_at")
+    @classmethod
+    def timezone_required(cls, values: list[datetime]) -> list[datetime]:
+        if any(value.tzinfo is None for value in values):
+            raise ValueError("Zona waktu jadwal wajib disertakan.")
+        return values
+
+
+class UsernameInput(BaseModel):
+    username: str = Field(min_length=3, max_length=21)
 
 
 class BookingInput(BaseModel):

@@ -28,7 +28,7 @@ class SupabaseCommunityStore:
         except httpx.HTTPStatusError as exc:
             raise _store_error(exc) from exc
 
-    async def post(self, table: str, data: dict[str, Any]) -> list[dict]:
+    async def post(self, table: str, data: dict[str, Any] | list[dict[str, Any]]) -> list[dict]:
         try:
             return await self._client.post(table, data)
         except httpx.HTTPStatusError as exc:
