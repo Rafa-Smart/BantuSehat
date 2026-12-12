@@ -209,4 +209,16 @@ export const SCENARIOS: Scenario[] = [
       await d.click('Tolak', 'tolak lima karakter', 0);
     },
   },
+  {
+    name: 'admin: catatan penangguhan tepat empat karakter ditolak, lima karakter diterima',
+    setup: () => adminRoutes({ 'POST /admin/doctors/d-1/status': {}, 'POST /admin/doctors/d-2/status': {} }),
+    play: async (d) => {
+      await d.advance(0, 'mount selesai');
+      await d.click('Dokter Aktif (2)', 'tab dokter');
+      await d.fill('input[placeholder^="Catatan penangguhan"]', 'abcd', 'isi empat karakter');
+      await d.click('Tangguhkan', 'tangguhkan empat karakter');
+      await d.fill('input[placeholder^="Catatan penangguhan"]', 'abcde', 'isi lima karakter');
+      await d.click('Tangguhkan', 'tangguhkan lima karakter');
+    },
+  },
 ];

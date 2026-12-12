@@ -296,6 +296,20 @@ export const SCENARIOS: Scenario[] = [
       await vi.advanceTimersByTimeAsync(5000);
     },
   },
+  {
+    name: 'no-show: unmount tepat setelah join melewati batas, timer akhiri otomatis dibersihkan',
+    setup: () => {
+      video(appt({ doctor_slots: { id: 's-1', starts_at: '2026-01-15T01:50:00.000Z', ends_at: '2026-01-15T02:10:00.000Z' } }));
+      state.routes['POST /appointments/a-1/join'] = { ...CREDENTIALS, starts_at: '2026-01-15T01:50:00.000Z', expires_at: '2026-01-15T02:10:00.000Z' };
+    },
+    play: async (d) => {
+      await d.advance(0, 'detail dimuat');
+      await d.click('Masuk konsultasi', 'join sesudah batas no-show');
+    },
+    afterUnmount: async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    },
+  },
 ];
 
 let releaseJoin: () => void = () => undefined;

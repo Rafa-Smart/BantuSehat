@@ -438,7 +438,44 @@ export const SCENARIOS: Scenario[] = [
       await d.advance(8000, 'inbox disegarkan');
     },
   },
+  {
+    name: 'unmount saat tandai dibaca tertahan: inbox tidak dimuat ulang sesudah unmount',
+    setup: () => {
+      host.toMemberId = undefined;
+      dm();
+    },
+    play: async (d) => {
+      await d.advance(0, 'daftar dimuat');
+      readGate = deferred<{ read: boolean }>();
+      state.fns.markDmRead = () => readGate.promise;
+      await d.clickSelector('.chats-thread', 'pilih percakapan, tandai dibaca tertahan', 0);
+      await d.advance(0, 'percakapan dimuat');
+    },
+    afterUnmount: async () => {
+      readGate.resolve({ read: true });
+      await vi.advanceTimersByTimeAsync(1000);
+    },
+  },
+  {
+    name: 'kirim pesan: nonce direset setelah kirim berhasil',
+    setup: () => {
+      host.toMemberId = undefined;
+      dm();
+      let sentCount = 0;
+      state.fns.sendDm = async (id: string, body: string) => message(`s-n${++sentCount}`, id, 'u-me', body, '2026-01-15T02:00:00.000Z');
+    },
+    play: async (d) => {
+      await d.advance(0, 'daftar dimuat');
+      await d.clickSelector('.chats-thread', 'pilih percakapan', 0);
+      await d.advance(0, 'percakapan dimuat');
+      await d.fill('#dm-body', 'Halo dok', 'ketik pesan');
+      await d.submit('form.chats-composer', 'kirim pertama');
+      await d.fill('#dm-body', 'Halo dok', 'ketik teks yang sama');
+      await d.submit('form.chats-composer', 'kirim kedua memakai nonce baru');
+    },
+  },
 ];
 
 let gate = deferred<DmThread[]>();
+let readGate: ReturnType<typeof deferred<{ read: boolean }>>;
 let messagesGate = deferred<DmMessage[]>();

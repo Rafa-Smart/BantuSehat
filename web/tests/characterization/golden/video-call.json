@@ -1691,6 +1691,124 @@
         "timerCountAtUnmount": 0,
         "timerCount": 0
       }
+    },
+    "no-show: unmount tepat setelah join melewati batas, timer akhiri otomatis dibersihkan": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "detail dimuat",
+          "html": "dabbb9e3d08c2524d1b88b3562e77b278fa2bc70"
+        },
+        {
+          "label": "join sesudah batas no-show",
+          "html": "65587cec001bd0973f83b7f3008db855fd41026c"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/join",
+            {
+              "method": "POST"
+            }
+          ]
+        },
+        {
+          "fn": "daily.createFrame",
+          "args": [
+            {
+              "showLeaveButton": true,
+              "showFullscreenButton": true,
+              "iframeStyle": {
+                "width": "100%",
+                "height": "100%",
+                "border": "0",
+                "borderRadius": "20px"
+              }
+            }
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-joined"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-left"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "left-meeting"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "camera-error"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "error"
+          ]
+        },
+        {
+          "fn": "daily.join",
+          "args": [
+            {
+              "url": "https://bantusehat.daily.co/room-1",
+              "token": "tok-1"
+            }
+          ]
+        },
+        {
+          "fn": "daily.participantCounts",
+          "args": []
+        },
+        {
+          "fn": "soap.loadSoapHistoryRecords",
+          "args": []
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "daily.destroy",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
     }
   }
 }
