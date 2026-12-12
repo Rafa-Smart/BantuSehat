@@ -9934,6 +9934,13 @@
        "_client": "SINGLETON:get_supabase_client"
       }
      },
+     "_profile_repo": {
+      "type": "app.infrastructure.database.supabase_patient_profile_repository.SupabasePatientProfileRepository",
+      "attrs": {
+       "_client": "SINGLETON:get_supabase_client",
+       "_encryptor": "SINGLETON:get_data_encryptor"
+      }
+     },
      "_scan_storage": {
       "type": "app.infrastructure.database.supabase_medical_scan_storage.SupabaseMedicalScanStorage",
       "attrs": {
@@ -9966,6 +9973,13 @@
       "type": "app.infrastructure.database.supabase_knowledge_repository.SupabaseKnowledgeRepository",
       "attrs": {
        "_client": "SINGLETON:get_supabase_client"
+      }
+     },
+     "_profile_repo": {
+      "type": "app.infrastructure.database.supabase_patient_profile_repository.SupabasePatientProfileRepository",
+      "attrs": {
+       "_client": "SINGLETON:get_supabase_client",
+       "_encryptor": "SINGLETON:get_data_encryptor"
       }
      },
      "_scan_storage": {

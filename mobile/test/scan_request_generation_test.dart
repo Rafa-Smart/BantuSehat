@@ -49,6 +49,7 @@ class _UnusedSkinRepository implements ISkinRepository {
     String? patientNotes,
     bool? evolvingSigns,
     String? consultationId,
+    bool includeProfile = false,
   }) => throw UnimplementedError();
 
   @override
@@ -80,6 +81,7 @@ class _UnusedWoundRepository implements IWoundRepository {
     required File file,
     String? patientNotes,
     String? consultationId,
+    bool includeProfile = false,
   }) => throw UnimplementedError();
 
   @override

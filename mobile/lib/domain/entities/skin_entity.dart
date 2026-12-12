@@ -46,6 +46,7 @@ class SkinScanResultEntity {
   final String recommendation;
   final String? focusOverlayBase64;
   final List<ClinicalCitationEntity> citations;
+  final List<String> profileRiskFlags;
 
   const SkinScanResultEntity({
     required this.recordId,
@@ -59,6 +60,7 @@ class SkinScanResultEntity {
     required this.recommendation,
     this.focusOverlayBase64,
     this.citations = const [],
+    this.profileRiskFlags = const [],
   });
 
   bool get isMalignantRisk =>

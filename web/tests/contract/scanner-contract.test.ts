@@ -91,6 +91,7 @@ describe('Scanner Contract Tests', () => {
       'Tidak gatal',
       false,
       undefined,
+      false,
     );
   });
 
@@ -133,6 +134,7 @@ describe('Scanner Contract Tests', () => {
       file,
       'Luka pisau dapur',
       undefined,
+      false,
     );
   });
 });

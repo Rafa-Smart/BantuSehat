@@ -23,11 +23,13 @@ export interface IScannerRepository {
     patientNotes?: string;
     evolvingSigns?: boolean | null;
     consultationId?: string;
+    includeProfile?: boolean;
   }): Promise<SkinScanResult>;
 
   uploadAndAnalyzeWound(params: {
     file: File;
     patientNotes?: string;
     consultationId?: string;
+    includeProfile?: boolean;
   }): Promise<WoundScanResult>;
 }

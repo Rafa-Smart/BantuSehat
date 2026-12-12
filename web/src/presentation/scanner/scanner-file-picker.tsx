@@ -7,6 +7,7 @@ import {
   BiotechIcon, CameraIcon, HealingIcon, UploadFileIcon, CloseIcon, CheckCircleIcon, DocumentIcon, SpinnerIcon,
 } from '@/presentation/components/icons';
 import { ScannerLabOptions, ScannerSkinOptions, ScannerWoundOptions } from './scanner-file-picker-sections';
+import { ScanProfileToggle } from './scan-profile-toggle';
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 
@@ -25,6 +26,8 @@ export interface ScannerFilePickerProps {
   skinNotes: string;
   onChangeSkinNotes: (notes: string) => void;
   woundNotes: string;
+  includeProfile?: boolean;
+  onChangeIncludeProfile?: (value: boolean) => void;
   onChangeWoundNotes: (notes: string) => void;
   onFileSelected: (file: File) => void;
   onClearFile: () => void;
@@ -37,7 +40,7 @@ const TAB_CONFIG = {
   2: { title: 'Observasi luka', subtitle: 'Gunakan foto luka dengan pencahayaan baik dan fokus tajam. Maksimal 10 MB.', accept: 'image/png,image/jpeg,image/webp', icon: HealingIcon, buttonLabel: 'Pilih atau ambil foto luka', analyzeLabel: 'Analisis foto luka' },
 };
 
-export function ScannerFilePicker({ currentTab, selectedFile, previewUrl: externalPreviewUrl, isScanning, labGender, onSelectLabGender, patientAgeYears, onPatientAgeYearsChange, skinEvolvingSigns, skinEvolutionAnswered, onSelectSkinEvolution, skinNotes, onChangeSkinNotes, woundNotes, onChangeWoundNotes, onFileSelected, onClearFile, onAnalyze }: ScannerFilePickerProps) {
+export function ScannerFilePicker({ currentTab, selectedFile, previewUrl: externalPreviewUrl, isScanning, labGender, onSelectLabGender, patientAgeYears, onPatientAgeYearsChange, skinEvolvingSigns, skinEvolutionAnswered, onSelectSkinEvolution, skinNotes, onChangeSkinNotes, woundNotes, onChangeWoundNotes, includeProfile, onChangeIncludeProfile, onFileSelected, onClearFile, onAnalyze }: ScannerFilePickerProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const focusEditorRef = useRef<ImageFocusEditorHandle>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -89,6 +92,7 @@ export function ScannerFilePicker({ currentTab, selectedFile, previewUrl: extern
       {currentTab === 0 && (<ScannerLabOptions isScanning={isScanning} labGender={labGender} onSelectLabGender={onSelectLabGender} patientAgeYears={patientAgeYears} onPatientAgeYearsChange={onPatientAgeYearsChange} onClearPickerError={() => setPickerError(null)} />)}
       {currentTab === 1 && (<ScannerSkinOptions isScanning={isScanning} skinEvolvingSigns={skinEvolvingSigns} skinEvolutionAnswered={skinEvolutionAnswered} onSelectSkinEvolution={onSelectSkinEvolution} skinNotes={skinNotes} onChangeSkinNotes={onChangeSkinNotes} />)}
       {currentTab === 2 && (<ScannerWoundOptions isScanning={isScanning} woundNotes={woundNotes} onChangeWoundNotes={onChangeWoundNotes} />)}
+      {(currentTab === 1 || currentTab === 2) && onChangeIncludeProfile && (<ScanProfileToggle checked={includeProfile ?? false} disabled={isScanning} onChange={onChangeIncludeProfile} />)}
       <input ref={fileInputRef} type="file" accept={tabConfig.accept} className="hidden" onChange={(e) => { const files = e.target.files; if (files && files.length > 0) handleValidateAndSelect(files[0]!); }} />
       <div className="mt-4">
         {!selectedFile ? (

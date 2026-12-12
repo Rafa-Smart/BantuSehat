@@ -54,6 +54,7 @@ async def analyze_wound(
     user_id: Optional[str] = Form(None, description="Opsional; harus sesuai token"),
     consultation_id: Optional[str] = Form(None),
     patient_notes: Optional[str] = Form(None),
+    include_profile: bool = Form(False, description="Sertakan data profil medis sebagai konteks analisis"),
     authenticated_user: str = Depends(get_current_user_id),
     access: AuthorizePatientAccessUseCase = Depends(get_patient_access),
     use_case: AnalyzeWoundUseCase = Depends(get_analyze_wound_use_case),
@@ -67,6 +68,7 @@ async def analyze_wound(
             image_bytes=image_bytes,
             consultation_id=consultation_id,
             patient_notes=patient_notes,
+            include_profile=include_profile,
         )
         res = await use_case.execute(inp)
     except ThirdPartyServiceError:

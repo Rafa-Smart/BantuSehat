@@ -1,7 +1,7 @@
 import base64
 import logging
 import uuid
-from typing import Optional, Callable, List
+from typing import Any, Optional, Callable, List
 from app.application.dtos.skin_dtos import SkinScanInput, SkinScanOutput
 from app.domain.entities.skin_record import SkinScanRecord, LesionRiskLevel
 from app.domain.repositories.base_skin_repository import BaseSkinRepository
@@ -9,6 +9,8 @@ from app.domain.repositories.base_skin_classifier_gateway import BaseSkinClassif
 from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
 from app.domain.repositories.base_medical_image_processor import BaseMedicalImageProcessor
 from app.domain.repositories.base_medical_scan_storage import BaseMedicalScanStorage
+from app.application.use_cases.scan_profile_loader import load_scan_profile_context
+from app.domain.services.scan_profile_context import merge_patient_context
 from app.domain.services.dermascan_taxonomy import (
     DERMASCAN_OUT_OF_SCOPE_CODES,
     DERMASCAN_TAXONOMY,
@@ -168,9 +170,11 @@ class AnalyzeSkinLesionUseCase:
         embedding_generator: Optional[Callable[[str], List[float]]] = None,
         image_processor: Optional[BaseMedicalImageProcessor] = None,
         scan_storage: Optional[BaseMedicalScanStorage] = None,
+        profile_repository: Optional[Any] = None,
     ):
         self._classifier = classifier_gateway
         self._skin_repo = skin_repository
+        self._profile_repo = profile_repository
         self._knowledge_repo = knowledge_repository
         self._embedding_generator = embedding_generator
         self._image_processor = image_processor
@@ -180,7 +184,13 @@ class AnalyzeSkinLesionUseCase:
         _validate_skin_input(input_dto)
         sanitized_bytes, base_img = self._sanitize_and_check_quality(input_dto.image_bytes)
 
-        patient_context = _build_patient_context(input_dto)
+        profile_context = await load_scan_profile_context(
+            self._profile_repo, input_dto.user_id, input_dto.include_profile
+        )
+        patient_context = merge_patient_context(
+            _build_patient_context(input_dto), profile_context.text if profile_context else None
+        )
+        profile_risk_flags = list(profile_context.risk_flags) if profile_context else []
         pred_class, conf, initial_risk, focal_box, raw_meta = await self._classifier.classify_and_locate(
             sanitized_bytes, patient_context=patient_context
         )
@@ -217,7 +227,8 @@ class AnalyzeSkinLesionUseCase:
             focus_overlay_base64=focus_overlay_base64,
             kemenkes_triage_guideline=triage_guideline,
             medical_disclaimer=LEGAL_MEDICAL_DISCLAIMER,
-            citations=citations
+            citations=citations,
+            profile_risk_flags=profile_risk_flags,
         )
 
     def _sanitize_and_check_quality(self, image_bytes: bytes):

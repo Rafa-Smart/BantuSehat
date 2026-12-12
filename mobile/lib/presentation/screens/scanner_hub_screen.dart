@@ -25,6 +25,8 @@ import '../../domain/entities/soap_save_entities.dart';
 import '../../domain/repositories/i_demo_scan_repository.dart';
 import '../../domain/services/medical_upload_policy.dart';
 import '../../domain/services/scan_chat_handoff_builder.dart';
+import '../widgets/scan_profile_flags_note.dart';
+import '../widgets/scan_profile_toggle.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
 import '../widgets/save_to_soap_sheet.dart';
 import '../widgets/scanner/image_focus_editor_sheet.dart';
@@ -60,6 +62,12 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
   String? _activePickerLabel;
   String? _cachedFocusOverlayBase64;
   Uint8List? _cachedFocusOverlayBytes;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.appState.loadScanProfilePreference();
+  }
 
   @override
   void dispose() {
@@ -762,6 +770,11 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
               ],
             ),
             const SizedBox(height: 8),
+            ScanProfileToggle(
+              value: widget.appState.includeScanProfile,
+              enabled: !isScanning,
+              onChanged: (value) => widget.appState.setIncludeScanProfile(value),
+            ),
             TextField(
               controller: _skinNotesController,
               enabled: !isScanning,
@@ -783,6 +796,11 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
             const SizedBox(height: 8),
           ],
           if (currentTab == 2) ...[
+            ScanProfileToggle(
+              value: widget.appState.includeScanProfile,
+              enabled: !isScanning,
+              onChanged: (value) => widget.appState.setIncludeScanProfile(value),
+            ),
             TextField(
               controller: _woundNotesController,
               enabled: !isScanning,
@@ -1642,6 +1660,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
             ],
           ),
         ),
+        ScanProfileFlagsNote(flags: res.profileRiskFlags),
         if (res.citations.isNotEmpty) ...[
           const SizedBox(height: 16),
           _buildClinicalCitations(res.citations),
@@ -1914,6 +1933,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
             ],
           ),
         ),
+        ScanProfileFlagsNote(flags: res.profileRiskFlags),
         if (res.citations.isNotEmpty) ...[
           const SizedBox(height: 16),
           _buildClinicalCitations(res.citations),

@@ -44,6 +44,8 @@ import '../../domain/repositories/i_wound_repository.dart';
 import '../../domain/usecases/analyze_lab_document_usecase.dart';
 import '../../domain/usecases/analyze_skin_lesion_usecase.dart';
 import '../../domain/usecases/analyze_wound_usecase.dart';
+import '../../domain/repositories/i_scan_profile_preference_repository.dart';
+import '../../data/repositories/scan_profile_preference_repository_impl.dart';
 import '../../domain/usecases/conduct_clinical_chat_usecase.dart';
 import '../../domain/usecases/export_soap_record_usecase.dart';
 import '../../domain/usecases/find_nearby_facilities_usecase.dart';
@@ -187,6 +189,9 @@ abstract final class ServiceLocator {
       );
 
   static IDemoScanRepository demoScanRepository() => DemoScanRepositoryImpl();
+
+  static IScanProfilePreferenceRepository scanProfilePreferenceRepository() =>
+      ScanProfilePreferenceRepositoryImpl();
 
   // --- Controller fitur paritas web (satu ChangeNotifier per fitur) ---
   static ScanChatHandoffController? _scanChatHandoffController;
