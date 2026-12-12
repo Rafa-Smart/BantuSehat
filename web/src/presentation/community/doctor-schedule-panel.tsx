@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { formatAppointmentStatus } from '@/domain/community/appointment-schedule';
 import { buildSlotMarks, groupByDay } from '@/domain/community/schedule-calendar';
 import { DoctorSlotForm } from './doctor-slot-form';
-import { ScheduleCalendar } from './schedule-calendar';
+import { CalendarLegend, DayHeading, ScheduleCalendar } from './schedule-calendar';
 import { SlotKindBadge } from './slot-badge';
 import type { DoctorDashboardState } from './use-doctor-dashboard';
 
@@ -34,13 +34,20 @@ export function DoctorSchedulePanel({ dash }: { dash: DoctorDashboardState }) {
           Chat tidak perlu jadwal. Kalender ini untuk video call dan janji tatap muka.
         </p>
         <ScheduleCalendar marks={marks} selectedDay={selectedDay} onSelectDay={selectDay} />
+        <CalendarLegend tones={['open', 'pending', 'confirmed']} />
         {selectedDay && (
-          <div className="mt-4 space-y-2" aria-live="polite">
+          <div aria-live="polite" className="space-y-2">
+            <DayHeading dayKey={selectedDay} count={dayItems.length} />
             {dayItems.length === 0 && <p className="text-sm text-text-muted">Belum ada jadwal di tanggal ini.</p>}
             {dayItems.map((slot) => {
               const booked = appointments.find((a) => a.id === slot.appointment_id);
               return (
-                <div key={slot.id} className="rounded-xl bg-sky-50 p-3 text-sm text-navy-800">
+                <div
+                  key={slot.id}
+                  className={`rounded-xl border-l-4 bg-sky-50 p-3 text-sm text-navy-800 ${
+                    slot.booking_status === 'requested' ? 'border-amber-500' : slot.booking_status === 'confirmed' ? 'border-teal-600' : 'border-sky-300'
+                  }`}
+                >
                   <div className="flex items-center justify-between gap-2">
                     <strong>{timeOf(slot.starts_at)}–{timeOf(slot.ends_at)}</strong>
                     {!slot.booking_status && (

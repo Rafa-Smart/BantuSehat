@@ -105,3 +105,20 @@ export function buildSlotMarks(slots: DoctorSlot[]): Record<string, CalendarMark
   }
   return marks;
 }
+
+export const CALENDAR_TONE_LABELS: Record<CalendarTone, string> = {
+  open: 'Tersedia',
+  pending: 'Menunggu konfirmasi',
+  confirmed: 'Terkonfirmasi',
+};
+
+/** Judul detail hari, mis. "Senin, 14 Desember 2026". */
+export function formatDayHeading(dayKey: string): string {
+  const [y = 0, m = 1, d = 1] = dayKey.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
