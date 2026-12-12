@@ -66,6 +66,8 @@ def _group_questions(questions_rows: List[Dict[str, Any]]) -> Dict[str, List[Dic
             q_obj["show_if"] = row["show_if"]
         if row.get("handoff"):
             q_obj["handoff"] = row["handoff"]
+        if isinstance(row.get("number_range"), dict):
+            q_obj.update(row["number_range"])
         questions_by_mod.setdefault(mod_id, []).append(q_obj)
     return questions_by_mod
 

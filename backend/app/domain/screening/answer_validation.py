@@ -7,6 +7,14 @@ from typing import Any, Callable
 UNANSWERED = {"unknown", "tidak_tahu", "dilewati"}
 
 
+def _valid_number(value: Any, question: dict[str, Any]) -> bool:
+    """Angka harus terbatas, tidak negatif, dan di dalam min/max bila ditetapkan."""
+    if type(value) not in (int, float) or not isfinite(value) or value < 0:
+        return False
+    low, high = question.get("min"), question.get("max")
+    return (low is None or value >= low) and (high is None or value <= high)
+
+
 class ScreeningAnswersError(ValueError):
     def __init__(self, missing_question_ids: list[str], invalid_question_ids: list[str]):
         self.missing_question_ids = missing_question_ids
@@ -63,7 +71,7 @@ def validate_screening_answers(
                 isinstance(item, str) and item in options for item in value
             ) and len(value) == len(set(value))
         elif qtype == "number":
-            valid = type(value) in (int, float) and isfinite(value) and value >= 0
+            valid = _valid_number(value, q)
         else:
             valid = False
         if not valid:

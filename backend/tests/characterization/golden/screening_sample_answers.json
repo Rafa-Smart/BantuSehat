@@ -61,7 +61,9 @@
    "dizziness_concentration": "no",
    "visible_pallor_iron_signs": [],
    "exertional_dyspnea_palpitation": "no",
-   "reproductive_menstrual_risk": "not_applicable_or_normal",
+   "reproductive_menstrual_risk": [
+    "not_applicable_or_normal"
+   ],
    "dietary_iron_habits": "balanced",
    "chronic_blood_loss_risk": [],
    "prior_hb_history": "no",
@@ -156,7 +158,9 @@
    "visible_pallor_iron_signs": [
     "pale_conjunctiva_palms"
    ],
-   "reproductive_menstrual_risk": "pregnant_or_postpartum",
+   "reproductive_menstrual_risk": [
+    "pregnant_or_postpartum"
+   ],
    "exertional_dyspnea_palpitation": "yes",
    "severe_anemia_decompensation_alarm": "no"
   }

@@ -62,11 +62,11 @@
     {
       "id": "reproductive_menstrual_risk",
       "text_doctor_style": "Faktor Risiko Reproduksi & Kehamilan: Apakah Anda mengalami salah satu kondisi berikut?",
-      "text_plain": "Centang bila mengalami haid sangat deras/lama atau sedang hamil.",
+      "text_plain": "Centang yang sesuai: sedang hamil/menyusui, atau haid sangat deras/lama.",
       "why_asked": "Menstruasi berat (>7 hari atau gumpalan besar) dan kehamilan merupakan penyebab tersering anemia defisiensi besi pada wanita usia subur di Indonesia.",
-      "type": "single",
+      "type": "multi",
       "options": [
-        {"value": "not_applicable_or_normal", "label": "Tidak berlaku (pria) atau siklus haid normal", "points": 0},
+        {"value": "not_applicable_or_normal", "label": "Tidak ada (pria, atau haid normal)", "points": 0},
         {"value": "pregnant_or_postpartum", "label": "Sedang hamil atau menyusui/pascapersalinan (<6 bulan)", "points": 4},
         {"value": "heavy_prolonged_menses", "label": "Haid sangat banyak (ganti pembalut <2–3 jam / banyak gumpalan) atau berlangsung >7 hari", "points": 4}
       ]
@@ -147,7 +147,7 @@
       "id": "rule_anemia_pregnant_pallor_high",
       "when": {
         "all": [
-          {"question_id": "reproductive_menstrual_risk", "equals": "pregnant_or_postpartum"},
+          {"question_id": "reproductive_menstrual_risk", "contains": "pregnant_or_postpartum"},
           {"question_id": "visible_pallor_iron_signs", "contains": "pale_conjunctiva_palms"}
         ]
       },

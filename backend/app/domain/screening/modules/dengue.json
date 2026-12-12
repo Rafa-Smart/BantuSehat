@@ -20,6 +20,9 @@
       "text_plain": "Sudah berapa hari Anda mengalami demam?",
       "why_asked": "Hari sakit membantu tenaga kesehatan menilai perjalanan demam. Pada sebagian pasien dengue, tanda bahaya dapat muncul saat demam mulai mereda.",
       "type": "number",
+      "min": 1,
+      "max": 14,
+      "unit": "hari",
       "options": []
     },
     {
@@ -76,6 +79,7 @@
       "why_asked": "Perdarahan kulit atau mukosa perlu dinilai bersama gejala, pemeriksaan fisik, dan hasil laboratorium; penyebabnya tidak selalu dengue.",
       "type": "multi",
       "options": [
+        {"value": "none", "label": "Tidak ada tanda perdarahan", "points": 0},
         {"value": "petechiae", "label": "Bintik merah kecil di kulit yang tidak pudar saat diregangkan", "points": 3},
         {"value": "nosebleed_or_gum", "label": "Mimisan spontan, gusi berdarah, atau haid jauh lebih banyak dari biasa", "points": 4},
         {"value": "vomit_blood_or_black_stool", "label": "Muntah darah/kehitaman atau BAB hitam seperti petis", "points": 10}
