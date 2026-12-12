@@ -31,7 +31,7 @@ export function VideoCallScreen({ appointmentId }: { appointmentId: string }) {
         joining={joining}
         active={active}
         canJoinNow={view.canJoinNow}
-        canComplete={Boolean(view.canComplete)}
+        canComplete={view.canComplete}
         completing={completing}
         onJoin={() => joinConsultation(session, appointmentId)}
         onLeave={() => leave()}
