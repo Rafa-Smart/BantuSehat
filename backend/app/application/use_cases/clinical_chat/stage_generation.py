@@ -87,6 +87,13 @@ def build_safe_fallback_reply(inp: ClinicalChatInput, triage_res, limitation: st
     )
 
 
+def _profile_payload(state: ChatTurnState) -> dict:
+    ctx = state.profile_context
+    if ctx is None or not ctx.text:
+        return {}
+    return {"patient_profile": ctx.text}
+
+
 def _clinical_context_payload(state: ChatTurnState) -> dict:
     return {
         "mode": "deepen" if state.is_deepen else "standard",
@@ -101,6 +108,7 @@ def _clinical_context_payload(state: ChatTurnState) -> dict:
             for ca in state.inp.clarification_answers
         ],
         "previous_ai_reply": state.previous_ai_reply if state.is_deepen else None,
+        **_profile_payload(state),
     }
 
 

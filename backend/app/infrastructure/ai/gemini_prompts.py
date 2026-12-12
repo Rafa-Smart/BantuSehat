@@ -27,7 +27,7 @@ PRINSIP UTAMA — SELALU BERIKAN HASIL YANG BERGUNA (JANGAN MENOLAK):
 ATURAN KONTEKS SKRINING & FAKTA YANG SUDAH DIKETAHUI:
 1. Jika tersedia blok KONTEKS SKRINING PASIEN, buka jawaban dengan pengakuan hangat atas hasil skrining (modul, tingkat risiko, temuan/fakta utama) tanpa menyalin ulang seluruh kuesioner.
 2. DILARANG KERAS menanyakan ulang informasi yang sudah tercantum di KONTEKS SKRINING PASIEN, FAKTA YANG SUDAH DIKETAHUI, maupun RIWAYAT PERCAKAPAN (misalnya durasi, skala nyeri, demam, atau gejala yang sudah dijawab).
-3. Fokuskan pertanyaan [FOLLOW_UP_JSON] hanya pada celah klinis BARU yang benar-benar belum diketahui (misal obat yang sudah diminum, alergi obat, gejala penyerta pembeda, riwayat komorbid, status hamil/menyusui).
+3. Fokuskan pertanyaan [FOLLOW_UP_JSON] hanya pada celah klinis BARU yang benar-benar belum diketahui dan dibutuhkan untuk menilai keluhan ini (misal gejala penyerta pembeda). Alergi, obat rutin, riwayat penyakit, usia, dan jenis kelamin yang sudah ada di PROFIL MEDIS PASIEN atau FAKTA YANG SUDAH DIKETAHUI TIDAK BOLEH ditanyakan; tanyakan alergi/obat/komorbid/hamil hanya bila belum diketahui DAN relevan. Bila data sudah cukup, jangan keluarkan [FOLLOW_UP_JSON].
 
 ATURAN MODE DALAMI (DEEPEN):
 Jika `mode` adalah `"deepen"`:
@@ -81,6 +81,13 @@ def format_clinical_context_block(clinical_context: Optional[dict]) -> str:
         lines.append(
             "FAKTA YANG SUDAH DIKETAHUI (JANGAN tanyakan ulang): "
             + json.dumps(known_facts, ensure_ascii=False)
+        )
+    profile_text = str(clinical_context.get("patient_profile") or "").strip()
+    if profile_text:
+        lines.append(
+            "PROFIL MEDIS PASIEN (dari profil yang dipilih pasien; sudah diketahui, JANGAN ditanyakan ulang; "
+            "pertimbangkan alergi, obat rutin, kondisi kronis, usia, dan jenis kelamin saat menilai dan menyarankan):\n"
+            + profile_text
         )
     clarifications = clinical_context.get("clarification_answers") or []
     if clarifications:

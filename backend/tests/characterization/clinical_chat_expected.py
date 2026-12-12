@@ -49,7 +49,7 @@ EXPECTED['a_normal_turn'] = Expected(
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'done', 'Jawaban selesai disusun dengan 2 sitasi terverifikasi.'),
         step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'active', 'Menyaring pertanyaan agar tidak mengulang data skrining/chat yang sudah diketahui.'),
-        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Menyiapkan 2 pertanyaan klarifikasi cepat (tanpa duplikasi).'),
+        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Menyiapkan 2 pertanyaan klarifikasi cepat (tanpa duplikasi). 1 pertanyaan dilewati karena sudah diketahui dari wawancara/skrining.'),
         {
             'type': 'final',
             'output': ClinicalChatOutput(
@@ -79,10 +79,7 @@ EXPECTED['a_normal_turn'] = Expected(
                         label='Dalami Gejala Lagi',
                         kind='quick_reply',
                         tone='primary',
-                        reply_text=(
-                            'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda '
-                            'bahaya yang perlu saya waspadai.'
-                        ),
+                        reply_text='Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda bahaya yang perlu saya waspadai.',
                         patch_pain_scale=None,
                         patch_duration_days=None,
                         href=None,
@@ -158,7 +155,7 @@ EXPECTED['a_normal_turn'] = Expected(
                         id='clarification',
                         label='Menyiapkan klarifikasi interaktif & langkah lanjutan',
                         status='done',
-                        detail='Menyiapkan 2 pertanyaan klarifikasi cepat (tanpa duplikasi).',
+                        detail='Menyiapkan 2 pertanyaan klarifikasi cepat (tanpa duplikasi). 1 pertanyaan dilewati karena sudah diketahui dari wawancara/skrining.',
                     ),
                 ],
                 deepen_round=0,
@@ -191,11 +188,7 @@ EXPECTED['a_normal_turn'] = Expected(
         ('crisis.detect', 'Perut saya kembung dan mual setelah makan'),
         (
             'ai.generate_embedding',
-            (
-                'Skrining Pencernaan. Risiko sedang. Nyeri ulu hati berulang. Hasil Lab Darah; '
-                'Foto Kulit. Saya mual sejak kemarin. Tidak ada. Perut saya kembung dan mual '
-                'setelah makan'
-            ),
+            'Skrining Pencernaan. Risiko sedang. Nyeri ulu hati berulang. Hasil Lab Darah; Foto Kulit. Saya mual sejak kemarin. Tidak ada. Perut saya kembung dan mual setelah makan',
         ),
         ('knowledge.match_guidelines', [0.25, 0.5], 0.65, 4),
         (
@@ -228,7 +221,12 @@ EXPECTED['a_normal_turn'] = Expected(
                         {'question_id': 'q_bab', 'label': None, 'answer_summary': 'Normal'},
                     ],
                     'scans': [
-                        {'tab': 'lab', 'label': 'Hasil Lab Darah', 'status': 'done', 'urgency': 'yellow'},
+                        {
+                            'tab': 'lab',
+                            'label': 'Hasil Lab Darah',
+                            'status': 'done',
+                            'urgency': 'yellow',
+                        },
                         {'tab': 'derma', 'label': 'Foto Kulit'},
                     ],
                 },
@@ -236,7 +234,13 @@ EXPECTED['a_normal_turn'] = Expected(
                     'mode': 'standard',
                     'deepen_round': 0,
                     'known_facts': ['appetite', 'duration', 'medication', 'vomiting'],
-                    'clarification_answers': [{'question_id': 'meds', 'question': 'Apakah Anda minum obat?', 'answer': 'Tidak ada'}],
+                    'clarification_answers': [
+                        {
+                            'question_id': 'meds',
+                            'question': 'Apakah Anda minum obat?',
+                            'answer': 'Tidak ada',
+                        },
+                    ],
                     'previous_ai_reply': None,
                 },
             },
@@ -286,10 +290,7 @@ EXPECTED['a_normal_turn'] = Expected(
                             'label': 'Dalami Gejala Lagi',
                             'kind': 'quick_reply',
                             'tone': 'primary',
-                            'reply_text': (
-                                'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda '
-                                'bahaya yang perlu saya waspadai.'
-                            ),
+                            'reply_text': 'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda bahaya yang perlu saya waspadai.',
                             'patch_pain_scale': None,
                             'patch_duration_days': None,
                             'href': None,
@@ -326,6 +327,7 @@ EXPECTED['a_normal_turn'] = Expected(
     logs=[],
 )
 
+
 EXPECTED['a_new_session_structured_reply'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
@@ -337,7 +339,7 @@ EXPECTED['a_new_session_structured_reply'] = Expected(
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'done', 'Jawaban selesai disusun dengan 1 sitasi terverifikasi.'),
         step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'active', 'Menyaring pertanyaan agar tidak mengulang data skrining/chat yang sudah diketahui.'),
-        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Menyiapkan 2 pertanyaan klarifikasi cepat (tanpa duplikasi).'),
+        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).'),
         {
             'type': 'final',
             'output': ClinicalChatOutput(
@@ -372,10 +374,7 @@ EXPECTED['a_new_session_structured_reply'] = Expected(
                         label='Dalami Gejala Lagi',
                         kind='quick_reply',
                         tone='secondary',
-                        reply_text=(
-                            'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda '
-                            'bahaya yang perlu saya waspadai.'
-                        ),
+                        reply_text='Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda bahaya yang perlu saya waspadai.',
                         patch_pain_scale=None,
                         patch_duration_days=None,
                         href=None,
@@ -413,14 +412,6 @@ EXPECTED['a_new_session_structured_reply'] = Expected(
                         custom_placeholder=None,
                         input_type='single',
                     ),
-                    ChatFollowUpQuestion(
-                        id='pain_scale',
-                        question='Apakah ada rasa nyeri yang mengganggu saat ini?',
-                        options=['Tidak ada nyeri (0)', 'Nyeri ringan (1–3)', 'Nyeri sedang (4–6)', 'Nyeri berat (7–10)'],
-                        allow_custom=True,
-                        custom_placeholder=None,
-                        input_type='scale',
-                    ),
                 ],
                 thinking_steps=[
                     ChatThinkingStep(
@@ -451,7 +442,7 @@ EXPECTED['a_new_session_structured_reply'] = Expected(
                         id='clarification',
                         label='Menyiapkan klarifikasi interaktif & langkah lanjutan',
                         status='done',
-                        detail='Menyiapkan 2 pertanyaan klarifikasi cepat (tanpa duplikasi).',
+                        detail='Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).',
                     ),
                 ],
                 deepen_round=0,
@@ -523,19 +514,6 @@ EXPECTED['a_new_session_structured_reply'] = Expected(
                             'custom_placeholder': None,
                             'input_type': 'single',
                         },
-                        {
-                            'id': 'pain_scale',
-                            'question': 'Apakah ada rasa nyeri yang mengganggu saat ini?',
-                            'options': [
-                                'Tidak ada nyeri (0)',
-                                'Nyeri ringan (1–3)',
-                                'Nyeri sedang (4–6)',
-                                'Nyeri berat (7–10)',
-                            ],
-                            'allow_custom': True,
-                            'custom_placeholder': None,
-                            'input_type': 'scale',
-                        },
                     ],
                     'suggested_actions': [
                         {
@@ -554,10 +532,7 @@ EXPECTED['a_new_session_structured_reply'] = Expected(
                             'label': 'Dalami Gejala Lagi',
                             'kind': 'quick_reply',
                             'tone': 'secondary',
-                            'reply_text': (
-                                'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda '
-                                'bahaya yang perlu saya waspadai.'
-                            ),
+                            'reply_text': 'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda bahaya yang perlu saya waspadai.',
                             'patch_pain_scale': None,
                             'patch_duration_days': None,
                             'href': None,
@@ -594,6 +569,7 @@ EXPECTED['a_new_session_structured_reply'] = Expected(
     logs=[],
 )
 
+
 EXPECTED['a_unparseable_json_reply'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
@@ -605,7 +581,7 @@ EXPECTED['a_unparseable_json_reply'] = Expected(
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'done', 'Jawaban selesai disusun dengan 1 sitasi terverifikasi.'),
         step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'active', 'Menyaring pertanyaan agar tidak mengulang data skrining/chat yang sudah diketahui.'),
-        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Menyiapkan 2 pertanyaan klarifikasi cepat (tanpa duplikasi).'),
+        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).'),
         {
             'type': 'final',
             'output': ClinicalChatOutput(
@@ -629,10 +605,7 @@ EXPECTED['a_unparseable_json_reply'] = Expected(
                         label='Dalami Gejala Lagi',
                         kind='quick_reply',
                         tone='primary',
-                        reply_text=(
-                            'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda '
-                            'bahaya yang perlu saya waspadai.'
-                        ),
+                        reply_text='Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda bahaya yang perlu saya waspadai.',
                         patch_pain_scale=None,
                         patch_duration_days=None,
                         href=None,
@@ -670,14 +643,6 @@ EXPECTED['a_unparseable_json_reply'] = Expected(
                         custom_placeholder=None,
                         input_type='duration',
                     ),
-                    ChatFollowUpQuestion(
-                        id='pain_scale',
-                        question='Apakah ada rasa nyeri yang mengganggu saat ini?',
-                        options=['Tidak ada nyeri (0)', 'Nyeri ringan (1–3)', 'Nyeri sedang (4–6)', 'Nyeri berat (7–10)'],
-                        allow_custom=True,
-                        custom_placeholder=None,
-                        input_type='scale',
-                    ),
                 ],
                 thinking_steps=[
                     ChatThinkingStep(
@@ -708,7 +673,7 @@ EXPECTED['a_unparseable_json_reply'] = Expected(
                         id='clarification',
                         label='Menyiapkan klarifikasi interaktif & langkah lanjutan',
                         status='done',
-                        detail='Menyiapkan 2 pertanyaan klarifikasi cepat (tanpa duplikasi).',
+                        detail='Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).',
                     ),
                 ],
                 deepen_round=0,
@@ -750,6 +715,7 @@ EXPECTED['a_unparseable_json_reply'] = Expected(
     ],
     logs=[],
 )
+
 
 EXPECTED['a_follow_up_block_invalid_json'] = Expected(
     events=[
@@ -911,7 +877,7 @@ EXPECTED['a_structured_reply_questions_not_list'] = Expected(
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'done', 'Jawaban selesai disusun dengan 1 sitasi terverifikasi.'),
         step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'active', 'Menyaring pertanyaan agar tidak mengulang data skrining/chat yang sudah diketahui.'),
-        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Menyiapkan 2 pertanyaan klarifikasi cepat (tanpa duplikasi).'),
+        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).'),
         {
             'type': 'final',
             'output': ClinicalChatOutput(
@@ -935,10 +901,7 @@ EXPECTED['a_structured_reply_questions_not_list'] = Expected(
                         label='Dalami Gejala Lagi',
                         kind='quick_reply',
                         tone='primary',
-                        reply_text=(
-                            'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda '
-                            'bahaya yang perlu saya waspadai.'
-                        ),
+                        reply_text='Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda bahaya yang perlu saya waspadai.',
                         patch_pain_scale=None,
                         patch_duration_days=None,
                         href=None,
@@ -976,14 +939,6 @@ EXPECTED['a_structured_reply_questions_not_list'] = Expected(
                         custom_placeholder=None,
                         input_type='duration',
                     ),
-                    ChatFollowUpQuestion(
-                        id='pain_scale',
-                        question='Apakah ada rasa nyeri yang mengganggu saat ini?',
-                        options=['Tidak ada nyeri (0)', 'Nyeri ringan (1–3)', 'Nyeri sedang (4–6)', 'Nyeri berat (7–10)'],
-                        allow_custom=True,
-                        custom_placeholder=None,
-                        input_type='scale',
-                    ),
                 ],
                 thinking_steps=[
                     ChatThinkingStep(
@@ -1014,7 +969,7 @@ EXPECTED['a_structured_reply_questions_not_list'] = Expected(
                         id='clarification',
                         label='Menyiapkan klarifikasi interaktif & langkah lanjutan',
                         status='done',
-                        detail='Menyiapkan 2 pertanyaan klarifikasi cepat (tanpa duplikasi).',
+                        detail='Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).',
                     ),
                 ],
                 deepen_round=0,
@@ -1056,6 +1011,7 @@ EXPECTED['a_structured_reply_questions_not_list'] = Expected(
     ],
     logs=[],
 )
+
 
 EXPECTED['a_more_than_four_questions'] = Expected(
     events=[
@@ -1717,27 +1673,12 @@ EXPECTED['d_rag_failure_blank_reply'] = Expected(
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'done', 'Penilaian awal, langkah aman di rumah, dan tanda bahaya siap.'),
         step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'active', 'Menyaring pertanyaan agar tidak mengulang data skrining/chat yang sudah diketahui.'),
-        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Menyiapkan 2 pertanyaan klarifikasi cepat (tanpa duplikasi).'),
+        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).'),
         {
             'type': 'final',
             'output': ClinicalChatOutput(
                 consultation_id=None,
-                reply=(
-                    'Terima kasih sudah menceritakan keluhan Anda. Rujukan klinis belum dapat dimuat saat ini.\n'
-                    '\n'
-                    '**Konteks Hasil Deteksi Dini:** Deteksi Dini Kulit\n'
-                    '**Keluhan yang dicatat:** Muncul bercak gatal di lengan\n'
-                    '**Status triase awal:** Evaluasi dokter dalam 24 jam bila keluhan menetap/memburuk\n'
-                    '\n'
-                    '**Langkah aman sementara di rumah:**\n'
-                    '- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n'
-                    '- Catat perkembangan gejala (suhu tubuh, frekuensi, dan pemicu) untuk ditunjukkan ke dokter.\n'
-                    '- Hindari mengonsumsi antibiotik atau obat keras tanpa resep dokter.\n'
-                    '\n'
-                    '**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n'
-                    '\n'
-                    '*Panduan ini bersifat indikatif, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*'
-                ),
+                reply='Terima kasih sudah menceritakan keluhan Anda. Rujukan klinis belum dapat dimuat saat ini.\n\n**Konteks Hasil Deteksi Dini:** Deteksi Dini Kulit\n**Keluhan yang dicatat:** Muncul bercak gatal di lengan\n**Status triase awal:** Evaluasi dokter dalam 24 jam bila keluhan menetap/memburuk\n\n**Langkah aman sementara di rumah:**\n- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n- Catat perkembangan gejala (suhu tubuh, frekuensi, dan pemicu) untuk ditunjukkan ke dokter.\n- Hindari mengonsumsi antibiotik atau obat keras tanpa resep dokter.\n\n**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n\n*Panduan ini bersifat indikatif, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*',
                 urgency=TriageUrgency.YELLOW,
                 is_emergency=False,
                 emergency_instruction=None,
@@ -1760,10 +1701,7 @@ EXPECTED['d_rag_failure_blank_reply'] = Expected(
                         label='Dalami Gejala Lagi',
                         kind='quick_reply',
                         tone='secondary',
-                        reply_text=(
-                            'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda '
-                            'bahaya yang perlu saya waspadai.'
-                        ),
+                        reply_text='Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda bahaya yang perlu saya waspadai.',
                         patch_pain_scale=None,
                         patch_duration_days=None,
                         href=None,
@@ -1801,14 +1739,6 @@ EXPECTED['d_rag_failure_blank_reply'] = Expected(
                         custom_placeholder=None,
                         input_type='duration',
                     ),
-                    ChatFollowUpQuestion(
-                        id='pain_scale',
-                        question='Apakah ada rasa nyeri yang mengganggu saat ini?',
-                        options=['Tidak ada nyeri (0)', 'Nyeri ringan (1–3)', 'Nyeri sedang (4–6)', 'Nyeri berat (7–10)'],
-                        allow_custom=True,
-                        custom_placeholder=None,
-                        input_type='scale',
-                    ),
                 ],
                 thinking_steps=[
                     ChatThinkingStep(
@@ -1839,7 +1769,7 @@ EXPECTED['d_rag_failure_blank_reply'] = Expected(
                         id='clarification',
                         label='Menyiapkan klarifikasi interaktif & langkah lanjutan',
                         status='done',
-                        detail='Menyiapkan 2 pertanyaan klarifikasi cepat (tanpa duplikasi).',
+                        detail='Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).',
                     ),
                 ],
                 deepen_round=0,
@@ -1891,8 +1821,15 @@ EXPECTED['d_rag_failure_blank_reply'] = Expected(
             },
         ),
     ],
-    logs=[('app.application.use_cases.conduct_clinical_chat', 'WARNING', 'Rujukan klinis gagal dimuat (TimeoutError).')],
+    logs=[
+        (
+            'app.application.use_cases.conduct_clinical_chat',
+            'WARNING',
+            'Rujukan klinis gagal dimuat (TimeoutError).',
+        ),
+    ],
 )
+
 
 EXPECTED['d_rag_failure_legacy_ai'] = Expected(
     events=[
@@ -2400,26 +2337,12 @@ EXPECTED['e_llm_failure_fallback'] = Expected(
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
         step('analysis', 'Menganalisis keluhan & menyusun panduan aman', 'done', 'Penilaian awal, langkah aman di rumah, dan tanda bahaya siap.'),
         step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'active', 'Menyaring pertanyaan agar tidak mengulang data skrining/chat yang sudah diketahui.'),
-        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Menyiapkan 2 pertanyaan klarifikasi cepat (tanpa duplikasi).'),
+        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).'),
         {
             'type': 'final',
             'output': ClinicalChatOutput(
                 consultation_id='consult-l',
-                reply=(
-                    'Terima kasih sudah menceritakan keluhan Anda. Layanan analisis AI sedang sibuk; berikut panduan triase awal yang tetap aman untuk Anda ikuti.\n'
-                    '\n'
-                    '**Keluhan yang dicatat:** Kepala pusing dan mual\n'
-                    '**Status triase awal:** Pemantauan mandiri dengan perhatian\n'
-                    '\n'
-                    '**Langkah aman sementara di rumah:**\n'
-                    '- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n'
-                    '- Catat perkembangan gejala (suhu tubuh, frekuensi, dan pemicu) untuk ditunjukkan ke dokter.\n'
-                    '- Hindari mengonsumsi antibiotik atau obat keras tanpa resep dokter.\n'
-                    '\n'
-                    '**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n'
-                    '\n'
-                    '*Panduan ini bersifat indikatif, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*'
-                ),
+                reply='Terima kasih sudah menceritakan keluhan Anda. Layanan analisis AI sedang sibuk; berikut panduan triase awal yang tetap aman untuk Anda ikuti.\n\n**Keluhan yang dicatat:** Kepala pusing dan mual\n**Status triase awal:** Pemantauan mandiri dengan perhatian\n\n**Langkah aman sementara di rumah:**\n- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n- Catat perkembangan gejala (suhu tubuh, frekuensi, dan pemicu) untuk ditunjukkan ke dokter.\n- Hindari mengonsumsi antibiotik atau obat keras tanpa resep dokter.\n\n**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n\n*Panduan ini bersifat indikatif, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*',
                 urgency=TriageUrgency.GREEN,
                 is_emergency=False,
                 emergency_instruction=None,
@@ -2442,10 +2365,7 @@ EXPECTED['e_llm_failure_fallback'] = Expected(
                         label='Dalami Gejala Lagi',
                         kind='quick_reply',
                         tone='secondary',
-                        reply_text=(
-                            'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda '
-                            'bahaya yang perlu saya waspadai.'
-                        ),
+                        reply_text='Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda bahaya yang perlu saya waspadai.',
                         patch_pain_scale=None,
                         patch_duration_days=None,
                         href=None,
@@ -2483,14 +2403,6 @@ EXPECTED['e_llm_failure_fallback'] = Expected(
                         custom_placeholder=None,
                         input_type='duration',
                     ),
-                    ChatFollowUpQuestion(
-                        id='pain_scale',
-                        question='Apakah ada rasa nyeri yang mengganggu saat ini?',
-                        options=['Tidak ada nyeri (0)', 'Nyeri ringan (1–3)', 'Nyeri sedang (4–6)', 'Nyeri berat (7–10)'],
-                        allow_custom=True,
-                        custom_placeholder=None,
-                        input_type='scale',
-                    ),
                 ],
                 thinking_steps=[
                     ChatThinkingStep(
@@ -2521,7 +2433,7 @@ EXPECTED['e_llm_failure_fallback'] = Expected(
                         id='clarification',
                         label='Menyiapkan klarifikasi interaktif & langkah lanjutan',
                         status='done',
-                        detail='Menyiapkan 2 pertanyaan klarifikasi cepat (tanpa duplikasi).',
+                        detail='Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).',
                     ),
                 ],
                 deepen_round=0,
@@ -2575,21 +2487,7 @@ EXPECTED['e_llm_failure_fallback'] = Expected(
             {
                 'consultation_id': 'consult-l',
                 'sender': 'ai',
-                'message_text': (
-                    'Terima kasih sudah menceritakan keluhan Anda. Layanan analisis AI sedang sibuk; berikut panduan triase awal yang tetap aman untuk Anda ikuti.\n'
-                    '\n'
-                    '**Keluhan yang dicatat:** Kepala pusing dan mual\n'
-                    '**Status triase awal:** Pemantauan mandiri dengan perhatian\n'
-                    '\n'
-                    '**Langkah aman sementara di rumah:**\n'
-                    '- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n'
-                    '- Catat perkembangan gejala (suhu tubuh, frekuensi, dan pemicu) untuk ditunjukkan ke dokter.\n'
-                    '- Hindari mengonsumsi antibiotik atau obat keras tanpa resep dokter.\n'
-                    '\n'
-                    '**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n'
-                    '\n'
-                    '*Panduan ini bersifat indikatif, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*'
-                ),
+                'message_text': 'Terima kasih sudah menceritakan keluhan Anda. Layanan analisis AI sedang sibuk; berikut panduan triase awal yang tetap aman untuk Anda ikuti.\n\n**Keluhan yang dicatat:** Kepala pusing dan mual\n**Status triase awal:** Pemantauan mandiri dengan perhatian\n\n**Langkah aman sementara di rumah:**\n- Istirahat cukup dan jaga asupan cairan (air putih atau oralit bila mual/diare).\n- Catat perkembangan gejala (suhu tubuh, frekuensi, dan pemicu) untuk ditunjukkan ke dokter.\n- Hindari mengonsumsi antibiotik atau obat keras tanpa resep dokter.\n\n**Segera ke IGD / hubungi 119 bila muncul:** sesak napas berat, nyeri dada, penurunan kesadaran, kejang, muntah terus-menerus, atau perdarahan hebat.\n\n*Panduan ini bersifat indikatif, bukan diagnosis medis, dan tidak menggantikan pemeriksaan dokter.*',
                 'citation_metadata': [],
                 'interaction_metadata': {
                     'follow_up_questions': [
@@ -2600,19 +2498,6 @@ EXPECTED['e_llm_failure_fallback'] = Expected(
                             'allow_custom': True,
                             'custom_placeholder': None,
                             'input_type': 'duration',
-                        },
-                        {
-                            'id': 'pain_scale',
-                            'question': 'Apakah ada rasa nyeri yang mengganggu saat ini?',
-                            'options': [
-                                'Tidak ada nyeri (0)',
-                                'Nyeri ringan (1–3)',
-                                'Nyeri sedang (4–6)',
-                                'Nyeri berat (7–10)',
-                            ],
-                            'allow_custom': True,
-                            'custom_placeholder': None,
-                            'input_type': 'scale',
                         },
                     ],
                     'suggested_actions': [
@@ -2632,10 +2517,7 @@ EXPECTED['e_llm_failure_fallback'] = Expected(
                             'label': 'Dalami Gejala Lagi',
                             'kind': 'quick_reply',
                             'tone': 'secondary',
-                            'reply_text': (
-                                'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda '
-                                'bahaya yang perlu saya waspadai.'
-                            ),
+                            'reply_text': 'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda bahaya yang perlu saya waspadai.',
                             'patch_pain_scale': None,
                             'patch_duration_days': None,
                             'href': None,
@@ -2693,6 +2575,7 @@ EXPECTED['e_llm_failure_fallback'] = Expected(
     ],
 )
 
+
 EXPECTED['f_deepen_mode_novelty_retry'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
@@ -2704,7 +2587,7 @@ EXPECTED['f_deepen_mode_novelty_retry'] = Expected(
         step('analysis', 'Mendalami analisis & kemungkinan diferensial (ronde 2)', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
         step('analysis', 'Mendalami analisis & kemungkinan diferensial (ronde 2)', 'done', 'Jawaban selesai disusun dengan 1 sitasi terverifikasi.'),
         step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'active', 'Menyaring pertanyaan agar tidak mengulang data skrining/chat yang sudah diketahui.'),
-        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).'),
+        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Data sudah memadai; rekomendasi tindak lanjut siap.'),
         {
             'type': 'final',
             'output': ClinicalChatOutput(
@@ -2728,10 +2611,7 @@ EXPECTED['f_deepen_mode_novelty_retry'] = Expected(
                         label='Dalami Gejala Lagi',
                         kind='quick_reply',
                         tone='primary',
-                        reply_text=(
-                            'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda '
-                            'bahaya yang perlu saya waspadai.'
-                        ),
+                        reply_text='Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda bahaya yang perlu saya waspadai.',
                         patch_pain_scale=None,
                         patch_duration_days=None,
                         href=None,
@@ -2760,16 +2640,7 @@ EXPECTED['f_deepen_mode_novelty_retry'] = Expected(
                         deepen_round=None,
                     ),
                 ],
-                follow_up_questions=[
-                    ChatFollowUpQuestion(
-                        id='pain_scale',
-                        question='Apakah ada rasa nyeri yang mengganggu saat ini?',
-                        options=['Tidak ada nyeri (0)', 'Nyeri ringan (1–3)', 'Nyeri sedang (4–6)', 'Nyeri berat (7–10)'],
-                        allow_custom=True,
-                        custom_placeholder=None,
-                        input_type='scale',
-                    ),
-                ],
+                follow_up_questions=[],
                 thinking_steps=[
                     ChatThinkingStep(
                         id='context',
@@ -2799,7 +2670,7 @@ EXPECTED['f_deepen_mode_novelty_retry'] = Expected(
                         id='clarification',
                         label='Menyiapkan klarifikasi interaktif & langkah lanjutan',
                         status='done',
-                        detail='Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).',
+                        detail='Data sudah memadai; rekomendasi tindak lanjut siap.',
                     ),
                 ],
                 deepen_round=2,
@@ -2832,10 +2703,7 @@ EXPECTED['f_deepen_mode_novelty_retry'] = Expected(
         ('crisis.detect', 'Saya ingin mendalami penyebab keluhan ini'),
         (
             'ai.generate_embedding',
-            (
-                'Saya mual sejak kemarin. Saya ingin mendalami penyebab keluhan ini. diagnosis '
-                'banding tanda bahaya tatalaksana awal'
-            ),
+            'Saya mual sejak kemarin. Saya ingin mendalami penyebab keluhan ini. diagnosis banding tanda bahaya tatalaksana awal',
         ),
         ('knowledge.match_guidelines', [0.25, 0.5], 0.65, 4),
         (
@@ -2900,31 +2768,14 @@ EXPECTED['f_deepen_mode_novelty_retry'] = Expected(
                     },
                 ],
                 'interaction_metadata': {
-                    'follow_up_questions': [
-                        {
-                            'id': 'pain_scale',
-                            'question': 'Apakah ada rasa nyeri yang mengganggu saat ini?',
-                            'options': [
-                                'Tidak ada nyeri (0)',
-                                'Nyeri ringan (1–3)',
-                                'Nyeri sedang (4–6)',
-                                'Nyeri berat (7–10)',
-                            ],
-                            'allow_custom': True,
-                            'custom_placeholder': None,
-                            'input_type': 'scale',
-                        },
-                    ],
+                    'follow_up_questions': [],
                     'suggested_actions': [
                         {
                             'id': 'deepen_symptoms',
                             'label': 'Dalami Gejala Lagi',
                             'kind': 'quick_reply',
                             'tone': 'primary',
-                            'reply_text': (
-                                'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda '
-                                'bahaya yang perlu saya waspadai.'
-                            ),
+                            'reply_text': 'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda bahaya yang perlu saya waspadai.',
                             'patch_pain_scale': None,
                             'patch_duration_days': None,
                             'href': None,
@@ -2961,6 +2812,7 @@ EXPECTED['f_deepen_mode_novelty_retry'] = Expected(
     logs=[],
 )
 
+
 EXPECTED['f_deepen_message_retry_fails'] = Expected(
     events=[
         step('context', 'Membaca konteks keluhan & hasil skrining', 'active', 'Mengumpulkan riwayat sesi dan fakta skrining agar tidak mengulang pertanyaan.'),
@@ -2972,7 +2824,7 @@ EXPECTED['f_deepen_message_retry_fails'] = Expected(
         step('analysis', 'Mendalami analisis & kemungkinan diferensial (ronde 1)', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
         step('analysis', 'Mendalami analisis & kemungkinan diferensial (ronde 1)', 'done', 'Jawaban selesai disusun dengan 1 sitasi terverifikasi.'),
         step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'active', 'Menyaring pertanyaan agar tidak mengulang data skrining/chat yang sudah diketahui.'),
-        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).'),
+        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Data sudah memadai; rekomendasi tindak lanjut siap.'),
         {
             'type': 'final',
             'output': ClinicalChatOutput(
@@ -2996,10 +2848,7 @@ EXPECTED['f_deepen_message_retry_fails'] = Expected(
                         label='Dalami Gejala Lagi',
                         kind='quick_reply',
                         tone='primary',
-                        reply_text=(
-                            'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda '
-                            'bahaya yang perlu saya waspadai.'
-                        ),
+                        reply_text='Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda bahaya yang perlu saya waspadai.',
                         patch_pain_scale=None,
                         patch_duration_days=None,
                         href=None,
@@ -3028,16 +2877,7 @@ EXPECTED['f_deepen_message_retry_fails'] = Expected(
                         deepen_round=None,
                     ),
                 ],
-                follow_up_questions=[
-                    ChatFollowUpQuestion(
-                        id='pain_scale',
-                        question='Apakah ada rasa nyeri yang mengganggu saat ini?',
-                        options=['Tidak ada nyeri (0)', 'Nyeri ringan (1–3)', 'Nyeri sedang (4–6)', 'Nyeri berat (7–10)'],
-                        allow_custom=True,
-                        custom_placeholder=None,
-                        input_type='scale',
-                    ),
-                ],
+                follow_up_questions=[],
                 thinking_steps=[
                     ChatThinkingStep(
                         id='context',
@@ -3067,7 +2907,7 @@ EXPECTED['f_deepen_message_retry_fails'] = Expected(
                         id='clarification',
                         label='Menyiapkan klarifikasi interaktif & langkah lanjutan',
                         status='done',
-                        detail='Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).',
+                        detail='Data sudah memadai; rekomendasi tindak lanjut siap.',
                     ),
                 ],
                 deepen_round=1,
@@ -3165,31 +3005,14 @@ EXPECTED['f_deepen_message_retry_fails'] = Expected(
                     },
                 ],
                 'interaction_metadata': {
-                    'follow_up_questions': [
-                        {
-                            'id': 'pain_scale',
-                            'question': 'Apakah ada rasa nyeri yang mengganggu saat ini?',
-                            'options': [
-                                'Tidak ada nyeri (0)',
-                                'Nyeri ringan (1–3)',
-                                'Nyeri sedang (4–6)',
-                                'Nyeri berat (7–10)',
-                            ],
-                            'allow_custom': True,
-                            'custom_placeholder': None,
-                            'input_type': 'scale',
-                        },
-                    ],
+                    'follow_up_questions': [],
                     'suggested_actions': [
                         {
                             'id': 'deepen_symptoms',
                             'label': 'Dalami Gejala Lagi',
                             'kind': 'quick_reply',
                             'tone': 'primary',
-                            'reply_text': (
-                                'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda '
-                                'bahaya yang perlu saya waspadai.'
-                            ),
+                            'reply_text': 'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda bahaya yang perlu saya waspadai.',
                             'patch_pain_scale': None,
                             'patch_duration_days': None,
                             'href': None,
@@ -3223,8 +3046,15 @@ EXPECTED['f_deepen_message_retry_fails'] = Expected(
             },
         ),
     ],
-    logs=[('app.application.use_cases.conduct_clinical_chat', 'INFO', 'Retry novelty Dalami dilewati (RuntimeError).')],
+    logs=[
+        (
+            'app.application.use_cases.conduct_clinical_chat',
+            'INFO',
+            'Retry novelty Dalami dilewati (RuntimeError).',
+        ),
+    ],
 )
+
 
 EXPECTED['f_deepen_retry_blank_keeps_first'] = Expected(
     events=[
@@ -3237,7 +3067,7 @@ EXPECTED['f_deepen_retry_blank_keeps_first'] = Expected(
         step('analysis', 'Mendalami analisis & kemungkinan diferensial (ronde 1)', 'active', 'Menyusun penilaian awal, langkah aman di rumah, dan tanda bahaya.'),
         step('analysis', 'Mendalami analisis & kemungkinan diferensial (ronde 1)', 'done', 'Jawaban selesai disusun dengan 1 sitasi terverifikasi.'),
         step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'active', 'Menyaring pertanyaan agar tidak mengulang data skrining/chat yang sudah diketahui.'),
-        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).'),
+        step('clarification', 'Menyiapkan klarifikasi interaktif & langkah lanjutan', 'done', 'Data sudah memadai; rekomendasi tindak lanjut siap.'),
         {
             'type': 'final',
             'output': ClinicalChatOutput(
@@ -3261,10 +3091,7 @@ EXPECTED['f_deepen_retry_blank_keeps_first'] = Expected(
                         label='Dalami Gejala Lagi',
                         kind='quick_reply',
                         tone='primary',
-                        reply_text=(
-                            'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda '
-                            'bahaya yang perlu saya waspadai.'
-                        ),
+                        reply_text='Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda bahaya yang perlu saya waspadai.',
                         patch_pain_scale=None,
                         patch_duration_days=None,
                         href=None,
@@ -3293,16 +3120,7 @@ EXPECTED['f_deepen_retry_blank_keeps_first'] = Expected(
                         deepen_round=None,
                     ),
                 ],
-                follow_up_questions=[
-                    ChatFollowUpQuestion(
-                        id='pain_scale',
-                        question='Apakah ada rasa nyeri yang mengganggu saat ini?',
-                        options=['Tidak ada nyeri (0)', 'Nyeri ringan (1–3)', 'Nyeri sedang (4–6)', 'Nyeri berat (7–10)'],
-                        allow_custom=True,
-                        custom_placeholder=None,
-                        input_type='scale',
-                    ),
-                ],
+                follow_up_questions=[],
                 thinking_steps=[
                     ChatThinkingStep(
                         id='context',
@@ -3332,7 +3150,7 @@ EXPECTED['f_deepen_retry_blank_keeps_first'] = Expected(
                         id='clarification',
                         label='Menyiapkan klarifikasi interaktif & langkah lanjutan',
                         status='done',
-                        detail='Menyiapkan 1 pertanyaan klarifikasi cepat (tanpa duplikasi).',
+                        detail='Data sudah memadai; rekomendasi tindak lanjut siap.',
                     ),
                 ],
                 deepen_round=1,
@@ -3430,31 +3248,14 @@ EXPECTED['f_deepen_retry_blank_keeps_first'] = Expected(
                     },
                 ],
                 'interaction_metadata': {
-                    'follow_up_questions': [
-                        {
-                            'id': 'pain_scale',
-                            'question': 'Apakah ada rasa nyeri yang mengganggu saat ini?',
-                            'options': [
-                                'Tidak ada nyeri (0)',
-                                'Nyeri ringan (1–3)',
-                                'Nyeri sedang (4–6)',
-                                'Nyeri berat (7–10)',
-                            ],
-                            'allow_custom': True,
-                            'custom_placeholder': None,
-                            'input_type': 'scale',
-                        },
-                    ],
+                    'follow_up_questions': [],
                     'suggested_actions': [
                         {
                             'id': 'deepen_symptoms',
                             'label': 'Dalami Gejala Lagi',
                             'kind': 'quick_reply',
                             'tone': 'primary',
-                            'reply_text': (
-                                'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda '
-                                'bahaya yang perlu saya waspadai.'
-                            ),
+                            'reply_text': 'Saya ingin mendalami penyebab keluhan ini, langkah aman di rumah, dan tanda bahaya yang perlu saya waspadai.',
                             'patch_pain_scale': None,
                             'patch_duration_days': None,
                             'href': None,
@@ -3490,3 +3291,5 @@ EXPECTED['f_deepen_retry_blank_keeps_first'] = Expected(
     ],
     logs=[],
 )
+
+

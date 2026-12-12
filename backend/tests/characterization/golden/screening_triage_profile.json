@@ -10038,6 +10038,13 @@
        "_client": "SINGLETON:get_supabase_client"
       }
      },
+     "_profile_repository": {
+      "type": "app.infrastructure.database.supabase_patient_profile_repository.SupabasePatientProfileRepository",
+      "attrs": {
+       "_client": "SINGLETON:get_supabase_client",
+       "_encryptor": "SINGLETON:get_data_encryptor"
+      }
+     },
      "_triage_repo": {
       "type": "app.infrastructure.database.supabase_triage_repository.SupabaseTriageRepository",
       "attrs": {
