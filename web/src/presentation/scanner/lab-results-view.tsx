@@ -28,13 +28,26 @@ function getStatusBadgeClasses(status: LabBiomarker['status']): string {
   }
 }
 
-export function LabResultsView({
-  result,
-  errorMessage,
-  isScanning = false,
-  onRetry,
-  onNavigateToRadar,
-}: LabResultsViewProps) {
+function LabPanicBanner({ panicAlerts, onNavigateToRadar }: { panicAlerts: string[]; onNavigateToRadar?: () => void }) {
+  return (
+    <div role="alert" aria-live="assertive" className="p-4 sm:p-5 rounded-2xl bg-rose-50 border-2 border-rose-400 text-rose-950 shadow-sm">
+      <div className="flex items-center gap-2 mb-2">
+        <EmergencyIcon className="text-rose-600 shrink-0" size={22} />
+        <h3 className="font-heading text-xs sm:text-sm font-extrabold tracking-wide text-rose-700">PERINGATAN NILAI KRITIS LABORATORIUM</h3>
+      </div>
+      <ul className="space-y-1 mb-3 text-xs sm:text-sm font-semibold text-rose-900">
+        {panicAlerts.map((alert, idx) => <li key={idx} className="flex items-start gap-1.5"><span className="text-rose-500 font-bold">•</span><span>{alert}</span></li>)}
+      </ul>
+      {onNavigateToRadar ? (
+        <button type="button" onClick={onNavigateToRadar} className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy-800 text-white text-xs sm:text-sm font-semibold hover:bg-navy-900 transition-colors"><LocalHospitalIcon size={18} /><span>Cari fasilitas kesehatan</span></button>
+      ) : (
+        <Link href="/app/radar" className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy-800 text-white text-xs sm:text-sm font-semibold hover:bg-navy-900 transition-colors"><LocalHospitalIcon size={18} /><span>Cari fasilitas kesehatan</span></Link>
+      )}
+    </div>
+  );
+}
+
+export function LabResultsView({ result, errorMessage, isScanning = false, onRetry, onNavigateToRadar }: LabResultsViewProps) {
   if (isScanning) return <LoadingSkeleton variant="cards" count={2} label="Mengekstrak hasil laboratorium" />;
 
   if (errorMessage && !result) {
@@ -45,68 +58,18 @@ export function LabResultsView({
           <div className="flex-1">
             <h3 className="font-heading text-sm font-bold">Terjadi Kesalahan Analisis</h3>
             <p className="text-xs mt-1 text-rose-800 leading-relaxed">{errorMessage}</p>
-            {onRetry && (
-              <button
-                type="button"
-                onClick={onRetry}
-                className="mt-3 px-4 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition-colors"
-              >
-                Coba lagi
-              </button>
-            )}
+            {onRetry && <button type="button" onClick={onRetry} className="mt-3 px-4 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition-colors">Coba lagi</button>}
           </div>
         </div>
       </div>
     );
   }
 
-  if (!result) {
-    return null;
-  }
+  if (!result) return null;
 
   return (
     <div className="space-y-4" aria-label="Hasil Analisis Laboratorium">
-      {/* Panic Alert Banner */}
-      {result.hasPanicValues && (
-        <div
-          role="alert"
-          aria-live="assertive"
-          className="p-4 sm:p-5 rounded-2xl bg-rose-50 border-2 border-rose-400 text-rose-950 shadow-sm"
-        >
-          <div className="flex items-center gap-2 mb-2">
-            <EmergencyIcon className="text-rose-600 shrink-0" size={22} />
-            <h3 className="font-heading text-xs sm:text-sm font-extrabold tracking-wide text-rose-700">
-              PERINGATAN NILAI KRITIS LABORATORIUM
-            </h3>
-          </div>
-          <ul className="space-y-1 mb-3 text-xs sm:text-sm font-semibold text-rose-900">
-            {result.panicAlerts.map((alert, idx) => (
-              <li key={idx} className="flex items-start gap-1.5">
-                <span className="text-rose-500 font-bold">•</span>
-                <span>{alert}</span>
-              </li>
-            ))}
-          </ul>
-          {onNavigateToRadar ? (
-            <button
-              type="button"
-              onClick={onNavigateToRadar}
-              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy-800 text-white text-xs sm:text-sm font-semibold hover:bg-navy-900 transition-colors"
-            >
-              <LocalHospitalIcon size={18} />
-              <span>Cari fasilitas kesehatan</span>
-            </button>
-          ) : (
-            <Link
-              href="/app/radar"
-              className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-navy-800 text-white text-xs sm:text-sm font-semibold hover:bg-navy-900 transition-colors"
-            >
-              <LocalHospitalIcon size={18} />
-              <span>Cari fasilitas kesehatan</span>
-            </Link>
-          )}
-        </div>
-      )}
+      {result.hasPanicValues && <LabPanicBanner panicAlerts={result.panicAlerts} onNavigateToRadar={onNavigateToRadar} />}
 
       {/* Summary Card */}
       <div>
