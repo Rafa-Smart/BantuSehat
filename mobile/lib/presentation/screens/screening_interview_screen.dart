@@ -134,18 +134,17 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
   }
 
   void _checkForRedFlagHandoff(ScreeningQuestionEntity q, dynamic value) {
-    final isRedFlag =
-        (q.id == 'shock_signs' && value == 'yes') ||
-        (q.id == 'severe_signs' && value == 'yes') ||
-        (q.id == 'cough_characteristics' && value == 'massive_hemoptysis') ||
-        (q.id == 'leg_wound_severity' && value == 'infected_or_dark');
-
-    if (isRedFlag) {
-      _showRedFlagEmergencyDialog();
+    final answered = value is List ? value.map((v) => v.toString()) : [value.toString()];
+    final flagged = q.options
+        .where((opt) => opt.redFlag && answered.contains(opt.value))
+        .map((opt) => opt.label)
+        .toList();
+    if (flagged.isNotEmpty) {
+      _showRedFlagEmergencyDialog(flagged.join('; '));
     }
   }
 
-  void _showRedFlagEmergencyDialog() {
+  void _showRedFlagEmergencyDialog(String trigger) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -179,9 +178,9 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
             ),
           ],
         ),
-        content: const Text(
-          'Gejala yang Anda laporkan mengindikasikan kondisi gawat darurat yang membutuhkan penanganan medis segera.\n\nDisarankan segera menghubungi ambulans 119 atau kunjungi IGD terdekat.',
-          style: TextStyle(fontSize: 14, height: 1.4),
+        content: Text(
+          'Jawaban "$trigger" mengindikasikan kondisi gawat darurat yang membutuhkan penanganan medis segera.\n\nDisarankan segera menghubungi ambulans 119 atau kunjungi IGD terdekat.',
+          style: const TextStyle(fontSize: 14, height: 1.4),
         ),
         actions: [
           TextButton(

@@ -74,3 +74,9 @@ def test_dengue_fever_day_rejects_values_outside_declared_range():
             )
         assert err.value.invalid_question_ids == ["fever_day"]
     validate_screening_answers([fever], {"fever_day": 5}, lambda *_: True)
+
+
+def test_typhoid_fever_pattern_offers_a_no_pattern_answer_with_zero_points():
+    question = next(q for q in MODULES["typhoid"]["questions"] if q["id"] == "fever_step_ladder")
+    option = next(o for o in question["options"] if o["value"] == "no_clear_pattern")
+    assert option["points"] == 0

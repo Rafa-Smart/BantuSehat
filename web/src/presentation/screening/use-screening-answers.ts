@@ -72,8 +72,11 @@ export function useScreeningAnswers({ session, useCases }: AnswersParams) {
 
   const handleToggleMultiOption = (value: string, redFlag?: boolean) => {
     if (redFlag && !selectedMultiOptions.includes(value)) {
+      const label = currentQuestion?.options.find((option) => option.value === value)?.label;
       setLastRedFlagText(
-        'Peringatan Tanda Bahaya: Gejala ini mengindikasikan kondisi kritis yang memerlukan pemeriksaan medis segera.',
+        label
+          ? `Peringatan Tanda Bahaya: Gejala "${label}" mengindikasikan kondisi yang memerlukan pemeriksaan medis segera.`
+          : 'Peringatan Tanda Bahaya: Gejala ini mengindikasikan kondisi kritis yang memerlukan pemeriksaan medis segera.',
       );
       setShowRedFlagDialog(true);
     }
