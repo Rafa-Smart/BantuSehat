@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/di/service_locator.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
@@ -18,7 +17,6 @@ class BpLogScreen extends StatefulWidget {
 }
 
 class _BpLogScreenState extends State<BpLogScreen> {
-  final _repo = ServiceLocator.healthMeasurementRepository();
   final _sysCtrl = TextEditingController();
   final _diaCtrl = TextEditingController();
   final _pulseCtrl = TextEditingController();
@@ -42,7 +40,7 @@ class _BpLogScreenState extends State<BpLogScreen> {
 
   Future<void> _loadHistory() async {
     try {
-      final rows = await _repo.getHistory(instrumentId: 'bp_log', limit: 20);
+      final rows = await widget.appState.getHealthMeasurementHistory(instrumentId: 'bp_log', limit: 20);
       if (mounted) {
         setState(() {
           _history = rows;
@@ -76,7 +74,7 @@ class _BpLogScreenState extends State<BpLogScreen> {
     setState(() => _saving = true);
     try {
       final category = _classifyBp(sys, dia);
-      await _repo.save(
+      await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
           id: generateUuidV4(),
           instrumentId: 'bp_log',

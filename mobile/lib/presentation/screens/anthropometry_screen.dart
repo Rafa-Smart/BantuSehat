@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/di/service_locator.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
@@ -18,7 +17,6 @@ class AnthropometryScreen extends StatefulWidget {
 }
 
 class _AnthropometryScreenState extends State<AnthropometryScreen> {
-  final _repo = ServiceLocator.healthMeasurementRepository();
   final _weightCtrl = TextEditingController();
   final _heightCtrl = TextEditingController();
   final _waistCtrl = TextEditingController();
@@ -42,7 +40,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
 
   Future<void> _loadHistory() async {
     try {
-      final rows = await _repo.getHistory(instrumentId: 'anthropometry', limit: 20);
+      final rows = await widget.appState.getHealthMeasurementHistory(instrumentId: 'anthropometry', limit: 20);
       if (mounted) {
         setState(() {
           _history = rows;
@@ -77,7 +75,7 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
     final category = _classifyBmiAsiaPacific(bmi);
     setState(() => _saving = true);
     try {
-      await _repo.save(
+      await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
           id: generateUuidV4(),
           instrumentId: 'anthropometry',

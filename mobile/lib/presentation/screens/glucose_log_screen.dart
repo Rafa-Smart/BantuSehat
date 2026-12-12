@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/di/service_locator.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
@@ -18,7 +17,6 @@ class GlucoseLogScreen extends StatefulWidget {
 }
 
 class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
-  final _repo = ServiceLocator.healthMeasurementRepository();
   final _glucoseCtrl = TextEditingController();
   final _hba1cCtrl = TextEditingController();
   String _contextType = 'fasting';
@@ -41,7 +39,7 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
 
   Future<void> _loadHistory() async {
     try {
-      final rows = await _repo.getHistory(instrumentId: 'glucose_log', limit: 20);
+      final rows = await widget.appState.getHealthMeasurementHistory(instrumentId: 'glucose_log', limit: 20);
       if (mounted) {
         setState(() {
           _history = rows;
@@ -77,7 +75,7 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
     setState(() => _saving = true);
     try {
       final category = _classifyGlucose(glucose, _contextType);
-      await _repo.save(
+      await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
           id: generateUuidV4(),
           instrumentId: 'glucose_log',

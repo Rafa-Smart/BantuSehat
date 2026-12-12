@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../core/di/service_locator.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
@@ -20,7 +19,6 @@ class FetalMovementScreen extends StatefulWidget {
 }
 
 class _FetalMovementScreenState extends State<FetalMovementScreen> {
-  final _repo = ServiceLocator.healthMeasurementRepository();
   int _kicks = 0;
   DateTime? _startedAt;
   Timer? _ticker;
@@ -42,7 +40,7 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
 
   Future<void> _loadHistory() async {
     try {
-      final rows = await _repo.getHistory(instrumentId: 'fetal_movement', limit: 20);
+      final rows = await widget.appState.getHealthMeasurementHistory(instrumentId: 'fetal_movement', limit: 20);
       if (mounted) setState(() => _history = rows);
     } catch (_) {}
   }
@@ -78,7 +76,7 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
       final status = _kicks >= 10
           ? 'Target 10 gerakan tercapai ($minutes mnt)'
           : 'Tercatat $_kicks gerakan ($minutes mnt)';
-      await _repo.save(
+      await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
           id: generateUuidV4(),
           instrumentId: 'fetal_movement',
