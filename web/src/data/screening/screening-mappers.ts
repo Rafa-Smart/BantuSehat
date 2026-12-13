@@ -20,14 +20,6 @@ export function mapScreeningOption(raw: unknown): ScreeningOption {
   };
 }
 
-function mapNumberBounds(obj: Record<string, unknown>): Pick<ScreeningQuestion, 'min' | 'max' | 'unit'> {
-  return {
-    min: typeof obj.min === 'number' ? obj.min : undefined,
-    max: typeof obj.max === 'number' ? obj.max : undefined,
-    unit: typeof obj.unit === 'string' ? obj.unit : undefined,
-  };
-}
-
 export function mapScreeningQuestion(raw: unknown): ScreeningQuestion | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
@@ -38,7 +30,6 @@ export function mapScreeningQuestion(raw: unknown): ScreeningQuestion | null {
     textDoctorStyle: String(obj.text_doctor_style || obj.textDoctorStyle || ''),
     textPlain: String(obj.text_plain || obj.textPlain || ''),
     whyAsked: typeof obj.why_asked === 'string' ? obj.why_asked : (typeof obj.whyAsked === 'string' ? obj.whyAsked : undefined),
-    ...mapNumberBounds(obj),
     showIf: obj.show_if && typeof obj.show_if === 'object' ? (obj.show_if as Record<string, unknown>) : undefined,
     options: optionsRaw.map(mapScreeningOption),
     isCriticalRedFlag: Boolean(obj.is_critical_red_flag ?? obj.isCriticalRedFlag ?? false),
