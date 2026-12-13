@@ -219,7 +219,7 @@ export class HughsonWestlakeEngine {
 
     const fpRate = this.catchTotal > 0 ? this.catchFp / this.catchTotal : 0;
     const reliabilityGrade: HughsonWestlakeSummary['reliabilityGrade'] =
-      this.catchFp === 0 ? 'high' : fpRate <= 0.25 ? 'medium' : 'low';
+      this.catchTotal === 0 ? 'medium' : this.catchFp === 0 ? 'high' : fpRate <= 0.25 ? 'medium' : 'low';
 
     return {
       rightHeardHz,

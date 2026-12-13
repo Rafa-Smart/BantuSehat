@@ -17,6 +17,13 @@ class TelegramBotGateway(Protocol):
         inline_keyboard: Optional[List[List[Dict[str, str]]]] = None,
     ) -> Dict[str, Any]: ...
 
+    async def send_location(
+        self,
+        chat_id: int,
+        latitude: float,
+        longitude: float,
+    ) -> Dict[str, Any]: ...
+
     async def answer_callback(self, callback_id: str, text: str) -> bool: ...
 
     async def set_webhook(self, url: str, secret_token: str) -> bool: ...

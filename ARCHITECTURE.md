@@ -29,14 +29,24 @@ Infrastructure / Data  ───────────────────
 | **Domain** | `app/domain/` | Entities, clinical taxonomies, pure domain math/services, repository contracts |
 | **Application** | `app/application/` | Use cases (`use_cases/`, `usecases/screening/`), DTOs (`dtos/`), and Ports (`ports/`) |
 | **Infrastructure** | `app/infrastructure/` | Supabase repositories, Gemini/Groq AI clients, OCR, WebPush, Telegram, OSM/Nominatim |
-| **Composition Root** | `app/composition/container.py` | Central DI container wiring infrastructure adapters into use cases |
+| **Composition Root** | `app/composition/` (`core`, `clinical`, `scanners`, `soap`, `radar`, `community`, `notifications`, `screening`, `health`, `media`, `telegram_startup`) | Wiring per area: adapter infrastructure dirakit menjadi use case; `container.py` lama sudah dihapus |
 | **Presentation** | `app/presentation/` | Thin FastAPI routers (`api/v1/routers/`, including modular `community/` sub-routers), Pydantic schemas, security & rate-limit dependencies |
 
-**Automated Gate:** `backend/tests/test_ponytail_architecture.py`
-- Enforces `domain` has zero framework/infra/presentation imports.
-- Enforces `application` has zero `app.infrastructure` or `app.presentation` imports.
-- Enforces `presentation` has zero `app.infrastructure` imports.
-- Enforces every router endpoint handler stays thin (`<= 40` lines).
+**Automated Gate:** `backend/tests/test_ponytail_architecture.py` (nol pelanggaran, tanpa allowlist/pengecualian)
+- `domain` dan `application` tidak boleh mengimpor: `httpx`, `requests`, `PIL`, `supabase`, `subprocess`, `shutil`, `pydantic_settings`, `app.core.config`, `app.core.encryption`, `app.infrastructure`, `app.presentation` (domain juga bebas `fastapi`/`starlette`). `app.core.errors` dan `app.core.supabase_credentials` (fungsi murni) tetap boleh.
+- `presentation` tidak boleh mengimpor `httpx`, `PIL`, `supabase`, atau `app.infrastructure`.
+- Kedua aturan di atas juga diperiksa secara transitif (rantai impor `app.*`, termasuk `__init__.py`). Untuk `presentation`, rantai berhenti di `app.composition` dan `app.presentation.dependencies`: composition root adalah seam resmi yang memang merakit infrastructure.
+- `app/main.py` tidak boleh mengimpor `app.infrastructure`.
+- Setiap fungsi `<= 60` baris dan setiap file `.py` `<= 400` baris di `app/`.
+- Setiap handler router `<= 40` baris.
+
+**Port & adapter baru:**
+| Port (`app/application/ports/`) | Adapter (`app/infrastructure/`) |
+|---|---|
+| `community_store.py`: `CommunityStore`, `StoreRequestError` (galat netral agar application tidak bergantung pada `httpx`/`supabase`) | `database/supabase_community_store.py`: `SupabaseCommunityStore` |
+| `medical_term_lookup.py`: `MedicalTermLookup` | `external/nlm_clinical_tables_client.py`: `NlmClinicalTablesClient` (NLM Clinical Tables) |
+| `image_inspector.py`: `ImageInspector`, `InvalidImageError` | `media/pillow_image_inspector.py`: `PillowImageInspector` |
+| Kesiapan sistem: callable probe yang diinjeksikan ke use case `CheckSystemReadinessUseCase` (`ocr_probe`, `gemini_probe`) | `health/runtime_probes.py` (`is_ocr_runtime_ready`, `is_gemini_runtime_ready`), dirakit di `app/composition/health.py` |
 
 ### Web (`web/src/`)
 | Layer | Path | Responsibility |
@@ -66,7 +76,7 @@ Infrastructure / Data  ───────────────────
 Run all three platform gates before submitting or merging:
 
 ```bash
-# Backend (436+ tests including Ponytail Architecture gate)
+# Backend (4068 tests including Ponytail Architecture gate)
 PYTHONPATH=.:backend .venv/bin/python -m pytest backend/tests/ -q
 
 # Web (architecture gate + unit tests)

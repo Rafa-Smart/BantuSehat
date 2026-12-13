@@ -323,6 +323,9 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
       ),
     );
     debounce?.cancel();
+    nameCtrl.dispose();
+    phoneCtrl.dispose();
+    relationCtrl.dispose();
     if (saved == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Kontak darurat Telegram disimpan.')),

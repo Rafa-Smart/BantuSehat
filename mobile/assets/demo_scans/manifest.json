@@ -1,0 +1,67 @@
+{
+  "samples": [
+    {
+      "id": "mel_sample_melanoma",
+      "tab": "skin",
+      "title": "Melanoma Maligna (Kanker Kulit Ganas)",
+      "file": "sample_melanoma.jpg",
+      "expected_risk": "high"
+    },
+    {
+      "id": "bcc_sample_bcc",
+      "tab": "skin",
+      "title": "Karsinoma Sel Basal (BCC)",
+      "file": "sample_bcc.jpg",
+      "expected_risk": "high"
+    },
+    {
+      "id": "akiec_sample_akiec",
+      "tab": "skin",
+      "title": "Keratosis Aktinik (Lesi Pra-Kanker / Morbus Bowen)",
+      "file": "sample_akiec.jpg",
+      "expected_risk": "moderate"
+    },
+    {
+      "id": "nv_sample_nevi",
+      "tab": "skin",
+      "title": "Tahi Lalat Jinak (Nevus Melanositik)",
+      "file": "sample_nevi.jpg",
+      "expected_risk": "low"
+    },
+    {
+      "id": "bkl_sample_benign_keratosis",
+      "tab": "skin",
+      "title": "Keratosis Seboroik (Pertumbuhan Kulit Jinak)",
+      "file": "sample_benign_keratosis.jpg",
+      "expected_risk": "low"
+    },
+    {
+      "id": "burn_degree_1",
+      "tab": "wound",
+      "title": "Luka Bakar Derajat 1 (Superficial)",
+      "file": "sample_burn_degree1.jpg",
+      "expected_emergency": "green"
+    },
+    {
+      "id": "burn_degree_3",
+      "tab": "wound",
+      "title": "Luka Bakar Derajat 3 (Full Thickness)",
+      "file": "sample_burn_degree3.jpg",
+      "expected_emergency": "red"
+    },
+    {
+      "id": "cut_superficial",
+      "tab": "wound",
+      "title": "Luka Sayat Dangkal (Incisional)",
+      "file": "sample_cut_superficial.jpg",
+      "expected_emergency": "green"
+    },
+    {
+      "id": "infected_wound",
+      "tab": "wound",
+      "title": "Luka Terinfeksi Bakteri (Purulen / Pus)",
+      "file": "sample_infected_wound.jpg",
+      "expected_emergency": "yellow"
+    }
+  ]
+}

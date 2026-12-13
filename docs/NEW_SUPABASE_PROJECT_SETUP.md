@@ -35,6 +35,7 @@ scripts/migration_revoke_stale_typhoid_guidance.sql
 scripts/migration_revoke_unverified_skin_wound_guidance.sql
 scripts/migration_patient_api_rate_limits.sql
 scripts/migration_patient_pharmacy_rate_limit.sql
+scripts/migration_sos_rate_limits.sql
 scripts/migration_patient_privacy_consents.sql
 scripts/migration_patient_reminders.sql
 scripts/migration_patient_doctor_handshake.sql
@@ -51,6 +52,7 @@ scripts/migration_patient_measurement_records_v3.sql
 scripts/migration_patient_measurement_records_v4.sql
 scripts/migration_patient_measurement_records_v5.sql
 scripts/migration_patient_measurement_records_v6.sql
+scripts/migration_patient_measurement_records_v7.sql
 scripts/migration_telegram_reminders.sql
 scripts/migration_reminder_dose_state.sql
 scripts/migration_web_push_notifications.sql
@@ -58,6 +60,8 @@ scripts/migration_community_consultation.sql
 scripts/migration_community_social_v2.sql
 scripts/migration_community_media_v3.sql
 scripts/migration_community_dm.sql
+scripts/migration_community_username_schedule.sql
+scripts/migration_screening_number_range.sql
 scripts/migration_consultation_notification_dispatch.sql
 scripts/migration_soap_sharing.sql
 scripts/migration_medical_profile_and_soap_encryption.sql

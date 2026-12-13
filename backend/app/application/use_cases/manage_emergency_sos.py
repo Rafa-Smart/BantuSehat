@@ -15,10 +15,8 @@ from app.domain.entities.patient_profile import (
     EmergencySosSettings,
     PatientMedicalProfile,
 )
-from app.infrastructure.database.supabase_patient_profile_repository import (
-    SupabasePatientProfileRepository,
-)
-from app.infrastructure.notifications.telegram_bot_client import TelegramBotClient
+from app.application.ports.emergency_sos_profile_repository import EmergencySosProfileRepository
+from app.application.ports.telegram_bot_gateway import TelegramBotGateway
 
 DEFAULT_SOS_TEMPLATE = (
     "Saya sedang dalam kondisi darurat dan membutuhkan bantuan segera. "
@@ -62,12 +60,21 @@ def _parse_sos_start_payload(start_arg: str) -> Optional[tuple[str, str]]:
     return parsed_uuid, invite_token
 
 
+def _settings_from_payload(payload: dict[str, Any]) -> EmergencySosSettings:
+    tpl = str(payload.get("message_template") or "").strip()
+    return EmergencySosSettings(
+        message_template=tpl or DEFAULT_SOS_TEMPLATE,
+        include_location=bool(payload.get("include_location", True)),
+        auto_alert_on_crisis_chat=bool(payload.get("auto_alert_on_crisis_chat", True)),
+    )
+
+
 @dataclass
 class ManageEmergencySosUseCase:
     """Orchestrates emergency contacts, Telegram DB validation, invite binding, and SOS dispatch."""
 
-    _profile_repo: SupabasePatientProfileRepository
-    _telegram_client: TelegramBotClient
+    _profile_repo: EmergencySosProfileRepository
+    _telegram_client: TelegramBotGateway
 
     async def _get_bot_username(self) -> Optional[str]:
         if not self._telegram_client.is_configured:
@@ -135,6 +142,43 @@ class ManageEmergencySosUseCase:
             "bot_username": bot_username,
         }
 
+    async def _build_contact(
+        self,
+        raw: dict[str, Any],
+        existing_by_id: dict[str, EmergencyContactItem],
+    ) -> EmergencyContactItem:
+        name = str(raw.get("name") or "").strip()
+        phone = str(raw.get("phone") or "").strip()
+        if not name or not phone:
+            raise ValidationException("Nama dan nomor telepon kontak darurat wajib diisi.")
+        cid = str(raw.get("id") or "").strip() or str(uuid.uuid4())
+        existing = existing_by_id.get(cid)
+        invite_token = (
+            str(raw.get("invite_token") or "").strip()
+            or (existing.invite_token if existing and existing.invite_token else None)
+            or secrets.token_hex(8)
+        )
+        phone_changed = existing is not None and (existing.phone or "").strip() != phone
+        chat_id = None if phone_changed else (existing.telegram_chat_id if existing else None)
+        tg_username = None if phone_changed else (existing.telegram_username if existing else None)
+
+        if not chat_id:
+            lookup = await self._profile_repo.lookup_telegram_by_phone(phone)
+            if lookup.get("found") and lookup.get("telegram_chat_id"):
+                chat_id = int(lookup["telegram_chat_id"])
+                tg_username = lookup.get("telegram_username")
+
+        return EmergencyContactItem(
+            id=cid,
+            name=name,
+            relationship=str(raw.get("relation") or raw.get("relationship") or "").strip(),
+            phone=phone,
+            telegram_chat_id=chat_id,
+            telegram_username=tg_username,
+            enabled_for_sos=bool(raw.get("is_active", raw.get("enabled_for_sos", True))),
+            invite_token=invite_token,
+        )
+
     async def upsert_contacts_and_settings(
         self,
         user_id: str,
@@ -147,41 +191,8 @@ class ManageEmergencySosUseCase:
 
         existing_by_id = {c.id: c for c in profile.emergency_contacts}
         new_contacts: list[EmergencyContactItem] = []
-
         for raw in contacts_payload:
-            name = str(raw.get("name") or "").strip()
-            phone = str(raw.get("phone") or "").strip()
-            if not name or not phone:
-                raise ValidationException("Nama dan nomor telepon kontak darurat wajib diisi.")
-            cid = str(raw.get("id") or "").strip() or str(uuid.uuid4())
-            existing = existing_by_id.get(cid)
-            invite_token = (
-                str(raw.get("invite_token") or "").strip()
-                or (existing.invite_token if existing and existing.invite_token else None)
-                or secrets.token_hex(8)
-            )
-            phone_changed = existing is not None and (existing.phone or "").strip() != phone
-            chat_id = None if phone_changed else (existing.telegram_chat_id if existing else None)
-            tg_username = None if phone_changed else (existing.telegram_username if existing else None)
-
-            if not chat_id:
-                lookup = await self._profile_repo.lookup_telegram_by_phone(phone)
-                if lookup.get("found") and lookup.get("telegram_chat_id"):
-                    chat_id = int(lookup["telegram_chat_id"])
-                    tg_username = lookup.get("telegram_username")
-
-            new_contacts.append(
-                EmergencyContactItem(
-                    id=cid,
-                    name=name,
-                    relationship=str(raw.get("relation") or raw.get("relationship") or "").strip(),
-                    phone=phone,
-                    telegram_chat_id=chat_id,
-                    telegram_username=tg_username,
-                    enabled_for_sos=bool(raw.get("is_active", raw.get("enabled_for_sos", True))),
-                    invite_token=invite_token,
-                )
-            )
+            new_contacts.append(await self._build_contact(raw, existing_by_id))
 
         profile.emergency_contacts = new_contacts
         if new_contacts:
@@ -191,14 +202,7 @@ class ManageEmergencySosUseCase:
             profile.emergency_contact = None
 
         if sos_settings_payload is not None:
-            tpl = str(sos_settings_payload.get("message_template") or "").strip()
-            profile.sos_settings = EmergencySosSettings(
-                message_template=tpl or DEFAULT_SOS_TEMPLATE,
-                include_location=bool(sos_settings_payload.get("include_location", True)),
-                auto_alert_on_crisis_chat=bool(
-                    sos_settings_payload.get("auto_alert_on_crisis_chat", True)
-                ),
-            )
+            profile.sos_settings = _settings_from_payload(sos_settings_payload)
 
         await self._profile_repo.save_medical_profile(profile)
         return await self.get_sos_config(user_id)
@@ -288,6 +292,31 @@ class ManageEmergencySosUseCase:
         )
         return "\n".join(lines)
 
+    async def _send_alerts(
+        self,
+        contacts: list[EmergencyContactItem],
+        message_html: str,
+        send_location: bool,
+        latitude: Optional[float],
+        longitude: Optional[float],
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        sent_to: list[dict[str, Any]] = []
+        failed_to: list[dict[str, Any]] = []
+        for contact in contacts:
+            chat_id = int(contact.telegram_chat_id)  # type: ignore[arg-type]
+            try:
+                await self._telegram_client.send_message(chat_id=chat_id, text=message_html)
+                if send_location:
+                    await self._telegram_client.send_location(
+                        chat_id=chat_id,
+                        latitude=latitude,
+                        longitude=longitude,
+                    )
+                sent_to.append({"id": contact.id, "name": contact.name, "phone": contact.phone})
+            except Exception as exc:
+                failed_to.append({"id": contact.id, "name": contact.name, "error": str(exc)})
+        return sent_to, failed_to
+
     async def trigger_sos_alert(
         self,
         user_id: str,
@@ -327,23 +356,10 @@ class ManageEmergencySosUseCase:
             accuracy_meters=accuracy_meters,
             include_location=include_loc,
         )
-
-        sent_to: list[dict[str, Any]] = []
-        failed_to: list[dict[str, Any]] = []
-        for contact in active_linked:
-            chat_id = int(contact.telegram_chat_id)  # type: ignore[arg-type]
-            try:
-                await self._telegram_client.send_message(chat_id=chat_id, text=message_html)
-                if include_loc and latitude is not None and longitude is not None:
-                    await self._telegram_client.send_location(
-                        chat_id=chat_id,
-                        latitude=latitude,
-                        longitude=longitude,
-                    )
-                sent_to.append({"id": contact.id, "name": contact.name, "phone": contact.phone})
-            except Exception as exc:
-                failed_to.append({"id": contact.id, "name": contact.name, "error": str(exc)})
-
+        location_included = bool(include_loc and latitude is not None and longitude is not None)
+        sent_to, failed_to = await self._send_alerts(
+            active_linked, message_html, location_included, latitude, longitude
+        )
         return {
             "ok": len(sent_to) > 0,
             "sent_count": len(sent_to),
@@ -351,6 +367,6 @@ class ManageEmergencySosUseCase:
             "total_active": len(active_linked),
             "sent_to": sent_to,
             "failed_to": failed_to,
-            "location_included": bool(include_loc and latitude is not None and longitude is not None),
+            "location_included": location_included,
             "dispatched_at": datetime.now(timezone.utc).isoformat(),
         }

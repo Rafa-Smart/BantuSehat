@@ -45,12 +45,14 @@ class ScreeningOptionEntity {
   final String label;
   final int points;
   final String? handoff;
+  final bool redFlag;
 
   const ScreeningOptionEntity({
     required this.value,
     required this.label,
     this.points = 0,
     this.handoff,
+    this.redFlag = false,
   });
 
   factory ScreeningOptionEntity.fromJson(Map<String, dynamic> json) {
@@ -59,6 +61,7 @@ class ScreeningOptionEntity {
       label: json['label']?.toString() ?? '',
       points: (json['points'] as num?)?.toInt() ?? 0,
       handoff: json['handoff']?.toString(),
+      redFlag: json['red_flag'] == true,
     );
   }
 }
@@ -73,6 +76,11 @@ class ScreeningQuestionEntity {
   final String? handoff;
   final Map<String, dynamic>? showIf;
 
+  /// Batas pertanyaan angka (opsional): nilai terkecil, terbesar, dan satuan.
+  final int? minValue;
+  final int? maxValue;
+  final String? unit;
+
   const ScreeningQuestionEntity({
     required this.id,
     required this.textDoctorStyle,
@@ -82,7 +90,20 @@ class ScreeningQuestionEntity {
     required this.options,
     this.handoff,
     this.showIf,
+    this.minValue,
+    this.maxValue,
+    this.unit,
   });
+
+  /// Kalimat utama untuk pasien: bahasa awam bila ada, istilah dokter sebagai cadangan.
+  String get headline =>
+      textPlain.trim().isNotEmpty ? textPlain.trim() : textDoctorStyle;
+
+  /// True bila ada versi awam yang berbeda sehingga istilah medis layak ditampilkan terpisah.
+  bool get hasPlainRewrite {
+    final plain = textPlain.trim();
+    return plain.isNotEmpty && plain != textDoctorStyle.trim();
+  }
 
   factory ScreeningQuestionEntity.fromJson(Map<String, dynamic> json) {
     final opts =
@@ -102,6 +123,9 @@ class ScreeningQuestionEntity {
       options: opts,
       handoff: json['handoff']?.toString(),
       showIf: json['show_if'] as Map<String, dynamic>?,
+      minValue: (json['min'] as num?)?.toInt(),
+      maxValue: (json['max'] as num?)?.toInt(),
+      unit: json['unit']?.toString(),
     );
   }
 }

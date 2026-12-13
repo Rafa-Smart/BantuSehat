@@ -1,5 +1,6 @@
 import re
 import logging
+from typing import Optional
 from app.application.dtos.triage_dtos import TriageEvaluationInput, TriageEvaluationOutput
 from app.domain.entities.triage import TriageFinding, TriageUrgency
 from app.domain.repositories.base_triage_repository import BaseTriageRepository
@@ -87,6 +88,77 @@ def has_emergency_red_flag(text: str) -> bool:
                     return True
     return False
 
+EMERGENCY_INSTRUCTION = (
+    "SEGERA HUBUNGI AMBULANS 119 ATAU MENUJU KE IGD TERDEKAT! Jangan menunggu atau mengemudi sendiri."
+)
+EMERGENCY_GUIDELINES = (
+    "Pedoman Triase Gawat Darurat Kemenkes RI (2022) — Kriteria Merah: Kedaruratan Kardiorespirasi & Neurologis",
+    "KMK No. HK.01.07/MENKES/1186/2022 (Protokol Kegawatdaruratan Faskes Primer)",
+)
+EMERGENCY_ACTION = (
+    "Hubungi 119 sekarang dan ikuti instruksi operator. Jangan menunda untuk menunggu balasan chatbot."
+)
+
+
+def _emergency_finding(inp: TriageEvaluationInput) -> TriageFinding:
+    return TriageFinding(
+        chief_complaint=inp.chief_complaint,
+        urgency=TriageUrgency.RED,
+        is_emergency=True,
+        emergency_instruction=EMERGENCY_INSTRUCTION,
+        cited_guidelines=list(EMERGENCY_GUIDELINES),
+        recommended_action=EMERGENCY_ACTION,
+        duration_days=inp.duration_days,
+        pain_scale=inp.pain_scale,
+    )
+
+
+def _undetermined_action(inp: TriageEvaluationInput) -> str:
+    missing = []
+    if inp.pain_scale is None:
+        missing.append("skala nyeri 0–10, atau nyatakan bila tidak ada nyeri")
+    if inp.duration_days is None:
+        missing.append("berapa hari keluhan dirasakan")
+    if missing:
+        detail = "Informasi yang belum disampaikan: " + "; ".join(missing) + ". "
+    else:
+        detail = "Data nyeri dan durasi saja belum cukup untuk menentukan tingkat urgensi. "
+    return (
+        "Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti "
+        "bahwa kondisi aman. " + detail
+        + "Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila "
+        "keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, "
+        "atau penurunan kesadaran, segera hubungi 119 atau menuju IGD."
+    )
+
+
+def _undetermined_finding(inp: TriageEvaluationInput) -> TriageFinding:
+    # Pain and duration alone are not a validated acuity algorithm. Avoid
+    # assigning GREEN/YELLOW without vital signs, general state and clinical review.
+    return TriageFinding(
+        chief_complaint=inp.chief_complaint,
+        urgency=TriageUrgency.UNKNOWN,
+        is_emergency=False,
+        emergency_instruction=None,
+        cited_guidelines=[],
+        recommended_action=_undetermined_action(inp),
+        duration_days=inp.duration_days,
+        pain_scale=inp.pain_scale,
+    )
+
+
+def _to_output(finding: TriageFinding, session_id: Optional[str]) -> TriageEvaluationOutput:
+    return TriageEvaluationOutput(
+        chief_complaint=finding.chief_complaint,
+        urgency=finding.urgency,
+        is_emergency=finding.is_emergency,
+        emergency_instruction=finding.emergency_instruction,
+        cited_guidelines=finding.cited_guidelines,
+        recommended_action=finding.recommended_action,
+        session_id=session_id,
+    )
+
+
 class EvaluateTriageUseCase:
     """
     Use Case Fat: Mengorkestrasi aturan triase klinis deterministik,
@@ -103,82 +175,25 @@ class EvaluateTriageUseCase:
 
         # 1. ATURAN PRE-LLM: Cek Kedaruratan Deterministik (Red Flag 119)
         if has_emergency_red_flag(complaint_lower):
-            finding = TriageFinding(
-                    chief_complaint=inp.chief_complaint,
-                    urgency=TriageUrgency.RED,
-                    is_emergency=True,
-                    emergency_instruction="SEGERA HUBUNGI AMBULANS 119 ATAU MENUJU KE IGD TERDEKAT! Jangan menunggu atau mengemudi sendiri.",
-                    cited_guidelines=[
-                        "Pedoman Triase Gawat Darurat Kemenkes RI (2022) — Kriteria Merah: Kedaruratan Kardiorespirasi & Neurologis",
-                        "KMK No. HK.01.07/MENKES/1186/2022 (Protokol Kegawatdaruratan Faskes Primer)"
-                    ],
-                    recommended_action="Hubungi 119 sekarang dan ikuti instruksi operator. Jangan menunda untuk menunggu balasan chatbot.",
-                    duration_days=inp.duration_days,
-                    pain_scale=inp.pain_scale,
-            )
-            try:
-                session_id = await self._triage_repo.save_triage_session(
-                    inp.user_id, finding, inp.consultation_id
-                )
-            except Exception as exc:
-                # Returning a deterministic emergency instruction must not
-                # depend on database availability. Never fabricate a session ID.
-                logger.error(
-                    "Sesi triase darurat gagal disimpan (%s). Instruksi darurat tetap dikirim.",
-                    type(exc).__name__,
-                )
-                session_id = None
-            return TriageEvaluationOutput(
-                    chief_complaint=finding.chief_complaint,
-                    urgency=finding.urgency,
-                    is_emergency=finding.is_emergency,
-                    emergency_instruction=finding.emergency_instruction,
-                    cited_guidelines=finding.cited_guidelines,
-                    recommended_action=finding.recommended_action,
-                    session_id=session_id
-            )
+            finding = _emergency_finding(inp)
+            return _to_output(finding, await self._save_emergency(inp, finding))
 
-        # Pain and duration alone are not a validated acuity algorithm. Avoid
-        # assigning GREEN/YELLOW without vital signs, general state and clinical review.
-        urgency = TriageUrgency.UNKNOWN
-        missing = []
-        if inp.pain_scale is None:
-            missing.append("skala nyeri 0–10, atau nyatakan bila tidak ada nyeri")
-        if inp.duration_days is None:
-            missing.append("berapa hari keluhan dirasakan")
-        if missing:
-            detail = "Informasi yang belum disampaikan: " + "; ".join(missing) + ". "
-        else:
-            detail = "Data nyeri dan durasi saja belum cukup untuk menentukan tingkat urgensi. "
-        rec_action = (
-            "Pemeriksaan teks ini tidak mendeteksi pola darurat yang dikenali, tetapi itu bukan bukti "
-            "bahwa kondisi aman. " + detail
-            + "Tingkat triase belum dinilai; hubungi tenaga kesehatan untuk penilaian, terutama bila "
-            "keluhan memburuk. Jika muncul sesak berat, nyeri dada, pingsan, kejang, perdarahan hebat, "
-            "atau penurunan kesadaran, segera hubungi 119 atau menuju IGD."
-        )
-        guidelines = []
-
-        finding = TriageFinding(
-            chief_complaint=inp.chief_complaint,
-            urgency=urgency,
-            is_emergency=False,
-            emergency_instruction=None,
-            cited_guidelines=guidelines,
-            recommended_action=rec_action,
-            duration_days=inp.duration_days,
-            pain_scale=inp.pain_scale,
-        )
-
+        finding = _undetermined_finding(inp)
         session_id = await self._triage_repo.save_triage_session(
             inp.user_id, finding, inp.consultation_id
         )
-        return TriageEvaluationOutput(
-            chief_complaint=finding.chief_complaint,
-            urgency=finding.urgency,
-            is_emergency=finding.is_emergency,
-            emergency_instruction=finding.emergency_instruction,
-            cited_guidelines=finding.cited_guidelines,
-            recommended_action=finding.recommended_action,
-            session_id=session_id
-        )
+        return _to_output(finding, session_id)
+
+    async def _save_emergency(self, inp: TriageEvaluationInput, finding: TriageFinding) -> Optional[str]:
+        try:
+            return await self._triage_repo.save_triage_session(
+                inp.user_id, finding, inp.consultation_id
+            )
+        except Exception as exc:
+            # Returning a deterministic emergency instruction must not
+            # depend on database availability. Never fabricate a session ID.
+            logger.error(
+                "Sesi triase darurat gagal disimpan (%s). Instruksi darurat tetap dikirim.",
+                type(exc).__name__,
+            )
+            return None

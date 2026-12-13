@@ -1,0 +1,1 @@
+{"description": "tanpa starts_at: upcoming, nilai nol", "input": {"starts_at": null, "ends_at": null, "now_ms": 1796976000000}, "expected": {"state": "upcoming", "ms_until_open": 0, "ms_until_end": 0}}

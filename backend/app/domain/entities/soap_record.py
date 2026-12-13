@@ -47,6 +47,8 @@ class SoapEntry:
     evidence_refs: List[str] = field(default_factory=list)
     ai_status: str = "ai"  # "ai" | "fallback"
     completeness_warnings: List[str] = field(default_factory=list)
+    plain_summary: str = ""
+    basis: List[Dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass(frozen=True)

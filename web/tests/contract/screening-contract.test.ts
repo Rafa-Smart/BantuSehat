@@ -59,10 +59,10 @@ describe('Screening Contract Tests', () => {
           why_asked: 'Risiko diabetes meningkat seiring bertambahnya usia.',
           is_critical_red_flag: false,
           options: [
-            { label: 'Di bawah 45 tahun', value: 'under_45', score: 0 },
-            { label: '45 - 54 tahun', value: '45_54', score: 2 },
-            { label: '55 - 64 tahun', value: '55_64', score: 3 },
-            { label: '65 tahun ke atas', value: '65_plus', score: 4 },
+            { label: 'Di bawah 45 tahun', value: 'under_45', points: 0 },
+            { label: '45 - 54 tahun', value: '45_54', points: 2 },
+            { label: '55 - 64 tahun', value: '55_64', points: 3 },
+            { label: '65 tahun ke atas', value: '65_plus', points: 4 },
           ],
         },
         is_complete: false,
@@ -76,7 +76,7 @@ describe('Screening Contract Tests', () => {
     expect(result.isComplete).toBe(false);
     expect(result.question?.id).toBe('age_group');
     expect(result.question?.options).toHaveLength(4);
-    expect(result.question?.options[1]?.score).toBe(2);
+    expect(result.question?.options[1]?.points).toBe(2);
   });
 
   it('calls client.getNextQuestion and parses backend response schema (next_question and is_completed)', async () => {
@@ -89,8 +89,8 @@ describe('Screening Contract Tests', () => {
           why_asked: 'Demam tinggi membedakan infeksi bakteri dan virus.',
           is_critical_red_flag: false,
           options: [
-            { label: 'Ya, di atas 38.5 C', value: 'yes', score: 3, red_flag: false },
-            { label: 'Tidak ada demam', value: 'no', score: 0 },
+            { label: 'Ya, di atas 38.5 C', value: 'yes', points: 3, red_flag: false },
+            { label: 'Tidak ada demam', value: 'no', points: 0 },
           ],
         },
         is_completed: false,
@@ -104,7 +104,7 @@ describe('Screening Contract Tests', () => {
     expect(result.isComplete).toBe(false);
     expect(result.question?.id).toBe('fever_check');
     expect(result.question?.options).toHaveLength(2);
-    expect(result.question?.options[0]?.score).toBe(3);
+    expect(result.question?.options[0]?.points).toBe(3);
   });
 
   it('calls client.evaluate and returns parsed ScreeningEvaluation', async () => {

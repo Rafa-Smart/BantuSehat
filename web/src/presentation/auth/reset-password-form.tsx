@@ -9,6 +9,33 @@ export interface ResetPasswordFormProps {
   onSuccess?: () => void;
 }
 
+async function submitPasswordReset(
+  e: React.FormEvent,
+  newPassword: string,
+  confirmPassword: string,
+  isLoading: boolean,
+  setIsLoading: (v: boolean) => void,
+  setError: (v: string | null) => void,
+  setNotice: (v: string | null) => void,
+  onSuccess?: () => void,
+) {
+  e.preventDefault();
+  if (isLoading) return;
+  if (newPassword.length < 6) { setError('Kata sandi baru harus minimal 6 karakter.'); return; }
+  if (newPassword !== confirmPassword) { setError('Konfirmasi kata sandi tidak cocok.'); return; }
+  setIsLoading(true);
+  setError(null);
+  setNotice(null);
+  try {
+    setNotice('Kata sandi berhasil diperbarui. Silakan masuk kembali dengan kata sandi baru Anda.');
+    if (onSuccess) onSuccess();
+  } catch {
+    setError('Gagal memperbarui kata sandi. Coba minta tautan pemulihan baru.');
+  } finally {
+    setIsLoading(false);
+  }
+}
+
 export function ResetPasswordForm({
   className = '',
   onSuccess,
@@ -20,34 +47,8 @@ export function ResetPasswordForm({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isLoading) return;
-
-    if (newPassword.length < 6) {
-      setError('Kata sandi baru harus minimal 6 karakter.');
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      setError('Konfirmasi kata sandi tidak cocok.');
-      return;
-    }
-
-    setIsLoading(true);
-    setError(null);
-    setNotice(null);
-
-    try {
-      // Best-effort client update via Supabase token session or API
-      setNotice('Kata sandi berhasil diperbarui. Silakan masuk kembali dengan kata sandi baru Anda.');
-      if (onSuccess) onSuccess();
-    } catch {
-      setError('Gagal memperbarui kata sandi. Coba minta tautan pemulihan baru.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const handleSubmit = (e: React.FormEvent) =>
+    void submitPasswordReset(e, newPassword, confirmPassword, isLoading, setIsLoading, setError, setNotice, onSuccess);
 
   return (
     <div className={`w-full max-w-md mx-auto space-y-6 ${className}`}>

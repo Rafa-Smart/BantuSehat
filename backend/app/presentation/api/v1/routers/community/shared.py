@@ -1,34 +1,32 @@
 """Public community and role-checked doctor/admin endpoints."""
 
 from datetime import datetime
-from io import BytesIO
 from uuid import UUID
 
-import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, Response
-from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field, field_validator
 
+from app.application.ports.community_store import StoreRequestError
 from app.application.services.community_service import CommunityError, CommunityService
 from app.application.services.community_dm_service import CommunityDmService
 from app.application.services.consultation_video_service import ConsultationVideoService
-from app.presentation.dependencies import get_consultation_video_service, get_supabase_client
+from app.presentation.dependencies import get_community_store, get_consultation_video_service, get_image_inspector
 from app.presentation.patient_security import get_current_user_id, get_optional_user_id
 
 
 def service() -> CommunityService:
-    return CommunityService(get_supabase_client())
+    return CommunityService(get_community_store())
 
 
 def dm_service() -> CommunityDmService:
-    return CommunityDmService(get_supabase_client())
+    return CommunityDmService(get_community_store())
 
 
 def translate(exc: Exception) -> HTTPException:
     if isinstance(exc, CommunityError):
         return HTTPException(exc.status_code, str(exc))
-    if isinstance(exc, httpx.HTTPStatusError):
-        if exc.response.status_code == 409:
+    if isinstance(exc, StoreRequestError):
+        if exc.status_code == 409:
             return HTTPException(409, "Data sudah berubah. Muat ulang lalu coba lagi.")
         return HTTPException(503, "Penyimpanan komunitas belum siap. Periksa migrasi Supabase.")
     return HTTPException(503, "Layanan komunitas sementara tidak tersedia.")
@@ -38,25 +36,7 @@ async def clean_image(upload: UploadFile) -> bytes:
     raw = await upload.read(5 * 1024 * 1024 + 1)
     if len(raw) > 5 * 1024 * 1024 or not raw:
         raise CommunityError("Foto harus berukuran paling besar 5 MB.", 413)
-    try:
-        image = Image.open(BytesIO(raw))
-        image.verify()
-        image = Image.open(BytesIO(raw))
-        if image.format not in ("JPEG", "PNG", "WEBP"):
-            raise CommunityError("Gunakan foto JPEG, PNG, atau WebP.", 415)
-        if image.width * image.height > 20_000_000:
-            raise CommunityError("Resolusi foto terlalu besar.", 413)
-        image.thumbnail((1600, 1600))
-        clean = Image.new("RGB", image.size, "white")
-        if image.mode in ("RGBA", "LA"):
-            clean.paste(image, mask=image.getchannel("A"))
-        else:
-            clean.paste(image.convert("RGB"))
-        output = BytesIO()
-        clean.save(output, format="JPEG", quality=85, optimize=True)
-        return output.getvalue()
-    except (UnidentifiedImageError, OSError) as exc:
-        raise CommunityError("Foto tidak dapat dibaca.", 415) from exc
+    return get_image_inspector().sanitize_community_photo(raw)
 
 
 class ProfileInput(BaseModel):
@@ -107,6 +87,9 @@ class AppointmentNoteInput(BaseModel):
 
 class SlotInput(BaseModel):
     starts_at: datetime
+    duration_minutes: int = Field(default=20, ge=15, le=45)
+    kind: str = Field(default="video", pattern="^(video|in_person)$")
+    location: str = Field(default="", max_length=160)
 
     @field_validator("starts_at")
     @classmethod
@@ -114,6 +97,24 @@ class SlotInput(BaseModel):
         if value.tzinfo is None:
             raise ValueError("Zona waktu jadwal wajib disertakan.")
         return value
+
+
+class BulkSlotInput(BaseModel):
+    starts_at: list[datetime] = Field(min_length=1, max_length=60)
+    duration_minutes: int = Field(ge=15, le=45)
+    kind: str = Field(pattern="^(video|in_person)$")
+    location: str = Field(default="", max_length=160)
+
+    @field_validator("starts_at")
+    @classmethod
+    def timezone_required(cls, values: list[datetime]) -> list[datetime]:
+        if any(value.tzinfo is None for value in values):
+            raise ValueError("Zona waktu jadwal wajib disertakan.")
+        return values
+
+
+class UsernameInput(BaseModel):
+    username: str = Field(min_length=3, max_length=21)
 
 
 class BookingInput(BaseModel):

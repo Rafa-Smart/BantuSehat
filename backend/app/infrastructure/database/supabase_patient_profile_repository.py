@@ -79,6 +79,101 @@ def _deserialize_sos_settings(raw: Any) -> EmergencySosSettings:
     )
 
 
+def _clean_strings(values: Any) -> list[str]:
+    return [str(x) for x in (values or []) if str(x).strip()]
+
+
+def _profile_from_payload(user_id: str, row: dict, payload: dict) -> PatientMedicalProfile:
+    legacy_contact = payload.get("emergency_contact")
+    return PatientMedicalProfile(
+        user_id=user_id,
+        full_name=str(payload.get("full_name") or ""),
+        birth_date=payload.get("birth_date"),
+        gender=payload.get("gender"),
+        address=payload.get("address"),
+        phone=payload.get("phone"),
+        emergency_contact=legacy_contact,
+        emergency_contacts=_deserialize_contacts(payload.get("emergency_contacts"), legacy_contact),
+        sos_settings=_deserialize_sos_settings(payload.get("sos_settings")),
+        allergies=_clean_strings(payload.get("allergies")),
+        chronic_conditions=_clean_strings(payload.get("chronic_conditions")),
+        regular_medications=_clean_strings(payload.get("regular_medications")),
+        nik=payload.get("nik"),
+        medical_profile_updated_at=row.get("medical_profile_updated_at"),
+        medical_profile_prompted_at=row.get("medical_profile_prompted_at"),
+    )
+
+
+def _is_valid_legacy_row(full_name: Any, birth_date: Any, gender: Any, allergies: Any, chronic: Any) -> bool:
+    return not (
+        (full_name is not None and not isinstance(full_name, str))
+        or (birth_date is not None and not isinstance(birth_date, str))
+        or (gender is not None and (not isinstance(gender, str) or gender not in {"male", "female"}))
+        or not isinstance(allergies, list)
+        or any(not isinstance(value, str) or not value.strip() for value in allergies)
+        or not isinstance(chronic, list)
+        or any(not isinstance(value, str) or not value.strip() for value in chronic)
+    )
+
+
+def _profile_from_legacy_row(user_id: str, row: dict) -> PatientMedicalProfile:
+    allergies = row.get("allergies", [])
+    chronic = row.get("chronic_conditions", [])
+    gender = row.get("gender")
+    birth_date = row.get("birth_date")
+    full_name = row.get("full_name")
+    if not _is_valid_legacy_row(full_name, birth_date, gender, allergies, chronic):
+        raise ThirdPartyServiceError("Profil pasien tersimpan tidak valid.")
+    legacy_contact = row.get("emergency_contact")
+    return PatientMedicalProfile(
+        user_id=user_id,
+        full_name=str(full_name or ""),
+        birth_date=birth_date,
+        gender=gender,
+        emergency_contact=legacy_contact,
+        emergency_contacts=_deserialize_contacts(None, legacy_contact),
+        allergies=[str(x) for x in allergies],
+        chronic_conditions=[str(x) for x in chronic],
+        medical_profile_updated_at=row.get("medical_profile_updated_at"),
+        medical_profile_prompted_at=row.get("medical_profile_prompted_at"),
+    )
+
+
+def _encrypted_profile_payload(profile: PatientMedicalProfile) -> dict[str, Any]:
+    contacts_payload = [
+        {
+            "id": c.id,
+            "name": c.name,
+            "relationship": c.relationship,
+            "phone": c.phone,
+            "telegram_chat_id": c.telegram_chat_id,
+            "telegram_username": c.telegram_username,
+            "enabled_for_sos": c.enabled_for_sos,
+            "invite_token": c.invite_token,
+        }
+        for c in (profile.emergency_contacts or [])
+    ]
+    sos_payload = {
+        "message_template": profile.sos_settings.message_template,
+        "include_location": profile.sos_settings.include_location,
+        "auto_alert_on_crisis_chat": profile.sos_settings.auto_alert_on_crisis_chat,
+    }
+    return {
+        "full_name": profile.full_name,
+        "birth_date": profile.birth_date,
+        "gender": profile.gender,
+        "address": profile.address,
+        "phone": profile.phone,
+        "emergency_contact": profile.emergency_contact,
+        "emergency_contacts": contacts_payload,
+        "sos_settings": sos_payload,
+        "allergies": profile.allergies,
+        "chronic_conditions": profile.chronic_conditions,
+        "regular_medications": profile.regular_medications,
+        "nik": profile.nik,
+    }
+
+
 class SupabasePatientProfileRepository(BasePatientProfileRepository):
     def __init__(self, client: Any, encryptor: Optional[DataEncryptor] = None):
         self._client = client
@@ -122,91 +217,16 @@ class SupabasePatientProfileRepository(BasePatientProfileRepository):
                 payload = enc.decrypt_json(token, aad=f"profile:{user_id}")
             except EncryptionError as exc:
                 raise ThirdPartyServiceError("Profil medis terenkripsi tidak dapat didekripsi.") from exc
-            legacy_contact = payload.get("emergency_contact")
-            return PatientMedicalProfile(
-                user_id=user_id,
-                full_name=str(payload.get("full_name") or ""),
-                birth_date=payload.get("birth_date"),
-                gender=payload.get("gender"),
-                address=payload.get("address"),
-                phone=payload.get("phone"),
-                emergency_contact=legacy_contact,
-                emergency_contacts=_deserialize_contacts(payload.get("emergency_contacts"), legacy_contact),
-                sos_settings=_deserialize_sos_settings(payload.get("sos_settings")),
-                allergies=[str(x) for x in (payload.get("allergies") or []) if str(x).strip()],
-                chronic_conditions=[str(x) for x in (payload.get("chronic_conditions") or []) if str(x).strip()],
-                regular_medications=[str(x) for x in (payload.get("regular_medications") or []) if str(x).strip()],
-                nik=payload.get("nik"),
-                medical_profile_updated_at=row.get("medical_profile_updated_at"),
-                medical_profile_prompted_at=row.get("medical_profile_prompted_at"),
-            )
+            return _profile_from_payload(user_id, row, payload)
 
         # Fallback to legacy unencrypted columns prior to migration
-        allergies = row.get("allergies", [])
-        chronic = row.get("chronic_conditions", [])
-        gender = row.get("gender")
-        birth_date = row.get("birth_date")
-        full_name = row.get("full_name")
-        if (
-            (full_name is not None and not isinstance(full_name, str))
-            or (birth_date is not None and not isinstance(birth_date, str))
-            or (gender is not None and (not isinstance(gender, str) or gender not in {"male", "female"}))
-            or not isinstance(allergies, list)
-            or any(not isinstance(value, str) or not value.strip() for value in allergies)
-            or not isinstance(chronic, list)
-            or any(not isinstance(value, str) or not value.strip() for value in chronic)
-        ):
-            raise ThirdPartyServiceError("Profil pasien tersimpan tidak valid.")
-        legacy_contact = row.get("emergency_contact")
-        return PatientMedicalProfile(
-            user_id=user_id,
-            full_name=str(full_name or ""),
-            birth_date=birth_date,
-            gender=gender,
-            emergency_contact=legacy_contact,
-            emergency_contacts=_deserialize_contacts(None, legacy_contact),
-            allergies=[str(x) for x in allergies],
-            chronic_conditions=[str(x) for x in chronic],
-            medical_profile_updated_at=row.get("medical_profile_updated_at"),
-            medical_profile_prompted_at=row.get("medical_profile_prompted_at"),
-        )
+        return _profile_from_legacy_row(user_id, row)
 
     async def save_medical_profile(self, profile: PatientMedicalProfile) -> PatientMedicalProfile:
         self._ready()
         enc = self._require_encryptor()
         now_iso = datetime.now(timezone.utc).isoformat()
-        contacts_payload = [
-            {
-                "id": c.id,
-                "name": c.name,
-                "relationship": c.relationship,
-                "phone": c.phone,
-                "telegram_chat_id": c.telegram_chat_id,
-                "telegram_username": c.telegram_username,
-                "enabled_for_sos": c.enabled_for_sos,
-                "invite_token": c.invite_token,
-            }
-            for c in (profile.emergency_contacts or [])
-        ]
-        sos_payload = {
-            "message_template": profile.sos_settings.message_template,
-            "include_location": profile.sos_settings.include_location,
-            "auto_alert_on_crisis_chat": profile.sos_settings.auto_alert_on_crisis_chat,
-        }
-        payload = {
-            "full_name": profile.full_name,
-            "birth_date": profile.birth_date,
-            "gender": profile.gender,
-            "address": profile.address,
-            "phone": profile.phone,
-            "emergency_contact": profile.emergency_contact,
-            "emergency_contacts": contacts_payload,
-            "sos_settings": sos_payload,
-            "allergies": profile.allergies,
-            "chronic_conditions": profile.chronic_conditions,
-            "regular_medications": profile.regular_medications,
-            "nik": profile.nik,
-        }
+        payload = _encrypted_profile_payload(profile)
         try:
             encrypted = enc.encrypt_json(payload, aad=f"profile:{profile.user_id}")
             await self._client.upsert(
@@ -224,16 +244,7 @@ class SupabasePatientProfileRepository(BasePatientProfileRepository):
                     "medical_profile_prompted_at": profile.medical_profile_prompted_at or now_iso,
                 },
             )
-            if (profile.phone or "").strip():
-                try:
-                    await self._client.patch(
-                        "profiles",
-                        {"id": f"eq.{profile.user_id}"},
-                        {"phone_number": profile.phone.strip()},
-                    )
-                except Exception:
-                    # Best-effort phone_number sync; never block encrypted profile save.
-                    pass
+            await self._sync_phone_number(profile)
         except EncryptionError as exc:
             raise ThirdPartyServiceError("Gagal mengenkripsi profil pasien.") from exc
         except Exception as exc:
@@ -243,6 +254,18 @@ class SupabasePatientProfileRepository(BasePatientProfileRepository):
         if not profile.medical_profile_prompted_at:
             profile.medical_profile_prompted_at = now_iso
         return profile
+
+    async def _sync_phone_number(self, profile: PatientMedicalProfile) -> None:
+        if (profile.phone or "").strip():
+            try:
+                await self._client.patch(
+                    "profiles",
+                    {"id": f"eq.{profile.user_id}"},
+                    {"phone_number": profile.phone.strip()},
+                )
+            except Exception:
+                # Best-effort phone_number sync; never block encrypted profile save.
+                pass
 
     async def mark_onboarding_prompted(self, user_id: str) -> None:
         self._ready()

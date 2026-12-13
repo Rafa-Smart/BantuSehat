@@ -1,4 +1,6 @@
 import 'clinical_citation_entity.dart';
+import 'scan_explanation_entity.dart';
+import 'scan_trace_entity.dart';
 
 class AbcdeCriteriaEntity {
   final bool asymmetry;
@@ -46,6 +48,9 @@ class SkinScanResultEntity {
   final String recommendation;
   final String? focusOverlayBase64;
   final List<ClinicalCitationEntity> citations;
+  final List<String> profileRiskFlags;
+  final List<ScanTraceStepEntity> analysisTrace;
+  final ScanExplanationEntity? explanation;
 
   const SkinScanResultEntity({
     required this.recordId,
@@ -59,6 +64,9 @@ class SkinScanResultEntity {
     required this.recommendation,
     this.focusOverlayBase64,
     this.citations = const [],
+    this.profileRiskFlags = const [],
+    this.analysisTrace = const [],
+    this.explanation,
   });
 
   bool get isMalignantRisk =>

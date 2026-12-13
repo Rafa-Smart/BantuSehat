@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { HomeDashboardRepositoryImpl } from '@/data/home/home-dashboard-repository-impl';
+import { HomeDashboardRepositoryImpl } from '@/composition/home';
 import { PatientDashboardClone } from '@/presentation/home/patient-dashboard-clone';
 import { AppShell } from '@/presentation/shell/app-shell';
 

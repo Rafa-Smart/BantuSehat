@@ -34,10 +34,11 @@ describe('Screening Use Cases', () => {
   const mockQuestion: ScreeningQuestion = {
     id: 'fever_days',
     textDoctorStyle: 'Sudah berapa hari demam?',
+    textPlain: 'Sudah berapa hari demam?',
     whyAsked: 'Mengetahui fase kritis demam berdarah.',
     options: [
-      { label: 'Hari 1-2', value: '1_2', score: 1 },
-      { label: 'Hari 3-5 (Fase Kritis)', value: '3_5', score: 3 },
+      { label: 'Hari 1-2', value: '1_2', points: 1 },
+      { label: 'Hari 3-5 (Fase Kritis)', value: '3_5', points: 3 },
     ],
   };
 

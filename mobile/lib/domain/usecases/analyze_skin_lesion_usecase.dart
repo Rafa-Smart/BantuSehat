@@ -15,6 +15,7 @@ class AnalyzeSkinLesionUseCase {
     String? patientNotes,
     bool? evolvingSigns,
     String? consultationId,
+    bool includeProfile = false,
   }) async {
     final size = await file.exists() ? await file.length() : 0;
     final error = MedicalUploadPolicy.validateImage(
@@ -28,6 +29,7 @@ class AnalyzeSkinLesionUseCase {
       patientNotes: MedicalUploadPolicy.sanitizeNotes(patientNotes),
       evolvingSigns: evolvingSigns,
       consultationId: consultationId,
+      includeProfile: includeProfile,
     );
   }
 }

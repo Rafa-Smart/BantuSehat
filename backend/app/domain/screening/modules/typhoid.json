@@ -27,11 +27,12 @@
     {
       "id": "fever_step_ladder",
       "text_doctor_style": "Bagaimana pola kenaikan suhu demam Anda sepanjang hari?",
-      "text_plain": "Apakah demam terasa lebih tinggi di sore hingga malam hari?",
+      "text_plain": "Bagaimana pola demam Anda: apakah makin tinggi bertahap menjelang sore-malam?",
       "why_asked": "Pola demam bertahap (step-ladder) yang cenderung meningkat pada sore–malam hari adalah ciri klasik demam tifoid (KMK 1186/2022).",
       "type": "single",
       "options": [
         {"value": "sudden_all_day", "label": "Mendadak tinggi sepanjang hari tanpa pola sore-malam", "points": 1},
+        {"value": "no_clear_pattern", "label": "Tidak ada pola yang jelas / demam ringan", "points": 0},
         {"value": "evening_step_ladder", "label": "Naik bertahap dan terasa makin panas di sore hingga malam hari", "points": 4}
       ]
     },
@@ -95,7 +96,7 @@
     {
       "id": "vulnerable_typhoid_host",
       "text_doctor_style": "Apakah pasien adalah anak-anak, ibu hamil, atau lansia (≥65 tahun)?",
-      "text_plain": "Apakah pasien anak, ibu hamil, atau lansia?",
+      "text_plain": "Apakah pasien anak-anak, sedang hamil, atau berusia 65 tahun ke atas?",
       "why_asked": "Pemilihan antibiotik pada anak dan ibu hamil memerlukan penyesuaian khusus dokter serta pemantauan komplikasi lebih ketat.",
       "type": "single",
       "options": [

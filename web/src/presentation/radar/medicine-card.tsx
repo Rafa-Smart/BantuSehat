@@ -12,6 +12,45 @@ export interface MedicineCardProps {
   className?: string;
 }
 
+function MedicineCardFooter({ medicine, onScheduleReminder }: { medicine: BpomMedicine; onScheduleReminder?: (m: BpomMedicine) => void }) {
+  return (
+    <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+      <div className="flex items-center gap-2">
+        {medicine.isPrescriptionRequired ? (
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-red-700 bg-red-50 px-2 py-0.5 rounded-md border border-red-200">
+            <span>℞</span><span>Wajib Resep Dokter</span>
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+            <span>✓</span><span>Bebas Tanpa Resep</span>
+          </span>
+        )}
+        {medicine.canPurchaseOnline && (
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">
+            <UiGlyph name="medicine" size={13} /><span>Tersedia Online (PSEF)</span>
+          </span>
+        )}
+      </div>
+      <div className="flex items-center gap-2">
+        {onScheduleReminder ? (
+          <button type="button" onClick={() => onScheduleReminder(medicine)} className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition-all cursor-pointer">
+            <span>⏰</span><span>Pasang Pengingat</span>
+          </button>
+        ) : (
+          <Link href={`/app/pengingat?title=${encodeURIComponent(medicine.genericName)}&dosage=${encodeURIComponent(medicine.standardDosage || '')}`} className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition-all cursor-pointer no-underline">
+            <span>⏰</span><span>Pasang Pengingat</span>
+          </Link>
+        )}
+        {medicine.sourceUrl && (
+          <a href={medicine.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all cursor-pointer">
+            <span>{medicine.sourceUrl.includes('pom.go.id') || medicine.sourceUrl.includes('kemkes.go.id') ? 'BPOM PIONAS ↗' : 'OpenFDA / NIH ↗'}</span>
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function MedicineCard({
   medicine,
   onScheduleReminder,
@@ -102,65 +141,7 @@ export function MedicineCard({
       )}
 
       {/* Prescription / Online Sales Regulatory Callout */}
-      <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          {medicine.isPrescriptionRequired ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-red-700 bg-red-50 px-2 py-0.5 rounded-md border border-red-200">
-              <span>℞</span>
-              <span>Wajib Resep Dokter</span>
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-              <span>✓</span>
-              <span>Bebas Tanpa Resep</span>
-            </span>
-          )}
-
-          {medicine.canPurchaseOnline && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">
-              <UiGlyph name="medicine" size={13} />
-              <span>Tersedia Online (PSEF)</span>
-            </span>
-          )}
-        </div>
-
-        {/* Action Buttons: PIONAS & Reminder */}
-        <div className="flex items-center gap-2">
-          {onScheduleReminder ? (
-            <button
-              type="button"
-              onClick={() => onScheduleReminder(medicine)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition-all cursor-pointer"
-            >
-              <span>⏰</span>
-              <span>Pasang Pengingat</span>
-            </button>
-          ) : (
-            <Link
-              href={`/app/pengingat?title=${encodeURIComponent(medicine.genericName)}&dosage=${encodeURIComponent(medicine.standardDosage || '')}`}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition-all cursor-pointer no-underline"
-            >
-              <span>⏰</span>
-              <span>Pasang Pengingat</span>
-            </Link>
-          )}
-
-          {medicine.sourceUrl && (
-            <a
-              href={medicine.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all cursor-pointer"
-            >
-              <span>
-                {medicine.sourceUrl.includes('pom.go.id') || medicine.sourceUrl.includes('kemkes.go.id')
-                  ? 'BPOM PIONAS ↗'
-                  : 'OpenFDA / NIH ↗'}
-              </span>
-            </a>
-          )}
-        </div>
-      </div>
+      <MedicineCardFooter medicine={medicine} onScheduleReminder={onScheduleReminder} />
     </article>
   );
 }

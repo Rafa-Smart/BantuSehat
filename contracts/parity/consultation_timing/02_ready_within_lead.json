@@ -1,0 +1,1 @@
+{"description": "2 menit sebelum mulai: ready", "input": {"starts_at": "2026-12-11T08:00:00Z", "ends_at": null, "now_ms": 1796975880000}, "expected": {"state": "ready", "ms_until_open": 0, "ms_until_end": 1320000}}

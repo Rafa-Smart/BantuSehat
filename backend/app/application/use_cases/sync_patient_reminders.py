@@ -8,12 +8,71 @@ from app.domain.entities.patient_reminder import (
     ReminderSource,
 )
 from app.application.dtos.reminder_dtos import (
+    AdherenceLogItemDTO,
     ReminderItemDTO,
     ReminderSyncBatchInput,
     ReminderSyncOutput,
 )
 from app.application.ports.dose_repository import DoseRepository
 from app.domain.repositories.base_reminder_repository import BaseReminderRepository
+
+
+def _to_domain_reminder(patient_id: str, r: ReminderItemDTO) -> PatientReminder:
+    return PatientReminder(
+        id=r.id,
+        patient_id=patient_id,
+        title=r.title.strip(),
+        reminder_type=ReminderType(r.reminder_type),
+        dosage_instructions=r.dosage_instructions,
+        scheduled_times=r.scheduled_times,
+        start_date=r.start_date,
+        end_date=r.end_date,
+        is_active=r.is_active,
+        source=ReminderSource(r.source),
+        updated_at=r.updated_at,
+    )
+
+
+def _to_domain_log(patient_id: str, l: AdherenceLogItemDTO) -> PatientAdherenceLog:
+    return PatientAdherenceLog(
+        id=l.id,
+        reminder_id=l.reminder_id,
+        patient_id=patient_id,
+        scheduled_time=l.scheduled_time,
+        recorded_at=l.recorded_at,
+        action=AdherenceAction(l.action),
+    )
+
+
+def _taken_dose_slot(request_log: AdherenceLogItemDTO, log: PatientAdherenceLog) -> Optional[tuple]:
+    """(slot_date, slot_time, recorded_at) for an imported TAKEN log, or None when unparseable."""
+    try:
+        recorded = datetime.fromisoformat(log.recorded_at.replace("Z", "+00:00"))
+        if request_log.scheduled_date:
+            slot_date = request_log.scheduled_date
+            slot_time = request_log.scheduled_time[:5]
+        else:
+            scheduled = datetime.fromisoformat(log.scheduled_time.replace("Z", "+00:00"))
+            slot_date = scheduled.date()
+            slot_time = scheduled.strftime("%H:%M")
+    except (ValueError, TypeError):
+        return None
+    return slot_date, slot_time, recorded
+
+
+def _to_dto(item: PatientReminder) -> ReminderItemDTO:
+    return ReminderItemDTO(
+        id=item.id,
+        title=item.title,
+        reminder_type=item.reminder_type.value,
+        dosage_instructions=item.dosage_instructions,
+        scheduled_times=item.scheduled_times,
+        start_date=item.start_date,
+        end_date=item.end_date,
+        is_active=item.is_active,
+        source=item.source.value,
+        updated_at=item.updated_at,
+    )
 
 
 class SyncPatientRemindersUseCase:
@@ -27,36 +86,8 @@ class SyncPatientRemindersUseCase:
 
     async def execute(self, patient_id: str, request: ReminderSyncBatchInput) -> ReminderSyncOutput:
         # 1. Transform incoming schema to domain entities
-        domain_reminders: List[PatientReminder] = []
-        for r in request.reminders:
-            domain_reminders.append(
-                PatientReminder(
-                    id=r.id,
-                    patient_id=patient_id,
-                    title=r.title.strip(),
-                    reminder_type=ReminderType(r.reminder_type),
-                    dosage_instructions=r.dosage_instructions,
-                    scheduled_times=r.scheduled_times,
-                    start_date=r.start_date,
-                    end_date=r.end_date,
-                    is_active=r.is_active,
-                    source=ReminderSource(r.source),
-                    updated_at=r.updated_at,
-                )
-            )
-
-        domain_logs: List[PatientAdherenceLog] = []
-        for l in request.adherence_logs:
-            domain_logs.append(
-                PatientAdherenceLog(
-                    id=l.id,
-                    reminder_id=l.reminder_id,
-                    patient_id=patient_id,
-                    scheduled_time=l.scheduled_time,
-                    recorded_at=l.recorded_at,
-                    action=AdherenceAction(l.action),
-                )
-            )
+        domain_reminders: List[PatientReminder] = [_to_domain_reminder(patient_id, r) for r in request.reminders]
+        domain_logs: List[PatientAdherenceLog] = [_to_domain_log(patient_id, l) for l in request.adherence_logs]
 
         # 2. Persist batch to repository
         saved_reminders = await self._repo.upsert_reminders(patient_id, domain_reminders)
@@ -69,17 +100,10 @@ class SyncPatientRemindersUseCase:
         for request_log, log in zip(request.adherence_logs, domain_logs) if self._dose_repo else []:
             if log.action != AdherenceAction.TAKEN or log.reminder_id not in medication_ids:
                 continue
-            try:
-                recorded = datetime.fromisoformat(log.recorded_at.replace("Z", "+00:00"))
-                if request_log.scheduled_date:
-                    slot_date = request_log.scheduled_date
-                    slot_time = request_log.scheduled_time[:5]
-                else:
-                    scheduled = datetime.fromisoformat(log.scheduled_time.replace("Z", "+00:00"))
-                    slot_date = scheduled.date()
-                    slot_time = scheduled.strftime("%H:%M")
-            except (ValueError, TypeError):
+            slot = _taken_dose_slot(request_log, log)
+            if slot is None:
                 continue
+            slot_date, slot_time, recorded = slot
             await self._dose_repo.set_state(
                 patient_id=patient_id, reminder_id=log.reminder_id,
                 scheduled_date=slot_date, scheduled_time=slot_time,
@@ -88,21 +112,7 @@ class SyncPatientRemindersUseCase:
 
         # 3. Fetch latest active reminders for this patient
         # 4. Format response
-        active_dtos = [
-            ReminderItemDTO(
-                id=item.id,
-                title=item.title,
-                reminder_type=item.reminder_type.value,
-                dosage_instructions=item.dosage_instructions,
-                scheduled_times=item.scheduled_times,
-                start_date=item.start_date,
-                end_date=item.end_date,
-                is_active=item.is_active,
-                source=item.source.value,
-                updated_at=item.updated_at,
-            )
-            for item in active_list
-        ]
+        active_dtos = [_to_dto(item) for item in active_list]
 
         now_utc = datetime.now(timezone.utc).isoformat()
         return ReminderSyncOutput(

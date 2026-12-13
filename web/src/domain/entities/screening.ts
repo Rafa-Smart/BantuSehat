@@ -3,7 +3,8 @@ export type ScreeningRiskLevel = 'low' | 'medium' | 'high' | 'emergency';
 export interface ScreeningOption {
   label: string;
   value: string;
-  score: number;
+  /** Poin dari backend (`points`). */
+  points: number;
   redFlag?: boolean;
   triggersHandoff?: string;
 }
@@ -12,7 +13,13 @@ export interface ScreeningQuestion {
   id: string;
   type?: string;
   textDoctorStyle: string;
+  textPlain: string;
   whyAsked?: string;
+  /** Batas pertanyaan angka (opsional). */
+  min?: number;
+  max?: number;
+  unit?: string;
+  showIf?: Record<string, unknown>;
   options: ScreeningOption[];
   isCriticalRedFlag?: boolean;
 }

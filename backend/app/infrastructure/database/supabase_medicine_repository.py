@@ -1,10 +1,10 @@
 import logging
 from datetime import date, datetime, timedelta, timezone
 from typing import List, Optional
-from urllib.parse import urlparse
-from app.domain.entities.medicine import Medicine, DrugClass
+from app.domain.entities.medicine import Medicine
 from app.domain.repositories.base_medicine_repository import BaseMedicineRepository
 from app.infrastructure.database.supabase_client import SupabaseClient
+from app.infrastructure.database.supabase_medicine_row_mapper import map_medicine_row
 from app.core.errors import ThirdPartyServiceError
 
 logger = logging.getLogger("healty.supabase_medicine_repo")
@@ -25,85 +25,7 @@ class SupabaseMedicineRepository(BaseMedicineRepository):
         }
 
     def _map_row_to_entity(self, row: dict) -> Optional[Medicine]:
-        if not isinstance(row, dict):
-            return None
-        raw_class = row.get("drug_class")
-        try:
-            drug_class = DrugClass(raw_class)
-        except (ValueError, TypeError):
-            return None
-        prescription = row.get("is_prescription_required")
-        if not isinstance(prescription, bool):
-            return None
-        registration_number = str(row.get("bpom_registration_number") or "").strip()
-        registration_expires_raw = row.get("registration_expires_at")
-        try:
-            registration_expires = date.fromisoformat(str(registration_expires_raw)[:10])
-        except (TypeError, ValueError):
-            return None
-        source_url = str(row.get("source_url") or "").strip()
-        clinical_source_url = str(row.get("clinical_source_url") or "").strip()
-        try:
-            parsed_source = urlparse(source_url)
-            parsed_clinical_source = urlparse(clinical_source_url)
-            source_port = parsed_source.port
-            clinical_source_port = parsed_clinical_source.port
-            source_host = parsed_source.hostname
-            clinical_host = (parsed_clinical_source.hostname or "").lower()
-        except ValueError:
-            return None
-        verified_raw = row.get("verified_at")
-        try:
-            verified_at = datetime.fromisoformat(str(verified_raw).replace("Z", "+00:00"))
-            if verified_at.tzinfo is None:
-                verified_at = verified_at.replace(tzinfo=timezone.utc)
-            age = datetime.now(timezone.utc) - verified_at.astimezone(timezone.utc)
-        except (TypeError, ValueError):
-            return None
-        clinical_source_is_official = any(
-            clinical_host == domain or clinical_host.endswith("." + domain)
-            for domain in ("kemkes.go.id", "pionas.pom.go.id")
-        )
-        brand_names = row.get("brand_names", [])
-        medicine_id = row.get("id")
-        if (row.get("is_verified") is not True or not registration_number
-                or parsed_source.scheme != "https"
-                or source_host != "cekbpom.pom.go.id"
-                or parsed_source.username is not None or parsed_source.password is not None
-                or source_port not in (None, 443) or not parsed_source.path.strip("/")
-                or parsed_clinical_source.scheme != "https" or not clinical_source_is_official
-                or parsed_clinical_source.username is not None
-                or parsed_clinical_source.password is not None
-                or clinical_source_port not in (None, 443)
-                or not parsed_clinical_source.path.strip("/")
-                or age < timedelta(0) or age > timedelta(days=90)
-                or registration_expires <= datetime.now(timezone.utc).date()
-                or (drug_class == DrugClass.KERAS and not prescription)
-                or isinstance(medicine_id, bool) or not isinstance(medicine_id, int) or medicine_id <= 0
-                or not isinstance(brand_names, list)
-                or any(not isinstance(brand, str) or not brand.strip() for brand in brand_names)):
-            return None
-        generic_name = str(row.get("generic_name") or "").strip()
-        if not generic_name:
-            return None
-
-        return Medicine(
-            id=medicine_id,
-            generic_name=generic_name,
-            brand_names=[brand.strip() for brand in brand_names],
-            drug_class=drug_class,
-            # BPOM product registration is not a clinical dosing source.
-            indication="",
-            standard_dosage="",
-            contraindications=None,
-            warnings="Informasi ini merujuk pada registrasi produk; tanyakan penggunaan kepada apoteker/dokter.",
-            online_search_query=row.get("online_search_query"),
-            is_prescription_required=prescription,
-            bpom_registration_number=registration_number,
-            source_url=source_url,
-            verified_at=verified_at.isoformat(),
-            registration_expires_at=registration_expires.isoformat(),
-        )
+        return map_medicine_row(row)
 
     def _map_verified_rows(self, rows) -> List[Medicine]:
         if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):

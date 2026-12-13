@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../core/services/upload_image_sanitizer.dart';
 import '../../domain/entities/community_entities.dart';
 import '../../domain/repositories/i_community_repository.dart';
 import '../../domain/services/community_query.dart';
@@ -49,6 +50,15 @@ class CommunityRepository implements ICommunityRepository {
   @override
   Future<Map<String, dynamic>> me() async =>
       _map(await _client.get('$_base/me', authenticated: true));
+
+  @override
+  Future<void> changeUsername(String username) async {
+    await _client.put(
+      '$_base/me/username',
+      authenticated: true,
+      body: {'username': username},
+    );
+  }
 
   @override
   Future<void> updateProfile(String name, String bio) async {
@@ -153,7 +163,8 @@ class CommunityRepository implements ICommunityRepository {
     }
     final request = http.MultipartRequest('POST', Uri.parse(url));
     request.headers['Authorization'] = 'Bearer ${await provider()}';
-    request.files.add(await http.MultipartFile.fromPath('photo', file.path));
+    final upload = await sanitizeImageForUpload(file);
+    request.files.add(await http.MultipartFile.fromPath('photo', upload.path));
     final response = await http.Response.fromStream(await request.send());
     if (response.statusCode < 200 || response.statusCode >= 300) {
       try {
@@ -196,11 +207,11 @@ class CommunityRepository implements ICommunityRepository {
   }
 
   @override
-  Future<void> createSlot(DateTime time) async {
+  Future<void> createSlots(SlotBatch batch) async {
     await _client.post(
-      '$_base/doctor/slots',
+      '$_base/doctor/slots/bulk',
       authenticated: true,
-      body: {'starts_at': time.toUtc().toIso8601String()},
+      body: batch.toJson(),
     );
   }
 
@@ -624,6 +635,21 @@ class CommunityRepository implements ICommunityRepository {
   }) async => (await doctors(authenticated: authenticated))
       .map(CommunityMemberEntity.fromJson)
       .toList();
+
+  @override
+  Future<List<DoctorSlotEntity>> fetchMySlotsTyped() async =>
+      (_list(await _client.get('$_base/doctor/slots', authenticated: true)))
+          .map(DoctorSlotEntity.fromJson)
+          .toList();
+
+  @override
+  Future<List<CommunityMemberEntity>> searchMembersTyped(String query) async =>
+      (_list(
+        await _client.get(
+          '$_base/members/search?q=${Uri.encodeQueryComponent(query.trim())}',
+          authenticated: true,
+        ),
+      )).map(CommunityMemberEntity.fromJson).toList();
 
   @override
   Future<List<DoctorSlotEntity>> fetchDoctorSlotsTyped(String doctorId) async =>

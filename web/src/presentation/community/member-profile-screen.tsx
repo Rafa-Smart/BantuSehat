@@ -8,7 +8,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import {
   communityJson, communityRequest, getCommunityMember, listCommunityMemberPosts,
   type CommunityMember, type CommunityPost,
-} from '@/data/community/community-api';
+} from '@/composition/community';
 import { CommunityIcon } from './community-icon';
 
 export function MemberProfileScreen({ memberId }: { memberId: string }) {

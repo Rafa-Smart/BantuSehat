@@ -43,7 +43,7 @@ describe('EmptyState & TabStateBuilder (Paritas Status Klinis)', () => {
         </TabStateBuilder>
       );
 
-      expect(res.hasText('Memuat data klinis...')).toBe(true);
+      expect(res.hasText('Memuat data klinis')).toBe(true);
       expect(res.hasAria('busy', 'true')).toBe(true);
       expect(res.hasText('Konten Utama')).toBe(false);
     });

@@ -14,6 +14,7 @@ class _WoundResponseDataSource extends MedicalRemoteDataSource {
     required File file,
     String? notes,
     String? consultationId,
+    bool includeProfile = false,
   }) async => response;
 }
 

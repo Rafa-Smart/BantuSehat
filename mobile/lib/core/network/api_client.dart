@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../services/upload_image_sanitizer.dart';
 import 'api_endpoints.dart';
 import 'url_security_policy.dart';
 
@@ -293,13 +294,14 @@ class ApiClient {
     final uri = Uri.parse(url);
     try {
       _requireSecureTransport(uri);
+      final upload = await sanitizeImageForUpload(file);
 
       Future<http.Response> sendMultipart() async {
         final request = http.MultipartRequest('POST', uri)
           ..followRedirects = false;
         request.headers['Authorization'] = 'Bearer ${await _accessToken()}';
         if (fields != null) request.fields.addAll(fields);
-        request.files.add(await http.MultipartFile.fromPath(fileField, file.path));
+        request.files.add(await http.MultipartFile.fromPath(fileField, upload.path));
         final streamed = await _client.send(request).timeout(timeout);
         return http.Response.fromStream(streamed);
       }

@@ -1,20 +1,18 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator, Iterable, Optional
-import io
 import os
 import tempfile
-import warnings
 import zipfile
 
-from PIL import Image, UnidentifiedImageError
-
 from fastapi import HTTPException, UploadFile, status
+
+from app.application.ports.image_inspector import InvalidImageError
+from app.presentation.dependencies import get_image_inspector
 
 
 MAX_MEDICAL_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_MEDICAL_REQUEST_BODY_BYTES = MAX_MEDICAL_UPLOAD_BYTES + 1024 * 1024
-MAX_IMAGE_PIXELS = 40_000_000
 MAX_OFFICE_EXPANDED_BYTES = 50 * 1024 * 1024
 MAX_OFFICE_ENTRIES = 2_000
 
@@ -136,42 +134,10 @@ def validate_medical_document_file(file_path: str, header: bytes, extension: str
 
 def validate_image_signature(data: bytes, extension: str) -> None:
     """Verify the actual image container and reject oversized/decompression-bomb inputs."""
-    expected_formats = {
-        ".jpg": "JPEG",
-        ".jpeg": "JPEG",
-        ".png": "PNG",
-        ".webp": "WEBP",
-    }
-    expected = expected_formats.get(extension)
-    if expected is None:
-        raise HTTPException(
-            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            detail="Format gambar tidak didukung.",
-        )
     try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(io.BytesIO(data)) as image:
-                if image.format != expected:
-                    raise HTTPException(
-                        status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-                        detail=f"Isi berkas bukan {expected} yang valid.",
-                    )
-                width, height = image.size
-                if width <= 0 or height <= 0 or width * height > MAX_IMAGE_PIXELS:
-                    raise HTTPException(
-                        status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-                        detail="Resolusi gambar terlalu besar untuk diproses dengan aman.",
-                    )
-                image.verify()
-    except HTTPException:
-        raise
-    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError,
-            Image.DecompressionBombWarning) as exc:
-        raise HTTPException(
-            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            detail="Isi berkas gambar rusak atau tidak didukung.",
-        ) from exc
+        get_image_inspector().verify_signature(data, extension)
+    except InvalidImageError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
 
 
 async def read_validated_image_upload(file: UploadFile) -> bytes:

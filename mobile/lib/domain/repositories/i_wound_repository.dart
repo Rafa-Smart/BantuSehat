@@ -8,6 +8,7 @@ abstract class IWoundRepository {
     required File file,
     String? patientNotes,
     String? consultationId,
+    bool includeProfile = false,
   });
 
   Future<List<WoundScanHistoryItem>> getHistory({int limit = 20});

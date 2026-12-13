@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/di/service_locator.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
@@ -19,20 +18,21 @@ class EarlyDetectionSummaryScreen extends StatefulWidget {
 
 class _EarlyDetectionSummaryScreenState
     extends State<EarlyDetectionSummaryScreen> {
-  final _repo = ServiceLocator.healthMeasurementRepository();
   bool _loading = true;
   final Map<String, List<HealthMeasurementEntity>> _byInstrument = {};
 
   static const _instruments = <String, String>{
-    'bp_log': 'Tekanan Darah',
+    'blood_pressure_log': 'Tekanan Darah',
     'glucose_log': 'Gula Darah & HbA1c',
     'anthropometry': 'Antropometri & BMI',
     'fetal_movement': 'Gerakan Janin',
-    'heart_rate': 'Detak Jantung',
+    'heart_rate_ppg': 'Detak Jantung',
     'visual_acuity': 'Ketajaman Penglihatan',
-    'hearing_pure_tone': 'Pendengaran Nada Murni',
+    'hearing_screening': 'Pendengaran Nada Murni',
     'cognitive_screening': 'Skrining Kognitif',
-    'motor_screening': 'Skrining Motorik',
+    'spiral_drawing': 'Spiral Archimedes',
+    'finger_tapping': 'Finger Tapping',
+    'balance_romberg': 'Keseimbangan Romberg',
     'hand_tremor': 'Tremor Tangan (IMU)',
   };
 
@@ -47,7 +47,7 @@ class _EarlyDetectionSummaryScreenState
     final entries = await Future.wait(
       _instruments.keys.map((id) async {
         try {
-          final rows = await _repo.getHistory(instrumentId: id, limit: 3);
+          final rows = await widget.appState.getHealthMeasurementHistory(instrumentId: id, limit: 3);
           return MapEntry(id, rows);
         } catch (_) {
           return MapEntry(id, const <HealthMeasurementEntity>[]);

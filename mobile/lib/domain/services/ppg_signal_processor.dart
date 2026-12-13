@@ -303,7 +303,18 @@ class PpgSignalProcessor {
 
     final cleanAvgRr =
         cleanRr.reduce((a, b) => a + b) / cleanRr.length.toDouble();
-    final bpm = (60000.0 / cleanAvgRr).round().clamp(minBpm, maxBpm);
+    final bpm = (60000.0 / cleanAvgRr).round();
+    // Never clamp: reporting 42 bpm for a real 35 bpm hides a clinically relevant value.
+    if (bpm < minBpm || bpm > maxBpm) {
+      return PpgAnalysisOutput(
+        isValid: false,
+        quality: PpgSignalQuality.poor,
+        confidenceScore: 0.3,
+        filteredWaveform: filtered,
+        rejectionReason:
+            'Hasil $bpm bpm di luar rentang yang dapat diukur kamera ($minBpm–$maxBpm). Ulangi dengan jari diam; bila angka tetap sama dan Anda merasa tidak sehat, periksa nadi manual atau ke tenaga kesehatan.',
+      );
+    }
 
     // 6. Signal Quality Index (SQI): consistency of clean RR + retained ratio + periodicity
     final retentionRatio = cleanRr.length / rrIntervals.length;

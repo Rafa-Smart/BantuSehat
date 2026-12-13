@@ -1,0 +1,139 @@
+import '../entities/community_entities.dart';
+
+const slotDurations = [15, 20, 30, 45];
+const maxSlotsPerRequest = 60;
+const weekdayLabels = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const monthNames = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+];
+const _fullWeekdays = [
+  'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu',
+];
+
+String slotKindLabel(String kind) =>
+    kind == DoctorSlotEntity.kindInPerson ? 'Tatap muka' : 'Video call';
+
+String dayKey(DateTime date) =>
+    '${date.year.toString().padLeft(4, '0')}-'
+    '${date.month.toString().padLeft(2, '0')}-'
+    '${date.day.toString().padLeft(2, '0')}';
+
+class CalendarCell {
+  final String key;
+  final int day;
+  final bool inMonth;
+
+  const CalendarCell({
+    required this.key,
+    required this.day,
+    required this.inMonth,
+  });
+}
+
+/// Grid bulan 6 baris x 7 kolom; minggu dimulai hari Minggu (setara web).
+List<CalendarCell> buildMonthGrid(int year, int month) {
+  final leading = DateTime(year, month, 1).weekday % DateTime.daysPerWeek;
+  return List.generate(42, (index) {
+    final date = DateTime(year, month, 1 - leading + index);
+    return CalendarCell(
+      key: dayKey(date),
+      day: date.day,
+      inMonth: date.month == month,
+    );
+  });
+}
+
+enum CalendarTone { open, pending, confirmed }
+
+const calendarToneLabels = {
+  CalendarTone.open: 'Tersedia',
+  CalendarTone.pending: 'Menunggu konfirmasi',
+  CalendarTone.confirmed: 'Terkonfirmasi',
+};
+
+/// Judul detail hari, mis. "Senin, 14 Desember 2026".
+String formatDayHeading(String key) {
+  final date = DateTime.parse(key);
+  return '${_fullWeekdays[date.weekday - 1]}, ${date.day} '
+      '${monthNames[date.month - 1]} ${date.year}';
+}
+
+class CalendarMark {
+  final int count;
+  final CalendarTone tone;
+
+  const CalendarMark({required this.count, required this.tone});
+}
+
+DateTime slotStart(DoctorSlotEntity slot) =>
+    DateTime.parse(slot.startsAt).toLocal();
+
+Map<String, List<DoctorSlotEntity>> groupSlotsByDay(
+  List<DoctorSlotEntity> slots,
+) {
+  final groups = <String, List<DoctorSlotEntity>>{};
+  for (final slot in slots) {
+    groups.putIfAbsent(dayKey(slotStart(slot)), () => []).add(slot);
+  }
+  for (final list in groups.values) {
+    list.sort((a, b) => slotStart(a).compareTo(slotStart(b)));
+  }
+  return groups;
+}
+
+CalendarTone _toneOf(DoctorSlotEntity slot) => switch (slot.bookingStatus) {
+  'requested' => CalendarTone.pending,
+  'confirmed' => CalendarTone.confirmed,
+  _ => CalendarTone.open,
+};
+
+/// Penanda per hari; nada paling mendesak (menunggu konfirmasi) menang.
+Map<String, CalendarMark> buildSlotMarks(List<DoctorSlotEntity> slots) {
+  const priority = [
+    CalendarTone.pending,
+    CalendarTone.confirmed,
+    CalendarTone.open,
+  ];
+  return {
+    for (final entry in groupSlotsByDay(slots).entries)
+      entry.key: CalendarMark(
+        count: entry.value.length,
+        tone: priority.firstWhere(
+          entry.value.map(_toneOf).contains,
+          orElse: () => CalendarTone.open,
+        ),
+      ),
+  };
+}
+
+/// Waktu mulai tiap slot: pada hari terpilih, slot berurutan dari jam mulai
+/// sampai jam selesai tanpa celah. Dipangkas di batas permintaan server.
+/// [weekdays] memakai 0 = Minggu ... 6 = Sabtu.
+List<DateTime> expandSlotStarts({
+  required DateTime fromDay,
+  required DateTime toDay,
+  required Set<int> weekdays,
+  required int startMinutes,
+  required int endMinutes,
+  required int durationMinutes,
+}) {
+  final starts = <DateTime>[];
+  final last = DateTime(toDay.year, toDay.month, toDay.day);
+  for (
+    var day = DateTime(fromDay.year, fromDay.month, fromDay.day);
+    !day.isAfter(last);
+    day = DateTime(day.year, day.month, day.day + 1)
+  ) {
+    if (!weekdays.contains(day.weekday % DateTime.daysPerWeek)) continue;
+    for (
+      var t = startMinutes;
+      t + durationMinutes <= endMinutes;
+      t += durationMinutes
+    ) {
+      starts.add(DateTime(day.year, day.month, day.day, 0, t));
+      if (starts.length >= maxSlotsPerRequest) return starts;
+    }
+  }
+  return starts;
+}

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../core/di/service_locator.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
+import '../../domain/services/glucose_log.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/health_log_result_banner.dart';
 
 class GlucoseLogScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -18,10 +19,9 @@ class GlucoseLogScreen extends StatefulWidget {
 }
 
 class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
-  final _repo = ServiceLocator.healthMeasurementRepository();
   final _glucoseCtrl = TextEditingController();
-  final _hba1cCtrl = TextEditingController();
-  String _contextType = 'fasting';
+  GlucoseContext _context = GlucoseContext.fasting;
+  GlucoseClassification? _lastResult;
   bool _saving = false;
   bool _loading = true;
   List<HealthMeasurementEntity> _history = const [];
@@ -35,13 +35,12 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
   @override
   void dispose() {
     _glucoseCtrl.dispose();
-    _hba1cCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _loadHistory() async {
     try {
-      final rows = await _repo.getHistory(instrumentId: 'glucose_log', limit: 20);
+      final rows = await widget.appState.getHealthMeasurementHistory(instrumentId: 'glucose_log', limit: 20);
       if (mounted) {
         setState(() {
           _history = rows;
@@ -53,55 +52,36 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
     }
   }
 
-  String _classifyGlucose(double mgDl, String ctx) {
-    if (mgDl < 70) return 'Hipoglikemia (< 70 mg/dL)';
-    if (ctx == 'fasting') {
-      if (mgDl >= 126) return 'Tinggi (Suspek Diabetes Puasa)';
-      if (mgDl >= 100) return 'Pradiabetes (GDP 100–125)';
-      return 'Normal Puasa';
-    }
-    if (mgDl >= 200) return 'Sangat Tinggi (>= 200 mg/dL)';
-    if (mgDl >= 140) return 'Meningkat (140–199 mg/dL)';
-    return 'Normal';
-  }
-
   Future<void> _save() async {
-    final glucose = double.tryParse(_glucoseCtrl.text.trim().replaceAll(',', '.'));
-    final hba1c = double.tryParse(_hba1cCtrl.text.trim().replaceAll(',', '.'));
-    if (glucose == null || glucose < 20 || glucose > 800) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Masukkan kadar gula darah (mg/dL) yang valid.')),
-      );
+    final value = double.tryParse(_glucoseCtrl.text.trim().replaceAll(',', '.'));
+    final error = validateGlucose(_context, value);
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
       return;
     }
     setState(() => _saving = true);
     try {
-      final category = _classifyGlucose(glucose, _contextType);
-      await _repo.save(
+      final classification = classifyGlucose(_context, value!);
+      final isHba1c = _context == GlucoseContext.hba1c;
+      await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
           id: generateUuidV4(),
           instrumentId: 'glucose_log',
-          sourceType: 'manual_entry',
+          sourceType: 'manual',
           measuredAt: DateTime.now(),
-          qualityStatus: 'indicative',
-          protocolVersion: 'glucose-log-1.0',
+          qualityStatus: 'manual',
+          protocolVersion: 'glucose-log-1',
           algorithmVersion: 'perkeni-2021',
           result: {
-            'glucose_mg_dl': glucose,
-            'context': _contextType,
-            'hba1c_percent': ?hba1c,
-            'category': category,
+            'context': _context.key,
+            if (isHba1c) 'hba1c_pct': value else 'glucose_mg_dl': value,
+            'band': classification.band.name,
           },
         ),
       );
       _glucoseCtrl.clear();
-      _hba1cCtrl.clear();
+      if (mounted) setState(() => _lastResult = classification);
       await _loadHistory();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Tersimpan (${glucose.toStringAsFixed(0)} mg/dL · $category).')),
-        );
-      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
@@ -109,6 +89,27 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  String _historyTitle(Map<String, dynamic> result) {
+    if (result['context'] == 'hba1c') return 'HbA1c ${result['hba1c_pct'] ?? '-'}%';
+    return '${result['glucose_mg_dl'] ?? '-'} mg/dL (${_contextLabel(result['context'])})';
+  }
+
+  String _contextLabel(Object? key) {
+    for (final c in GlucoseContext.values) {
+      if (c.key == key) return c.label;
+    }
+    return '-';
+  }
+
+  String _historyBand(Map<String, dynamic> result) {
+    final value = ((result['hba1c_pct'] ?? result['glucose_mg_dl']) as num?)?.toDouble();
+    if (value == null) return '';
+    for (final c in GlucoseContext.values) {
+      if (c.key == result['context']) return classifyGlucose(c, value).label;
+    }
+    return '';
   }
 
   @override
@@ -130,32 +131,21 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
               children: [
                 Text('Catat Gula Darah', style: AppTypography.titleMedium),
                 const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  initialValue: _contextType,
-                  decoration: const InputDecoration(labelText: 'Waktu Pengukuran'),
-                  items: const [
-                    DropdownMenuItem(value: 'fasting', child: Text('Puasa (min. 8 jam)')),
-                    DropdownMenuItem(value: 'postprandial', child: Text('2 Jam Setelah Makan')),
-                    DropdownMenuItem(value: 'random', child: Text('Sewaktu (GDS)')),
+                DropdownButtonFormField<GlucoseContext>(
+                  initialValue: _context,
+                  decoration: const InputDecoration(labelText: 'Jenis Pemeriksaan'),
+                  items: [
+                    for (final c in GlucoseContext.values) DropdownMenuItem(value: c, child: Text(c.label)),
                   ],
-                  onChanged: (v) => setState(() => _contextType = v ?? 'fasting'),
+                  onChanged: (v) => setState(() => _context = v ?? GlucoseContext.fasting),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: _glucoseCtrl,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                    labelText: 'Gula Darah (mg/dL)',
-                    hintText: '95',
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _hba1cCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                    labelText: 'HbA1c (%, opsional)',
-                    hintText: '5.6',
+                  decoration: InputDecoration(
+                    labelText: _context == GlucoseContext.hba1c ? 'HbA1c (%)' : 'Gula Darah (mg/dL)',
+                    hintText: _context == GlucoseContext.hba1c ? '5,6' : '95',
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -169,6 +159,14 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
               ],
             ),
           ),
+          if (_lastResult != null) ...[
+            const SizedBox(height: 16),
+            HealthLogResultBanner(
+              status: _lastResult!.status,
+              label: _lastResult!.label,
+              summary: _lastResult!.summary,
+            ),
+          ],
           const SizedBox(height: 16),
           Text('Riwayat Terbaru', style: AppTypography.titleMedium),
           const SizedBox(height: 8),
@@ -183,10 +181,10 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
                 child: ListTile(
                   leading: const Icon(Icons.water_drop_rounded, color: Color(0xFF0284C7)),
                   title: Text(
-                    '${r.result['glucose_mg_dl'] ?? '-'} mg/dL (${r.result['context'] ?? '-'})',
+                    _historyTitle(r.result),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text('${r.result['category'] ?? ''} • ${r.measuredAt.toString().substring(0, 16)}'),
+                  subtitle: Text('${_historyBand(r.result)} • ${r.measuredAt.toString().substring(0, 16)}'),
                 ),
               ),
             ),

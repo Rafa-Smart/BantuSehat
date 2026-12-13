@@ -25,10 +25,10 @@ Branch `feat/android-web-parity`, dieksekusi inline (superpowers:executing-plans
 | T5 Simpan ke SOAP | ✅ selesai | 191c23c |
 | T6 Layar SOAP | ✅ selesai | a730526, ebcf119 |
 | T7 Wizard profil medis | ✅ selesai | 5297312 |
-| T8 Dokter/admin/komunitas | 🟡 WIP | 88718f6 |
-| T9 Panduan | ⬜ belum | — |
-| Temuan Fase 0 poin 13–21 | ⬜ belum (disetujui rafa) | — |
-| T10 Review akhir + laporan | ⬜ belum | — |
+| T8 Dokter/admin/komunitas | ✅ selesai (kartu status dokter dan chip filter admin dipasang di sesi cloud) | 88718f6, lanjutan cloud |
+| T9 Panduan | ✅ selesai (sesi cloud) | ini |
+| Temuan Fase 0 poin 13–21 | ✅ selesai (15 keputusan rafa: Android tetap ketat; 17 bug web diperbaiki) | 5685040, dcd01ea, 97d2942, 49b2546, 2b2b086, 59c2026, 4b9ad1a |
+| T10 Review akhir + laporan | ✅ self-review (tanpa subagent, sesuai permintaan rafa) | ini |
 
 **Sisa T8:** semua logika + controller sudah ada dan teruji (`DoctorApplicationController`, `filterDoctorApplications`, `countApplicationsByStatus` di `mobile/lib/domain/services/doctor_application_status.dart`). Belum dipasang ke layar:
 1. `mobile/lib/presentation/screens/doctor_dashboard_screen.dart`: kartu pending ("Pengajuan dokter sedang ditinjau", tombol "Perbarui Pengajuan", unggah bukti susulan bila `!hasProof`), rejected ("Pengajuan Perlu Perbaikan", "Catatan admin:", "Ajukan Ulang Verifikasi"), suspended ("Akses konsultasi dokter sedang ditangguhkan"), form ajukan ulang (bidang praktik, STR/SIP, foto bukti, "Kirim untuk diverifikasi", "Batal"). Teks persis di `web/src/presentation/community/doctor-dashboard.tsx`. Repo: `applyDoctor`, `uploadDoctorProof`, reload = `refreshMemberRole` + muat ulang.
@@ -341,3 +341,101 @@ Fixture `input` = objek `suggested_actions` mentah; `expected` = `toParityJson` 
 ### Task 10: Review akhir & laporan
 
 - [ ] Gate penuh kedua sisi; review seluruh branch oleh subagent reviewer; perbaiki temuan penting; laporan ke rafa (commit, angka tes, Rulings, Deferred minors, temuan Fase 0, uji di HP asli: kamera, telepon 119, bagikan berkas SOAP).
+
+## Catatan verifikasi cloud (2026-12-11, sesi cloud)
+
+- Clone cloud dari `feat/android-web-parity` @ c296910: `npm ci` di web OK; `npx vitest run tests/contract/parity` 110/110 lulus.
+- `flutter test` (Flutter 3.50.3 stable): 371 lulus, 0 gagal.
+- `flutter analyze`: 0 error, 0 warning, 108 info `deprecated_member_use` (`package:flutter/material.dart` dan `GlobalMaterialLocalizations` dianggap usang oleh Flutter 3.50.3). Versi lokal rafa tidak memunculkan info ini; kode belum diubah. Keputusan: biarkan dulu, tangani di Task 10 bila rafa mau.
+- Nama file controller dokter yang sebenarnya: `mobile/lib/presentation/controllers/doctor_application_controller.dart` (bukan `doctor_profile_controller.dart` seperti tertulis di Task 8). Logika ada di `mobile/lib/domain/services/doctor_application_status.dart`.
+- Belum dikerjakan di sesi cloud: wiring T8 ke `doctor_dashboard_screen.dart` dan `admin_dashboard_screen.dart`, T9 Panduan, Fase 0 poin 13–21, T10.
+- `git status` bersih setelah `flutter pub get` (file generated windows dikembalikan, tidak ikut commit).
+
+## Update sesi cloud: T8 selesai
+
+- Kartu status pengajuan dokter (`mobile/lib/presentation/widgets/doctor_application_card.dart`) memakai `DoctorApplicationController` yang dibuat lewat `ServiceLocator.doctorApplicationController`. Dipasang di `doctor_dashboard_screen.dart`. Status diisi dari `me.role`, `me.doctorStatus`, `me.verificationNote`.
+- Chip "Menunggu (n)" dan "Ditolak (n)" di tab pengajuan admin memakai `filterDoctorApplications` dan `countApplicationsByStatus`.
+- Tes baru `mobile/test/doctor_application_card_test.dart` (3 kasus: rejected, pending, suspended). Ditulis setelah implementasi, jadi tidak ada langkah RED yang teramati untuk widget ini.
+- Hasil: `flutter test` 374 lulus. `flutter analyze` 0 error, 0 warning, hanya info deprecation Flutter 3.50.3.
+- Sisa: T9 Panduan, Fase 0 poin 13–21, T10 review akhir.
+
+## T9 Panduan: selesai (sesi cloud)
+
+- Fixture bersama `contracts/parity/panduan/headings.json` (16 judul h2/h3 berurutan). Web: `web/tests/contract/parity/panduan.test.ts` membaca `src/app/panduan/page.tsx` langsung. Android: `mobile/test/parity/panduan_test.dart` membandingkan `guideHeadings()`.
+- Konten di `mobile/lib/domain/entities/guide_content.dart`, layar di `mobile/lib/presentation/screens/guide_screen.dart`, tes `mobile/test/guide_screen_test.dart`.
+- Ruling: layar Panduan baru dibuka dari tombol "Buka Panduan Lengkap" di `clinical_info_screen.dart`. Bagian privasi dan disclaimer di layar lama dibiarkan.
+- Ruling: tautan `/sos` di halaman web tidak diport, karena rute itu dibuang oleh resolver (lihat temuan `href '/sos'`). Tombol "Panggil 119 Sekarang" tetap ada.
+- Tes paritas web sebelum implementasi sudah hijau, karena fixture ditulis dari sumber yang sama. Tes Dart dibuktikan merah dulu (berkas domain belum ada).
+- Sisa: temuan Fase 0 poin 13–21, T10 review akhir.
+
+## Temuan Fase 0 poin 13–14: selesai (sesi cloud)
+
+- **13 Radar radius:** Ruling: Android menolak radius di luar 0.5–50 km dengan pesan web, tidak lagi meng-clamp. Biaya bila salah: pencarian dengan radius di luar rentang tidak lagi diam-diam disesuaikan. Pesan koordinat juga disamakan dengan web. Fixture: `contracts/parity/radar_validation/`.
+- **14 Radar geocode:** Ruling: Android hanya memeriksa minimal 2 karakter setelah trim, tanpa batas 160 karakter, sama dengan web. Biaya bila salah: backend mungkin menolak alamat sangat panjang dan Android akan melihat error dari server. Fixture: `contracts/parity/radar_geocode/`.
+- Tes: `flutter test` 386 lulus, tes paritas web 121 lulus.
+- Sisa: poin 15 sampai 21, T10.
+
+## Temuan Fase 0 poin 15–16 (sesi cloud)
+
+- **15 Radar pemetaan respons:** Ruling (keputusan rafa, 2026-12-11): Android TETAP memakai penyaringan keamanan yang lebih ketat (IGD harus terverifikasi Kemenkes, obat tanpa provenance BPOM disembunyikan dengan peringatan). Tidak diubah di Android. Biaya bila salah: web menampilkan lebih banyak fasilitas/obat daripada Android sampai web disamakan. Tindak lanjut: web perlu disamakan dengan penyaringan ini (di luar cakupan branch ini).
+- **16 Pengingat bawaan:** Ruling: `ScheduleMedicationReminderUseCase` memakai jam bawaan 08:00 bila kosong, sumber bawaan `triageChat`, dan tanggal mulai hari ini (tanpa jam). Layar pengingat manual sekarang mengirim `ReminderSource.manual` secara eksplisit (sama dengan form manual web). Dialog saran dari chat memakai bawaan triage_chat, sama dengan web. Biaya bila salah: pengingat manual lain yang tidak mengirim sumber akan tercatat sebagai triage_chat. Fixture: `contracts/parity/reminder_defaults/`.
+- Tes: `flutter test` 389 lulus, tes paritas web 124 lulus.
+- Sisa: temuan 17–21, T10.
+
+## Temuan Fase 0 poin 17 (sesi cloud): bug di web, diperbaiki di web
+
+- Backend mengirim `points` dan `handoff` per opsi (`backend/app/domain/screening/modules/*.json`). Web membaca `score` dan `triggers_handoff`, sehingga poin selalu 0 dan banner rujukan (`triggersHandoff`) tidak pernah muncul di web.
+- Ruling: web diperbaiki (bukan Android, yang sudah benar). `ScreeningOption.score` diganti `points`, `triggersHandoff` membaca `handoff`. Tambahan: `ScreeningQuestion.textPlain` dan `showIf` ikut dipetakan agar sama dengan entity Android (data saja; urutan pertanyaan tetap ditentukan backend lewat `next_question`).
+- Tes lama yang masih memakai kunci buggy (`score`, `triggers_handoff`) diperbarui: `web/tests/unit/screening/*`, `web/tests/contract/screening-contract.test.ts`. Biaya bila salah: tidak ada; kunci lama tidak dikirim backend.
+- Fixture: `contracts/parity/screening_option/` (3 kasus). Tes web merah sebelum perbaikan (3 gagal), Android sudah hijau.
+- Tes: `flutter test` 392 lulus. Web: paritas + unit screening + kontrak screening hijau, typecheck 0 error. Suite web penuh tetap 9 gagal (baseline lama, bukan dari perubahan ini).
+
+## Temuan Fase 0 poin 18 (sesi cloud): selesai
+
+- Web: tombol manual memakai `manual_sos`; chat memakai `crisis_chat`; `custom_message` tidak pernah diisi oleh pemanggil mana pun. Android: panel krisis dari chat memakai `crisis_chat` (sudah dari poin 5), SOS manual memakai `manual_sos`.
+- Yang berbeda hanya bentuk body. Dipindah ke `mobile/lib/data/mappers/sos_trigger_mapper.dart` (`buildSosTriggerBody`), dan repositori memakainya. Kunci tanpa nilai tidak dikirim, sama dengan JSON.stringify web.
+- Fixture: `contracts/parity/sos_trigger/` (3 kasus). Tes web membaca body dari pemanggilan `triggerSosAlert` sungguhan dengan `fetch` ditiru. Tes Dart merah sebelum mapper dibuat.
+- Tes: `flutter test` 395 lulus. Paritas web hijau.
+
+## Temuan Fase 0 poin 19 (sesi cloud): selesai
+
+- Validasi klaim handshake dipindah dari layar ke domain: `mobile/lib/domain/services/handshake_claim_validation.dart`. Pesan persis web: `Kode sesi handshake tidak ditemukan.` dan `PIN verifikasi harus berupa 4 digit angka.`
+- Layar `doctor_handshake_review_screen.dart` hanya memanggil validator dan menampilkan pesannya.
+- Fixture: `contracts/parity/handshake_claim/` (5 kasus). Web: `web/tests/contract/parity/handshake-claim.test.ts`.
+- Tes: `flutter test` 400 lulus.
+
+## Temuan Fase 0 poin 20 (sesi cloud): selesai
+
+- Web: `parseClinicalBundle` diekspor (tidak mengubah perilaku). Fixture `contracts/parity/simpus_summary/` (3 kasus) dibuat dari keluaran formatter web sendiri, jadi oracle-nya web.
+- Android: `mobile/lib/domain/entities/clinical_quick_sheet_entity.dart` (entity), `mobile/lib/domain/services/clinical_bundle_parser.dart` (port parser dengan aturan JavaScript `||`, `??`, `String()`, `Boolean()`), `mobile/lib/domain/services/simpus_soap_formatter.dart` (port `formatSimpusSoapSummary`).
+- Tombol "Salin ringkasan untuk SIMPUS" (label dan status "Ringkasan tersalin" persis web) di `mobile/lib/presentation/widgets/simpus_copy_button.dart`, dipasang di `doctor_handshake_review_screen.dart` di atas kartu ringkasan.
+- Ruling: parser ditaruh di domain (bukan data/mappers) karena presentation tidak boleh mengimpor data/ (dijaga `architecture_boundary_test.dart`). Biaya bila salah: tidak ada; parser murni tanpa dependensi.
+- Tes: `flutter test` 404 lulus. Paritas web 138 lulus, typecheck 0 error.
+
+## Temuan Fase 0 poin 21 (sesi cloud): selesai
+
+- Domain: `mobile/lib/domain/services/consultation_timing.dart` (`getAppointmentTimeState`, `formatCountdown`, port persis web). Fixture: `contracts/parity/consultation_timing/` (6 kasus) dan `contracts/parity/consultation_countdown/` (4 kasus). Web: `web/tests/contract/parity/consultation-timing.test.ts`.
+- Pasien (`patient_consultations_screen.dart`): tombol "Masuk ruang video" hanya saat siap atau berlangsung. Saat menunggu, tombol "Buka ruang tunggu (buka dalam mm:ss)" dengan hitung mundur (ticker 1 detik). Saat berakhir, teks "Waktu sesi telah berakhir.". "Batalkan janji" hanya saat masih upcoming.
+- Dokter (`doctor_dashboard_screen.dart`): "Terima" nonaktif kecuali saat upcoming; "Selesaikan" hanya saat siap, berlangsung, atau berakhir (sama dengan `canComplete` web).
+- Ruling: tombol "Masuk Video" di sisi dokter dibiarkan selalu tampil untuk janji terkonfirmasi, karena aturan tampilannya di web dokter tidak terlihat di pembacaan kode ini. Biaya bila salah: dokter bisa membuka video di luar jendela, tetapi itu sama dengan perilaku Android sebelumnya. Perlu dicek di web dokter.
+- Ruling: tombol ruang tunggu pada janji yang belum dibuka membuka layar video yang sama, seperti tautan web ke rute yang sama. Biaya: layar video harus menangani kondisi menunggu sendiri (sudah ada sebelumnya).
+- Tes: `flutter test` 414 lulus. Paritas web hijau. Tidak ada tes widget untuk perubahan tampilan ini (logika dites lewat fixture); perlu dicek di HP.
+
+## T10 Review akhir (sesi cloud): self-review
+
+Final review: self-review (no subagent tool) — tidak ada reviewer terpisah yang dijalankan.
+
+Gate akhir pada HEAD 4b9ad1a:
+- `node scripts/check-architecture.mjs`: OK, 337 berkas.
+- `npx vitest run` (web penuh): 675 lulus, 9 gagal. Kesembilan kegagalan sama dengan baseline lama (auth-pages, button-in-button, state-builders, landing, 4 scanner, telegram-reminder-card). Tidak ada kegagalan baru.
+- `npx vitest run tests/contract/parity`: 148 lulus. `npm run typecheck`: 0 error.
+- `flutter test`: 414 lulus, 0 gagal. `flutter analyze`: 0 error, 0 warning; 114 info `deprecated_member_use` dari Flutter 3.50.3 (bukan dari perubahan paritas, sudah ada di baseline cloud).
+
+Yang belum diverifikasi:
+- Tampilan layar baru (kartu status dokter, tombol ruang tunggu, tombol salin SIMPUS, layar Panduan) hanya dites lewat widget test sederhana atau logika fixture. Perlu dicek di HP asli.
+- Kamera scan, telepon 119, berbagi berkas SOAP, dan panel SOS krisis: perlu dicek di HP asli.
+
+Temuan di luar cakupan (perlu tindak lanjut):
+- Backend `conduct_clinical_chat.py` mengirim `href='/sos'` yang selalu dibuang web dan Android.
+- Web perlu disamakan dengan penyaringan radar yang lebih ketat dari Android (poin 15).
+- Web dokter: aturan tampilan tombol "Masuk Video" perlu dicek (lihat ruling poin 21).

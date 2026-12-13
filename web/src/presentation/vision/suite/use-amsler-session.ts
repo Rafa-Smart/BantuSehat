@@ -1,0 +1,125 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { createUuidV4, listMeasurementRecords } from '@/composition/measurements';
+import { summarizeAmslerGrid, type AmslerMarkType } from '@/domain/services/vision-suite';
+import type { PersistMeasurement } from './use-vision-save';
+
+export function useAmslerSession(persistMeasurement: PersistMeasurement) {
+  const [amslerEye, setAmslerEye] = useState<0 | 1>(0);
+  const [amslerUsesLens, setAmslerUsesLens] = useState(false);
+  const [amslerInverted, setAmslerInverted] = useState(false);
+  const [amslerShowGhost, setAmslerShowGhost] = useState(true);
+  const [amslerBrush, setAmslerBrush] = useState<AmslerMarkType>('wavy');
+  const [amslerRightMarks, setAmslerRightMarks] = useState<Record<string, AmslerMarkType>>({});
+  const [amslerLeftMarks, setAmslerLeftMarks] = useState<Record<string, AmslerMarkType>>({});
+  const [amslerGhostRight, setAmslerGhostRight] = useState<string[]>([]);
+  const [amslerGhostLeft, setAmslerGhostLeft] = useState<string[]>([]);
+  const [amslerDone, setAmslerDone] = useState(false);
+  const amslerIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    listMeasurementRecords('amsler_grid', 1)
+      .then((rows) => {
+        if (cancelled) return;
+        const first = rows[0];
+        if (!first) return;
+        const rCells = first.result.right_distorted_cells;
+        const lCells = first.result.left_distorted_cells;
+        if (Array.isArray(rCells)) setAmslerGhostRight(rCells.map(String));
+        if (Array.isArray(lCells)) setAmslerGhostLeft(lCells.map(String));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const toggleAmslerCell = (key: string) => {
+    const setter = amslerEye === 0 ? setAmslerRightMarks : setAmslerLeftMarks;
+    setter((prev) => {
+      const next = { ...prev };
+      if (next[key]) delete next[key];
+      else next[key] = amslerBrush;
+      return next;
+    });
+  };
+
+  const activeAmsler = amslerEye === 0 ? amslerRightMarks : amslerLeftMarks;
+  const activeGhost = amslerEye === 0 ? amslerGhostRight : amslerGhostLeft;
+  const rightAmslerSum = summarizeAmslerGrid(amslerRightMarks);
+  const leftAmslerSum = summarizeAmslerGrid(amslerLeftMarks);
+
+  const persistAmsler = (id: string) => {
+    void persistMeasurement(
+      'amsler_grid',
+      'amsler_grid_response',
+      {
+        right_normal: rightAmslerSum.isNormal,
+        left_normal: leftAmslerSum.isNormal,
+        right_distorted_cells: Object.keys(amslerRightMarks),
+        left_distorted_cells: Object.keys(amslerLeftMarks),
+        right_marks_by_type: rightAmslerSum.marksByType,
+        left_marks_by_type: leftAmslerSum.marksByType,
+        uses_corrective_lens: amslerUsesLens,
+      },
+      'Amsler Grid 20×20',
+      { viewing_distance_cm: 30, protocol_mode: 'amsler_20x20' },
+      'indicative',
+      id,
+    );
+  };
+
+  const saveAmsler = () => {
+    const id = (amslerIdRef.current ??= createUuidV4());
+    setAmslerDone(true);
+    persistAmsler(id);
+  };
+
+  const retrySaveAmsler = () => {
+    const id = (amslerIdRef.current ??= createUuidV4());
+    persistAmsler(id);
+  };
+
+  const retakeAmsler = () => {
+    amslerIdRef.current = null;
+    setAmslerRightMarks({});
+    setAmslerLeftMarks({});
+    setAmslerDone(false);
+  };
+
+  const clearActiveEyeMarks = () => {
+    if (amslerEye === 0) setAmslerRightMarks({});
+    else setAmslerLeftMarks({});
+  };
+
+  const readMeasurementId = () => amslerIdRef.current ?? undefined;
+  const measurementId = readMeasurementId();
+
+  return {
+    amslerEye,
+    setAmslerEye,
+    amslerUsesLens,
+    setAmslerUsesLens,
+    amslerInverted,
+    setAmslerInverted,
+    amslerShowGhost,
+    setAmslerShowGhost,
+    amslerBrush,
+    setAmslerBrush,
+    amslerDone,
+    activeAmsler,
+    activeGhost,
+    rightAmslerSum,
+    leftAmslerSum,
+    measurementId,
+    toggleAmslerCell,
+    saveAmsler,
+    retrySaveAmsler,
+    retakeAmsler,
+    clearActiveEyeMarks,
+  };
+}
+
+export type AmslerSession = ReturnType<typeof useAmslerSession>;

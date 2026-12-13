@@ -7,6 +7,12 @@ import urllib.request
 from pathlib import Path
 
 
+def _number_range(question):
+    """Batas pertanyaan angka (min/max/unit) untuk kolom number_range, atau None."""
+    rng = {key: question[key] for key in ("min", "max", "unit") if key in question}
+    return rng or None
+
+
 def load_env(root: Path) -> dict[str, str]:
     env: dict[str, str] = {}
     for env_path in (root / ".env", root / "web" / ".env.local"):
@@ -91,11 +97,11 @@ def emit_sql_migration(
     for q in questions_rows:
         lines.append(
             "INSERT INTO public.screening_questions "
-            "(id, module_id, step_order, text_doctor_style, text_plain, why_asked, question_type, options, show_if, handoff, is_critical_red_flag) VALUES ("
+            "(id, module_id, step_order, text_doctor_style, text_plain, why_asked, question_type, options, show_if, handoff, is_critical_red_flag, number_range) VALUES ("
             f"{sql_lit(q['id'])}, {sql_lit(q['module_id'])}, {sql_lit(q['step_order'])}, "
             f"{sql_lit(q['text_doctor_style'])}, {sql_lit(q['text_plain'])}, {sql_lit(q['why_asked'])}, "
             f"{sql_lit(q['question_type'])}, {sql_lit(q['options'])}, {sql_lit(q['show_if'])}, "
-            f"{sql_lit(q['handoff'])}, {sql_lit(q['is_critical_red_flag'])});"
+            f"{sql_lit(q['handoff'])}, {sql_lit(q['is_critical_red_flag'])}, {sql_lit(q['number_range'])});"
         )
     lines.append("")
     for r in rules_rows:
@@ -182,6 +188,7 @@ def main() -> None:
                     "show_if": q.get("show_if"),
                     "handoff": q.get("handoff"),
                     "is_critical_red_flag": bool(q.get("is_critical_red_flag", False)),
+                    "number_range": _number_range(q),
                 }
             )
 

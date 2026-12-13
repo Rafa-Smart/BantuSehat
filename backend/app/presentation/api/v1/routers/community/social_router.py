@@ -23,6 +23,7 @@ from .shared import (
     MediaUploadInput,
     PostInput,
     ProfileInput,
+    UsernameInput,
     ReportInput,
     ReportReviewInput,
     ReviewInput,
@@ -40,6 +41,25 @@ async def me(user_id: str = Depends(get_current_user_id),
              use_case: CommunityService = Depends(service)):
     try:
         return use_case.public_member(await use_case.member(user_id), include_private=True)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.get("/members/search")
+async def search_members(q: str = Query(min_length=2, max_length=40),
+                         user_id: str = Depends(get_current_user_id),
+                         use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.search_members(user_id, q)
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
+@router.put("/me/username")
+async def change_username(payload: UsernameInput, user_id: str = Depends(get_current_user_id),
+                          use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.change_username(user_id, payload.username)
     except Exception as exc:
         raise translate(exc) from exc
 

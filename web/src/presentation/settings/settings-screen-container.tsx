@@ -2,11 +2,45 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { MultiAccountVault } from '@/data/auth/multi-account-vault';
-import { AccountSessionUnavailableError, buildGoogleOAuthUrl, getAccountLabelFromServer, getCurrentAccountFromServer, removeStoredAccountOnServer, signOutPatient, switchActiveAccountOnServer, updateAccountLabelOnServer } from '@/data/auth/auth-client';
+import { AccountSessionUnavailableError, buildGoogleOAuthUrl, getAccountLabelFromServer, getCurrentAccountFromServer, MultiAccountVault, removeStoredAccountOnServer, signOutPatient, switchActiveAccountOnServer, updateAccountLabelOnServer } from '@/composition/account';
 import type { StoredAccountSession } from '@/domain/entities/multi-account';
-import { readHighContrast, writeHighContrast } from '@/data/shell/contrast-preferences';
+import { readHighContrast, writeHighContrast } from '@/composition/shell';
 import { SettingsScreen } from './settings-screen';
+
+async function handleAccountSwitch(
+  userId: string,
+  accounts: StoredAccountSession[],
+  activeAccount: StoredAccountSession | null,
+  vault: MultiAccountVault,
+  setSwitchError: (v: string | null) => void,
+  setAccounts: (v: StoredAccountSession[]) => void,
+  setActiveAccount: (v: StoredAccountSession | null) => void,
+) {
+  const target = accounts.find((a) => a.userId === userId);
+  if (!target || userId === activeAccount?.userId) return;
+  setSwitchError(null);
+  try {
+    const result = await switchActiveAccountOnServer({ userId });
+    if (result.account.userId !== userId) {
+      throw new Error('Server mengaktifkan akun yang berbeda dari pilihan Anda.');
+    }
+    try {
+      const updated = vault.addAccount({ ...result.account, nickname: target.nickname, lastActiveAt: new Date().toISOString() }, true);
+      setAccounts(updated.accounts);
+      setActiveAccount(vault.getActiveAccount());
+    } catch {
+      // The server session is authoritative; reload will rehydrate account metadata.
+    }
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- A full reload clears patient-scoped client caches after a session switch.
+    window.location.assign('/app');
+  } catch (error) {
+    setSwitchError(error instanceof AccountSessionUnavailableError
+      ? target.provider === 'google'
+        ? `${target.nickname || target.displayName}: sesi perlu dihubungkan ulang. Pilih "Tambahkan Akun Google" dan masuk dengan akun yang sama.`
+        : `${target.nickname || target.displayName}: sesi perlu dihubungkan ulang. Keluar lalu masuk dengan email akun ini.`
+      : error instanceof Error ? error.message : 'Belum dapat beralih akun.');
+  }
+}
 
 export function SettingsScreenContainer() {
   const router = useRouter();
@@ -62,37 +96,8 @@ export function SettingsScreenContainer() {
     };
   }, [vault]);
 
-  const handleSwitchAccount = async (userId: string) => {
-    const target = accounts.find((a) => a.userId === userId);
-    if (!target || userId === activeAccount?.userId) return;
-    setSwitchError(null);
-    try {
-      const result = await switchActiveAccountOnServer({ userId });
-      if (result.account.userId !== userId) {
-        throw new Error('Server mengaktifkan akun yang berbeda dari pilihan Anda.');
-      }
-      try {
-        const updated = vault.addAccount({
-          ...result.account,
-          nickname: target.nickname,
-          lastActiveAt: new Date().toISOString(),
-        }, true);
-        setAccounts(updated.accounts);
-        setActiveAccount(vault.getActiveAccount());
-      } catch {
-        // The server session is authoritative; reload will rehydrate account metadata.
-      }
-      // A full page load discards patient-scoped React caches before using the new cookie.
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- A full reload clears patient-scoped client caches after a session switch.
-      window.location.assign('/app');
-    } catch (error) {
-      setSwitchError(error instanceof AccountSessionUnavailableError
-        ? target.provider === 'google'
-          ? `${target.nickname || target.displayName}: sesi perlu dihubungkan ulang. Pilih “Tambahkan Akun Google” dan masuk dengan akun yang sama.`
-          : `${target.nickname || target.displayName}: sesi perlu dihubungkan ulang. Keluar lalu masuk dengan email akun ini.`
-        : error instanceof Error ? error.message : 'Belum dapat beralih akun.');
-    }
-  };
+  const handleSwitchAccount = (userId: string) =>
+    handleAccountSwitch(userId, accounts, activeAccount, vault, setSwitchError, setAccounts, setActiveAccount);
 
   const handleAddGoogleAccount = () => {
     window.location.href = buildGoogleOAuthUrl('/app/pengaturan');

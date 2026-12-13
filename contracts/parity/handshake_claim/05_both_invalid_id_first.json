@@ -1,0 +1,1 @@
+{"description":"ID dan PIN sama-sama kosong: pesan ID yang lebih dulu","input":{"handshake_id":"","pin":""},"expected":{"error":"Kode sesi handshake tidak ditemukan."}}

@@ -273,6 +273,7 @@ extension HealtyAppStateChat on HealtyAppState {
         mode: mode,
         deepenRound: deepenRound,
         clarificationAnswers: clarificationAnswers,
+        includeProfile: _includeScanProfile,
         onThinkingStep: (step) {
           if (contextGeneration == _patientContextGeneration) {
             _upsertThinkingStep(step);
