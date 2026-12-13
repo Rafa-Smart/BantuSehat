@@ -26,6 +26,7 @@ class ConductClinicalChatUseCase {
     String mode = 'standard',
     int deepenRound = 0,
     List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
+    bool includeProfile = false,
     void Function(ChatThinkingStepEntity step)? onThinkingStep,
   }) async {
     final trimmed = message.trim();
@@ -46,6 +47,7 @@ class ConductClinicalChatUseCase {
       mode: mode,
       deepenRound: deepenRound,
       clarificationAnswers: clarificationAnswers,
+      includeProfile: includeProfile,
       onThinkingStep: onThinkingStep,
     );
   }

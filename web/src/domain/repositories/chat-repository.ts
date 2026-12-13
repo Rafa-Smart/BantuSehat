@@ -16,6 +16,8 @@ export interface SendClinicalMessageParams {
   readonly mode?: 'standard' | 'deepen';
   readonly deepenRound?: number;
   readonly clarificationAnswers?: readonly ChatClarificationAnswer[];
+  /** Opt-in pengguna: sertakan profil medis (tanpa identitas) agar AI tidak menanyakan ulang. */
+  readonly includeProfile?: boolean;
   readonly onThinkingStep?: (step: ChatThinkingStep) => void;
 }
 

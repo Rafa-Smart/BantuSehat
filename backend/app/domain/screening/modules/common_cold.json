@@ -31,6 +31,7 @@
       "why_asked": "Kombinasi bersin, hidung tersumbat, dan batuk ringan lebih khas infeksi virus (common cold), sedangkan absennya batuk disertai radang berat mendukung skor Centor.",
       "type": "multi",
       "options": [
+        {"value": "none", "label": "Tidak ada gejala di atas", "points": 0},
         {"value": "runny_stuffy_nose", "label": "Hidung meler, tersumbat, atau sering bersin", "points": 1},
         {"value": "sore_throat", "label": "Tenggorokan gatal atau nyeri saat menelan", "points": 1},
         {"value": "cough", "label": "Batuk (kering atau berdahak)", "points": 1},

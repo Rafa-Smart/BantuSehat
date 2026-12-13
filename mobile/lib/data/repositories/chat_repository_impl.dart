@@ -116,6 +116,7 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
     String mode = 'standard',
     int deepenRound = 0,
     List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
+    bool includeProfile = false,
     void Function(ChatThinkingStepEntity step)? onThinkingStep,
   }) async {
     final serializedClarifications = clarificationAnswers
@@ -132,6 +133,7 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
             mode: mode,
             deepenRound: deepenRound,
             clarificationAnswers: serializedClarifications,
+            includeProfile: includeProfile,
             onStep: (rawStep) {
               final parsed = parseThinkingStep(rawStep);
               if (parsed != null) onThinkingStep(parsed);
@@ -146,6 +148,7 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
             mode: mode,
             deepenRound: deepenRound,
             clarificationAnswers: serializedClarifications,
+            includeProfile: includeProfile,
           );
 
     return parseClinicalChatResponse(res);

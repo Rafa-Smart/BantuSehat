@@ -1,4 +1,4 @@
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional, Tuple
 from app.domain.entities.wound_record import FirstAidStep
 
 WOUND_TAXONOMY: Dict[str, Dict[str, Any]] = {
@@ -87,105 +87,146 @@ ANTI_MYTH_WARNINGS: List[str] = [
     "Jangan menaburkan kopi, tepung, abu, atau bahan non-steril ke luka terbuka; luka perlu dibersihkan dan dinilai dengan benar."
 ]
 
+# Tabel data langkah pertolongan pertama: (title, instruction, warning, is_do_not).
+# Nomor langkah ditetapkan oleh perakit `generate_first_aid_steps`.
+_StepSpec = Tuple[str, str, Optional[str], bool]
+
+_BURN_COOLING: _StepSpec = (
+    "Dinginkan Luka Bakar dengan Aman",
+    "Hentikan paparan panas bila aman. Aliri luka bakar termal dengan air sejuk mengalir sekitar 20 menit bila aman dilakukan; jaga bagian tubuh lain tetap hangat dan jangan menunda pertolongan darurat.",
+    "Jangan gunakan es. Luka bakar luas atau berat perlu pertolongan segera; hindari mendinginkan seluruh tubuh.",
+    False,
+)
+
+_BURN_FOLLOW_UP: Dict[str, Tuple[_StepSpec, ...]] = {
+    "burn_degree_1": (
+        (
+            "Lindungi Area yang Terbakar",
+            "Setelah pendinginan, tutup longgar dengan balutan bersih yang tidak melekat. Cari pemeriksaan bila luka luas, dalam, sangat nyeri, atau mengenai wajah, tangan, kaki, maupun area genital.",
+            None,
+            False,
+        ),
+    ),
+    "burn_degree_2": (
+        (
+            "Tutup dengan Balutan Bersih",
+            "Jangan pecahkan lepuh atau mengoleskan obat dari hasil foto. Tutup longgar dengan balutan bersih yang tidak melekat dan minta tenaga kesehatan menilai luka serta perawatannya.",
+            None,
+            False,
+        ),
+        (
+            "Minta Penilaian Tenaga Kesehatan",
+            "Foto tidak dapat memastikan kedalaman atau luas luka bakar. Cari pertolongan segera untuk luka dalam, luas, listrik/kimia, atau pada wajah, tangan, kaki, maupun area genital.",
+            None,
+            False,
+        ),
+    ),
+}
+
+# Dipakai untuk setiap kunci yang MENGANDUNG substring "burn" (mis. "sunburn", "xburnx") selain
+# burn_degree_1 dan burn_degree_2, yaitu derajat 3 dan kunci tak dikenal.
+_BURN_SEVERE_FOLLOW_UP: Tuple[_StepSpec, ...] = (
+    (
+        "🚨 HUBUNGI AMBULANS 119 / BAWA KE IGD SEGERA",
+        "Model tidak dapat memastikan derajat luka. Jika luka tampak dalam/luas atau disebabkan listrik/bahan kimia, hubungi layanan darurat atau menuju IGD. Tutup longgar dengan kain bersih dan jaga tubuh tetap hangat.",
+        "Jangan menunda pertolongan untuk menunggu hasil aplikasi.",
+        False,
+    ),
+)
+
+_OPEN_WOUND_COMMON: Tuple[_StepSpec, ...] = (
+    (
+        "Hentikan Perdarahan (Direct Pressure)",
+        "Tekan area luka sayat menggunakan kassa steril atau kain bersih selama 5–10 menit tanpa membuka-buka balutan.",
+        "Jika darah membasahi kassa, tambahkan kassa baru di atasnya tanpa melepas kassa pertama.",
+        False,
+    ),
+    (
+        "Bilas Luka dengan Air Bersih",
+        "Bilas luka terbuka dengan air bersih mengalir. Luka yang dalam, menganga, kotor, atau masih mengandung benda asing perlu dinilai tenaga kesehatan.",
+        None,
+        False,
+    ),
+)
+
+_CUT_DEEP_CLOSING: _StepSpec = (
+    "Periksakan Luka Dalam",
+    "Foto tidak dapat menentukan kebutuhan jahitan. Luka dalam atau menganga, perdarahan yang tidak berhenti, mati rasa, atau gangguan gerak memerlukan penilaian segera.",
+    None,
+    False,
+)
+
+_OPEN_WOUND_CLOSING: _StepSpec = (
+    "Tutup dengan Plester / Balutan Steril",
+    "Oleskan antiseptik povidone iodine di sekitar tepi luar luka, lalu tutup dengan plester cepat atau kassa steril kering. Ganti setiap kali basah.",
+    None,
+    False,
+)
+
+_NOT_WOUND_STEPS: Tuple[_StepSpec, ...] = (
+    (
+        "Ambil Ulang Foto atau Pilih Pemindaian yang Sesuai",
+        "Tidak tampak luka terbuka yang cukup jelas. Atur ulang area fokus dan ambil foto terang dari jarak dekat. Bila keluhan berupa ruam, benjolan, atau perubahan tahi lalat, gunakan pemeriksaan kulit atau konsultasi langsung.",
+        None,
+        False,
+    ),
+)
+
+_PUNCTURE_STEPS: Tuple[_StepSpec, ...] = (
+    (
+        "Bilas Bersih Tanpa Menutup Rapat",
+        "Cuci lubang luka tusuk dengan air sabun lembut dan air mengalir deras untuk membilas kotoran anaerobik keluar.",
+        None,
+        False,
+    ),
+    (
+        "Minta Penilaian Luka dan Riwayat Vaksin Tetanus",
+        "Luka tusuk atau kotor perlu dinilai tenaga kesehatan. Kebutuhan vaksin atau imunoglobulin ditentukan oleh kondisi luka dan riwayat imunisasi; foto tidak dapat menentukannya.",
+        "Periksakan luka secepatnya, terutama bila kotor, dalam, atau terdapat benda asing.",
+        False,
+    ),
+)
+
+_INFECTION_STEP: _StepSpec = (
+    "⚠️ Evaluasi Tanda Infeksi Bakteri ke Dokter",
+    "Model melihat tanda yang dapat sesuai infeksi, tetapi foto tidak dapat memastikan diagnosis atau kebutuhan antibiotik. Minta tenaga kesehatan menilai luka, terutama bila kemerahan meluas, demam, atau nyeri memburuk.",
+    "Jangan memencet atau menekan nanah secara paksa agar infeksi tidak menyebar ke aliran darah.",
+    False,
+)
+
+_ANTI_MYTH_STEP: _StepSpec = (
+    "Patuhi Protokol Anti-Mitos Medis Kemenkes",
+    "Hasil klasifikasi foto adalah perkiraan, bukan diagnosis. Hindari mengoleskan bahan rumah tangga; cari pertolongan jika kondisi memburuk atau Anda khawatir.",
+    None,
+    True,
+)
+
+
+def _category_step_specs(wound_key: str) -> Tuple[_StepSpec, ...]:
+    """Pilih tabel langkah berdasarkan kategori kunci luka (urutan cabang dipertahankan)."""
+    if "burn" in wound_key:
+        return (_BURN_COOLING,) + _BURN_FOLLOW_UP.get(wound_key, _BURN_SEVERE_FOLLOW_UP)
+    if "cut" in wound_key or wound_key in {"abrasion", "minor_wound"}:
+        closing = _CUT_DEEP_CLOSING if wound_key == "cut_deep" else _OPEN_WOUND_CLOSING
+        return _OPEN_WOUND_COMMON + (closing,)
+    if wound_key == "not_wound":
+        return _NOT_WOUND_STEPS
+    if wound_key == "puncture_wound":
+        return _PUNCTURE_STEPS
+    return ()
+
+
+def _numbered(spec: _StepSpec, number: int) -> FirstAidStep:
+    title, instruction, warning, is_do_not = spec
+    return FirstAidStep(
+        step_number=number, title=title, instruction=instruction, warning=warning, is_do_not=is_do_not
+    )
+
+
 def generate_first_aid_steps(wound_key: str, infection_signs: bool = False, tetanus_risk: bool = False) -> List[FirstAidStep]:
     """Menghasilkan langkah pertolongan pertama (First Aid) terstruktur berbasis panduan Kemenkes RI & WHO."""
-    steps: List[FirstAidStep] = []
-
-    # 1. Langkah Luka Bakar
-    if "burn" in wound_key:
-        steps.append(FirstAidStep(
-            step_number=1,
-            title="Dinginkan Luka Bakar dengan Aman",
-            instruction="Hentikan paparan panas bila aman. Aliri luka bakar termal dengan air sejuk mengalir sekitar 20 menit bila aman dilakukan; jaga bagian tubuh lain tetap hangat dan jangan menunda pertolongan darurat.",
-            warning="Jangan gunakan es. Luka bakar luas atau berat perlu pertolongan segera; hindari mendinginkan seluruh tubuh."
-        ))
-        if wound_key == "burn_degree_1":
-            steps.append(FirstAidStep(
-                step_number=2,
-                title="Lindungi Area yang Terbakar",
-                instruction="Setelah pendinginan, tutup longgar dengan balutan bersih yang tidak melekat. Cari pemeriksaan bila luka luas, dalam, sangat nyeri, atau mengenai wajah, tangan, kaki, maupun area genital."
-            ))
-        elif wound_key == "burn_degree_2":
-            steps.append(FirstAidStep(
-                step_number=2,
-                title="Tutup dengan Balutan Bersih",
-                instruction="Jangan pecahkan lepuh atau mengoleskan obat dari hasil foto. Tutup longgar dengan balutan bersih yang tidak melekat dan minta tenaga kesehatan menilai luka serta perawatannya."
-            ))
-            steps.append(FirstAidStep(
-                step_number=3,
-                title="Minta Penilaian Tenaga Kesehatan",
-                instruction="Foto tidak dapat memastikan kedalaman atau luas luka bakar. Cari pertolongan segera untuk luka dalam, luas, listrik/kimia, atau pada wajah, tangan, kaki, maupun area genital."
-            ))
-        else: # burn_degree_3
-            steps.append(FirstAidStep(
-                step_number=2,
-                title="🚨 HUBUNGI AMBULANS 119 / BAWA KE IGD SEGERA",
-                instruction="Model tidak dapat memastikan derajat luka. Jika luka tampak dalam/luas atau disebabkan listrik/bahan kimia, hubungi layanan darurat atau menuju IGD. Tutup longgar dengan kain bersih dan jaga tubuh tetap hangat.",
-                warning="Jangan menunda pertolongan untuk menunggu hasil aplikasi."
-            ))
-
-    # 2. Langkah Luka Sayat / Terbuka
-    elif "cut" in wound_key or wound_key in {"abrasion", "minor_wound"}:
-        steps.append(FirstAidStep(
-            step_number=1,
-            title="Hentikan Perdarahan (Direct Pressure)",
-            instruction="Tekan area luka sayat menggunakan kassa steril atau kain bersih selama 5–10 menit tanpa membuka-buka balutan.",
-            warning="Jika darah membasahi kassa, tambahkan kassa baru di atasnya tanpa melepas kassa pertama."
-        ))
-        steps.append(FirstAidStep(
-            step_number=2,
-            title="Bilas Luka dengan Air Bersih",
-            instruction="Bilas luka terbuka dengan air bersih mengalir. Luka yang dalam, menganga, kotor, atau masih mengandung benda asing perlu dinilai tenaga kesehatan."
-        ))
-        if wound_key == "cut_deep":
-            steps.append(FirstAidStep(
-                step_number=3,
-                title="Periksakan Luka Dalam",
-                instruction="Foto tidak dapat menentukan kebutuhan jahitan. Luka dalam atau menganga, perdarahan yang tidak berhenti, mati rasa, atau gangguan gerak memerlukan penilaian segera."
-            ))
-        else:
-            steps.append(FirstAidStep(
-                step_number=3,
-                title="Tutup dengan Plester / Balutan Steril",
-                instruction="Oleskan antiseptik povidone iodine di sekitar tepi luar luka, lalu tutup dengan plester cepat atau kassa steril kering. Ganti setiap kali basah."
-            ))
-
-    elif wound_key == "not_wound":
-        steps.append(FirstAidStep(
-            step_number=1,
-            title="Ambil Ulang Foto atau Pilih Pemindaian yang Sesuai",
-            instruction="Tidak tampak luka terbuka yang cukup jelas. Atur ulang area fokus dan ambil foto terang dari jarak dekat. Bila keluhan berupa ruam, benjolan, atau perubahan tahi lalat, gunakan pemeriksaan kulit atau konsultasi langsung."
-        ))
-
-    # 3. Langkah Luka Tusuk
-    elif wound_key == "puncture_wound":
-        steps.append(FirstAidStep(
-            step_number=1,
-            title="Bilas Bersih Tanpa Menutup Rapat",
-            instruction="Cuci lubang luka tusuk dengan air sabun lembut dan air mengalir deras untuk membilas kotoran anaerobik keluar."
-        ))
-        steps.append(FirstAidStep(
-            step_number=2,
-            title="Minta Penilaian Luka dan Riwayat Vaksin Tetanus",
-            instruction="Luka tusuk atau kotor perlu dinilai tenaga kesehatan. Kebutuhan vaksin atau imunoglobulin ditentukan oleh kondisi luka dan riwayat imunisasi; foto tidak dapat menentukannya.",
-            warning="Periksakan luka secepatnya, terutama bila kotor, dalam, atau terdapat benda asing."
-        ))
-
-    # 4. Penanganan Tambahan untuk Tanda Infeksi
+    specs = list(_category_step_specs(wound_key))
     if infection_signs or wound_key == "infected_wound":
-        steps.append(FirstAidStep(
-            step_number=len(steps) + 1,
-            title="⚠️ Evaluasi Tanda Infeksi Bakteri ke Dokter",
-            instruction="Model melihat tanda yang dapat sesuai infeksi, tetapi foto tidak dapat memastikan diagnosis atau kebutuhan antibiotik. Minta tenaga kesehatan menilai luka, terutama bila kemerahan meluas, demam, atau nyeri memburuk.",
-            warning="Jangan memencet atau menekan nanah secara paksa agar infeksi tidak menyebar ke aliran darah."
-        ))
-
-    # Tambahkan langkah Anti-Mitos sebagai penutup
-    steps.append(FirstAidStep(
-        step_number=len(steps) + 1,
-        title="Patuhi Protokol Anti-Mitos Medis Kemenkes",
-        instruction="Hasil klasifikasi foto adalah perkiraan, bukan diagnosis. Hindari mengoleskan bahan rumah tangga; cari pertolongan jika kondisi memburuk atau Anda khawatir.",
-        is_do_not=True
-    ))
-
-    return steps
+        specs.append(_INFECTION_STEP)
+    specs.append(_ANTI_MYTH_STEP)
+    return [_numbered(spec, number) for number, spec in enumerate(specs, start=1)]

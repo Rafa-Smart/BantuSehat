@@ -7,7 +7,7 @@ import {
   listMeasurementRecords,
   saveMeasurementRecord,
   type MeasurementRecordDto,
-} from '@/data/measurements/measurement-client';
+} from '@/composition/measurements';
 import { classifyGlucose, type GlucoseContext } from '@/domain/services/glucose-log';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';

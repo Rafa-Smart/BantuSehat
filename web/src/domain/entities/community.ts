@@ -1,0 +1,62 @@
+// Bentuk data komunitas yang dipakai logika murni (dipindah apa adanya dari data/community/api).
+export interface CommunityMember {
+  user_id: string;
+  username?: string;
+  display_name: string;
+  bio?: string;
+  role: 'patient' | 'doctor_applicant' | 'doctor' | 'admin';
+  doctor_status?: string;
+  specialty?: string;
+  verification_note?: string;
+  has_proof?: boolean;
+  viewer_is_following?: boolean;
+  viewer_is_self?: boolean;
+}
+
+export interface CommunityComment {
+  id: string;
+  post_id?: string;
+  parent_id?: string | null;
+  depth?: number;
+  body: string;
+  created_at: string;
+  edited_at?: string | null;
+  deleted_at?: string | null;
+  likes_count?: number;
+  viewer_liked?: boolean;
+  viewer_is_author?: boolean;
+  author: { user_id?: string; display_name: string; role?: string };
+}
+
+export interface CommentNode extends CommunityComment {
+  replies: CommentNode[];
+}
+
+export type SlotKind = 'video' | 'in_person';
+
+export interface DoctorSlot {
+  id: string;
+  starts_at: string;
+  ends_at: string;
+  kind?: SlotKind;
+  location?: string;
+  /** Hanya terisi pada jadwal milik dokter sendiri. */
+  appointment_id?: string | null;
+  booking_status?: 'requested' | 'confirmed' | null;
+}
+
+export interface Appointment {
+  id: string;
+  slot_id?: string;
+  status: 'requested' | 'confirmed' | 'declined' | 'cancelled' | 'completed';
+  note: string;
+  doctor_note?: string;
+  doctor_id: string;
+  patient_id: string;
+  patient_name?: string;
+  doctor_name?: string;
+  doctor_specialty?: string;
+  daily_room_name?: string | null;
+  server_now?: string;
+  doctor_slots?: DoctorSlot;
+}

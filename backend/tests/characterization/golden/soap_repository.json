@@ -1,0 +1,776 @@
+{
+ "read_unconfigured": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data rekam medis sementara tidak tersedia.', None, False)",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "read_get_raises": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data rekam medis sementara tidak tersedia.', ('RuntimeError', 'down'), True)",
+  "calls": "[('get', 'lab_records', {'user_id': 'eq.u-1', 'order': 'created_at.desc', 'limit': '20'})]",
+  "logs": "[('WARNING', 'Pembacaan lab_records gagal (RuntimeError).')]",
+  "cache": "{}"
+ },
+ "read_not_list": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Respons data rekam medis tidak valid.', None, False)",
+  "calls": "[('get', 'lab_records', {'user_id': 'eq.u-1', 'order': 'created_at.desc', 'limit': '20'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "read_non_dict_row": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Respons data rekam medis tidak valid.', None, False)",
+  "calls": "[('get', 'lab_records', {'user_id': 'eq.u-1', 'order': 'created_at.desc', 'limit': '20'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "profile_no_client": {
+  "outcome": "('ok', {'id': 'u-1'})",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "profile_empty": {
+  "outcome": "('ok', {'id': 'u-1', 'full_name': '', 'birth_date': None, 'gender': None, 'address': None, 'phone': None, 'emergency_contact': None, 'allergies': [], 'chronic_conditions': [], 'regular_medications': [], 'nik': None, 'medical_profile_updated_at': None})",
+  "calls": "[('get', 'profiles', {'id': 'eq.u-1', 'select': 'id,full_name,birth_date,gender,allergies,chronic_conditions,emergency_contact,encrypted_medical_profile,medical_profile_updated_at,medical_profile_prompted_at', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "profile_row": {
+  "outcome": "('ok', {'id': 'u-1', 'full_name': 'Budi', 'birth_date': '1984-05-06', 'gender': 'male', 'address': None, 'phone': None, 'emergency_contact': 'Ibu 0812', 'allergies': ['Penisilin'], 'chronic_conditions': ['Asma'], 'regular_medications': [], 'nik': None, 'medical_profile_updated_at': None})",
+  "calls": "[('get', 'profiles', {'id': 'eq.u-1', 'select': 'id,full_name,birth_date,gender,allergies,chronic_conditions,emergency_contact,encrypted_medical_profile,medical_profile_updated_at,medical_profile_prompted_at', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "profile_bad_birth_date": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Tanggal lahir pada profil pasien tidak valid.', ('ValueError', \"Invalid isoformat string: '31-12-1984'\"), True)",
+  "calls": "[('get', 'profiles', {'id': 'eq.u-1', 'select': 'id,full_name,birth_date,gender,allergies,chronic_conditions,emergency_contact,encrypted_medical_profile,medical_profile_updated_at,medical_profile_prompted_at', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_no_client": {
+  "outcome": "('ok', None)",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_no_rows": {
+  "outcome": "('ok', None)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_ok": {
+  "outcome": "('ok', {'id': 'c-1', 'user_id': 'u-1', 'chief_complaint': 'Batuk', 'urgency': 'green', 'is_emergency': False, 'duration_days': 3, 'pain_scale': 2, 'cited_sources': ['a'], 'messages': [{'sender': 'pasien', 'content': 'Halo <dunia> 0', 'created_at': '2026-01-01T00:00:00'}, {'sender': 'pasien', 'content': 'Halo <dunia> 1', 'created_at': '2026-01-01T00:00:01'}, {'sender': 'AI', 'content': 'Jawaban AI', 'created_at': 't'}, {'sender': 'AI', 'content': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'created_at': ''}, {'sender': 'pasien', 'content': 'Dari USER', 'created_at': ''}], 'patient_messages': ['Halo <dunia> 0', 'Halo <dunia> 1', 'Dari USER'], 'truncated': False})",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'}), ('get', 'consultation_messages', {'consultation_id': 'eq.c-1', 'order': 'created_at.asc', 'limit': '100'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_truncated": {
+  "outcome": "('ok', {'id': 'c-1', 'user_id': 'u-1', 'chief_complaint': 'Batuk', 'urgency': 'green', 'is_emergency': False, 'duration_days': 3, 'pain_scale': 2, 'cited_sources': ['a'], 'messages': [{'sender': 'pasien', 'content': 'Halo <dunia> 0', 'created_at': '2026-01-01T00:00:00'}, {'sender': 'pasien', 'content': 'Halo <dunia> 1', 'created_at': '2026-01-01T00:00:01'}, {'sender': 'pasien', 'content': 'Halo <dunia> 2', 'created_at': '2026-01-01T00:00:02'}, {'sender': 'pasien', 'content': 'Halo <dunia> 3', 'created_at': '2026-01-01T00:00:03'}, {'sender': 'pasien', 'content': 'Halo <dunia> 4', 'created_at': '2026-01-01T00:00:04'}, {'sender': 'pasien', 'content': 'Halo <dunia> 5', 'created_at': '2026-01-01T00:00:05'}, {'sender': 'pasien', 'content': 'Halo <dunia> 6', 'created_at': '2026-01-01T00:00:06'}, {'sender': 'pasien', 'content': 'Halo <dunia> 7', 'created_at': '2026-01-01T00:00:07'}, {'sender': 'pasien', 'content': 'Halo <dunia> 8', 'created_at': '2026-01-01T00:00:08'}, {'sender': 'pasien', 'content': 'Halo <dunia> 9', 'created_at': '2026-01-01T00:00:09'}, {'sender': 'pasien', 'content': 'Halo <dunia> 10', 'created_at': '2026-01-01T00:00:10'}, {'sender': 'pasien', 'content': 'Halo <dunia> 11', 'created_at': '2026-01-01T00:00:11'}, {'sender': 'pasien', 'content': 'Halo <dunia> 12', 'created_at': '2026-01-01T00:00:12'}, {'sender': 'pasien', 'content': 'Halo <dunia> 13', 'created_at': '2026-01-01T00:00:13'}, {'sender': 'pasien', 'content': 'Halo <dunia> 14', 'created_at': '2026-01-01T00:00:14'}, {'sender': 'pasien', 'content': 'Halo <dunia> 15', 'created_at': '2026-01-01T00:00:15'}, {'sender': 'pasien', 'content': 'Halo <dunia> 16', 'created_at': '2026-01-01T00:00:16'}, {'sender': 'pasien', 'content': 'Halo <dunia> 17', 'created_at': '2026-01-01T00:00:17'}, {'sender': 'pasien', 'content': 'Halo <dunia> 18', 'created_at': '2026-01-01T00:00:18'}, {'sender': 'pasien', 'content': 'Halo <dunia> 19', 'created_at': '2026-01-01T00:00:19'}, {'sender': 'pasien', 'content': 'Halo <dunia> 20', 'created_at': '2026-01-01T00:00:20'}, {'sender': 'pasien', 'content': 'Halo <dunia> 21', 'created_at': '2026-01-01T00:00:21'}, {'sender': 'pasien', 'content': 'Halo <dunia> 22', 'created_at': '2026-01-01T00:00:22'}, {'sender': 'pasien', 'content': 'Halo <dunia> 23', 'created_at': '2026-01-01T00:00:23'}, {'sender': 'pasien', 'content': 'Halo <dunia> 24', 'created_at': '2026-01-01T00:00:24'}, {'sender': 'pasien', 'content': 'Halo <dunia> 25', 'created_at': '2026-01-01T00:00:25'}, {'sender': 'pasien', 'content': 'Halo <dunia> 26', 'created_at': '2026-01-01T00:00:26'}, {'sender': 'pasien', 'content': 'Halo <dunia> 27', 'created_at': '2026-01-01T00:00:27'}, {'sender': 'pasien', 'content': 'Halo <dunia> 28', 'created_at': '2026-01-01T00:00:28'}, {'sender': 'pasien', 'content': 'Halo <dunia> 29', 'created_at': '2026-01-01T00:00:29'}, {'sender': 'pasien', 'content': 'Halo <dunia> 30', 'created_at': '2026-01-01T00:00:30'}, {'sender': 'pasien', 'content': 'Halo <dunia> 31', 'created_at': '2026-01-01T00:00:31'}, {'sender': 'pasien', 'content': 'Halo <dunia> 32', 'created_at': '2026-01-01T00:00:32'}, {'sender': 'pasien', 'content': 'Halo <dunia> 33', 'created_at': '2026-01-01T00:00:33'}, {'sender': 'pasien', 'content': 'Halo <dunia> 34', 'created_at': '2026-01-01T00:00:34'}, {'sender': 'pasien', 'content': 'Halo <dunia> 35', 'created_at': '2026-01-01T00:00:35'}, {'sender': 'pasien', 'content': 'Halo <dunia> 36', 'created_at': '2026-01-01T00:00:36'}, {'sender': 'pasien', 'content': 'Halo <dunia> 37', 'created_at': '2026-01-01T00:00:37'}, {'sender': 'pasien', 'content': 'Halo <dunia> 38', 'created_at': '2026-01-01T00:00:38'}, {'sender': 'pasien', 'content': 'Halo <dunia> 39', 'created_at': '2026-01-01T00:00:39'}, {'sender': 'pasien', 'content': 'Halo <dunia> 40', 'created_at': '2026-01-01T00:00:40'}, {'sender': 'pasien', 'content': 'Halo <dunia> 41', 'created_at': '2026-01-01T00:00:41'}, {'sender': 'pasien', 'content': 'Halo <dunia> 42', 'created_at': '2026-01-01T00:00:42'}, {'sender': 'pasien', 'content': 'Halo <dunia> 43', 'created_at': '2026-01-01T00:00:43'}, {'sender': 'pasien', 'content': 'Halo <dunia> 44', 'created_at': '2026-01-01T00:00:44'}, {'sender': 'pasien', 'content': 'Halo <dunia> 45', 'created_at': '2026-01-01T00:00:45'}, {'sender': 'pasien', 'content': 'Halo <dunia> 46', 'created_at': '2026-01-01T00:00:46'}, {'sender': 'pasien', 'content': 'Halo <dunia> 47', 'created_at': '2026-01-01T00:00:47'}, {'sender': 'pasien', 'content': 'Halo <dunia> 48', 'created_at': '2026-01-01T00:00:48'}, {'sender': 'pasien', 'content': 'Halo <dunia> 49', 'created_at': '2026-01-01T00:00:49'}, {'sender': 'pasien', 'content': 'Halo <dunia> 50', 'created_at': '2026-01-01T00:00:50'}, {'sender': 'pasien', 'content': 'Halo <dunia> 51', 'created_at': '2026-01-01T00:00:51'}, {'sender': 'pasien', 'content': 'Halo <dunia> 52', 'created_at': '2026-01-01T00:00:52'}, {'sender': 'pasien', 'content': 'Halo <dunia> 53', 'created_at': '2026-01-01T00:00:53'}, {'sender': 'pasien', 'content': 'Halo <dunia> 54', 'created_at': '2026-01-01T00:00:54'}, {'sender': 'pasien', 'content': 'Halo <dunia> 55', 'created_at': '2026-01-01T00:00:55'}, {'sender': 'pasien', 'content': 'Halo <dunia> 56', 'created_at': '2026-01-01T00:00:56'}, {'sender': 'pasien', 'content': 'Halo <dunia> 57', 'created_at': '2026-01-01T00:00:57'}, {'sender': 'pasien', 'content': 'Halo <dunia> 58', 'created_at': '2026-01-01T00:00:58'}, {'sender': 'pasien', 'content': 'Halo <dunia> 59', 'created_at': '2026-01-01T00:00:59'}, {'sender': 'pasien', 'content': 'Halo <dunia> 60', 'created_at': '2026-01-01T00:00:60'}, {'sender': 'pasien', 'content': 'Halo <dunia> 61', 'created_at': '2026-01-01T00:00:61'}, {'sender': 'pasien', 'content': 'Halo <dunia> 62', 'created_at': '2026-01-01T00:00:62'}, {'sender': 'pasien', 'content': 'Halo <dunia> 63', 'created_at': '2026-01-01T00:00:63'}, {'sender': 'pasien', 'content': 'Halo <dunia> 64', 'created_at': '2026-01-01T00:00:64'}, {'sender': 'pasien', 'content': 'Halo <dunia> 65', 'created_at': '2026-01-01T00:00:65'}, {'sender': 'pasien', 'content': 'Halo <dunia> 66', 'created_at': '2026-01-01T00:00:66'}, {'sender': 'pasien', 'content': 'Halo <dunia> 67', 'created_at': '2026-01-01T00:00:67'}, {'sender': 'pasien', 'content': 'Halo <dunia> 68', 'created_at': '2026-01-01T00:00:68'}, {'sender': 'pasien', 'content': 'Halo <dunia> 69', 'created_at': '2026-01-01T00:00:69'}, {'sender': 'pasien', 'content': 'Halo <dunia> 70', 'created_at': '2026-01-01T00:00:70'}, {'sender': 'pasien', 'content': 'Halo <dunia> 71', 'created_at': '2026-01-01T00:00:71'}, {'sender': 'pasien', 'content': 'Halo <dunia> 72', 'created_at': '2026-01-01T00:00:72'}, {'sender': 'pasien', 'content': 'Halo <dunia> 73', 'created_at': '2026-01-01T00:00:73'}, {'sender': 'pasien', 'content': 'Halo <dunia> 74', 'created_at': '2026-01-01T00:00:74'}, {'sender': 'pasien', 'content': 'Halo <dunia> 75', 'created_at': '2026-01-01T00:00:75'}, {'sender': 'pasien', 'content': 'Halo <dunia> 76', 'created_at': '2026-01-01T00:00:76'}, {'sender': 'pasien', 'content': 'Halo <dunia> 77', 'created_at': '2026-01-01T00:00:77'}, {'sender': 'pasien', 'content': 'Halo <dunia> 78', 'created_at': '2026-01-01T00:00:78'}, {'sender': 'pasien', 'content': 'Halo <dunia> 79', 'created_at': '2026-01-01T00:00:79'}, {'sender': 'pasien', 'content': 'Halo <dunia> 80', 'created_at': '2026-01-01T00:00:80'}, {'sender': 'pasien', 'content': 'Halo <dunia> 81', 'created_at': '2026-01-01T00:00:81'}, {'sender': 'pasien', 'content': 'Halo <dunia> 82', 'created_at': '2026-01-01T00:00:82'}, {'sender': 'pasien', 'content': 'Halo <dunia> 83', 'created_at': '2026-01-01T00:00:83'}, {'sender': 'pasien', 'content': 'Halo <dunia> 84', 'created_at': '2026-01-01T00:00:84'}, {'sender': 'pasien', 'content': 'Halo <dunia> 85', 'created_at': '2026-01-01T00:00:85'}, {'sender': 'pasien', 'content': 'Halo <dunia> 86', 'created_at': '2026-01-01T00:00:86'}, {'sender': 'pasien', 'content': 'Halo <dunia> 87', 'created_at': '2026-01-01T00:00:87'}, {'sender': 'pasien', 'content': 'Halo <dunia> 88', 'created_at': '2026-01-01T00:00:88'}, {'sender': 'pasien', 'content': 'Halo <dunia> 89', 'created_at': '2026-01-01T00:00:89'}, {'sender': 'pasien', 'content': 'Halo <dunia> 90', 'created_at': '2026-01-01T00:00:90'}, {'sender': 'pasien', 'content': 'Halo <dunia> 91', 'created_at': '2026-01-01T00:00:91'}, {'sender': 'pasien', 'content': 'Halo <dunia> 92', 'created_at': '2026-01-01T00:00:92'}, {'sender': 'pasien', 'content': 'Halo <dunia> 93', 'created_at': '2026-01-01T00:00:93'}, {'sender': 'pasien', 'content': 'Halo <dunia> 94', 'created_at': '2026-01-01T00:00:94'}, {'sender': 'pasien', 'content': 'Halo <dunia> 95', 'created_at': '2026-01-01T00:00:95'}, {'sender': 'pasien', 'content': 'Halo <dunia> 96', 'created_at': '2026-01-01T00:00:96'}, {'sender': 'pasien', 'content': 'Halo <dunia> 97', 'created_at': '2026-01-01T00:00:97'}, {'sender': 'pasien', 'content': 'Halo <dunia> 98', 'created_at': '2026-01-01T00:00:98'}, {'sender': 'pasien', 'content': 'Halo <dunia> 99', 'created_at': '2026-01-01T00:00:99'}], 'patient_messages': ['Halo <dunia> 0', 'Halo <dunia> 1', 'Halo <dunia> 2', 'Halo <dunia> 3', 'Halo <dunia> 4', 'Halo <dunia> 5', 'Halo <dunia> 6', 'Halo <dunia> 7', 'Halo <dunia> 8', 'Halo <dunia> 9', 'Halo <dunia> 10', 'Halo <dunia> 11', 'Halo <dunia> 12', 'Halo <dunia> 13', 'Halo <dunia> 14', 'Halo <dunia> 15', 'Halo <dunia> 16', 'Halo <dunia> 17', 'Halo <dunia> 18', 'Halo <dunia> 19', 'Halo <dunia> 20', 'Halo <dunia> 21', 'Halo <dunia> 22', 'Halo <dunia> 23', 'Halo <dunia> 24', 'Halo <dunia> 25', 'Halo <dunia> 26', 'Halo <dunia> 27', 'Halo <dunia> 28', 'Halo <dunia> 29', 'Halo <dunia> 30', 'Halo <dunia> 31', 'Halo <dunia> 32', 'Halo <dunia> 33', 'Halo <dunia> 34', 'Halo <dunia> 35', 'Halo <dunia> 36', 'Halo <dunia> 37', 'Halo <dunia> 38', 'Halo <dunia> 39', 'Halo <dunia> 40', 'Halo <dunia> 41', 'Halo <dunia> 42', 'Halo <dunia> 43', 'Halo <dunia> 44', 'Halo <dunia> 45', 'Halo <dunia> 46', 'Halo <dunia> 47', 'Halo <dunia> 48', 'Halo <dunia> 49', 'Halo <dunia> 50', 'Halo <dunia> 51', 'Halo <dunia> 52', 'Halo <dunia> 53', 'Halo <dunia> 54', 'Halo <dunia> 55', 'Halo <dunia> 56', 'Halo <dunia> 57', 'Halo <dunia> 58', 'Halo <dunia> 59', 'Halo <dunia> 60', 'Halo <dunia> 61', 'Halo <dunia> 62', 'Halo <dunia> 63', 'Halo <dunia> 64', 'Halo <dunia> 65', 'Halo <dunia> 66', 'Halo <dunia> 67', 'Halo <dunia> 68', 'Halo <dunia> 69', 'Halo <dunia> 70', 'Halo <dunia> 71', 'Halo <dunia> 72', 'Halo <dunia> 73', 'Halo <dunia> 74', 'Halo <dunia> 75', 'Halo <dunia> 76', 'Halo <dunia> 77', 'Halo <dunia> 78', 'Halo <dunia> 79', 'Halo <dunia> 80', 'Halo <dunia> 81', 'Halo <dunia> 82', 'Halo <dunia> 83', 'Halo <dunia> 84', 'Halo <dunia> 85', 'Halo <dunia> 86', 'Halo <dunia> 87', 'Halo <dunia> 88', 'Halo <dunia> 89', 'Halo <dunia> 90', 'Halo <dunia> 91', 'Halo <dunia> 92', 'Halo <dunia> 93', 'Halo <dunia> 94', 'Halo <dunia> 95', 'Halo <dunia> 96', 'Halo <dunia> 97', 'Halo <dunia> 98', 'Halo <dunia> 99'], 'truncated': True})",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'}), ('get', 'consultation_messages', {'consultation_id': 'eq.c-1', 'order': 'created_at.asc', 'limit': '100'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_row_wrong_id": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data konsultasi tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_row_wrong_user": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data konsultasi tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_row_blank_complaint": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data konsultasi tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_row_complaint_type": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data konsultasi tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_row_bad_urgency": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data konsultasi tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_row_urgency_type": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data konsultasi tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_row_emergency_type": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data konsultasi tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_row_duration_range": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data konsultasi tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_row_duration_bool": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data konsultasi tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_row_pain_range": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data konsultasi tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_row_cited_type": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data konsultasi tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_row_cited_item": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data konsultasi tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cfull_row_nulls_ok": {
+  "outcome": "('ok', {'id': 'c-1', 'user_id': 'u-1', 'chief_complaint': 'Batuk', 'urgency': 'green', 'is_emergency': False, 'duration_days': None, 'pain_scale': None, 'cited_sources': [], 'messages': [], 'patient_messages': [], 'truncated': False})",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'}), ('get', 'consultation_messages', {'consultation_id': 'eq.c-1', 'order': 'created_at.asc', 'limit': '100'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cdata_no_client": {
+  "outcome": "('ok', None)",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cdata_no_rows": {
+  "outcome": "('ok', None)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cdata_ok": {
+  "outcome": "('ok', {'id': 'c-1', 'user_id': 'u-1', 'chief_complaint': 'Batuk', 'urgency': 'green', 'is_emergency': False, 'duration_days': 3, 'pain_scale': 2, 'cited_sources': ['a'], 'patient_messages': ['Halo <dunia> 0', 'Halo <dunia> 1', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy']})",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'}), ('get', 'consultation_messages', {'consultation_id': 'eq.c-1', 'sender': 'eq.user', 'order': 'created_at.asc', 'limit': '20'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cdata_bad_sender": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Riwayat pasien pada konsultasi tidak valid.', None, False)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'}), ('get', 'consultation_messages', {'consultation_id': 'eq.c-1', 'sender': 'eq.user', 'order': 'created_at.asc', 'limit': '20'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cdata_blank_message": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Riwayat pasien pada konsultasi tidak valid.', None, False)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'}), ('get', 'consultation_messages', {'consultation_id': 'eq.c-1', 'sender': 'eq.user', 'order': 'created_at.asc', 'limit': '20'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "cdata_bad_row": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data konsultasi tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'consultations', {'id': 'eq.c-1', 'user_id': 'eq.u-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "lab_no_client": {
+  "outcome": "('ok', [])",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "lab_plain": {
+  "outcome": "('ok', [{'id': '1'}])",
+  "calls": "[('get', 'lab_records', {'user_id': 'eq.u-1', 'order': 'created_at.desc', 'limit': '20'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "lab_consultation": {
+  "outcome": "('ok', [{'id': '1'}])",
+  "calls": "[('get', 'lab_records', {'user_id': 'eq.u-1', 'order': 'created_at.desc', 'limit': '20', 'consultation_id': 'eq.c-1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "lab_ids": {
+  "outcome": "('ok', [{'id': '1'}])",
+  "calls": "[('get', 'lab_records', {'user_id': 'eq.u-1', 'order': 'created_at.desc', 'limit': '20', 'id': 'in.(a,b)'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "lab_empty_ids": {
+  "outcome": "('ok', [])",
+  "calls": "[('get', 'lab_records', {'user_id': 'eq.u-1', 'order': 'created_at.desc', 'limit': '20', 'consultation_id': 'eq.c-1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "skin_no_client": {
+  "outcome": "('ok', [])",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "skin_plain": {
+  "outcome": "('ok', [{'id': '1'}])",
+  "calls": "[('get', 'skin_records', {'user_id': 'eq.u-1', 'order': 'created_at.desc', 'limit': '10'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "skin_consultation": {
+  "outcome": "('ok', [{'id': '1'}])",
+  "calls": "[('get', 'skin_records', {'user_id': 'eq.u-1', 'order': 'created_at.desc', 'limit': '10', 'consultation_id': 'eq.c-1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "skin_ids": {
+  "outcome": "('ok', [{'id': '1'}])",
+  "calls": "[('get', 'skin_records', {'user_id': 'eq.u-1', 'order': 'created_at.desc', 'limit': '10', 'id': 'in.(a,b)'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "skin_empty_ids": {
+  "outcome": "('ok', [])",
+  "calls": "[('get', 'skin_records', {'user_id': 'eq.u-1', 'order': 'created_at.desc', 'limit': '10', 'consultation_id': 'eq.c-1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "wound_no_client": {
+  "outcome": "('ok', [])",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "wound_plain": {
+  "outcome": "('ok', [{'id': '1'}])",
+  "calls": "[('get', 'wound_records', {'user_id': 'eq.u-1', 'order': 'created_at.desc', 'limit': '10'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "wound_consultation": {
+  "outcome": "('ok', [{'id': '1'}])",
+  "calls": "[('get', 'wound_records', {'user_id': 'eq.u-1', 'order': 'created_at.desc', 'limit': '10', 'consultation_id': 'eq.c-1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "wound_ids": {
+  "outcome": "('ok', [{'id': '1'}])",
+  "calls": "[('get', 'wound_records', {'user_id': 'eq.u-1', 'order': 'created_at.desc', 'limit': '10', 'id': 'in.(a,b)'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "wound_empty_ids": {
+  "outcome": "('ok', [])",
+  "calls": "[('get', 'wound_records', {'user_id': 'eq.u-1', 'order': 'created_at.desc', 'limit': '10', 'consultation_id': 'eq.c-1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_latest_no_client": {
+  "outcome": "('ok', None)",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_latest_none": {
+  "outcome": "('ok', None)",
+  "calls": "[('get', 'patient_screening_records', {'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'order': 'created_at.desc', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_latest_ok": {
+  "outcome": "('ok', {'id': 'sc-1', 'user_id': 'u-1', 'module_title': 'Diabetes', 'risk_level': 'low', 'score': 3, 'title': 'T', 'summary': 'S', 'answers': {}, 'triggered_rules': [], 'red_flags': []})",
+  "calls": "[('get', 'patient_screening_records', {'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'order': 'created_at.desc', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_byid_no_client": {
+  "outcome": "('ok', None)",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_byid_none": {
+  "outcome": "('ok', None)",
+  "calls": "[('get', 'patient_screening_records', {'id': 'eq.sc-1', 'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_byid_ok": {
+  "outcome": "('ok', {'id': 'sc-1', 'user_id': 'u-1', 'module_title': 'Diabetes', 'risk_level': 'low', 'score': 3, 'title': 'T', 'summary': 'S', 'answers': {}, 'triggered_rules': [], 'red_flags': []})",
+  "calls": "[('get', 'patient_screening_records', {'id': 'eq.sc-1', 'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_row_wrong_user": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Hasil skrining tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'patient_screening_records', {'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'order': 'created_at.desc', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_row_id_type": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Hasil skrining tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'patient_screening_records', {'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'order': 'created_at.desc', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_row_module_type": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Hasil skrining tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'patient_screening_records', {'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'order': 'created_at.desc', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_row_risk_value": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Hasil skrining tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'patient_screening_records', {'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'order': 'created_at.desc', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_row_risk_type": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Hasil skrining tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'patient_screening_records', {'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'order': 'created_at.desc', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_row_score_bool": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Hasil skrining tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'patient_screening_records', {'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'order': 'created_at.desc', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_row_title_type": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Hasil skrining tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'patient_screening_records', {'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'order': 'created_at.desc', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_row_summary_type": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Hasil skrining tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'patient_screening_records', {'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'order': 'created_at.desc', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_row_answers_type": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Hasil skrining tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'patient_screening_records', {'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'order': 'created_at.desc', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_row_rules_type": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Hasil skrining tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'patient_screening_records', {'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'order': 'created_at.desc', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_row_flags_type": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Hasil skrining tersimpan tidak valid atau bukan milik pasien.', None, False)",
+  "calls": "[('get', 'patient_screening_records', {'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'order': 'created_at.desc', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "screen_row_emergency_ok": {
+  "outcome": "('ok', {'id': 'sc-1', 'user_id': 'u-1', 'module_title': 'Diabetes', 'risk_level': 'emergency', 'score': 3, 'title': 'T', 'summary': 'S', 'answers': {}, 'triggered_rules': [], 'red_flags': []})",
+  "calls": "[('get', 'patient_screening_records', {'user_id': 'eq.u-1', 'select': 'id,user_id,module_title,risk_level,score,title,summary,triggered_rules,red_flags,answers,created_at', 'order': 'created_at.desc', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "meas_no_client": {
+  "outcome": "('ok', [])",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "meas_ok": {
+  "outcome": "('ok', [{'id': 'm'}])",
+  "calls": "[('get', 'patient_measurement_records', {'user_id': 'eq.u-1', 'select': 'id,user_id,instrument_id,quality_status,result,measured_at', 'order': 'measured_at.desc', 'limit': '5'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "meas_ids_no_client": {
+  "outcome": "('ok', [])",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "meas_ids_empty": {
+  "outcome": "('ok', [])",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "meas_ids_ok": {
+  "outcome": "('ok', [{'id': 'm'}])",
+  "calls": "[('get', 'patient_measurement_records', {'user_id': 'eq.u-1', 'id': 'in.(a,b)', 'select': 'id,user_id,instrument_id,quality_status,result,measured_at', 'order': 'measured_at.desc'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "rem_no_client": {
+  "outcome": "('ok', [])",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "rem_ok": {
+  "outcome": "('ok', [{'id': 'r'}])",
+  "calls": "[('get', 'patient_reminders', {'user_id': 'eq.u-1', 'enabled': 'eq.true', 'select': 'id,title,type,times,instructions', 'order': 'created_at.desc', 'limit': '3'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "save_no_client": {
+  "outcome": "('ok', 'soap-1')",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{'soap-1': SoapMedicalRecord(id='soap-1', record_number='RME-2026-0001', user_id='user-1', consultation_id='11111111-1111-1111-1111-111111111111', patient_name='Budi <Santoso> & \"Putra\" O\\'Neil', patient_nik_masked='3201************', patient_age=42, patient_gender='male', created_at='2026-03-15T10:30:45+07:00', subjective=SubjectiveData(chief_complaint='Nyeri dada <kiri> & sesak \"berat\"', history_of_present_illness=\"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", allergies=['Penisilin', 'Udang & kerang'], chronic_conditions=['Hipertensi', 'Diabetes <tipe 2>'], onset_duration='3 hari yang lalu', pain_scale=7), objective=ObjectiveData(vital_signs={'temperature_c': 38.5, 'heart_rate': 98}, lab_findings=[{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], skin_findings={'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, wound_findings={'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}), assessment=AssessmentData(primary_diagnosis={'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, differential_diagnoses=[{'icd10': 'R07.4', 'name': 'Nyeri dada'}], triage_urgency='red', is_emergency=True, clinical_summary=\"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", cited_guidelines=['PNPK Kardiologi <2023>', 'KMK & lainnya']), plan=PlanData(prescribed_medications=[{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], first_aid_and_care=['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], referral_facility={'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, doctor_instructions='Segera ke IGD.'), integrity_hash_sha256='b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', verification_url='https://example.test/verify/soap-1', legal_disclaimer='Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', entries=[SoapEntry(entry_id='entry-1', created_at='2026-03-15T10:30:45+07:00', sources=[{'type': 'lab', 'id': 'L1'}], subjective_narrative='S', objective_narrative='O', assessment_narrative='A', plan_narrative='P', evidence_refs=['lab:L1'], ai_status='fallback', completeness_warnings=['Data kurang'], plain_summary='', basis=[])], unified_summary=\"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", version=3, regular_medications=['Amlodipin 5 mg', 'Metformin & Glimepirid'], ai_status='ai')}"
+ },
+ "save_ok_plain": {
+  "outcome": "('ok', 'soap-1')",
+  "calls": "[('post', 'soap_records', {'id': 'soap-1', 'user_id': 'user-1', 'consultation_id': '11111111-1111-1111-1111-111111111111', 'record_number': 'RME-2026-0001', 'record_payload': {'id': 'soap-1', 'record_number': 'RME-2026-0001', 'user_id': 'user-1', 'consultation_id': '11111111-1111-1111-1111-111111111111', 'patient_name': 'Budi <Santoso> & \"Putra\" O\\'Neil', 'patient_nik_masked': '3201************', 'patient_age': 42, 'patient_gender': 'male', 'created_at': '2026-03-15T10:30:45+07:00', 'subjective': {'chief_complaint': 'Nyeri dada <kiri> & sesak \"berat\"', 'history_of_present_illness': \"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", 'allergies': ['Penisilin', 'Udang & kerang'], 'chronic_conditions': ['Hipertensi', 'Diabetes <tipe 2>'], 'onset_duration': '3 hari yang lalu', 'pain_scale': 7}, 'objective': {'vital_signs': {'temperature_c': 38.5, 'heart_rate': 98}, 'lab_findings': [{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], 'skin_findings': {'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, 'wound_findings': {'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}}, 'assessment': {'primary_diagnosis': {'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, 'differential_diagnoses': [{'icd10': 'R07.4', 'name': 'Nyeri dada'}], 'triage_urgency': 'red', 'is_emergency': True, 'clinical_summary': \"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", 'cited_guidelines': ['PNPK Kardiologi <2023>', 'KMK & lainnya']}, 'plan': {'prescribed_medications': [{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], 'first_aid_and_care': ['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], 'referral_facility': {'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, 'doctor_instructions': 'Segera ke IGD.'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', 'verification_url': 'https://example.test/verify/soap-1', 'legal_disclaimer': 'Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', 'entries': [{'entry_id': 'entry-1', 'created_at': '2026-03-15T10:30:45+07:00', 'sources': [{'type': 'lab', 'id': 'L1'}], 'subjective_narrative': 'S', 'objective_narrative': 'O', 'assessment_narrative': 'A', 'plan_narrative': 'P', 'evidence_refs': ['lab:L1'], 'ai_status': 'fallback', 'completeness_warnings': ['Data kurang']}], 'unified_summary': \"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", 'version': 3, 'regular_medications': ['Amlodipin 5 mg', 'Metformin & Glimepirid'], 'ai_status': 'ai'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', 'verification_url': 'https://example.test/verify/soap-1'})]",
+  "logs": "[]",
+  "cache": "{'soap-1': SoapMedicalRecord(id='soap-1', record_number='RME-2026-0001', user_id='user-1', consultation_id='11111111-1111-1111-1111-111111111111', patient_name='Budi <Santoso> & \"Putra\" O\\'Neil', patient_nik_masked='3201************', patient_age=42, patient_gender='male', created_at='2026-03-15T10:30:45+07:00', subjective=SubjectiveData(chief_complaint='Nyeri dada <kiri> & sesak \"berat\"', history_of_present_illness=\"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", allergies=['Penisilin', 'Udang & kerang'], chronic_conditions=['Hipertensi', 'Diabetes <tipe 2>'], onset_duration='3 hari yang lalu', pain_scale=7), objective=ObjectiveData(vital_signs={'temperature_c': 38.5, 'heart_rate': 98}, lab_findings=[{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], skin_findings={'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, wound_findings={'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}), assessment=AssessmentData(primary_diagnosis={'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, differential_diagnoses=[{'icd10': 'R07.4', 'name': 'Nyeri dada'}], triage_urgency='red', is_emergency=True, clinical_summary=\"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", cited_guidelines=['PNPK Kardiologi <2023>', 'KMK & lainnya']), plan=PlanData(prescribed_medications=[{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], first_aid_and_care=['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], referral_facility={'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, doctor_instructions='Segera ke IGD.'), integrity_hash_sha256='b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', verification_url='https://example.test/verify/soap-1', legal_disclaimer='Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', entries=[SoapEntry(entry_id='entry-1', created_at='2026-03-15T10:30:45+07:00', sources=[{'type': 'lab', 'id': 'L1'}], subjective_narrative='S', objective_narrative='O', assessment_narrative='A', plan_narrative='P', evidence_refs=['lab:L1'], ai_status='fallback', completeness_warnings=['Data kurang'], plain_summary='', basis=[])], unified_summary=\"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", version=3, regular_medications=['Amlodipin 5 mg', 'Metformin & Glimepirid'], ai_status='ai')}"
+ },
+ "save_ok_encrypted": {
+  "outcome": "('ok', 'soap-1')",
+  "calls": "[('encrypt_json', 'soap:soap-1'), ('post', 'soap_records', {'id': 'soap-1', 'user_id': 'user-1', 'consultation_id': '11111111-1111-1111-1111-111111111111', 'record_number': 'RME-2026-0001', 'record_payload': {'_encrypted': 'enc:{\"ai_status\": \"ai\", \"assessment\": {\"cited_guidelines\": [\"PNPK Kardiologi <2023>\", \"KMK & lainnya\"], \"clinical_summary\": \"Dugaan sindrom koroner; rujuk segera ke IGD > \\'terdekat\\'.\", \"differential_diagnoses\": [{\"icd10\": \"R07.4\", \"name\": \"Nyeri dada\"}], \"is_emergency\": true, \"primary_diagnosis\": {\"icd10\": \"I20.9\", \"name\": \"Angina <pektoris> & nyeri\"}, \"triage_urgency\": \"red\"}, \"consultation_id\": \"11111111-1111-1111-1111-111111111111\", \"created_at\": \"2026-03-15T10:30:45+07:00\", \"entries\": [{\"ai_status\": \"fallback\", \"assessment_narrative\": \"A\", \"completeness_warnings\": [\"Data kurang\"], \"created_at\": \"2026-03-15T10:30:45+07:00\", \"entry_id\": \"entry-1\", \"evidence_refs\": [\"lab:L1\"], \"objective_narrative\": \"O\", \"plan_narrative\": \"P\", \"sources\": [{\"id\": \"L1\", \"type\": \"lab\"}], \"subjective_narrative\": \"S\"}], \"id\": \"soap-1\", \"integrity_hash_sha256\": \"b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e\", \"legal_disclaimer\": \"Dokumen ini <bukan> RME resmi & \\\\\"tidak sah\\\\\" tanpa dokter.\", \"objective\": {\"lab_findings\": [{\"loinc_code\": \"718-7\", \"ref_range\": \"13.0 - 17.0\", \"status\": \"low\", \"test_name\": \"Hemoglobin <Hb>\", \"unit\": \"g/dL\", \"value\": 9.5}, {\"loinc_code\": \"1558-6\", \"ref_range\": \"70-100\", \"status\": \"high\", \"test_name\": \"Glukosa & Puasa\", \"unit\": \"mg/dL\", \"value\": 250}, {\"loinc_code\": \"2160-0\", \"ref_range\": \"0.7-1.3\", \"status\": \"normal\", \"test_name\": \"Kreatinin\", \"unit\": \"mg/dL\", \"value\": 1.0}, {\"loinc_code\": \"2823-3\", \"ref_range\": \"3.5-5.1\", \"status\": \"panic\", \"test_name\": \"Kalium\", \"unit\": \"mmol/L\", \"value\": 7.1}], \"skin_findings\": {\"abcde_score\": \"A2 B1 & C3\", \"confidence\": 0.82, \"predicted_class\": \"Melanoma <dugaan>\", \"risk_level\": \"high\"}, \"vital_signs\": {\"heart_rate\": 98, \"temperature_c\": 38.5}, \"wound_findings\": {\"clinical_summary\": \"  Luka <tepi> rapi & bersih.  \", \"emergency_level\": \"yellow\", \"estimated_days\": \"14 hari\", \"healing_phase\": \"Inflamasi\", \"infection_signs\": true, \"tetanus_risk\": true, \"wound_type\": \"Luka sayat \\\\\"dalam\\\\\"\"}}, \"patient_age\": 42, \"patient_gender\": \"male\", \"patient_name\": \"Budi <Santoso> & \\\\\"Putra\\\\\" O\\'Neil\", \"patient_nik_masked\": \"3201************\", \"plan\": {\"doctor_instructions\": \"Segera ke IGD.\", \"first_aid_and_care\": [\"Istirahat <total>\", \"Minum air & jaga \\\\\"hidrasi\\\\\"\"], \"prescribed_medications\": [{\"dosage\": \"500 mg 3x1\", \"drug_class\": \"Bebas\", \"generic_name\": \"Paracetamol\", \"is_prescription\": false}, {\"dosage\": \"3x1 & habiskan\", \"drug_class\": \"Keras\", \"generic_name\": \"Amoksisilin <500>\", \"is_prescription\": true}, {\"generic_name\": \"Vitamin\"}], \"referral_facility\": {\"address\": \"Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar\", \"distance_km\": 2.4, \"facility_name\": \"RSUD Dr. Soetomo <IGD>\", \"google_maps_url\": \"https://maps.example/?q=a&b=\\\\\"c\\\\\"\", \"is_emergency_room\": true, \"phone\": \"031-5501078\", \"source\": \"Kemenkes\"}}, \"record_number\": \"RME-2026-0001\", \"regular_medications\": [\"Amlodipin 5 mg\", \"Metformin & Glimepirid\"], \"subjective\": {\"allergies\": [\"Penisilin\", \"Udang & kerang\"], \"chief_complaint\": \"Nyeri dada <kiri> & sesak \\\\\"berat\\\\\"\", \"chronic_conditions\": [\"Hipertensi\", \"Diabetes <tipe 2>\"], \"history_of_present_illness\": \"Sejak 3 hari yang lalu, demam & batuk; \\'pilek\\' ringan.\", \"onset_duration\": \"3 hari yang lalu\", \"pain_scale\": 7}, \"unified_summary\": \"Ringkasan <terpadu> & \\'lengkap\\' \\\\u2014 pasien Indonesia: \\\\u00f1and\\\\u00fa, \\\\u00e9.\", \"user_id\": \"user-1\", \"verification_url\": \"https://example.test/verify/soap-1\", \"version\": 3}'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', 'verification_url': 'https://example.test/verify/soap-1'})]",
+  "logs": "[]",
+  "cache": "{'soap-1': SoapMedicalRecord(id='soap-1', record_number='RME-2026-0001', user_id='user-1', consultation_id='11111111-1111-1111-1111-111111111111', patient_name='Budi <Santoso> & \"Putra\" O\\'Neil', patient_nik_masked='3201************', patient_age=42, patient_gender='male', created_at='2026-03-15T10:30:45+07:00', subjective=SubjectiveData(chief_complaint='Nyeri dada <kiri> & sesak \"berat\"', history_of_present_illness=\"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", allergies=['Penisilin', 'Udang & kerang'], chronic_conditions=['Hipertensi', 'Diabetes <tipe 2>'], onset_duration='3 hari yang lalu', pain_scale=7), objective=ObjectiveData(vital_signs={'temperature_c': 38.5, 'heart_rate': 98}, lab_findings=[{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], skin_findings={'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, wound_findings={'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}), assessment=AssessmentData(primary_diagnosis={'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, differential_diagnoses=[{'icd10': 'R07.4', 'name': 'Nyeri dada'}], triage_urgency='red', is_emergency=True, clinical_summary=\"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", cited_guidelines=['PNPK Kardiologi <2023>', 'KMK & lainnya']), plan=PlanData(prescribed_medications=[{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], first_aid_and_care=['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], referral_facility={'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, doctor_instructions='Segera ke IGD.'), integrity_hash_sha256='b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', verification_url='https://example.test/verify/soap-1', legal_disclaimer='Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', entries=[SoapEntry(entry_id='entry-1', created_at='2026-03-15T10:30:45+07:00', sources=[{'type': 'lab', 'id': 'L1'}], subjective_narrative='S', objective_narrative='O', assessment_narrative='A', plan_narrative='P', evidence_refs=['lab:L1'], ai_status='fallback', completeness_warnings=['Data kurang'], plain_summary='', basis=[])], unified_summary=\"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", version=3, regular_medications=['Amlodipin 5 mg', 'Metformin & Glimepirid'], ai_status='ai')}"
+ },
+ "save_ok_encryptor_unconfigured": {
+  "outcome": "('ok', 'soap-min')",
+  "calls": "[('post', 'soap_records', {'id': 'soap-min', 'user_id': 'user-1', 'consultation_id': None, 'record_number': 'RME-MIN', 'record_payload': {'id': 'soap-min', 'record_number': 'RME-MIN', 'user_id': 'user-1', 'consultation_id': None, 'patient_name': 'Siti', 'patient_nik_masked': 'Belum tersedia', 'patient_age': None, 'patient_gender': None, 'created_at': '2026-01-01T00:00:00+07:00', 'subjective': {'chief_complaint': 'Batuk', 'history_of_present_illness': 'Tidak ada', 'allergies': [], 'chronic_conditions': [], 'onset_duration': None, 'pain_scale': None}, 'objective': {'vital_signs': {}, 'lab_findings': [], 'skin_findings': None, 'wound_findings': None}, 'assessment': {'primary_diagnosis': {}, 'differential_diagnoses': [], 'triage_urgency': 'unknown', 'is_emergency': None, 'clinical_summary': '', 'cited_guidelines': []}, 'plan': {'prescribed_medications': [], 'first_aid_and_care': [], 'referral_facility': None, 'doctor_instructions': ''}, 'integrity_hash_sha256': 'af8201b46c3b5be306499950da5ba430489c062e520a943ce533305940a9402f', 'verification_url': '', 'legal_disclaimer': 'Disclaimer', 'entries': [], 'unified_summary': '', 'version': 1, 'regular_medications': [], 'ai_status': 'template'}, 'integrity_hash_sha256': 'af8201b46c3b5be306499950da5ba430489c062e520a943ce533305940a9402f', 'verification_url': ''})]",
+  "logs": "[]",
+  "cache": "{'soap-min': SoapMedicalRecord(id='soap-min', record_number='RME-MIN', user_id='user-1', consultation_id=None, patient_name='Siti', patient_nik_masked='Belum tersedia', patient_age=None, patient_gender=None, created_at='2026-01-01T00:00:00+07:00', subjective=SubjectiveData(chief_complaint='Batuk', history_of_present_illness='Tidak ada', allergies=[], chronic_conditions=[], onset_duration=None, pain_scale=None), objective=ObjectiveData(vital_signs={}, lab_findings=[], skin_findings=None, wound_findings=None), assessment=AssessmentData(primary_diagnosis={}, differential_diagnoses=[], triage_urgency='unknown', is_emergency=None, clinical_summary='', cited_guidelines=[]), plan=PlanData(prescribed_medications=[], first_aid_and_care=[], referral_facility=None, doctor_instructions=''), integrity_hash_sha256='af8201b46c3b5be306499950da5ba430489c062e520a943ce533305940a9402f', verification_url='', legal_disclaimer='Disclaimer', entries=[], unified_summary='', version=1, regular_medications=[], ai_status='template')}"
+ },
+ "save_encrypt_fails": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Gagal mengenkripsi dokumen SOAP.', ('EncryptionError', 'boom'), True)",
+  "calls": "[('encrypt_json', 'soap:soap-1')]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "save_rows_mismatch": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Pratinjau SOAP belum berhasil disimpan. Coba lagi.', None, False)",
+  "calls": "[('post', 'soap_records', {'id': 'soap-1', 'user_id': 'user-1', 'consultation_id': '11111111-1111-1111-1111-111111111111', 'record_number': 'RME-2026-0001', 'record_payload': {'id': 'soap-1', 'record_number': 'RME-2026-0001', 'user_id': 'user-1', 'consultation_id': '11111111-1111-1111-1111-111111111111', 'patient_name': 'Budi <Santoso> & \"Putra\" O\\'Neil', 'patient_nik_masked': '3201************', 'patient_age': 42, 'patient_gender': 'male', 'created_at': '2026-03-15T10:30:45+07:00', 'subjective': {'chief_complaint': 'Nyeri dada <kiri> & sesak \"berat\"', 'history_of_present_illness': \"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", 'allergies': ['Penisilin', 'Udang & kerang'], 'chronic_conditions': ['Hipertensi', 'Diabetes <tipe 2>'], 'onset_duration': '3 hari yang lalu', 'pain_scale': 7}, 'objective': {'vital_signs': {'temperature_c': 38.5, 'heart_rate': 98}, 'lab_findings': [{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], 'skin_findings': {'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, 'wound_findings': {'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}}, 'assessment': {'primary_diagnosis': {'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, 'differential_diagnoses': [{'icd10': 'R07.4', 'name': 'Nyeri dada'}], 'triage_urgency': 'red', 'is_emergency': True, 'clinical_summary': \"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", 'cited_guidelines': ['PNPK Kardiologi <2023>', 'KMK & lainnya']}, 'plan': {'prescribed_medications': [{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], 'first_aid_and_care': ['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], 'referral_facility': {'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, 'doctor_instructions': 'Segera ke IGD.'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', 'verification_url': 'https://example.test/verify/soap-1', 'legal_disclaimer': 'Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', 'entries': [{'entry_id': 'entry-1', 'created_at': '2026-03-15T10:30:45+07:00', 'sources': [{'type': 'lab', 'id': 'L1'}], 'subjective_narrative': 'S', 'objective_narrative': 'O', 'assessment_narrative': 'A', 'plan_narrative': 'P', 'evidence_refs': ['lab:L1'], 'ai_status': 'fallback', 'completeness_warnings': ['Data kurang']}], 'unified_summary': \"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", 'version': 3, 'regular_medications': ['Amlodipin 5 mg', 'Metformin & Glimepirid'], 'ai_status': 'ai'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', 'verification_url': 'https://example.test/verify/soap-1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "save_rows_not_list": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Pratinjau SOAP belum berhasil disimpan. Coba lagi.', None, False)",
+  "calls": "[('post', 'soap_records', {'id': 'soap-1', 'user_id': 'user-1', 'consultation_id': '11111111-1111-1111-1111-111111111111', 'record_number': 'RME-2026-0001', 'record_payload': {'id': 'soap-1', 'record_number': 'RME-2026-0001', 'user_id': 'user-1', 'consultation_id': '11111111-1111-1111-1111-111111111111', 'patient_name': 'Budi <Santoso> & \"Putra\" O\\'Neil', 'patient_nik_masked': '3201************', 'patient_age': 42, 'patient_gender': 'male', 'created_at': '2026-03-15T10:30:45+07:00', 'subjective': {'chief_complaint': 'Nyeri dada <kiri> & sesak \"berat\"', 'history_of_present_illness': \"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", 'allergies': ['Penisilin', 'Udang & kerang'], 'chronic_conditions': ['Hipertensi', 'Diabetes <tipe 2>'], 'onset_duration': '3 hari yang lalu', 'pain_scale': 7}, 'objective': {'vital_signs': {'temperature_c': 38.5, 'heart_rate': 98}, 'lab_findings': [{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], 'skin_findings': {'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, 'wound_findings': {'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}}, 'assessment': {'primary_diagnosis': {'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, 'differential_diagnoses': [{'icd10': 'R07.4', 'name': 'Nyeri dada'}], 'triage_urgency': 'red', 'is_emergency': True, 'clinical_summary': \"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", 'cited_guidelines': ['PNPK Kardiologi <2023>', 'KMK & lainnya']}, 'plan': {'prescribed_medications': [{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], 'first_aid_and_care': ['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], 'referral_facility': {'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, 'doctor_instructions': 'Segera ke IGD.'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', 'verification_url': 'https://example.test/verify/soap-1', 'legal_disclaimer': 'Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', 'entries': [{'entry_id': 'entry-1', 'created_at': '2026-03-15T10:30:45+07:00', 'sources': [{'type': 'lab', 'id': 'L1'}], 'subjective_narrative': 'S', 'objective_narrative': 'O', 'assessment_narrative': 'A', 'plan_narrative': 'P', 'evidence_refs': ['lab:L1'], 'ai_status': 'fallback', 'completeness_warnings': ['Data kurang']}], 'unified_summary': \"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", 'version': 3, 'regular_medications': ['Amlodipin 5 mg', 'Metformin & Glimepirid'], 'ai_status': 'ai'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', 'verification_url': 'https://example.test/verify/soap-1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "save_third_party": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'direct', None, False)",
+  "calls": "[('post', 'soap_records', {'id': 'soap-1', 'user_id': 'user-1', 'consultation_id': '11111111-1111-1111-1111-111111111111', 'record_number': 'RME-2026-0001', 'record_payload': {'id': 'soap-1', 'record_number': 'RME-2026-0001', 'user_id': 'user-1', 'consultation_id': '11111111-1111-1111-1111-111111111111', 'patient_name': 'Budi <Santoso> & \"Putra\" O\\'Neil', 'patient_nik_masked': '3201************', 'patient_age': 42, 'patient_gender': 'male', 'created_at': '2026-03-15T10:30:45+07:00', 'subjective': {'chief_complaint': 'Nyeri dada <kiri> & sesak \"berat\"', 'history_of_present_illness': \"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", 'allergies': ['Penisilin', 'Udang & kerang'], 'chronic_conditions': ['Hipertensi', 'Diabetes <tipe 2>'], 'onset_duration': '3 hari yang lalu', 'pain_scale': 7}, 'objective': {'vital_signs': {'temperature_c': 38.5, 'heart_rate': 98}, 'lab_findings': [{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], 'skin_findings': {'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, 'wound_findings': {'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}}, 'assessment': {'primary_diagnosis': {'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, 'differential_diagnoses': [{'icd10': 'R07.4', 'name': 'Nyeri dada'}], 'triage_urgency': 'red', 'is_emergency': True, 'clinical_summary': \"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", 'cited_guidelines': ['PNPK Kardiologi <2023>', 'KMK & lainnya']}, 'plan': {'prescribed_medications': [{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], 'first_aid_and_care': ['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], 'referral_facility': {'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, 'doctor_instructions': 'Segera ke IGD.'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', 'verification_url': 'https://example.test/verify/soap-1', 'legal_disclaimer': 'Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', 'entries': [{'entry_id': 'entry-1', 'created_at': '2026-03-15T10:30:45+07:00', 'sources': [{'type': 'lab', 'id': 'L1'}], 'subjective_narrative': 'S', 'objective_narrative': 'O', 'assessment_narrative': 'A', 'plan_narrative': 'P', 'evidence_refs': ['lab:L1'], 'ai_status': 'fallback', 'completeness_warnings': ['Data kurang']}], 'unified_summary': \"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", 'version': 3, 'regular_medications': ['Amlodipin 5 mg', 'Metformin & Glimepirid'], 'ai_status': 'ai'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', 'verification_url': 'https://example.test/verify/soap-1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "save_generic_error": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Pratinjau SOAP belum berhasil disimpan. Coba lagi.', ('RuntimeError', 'net'), True)",
+  "calls": "[('post', 'soap_records', {'id': 'soap-1', 'user_id': 'user-1', 'consultation_id': '11111111-1111-1111-1111-111111111111', 'record_number': 'RME-2026-0001', 'record_payload': {'id': 'soap-1', 'record_number': 'RME-2026-0001', 'user_id': 'user-1', 'consultation_id': '11111111-1111-1111-1111-111111111111', 'patient_name': 'Budi <Santoso> & \"Putra\" O\\'Neil', 'patient_nik_masked': '3201************', 'patient_age': 42, 'patient_gender': 'male', 'created_at': '2026-03-15T10:30:45+07:00', 'subjective': {'chief_complaint': 'Nyeri dada <kiri> & sesak \"berat\"', 'history_of_present_illness': \"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", 'allergies': ['Penisilin', 'Udang & kerang'], 'chronic_conditions': ['Hipertensi', 'Diabetes <tipe 2>'], 'onset_duration': '3 hari yang lalu', 'pain_scale': 7}, 'objective': {'vital_signs': {'temperature_c': 38.5, 'heart_rate': 98}, 'lab_findings': [{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], 'skin_findings': {'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, 'wound_findings': {'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}}, 'assessment': {'primary_diagnosis': {'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, 'differential_diagnoses': [{'icd10': 'R07.4', 'name': 'Nyeri dada'}], 'triage_urgency': 'red', 'is_emergency': True, 'clinical_summary': \"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", 'cited_guidelines': ['PNPK Kardiologi <2023>', 'KMK & lainnya']}, 'plan': {'prescribed_medications': [{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], 'first_aid_and_care': ['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], 'referral_facility': {'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, 'doctor_instructions': 'Segera ke IGD.'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', 'verification_url': 'https://example.test/verify/soap-1', 'legal_disclaimer': 'Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', 'entries': [{'entry_id': 'entry-1', 'created_at': '2026-03-15T10:30:45+07:00', 'sources': [{'type': 'lab', 'id': 'L1'}], 'subjective_narrative': 'S', 'objective_narrative': 'O', 'assessment_narrative': 'A', 'plan_narrative': 'P', 'evidence_refs': ['lab:L1'], 'ai_status': 'fallback', 'completeness_warnings': ['Data kurang']}], 'unified_summary': \"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", 'version': 3, 'regular_medications': ['Amlodipin 5 mg', 'Metformin & Glimepirid'], 'ai_status': 'ai'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', 'verification_url': 'https://example.test/verify/soap-1'})]",
+  "logs": "[('WARNING', 'Gagal menyimpan SOAP persisten (RuntimeError).')]",
+  "cache": "{}"
+ },
+ "update_no_client_missing": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Dokumen SOAP tujuan tidak ditemukan.', None, False)",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "update_no_client_ok": {
+  "outcome": "('ok', 'soap-1')",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{'soap-1': SoapMedicalRecord(id='soap-1', record_number='RME-2026-0001', user_id='user-1', consultation_id='11111111-1111-1111-1111-111111111111', patient_name='Budi <Santoso> & \"Putra\" O\\'Neil', patient_nik_masked='3201************', patient_age=42, patient_gender='male', created_at='2026-03-15T10:30:45+07:00', subjective=SubjectiveData(chief_complaint='Nyeri dada <kiri> & sesak \"berat\"', history_of_present_illness=\"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", allergies=['Penisilin', 'Udang & kerang'], chronic_conditions=['Hipertensi', 'Diabetes <tipe 2>'], onset_duration='3 hari yang lalu', pain_scale=7), objective=ObjectiveData(vital_signs={'temperature_c': 38.5, 'heart_rate': 98}, lab_findings=[{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], skin_findings={'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, wound_findings={'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}), assessment=AssessmentData(primary_diagnosis={'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, differential_diagnoses=[{'icd10': 'R07.4', 'name': 'Nyeri dada'}], triage_urgency='red', is_emergency=True, clinical_summary=\"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", cited_guidelines=['PNPK Kardiologi <2023>', 'KMK & lainnya']), plan=PlanData(prescribed_medications=[{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], first_aid_and_care=['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], referral_facility={'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, doctor_instructions='Segera ke IGD.'), integrity_hash_sha256='b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', verification_url='https://example.test/verify/soap-1', legal_disclaimer='Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', entries=[SoapEntry(entry_id='entry-1', created_at='2026-03-15T10:30:45+07:00', sources=[{'type': 'lab', 'id': 'L1'}], subjective_narrative='S', objective_narrative='O', assessment_narrative='A', plan_narrative='P', evidence_refs=['lab:L1'], ai_status='fallback', completeness_warnings=['Data kurang'], plain_summary='', basis=[])], unified_summary=\"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", version=3, regular_medications=['Amlodipin 5 mg', 'Metformin & Glimepirid'], ai_status='ai')}"
+ },
+ "update_no_client_other_user": {
+  "outcome": "('exc', 'PermissionError', 'Tidak diizinkan memperbarui SOAP milik pengguna lain.', None, False)",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{'soap-1': SoapMedicalRecord(id='soap-1', record_number='RME-2026-0001', user_id='user-1', consultation_id='11111111-1111-1111-1111-111111111111', patient_name='Budi <Santoso> & \"Putra\" O\\'Neil', patient_nik_masked='3201************', patient_age=42, patient_gender='male', created_at='2026-03-15T10:30:45+07:00', subjective=SubjectiveData(chief_complaint='Nyeri dada <kiri> & sesak \"berat\"', history_of_present_illness=\"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", allergies=['Penisilin', 'Udang & kerang'], chronic_conditions=['Hipertensi', 'Diabetes <tipe 2>'], onset_duration='3 hari yang lalu', pain_scale=7), objective=ObjectiveData(vital_signs={'temperature_c': 38.5, 'heart_rate': 98}, lab_findings=[{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], skin_findings={'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, wound_findings={'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}), assessment=AssessmentData(primary_diagnosis={'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, differential_diagnoses=[{'icd10': 'R07.4', 'name': 'Nyeri dada'}], triage_urgency='red', is_emergency=True, clinical_summary=\"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", cited_guidelines=['PNPK Kardiologi <2023>', 'KMK & lainnya']), plan=PlanData(prescribed_medications=[{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], first_aid_and_care=['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], referral_facility={'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, doctor_instructions='Segera ke IGD.'), integrity_hash_sha256='b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', verification_url='https://example.test/verify/soap-1', legal_disclaimer='Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', entries=[SoapEntry(entry_id='entry-1', created_at='2026-03-15T10:30:45+07:00', sources=[{'type': 'lab', 'id': 'L1'}], subjective_narrative='S', objective_narrative='O', assessment_narrative='A', plan_narrative='P', evidence_refs=['lab:L1'], ai_status='fallback', completeness_warnings=['Data kurang'], plain_summary='', basis=[])], unified_summary=\"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", version=3, regular_medications=['Amlodipin 5 mg', 'Metformin & Glimepirid'], ai_status='ai')}"
+ },
+ "update_ok": {
+  "outcome": "('ok', 'soap-1')",
+  "calls": "[('encrypt_json', 'soap:soap-1'), ('patch', 'soap_records', {'id': 'eq.soap-1', 'user_id': 'eq.user-1'}, {'record_payload': {'_encrypted': 'enc:{\"ai_status\": \"ai\", \"assessment\": {\"cited_guidelines\": [\"PNPK Kardiologi <2023>\", \"KMK & lainnya\"], \"clinical_summary\": \"Dugaan sindrom koroner; rujuk segera ke IGD > \\'terdekat\\'.\", \"differential_diagnoses\": [{\"icd10\": \"R07.4\", \"name\": \"Nyeri dada\"}], \"is_emergency\": true, \"primary_diagnosis\": {\"icd10\": \"I20.9\", \"name\": \"Angina <pektoris> & nyeri\"}, \"triage_urgency\": \"red\"}, \"consultation_id\": \"11111111-1111-1111-1111-111111111111\", \"created_at\": \"2026-03-15T10:30:45+07:00\", \"entries\": [{\"ai_status\": \"fallback\", \"assessment_narrative\": \"A\", \"completeness_warnings\": [\"Data kurang\"], \"created_at\": \"2026-03-15T10:30:45+07:00\", \"entry_id\": \"entry-1\", \"evidence_refs\": [\"lab:L1\"], \"objective_narrative\": \"O\", \"plan_narrative\": \"P\", \"sources\": [{\"id\": \"L1\", \"type\": \"lab\"}], \"subjective_narrative\": \"S\"}], \"id\": \"soap-1\", \"integrity_hash_sha256\": \"b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e\", \"legal_disclaimer\": \"Dokumen ini <bukan> RME resmi & \\\\\"tidak sah\\\\\" tanpa dokter.\", \"objective\": {\"lab_findings\": [{\"loinc_code\": \"718-7\", \"ref_range\": \"13.0 - 17.0\", \"status\": \"low\", \"test_name\": \"Hemoglobin <Hb>\", \"unit\": \"g/dL\", \"value\": 9.5}, {\"loinc_code\": \"1558-6\", \"ref_range\": \"70-100\", \"status\": \"high\", \"test_name\": \"Glukosa & Puasa\", \"unit\": \"mg/dL\", \"value\": 250}, {\"loinc_code\": \"2160-0\", \"ref_range\": \"0.7-1.3\", \"status\": \"normal\", \"test_name\": \"Kreatinin\", \"unit\": \"mg/dL\", \"value\": 1.0}, {\"loinc_code\": \"2823-3\", \"ref_range\": \"3.5-5.1\", \"status\": \"panic\", \"test_name\": \"Kalium\", \"unit\": \"mmol/L\", \"value\": 7.1}], \"skin_findings\": {\"abcde_score\": \"A2 B1 & C3\", \"confidence\": 0.82, \"predicted_class\": \"Melanoma <dugaan>\", \"risk_level\": \"high\"}, \"vital_signs\": {\"heart_rate\": 98, \"temperature_c\": 38.5}, \"wound_findings\": {\"clinical_summary\": \"  Luka <tepi> rapi & bersih.  \", \"emergency_level\": \"yellow\", \"estimated_days\": \"14 hari\", \"healing_phase\": \"Inflamasi\", \"infection_signs\": true, \"tetanus_risk\": true, \"wound_type\": \"Luka sayat \\\\\"dalam\\\\\"\"}}, \"patient_age\": 42, \"patient_gender\": \"male\", \"patient_name\": \"Budi <Santoso> & \\\\\"Putra\\\\\" O\\'Neil\", \"patient_nik_masked\": \"3201************\", \"plan\": {\"doctor_instructions\": \"Segera ke IGD.\", \"first_aid_and_care\": [\"Istirahat <total>\", \"Minum air & jaga \\\\\"hidrasi\\\\\"\"], \"prescribed_medications\": [{\"dosage\": \"500 mg 3x1\", \"drug_class\": \"Bebas\", \"generic_name\": \"Paracetamol\", \"is_prescription\": false}, {\"dosage\": \"3x1 & habiskan\", \"drug_class\": \"Keras\", \"generic_name\": \"Amoksisilin <500>\", \"is_prescription\": true}, {\"generic_name\": \"Vitamin\"}], \"referral_facility\": {\"address\": \"Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar\", \"distance_km\": 2.4, \"facility_name\": \"RSUD Dr. Soetomo <IGD>\", \"google_maps_url\": \"https://maps.example/?q=a&b=\\\\\"c\\\\\"\", \"is_emergency_room\": true, \"phone\": \"031-5501078\", \"source\": \"Kemenkes\"}}, \"record_number\": \"RME-2026-0001\", \"regular_medications\": [\"Amlodipin 5 mg\", \"Metformin & Glimepirid\"], \"subjective\": {\"allergies\": [\"Penisilin\", \"Udang & kerang\"], \"chief_complaint\": \"Nyeri dada <kiri> & sesak \\\\\"berat\\\\\"\", \"chronic_conditions\": [\"Hipertensi\", \"Diabetes <tipe 2>\"], \"history_of_present_illness\": \"Sejak 3 hari yang lalu, demam & batuk; \\'pilek\\' ringan.\", \"onset_duration\": \"3 hari yang lalu\", \"pain_scale\": 7}, \"unified_summary\": \"Ringkasan <terpadu> & \\'lengkap\\' \\\\u2014 pasien Indonesia: \\\\u00f1and\\\\u00fa, \\\\u00e9.\", \"user_id\": \"user-1\", \"verification_url\": \"https://example.test/verify/soap-1\", \"version\": 3}'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e'})]",
+  "logs": "[]",
+  "cache": "{'soap-1': SoapMedicalRecord(id='soap-1', record_number='RME-2026-0001', user_id='user-1', consultation_id='11111111-1111-1111-1111-111111111111', patient_name='Budi <Santoso> & \"Putra\" O\\'Neil', patient_nik_masked='3201************', patient_age=42, patient_gender='male', created_at='2026-03-15T10:30:45+07:00', subjective=SubjectiveData(chief_complaint='Nyeri dada <kiri> & sesak \"berat\"', history_of_present_illness=\"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", allergies=['Penisilin', 'Udang & kerang'], chronic_conditions=['Hipertensi', 'Diabetes <tipe 2>'], onset_duration='3 hari yang lalu', pain_scale=7), objective=ObjectiveData(vital_signs={'temperature_c': 38.5, 'heart_rate': 98}, lab_findings=[{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], skin_findings={'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, wound_findings={'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}), assessment=AssessmentData(primary_diagnosis={'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, differential_diagnoses=[{'icd10': 'R07.4', 'name': 'Nyeri dada'}], triage_urgency='red', is_emergency=True, clinical_summary=\"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", cited_guidelines=['PNPK Kardiologi <2023>', 'KMK & lainnya']), plan=PlanData(prescribed_medications=[{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], first_aid_and_care=['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], referral_facility={'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, doctor_instructions='Segera ke IGD.'), integrity_hash_sha256='b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', verification_url='https://example.test/verify/soap-1', legal_disclaimer='Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', entries=[SoapEntry(entry_id='entry-1', created_at='2026-03-15T10:30:45+07:00', sources=[{'type': 'lab', 'id': 'L1'}], subjective_narrative='S', objective_narrative='O', assessment_narrative='A', plan_narrative='P', evidence_refs=['lab:L1'], ai_status='fallback', completeness_warnings=['Data kurang'], plain_summary='', basis=[])], unified_summary=\"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", version=3, regular_medications=['Amlodipin 5 mg', 'Metformin & Glimepirid'], ai_status='ai')}"
+ },
+ "update_mismatch": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Dokumen SOAP tujuan tidak ditemukan atau bukan milik pengguna.', None, False)",
+  "calls": "[('patch', 'soap_records', {'id': 'eq.soap-1', 'user_id': 'eq.user-1'}, {'record_payload': {'id': 'soap-1', 'record_number': 'RME-2026-0001', 'user_id': 'user-1', 'consultation_id': '11111111-1111-1111-1111-111111111111', 'patient_name': 'Budi <Santoso> & \"Putra\" O\\'Neil', 'patient_nik_masked': '3201************', 'patient_age': 42, 'patient_gender': 'male', 'created_at': '2026-03-15T10:30:45+07:00', 'subjective': {'chief_complaint': 'Nyeri dada <kiri> & sesak \"berat\"', 'history_of_present_illness': \"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", 'allergies': ['Penisilin', 'Udang & kerang'], 'chronic_conditions': ['Hipertensi', 'Diabetes <tipe 2>'], 'onset_duration': '3 hari yang lalu', 'pain_scale': 7}, 'objective': {'vital_signs': {'temperature_c': 38.5, 'heart_rate': 98}, 'lab_findings': [{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], 'skin_findings': {'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, 'wound_findings': {'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}}, 'assessment': {'primary_diagnosis': {'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, 'differential_diagnoses': [{'icd10': 'R07.4', 'name': 'Nyeri dada'}], 'triage_urgency': 'red', 'is_emergency': True, 'clinical_summary': \"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", 'cited_guidelines': ['PNPK Kardiologi <2023>', 'KMK & lainnya']}, 'plan': {'prescribed_medications': [{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], 'first_aid_and_care': ['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], 'referral_facility': {'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, 'doctor_instructions': 'Segera ke IGD.'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', 'verification_url': 'https://example.test/verify/soap-1', 'legal_disclaimer': 'Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', 'entries': [{'entry_id': 'entry-1', 'created_at': '2026-03-15T10:30:45+07:00', 'sources': [{'type': 'lab', 'id': 'L1'}], 'subjective_narrative': 'S', 'objective_narrative': 'O', 'assessment_narrative': 'A', 'plan_narrative': 'P', 'evidence_refs': ['lab:L1'], 'ai_status': 'fallback', 'completeness_warnings': ['Data kurang']}], 'unified_summary': \"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", 'version': 3, 'regular_medications': ['Amlodipin 5 mg', 'Metformin & Glimepirid'], 'ai_status': 'ai'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "update_permission_passthrough": {
+  "outcome": "('exc', 'PermissionError', 'nope', None, False)",
+  "calls": "[('patch', 'soap_records', {'id': 'eq.soap-1', 'user_id': 'eq.user-1'}, {'record_payload': {'id': 'soap-1', 'record_number': 'RME-2026-0001', 'user_id': 'user-1', 'consultation_id': '11111111-1111-1111-1111-111111111111', 'patient_name': 'Budi <Santoso> & \"Putra\" O\\'Neil', 'patient_nik_masked': '3201************', 'patient_age': 42, 'patient_gender': 'male', 'created_at': '2026-03-15T10:30:45+07:00', 'subjective': {'chief_complaint': 'Nyeri dada <kiri> & sesak \"berat\"', 'history_of_present_illness': \"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", 'allergies': ['Penisilin', 'Udang & kerang'], 'chronic_conditions': ['Hipertensi', 'Diabetes <tipe 2>'], 'onset_duration': '3 hari yang lalu', 'pain_scale': 7}, 'objective': {'vital_signs': {'temperature_c': 38.5, 'heart_rate': 98}, 'lab_findings': [{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], 'skin_findings': {'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, 'wound_findings': {'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}}, 'assessment': {'primary_diagnosis': {'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, 'differential_diagnoses': [{'icd10': 'R07.4', 'name': 'Nyeri dada'}], 'triage_urgency': 'red', 'is_emergency': True, 'clinical_summary': \"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", 'cited_guidelines': ['PNPK Kardiologi <2023>', 'KMK & lainnya']}, 'plan': {'prescribed_medications': [{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], 'first_aid_and_care': ['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], 'referral_facility': {'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, 'doctor_instructions': 'Segera ke IGD.'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', 'verification_url': 'https://example.test/verify/soap-1', 'legal_disclaimer': 'Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', 'entries': [{'entry_id': 'entry-1', 'created_at': '2026-03-15T10:30:45+07:00', 'sources': [{'type': 'lab', 'id': 'L1'}], 'subjective_narrative': 'S', 'objective_narrative': 'O', 'assessment_narrative': 'A', 'plan_narrative': 'P', 'evidence_refs': ['lab:L1'], 'ai_status': 'fallback', 'completeness_warnings': ['Data kurang']}], 'unified_summary': \"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", 'version': 3, 'regular_medications': ['Amlodipin 5 mg', 'Metformin & Glimepirid'], 'ai_status': 'ai'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "update_third_passthrough": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'direct', None, False)",
+  "calls": "[('patch', 'soap_records', {'id': 'eq.soap-1', 'user_id': 'eq.user-1'}, {'record_payload': {'id': 'soap-1', 'record_number': 'RME-2026-0001', 'user_id': 'user-1', 'consultation_id': '11111111-1111-1111-1111-111111111111', 'patient_name': 'Budi <Santoso> & \"Putra\" O\\'Neil', 'patient_nik_masked': '3201************', 'patient_age': 42, 'patient_gender': 'male', 'created_at': '2026-03-15T10:30:45+07:00', 'subjective': {'chief_complaint': 'Nyeri dada <kiri> & sesak \"berat\"', 'history_of_present_illness': \"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", 'allergies': ['Penisilin', 'Udang & kerang'], 'chronic_conditions': ['Hipertensi', 'Diabetes <tipe 2>'], 'onset_duration': '3 hari yang lalu', 'pain_scale': 7}, 'objective': {'vital_signs': {'temperature_c': 38.5, 'heart_rate': 98}, 'lab_findings': [{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], 'skin_findings': {'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, 'wound_findings': {'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}}, 'assessment': {'primary_diagnosis': {'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, 'differential_diagnoses': [{'icd10': 'R07.4', 'name': 'Nyeri dada'}], 'triage_urgency': 'red', 'is_emergency': True, 'clinical_summary': \"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", 'cited_guidelines': ['PNPK Kardiologi <2023>', 'KMK & lainnya']}, 'plan': {'prescribed_medications': [{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], 'first_aid_and_care': ['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], 'referral_facility': {'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, 'doctor_instructions': 'Segera ke IGD.'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', 'verification_url': 'https://example.test/verify/soap-1', 'legal_disclaimer': 'Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', 'entries': [{'entry_id': 'entry-1', 'created_at': '2026-03-15T10:30:45+07:00', 'sources': [{'type': 'lab', 'id': 'L1'}], 'subjective_narrative': 'S', 'objective_narrative': 'O', 'assessment_narrative': 'A', 'plan_narrative': 'P', 'evidence_refs': ['lab:L1'], 'ai_status': 'fallback', 'completeness_warnings': ['Data kurang']}], 'unified_summary': \"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", 'version': 3, 'regular_medications': ['Amlodipin 5 mg', 'Metformin & Glimepirid'], 'ai_status': 'ai'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "update_generic_error": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Dokumen SOAP belum berhasil diperbarui. Coba lagi.', ('ValueError', 'bad'), True)",
+  "calls": "[('patch', 'soap_records', {'id': 'eq.soap-1', 'user_id': 'eq.user-1'}, {'record_payload': {'id': 'soap-1', 'record_number': 'RME-2026-0001', 'user_id': 'user-1', 'consultation_id': '11111111-1111-1111-1111-111111111111', 'patient_name': 'Budi <Santoso> & \"Putra\" O\\'Neil', 'patient_nik_masked': '3201************', 'patient_age': 42, 'patient_gender': 'male', 'created_at': '2026-03-15T10:30:45+07:00', 'subjective': {'chief_complaint': 'Nyeri dada <kiri> & sesak \"berat\"', 'history_of_present_illness': \"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", 'allergies': ['Penisilin', 'Udang & kerang'], 'chronic_conditions': ['Hipertensi', 'Diabetes <tipe 2>'], 'onset_duration': '3 hari yang lalu', 'pain_scale': 7}, 'objective': {'vital_signs': {'temperature_c': 38.5, 'heart_rate': 98}, 'lab_findings': [{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], 'skin_findings': {'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, 'wound_findings': {'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}}, 'assessment': {'primary_diagnosis': {'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, 'differential_diagnoses': [{'icd10': 'R07.4', 'name': 'Nyeri dada'}], 'triage_urgency': 'red', 'is_emergency': True, 'clinical_summary': \"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", 'cited_guidelines': ['PNPK Kardiologi <2023>', 'KMK & lainnya']}, 'plan': {'prescribed_medications': [{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], 'first_aid_and_care': ['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], 'referral_facility': {'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, 'doctor_instructions': 'Segera ke IGD.'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', 'verification_url': 'https://example.test/verify/soap-1', 'legal_disclaimer': 'Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', 'entries': [{'entry_id': 'entry-1', 'created_at': '2026-03-15T10:30:45+07:00', 'sources': [{'type': 'lab', 'id': 'L1'}], 'subjective_narrative': 'S', 'objective_narrative': 'O', 'assessment_narrative': 'A', 'plan_narrative': 'P', 'evidence_refs': ['lab:L1'], 'ai_status': 'fallback', 'completeness_warnings': ['Data kurang']}], 'unified_summary': \"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", 'version': 3, 'regular_medications': ['Amlodipin 5 mg', 'Metformin & Glimepirid'], 'ai_status': 'ai'}, 'integrity_hash_sha256': 'b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e'})]",
+  "logs": "[('WARNING', 'Gagal memperbarui SOAP persisten (ValueError).')]",
+  "cache": "{}"
+ },
+ "get_local_hit": {
+  "outcome": "('ok', SoapMedicalRecord(id='soap-1', record_number='RME-2026-0001', user_id='user-1', consultation_id='11111111-1111-1111-1111-111111111111', patient_name='Budi <Santoso> & \"Putra\" O\\'Neil', patient_nik_masked='3201************', patient_age=42, patient_gender='male', created_at='2026-03-15T10:30:45+07:00', subjective=SubjectiveData(chief_complaint='Nyeri dada <kiri> & sesak \"berat\"', history_of_present_illness=\"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", allergies=['Penisilin', 'Udang & kerang'], chronic_conditions=['Hipertensi', 'Diabetes <tipe 2>'], onset_duration='3 hari yang lalu', pain_scale=7), objective=ObjectiveData(vital_signs={'temperature_c': 38.5, 'heart_rate': 98}, lab_findings=[{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], skin_findings={'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, wound_findings={'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}), assessment=AssessmentData(primary_diagnosis={'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, differential_diagnoses=[{'icd10': 'R07.4', 'name': 'Nyeri dada'}], triage_urgency='red', is_emergency=True, clinical_summary=\"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", cited_guidelines=['PNPK Kardiologi <2023>', 'KMK & lainnya']), plan=PlanData(prescribed_medications=[{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], first_aid_and_care=['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], referral_facility={'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, doctor_instructions='Segera ke IGD.'), integrity_hash_sha256='b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', verification_url='https://example.test/verify/soap-1', legal_disclaimer='Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', entries=[SoapEntry(entry_id='entry-1', created_at='2026-03-15T10:30:45+07:00', sources=[{'type': 'lab', 'id': 'L1'}], subjective_narrative='S', objective_narrative='O', assessment_narrative='A', plan_narrative='P', evidence_refs=['lab:L1'], ai_status='fallback', completeness_warnings=['Data kurang'], plain_summary='', basis=[])], unified_summary=\"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", version=3, regular_medications=['Amlodipin 5 mg', 'Metformin & Glimepirid'], ai_status='ai'))",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{'soap-1': SoapMedicalRecord(id='soap-1', record_number='RME-2026-0001', user_id='user-1', consultation_id='11111111-1111-1111-1111-111111111111', patient_name='Budi <Santoso> & \"Putra\" O\\'Neil', patient_nik_masked='3201************', patient_age=42, patient_gender='male', created_at='2026-03-15T10:30:45+07:00', subjective=SubjectiveData(chief_complaint='Nyeri dada <kiri> & sesak \"berat\"', history_of_present_illness=\"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", allergies=['Penisilin', 'Udang & kerang'], chronic_conditions=['Hipertensi', 'Diabetes <tipe 2>'], onset_duration='3 hari yang lalu', pain_scale=7), objective=ObjectiveData(vital_signs={'temperature_c': 38.5, 'heart_rate': 98}, lab_findings=[{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], skin_findings={'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, wound_findings={'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}), assessment=AssessmentData(primary_diagnosis={'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, differential_diagnoses=[{'icd10': 'R07.4', 'name': 'Nyeri dada'}], triage_urgency='red', is_emergency=True, clinical_summary=\"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", cited_guidelines=['PNPK Kardiologi <2023>', 'KMK & lainnya']), plan=PlanData(prescribed_medications=[{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], first_aid_and_care=['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], referral_facility={'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, doctor_instructions='Segera ke IGD.'), integrity_hash_sha256='b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', verification_url='https://example.test/verify/soap-1', legal_disclaimer='Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', entries=[SoapEntry(entry_id='entry-1', created_at='2026-03-15T10:30:45+07:00', sources=[{'type': 'lab', 'id': 'L1'}], subjective_narrative='S', objective_narrative='O', assessment_narrative='A', plan_narrative='P', evidence_refs=['lab:L1'], ai_status='fallback', completeness_warnings=['Data kurang'], plain_summary='', basis=[])], unified_summary=\"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", version=3, regular_medications=['Amlodipin 5 mg', 'Metformin & Glimepirid'], ai_status='ai')}"
+ },
+ "get_no_client_miss": {
+  "outcome": "('ok', None)",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "get_no_rows": {
+  "outcome": "('ok', None)",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "get_remote_plain": {
+  "outcome": "('ok', SoapMedicalRecord(id='soap-1', record_number='RME-2026-0001', user_id='user-1', consultation_id='11111111-1111-1111-1111-111111111111', patient_name='Budi <Santoso> & \"Putra\" O\\'Neil', patient_nik_masked='3201************', patient_age=42, patient_gender='male', created_at='2026-03-15T10:30:45+07:00', subjective=SubjectiveData(chief_complaint='Nyeri dada <kiri> & sesak \"berat\"', history_of_present_illness=\"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", allergies=['Penisilin', 'Udang & kerang'], chronic_conditions=['Hipertensi', 'Diabetes <tipe 2>'], onset_duration='3 hari yang lalu', pain_scale=7), objective=ObjectiveData(vital_signs={'temperature_c': 38.5, 'heart_rate': 98}, lab_findings=[{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], skin_findings={'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, wound_findings={'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}), assessment=AssessmentData(primary_diagnosis={'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, differential_diagnoses=[{'icd10': 'R07.4', 'name': 'Nyeri dada'}], triage_urgency='red', is_emergency=True, clinical_summary=\"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", cited_guidelines=['PNPK Kardiologi <2023>', 'KMK & lainnya']), plan=PlanData(prescribed_medications=[{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], first_aid_and_care=['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], referral_facility={'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, doctor_instructions='Segera ke IGD.'), integrity_hash_sha256='b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', verification_url='https://example.test/verify/soap-1', legal_disclaimer='Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', entries=[SoapEntry(entry_id='entry-1', created_at='2026-03-15T10:30:45+07:00', sources=[{'type': 'lab', 'id': 'L1'}], subjective_narrative='S', objective_narrative='O', assessment_narrative='A', plan_narrative='P', evidence_refs=['lab:L1'], ai_status='fallback', completeness_warnings=['Data kurang'], plain_summary='', basis=[])], unified_summary=\"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", version=3, regular_medications=['Amlodipin 5 mg', 'Metformin & Glimepirid'], ai_status='ai'))",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{'soap-1': SoapMedicalRecord(id='soap-1', record_number='RME-2026-0001', user_id='user-1', consultation_id='11111111-1111-1111-1111-111111111111', patient_name='Budi <Santoso> & \"Putra\" O\\'Neil', patient_nik_masked='3201************', patient_age=42, patient_gender='male', created_at='2026-03-15T10:30:45+07:00', subjective=SubjectiveData(chief_complaint='Nyeri dada <kiri> & sesak \"berat\"', history_of_present_illness=\"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", allergies=['Penisilin', 'Udang & kerang'], chronic_conditions=['Hipertensi', 'Diabetes <tipe 2>'], onset_duration='3 hari yang lalu', pain_scale=7), objective=ObjectiveData(vital_signs={'temperature_c': 38.5, 'heart_rate': 98}, lab_findings=[{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], skin_findings={'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, wound_findings={'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}), assessment=AssessmentData(primary_diagnosis={'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, differential_diagnoses=[{'icd10': 'R07.4', 'name': 'Nyeri dada'}], triage_urgency='red', is_emergency=True, clinical_summary=\"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", cited_guidelines=['PNPK Kardiologi <2023>', 'KMK & lainnya']), plan=PlanData(prescribed_medications=[{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], first_aid_and_care=['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], referral_facility={'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, doctor_instructions='Segera ke IGD.'), integrity_hash_sha256='b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', verification_url='https://example.test/verify/soap-1', legal_disclaimer='Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', entries=[SoapEntry(entry_id='entry-1', created_at='2026-03-15T10:30:45+07:00', sources=[{'type': 'lab', 'id': 'L1'}], subjective_narrative='S', objective_narrative='O', assessment_narrative='A', plan_narrative='P', evidence_refs=['lab:L1'], ai_status='fallback', completeness_warnings=['Data kurang'], plain_summary='', basis=[])], unified_summary=\"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", version=3, regular_medications=['Amlodipin 5 mg', 'Metformin & Glimepirid'], ai_status='ai')}"
+ },
+ "get_remote_minimal": {
+  "outcome": "('ok', SoapMedicalRecord(id='soap-min', record_number='RME-MIN', user_id='user-1', consultation_id=None, patient_name='Siti', patient_nik_masked='Belum tersedia', patient_age=None, patient_gender=None, created_at='2026-01-01T00:00:00+07:00', subjective=SubjectiveData(chief_complaint='Batuk', history_of_present_illness='Tidak ada', allergies=[], chronic_conditions=[], onset_duration=None, pain_scale=None), objective=ObjectiveData(vital_signs={}, lab_findings=[], skin_findings=None, wound_findings=None), assessment=AssessmentData(primary_diagnosis={}, differential_diagnoses=[], triage_urgency='unknown', is_emergency=None, clinical_summary='', cited_guidelines=[]), plan=PlanData(prescribed_medications=[], first_aid_and_care=[], referral_facility=None, doctor_instructions=''), integrity_hash_sha256='af8201b46c3b5be306499950da5ba430489c062e520a943ce533305940a9402f', verification_url='', legal_disclaimer='Disclaimer', entries=[], unified_summary='', version=1, regular_medications=[], ai_status='template'))",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-min', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{'soap-min': SoapMedicalRecord(id='soap-min', record_number='RME-MIN', user_id='user-1', consultation_id=None, patient_name='Siti', patient_nik_masked='Belum tersedia', patient_age=None, patient_gender=None, created_at='2026-01-01T00:00:00+07:00', subjective=SubjectiveData(chief_complaint='Batuk', history_of_present_illness='Tidak ada', allergies=[], chronic_conditions=[], onset_duration=None, pain_scale=None), objective=ObjectiveData(vital_signs={}, lab_findings=[], skin_findings=None, wound_findings=None), assessment=AssessmentData(primary_diagnosis={}, differential_diagnoses=[], triage_urgency='unknown', is_emergency=None, clinical_summary='', cited_guidelines=[]), plan=PlanData(prescribed_medications=[], first_aid_and_care=[], referral_facility=None, doctor_instructions=''), integrity_hash_sha256='af8201b46c3b5be306499950da5ba430489c062e520a943ce533305940a9402f', verification_url='', legal_disclaimer='Disclaimer', entries=[], unified_summary='', version=1, regular_medications=[], ai_status='template')}"
+ },
+ "get_remote_encrypted": {
+  "outcome": "('ok', SoapMedicalRecord(id='soap-1', record_number='RME-2026-0001', user_id='user-1', consultation_id='11111111-1111-1111-1111-111111111111', patient_name='Budi <Santoso> & \"Putra\" O\\'Neil', patient_nik_masked='3201************', patient_age=42, patient_gender='male', created_at='2026-03-15T10:30:45+07:00', subjective=SubjectiveData(chief_complaint='Nyeri dada <kiri> & sesak \"berat\"', history_of_present_illness=\"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", allergies=['Penisilin', 'Udang & kerang'], chronic_conditions=['Hipertensi', 'Diabetes <tipe 2>'], onset_duration='3 hari yang lalu', pain_scale=7), objective=ObjectiveData(vital_signs={'heart_rate': 98, 'temperature_c': 38.5}, lab_findings=[{'loinc_code': '718-7', 'ref_range': '13.0 - 17.0', 'status': 'low', 'test_name': 'Hemoglobin <Hb>', 'unit': 'g/dL', 'value': 9.5}, {'loinc_code': '1558-6', 'ref_range': '70-100', 'status': 'high', 'test_name': 'Glukosa & Puasa', 'unit': 'mg/dL', 'value': 250}, {'loinc_code': '2160-0', 'ref_range': '0.7-1.3', 'status': 'normal', 'test_name': 'Kreatinin', 'unit': 'mg/dL', 'value': 1.0}, {'loinc_code': '2823-3', 'ref_range': '3.5-5.1', 'status': 'panic', 'test_name': 'Kalium', 'unit': 'mmol/L', 'value': 7.1}], skin_findings={'abcde_score': 'A2 B1 & C3', 'confidence': 0.82, 'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high'}, wound_findings={'clinical_summary': '  Luka <tepi> rapi & bersih.  ', 'emergency_level': 'yellow', 'estimated_days': '14 hari', 'healing_phase': 'Inflamasi', 'infection_signs': True, 'tetanus_risk': True, 'wound_type': 'Luka sayat \"dalam\"'}), assessment=AssessmentData(primary_diagnosis={'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, differential_diagnoses=[{'icd10': 'R07.4', 'name': 'Nyeri dada'}], triage_urgency='red', is_emergency=True, clinical_summary=\"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", cited_guidelines=['PNPK Kardiologi <2023>', 'KMK & lainnya']), plan=PlanData(prescribed_medications=[{'dosage': '500 mg 3x1', 'drug_class': 'Bebas', 'generic_name': 'Paracetamol', 'is_prescription': False}, {'dosage': '3x1 & habiskan', 'drug_class': 'Keras', 'generic_name': 'Amoksisilin <500>', 'is_prescription': True}, {'generic_name': 'Vitamin'}], first_aid_and_care=['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], referral_facility={'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'distance_km': 2.4, 'facility_name': 'RSUD Dr. Soetomo <IGD>', 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"', 'is_emergency_room': True, 'phone': '031-5501078', 'source': 'Kemenkes'}, doctor_instructions='Segera ke IGD.'), integrity_hash_sha256='b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', verification_url='https://example.test/verify/soap-1', legal_disclaimer='Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', entries=[SoapEntry(entry_id='entry-1', created_at='2026-03-15T10:30:45+07:00', sources=[{'id': 'L1', 'type': 'lab'}], subjective_narrative='S', objective_narrative='O', assessment_narrative='A', plan_narrative='P', evidence_refs=['lab:L1'], ai_status='fallback', completeness_warnings=['Data kurang'], plain_summary='', basis=[])], unified_summary=\"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", version=3, regular_medications=['Amlodipin 5 mg', 'Metformin & Glimepirid'], ai_status='ai'))",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'}), ('decrypt_json', 'enc:{\"ai', 'soap:soap-1')]",
+  "logs": "[]",
+  "cache": "{'soap-1': SoapMedicalRecord(id='soap-1', record_number='RME-2026-0001', user_id='user-1', consultation_id='11111111-1111-1111-1111-111111111111', patient_name='Budi <Santoso> & \"Putra\" O\\'Neil', patient_nik_masked='3201************', patient_age=42, patient_gender='male', created_at='2026-03-15T10:30:45+07:00', subjective=SubjectiveData(chief_complaint='Nyeri dada <kiri> & sesak \"berat\"', history_of_present_illness=\"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", allergies=['Penisilin', 'Udang & kerang'], chronic_conditions=['Hipertensi', 'Diabetes <tipe 2>'], onset_duration='3 hari yang lalu', pain_scale=7), objective=ObjectiveData(vital_signs={'heart_rate': 98, 'temperature_c': 38.5}, lab_findings=[{'loinc_code': '718-7', 'ref_range': '13.0 - 17.0', 'status': 'low', 'test_name': 'Hemoglobin <Hb>', 'unit': 'g/dL', 'value': 9.5}, {'loinc_code': '1558-6', 'ref_range': '70-100', 'status': 'high', 'test_name': 'Glukosa & Puasa', 'unit': 'mg/dL', 'value': 250}, {'loinc_code': '2160-0', 'ref_range': '0.7-1.3', 'status': 'normal', 'test_name': 'Kreatinin', 'unit': 'mg/dL', 'value': 1.0}, {'loinc_code': '2823-3', 'ref_range': '3.5-5.1', 'status': 'panic', 'test_name': 'Kalium', 'unit': 'mmol/L', 'value': 7.1}], skin_findings={'abcde_score': 'A2 B1 & C3', 'confidence': 0.82, 'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high'}, wound_findings={'clinical_summary': '  Luka <tepi> rapi & bersih.  ', 'emergency_level': 'yellow', 'estimated_days': '14 hari', 'healing_phase': 'Inflamasi', 'infection_signs': True, 'tetanus_risk': True, 'wound_type': 'Luka sayat \"dalam\"'}), assessment=AssessmentData(primary_diagnosis={'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, differential_diagnoses=[{'icd10': 'R07.4', 'name': 'Nyeri dada'}], triage_urgency='red', is_emergency=True, clinical_summary=\"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", cited_guidelines=['PNPK Kardiologi <2023>', 'KMK & lainnya']), plan=PlanData(prescribed_medications=[{'dosage': '500 mg 3x1', 'drug_class': 'Bebas', 'generic_name': 'Paracetamol', 'is_prescription': False}, {'dosage': '3x1 & habiskan', 'drug_class': 'Keras', 'generic_name': 'Amoksisilin <500>', 'is_prescription': True}, {'generic_name': 'Vitamin'}], first_aid_and_care=['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], referral_facility={'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'distance_km': 2.4, 'facility_name': 'RSUD Dr. Soetomo <IGD>', 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"', 'is_emergency_room': True, 'phone': '031-5501078', 'source': 'Kemenkes'}, doctor_instructions='Segera ke IGD.'), integrity_hash_sha256='b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', verification_url='https://example.test/verify/soap-1', legal_disclaimer='Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', entries=[SoapEntry(entry_id='entry-1', created_at='2026-03-15T10:30:45+07:00', sources=[{'id': 'L1', 'type': 'lab'}], subjective_narrative='S', objective_narrative='O', assessment_narrative='A', plan_narrative='P', evidence_refs=['lab:L1'], ai_status='fallback', completeness_warnings=['Data kurang'], plain_summary='', basis=[])], unified_summary=\"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", version=3, regular_medications=['Amlodipin 5 mg', 'Metformin & Glimepirid'], ai_status='ai')}"
+ },
+ "get_payload_not_dict": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Dokumen SOAP tersimpan tidak valid.', None, False)",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "get_encrypted_no_encryptor": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Kunci dekripsi dokumen SOAP tidak tersedia.', None, False)",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "get_decrypt_fails": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Dokumen SOAP terenkripsi tidak dapat didekripsi.', ('EncryptionError', 'boom'), True)",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'}), ('decrypt_json', 'enc:{}', 'soap:soap-1')]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "get_invalid_payload": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Dokumen SOAP tersimpan tidak valid.', ('ValueError', 'Required SOAP metadata is missing.'), True)",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "get_wrong_type_payload": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Dokumen SOAP tersimpan tidak valid.', ('ValueError', 'SOAP version is malformed.'), True)",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "get_mismatch_id": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Integritas dokumen SOAP tersimpan tidak valid.', None, False)",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "get_mismatch_user": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Integritas dokumen SOAP tersimpan tidak valid.', None, False)",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "get_mismatch_consultation": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Integritas dokumen SOAP tersimpan tidak valid.', None, False)",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "get_mismatch_number": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Integritas dokumen SOAP tersimpan tidak valid.', None, False)",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "get_mismatch_url": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Integritas dokumen SOAP tersimpan tidak valid.', None, False)",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "get_mismatch_hash_differs": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Integritas dokumen SOAP tersimpan tidak valid.', None, False)",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "get_mismatch_hash_not_hex": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Integritas dokumen SOAP tersimpan tidak valid.', None, False)",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "get_mismatch_hash_type": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Integritas dokumen SOAP tersimpan tidak valid.', None, False)",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "get_hash_not_recomputed": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Integritas dokumen SOAP tersimpan tidak valid.', None, False)",
+  "calls": "[('get', 'soap_records', {'id': 'eq.soap-1', 'limit': '1'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_limit_zero": {
+  "outcome": "('exc', 'ValueError', 'Batas riwayat SOAP tidak valid.', None, False)",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_limit_over": {
+  "outcome": "('exc', 'ValueError', 'Batas riwayat SOAP tidak valid.', None, False)",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_limit_str": {
+  "outcome": "('exc', 'ValueError', 'Batas riwayat SOAP tidak valid.', None, False)",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_limit_float": {
+  "outcome": "('exc', 'ValueError', 'Batas riwayat SOAP tidak valid.', None, False)",
+  "calls": "[]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_limit_bool_true": {
+  "outcome": "('ok', [])",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': 'True'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_default_empty": {
+  "outcome": "('ok', [])",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '50'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_ok": {
+  "outcome": "('ok', [SoapMedicalRecord(id='soap-1', record_number='RME-2026-0001', user_id='user-1', consultation_id='11111111-1111-1111-1111-111111111111', patient_name='Budi <Santoso> & \"Putra\" O\\'Neil', patient_nik_masked='3201************', patient_age=42, patient_gender='male', created_at='2026-03-15T10:30:45+07:00', subjective=SubjectiveData(chief_complaint='Nyeri dada <kiri> & sesak \"berat\"', history_of_present_illness=\"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", allergies=['Penisilin', 'Udang & kerang'], chronic_conditions=['Hipertensi', 'Diabetes <tipe 2>'], onset_duration='3 hari yang lalu', pain_scale=7), objective=ObjectiveData(vital_signs={'temperature_c': 38.5, 'heart_rate': 98}, lab_findings=[{'test_name': 'Hemoglobin <Hb>', 'loinc_code': '718-7', 'value': 9.5, 'unit': 'g/dL', 'ref_range': '13.0 - 17.0', 'status': 'low'}, {'test_name': 'Glukosa & Puasa', 'loinc_code': '1558-6', 'value': 250, 'unit': 'mg/dL', 'ref_range': '70-100', 'status': 'high'}, {'test_name': 'Kreatinin', 'loinc_code': '2160-0', 'value': 1.0, 'unit': 'mg/dL', 'ref_range': '0.7-1.3', 'status': 'normal'}, {'test_name': 'Kalium', 'loinc_code': '2823-3', 'value': 7.1, 'unit': 'mmol/L', 'ref_range': '3.5-5.1', 'status': 'panic'}], skin_findings={'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high', 'confidence': 0.82, 'abcde_score': 'A2 B1 & C3'}, wound_findings={'wound_type': 'Luka sayat \"dalam\"', 'healing_phase': 'Inflamasi', 'estimated_days': '14 hari', 'infection_signs': True, 'tetanus_risk': True, 'emergency_level': 'yellow', 'clinical_summary': '  Luka <tepi> rapi & bersih.  '}), assessment=AssessmentData(primary_diagnosis={'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, differential_diagnoses=[{'icd10': 'R07.4', 'name': 'Nyeri dada'}], triage_urgency='red', is_emergency=True, clinical_summary=\"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", cited_guidelines=['PNPK Kardiologi <2023>', 'KMK & lainnya']), plan=PlanData(prescribed_medications=[{'generic_name': 'Paracetamol', 'drug_class': 'Bebas', 'dosage': '500 mg 3x1', 'is_prescription': False}, {'generic_name': 'Amoksisilin <500>', 'drug_class': 'Keras', 'dosage': '3x1 & habiskan', 'is_prescription': True}, {'generic_name': 'Vitamin'}], first_aid_and_care=['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], referral_facility={'facility_name': 'RSUD Dr. Soetomo <IGD>', 'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'phone': '031-5501078', 'source': 'Kemenkes', 'is_emergency_room': True, 'distance_km': 2.4, 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"'}, doctor_instructions='Segera ke IGD.'), integrity_hash_sha256='b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', verification_url='https://example.test/verify/soap-1', legal_disclaimer='Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', entries=[SoapEntry(entry_id='entry-1', created_at='2026-03-15T10:30:45+07:00', sources=[{'type': 'lab', 'id': 'L1'}], subjective_narrative='S', objective_narrative='O', assessment_narrative='A', plan_narrative='P', evidence_refs=['lab:L1'], ai_status='fallback', completeness_warnings=['Data kurang'], plain_summary='', basis=[])], unified_summary=\"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", version=3, regular_medications=['Amlodipin 5 mg', 'Metformin & Glimepirid'], ai_status='ai'), SoapMedicalRecord(id='soap-min', record_number='RME-MIN', user_id='user-1', consultation_id=None, patient_name='Siti', patient_nik_masked='Belum tersedia', patient_age=None, patient_gender=None, created_at='2026-01-01T00:00:00+07:00', subjective=SubjectiveData(chief_complaint='Batuk', history_of_present_illness='Tidak ada', allergies=[], chronic_conditions=[], onset_duration=None, pain_scale=None), objective=ObjectiveData(vital_signs={}, lab_findings=[], skin_findings=None, wound_findings=None), assessment=AssessmentData(primary_diagnosis={}, differential_diagnoses=[], triage_urgency='unknown', is_emergency=None, clinical_summary='', cited_guidelines=[]), plan=PlanData(prescribed_medications=[], first_aid_and_care=[], referral_facility=None, doctor_instructions=''), integrity_hash_sha256='af8201b46c3b5be306499950da5ba430489c062e520a943ce533305940a9402f', verification_url='', legal_disclaimer='Disclaimer', entries=[], unified_summary='', version=1, regular_medications=[], ai_status='template'), SoapMedicalRecord(id='soap-1', record_number='RME-2026-0001', user_id='user-1', consultation_id='11111111-1111-1111-1111-111111111111', patient_name='Budi <Santoso> & \"Putra\" O\\'Neil', patient_nik_masked='3201************', patient_age=42, patient_gender='male', created_at='2026-03-15T10:30:45+07:00', subjective=SubjectiveData(chief_complaint='Nyeri dada <kiri> & sesak \"berat\"', history_of_present_illness=\"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", allergies=['Penisilin', 'Udang & kerang'], chronic_conditions=['Hipertensi', 'Diabetes <tipe 2>'], onset_duration='3 hari yang lalu', pain_scale=7), objective=ObjectiveData(vital_signs={'heart_rate': 98, 'temperature_c': 38.5}, lab_findings=[{'loinc_code': '718-7', 'ref_range': '13.0 - 17.0', 'status': 'low', 'test_name': 'Hemoglobin <Hb>', 'unit': 'g/dL', 'value': 9.5}, {'loinc_code': '1558-6', 'ref_range': '70-100', 'status': 'high', 'test_name': 'Glukosa & Puasa', 'unit': 'mg/dL', 'value': 250}, {'loinc_code': '2160-0', 'ref_range': '0.7-1.3', 'status': 'normal', 'test_name': 'Kreatinin', 'unit': 'mg/dL', 'value': 1.0}, {'loinc_code': '2823-3', 'ref_range': '3.5-5.1', 'status': 'panic', 'test_name': 'Kalium', 'unit': 'mmol/L', 'value': 7.1}], skin_findings={'abcde_score': 'A2 B1 & C3', 'confidence': 0.82, 'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high'}, wound_findings={'clinical_summary': '  Luka <tepi> rapi & bersih.  ', 'emergency_level': 'yellow', 'estimated_days': '14 hari', 'healing_phase': 'Inflamasi', 'infection_signs': True, 'tetanus_risk': True, 'wound_type': 'Luka sayat \"dalam\"'}), assessment=AssessmentData(primary_diagnosis={'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, differential_diagnoses=[{'icd10': 'R07.4', 'name': 'Nyeri dada'}], triage_urgency='red', is_emergency=True, clinical_summary=\"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", cited_guidelines=['PNPK Kardiologi <2023>', 'KMK & lainnya']), plan=PlanData(prescribed_medications=[{'dosage': '500 mg 3x1', 'drug_class': 'Bebas', 'generic_name': 'Paracetamol', 'is_prescription': False}, {'dosage': '3x1 & habiskan', 'drug_class': 'Keras', 'generic_name': 'Amoksisilin <500>', 'is_prescription': True}, {'generic_name': 'Vitamin'}], first_aid_and_care=['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], referral_facility={'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'distance_km': 2.4, 'facility_name': 'RSUD Dr. Soetomo <IGD>', 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"', 'is_emergency_room': True, 'phone': '031-5501078', 'source': 'Kemenkes'}, doctor_instructions='Segera ke IGD.'), integrity_hash_sha256='b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', verification_url='https://example.test/verify/soap-1', legal_disclaimer='Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', entries=[SoapEntry(entry_id='entry-1', created_at='2026-03-15T10:30:45+07:00', sources=[{'id': 'L1', 'type': 'lab'}], subjective_narrative='S', objective_narrative='O', assessment_narrative='A', plan_narrative='P', evidence_refs=['lab:L1'], ai_status='fallback', completeness_warnings=['Data kurang'], plain_summary='', basis=[])], unified_summary=\"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", version=3, regular_medications=['Amlodipin 5 mg', 'Metformin & Glimepirid'], ai_status='ai')])",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '10'}), ('decrypt_json', 'enc:{\"ai', 'soap:soap-1')]",
+  "logs": "[]",
+  "cache": "{'soap-1': SoapMedicalRecord(id='soap-1', record_number='RME-2026-0001', user_id='user-1', consultation_id='11111111-1111-1111-1111-111111111111', patient_name='Budi <Santoso> & \"Putra\" O\\'Neil', patient_nik_masked='3201************', patient_age=42, patient_gender='male', created_at='2026-03-15T10:30:45+07:00', subjective=SubjectiveData(chief_complaint='Nyeri dada <kiri> & sesak \"berat\"', history_of_present_illness=\"Sejak 3 hari yang lalu, demam & batuk; 'pilek' ringan.\", allergies=['Penisilin', 'Udang & kerang'], chronic_conditions=['Hipertensi', 'Diabetes <tipe 2>'], onset_duration='3 hari yang lalu', pain_scale=7), objective=ObjectiveData(vital_signs={'heart_rate': 98, 'temperature_c': 38.5}, lab_findings=[{'loinc_code': '718-7', 'ref_range': '13.0 - 17.0', 'status': 'low', 'test_name': 'Hemoglobin <Hb>', 'unit': 'g/dL', 'value': 9.5}, {'loinc_code': '1558-6', 'ref_range': '70-100', 'status': 'high', 'test_name': 'Glukosa & Puasa', 'unit': 'mg/dL', 'value': 250}, {'loinc_code': '2160-0', 'ref_range': '0.7-1.3', 'status': 'normal', 'test_name': 'Kreatinin', 'unit': 'mg/dL', 'value': 1.0}, {'loinc_code': '2823-3', 'ref_range': '3.5-5.1', 'status': 'panic', 'test_name': 'Kalium', 'unit': 'mmol/L', 'value': 7.1}], skin_findings={'abcde_score': 'A2 B1 & C3', 'confidence': 0.82, 'predicted_class': 'Melanoma <dugaan>', 'risk_level': 'high'}, wound_findings={'clinical_summary': '  Luka <tepi> rapi & bersih.  ', 'emergency_level': 'yellow', 'estimated_days': '14 hari', 'healing_phase': 'Inflamasi', 'infection_signs': True, 'tetanus_risk': True, 'wound_type': 'Luka sayat \"dalam\"'}), assessment=AssessmentData(primary_diagnosis={'icd10': 'I20.9', 'name': 'Angina <pektoris> & nyeri'}, differential_diagnoses=[{'icd10': 'R07.4', 'name': 'Nyeri dada'}], triage_urgency='red', is_emergency=True, clinical_summary=\"Dugaan sindrom koroner; rujuk segera ke IGD > 'terdekat'.\", cited_guidelines=['PNPK Kardiologi <2023>', 'KMK & lainnya']), plan=PlanData(prescribed_medications=[{'dosage': '500 mg 3x1', 'drug_class': 'Bebas', 'generic_name': 'Paracetamol', 'is_prescription': False}, {'dosage': '3x1 & habiskan', 'drug_class': 'Keras', 'generic_name': 'Amoksisilin <500>', 'is_prescription': True}, {'generic_name': 'Vitamin'}], first_aid_and_care=['Istirahat <total>', 'Minum air & jaga \"hidrasi\"'], referral_facility={'address': 'Jl. Mayjen Prof. Dr. Moestopo No. 6-8 & sekitar', 'distance_km': 2.4, 'facility_name': 'RSUD Dr. Soetomo <IGD>', 'google_maps_url': 'https://maps.example/?q=a&b=\"c\"', 'is_emergency_room': True, 'phone': '031-5501078', 'source': 'Kemenkes'}, doctor_instructions='Segera ke IGD.'), integrity_hash_sha256='b74caabd84fb14df807fd5709a86af1e66cbf7bb4556765310dc6baa5163792e', verification_url='https://example.test/verify/soap-1', legal_disclaimer='Dokumen ini <bukan> RME resmi & \"tidak sah\" tanpa dokter.', entries=[SoapEntry(entry_id='entry-1', created_at='2026-03-15T10:30:45+07:00', sources=[{'id': 'L1', 'type': 'lab'}], subjective_narrative='S', objective_narrative='O', assessment_narrative='A', plan_narrative='P', evidence_refs=['lab:L1'], ai_status='fallback', completeness_warnings=['Data kurang'], plain_summary='', basis=[])], unified_summary=\"Ringkasan <terpadu> & 'lengkap' — pasien Indonesia: ñandú, é.\", version=3, regular_medications=['Amlodipin 5 mg', 'Metformin & Glimepirid'], ai_status='ai'), 'soap-min': SoapMedicalRecord(id='soap-min', record_number='RME-MIN', user_id='user-1', consultation_id=None, patient_name='Siti', patient_nik_masked='Belum tersedia', patient_age=None, patient_gender=None, created_at='2026-01-01T00:00:00+07:00', subjective=SubjectiveData(chief_complaint='Batuk', history_of_present_illness='Tidak ada', allergies=[], chronic_conditions=[], onset_duration=None, pain_scale=None), objective=ObjectiveData(vital_signs={}, lab_findings=[], skin_findings=None, wound_findings=None), assessment=AssessmentData(primary_diagnosis={}, differential_diagnoses=[], triage_urgency='unknown', is_emergency=None, clinical_summary='', cited_guidelines=[]), plan=PlanData(prescribed_medications=[], first_aid_and_care=[], referral_facility=None, doctor_instructions=''), integrity_hash_sha256='af8201b46c3b5be306499950da5ba430489c062e520a943ce533305940a9402f', verification_url='', legal_disclaimer='Disclaimer', entries=[], unified_summary='', version=1, regular_medications=[], ai_status='template')}"
+ },
+ "list_payload_not_dict": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Dokumen SOAP tersimpan tidak valid.', None, False)",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '50'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_encrypted_no_encryptor": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Kunci dekripsi dokumen SOAP tidak tersedia.', None, False)",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '50'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_decrypted_not_dict": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Riwayat SOAP tersimpan tidak valid atau gagal verifikasi integritas.', None, True)",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '50'}), ('decrypt_json', 'enc:{}', 'soap:soap-1')]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_invalid_payload": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Riwayat SOAP tersimpan tidak valid atau gagal verifikasi integritas.', None, True)",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '50'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_mismatch_row_user": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Riwayat SOAP tersimpan tidak valid atau gagal verifikasi integritas.', None, True)",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '50'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_mismatch_row_id": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Riwayat SOAP tersimpan tidak valid atau gagal verifikasi integritas.', None, True)",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '50'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_mismatch_number": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Riwayat SOAP tersimpan tidak valid atau gagal verifikasi integritas.', None, True)",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '50'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_mismatch_consultation": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Riwayat SOAP tersimpan tidak valid atau gagal verifikasi integritas.', None, True)",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '50'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_mismatch_url": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Riwayat SOAP tersimpan tidak valid atau gagal verifikasi integritas.', None, True)",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '50'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_mismatch_hash": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Riwayat SOAP tersimpan tidak valid atau gagal verifikasi integritas.', None, True)",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '50'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_mismatch_hash_type": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Riwayat SOAP tersimpan tidak valid atau gagal verifikasi integritas.', None, True)",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '50'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_record_other_user": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Riwayat SOAP tersimpan tidak valid atau gagal verifikasi integritas.', None, True)",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '50'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_hash_not_recomputed": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Riwayat SOAP tersimpan tidak valid atau gagal verifikasi integritas.', None, True)",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '50'})]",
+  "logs": "[]",
+  "cache": "{}"
+ },
+ "list_read_fails": {
+  "outcome": "('exc', 'ThirdPartyServiceError', 'Data rekam medis sementara tidak tersedia.', ('RuntimeError', 'down'), True)",
+  "calls": "[('get', 'soap_records', {'user_id': 'eq.user-1', 'select': 'id,user_id,consultation_id,record_number,record_payload,integrity_hash_sha256,verification_url,created_at', 'order': 'created_at.desc', 'limit': '50'})]",
+  "logs": "[('WARNING', 'Pembacaan soap_records gagal (RuntimeError).')]",
+  "cache": "{}"
+ }
+}

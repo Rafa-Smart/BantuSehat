@@ -87,6 +87,7 @@ flutter:
     - assets/lottie/
     - assets/lottie/introduction/
     - assets/dashboard-clone/
+    - assets/demo_scans/
 
   fonts:
     - family: Figtree

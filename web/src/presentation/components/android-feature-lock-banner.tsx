@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ANDROID_APK_URL } from '@/data/distribution/android-apk-url';
+import { ANDROID_APK_URL } from '@/composition/shell';
 
 export interface AndroidFeatureLockBannerProps {
   title: string;

@@ -15,6 +15,7 @@ from app.domain.services.telegram_auth_verifier import (
 from app.application.use_cases.manage_telegram_notifications import (
     ManageTelegramNotificationsUseCase,
 )
+from app.core.config import get_settings
 from app.main import app
 
 
@@ -123,7 +124,9 @@ async def test_link_telegram_rejects_token_for_different_bot():
     repo = _FakeTelegramRepo()
     repo.profiles["user-1"] = {"id": "user-1", "phone_number": "+6281234567890"}
     bot = _FakeBotClient(username="BotYangSalah")
-    uc = ManageTelegramNotificationsUseCase(repo, bot, TEST_BOT_TOKEN, "BantuSehatBot")
+    uc = ManageTelegramNotificationsUseCase(
+        repo, bot, TEST_BOT_TOKEN, "BantuSehatBot", public_web_url=get_settings().PUBLIC_WEB_URL
+    )
     now_ts = int(time.time())
     payload = _sign_widget_payload({"id": 776655, "first_name": "Siti", "auth_date": now_ts})
 
@@ -137,7 +140,9 @@ async def test_link_telegram_does_not_require_saved_phone_number():
     # sehingga penautan boleh berhasil walau nomor HP belum tersimpan di profil.
     repo = _FakeTelegramRepo()
     bot = _FakeBotClient()
-    uc = ManageTelegramNotificationsUseCase(repo, bot, TEST_BOT_TOKEN, "BantuSehatBot")
+    uc = ManageTelegramNotificationsUseCase(
+        repo, bot, TEST_BOT_TOKEN, "BantuSehatBot", public_web_url=get_settings().PUBLIC_WEB_URL
+    )
 
     now_ts = int(time.time())
     payload = _sign_widget_payload({"id": 776655, "first_name": "Siti", "auth_date": now_ts})
@@ -155,7 +160,9 @@ async def test_link_telegram_does_not_require_saved_phone_number():
 async def test_dispatch_due_reminders_respects_timezone_and_idempotency():
     repo = _FakeTelegramRepo()
     bot = _FakeBotClient()
-    uc = ManageTelegramNotificationsUseCase(repo, bot, TEST_BOT_TOKEN, "BantuSehatBot")
+    uc = ManageTelegramNotificationsUseCase(
+        repo, bot, TEST_BOT_TOKEN, "BantuSehatBot", public_web_url=get_settings().PUBLIC_WEB_URL
+    )
 
     await uc.update_phone("user-wib", "081234567890", "Asia/Jakarta")
     now_ts = int(time.time())
@@ -211,7 +218,8 @@ async def test_community_and_engagement_telegram_notifications():
     }
     bot = _FakeBotClient()
     uc = ManageTelegramNotificationsUseCase(
-        repo=repo, bot_client=bot, bot_token="123456:TESTTOKEN"
+        repo=repo, bot_client=bot, bot_token="123456:TESTTOKEN",
+        public_web_url=get_settings().PUBLIC_WEB_URL,
     )
 
     res_comm = await uc.send_community_notification("u-1", "Tips Merawat Luka", "Dr. Sari")

@@ -69,6 +69,7 @@
       "why_asked": "Trias klasik 3P (Poliuria, Polidipsia, Polifagia) serta penurunan berat badan tanpa sebab adalah tanda klinis gula darah tidak terkontrol.",
       "type": "multi",
       "options": [
+        {"value": "none", "label": "Tidak ada gejala di atas", "points": 0},
         {"value": "polyuria", "label": "Sering buang air kecil, terutama terbangun di malam hari (Poliuria)", "points": 3},
         {"value": "polydipsia", "label": "Sering merasa sangat haus dan mulut terasa kering (Polidipsia)", "points": 3},
         {"value": "polyphagia", "label": "Cepat merasa lapar berlebihan meski sudah makan cukup (Polifagia)", "points": 2},

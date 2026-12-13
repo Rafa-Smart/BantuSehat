@@ -13,6 +13,8 @@ import '../../domain/entities/community_entities.dart';
 import '../../domain/services/consultation_timing.dart';
 import '../controllers/doctor_application_controller.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/community/doctor_calendar_tab.dart';
+import '../widgets/community/slot_kind_chip.dart';
 import '../widgets/doctor_application_card.dart';
 import 'consultation_video_screen.dart';
 import 'doctor_handshake_review_screen.dart';
@@ -62,9 +64,7 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
       final appointments = await widget.appState.communityRepository
           .fetchAppointmentsTyped();
       final slots = me.isDoctor
-          ? await widget.appState.communityRepository.fetchDoctorSlotsTyped(
-              me.userId,
-            )
+          ? await widget.appState.communityRepository.fetchMySlotsTyped()
           : const <DoctorSlotEntity>[];
       if (!mounted) return;
       setState(() {
@@ -85,27 +85,13 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
     }
   }
 
-  Future<void> _addSlot() async {
-    final date = await showDatePicker(
-      context: context,
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 30)),
-      initialDate: DateTime.now(),
-    );
-    if (date == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
-    if (time == null || !mounted) return;
-    final scheduled = DateTime(
-      date.year,
-      date.month,
-      date.day,
-      time.hour,
-      time.minute,
-    );
-    await widget.appState.communityRepository.createSlot(scheduled);
+  Future<void> _createSlots(SlotBatch batch) async {
+    await widget.appState.communityRepository.createSlots(batch);
+    await _load();
+  }
+
+  Future<void> _closeSlot(String id) async {
+    await widget.appState.communityRepository.closeSlot(id);
     await _load();
   }
 
@@ -244,7 +230,7 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                     icon: Icons.calendar_today_outlined,
                   ),
                   (
-                    label: 'Slot Jadwal (${_slots.length})',
+                    label: 'Kalender (${_slots.length})',
                     icon: Icons.schedule_outlined,
                   ),
                 ],
@@ -270,56 +256,14 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                     child: CircularProgressIndicator(),
                   ),
                 )
-              else if (_tab == 'slots') ...[
-                ButtonInButton(
-                  label: '+ Tambah Slot Konsultasi (20 Menit)',
-                  onPressed: _addSlot,
-                ),
-                const SizedBox(height: 12),
-                if (_slots.isEmpty)
-                  FrostedGlassCard(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(
-                      'Belum ada slot konsultasi terbuka.',
-                      style: AppTypography.bodySmall,
-                    ),
-                  )
-                else
-                  for (final slot in _slots)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: FrostedGlassCard(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.event_available_rounded,
-                              color: AppColors.teal700,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                formatRelativeTimeId(slot.startsAt),
-                                style: AppTypography.titleMedium,
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: 'Tutup slot',
-                              onPressed: () async {
-                                await widget.appState.communityRepository
-                                    .closeSlot(slot.id);
-                                await _load();
-                              },
-                              icon: const Icon(
-                                Icons.delete_outline_rounded,
-                                color: AppColors.rose600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-              ] else ...[
+              else if (_tab == 'slots')
+                DoctorCalendarTab(
+                  slots: _slots,
+                  appointments: _appointments,
+                  onCreate: _createSlots,
+                  onClose: _closeSlot,
+                )
+              else ...[
                 if (_appointments.isEmpty)
                   FrostedGlassCard(
                     padding: const EdgeInsets.all(16),
@@ -386,21 +330,24 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                                   ),
                                 ],
                                 if (appt.status == 'confirmed') ...[
-                                  FilledButton.icon(
-                                    onPressed: () => Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) => ConsultationVideoScreen(
-                                          appState: widget.appState,
-                                          appointmentId: appt.id,
+                                  if (appt.slot?.isInPerson ?? false)
+                                    SlotKindChip(slot: appt.slot!)
+                                  else
+                                    FilledButton.icon(
+                                      onPressed: () => Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => ConsultationVideoScreen(
+                                            appState: widget.appState,
+                                            appointmentId: appt.id,
+                                          ),
                                         ),
                                       ),
+                                      icon: const Icon(
+                                        Icons.video_call_rounded,
+                                        size: 16,
+                                      ),
+                                      label: const Text('Masuk Video'),
                                     ),
-                                    icon: const Icon(
-                                      Icons.video_call_rounded,
-                                      size: 16,
-                                    ),
-                                    label: const Text('Masuk Video'),
-                                  ),
                                   if (_canComplete(appt))
                                   OutlinedButton(
                                     onPressed: () => _act(appt.id, 'complete'),

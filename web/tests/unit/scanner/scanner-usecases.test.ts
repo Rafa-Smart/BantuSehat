@@ -143,6 +143,7 @@ describe('Scanner Fat Use Cases', () => {
         patientNotes: 'Lesi mulai membesar sejak 2 minggu lalu.',
         evolvingSigns: true,
         consultationId: undefined,
+        includeProfile: false,
       });
     });
   });
@@ -173,7 +174,18 @@ describe('Scanner Fat Use Cases', () => {
         file: validImage,
         patientNotes: 'Terkena pisau dapur saat memotong sayur.',
         consultationId: undefined,
+        includeProfile: false,
       });
+    });
+
+    it('forwards the profile opt-in to the repository', async () => {
+      const repo = createMockRepository();
+      const usecase = new ScanWoundUseCase(repo);
+      const validImage = new File(['wound bytes'], 'cut.png', { type: 'image/png' });
+
+      await usecase.execute({ file: validImage, includeProfile: true });
+
+      expect(repo.uploadAndAnalyzeWound).toHaveBeenCalledWith(expect.objectContaining({ includeProfile: true }));
     });
   });
 });

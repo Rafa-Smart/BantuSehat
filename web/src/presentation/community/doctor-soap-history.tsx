@@ -1,10 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { getDoctorSoapHistory, readSoapShare, saveSoapShare } from '@/data/soap/soap-sharing-client';
-import { parseSoapPreviewResponse } from '@/data/soap/soap-mappers';
+import {
+  clearPendingSoapToken,
+  getDoctorSoapHistory,
+  readPendingSoapToken,
+  readSoapShare,
+  saveSoapShare,
+} from '@/composition/soap';
+import { parseSoapPreviewResponse } from '@/domain/soap/soap-preview-parser';
 import { formatSoapFullText } from '@/domain/entities/soap';
-import { clearPendingSoapToken, readPendingSoapToken } from '@/data/soap/pending-soap-share';
 import { SoapNarrativeTimeline } from '../soap/soap-narrative-timeline';
 
 type Copy = { id: string; saved_at: string; snapshot: Record<string, unknown> };

@@ -1,0 +1,1814 @@
+{
+  "html": {
+    "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video akan terbuka dalam</p><p class=\"mt-2 font-mono text-3xl font-extrabold text-white\">00:00</p><p class=\"mt-2 text-xs text-sky-200\">Tombol masuk otomatis aktif 5 menit sebelum jadwal dimulai.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button></div></div>",
+    "b690fc6500fd3dd5ab32b3bcfff622b42ea6512f": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "bf888c9e0fdaa27444b42b4d988d6ee01e662841": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span><span class=\"rounded-full bg-teal-500/20 px-3 py-1 text-teal-100\">Sisa waktu: 18:00</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Menunggu lawan bicara…</span></div></div><section class=\"rounded-2xl border bg-white p-5 space-y-3\"><h2 class=\"text-lg font-bold\">SOAP dalam konsultasi</h2><p class=\"text-sm text-slate-600\">Akses privat hanya untuk dokter di sesi ini dan berakhir saat konsultasi selesai. Pengiriman ini tidak mengaktifkan QR publik.</p><div class=\"flex flex-wrap gap-2\"><select aria-label=\"Pilih SOAP\" class=\"rounded-xl border p-2\"><option value=\"\">Pilih SOAP dari riwayat</option></select><button type=\"button\" disabled=\"\" class=\"rounded-xl bg-teal-700 px-4 py-2 text-white disabled:opacity-50\">Kirim SOAP</button></div></section><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Sedang terhubung</button><button type=\"button\" class=\"rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-rose-700\">Akhiri panggilan</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "4cfa3f1b428685d53852d5da5d2bc1f033da7f3b": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span><span class=\"rounded-full bg-teal-500/20 px-3 py-1 text-teal-100\">Sisa waktu: 18:00</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Lawan bicara terhubung</span></div></div><section class=\"rounded-2xl border bg-white p-5 space-y-3\"><h2 class=\"text-lg font-bold\">SOAP dalam konsultasi</h2><p class=\"text-sm text-slate-600\">Akses privat hanya untuk dokter di sesi ini dan berakhir saat konsultasi selesai. Pengiriman ini tidak mengaktifkan QR publik.</p><div class=\"flex flex-wrap gap-2\"><select aria-label=\"Pilih SOAP\" class=\"rounded-xl border p-2\"><option value=\"\">Pilih SOAP dari riwayat</option></select><button type=\"button\" disabled=\"\" class=\"rounded-xl bg-teal-700 px-4 py-2 text-white disabled:opacity-50\">Kirim SOAP</button></div></section><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Sedang terhubung</button><button type=\"button\" class=\"rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-rose-700\">Akhiri panggilan</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "80eb9177e100e18af230a38c9513647ad23f965d": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span><span class=\"rounded-full bg-teal-500/20 px-3 py-1 text-teal-100\">Sisa waktu: 17:59</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Lawan bicara terhubung</span></div></div><section class=\"rounded-2xl border bg-white p-5 space-y-3\"><h2 class=\"text-lg font-bold\">SOAP dalam konsultasi</h2><p class=\"text-sm text-slate-600\">Akses privat hanya untuk dokter di sesi ini dan berakhir saat konsultasi selesai. Pengiriman ini tidak mengaktifkan QR publik.</p><div class=\"flex flex-wrap gap-2\"><select aria-label=\"Pilih SOAP\" class=\"rounded-xl border p-2\"><option value=\"\">Pilih SOAP dari riwayat</option></select><button type=\"button\" disabled=\"\" class=\"rounded-xl bg-teal-700 px-4 py-2 text-white disabled:opacity-50\">Kirim SOAP</button></div></section><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Sedang terhubung</button><button type=\"button\" class=\"rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-rose-700\">Akhiri panggilan</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "3b331b0044462183dc25c5283e0d1d39a9159ce5": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span><span class=\"rounded-full bg-teal-500/20 px-3 py-1 text-teal-100\">Sisa waktu: 17:59</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Menunggu lawan bicara…</span></div></div><section class=\"rounded-2xl border bg-white p-5 space-y-3\"><h2 class=\"text-lg font-bold\">SOAP dalam konsultasi</h2><p class=\"text-sm text-slate-600\">Akses privat hanya untuk dokter di sesi ini dan berakhir saat konsultasi selesai. Pengiriman ini tidak mengaktifkan QR publik.</p><div class=\"flex flex-wrap gap-2\"><select aria-label=\"Pilih SOAP\" class=\"rounded-xl border p-2\"><option value=\"\">Pilih SOAP dari riwayat</option></select><button type=\"button\" disabled=\"\" class=\"rounded-xl bg-teal-700 px-4 py-2 text-white disabled:opacity-50\">Kirim SOAP</button></div></section><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Sedang terhubung</button><button type=\"button\" class=\"rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-rose-700\">Akhiri panggilan</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Lawan bicara meninggalkan ruang video. Klik \"Akhiri panggilan\" jika sesi sudah selesai.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "94040740a35a90340ef135c087abf2f2e29ff631": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span><span class=\"rounded-full bg-teal-500/20 px-3 py-1 text-teal-100\">Sisa waktu: 17:59</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Menunggu lawan bicara…</span></div></div><section class=\"rounded-2xl border bg-white p-5 space-y-3\"><h2 class=\"text-lg font-bold\">SOAP dalam konsultasi</h2><p class=\"text-sm text-slate-600\">Akses privat hanya untuk dokter di sesi ini dan berakhir saat konsultasi selesai. Pengiriman ini tidak mengaktifkan QR publik.</p><div class=\"flex flex-wrap gap-2\"><select aria-label=\"Pilih SOAP\" class=\"rounded-xl border p-2\"><option value=\"\">Pilih SOAP dari riwayat</option></select><button type=\"button\" disabled=\"\" class=\"rounded-xl bg-teal-700 px-4 py-2 text-white disabled:opacity-50\">Kirim SOAP</button></div></section><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Sedang terhubung</button><button type=\"button\" class=\"rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-rose-700\">Akhiri panggilan</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Kamera atau mikrofon belum diizinkan browser. Aktifkan izin kamera &amp; mikrofon di bilah alamat lalu coba masuk lagi.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "70b992662219f826cac43cccd8e216b9ff925ca3": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span><span class=\"rounded-full bg-teal-500/20 px-3 py-1 text-teal-100\">Sisa waktu: 17:59</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Menunggu lawan bicara…</span></div></div><section class=\"rounded-2xl border bg-white p-5 space-y-3\"><h2 class=\"text-lg font-bold\">SOAP dalam konsultasi</h2><p class=\"text-sm text-slate-600\">Akses privat hanya untuk dokter di sesi ini dan berakhir saat konsultasi selesai. Pengiriman ini tidak mengaktifkan QR publik.</p><div class=\"flex flex-wrap gap-2\"><select aria-label=\"Pilih SOAP\" class=\"rounded-xl border p-2\"><option value=\"\">Pilih SOAP dari riwayat</option></select><button type=\"button\" disabled=\"\" class=\"rounded-xl bg-teal-700 px-4 py-2 text-white disabled:opacity-50\">Kirim SOAP</button></div></section><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Sedang terhubung</button><button type=\"button\" class=\"rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-rose-700\">Akhiri panggilan</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Koneksi terputus.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "d1f2f75d2e9ec4f0ccde48d9f0d64399f5c94444": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span><span class=\"rounded-full bg-teal-500/20 px-3 py-1 text-teal-100\">Sisa waktu: 17:59</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Menunggu lawan bicara…</span></div></div><section class=\"rounded-2xl border bg-white p-5 space-y-3\"><h2 class=\"text-lg font-bold\">SOAP dalam konsultasi</h2><p class=\"text-sm text-slate-600\">Akses privat hanya untuk dokter di sesi ini dan berakhir saat konsultasi selesai. Pengiriman ini tidak mengaktifkan QR publik.</p><div class=\"flex flex-wrap gap-2\"><select aria-label=\"Pilih SOAP\" class=\"rounded-xl border p-2\"><option value=\"\">Pilih SOAP dari riwayat</option></select><button type=\"button\" disabled=\"\" class=\"rounded-xl bg-teal-700 px-4 py-2 text-white disabled:opacity-50\">Kirim SOAP</button></div></section><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Sedang terhubung</button><button type=\"button\" class=\"rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-rose-700\">Akhiri panggilan</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Terjadi gangguan koneksi video.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "1fe33558bb40abcda93f90759af1b64cec40c6b5": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Terjadi gangguan koneksi video.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "4a91bf2f392a1184ea9d6be8b48e6d8f2664c0ec": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span><span class=\"rounded-full bg-teal-500/20 px-3 py-1 text-teal-100\">Sisa waktu: 18:00</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Menunggu lawan bicara…</span></div></div><section class=\"rounded-2xl border bg-white p-5 space-y-3\"><h2 class=\"text-lg font-bold\">SOAP dalam konsultasi</h2><p class=\"text-sm text-slate-600\">Akses privat hanya untuk dokter di sesi ini dan berakhir saat konsultasi selesai. Pengiriman ini tidak mengaktifkan QR publik.</p><div class=\"flex flex-wrap gap-2\"><select aria-label=\"Pilih SOAP\" class=\"rounded-xl border p-2\"><option value=\"\">Pilih SOAP dari riwayat</option></select><button type=\"button\" disabled=\"\" class=\"rounded-xl bg-teal-700 px-4 py-2 text-white disabled:opacity-50\">Kirim SOAP</button></div></section><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Sedang terhubung</button><button type=\"button\" class=\"rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-rose-700\">Akhiri panggilan</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Lawan bicara meninggalkan ruang video. Klik \"Akhiri panggilan\" jika sesi sudah selesai.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "2e552a7acfa47ef3f8fc0b4f1357fda6e56710a7": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Lawan bicara meninggalkan ruang video. Klik \"Akhiri panggilan\" jika sesi sudah selesai.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "8480b2215319d4fc0d3abb8f787c73a9307be5db": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Ruang video penuh.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "2df3202a8ba027a3450775e6467a647b86cdafaf": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Ruang video belum dapat dibuka.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "27170a1042f2799cbf11b8f3821a81dee854bd67": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Ruang video untuk janji ini sudah ditutup oleh dokter.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "0b49eb2511799557ea418fc217fc937148930366": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Menunggu konfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Janji ini masih menunggu konfirmasi dokter (maksimal 5 menit sebelum jadwal).</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Masuk konsultasi</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "f64ee99926ece85f0d88297f5014d67b39e64edc": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 05.00</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video akan terbuka dalam</p><p class=\"mt-2 font-mono text-3xl font-extrabold text-white\">2j 55m 0d</p><p class=\"mt-2 text-xs text-sky-200\">Tombol masuk otomatis aktif 5 menit sebelum jadwal dimulai.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Masuk konsultasi</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "fc3691fac09b4ef3f3702e4ba6b32bde5f4071f4": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 05.00</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video akan terbuka dalam</p><p class=\"mt-2 font-mono text-3xl font-extrabold text-white\">2j 54m 59d</p><p class=\"mt-2 text-xs text-sky-200\">Tombol masuk otomatis aktif 5 menit sebelum jadwal dimulai.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Masuk konsultasi</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "fb1f899fe6abf9111173c95171fd2fda72372bb0": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 05.00</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video akan terbuka dalam</p><p class=\"mt-2 font-mono text-3xl font-extrabold text-white\">2j 54m 58d</p><p class=\"mt-2 text-xs text-sky-200\">Tombol masuk otomatis aktif 5 menit sebelum jadwal dimulai.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Masuk konsultasi</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "8f82a60f4cd136deb21a43e7b9be5ac4d80c6647": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.00</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-rose-200\">Waktu konsultasi 20 menit untuk jadwal ini sudah berakhir.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Masuk konsultasi</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "b2cfdb4b0946940d0d3baf5d7032eb4e6a63cf6a": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Ditolak dokter</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Sesi berstatus Ditolak dokter. Ruang video tidak lagi aktif.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Masuk konsultasi</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "f1eb6c9eee8fc3d127589bb696dc26c5afb6a26d": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video akan terbuka dalam</p><p class=\"mt-2 font-mono text-3xl font-extrabold text-white\">00:00</p><p class=\"mt-2 text-xs text-sky-200\">Tombol masuk otomatis aktif 5 menit sebelum jadwal dimulai.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Detail konsultasi tidak ditemukan.</p></div>",
+    "ace5f2a93b784c76148ad674077eb05a73780181": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video akan terbuka dalam</p><p class=\"mt-2 font-mono text-3xl font-extrabold text-white\">00:00</p><p class=\"mt-2 text-xs text-sky-200\">Tombol masuk otomatis aktif 5 menit sebelum jadwal dimulai.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Detail konsultasi tidak dapat dimuat.</p></div>",
+    "65b257a430deef1f6d2f540f47e77196a2950878": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/dokter\">Kembali ke Dashboard Dokter</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Pasien: Budi</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button><button type=\"button\" class=\"rounded-full border border-teal-200 bg-teal-50 px-5 py-3 text-sm font-bold text-teal-900 disabled:opacity-50\">Tandai Konsultasi Selesai</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Pasien</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Catatan Klinis Dokter</h2><textarea rows=\"3\" maxlength=\"5000\" placeholder=\"Catat ringkasan anamnesis, edukasi, atau tindak lanjut pasien…\" class=\"mt-2 w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500\">Istirahat cukup.</textarea><button type=\"button\" class=\"mt-3 rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-50\">Simpan Catatan Klinis</button></section></div></div>",
+    "c97277dc60d26c8120117245e1c7dc544f4937eb": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/dokter\">Kembali ke Dashboard Dokter</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Pasien: Budi</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button><button type=\"button\" class=\"rounded-full border border-teal-200 bg-teal-50 px-5 py-3 text-sm font-bold text-teal-900 disabled:opacity-50\">Tandai Konsultasi Selesai</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Pasien</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Catatan Klinis Dokter</h2><textarea rows=\"3\" maxlength=\"5000\" placeholder=\"Catat ringkasan anamnesis, edukasi, atau tindak lanjut pasien…\" class=\"mt-2 w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500\">Kontrol 3 hari lagi.</textarea><button type=\"button\" class=\"mt-3 rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-50\">Simpan Catatan Klinis</button></section></div></div>",
+    "8a259308ec90390d346f5f53fff07ffec24bd141": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/dokter\">Kembali ke Dashboard Dokter</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Pasien: Budi</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button><button type=\"button\" class=\"rounded-full border border-teal-200 bg-teal-50 px-5 py-3 text-sm font-bold text-teal-900 disabled:opacity-50\">Tandai Konsultasi Selesai</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Catatan klinis tersimpan.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Pasien</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Catatan Klinis Dokter</h2><textarea rows=\"3\" maxlength=\"5000\" placeholder=\"Catat ringkasan anamnesis, edukasi, atau tindak lanjut pasien…\" class=\"mt-2 w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500\">Kontrol 3 hari lagi.</textarea><button type=\"button\" class=\"mt-3 rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-50\">Simpan Catatan Klinis</button></section></div></div>",
+    "f13c11a6c3d25e836812be3f993466d8e5f1462b": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/dokter\">Kembali ke Dashboard Dokter</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Pasien: Budi</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button><button type=\"button\" class=\"rounded-full border border-teal-200 bg-teal-50 px-5 py-3 text-sm font-bold text-teal-900 disabled:opacity-50\">Tandai Konsultasi Selesai</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Catatan terkunci.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Pasien</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Catatan Klinis Dokter</h2><textarea rows=\"3\" maxlength=\"5000\" placeholder=\"Catat ringkasan anamnesis, edukasi, atau tindak lanjut pasien…\" class=\"mt-2 w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500\">Kontrol 3 hari lagi.</textarea><button type=\"button\" class=\"mt-3 rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-50\">Simpan Catatan Klinis</button></section></div></div>",
+    "c8181ec45a6ed27ec8bbe3738ae7e99ce9933fc9": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/dokter\">Kembali ke Dashboard Dokter</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Pasien: Budi</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button><button type=\"button\" class=\"rounded-full border border-teal-200 bg-teal-50 px-5 py-3 text-sm font-bold text-teal-900 disabled:opacity-50\">Tandai Konsultasi Selesai</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Catatan klinis gagal disimpan.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Pasien</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Catatan Klinis Dokter</h2><textarea rows=\"3\" maxlength=\"5000\" placeholder=\"Catat ringkasan anamnesis, edukasi, atau tindak lanjut pasien…\" class=\"mt-2 w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500\">Kontrol 3 hari lagi.</textarea><button type=\"button\" class=\"mt-3 rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-50\">Simpan Catatan Klinis</button></section></div></div>",
+    "8750a4c87931a89a8b044a54017ef58f8300e69a": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/dokter\">Kembali ke Dashboard Dokter</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Pasien: Budi</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button><button type=\"button\" class=\"rounded-full border border-teal-200 bg-teal-50 px-5 py-3 text-sm font-bold text-teal-900 disabled:opacity-50\">Tandai Konsultasi Selesai</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Gagal menandai konsultasi selesai.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Pasien</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Catatan Klinis Dokter</h2><textarea rows=\"3\" maxlength=\"5000\" placeholder=\"Catat ringkasan anamnesis, edukasi, atau tindak lanjut pasien…\" class=\"mt-2 w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500\">Kontrol 3 hari lagi.</textarea><button type=\"button\" class=\"mt-3 rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-50\">Simpan Catatan Klinis</button></section></div></div>",
+    "4576369d834fe2f95d09b9dade523f57d37fdafd": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/dokter\">Kembali ke Dashboard Dokter</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Pasien: Budi</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button><button type=\"button\" class=\"rounded-full border border-teal-200 bg-teal-50 px-5 py-3 text-sm font-bold text-teal-900 disabled:opacity-50\">Tandai Konsultasi Selesai</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Janji sudah diselesaikan.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Pasien</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Catatan Klinis Dokter</h2><textarea rows=\"3\" maxlength=\"5000\" placeholder=\"Catat ringkasan anamnesis, edukasi, atau tindak lanjut pasien…\" class=\"mt-2 w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500\">Kontrol 3 hari lagi.</textarea><button type=\"button\" class=\"mt-3 rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-50\">Simpan Catatan Klinis</button></section></div></div>",
+    "96be04129c344c7a4d3cb80fb5963d3c758d80be": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/dokter\">Kembali ke Dashboard Dokter</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Pasien: Budi</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Selesai</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Sesi berstatus Selesai. Ruang video tidak lagi aktif.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Masuk konsultasi</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Konsultasi ditandai selesai.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Pasien</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Catatan Klinis Dokter</h2><textarea rows=\"3\" maxlength=\"5000\" placeholder=\"Catat ringkasan anamnesis, edukasi, atau tindak lanjut pasien…\" class=\"mt-2 w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500\">Kontrol 3 hari lagi.</textarea><button type=\"button\" class=\"mt-3 rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-50\">Simpan Catatan Klinis</button></section></div></div>",
+    "1224a21d86f80c60f169a74e42a7d2433ee2803f": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/dokter\">Kembali ke Dashboard Dokter</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Pasien: Budi</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span><span class=\"rounded-full bg-teal-500/20 px-3 py-1 text-teal-100\">Sisa waktu: 18:00</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Menunggu lawan bicara…</span></div></div><section class=\"rounded-2xl border bg-white p-5 space-y-3\"><h2 class=\"text-lg font-bold\">SOAP dalam konsultasi</h2><p class=\"text-sm text-slate-600\">Akses privat hanya untuk dokter di sesi ini dan berakhir saat konsultasi selesai. Pengiriman ini tidak mengaktifkan QR publik.</p><p>Menunggu SOAP dari pasien.</p></section><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Sedang terhubung</button><button type=\"button\" class=\"rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-rose-700\">Akhiri panggilan</button><button type=\"button\" class=\"rounded-full border border-teal-200 bg-teal-50 px-5 py-3 text-sm font-bold text-teal-900 disabled:opacity-50\">Tandai Konsultasi Selesai</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Pasien</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Catatan Klinis Dokter</h2><textarea rows=\"3\" maxlength=\"5000\" placeholder=\"Catat ringkasan anamnesis, edukasi, atau tindak lanjut pasien…\" class=\"mt-2 w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500\">Istirahat cukup.</textarea><button type=\"button\" class=\"mt-3 rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-50\">Simpan Catatan Klinis</button></section></div></div>",
+    "c20fc114b0c58171f1d05b456d961a0d1a18be84": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/dokter\">Kembali ke Dashboard Dokter</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Pasien: Budi</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span><span class=\"rounded-full bg-teal-500/20 px-3 py-1 text-teal-100\">Sisa waktu: 17:55</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Menunggu lawan bicara…</span></div></div><section class=\"rounded-2xl border bg-white p-5 space-y-3\"><h2 class=\"text-lg font-bold\">SOAP dalam konsultasi</h2><p class=\"text-sm text-slate-600\">Akses privat hanya untuk dokter di sesi ini dan berakhir saat konsultasi selesai. Pengiriman ini tidak mengaktifkan QR publik.</p><p>Menunggu SOAP dari pasien.</p></section><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Sedang terhubung</button><button type=\"button\" class=\"rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-rose-700\">Akhiri panggilan</button><button type=\"button\" class=\"rounded-full border border-teal-200 bg-teal-50 px-5 py-3 text-sm font-bold text-teal-900 disabled:opacity-50\">Tandai Konsultasi Selesai</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Pasien</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Catatan Klinis Dokter</h2><textarea rows=\"3\" maxlength=\"5000\" placeholder=\"Catat ringkasan anamnesis, edukasi, atau tindak lanjut pasien…\" class=\"mt-2 w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500\">Istirahat cukup.</textarea><button type=\"button\" class=\"mt-3 rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-50\">Simpan Catatan Klinis</button></section></div></div>",
+    "a38ec3bc3a69a6028be9cdbd8d4c14524cb4952b": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/dokter\">Kembali ke Dashboard Dokter</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Pasien: Budi</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Selesai</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Sesi berstatus Selesai. Ruang video tidak lagi aktif.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Masuk konsultasi</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Konsultasi ditandai selesai.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Pasien</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Catatan Klinis Dokter</h2><textarea rows=\"3\" maxlength=\"5000\" placeholder=\"Catat ringkasan anamnesis, edukasi, atau tindak lanjut pasien…\" class=\"mt-2 w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500\">Istirahat cukup.</textarea><button type=\"button\" class=\"mt-3 rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-50\">Simpan Catatan Klinis</button></section></div></div>",
+    "dabbb9e3d08c2524d1b88b3562e77b278fa2bc70": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.50</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "65587cec001bd0973f83b7f3008db855fd41026c": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.50</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span><span class=\"rounded-full bg-teal-500/20 px-3 py-1 text-teal-100\">Sisa waktu: 10:00</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Menunggu lawan bicara…</span></div></div><section class=\"rounded-2xl border bg-white p-5 space-y-3\"><h2 class=\"text-lg font-bold\">SOAP dalam konsultasi</h2><p class=\"text-sm text-slate-600\">Akses privat hanya untuk dokter di sesi ini dan berakhir saat konsultasi selesai. Pengiriman ini tidak mengaktifkan QR publik.</p><div class=\"flex flex-wrap gap-2\"><select aria-label=\"Pilih SOAP\" class=\"rounded-xl border p-2\"><option value=\"\">Pilih SOAP dari riwayat</option></select><button type=\"button\" disabled=\"\" class=\"rounded-xl bg-teal-700 px-4 py-2 text-white disabled:opacity-50\">Kirim SOAP</button></div></section><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Sedang terhubung</button><button type=\"button\" class=\"rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-rose-700\">Akhiri panggilan</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "c0215f696933c5374f3a0bbce6c1cd78d8d078c9": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.50</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\">Masuk konsultasi</button></div><p role=\"status\" class=\"rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900\">Lawan bicara belum bergabung hingga 5 menit setelah jadwal dimulai. Panggilan diakhiri otomatis untuk menghemat kuota sesi.</p><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "1cb2a8b3ec6815a6c904fe280d356901d34e7c19": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.50</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span><span class=\"rounded-full bg-teal-500/20 px-3 py-1 text-teal-100\">Sisa waktu: 10:00</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Lawan bicara terhubung</span></div></div><section class=\"rounded-2xl border bg-white p-5 space-y-3\"><h2 class=\"text-lg font-bold\">SOAP dalam konsultasi</h2><p class=\"text-sm text-slate-600\">Akses privat hanya untuk dokter di sesi ini dan berakhir saat konsultasi selesai. Pengiriman ini tidak mengaktifkan QR publik.</p><div class=\"flex flex-wrap gap-2\"><select aria-label=\"Pilih SOAP\" class=\"rounded-xl border p-2\"><option value=\"\">Pilih SOAP dari riwayat</option></select><button type=\"button\" disabled=\"\" class=\"rounded-xl bg-teal-700 px-4 py-2 text-white disabled:opacity-50\">Kirim SOAP</button></div></section><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Sedang terhubung</button><button type=\"button\" class=\"rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-rose-700\">Akhiri panggilan</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "96811bf2a606149600065f6b8f569ab810df5942": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.50</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span><span class=\"rounded-full bg-teal-500/20 px-3 py-1 text-teal-100\">Sisa waktu: 09:58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Lawan bicara terhubung</span></div></div><section class=\"rounded-2xl border bg-white p-5 space-y-3\"><h2 class=\"text-lg font-bold\">SOAP dalam konsultasi</h2><p class=\"text-sm text-slate-600\">Akses privat hanya untuk dokter di sesi ini dan berakhir saat konsultasi selesai. Pengiriman ini tidak mengaktifkan QR publik.</p><div class=\"flex flex-wrap gap-2\"><select aria-label=\"Pilih SOAP\" class=\"rounded-xl border p-2\"><option value=\"\">Pilih SOAP dari riwayat</option></select><button type=\"button\" disabled=\"\" class=\"rounded-xl bg-teal-700 px-4 py-2 text-white disabled:opacity-50\">Kirim SOAP</button></div></section><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Sedang terhubung</button><button type=\"button\" class=\"rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-rose-700\">Akhiri panggilan</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>",
+    "d00ad730a2ced3bb7af0fe813c8024f40e98363e": "<div class=\"mx-auto max-w-5xl space-y-6 pb-14\"><div class=\"rounded-[28px] bg-navy-900 p-7 text-white\"><div class=\"flex flex-wrap items-center justify-between gap-3\"><p class=\"text-sm font-bold text-sky-200\">Konsultasi privat</p><a class=\"text-xs font-bold text-sky-200 underline hover:text-white\" href=\"/app/konsultasi\">Kembali ke Konsultasi</a></div><h1 class=\"mt-2 text-3xl font-bold\">Ruang video dokter</h1><p class=\"mt-3 max-w-xl text-sm leading-relaxed text-sky-100\">Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot 20 menit. Jika lawan bicara belum hadir 5 menit setelah jadwal mulai, sesi ditutup otomatis agar kuota tetap hemat.</p><div class=\"mt-4 flex flex-wrap gap-3 text-xs font-semibold text-sky-100\"><span class=\"rounded-full bg-white/10 px-3 py-1\">Dokter: dr. Sinta</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Jadwal: 15 Jan 2026, 01.58</span><span class=\"rounded-full bg-white/10 px-3 py-1\">Status: Terkonfirmasi</span></div></div><div class=\"relative h-[460px] w-full overflow-hidden rounded-[28px] bg-navy-950 sm:h-[600px]\"><div class=\"h-full w-full\" aria-label=\"Ruang video konsultasi\"></div><div class=\"pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center\"><div class=\"max-w-md rounded-3xl border border-white/10 bg-navy-900/90 p-6 text-white shadow-xl\"><p class=\"text-xs font-bold uppercase tracking-wider text-sky-300\">Pre-call Lobby</p><p class=\"mt-2 text-sm text-sky-100\">Ruang video siap. Pastikan kamera dan mikrofon Anda aktif, lalu klik “Masuk konsultasi”.</p></div></div></div><div class=\"flex flex-wrap items-center gap-3\"><button type=\"button\" class=\"rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50\" disabled=\"\">Membuka ruang…</button></div><div class=\"grid gap-4 md:grid-cols-2\"><section class=\"rounded-[24px] border border-sky-100 bg-white p-5\"><h2 class=\"text-sm font-bold text-navy-900\">Keluhan Anda</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-body\">Pusing dan mual</p></section><section class=\"rounded-[24px] border border-teal-100 bg-teal-50/60 p-5\"><h2 class=\"text-sm font-bold text-teal-900\">Catatan Klinis Dokter</h2><p class=\"mt-2 whitespace-pre-wrap text-sm leading-relaxed text-teal-950\">Istirahat cukup.</p></section></div></div>"
+  },
+  "scenarios": {
+    "pasien: lobi siap, join sukses, peserta bergabung dan keluar, lalu akhiri panggilan": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "detail dimuat",
+          "html": "b690fc6500fd3dd5ab32b3bcfff622b42ea6512f"
+        },
+        {
+          "label": "join sukses",
+          "html": "bf888c9e0fdaa27444b42b4d988d6ee01e662841"
+        },
+        {
+          "label": "lawan bicara bergabung",
+          "html": "4cfa3f1b428685d53852d5da5d2bc1f033da7f3b"
+        },
+        {
+          "label": "peserta lokal diabaikan",
+          "html": "4cfa3f1b428685d53852d5da5d2bc1f033da7f3b"
+        },
+        {
+          "label": "hitung mundur berjalan",
+          "html": "80eb9177e100e18af230a38c9513647ad23f965d"
+        },
+        {
+          "label": "lawan bicara keluar",
+          "html": "3b331b0044462183dc25c5283e0d1d39a9159ce5"
+        },
+        {
+          "label": "kamera ditolak",
+          "html": "94040740a35a90340ef135c087abf2f2e29ff631"
+        },
+        {
+          "label": "galat Daily dengan pesan",
+          "html": "70b992662219f826cac43cccd8e216b9ff925ca3"
+        },
+        {
+          "label": "galat Daily tanpa pesan",
+          "html": "d1f2f75d2e9ec4f0ccde48d9f0d64399f5c94444"
+        },
+        {
+          "label": "galat Daily bukan objek",
+          "html": "d1f2f75d2e9ec4f0ccde48d9f0d64399f5c94444"
+        },
+        {
+          "label": "akhiri panggilan",
+          "html": "1fe33558bb40abcda93f90759af1b64cec40c6b5"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/join",
+            {
+              "method": "POST"
+            }
+          ]
+        },
+        {
+          "fn": "daily.createFrame",
+          "args": [
+            {
+              "showLeaveButton": true,
+              "showFullscreenButton": true,
+              "iframeStyle": {
+                "width": "100%",
+                "height": "100%",
+                "border": "0",
+                "borderRadius": "20px"
+              }
+            }
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-joined"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-left"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "left-meeting"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "camera-error"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "error"
+          ]
+        },
+        {
+          "fn": "daily.join",
+          "args": [
+            {
+              "url": "https://bantusehat.daily.co/room-1",
+              "token": "tok-1"
+            }
+          ]
+        },
+        {
+          "fn": "daily.participantCounts",
+          "args": []
+        },
+        {
+          "fn": "soap.loadSoapHistoryRecords",
+          "args": []
+        },
+        {
+          "fn": "daily.emit",
+          "args": [
+            "participant-joined",
+            {
+              "participant": {
+                "local": false
+              }
+            }
+          ]
+        },
+        {
+          "fn": "daily.emit",
+          "args": [
+            "participant-joined",
+            {
+              "participant": {
+                "local": true
+              }
+            }
+          ]
+        },
+        {
+          "fn": "daily.emit",
+          "args": [
+            "participant-left",
+            null
+          ]
+        },
+        {
+          "fn": "daily.participantCounts",
+          "args": []
+        },
+        {
+          "fn": "daily.emit",
+          "args": [
+            "camera-error",
+            null
+          ]
+        },
+        {
+          "fn": "daily.emit",
+          "args": [
+            "error",
+            {
+              "errorMsg": "Koneksi terputus."
+            }
+          ]
+        },
+        {
+          "fn": "daily.emit",
+          "args": [
+            "error",
+            {}
+          ]
+        },
+        {
+          "fn": "daily.emit",
+          "args": [
+            "error",
+            null
+          ]
+        },
+        {
+          "fn": "daily.leave",
+          "args": []
+        },
+        {
+          "fn": "daily.destroy",
+          "args": []
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "pasien: join dengan lawan bicara hadir, keluar rapat, dan hitungan peserta kosong": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "detail dimuat",
+          "html": "b690fc6500fd3dd5ab32b3bcfff622b42ea6512f"
+        },
+        {
+          "label": "join dengan lawan hadir",
+          "html": "4cfa3f1b428685d53852d5da5d2bc1f033da7f3b"
+        },
+        {
+          "label": "lawan bicara keluar tanpa hitungan",
+          "html": "4a91bf2f392a1184ea9d6be8b48e6d8f2664c0ec"
+        },
+        {
+          "label": "keluar rapat",
+          "html": "2e552a7acfa47ef3f8fc0b4f1357fda6e56710a7"
+        },
+        {
+          "label": "sesudah keluar rapat",
+          "html": "2e552a7acfa47ef3f8fc0b4f1357fda6e56710a7"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/join",
+            {
+              "method": "POST"
+            }
+          ]
+        },
+        {
+          "fn": "daily.createFrame",
+          "args": [
+            {
+              "showLeaveButton": true,
+              "showFullscreenButton": true,
+              "iframeStyle": {
+                "width": "100%",
+                "height": "100%",
+                "border": "0",
+                "borderRadius": "20px"
+              }
+            }
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-joined"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-left"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "left-meeting"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "camera-error"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "error"
+          ]
+        },
+        {
+          "fn": "daily.join",
+          "args": [
+            {
+              "url": "https://bantusehat.daily.co/room-1",
+              "token": "tok-1"
+            }
+          ]
+        },
+        {
+          "fn": "daily.participantCounts",
+          "args": []
+        },
+        {
+          "fn": "soap.loadSoapHistoryRecords",
+          "args": []
+        },
+        {
+          "fn": "daily.emit",
+          "args": [
+            "participant-left",
+            null
+          ]
+        },
+        {
+          "fn": "daily.participantCounts",
+          "args": []
+        },
+        {
+          "fn": "daily.emit",
+          "args": [
+            "left-meeting",
+            null
+          ]
+        },
+        {
+          "fn": "daily.destroy",
+          "args": []
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "gagal join: galat Daily, pesan bukan Error, dan galat 409 dari server": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "detail dimuat",
+          "html": "b690fc6500fd3dd5ab32b3bcfff622b42ea6512f"
+        },
+        {
+          "label": "join gagal galat Daily",
+          "html": "8480b2215319d4fc0d3abb8f787c73a9307be5db"
+        },
+        {
+          "label": "join gagal bukan Error",
+          "html": "2df3202a8ba027a3450775e6467a647b86cdafaf"
+        },
+        {
+          "label": "join ditolak 409",
+          "html": "27170a1042f2799cbf11b8f3821a81dee854bd67"
+        },
+        {
+          "label": "join gagal bukan Error dari server",
+          "html": "2df3202a8ba027a3450775e6467a647b86cdafaf"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/join",
+            {
+              "method": "POST"
+            }
+          ]
+        },
+        {
+          "fn": "daily.createFrame",
+          "args": [
+            {
+              "showLeaveButton": true,
+              "showFullscreenButton": true,
+              "iframeStyle": {
+                "width": "100%",
+                "height": "100%",
+                "border": "0",
+                "borderRadius": "20px"
+              }
+            }
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-joined"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-left"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "left-meeting"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "camera-error"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "error"
+          ]
+        },
+        {
+          "fn": "daily.join",
+          "args": [
+            {
+              "url": "https://bantusehat.daily.co/room-1",
+              "token": "tok-1"
+            }
+          ]
+        },
+        {
+          "fn": "daily.destroy",
+          "args": []
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/join",
+            {
+              "method": "POST"
+            }
+          ]
+        },
+        {
+          "fn": "daily.createFrame",
+          "args": [
+            {
+              "showLeaveButton": true,
+              "showFullscreenButton": true,
+              "iframeStyle": {
+                "width": "100%",
+                "height": "100%",
+                "border": "0",
+                "borderRadius": "20px"
+              }
+            }
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-joined"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-left"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "left-meeting"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "camera-error"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "error"
+          ]
+        },
+        {
+          "fn": "daily.join",
+          "args": [
+            {
+              "url": "https://bantusehat.daily.co/room-1",
+              "token": "tok-1"
+            }
+          ]
+        },
+        {
+          "fn": "daily.destroy",
+          "args": []
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/join",
+            {
+              "method": "POST"
+            }
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/join",
+            {
+              "method": "POST"
+            }
+          ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "lobi: janji menunggu konfirmasi dokter": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "detail dimuat",
+          "html": "0b49eb2511799557ea418fc217fc937148930366"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "lobi: hitung mundur sebelum jadwal terbuka": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "detail dimuat",
+          "html": "f64ee99926ece85f0d88297f5014d67b39e64edc"
+        },
+        {
+          "label": "hitung mundur 1 detik",
+          "html": "fc3691fac09b4ef3f3702e4ba6b32bde5f4071f4"
+        },
+        {
+          "label": "hitung mundur 2 detik",
+          "html": "fb1f899fe6abf9111173c95171fd2fda72372bb0"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "lobi: waktu konsultasi berakhir dan status ditolak": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "detail dimuat",
+          "html": "8f82a60f4cd136deb21a43e7b9be5ac4d80c6647"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "lobi: janji berstatus ditolak dokter": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "detail dimuat",
+          "html": "b2cfdb4b0946940d0d3baf5d7032eb4e6a63cf6a"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "lobi: detail dan profil gagal dimuat": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "galat dimuat",
+          "html": "f1eb6c9eee8fc3d127589bb696dc26c5afb6a26d"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "lobi: detail gagal bukan Error": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "galat bukan Error",
+          "html": "ace5f2a93b784c76148ad674077eb05a73780181"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "dokter pemilik: catatan klinis, tandai selesai, dan galat": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "detail dimuat",
+          "html": "65b257a430deef1f6d2f540f47e77196a2950878"
+        },
+        {
+          "label": "ubah catatan",
+          "html": "c97277dc60d26c8120117245e1c7dc544f4937eb"
+        },
+        {
+          "label": "simpan catatan",
+          "html": "8a259308ec90390d346f5f53fff07ffec24bd141"
+        },
+        {
+          "label": "simpan catatan gagal",
+          "html": "f13c11a6c3d25e836812be3f993466d8e5f1462b"
+        },
+        {
+          "label": "simpan catatan gagal bukan Error",
+          "html": "c8181ec45a6ed27ec8bbe3738ae7e99ce9933fc9"
+        },
+        {
+          "label": "tandai selesai dibatalkan konfirmasi",
+          "html": "c8181ec45a6ed27ec8bbe3738ae7e99ce9933fc9"
+        },
+        {
+          "label": "tandai selesai gagal bukan Error",
+          "html": "8750a4c87931a89a8b044a54017ef58f8300e69a"
+        },
+        {
+          "label": "tandai selesai gagal",
+          "html": "4576369d834fe2f95d09b9dade523f57d37fdafd"
+        },
+        {
+          "label": "tandai selesai sukses",
+          "html": "96be04129c344c7a4d3cb80fb5963d3c758d80be"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/note",
+            {
+              "method": "PATCH",
+              "body": "{\"doctor_note\":\"Kontrol 3 hari lagi.\"}"
+            }
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/note",
+            {
+              "method": "PATCH",
+              "body": "{\"doctor_note\":\"Kontrol 3 hari lagi.\"}"
+            }
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/note",
+            {
+              "method": "PATCH",
+              "body": "{\"doctor_note\":\"Kontrol 3 hari lagi.\"}"
+            }
+          ]
+        },
+        {
+          "fn": "window.confirm",
+          "args": [
+            "Tandai konsultasi ini selesai? Ruang video akan ditutup."
+          ]
+        },
+        {
+          "fn": "window.confirm",
+          "args": [
+            "Tandai konsultasi ini selesai? Ruang video akan ditutup."
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/action",
+            {
+              "method": "POST",
+              "body": "{\"action\":\"complete\"}"
+            }
+          ]
+        },
+        {
+          "fn": "window.confirm",
+          "args": [
+            "Tandai konsultasi ini selesai? Ruang video akan ditutup."
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/action",
+            {
+              "method": "POST",
+              "body": "{\"action\":\"complete\"}"
+            }
+          ]
+        },
+        {
+          "fn": "window.confirm",
+          "args": [
+            "Tandai konsultasi ini selesai? Ruang video akan ditutup."
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/action",
+            {
+              "method": "POST",
+              "body": "{\"action\":\"complete\"}"
+            }
+          ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "dokter pemilik: tandai selesai saat panggilan aktif meninggalkan ruang, dan SOAP sesi": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "detail dimuat",
+          "html": "65b257a430deef1f6d2f540f47e77196a2950878"
+        },
+        {
+          "label": "dokter join",
+          "html": "1224a21d86f80c60f169a74e42a7d2433ee2803f"
+        },
+        {
+          "label": "SOAP sesi dimuat berkala",
+          "html": "c20fc114b0c58171f1d05b456d961a0d1a18be84"
+        },
+        {
+          "label": "tandai selesai saat aktif",
+          "html": "a38ec3bc3a69a6028be9cdbd8d4c14524cb4952b"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/join",
+            {
+              "method": "POST"
+            }
+          ]
+        },
+        {
+          "fn": "daily.createFrame",
+          "args": [
+            {
+              "showLeaveButton": true,
+              "showFullscreenButton": true,
+              "iframeStyle": {
+                "width": "100%",
+                "height": "100%",
+                "border": "0",
+                "borderRadius": "20px"
+              }
+            }
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-joined"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-left"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "left-meeting"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "camera-error"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "error"
+          ]
+        },
+        {
+          "fn": "daily.join",
+          "args": [
+            {
+              "url": "https://bantusehat.daily.co/room-1",
+              "token": "tok-1"
+            }
+          ]
+        },
+        {
+          "fn": "daily.participantCounts",
+          "args": []
+        },
+        {
+          "fn": "soap.getSessionSoaps",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "soap.getSessionSoaps",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "window.confirm",
+          "args": [
+            "Tandai konsultasi ini selesai? Ruang video akan ditutup."
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/action",
+            {
+              "method": "POST",
+              "body": "{\"action\":\"complete\"}"
+            }
+          ]
+        },
+        {
+          "fn": "daily.leave",
+          "args": []
+        },
+        {
+          "fn": "daily.destroy",
+          "args": []
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "no-show: lawan bicara tidak hadir 5 menit setelah jadwal, panggilan diakhiri otomatis": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "detail dimuat",
+          "html": "dabbb9e3d08c2524d1b88b3562e77b278fa2bc70"
+        },
+        {
+          "label": "join sesudah batas no-show",
+          "html": "65587cec001bd0973f83b7f3008db855fd41026c"
+        },
+        {
+          "label": "tik pertama memicu akhiri otomatis",
+          "html": "c0215f696933c5374f3a0bbce6c1cd78d8d078c9"
+        },
+        {
+          "label": "tik kedua",
+          "html": "c0215f696933c5374f3a0bbce6c1cd78d8d078c9"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/join",
+            {
+              "method": "POST"
+            }
+          ]
+        },
+        {
+          "fn": "daily.createFrame",
+          "args": [
+            {
+              "showLeaveButton": true,
+              "showFullscreenButton": true,
+              "iframeStyle": {
+                "width": "100%",
+                "height": "100%",
+                "border": "0",
+                "borderRadius": "20px"
+              }
+            }
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-joined"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-left"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "left-meeting"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "camera-error"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "error"
+          ]
+        },
+        {
+          "fn": "daily.join",
+          "args": [
+            {
+              "url": "https://bantusehat.daily.co/room-1",
+              "token": "tok-1"
+            }
+          ]
+        },
+        {
+          "fn": "daily.participantCounts",
+          "args": []
+        },
+        {
+          "fn": "soap.loadSoapHistoryRecords",
+          "args": []
+        },
+        {
+          "fn": "daily.leave",
+          "args": []
+        },
+        {
+          "fn": "daily.destroy",
+          "args": []
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "no-show tidak berlaku bila lawan bicara pernah hadir": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "detail dimuat",
+          "html": "dabbb9e3d08c2524d1b88b3562e77b278fa2bc70"
+        },
+        {
+          "label": "join dengan lawan hadir",
+          "html": "1cb2a8b3ec6815a6c904fe280d356901d34e7c19"
+        },
+        {
+          "label": "dua tik tanpa akhiri otomatis",
+          "html": "96811bf2a606149600065f6b8f569ab810df5942"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/join",
+            {
+              "method": "POST"
+            }
+          ]
+        },
+        {
+          "fn": "daily.createFrame",
+          "args": [
+            {
+              "showLeaveButton": true,
+              "showFullscreenButton": true,
+              "iframeStyle": {
+                "width": "100%",
+                "height": "100%",
+                "border": "0",
+                "borderRadius": "20px"
+              }
+            }
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-joined"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-left"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "left-meeting"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "camera-error"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "error"
+          ]
+        },
+        {
+          "fn": "daily.join",
+          "args": [
+            {
+              "url": "https://bantusehat.daily.co/room-1",
+              "token": "tok-1"
+            }
+          ]
+        },
+        {
+          "fn": "daily.participantCounts",
+          "args": []
+        },
+        {
+          "fn": "soap.loadSoapHistoryRecords",
+          "args": []
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "daily.destroy",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "unmount saat panggilan aktif: destroy dipanggil dan interval dibersihkan": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "detail dimuat",
+          "html": "b690fc6500fd3dd5ab32b3bcfff622b42ea6512f"
+        },
+        {
+          "label": "join sukses",
+          "html": "bf888c9e0fdaa27444b42b4d988d6ee01e662841"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/join",
+            {
+              "method": "POST"
+            }
+          ]
+        },
+        {
+          "fn": "daily.createFrame",
+          "args": [
+            {
+              "showLeaveButton": true,
+              "showFullscreenButton": true,
+              "iframeStyle": {
+                "width": "100%",
+                "height": "100%",
+                "border": "0",
+                "borderRadius": "20px"
+              }
+            }
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-joined"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-left"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "left-meeting"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "camera-error"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "error"
+          ]
+        },
+        {
+          "fn": "daily.join",
+          "args": [
+            {
+              "url": "https://bantusehat.daily.co/room-1",
+              "token": "tok-1"
+            }
+          ]
+        },
+        {
+          "fn": "daily.participantCounts",
+          "args": []
+        },
+        {
+          "fn": "soap.loadSoapHistoryRecords",
+          "args": []
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "daily.destroy",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "unmount saat join tertahan: join dilanjutkan sesudah unmount dan panggilan tidak dibersihkan": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "detail dimuat",
+          "html": "b690fc6500fd3dd5ab32b3bcfff622b42ea6512f"
+        },
+        {
+          "label": "join dimulai dan tertahan",
+          "html": "d00ad730a2ced3bb7af0fe813c8024f40e98363e"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/join",
+            {
+              "method": "POST"
+            }
+          ]
+        },
+        {
+          "fn": "daily.createFrame",
+          "args": [
+            {
+              "showLeaveButton": true,
+              "showFullscreenButton": true,
+              "iframeStyle": {
+                "width": "100%",
+                "height": "100%",
+                "border": "0",
+                "borderRadius": "20px"
+              }
+            }
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-joined"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-left"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "left-meeting"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "camera-error"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "error"
+          ]
+        },
+        {
+          "fn": "daily.join",
+          "args": [
+            {
+              "url": "https://bantusehat.daily.co/room-1",
+              "token": "tok-1"
+            }
+          ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "daily.destroy",
+          "args": []
+        },
+        {
+          "fn": "daily.participantCounts",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "unmount sebelum detail dimuat: permintaan lanjutan tidak mengubah layar": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "muat tertahan",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    },
+    "no-show: unmount tepat setelah join melewati batas, timer akhiri otomatis dibersihkan": {
+      "ssr": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f",
+      "steps": [
+        {
+          "label": "render",
+          "html": "68a98fd3b0827c1d1aba304ec74e2daec1c1f45f"
+        },
+        {
+          "label": "detail dimuat",
+          "html": "dabbb9e3d08c2524d1b88b3562e77b278fa2bc70"
+        },
+        {
+          "label": "join sesudah batas no-show",
+          "html": "65587cec001bd0973f83b7f3008db855fd41026c"
+        }
+      ],
+      "calls": [
+        {
+          "fn": "community.getCommunityAppointment",
+          "args": [
+            "a-1"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/me"
+          ]
+        },
+        {
+          "fn": "community.communityRequest",
+          "args": [
+            "/appointments/a-1/join",
+            {
+              "method": "POST"
+            }
+          ]
+        },
+        {
+          "fn": "daily.createFrame",
+          "args": [
+            {
+              "showLeaveButton": true,
+              "showFullscreenButton": true,
+              "iframeStyle": {
+                "width": "100%",
+                "height": "100%",
+                "border": "0",
+                "borderRadius": "20px"
+              }
+            }
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-joined"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "participant-left"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "left-meeting"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "camera-error"
+          ]
+        },
+        {
+          "fn": "daily.on",
+          "args": [
+            "error"
+          ]
+        },
+        {
+          "fn": "daily.join",
+          "args": [
+            {
+              "url": "https://bantusehat.daily.co/room-1",
+              "token": "tok-1"
+            }
+          ]
+        },
+        {
+          "fn": "daily.participantCounts",
+          "args": []
+        },
+        {
+          "fn": "soap.loadSoapHistoryRecords",
+          "args": []
+        },
+        {
+          "fn": "harness.unmount",
+          "args": []
+        },
+        {
+          "fn": "daily.destroy",
+          "args": []
+        }
+      ],
+      "storage": {
+        "local": {},
+        "session": {}
+      },
+      "post": {
+        "timerCountAtUnmount": 0,
+        "timerCount": 0
+      }
+    }
+  }
+}

@@ -54,8 +54,8 @@
     },
     {
       "id": "srq_3",
-      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda tidur tidak nyenyak?",
-      "text_plain": "Dalam 30 hari terakhir, apakah Anda tidur tidak nyenyak?",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah tidur Anda tidak nyenyak?",
+      "text_plain": "Dalam 30 hari terakhir, apakah tidur Anda tidak nyenyak?",
       "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
       "type": "single",
       "options": [
@@ -111,8 +111,8 @@
     },
     {
       "id": "srq_6",
-      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda tangan gemetar?",
-      "text_plain": "Dalam 30 hari terakhir, apakah Anda tangan gemetar?",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah tangan Anda gemetar?",
+      "text_plain": "Dalam 30 hari terakhir, apakah tangan Anda gemetar?",
       "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
       "type": "single",
       "options": [
@@ -130,8 +130,8 @@
     },
     {
       "id": "srq_7",
-      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda pencernaan terganggu/buruk?",
-      "text_plain": "Dalam 30 hari terakhir, apakah Anda pencernaan terganggu/buruk?",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah pencernaan Anda terganggu/buruk?",
+      "text_plain": "Dalam 30 hari terakhir, apakah pencernaan Anda terganggu/buruk?",
       "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
       "type": "single",
       "options": [
@@ -244,8 +244,8 @@
     },
     {
       "id": "srq_13",
-      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda pekerjaan sehari-hari terganggu atau sulit dilakukan?",
-      "text_plain": "Dalam 30 hari terakhir, apakah Anda pekerjaan sehari-hari terganggu atau sulit dilakukan?",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah pekerjaan sehari-hari Anda terganggu atau sulit dilakukan?",
+      "text_plain": "Dalam 30 hari terakhir, apakah pekerjaan sehari-hari Anda terganggu atau sulit dilakukan?",
       "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
       "type": "single",
       "options": [
@@ -263,8 +263,8 @@
     },
     {
       "id": "srq_14",
-      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda tidak mampu berperan dalam kehidupan ini?",
-      "text_plain": "Dalam 30 hari terakhir, apakah Anda tidak mampu berperan dalam kehidupan ini?",
+      "text_doctor_style": "Dalam 30 hari terakhir, apakah Anda merasa tidak mampu berperan dalam kehidupan ini?",
+      "text_plain": "Dalam 30 hari terakhir, apakah Anda merasa tidak mampu berperan dalam kehidupan ini?",
       "why_asked": "Butir SRQ-20 (WHO); jawaban 'Ya' bernilai 1.",
       "type": "single",
       "options": [

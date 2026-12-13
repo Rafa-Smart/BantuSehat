@@ -61,6 +61,7 @@ void main() {
       file: File('/unused/in-captured-upload-test'),
     );
 
-    expect(api.uploads.single.fields, isEmpty);
+    expect(api.uploads.single.fields.containsKey('consultation_id'), isFalse);
+    expect(api.uploads.single.fields['include_profile'], 'false');
   });
 }

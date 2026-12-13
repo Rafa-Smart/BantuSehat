@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { createUuidV4, saveMeasurementRecord } from '@/data/measurements/measurement-client';
+import { createUuidV4, saveMeasurementRecord } from '@/composition/measurements';
 import { evaluateAnthropometry, type BiologicalSex } from '@/domain/services/anthropometry';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
@@ -39,6 +39,8 @@ export function AnthropometryScreen() {
           weight_kg: w,
           height_cm: h,
           bmi: res.bmi,
+          sex: s,
+          category: res.category,
           ...(waistCm !== undefined ? { waist_cm: waistCm } : {}),
         },
       });
@@ -54,8 +56,8 @@ export function AnthropometryScreen() {
     const w = Number.parseFloat(weight);
     const h = Number.parseFloat(height);
     const waistCm = waist.trim() ? Number.parseFloat(waist) : undefined;
-    if (!Number.isFinite(w) || !Number.isFinite(h) || w < 2 || w > 350 || h < 40 || h > 250) {
-      setSaveError('Berat (2–350 kg) atau tinggi (40–250 cm) tidak valid.');
+    if (!Number.isFinite(w) || !Number.isFinite(h) || w < 20 || w > 350 || h < 100 || h > 250) {
+      setSaveError('Berat dewasa harus 20–350 kg dan tinggi 100–250 cm. Ambang IMT ini hanya untuk orang dewasa.');
       return;
     }
     const id = createUuidV4();

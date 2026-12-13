@@ -5,6 +5,7 @@ from typing import List, Optional
 from app.domain.entities.facility import HealthcareFacility, FacilityType
 from app.domain.repositories.base_facility_repository import BaseOverpassGateway
 from app.core.errors import ThirdPartyServiceError
+from app.infrastructure.spatial.osm_element_parser import parse_overpass_elements
 
 logger = logging.getLogger("healty.osm_overpass")
 
@@ -86,102 +87,4 @@ class OsmOverpassGateway(BaseOverpassGateway):
         elements: list,
         facility_type: Optional[FacilityType] = None,
     ) -> List[HealthcareFacility]:
-        facilities: List[HealthcareFacility] = []
-        for el in elements:
-            if not isinstance(el, dict):
-                continue
-            tags = el.get("tags", {})
-            if not isinstance(tags, dict):
-                continue
-            element_id = el.get("id")
-            if isinstance(element_id, bool) or not isinstance(element_id, int) or element_id <= 0:
-                continue
-            name = tags.get("name")
-            if not isinstance(name, str) or not name.strip():
-                continue
-
-            def tag_text(*keys: str) -> Optional[str]:
-                for key in keys:
-                    value = tags.get(key)
-                    if isinstance(value, str) and value.strip():
-                        return value.strip()
-                return None
-
-            # Ambil koordinat titik (bisa dari node langsung atau center dari way)
-            center = el.get("center", {})
-            if not isinstance(center, dict):
-                center = {}
-            raw_lat = el.get("lat")
-            raw_lon = el.get("lon")
-            if raw_lat is None:
-                raw_lat = center.get("lat")
-            if raw_lon is None:
-                raw_lon = center.get("lon")
-            if (isinstance(raw_lat, bool) or not isinstance(raw_lat, (int, float))
-                    or isinstance(raw_lon, bool) or not isinstance(raw_lon, (int, float))):
-                continue
-            lat, lon = float(raw_lat), float(raw_lon)
-            if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-                continue
-
-            amenity = tags.get("amenity")
-            if not isinstance(amenity, str):
-                continue
-            amenity = amenity.strip().lower()
-            if amenity == "pharmacy":
-                ftype = FacilityType.PHARMACY
-            elif amenity == "hospital":
-                ftype = FacilityType.HOSPITAL
-            elif amenity == "clinic":
-                ftype = (
-                    FacilityType.PUSKESMAS
-                    if "puskesmas" in name.casefold()
-                    else FacilityType.CLINIC
-                )
-            else:
-                continue
-
-            opening_hours = str(tags.get("opening_hours") or "").strip().lower()
-            always_open_tag = str(tags.get("24_7") or "").strip().lower()
-            if "24/7" in opening_hours or always_open_tag == "yes":
-                is_24_hours: Optional[bool] = True
-            elif opening_hours == "off" or always_open_tag == "no":
-                is_24_hours = False
-            else:
-                is_24_hours = None
-
-            emergency_tag = str(tags.get("emergency") or "").strip().lower()
-            # Do not infer an emergency unit solely from the facility type.
-            if emergency_tag in ("yes", "designated"):
-                has_emergency_room: Optional[bool] = True
-            elif emergency_tag == "no":
-                has_emergency_room = False
-            else:
-                has_emergency_room = None
-
-            phone = tag_text("phone", "contact:phone")
-            street = tag_text("addr:street") or ""
-            housenumber = tag_text("addr:housenumber") or ""
-            city = tag_text("addr:city", "addr:subdistrict")
-            address_parts = [p for p in [street, housenumber, city] if p]
-            address = ", ".join(address_parts) if address_parts else f"Dekat koordinat ({round(lat, 4)}, {round(lon, 4)})"
-
-            facility = HealthcareFacility(
-                id=f"osm-{element_id}",
-                name=name.strip(),
-                type=ftype,
-                is_24_hours=is_24_hours,
-                has_emergency_room=has_emergency_room,
-                phone_number=phone,
-                address=address,
-                city=city,
-                latitude=float(lat),
-                longitude=float(lon),
-                verified_bpom=False,
-                source="OpenStreetMap (data komunitas; periksa ulang informasi penting)"
-            )
-            facilities.append(facility)
-
-        if facility_type is None:
-            return facilities
-        return [facility for facility in facilities if facility.type == facility_type]
+        return parse_overpass_elements(elements, facility_type)

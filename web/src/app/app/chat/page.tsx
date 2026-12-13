@@ -1,6 +1,6 @@
 import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import type { Metadata } from 'next';
-import { ChatRepositoryImpl } from '@/data/chat/chat-repository-impl';
+import { ChatRepositoryImpl } from '@/composition/chat';
 import { ChatScreen } from '@/presentation/chat/chat-screen';
 import { AppShell } from '@/presentation/shell/app-shell';
 

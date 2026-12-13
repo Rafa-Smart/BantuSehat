@@ -30,3 +30,12 @@ Sebelum deploy backend dan web yang menyediakan Chats, jalankan `scripts/migrati
 - Pesan pertama membuat permintaan chat. Penerima dapat menerima atau mengabaikan; pengirim hanya dapat mengirim pesan berikutnya setelah permintaan diterima. Blokir menghentikan pesan baru.
 - Menu **Chats** pasien dan dokter berada di `/app/chats`, terpisah dari **Chat AI** pasien. Pesan DM tidak terhubung ke rekam medis atau konsultasi video.
 - Inbox diperbarui saat halaman aktif setiap 8 detik dan ruang chat setiap 3 detik. Ini memberi pembaruan otomatis tanpa reload, tetapi bukan transport WebSocket. Uji dua akun dengan data sintetis setelah migrasi dan deploy.
+
+## Username unik dan jadwal bertipe
+
+Jalankan `scripts/migration_community_username_schedule.sql` **sebelum** men-deploy backend yang memuat pencarian anggota. Migrasi ini:
+
+- menambah `community_members.username` (unik, huruf kecil/angka/garis bawah, 3-20 karakter) dan mengisinya untuk anggota lama dari nama tampilan ditambah akhiran dari ID akun; akun baru mendapat username otomatis lewat trigger;
+- menambah `doctor_slots.kind` (`video` atau `in_person`) dan `location`, serta mengganti aturan durasi tetap 20 menit menjadi 15-45 menit.
+
+Migrasi ini idempotent. Backend lama tetap berjalan setelah migrasi, tetapi backend baru gagal membaca daftar dokter bila kolom `username` belum ada.

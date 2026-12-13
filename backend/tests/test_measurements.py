@@ -170,6 +170,26 @@ class MeasurementRouterTests(unittest.TestCase):
         self.assertEqual(self._post("duochrome_balance", "duochrome_response", {"right_preference": "blue", "left_preference": "equal"}), 422)
         self.assertEqual(self._post("cognitive_screening", "cognitive_task_response", {"task": "sdmt", "correct_count": 40, "attempts": 30}), 422)
 
+    def test_health_log_instruments_accept_manual_source_only(self) -> None:
+        bp = {"systolic_mmhg": 128, "diastolic_mmhg": 82, "band": "elevated"}
+        self.assertEqual(self._post("blood_pressure_log", "manual", bp), 201)
+        # Id and source names Flutter used to send; they must stay rejected.
+        self.assertEqual(self._post("bp_log", "manual", bp), 422)
+        self.assertEqual(self._post("blood_pressure_log", "manual_entry", bp), 422)
+        self.assertEqual(self._post("glucose_log", "manual", {"context": "hba1c", "hba1c_pct": 6.1}), 201)
+        self.assertEqual(self._post("glucose_log", "manual", {"context": "post_meal_2h", "glucose_mg_dl": 150}), 201)
+
+    def test_fetal_movement_validation(self) -> None:
+        ok = {"kick_count": 10, "duration_seconds": 3000, "status": "reached"}
+        self.assertEqual(self._post("fetal_movement", "manual", ok), 201)
+        self.assertEqual(
+            self._post("fetal_movement", "manual", {"kick_count": 6, "duration_seconds": 7200, "status": "window_elapsed"}),
+            201,
+        )
+        self.assertEqual(self._post("fetal_movement", "manual", {**ok, "status": "unknown"}), 422)
+        self.assertEqual(self._post("fetal_movement", "manual", {**ok, "kick_count": -1}), 422)
+        self.assertEqual(self._post("fetal_movement", "manual_entry", ok), 422)
+
     def test_v4_digits_in_noise_thi25_staircase_and_metadata_preservation(self) -> None:
         din_ok = {"srt_rel_db": -5.5, "trials": 12, "correct_triplets": 8, "calibrated": False}
         self.assertEqual(self._post("digits_in_noise", "digits_in_noise_response", din_ok), 201)

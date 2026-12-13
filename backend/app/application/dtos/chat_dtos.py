@@ -63,6 +63,7 @@ class ClinicalChatInput:
     mode: str = "standard"  # 'standard' | 'deepen'
     deepen_round: int = 0
     clarification_answers: List[ChatClarificationAnswer] = field(default_factory=list)
+    include_profile: bool = False
 
 @dataclass(frozen=True)
 class ChatSuggestedAction:

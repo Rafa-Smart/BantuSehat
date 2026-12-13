@@ -14,7 +14,7 @@ void showServerConfigModal(
   String? statusMessage;
   bool isTesting = false;
 
-  showModalBottomSheet(
+  showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -220,5 +220,5 @@ void showServerConfigModal(
         },
       );
     },
-  );
+  ).whenComplete(controller.dispose);
 }

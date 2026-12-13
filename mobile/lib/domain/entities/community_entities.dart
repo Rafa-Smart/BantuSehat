@@ -18,6 +18,7 @@ Map<String, dynamic> _asMap(dynamic v) =>
 
 class CommunityMemberEntity {
   final String userId;
+  final String username;
   final String displayName;
   final String bio;
   final String role; // 'patient' | 'doctor_applicant' | 'doctor' | 'admin'
@@ -30,6 +31,7 @@ class CommunityMemberEntity {
 
   const CommunityMemberEntity({
     required this.userId,
+    this.username = '',
     required this.displayName,
     this.bio = '',
     this.role = 'patient',
@@ -48,6 +50,7 @@ class CommunityMemberEntity {
   factory CommunityMemberEntity.fromJson(Map<String, dynamic> json) =>
       CommunityMemberEntity(
         userId: _str(json['user_id']),
+        username: _str(json['username']),
         displayName: _str(json['display_name'], 'Anggota'),
         bio: _str(json['bio']),
         role: _str(json['role'], 'patient'),
@@ -328,22 +331,63 @@ class DmMessageEntity {
 }
 
 class DoctorSlotEntity {
+  static const kindVideo = 'video';
+  static const kindInPerson = 'in_person';
+
   final String id;
   final String startsAt;
   final String endsAt;
+  final String kind; // 'video' | 'in_person'
+  final String location;
+
+  /// Hanya terisi pada jadwal milik dokter sendiri.
+  final String? appointmentId;
+  final String? bookingStatus; // 'requested' | 'confirmed' | null
 
   const DoctorSlotEntity({
     required this.id,
     required this.startsAt,
     required this.endsAt,
+    this.kind = kindVideo,
+    this.location = '',
+    this.appointmentId,
+    this.bookingStatus,
   });
+
+  bool get isInPerson => kind == kindInPerson;
 
   factory DoctorSlotEntity.fromJson(Map<String, dynamic> json) =>
       DoctorSlotEntity(
         id: _str(json['id']),
         startsAt: _str(json['starts_at']),
         endsAt: _str(json['ends_at']),
+        kind: _str(json['kind'], kindVideo),
+        location: _str(json['location']),
+        appointmentId: json['appointment_id']?.toString(),
+        bookingStatus: json['booking_status']?.toString(),
       );
+}
+
+/// Permintaan membuat banyak jadwal sekaligus (satu jenis, durasi, dan lokasi).
+class SlotBatch {
+  final List<DateTime> starts;
+  final int durationMinutes;
+  final String kind;
+  final String location;
+
+  const SlotBatch({
+    required this.starts,
+    required this.durationMinutes,
+    required this.kind,
+    this.location = '',
+  });
+
+  Map<String, dynamic> toJson() => {
+    'starts_at': [for (final s in starts) s.toUtc().toIso8601String()],
+    'duration_minutes': durationMinutes,
+    'kind': kind,
+    'location': location.trim(),
+  };
 }
 
 class AppointmentEntity {

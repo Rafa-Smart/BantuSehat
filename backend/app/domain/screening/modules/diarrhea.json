@@ -71,6 +71,7 @@
         "not_equals": "none"
       },
       "options": [
+        {"value": "none", "label": "Tidak ada tanda di atas", "points": 0},
         {"value": "intense_thirst", "label": "Rasa haus berlebihan dan bibir/lidah kering", "points": 1},
         {"value": "orthostatic_dizziness", "label": "Kepala berkunang-kunang saat berdiri dari duduk/berbaring", "points": 3},
         {"value": "oliguria", "label": "Tidak buang air kecil lebih dari 6 jam atau urin sangat sedikit", "points": 4},

@@ -20,6 +20,9 @@
       "text_plain": "Sudah berapa hari Anda mengalami demam?",
       "why_asked": "Hari sakit membantu tenaga kesehatan menilai perjalanan demam. Pada sebagian pasien dengue, tanda bahaya dapat muncul saat demam mulai mereda.",
       "type": "number",
+      "min": 1,
+      "max": 14,
+      "unit": "hari",
       "options": []
     },
     {
@@ -76,6 +79,7 @@
       "why_asked": "Perdarahan kulit atau mukosa perlu dinilai bersama gejala, pemeriksaan fisik, dan hasil laboratorium; penyebabnya tidak selalu dengue.",
       "type": "multi",
       "options": [
+        {"value": "none", "label": "Tidak ada tanda perdarahan", "points": 0},
         {"value": "petechiae", "label": "Bintik merah kecil di kulit yang tidak pudar saat diregangkan", "points": 3},
         {"value": "nosebleed_or_gum", "label": "Mimisan spontan, gusi berdarah, atau haid jauh lebih banyak dari biasa", "points": 4},
         {"value": "vomit_blood_or_black_stool", "label": "Muntah darah/kehitaman atau BAB hitam seperti petis", "points": 10}
@@ -123,12 +127,12 @@
     {
       "id": "vulnerable_host",
       "text_doctor_style": "Apakah pasien termasuk kelompok berisiko tinggi komplikasi (bayi/anak kecil, ibu hamil, lansia ≥65 tahun, obesitas, diabetes, atau gagal ginjal)?",
-      "text_plain": "Apakah pasien termasuk kelompok rentan?",
+      "text_plain": "Apakah pasien bayi/anak kecil, ibu hamil, lansia (65 tahun ke atas), atau punya obesitas, diabetes, atau penyakit ginjal?",
       "why_asked": "WHO 2009 menempatkan pasien dengue dengan kondisi ko-eksisting (Grup B) dalam prioritas observasi medis ketat.",
       "type": "single",
       "options": [
-        {"value": "no", "label": "Bukan kelompok rentan", "points": 0},
-        {"value": "yes", "label": "Ya, termasuk kelompok rentan / memiliki komorbid", "points": 3}
+        {"value": "no", "label": "Tidak, bukan salah satu dari kelompok tersebut", "points": 0},
+        {"value": "yes", "label": "Ya, termasuk salah satu kelompok tersebut", "points": 3}
       ]
     },
     {

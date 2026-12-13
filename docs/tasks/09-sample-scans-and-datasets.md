@@ -10,22 +10,22 @@ Agar aplikasi dapat diuji secara instan oleh juri tanpa perlu mencari pasien nya
 
 ### A. Foto Kanker Kulit & Lesi (Dataset HAM10000 / ISIC Archive)
 *Lisensi: CC-BY-NC 4.0 / Open Access ISIC Research*
-* **Sampel 1: Melanocytic Nevi (`sample_nv_01.jpg`)** — Tahi lalat jinak berpigmen simetris (Ground Truth: Benign / Risiko Rendah).
-* **Sampel 2: Suspek Melanoma (`sample_mel_01.jpg`)** — Lesi asimetris, tepi bergerigi, variasi warna gelap (Ground Truth: Malignant / Perlu Rujukan Spesialis Segera).
-* **Sampel 3: Basal Cell Carcinoma (`sample_bcc_01.jpg`)** — Lesi nodular translusen dengan telangiektasia.
-* **Sampel 4: Benign Keratosis (`sample_bkl_01.jpg`)** — Lesi keratosis seboroik (Ground Truth: Jinak).
+* **Sampel 1: Melanocytic Nevi (`sample_nevi.jpg`)** — Tahi lalat jinak berpigmen simetris (Ground Truth: Benign / Risiko Rendah).
+* **Sampel 2: Suspek Melanoma (`sample_melanoma.jpg`)** — Lesi asimetris, tepi bergerigi, variasi warna gelap (Ground Truth: Malignant / Perlu Rujukan Spesialis Segera).
+* **Sampel 3: Basal Cell Carcinoma (`sample_bcc.jpg`)** — Lesi nodular translusen dengan telangiektasia.
+* **Sampel 4: Benign Keratosis (`sample_benign_keratosis.jpg`)** — Lesi keratosis seboroik (Ground Truth: Jinak).
 
 ### B. Foto Luka (Medetec / Curated Clinical Set)
 *Lisensi: Edukasi Medis / Public Clinical Domain*
-* **Sampel 5: Luka Sayat Bersih (`sample_wound_clean_01.jpg`)** — Luka tajam dangkal tepi rata; dataset demo tidak menetapkan fase atau waktu pemulihan.
-* **Sampel 6: Luka Bakar Ringan Derajat 1 (`sample_wound_burn_01.jpg`)** — Eritema kemerahan tanpa bula; dataset demo tidak menetapkan fase atau waktu pemulihan.
-* **Sampel 7: Luka Lecet Terbuka (`sample_wound_abrasion_01.jpg`)** — Luka gesek dangkal pada lutut/siku (Panduan pembersihan NaCl dan pembalutan steril).
-* **Sampel 8: Luka dengan Tanda Infeksi (`sample_wound_infected_01.jpg`)** — Luka bernanah (*pus*), tepi merah meluas (Memicu tanda bahaya Red Flag rujukan Puskesmas).
+* **Sampel 5: Luka Sayat Bersih (`sample_cut_superficial.jpg`)** — Luka tajam dangkal tepi rata; dataset demo tidak menetapkan fase atau waktu pemulihan.
+* **Sampel 6: Luka Bakar Ringan Derajat 1 (`sample_burn_degree1.jpg`)** — Eritema kemerahan tanpa bula; dataset demo tidak menetapkan fase atau waktu pemulihan.
+* **Sampel 7: Luka Lecet Terbuka (belum ada file sampel)** — Luka gesek dangkal pada lutut/siku (Panduan pembersihan NaCl dan pembalutan steril).
+* **Sampel 8: Luka dengan Tanda Infeksi (`sample_infected_wound.jpg`)** — Luka bernanah (*pus*), tepi merah meluas (Memicu tanda bahaya Red Flag rujukan Puskesmas).
 
 ### C. Dokumen Hasil Uji Laboratorium Kertas (Sintetis & Anonim)
-* **Sampel 9: Lembar Tes Darah Lengkap DBD (`sample_lab_dengue.jpg`)** — Trombositopenia (PLT: 45.000 /uL), Hematokrit meningkat (48%), Leukosit rendah (3.200 /uL).
-* **Sampel 10: Lembar Tes Darah Anemia (`sample_lab_anemia.jpg`)** — Hemoglobin rendah (Hb: 8.5 g/dL), Eritrosit rendah.
-* **Sampel 11: Lembar Tes Darah Normal (`sample_lab_normal.jpg`)** — Seluruh nilai dalam batas rujukan normal.
+* **Sampel 9: Lembar Tes Darah Lengkap DBD (`sample_lab_dengue.png` / `.pdf`)** — Trombositopenia (PLT: 38.000 /uL), Hematokrit meningkat (48%), Leukosit rendah (3.200 /uL).
+* **Sampel 10: Lembar Tes Darah Anemia (`sample_lab_anemia.png` / `.pdf`)** — Hemoglobin rendah (Hb: 8.5 g/dL), Eritrosit rendah.
+* **Sampel 11: Lembar Tes Darah Normal (`sample_lab_normal.png` / `.pdf`)** — Seluruh nilai dalam batas rujukan normal.
 
 ---
 

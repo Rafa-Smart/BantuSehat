@@ -24,6 +24,7 @@ class _UnusedChatRepository implements IChatRepository {
     String mode = 'standard',
     int deepenRound = 0,
     List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
+    bool includeProfile = false,
     void Function(ChatThinkingStepEntity step)? onThinkingStep,
   }) async => throw UnimplementedError();
 }
@@ -41,6 +42,7 @@ class _NewConsultationChatUseCase extends ConductClinicalChatUseCase {
     String mode = 'standard',
     int deepenRound = 0,
     List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
+    bool includeProfile = false,
     void Function(ChatThinkingStepEntity step)? onThinkingStep,
   }) async => ChatMessageEntity(
     id: 'ai-1',

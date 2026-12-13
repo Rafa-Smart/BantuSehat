@@ -97,3 +97,48 @@ def filter_unknown_questions(
             seen.add(key)
         kept.append(q)
     return kept
+
+
+SOURCE_PROFILE = "profil Anda"
+SOURCE_INTERVIEW = "wawancara/skrining"
+SOURCE_ANSWER = "jawaban Anda sebelumnya"
+SOURCE_CHAT = "percakapan"
+
+
+def attribute_known_sources(
+    profile_keys: Iterable[str],
+    interview_texts: Iterable[str],
+    answer_texts: Iterable[str],
+    chat_texts: Iterable[str],
+) -> dict:
+    """Peta kunci fakta -> sumber pertama yang sudah memberi tahu (profil > wawancara > jawaban > chat)."""
+    sources: dict = {}
+    for key in profile_keys:
+        sources.setdefault(key, SOURCE_PROFILE)
+    for label, texts in (
+        (SOURCE_INTERVIEW, interview_texts),
+        (SOURCE_ANSWER, answer_texts),
+        (SOURCE_CHAT, chat_texts),
+    ):
+        for key in detect_fact_keys(texts):
+            sources.setdefault(key, label)
+    return sources
+
+
+def drop_known_questions(
+    questions: Sequence,
+    known_sources: dict,
+    asked_keys: Set[str],
+) -> tuple:
+    """Pisahkan pertanyaan yang sudah terjawab; kembalikan (dipakai, [(pertanyaan, sumber)])."""
+    kept: List = []
+    dropped: List[tuple] = []
+    for q in questions:
+        key = question_key(getattr(q, "id", ""), getattr(q, "question", ""))
+        if key is not None and key in known_sources:
+            dropped.append((q.question, known_sources[key]))
+        elif key is not None and key in asked_keys:
+            dropped.append((q.question, SOURCE_ANSWER))
+        else:
+            kept.append(q)
+    return kept, dropped

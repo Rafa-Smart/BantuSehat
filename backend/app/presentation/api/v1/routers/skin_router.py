@@ -58,6 +58,7 @@ async def analyze_skin_lesion(
         None,
         description="Perubahan lesi menurut laporan pasien; kosong berarti belum diketahui",
     ),
+    include_profile: bool = Form(False, description="Sertakan data profil medis sebagai konteks analisis"),
     authenticated_user: str = Depends(get_current_user_id),
     access: AuthorizePatientAccessUseCase = Depends(get_patient_access),
     use_case: AnalyzeSkinLesionUseCase = Depends(get_analyze_skin_lesion_use_case),
@@ -72,6 +73,7 @@ async def analyze_skin_lesion(
             consultation_id=consultation_id,
             patient_notes=patient_notes,
             evolving_signs=evolving_signs,
+            include_profile=include_profile,
         )
         res = await use_case.execute(inp)
     except ThirdPartyServiceError:

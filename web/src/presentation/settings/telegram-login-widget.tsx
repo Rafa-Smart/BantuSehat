@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import type { TelegramWidgetUser } from '@/data/settings/telegram-client';
+import type { TelegramWidgetUser } from '@/composition/settings';
 
 declare global {
   interface Window {
