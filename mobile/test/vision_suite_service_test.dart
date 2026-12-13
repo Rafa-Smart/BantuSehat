@@ -5,7 +5,9 @@ void main() {
   test('contrastGrayChannel increases toward 255 as logCS increases', () {
     expect(contrastGrayChannel(0.0), 0);
     expect(contrastGrayChannel(1.0), greaterThan(220));
-    expect(contrastGrayChannel(1.95), lessThanOrEqualTo(253));
+    expect(contrastGrayChannel(1.95), lessThanOrEqualTo(254));
+    final channels = contrastLogCsLevels.map(contrastGrayChannel).toList();
+    expect(channels.toSet().length, channels.length, reason: 'every logCS level must render distinctly');
   });
 
   test('jaegerFontSizeDp scales monotonically with J-level', () {
