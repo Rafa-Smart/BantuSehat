@@ -45,7 +45,7 @@ int contrastGrayChannel(double logCs) {
   final srgb = linearLuminance <= 0.0031308
       ? 12.92 * linearLuminance
       : 1.055 * math.pow(linearLuminance, 1.0 / 2.4).toDouble() - 0.055;
-  return (255.0 * srgb).round().clamp(0..254);
+  return (255.0 * srgb).round().clamp(0, 254);
 }
 
 /// Generates 6 deterministic forced-choice Sloan letter options including [target].

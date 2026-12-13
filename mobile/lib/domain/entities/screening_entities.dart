@@ -45,12 +45,14 @@ class ScreeningOptionEntity {
   final String label;
   final int points;
   final String? handoff;
+  final bool redFlag;
 
   const ScreeningOptionEntity({
     required this.value,
     required this.label,
     this.points = 0,
     this.handoff,
+    this.redFlag = false,
   });
 
   factory ScreeningOptionEntity.fromJson(Map<String, dynamic> json) {
@@ -59,6 +61,7 @@ class ScreeningOptionEntity {
       label: json['label']?.toString() ?? '',
       points: (json['points'] as num?)?.toInt() ?? 0,
       handoff: json['handoff']?.toString(),
+      redFlag: json['red_flag'] == true,
     );
   }
 }

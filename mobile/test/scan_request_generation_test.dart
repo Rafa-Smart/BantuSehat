@@ -68,6 +68,7 @@ class _ControlledSkinUseCase extends AnalyzeSkinLesionUseCase {
     String? patientNotes,
     bool? evolvingSigns,
     String? consultationId,
+    bool includeProfile = false,
   }) {
     final completer = Completer<SkinScanResultEntity>();
     calls.add(completer);
@@ -99,6 +100,7 @@ class _ControlledWoundUseCase extends AnalyzeWoundUseCase {
     required File file,
     String? patientNotes,
     String? consultationId,
+    bool includeProfile = false,
   }) {
     final completer = Completer<WoundScanResultEntity>();
     calls.add(completer);
