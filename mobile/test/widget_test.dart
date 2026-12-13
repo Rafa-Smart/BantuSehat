@@ -181,26 +181,28 @@ void main() {
     await _pumpUi(tester);
     expect(find.byType(ScannerHubScreen), findsOneWidget);
 
-    // Navigate to Chat AI tab (index 1) via floating dock icon
-    await tester.tap(find.byKey(const ValueKey('nav-1')));
+    await tester.tap(find.byKey(const ValueKey('nav-3')));
     await _pumpUi(tester);
     expect(find.byType(ChatScreen), findsOneWidget);
     expect(find.text('Chat AI'), findsOneWidget);
 
-    // Navigate to Scanner Hub tab (index 2) via floating dock central scanner button
-    await tester.tap(find.byKey(const ValueKey('nav-2')));
+    await tester.tap(find.byKey(const ValueKey('nav-4')));
+    await _pumpUi(tester);
+    await tester.tap(find.text('Pindai'));
     await _pumpUi(tester);
     expect(find.byType(ScannerHubScreen), findsOneWidget);
     expect(find.text('Pindai kesehatan'), findsOneWidget);
 
-    // Navigate to Radar tab (index 3) via floating dock icon
-    await tester.tap(find.byKey(const ValueKey('nav-3')));
+    await tester.tap(find.byKey(const ValueKey('nav-4')));
+    await _pumpUi(tester);
+    await tester.tap(find.text('Radar'));
     await _pumpUi(tester);
     expect(find.byType(RadarScreen), findsOneWidget);
     expect(find.text('Radar kesehatan'), findsOneWidget);
 
-    // Navigate to RME SOAP tab (index 4) via floating dock icon
     await tester.tap(find.byKey(const ValueKey('nav-4')));
+    await _pumpUi(tester);
+    await tester.tap(find.text('Catatan'));
     await _pumpUi(tester);
     expect(find.byType(SoapRmeScreen), findsOneWidget);
     expect(find.text('Catatan medis'), findsOneWidget);
@@ -225,6 +227,11 @@ void main() {
     await _pumpUi(tester);
 
     expect(find.text('Mulai skrining'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Jadwal Minggu Ini'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Jadwal Minggu Ini'), findsOneWidget);
   });
 
@@ -266,7 +273,7 @@ void main() {
 
     await tester.tap(find.text('Pindai kesehatan'));
     await _pumpUi(tester);
-    for (var index = 1; index <= 4; index++) {
+    for (var index = 1; index <= 3; index++) {
       await tester.tap(find.byKey(ValueKey('nav-$index')));
       await _pumpUi(tester);
       final scrollable = find.byType(Scrollable);
@@ -274,6 +281,7 @@ void main() {
         await tester.drag(scrollable.first, const Offset(0, -420));
         await _pumpUi(tester);
       }
+      await tester.pump(const Duration(seconds: 30));
     }
     await tester.pump(const Duration(seconds: 30));
   });

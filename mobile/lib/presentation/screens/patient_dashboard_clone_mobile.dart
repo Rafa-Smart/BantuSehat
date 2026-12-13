@@ -60,7 +60,6 @@ class PatientDashboardCloneMobile extends StatefulWidget {
       onProfile,
       onScanner,
       onRadar,
-      onChat,
       onRecords;
   final Widget legacy;
   const PatientDashboardCloneMobile({
@@ -77,7 +76,6 @@ class PatientDashboardCloneMobile extends StatefulWidget {
     required this.onProfile,
     required this.onScanner,
     required this.onRadar,
-    required this.onChat,
     required this.onRecords,
     required this.legacy,
   });
@@ -773,77 +771,7 @@ class _PatientDashboardCloneMobileState
             ),
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          top: false,
-          child: Container(
-            height: 70,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                Expanded(
-                  child: _tab(
-                    Icons.home_outlined,
-                    'Beranda',
-                    () => setState(() {}),
-                  ),
-                ),
-                Expanded(
-                  child: _tab(
-                    Icons.favorite_border,
-                    'Skrining',
-                    widget.onScreeningHome,
-                  ),
-                ),
-                SizedBox(
-                  width: 56,
-                  child: InkWell(
-                    onTap: widget.onChat,
-                    child: Image.asset(
-                      'assets/dashboard-clone/3ce15641.webp',
-                      width: 56,
-                      height: 56,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: _tab(
-                    Icons.chat_bubble_outline,
-                    'Konsultasi',
-                    widget.onConsultation,
-                  ),
-                ),
-                Expanded(
-                  child: _tab(
-                    Icons.description_outlined,
-                    'Riwayat',
-                    widget.onRecords,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
-
-  Widget _tab(IconData icon, String label, VoidCallback onTap) => InkWell(
-    onTap: onTap,
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, color: _blue),
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 10, color: _muted),
-        ),
-      ],
-    ),
-  );
 }

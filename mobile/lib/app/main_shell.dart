@@ -16,6 +16,7 @@ import '../presentation/screens/dm_chats_screen.dart';
 import '../presentation/screens/doctor_dashboard_screen.dart';
 import '../presentation/screens/doctor_handshake_review_screen.dart';
 import '../presentation/screens/home_screen.dart';
+import '../presentation/screens/patient_consultations_screen.dart';
 import '../presentation/screens/profile_settings_screen.dart';
 import '../presentation/screens/radar_screen.dart';
 import '../presentation/screens/scanner_hub_screen.dart';
@@ -132,12 +133,92 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
       2 => ScannerHubScreen(key: key, appState: widget.appState),
       3 => RadarScreen(key: key, appState: widget.appState),
       4 => SoapRmeScreen(key: key, appState: widget.appState),
-      _ => throw RangeError.range(index, 0, 4, 'index'),
+      5 => CommunityScreen(key: key, appState: widget.appState),
+      6 => PatientConsultationsScreen(key: key, appState: widget.appState),
+      _ => throw RangeError.range(index, 0, 6, 'index'),
     };
   }
 
+  static const _patientDockTabs = [0, 5, 6, 1];
+  static const _patientTabCount = 7;
+  static const _patientMoreDockIndex = 4;
+
+  int _tabCount(String roleKey) => roleKey == 'patient'
+      ? _patientTabCount
+      : _navItemsForRole(roleKey).length;
+
+  int _dockIndexFor(String roleKey, int tabIndex) {
+    if (roleKey != 'patient') return tabIndex;
+    final pos = _patientDockTabs.indexOf(tabIndex);
+    return pos == -1 ? _patientMoreDockIndex : pos;
+  }
+
+  void _onDockTap(String roleKey, int dockIndex) {
+    if (roleKey != 'patient') {
+      widget.appState.setTabIndex(dockIndex);
+      return;
+    }
+    if (dockIndex == _patientMoreDockIndex) {
+      _showPatientMore();
+      return;
+    }
+    widget.appState.setTabIndex(_patientDockTabs[dockIndex]);
+  }
+
+  void _showPatientMore() {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt_outlined),
+              title: const Text('Pindai'),
+              onTap: () => _pickFromMore(sheetContext, 2),
+            ),
+            ListTile(
+              leading: const Icon(Icons.location_on_outlined),
+              title: const Text('Radar'),
+              onTap: () => _pickFromMore(sheetContext, 3),
+            ),
+            ListTile(
+              leading: const Icon(Icons.description_outlined),
+              title: const Text('Catatan'),
+              onTap: () => _pickFromMore(sheetContext, 4),
+            ),
+            ListTile(
+              leading: const Icon(Icons.tune_outlined),
+              title: const Text('Pengaturan'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ProfileSettingsScreen(
+                      appState: widget.appState,
+                      onSignOut: widget.onSignOut,
+                      onDeleteAccount: widget.onDeleteAccount,
+                      onSignOutAll: widget.onSignOutAll,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _pickFromMore(BuildContext sheetContext, int tabIndex) {
+    Navigator.pop(sheetContext);
+    widget.appState.setTabIndex(tabIndex);
+  }
+
   void _resetScreensForRole(String roleKey) {
-    final count = _navItemsForRole(roleKey).length;
+    final count = _tabCount(roleKey);
     _activeRoleKey = roleKey;
     _screenGeneration++;
     _screens = List<Widget?>.filled(count, null);
@@ -320,9 +401,9 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
           builder: (context, _) {
             final roleKey = _resolveRoleKey();
             final navItems = _navItemsForRole(roleKey);
-            if (_activeRoleKey != roleKey || _screens.length != navItems.length) {
+            if (_activeRoleKey != roleKey || _screens.length != _tabCount(roleKey)) {
               _resetScreensForRole(roleKey);
-              if (widget.appState.currentTabIndex >= navItems.length) {
+              if (widget.appState.currentTabIndex >= _tabCount(roleKey)) {
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   if (mounted) widget.appState.setTabIndex(0);
                 });
@@ -331,7 +412,7 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
             return ValueListenableBuilder<int>(
               valueListenable: widget.appState.currentTabIndexListenable,
               builder: (context, rawIndex, _) {
-                final currentIndex = rawIndex.clamp(0, navItems.length - 1);
+                final currentIndex = rawIndex.clamp(0, _tabCount(roleKey) - 1);
                 return PopScope<Object?>(
                   canPop: currentIndex == 0,
                   onPopInvokedWithResult: (didPop, _) {
@@ -428,13 +509,12 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
                         ],
                       ),
                       body: _buildScreenStack(roleKey, currentIndex),
-                      bottomNavigationBar:
-                          (roleKey == 'patient' && currentIndex == 0) || MediaQuery.viewInsetsOf(context).bottom > 0
+                      bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
                           ? null
                           : FloatingNavDock(
-                              currentIndex: currentIndex,
+                              currentIndex: _dockIndexFor(roleKey, currentIndex),
                               items: navItems,
-                              onIndexChanged: widget.appState.setTabIndex,
+                              onIndexChanged: (index) => _onDockTap(roleKey, index),
                             ),
                     ),
                   ),

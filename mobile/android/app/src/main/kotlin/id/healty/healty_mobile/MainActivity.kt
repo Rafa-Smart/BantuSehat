@@ -23,12 +23,18 @@ class MainActivity : FlutterActivity() {
     private val notificationPermissionRequestCode = 7391
     private val callPermissionRequestCode = 7392
 
+    private val accountVaultKeyPattern = Regex("healty_account_vault_v1(_[A-Za-z0-9-]{1,64})?")
+
+    private fun isAllowedStorageKey(key: String): Boolean =
+        key == "access_token" || key == "refresh_token" || key == "expires_at_ms" ||
+            accountVaultKeyPattern.matches(key)
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 val requestedKey = call.argument<Any>("key")
-                if (requestedKey !is String || requestedKey !in setOf("access_token", "refresh_token", "expires_at_ms", "healty_account_vault_v1")) {
+                if (requestedKey !is String || !isAllowedStorageKey(requestedKey)) {
                     result.error("invalid_key", "Invalid secure storage key", null)
                     return@setMethodCallHandler
                 }

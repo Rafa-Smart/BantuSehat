@@ -25,10 +25,10 @@ class FloatingNavDock extends StatelessWidget {
 
   static const List<NavDockItem> defaultPatientItems = [
     NavDockItem(Icons.grid_view_outlined, 'Beranda'),
+    NavDockItem(Icons.forum_outlined, 'Komunitas'),
+    NavDockItem(Icons.event_note_outlined, 'Konsultasi'),
     NavDockItem(Icons.chat_bubble_outline_rounded, 'Chat'),
-    NavDockItem(Icons.camera_alt_outlined, 'Pindai'),
-    NavDockItem(Icons.location_on_outlined, 'Radar'),
-    NavDockItem(Icons.description_outlined, 'Catatan'),
+    NavDockItem(Icons.more_horiz_rounded, 'Lainnya'),
   ];
 
   @override
