@@ -37,6 +37,9 @@ describe('visual acuity conversion', () => {
   it('classifies around the 6/12 referral boundary', () => {
     expect(classifyLogMarIndicative(0.1)).toBe('normal');
     expect(classifyLogMarIndicative(0.3)).toBe('mild_reduction');
+    expect(classifyLogMarIndicative(0.47)).toBe('mild_reduction');
+    expect(classifyLogMarIndicative(0.48)).toBe('significant_reduction');
+    expect(classifyLogMarIndicative(0.6)).toBe('significant_reduction');
     expect(classifyLogMarIndicative(0.7)).toBe('significant_reduction');
   });
 });

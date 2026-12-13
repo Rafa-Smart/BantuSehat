@@ -63,7 +63,8 @@ declare v_name text;
 begin
   select conname into v_name from pg_constraint
    where conrelid = 'public.doctor_slots'::regclass and contype = 'c'
-     and pg_get_constraintdef(oid) like '%20 minutes%';
+     and conname <> 'doctor_slots_duration'
+     and (pg_get_constraintdef(oid) like '%00:20:00%' or pg_get_constraintdef(oid) like '%20 minutes%');
   if v_name is not null then
     execute format('alter table public.doctor_slots drop constraint %I', v_name);
   end if;
