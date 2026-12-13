@@ -889,11 +889,13 @@ class _ChatScreenState extends State<ChatScreen> {
                     },
                   ),
                 ),
-                ListenableBuilder(
+                if (constraints.maxHeight >= 480)
+                  ListenableBuilder(
                   listenable: widget.appState,
                   builder: (context, _) => Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: ScanProfileToggle(
+                      compact: true,
                       value: widget.appState.includeScanProfile,
                       enabled: !isLoading,
                       onChanged: (value) =>
