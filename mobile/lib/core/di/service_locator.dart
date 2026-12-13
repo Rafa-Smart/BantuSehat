@@ -5,6 +5,8 @@ import '../../core/network/api_client.dart';
 import '../../data/repositories/chat_repository_impl.dart';
 import '../../data/repositories/account_label_repository_impl.dart';
 import '../../data/repositories/doctor_handshake_repository_impl.dart';
+import '../../data/repositories/demo_scan_repository_impl.dart';
+import '../../domain/repositories/i_demo_scan_repository.dart';
 import '../../data/repositories/heart_rate_repository_impl.dart';
 import '../../data/repositories/health_measurement_repository_impl.dart';
 import '../../data/repositories/emergency_sos_repository_impl.dart';
@@ -42,6 +44,8 @@ import '../../domain/repositories/i_wound_repository.dart';
 import '../../domain/usecases/analyze_lab_document_usecase.dart';
 import '../../domain/usecases/analyze_skin_lesion_usecase.dart';
 import '../../domain/usecases/analyze_wound_usecase.dart';
+import '../../domain/repositories/i_scan_profile_preference_repository.dart';
+import '../../data/repositories/scan_profile_preference_repository_impl.dart';
 import '../../domain/usecases/conduct_clinical_chat_usecase.dart';
 import '../../domain/usecases/export_soap_record_usecase.dart';
 import '../../domain/usecases/find_nearby_facilities_usecase.dart';
@@ -52,6 +56,7 @@ import '../../data/repositories/soap_save_repository_impl.dart';
 import '../../domain/entities/soap_save_entities.dart';
 import '../../data/services/file_share_service.dart';
 import '../../data/repositories/medical_profile_repository_impl.dart';
+import '../../presentation/controllers/doctor_application_controller.dart';
 import '../../presentation/controllers/medical_profile_wizard_controller.dart';
 import '../../presentation/controllers/save_to_soap_controller.dart';
 import '../../presentation/controllers/soap_document_controller.dart';
@@ -183,6 +188,11 @@ abstract final class ServiceLocator {
         apiClient: _resolveRemote(remoteDataSource).apiClient,
       );
 
+  static IDemoScanRepository demoScanRepository() => DemoScanRepositoryImpl();
+
+  static IScanProfilePreferenceRepository scanProfilePreferenceRepository() =>
+      ScanProfilePreferenceRepositoryImpl();
+
   // --- Controller fitur paritas web (satu ChangeNotifier per fitur) ---
   static ScanChatHandoffController? _scanChatHandoffController;
 
@@ -229,6 +239,16 @@ abstract final class ServiceLocator {
         exportUseCase: exportSoapUseCase(remoteDataSource),
         share: FileShareService(),
       );
+
+  /// Controller status & pengajuan ulang dokter (satu per dashboard dokter).
+  static DoctorApplicationController doctorApplicationController({
+    required ICommunityRepository repository,
+    required Future<void> Function() reload,
+  }) => DoctorApplicationController(
+    applyProfile: repository.applyDoctor,
+    uploadProof: repository.uploadDoctorProof,
+    reload: reload,
+  );
 
   /// Controller wizard profil medis (satu per tampilan wizard).
   static MedicalProfileWizardController medicalProfileWizardController({

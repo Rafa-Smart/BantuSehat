@@ -1,0 +1,1 @@
+{"description":"radius 0,4 km ditolak, bukan di-clamp","input":{"latitude":-6.2,"longitude":106.8,"radius_km":0.4},"expected":{"error":"Radius pencarian harus berada antara 0.5 hingga 50.0 km."}}

@@ -33,7 +33,7 @@
       "why_asked": "Angka tensi membantu menentukan tindak lanjut, tetapi satu hasil pengukuran tidak menegakkan diagnosis. Catat angka dan waktu pengukuran bila diketahui.",
       "type": "single",
       "options": [
-        {"value": "unknown", "label": "Belum pernah diukur / tidak ingat", "points": 1},
+        {"value": "never_measured", "label": "Belum pernah diukur / tidak ingat", "points": 1},
         {"value": "normal_under_130", "label": "Normal (< 130/85 mmHg)", "points": 0},
         {"value": "elevated_130_139", "label": "Normal-tinggi / Prehipertensi (130–139 / 85–89 mmHg)", "points": 2},
         {"value": "stage1_140_159", "label": "Tinggi Derajat 1 (140–159 / 90–99 mmHg)", "points": 5},

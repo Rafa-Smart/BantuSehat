@@ -10,6 +10,7 @@ abstract class IChatRepository {
     String mode = 'standard',
     int deepenRound = 0,
     List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
+    bool includeProfile = false,
     void Function(ChatThinkingStepEntity step)? onThinkingStep,
   });
 

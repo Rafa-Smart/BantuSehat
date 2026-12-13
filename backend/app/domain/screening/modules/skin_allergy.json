@@ -44,7 +44,7 @@
       "why_asked": "Identifikasi pencetus (obat baru, makanan, sengatan, kosmetik/logam) sangat penting untuk menghentikan paparan dan menilai risiko reaksi obat berat.",
       "type": "single",
       "options": [
-        {"value": "unknown", "label": "Tidak diketahui / muncul tiba-tiba", "points": 1},
+        {"value": "unclear_trigger", "label": "Tidak diketahui / muncul tiba-tiba", "points": 1},
         {"value": "contact_cosmetic_dust", "label": "Kontak sabun/kosmetik/deterjen/logam, debu, atau cuaca dingin", "points": 1},
         {"value": "food_or_insect", "label": "Makanan laut, kacang, telur, atau gigitan/sengatan serangga", "points": 3},
         {"value": "new_medication", "label": "Baru mengonsumsi obat baru (antibiotik, obat nyeri NSAID, obat kejang, allopurinol, dll.)", "points": 5}

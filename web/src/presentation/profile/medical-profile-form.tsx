@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import {
   updateMedicalProfile,
   type MedicalProfileData,
-} from '@/data/profile/medical-profile-client';
+} from '@/composition/profile';
 import { EmergencyContactsManager } from '../sos/emergency-contacts-manager';
 import { MedicalTagSelector } from './medical-tag-selector';
 
@@ -13,6 +13,52 @@ interface MedicalProfileFormProps {
   onSaved?: (updated: MedicalProfileData) => void;
   onSkip?: () => Promise<void> | void;
   compact?: boolean;
+}
+
+interface MedicalBasicFieldsProps {
+  fullName: string; setFullName: (v: string) => void;
+  birthDate: string; setBirthDate: (v: string) => void;
+  gender: 'male' | 'female' | ''; setGender: (v: 'male' | 'female' | '') => void;
+  phone: string; setPhone: (v: string) => void;
+  emergencyContact: string; setEmergencyContact: (v: string) => void;
+  address: string; setAddress: (v: string) => void;
+  compact: boolean;
+}
+
+function MedicalBasicFields({ fullName, setFullName, birthDate, setBirthDate, gender, setGender, phone, setPhone, emergencyContact, setEmergencyContact, address, setAddress, compact }: MedicalBasicFieldsProps) {
+  return (
+    <div className={`grid gap-3.5 ${compact ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 md:grid-cols-2'}`}>
+      <label className="block text-xs font-semibold text-slate-700">
+        Nama lengkap
+        <input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Belum diisi" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900" />
+      </label>
+      <label className="block text-xs font-semibold text-slate-700">
+        Tanggal lahir
+        <input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900" />
+      </label>
+      <label className="block text-xs font-semibold text-slate-700">
+        Jenis kelamin
+        <select value={gender} onChange={(e) => setGender(e.target.value as 'male' | 'female' | '')} className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900">
+          <option value="">Belum diisi</option>
+          <option value="male">Laki-laki</option>
+          <option value="female">Perempuan</option>
+        </select>
+      </label>
+      <label className="block text-xs font-semibold text-slate-700">
+        Nomor HP Pasien (Terdaftar di Telegram)
+        <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="081234567890 atau +6281234567890" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900" />
+        <span className="mt-1 block text-[11px] font-normal text-slate-500">Otomatis terhubung dengan pengingat obat &amp; luka di Telegram.</span>
+      </label>
+      <label className="block text-xs font-semibold text-slate-700">
+        Kontak darurat
+        <input type="text" value={emergencyContact} onChange={(e) => setEmergencyContact(e.target.value)} placeholder="Nama & nomor — Belum diisi" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900" />
+      </label>
+      <label className="block text-xs font-semibold text-slate-700">
+        Alamat
+        <input type="text" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Belum diisi" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900" />
+      </label>
+    </div>
+  );
 }
 
 export function MedicalProfileForm({
@@ -67,72 +113,15 @@ export function MedicalProfileForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <div className={`grid gap-3.5 ${compact ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 md:grid-cols-2'}`}>
-        <label className="block text-xs font-semibold text-slate-700">
-          Nama lengkap
-          <input
-            type="text"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            placeholder="Belum diisi"
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
-          />
-        </label>
-        <label className="block text-xs font-semibold text-slate-700">
-          Tanggal lahir
-          <input
-            type="date"
-            value={birthDate}
-            onChange={(e) => setBirthDate(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
-          />
-        </label>
-        <label className="block text-xs font-semibold text-slate-700">
-          Jenis kelamin
-          <select
-            value={gender}
-            onChange={(e) => setGender(e.target.value as 'male' | 'female' | '')}
-            className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
-          >
-            <option value="">Belum diisi</option>
-            <option value="male">Laki-laki</option>
-            <option value="female">Perempuan</option>
-          </select>
-        </label>
-        <label className="block text-xs font-semibold text-slate-700">
-          Nomor HP Pasien (Terdaftar di Telegram)
-          <input
-            type="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="081234567890 atau +6281234567890"
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
-          />
-          <span className="mt-1 block text-[11px] font-normal text-slate-500">
-            Otomatis terhubung dengan pengingat obat & luka di Telegram.
-          </span>
-        </label>
-        <label className="block text-xs font-semibold text-slate-700">
-          Kontak darurat
-          <input
-            type="text"
-            value={emergencyContact}
-            onChange={(e) => setEmergencyContact(e.target.value)}
-            placeholder="Nama & nomor — Belum diisi"
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
-          />
-        </label>
-        <label className="block text-xs font-semibold text-slate-700">
-          Alamat
-          <input
-            type="text"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            placeholder="Belum diisi"
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
-          />
-        </label>
-      </div>
+      <MedicalBasicFields
+        fullName={fullName} setFullName={setFullName}
+        birthDate={birthDate} setBirthDate={setBirthDate}
+        gender={gender} setGender={setGender}
+        phone={phone} setPhone={setPhone}
+        emergencyContact={emergencyContact} setEmergencyContact={setEmergencyContact}
+        address={address} setAddress={setAddress}
+        compact={compact}
+      />
 
       <div className="settings-tile p-4">
         <EmergencyContactsManager

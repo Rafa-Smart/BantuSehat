@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { requestPasswordRecovery } from '@/data/auth/auth-client';
+import { requestPasswordRecovery } from '@/composition/account';
 import { SpinnerIcon } from '../components/icons';
 
 export interface RecoverPasswordFormProps {

@@ -1,6 +1,6 @@
 /** Home Blood Pressure Monitoring (HBPM) classification: PERHI/INA-SH, ESC/ESH 2021, ISH 2020. */
 
-export type BpBand = 'normal' | 'elevated' | 'hypertension_home' | 'crisis';
+export type BpBand = 'low' | 'normal' | 'elevated' | 'hypertension_home' | 'crisis';
 export type IndicativeStatus = 'normal' | 'monitor' | 'consult';
 
 export interface BpReading {
@@ -47,6 +47,16 @@ export function classifyBloodPressure(systolic: number, diastolic: number): BpCl
       label: 'Meningkat / Perlu Dipantau',
       summary:
         'Berada di zona batas atas rumahan. Pertahankan diet rendah garam (≤5 g/hari), olahraga teratur, dan ukur berkala.',
+    };
+  }
+  if (systolic < 90 || diastolic < 60) {
+    return {
+      band: 'low',
+      status: 'monitor',
+      isCrisis: false,
+      label: 'Tekanan Darah Rendah (<90/60)',
+      summary:
+        'Angka di bawah 90/60 mmHg. Bila disertai pusing, lemas, pingsan, atau berkeringat dingin, duduk/berbaring dan segera periksa ke dokter. Bila tanpa keluhan, ukur ulang dan pantau.',
     };
   }
   return {

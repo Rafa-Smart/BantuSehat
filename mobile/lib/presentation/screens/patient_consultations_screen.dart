@@ -8,7 +8,9 @@ import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
 import '../../core/widgets/glass_segmented_control.dart';
 import '../../domain/entities/community_entities.dart';
+import '../../domain/services/consultation_timing.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/community/slot_kind_chip.dart';
 import 'consultation_video_screen.dart';
 
 class PatientConsultationsScreen extends StatefulWidget {
@@ -27,11 +29,22 @@ class _PatientConsultationsScreenState
   String _filter = 'active';
   bool _loading = true;
   String? _error;
+  DateTime _now = DateTime.now();
+  Timer? _ticker;
 
   @override
   void initState() {
     super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _now = DateTime.now());
+    });
     unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -50,6 +63,17 @@ class _PatientConsultationsScreenState
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  void _openVideo(String appointmentId) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ConsultationVideoScreen(
+          appState: widget.appState,
+          appointmentId: appointmentId,
+        ),
+      ),
+    );
   }
 
   Future<void> _cancel(String id) async {
@@ -139,6 +163,18 @@ class _PatientConsultationsScreenState
 
   Widget _buildAppointmentCard(AppointmentEntity item) {
     final startsAt = item.slot?.startsAt ?? '';
+    final timing = getAppointmentTimeState(
+      startsAt: DateTime.tryParse(startsAt),
+      endsAt: DateTime.tryParse(item.slot?.endsAt ?? ''),
+      nowMs: _now.millisecondsSinceEpoch,
+    );
+    final canJoin =
+        item.status == 'confirmed' &&
+        (timing.state == AppointmentTimeState.ready ||
+            timing.state == AppointmentTimeState.live);
+    final canCancel =
+        (item.status == 'requested' || item.status == 'confirmed') &&
+        timing.state == AppointmentTimeState.upcoming;
     final statusColor = switch (item.status) {
       'confirmed' => AppColors.triageGreen,
       'requested' => AppColors.amber600,
@@ -222,26 +258,37 @@ class _PatientConsultationsScreenState
             ],
             if (item.status == 'confirmed' || item.status == 'requested') ...[
               const SizedBox(height: 12),
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  if (item.status == 'requested' || item.status == 'confirmed')
+                  if (item.slot?.isInPerson ?? false)
+                    SlotKindChip(slot: item.slot!)
+                  else if (canJoin)
+                    FilledButton.icon(
+                      onPressed: () => _openVideo(item.id),
+                      icon: const Icon(Icons.video_call_rounded, size: 18),
+                      label: const Text('Masuk ruang video'),
+                    )
+                  else if (item.status == 'confirmed' &&
+                      timing.state == AppointmentTimeState.upcoming)
+                    OutlinedButton.icon(
+                      onPressed: () => _openVideo(item.id),
+                      icon: const Icon(Icons.hourglass_bottom_rounded, size: 18),
+                      label: Text(
+                        'Buka ruang tunggu (buka dalam ${formatCountdown(timing.msUntilOpen)})',
+                      ),
+                    )
+                  else if (item.status == 'confirmed')
+                    Text(
+                      'Waktu sesi telah berakhir.',
+                      style: AppTypography.bodySmall,
+                    ),
+                  if (canCancel)
                     OutlinedButton(
                       onPressed: () => _cancel(item.id),
-                      child: const Text('Batalkan'),
-                    ),
-                  const Spacer(),
-                  if (item.status == 'confirmed')
-                    FilledButton.icon(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => ConsultationVideoScreen(
-                            appState: widget.appState,
-                            appointmentId: item.id,
-                          ),
-                        ),
-                      ),
-                      icon: const Icon(Icons.video_call_rounded, size: 18),
-                      label: const Text('Masuk Ruang Video'),
+                      child: const Text('Batalkan janji'),
                     ),
                 ],
               ),

@@ -61,7 +61,7 @@ function parseScreeningResult(raw: unknown): ScreeningResultBundle | undefined {
   };
 }
 
-function parseClinicalBundle(raw: unknown): ClinicalQuickSheetBundle {
+export function parseClinicalBundle(raw: unknown): ClinicalQuickSheetBundle {
   const obj = (raw && typeof raw === 'object') ? (raw as Record<string, unknown>) : {};
   const vitalsObj = (obj.vitals && typeof obj.vitals === 'object') ? (obj.vitals as Record<string, unknown>) : undefined;
 

@@ -10,6 +10,7 @@ class WoundScanInput:
     image_bytes: bytes
     consultation_id: Optional[str] = None
     patient_notes: Optional[str] = None  # Penyebab luka (kena air panas, pisau, paku berkarat, dll.)
+    include_profile: bool = False  # Pengguna memilih menyertakan data profil medis
 
 @dataclass(frozen=True)
 class WoundScanOutput:
@@ -28,3 +29,6 @@ class WoundScanOutput:
     anti_myth_warnings: List[str]
     medical_disclaimer: str
     citations: List[MedicalKnowledgeChunk] = field(default_factory=list)
+    profile_risk_flags: List[str] = field(default_factory=list)
+    analysis_trace: List[dict] = field(default_factory=list)
+    explanation: dict = field(default_factory=dict)

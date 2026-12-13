@@ -1,0 +1,1 @@
+{"description": "negatif dibulatkan ke 0", "input": {"ms": -5000}, "expected": {"text": "00:00"}}

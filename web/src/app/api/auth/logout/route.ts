@@ -1,9 +1,12 @@
 import { cookies } from 'next/headers';
 import { isRequestAllowed } from '@/core/security/csrf';
-import { fromNextCookies } from '@/data/auth/next-cookie-store';
-import { clearSession } from '@/data/auth/session-cookies';
-import { clearAllAccountRefreshTokens, clearAccountRefreshToken } from '@/data/auth/account-session-cookies';
-import { env } from '../../_lib/context';
+import {
+  clearAccountRefreshToken,
+  clearAllAccountRefreshTokens,
+  clearSession,
+  env,
+  fromNextCookies,
+} from '@/composition/auth';
 import { forbidden, jsonResponse, readJsonBody } from '../../_lib/http';
 
 export async function POST(request: Request) {

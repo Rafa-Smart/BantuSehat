@@ -43,13 +43,13 @@ def settings(*, url="https://project.supabase.co", key="sb_secret_test-secret", 
 class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         checker = patch(
-            "app.application.use_cases.check_system_readiness._is_ocr_runtime_ready",
+            "app.infrastructure.health.runtime_probes.is_ocr_runtime_ready",
             return_value=True,
         )
         checker.start()
         self.addCleanup(checker.stop)
         gemini = patch(
-            "app.application.use_cases.check_system_readiness._is_gemini_runtime_ready",
+            "app.infrastructure.health.runtime_probes.is_gemini_runtime_ready",
             return_value=True,
         )
         gemini.start()
@@ -237,7 +237,7 @@ class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
     async def test_missing_ocr_runtime_prevents_readiness(self):
         supabase = FakeSupabase(result=COMPLETE_SCHEMA)
         with patch(
-            "app.application.use_cases.check_system_readiness._is_ocr_runtime_ready",
+            "app.infrastructure.health.runtime_probes.is_ocr_runtime_ready",
             return_value=False,
         ):
             response = await check_readiness(settings(), supabase=supabase)

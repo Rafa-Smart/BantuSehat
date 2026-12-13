@@ -6,7 +6,7 @@ import Link from 'next/link';
 import {
   listMeasurementRecords,
   type MeasurementRecordDto,
-} from '@/data/measurements/measurement-client';
+} from '@/composition/measurements';
 import { getJourneyTabDisplayName } from '@/domain/entities/clinical-journey';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 
@@ -21,6 +21,8 @@ function formatResultSnippet(row: MeasurementRecordDto): string {
         : `${r.glucose_mg_dl ?? '-'} mg/dL (${r.context ?? '-'})`;
     case 'anthropometry':
       return `IMT ${r.bmi ?? '-'} kg/m²${r.waist_cm ? `, LP ${r.waist_cm} cm` : ''}`;
+    case 'fetal_movement':
+      return `${r.kick_count ?? '-'} gerakan dalam ${Math.round(Number(r.duration_seconds ?? 0) / 60)} mnt`;
     case 'visual_acuity':
       return `Kanan ${r.right_snellen ?? '-'}, Kiri ${r.left_snellen ?? '-'}`;
     case 'hearing_screening':

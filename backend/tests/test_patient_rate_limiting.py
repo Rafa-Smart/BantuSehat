@@ -149,7 +149,7 @@ class PatientRateLimitMigrationTests(unittest.TestCase):
             "skin_router.py": ("skin_scan",),
             "wound_router.py": ("wound_scan",),
             "radar_router.py": ("radar_nearby", "radar_geocode"),
-            "soap_router.py": ("soap_preview", "soap_export"),
+            "soap/history.py": ("soap_preview", "soap_export"),
             "pharmacy_router.py": ("pharmacy_search",),
         }
         for filename, buckets in expected.items():

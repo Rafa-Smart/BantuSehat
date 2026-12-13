@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getMedicalProfile, type MedicalProfileData } from '@/data/profile/medical-profile-client';
+import { getMedicalProfile, type MedicalProfileData } from '@/composition/profile';
 import { MedicalProfileForm } from './medical-profile-form';
 
 export function MedicalProfileSection() {

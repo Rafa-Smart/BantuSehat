@@ -17,12 +17,14 @@ class SkinRepositoryImpl implements ISkinRepository {
     String? patientNotes,
     bool? evolvingSigns,
     String? consultationId,
+    bool includeProfile = false,
   }) async {
     final res = await _remoteDataSource.uploadSkinLesion(
       file: file,
       notes: patientNotes,
       evolvingSigns: evolvingSigns,
       consultationId: consultationId,
+      includeProfile: includeProfile,
     );
 
     return mapSkinScanResponse(res);

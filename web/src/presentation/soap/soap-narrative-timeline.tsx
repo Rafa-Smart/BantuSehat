@@ -1,11 +1,13 @@
 'use client';
 
 import React from 'react';
-import { AlertTriangleIcon, DocumentIcon } from '@/presentation/components/icons';
+import { DocumentIcon } from '@/presentation/components/icons';
 import {
   formatSoapDateIndonesian,
   type SoapRecord,
 } from '@/domain/entities/soap';
+
+import { SoapEntryCard } from './soap-entry-card';
 
 interface SoapNarrativeTimelineProps {
   record: SoapRecord;
@@ -77,77 +79,7 @@ export function SoapNarrativeTimeline({ record }: SoapNarrativeTimelineProps) {
 
           <div className="space-y-3">
             {entries.map((entry, idx) => (
-              <article
-                key={entry.entryId || idx}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-navy-900">
-                    <DocumentIcon size={16} className="text-sky-600" />
-                    <span>
-                      Entri #{idx + 1} • {formatSoapDateIndonesian(entry.createdAt)}
-                    </span>
-                  </div>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      entry.aiStatus === 'fallback'
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-emerald-100 text-emerald-800'
-                    }`}
-                  >
-                    {entry.aiStatus === 'fallback' ? 'Cadangan' : 'Narasi AI'}
-                  </span>
-                </div>
-
-                {entry.sources.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {entry.sources.map((src, sIdx) => (
-                      <span
-                        key={`${src.source_type}-${src.source_id}-${sIdx}`}
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-700"
-                      >
-                        {src.title}
-                        {src.captured_at
-                          ? ` (${formatSoapDateIndonesian(src.captured_at)})`
-                          : ''}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                <div className="grid gap-3 sm:grid-cols-2 text-xs leading-relaxed text-slate-700">
-                  <div className="rounded-xl bg-slate-50 p-3">
-                    <p className="font-bold text-navy-800 mb-1">[S] Subjective</p>
-                    <p className="whitespace-pre-line">{entry.subjectiveNarrative}</p>
-                  </div>
-                  <div className="rounded-xl bg-slate-50 p-3">
-                    <p className="font-bold text-navy-800 mb-1">[O] Objective</p>
-                    <p className="whitespace-pre-line">{entry.objectiveNarrative}</p>
-                  </div>
-                  <div className="rounded-xl bg-slate-50 p-3">
-                    <p className="font-bold text-navy-800 mb-1">[A] Assessment</p>
-                    <p className="whitespace-pre-line">{entry.assessmentNarrative}</p>
-                  </div>
-                  <div className="rounded-xl bg-slate-50 p-3">
-                    <p className="font-bold text-navy-800 mb-1">[P] Plan</p>
-                    <p className="whitespace-pre-line">{entry.planNarrative}</p>
-                  </div>
-                </div>
-
-                {entry.completenessWarnings.length > 0 && (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900">
-                    <div className="flex items-center gap-1.5 font-semibold">
-                      <AlertTriangleIcon size={14} className="text-amber-600" />
-                      Keterbatasan Data pada Entri Ini:
-                    </div>
-                    <ul className="mt-1 list-disc pl-4 space-y-0.5">
-                      {entry.completenessWarnings.slice(0, 4).map((w, wIdx) => (
-                        <li key={wIdx}>{w}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </article>
+              <SoapEntryCard key={entry.entryId || idx} entry={entry} index={idx} />
             ))}
           </div>
         </section>

@@ -631,7 +631,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         : null;
 
     setState(() => _tmtActive = false);
-    final rel = errors <= 4 ? 'high' : 'medium';
+    final rel = errors <= 3 ? 'high' : 'medium';
     final timeLimitMs = isB ? 150000 : 90000;
     final tmtNormal = errors <= 3 && elapsedMs <= timeLimitMs;
 

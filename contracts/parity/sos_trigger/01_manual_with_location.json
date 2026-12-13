@@ -1,0 +1,1 @@
+{"description":"SOS manual dengan lokasi GPS","input":{"trigger_source":"manual_sos","custom_message":null,"latitude":-6.2,"longitude":106.8,"accuracy_meters":12.5},"expected":{"trigger_source":"manual_sos","latitude":-6.2,"longitude":106.8,"accuracy_meters":12.5}}

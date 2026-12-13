@@ -119,6 +119,7 @@ class ChatRequest(BaseModel):
     mode: str = Field(default="standard", pattern="^(standard|deepen)$")
     deepen_round: int = Field(default=0, ge=0, le=10)
     clarification_answers: List[ClarificationAnswerSchema] = Field(default_factory=list, max_length=20)
+    include_profile: bool = Field(default=False, description="Sertakan profil medis (tanpa identitas) bila pengguna memilihnya")
 
     @field_validator("message")
     @classmethod

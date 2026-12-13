@@ -9,6 +9,8 @@ import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
 import '../state/healty_app_state.dart';
 import 'package:flutter/services.dart';
+import '../../domain/services/handshake_claim_validation.dart';
+import '../widgets/simpus_copy_button.dart';
 
 class DoctorHandshakeReviewScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -42,10 +44,11 @@ class _DoctorHandshakeReviewScreenState
   }
 
   Future<void> _claim() async {
-    final id = _idCtrl.text.trim();
-    final pin = _pinCtrl.text.trim();
-    if (id.isEmpty || !RegExp(r'^\d{4}$').hasMatch(pin)) {
-      setState(() => _error = 'Masukkan ID sesi dan PIN 4 digit angka.');
+    final HandshakeClaimInput claim;
+    try {
+      claim = validateHandshakeClaim(_idCtrl.text, _pinCtrl.text);
+    } on HandshakeValidationException catch (e) {
+      setState(() => _error = e.message);
       return;
     }
     setState(() {
@@ -54,8 +57,8 @@ class _DoctorHandshakeReviewScreenState
     });
     try {
       final res = await widget.appState.claimHandshakeSession(
-        handshakeId: id,
-        pin: pin,
+        handshakeId: claim.handshakeId,
+        pin: claim.pin,
       );
       if (!mounted) return;
       setState(() {
@@ -265,6 +268,8 @@ class _DoctorHandshakeReviewScreenState
                 ),
               )
             else ...[
+              SimpusCopyButton(bundle: bundle),
+              const SizedBox(height: 14),
               FrostedGlassCard(
                 padding: const EdgeInsets.all(16),
                 child: Column(

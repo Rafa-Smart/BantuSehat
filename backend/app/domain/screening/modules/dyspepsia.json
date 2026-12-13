@@ -32,6 +32,7 @@
       "why_asked": "Membedakan sindrom distres pascamakan (cepat kenyang/begah), nyeri epigastrik, dan GERD (rasa asam naik ke kerongkongan).",
       "type": "multi",
       "options": [
+        {"value": "none", "label": "Tidak ada keluhan di atas", "points": 0},
         {"value": "epigastric_pain_burn", "label": "Nyeri perih atau terasa terbakar di ulu hati", "points": 2},
         {"value": "early_satiety_fullness", "label": "Cepat merasa kenyang saat makan atau begah lama setelah makan", "points": 2},
         {"value": "acid_regurgitation", "label": "Cairan asam/pahit terasa naik ke tenggorokan atau mulut (regurgitasi)", "points": 2},

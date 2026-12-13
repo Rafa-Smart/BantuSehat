@@ -3,7 +3,7 @@ import { TelegramReminderCard } from '@/presentation/settings/telegram-reminder-
 import { render } from '../helpers/render';
 
 describe('TelegramReminderCard', () => {
-  it('hides Telegram Login Widget and prompts for phone number when phone is not saved', () => {
+  it('shows Telegram Login Widget without phone-required notice when phone is not saved (Telegram asks for the number)', () => {
     const res = render(
       <TelegramReminderCard
         skipInitialFetch
@@ -22,9 +22,9 @@ describe('TelegramReminderCard', () => {
       />,
     );
 
-    expect(res.html).toContain('data-testid="telegram-phone-required-notice"');
-    expect(res.html).not.toContain('data-testid="telegram-login-widget"');
-    expect(res.hasText('Nomor HP belum tersimpan')).toBe(true);
+    expect(res.html).toContain('data-testid="telegram-login-widget"');
+    expect(res.html).not.toContain('data-testid="telegram-phone-required-notice"');
+    expect(res.hasText('Nomor HP belum tersimpan')).toBe(false);
   });
 
   it('renders Telegram Login Widget once phone number is saved and not yet linked', () => {

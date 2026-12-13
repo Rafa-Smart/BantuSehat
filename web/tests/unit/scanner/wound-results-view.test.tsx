@@ -56,7 +56,7 @@ describe('WoundResultsView Component', () => {
   it('renders scanning spinner state when isScanning is true', () => {
     const html = renderToString(<WoundResultsView result={null} isScanning={true} />);
 
-    expect(html).toContain('Memeriksa foto, menilai pola luka, dan menyiapkan panduan awal...');
+    expect(html).toContain('Menganalisis foto luka');
   });
 
   it('renders error state when errorMessage is provided without result', () => {

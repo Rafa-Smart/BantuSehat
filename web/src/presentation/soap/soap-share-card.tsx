@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import QRCode from 'qrcode';
-import { createSoapShare, getSoapShareStatus, revokeSoapShare } from '@/data/soap/soap-sharing-client';
+import { createSoapShare, getSoapShareStatus, revokeSoapShare } from '@/composition/soap';
 import type { SoapShareOptions } from '@/domain/entities/soap';
 
 const DEFAULT_OPTIONS: SoapShareOptions = {

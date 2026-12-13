@@ -1,0 +1,1 @@
+{"description":"radius tidak diisi memakai bawaan 5 km","input":{"latitude":-6.2,"longitude":106.8,"radius_km":null},"expected":{"ok":true,"radius_km":5.0}}

@@ -1,10 +1,13 @@
 """Authorize a scheduled 1:1 consultation before issuing Daily credentials."""
 
+import logging
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 from app.application.services.community_service import CommunityError, CommunityService
 from app.application.ports.video_gateway import VideoGateway, VideoUnavailable
+
+logger = logging.getLogger(__name__)
 
 
 class ConsultationVideoService:
@@ -20,6 +23,8 @@ class ConsultationVideoService:
         slots = await self.community.db.get("doctor_slots", {"id": f"eq.{appointment['slot_id']}", "limit": 1})
         if not slots:
             raise CommunityError("Jadwal konsultasi tidak ditemukan.", 404)
+        if slots[0].get("kind", "video") != "video":
+            raise CommunityError("Janji ini tatap muka, tidak memakai ruang video.", 409)
         start = datetime.fromisoformat(slots[0]["starts_at"].replace("Z", "+00:00"))
         end = datetime.fromisoformat(slots[0]["ends_at"].replace("Z", "+00:00"))
         now = datetime.now(timezone.utc)
@@ -42,8 +47,12 @@ class ConsultationVideoService:
                     {"id": f"eq.{appointment_id}"},
                     {"daily_room_name": room_name, "daily_room_expires_at": end.isoformat()},
                 )
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning(
+                    "Gagal menyimpan ruang video untuk konsultasi %s: %s",
+                    appointment_id,
+                    type(exc).__name__,
+                )
         return {
             "room_url": room_url,
             "token": token,

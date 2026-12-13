@@ -5,7 +5,7 @@ import re
 import urllib.parse
 from typing import List, Optional, Set
 from app.domain.entities.facility import HealthcareFacility, FacilityType
-from app.domain.entities.medicine import DrugClass
+from app.domain.entities.medicine import Medicine
 from app.domain.repositories.base_facility_repository import BaseFacilityRepository, BaseOverpassGateway
 from app.domain.repositories.base_medicine_repository import BaseMedicineRepository
 from app.domain.services.haversine_calculator import HaversineCalculator
@@ -16,8 +16,132 @@ from app.application.dtos.radar_dtos import (
     HealthcareFacilityDTO,
     PharmacyProductLinkDTO
 )
+from app.application.use_cases.radar.radar_medicine_links import (
+    build_medicine_link,
+    match_catalog_entries,
+    normalize_medicine_name,
+)
 
 logger = logging.getLogger("healty.find_nearby_facilities")
+
+OFFICIAL_SOURCE_PREFIX = "Terverifikasi Kemenkes;"
+NO_OFFICIAL_RESULTS_WARNING = (
+    "Direktori resmi tidak mengembalikan fasilitas terverifikasi untuk pencarian ini. "
+    "Hasil OpenStreetMap (jika ada) bersumber dari komunitas dan tidak membuktikan "
+    "kelengkapan fasilitas atau status IGD/jam buka."
+)
+
+
+def _is_list_result(result: object) -> bool:
+    return isinstance(result, list)
+
+
+def _parse_facility_type(raw_type: Optional[str]) -> Optional[FacilityType]:
+    if not raw_type:
+        return None
+    try:
+        return FacilityType(raw_type.lower())
+    except ValueError as exc:
+        raise ValueError("Jenis fasilitas tidak dikenal.") from exc
+
+
+def _validate_query(inp: RadarQueryInput) -> None:
+    if (not math.isfinite(inp.latitude) or not -90 <= inp.latitude <= 90
+            or not math.isfinite(inp.longitude) or not -180 <= inp.longitude <= 180):
+        raise ValueError("Koordinat lokasi tidak valid.")
+    if not math.isfinite(inp.radius_km) or not 0.5 <= inp.radius_km <= 50:
+        raise ValueError("Radius pencarian harus 0,5–50 km.")
+
+
+def _raise_if_all_sources_failed(results: list) -> None:
+    source_errors = [
+        result if isinstance(result, Exception)
+        else ValueError("Provider fasilitas mengembalikan format non-list.")
+        for result in results
+        if isinstance(result, Exception) or not _is_list_result(result)
+    ]
+    if len(source_errors) == len(results):
+        # Empty results are valid only when at least one provider answered.
+        raise ThirdPartyServiceError(
+            "Pencarian fasilitas tidak tersedia karena semua sumber data gagal."
+        ) from source_errors[0]
+
+
+def _build_data_warnings(local_result: object, osm_result: object) -> List[str]:
+    warnings: List[str] = []
+    if not _is_list_result(local_result):
+        warnings.append(
+            "Direktori fasilitas terverifikasi Kemenkes tidak tersedia; hasil hanya mencakup OpenStreetMap."
+        )
+    elif not local_result:
+        warnings.append(NO_OFFICIAL_RESULTS_WARNING)
+    if not _is_list_result(osm_result):
+        warnings.append(
+            "OpenStreetMap tidak tersedia; hasil hanya mencakup direktori fasilitas terverifikasi."
+        )
+    return warnings
+
+
+def _usable_facilities(result: object, failure_message: str) -> List[HealthcareFacility]:
+    if _is_list_result(result):
+        return result
+    if isinstance(result, Exception):
+        logger.warning(failure_message, type(result).__name__)
+    return []
+
+
+def _passes_filters(fac: HealthcareFacility, dist_km: float, inp: RadarQueryInput) -> bool:
+    if dist_km > inp.radius_km:
+        return False
+    if inp.only_open_24h and fac.is_24_hours is not True:
+        return False
+    if inp.only_emergency and (
+            fac.has_emergency_room is not True or not fac.source.startswith(OFFICIAL_SOURCE_PREFIX)):
+        return False
+    return True
+
+
+def _to_dto(fac: HealthcareFacility, dist_km: float) -> HealthcareFacilityDTO:
+    return HealthcareFacilityDTO(
+        id=fac.id,
+        name=fac.name,
+        type=fac.type.value,
+        is_24_hours=fac.is_24_hours,
+        has_emergency_room=fac.has_emergency_room,
+        phone_number=fac.phone_number,
+        address=fac.address,
+        city=fac.city,
+        latitude=fac.latitude,
+        longitude=fac.longitude,
+        distance_km=dist_km,
+        estimated_duration_mins=None,
+        google_maps_url=fac.google_maps_directions_url,
+        emergency_phone_url=fac.emergency_phone_url,
+        source=fac.source
+    )
+
+
+def _score_facilities(
+    merged: List[HealthcareFacility], inp: RadarQueryInput
+) -> List[HealthcareFacilityDTO]:
+    """Jarak garis lurus Haversine, filter radius/opsi, urut jarak ASC (stabil untuk jarak sama)."""
+    scored: List[HealthcareFacilityDTO] = []
+    for fac in merged:
+        dist_km = HaversineCalculator.calculate_distance(
+            inp.latitude, inp.longitude, fac.latitude, fac.longitude
+        )
+        if _passes_filters(fac, dist_km, inp):
+            scored.append(_to_dto(fac, dist_km))
+    scored.sort(key=lambda x: x.distance_km)
+    return scored
+
+
+def _nearest_emergency(scored: List[HealthcareFacilityDTO]) -> Optional[HealthcareFacilityDTO]:
+    for fac in scored:
+        if (fac.has_emergency_room is True and fac.is_24_hours is True
+                and fac.source.startswith(OFFICIAL_SOURCE_PREFIX)):
+            return fac
+    return None
 
 class FindNearbyFacilitiesUseCase:
     """
@@ -40,19 +164,8 @@ class FindNearbyFacilitiesUseCase:
         self.medicine_repo = medicine_repo
 
     async def execute(self, inp: RadarQueryInput) -> RadarQueryOutput:
-        parsed_type: Optional[FacilityType] = None
-        if inp.facility_type:
-            try:
-                parsed_type = FacilityType(inp.facility_type.lower())
-            except ValueError as exc:
-                raise ValueError("Jenis fasilitas tidak dikenal.") from exc
-
-        if (not math.isfinite(inp.latitude) or not -90 <= inp.latitude <= 90
-                or not math.isfinite(inp.longitude) or not -180 <= inp.longitude <= 180):
-            raise ValueError("Koordinat lokasi tidak valid.")
-        if not math.isfinite(inp.radius_km) or not 0.5 <= inp.radius_km <= 50:
-            raise ValueError("Radius pencarian harus 0,5–50 km.")
-
+        parsed_type = _parse_facility_type(inp.facility_type)
+        _validate_query(inp)
         radius_meters = int(inp.radius_km * 1000)
 
         # 1. PENCARIAN SUNGGUHAN SECARA PARALEL (Supabase DB + Live OSM Overpass)
@@ -62,99 +175,23 @@ class FindNearbyFacilitiesUseCase:
         osm_task = self.osm_gateway.search_nearby(
             inp.latitude, inp.longitude, radius_meters, parsed_type
         )
-
         results = await asyncio.gather(local_task, osm_task, return_exceptions=True)
+        _raise_if_all_sources_failed(results)
 
-        source_errors = [
-            result if isinstance(result, Exception)
-            else ValueError("Provider fasilitas mengembalikan format non-list.")
-            for result in results
-            if isinstance(result, Exception) or not isinstance(result, list)
-        ]
-        if len(source_errors) == len(results):
-            # Empty results are valid only when at least one provider answered.
-            raise ThirdPartyServiceError(
-                "Pencarian fasilitas tidak tersedia karena semua sumber data gagal."
-            ) from source_errors[0]
-
-        data_warnings = []
-        if isinstance(results[0], Exception) or not isinstance(results[0], list):
-            data_warnings.append(
-                "Direktori fasilitas terverifikasi Kemenkes tidak tersedia; hasil hanya mencakup OpenStreetMap."
-            )
-        elif not results[0]:
-            data_warnings.append(
-                "Direktori resmi tidak mengembalikan fasilitas terverifikasi untuk pencarian ini. "
-                "Hasil OpenStreetMap (jika ada) bersumber dari komunitas dan tidak membuktikan "
-                "kelengkapan fasilitas atau status IGD/jam buka."
-            )
-        if isinstance(results[1], Exception) or not isinstance(results[1], list):
-            data_warnings.append(
-                "OpenStreetMap tidak tersedia; hasil hanya mencakup direktori fasilitas terverifikasi."
-            )
-
-        local_facilities: List[HealthcareFacility] = []
-        if isinstance(results[0], list):
-            local_facilities = results[0]
-        elif isinstance(results[0], Exception):
-            logger.warning("Query repositori fasilitas gagal (%s).", type(results[0]).__name__)
-
-        osm_facilities: List[HealthcareFacility] = []
-        if isinstance(results[1], list):
-            osm_facilities = results[1]
-        elif isinstance(results[1], Exception):
-            logger.warning("Query OSM Overpass gagal (%s).", type(results[1]).__name__)
+        data_warnings = _build_data_warnings(results[0], results[1])
+        local_facilities = _usable_facilities(
+            results[0], "Query repositori fasilitas gagal (%s)."
+        )
+        osm_facilities = _usable_facilities(results[1], "Query OSM Overpass gagal (%s).")
 
         # 2. GABUNGKAN & DEDUPLIKASI CERDAS
         merged = self._merge_and_deduplicate(local_facilities, osm_facilities)
 
-            # 3. KALKULASI JARAK GARIS LURUS. Tanpa routing engine, waktu tempuh unknown.
-        scored_facilities: List[HealthcareFacilityDTO] = []
-        for fac in merged:
-            dist_km = HaversineCalculator.calculate_distance(
-                inp.latitude, inp.longitude, fac.latitude, fac.longitude
-            )
-            # Filter hanya yang berada dalam radius maksimal
-            if dist_km > inp.radius_km:
-                continue
-
-            # Filter opsi tambahan
-            if inp.only_open_24h and fac.is_24_hours is not True:
-                continue
-            if inp.only_emergency:
-                if (fac.has_emergency_room is not True
-                        or not fac.source.startswith("Terverifikasi Kemenkes;")):
-                    continue
-
-            dto = HealthcareFacilityDTO(
-                id=fac.id,
-                name=fac.name,
-                type=fac.type.value,
-                is_24_hours=fac.is_24_hours,
-                has_emergency_room=fac.has_emergency_room,
-                phone_number=fac.phone_number,
-                address=fac.address,
-                city=fac.city,
-                latitude=fac.latitude,
-                longitude=fac.longitude,
-                distance_km=dist_km,
-                estimated_duration_mins=None,
-                google_maps_url=fac.google_maps_directions_url,
-                emergency_phone_url=fac.emergency_phone_url,
-                source=fac.source
-            )
-            scored_facilities.append(dto)
-
-        # Urutkan berdasarkan jarak terdekat (ASC)
-        scored_facilities.sort(key=lambda x: x.distance_km)
+        # 3. KALKULASI JARAK GARIS LURUS. Tanpa routing engine, waktu tempuh unknown.
+        scored_facilities = _score_facilities(merged, inp)
 
         # 4. CARI FASKES GAWAT DARURAT TERDEKAT (IGD 24 JAM)
-        nearest_emergency: Optional[HealthcareFacilityDTO] = None
-        for fac in scored_facilities:
-            if (fac.has_emergency_room is True and fac.is_24_hours is True
-                    and fac.source.startswith("Terverifikasi Kemenkes;")):
-                nearest_emergency = fac
-                break
+        nearest_emergency = _nearest_emergency(scored_facilities)
 
         # 5. BPOM DRUG GUARD & E-PHARMACY LINK GENERATION
         recommended_medicines: List[PharmacyProductLinkDTO] = []
@@ -212,78 +249,21 @@ class FindNearbyFacilitiesUseCase:
             if not clean_kw or clean_kw.lower() in seen_names:
                 continue
             seen_names.add(clean_kw.lower())
-
-            matches = []
-            if self.medicine_repo is not None:
-                try:
-                    candidates = await self.medicine_repo.search_by_keyword(clean_kw, limit=10)
-                    normalized_query = self._normalize_medicine_name(clean_kw)
-                    matches = [
-                        medicine for medicine in candidates
-                        if normalized_query and normalized_query in {
-                            self._normalize_medicine_name(medicine.generic_name),
-                            *(self._normalize_medicine_name(brand) for brand in medicine.brand_names),
-                        }
-                    ]
-                except Exception as exc:
-                    logger.warning("Katalog obat tidak dapat diverifikasi (%s).", type(exc).__name__)
-
-            # Ambiguous, unknown, or unavailable catalog entries never receive a buy link.
-            classes = {(m.drug_class, m.is_prescription_required) for m in matches}
-            medicine = matches[0] if matches and len(classes) == 1 else None
-            verified = medicine is not None
-            # Catalog classification alone is not enough to verify a seller or exact SKU.
-            can_purchase_online = False
-            is_prescription = bool(verified and medicine.is_prescription_required) or bool(
-                verified and medicine.drug_class == DrugClass.KERAS
-            )
-
-            if not verified:
-                name = clean_kw
-                drug_class = "Belum terverifikasi"
-                brand_names = []
-                k24_link = None
-                goapotik_link = None
-                notice = (
-                    "Status obat ini tidak ditemukan atau tidak dapat dipastikan dari katalog. "
-                    "Jangan membeli berdasarkan saran otomatis; tanyakan kepada apoteker atau dokter."
-                )
-            else:
-                name = medicine.generic_name
-                drug_class = medicine.drug_class.value
-                brand_names = medicine.brand_names
-                k24_link = None
-                goapotik_link = None
-                notice = (
-                    "Ini hanya informasi registrasi/katalog. Aplikasi tidak memvalidasi stok, "
-                    "penjual, atau kecocokan resep; konfirmasikan kepada apoteker/dokter."
-                )
-
-            links.append(
-                PharmacyProductLinkDTO(
-                    generic_name=name,
-                    brand_names=brand_names,
-                    drug_class=drug_class,
-                    can_purchase_online=can_purchase_online,
-                    is_prescription_required=is_prescription,
-                    regulatory_notice=notice,
-                    k24klik_url=k24_link,
-                    goapotik_url=goapotik_link,
-                    bpom_registration_number=medicine.bpom_registration_number if verified else None,
-                    source_url=medicine.source_url if verified else None,
-                    verified_at=medicine.verified_at if verified else None,
-                    registration_expires_at=(
-                        medicine.registration_expires_at if verified else None
-                    ),
-                )
-            )
+            matches = await self._lookup_catalog_matches(clean_kw)
+            links.append(build_medicine_link(clean_kw, matches))
 
         return links
 
+    async def _lookup_catalog_matches(self, clean_kw: str) -> List[Medicine]:
+        if self.medicine_repo is None:
+            return []
+        try:
+            candidates = await self.medicine_repo.search_by_keyword(clean_kw, limit=10)
+            return match_catalog_entries(clean_kw, candidates)
+        except Exception as exc:
+            logger.warning("Katalog obat tidak dapat diverifikasi (%s).", type(exc).__name__)
+            return []
+
     @staticmethod
     def _normalize_medicine_name(value: str) -> str:
-        normalized = value.casefold().strip()
-        normalized = re.sub(
-            r"\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|µg|ug|g|ml|iu|meq|%)\b", " ", normalized
-        )
-        return re.sub(r"[^a-z0-9]+", " ", normalized).strip()
+        return normalize_medicine_name(value)

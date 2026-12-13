@@ -370,6 +370,7 @@ class HealtyAppState extends ChangeNotifier {
   bool _isScanningSkin = false;
   String? _skinErrorMessage;
   int _skinAnalysisRequestId = 0;
+  bool _includeScanProfile = false;
 
 
 

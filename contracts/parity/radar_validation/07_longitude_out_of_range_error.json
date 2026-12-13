@@ -1,0 +1,1 @@
+{"description":"longitude 181 ditolak dengan pesan web","input":{"latitude":-6.2,"longitude":181,"radius_km":5.5},"expected":{"error":"Koordinat longitude tidak valid (-180 hingga 180)."}}

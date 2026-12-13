@@ -227,6 +227,10 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _checkEmergencyActionRoot();
+      if (_appState.activeAccount != null) {
+        unawaited(_appState.loadReminders());
+        unawaited(_appState.runSmartInactivityCheck());
+      }
     }
   }
 
