@@ -100,10 +100,11 @@ const CONTROL_FIGURE = [0x1e4696, 0x2858a8, 0x163c82, 0x3264b4];
 const CONTROL_BACKGROUND = [0xe6c882, 0xebd296, 0xdcbe78, 0xf0d7a0];
 const DEUTAN_FIGURE = [0x8ca03c, 0x789646, 0xa5aa50, 0x648c3c, 0x94a244];
 const DEUTAN_BACKGROUND = [0xd26e46, 0xbe7850, 0xe18c5a, 0xc85f3c, 0xd7855a];
-const PROTAN_FIGURE = [0xc9565e, 0xb84e5a, 0xd4686a, 0xa94a54, 0xc25e64];
-const PROTAN_BACKGROUND = [0x6e8e7e, 0x7d9682, 0x658476, 0x869a88, 0x728a7c];
-const TRITAN_FIGURE = [0x6d79c9, 0x5e6ebd, 0x7d85d2, 0x5664b2, 0x757fc6];
-const TRITAN_BACKGROUND = [0x9ea856, 0xabb262, 0x929e4e, 0xb4ba6c, 0x98a252];
+// Protan/tritan plates are luminance-matched for the cone each type lacks (see color-plate-luminance test).
+const PROTAN_FIGURE = [0xff8693, 0xff7a8c, 0xffa2a5, 0xff7383, 0xff939c];
+const PROTAN_BACKGROUND = [0x6c8b7b, 0x7a937f, 0x638174, 0x839785, 0x70877a];
+const TRITAN_FIGURE = [0xa8baff, 0x91a9ff, 0xc0cdff, 0x849aff, 0xb4c4ff];
+const TRITAN_BACKGROUND = [0xa7b25b, 0xb5bd68, 0x9ba753, 0xbfc572, 0xa1ac57];
 
 function scaleRgb(rgb: number, k: number): number {
   const c = (v: number) => Math.max(0, Math.min(255, Math.round(v * k)));

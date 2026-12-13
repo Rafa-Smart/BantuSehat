@@ -259,9 +259,10 @@ class HughsonWestlakeEngine {
     }
 
     final fpRate = _catchTotal > 0 ? _catchFp / _catchTotal : 0.0;
-    final reliability = (_catchFp == 0)
-        ? 'high'
-        : (fpRate <= 0.25 ? 'medium' : 'low');
+    // No catch trials means false positives were never checked, so "high" is unearned.
+    final reliability = (_catchTotal == 0)
+        ? 'medium'
+        : (_catchFp == 0 ? 'high' : (fpRate <= 0.25 ? 'medium' : 'low'));
 
     return HughsonWestlakeSummary(
       rightHeardHz: rightHeard,
