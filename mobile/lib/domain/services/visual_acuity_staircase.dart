@@ -197,8 +197,9 @@ String logMarToSnellenMetric(double logMar) {
 }
 
 String classifyLogMarIndicative(double logMar) {
-  // 0.30 logMAR is approximately the 6/12 referral boundary used by Kemenkes.
+  // WHO ICD-11 (2018): mild impairment is worse than 6/12 (0.30 logMAR) up to 6/18 (0.48);
+  // worse than 6/18 is moderate or more severe.
   if (logMar < 0.30) return 'normal';
-  if (logMar <= 0.60) return 'mild_reduction';
+  if (logMar < 0.48) return 'mild_reduction';
   return 'significant_reduction';
 }
