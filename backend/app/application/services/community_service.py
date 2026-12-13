@@ -19,6 +19,7 @@ from app.application.services.community.constants import (  # noqa: F401
 )
 from app.application.services.community.consultations_mixin import CommunityConsultationsMixin
 from app.application.services.community.core_mixin import CommunityCoreMixin
+from app.application.services.community.members_search_mixin import CommunityMembersSearchMixin
 from app.application.services.community.moderation_mixin import CommunityModerationMixin
 from app.application.services.community.posts_mixin import CommunityPostsMixin
 
@@ -29,6 +30,7 @@ class CommunityService(
     CommunityCommentsMixin,
     CommunityModerationMixin,
     CommunityConsultationsMixin,
+    CommunityMembersSearchMixin,
 ):
     def __init__(self, db: CommunityStore):
         self.db = db

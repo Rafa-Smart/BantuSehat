@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import {
   suggestMedicalTerms,
   type MedicalSuggestionKind,
-} from '@/data/profile/medical-profile-client';
+} from '@/composition/profile';
 
 interface MedicalTagSelectorProps {
   kind: MedicalSuggestionKind;

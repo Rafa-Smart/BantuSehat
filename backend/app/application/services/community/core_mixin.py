@@ -3,8 +3,6 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
-import httpx
-
 from app.application.ports.community_store import CommunityStore
 from .constants import (
     ALLOWED_MEDIA_MIME,
@@ -67,7 +65,7 @@ class CommunityCoreMixin:
     def public_member(row: dict, *, include_private: bool = False) -> dict:
         data = {
             key: row.get(key)
-            for key in ("user_id", "display_name", "bio", "role", "specialty", "doctor_status")
+            for key in ("user_id", "username", "display_name", "bio", "role", "specialty", "doctor_status")
         }
         if include_private:
             data["verification_note"] = row.get("verification_note") or ""
@@ -78,7 +76,7 @@ class CommunityCoreMixin:
         self.ready()
         rows = await self.db.get("community_members", {
             "role": "eq.doctor", "doctor_status": "eq.approved",
-            "select": "user_id,display_name,bio,role,specialty,doctor_status", "order": "display_name.asc", "limit": 100,
+            "select": "user_id,username,display_name,bio,role,specialty,doctor_status", "order": "display_name.asc", "limit": 100,
         })
         doctors = [self.public_member(row) for row in rows]
         if viewer_id and doctors:

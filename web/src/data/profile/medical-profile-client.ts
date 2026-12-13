@@ -1,4 +1,5 @@
 import { CSRF_HEADER } from '@/core/security/csrf';
+import type { MedicalProfileUpdatePayload } from '@/domain/profile/medical-profile-payload';
 
 export interface MedicalProfileData {
   user_id: string;
@@ -19,18 +20,7 @@ export interface MedicalProfileData {
   medical_profile_prompted_at: string | null;
 }
 
-export interface MedicalProfileUpdatePayload {
-  full_name: string;
-  birth_date: string | null;
-  gender: 'male' | 'female' | null;
-  address: string | null;
-  phone: string | null;
-  emergency_contact: string | null;
-  allergies: string[];
-  chronic_conditions: string[];
-  regular_medications: string[];
-  nik: string | null;
-}
+export type { MedicalProfileUpdatePayload };
 
 const BASE = '/api/healty/profile/medical';
 

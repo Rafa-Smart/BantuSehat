@@ -51,6 +51,51 @@ function formatDate(isoString: string): string {
   }
 }
 
+function ScreeningTriggeredRules({ rules }: { rules: { description?: string; ruleId: string; scoreImpact: number }[] }) {
+  if (!rules.length) return null;
+  return (
+    <div>
+      <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+        Aturan Skrining yang Terpicu
+      </h4>
+      <div className="space-y-1.5">
+        {rules.map((rule, idx) => (
+          <div key={idx} className="p-2.5 rounded-lg bg-slate-800/50 border border-slate-700/50 flex items-center justify-between text-xs">
+            <span className="text-slate-300">{rule.description || rule.ruleId}</span>
+            <span className="text-amber-400 font-mono font-medium ml-2 shrink-0">+{rule.scoreImpact} poin</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ScreeningAnswersGrid({ answersList }: { answersList: [string, unknown][] }) {
+  return (
+    <div>
+      <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+        Rekam Jawaban Pemeriksaan ({answersList.length} Butir)
+      </h4>
+      {answersList.length === 0 ? (
+        <p className="text-xs text-slate-500 italic p-3 rounded-lg bg-slate-800/30">
+          Tidak ada data rincian jawaban tersimpan.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {answersList.map(([key, val]) => (
+            <div key={key} className="p-2.5 rounded-lg bg-slate-800/40 border border-slate-700/40 text-xs">
+              <span className="text-slate-400 block font-mono text-[11px] mb-0.5">{key.replace(/_/g, ' ')}:</span>
+              <span className="text-slate-200 font-medium">
+                {Array.isArray(val) ? val.join(', ') : typeof val === 'object' && val !== null ? JSON.stringify(val) : String(val)}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ScreeningHistoryDetailModal({
   record,
   onClose,
@@ -165,58 +210,10 @@ export function ScreeningHistoryDetailModal({
           )}
 
           {/* Clinical Rules Triggered */}
-          {record.triggeredRules && record.triggeredRules.length > 0 && (
-            <div>
-              <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
-                Aturan Skrining yang Terpicu
-              </h4>
-              <div className="space-y-1.5">
-                {record.triggeredRules.map((rule, idx) => (
-                  <div
-                    key={idx}
-                    className="p-2.5 rounded-lg bg-slate-800/50 border border-slate-700/50 flex items-center justify-between text-xs"
-                  >
-                    <span className="text-slate-300">{rule.description || rule.ruleId}</span>
-                    <span className="text-amber-400 font-mono font-medium ml-2 shrink-0">
-                      +{rule.scoreImpact} poin
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <ScreeningTriggeredRules rules={record.triggeredRules ?? []} />
 
           {/* Patient Answers Audit */}
-          <div>
-            <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
-              Rekam Jawaban Pemeriksaan ({answersList.length} Butir)
-            </h4>
-            {answersList.length === 0 ? (
-              <p className="text-xs text-slate-500 italic p-3 rounded-lg bg-slate-800/30">
-                Tidak ada data rincian jawaban tersimpan.
-              </p>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {answersList.map(([key, val]) => (
-                  <div
-                    key={key}
-                    className="p-2.5 rounded-lg bg-slate-800/40 border border-slate-700/40 text-xs"
-                  >
-                    <span className="text-slate-400 block font-mono text-[11px] mb-0.5">
-                      {key.replace(/_/g, ' ')}:
-                    </span>
-                    <span className="text-slate-200 font-medium">
-                      {Array.isArray(val)
-                        ? val.join(', ')
-                        : typeof val === 'object' && val !== null
-                          ? JSON.stringify(val)
-                          : String(val)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <ScreeningAnswersGrid answersList={answersList} />
 
           {/* Legal / Medical Disclaimer */}
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-[11px] text-slate-500 leading-relaxed">

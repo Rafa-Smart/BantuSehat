@@ -49,6 +49,7 @@ class _RecordingSkinRepository implements ISkinRepository {
     String? patientNotes,
     bool? evolvingSigns,
     String? consultationId,
+    bool includeProfile = false,
   }) async {
     notes = patientNotes;
     throw StateError('stop');

@@ -28,6 +28,52 @@ interface Point {
   y: number;
 }
 
+function pointerToCanvas(event: ReactPointerEvent<HTMLCanvasElement>): Point {
+  const rect = event.currentTarget.getBoundingClientRect();
+  return {
+    x: (event.clientX - rect.left) * (OUTPUT_WIDTH / rect.width),
+    y: (event.clientY - rect.top) * (OUTPUT_HEIGHT / rect.height),
+  };
+}
+
+interface ImageFocusZoomControlsProps {
+  mode: 'skin' | 'wound';
+  zoom: number;
+  disabled: boolean;
+  isReady: boolean;
+  onZoomChange: (nextZoom: number) => void;
+  onReset: () => void;
+}
+
+function ImageFocusZoomControls({ mode, zoom, disabled, isReady, onZoomChange, onReset }: ImageFocusZoomControlsProps) {
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <label htmlFor={`scan-zoom-${mode}`} className="text-[11px] font-bold text-navy-800 shrink-0">
+        Perbesar area
+      </label>
+      <input
+        id={`scan-zoom-${mode}`}
+        type="range"
+        min={1}
+        max={3}
+        step={0.05}
+        value={zoom}
+        disabled={disabled || !isReady}
+        onChange={(event) => onZoomChange(Number(event.target.value))}
+        className="min-h-11 w-full accent-navy-800"
+      />
+      <button
+        type="button"
+        disabled={disabled || !isReady}
+        onClick={onReset}
+        className="min-h-11 rounded-xl border border-sky-200 bg-white px-3 text-xs font-bold text-navy-800 hover:bg-sky-50 disabled:opacity-50"
+      >
+        Reset
+      </button>
+    </div>
+  );
+}
+
 export const ImageFocusEditor = forwardRef<ImageFocusEditorHandle, ImageFocusEditorProps>(
   function ImageFocusEditor({ file, disabled = false, mode }, ref) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -121,14 +167,6 @@ export const ImageFocusEditor = forwardRef<ImageFocusEditorHandle, ImageFocusEdi
       },
     }), [draw, file.name, isReady]);
 
-    const pointerToCanvas = (event: ReactPointerEvent<HTMLCanvasElement>): Point => {
-      const rect = event.currentTarget.getBoundingClientRect();
-      return {
-        x: (event.clientX - rect.left) * (OUTPUT_WIDTH / rect.width),
-        y: (event.clientY - rect.top) * (OUTPUT_HEIGHT / rect.height),
-      };
-    };
-
     const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
       if (disabled || !isReady) return;
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -145,10 +183,6 @@ export const ImageFocusEditor = forwardRef<ImageFocusEditorHandle, ImageFocusEdi
       }));
     };
 
-    const endDrag = () => {
-      dragStartRef.current = null;
-    };
-
     return (
       <div className="space-y-3" aria-label="Atur area fokus foto">
         <div className="relative overflow-hidden rounded-2xl border border-sky-300 bg-slate-950 shadow-inner">
@@ -158,8 +192,8 @@ export const ImageFocusEditor = forwardRef<ImageFocusEditorHandle, ImageFocusEdi
             height={OUTPUT_HEIGHT}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
+            onPointerUp={() => { dragStartRef.current = null; }}
+            onPointerCancel={() => { dragStartRef.current = null; }}
             className={`block aspect-[3/2] w-full touch-none ${disabled ? 'cursor-wait opacity-70' : 'cursor-grab active:cursor-grabbing'}`}
             aria-label={`Foto ${mode === 'skin' ? 'kulit' : 'luka'} yang dapat digeser untuk menentukan area analisis`}
           />
@@ -171,37 +205,20 @@ export const ImageFocusEditor = forwardRef<ImageFocusEditorHandle, ImageFocusEdi
             </span>
           </div>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <label htmlFor={`scan-zoom-${mode}`} className="text-[11px] font-bold text-navy-800 shrink-0">
-            Perbesar area
-          </label>
-          <input
-            id={`scan-zoom-${mode}`}
-            type="range"
-            min={1}
-            max={3}
-            step={0.05}
-            value={zoom}
-            disabled={disabled || !isReady}
-            onChange={(event) => {
-              const nextZoom = Number(event.target.value);
-              setZoom(nextZoom);
-              setOffset((current) => clampOffset(current, nextZoom));
-            }}
-            className="min-h-11 w-full accent-navy-800"
-          />
-          <button
-            type="button"
-            disabled={disabled || !isReady}
-            onClick={() => {
-              setZoom(1);
-              setOffset({ x: 0, y: 0 });
-            }}
-            className="min-h-11 rounded-xl border border-sky-200 bg-white px-3 text-xs font-bold text-navy-800 hover:bg-sky-50 disabled:opacity-50"
-          >
-            Reset
-          </button>
-        </div>
+        <ImageFocusZoomControls
+          mode={mode}
+          zoom={zoom}
+          disabled={disabled}
+          isReady={isReady}
+          onZoomChange={(nextZoom) => {
+            setZoom(nextZoom);
+            setOffset((current) => clampOffset(current, nextZoom));
+          }}
+          onReset={() => {
+            setZoom(1);
+            setOffset({ x: 0, y: 0 });
+          }}
+        />
         <p className="text-[11px] leading-relaxed text-text-muted">
           Geser foto dan atur pembesaran sampai {mode === 'skin' ? 'lesi kulit' : 'tepi serta dasar luka'} berada di tengah. Hanya potongan yang terlihat ini yang dianalisis.
         </p>

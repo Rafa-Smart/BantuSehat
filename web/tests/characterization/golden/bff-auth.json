@@ -1,0 +1,2579 @@
+{
+  "label GET userId tidak valid": {
+    "status": 400,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Identitas akun tidak valid."
+    },
+    "jar": [],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "label GET tanpa userId": {
+    "status": 400,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Identitas akun tidak valid."
+    },
+    "jar": [],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "label GET tanpa sesi": {
+    "status": 404,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Sesi akun perlu dihubungkan ulang."
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": false
+      }
+    ],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "label GET sesi root cocok": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "userId": "u1",
+      "accountLabel": "Rumah"
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": false
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-root-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://api.test/api/v1/profile/account-label?userId=u1",
+        "method": "GET",
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+          "accept": "application/json"
+        },
+        "body": null,
+        "redirect": "manual"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "label GET sesi root cocok tetapi kedaluwarsa (refresh root)": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "userId": "u1",
+      "accountLabel": "Rumah"
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "set",
+        "name": "healty_at",
+        "value": "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 3600
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_rt",
+        "value": "rt-new-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_exp",
+        "value": "1768446000000",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-new-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=refresh_token",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"refresh_token\":\"rt-root-u1\"}",
+        "redirect": "error"
+      },
+      {
+        "url": "https://api.test/api/v1/profile/account-label?userId=u1",
+        "method": "GET",
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+          "accept": "application/json"
+        },
+        "body": null,
+        "redirect": "manual"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "label GET refresh lewat cookie akun": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "userId": "u1",
+      "accountLabel": "Rumah"
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": true
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-new-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=refresh_token",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"refresh_token\":\"rt-acc-u1\"}",
+        "redirect": "error"
+      },
+      {
+        "url": "https://api.test/api/v1/profile/account-label?userId=u1",
+        "method": "GET",
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+          "accept": "application/json"
+        },
+        "body": null,
+        "redirect": "manual"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "label GET migrasi sesi lama tanpa cookie akun": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "userId": "u1",
+      "accountLabel": "Rumah"
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": false
+      },
+      {
+        "op": "set",
+        "name": "healty_at",
+        "value": "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 3600
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_rt",
+        "value": "rt-new-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_exp",
+        "value": "1768446000000",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-new-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=refresh_token",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"refresh_token\":\"rt-root-u1\"}",
+        "redirect": "error"
+      },
+      {
+        "url": "https://api.test/api/v1/profile/account-label?userId=u1",
+        "method": "GET",
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+          "accept": "application/json"
+        },
+        "body": null,
+        "redirect": "manual"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "label GET cookie akun milik identitas lain": {
+    "status": 404,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Sesi akun perlu dihubungkan ulang."
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": true
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=refresh_token",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"refresh_token\":\"rt-acc-u1\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "label GET refresh cookie akun ditolak": {
+    "status": 400,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Sesi login tidak valid atau telah berakhir."
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": true
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=refresh_token",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"refresh_token\":\"rt-acc-u1\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "label GET upstream !ok": {
+    "status": 500,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": null
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Server sibuk."
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": false
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-root-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://api.test/api/v1/profile/account-label?userId=u1",
+        "method": "GET",
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+          "accept": "application/json"
+        },
+        "body": null,
+        "redirect": "manual"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "label GET label bukan string": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "userId": "u1",
+      "accountLabel": ""
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": false
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-root-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://api.test/api/v1/profile/account-label?userId=u1",
+        "method": "GET",
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+          "accept": "application/json"
+        },
+        "body": null,
+        "redirect": "manual"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "label GET upstream bukan JSON": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "userId": "u1",
+      "accountLabel": ""
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": false
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-root-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://api.test/api/v1/profile/account-label?userId=u1",
+        "method": "GET",
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+          "accept": "application/json"
+        },
+        "body": null,
+        "redirect": "manual"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "label GET upstream tidak terjangkau": {
+    "status": 504,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Layanan Healty belum merespons. Periksa koneksi internet lalu coba lagi."
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": false
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-root-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://api.test/api/v1/profile/account-label?userId=u1",
+        "method": "GET",
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+          "accept": "application/json"
+        },
+        "body": null,
+        "redirect": "manual"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "label PUT CSRF ditolak": {
+    "status": 403,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Permintaan ditolak."
+    },
+    "jar": [],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "label PUT userId tidak valid": {
+    "status": 400,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Data label akun tidak valid."
+    },
+    "jar": [],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "label PUT label bukan string": {
+    "status": 400,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Data label akun tidak valid."
+    },
+    "jar": [],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "label PUT label terlalu panjang": {
+    "status": 400,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Data label akun tidak valid."
+    },
+    "jar": [],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "label PUT tanpa sesi": {
+    "status": 404,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Sesi akun perlu dihubungkan ulang."
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": false
+      }
+    ],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "label PUT sesi root cocok": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "userId": "u1",
+      "accountLabel": "Kantor"
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": false
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-root-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://api.test/api/v1/profile/account-label",
+        "method": "PUT",
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+          "content-type": "application/json",
+          "accept": "application/json"
+        },
+        "body": "{\"account_label\":\"Kantor\"}",
+        "redirect": "manual"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "label PUT refresh lewat cookie akun": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "userId": "u1",
+      "accountLabel": "Kantor"
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": true
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-new-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=refresh_token",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"refresh_token\":\"rt-acc-u1\"}",
+        "redirect": "error"
+      },
+      {
+        "url": "https://api.test/api/v1/profile/account-label",
+        "method": "PUT",
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+          "content-type": "application/json",
+          "accept": "application/json"
+        },
+        "body": "{\"account_label\":\"Kantor\"}",
+        "redirect": "manual"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "label PUT upstream !ok": {
+    "status": 422,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": null
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Label ditolak."
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": false
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-root-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://api.test/api/v1/profile/account-label",
+        "method": "PUT",
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+          "content-type": "application/json",
+          "accept": "application/json"
+        },
+        "body": "{\"account_label\":\"Kantor\"}",
+        "redirect": "manual"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "label PUT upstream label bukan string": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "userId": "u1",
+      "accountLabel": ""
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": false
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-root-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://api.test/api/v1/profile/account-label",
+        "method": "PUT",
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+          "content-type": "application/json",
+          "accept": "application/json"
+        },
+        "body": "{\"account_label\":\"Kantor\"}",
+        "redirect": "manual"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "login sukses": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "signedIn": true,
+      "userId": "u1"
+    },
+    "jar": [
+      {
+        "op": "getAll",
+        "names": [
+          "healty_account_rt_old",
+          "other"
+        ]
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_old",
+        "value": "",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 0
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-new-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_at",
+        "value": "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 3600
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_rt",
+        "value": "rt-new-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_exp",
+        "value": "1768446000000",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=password",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"email\":\"pasien@contoh.id\",\"password\":\"rahasia123\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "login kredensial salah": {
+    "status": 400,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Email atau kata sandi salah. Silakan periksa kembali."
+    },
+    "jar": [],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=password",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"email\":\"pasien@contoh.id\",\"password\":\"salah\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "login CSRF ditolak": {
+    "status": 403,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Permintaan ditolak."
+    },
+    "jar": [],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "signup sukses dengan sesi": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "signedIn": true,
+      "userId": "u3"
+    },
+    "jar": [
+      {
+        "op": "getAll",
+        "names": [
+          "healty_account_rt_old"
+        ]
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_old",
+        "value": "",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 0
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u3",
+        "value": "rt-u3",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_at",
+        "value": "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MyIsImVtYWlsIjoidTNAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTMifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 3600
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_rt",
+        "value": "rt-u3",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_exp",
+        "value": "1768446000000",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/signup",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"email\":\"baru@contoh.id\",\"password\":\"rahasia123\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "signup perlu konfirmasi email": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "signedIn": false
+    },
+    "jar": [],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/signup",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"email\":\"baru@contoh.id\",\"password\":\"rahasia123\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "signup email sudah terdaftar": {
+    "status": 400,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Email ini sudah terdaftar. Silakan pilih tab \"Masuk\" dengan kata sandi Anda."
+    },
+    "jar": [],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/signup",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"email\":\"lama@contoh.id\",\"password\":\"rahasia123\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "logout satu akun": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "signedIn": false
+    },
+    "jar": [
+      {
+        "op": "delete",
+        "name": "healty_at"
+      },
+      {
+        "op": "delete",
+        "name": "healty_rt"
+      },
+      {
+        "op": "delete",
+        "name": "healty_exp"
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 0
+        }
+      }
+    ],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "logout semua akun": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "signedIn": false
+    },
+    "jar": [
+      {
+        "op": "delete",
+        "name": "healty_at"
+      },
+      {
+        "op": "delete",
+        "name": "healty_rt"
+      },
+      {
+        "op": "delete",
+        "name": "healty_exp"
+      },
+      {
+        "op": "getAll",
+        "names": [
+          "healty_account_rt_u1",
+          "healty_account_rt_u2"
+        ]
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 0
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u2",
+        "value": "",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 0
+        }
+      }
+    ],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "logout CSRF ditolak": {
+    "status": 403,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Permintaan ditolak."
+    },
+    "jar": [],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "switch-account sukses": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "switched": true,
+      "account": {
+        "userId": "u2",
+        "email": "u2@contoh.id",
+        "displayName": "Pasien u2",
+        "provider": "email"
+      }
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_account_rt_u2",
+        "found": true
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u2",
+        "value": "rt-new-u2",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_at",
+        "value": "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MiIsImVtYWlsIjoidTJAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTIifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 3600
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_rt",
+        "value": "rt-new-u2",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_exp",
+        "value": "1768446000000",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=refresh_token",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"refresh_token\":\"rt-acc-u2\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "switch-account refresh token OAuth": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "switched": true,
+      "account": {
+        "userId": "u4",
+        "email": "u4@contoh.id",
+        "displayName": "Pasien u4",
+        "provider": "email"
+      }
+    },
+    "jar": [
+      {
+        "op": "set",
+        "name": "healty_account_rt_u4",
+        "value": "rt-new-u4",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_at",
+        "value": "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1NCIsImVtYWlsIjoidTRAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTQifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 3600
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_rt",
+        "value": "rt-new-u4",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_exp",
+        "value": "1768446000000",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=refresh_token",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"refresh_token\":\"rt-oauth\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "switch-account sesi akun belum tersimpan": {
+    "status": 404,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "code": "ACCOUNT_SESSION_MISSING",
+      "error": "Sesi akun ini belum tersimpan di server. Tambahkan ulang akun untuk menghubungkan sesi amannya."
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_account_rt_u2",
+        "found": false
+      }
+    ],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "switch-account identitas tidak cocok": {
+    "status": 403,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "error": "Sesi autentikasi tidak cocok dengan akun yang dipilih."
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_account_rt_u2",
+        "found": true
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u5",
+        "value": "rt-new-u5",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u2",
+        "value": "",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 0
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=refresh_token",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"refresh_token\":\"rt-acc-u2\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "switch-account hapus akun": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "removed": true
+    },
+    "jar": [
+      {
+        "op": "set",
+        "name": "healty_account_rt_u2",
+        "value": "",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 0
+        }
+      }
+    ],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "switch-account userId tidak valid": {
+    "status": 500,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Permintaan belum dapat diproses. Periksa koneksi lalu coba lagi."
+    },
+    "jar": [],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "session aktif": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "signedIn": true,
+      "account": {
+        "userId": "u1",
+        "email": "u1@contoh.id",
+        "displayName": "Pasien u1",
+        "provider": "email"
+      }
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": false
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-root-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "session tanpa cookie": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "signedIn": false,
+      "account": null
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": false
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": false
+      }
+    ],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "session refresh berhasil": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "signedIn": true,
+      "account": {
+        "userId": "u1",
+        "email": "u1@contoh.id",
+        "displayName": "Pasien u1",
+        "provider": "email"
+      }
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "set",
+        "name": "healty_at",
+        "value": "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 3600
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_rt",
+        "value": "rt-new-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_exp",
+        "value": "1768446000000",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-new-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=refresh_token",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"refresh_token\":\"rt-root-u1\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "session refresh ditolak": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "signedIn": false,
+      "account": null
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "delete",
+        "name": "healty_at"
+      },
+      {
+        "op": "delete",
+        "name": "healty_rt"
+      },
+      {
+        "op": "delete",
+        "name": "healty_exp"
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=refresh_token",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"refresh_token\":\"rt-root-u1\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "session layanan login tidak tersedia": {
+    "status": 503,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Layanan login sedang tidak tersedia. Coba kembali nanti."
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=refresh_token",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"refresh_token\":\"rt-root-u1\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "callback sukses": {
+    "status": 307,
+    "headers": {
+      "location": "https://app.test/app/chat",
+      "contentType": null,
+      "cacheControl": null
+    },
+    "setCookie": [],
+    "body": null,
+    "jar": [
+      {
+        "op": "get",
+        "name": "sb-code-verifier",
+        "found": true
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u6",
+        "value": "rt-new-u6",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_at",
+        "value": "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1NiIsImVtYWlsIjoidTZAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTYifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 3600
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_rt",
+        "value": "rt-new-u6",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_exp",
+        "value": "1768446000000",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=pkce",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"auth_code\":\"abc\",\"code_verifier\":\"verifier-1\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "callback pertukaran kode gagal": {
+    "status": 307,
+    "headers": {
+      "location": "https://app.test/login?error=invalid%20flow%20state",
+      "contentType": null,
+      "cacheControl": null
+    },
+    "setCookie": [],
+    "body": null,
+    "jar": [
+      {
+        "op": "get",
+        "name": "sb-code-verifier",
+        "found": false
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=pkce",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"auth_code\":\"abc\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "callback galat OAuth": {
+    "status": 307,
+    "headers": {
+      "location": "https://app.test/login?error=access_denied&error_description=Batal%20login",
+      "contentType": null,
+      "cacheControl": null
+    },
+    "setCookie": [],
+    "body": null,
+    "jar": [],
+    "upstream": [],
+    "unusedUpstream": 0
+  },
+  "recover sukses": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "ok": true
+    },
+    "jar": [],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/recover?redirect_to=https%3A%2F%2Fapp.test%2Fatur-ulang-sandi",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"email\":\"a@b.id\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "recover gagal": {
+    "status": 400,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Permintaan pemulihan belum dapat diproses. Coba lagi nanti."
+    },
+    "jar": [],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/recover?redirect_to=https%3A%2F%2Fapp.test%2Fatur-ulang-sandi",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"email\":\"a@b.id\"}",
+        "redirect": "error"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "account delete sukses": {
+    "status": 200,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": null
+    },
+    "setCookie": [],
+    "body": {
+      "deleted": true
+    },
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_account_rt_u1",
+        "found": false
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-root-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://api.test/api/v1/auth/me",
+        "method": "DELETE",
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+          "accept": "application/json"
+        },
+        "body": null,
+        "redirect": "manual"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "account delete dengan refresh sesi": {
+    "status": 204,
+    "headers": {
+      "location": null,
+      "contentType": null,
+      "cacheControl": null
+    },
+    "setCookie": [],
+    "body": null,
+    "jar": [
+      {
+        "op": "get",
+        "name": "healty_rt",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_exp",
+        "found": true
+      },
+      {
+        "op": "get",
+        "name": "healty_at",
+        "found": true
+      },
+      {
+        "op": "set",
+        "name": "healty_at",
+        "value": "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 3600
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_rt",
+        "value": "rt-new-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_exp",
+        "value": "1768446000000",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/",
+          "maxAge": 2592000
+        }
+      },
+      {
+        "op": "set",
+        "name": "healty_account_rt_u1",
+        "value": "rt-new-u1",
+        "options": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "lax",
+          "path": "/api/auth",
+          "maxAge": 2592000
+        }
+      }
+    ],
+    "upstream": [
+      {
+        "url": "https://supabase.test/auth/v1/token?grant_type=refresh_token",
+        "method": "POST",
+        "headers": {
+          "apikey": "sb_publishable_test",
+          "content-type": "application/json"
+        },
+        "body": "{\"refresh_token\":\"rt-root-u1\"}",
+        "redirect": "error"
+      },
+      {
+        "url": "https://api.test/api/v1/auth/me",
+        "method": "DELETE",
+        "headers": {
+          "authorization": "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSIsImVtYWlsIjoidTFAY29udG9oLmlkIiwidXNlcl9tZXRhZGF0YSI6eyJmdWxsX25hbWUiOiJQYXNpZW4gdTEifSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwifX0.sig",
+          "accept": "application/json"
+        },
+        "body": null,
+        "redirect": "manual"
+      }
+    ],
+    "unusedUpstream": 0
+  },
+  "account delete CSRF ditolak": {
+    "status": 403,
+    "headers": {
+      "location": null,
+      "contentType": "application/json",
+      "cacheControl": "no-store"
+    },
+    "setCookie": [],
+    "body": {
+      "detail": "Permintaan ditolak."
+    },
+    "jar": [],
+    "upstream": [],
+    "unusedUpstream": 0
+  }
+}

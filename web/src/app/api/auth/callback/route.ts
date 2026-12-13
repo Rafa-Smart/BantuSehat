@@ -1,10 +1,13 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { fromNextCookies } from '@/data/auth/next-cookie-store';
-import { writeSession } from '@/data/auth/session-cookies';
-import { writeAccountRefreshToken } from '@/data/auth/account-session-cookies';
-import { readAuthUserClaims } from '@/data/auth/jwt-claims';
-import { authRepository, env } from '../../_lib/context';
+import {
+  authRepository,
+  env,
+  fromNextCookies,
+  writeAccountRefreshToken,
+  writeSession,
+} from '@/composition/auth';
+import { readAuthUserClaims } from '@/domain/auth/jwt-claims';
 import { sanitizeRelativeRedirectPath } from '@/core/security/redirect-path';
 
 export async function GET(request: Request) {

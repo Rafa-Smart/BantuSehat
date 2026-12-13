@@ -17,7 +17,7 @@
     {
       "id": "age_band",
       "text_doctor_style": "Berapa usia anak?",
-      "text_plain": "Pilih usia anak.",
+      "text_plain": "Berapa usia anak Anda?",
       "why_asked": "MTBS membedakan bayi <2 bulan dan balita.",
       "type": "single",
       "options": [
@@ -41,7 +41,7 @@
     {
       "id": "general_danger",
       "text_doctor_style": "Apakah anak mengalami tanda berikut?",
-      "text_plain": "Pilih tanda yang ada pada anak.",
+      "text_plain": "Centang bila anak mengalami salah satu tanda berikut saat ini.",
       "why_asked": "Tanda bahaya umum MTBS: satu saja berarti penyakit sangat berat.",
       "type": "multi",
       "options": [
@@ -90,7 +90,7 @@
     {
       "id": "cough_breathing",
       "text_doctor_style": "Apakah anak batuk atau sulit bernapas?",
-      "text_plain": "Batuk/sulit napas?",
+      "text_plain": "Apakah anak batuk atau tampak sulit bernapas?",
       "why_asked": "Menilai kemungkinan pneumonia.",
       "type": "single",
       "options": [
@@ -114,7 +114,7 @@
     {
       "id": "diarrhea",
       "text_doctor_style": "Apakah anak diare?",
-      "text_plain": "Diare?",
+      "text_plain": "Apakah anak diare (BAB cair lebih sering dari biasanya)?",
       "why_asked": "Menilai dehidrasi dan disentri.",
       "type": "single",
       "options": [
@@ -143,7 +143,7 @@
     {
       "id": "dehydration",
       "text_doctor_style": "Apakah anak tampak sangat haus, mata cekung, atau cubitan kulit kembali lambat?",
-      "text_plain": "Tanda dehidrasi?",
+      "text_plain": "Apakah anak tampak kehausan, mata cekung, sangat lemas, atau jarang buang air kecil?",
       "why_asked": "Tanda dehidrasi MTBS.",
       "type": "single",
       "options": [
@@ -166,7 +166,7 @@
     {
       "id": "fever",
       "text_doctor_style": "Apakah anak demam?",
-      "text_plain": "Demam?",
+      "text_plain": "Apakah anak demam (badan teraba panas) dan sudah berapa lama?",
       "why_asked": "Menilai demam sebagai tanda malaria/DBD/infeksi berat.",
       "type": "single",
       "options": [
@@ -184,10 +184,28 @@
           "value": "3_days_or_more",
           "label": "Ya, ≥3 hari",
           "points": 3
+        }
+      ]
+    },
+    {
+      "id": "stiff_neck",
+      "text_doctor_style": "Apakah ada kaku kuduk (leher kaku, anak menangis saat dagu ditekuk ke dada)?",
+      "text_plain": "Apakah leher anak terasa kaku, atau anak menangis kesakitan saat dagunya ditekuk ke dada?",
+      "why_asked": "Demam disertai kaku kuduk dapat menandakan radang selaput otak sehingga perlu pemeriksaan segera.",
+      "type": "single",
+      "show_if": {
+        "question_id": "fever",
+        "not_equals": "no"
+      },
+      "options": [
+        {
+          "value": "no",
+          "label": "Tidak",
+          "points": 0
         },
         {
-          "value": "stiff_neck",
-          "label": "Ya, dengan kaku kuduk",
+          "value": "yes",
+          "label": "Ya, leher kaku / nyeri saat ditekuk",
           "points": 6
         }
       ]
@@ -195,7 +213,7 @@
     {
       "id": "feeding_growth",
       "text_doctor_style": "Apakah anak tampak sangat kurus, bengkak kedua kaki, atau tidak mau makan?",
-      "text_plain": "Gizi buruk?",
+      "text_plain": "Apakah anak tampak sangat kurus, bengkak di kedua kaki, atau berat badannya jauh di bawah anak seusianya?",
       "why_asked": "Tanda gizi buruk berat.",
       "type": "single",
       "options": [

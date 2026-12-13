@@ -10,7 +10,7 @@ import {
   ClaimDoctorHandshakeUseCase,
   CompleteDoctorHandshakeUseCase,
 } from '@/domain/usecases/handshake-usecases';
-import { HandshakeRepositoryImpl } from '@/data/handshake/handshake-repository-impl';
+import { HandshakeRepositoryImpl } from '@/composition/handshake';
 import { PinVerificationCard } from './pin-verification-card';
 import { ClinicalQuickSheet } from './clinical-quick-sheet';
 import { PrescriptionFormModal } from './prescription-form-modal';

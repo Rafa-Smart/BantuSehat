@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { loadSoapHistoryRecords } from '@/data/soap/soap-history-client';
-import { getSessionSoaps, saveSessionSoap, sendSessionSoap } from '@/data/soap/soap-sharing-client';
-import { parseSoapPreviewResponse } from '@/data/soap/soap-mappers';
+import { getSessionSoaps, loadSoapHistoryRecords, saveSessionSoap, sendSessionSoap } from '@/composition/soap';
+import { parseSoapPreviewResponse } from '@/domain/soap/soap-preview-parser';
 import { formatSoapFullText, type SoapRecord } from '@/domain/entities/soap';
 import { SoapNarrativeTimeline } from '../soap/soap-narrative-timeline';
 

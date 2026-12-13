@@ -11,6 +11,50 @@ export interface SoapExportModalProps {
   onClose: () => void;
 }
 
+async function copyDocumentSource(content: string, setCopied: (v: boolean) => void) {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      await navigator.clipboard.writeText(content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  } catch {
+    // Fallback silent failure
+  }
+}
+
+function downloadDocument(content: string, filename: string) {
+  try {
+    const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = window.document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    window.document.body.appendChild(a);
+    a.click();
+    window.document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch {
+    // Fallback
+  }
+}
+
+function printDocument(content: string) {
+  try {
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(content);
+      printWindow.document.close();
+      printWindow.focus();
+      printWindow.print();
+    } else {
+      window.print();
+    }
+  } catch {
+    window.print();
+  }
+}
+
 export function SoapExportModal({
   document,
   isOpen,
@@ -20,50 +64,6 @@ export function SoapExportModal({
   const [copied, setCopied] = useState(false);
 
   if (!isOpen) return null;
-
-  const handleCopySource = async () => {
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(document.content);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      }
-    } catch {
-      // Fallback silent failure
-    }
-  };
-
-  const handleDownload = () => {
-    try {
-      const blob = new Blob([document.content], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = window.document.createElement('a');
-      a.href = url;
-      a.download = document.filename || 'rekam-medis-soap.html';
-      window.document.body.appendChild(a);
-      a.click();
-      window.document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    } catch {
-      // Fallback
-    }
-  };
-
-  const handlePrint = () => {
-    try {
-      const printWindow = window.open('', '_blank');
-      if (printWindow) {
-        printWindow.document.write(document.content);
-        printWindow.document.close();
-        printWindow.focus();
-        printWindow.print();
-      } else {
-        window.print();
-      }
-    } catch {
-      window.print();
-    }
-  };
 
   return (
     <div
@@ -167,7 +167,7 @@ export function SoapExportModal({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={handleCopySource}
+              onClick={() => void copyDocumentSource(document.content, setCopied)}
               className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-navy-800 bg-surface-pure border border-sky-200 rounded-xl hover:bg-sky-50 active:scale-95 transition"
             >
               <span>{copied ? '✓' : '⧉'}</span>
@@ -176,7 +176,7 @@ export function SoapExportModal({
 
             <button
               type="button"
-              onClick={handlePrint}
+              onClick={() => printDocument(document.content)}
               className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-navy-800 bg-surface-pure border border-sky-200 rounded-xl hover:bg-sky-50 active:scale-95 transition"
             >
               <UiGlyph name="print" size={15} />
@@ -185,7 +185,7 @@ export function SoapExportModal({
 
             <button
               type="button"
-              onClick={handleDownload}
+              onClick={() => downloadDocument(document.content, document.filename || 'rekam-medis-soap.html')}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-sky-600 rounded-xl hover:bg-sky-700 active:scale-95 transition shadow-xs"
             >
               <span>⬇</span>

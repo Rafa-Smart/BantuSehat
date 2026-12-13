@@ -5,6 +5,9 @@ import '../../domain/entities/wound_entity.dart';
 import '../../domain/repositories/i_wound_repository.dart';
 import '../datasources/medical_remote_datasource.dart';
 import '../mappers/clinical_citation_mapper.dart';
+import '../mappers/profile_risk_flags_mapper.dart';
+import '../mappers/scan_explanation_mapper.dart';
+import '../mappers/scan_trace_mapper.dart';
 
 class WoundRepositoryImpl implements IWoundRepository {
   final MedicalRemoteDataSource _remoteDataSource;
@@ -16,11 +19,13 @@ class WoundRepositoryImpl implements IWoundRepository {
     required File file,
     String? patientNotes,
     String? consultationId,
+    bool includeProfile = false,
   }) async {
     final res = await _remoteDataSource.uploadWoundImage(
       file: file,
       notes: patientNotes,
       consultationId: consultationId,
+      includeProfile: includeProfile,
     );
 
     // Backend contract: first_aid_steps is a list of structured steps and
@@ -126,6 +131,9 @@ class WoundRepositoryImpl implements IWoundRepository {
       firstAid: firstAid,
       recommendation: clinicalSummary,
       citations: citations,
+      profileRiskFlags: mapProfileRiskFlags(res['profile_risk_flags']),
+      analysisTrace: mapScanTrace(res['analysis_trace']),
+      explanation: mapScanExplanation(res['explanation']),
     );
   }
 

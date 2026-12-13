@@ -11,7 +11,7 @@ import {
   type NotificationCategory,
   type NotificationChannel,
   type SystemNotificationItem,
-} from '@/data/notifications/notification-center-store';
+} from '@/composition/notifications';
 
 function getBadgeStyle(channel: NotificationChannel, category: NotificationCategory): {
   label: string;

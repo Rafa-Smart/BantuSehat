@@ -19,6 +19,15 @@ def to_jsonable(value: Any) -> Any:
     return value
 
 
+def _entry_payload(entry: Any) -> Dict[str, Any]:
+    """Entri tanpa rangkuman/dasar penyusunan di-hash persis seperti sebelumnya (kompatibel mundur)."""
+    payload = to_jsonable(entry)
+    for key in ("plain_summary", "basis"):
+        if not payload.get(key):
+            payload.pop(key, None)
+    return payload
+
+
 def has_extended_soap_fields(record: SoapMedicalRecord) -> bool:
     """Return True when a SOAP record uses v2+ narrative/entry/medication fields."""
     return bool(
@@ -50,7 +59,7 @@ def calculate_soap_integrity_hash(record: SoapMedicalRecord) -> str:
         "plan": to_jsonable(record.plan),
     }
     if has_extended_soap_fields(record):
-        integrity_payload["entries"] = to_jsonable(record.entries)
+        integrity_payload["entries"] = [_entry_payload(entry) for entry in record.entries]
         integrity_payload["unified_summary"] = record.unified_summary
         integrity_payload["version"] = record.version
         integrity_payload["regular_medications"] = to_jsonable(record.regular_medications)

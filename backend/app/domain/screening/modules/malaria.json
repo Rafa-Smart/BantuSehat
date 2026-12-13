@@ -71,6 +71,7 @@
       "why_asked": "Sakit kepala, nyeri badan, mual, pucat, dan lemas dapat menyertai malaria maupun banyak penyakit lain sehingga harus dinilai bersama paparan dan tes parasitologis.",
       "type": "multi",
       "options": [
+        {"value": "none", "label": "Tidak ada gejala di atas", "points": 0},
         {"value": "headache", "label": "Sakit kepala hebat", "points": 1},
         {"value": "muscle_pain", "label": "Nyeri otot, nyeri sendi, dan pegal seluruh badan", "points": 1},
         {"value": "nausea", "label": "Mual, muntah, atau diare ringan", "points": 1},

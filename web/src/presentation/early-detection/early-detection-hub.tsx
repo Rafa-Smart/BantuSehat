@@ -69,7 +69,7 @@ const DOMAIN_META: Record<
     ],
   },
   hearing: {
-    label: 'Pendengaran & Tinnitus (3 Modul)',
+    label: 'Pendengaran & Tinnitus',
     accent: 'bg-teal-700 text-white border-teal-700',
     pill: 'bg-teal-50 text-teal-800',
     modules: [
@@ -99,7 +99,7 @@ const DOMAIN_META: Record<
     ],
   },
   motor: {
-    label: 'Motorik & Tremor (3 Modul)',
+    label: 'Motorik & Tremor',
     accent: 'bg-amber-600 text-white border-amber-600',
     pill: 'bg-amber-50 text-amber-800',
     modules: [
@@ -122,7 +122,7 @@ const DOMAIN_META: Record<
     ],
   },
   metabolik: {
-    label: 'Log Metabolik & Tubuh (3 Log)',
+    label: 'Log Metabolik, Tubuh & Kehamilan',
     accent: 'bg-rose-600 text-white border-rose-600',
     pill: 'bg-rose-50 text-rose-800',
     modules: [

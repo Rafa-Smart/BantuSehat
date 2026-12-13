@@ -10,8 +10,9 @@ export interface ScannerClient {
     notes?: string,
     evolvingSigns?: boolean | null,
     consultationId?: string,
+    includeProfile?: boolean,
   ): Promise<unknown>;
-  uploadWoundImage(file: File, notes?: string, consultationId?: string): Promise<unknown>;
+  uploadWoundImage(file: File, notes?: string, consultationId?: string, includeProfile?: boolean): Promise<unknown>;
 }
 
 export class DefaultScannerClient implements ScannerClient {
@@ -87,9 +88,11 @@ export class DefaultScannerClient implements ScannerClient {
     notes?: string,
     evolvingSigns?: boolean | null,
     consultationId?: string,
+    includeProfile = false,
   ): Promise<unknown> {
     const formData = new FormData();
     formData.append('file', file);
+    formData.append('include_profile', includeProfile ? 'true' : 'false');
     if (notes) {
       formData.append('patient_notes', notes);
     }
@@ -128,9 +131,11 @@ export class DefaultScannerClient implements ScannerClient {
     file: File,
     notes?: string,
     consultationId?: string,
+    includeProfile = false,
   ): Promise<unknown> {
     const formData = new FormData();
     formData.append('file', file);
+    formData.append('include_profile', includeProfile ? 'true' : 'false');
     if (notes) {
       formData.append('patient_notes', notes);
     }

@@ -48,6 +48,7 @@ export class ConductClinicalChatUseCase {
       mode: params.mode,
       deepenRound: params.deepenRound,
       clarificationAnswers: params.clarificationAnswers,
+      includeProfile: params.includeProfile,
       onThinkingStep: params.onThinkingStep,
     });
   }

@@ -8,10 +8,11 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../domain/services/indicative_status.dart';
+
+export '../../domain/services/indicative_status.dart';
 
 enum ScreeningStage { prepare, practice, active, result }
-
-enum IndicativeStatus { normal, monitor, consult }
 
 enum ReliabilityGrade { high, medium, low }
 

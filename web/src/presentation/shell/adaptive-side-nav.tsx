@@ -59,6 +59,67 @@ export interface AdaptiveSideNavProps {
   className?: string;
 }
 
+interface SideNavBottomProps {
+  hidePatientExtras: boolean;
+  collapsed: boolean;
+  highContrast: boolean;
+  currentPath: string;
+  userEmail?: string;
+  onLogout?: () => void;
+}
+
+function SideNavBottomSection({ hidePatientExtras, collapsed, highContrast, currentPath, userEmail, onLogout }: SideNavBottomProps) {
+  return (
+    <div className="pt-4 border-t border-slate-200/70 space-y-3">
+      {!hidePatientExtras && !collapsed && !highContrast ? (
+        <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-sky-100/85 to-white/75 p-3 ring-1 ring-white/90">
+          <div className="flex items-center gap-2.5">
+            {['/app', '/app/chat'].includes(currentPath) ? (
+              <Image src="/dashboard-clone/bce57c5a.webp" alt="Bino 3D" width={348} height={470} unoptimized className="h-16 w-14 shrink-0 object-contain" />
+            ) : (
+              <BinoMascot pose="waving" className="h-16 w-14 shrink-0" sizes="56px" />
+            )}
+            <p className="text-[11px] font-semibold leading-snug text-navy-800">Bino menemani langkah pertama Anda.</p>
+          </div>
+        </div>
+      ) : null}
+      {!hidePatientExtras ? (
+        <a href="/sos" aria-label="Darurat 119 SOS" title={collapsed ? 'Darurat 119 SOS' : undefined} className={`flex items-center py-3 rounded-[16px] bg-rose-50 text-rose-800 text-xs font-bold hover:bg-rose-100 transition-colors ${collapsed ? 'justify-center px-2' : 'justify-between px-3'}`}>
+          <span className="flex items-center gap-2">
+            <EmergencySirenIcon size={19} className="shrink-0 stroke-[1.6]" />
+            {!collapsed && 'Darurat 119 SOS'}
+          </span>
+        </a>
+      ) : null}
+      {collapsed && userEmail ? (
+        <div className="flex h-11 items-center justify-center text-text-muted" title={`Masuk sebagai ${userEmail}`} aria-label={`Masuk sebagai ${userEmail}`}>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+        </div>
+      ) : null}
+      {collapsed && onLogout ? (
+        <button type="button" onClick={onLogout} aria-label="Keluar" title="Keluar" className="w-full h-11 rounded-2xl flex items-center justify-center text-text-muted hover:bg-white/80 hover:text-rose-700 transition-colors">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9" /></svg>
+        </button>
+      ) : null}
+      {!collapsed && (userEmail || onLogout) ? (
+        <div className="flex items-center justify-between px-2 pt-1">
+          {userEmail ? (
+            <div className="min-w-0 pr-2">
+              <span className="block text-[11px] font-medium text-text-muted">Masuk sebagai:</span>
+              <span className="block text-xs font-semibold text-text-main truncate">{userEmail}</span>
+            </div>
+          ) : (
+            <div />
+          )}
+          {onLogout ? (
+            <button type="button" onClick={onLogout} className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer shrink-0">Keluar</button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function AdaptiveSideNav({
   currentPath = '/app',
   onNavigate,
@@ -144,72 +205,14 @@ export function AdaptiveSideNav({
       </div>
 
       {/* Bagian Bawah: Tombol Darurat SOS & Akun Pengguna */}
-      <div className="pt-4 border-t border-slate-200/70 space-y-3">
-        {!hidePatientExtras && !collapsed && !highContrast ? (
-          <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-sky-100/85 to-white/75 p-3 ring-1 ring-white/90">
-            <div className="flex items-center gap-2.5">
-              {['/app', '/app/chat'].includes(currentPath) ? (
-                <Image src="/dashboard-clone/bce57c5a.webp" alt="Bino 3D" width={348} height={470} unoptimized className="h-16 w-14 shrink-0 object-contain" />
-              ) : (
-                <BinoMascot pose="waving" className="h-16 w-14 shrink-0" sizes="56px" />
-              )}
-              <p className="text-[11px] font-semibold leading-snug text-navy-800">Bino menemani langkah pertama Anda.</p>
-            </div>
-          </div>
-        ) : null}
-        {/* Tombol Cepat Darurat SOS */}
-        {!hidePatientExtras ? (
-          <a
-            href="/sos"
-            aria-label="Darurat 119 SOS"
-            title={collapsed ? 'Darurat 119 SOS' : undefined}
-            className={`flex items-center py-3 rounded-[16px] bg-rose-50 text-rose-800 text-xs font-bold hover:bg-rose-100 transition-colors ${collapsed ? 'justify-center px-2' : 'justify-between px-3'}`}
-          >
-            <span className="flex items-center gap-2">
-              <EmergencySirenIcon size={19} className="shrink-0 stroke-[1.6]" />
-              {!collapsed && 'Darurat 119 SOS'}
-            </span>
-          </a>
-        ) : null}
-
-        {collapsed && userEmail ? (
-          <div className="flex h-11 items-center justify-center text-text-muted" title={`Masuk sebagai ${userEmail}`} aria-label={`Masuk sebagai ${userEmail}`}>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-          </div>
-        ) : null}
-
-        {/* Informasi Akun / Profil */}
-        {collapsed && onLogout ? (
-          <button type="button" onClick={onLogout} aria-label="Keluar" title="Keluar" className="w-full h-11 rounded-2xl flex items-center justify-center text-text-muted hover:bg-white/80 hover:text-rose-700 transition-colors">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9" /></svg>
-          </button>
-        ) : null}
-        {!collapsed && (userEmail || onLogout) ? (
-          <div className="flex items-center justify-between px-2 pt-1">
-            {userEmail ? (
-              <div className="min-w-0 pr-2">
-                <span className="block text-[11px] font-medium text-text-muted">
-                  Masuk sebagai:
-                </span>
-                <span className="block text-xs font-semibold text-text-main truncate">
-                  {userEmail}
-                </span>
-              </div>
-            ) : (
-              <div />
-            )}
-            {onLogout ? (
-              <button
-                type="button"
-                onClick={onLogout}
-                className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer shrink-0"
-              >
-                Keluar
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
+      <SideNavBottomSection
+        hidePatientExtras={hidePatientExtras}
+        collapsed={collapsed}
+        highContrast={highContrast}
+        currentPath={currentPath}
+        userEmail={userEmail}
+        onLogout={onLogout}
+      />
     </aside>
   );
 }

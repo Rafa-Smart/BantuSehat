@@ -9,6 +9,7 @@ abstract class ISkinRepository {
     String? patientNotes,
     bool? evolvingSigns,
     String? consultationId,
+    bool includeProfile = false,
   });
 
   Future<List<SkinScanHistoryItem>> getHistory({int limit = 20});

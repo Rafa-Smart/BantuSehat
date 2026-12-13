@@ -8,7 +8,7 @@ import {
   getJourneyTabDisplayName,
   type ClinicalJourney,
 } from '@/domain/entities/clinical-journey';
-import { clearActiveJourney } from '@/data/journey/journey-storage';
+import { clearActiveJourney } from '@/composition/journey';
 import { useActiveJourney } from './use-active-journey';
 
 export function shouldShowJourneyBanner(

@@ -49,6 +49,7 @@ def _build_chat_input(payload: ChatRequest, authenticated_user: str) -> Clinical
         ),
         mode=payload.mode,
         deepen_round=payload.deepen_round,
+        include_profile=payload.include_profile,
         clarification_answers=[
             ChatClarificationAnswer(
                 question_id=item.question_id.strip(),

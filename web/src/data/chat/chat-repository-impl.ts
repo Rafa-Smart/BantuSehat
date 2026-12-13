@@ -41,6 +41,7 @@ export class ChatRepositoryImpl implements IChatRepository {
         pain_scale: params.painScale,
         mode: params.mode,
         deepen_round: params.deepenRound,
+        include_profile: params.includeProfile ? true : undefined,
         clarification_answers:
           params.clarificationAnswers && params.clarificationAnswers.length > 0
             ? params.clarificationAnswers.map((item) => ({

@@ -53,12 +53,14 @@ export class ScannerRepositoryImpl implements IScannerRepository {
     patientNotes?: string;
     evolvingSigns?: boolean | null;
     consultationId?: string;
+    includeProfile?: boolean;
   }): Promise<SkinScanResult> {
     const raw = await this.client.uploadSkinLesion(
       params.file,
       params.patientNotes,
       params.evolvingSigns,
       params.consultationId,
+      params.includeProfile ?? false,
     );
     return parseSkinScanResponse(raw);
   }
@@ -67,11 +69,13 @@ export class ScannerRepositoryImpl implements IScannerRepository {
     file: File;
     patientNotes?: string;
     consultationId?: string;
+    includeProfile?: boolean;
   }): Promise<WoundScanResult> {
     const raw = await this.client.uploadWoundImage(
       params.file,
       params.patientNotes,
       params.consultationId,
+      params.includeProfile ?? false,
     );
     return parseWoundScanResponse(raw);
   }
