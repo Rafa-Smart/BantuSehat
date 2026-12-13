@@ -105,7 +105,13 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
       time.hour,
       time.minute,
     );
-    await widget.appState.communityRepository.createSlot(scheduled);
+    await widget.appState.communityRepository.createSlots(
+      SlotBatch(
+        starts: [scheduled],
+        durationMinutes: 20,
+        kind: DoctorSlotEntity.kindVideo,
+      ),
+    );
     await _load();
   }
 

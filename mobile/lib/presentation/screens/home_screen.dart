@@ -217,7 +217,6 @@ class HomeScreen extends StatelessWidget {
     onProfile: () => _openProfileSettings(context),
     onScanner: () => _openScanner(0),
     onRadar: _openRadar,
-    onChat: _openChat,
     onRecords: _openRecords,
     legacy: _buildLegacy(context),
   );

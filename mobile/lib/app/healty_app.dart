@@ -113,7 +113,11 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
       // Auth repository converts invalid/unavailable stored sessions to signed out.
     }
     if (restored || _auth.isSignedIn) {
-      await _appState.syncActiveAuthSession(_auth);
+      try {
+        await _appState.syncActiveAuthSession(_auth);
+      } catch (_) {
+        // A failed account-vault write must not keep the app on the restore screen.
+      }
     }
     if (!mounted) return;
     setState(() {
