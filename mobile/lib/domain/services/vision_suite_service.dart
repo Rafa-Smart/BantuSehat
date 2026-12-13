@@ -35,7 +35,7 @@ const sloanContrastLetters = <String>[
   'Z',
 ];
 
-/// Converts logCS to gamma-corrected sRGB foreground channel (0..253) on white (#FFFFFF).
+/// Converts logCS to gamma-corrected sRGB foreground channel (0..254) on white (#FFFFFF).
 /// Uses inverse IEC 61966-2-1 sRGB transfer function so physical luminance ratio
 /// approximates Weber contrast `10^(-logCS)` on consumer displays.
 int contrastGrayChannel(double logCs) {
@@ -45,7 +45,7 @@ int contrastGrayChannel(double logCs) {
   final srgb = linearLuminance <= 0.0031308
       ? 12.92 * linearLuminance
       : 1.055 * math.pow(linearLuminance, 1.0 / 2.4).toDouble() - 0.055;
-  return (255.0 * srgb).round().clamp(0, 253);
+  return (255.0 * srgb).round().clamp(0..254);
 }
 
 /// Generates 6 deterministic forced-choice Sloan letter options including [target].

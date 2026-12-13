@@ -7,7 +7,7 @@ export const SLOAN_CONTRAST_LETTERS = [
 ] as const;
 
 /**
- * Converts logCS to gamma-corrected sRGB foreground grayscale channel (0..253)
+ * Converts logCS to gamma-corrected sRGB foreground grayscale channel (0..254)
  * on white (#FFFFFF) background using the inverse IEC 61966-2-1 sRGB transfer curve.
  */
 export function contrastGrayChannel(logCs: number): number {
@@ -18,7 +18,7 @@ export function contrastGrayChannel(logCs: number): number {
     linearLuminance <= 0.0031308
       ? 12.92 * linearLuminance
       : 1.055 * Math.pow(linearLuminance, 1 / 2.4) - 0.055;
-  return Math.min(253, Math.max(0, Math.round(255 * srgb)));
+  return Math.min(254, Math.max(0, Math.round(255 * srgb)));
 }
 
 function createMulberry32(seed: number): () => number {

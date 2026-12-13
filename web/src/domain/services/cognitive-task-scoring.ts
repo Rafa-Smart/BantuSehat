@@ -72,7 +72,7 @@ export function scoreTrailMaking(
     tmtIsPartB && lastTmtAMs
       ? Number((elapsedMs / lastTmtAMs).toFixed(2))
       : null;
-  const rel: CognitiveReliabilityGrade = tmtErrors <= 4 ? 'high' : 'medium';
+  const rel: CognitiveReliabilityGrade = tmtErrors <= 3 ? 'high' : 'medium';
   const timeLimitMs = tmtIsPartB ? 150000 : 90000;
   const tmtNormal = tmtErrors <= 3 && elapsedMs <= timeLimitMs;
   return { ratioBA, rel, tmtNormal };
