@@ -15,10 +15,6 @@ export interface ScreeningQuestion {
   textDoctorStyle: string;
   textPlain: string;
   whyAsked?: string;
-  /** Batas pertanyaan angka (opsional). */
-  min?: number;
-  max?: number;
-  unit?: string;
   showIf?: Record<string, unknown>;
   options: ScreeningOption[];
   isCriticalRedFlag?: boolean;
