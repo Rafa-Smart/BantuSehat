@@ -293,9 +293,9 @@ class SoapSourceReader:
         return await self._read_rows(
             "patient_reminders",
             {
-                "user_id": f"eq.{user_id}",
-                "enabled": "eq.true",
-                "select": "id,title,type,times,instructions",
+                "patient_id": f"eq.{user_id}",
+                "is_active": "eq.true",
+                "select": "id,title,type:reminder_type,times:scheduled_times,instructions:dosage_instructions",
                 "order": "created_at.desc",
                 "limit": str(limit),
             },
