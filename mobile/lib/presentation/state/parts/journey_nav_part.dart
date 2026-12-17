@@ -57,6 +57,7 @@ extension HealtyAppStateJourneyNav on HealtyAppState {
     required String tab,
     required String label,
     String? urgency,
+    String? recordId,
   }) {
     final current = _activeJourney;
     final nextScans = [
@@ -68,6 +69,7 @@ extension HealtyAppStateJourneyNav on HealtyAppState {
         label: label,
         urgency: urgency,
         recordedAt: DateTime.now(),
+        recordId: recordId,
       ),
     ];
     _activeJourney = ClinicalJourney(
