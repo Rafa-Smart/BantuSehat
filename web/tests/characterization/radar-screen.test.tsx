@@ -15,14 +15,14 @@ vi.mock('leaflet', async () => {
   const chain = (): Record<string, unknown> => new Proxy({}, { get: (_t, key) => (key === 'setView' ? (...a: unknown[]) => { e.setView!(...a); return chain(); } : () => layer()) });
   const layer = (): Record<string, unknown> => new Proxy({}, { get: (_t, key) => (key === 'addTo' || key === 'remove' || key === 'bindPopup' || key === 'setLatLng' ? () => layer() : () => layer()) });
   const generic = (name: string) => (...a: unknown[]) => { e[name]?.(...a); return layer(); };
-  return { map: (_el: unknown, opts: unknown) => { e.map!(opts); return chain(); }, tileLayer: generic('tileLayer'), marker: generic('marker'), circleMarker: generic('circleMarker'), circle: generic('circle'), polyline: generic('polyline'), icon: generic('icon'), divIcon: generic('divIcon'), default: {} };
+  return { map: (_el: unknown, opts: unknown) => { e.map!(opts); return chain(); }, tileLayer: generic('tileLayer'), marker: generic('marker'), circleMarker: generic('circleMarker'), circle: generic('circle'), polyline: generic('polyline'), icon: generic('icon'), divIcon: generic('divIcon'), layerGroup: generic('layerGroup'), latLng: generic('latLng'), default: {} };
 });
 
 const base: RadarScreenProps = { repository: radarRepository, initialCoords: undefined };
 
 const scenarios: SuiteScenario<RadarScreenProps>[] = [
   { name: 'izin lokasi ditolak: pesan galat, semua tombol', props: base, setup: () => { radarState.geo = 'denied'; }, play: async (d) => { await d.advance(0, 'gps ditolak'); await clickEveryButton(d, 20); } },
-  { name: 'GPS berhasil, fasilitas dan obat, semua tombol', props: base, setup: () => { radarState.geo = 'granted'; }, play: async (d) => { await d.advance(0, 'gps dimuat'); await clickEveryButton(d, 24); } },
+  { name: 'GPS berhasil, fasilitas dan obat, semua tombol', props: base, setup: () => { radarState.geo = 'granted'; }, play: async (d) => { await d.advance(0, 'gps dimuat'); await d.advance(0, 'fasilitas dan peta dimuat'); await clickEveryButton(d, 24); } },
   { name: 'hasil kosong: tanpa fasilitas dan obat', props: base, setup: () => { radarState.nearbyEmpty = true; radarState.medicinesEmpty = true; }, play: async (d) => { await d.advance(0, 'hasil kosong'); await clickEveryButton(d, 20); } },
   {
     name: 'geocode alamat: berhasil lalu gagal',

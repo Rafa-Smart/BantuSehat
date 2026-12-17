@@ -71,9 +71,26 @@ export const radarRepository = new FakeRadarRepository();
 
 export const reminderFake = createRecordingFake('reminders', { scheduleLocalReminder: (input: unknown) => ({ id: 'rem-1', ...(input as object) }) }, calls);
 
+// Layer leaflet cukup mendukung rantai `.addTo(...)`, `.bindPopup(...)`, dan `.clearLayers()`
+// seperti yang dipakai FacilityMapView; tanpa ini peta jatuh ke keadaan galat "Peta belum tersedia".
+const leafletLayer: Record<string, unknown> = {};
+leafletLayer.addTo = () => leafletLayer;
+leafletLayer.bindPopup = () => leafletLayer;
+leafletLayer.clearLayers = () => undefined;
+const leafletMapInstance = { fitBounds: () => undefined, remove: () => undefined };
+
 export const leafletFake = createRecordingFake(
   'leaflet',
-  { map: (_el: unknown) => ({}), setView: () => undefined, tileLayer: () => ({}), marker: () => ({}) },
+  {
+    map: (_el: unknown) => leafletMapInstance,
+    setView: () => undefined,
+    tileLayer: () => leafletLayer,
+    marker: () => leafletLayer,
+    layerGroup: () => leafletLayer,
+    circle: () => leafletLayer,
+    circleMarker: () => leafletLayer,
+    latLng: (lat: number, lng: number) => ({ lat, lng, toBounds: () => ({}) }),
+  },
   calls,
 );
 
