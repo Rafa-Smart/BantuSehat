@@ -4,8 +4,7 @@ from __future__ import annotations
 
 from typing import Literal, Optional
 
-import httpx
-
+from app.application.ports.medical_term_lookup import MedicalTermLookup
 from app.application.ports.rest_table_gateway import RestTableGateway
 
 SuggestionKind = Literal["allergy", "condition", "medication"]
@@ -73,8 +72,6 @@ CURATED_MEDICATIONS: tuple[str, ...] = (
     "Cetirizine",
 )
 
-_NLM_CONDITIONS_URL = "https://clinicaltables.nlm.nih.gov/api/conditions/v3/search"
-_NLM_RXTERMS_URL = "https://clinicaltables.nlm.nih.gov/api/rxterms/v3/search"
 
 
 def _dedupe_merge(primary: list[str], extra: list[str], limit: int) -> list[str]:
@@ -97,8 +94,13 @@ def _dedupe_merge(primary: list[str], extra: list[str], limit: int) -> list[str]
 class SuggestMedicalTermsUseCase:
     """Provides curated + live DB/API medical suggestions for interactive tag inputs."""
 
-    def __init__(self, supabase_client: Optional[RestTableGateway] = None):
+    def __init__(
+        self,
+        supabase_client: Optional[RestTableGateway] = None,
+        nlm_client: Optional[MedicalTermLookup] = None,
+    ):
         self._client = supabase_client
+        self._term_lookup = nlm_client
 
     async def suggest(
         self,
@@ -123,9 +125,9 @@ class SuggestMedicalTermsUseCase:
         if kind == "medication":
             remote_matches.extend(await self._search_supabase_medicines(q))
             if len(local_matches) + len(remote_matches) < 5:
-                remote_matches.extend(await self._search_nlm(_NLM_RXTERMS_URL, q))
+                remote_matches.extend(await self._search_nlm("rxterms", q))
         elif kind == "condition":
-            remote_matches.extend(await self._search_nlm(_NLM_CONDITIONS_URL, q))
+            remote_matches.extend(await self._search_nlm("conditions", q))
         elif kind == "allergy":
             meds = await self._search_supabase_medicines(q)
             remote_matches.extend([f"Alergi {m}" for m in meds[:5]])
@@ -164,16 +166,10 @@ class SuggestMedicalTermsUseCase:
         except Exception:
             return []
 
-    async def _search_nlm(self, url: str, query: str) -> list[str]:
+    async def _search_nlm(self, source: Literal["rxterms", "conditions"], query: str) -> list[str]:
+        if self._term_lookup is None:
+            return []
         try:
-            async with httpx.AsyncClient(timeout=2.0) as http:
-                resp = await http.get(url, params={"terms": query, "maxList": "8"})
-                if resp.status_code != 200:
-                    return []
-                payload = resp.json()
-                # NLM Clinical Tables v3 returns [total, codes, extra, display_strings_matrix]
-                if isinstance(payload, list) and len(payload) >= 4 and isinstance(payload[3], list):
-                    return [str(entry[0]) for entry in payload[3] if isinstance(entry, list) and entry]
+            return await self._term_lookup.search(source, query)
         except Exception:
             return []
-        return []
