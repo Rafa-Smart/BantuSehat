@@ -18,7 +18,7 @@ describe('IntegritySealCard Component', () => {
       />,
     );
 
-    expect(html).toContain('Verifikasi Integritas Dokumen RME');
+    expect(html).toContain('Cek keaslian dokumen');
     expect(html).toContain(sampleHash);
     expect(html).toContain('Salin Hash');
     expect(html).toContain('aria-label="Salin kode integritas SHA-256"');

@@ -75,9 +75,9 @@ export function SoapShareCard({ recordId }: { recordId: string }) {
 
   return (
     <section className="soap-share rounded-2xl border border-teal-200 bg-teal-50 p-5 space-y-3">
-      <h3 className="font-bold text-slate-900">Bagikan SOAP ini</h3>
+      <h3 className="font-bold text-slate-900">Bagikan catatan ini</h3>
       <p className="text-sm text-slate-700">
-        Tautan QR dapat dibuka siapa saja yang memilikinya sampai Anda mencabut akses. Secara bawaan, QR menampilkan SOAP serta identitas klinis dasar (nama, usia, jenis kelamin) dan profil medis terbaru. Salinan yang sudah disimpan dokter tetap ada jika QR dicabut.
+        Siapa pun yang memiliki tautan atau QR ini bisa melihat catatan sampai Anda mencabut aksesnya. Secara bawaan, yang terlihat adalah catatan dan identitas dasar (nama, usia, jenis kelamin). Salinan yang sudah disimpan dokter tetap ada meski akses dicabut.
       </p>
 
       {!url && (

@@ -49,10 +49,10 @@ describe('SoapScreen Master Component', () => {
     };
 
     const html = renderToString(<SoapScreen repository={mockRepo} />);
-    expect(html).toContain('REKAM MEDIS ELEKTRONIK (RME)');
-    expect(html).toContain('Catatan Medis S-O-A-P');
-    expect(html).toContain('Tambah Catatan Keluhan / Observasi Baru ke Riwayat SOAP');
-    expect(html).toContain('Susun SOAP Baru dari Semua Data');
+    expect(html).toContain('CATATAN KESEHATAN SAYA');
+    expect(html).toContain('Catatan Medis Saya');
+    expect(html).toContain('Tulis keluhan atau kondisi Anda hari ini');
+    expect(html).toContain('Buat Catatan Baru dari Data Saya');
     expect(html).toContain('Perbarui');
   });
 
@@ -68,6 +68,6 @@ describe('SoapScreen Master Component', () => {
         initialCoords={{ latitude: -7.25, longitude: 112.75 }}
       />,
     );
-    expect(html).toContain('Catatan Medis S-O-A-P');
+    expect(html).toContain('Catatan Medis Saya');
   });
 });

@@ -11,8 +11,8 @@ export interface SoapHeaderProps {
 }
 
 export function SoapHeader({
-  eyebrow = 'REKAM MEDIS ELEKTRONIK (RME)',
-  title = 'Catatan Medis S-O-A-P',
+  eyebrow = 'CATATAN KESEHATAN SAYA',
+  title = 'Catatan Medis Saya',
   description = 'Ringkasan pemeriksaan klinis terstandarisasi format SOAP & RME elektronik.',
   glyph = '⌗',
   isLoading = false,

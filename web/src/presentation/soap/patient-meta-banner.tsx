@@ -26,7 +26,7 @@ export function PatientMetaBanner({
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold tracking-wider text-amber-700 bg-amber-50 border border-amber-200 rounded-lg uppercase">
             <span aria-hidden="true">✦</span>
-            <span>Pratinjau Otomatis</span>
+            <span>Pratinjau Catatan</span>
           </span>
           <span className="font-mono text-xs font-semibold text-navy-800">
             {recordNumber}

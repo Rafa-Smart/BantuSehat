@@ -7,7 +7,7 @@ function EntryRangkuman({ entry }: { entry: SoapEntry }) {
   if (!entry.plainSummary) return null;
   return (
     <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3 text-xs leading-relaxed text-slate-800">
-      <p className="mb-1 font-bold text-navy-800">Rangkuman (disusun sistem dari data yang Anda simpan)</p>
+      <p className="mb-1 font-bold text-navy-800">Ringkasan</p>
       <p className="whitespace-pre-line">{entry.plainSummary}</p>
     </div>
   );
@@ -18,7 +18,7 @@ function EntryBasis({ entry }: { entry: SoapEntry }) {
   return (
     <details className="rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700">
       <summary className="cursor-pointer font-semibold text-navy-800">
-        Mengapa catatan ini berisi demikian ({entry.basis.length} sumber)
+        Dari mana isi catatan ini ({entry.basis.length} sumber)
       </summary>
       <ul className="mt-2 space-y-3">
         {entry.basis.map((b, bIdx) => (
@@ -52,7 +52,7 @@ export function SoapEntryCard({ entry, index }: { entry: SoapEntry; index: numbe
         <div className="flex items-center gap-2 text-xs font-bold text-navy-900">
           <DocumentIcon size={16} className="text-sky-600" />
           <span>
-            Entri #{idx + 1} • {formatSoapDateIndonesian(entry.createdAt)}
+            Catatan ke-{idx + 1} • {formatSoapDateIndonesian(entry.createdAt)}
           </span>
         </div>
         <span
@@ -62,7 +62,7 @@ export function SoapEntryCard({ entry, index }: { entry: SoapEntry; index: numbe
               : 'bg-emerald-100 text-emerald-800'
           }`}
         >
-          {entry.aiStatus === 'fallback' ? 'Cadangan' : 'Narasi AI'}
+          {entry.aiStatus === 'fallback' ? 'Ringkasan sederhana' : 'Disusun AI'}
         </span>
       </div>
 
@@ -87,19 +87,19 @@ export function SoapEntryCard({ entry, index }: { entry: SoapEntry; index: numbe
 
     <div className="grid gap-3 sm:grid-cols-2 text-xs leading-relaxed text-slate-700">
         <div className="rounded-xl bg-slate-50 p-3">
-          <p className="font-bold text-navy-800 mb-1">[S] Subjective</p>
+          <p className="font-bold text-navy-800 mb-1">Keluhan Anda (S)</p>
           <p className="whitespace-pre-line">{entry.subjectiveNarrative}</p>
         </div>
         <div className="rounded-xl bg-slate-50 p-3">
-          <p className="font-bold text-navy-800 mb-1">[O] Objective</p>
+          <p className="font-bold text-navy-800 mb-1">Hasil pemeriksaan (O)</p>
           <p className="whitespace-pre-line">{entry.objectiveNarrative}</p>
         </div>
         <div className="rounded-xl bg-slate-50 p-3">
-          <p className="font-bold text-navy-800 mb-1">[A] Assessment</p>
+          <p className="font-bold text-navy-800 mb-1">Kesimpulan (A)</p>
           <p className="whitespace-pre-line">{entry.assessmentNarrative}</p>
         </div>
         <div className="rounded-xl bg-slate-50 p-3">
-          <p className="font-bold text-navy-800 mb-1">[P] Plan</p>
+          <p className="font-bold text-navy-800 mb-1">Rencana (P)</p>
           <p className="whitespace-pre-line">{entry.planNarrative}</p>
         </div>
       </div>
@@ -108,7 +108,7 @@ export function SoapEntryCard({ entry, index }: { entry: SoapEntry; index: numbe
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900">
           <div className="flex items-center gap-1.5 font-semibold">
             <AlertTriangleIcon size={14} className="text-amber-600" />
-            Keterbatasan Data pada Entri Ini:
+            Data yang masih kurang:
           </div>
           <ul className="mt-1 list-disc pl-4 space-y-0.5">
             {entry.completenessWarnings.slice(0, 4).map((w, wIdx) => (

@@ -47,10 +47,10 @@ export function SoapActionToolbar({
         </div>
         <div>
           <div className="text-xs sm:text-sm font-bold text-navy-900">
-            Aksi Cepat Dokumen SOAP
+            Salin atau bagikan
           </div>
           <p className="text-xs text-text-muted mt-0.5">
-            Salin teks lengkap rekam medis atau ekspor dokumen bertanda tangan resmi.
+            Salin teks lengkap catatan, atau unduh dokumennya.
           </p>
         </div>
       </div>
@@ -69,7 +69,7 @@ export function SoapActionToolbar({
           <span aria-hidden="true" className="font-mono text-sm leading-none">
             {copiedText ? '✓' : '⧉'}
           </span>
-          <span>{copiedText ? 'Tersalin ke Clipboard' : 'Salin Teks SOAP'}</span>
+          <span>{copiedText ? 'Tersalin ke Clipboard' : 'Salin teks catatan'}</span>
         </button>
 
         <button

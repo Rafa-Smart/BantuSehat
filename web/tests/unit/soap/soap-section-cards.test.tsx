@@ -58,11 +58,11 @@ describe('SOAP Section Cards Component Tests', () => {
 
       expect(html).toContain('Objektif');
       expect(html).toContain('Tekanan darah 130/85 mmHg');
-      expect(html).toContain('Temuan Laboratorium (LOINC)');
+      expect(html).toContain('Hasil laboratorium');
       expect(html).toContain('Hemoglobin: 14.2 g/dL');
-      expect(html).toContain('Temuan Skrining Kulit Berbantuan AI');
+      expect(html).toContain('Hasil cek kulit');
       expect(html).toContain('Urtikaria');
-      expect(html).toContain('Temuan Luka (WoundScan)');
+      expect(html).toContain('Hasil cek luka (WoundScan)');
       expect(html).toContain('Luka bakar derajat II');
     });
 
