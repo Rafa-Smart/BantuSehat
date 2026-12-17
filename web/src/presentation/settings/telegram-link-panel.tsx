@@ -11,6 +11,7 @@ interface TelegramLinkPanelProps {
   testing: boolean;
   botUsername: string;
   onAuth: (user: TelegramWidgetUser) => Promise<void>;
+  onToggleEnabled: () => Promise<void>;
   onSendTest: () => Promise<void>;
   onUnlink: () => Promise<void>;
 }
@@ -22,6 +23,7 @@ export function TelegramLinkPanel({
   testing,
   botUsername,
   onAuth,
+  onToggleEnabled,
   onSendTest,
   onUnlink,
 }: TelegramLinkPanelProps) {
@@ -54,9 +56,17 @@ export function TelegramLinkPanel({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`rounded-xl px-3.5 py-2 text-xs font-bold ${status.telegram_notifications_enabled ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}>
-                    {status.telegram_notifications_enabled ? 'Pengingat Telegram aktif' : 'Pengingat Telegram dijeda'}
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void onToggleEnabled()}
+                    className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
+                      status.telegram_notifications_enabled
+                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                        : 'bg-slate-200 hover:bg-slate-300 text-slate-800'
+                    }`}
+                  >
+                    {status.telegram_notifications_enabled ? 'Notifikasi Aktif' : 'Notifikasi Dijeda'}
+                  </button>
                   <a href="#notification-preferences" className="text-xs font-bold text-[#0c5260] underline">Atur di Preferensi Notifikasi</a>
 
                   <button

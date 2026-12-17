@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { loadTelegramStatusOnce } from './telegram-status-request';
+import { announceTelegramStatus, loadTelegramStatusOnce } from './telegram-status-request';
 import {
   linkTelegramAccount,
   sendTelegramTestMessage,
+  setTelegramNotificationsEnabled,
   unlinkTelegramAccount,
   type TelegramNotificationStatus,
   type TelegramWidgetUser,
@@ -50,7 +51,7 @@ export function useTelegramStatus({ initialStatus, skipInitialFetch }: TelegramS
     try {
       const updated = await linkTelegramAccount(user);
       setStatus(updated);
-      window.dispatchEvent(new Event('healty:telegram-status-changed'));
+      announceTelegramStatus(updated);
       setNotice(
         updated.welcome_sent
           ? 'Telegram terhubung! Pesan konfirmasi dari @BantuSehatBot sudah dikirim ke Telegram Anda.'
@@ -60,6 +61,19 @@ export function useTelegramStatus({ initialStatus, skipInitialFetch }: TelegramS
       setError(err instanceof Error ? err.message : 'Gagal menautkan Telegram.');
     } finally {
       setLinking(false);
+    }
+  };
+
+  const handleToggleEnabled = async () => {
+    if (!status) return;
+    setError(null);
+    setNotice(null);
+    try {
+      const updated = await setTelegramNotificationsEnabled(!status.telegram_notifications_enabled);
+      setStatus(updated);
+      announceTelegramStatus(updated);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memperbarui preferensi notifikasi.');
     }
   };
 
@@ -83,7 +97,7 @@ export function useTelegramStatus({ initialStatus, skipInitialFetch }: TelegramS
     try {
       const updated = await unlinkTelegramAccount();
       setStatus(updated);
-      window.dispatchEvent(new Event('healty:telegram-status-changed'));
+      announceTelegramStatus(updated);
       setNotice('Tautan Telegram berhasil diputuskan.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memutuskan tautan Telegram.');
@@ -98,6 +112,7 @@ export function useTelegramStatus({ initialStatus, skipInitialFetch }: TelegramS
     error,
     notice,
     handleTelegramAuth,
+    handleToggleEnabled,
     handleSendTest,
     handleUnlink,
   };
