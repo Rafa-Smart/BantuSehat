@@ -1,7 +1,8 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import type { SosTriggerResponse } from '@/domain/entities/emergency-ice';
-import { CheckCircleIcon, SpinnerIcon } from '@/presentation/components/icons';
+import { CheckCircleIcon } from '@/presentation/components/icons';
 
 export function SosCountdownTicker({ secondsLeft }: { secondsLeft: number }) {
   return (
@@ -20,7 +21,7 @@ export function SosCountdownTicker({ secondsLeft }: { secondsLeft: number }) {
 export function SosSendingNotice() {
   return (
     <div className="flex items-center justify-center gap-2 rounded-2xl bg-slate-50 p-5 text-sm font-semibold text-slate-700">
-      <SpinnerIcon className="h-5 w-5 text-rose-600" />
+      <BusySkeleton />
       <span>Mengambil lokasi & mengirim pesan Telegram...</span>
     </div>
   );

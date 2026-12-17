@@ -1,6 +1,18 @@
-import { type BiomarkerStatus, type LabBiomarker, type LabScanResult } from '@/domain/entities/scanner';
+import type { BiomarkerStatus, LabBiomarker, LabReportedPercentage, LabScanResult } from '@/domain/entities/scanner';
 import { mapClinicalCitation } from '@/domain/chat/chat-mappers';
 import { isRecord } from '@/domain/scanner/scanner-parse-guards';
+
+function parseReportedPercentages(raw: unknown): LabReportedPercentage[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) throw new Error('Format persentase hasil LabScan tidak valid.');
+  return raw.map((item) => {
+    if (!isRecord(item) || typeof item.test_name !== 'string' || !item.test_name.trim() ||
+        typeof item.value !== 'number' || !Number.isFinite(item.value) || item.value < 0 || item.value > 100) {
+      throw new Error('Format persentase hasil LabScan tidak valid.');
+    }
+    return { testName: item.test_name.trim(), value: item.value };
+  });
+}
 
 export function parseLabScanResponse(res: unknown): LabScanResult {
   if (!isRecord(res)) {
@@ -81,6 +93,10 @@ export function parseLabScanResponse(res: unknown): LabScanResult {
       status: status.toLowerCase() as BiomarkerStatus,
       refLow,
       refHigh,
+      ...(typeof raw.description === 'string' && raw.description.trim() ? { description: raw.description.trim() } : {}),
+      ...(raw.reference_source === 'report' || raw.reference_source === 'standard'
+        ? { referenceSource: raw.reference_source }
+        : {}),
     };
   });
 
@@ -118,5 +134,6 @@ export function parseLabScanResponse(res: unknown): LabScanResult {
     summary: summary.trim(),
     citations,
     citedGuidelines,
+    reportedPercentages: parseReportedPercentages(res.reported_percentages),
   };
 }

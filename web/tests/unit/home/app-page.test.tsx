@@ -1,26 +1,48 @@
 import { describe, expect, it, vi } from 'vitest';
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 import AppPage from '@/app/app/page';
 import { render } from '../helpers/render';
 
-describe('AppPage (/app) Protected Dashboard Route', () => {
-  it('renders Home Dashboard wrapped inside AppShell with activeTab="home"', async () => {
-    const element = await AppPage();
-    const res = render(element);
+const { entry } = vi.hoisted(() => ({ entry: { ready: false } }));
 
-    // AppShell wrapper (role-guard hides patient nav until /me resolves)
-    expect(res.html).toContain('BantuSehat');
-    expect(res.html).toContain('Beranda');
-    expect(res.html).toContain('Memverifikasi akses');
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/composition/home', () => ({
+  HomeDashboardRepositoryImpl: class {
+    async getSummary() {
+      return { activeRemindersCount: 0 };
+    }
+  },
+}));
+vi.mock('@/presentation/shell/use-shell-session', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/presentation/shell/use-shell-session')>();
+  return {
+    ...actual,
+    useShellRole: () => ({
+      isEntryReady: entry.ready,
+      isRoleLoading: !entry.ready,
+      isPatientRole: entry.ready,
+    }),
+  };
+});
 
-    // Home Dashboard elements
-    expect(res.hasText('RUANG KESEHATAN ANDA')).toBe(true);
-    expect(res.hasText('Apa yang Anda')).toBe(true);
-    expect(res.hasText('Mulai dari yang Anda rasakan')).toBe(true);
-    expect(res.hasText('Bantuan darurat & profil ICE')).toBe(true);
-    expect(res.hasText('Pemeriksaan')).toBe(true);
-    expect(res.hasText('Cari layanan kesehatan')).toBe(true);
-    expect(res.hasText('Jadwal Perawatan & Obat')).toBe(true);
-    expect(res.hasText('Catatan kesehatan')).toBe(true);
+describe('AppPage (/app)', () => {
+  it('menampilkan skeleton dan menahan Beranda saat profil belum siap', async () => {
+    entry.ready = false;
+    const res = render(await AppPage());
+
+    expect(res.html).toContain('Menyiapkan halaman Anda');
+    expect(res.html).toContain('Memuat navigasi');
+    expect(res.html).not.toContain('data-workspace-header');
+  });
+
+  it('menampilkan satu header Beranda dan satu agenda saat profil siap', async () => {
+    entry.ready = true;
+    const res = render(await AppPage());
+
+    expect(res.html.match(/<h1(?:\s|>)/g)).toHaveLength(1);
+    expect(res.html.match(/data-workspace-header/g)).toHaveLength(1);
+    expect(res.html.match(/id="hc-agenda-panel"/g)).toHaveLength(1);
+    expect(res.hasText('Mulai skrining')).toBe(true);
+    expect(res.hasText('Fitur BantuSehat lainnya')).toBe(true);
+    expect(res.hasText('RUANG KESEHATAN ANDA')).toBe(false);
   });
 });

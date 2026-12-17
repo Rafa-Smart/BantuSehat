@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { AppShell } from '@/presentation/shell/app-shell';
+import { InterviewEvidenceButton } from '@/presentation/screening/evidence/interview-evidence-button';
 import { ScreeningScreen } from '@/presentation/screening/screening-screen';
 
 export const metadata: Metadata = {
-  title: 'Pusat Deteksi Dini — BantuSehat (MediCore AI)',
+  title: 'Wawancara AI — BantuSehat',
   description:
-    'Pusat Deteksi Dini Penyakit dengan Kartu Skrining dan Wawancara Terpandu Ala Dokter berbasis panduan Kemenkes RI.',
+    'Katalog wawancara kesehatan terpandu, termasuk dasar pertanyaan, rujukan, dan batas penggunaan.',
 };
 
 export default async function SkriningPage({
@@ -20,7 +21,12 @@ export default async function SkriningPage({
   } = await searchParams;
 
   return (
-    <AppShell currentPath="/app/skrining" title="Pusat Deteksi Dini">
+    <AppShell
+      currentPath="/app/skrining"
+      title="Wawancara AI"
+      description="Jawab pertanyaan singkat untuk mengenali tanda bahaya dan memahami kapan perlu mencari bantuan medis."
+      headerAction={<InterviewEvidenceButton appearance="dark" />}
+    >
       <ScreeningScreen
         initialModuleId={initialModuleId}
         initialRecordId={initialRecordId}

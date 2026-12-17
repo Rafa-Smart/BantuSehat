@@ -8,7 +8,8 @@ import {
 import {
   buildMedicalProfileUpdatePayload, hasAnyMedicalProfileField, type MedicalProfileDraft,
 } from '@/domain/profile/medical-profile-payload';
-import { FrostedGlassCard } from '../components/frosted-glass-card';
+import { WorkspacePanel } from '../workspace/workspace-panel';
+import { BusySkeleton, LoadingSkeleton } from '../components/loading-skeleton';
 import { EmergencyContactsManager } from '../sos/emergency-contacts-manager';
 import { MedicalTagSelector } from './medical-tag-selector';
 
@@ -32,7 +33,6 @@ export function MedicalProfileOnboardingWizard() {
   const [loading, setLoading] = useState(true);
   const [initial, setInitial] = useState<MedicalProfileData | null>(null);
   const [step, setStep] = useState(0);
-  const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
   const [fullName, setFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [gender, setGender] = useState<'male' | 'female' | ''>('');
@@ -75,29 +75,38 @@ export function MedicalProfileOnboardingWizard() {
     try { await skipMedicalProfileOnboarding(); } finally { window.location.assign(getRedirectTarget()); }
   };
 
-  const goNext = () => { if (step >= TOTAL_STEPS - 1) { void finishAndSave(); return; } setDirection('forward'); setStep((s) => s + 1); };
-  const goBack = () => { if (step <= 0) return; setDirection('backward'); setStep((s) => s - 1); };
+  const goNext = () => { if (step >= TOTAL_STEPS - 1) { void finishAndSave(); return; } setStep((s) => s + 1); };
+  const goBack = () => { if (step <= 0) return; setStep((s) => s - 1); };
 
-  if (loading) return <FrostedGlassCard className="p-8 text-center text-xs text-slate-600 animate-slide-in-right">Menyiapkan profil medis Anda...</FrostedGlassCard>;
+  if (loading) {
+    return (
+      <WorkspacePanel className="p-4 sm:p-6">
+        <LoadingSkeleton variant="page" count={1} label="Menyiapkan profil medis Anda" />
+      </WorkspacePanel>
+    );
+  }
 
   const meta = STEP_META[step] ?? STEP_META[0];
   const progressPct = Math.round(((step + 1) / TOTAL_STEPS) * 100);
-  const inputCls = 'w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100';
+  const inputCls = 'w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100';
 
   return (
-    <FrostedGlassCard className="p-6 sm:p-8 space-y-6 overflow-hidden animate-slide-in-right">
+    <WorkspacePanel className="space-y-5 p-4 sm:p-6 lg:p-8">
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <span className="inline-flex items-center rounded-full bg-teal-50 px-3 py-1 text-[11px] font-bold text-teal-800 border border-teal-200">Langkah {step + 1} dari {TOTAL_STEPS}</span>
+          <span className="inline-flex items-center rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800 border border-sky-200">Langkah {step + 1} dari {TOTAL_STEPS}</span>
           <button type="button" disabled={busy} onClick={() => void skipAll()} className="text-xs font-semibold text-slate-500 hover:text-slate-800 underline underline-offset-2">Lewati semua</button>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
-          <div className="h-full rounded-full bg-teal-600 transition-all duration-300 ease-out" style={{ width: `${progressPct}%` }} />
+        <div role="progressbar" aria-label="Progres profil medis" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={TOTAL_STEPS} className="h-2.5 w-full overflow-hidden rounded-full bg-sky-100">
+          <div className="h-full rounded-full bg-sky-700" style={{ width: `${progressPct}%` }} />
         </div>
       </div>
 
-      <div key={step} className={`space-y-5 ${direction === 'forward' ? 'animate-slide-in-right' : 'animate-slide-in-left'}`}>
-        <div><h1 className="text-xl sm:text-2xl font-bold text-slate-900">{meta.title}</h1><p className="mt-1.5 text-xs sm:text-sm text-slate-600">{meta.subtitle}</p></div>
+      <div key={step} className="space-y-5">
+        <header className="space-y-2 border-b border-slate-200 pb-4">
+          <h1 className="text-2xl font-bold leading-tight tracking-tight text-navy-900 sm:text-3xl">{meta.title}</h1>
+          <p className="text-sm leading-relaxed text-text-body">{meta.subtitle}</p>
+        </header>
 
         {step === 0 && <div className="space-y-2"><label htmlFor="onb-fullname" className="block text-xs font-semibold text-slate-700">Nama lengkap</label><input id="onb-fullname" type="text" autoFocus value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Contoh: Budi Santoso" className={inputCls} /></div>}
 
@@ -108,8 +117,8 @@ export function MedicalProfileOnboardingWizard() {
               <span className="block text-xs font-semibold text-slate-700">Jenis kelamin</span>
               <div className="grid grid-cols-2 gap-3">
                 {([{ value: 'male' as const, label: 'Laki-laki' }, { value: 'female' as const, label: 'Perempuan' }]).map((opt) => (
-                  <button key={opt.value} type="button" onClick={() => setGender(opt.value)}
-                    className={`rounded-2xl border px-4 py-3 text-sm font-semibold transition-all ${gender === opt.value ? 'border-teal-600 bg-teal-50 text-teal-900 ring-2 ring-teal-200' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'}`}>
+                  <button key={opt.value} type="button" aria-pressed={gender === opt.value} onClick={() => setGender(opt.value)}
+                    className={`rounded-2xl border px-4 py-3 text-sm font-semibold transition-all ${gender === opt.value ? 'border-sky-600 bg-sky-50 text-sky-900 ring-2 ring-sky-200' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'}`}>
                     {opt.label}
                   </button>
                 ))}
@@ -141,17 +150,17 @@ export function MedicalProfileOnboardingWizard() {
 
       {error && <p role="alert" className="text-xs font-semibold text-rose-700">{error}</p>}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200/70">
+      <div className="flex flex-col gap-3 border-t border-sky-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           {step > 0 && <button type="button" disabled={busy} onClick={goBack} className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">← Kembali</button>}
         </div>
-        <div className="flex items-center gap-2">
-          <button type="button" disabled={busy} onClick={goNext} className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">{step === TOTAL_STEPS - 1 ? 'Lewati & selesai' : 'Lewati langkah ini'}</button>
-          <button type="button" disabled={busy} onClick={goNext} className="rounded-xl bg-teal-700 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-teal-800 disabled:opacity-50">{busy ? 'Menyimpan...' : step === TOTAL_STEPS - 1 ? 'Simpan & Masuk' : 'Lanjut →'}</button>
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+          <button type="button" disabled={busy} onClick={goNext} className="min-h-11 rounded-xl border border-sky-100 bg-sky-50 px-3 py-2.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 sm:px-4">{step === TOTAL_STEPS - 1 ? 'Lewati & selesai' : 'Lewati langkah ini'}</button>
+          <button type="button" disabled={busy} onClick={goNext} className="min-h-11 rounded-xl bg-navy-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-navy-800 disabled:opacity-50 sm:px-5">{busy ? <><BusySkeleton /> Menyimpan...</> : step === TOTAL_STEPS - 1 ? 'Simpan & Masuk' : 'Lanjut →'}</button>
         </div>
       </div>
 
       <p className="text-[11px] text-slate-500 text-center">Seluruh data dienkripsi AES-256-GCM dan dapat diubah kapan saja melalui menu Pengaturan.</p>
-    </FrostedGlassCard>
+    </WorkspacePanel>
   );
 }

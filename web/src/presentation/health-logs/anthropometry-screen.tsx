@@ -1,10 +1,12 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
+import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
+
 import { useState } from 'react';
-import Link from 'next/link';
 import { createUuidV4, saveMeasurementRecord } from '@/composition/measurements';
 import { evaluateAnthropometry, type BiologicalSex } from '@/domain/services/anthropometry';
-import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
+import { WorkspacePanel } from '../workspace/workspace-panel';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
 
 export function AnthropometryScreen() {
@@ -76,20 +78,14 @@ export function AnthropometryScreen() {
     : null;
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-navy-800">Antropometri Dewasa (IMT & Lingkar Perut)</h1>
-          <p className="text-sm text-text-muted">
-            Ambang Asia-Pasifik WHO WPRO (≥23 berlebih, ≥25 obesitas) & Kemenkes (lingkar perut ♂≥90 / ♀≥80 cm).
-          </p>
-        </div>
-        <Link href="/app/deteksi-dini" className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy-800">
-          Kembali
-        </Link>
-      </div>
+    <ClinicalDetailPage
+      evidenceTopic="anthropometry"
+      title="Antropometri Dewasa (IMT &amp; Lingkar Perut)"
+      description="Ambang Asia-Pasifik WHO WPRO (≥23 berlebih, ≥25 obesitas) &amp; Kemenkes (lingkar perut ♂≥90 / ♀≥80 cm)."
+      backLabel="Kembali"
+    >
 
-      <FrostedGlassCard className="p-6">
+      <WorkspacePanel className="p-4 sm:p-6">
         <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1 text-sm">
             <span className="font-semibold text-navy-800">Berat Badan (kg)</span>
@@ -112,11 +108,11 @@ export function AnthropometryScreen() {
           </label>
           <div className="sm:col-span-2">
             <button type="submit" disabled={saving} className="rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50">
-              {saving ? 'Menyimpan...' : 'Hitung & Simpan'}
+              {saving ? <><BusySkeleton /> Menyimpan...</> : 'Hitung & Simpan'}
             </button>
           </div>
         </form>
-      </FrostedGlassCard>
+      </WorkspacePanel>
 
       {submitted && res ? (
         <ScreeningResultCard
@@ -142,6 +138,6 @@ export function AnthropometryScreen() {
           onRetake={() => { setSubmitted(null); setSaveError(null); }}
         />
       ) : null}
-    </main>
+    </ClinicalDetailPage>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import type { Appointment } from '@/composition/community';
 
 interface VideoCallNotesProps {
@@ -43,7 +44,7 @@ export function VideoCallNotes({ appointment, isDoctorOwner, doctorNote, setDoct
               onClick={() => void onSaveNote()}
               className="mt-3 rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
             >
-              {savingNote ? 'Menyimpan…' : 'Simpan Catatan Klinis'}
+              {savingNote ? <><BusySkeleton /> Menyimpan…</> : 'Simpan Catatan Klinis'}
             </button>
           </section>
         ) : (

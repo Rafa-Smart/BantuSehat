@@ -3,14 +3,11 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { formatAppointmentStatus } from '@/domain/community/appointment-schedule';
-import { buildSlotMarks, groupByDay } from '@/domain/community/schedule-calendar';
+import { buildSlotMarks, formatClock, groupByDay } from '@/domain/community/schedule-calendar';
 import { DoctorSlotForm } from './doctor-slot-form';
 import { CalendarLegend, DayHeading, ScheduleCalendar } from './schedule-calendar';
 import { SlotKindBadge } from './slot-badge';
 import type { DoctorDashboardState } from './use-doctor-dashboard';
-
-const timeOf = (iso: string) =>
-  new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
 export function DoctorSchedulePanel({ dash }: { dash: DoctorDashboardState }) {
   const { addSlots, slotForm, busy, slots, closeSlot, appointments } = dash;
@@ -23,7 +20,7 @@ export function DoctorSchedulePanel({ dash }: { dash: DoctorDashboardState }) {
 
   function selectDay(day: string) {
     setSelectedDay(day);
-    slotForm.setFromDay(day);
+    slotForm.setDay(day);
   }
 
   return (
@@ -33,7 +30,7 @@ export function DoctorSchedulePanel({ dash }: { dash: DoctorDashboardState }) {
         <p className="mb-4 mt-1 text-xs text-text-muted">
           Chat tidak perlu jadwal. Kalender ini untuk video call dan janji tatap muka.
         </p>
-        <ScheduleCalendar marks={marks} selectedDay={selectedDay} onSelectDay={selectDay} />
+        <ScheduleCalendar mode="doctor" marks={marks} selectedDay={selectedDay} onSelectDay={selectDay} />
         <CalendarLegend tones={['open', 'pending', 'confirmed']} />
         {selectedDay && (
           <div aria-live="polite" className="space-y-2">
@@ -49,7 +46,7 @@ export function DoctorSchedulePanel({ dash }: { dash: DoctorDashboardState }) {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <strong>{timeOf(slot.starts_at)}–{timeOf(slot.ends_at)}</strong>
+                    <strong>{formatClock(slot.starts_at)}–{formatClock(slot.ends_at)}</strong>
                     {!slot.booking_status && (
                       <button type="button" onClick={() => void closeSlot(slot.id)} className="font-bold text-rose-700">Tutup</button>
                     )}
@@ -65,7 +62,11 @@ export function DoctorSchedulePanel({ dash }: { dash: DoctorDashboardState }) {
             })}
           </div>
         )}
-        <DoctorSlotForm form={slotForm} busy={busy} onSubmit={addSlots} />
+        {selectedDay ? (
+          <DoctorSlotForm form={slotForm} busy={busy} onSubmit={addSlots} />
+        ) : (
+          <p className="mt-4 text-sm text-text-muted">Pilih tanggal di kalender untuk menambah jadwal.</p>
+        )}
       </section>
 
       <Link href="/komunitas" className="block rounded-[28px] bg-teal-50 p-6 text-sm font-bold text-teal-800">

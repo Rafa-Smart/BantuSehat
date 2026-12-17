@@ -30,6 +30,7 @@ export function useColorVisionScreen() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [history, setHistory] = useState<MeasurementRecordDto[]>([]);
+  const [measurementId, setMeasurementId] = useState<string>();
   const measurementIdRef = useRef<string | null>(null);
 
   const loadHistory = async () => {
@@ -48,6 +49,7 @@ export function useColorVisionScreen() {
   const start = () => {
     const nextSeed = createSeed();
     measurementIdRef.current = null;
+    setMeasurementId(undefined);
     setSeed(nextSeed); setPlates(buildExtendedColorSession(nextSeed));
     setAnswers([]); setScore(null); setSaveError(null); setStarted(true);
   };
@@ -55,6 +57,7 @@ export function useColorVisionScreen() {
   const persistScore = async (s: ColorScreeningScore, usedSeed: number) => {
     setSaving(true); setSaveError(null);
     const id = (measurementIdRef.current ??= createUuidV4());
+    setMeasurementId(id);
     try {
       await saveMeasurementRecord({
         id, instrument_id: 'color_vision', source_type: 'color_plate_response',
@@ -95,5 +98,5 @@ export function useColorVisionScreen() {
       ? `Seluruh sumbu persepsi warna uji (${score.testCorrect}/${score.testTotal} plat) terbaca konsisten (Protan ${score.protanCorrect}/${score.protanTotal}, Deutan ${score.deutanCorrect}/${score.deutanTotal}, Tritan ${score.tritanCorrect}/${score.tritanTotal}). Tetap gunakan pemeriksaan buku Ishihara/D-15 resmi bila diperlukan.`
       : `Ditemukan kekeliruan pada sumbu: ${missedAxes.join(', ')}. Hasil layar bersifat indikatif non-diagnostik dan dipengaruhi profil warna layar; lakukan pemeriksaan Ishihara atau Farnsworth D-15 di dokter mata.`;
 
-  return { plates, answers, seed, started, score, saving, saveError, history, stage, activePlate, choices, start, answer, persistScore, loadHistory, missedAxes, dynamicStatus, dynamicInterpretation, measurementIdRef, setSaveError };
+  return { plates, answers, seed, started, score, saving, saveError, history, stage, activePlate, choices, start, answer, persistScore, loadHistory, missedAxes, dynamicStatus, dynamicInterpretation, measurementId, setSaveError };
 }

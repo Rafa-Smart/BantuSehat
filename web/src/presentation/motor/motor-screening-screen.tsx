@@ -1,5 +1,7 @@
 'use client';
 
+import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
+
 import { useState } from 'react';
 import { AndroidFeatureLockBanner } from '@/presentation/components/android-feature-lock-banner';
 import { LockedFeatureTrigger } from '@/presentation/components/locked-feature-trigger';
@@ -43,7 +45,11 @@ export function MotorScreeningScreen() {
   });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 py-4">
+    <ClinicalDetailPage
+      evidenceTopic="motor"
+      title="Skrining Motorik"
+      description="Pilih tugas spiral atau ketukan jari, atau buka riwayat pengukuran sensor Android."
+    >
       <ScreeningStageStepper
         current={currentStage}
         methodology={METHODOLOGY}
@@ -102,6 +108,6 @@ export function MotorScreeningScreen() {
         onReload={() => void measurements.loadHistory()}
         onDelete={(id) => void measurements.handleDeleteHistory(id)}
       />
-    </div>
+    </ClinicalDetailPage>
   );
 }

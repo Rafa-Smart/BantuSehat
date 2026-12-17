@@ -1,5 +1,8 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
+import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
+
 import Link from 'next/link';
 import { useState } from 'react';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
@@ -20,7 +23,7 @@ export function classifyRestingBpm(bpm: number): { label: string; tone: 'warning
 
 function HeartRateLockedFeatureCard({ apkDownloadUrl }: { apkDownloadUrl?: string }) {
   return (
-    <FrostedGlassCard padding="p-6 sm:p-8" className="border border-sky-200/80 shadow-xl">
+    <FrostedGlassCard padding="p-6 sm:p-8" className="border border-sky-200/80">
       <div className="flex flex-col gap-5">
         <div className="flex items-start gap-4">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 border border-rose-200" aria-hidden="true">
@@ -33,7 +36,7 @@ function HeartRateLockedFeatureCard({ apkDownloadUrl }: { apkDownloadUrl?: strin
             <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800 border border-amber-200">
               <span>Terkunci di Versi Web</span>
             </div>
-            <h1 className="text-2xl font-extrabold text-navy-800 tracking-tight">Deteksi Detak Jantung (Contact PPG)</h1>
+            <h2 className="text-lg font-bold text-navy-800">Pengukuran kamera (Contact PPG)</h2>
             <p className="text-sm text-text-body leading-relaxed">
               Pengukuran contact PPG memerlukan kamera belakang, flash, dan aliran citra yang stabil. Jalur pengukuran aplikasi saat ini tersedia di Android; browser belum menyediakan pipeline perangkat yang konsisten dan tervalidasi.
             </p>
@@ -95,7 +98,7 @@ function HeartRateManualCard() {
       <form onSubmit={handleSaveManual} className="mt-4 flex flex-col sm:flex-row gap-3">
         <input type="number" min={30} max={240} value={manualInput} onChange={(e) => setManualInput(e.target.value)} placeholder="Contoh: 76 BPM" aria-label="Detak jantung manual (BPM)" className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-navy-800 focus:border-sky-500 focus:outline-none" />
         <button type="submit" disabled={saving} className="rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-sky-700 transition-colors cursor-pointer disabled:opacity-60">
-          {saving ? 'Menyimpan…' : 'Simpan catatan BPM'}
+          {saving ? <><BusySkeleton /> Menyimpan…</> : 'Simpan catatan BPM'}
         </button>
       </form>
       {error && <p role="alert" className="mt-3 text-xs font-semibold text-rose-600">{error}</p>}
@@ -162,10 +165,16 @@ function HeartRateHistoryCard() {
 
 export function HeartRateLockedView({ apkDownloadUrl = ANDROID_APK_URL ?? undefined }: HeartRateLockedViewProps) {
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <ClinicalDetailPage
+      evidenceTopic="pulse"
+      title="Deteksi Detak Jantung (Contact PPG)"
+      description="Catat BPM secara manual atau lihat riwayat pengukuran yang tersimpan."
+    >
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <HeartRateManualCard />
+        <HeartRateHistoryCard />
+      </div>
       <HeartRateLockedFeatureCard apkDownloadUrl={apkDownloadUrl} />
-      <HeartRateManualCard />
-      <HeartRateHistoryCard />
-    </div>
+    </ClinicalDetailPage>
   );
 }

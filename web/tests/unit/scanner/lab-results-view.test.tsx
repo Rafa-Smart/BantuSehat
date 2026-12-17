@@ -36,6 +36,8 @@ describe('LabResultsView Component', () => {
         status: 'normal',
         refLow: 0,
         refHigh: 200,
+        referenceSource: 'report',
+        description: 'Kolesterol total mengukur jumlah kolesterol dalam darah.',
       },
     ],
   };
@@ -84,12 +86,24 @@ describe('LabResultsView Component', () => {
     expect(html).toContain('NILAI PANIK (KRITIS)');
     expect(html).toContain('450');
     expect(html).toContain('LOINC: 1558-6');
-    expect(html).toContain('Nilai rujukan: 70 – 100 mg/dL');
+    expect(html).toContain('Rentang rujukan: 70 – 100 mg/dL');
 
     expect(html).toContain('Kolesterol Total');
-    expect(html).toContain('NORMAL');
+    expect(html).toContain('Dalam rentang rujukan');
     expect(html).toContain('180');
     expect(html).toContain('LOINC: 2093-3');
+    expect(html).toContain('Rentang rujukan pada laporan: 0 – 200 mg/dL');
+    expect(html).toContain('Kolesterol total mengukur jumlah kolesterol dalam darah.');
+  });
+
+  it('shows differential percentages without assigning a reference status', () => {
+    const result = { ...dummyResult, reportedPercentages: [{ testName: 'Eosinofil', value: 1.3 }] };
+    const html = renderToString(<LabResultsView result={result} />);
+
+    expect(html).toContain('Persentase jenis sel darah putih');
+    expect(html).toContain('Status tiap persentase belum dinilai');
+    expect(html).toContain('Eosinofil');
+    expect(html).toContain('1,3%');
   });
 
   it('renders friendly empty state when biomarkers list is empty', () => {

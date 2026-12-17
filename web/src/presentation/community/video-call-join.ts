@@ -1,12 +1,27 @@
 import { communityRequest, type JoinCredentials } from '@/composition/community';
-import type { VideoCallSession } from './use-video-call';
+import { destroyCall, type VideoCallSession } from './use-video-call';
+
+function callErrorMessage(error: unknown) {
+  const message = error instanceof Error ? error.message
+    : typeof error === 'object' && error !== null && 'errorMsg' in error && typeof error.errorMsg === 'string'
+      ? error.errorMsg : null;
+  if (message?.includes('account-missing-payment-method')) {
+    return 'Layanan video sedang tidak tersedia. Hubungi dukungan BantuSehat untuk melanjutkan konsultasi.';
+  }
+  return message?.replace(/https?:\/\/\S+/g, '[alamat ruang]') || 'Ruang video belum dapat dibuka.';
+}
 
 export async function joinConsultation(session: VideoCallSession, appointmentId: string) {
   const {
-    container, callRef, remoteJoinedOnceRef, joining, active, setJoining, setMessage, setRemoteOnline,
-    setStartsAt, setExpiresAt, setActive,
+    container, callRef, attempts, remoteJoinedOnceRef, active, setJoining, setMessage, setRemoteOnline,
+    setStartsAt, setExpiresAt, setActive, leave,
   } = session;
-  if (joining || active || !container.current) return;
+  const lifecycle = attempts.current;
+  if (lifecycle.busy || active || !container.current) return;
+  const attempt = ++lifecycle.sequence;
+  lifecycle.busy = true;
+  const isCurrent = () => lifecycle.sequence === attempt;
+  let loadTimeout: number | undefined;
   setJoining(true);
   setMessage('');
   remoteJoinedOnceRef.current = false;
@@ -16,10 +31,13 @@ export async function joinConsultation(session: VideoCallSession, appointmentId:
       `/appointments/${appointmentId}/join`,
       { method: 'POST' },
     );
+    if (!isCurrent()) return;
     if (credentials.starts_at) setStartsAt(credentials.starts_at);
     setExpiresAt(credentials.expires_at);
     const Daily = (await import('@daily-co/daily-js')).default;
-    const call = Daily.createFrame(container.current, {
+    const host = container.current;
+    if (!isCurrent() || !host) return;
+    const call = Daily.createFrame(host, {
       showLeaveButton: true,
       showFullscreenButton: true,
       iframeStyle: {
@@ -29,14 +47,29 @@ export async function joinConsultation(session: VideoCallSession, appointmentId:
         borderRadius: '20px',
       },
     });
+    const iframe = call.iframe();
+    if (iframe) {
+      const room = new URL(credentials.room_url);
+      const redirected = room.hostname.replace(/\.daily\.co$/, '.dailywebrtc.com');
+      const origins = `${room.origin} ${room.protocol}//${redirected}`;
+      iframe.allow = ['camera', 'microphone', 'autoplay', 'fullscreen']
+        .map((feature) => `${feature} ${origins}`).join('; ');
+    }
     callRef.current = call;
+    const ownsCall = () => isCurrent() && callRef.current === call;
+    loadTimeout = window.setTimeout(() => {
+      if (ownsCall()) void leave('Ruang video belum merespons. Periksa koneksi lalu coba masuk lagi.');
+    }, 25000);
+    call.on('loaded', () => window.clearTimeout(loadTimeout));
     call.on('participant-joined', (event) => {
+      if (!ownsCall()) return;
       if (event && 'participant' in event && event.participant && !event.participant.local) {
         remoteJoinedOnceRef.current = true;
         setRemoteOnline(true);
       }
     });
     call.on('participant-left', () => {
+      if (!ownsCall()) return;
       const counts = call.participantCounts();
       const remoteCount = Math.max(0, (counts?.present ?? 1) - 1);
       setRemoteOnline(remoteCount > 0);
@@ -45,27 +78,28 @@ export async function joinConsultation(session: VideoCallSession, appointmentId:
       }
     });
     call.on('left-meeting', () => {
+      if (!ownsCall()) return;
+      lifecycle.sequence++;
+      lifecycle.busy = false;
+      callRef.current = null;
+      setJoining(false);
       setActive(false);
       setRemoteOnline(false);
       setMessage((prev) => prev || 'Panggilan selesai.');
-      if (callRef.current === call) {
-        callRef.current = null;
-        void call.destroy();
-      }
+      void destroyCall(call);
     });
     call.on('camera-error', () => {
+      if (!ownsCall()) return;
       setMessage(
         'Kamera atau mikrofon belum diizinkan browser. Aktifkan izin kamera & mikrofon di bilah alamat lalu coba masuk lagi.',
       );
     });
     call.on('error', (event) => {
-      const detail =
-        event && typeof event === 'object' && 'errorMsg' in event && typeof event.errorMsg === 'string'
-          ? event.errorMsg
-          : 'Terjadi gangguan koneksi video.';
-      setMessage(detail);
+      if (!ownsCall()) return;
+      void leave(callErrorMessage(event));
     });
     await call.join({ url: credentials.room_url, token: credentials.token });
+    if (!ownsCall()) return;
     const counts = call.participantCounts();
     if ((counts?.present ?? 1) > 1) {
       remoteJoinedOnceRef.current = true;
@@ -73,10 +107,16 @@ export async function joinConsultation(session: VideoCallSession, appointmentId:
     }
     setActive(true);
   } catch (cause) {
-    setMessage(cause instanceof Error ? cause.message : 'Ruang video belum dapat dibuka.');
-    await callRef.current?.destroy();
+    if (!isCurrent()) return;
+    setMessage(callErrorMessage(cause));
+    const failedCall = callRef.current;
     callRef.current = null;
+    await destroyCall(failedCall);
   } finally {
-    setJoining(false);
+    window.clearTimeout(loadTimeout);
+    if (isCurrent()) {
+      lifecycle.busy = false;
+      setJoining(false);
+    }
   }
 }

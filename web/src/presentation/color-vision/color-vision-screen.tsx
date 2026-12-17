@@ -1,6 +1,7 @@
 'use client';
 
-import Link from 'next/link';
+import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
+
 import { deleteMeasurementRecord } from '@/composition/measurements';
 import { rgbToHex } from '@/domain/services/color-plate-generator';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
@@ -18,17 +19,14 @@ const METHODOLOGY: MethodologyReference = {
 };
 
 export function ColorVisionScreen() {
-  const { plates, answers, seed, started, score, saving, saveError, history, stage, activePlate, choices, start, answer, persistScore, missedAxes, dynamicStatus, dynamicInterpretation, measurementIdRef, setSaveError, loadHistory } = useColorVisionScreen();
+  const { plates, answers, seed, started, score, saving, saveError, history, stage, activePlate, choices, start, answer, persistScore, missedAxes, dynamicStatus, dynamicInterpretation, measurementId, setSaveError, loadHistory } = useColorVisionScreen();
 
   return (
-    <main className="mx-auto max-w-3xl space-y-5 px-4 py-8">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-extrabold uppercase tracking-wider text-sky-700">Penglihatan · 12 Plat Multi-Sumbu</p>
-          <h1 className="text-2xl font-bold text-navy-800">Skrining Persepsi Warna (Indikatif)</h1>
-        </div>
-        <Link href="/app/deteksi-dini" className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-navy-800 hover:bg-slate-50">Katalog Tes</Link>
-      </div>
+    <ClinicalDetailPage
+      evidenceTopic="colorVision"
+      title="Skrining Persepsi Warna (Indikatif)"
+      eyebrow="Penglihatan · 12 Plat Multi-Sumbu"
+    >
 
       <ScreeningStageStepper current={stage} methodology={METHODOLOGY} includePractice={false} />
 
@@ -48,7 +46,7 @@ export function ColorVisionScreen() {
             <div className="h-full rounded-full bg-sky-600 transition-all" style={{ width: `${Math.round(((answers.length + 1) / plates.length) * 100)}%` }} />
           </div>
           <div className="mx-auto inline-block rounded-2xl bg-slate-800 p-4">
-            <svg viewBox="-1 -1 2 2" className="h-60 w-60" role="img" aria-label={`Plat warna ${answers.length + 1}`}>
+            <svg viewBox="-1 -1 2 2" className="aspect-square h-auto w-[min(15rem,65vw)]" role="img" aria-label={`Plat warna ${answers.length + 1}`}>
               {activePlate.dots.map((d, idx) => <circle key={idx} cx={d.x} cy={d.y} r={d.r} fill={rgbToHex(d.rgb)} />)}
             </svg>
           </div>
@@ -84,7 +82,7 @@ export function ColorVisionScreen() {
           saveError={!score.controlPassed ? 'Tidak disimpan.' : saveError}
           onRetrySave={score.controlPassed ? () => void persistScore(score, seed) : undefined}
           onRetake={start}
-          chatHandoff={score.controlPassed ? { instrumentTab: 'color_vision', instrumentLabel: 'Tes Persepsi Warna 12-Plat', summary: `Skor ${score.testCorrect}/${score.testTotal} (Protan ${score.protanCorrect}/${score.protanTotal}, Deutan ${score.deutanCorrect}/${score.deutanTotal}, Tritan ${score.tritanCorrect}/${score.tritanTotal})`, measurementId: measurementIdRef.current ?? undefined } : undefined}
+          chatHandoff={score.controlPassed ? { instrumentTab: 'color_vision', instrumentLabel: 'Tes Persepsi Warna 12-Plat', summary: `Skor ${score.testCorrect}/${score.testTotal} (Protan ${score.protanCorrect}/${score.protanTotal}, Deutan ${score.deutanCorrect}/${score.deutanTotal}, Tritan ${score.tritanCorrect}/${score.tritanTotal})`, measurementId } : undefined}
         />
       ) : null}
 
@@ -102,6 +100,6 @@ export function ColorVisionScreen() {
           ))}
         </FrostedGlassCard>
       )}
-    </main>
+    </ClinicalDetailPage>
   );
 }

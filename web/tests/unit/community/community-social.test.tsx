@@ -105,10 +105,10 @@ describe('Community Social v2 (Web)', () => {
     expect(html.toLowerCase()).not.toContain('repost');
   });
 
-  it('renders VideoCallScreen with explicit iframe container height for Daily.co', () => {
+  it('renders VideoCallScreen with a responsive video container and join action', () => {
     const html = renderToString(<VideoCallScreen appointmentId="appt-1" />);
     expect(html).toContain('Ruang video dokter');
-    expect(html).toContain('h-[460px]');
+    expect(html).toContain('h-[clamp(18rem,56vw,36rem)]');
     expect(html).toContain('Masuk konsultasi');
   });
 

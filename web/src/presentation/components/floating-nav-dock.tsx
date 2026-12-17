@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import {
+  AlarmIcon,
   CameraIcon,
   ChatIcon,
   DocumentIcon,
@@ -21,6 +22,7 @@ export const DEFAULT_NAV_DESTINATIONS: NavDestination[] = [
   { label: 'Chats', icon: ChatIcon, path: '/app/chats' },
   { label: 'Pindai', icon: CameraIcon, path: '/app/pindai' },
   { label: 'Radar', icon: LocationIcon, path: '/app/radar' },
+  { label: 'Pengingat', icon: AlarmIcon, path: '/app/pengingat' },
   { label: 'Catatan', icon: DocumentIcon, path: '/app/catatan' },
 ];
 
@@ -47,25 +49,17 @@ export function FloatingNavDock({
       className={`fixed bottom-0 inset-x-0 z-50 flex justify-center px-3 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] pointer-events-none sm:px-5 ${className}`}
     >
       <div
-        className={`pointer-events-auto w-full max-w-md rounded-[26px] p-[6px] transition-[background-color,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-          highContrast
-            ? 'bg-white border-[1.5px] border-text-main shadow-none'
-            : 'bg-white/94 backdrop-blur-[16px] border border-white/96 shadow-[0_12px_32px_rgba(11,58,79,0.12)]'
+        className={`pointer-events-auto w-full max-w-md rounded-[26px] bg-white p-1.5 ${
+          highContrast ? 'border-[1.5px] border-text-main' : 'border border-slate-200 shadow-lg'
         }`}
-        style={
-          highContrast
-            ? undefined
-            : {
-                backgroundColor: 'rgba(255, 255, 255, 0.94)',
-                borderColor: 'rgba(255, 255, 255, 0.96)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
-              }
-        }
       >
         <div
           role="tablist"
-          className={twoRows ? 'grid grid-cols-3 gap-1.5' : 'flex items-center justify-between gap-1'}
+          className={
+            twoRows
+              ? `grid ${destinations.length > 6 ? 'grid-cols-4' : 'grid-cols-3'} gap-1.5`
+              : 'flex items-center justify-between gap-1'
+          }
         >
           {destinations.map((dest, index) => {
             const isSelected = index === currentIndex;

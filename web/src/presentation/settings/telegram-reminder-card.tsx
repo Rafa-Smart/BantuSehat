@@ -27,7 +27,6 @@ export function TelegramReminderCard({
     error,
     notice,
     handleTelegramAuth,
-    handleToggleEnabled,
     handleSendTest,
     handleUnlink,
   } = useTelegramStatus({ initialStatus, skipInitialFetch });
@@ -57,7 +56,6 @@ export function TelegramReminderCard({
         testing={testing}
         botUsername={botUsername}
         onAuth={handleTelegramAuth}
-        onToggleEnabled={handleToggleEnabled}
         onSendTest={handleSendTest}
         onUnlink={handleUnlink}
       />

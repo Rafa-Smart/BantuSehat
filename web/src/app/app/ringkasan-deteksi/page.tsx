@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function RingkasanDeteksiPage() {
   return (
-    <AppShell currentPath="/app/ringkasan-deteksi" title="Ringkasan Deteksi Dini">
+    <AppShell currentPath="/app/ringkasan-deteksi">
       <EarlyDetectionSummaryScreen />
     </AppShell>
   );

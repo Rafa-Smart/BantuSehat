@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function LogGulaDarahPage() {
   return (
-    <AppShell currentPath="/app/log-gula-darah" title="Log Gula Darah">
+    <AppShell currentPath="/app/log-gula-darah">
       <GlucoseLogScreen />
     </AppShell>
   );

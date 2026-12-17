@@ -10,6 +10,7 @@ export interface RadarClient {
     medicine_keywords?: string[] | null;
     only_open_24h?: boolean;
     only_emergency?: boolean;
+    name_query?: string;
   }): Promise<unknown>;
 
   fetchGeocode(query: string): Promise<unknown>;
@@ -26,6 +27,7 @@ export class DefaultRadarClient implements RadarClient {
     medicine_keywords?: string[] | null;
     only_open_24h?: boolean;
     only_emergency?: boolean;
+    name_query?: string;
   }): Promise<unknown> {
     const response = await fetch(`${BFF_BASE}${ApiEndpoints.radarNearby}`, {
       method: 'POST',

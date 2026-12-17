@@ -1,6 +1,7 @@
 'use client';
 
-import Link from 'next/link';
+import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
+
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { ScreeningStageStepper, type MethodologyReference } from '@/presentation/components/screening-flow-shell';
 import { useAstigmatismScreen } from './use-astigmatism-screen';
@@ -25,14 +26,11 @@ export function AstigmatismScreen() {
   } = useAstigmatismScreen();
 
   return (
-    <main className="mx-auto max-w-3xl space-y-5 px-4 py-8">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-extrabold uppercase tracking-wider text-sky-700">Penglihatan · Tugas Garis Radial</p>
-          <h1 className="text-2xl font-bold text-navy-800">Tugas Persepsi Garis Radial</h1>
-        </div>
-        <Link href="/app/deteksi-dini" className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-navy-800 hover:bg-slate-50">Katalog Tes</Link>
-      </div>
+    <ClinicalDetailPage
+      evidenceTopic="radialLines"
+      title="Tugas Persepsi Garis Radial"
+      eyebrow="Penglihatan · Tugas Garis Radial"
+    >
 
       <ScreeningStageStepper current={stage} methodology={METHODOLOGY} includePractice={false} />
 
@@ -79,6 +77,6 @@ export function AstigmatismScreen() {
           ))}
         </FrostedGlassCard>
       )}
-    </main>
+    </ClinicalDetailPage>
   );
 }

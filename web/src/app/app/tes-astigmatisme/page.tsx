@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function TesAstigmatismePage() {
   return (
-    <AppShell currentPath="/app/tes-astigmatisme" title="Tes Astigmatisme">
+    <AppShell currentPath="/app/tes-astigmatisme">
       <AstigmatismScreen />
     </AppShell>
   );

@@ -1,5 +1,6 @@
 'use client';
-import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
+import { WorkspacePageHeader, workspaceHeaderAction } from '../workspace/workspace-page-header';
+import { BusySkeleton, LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import Link from 'next/link';
 import { DoctorAppointmentsPanel } from './doctor-appointments-panel';
@@ -12,17 +13,19 @@ import { useDoctorDashboard } from './use-doctor-dashboard';
 
 export function DoctorDashboard() {
   const dash = useDoctorDashboard();
-  const { me, loading, message } = dash;
+  const { me, loading, refreshing, message } = dash;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-7 pb-16">
-      <div className="rounded-[32px] bg-navy-900 p-7 text-white sm:p-10">
-        <p className="text-sm font-semibold text-sky-200">Ruang profesional</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Dashboard dokter</h1>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-sky-100">
-          Kelola verifikasi, jadwal 20 menit, permintaan konsultasi, dan panggilan video di satu tempat.
-        </p>
-      </div>
+    <div className="w-full space-y-6">
+      <WorkspacePageHeader
+        title="Dashboard dokter"
+        description="Kelola verifikasi, jadwal, permintaan konsultasi, dan panggilan video."
+        actions={me?.role === 'doctor' ? (
+          <button type="button" disabled={loading || refreshing} aria-busy={refreshing || undefined} onClick={() => void dash.reload()} className={workspaceHeaderAction}>
+            {refreshing ? <><BusySkeleton /> Memperbarui janji</> : 'Muat ulang janji'}
+          </button>
+        ) : null}
+      />
 
       {message && (
         <p role="status" className="rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900">
@@ -48,7 +51,7 @@ export function DoctorDashboard() {
             <>
               <DoctorStats dash={dash} />
 
-              <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+              <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
                 <DoctorAppointmentsPanel dash={dash} />
                 <DoctorSchedulePanel dash={dash} />
               </div>

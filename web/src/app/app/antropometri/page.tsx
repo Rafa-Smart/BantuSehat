@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function AntropometriPage() {
   return (
-    <AppShell currentPath="/app/antropometri" title="Antropometri Dewasa">
+    <AppShell currentPath="/app/antropometri">
       <AnthropometryScreen />
     </AppShell>
   );

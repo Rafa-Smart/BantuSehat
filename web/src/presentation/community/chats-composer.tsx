@@ -1,5 +1,6 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import type { ChatsScreenState } from './use-chats-screen';
 
 export function ChatsComposer({ chats }: { chats: ChatsScreenState }) {
@@ -24,7 +25,7 @@ export function ChatsComposer({ chats }: { chats: ChatsScreenState }) {
             placeholder={canSend ? 'Tulis pesan…' : 'Pesan tidak dapat dikirim'}
           />
           <button type="submit" disabled={!canSend || busy || !body.trim()} aria-label={busy ? 'Mengirim pesan' : 'Kirim pesan'}>
-            {busy ? 'Mengirim…' : <><span>Kirim</span><span aria-hidden="true">↗</span></>}
+            {busy ? <><BusySkeleton /> Mengirim…</> : <><span>Kirim</span><span aria-hidden="true">↗</span></>}
           </button>
         </form>
   );

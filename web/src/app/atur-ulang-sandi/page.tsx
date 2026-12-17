@@ -1,8 +1,5 @@
-import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
+import { AccountPageFrame } from '@/presentation/auth/account-page-frame';
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
-import { GlassBackdrop } from '@/presentation/components/glass-backdrop';
 import { ResetPasswordForm } from '@/presentation/auth/reset-password-form';
 
 export const metadata: Metadata = {
@@ -12,18 +9,8 @@ export const metadata: Metadata = {
 
 export default function AturUlangSandiPage() {
   return (
-    <GlassBackdrop className="flex min-h-dvh flex-col justify-center items-center p-4 sm:p-6 lg:p-8">
-      <div className="w-full max-w-md my-auto">
-        <FrostedGlassCard enableDoubleBezel padding="p-6 sm:p-8" className="shadow-2xl">
-          <Suspense
-            fallback={
-              <LoadingSkeleton variant="page" count={1} label="Memuat formulir" />
-            }
-          >
-            <ResetPasswordForm />
-          </Suspense>
-        </FrostedGlassCard>
-      </div>
-    </GlassBackdrop>
+    <AccountPageFrame label="Memuat formulir kata sandi baru">
+      <ResetPasswordForm />
+    </AccountPageFrame>
   );
 }

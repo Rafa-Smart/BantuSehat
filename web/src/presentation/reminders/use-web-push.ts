@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getWebNotificationStatus, setWebNotificationsEnabled } from '@/composition/notifications';
+import { enableWebPush, getWebNotificationStatus } from '@/composition/notifications';
 
 export function useWebPush(showToast: (message: string) => void) {
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | 'unsupported'>('unsupported');
@@ -14,14 +14,16 @@ export function useWebPush(showToast: (message: string) => void) {
   }, []);
 
   useEffect(() => {
-    void getWebNotificationStatus().then((status) => setWebNotificationsEnabledState(status.web_enabled && Boolean(status.this_browser_subscribed))).catch(() => {});
+    void getWebNotificationStatus()
+      .then((status) => setWebNotificationsEnabledState(Boolean(status.web_enabled && status.this_browser_subscribed && status.push_configured)))
+      .catch(() => {});
   }, []);
 
   const requestNotifications = async () => {
     try {
       const status = await getWebNotificationStatus();
-      const updated = await setWebNotificationsEnabled(true, status.vapid_public_key);
-      setWebNotificationsEnabledState(updated.web_enabled && Boolean(updated.this_browser_subscribed));
+      const updated = await enableWebPush(status.vapid_public_key);
+      setWebNotificationsEnabledState(Boolean(updated.web_enabled && updated.this_browser_subscribed && updated.push_configured));
       setNotificationPermission(Notification.permission);
       showToast('Notifikasi web push aktif pada browser ini.');
     } catch (error) {

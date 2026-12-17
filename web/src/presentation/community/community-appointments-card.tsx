@@ -5,6 +5,7 @@ import { formatCommunityDateTime } from '@/domain/community/community-format';
 import { formatAppointmentStatus } from '@/composition/community';
 import { SlotKindBadge } from './slot-badge';
 import type { CommunityScreenState } from './use-community-screen';
+import { VideoRoomLink } from './video-room-link';
 
 export function CommunityAppointmentsCard({ screen }: { screen: CommunityScreenState }) {
   const { appointments } = screen.feed;
@@ -36,12 +37,12 @@ export function CommunityAppointmentsCard({ screen }: { screen: CommunityScreenS
                 </p>
               )}
               {item.status === 'confirmed' && item.doctor_slots?.kind !== 'in_person' && (
-                <Link
-                  href={`/app/konsultasi/${item.id}`}
+                <VideoRoomLink
+                  appointmentId={item.id}
                   className="mt-2 inline-block font-bold text-teal-800 underline"
                 >
                   Masuk video
-                </Link>
+                </VideoRoomLink>
               )}
               {(item.status === 'requested' || item.status === 'confirmed') && (
                 <button

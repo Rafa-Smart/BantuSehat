@@ -17,7 +17,7 @@ describe('ButtonInButton (Paritas Mobile 1:1)', () => {
     expect(res.html).not.toContain('disabled');
   });
 
-  it('menampilkan spinner dengan aria-live="polite" saat isLoading=true', () => {
+  it('menampilkan skeleton dengan aria-live="polite" saat isLoading=true', () => {
     const res = render(
       <ButtonInButton label="Menyimpan Data" isLoading />
     );
@@ -25,7 +25,8 @@ describe('ButtonInButton (Paritas Mobile 1:1)', () => {
     expect(res.hasAria('live', 'polite')).toBe(true);
     expect(res.hasAria('busy', 'true')).toBe(true);
     expect(res.html).toContain('aria-label="Sedang memproses"');
-    expect(res.html).toContain('animate-pulse');
+    expect(res.html).toContain('healty-skeleton__busy');
+    expect(res.html).not.toContain('animate-pulse');
     expect(res.html).toContain('disabled');
   });
 

@@ -32,7 +32,11 @@ export function DoctorSoapHistory({ role }: { role: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   async function load() {
-    try { setCopies((await getDoctorSoapHistory()).records); }
+    try {
+      const { records } = await getDoctorSoapHistory();
+      if (!Array.isArray(records)) throw new Error('Riwayat SOAP belum dapat dimuat.');
+      setCopies(records);
+    }
     catch (cause) { setMessage(cause instanceof Error ? cause.message : 'Riwayat SOAP gagal dimuat.'); }
   }
 

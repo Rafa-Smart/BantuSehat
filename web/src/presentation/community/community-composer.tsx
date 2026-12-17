@@ -1,5 +1,6 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import Link from 'next/link';
 import { MAX_POST_PHOTOS, MAX_POST_VIDEO_BYTES } from '@/composition/community';
 import type { CommunityScreenState } from './use-community-screen';
@@ -81,7 +82,7 @@ export function CommunityComposer({ screen }: { screen: CommunityScreenState }) 
           type="submit"
           className="ml-auto rounded-full bg-navy-900 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-navy-700 disabled:opacity-50"
         >
-          {busy ? 'Mengirim…' : 'Terbitkan'}
+          {busy ? <><BusySkeleton /> Mengirim…</> : 'Terbitkan'}
         </button>
       </div>
     </form>

@@ -6,4 +6,5 @@ export {
   writeAdherenceLogs,
   writePatientReminders,
 } from '@/data/reminders/local-reminder-store';
-export { syncRemindersWithCloud, updateCloudDoseState } from '@/data/reminders/reminder-cloud-sync';
+export { getReminderSyncStatus, syncRemindersWithCloud, updateCloudDoseState, type ReminderSyncStatus } from '@/data/reminders/reminder-cloud-sync';
+export { markDoseTaken } from '@/data/reminders/mark-dose-taken';

@@ -1,10 +1,10 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
+import { BusySkeleton, LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import type { ChatMessage, ChatSuggestedAction, ChatThinkingStep } from '@/domain/entities/chat';
 import type { ClinicalJourney } from '@/domain/entities/clinical-journey';
-import { AlertTriangleIcon, SpinnerIcon } from '@/presentation/components/icons';
+import { AlertTriangleIcon } from '@/presentation/components/icons';
 import { ChatJourneyAttachBar } from './chat-journey-attach-bar';
 import { ChatMessageBubble } from './chat-message-bubble';
 import type { FollowUpAnswerEntry } from './chat-follow-up-wizard';
@@ -68,9 +68,7 @@ export function ChatMessageList({
   onSuggestedAction,
   onCompleteFollowUpWizard,
 }: ChatMessageListProps) {
-  const latestAiMessageId = [...messages]
-    .reverse()
-    .find((m) => m.sender === 'ai' && !m.isError)?.id;
+  const latestAiMessageId = messages.findLast((m) => m.sender === 'ai' && !m.isError)?.id;
 
   return (
     <div className="chat-timeline min-h-0 min-w-0 flex-1 overflow-y-auto space-y-2">
@@ -143,7 +141,7 @@ export function ChatMessageList({
           <div className="w-full max-w-[88%] sm:max-w-[78%] rounded-2xl rounded-bl-sm bg-white border border-[#BAE6FD] p-3.5 shadow-xs">
             <ChatThinkingSteps steps={activeThinkingSteps} isStreaming={true} />
             <div className="flex items-center gap-2 text-[11px] text-[#64748B]">
-              <SpinnerIcon size={13} className="text-[#0284C7]" />
+              <BusySkeleton />
               <span>Menyusun panduan klinis yang aman untuk Anda…</span>
             </div>
           </div>

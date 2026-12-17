@@ -14,9 +14,9 @@ export function MotorHeaderCard({
 }) {
   return (
     <FrostedGlassCard padding="p-6" className="space-y-3">
-      <h1 className="text-xl font-bold text-navy-800">
+      <h2 className="text-xl font-bold text-navy-800">
         Skrining Motorik &amp; Koordinasi (Indikatif)
-      </h1>
+      </h2>
       <p className="text-sm leading-relaxed text-text-muted">
         Mengukur kestabilan gerak halus via Spiral Archimedes v2 (analisis spektral FFT 3–12 Hz)
         dan kecepatan ritme jari via Dual-Pad Finger Tapping 10 detik. Bersifat indikatif

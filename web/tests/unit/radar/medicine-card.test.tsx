@@ -22,7 +22,7 @@ describe('MedicineCard Component', () => {
   };
 
   it('renders generic name, brand names, indication, dosage, and warnings', () => {
-    const html = renderToString(<MedicineCard medicine={dummyMedicine} onScheduleReminder={vi.fn()} />);
+    const html = renderToString(<MedicineCard medicine={dummyMedicine} />);
 
     expect(html).toContain('Paracetamol 500 mg');
     expect(html).toContain('Panadol, Sanmol, Biogesic');
@@ -56,14 +56,17 @@ describe('MedicineCard Component', () => {
     expect(kerasHtml).not.toContain('Tersedia Online (PSEF)');
   });
 
-  it('renders external link to official BPOM PIONAS portal', () => {
+  it('uses the registration number to open Cek BPOM even if the stored detail URL is obsolete', () => {
     const html = renderToString(<MedicineCard medicine={dummyMedicine} />);
-    expect(html).toContain('href="https://pionas.pom.go.id/obat/paracetamol"');
-    expect(html).toContain('BPOM PIONAS ↗');
+    expect(html).toContain('href="https://cekbpom.pom.go.id/all-produk?query=DBL8804505804A1"');
+    expect(html).toContain('Cek izin edar BPOM ↗');
+    expect(html).not.toContain(dummyMedicine.sourceUrl);
   });
 
-  it('renders reminder scheduling button when onScheduleReminder is passed', () => {
-    const html = renderToString(<MedicineCard medicine={dummyMedicine} onScheduleReminder={vi.fn()} />);
-    expect(html).toContain('Pasang Pengingat');
+  it('links to the prefilled reminder form instead of creating a reminder in one click', () => {
+    const html = renderToString(<MedicineCard medicine={dummyMedicine} />);
+    expect(html).toContain('Atur Jadwal Minum');
+    expect(html).toContain('href="/app/pengingat?title=Paracetamol%20500%20mg');
+    expect(html).toContain('from=radar');
   });
 });

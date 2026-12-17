@@ -39,9 +39,7 @@ export function LoginForm({
     <div className={`w-full max-w-md mx-auto space-y-6 ${className}`}>
       <LoginBrandHeader mode={mode} registerRole={registerRole} />
 
-      {mode === 'register' && (
-        <LoginRolePicker registerRole={registerRole} onSelect={setRegisterRole} />
-      )}
+      <LoginRolePicker mode={mode} registerRole={registerRole} onSelect={setRegisterRole} />
 
       <LoginGoogleButton isLoading={isLoading} onClick={handleGoogleLogin} />
 

@@ -1,19 +1,18 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { expandSlotStarts } from '@/domain/community/schedule-calendar';
+import { expandSlotStarts, weekdayOfDay } from '@/domain/community/schedule-calendar';
 import type { SlotKind } from '@/domain/entities/community';
 
-const ALL_WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
-
-/** Keadaan form "Tambah jadwal": satu hari, atau berulang pada hari-hari terpilih. */
+/** Keadaan form "Tambah jadwal" untuk satu hari terpilih, dengan opsi ulang mingguan. */
 export function useSlotForm() {
   const [kind, setKind] = useState<SlotKind>('video');
   const [durationMinutes, setDurationMinutes] = useState(20);
   const [location, setLocation] = useState('');
   const [fromDay, setFromDay] = useState('');
-  const [toDay, setToDay] = useState('');
-  const [weekdays, setWeekdays] = useState<number[]>(ALL_WEEKDAYS);
+  const [repeat, setRepeat] = useState(false);
+  const [repeatUntil, setRepeatUntil] = useState('');
+  const [weekdays, setWeekdays] = useState<number[]>([]);
   const [startTime, setStartTime] = useState('09:00');
   const [endTime, setEndTime] = useState('12:00');
 
@@ -21,13 +20,26 @@ export function useSlotForm() {
     if (!fromDay) return [];
     return expandSlotStarts({
       fromDay,
-      toDay: toDay || fromDay,
+      toDay: repeat && repeatUntil ? repeatUntil : fromDay,
       weekdays,
       startTime,
       endTime,
       durationMinutes,
     });
-  }, [fromDay, toDay, weekdays, startTime, endTime, durationMinutes]);
+  }, [fromDay, repeat, repeatUntil, weekdays, startTime, endTime, durationMinutes]);
+
+  /** Memilih hari baru mengatur ulang pengulangan ke hari-dalam-minggu yang sama. */
+  const setDay = (day: string) => {
+    setFromDay(day);
+    setRepeat(false);
+    setRepeatUntil('');
+    setWeekdays([weekdayOfDay(day)]);
+  };
+
+  const toggleRepeat = (on: boolean) => {
+    setRepeat(on);
+    if (!on) setRepeatUntil('');
+  };
 
   const toggleWeekday = (day: number) =>
     setWeekdays((current) =>
@@ -36,7 +48,7 @@ export function useSlotForm() {
 
   return {
     kind, setKind, durationMinutes, setDurationMinutes, location, setLocation,
-    fromDay, setFromDay, toDay, setToDay, weekdays, toggleWeekday,
+    fromDay, setDay, repeat, toggleRepeat, repeatUntil, setRepeatUntil, weekdays, toggleWeekday,
     startTime, setStartTime, endTime, setEndTime, starts,
     payload: { kind, duration_minutes: durationMinutes, location: location.trim() },
   };

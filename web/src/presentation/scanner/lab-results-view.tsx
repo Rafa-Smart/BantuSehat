@@ -5,6 +5,7 @@ import { getBiomarkerStatusLabel } from '@/domain/entities/scanner';
 import { formatClinicalCitation } from '@/domain/entities/chat';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { EmergencyIcon, LocalHospitalIcon, BrokenImageIcon } from '@/presentation/components/icons';
+import { LabReportedPercentages } from './lab-reported-percentages';
 
 export interface LabResultsViewProps {
   result: LabScanResult | null;
@@ -124,7 +125,7 @@ export function LabResultsView({ result, errorMessage, isScanning = false, onRet
               const referenceRange =
                 b.refLow == null && b.refHigh == null
                   ? 'Rentang rujukan tidak terdeteksi pada dokumen.'
-                  : `Nilai rujukan: ${b.refLow ?? 'batas bawah tidak terdeteksi'} – ${
+                  : `Rentang rujukan${b.referenceSource === 'report' ? ' pada laporan' : b.referenceSource === 'standard' ? ' bawaan aplikasi' : ''}: ${b.refLow ?? 'batas bawah tidak terdeteksi'} – ${
                       b.refHigh ?? 'batas atas tidak terdeteksi'
                     }${b.unit ? ` ${b.unit}` : ''}`;
 
@@ -139,7 +140,7 @@ export function LabResultsView({ result, errorMessage, isScanning = false, onRet
                         b.status,
                       )}`}
                     >
-                      {getBiomarkerStatusLabel(b.status)}
+                      {b.status === 'normal' ? 'Dalam rentang rujukan' : getBiomarkerStatusLabel(b.status)}
                     </span>
                   </div>
 
@@ -149,6 +150,7 @@ export function LabResultsView({ result, errorMessage, isScanning = false, onRet
                   </div>
 
                   <p className="mt-1.5 text-[11px] sm:text-xs text-text-muted">{referenceRange}</p>
+                  {b.description && <p className="mt-2 text-xs leading-relaxed text-text-body">{b.description}</p>}
 
                   {b.loincCode && b.loincCode.trim() !== '' && (
                     <p className="mt-1 text-[10px] font-mono text-sky-600">
@@ -161,6 +163,7 @@ export function LabResultsView({ result, errorMessage, isScanning = false, onRet
           </div>
         </div>
       )}
+      <LabReportedPercentages items={result.reportedPercentages} />
     </div>
   );
 }

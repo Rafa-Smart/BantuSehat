@@ -1,7 +1,8 @@
 'use client';
 
+import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
+
 import { useState } from 'react';
-import Link from 'next/link';
 import { ScreeningStageStepper } from '@/presentation/components/screening-flow-shell';
 import { AmslerActiveView } from './suite/amsler-active-view';
 import { AmslerResultView } from './suite/amsler-result-view';
@@ -44,21 +45,11 @@ export function VisionSuiteScreen() {
   const { vfRightSummary, vfLeftSummary } = visualField;
 
   return (
-    <main className="mx-auto max-w-3xl space-y-5 px-4 py-8">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-extrabold uppercase tracking-wider text-sky-700">
-            Penglihatan Lanjutan · 5 Modul Psikometrik
-          </p>
-          <h1 className="text-2xl font-bold text-navy-800">Tes Penglihatan Lanjutan</h1>
-        </div>
-        <Link
-          href="/app/deteksi-dini"
-          className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-navy-800 hover:bg-slate-50"
-        >
-          Katalog Tes
-        </Link>
-      </div>
+    <ClinicalDetailPage
+      evidenceTopic="advancedVision"
+      title="Tes Penglihatan Lanjutan"
+      eyebrow="Penglihatan Lanjutan · 5 Modul Psikometrik"
+    >
 
       <ScreeningStageStepper
         current={
@@ -156,6 +147,6 @@ export function VisionSuiteScreen() {
           <VisualFieldActiveView session={visualField} />
         )
       ) : null}
-    </main>
+    </ClinicalDetailPage>
   );
 }

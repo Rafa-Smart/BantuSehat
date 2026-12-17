@@ -57,6 +57,19 @@ export interface RadarNearbyResult {
   dataWarnings: string[];
 }
 
+export interface FacilitySourceInfo {
+  verified: boolean;
+  label: string;
+}
+
+/** Label sumber data faskes untuk pasien: resmi Kemenkes vs data komunitas OpenStreetMap. */
+export function describeFacilitySource(source: string | null | undefined): FacilitySourceInfo {
+  const text = (source ?? '').trim();
+  if (text.startsWith('Terverifikasi Kemenkes')) return { verified: true, label: 'Terverifikasi Kemenkes' };
+  if (text.startsWith('OpenStreetMap')) return { verified: false, label: 'Data OpenStreetMap, periksa ulang' };
+  return { verified: false, label: 'Belum terverifikasi' };
+}
+
 export function formatDistance(distanceKm: number): string {
   if (distanceKm < 1.0) {
     return `${Math.round(distanceKm * 1000)} m`;

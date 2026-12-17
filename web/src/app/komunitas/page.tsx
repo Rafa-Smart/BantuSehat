@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function CommunityPage() {
-  return <main><CommunityScreen /></main>;
+  return <CommunityScreen />;
 }

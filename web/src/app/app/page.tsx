@@ -14,7 +14,7 @@ export default async function AppPage() {
   const summary = await repo.getSummary();
 
   return (
-    <AppShell currentPath="/app" title="Beranda">
+    <AppShell currentPath="/app">
       <PatientDashboardClone initialSummary={summary} />
     </AppShell>
   );

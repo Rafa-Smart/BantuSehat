@@ -33,7 +33,7 @@ export function todayDoseSlots(reminders: PatientReminder[], logs: PatientAdhere
     .flatMap((reminder) => [...new Set(reminder.times)].sort().map((time) => {
       const taken = logs.find((log) => log.reminderId === reminder.id && log.actionDateIso === date && log.scheduledTime === time && log.status === 'taken');
       const elapsed = now.getHours() * 60 + now.getMinutes() - Number(time.slice(0, 2)) * 60 - Number(time.slice(3, 5));
-      return { reminder, time, taken, status: taken ? 'taken' : elapsed > 120 ? 'overdue' : elapsed >= 0 ? 'due' : 'upcoming' };
+      return { reminder, time, taken, lateMinutes: Math.max(0, elapsed), status: taken ? 'taken' : elapsed > 120 ? 'overdue' : elapsed >= 0 ? 'due' : 'upcoming' };
     }));
 }
 

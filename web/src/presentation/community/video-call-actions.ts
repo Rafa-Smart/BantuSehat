@@ -21,7 +21,7 @@ export async function saveDoctorNote(session: VideoCallSession, appointmentId: s
 }
 
 export async function markCompleted(session: VideoCallSession, appointmentId: string) {
-  const { completing, setCompleting, setMessage, active, leave, setAppointment } = session;
+  const { completing, setCompleting, setMessage, leave, setAppointment } = session;
   if (completing) return;
   if (!window.confirm('Tandai konsultasi ini selesai? Ruang video akan ditutup.')) return;
   setCompleting(true);
@@ -30,7 +30,7 @@ export async function markCompleted(session: VideoCallSession, appointmentId: st
       `/appointments/${appointmentId}/action`,
       communityJson('POST', { action: 'complete' }),
     );
-    if (active) await leave();
+    await leave();
     setAppointment((prev) => (prev ? { ...prev, status: updated.status } : prev));
     setMessage('Konsultasi ditandai selesai.');
   } catch (cause) {

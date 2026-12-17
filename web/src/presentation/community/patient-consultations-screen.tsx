@@ -1,81 +1,19 @@
 'use client';
+import { WorkspacePageHeader, workspacePrimaryAction } from '../workspace/workspace-page-header';
 import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { SlotKindBadge } from './slot-badge';
+import { ArrowRightIcon, LocalHospitalIcon } from '@/presentation/components/icons';
+import { AppointmentCard } from './patient-appointment-card';
 import {
   communityJson,
   communityRequest,
-  formatAppointmentStatus,
-  formatCountdown,
   getAppointmentTimeState,
   type Appointment,
 } from '@/composition/community';
 
 type ConsultationTab = 'active' | 'history';
-
-const formatDateTime = (value: string) =>
-  new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
-
-function AppointmentCard({ item, nowMs, onCancel }: { item: Appointment; nowMs: number; onCancel: (id: string) => void }) {
-  const timing = getAppointmentTimeState(item.doctor_slots?.starts_at, item.doctor_slots?.ends_at, nowMs);
-  const canJoin = item.status === 'confirmed' && (timing.state === 'ready' || timing.state === 'live');
-  const canCancel = (item.status === 'requested' || item.status === 'confirmed') && timing.state === 'upcoming';
-
-  return (
-    <article className="rounded-[24px] border border-sky-100 bg-white p-6 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-navy-900">{item.doctor_name || 'Dokter Terverifikasi'}</h2>
-          <p className="text-xs font-medium text-text-muted">
-            {item.doctor_specialty || 'Dokter'} •{' '}
-            {item.doctor_slots?.starts_at ? formatDateTime(item.doctor_slots.starts_at) : 'Jadwal konsultasi'}
-          </p>
-        </div>
-        <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-sky-800">{formatAppointmentStatus(item.status)}</span>
-      </div>
-
-      {item.note && (
-        <p className="mt-3 rounded-xl bg-sky-50/70 px-3.5 py-2.5 text-sm text-text-body">
-          <span className="font-semibold text-navy-900">Keluhan Anda:</span> {item.note}
-        </p>
-      )}
-
-      {item.doctor_note && (
-        <div className="mt-3 rounded-xl border border-teal-100 bg-teal-50/60 px-4 py-3 text-sm text-teal-950">
-          <p className="text-xs font-bold uppercase tracking-wide text-teal-800">Catatan Klinis Dokter</p>
-          <p className="mt-1 whitespace-pre-wrap leading-relaxed">{item.doctor_note}</p>
-        </div>
-      )}
-
-      {item.status === 'confirmed' && (
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          {item.doctor_slots?.kind === 'in_person' ? (
-            <SlotKindBadge slot={item.doctor_slots} />
-          ) : canJoin ? (
-            <Link href={`/app/konsultasi/${item.id}`} className="rounded-full bg-teal-700 px-5 py-2.5 text-xs font-bold text-white hover:bg-teal-800">Masuk ruang video</Link>
-          ) : timing.state === 'upcoming' ? (
-            <Link href={`/app/konsultasi/${item.id}`} className="rounded-full border border-sky-200 px-4 py-2 text-xs font-bold text-navy-900 hover:bg-sky-50">
-              Buka ruang tunggu (buka dalam {formatCountdown(timing.msUntilOpen)})
-            </Link>
-          ) : (
-            <span className="text-xs font-semibold text-rose-700">Waktu sesi telah berakhir.</span>
-          )}
-          {canCancel && (
-            <button type="button" onClick={() => onCancel(item.id)} className="rounded-full border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700">Batalkan janji</button>
-          )}
-        </div>
-      )}
-
-      {item.status === 'requested' && canCancel && (
-        <div className="mt-4">
-          <button type="button" onClick={() => onCancel(item.id)} className="rounded-full border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700">Batalkan permintaan</button>
-        </div>
-      )}
-    </article>
-  );
-}
 
 export function PatientConsultationsScreen() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -83,24 +21,52 @@ export function PatientConsultationsScreen() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const refreshes = useRef({ latest: 0 });
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (background = false) => {
+    const refresh = ++refreshes.current.latest;
+    if (!background) setLoading(true);
     try {
       const list = await communityRequest<Appointment[]>('/appointments');
-      setAppointments(list);
+      if (refresh === refreshes.current.latest) setAppointments(list);
     } catch (cause) {
-      setMessage(cause instanceof Error ? cause.message : 'Daftar konsultasi gagal dimuat.');
+      if (!background && refresh === refreshes.current.latest) {
+        setMessage(cause instanceof Error ? cause.message : 'Daftar konsultasi gagal dimuat.');
+      }
     } finally {
-      setLoading(false);
+      if (refresh === refreshes.current.latest) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
+    const lifecycle = refreshes.current;
     const initialLoad = window.setTimeout(() => { void load(); }, 0);
-    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
-    return () => { window.clearTimeout(initialLoad); window.clearInterval(timer); };
+    return () => {
+      lifecycle.latest++;
+      window.clearTimeout(initialLoad);
+    };
   }, [load]);
+
+  const hasActiveAppointments = appointments.some((item) => item.status === 'requested' || item.status === 'confirmed');
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'visible') void load(true);
+    };
+    const timer = hasActiveAppointments ? window.setInterval(refresh, 10000) : undefined;
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [hasActiveAppointments, load]);
+
+  useEffect(() => {
+    if (!appointments.some((item) => item.status === 'confirmed' && item.doctor_slots?.starts_at)) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') setNowMs(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [appointments]);
 
   const cancelAppointment = async (id: string) => {
     if (!window.confirm('Batalkan janji konsultasi ini?')) return;
@@ -119,23 +85,22 @@ export function PatientConsultationsScreen() {
   const visible = tab === 'active' ? activeItems : historyItems;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 pb-16">
-      <div className="rounded-[28px] bg-navy-900 p-7 text-white sm:p-9">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-bold text-sky-200">Layanan telekonsultasi</p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight">Konsultasi Saya</h1>
-            <p className="mt-2 max-w-xl text-sm text-sky-100">Pantau jadwal konsultasi, masuk ke ruang video 5 menit sebelum sesi dimulai, dan baca ringkasan dokter.</p>
-          </div>
-          <Link href="/komunitas" className="rounded-full bg-white px-5 py-2.5 text-xs font-bold text-navy-900 hover:bg-sky-50">Cari Dokter &amp; Jadwal</Link>
-        </div>
-      </div>
+    <div className="w-full space-y-5 sm:space-y-6">
+      <WorkspacePageHeader
+        title="Konsultasi Saya"
+        description="Pantau janji, masuk ke ruang video saat sesi dibuka, dan lihat catatan dokter."
+        actions={
+          <Link href="/komunitas" className={workspacePrimaryAction}>
+            Cari Dokter &amp; Jadwal <ArrowRightIcon size={16} />
+          </Link>
+        }
+      />
 
       {message && <p role="status" className="rounded-2xl border border-sky-100 bg-white p-4 text-sm text-navy-900">{message}</p>}
 
-      <div className="flex gap-2 rounded-full bg-white p-1.5 shadow-sm ring-1 ring-sky-100 w-fit">
+      <div role="tablist" aria-label="Jenis janji konsultasi" className="grid grid-cols-2 gap-1 rounded-2xl bg-white/85 p-1.5 ring-1 ring-sky-100 sm:inline-grid">
         {(['active', 'history'] as const).map((key) => (
-          <button key={key} type="button" onClick={() => setTab(key)} className={`rounded-full px-4 py-2 text-xs font-bold ${tab === key ? 'bg-navy-900 text-white' : 'text-text-muted hover:text-navy-900'}`}>
+          <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 sm:px-5 ${tab === key ? 'bg-navy-900 text-white shadow-sm' : 'text-text-muted hover:bg-sky-50 hover:text-navy-900'}`}>
             {key === 'active' ? `Janji Aktif (${activeItems.length})` : `Riwayat (${historyItems.length})`}
           </button>
         ))}
@@ -144,12 +109,14 @@ export function PatientConsultationsScreen() {
       {loading ? (
         <LoadingSkeleton variant="cards" label="Memuat daftar konsultasi" />
       ) : visible.length === 0 ? (
-        <div className="rounded-[28px] border border-sky-100 bg-white p-8 text-center">
-          <p className="text-sm text-text-body">{tab === 'active' ? 'Belum ada janji konsultasi aktif.' : 'Belum ada riwayat konsultasi.'}</p>
-          {tab === 'active' && <Link href="/komunitas" className="mt-4 inline-flex rounded-full bg-navy-900 px-5 py-2.5 text-xs font-bold text-white">Pilih Dokter di Komunitas</Link>}
+        <div className="rounded-[28px] bg-white/90 px-5 py-10 text-center ring-1 ring-sky-100 sm:px-8">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-700"><LocalHospitalIcon size={26} /></span>
+          <h2 className="mt-4 text-base font-bold text-navy-900">{tab === 'active' ? 'Belum ada janji aktif' : 'Belum ada riwayat konsultasi'}</h2>
+          <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-text-muted">{tab === 'active' ? 'Temukan dokter dan pilih jadwal yang sesuai untuk memulai konsultasi.' : 'Konsultasi yang selesai akan muncul di sini.'}</p>
+          {tab === 'active' && <Link href="/komunitas" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-navy-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-navy-800">Pilih Dokter di Komunitas</Link>}
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="grid items-start gap-4 xl:grid-cols-2">
           {visible.map((item) => <AppointmentCard key={item.id} item={item} nowMs={nowMs} onCancel={(id) => void cancelAppointment(id)} />)}
         </div>
       )}

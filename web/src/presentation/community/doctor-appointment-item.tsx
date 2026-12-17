@@ -1,10 +1,11 @@
 'use client';
 
-import Link from 'next/link';
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import { SlotKindBadge } from './slot-badge';
 import { formatCommunityDateTime } from '@/domain/community/community-format';
 import { formatAppointmentStatus, getAppointmentTimeState, type Appointment } from '@/composition/community';
 import type { DoctorDashboardState } from './use-doctor-dashboard';
+import { VideoRoomLink } from './video-room-link';
 
 export function DoctorAppointmentItem({ item, dash }: { item: Appointment; dash: DoctorDashboardState }) {
   const { act, doctorNotes, setDoctorNotes, savingNoteId, saveDoctorNote } = dash;
@@ -66,12 +67,12 @@ export function DoctorAppointmentItem({ item, dash }: { item: Appointment; dash:
           {item.doctor_slots?.kind === 'in_person' ? (
             <SlotKindBadge slot={item.doctor_slots} />
           ) : (
-            <Link
-              href={`/app/konsultasi/${item.id}`}
+            <VideoRoomLink
+              appointmentId={item.id}
               className="inline-flex rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white"
             >
               {timing.state === 'upcoming' ? 'Buka ruang tunggu' : 'Masuk video'}
-            </Link>
+            </VideoRoomLink>
           )}
           <button
             type="button"
@@ -117,7 +118,7 @@ export function DoctorAppointmentItem({ item, dash }: { item: Appointment; dash:
             onClick={() => void saveDoctorNote(item.id)}
             className="mt-2 rounded-full bg-navy-900 px-3.5 py-1.5 text-xs font-bold text-white disabled:opacity-50"
           >
-            {savingNoteId === item.id ? 'Menyimpan…' : 'Simpan Catatan Klinis'}
+            {savingNoteId === item.id ? <><BusySkeleton /> Menyimpan…</> : 'Simpan Catatan Klinis'}
           </button>
         </div>
       )}

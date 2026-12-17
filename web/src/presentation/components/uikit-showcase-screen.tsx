@@ -8,7 +8,8 @@ import { EmptyState } from '@/presentation/components/empty-state';
 import { FloatingNavDock } from '@/presentation/components/floating-nav-dock';
 import { FocusOverlayComparisonSlider } from '@/presentation/components/focus-overlay-comparison-slider';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
-import { GlassBackdrop } from '@/presentation/components/glass-backdrop';
+import { WorkspacePageHeader, workspaceHeaderAction } from '../workspace/workspace-page-header';
+import { WorkspacePublicFrame } from '../workspace/workspace-public-frame';
 import { GlassSegmentedControl } from '@/presentation/components/glass-segmented-control';
 import { CameraIcon, ChatIcon, DocumentIcon, LocationIcon } from '@/presentation/components/icons';
 import { TabStateBuilder } from '@/presentation/components/tab-state-builder';
@@ -136,27 +137,23 @@ function ShowcaseVisualSection({ highContrast }: { highContrast: boolean }) {
 export function UiKitShowcaseScreen() {
   const [highContrast, setHighContrast] = useState(false);
   return (
-    <GlassBackdrop highContrast={highContrast} className="py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto space-y-10">
-        <header className="border-b border-slate-200/80 pb-5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-sky-600 bg-sky-100 px-2.5 py-1 rounded-full">Internal UI Kit • Paritas Mobile 1:1</span>
-              <h1 className="text-2xl font-black text-navy-800 tracking-tight mt-2">BantuSehat (MediCore AI) Komponen UI</h1>
-              <p className="text-sm text-text-muted mt-1">Katalog komponen desain murni TypeScript + Tailwind v4 (Ponytail Architecture).</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setHighContrast((prev) => !prev)} className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${highContrast ? 'bg-navy-800 text-white border-navy-800' : 'bg-white/80 text-text-main border-slate-300 hover:bg-slate-100'}`}>
-                {highContrast ? 'Mode Normal' : 'Mode Kontras Tinggi'}
-              </button>
-            </div>
-          </div>
-        </header>
+    <div className="min-h-dvh bg-canvas-bg" data-high-contrast={highContrast || undefined}>
+      <WorkspacePublicFrame>
+        <WorkspacePageHeader
+          title="BantuSehat (MediCore AI) Komponen UI"
+          eyebrow="Katalog internal"
+          description="Pratinjau komponen dan mode kontras tinggi."
+          actions={
+            <button type="button" onClick={() => setHighContrast((previous) => !previous)} aria-pressed={highContrast} className={workspaceHeaderAction}>
+              {highContrast ? 'Mode Normal' : 'Mode Kontras Tinggi'}
+            </button>
+          }
+        />
         <ShowcaseFrostedGlassSection highContrast={highContrast} />
         <ShowcaseBentoSection />
         <ShowcaseInteractiveSection highContrast={highContrast} />
         <ShowcaseVisualSection highContrast={highContrast} />
-      </div>
-    </GlassBackdrop>
+      </WorkspacePublicFrame>
+    </div>
   );
 }

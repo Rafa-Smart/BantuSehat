@@ -81,7 +81,7 @@ describe('ScannerFilePicker Component', () => {
     expect(html).toContain('Analisis hasil laboratorium');
   });
 
-  it('renders scanning spinner state when isScanning is true', () => {
+  it('renders a skeleton action while scanning', () => {
     const file = new File(['mock image'], 'lesi.jpg', {
       type: 'image/jpeg',
     });
@@ -96,7 +96,7 @@ describe('ScannerFilePicker Component', () => {
     );
 
     expect(html).toContain('Sedang menganalisis…');
-    expect(html).toContain('animate-pulse');
+    expect(html).toContain('healty-skeleton__busy');
   });
 
   it('renders a draggable focus editor for skin and wound photos', () => {

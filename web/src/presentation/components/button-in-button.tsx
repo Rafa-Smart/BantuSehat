@@ -1,5 +1,6 @@
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import { ArrowRightIcon, SpinnerIcon } from './icons';
+import { ArrowRightIcon } from './icons';
 
 export interface ButtonInButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;
@@ -68,7 +69,7 @@ export function ButtonInButton({
           aria-label="Sedang memproses"
           className="w-[30px] h-[30px] flex items-center justify-center shrink-0"
         >
-          <SpinnerIcon size={20} className="text-current" />
+          <BusySkeleton />
         </span>
       ) : (
         <span

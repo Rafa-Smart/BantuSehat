@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function PemantauanKognitifPage() {
   return (
-    <AppShell currentPath="/app/pemantauan-kognitif" title="Pemantauan Kognitif">
+    <AppShell currentPath="/app/pemantauan-kognitif">
       <CognitiveScreeningScreen />
     </AppShell>
   );

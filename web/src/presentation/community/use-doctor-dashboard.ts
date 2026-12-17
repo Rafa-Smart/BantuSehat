@@ -23,6 +23,7 @@ import {
 export function useDoctorDashboard() {
   const [me, setMe] = useState<CommunityMember | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [slots, setSlots] = useState<DoctorSlot[]>([]);
   const [apptTab, setApptTab] = useState<DoctorAppointmentTab>('requested');
@@ -74,6 +75,16 @@ export function useDoctorDashboard() {
   const slotActions = useDoctorSlotActions(context);
   const appointmentActions = useDoctorAppointmentActions(context, doctorNotes);
 
+  async function reload() {
+    if (loading || refreshing) return;
+    setRefreshing(true);
+    try {
+      await load();
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
   async function saveProfile(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -109,11 +120,11 @@ export function useDoctorDashboard() {
   const showApplyForm = applicationState?.view === 'form';
 
   return {
-    me, loading, appointments, slots, apptTab, setApptTab,
+    me, loading, refreshing, appointments, slots, apptTab, setApptTab,
     specialty, setSpecialty, displayName, setDisplayName, bio, setBio,
     message, busy, doctorNotes, setDoctorNotes,
     ...application, ...slotActions, ...appointmentActions,
-    saveProfile, counts, visibleAppointments, applicationState, showApplyForm,
+    saveProfile, reload, counts, visibleAppointments, applicationState, showApplyForm,
   };
 }
 

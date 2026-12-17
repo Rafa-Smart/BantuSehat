@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PublicNavbar } from '@/presentation/landing/public-navbar';
+import { PublicDetailLayout } from '@/presentation/landing/public-detail-layout';
 import { PostDetailScreen } from '@/presentation/community/post-detail-screen';
 
 export const metadata: Metadata = {
@@ -14,9 +14,8 @@ export default async function CommunityPostPage({
 }) {
   const { id } = await params;
   return (
-    <main className="min-h-[100dvh] pb-24">
-      <PublicNavbar />
+    <PublicDetailLayout>
       <PostDetailScreen postId={id} />
-    </main>
+    </PublicDetailLayout>
   );
 }

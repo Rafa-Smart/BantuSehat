@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function PengaturanPage() {
   return (
-    <AppShell currentPath="/app/pengaturan" title="Pengaturan">
+    <AppShell currentPath="/app/pengaturan">
       <Suspense fallback={<LoadingSkeleton variant="page" label="Memuat pengaturan akun" />}>
         <SettingsScreenContainer />
       </Suspense>

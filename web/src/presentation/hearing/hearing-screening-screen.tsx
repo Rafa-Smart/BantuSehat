@@ -1,5 +1,7 @@
 'use client';
 
+import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
+
 import { useState } from 'react';
 import { ScreeningStageStepper } from '@/presentation/components/screening-flow-shell';
 import { HEARING_METHODOLOGY, type HearingTab } from './hearing-screening-helpers';
@@ -55,7 +57,11 @@ export function HearingScreeningScreen() {
   });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 py-4">
+    <ClinicalDetailPage
+      evidenceTopic="hearing"
+      title="Skrining Pendengaran"
+      description="Pilih uji nada murni, angka dalam kebisingan, atau kuesioner tinnitus."
+    >
       <ScreeningStageStepper current={currentStage} methodology={METHODOLOGY} includePractice={false} />
 
       <div className="grid grid-cols-3 gap-2">
@@ -67,7 +73,8 @@ export function HearingScreeningScreen() {
               audio.engine.stopAllAudio();
               setActiveTab(id);
             }}
-            className={`rounded-2xl border px-3 py-2.5 text-xs font-bold transition ${
+            aria-pressed={activeTab === id}
+            className={`min-h-11 rounded-xl border px-2 py-2.5 text-xs font-bold transition-colors sm:px-3 ${
               activeTab === id
                 ? 'border-navy-800 bg-navy-800 text-white shadow-xs'
                 : 'border-sky-200 bg-white text-navy-800 hover:bg-sky-50'
@@ -83,7 +90,7 @@ export function HearingScreeningScreen() {
       {activeTab === 'tinnitus' ? <TinnitusTab tinnitus={tinnitus} playTone={playTone} /> : null}
 
       <HearingHistoryCard {...historyState} />
-    </div>
+    </ClinicalDetailPage>
   );
 }
 

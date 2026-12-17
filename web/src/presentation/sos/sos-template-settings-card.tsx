@@ -1,5 +1,6 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import type { Dispatch, SetStateAction } from 'react';
 import type { EmergencySosSettings } from '@/domain/entities/emergency-ice';
 
@@ -69,7 +70,7 @@ export function SosTemplateSettingsCard({
         onClick={() => onSave()}
         className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-60"
       >
-        {saving ? 'Menyimpan...' : 'Simpan Template & Pengaturan SOS'}
+        {saving ? <><BusySkeleton /> Menyimpan...</> : 'Simpan Template & Pengaturan SOS'}
       </button>
     </div>
   );

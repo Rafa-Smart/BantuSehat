@@ -1,7 +1,7 @@
 import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { GlassBackdrop } from '@/presentation/components/glass-backdrop';
+import { WorkspacePublicFrame } from '@/presentation/workspace/workspace-public-frame';
 import { ConsentScreen } from '@/presentation/consent/consent-screen';
 
 export const metadata: Metadata = {
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function ConsentPage() {
   return (
-    <GlassBackdrop className="flex min-h-dvh flex-col justify-center items-center p-4 sm:p-6 lg:p-8">
-      <div className="w-full max-w-2xl my-auto">
+    <div className="min-h-dvh bg-canvas-bg">
+      <WorkspacePublicFrame>
         <Suspense
           fallback={
             <LoadingSkeleton variant="page" count={1} label="Memuat lembar persetujuan privasi" />
@@ -21,7 +21,7 @@ export default function ConsentPage() {
         >
           <ConsentScreen />
         </Suspense>
-      </div>
-    </GlassBackdrop>
+      </WorkspacePublicFrame>
+    </div>
   );
 }

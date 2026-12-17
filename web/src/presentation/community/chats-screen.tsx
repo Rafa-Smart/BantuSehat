@@ -8,10 +8,10 @@ import './chats-screen.css';
 
 export function ChatsScreen({ toMemberId }: { toMemberId?: string }) {
   const chats = useChatsScreen(toMemberId);
-  const { conversationOpen, error } = chats;
+  const { error } = chats;
 
   return (
-    <div className={`chats-page ${conversationOpen ? 'chats-page--conversation' : ''}`}>
+    <div className="chats-page">
       <ChatsHero />
 
       {error && <p role="alert" className="chats-alert">{error}</p>}

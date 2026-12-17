@@ -85,7 +85,7 @@ describe('RadarScreen Component', () => {
     expect(html).toContain('Radar Faskes');
     expect(html).toContain('Direktori Obat BPOM');
     expect(html).toContain('Kategori Fasilitas');
-    expect(html).toContain('Lokasi Manual');
+    expect(html).toContain('Gunakan GPS atau cari kota/alamat.');
   });
 
   it('renders BPOM Medicine Directory when initialTab=1 is passed', () => {

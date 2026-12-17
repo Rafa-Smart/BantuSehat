@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { WorkspacePageHeader } from '../workspace/workspace-page-header';
 
 export interface RadarHeaderProps {
   eyebrow?: string;
@@ -14,13 +14,10 @@ export function RadarHeader({
   glyph = '⌗',
 }: RadarHeaderProps) {
   return (
-    <header className="radar-hero">
-      <div className="radar-hero__copy">
-        <div className="radar-hero__eyebrow"><span aria-hidden="true">{glyph}</span>{eyebrow}</div>
-        <h1>{title}</h1>
-        <p>{description}</p>
-      </div>
-      <Image src="/dashboard-clone/67925a58.webp" width={180} height={200} alt="" className="radar-hero__mascot" priority />
-    </header>
+    <WorkspacePageHeader
+      title={title}
+      eyebrow={<><span aria-hidden="true">{glyph}</span>{eyebrow}</>}
+      description={description}
+    />
   );
 }

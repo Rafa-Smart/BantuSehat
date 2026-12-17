@@ -2,6 +2,7 @@
 
 import { UiGlyph } from '../components/ui-glyph';
 import type { useReminderForm } from './use-reminder-form';
+import { ReminderDurationField } from './reminder-duration-field';
 
 interface AddReminderModalProps {
   form: ReminderForm;
@@ -32,6 +33,9 @@ function TimesField({ form }: { form: ReminderForm }) {
           + Tambah Jam
         </button>
       </div>
+      {newTimes.length === 0 && (
+        <p className="mt-2 text-[11px] font-semibold text-amber-700">Belum ada jam dipilih. Pilih jam lalu tekan &quot;+ Tambah Jam&quot;.</p>
+      )}
       <div className="flex flex-wrap gap-1.5 mt-2">
         {newTimes.map((t, idx) => (
           <span
@@ -61,6 +65,10 @@ export function AddReminderModal({ form, onClose }: AddReminderModalProps) {
     setNewCategory,
     newInstructions,
     setNewInstructions,
+    newEndDate,
+    setNewEndDate,
+    formError,
+    prefillNote,
     handleCreateReminder,
   } = form;
 
@@ -68,9 +76,9 @@ export function AddReminderModal({ form, onClose }: AddReminderModalProps) {
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
     >
-      <div className="w-full max-w-md bg-surface-pure rounded-3xl p-6 border border-sky-200 shadow-2xl space-y-4">
+      <div className="w-full max-w-md max-h-full overflow-y-auto bg-surface-pure rounded-3xl p-6 border border-sky-200 shadow-2xl space-y-4">
         <div className="flex items-center justify-between pb-2 border-b border-sky-100">
           <h3 className="text-base font-bold text-navy-900">
             Tambah Pengingat Baru
@@ -83,6 +91,10 @@ export function AddReminderModal({ form, onClose }: AddReminderModalProps) {
             ✕
           </button>
         </div>
+
+        {prefillNote && (
+          <p className="rounded-xl border border-teal-200 bg-teal-50 px-3 py-2.5 text-xs leading-relaxed text-teal-900">{prefillNote}</p>
+        )}
 
         <form onSubmit={handleCreateReminder} className="space-y-3 text-xs">
           <div>
@@ -131,6 +143,8 @@ export function AddReminderModal({ form, onClose }: AddReminderModalProps) {
 
           <TimesField form={form} />
 
+          <ReminderDurationField newEndDate={newEndDate} setNewEndDate={setNewEndDate} />
+
           <div>
             <label className="block text-navy-900 font-semibold mb-1">
               Instruksi / Dosis:
@@ -143,6 +157,10 @@ export function AddReminderModal({ form, onClose }: AddReminderModalProps) {
               className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-navy-900 focus:outline-none focus:border-sky-500 font-medium"
             />
           </div>
+
+          {formError && (
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{formError}</p>
+          )}
 
           <div className="flex justify-end gap-2 pt-3 border-t border-sky-100">
             <button

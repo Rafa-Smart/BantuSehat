@@ -3,19 +3,15 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { BpomMedicine } from '@/domain/entities/radar';
 import type { SearchBpomMedicinesUseCase } from '@/domain/usecases/search-bpom-medicines';
-import { scheduleLocalReminder } from '@/composition/reminders';
 import { type DrugClassFilter } from './medicine-search-bar';
-import type { ReminderData } from '@/presentation/chat/reminder-suggestion-dialog';
 
 interface UseRadarMedicinesOptions {
   searchMedicinesUseCase: SearchBpomMedicinesUseCase;
   activeTab: number;
-  onScheduleReminder?: (data: ReminderData) => void;
 }
 
-/** State tab Obat BPOM: pencarian, filter golongan, pengingat obat, dan toast. */
-export function useRadarMedicines({ searchMedicinesUseCase, activeTab, onScheduleReminder }: UseRadarMedicinesOptions) {
-  const [reminderToast, setReminderToast] = useState<string | null>(null);
+/** State tab Obat BPOM: pencarian dan filter golongan. Pengingat dibuat lewat formulir pengingat. */
+export function useRadarMedicines({ searchMedicinesUseCase, activeTab }: UseRadarMedicinesOptions) {
   const [medicineQuery, setMedicineQuery] = useState('');
   const [selectedDrugClass, setSelectedDrugClass] = useState<DrugClassFilter>(null);
   const [isSearchingMedicines, setIsSearchingMedicines] = useState(false);
@@ -28,13 +24,6 @@ export function useRadarMedicines({ searchMedicinesUseCase, activeTab, onSchedul
 
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const medicineTabInitialized = useRef(false);
-
-  const showReminderToast = (msg: string) => {
-    setReminderToast(msg);
-    setTimeout(() => {
-      setReminderToast(null);
-    }, 3500);
-  };
 
   // Fetch medicines (empty query loads full verified catalog)
   const searchMedicines = useCallback(
@@ -83,29 +72,6 @@ export function useRadarMedicines({ searchMedicinesUseCase, activeTab, onSchedul
     searchMedicines(medicineQuery, cls);
   };
 
-  // Handle medicine reminder scheduling
-  const handleScheduleMedicineReminder = (med: BpomMedicine) => {
-    const today = new Date().toISOString().split('T')[0] ?? '';
-    const reminderData: ReminderData = {
-      title: `Minum ${med.genericName}`,
-      type: 'medication',
-      times: ['08:00', '13:00', '19:00'],
-      startDate: today,
-      instructions: med.standardDosage || 'Sesuai anjuran resep/label kemasan',
-    };
-
-    if (onScheduleReminder) {
-      onScheduleReminder(reminderData);
-    } else {
-      try {
-        scheduleLocalReminder(reminderData);
-      } catch {
-        // Storage unavailable
-      }
-    }
-    showReminderToast(`Pengingat "${reminderData.title}" berhasil ditambahkan ke jadwal.`);
-  };
-
   // Cleanup timers on unmount
   useEffect(() => {
     return () => {
@@ -116,7 +82,6 @@ export function useRadarMedicines({ searchMedicinesUseCase, activeTab, onSchedul
   }, []);
 
   return {
-    reminderToast,
     medicineQuery,
     selectedDrugClass,
     isSearchingMedicines,
@@ -124,6 +89,5 @@ export function useRadarMedicines({ searchMedicinesUseCase, activeTab, onSchedul
     medicinesError,
     handleMedicineQueryChange,
     handleDrugClassChange,
-    handleScheduleMedicineReminder,
   };
 }

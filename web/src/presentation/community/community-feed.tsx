@@ -1,13 +1,14 @@
 'use client';
 
 import { communityEmptyFeedMessage } from '@/domain/community/community-view';
+import { LoadingSkeleton } from '../components/loading-skeleton';
 import { PostCard } from './post-card';
 import { CommunityIcon } from './community-icon';
 import type { CommunityScreenState } from './use-community-screen';
 
 export function CommunityFeed({ screen }: { screen: CommunityScreenState }) {
   const {
-    me, error, setError, feedTab, feedSort, feedLoadFailed, search, view, visiblePosts, compactPosts,
+    me, error, setError, feedTab, feedSort, feedLoadFailed, feedLoading, search, view, visiblePosts, compactPosts,
     setCompactPosts, selectSort,
   } = screen.feed;
   const {
@@ -80,13 +81,14 @@ export function CommunityFeed({ screen }: { screen: CommunityScreenState }) {
       </button>
     </div>
 
-    {!feedLoadFailed && visiblePosts.length === 0 && (
+    {feedLoading && <LoadingSkeleton label="Memuat posting komunitas" />}
+    {!feedLoading && !feedLoadFailed && visiblePosts.length === 0 && (
       <div className="rounded-3xl bg-white p-8 text-center text-text-muted">
         {communityEmptyFeedMessage(search, view)}
       </div>
     )}
 
-    {visiblePosts.map((post) => (
+    {!feedLoading && visiblePosts.map((post) => (
       <PostCard
         key={post.id}
         post={post}

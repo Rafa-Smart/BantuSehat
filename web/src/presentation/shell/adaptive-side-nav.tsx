@@ -1,10 +1,10 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import Image from 'next/image';
-import { BinoMascot } from '../components/bino-mascot';
+import { SideNavPlaceholder } from './app-shell-placeholder';
 import { BrandMark } from '../components/brand-mark';
 import {
+  AlarmIcon,
   CameraIcon,
   ChatIcon,
   DocumentIcon,
@@ -12,42 +12,52 @@ import {
   HomeIcon,
   LocationIcon,
   SettingsGearIcon,
+  EyeAcuityIcon,
+  HealthAndSafetyIcon,
+  LocalHospitalIcon,
+  MicIcon,
+  UserCircleIcon,
 } from '../components/icons';
 
 export interface SideNavDestination {
   label: string;
   icon: (props: { size?: number; className?: string }) => ReactNode;
   path: string;
+  category?: string;
 }
 
 export const DEFAULT_SIDE_DESTINATIONS: SideNavDestination[] = [
-  { label: 'Beranda', icon: HomeIcon, path: '/app' },
-  { label: 'Komunitas', icon: ChatIcon, path: '/komunitas' },
-  { label: 'Konsultasi', icon: DocumentIcon, path: '/app/konsultasi' },
-  { label: 'Chat AI', icon: ChatIcon, path: '/app/chat' },
-  { label: 'Chats', icon: ChatIcon, path: '/app/chats' },
-  { label: 'Pindai', icon: CameraIcon, path: '/app/pindai' },
-  { label: 'Radar', icon: LocationIcon, path: '/app/radar' },
-  { label: 'Catatan', icon: DocumentIcon, path: '/app/catatan' },
-  { label: 'Pengaturan', icon: SettingsGearIcon, path: '/app/pengaturan' },
+  { label: 'Beranda', icon: HomeIcon, path: '/app', category: 'Utama' },
+  { label: 'Deteksi Dini', icon: EyeAcuityIcon, path: '/app/deteksi-dini', category: 'Pemeriksaan' },
+  { label: 'Wawancara', icon: MicIcon, path: '/app/skrining', category: 'Pemeriksaan' },
+  { label: 'Pindai', icon: CameraIcon, path: '/app/pindai', category: 'Pemeriksaan' },
+  { label: 'Konsultasi', icon: LocalHospitalIcon, path: '/app/konsultasi', category: 'Konsultasi & komunitas' },
+  { label: 'Chat AI', icon: HealthAndSafetyIcon, path: '/app/chat', category: 'Konsultasi & komunitas' },
+  { label: 'Komunitas', icon: ChatIcon, path: '/komunitas', category: 'Konsultasi & komunitas' },
+  { label: 'Chats', icon: ChatIcon, path: '/app/chats', category: 'Konsultasi & komunitas' },
+  { label: 'Radar', icon: LocationIcon, path: '/app/radar', category: 'Aktivitas saya' },
+  { label: 'Pengingat', icon: AlarmIcon, path: '/app/pengingat', category: 'Aktivitas saya' },
+  { label: 'Catatan', icon: DocumentIcon, path: '/app/catatan', category: 'Aktivitas saya' },
+  { label: 'Pengaturan', icon: SettingsGearIcon, path: '/app/pengaturan', category: 'Akun' },
 ];
 
 export const DOCTOR_SIDE_DESTINATIONS: SideNavDestination[] = [
-  { label: 'Portal Dokter', icon: DocumentIcon, path: '/app/dokter' },
-  { label: 'Komunitas', icon: ChatIcon, path: '/komunitas' },
-  { label: 'Chats', icon: ChatIcon, path: '/app/chats' },
-  { label: 'Pengaturan', icon: SettingsGearIcon, path: '/app/pengaturan' },
+  { label: 'Portal Dokter', icon: LocalHospitalIcon, path: '/app/dokter', category: 'Utama' },
+  { label: 'Komunitas', icon: ChatIcon, path: '/komunitas', category: 'Komunikasi' },
+  { label: 'Chats', icon: ChatIcon, path: '/app/chats', category: 'Komunikasi' },
+  { label: 'Pengaturan', icon: SettingsGearIcon, path: '/app/pengaturan', category: 'Akun' },
 ];
 
 export const ADMIN_SIDE_DESTINATIONS: SideNavDestination[] = [
-  { label: 'Panel Admin', icon: SettingsGearIcon, path: '/app/admin' },
-  { label: 'Pantau Komunitas', icon: ChatIcon, path: '/komunitas' },
-  { label: 'Pengaturan', icon: SettingsGearIcon, path: '/app/pengaturan' },
+  { label: 'Panel Admin', icon: UserCircleIcon, path: '/app/admin', category: 'Utama' },
+  { label: 'Pantau Komunitas', icon: ChatIcon, path: '/komunitas', category: 'Komunitas' },
+  { label: 'Pengaturan', icon: SettingsGearIcon, path: '/app/pengaturan', category: 'Akun' },
 ];
 
 export interface AdaptiveSideNavProps {
   currentPath?: string;
   onNavigate?: (path: string) => void;
+  onPrefetch?: (path: string) => void;
   destinations?: SideNavDestination[];
   subtitle?: string;
   hidePatientExtras?: boolean;
@@ -57,32 +67,19 @@ export interface AdaptiveSideNavProps {
   collapsed?: boolean;
   onToggleCollapse?: () => void;
   className?: string;
+  loading?: boolean;
 }
 
 interface SideNavBottomProps {
   hidePatientExtras: boolean;
   collapsed: boolean;
-  highContrast: boolean;
-  currentPath: string;
   userEmail?: string;
   onLogout?: () => void;
 }
 
-function SideNavBottomSection({ hidePatientExtras, collapsed, highContrast, currentPath, userEmail, onLogout }: SideNavBottomProps) {
+function SideNavBottomSection({ hidePatientExtras, collapsed, userEmail, onLogout }: SideNavBottomProps) {
   return (
     <div className="pt-4 border-t border-slate-200/70 space-y-3">
-      {!hidePatientExtras && !collapsed && !highContrast ? (
-        <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-sky-100/85 to-white/75 p-3 ring-1 ring-white/90">
-          <div className="flex items-center gap-2.5">
-            {['/app', '/app/chat'].includes(currentPath) ? (
-              <Image src="/dashboard-clone/bce57c5a.webp" alt="Bino 3D" width={348} height={470} unoptimized className="h-16 w-14 shrink-0 object-contain" />
-            ) : (
-              <BinoMascot pose="waving" className="h-16 w-14 shrink-0" sizes="56px" />
-            )}
-            <p className="text-[11px] font-semibold leading-snug text-navy-800">Bino menemani langkah pertama Anda.</p>
-          </div>
-        </div>
-      ) : null}
       {!hidePatientExtras ? (
         <a href="/sos" aria-label="Darurat 119 SOS" title={collapsed ? 'Darurat 119 SOS' : undefined} className={`flex items-center py-3 rounded-[16px] bg-rose-50 text-rose-800 text-xs font-bold hover:bg-rose-100 transition-colors ${collapsed ? 'justify-center px-2' : 'justify-between px-3'}`}>
           <span className="flex items-center gap-2">
@@ -123,6 +120,7 @@ function SideNavBottomSection({ hidePatientExtras, collapsed, highContrast, curr
 export function AdaptiveSideNav({
   currentPath = '/app',
   onNavigate,
+  onPrefetch,
   destinations = DEFAULT_SIDE_DESTINATIONS,
   subtitle = 'Ruang kesehatan Anda',
   hidePatientExtras = false,
@@ -132,16 +130,17 @@ export function AdaptiveSideNav({
   collapsed = false,
   onToggleCollapse,
   className = '',
+  loading = false,
 }: AdaptiveSideNavProps) {
   return (
     <aside
       role="complementary"
       aria-label="Navigasi samping"
       data-collapsed={collapsed}
-      className={`fixed left-2 top-4 bottom-4 z-40 flex flex-col justify-between p-3 rounded-[28px] select-none overflow-x-hidden overflow-y-auto transition-[width] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed ? 'w-[72px]' : 'w-[216px] xl:w-60'} ${
+      className={`sticky top-3 flex max-h-[calc(100dvh-1.5rem)] w-full flex-col justify-between overflow-x-hidden overflow-y-auto rounded-2xl border border-slate-200 p-3 select-none ${
         highContrast
           ? 'bg-white ring-2 ring-text-main shadow-none'
-          : 'bg-white/76 backdrop-blur-xl ring-1 ring-white/90 shadow-[0_18px_65px_rgba(30,87,105,0.10)]'
+          : 'bg-white'
       } ${className}`}
     >
       {/* Bagian Atas: Brand & Versi */}
@@ -151,9 +150,9 @@ export function AdaptiveSideNav({
             <BrandMark className="h-9 w-9" />
           </div>
           <div aria-hidden={collapsed} className={`min-w-0 overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed ? 'max-w-0 opacity-0' : 'max-w-40 opacity-100'}`}>
-            <h1 className="text-base font-extrabold text-navy-800 leading-tight tracking-tight">
+            <p className="text-base font-extrabold text-navy-800 leading-tight tracking-tight">
               BantuSehat
-            </h1>
+            </p>
             <p className="text-[11px] font-semibold text-sky-600 truncate">
               {subtitle}
             </p>
@@ -161,31 +160,35 @@ export function AdaptiveSideNav({
         </div>
 
         {onToggleCollapse ? (
-          <button type="button" onClick={onToggleCollapse} aria-label={collapsed ? 'Perluas navigasi' : 'Ciutkan navigasi'} title={collapsed ? 'Perluas navigasi' : 'Ciutkan navigasi'} className={`mb-5 flex h-10 items-center rounded-2xl text-text-muted hover:bg-white/80 hover:text-navy-800 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed ? 'w-full justify-center' : 'w-full justify-between px-3'}`}>
-            {!collapsed && <span className="text-[11px] font-semibold uppercase tracking-[0.16em]">Navigasi</span>}
+          <button type="button" onClick={onToggleCollapse} aria-label={collapsed ? 'Perluas navigasi' : 'Ciutkan navigasi'} aria-expanded={!collapsed} title={collapsed ? 'Perluas navigasi' : 'Ciutkan navigasi'} className={`mb-3 flex h-10 items-center rounded-xl border border-sky-200/80 bg-sky-50/90 text-navy-800 shadow-sm transition-[background-color,transform] duration-200 hover:bg-sky-100 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${collapsed ? 'w-full justify-center' : 'w-full justify-between px-3'}`}>
+            {!collapsed && <span className="text-xs font-bold">Ciutkan menu</span>}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed ? 'rotate-180' : ''}`}><path d="m15 18-6-6 6-6" /></svg>
           </button>
         ) : null}
 
         {/* Daftar Tautan Navigasi */}
-        <nav aria-label="Menu navigasi desktop" className="space-y-1">
-          {destinations.map((dest) => {
+        <nav aria-label="Menu navigasi desktop" aria-busy={loading} className="space-y-0.5">
+          {loading ? <SideNavPlaceholder collapsed={collapsed} /> : destinations.map((dest, index) => {
+            const showCategory = dest.category && (index === 0 || destinations[index - 1]?.category !== dest.category);
             const isSelected =
               dest.path === currentPath ||
-              (dest.path === '/app' && ['/app/skrining', '/app/pengingat'].includes(currentPath)) ||
               (dest.path === '/app/pindai' && currentPath === '/app/scan') ||
               (dest.path === '/app/konsultasi' && currentPath.startsWith('/app/konsultasi'));
             const IconComponent = dest.icon;
 
             return (
+              <div key={dest.path}>
+              {showCategory ? <div aria-hidden={collapsed} className={`px-3 pt-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 ${collapsed ? 'sr-only' : ''}`}>{dest.category}</div> : null}
               <button
-                key={dest.path}
                 type="button"
                 aria-label={dest.label}
                 title={collapsed ? dest.label : undefined}
                 aria-current={isSelected ? 'page' : undefined}
                 onClick={() => onNavigate?.(dest.path)}
-                className={`w-full flex items-center gap-3 py-3 rounded-[16px] text-sm font-semibold transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer [&_svg]:stroke-[1.6] ${collapsed ? 'justify-center px-2' : 'px-3.5'} ${
+                onPointerEnter={(event) => {
+                  if (!isSelected && event.pointerType === 'mouse') onPrefetch?.(dest.path);
+                }}
+                className={`w-full flex items-center gap-3 py-2 rounded-[14px] text-[13px] font-semibold transition-[background-color,color,transform] duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sky-600 active:scale-[0.98] [&_svg]:stroke-[1.8] ${collapsed ? 'justify-center px-2' : 'px-3'} ${
                   isSelected
                     ? 'bg-sky-100 text-navy-800 shadow-xs'
                     : highContrast
@@ -199,20 +202,19 @@ export function AdaptiveSideNav({
                 />
                 <span aria-hidden={collapsed} className={`overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed ? 'max-w-0 opacity-0' : 'max-w-36 opacity-100'}`}>{dest.label}</span>
               </button>
+              </div>
             );
           })}
         </nav>
       </div>
 
       {/* Bagian Bawah: Tombol Darurat SOS & Akun Pengguna */}
-      <SideNavBottomSection
+      {!loading ? <SideNavBottomSection
         hidePatientExtras={hidePatientExtras}
         collapsed={collapsed}
-        highContrast={highContrast}
-        currentPath={currentPath}
         userEmail={userEmail}
         onLogout={onLogout}
-      />
+      /> : <div className="space-y-3 border-t border-slate-200/70 pt-4" aria-hidden="true"><div className="h-11 rounded-xl bg-slate-100" /><div className="h-9 rounded-xl bg-slate-100" /></div>}
     </aside>
   );
 }

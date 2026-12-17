@@ -7,6 +7,10 @@ export type Agenda = {
   kind: "obat" | "dokter";
   href: string;
   done: boolean;
+  reminderId?: string;
+  reminderType?: "medication" | "wound_care";
+  /** Hanya hari ini yang bisa dicatat dari beranda. */
+  actionable?: boolean;
 };
 
 export const asset = (id: string) => `/dashboard-clone/${id}.webp`;

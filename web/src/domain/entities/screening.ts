@@ -17,6 +17,9 @@ export interface ScreeningQuestion {
   whyAsked?: string;
   showIf?: Record<string, unknown>;
   options: ScreeningOption[];
+  min?: number;
+  max?: number;
+  unit?: string;
   isCriticalRedFlag?: boolean;
 }
 
@@ -28,6 +31,7 @@ export interface ScreeningModule {
   iconName: string;
   targetCondition: string;
   reviewStatus?: string;
+  version?: string;
 }
 
 export interface ScreeningTriggeredRule {

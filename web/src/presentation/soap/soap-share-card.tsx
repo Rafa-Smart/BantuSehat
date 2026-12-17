@@ -1,5 +1,6 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import QRCode from 'qrcode';
@@ -113,7 +114,7 @@ export function SoapShareCard({ recordId }: { recordId: string }) {
           onClick={() => void share()}
           className="rounded-xl bg-teal-700 px-4 py-2 text-white disabled:opacity-50"
         >
-          {busy ? 'Menyiapkan...' : active ? 'Buat QR baru' : 'Bagikan'}
+          {busy ? <><BusySkeleton /> Menyiapkan...</> : active ? 'Buat QR baru' : 'Bagikan'}
         </button>
       )}
       {url && (

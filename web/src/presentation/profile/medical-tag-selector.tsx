@@ -1,5 +1,6 @@
 'use client';
 
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import {
   suggestMedicalTerms,
@@ -95,14 +96,14 @@ export function MedicalTagSelector({
           {values.map((item) => (
             <span
               key={item}
-              className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-900"
+              className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-900"
             >
               <span>{item}</span>
               <button
                 type="button"
                 onClick={() => removeItem(item)}
                 aria-label={`Hapus ${item}`}
-                className="inline-flex h-4 w-4 items-center justify-center rounded-full text-teal-700 hover:bg-teal-200/70 hover:text-teal-950"
+                className="inline-flex h-4 w-4 items-center justify-center rounded-full text-sky-700 hover:bg-sky-200/70 hover:text-sky-950"
               >
                 ×
               </button>
@@ -111,20 +112,20 @@ export function MedicalTagSelector({
         </div>
       )}
 
-      <div className="flex gap-2">
+      <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
+          className="min-w-0 flex-1 rounded-xl border border-sky-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
         />
         <button
           type="button"
           onClick={() => addItem(query)}
           disabled={!query.trim()}
-          className="shrink-0 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-800 disabled:opacity-40"
+          className="min-h-11 shrink-0 rounded-xl bg-sky-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-sky-800 disabled:opacity-40"
         >
           + Tambah
         </button>
@@ -137,7 +138,7 @@ export function MedicalTagSelector({
               ? 'Saran dari katalog medis & API:'
               : 'Pilihan cepat (ketuk untuk menambah):'}
           </span>
-          {loading && <span>Mencari...</span>}
+          {loading && <LoadingSkeleton variant="inline" label="Mencari istilah medis" />}
         </div>
         {availableSuggestions.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
@@ -146,7 +147,7 @@ export function MedicalTagSelector({
                 key={item}
                 type="button"
                 onClick={() => addItem(item)}
-                className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-teal-300 hover:bg-teal-50 hover:text-teal-900"
+                className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-900"
               >
                 + {item}
               </button>

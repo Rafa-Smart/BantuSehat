@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
+import { BusySkeleton, LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import Link from 'next/link';
 import { buildJourneySummaryText, buildScreeningReturnHref, type ClinicalJourney } from '@/domain/entities/clinical-journey';
 import type { ISoapRepository } from '@/domain/repositories/soap-repository';
@@ -70,7 +70,7 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
         <div className="flex flex-col sm:flex-row gap-2">
           <textarea id="soap-manual-note" rows={2} maxLength={2000} value={manualNote} onChange={(e) => setManualNote(e.target.value)} placeholder="Contoh: Hari ini pusing berkurang, suhu pagi 36.9 C, obat diminum setelah makan…" className="flex-1 rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500" />
           <button type="submit" disabled={isSavingNote || isLoading || !manualNote.trim()} className="min-h-11 shrink-0 rounded-xl bg-navy-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-navy-800 disabled:opacity-50">
-            {isSavingNote ? 'Menyimpan…' : 'Simpan ke Riwayat SOAP'}
+            {isSavingNote ? <><BusySkeleton /> Menyimpan…</> : 'Simpan ke Riwayat SOAP'}
           </button>
         </div>
       </form>

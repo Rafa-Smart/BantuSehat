@@ -13,7 +13,13 @@ const FROM_CENTER = [
   'runSmartEngagementAnalysis',
   'writeNotificationPreferences',
 ] as const;
-const FROM_WEB_PUSH = ['getWebNotificationStatus', 'setWebNotificationsEnabled', 'testWebPushConnection'] as const;
+const FROM_WEB_PUSH = [
+  'disableWebPush',
+  'enableWebPush',
+  'getWebNotificationStatus',
+  'isWebPushSupported',
+  'sendWebPushTest',
+] as const;
 
 describe('composition notifikasi', () => {
   it('meneruskan store pusat notifikasi yang sama persis', () => {

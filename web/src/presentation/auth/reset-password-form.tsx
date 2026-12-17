@@ -1,8 +1,10 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
+import { AccountFormHeading } from './account-form-heading';
+
 import Link from 'next/link';
 import { useState } from 'react';
-import { SpinnerIcon } from '../components/icons';
 
 export interface ResetPasswordFormProps {
   className?: string;
@@ -52,21 +54,7 @@ export function ResetPasswordForm({
 
   return (
     <div className={`w-full max-w-md mx-auto space-y-6 ${className}`}>
-      {/* Brand Header */}
-      <div className="text-center space-y-2">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-700 to-navy-800 text-white font-black text-2xl flex items-center justify-center mx-auto shadow-[0_12px_28px_rgba(19,73,92,0.10)]">
-          H
-        </div>
-        <p className="text-xs font-bold tracking-widest text-sky-700 uppercase">
-          BantuSehat
-        </p>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-800 tracking-tight">
-          Atur Ulang Kata Sandi
-        </h1>
-        <p className="text-xs sm:text-sm text-text-body font-normal max-w-xs mx-auto">
-          Masukkan kata sandi baru yang aman untuk akun Anda.
-        </p>
-      </div>
+      <AccountFormHeading title="Atur Ulang Kata Sandi" description="Buat kata sandi baru untuk akun BantuSehat Anda." />
 
       {/* Notice Banner */}
       {notice ? (
@@ -109,7 +97,7 @@ export function ResetPasswordForm({
                 if (error) setError(null);
               }}
               placeholder="Minimal 6 karakter"
-              className="w-full px-4 py-3 rounded-xl bg-white/80 border border-slate-300 text-sm text-text-main placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all disabled:opacity-50 pr-12"
+              className="w-full px-4 py-3 rounded-xl bg-white/80 border border-slate-300 text-sm text-text-main placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-colors disabled:opacity-50 pr-12"
             />
             <button
               type="button"
@@ -142,18 +130,18 @@ export function ResetPasswordForm({
               if (error) setError(null);
             }}
             placeholder="Ketik ulang kata sandi baru"
-            className="w-full px-4 py-3 rounded-xl bg-white/80 border border-slate-300 text-sm text-text-main placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all disabled:opacity-50"
+            className="w-full px-4 py-3 rounded-xl bg-white/80 border border-slate-300 text-sm text-text-main placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-colors disabled:opacity-50"
           />
         </div>
 
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full py-3.5 px-4 rounded-full bg-navy-800 hover:bg-navy-900 active:scale-[0.98] text-white font-bold text-sm shadow-[0_12px_28px_rgba(19,73,92,0.10)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-2"
+          className="w-full py-3.5 px-4 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-[0.98] text-white font-bold text-sm shadow-[0_12px_28px_rgba(19,73,92,0.10)] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-2"
         >
           {isLoading ? (
             <>
-              <SpinnerIcon size={18} />
+              <BusySkeleton />
               <span>Memproses...</span>
             </>
           ) : (

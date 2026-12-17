@@ -1,5 +1,6 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import type { SosValidatePhoneResponse } from '@/domain/entities/emergency-ice';
 import { ContactPhoneCheck } from './contact-phone-check';
 
@@ -70,7 +71,7 @@ export function ContactFormCard(props: ContactFormCardProps) {
           onClick={() => props.onSubmit()}
           className="rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-700 disabled:opacity-60"
         >
-          {saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan Kontak' : '+ Tambah Kontak Darurat'}
+          {saving ? <><BusySkeleton /> Menyimpan...</> : editingId ? 'Simpan Perubahan Kontak' : '+ Tambah Kontak Darurat'}
         </button>
         {editingId ? (
           <button

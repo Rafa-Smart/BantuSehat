@@ -37,20 +37,14 @@ describe('NotificationCenterStore (System vs Telegram & Smart Engagement)', () =
     };
   });
 
-  it('separates app/system preferences from telegram preferences', () => {
+  it('keeps only in-app feed preferences locally; delivery channels live on the server', () => {
     const initial = readNotificationPreferences();
     expect(initial.app.engagement).toBe(true);
-    expect(initial.telegram.engagement).toBe(false);
+    expect(initial).not.toHaveProperty('telegram');
 
-    writeNotificationPreferences({
-      app: { medication: true, community: false, engagement: true },
-      telegram: { medication: true, community: true, engagement: true },
-    });
+    writeNotificationPreferences({ app: { medication: true, community: false, engagement: true } });
 
-    const updated = readNotificationPreferences();
-    expect(updated.app.community).toBe(false);
-    expect(updated.telegram.community).toBe(true);
-    expect(updated.telegram.engagement).toBe(true);
+    expect(readNotificationPreferences().app.community).toBe(false);
   });
 
   it('detects unvisited features and 2-day inactivity engagement notifications', () => {

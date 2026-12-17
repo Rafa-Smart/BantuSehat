@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { readAdherenceLogs, readPatientReminders } from '@/composition/reminders';
+import { getReminderSyncStatus, readAdherenceLogs, readPatientReminders, type ReminderSyncStatus } from '@/composition/reminders';
+import { MarkDoseButton } from '../reminders/mark-dose-button';
 import { todayDoseSlots } from '@/domain/entities/reminder';
 import type { DashboardSummary } from '@/domain/entities/home-dashboard';
 import { FrostedGlassCard } from '../components/frosted-glass-card';
@@ -57,9 +58,13 @@ export function HomeReminderCard({
     : nextReminder ? [nextReminder] : [];
   const hasReminders = activeRemindersCount > 0;
   const [todaySlots, setTodaySlots] = useState<ReturnType<typeof todayDoseSlots>>([]);
+  const [syncStatus, setSyncStatus] = useState<ReminderSyncStatus | null>(null);
 
   useEffect(() => {
-    const refresh = () => setTodaySlots(todayDoseSlots(readPatientReminders(), readAdherenceLogs()));
+    const refresh = () => {
+      setTodaySlots(todayDoseSlots(readPatientReminders(), readAdherenceLogs()));
+      setSyncStatus(getReminderSyncStatus());
+    };
     refresh();
     window.addEventListener('healty:reminders-updated', refresh);
     window.addEventListener('storage', refresh);
@@ -101,6 +106,10 @@ export function HomeReminderCard({
         </span>
       </div>
 
+      {syncStatus && (
+        <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold leading-relaxed text-amber-900">{syncStatus.message}</p>
+      )}
+
       {/* Next Reminder Box or Empty State */}
       {nextReminder ? (
         <div className="p-3.5 rounded-xl bg-white/70 border border-slate-200/80 shadow-xs space-y-1.5">
@@ -139,7 +148,12 @@ export function HomeReminderCard({
       {/* 7-Day Adherence Streak Visualizer */}
       {todaySlots.length > 0 && <div className="space-y-2 border-t border-slate-100 pt-3">
         <p className="text-xs font-bold text-navy-800">Hari ini · {todaySlots.filter((slot) => slot.status === 'taken').length}/{todaySlots.length} dikonfirmasi</p>
-        {todaySlots.filter((slot) => slot.status !== 'taken').slice(0, 3).map((slot) => <Link key={`${slot.reminder.id}-${slot.time}`} href="/app/pengingat" className="block rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{slot.time} · {slot.reminder.title} · {slot.status === 'overdue' ? 'Belum dikonfirmasi' : 'Menunggu'}</Link>)}
+        {todaySlots.filter((slot) => slot.status !== 'taken').slice(0, 3).map((slot) => (
+          <div key={`${slot.reminder.id}-${slot.time}`} className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            <span className="min-w-0 truncate">{slot.time} · {slot.reminder.title} · {slot.status === 'overdue' ? 'Belum dikonfirmasi' : 'Menunggu'}</span>
+            <MarkDoseButton reminder={slot.reminder} time={slot.time} />
+          </div>
+        ))}
       </div>}
       <AdherenceDotsRow streak={streak} />
 

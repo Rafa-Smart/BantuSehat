@@ -1,6 +1,16 @@
 import type { Appointment, CommunityMember } from '@/domain/entities/community';
 import { getAppointmentTimeState } from '@/domain/community/appointment-schedule';
 
+const NO_SHOW_GRACE_MS = 5 * 60 * 1000;
+
+/**
+ * Batas menunggu lawan bicara: 5 menit setelah yang lebih akhir antara jadwal mulai dan waktu kita
+ * bergabung. Peserta yang datang telat tidak boleh langsung terdepak oleh jadwal yang sudah lewat.
+ */
+export function noShowDeadlineMs(startsAtMs: number, joinedAtMs: number): number {
+  return Math.max(startsAtMs, joinedAtMs) + NO_SHOW_GRACE_MS;
+}
+
 export interface VideoCallViewInput {
   appointment: Appointment | null;
   me: CommunityMember | null;
@@ -24,12 +34,12 @@ export function deriveVideoCallView({ appointment, me, startsAt, expiresAt, nowM
     expiresAt ?? appointment?.doctor_slots?.ends_at,
     nowMs,
   );
-  const canJoinNow =
-    !appointment ||
-    (appointment.status === 'confirmed' && (timing.state === 'ready' || timing.state === 'live'));
+  const isVideo = Boolean(appointment?.doctor_slots && appointment.doctor_slots.kind !== 'in_person');
+  const canJoinNow = isVideo && appointment?.status === 'confirmed' &&
+    (timing.state === 'ready' || timing.state === 'live');
   const canComplete =
-    isDoctorOwner && appointment?.status === 'confirmed' && (timing.state === 'ready' || timing.state === 'live' || timing.state === 'ended');
-  return { isDoctorOwner, backHref, backLabel, peerLabel, timing, canJoinNow, canComplete };
+    isVideo && isDoctorOwner && appointment?.status === 'confirmed' && (timing.state === 'ready' || timing.state === 'live' || timing.state === 'ended');
+  return { isDoctorOwner, isVideo, backHref, backLabel, peerLabel, timing, canJoinNow, canComplete };
 }
 
 export type VideoCallView = ReturnType<typeof deriveVideoCallView>;

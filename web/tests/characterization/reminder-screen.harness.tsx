@@ -42,6 +42,7 @@ interface ScenarioState {
 
 const PUSH_OFF: WebNotificationStatus = {
   web_enabled: false,
+  push_configured: true,
   native_enabled: false,
   has_web_subscription: false,
   this_browser_subscribed: false,

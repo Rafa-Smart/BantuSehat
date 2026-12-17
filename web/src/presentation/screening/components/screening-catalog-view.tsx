@@ -7,19 +7,8 @@ import type { ScreeningModule } from '@/domain/entities/screening';
 import type { IScreeningRepository } from '@/domain/repositories/screening-repository';
 import { ScreeningHistoryTab } from './screening-history-tab';
 import { FrostedGlassCard } from '../../components/frosted-glass-card';
-import { UiGlyph, type GlyphName } from '../../components/ui-glyph';
-import { ArrowRightIcon } from '../../components/icons';
-
-function getModuleIcon(id: string): GlyphName {
-  switch (id) {
-    case 'common_cold': case 'dyspepsia': case 'tension_headache': case 'tbc': case 'asthma': case 'hypertension': return 'health';
-    case 'diarrhea': case 'diabetes': case 'uti': case 'anemia': return 'drop';
-    case 'skin_allergy': return 'leaf';
-    case 'dengue': case 'typhoid': return 'alert';
-    case 'malaria': return 'lab';
-    default: return 'health';
-  }
-}
+import { UiGlyph } from '../../components/ui-glyph';
+import { ScreeningModuleGrid } from './screening-module-grid';
 
 export interface ScreeningCatalogViewProps {
   className?: string;
@@ -80,38 +69,6 @@ function ScreeningCategoryFilter({ modules, mildCount, chronicCount, categoryFil
   );
 }
 
-function ScreeningModuleGrid({ filteredModules, onStartModule }: { filteredModules: ScreeningModule[]; onStartModule: ScreeningCatalogViewProps['onStartModule'] }) {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-      {filteredModules.map((mod) => {
-        const isAvailable = mod.reviewStatus === 'approved_clinical' || mod.reviewStatus === 'evidence_reviewed_public_preview';
-        const isEvidencePreview = mod.reviewStatus === 'evidence_reviewed_public_preview';
-        return (
-          <button key={mod.id} type="button" onClick={() => onStartModule(mod)} disabled={!isAvailable} aria-label={isAvailable ? `Mulai ${mod.title}` : `${mod.title}, sedang menunggu tinjauan klinis`} className="group block text-left rounded-3xl focus:outline-none focus:ring-2 focus:ring-teal-500 active:scale-[0.98] transition-transform enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-70">
-            <FrostedGlassCard radius={22} padding="p-4 sm:p-5" className="bg-white/90 hover:bg-white border-slate-200/90 hover:border-teal-300 transition-all shadow-xs h-full flex flex-col justify-between">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <UiGlyph name={getModuleIcon(mod.id)} size={23} className="text-sky-700" />
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700">{mod.category}</span>
-                </div>
-                <h2 className="text-sm font-extrabold text-navy-800 group-hover:text-teal-700 transition-colors">{mod.title}</h2>
-                <p className="text-xs text-text-muted leading-relaxed line-clamp-3">{mod.description}</p>
-                {!isAvailable ? <p className="text-xs font-semibold text-amber-800">Belum tersedia · menunggu tinjauan klinis</p>
-                  : isEvidencePreview ? <p className="text-xs font-semibold text-sky-800">Pratinjau berbasis pedoman · bukan diagnosis</p>
-                  : null}
-              </div>
-              <div className="pt-4 flex items-center justify-between text-xs font-bold text-teal-700">
-                <span>{isAvailable ? 'Mulai Wawancara' : 'Belum tersedia'}</span>
-                <span className="group-hover:translate-x-1 transition-transform"><ArrowRightIcon size={14} /></span>
-              </div>
-            </FrostedGlassCard>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 function ScreeningQuickTools() {
   return (
     <div className="pt-2 border-t border-slate-200/80 space-y-2.5">
@@ -127,14 +84,7 @@ function ScreeningQuickTools() {
 
 export function ScreeningCatalogView({ className = '', repository, modules, filteredModules, mildCount, chronicCount, categoryFilter, onCategoryFilterChange, activeTab, onActiveTabChange, conflictJourney, error, onStartModule }: ScreeningCatalogViewProps) {
   return (
-    <div className={`w-full max-w-xl mx-auto space-y-6 pb-20 sm:pb-8 text-left ${className}`}>
-      <header className="space-y-1.5">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold uppercase tracking-wider">
-          <UiGlyph name="health" size={16} /><span>Pusat Deteksi Dini</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-800 tracking-tight leading-tight">Skrining Kesehatan<br />Terpandu</h1>
-        <p className="text-xs sm:text-sm text-text-muted leading-relaxed">Jawab pertanyaan singkat untuk melihat tanda bahaya dan memahami kapan Anda perlu mencari bantuan medis.</p>
-      </header>
+    <div className={`w-full space-y-6 text-left ${className}`}>
       {conflictJourney && <ScreeningConflictBanner conflictJourney={conflictJourney} onStartModule={onStartModule} />}
       {error && <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-800">{error}</div>}
       <ScreeningTabNav activeTab={activeTab} onActiveTabChange={onActiveTabChange} />
@@ -143,7 +93,7 @@ export function ScreeningCatalogView({ className = '', repository, modules, filt
       ) : (
         <>
           <ScreeningCategoryFilter modules={modules} mildCount={mildCount} chronicCount={chronicCount} categoryFilter={categoryFilter} onCategoryFilterChange={onCategoryFilterChange} />
-          <ScreeningModuleGrid filteredModules={filteredModules} onStartModule={onStartModule} />
+          <ScreeningModuleGrid modules={filteredModules} onStartModule={onStartModule} />
         </>
       )}
       <ScreeningQuickTools />

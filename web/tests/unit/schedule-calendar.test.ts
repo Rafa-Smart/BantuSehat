@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import type { DoctorSlot } from '@/domain/entities/community';
 import {
   buildMonthGrid,
+  buildSlotMarks,
   expandSlotStarts,
+  formatNextSlot,
   groupByDay,
+  groupSlotsByPeriod,
+  isDayDisabled,
   MAX_SLOTS_PER_REQUEST,
+  nextAvailableSlots,
   slotKindLabel,
   toDayKey,
 } from '@/domain/community/schedule-calendar';
@@ -83,5 +89,82 @@ describe('formatDayHeading', () => {
   it('writes the weekday and full date in Indonesian', async () => {
     const { formatDayHeading } = await import('@/domain/community/schedule-calendar');
     expect(formatDayHeading('2026-12-14')).toBe('Senin, 14 Desember 2026');
+  });
+});
+
+const NOW = new Date(2026, 11, 14, 10, 0); // Senin, 14 Des 2026 10:00 lokal
+
+function slotAt(id: string, day: number, hour: number, minute = 0, booking?: DoctorSlot['booking_status']): DoctorSlot {
+  const start = new Date(2026, 11, day, hour, minute);
+  return {
+    id,
+    starts_at: start.toISOString(),
+    ends_at: new Date(start.getTime() + 20 * 60_000).toISOString(),
+    booking_status: booking ?? null,
+  };
+}
+
+describe('isDayDisabled', () => {
+  const marks = buildSlotMarks([slotAt('a', 14, 14), slotAt('b', 16, 9)]);
+
+  it('always disables days before today', () => {
+    expect(isDayDisabled('2026-12-13', '2026-12-14', marks, 'doctor')).toBe(true);
+    expect(isDayDisabled('2026-12-13', '2026-12-14', marks, 'patient')).toBe(true);
+  });
+
+  it('lets patients pick only days that have open slots', () => {
+    expect(isDayDisabled('2026-12-14', '2026-12-14', marks, 'patient')).toBe(false);
+    expect(isDayDisabled('2026-12-16', '2026-12-14', marks, 'patient')).toBe(false);
+    expect(isDayDisabled('2026-12-15', '2026-12-14', marks, 'patient')).toBe(true);
+  });
+
+  it('lets doctors pick today and any future day, with or without slots', () => {
+    expect(isDayDisabled('2026-12-14', '2026-12-14', {}, 'doctor')).toBe(false);
+    expect(isDayDisabled('2026-12-30', '2026-12-14', {}, 'doctor')).toBe(false);
+  });
+});
+
+describe('nextAvailableSlots', () => {
+  it('returns upcoming unbooked slots in time order, capped at the limit', () => {
+    const slots = [
+      slotAt('late', 16, 9),
+      slotAt('past', 14, 9),
+      slotAt('booked', 14, 12, 0, 'requested'),
+      slotAt('soon', 14, 14),
+      slotAt('next', 15, 9),
+    ];
+    expect(nextAvailableSlots(slots, NOW, 2).map((s) => s.id)).toEqual(['soon', 'next']);
+  });
+
+  it('returns an empty list when there is nothing available', () => {
+    expect(nextAvailableSlots([], NOW, 3)).toEqual([]);
+    expect(nextAvailableSlots([slotAt('past', 14, 9)], NOW, 3)).toEqual([]);
+  });
+});
+
+describe('groupSlotsByPeriod', () => {
+  it('splits slots into morning, afternoon, and evening by local start hour', () => {
+    const grouped = groupSlotsByPeriod([
+      slotAt('m', 14, 9),
+      slotAt('n', 14, 12),
+      slotAt('a', 14, 16, 30),
+      slotAt('e', 14, 17),
+      slotAt('l', 14, 23, 30),
+    ]);
+    expect(grouped.pagi.map((s) => s.id)).toEqual(['m']);
+    expect(grouped.siang.map((s) => s.id)).toEqual(['n', 'a']);
+    expect(grouped.malam.map((s) => s.id)).toEqual(['e', 'l']);
+  });
+});
+
+describe('formatNextSlot', () => {
+  it('labels today, tomorrow, and later dates', () => {
+    expect(formatNextSlot(slotAt('x', 14, 14).starts_at, NOW)).toBe('Hari ini 14:00');
+    expect(formatNextSlot(slotAt('x', 15, 9).starts_at, NOW)).toBe('Besok 09:00');
+    expect(formatNextSlot(slotAt('x', 21, 14, 5).starts_at, NOW)).toBe('Sen, 21 Des 14:05');
+  });
+
+  it('keeps a 23:30 slot on its own local day', () => {
+    expect(formatNextSlot(slotAt('x', 14, 23, 30).starts_at, NOW)).toBe('Hari ini 23:30');
   });
 });

@@ -27,30 +27,30 @@ export type BinoPose =
   | "water";
 
 const poseFiles: Record<BinoPose, string> = {
-  avatar: "smile",
-  waving: "wave",
-  checklist: "clipboard",
-  clipboard: "clipboard",
-  angry: "angry",
-  book: "book",
-  chat: "chat",
-  check: "check",
-  doctor: "doctor",
-  "first-aid": "first-aid",
-  happy: "happy",
-  heart: "heart",
-  idle: "idle",
-  lab: "lab",
-  laptop: "laptop",
-  loading: "loading",
-  phone: "phone",
-  sad: "sad",
-  search: "search",
-  sleep: "sleep",
-  smile: "smile",
-  surprised: "surprised",
-  thinking: "thinking",
-  water: "water",
+  avatar: "bino-melambai-v2",
+  waving: "bino-melambai-v2",
+  checklist: "bino-mencatat",
+  clipboard: "bino-mencatat",
+  angry: "bino-bingung",
+  book: "bino-mencatat",
+  chat: "bino-laptop",
+  check: "bino-jempol",
+  doctor: "bino-jempol",
+  "first-aid": "bino-p3k",
+  happy: "bino-jempol",
+  heart: "bino-peluk-hati",
+  idle: "bino-melambai-v2",
+  lab: "bino-kaca-pembesar",
+  laptop: "bino-laptop",
+  loading: "bino-berpikir",
+  phone: "bino-melambai-v2",
+  sad: "bino-bingung",
+  search: "bino-kaca-pembesar",
+  sleep: "bino-blink",
+  smile: "bino-jempol",
+  surprised: "bino-ide",
+  thinking: "bino-berpikir",
+  water: "bino-peluk-hati",
 };
 
 export interface BinoMascotProps {
@@ -59,7 +59,6 @@ export interface BinoMascotProps {
   className?: string;
   sizes?: string;
   preload?: boolean;
-  staticPose?: boolean;
 }
 
 export function BinoMascot({
@@ -68,21 +67,15 @@ export function BinoMascot({
   className = "",
   sizes = "160px",
   preload = false,
-  staticPose = false,
 }: BinoMascotProps) {
   return (
     <Image
-      src={
-        staticPose
-          ? `/mascot/onboarding-static/${poseFiles[pose]}.svg`
-          : `/mascot/animated/${poseFiles[pose]}.svg`
-      }
-      width={320}
-      height={330}
+      src={`/mascot/three-d/${poseFiles[pose]}.png`}
+      width={400}
+      height={540}
       alt={alt}
       sizes={sizes}
       preload={preload}
-      unoptimized
       className={`select-none object-contain ${className}`}
       draggable={false}
     />

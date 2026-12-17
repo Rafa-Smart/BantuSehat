@@ -1,4 +1,5 @@
 import { UiGlyph } from '../components/ui-glyph';
+import { FacilitySourceBadge } from './facility-source-badge';
 import {
   type RadarFacility,
   formatDistance,
@@ -53,6 +54,8 @@ export function FacilityCard({
               <span>IGD 24 Jam</span>
             </span>
           )}
+
+          <FacilitySourceBadge source={facility.source} />
 
           {facility.isOpen24h && (
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 flex items-center gap-1">

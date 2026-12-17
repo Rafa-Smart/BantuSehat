@@ -6,10 +6,12 @@ import { buildGoogleOAuthUrl, signInWithEmail, signUpWithEmail } from '@/composi
 import { PatientConsentRepositoryImpl } from '@/composition/consent';
 import {
   communityRequest,
-  resolveRoleLandingPath,
   writeCachedMemberRole,
   type CommunityMember,
 } from '@/composition/community';
+import { clearDoctorIntent, writeDoctorIntent } from '@/composition/doctor-intent';
+import { getMedicalProfile } from '@/composition/profile';
+import { resolveLoginLandingPath, resolveLoginRedirect } from '@/domain/community/doctor-intent';
 
 export type LoginMode = 'login' | 'register';
 export type LoginRole = 'patient' | 'doctor';
@@ -45,16 +47,16 @@ export function useLoginForm({
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
-  const effectiveRegisterRedirect =
-    redirectTo === '/app' && registerRole === 'doctor' ? '/app/dokter?onboarding=1' : redirectTo;
+  // Peran server belum diketahui sebelum masuk (Google/pendaftaran), jadi pilihan pengguna menentukan tujuan.
+  const chosenRedirect = resolveLoginRedirect(redirectTo, registerRole);
+  const rememberChosenRole = () => (registerRole === 'doctor' ? writeDoctorIntent() : clearDoctorIntent());
 
   const isValidEmail = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
 
   const handleGoogleLogin = () => {
     if (typeof window !== 'undefined') {
-      window.location.href = buildGoogleOAuthUrl(
-        mode === 'register' ? effectiveRegisterRedirect : redirectTo,
-      );
+      rememberChosenRole();
+      window.location.href = buildGoogleOAuthUrl(chosenRedirect);
     }
   };
 
@@ -74,25 +76,43 @@ export function useLoginForm({
     try {
       if (mode === 'login') {
         await signInWithEmail(trimmedEmail, password);
+        rememberChosenRole();
         if (onSuccess) { onSuccess(); return; }
         let targetPath = redirectTo;
+        let isPatientLanding = true;
         if (redirectTo === '/app') {
           try {
             const member = await communityRequest<CommunityMember>('/me');
             writeCachedMemberRole(member.role);
-            targetPath = resolveRoleLandingPath(member.role);
+            targetPath = resolveLoginLandingPath(member.role, registerRole === 'doctor');
+            isPatientLanding = targetPath === '/app';
           } catch { targetPath = '/app'; }
         }
+        // Portal dokter/admin tidak memakai persetujuan privasi dan wizard profil medis pasien.
+        if (!isPatientLanding) { navigate(targetPath); return; }
         try {
           const status = await new PatientConsentRepositoryImpl().getStatus();
-          if (status.accepted) { navigate(targetPath); return; }
+          if (status.accepted) {
+            try {
+              const profile = await getMedicalProfile();
+              navigate(profile.needs_onboarding
+                ? `/onboarding/profile?redirect=${encodeURIComponent(targetPath)}`
+                : targetPath);
+            } catch {
+              // The shell performs the same check before showing patient content.
+              navigate(targetPath);
+            }
+            return;
+          }
         } catch { /* fallback to consent */ }
         navigate(`/consent?redirect=${encodeURIComponent(targetPath)}`);
       } else {
         const result = await signUpWithEmail(trimmedEmail, password);
         if (result.signedIn) {
+          rememberChosenRole();
           if (onSuccess) { onSuccess(); }
-          else navigate(`/consent?redirect=${encodeURIComponent(effectiveRegisterRedirect)}`);
+          else if (registerRole === 'doctor') navigate(chosenRedirect);
+          else navigate(`/consent?redirect=${encodeURIComponent(chosenRedirect)}`);
         } else {
           setNotice(
             registerRole === 'doctor'
@@ -113,6 +133,6 @@ export function useLoginForm({
     showPassword, setShowPassword,
     isLoading, error, setError, notice,
     handleSubmit, handleGoogleLogin,
-    effectiveRegisterRedirect,
+    chosenRedirect,
   };
 }

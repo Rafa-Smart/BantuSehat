@@ -44,6 +44,13 @@ export interface LabBiomarker {
   refHigh?: number;
   panicLow?: number;
   panicHigh?: number;
+  description?: string;
+  referenceSource?: 'report' | 'standard';
+}
+
+export interface LabReportedPercentage {
+  testName: string;
+  value: number;
 }
 
 export interface LabScanResult {
@@ -54,6 +61,7 @@ export interface LabScanResult {
   summary: string;
   citations: ClinicalCitation[];
   citedGuidelines?: string[];
+  reportedPercentages?: LabReportedPercentage[];
 }
 
 // --- DermaScan Entities ---

@@ -1,5 +1,6 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import type {
   EmergencyContactItem,
   EmergencySosSettings,
@@ -7,7 +8,6 @@ import type {
 import {
   AlertTriangleIcon,
   CheckCircleIcon,
-  SpinnerIcon,
 } from '@/presentation/components/icons';
 import { ContactFormCard } from './contact-form-card';
 import { ContactList } from './contact-list';
@@ -50,7 +50,7 @@ export function EmergencyContactsManager({
   if (loading) {
     return (
       <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-500">
-        <SpinnerIcon className="h-4 w-4" />
+        <BusySkeleton />
         <span>Memuat kontak darurat Telegram...</span>
       </div>
     );

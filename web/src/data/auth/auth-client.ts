@@ -143,6 +143,7 @@ export async function signOutPatient(options: { userId?: string; allAccounts?: b
   ]);
   clearAllClinicalJourneys();
   clearCachedMemberRole();
+  (await import('@/data/community/api/members')).clearDoctorIntent();
   const effectiveOptions =
     options.userId === undefined && options.allAccounts === undefined
       ? { allAccounts: true }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   computeAdherenceStats,
   todayDoseSlots,
@@ -12,6 +12,7 @@ import { DoseSlotsSection } from './dose-slots-section';
 import { downloadReminderCalendar } from './reminder-calendar-download';
 import { ReminderCardGrid } from './reminder-card-grid';
 import { ReminderFilters } from './reminder-filters';
+import { ReminderAndroidOptions } from './reminder-android-options';
 import { ReminderHeaderSection } from './reminder-header-section';
 import { ReminderTabSwitcher, type ReminderTab } from './reminder-tab-switcher';
 import { useReminderActions } from './use-reminder-actions';
@@ -33,6 +34,26 @@ export function ReminderScreen() {
     closeModal: () => setIsAddModalOpen(false),
     showToast,
   });
+  // Dibuka dari Radar (/app/pengingat?title=...&dosage=...&from=radar): isi form dan buka modal.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const title = params.get('title');
+    if (!title) return;
+    const from = params.get('from');
+    form.prefill({
+      title,
+      instructions: params.get('dosage') ?? undefined,
+      note: from === 'radar'
+        ? `Pengingat untuk ${title} dari Radar. Pilih jam minum dan tanggal selesai, lalu tekan Simpan. Pengingat akan dikirim ke perangkat ini dan Telegram jika aktif.`
+        : undefined,
+    });
+    // Satu kali saat halaman dibuka dari URL Radar: sinkronisasi dengan query, bukan state turunan.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsAddModalOpen(true);
+    window.history.replaceState(null, '', '/app/pengingat');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const { handleToggleReminder, handleDeleteReminder, handleMarkTaken, handleCorrectDose } = useReminderActions({
     reminders,
     saveRemindersToStorage,
@@ -51,7 +72,7 @@ export function ReminderScreen() {
   const doseSlots = todayDoseSlots(reminders, adherenceLogs);
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-0 sm:px-4 md:px-6 py-4 md:py-8 pb-20 space-y-7 text-left">
+    <div className="w-full space-y-6 text-left">
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -93,6 +114,8 @@ export function ReminderScreen() {
         /* Tab 1: Adherence Analytics */
         <AdherenceAnalytics stats={stats} adherenceLogs={adherenceLogs} />
       )}
+
+      <ReminderAndroidOptions />
 
       {/* Modal Form Tambah Pengingat Baru */}
       {isAddModalOpen && <AddReminderModal form={form} onClose={() => setIsAddModalOpen(false)} />}

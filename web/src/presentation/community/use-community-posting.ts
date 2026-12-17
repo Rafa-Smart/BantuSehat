@@ -13,7 +13,7 @@ import {
 import type { CommunityFeedState } from './use-community-feed';
 
 export function useCommunityPosting(feed: CommunityFeedState, router: { push: (href: string) => void }) {
-  const { me, feedTab, feedSort, loadFeed, setPosts, setError } = feed;
+  const { me, feedTab, loadFeed, setPosts, setError } = feed;
   const [caption, setCaption] = useState('');
   const [anonymous, setAnonymous] = useState(false);
   const [photos, setPhotos] = useState<File[]>([]);
@@ -46,7 +46,7 @@ export function useCommunityPosting(feed: CommunityFeedState, router: { push: (h
           setPhotos([]);
           setVideo(null);
           setAnonymous(false);
-          await loadFeed(feedTab, feedSort);
+          await loadFeed();
           setError(
             `Posting terkirim, tetapi media gagal diunggah: ${
               cause instanceof Error ? cause.message : 'coba lagi.'
@@ -60,7 +60,7 @@ export function useCommunityPosting(feed: CommunityFeedState, router: { push: (h
       setVideo(null);
       setAnonymous(false);
       setComposerOpen(false);
-      await loadFeed(feedTab, feedSort);
+      await loadFeed();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Posting gagal dikirim.');
     } finally {
@@ -90,7 +90,7 @@ export function useCommunityPosting(feed: CommunityFeedState, router: { push: (h
     try {
       await toggleCommunityPostLike(post.id, nextLiked);
     } catch (cause) {
-      if (feedTab === 'liked') await loadFeed(feedTab, feedSort);
+      if (feedTab === 'liked') await loadFeed();
       else setPosts((current) => current.map((item) =>
         item.id === post.id ? { ...item, viewer_liked: prevLiked, likes_count: prevCount } : item,
       ));
@@ -114,7 +114,7 @@ export function useCommunityPosting(feed: CommunityFeedState, router: { push: (h
       await toggleCommunityPostSave(post.id, nextSaved);
       setError(nextSaved ? 'Cerita disimpan.' : 'Cerita dihapus dari simpanan.');
     } catch (cause) {
-      await loadFeed(feedTab, feedSort);
+      await loadFeed();
       setError(cause instanceof Error ? cause.message : 'Gagal memperbarui simpanan.');
     }
   }
@@ -124,7 +124,7 @@ export function useCommunityPosting(feed: CommunityFeedState, router: { push: (h
     if (!nextCaption || nextCaption === post.caption) return;
     try {
       await communityRequest(`/posts/${post.id}`, communityJson('PATCH', { caption: nextCaption }));
-      await loadFeed(feedTab, feedSort);
+      await loadFeed();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Cerita gagal diubah.');
     }
@@ -134,7 +134,7 @@ export function useCommunityPosting(feed: CommunityFeedState, router: { push: (h
     if (!window.confirm('Hapus cerita ini secara permanen?')) return;
     try {
       await communityRequest(`/posts/${post.id}`, { method: 'DELETE' });
-      await loadFeed(feedTab, feedSort);
+      await loadFeed();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Cerita gagal dihapus.');
     }

@@ -66,4 +66,18 @@ describe('AdaptiveSideNav (Navigasi Desktop >= 1024px)', () => {
     expect(res.hasAria('label', 'Darurat 119 SOS')).toBe(true);
     expect(res.html).toContain('max-w-0 opacity-0');
   });
+
+  it('menampilkan Deteksi Dini dan Wawancara dalam kategori pemeriksaan', () => {
+    const res = render(<AdaptiveSideNav currentPath="/app/skrining" />);
+    expect(res.hasText('Pemeriksaan')).toBe(true);
+    expect(res.hasAria('label', 'Deteksi Dini')).toBe(true);
+    expect(res.hasAria('label', 'Wawancara')).toBe(true);
+    expect(res.html).toContain('aria-current="page"');
+  });
+
+  it('menampilkan skeleton saat navigasi menunggu peran akun', () => {
+    const res = render(<AdaptiveSideNav loading destinations={[]} />);
+    expect(res.hasAria('label', 'Memuat navigasi')).toBe(true);
+    expect(res.html).toContain('aria-busy="true"');
+  });
 });

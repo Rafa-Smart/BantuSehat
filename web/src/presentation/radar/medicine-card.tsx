@@ -8,11 +8,14 @@ import {
 
 export interface MedicineCardProps {
   medicine: BpomMedicine;
-  onScheduleReminder?: (medicine: BpomMedicine) => void;
   className?: string;
 }
 
-function MedicineCardFooter({ medicine, onScheduleReminder }: { medicine: BpomMedicine; onScheduleReminder?: (m: BpomMedicine) => void }) {
+function MedicineCardFooter({ medicine }: { medicine: BpomMedicine }) {
+  const registration = medicine.bpomRegistrationNumber?.trim();
+  const verificationUrl = registration
+    ? `https://cekbpom.pom.go.id/all-produk?${new URLSearchParams({ query: registration })}`
+    : null;
   return (
     <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-2">
@@ -32,18 +35,15 @@ function MedicineCardFooter({ medicine, onScheduleReminder }: { medicine: BpomMe
         )}
       </div>
       <div className="flex items-center gap-2">
-        {onScheduleReminder ? (
-          <button type="button" onClick={() => onScheduleReminder(medicine)} className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition-all cursor-pointer">
-            <span>⏰</span><span>Pasang Pengingat</span>
-          </button>
-        ) : (
-          <Link href={`/app/pengingat?title=${encodeURIComponent(medicine.genericName)}&dosage=${encodeURIComponent(medicine.standardDosage || '')}`} className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition-all cursor-pointer no-underline">
-            <span>⏰</span><span>Pasang Pengingat</span>
-          </Link>
-        )}
-        {medicine.sourceUrl && (
-          <a href={medicine.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all cursor-pointer">
-            <span>{medicine.sourceUrl.includes('pom.go.id') || medicine.sourceUrl.includes('kemkes.go.id') ? 'BPOM PIONAS ↗' : 'OpenFDA / NIH ↗'}</span>
+        <Link
+          href={`/app/pengingat?title=${encodeURIComponent(medicine.genericName)}&dosage=${encodeURIComponent(medicine.standardDosage || '')}&from=radar`}
+          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition-all"
+        >
+          <span>⏰</span><span>Atur Jadwal Minum</span>
+        </Link>
+        {verificationUrl && (
+          <a href={verificationUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all cursor-pointer">
+            <span>Cek izin edar BPOM ↗</span>
           </a>
         )}
       </div>
@@ -53,7 +53,6 @@ function MedicineCardFooter({ medicine, onScheduleReminder }: { medicine: BpomMe
 
 export function MedicineCard({
   medicine,
-  onScheduleReminder,
   className = '',
 }: MedicineCardProps) {
   const classLabel = getDrugClassificationLabel(medicine.drugClass);
@@ -141,7 +140,7 @@ export function MedicineCard({
       )}
 
       {/* Prescription / Online Sales Regulatory Callout */}
-      <MedicineCardFooter medicine={medicine} onScheduleReminder={onScheduleReminder} />
+      <MedicineCardFooter medicine={medicine} />
     </article>
   );
 }

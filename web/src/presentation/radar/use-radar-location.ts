@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GeocodeAddressUseCase } from '@/domain/usecases/geocode-address';
 
 export interface RadarCoords {
@@ -8,119 +8,88 @@ export interface RadarCoords {
   longitude: number;
 }
 
-export const DEFAULT_COORDS: RadarCoords = {
-  latitude: -6.175392,
-  longitude: 106.827153,
-}; // Monas, Jakarta Pusat
+const GPS_ERRORS: Record<number, string> = {
+  1: 'Izin lokasi belum diberikan. Izinkan lokasi di browser atau cari kota/alamat.',
+  2: 'Posisi perangkat belum tersedia. Aktifkan layanan lokasi atau cari kota/alamat.',
+  3: 'Posisi perangkat belum ditemukan. Coba GPS lagi atau cari kota/alamat.',
+  4: 'GPS di browser memerlukan HTTPS atau localhost. Cari kota/alamat untuk melanjutkan.',
+};
 
-interface UseRadarLocationOptions {
-  geocodeUseCase: GeocodeAddressUseCase;
-  initialCoords?: RadarCoords;
-  /** Memuat ulang fasilitas untuk koordinat yang diberikan (memakai filter terkini). */
-  onLoad: (coords: RadarCoords) => void;
-}
-
-/** State lokasi layar radar: GPS saat mount, deteksi ulang GPS, dan pencarian alamat manual. */
-export function useRadarLocation({ geocodeUseCase, initialCoords, onLoad }: UseRadarLocationOptions) {
-  const [coords, setCoords] = useState<RadarCoords>(initialCoords ?? DEFAULT_COORDS);
-  const [isGpsActive, setIsGpsActive] = useState(false);
+export function useRadarLocation(geocodeUseCase: GeocodeAddressUseCase, initialCoords?: RadarCoords) {
+  const [coords, setCoords] = useState<RadarCoords | null>(initialCoords ?? null);
+  const [accuracyMeters, setAccuracyMeters] = useState<number | null>(null);
   const [locationName, setLocationName] = useState<string | null>(null);
-  const [isLocating, setIsLocating] = useState(false);
-  const [isSearchingGeocode, setIsSearchingGeocode] = useState(false);
+  const [pending, setPending] = useState<'gps' | 'address' | null>(initialCoords ? null : 'gps');
   const [geocodeError, setGeocodeError] = useState<string | null>(null);
+  const requests = useRef({ latest: 0 });
 
-  // Detect GPS on mount
-  useEffect(() => {
-    let isCancelled = false;
-
-    if (typeof window !== 'undefined' && 'geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          if (isCancelled) return;
-          const newCoords = {
-            latitude: pos.coords.latitude,
-            longitude: pos.coords.longitude,
-          };
-          setCoords(newCoords);
-          setIsGpsActive(true);
-          setLocationName(null);
-          onLoad(newCoords);
-        },
-        () => {
-          if (isCancelled) return;
-          setIsGpsActive(false);
-          onLoad(DEFAULT_COORDS);
-        },
-        { enableHighAccuracy: true, timeout: 5000 },
-      );
-    } else {
-      setTimeout(() => {
-        if (!isCancelled) {
-          onLoad(DEFAULT_COORDS);
-        }
-      }, 0);
-    }
-
-    return () => {
-      isCancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Re-detect GPS manually
-  const handleDetectCurrentLocation = () => {
-    if (typeof window === 'undefined' || !('geolocation' in navigator)) {
-      setGeocodeError('Perangkat Anda tidak mendukung geolokasi GPS.');
-      return;
-    }
-    setIsLocating(true);
+  const handleDetectCurrentLocation = useCallback(() => {
+    const id = ++requests.current.latest;
+    setPending('gps');
     setGeocodeError(null);
 
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setIsLocating(false);
-        const newCoords = {
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-        };
-        setCoords(newCoords);
-        setIsGpsActive(true);
-        setLocationName(null);
-        onLoad(newCoords);
-      },
-      () => {
-        setIsLocating(false);
-        setGeocodeError('Izin akses lokasi ditolak. Aktifkan izin lokasi browser atau cari alamat manual.');
-      },
-      { enableHighAccuracy: true, timeout: 8000 },
-    );
-  };
+    const onError = (code: number) => {
+      if (id !== requests.current.latest) return;
+      setPending(null);
+      setGeocodeError(GPS_ERRORS[code] ?? 'GPS tidak tersedia. Cari kota atau alamat untuk melanjutkan.');
+    };
 
-  // Search manual geocode location
+    if (window.isSecureContext === false) {
+      onError(4);
+      return;
+    }
+    if (!navigator.geolocation) {
+      onError(0);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      ({ coords: position }) => {
+        if (id !== requests.current.latest) return;
+        setCoords({ latitude: position.latitude, longitude: position.longitude });
+        setAccuracyMeters(position.accuracy);
+        setLocationName(null);
+        setPending(null);
+      },
+      ({ code }) => onError(code),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
+    );
+  }, []);
+
+  useEffect(() => {
+    const activeRequests = requests.current;
+    const timer = initialCoords ? undefined : window.setTimeout(handleDetectCurrentLocation, 0);
+    return () => {
+      window.clearTimeout(timer);
+      activeRequests.latest++;
+    };
+  }, [initialCoords, handleDetectCurrentLocation]);
+
   const handleSearchManualLocation = async (query: string) => {
-    setIsSearchingGeocode(true);
+    const id = ++requests.current.latest;
+    setPending('address');
     setGeocodeError(null);
     try {
       const geo = await geocodeUseCase.execute(query);
-      const newCoords = { latitude: geo.latitude, longitude: geo.longitude };
-      setCoords(newCoords);
-      setIsGpsActive(false);
+      if (id !== requests.current.latest) return;
+      setCoords({ latitude: geo.latitude, longitude: geo.longitude });
+      setAccuracyMeters(null);
       setLocationName(geo.displayName);
-      onLoad(newCoords);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Lokasi tidak ditemukan.';
-      setGeocodeError(msg);
+    } catch (error) {
+      if (id !== requests.current.latest) return;
+      setGeocodeError(error instanceof Error ? error.message : 'Lokasi tidak ditemukan.');
     } finally {
-      setIsSearchingGeocode(false);
+      if (id === requests.current.latest) setPending(null);
     }
   };
 
   return {
     coords,
-    isGpsActive,
+    accuracyMeters,
+    isGpsActive: accuracyMeters !== null,
     locationName,
-    isLocating,
-    isSearchingGeocode,
+    isLocating: pending === 'gps',
+    isSearchingGeocode: pending === 'address',
     geocodeError,
     handleDetectCurrentLocation,
     handleSearchManualLocation,

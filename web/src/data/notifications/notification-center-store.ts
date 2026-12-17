@@ -7,9 +7,9 @@ export interface ChannelCategoryPrefs {
   engagement: boolean;
 }
 
+/** Preferensi feed notifikasi di dalam aplikasi. Pengiriman pengingat diatur di server (lihat Preferensi Notifikasi). */
 export interface AppNotificationPreferences {
   app: ChannelCategoryPrefs;
-  telegram: ChannelCategoryPrefs;
 }
 
 export interface SystemNotificationItem {
@@ -88,7 +88,6 @@ export const NOTIFICATIONS_CHANGED_EVENT = 'healty:notifications-changed';
 
 const DEFAULT_PREFS: AppNotificationPreferences = {
   app: { medication: true, community: true, engagement: true },
-  telegram: { medication: true, community: true, engagement: false },
 };
 
 function safeStorageGet(key: string): string | null {
@@ -124,11 +123,6 @@ export function readNotificationPreferences(): AppNotificationPreferences {
         medication: parsed.app?.medication ?? DEFAULT_PREFS.app.medication,
         community: parsed.app?.community ?? DEFAULT_PREFS.app.community,
         engagement: parsed.app?.engagement ?? DEFAULT_PREFS.app.engagement,
-      },
-      telegram: {
-        medication: parsed.telegram?.medication ?? DEFAULT_PREFS.telegram.medication,
-        community: parsed.telegram?.community ?? DEFAULT_PREFS.telegram.community,
-        engagement: parsed.telegram?.engagement ?? DEFAULT_PREFS.telegram.engagement,
       },
     };
   } catch {
