@@ -1,3 +1,5 @@
+import 'soap_save_entities.dart';
+
 /// Masa berlaku perjalanan klinis sejak pembaruan terakhir (paritas `JOURNEY_TTL_MS` web: 48 jam).
 const Duration clinicalJourneyTtl = Duration(hours: 48);
 
@@ -7,11 +9,15 @@ class JourneyScanItem {
   final String? urgency;
   final DateTime recordedAt;
 
+  /// Id rekam pemindaian di server; dipakai untuk menyimpan data asli ke SOAP.
+  final String? recordId;
+
   const JourneyScanItem({
     required this.tab,
     required this.label,
     this.urgency,
     required this.recordedAt,
+    this.recordId,
   });
 
   Map<String, dynamic> toPayload() => {
@@ -25,6 +31,7 @@ class JourneyScanItem {
     'label': label,
     'urgency': urgency,
     'recorded_at': recordedAt.toUtc().toIso8601String(),
+    'record_id': recordId,
   };
 
   factory JourneyScanItem.fromJson(Map<String, dynamic> json) =>
@@ -35,6 +42,7 @@ class JourneyScanItem {
         recordedAt:
             DateTime.tryParse(json['recorded_at']?.toString() ?? '') ??
             DateTime.now(),
+        recordId: json['record_id']?.toString(),
       );
 }
 
@@ -157,6 +165,20 @@ class ClinicalJourney {
       status == 'active' && (screening != null || scans.isNotEmpty);
 
   /// Perjalanan dianggap kedaluwarsa 48 jam setelah pembaruan terakhir (paritas `isJourneyExpired`).
+  /// Sumber SOAP dari rekam asli yang tersimpan di server (bukan ringkasan).
+  SoapSources toSoapSources() {
+    List<String> idsFor(String tab) => [
+      for (final item in scans)
+        if (item.tab == tab && item.recordId != null) item.recordId!,
+    ];
+    return SoapSources(
+      screeningRecordId: screening?.recordId,
+      labRecordIds: idsFor('lab'),
+      skinRecordIds: idsFor('derma'),
+      woundRecordIds: idsFor('wound'),
+    );
+  }
+
   bool isExpired({DateTime? now}) =>
       (now ?? DateTime.now()).difference(updatedAt) >= clinicalJourneyTtl;
 
