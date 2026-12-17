@@ -12,8 +12,12 @@ import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/motor_assessment_service.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/early_detection/screening_evidence_button.dart';
+import '../widgets/early_detection/spiral_trace_painter.dart';
+import '../widgets/early_detection/trace_gesture_surface.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
+import '../widgets/healty_app_bar.dart';
 
 enum _MotorTab { spiral, tapping, romberg }
 
@@ -33,24 +37,6 @@ class MotorScreeningScreen extends StatefulWidget {
 class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
   static const _audioChannel = MethodChannel('id.healty.mobile/audio_tone');
 
-  static const _methodology = MethodologyReference(
-    title: 'Suite Motorik & Keseimbangan (Spiral FFT · Dual-Pad Tapping · Romberg 2D)',
-    protocolSummary:
-        'Spiral Archimedes memakai proyeksi putaran terdekat (bebas bias arah/sudut awal) + resampling 40 Hz '
-        'Hann-windowed DFT (3–12 Hz) per tangan. Finger Tapping memakai 2 pad bergantian 10 detik untuk '
-        'mengukur laju ketukan, regresi kelelahan 5-bin, dan jeda hesitasi. Modified Romberg merekam '
-        'akselerometer & giroskop 15 dtk mata terbuka + 15 dtk mata tertutup dengan panduan audio/haptik.',
-    metricNotes:
-        'Mean/RMS error radial spiral & puncak Hz tremor kinetik; frekuensi ketukan, CV ITI, slope kelelahan, '
-        'dan asimetri kanan/kiri; serta rasio Romberg, sway path length, dan luas elips kepercayaan 95%.',
-    citations: [
-      'Pullman SL (1998). Spiral analysis: a new technique for measuring tremor with a digitizing tablet.',
-      'Goetz CG, et al. (2008). MDS-UPDRS Finger Tapping (amplitude/speed decrement & hesitations).',
-      'Prieto TE, et al. (1996). Measures of postural steadiness (95% confidence ellipse & sway path).',
-    ],
-    limitations: 'Bersifat pemantauan motorik indikatif non-diagnostik. Bukan pengganti pemeriksaan neurologis formal.',
-  );
-
   _MotorTab _tab = _MotorTab.spiral;
   bool _saving = false;
   String? _saveError;
@@ -65,7 +51,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
   // --- 1. Spiral Archimedes v2 ---
   static const double _spiralCanvasSize = 264.0;
   String _spiralHand = 'right';
-  bool _isDrawingSpiral = false;
+  final _traceRevision = ValueNotifier<int>(0);
   final List<SpiralPoint> _spiralPoints = [];
   SpiralSummary? _spiralRight;
   SpiralSummary? _spiralLeft;
@@ -110,6 +96,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
     _rombergTimer?.cancel();
     _accelSub?.cancel();
     _gyroSub?.cancel();
+    _traceRevision.dispose();
     super.dispose();
   }
 
@@ -180,7 +167,10 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
           metadata: {'platform': 'android', ...metadata},
         ),
       );
-      widget.appState.attachScanToJourney(tab: instrumentId, label: journeyLabel);
+      widget.appState.attachScanToJourney(
+        tab: instrumentId,
+        label: journeyLabel,
+      );
       await _loadHistory();
     } catch (e) {
       if (mounted) {
@@ -258,11 +248,27 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
     setState(() {
       _tab = next;
       _tapRunning = false;
-      _isDrawingSpiral = false;
       if (_rombergPhase >= 1 && _rombergPhase <= 4) {
         _rombergPhase = 0;
       }
     });
+  }
+
+  void _recordSpiralPoint(Offset position) {
+    // Ignore positions outside the drawing surface after the finger leaves it.
+    if (!(Offset.zero & const Size.square(_spiralCanvasSize)).contains(
+      position,
+    )) {
+      return;
+    }
+    _spiralPoints.add(
+      SpiralPoint(
+        x: position.dx,
+        y: position.dy,
+        timestampMs: DateTime.now().millisecondsSinceEpoch,
+      ),
+    );
+    _traceRevision.value++;
   }
 
   // ==================== 1. SPIRAL ARCHIMEDES V2 ====================
@@ -275,8 +281,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
     );
     if (summary.durationMs < 500) {
       setState(() {
-        _saveError =
-            'Tarikan spiral terlalu cepat (< 0,5 detik). Gambarlah lebih perlahan agar tremor dapat dianalisis.';
+        _saveError = 'Tarikan spiral terlalu cepat (< 0,5 detik). Gambarlah lebih perlahan agar tremor dapat dianalisis.';
       });
       return;
     }
@@ -576,18 +581,14 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Skrining Motorik & Keseimbangan')),
+      appBar: HealtyAppBar(
+        actions: const [ScreeningEvidenceButton(EvidenceTopic.motor)],
+        title: const Text('Skrining Motorik & Keseimbangan'),
+      ),
       body: ListView(
-        physics: _isDrawingSpiral
-            ? const NeverScrollableScrollPhysics()
-            : null,
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
         children: [
-          ScreeningStageStepper(
-            current: _stage,
-            methodology: _methodology,
-            includePractice: false,
-          ),
+          ScreeningStageStepper(current: _stage, includePractice: false),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -648,7 +649,9 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                 style: AppTypography.bodySmall,
               ),
               const SizedBox(height: 10),
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
                 children: [
                   ChoiceChip(
                     label: Text(
@@ -660,7 +663,6 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                       _spiralPoints.clear();
                     }),
                   ),
-                  const SizedBox(width: 8),
                   ChoiceChip(
                     label: Text(_spiralLeft == null ? 'Tangan Kiri' : 'Kiri ✓'),
                     selected: _spiralHand == 'left',
@@ -673,48 +675,34 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
               ),
               const SizedBox(height: 12),
               Center(
-                child: GestureDetector(
-                  onPanStart: (d) {
-                    final now = DateTime.now().millisecondsSinceEpoch;
-                    setState(() {
-                      _isDrawingSpiral = true;
-                      _spiralPoints
-                        ..clear()
-                        ..add(
-                          SpiralPoint(
-                            x: d.localPosition.dx,
-                            y: d.localPosition.dy,
-                            timestampMs: now,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: TraceGestureSurface(
+                    key: const Key('motor-spiral-canvas'),
+                    onStart: (position) {
+                      setState(() => _spiralPoints.clear());
+                      _recordSpiralPoint(position);
+                    },
+                    onMove: _recordSpiralPoint,
+                    onFinish: () => setState(() {}),
+                    child: Container(
+                      width: _spiralCanvasSize,
+                      height: _spiralCanvasSize,
+                      clipBehavior: Clip.hardEdge,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: AppColors.sky300, width: 1.5),
+                      ),
+                      child: RepaintBoundary(
+                        child: CustomPaint(
+                          painter: SpiralTracePainter(
+                            points: _spiralPoints,
+                            pointErrorsPx:
+                                activeSummary?.pointErrorsPx ?? const [],
+                            repaint: _traceRevision,
                           ),
-                        );
-                    });
-                  },
-                  onPanUpdate: (d) {
-                    final now = DateTime.now().millisecondsSinceEpoch;
-                    setState(() {
-                      _spiralPoints.add(
-                        SpiralPoint(
-                          x: d.localPosition.dx,
-                          y: d.localPosition.dy,
-                          timestampMs: now,
                         ),
-                      );
-                    });
-                  },
-                  onPanEnd: (_) => setState(() => _isDrawingSpiral = false),
-                  onPanCancel: () => setState(() => _isDrawingSpiral = false),
-                  child: Container(
-                    width: _spiralCanvasSize,
-                    height: _spiralCanvasSize,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: AppColors.sky300, width: 1.5),
-                    ),
-                    child: CustomPaint(
-                      painter: _SpiralTracePainter(
-                        points: _spiralPoints,
-                        pointErrorsPx: activeSummary?.pointErrorsPx ?? const [],
                       ),
                     ),
                   ),
@@ -760,8 +748,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                     40
                 ? ReliabilityGrade.high
                 : ReliabilityGrade.medium,
-            reliabilityNote:
-                'Proyeksi putaran terdekat + Hann DFT (3–12 Hz)',
+            reliabilityNote: 'Proyeksi putaran terdekat + Hann DFT (3–12 Hz)',
             metrics: [
               ScreeningMetricTile(
                 label: 'Error Radial',
@@ -1283,76 +1270,4 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
       ),
     );
   }
-}
-
-class _SpiralTracePainter extends CustomPainter {
-  final List<SpiralPoint> points;
-  final List<double> pointErrorsPx;
-
-  const _SpiralTracePainter({
-    required this.points,
-    required this.pointErrorsPx,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cx = size.width / 2;
-    final cy = size.height / 2;
-
-    // Guide Archimedes spiral (3 full turns: r = 8 + 6 * theta)
-    final guidePaint = Paint()
-      ..color = AppColors.sky300
-      ..strokeWidth = 2.0
-      ..style = PaintingStyle.stroke;
-    final guide = Path();
-    for (var i = 0; i <= 220; i++) {
-      final theta = i * (6 * math.pi / 220);
-      final r = 8.0 + 6.0 * theta;
-      final x = cx + r * math.cos(theta);
-      final y = cy + r * math.sin(theta);
-      if (i == 0) {
-        guide.moveTo(x, y);
-      } else {
-        guide.lineTo(x, y);
-      }
-    }
-    canvas.drawPath(guide, guidePaint);
-    canvas.drawCircle(Offset(cx, cy), 4, Paint()..color = AppColors.sky600);
-
-    if (points.length < 2) return;
-    for (var i = 1; i < points.length; i++) {
-      final err = i < pointErrorsPx.length
-          ? pointErrorsPx[i]
-          : _instantErr(points[i], cx, cy);
-      final segColor = err <= 6.0
-          ? AppColors.triageGreen
-          : (err <= 14.0 ? AppColors.amber600 : AppColors.rose600);
-      canvas.drawLine(
-        Offset(points[i - 1].x, points[i - 1].y),
-        Offset(points[i].x, points[i].y),
-        Paint()
-          ..color = segColor
-          ..strokeWidth = 3.2
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-  }
-
-  double _instantErr(SpiralPoint p, double cx, double cy) {
-    final dx = p.x - cx;
-    final dy = p.y - cy;
-    final rActual = math.sqrt(dx * dx + dy * dy);
-    var anglePos = math.atan2(dy, dx);
-    if (anglePos < 0) anglePos += 2 * math.pi;
-    var best = double.infinity;
-    for (var k = 0; k <= 2; k++) {
-      final rIdeal = 8.0 + 6.0 * (anglePos + 2 * math.pi * k);
-      final d = (rActual - rIdeal).abs();
-      if (d < best) best = d;
-    }
-    return best;
-  }
-
-  @override
-  bool shouldRepaint(covariant _SpiralTracePainter oldDelegate) => true;
 }

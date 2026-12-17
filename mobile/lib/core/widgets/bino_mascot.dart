@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 enum BinoPose {
   avatar,
@@ -28,11 +27,6 @@ enum BinoPose {
 }
 
 class BinoMascot extends StatelessWidget {
-  final BinoPose pose;
-  final double? width;
-  final double? height;
-  final String? semanticLabel;
-
   const BinoMascot({
     super.key,
     this.pose = BinoPose.waving,
@@ -41,21 +35,60 @@ class BinoMascot extends StatelessWidget {
     this.semanticLabel,
   });
 
+  final BinoPose pose;
+  final double? width;
+  final double? height;
+  final String? semanticLabel;
+
   String get _fileName => switch (pose) {
-    BinoPose.avatar => 'smile',
-    BinoPose.waving => 'wave',
-    BinoPose.checklist => 'clipboard',
-    BinoPose.firstAid => 'first-aid',
-    _ => pose.name,
+    BinoPose.avatar ||
+    BinoPose.waving ||
+    BinoPose.idle ||
+    BinoPose.phone => 'bino-melambai-v2',
+    BinoPose.checklist || BinoPose.book => 'bino-mencatat',
+    BinoPose.angry || BinoPose.sad => 'bino-bingung',
+    BinoPose.chat || BinoPose.laptop => 'bino-laptop',
+    BinoPose.check ||
+    BinoPose.doctor ||
+    BinoPose.happy ||
+    BinoPose.smile => 'bino-jempol',
+    BinoPose.firstAid => 'bino-p3k',
+    BinoPose.heart || BinoPose.water => 'bino-peluk-hati',
+    BinoPose.lab || BinoPose.search => 'bino-kaca-pembesar',
+    BinoPose.loading || BinoPose.thinking => 'bino-berpikir',
+    BinoPose.sleep => 'bino-blink',
+    BinoPose.surprised => 'bino-ide',
   };
 
   @override
-  Widget build(BuildContext context) => SvgPicture.asset(
-    'assets/mascot/animated/$_fileName.svg',
-    width: width,
-    height: height,
-    fit: BoxFit.contain,
-    semanticsLabel: semanticLabel,
-    excludeFromSemantics: semanticLabel == null,
-  );
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.devicePixelRatioOf(context);
+    final logicalWidth = width;
+    final logicalHeight = height;
+    final targetWidth =
+        logicalWidth != null && logicalWidth.isFinite && logicalWidth > 0
+        ? (logicalWidth * scale).ceil()
+        : null;
+    final targetHeight =
+        logicalHeight != null && logicalHeight.isFinite && logicalHeight > 0
+        ? (logicalHeight * scale).ceil()
+        : null;
+    final asset = AssetImage('assets/mascot/three-d/$_fileName.png');
+    return Image(
+      image: targetWidth == null && targetHeight == null
+          ? asset
+          : ResizeImage(
+              asset,
+              width: targetWidth,
+              height: targetHeight,
+              policy: ResizeImagePolicy.fit,
+            ),
+      width: width,
+      height: height,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+      semanticLabel: semanticLabel,
+      excludeFromSemantics: semanticLabel == null,
+    );
+  }
 }

@@ -7,6 +7,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/bino_mascot.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 
 class _OnboardingSlideData {
   final String eyebrow;
@@ -102,6 +103,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
+  void _previous() {
+    HapticFeedback.selectionClick();
+    if (_currentIndex > 0) {
+      _pageController.previousPage(
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  void _goTo(int index) {
+    HapticFeedback.selectionClick();
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   void _nextOrFinish() {
     HapticFeedback.selectionClick();
     if (_currentIndex < _slides.length - 1) {
@@ -124,207 +144,230 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       backgroundColor: Colors.transparent,
       body: GlassBackdrop(
         child: SafeArea(
-          child: Column(
-            children: [
-              // Top bar: Brand + Skip
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 16, 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Column(
+                children: [
+                  // Top bar: Brand + Skip
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 16, 4),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: AppColors.navy800,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.health_and_safety_rounded,
-                            color: Colors.white,
-                            size: 18,
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 32,
+                                height: 32,
+                                decoration: BoxDecoration(
+                                  color: AppColors.navy800,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Icon(
+                                  Icons.health_and_safety_rounded,
+                                  color: Colors.white,
+                                  size: 18,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  'BantuSehat',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.titleMedium.copyWith(
+                                    color: AppColors.navy800,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'BantuSehat',
-                          style: AppTypography.titleMedium.copyWith(
-                            color: AppColors.navy800,
-                            fontWeight: FontWeight.w800,
+                        TextButton(
+                          onPressed: widget.onFinished,
+                          child: Text(
+                            'Lewati',
+                            style: AppTypography.bodySmall.copyWith(
+                              color: AppColors.navy700,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    TextButton(
-                      onPressed: widget.onFinished,
-                      child: Text(
-                        'Lewati',
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.navy700,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                  ),
 
-              // Swipeable Bino Slides
-              Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: _slides.length,
-                  onPageChanged: (index) {
-                    setState(() => _currentIndex = index);
-                  },
-                  itemBuilder: (context, index) {
-                    final slide = _slides[index];
-                    return SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(22, 8, 22, 12),
-                      child: Column(
-                        children: [
-                          _OnboardingIllustration(
-                            slide: slide,
-                            enableLottie: widget.enableLottie,
-                            highContrast: highContrast,
-                          ),
-                          const SizedBox(height: 12),
-                          FrostedGlassCard(
-                            radius: 26,
-                            padding: const EdgeInsets.all(22),
-                            enableDoubleBezel: !highContrast,
-                            backgroundColor: highContrast
-                                ? Colors.white
-                                : Colors.white.withValues(alpha: 0.92),
-                            borderColor: highContrast
-                                ? AppColors.textMain
-                                : AppColors.sky200,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: slide.accentBg,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    slide.eyebrow,
-                                    style: AppTypography.eyebrow.copyWith(
-                                      color: slide.accentColor,
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 10.5,
+                  // Swipeable Bino Slides
+                  Expanded(
+                    child: PageView.builder(
+                      controller: _pageController,
+                      itemCount: _slides.length,
+                      onPageChanged: (index) {
+                        setState(() => _currentIndex = index);
+                      },
+                      itemBuilder: (context, index) {
+                        final slide = _slides[index];
+                        return SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(22, 8, 22, 12),
+                          child: Column(
+                            children: [
+                              _OnboardingIllustration(
+                                slide: slide,
+                                enableLottie: widget.enableLottie,
+                                highContrast: highContrast,
+                              ),
+                              const SizedBox(height: 12),
+                              FrostedGlassCard(
+                                radius: 26,
+                                padding: const EdgeInsets.all(22),
+                                enableDoubleBezel: !highContrast,
+                                backgroundColor: highContrast
+                                    ? Colors.white
+                                    : Colors.white.withValues(alpha: 0.92),
+                                borderColor: highContrast
+                                    ? AppColors.textMain
+                                    : AppColors.sky200,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: slide.accentBg,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        slide.eyebrow,
+                                        style: AppTypography.eyebrow.copyWith(
+                                          color: slide.accentColor,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 10.5,
+                                        ),
+                                      ),
                                     ),
-                                  ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      slide.title,
+                                      style: AppTypography.displayLarge
+                                          .copyWith(
+                                            fontSize: 26,
+                                            color: AppColors.navy800,
+                                            fontWeight: FontWeight.w800,
+                                            height: 1.15,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      slide.description,
+                                      style: AppTypography.bodyMedium.copyWith(
+                                        color: AppColors.textMuted,
+                                        height: 1.5,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 14),
+                                  ],
                                 ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  slide.title,
-                                  style: AppTypography.displayLarge.copyWith(
-                                    fontSize: 26,
-                                    color: AppColors.navy800,
-                                    fontWeight: FontWeight.w800,
-                                    height: 1.15,
-                                  ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+
+                  // Progress Pills + Bottom CTA + Emergency SOS
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 8, 22, 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(_slides.length, (i) {
+                            final active = i == _currentIndex;
+                            return GestureDetector(
+                              onTap: () => _goTo(i),
+                              child: AnimatedContainer(
+                                duration: disableAnimations
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 220),
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 4,
                                 ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  slide.description,
-                                  style: AppTypography.bodyMedium.copyWith(
-                                    color: AppColors.textMuted,
-                                    height: 1.5,
-                                  ),
+                                width: active ? 26 : 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: active
+                                      ? AppColors.navy800
+                                      : AppColors.sky300,
+                                  borderRadius: BorderRadius.circular(99),
                                 ),
-                                const SizedBox(height: 14),
-                              ],
+                              ),
+                            );
+                          }),
+                        ),
+                        const SizedBox(height: 16),
+                        if (_currentIndex > 0) ...[
+                          TextButton.icon(
+                            onPressed: _previous,
+                            icon: const Icon(
+                              Icons.arrow_back_rounded,
+                              size: 18,
+                            ),
+                            label: const Text('Sebelumnya'),
+                          ),
+                          const SizedBox(height: 4),
+                        ],
+                        ElevatedButton.icon(
+                          onPressed: _nextOrFinish,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.navy800,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          icon: Icon(
+                            isLast
+                                ? Icons.login_rounded
+                                : Icons.arrow_forward_rounded,
+                            size: 20,
+                          ),
+                          label: Text(
+                            isLast ? 'Mulai & Masuk Sekarang' : 'Lanjut',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+                        if (widget.onEmergency != null) ...[
+                          const SizedBox(height: 8),
+                          TextButton(
+                            onPressed: widget.onEmergency,
+                            child: const Text(
+                              'Darurat Medis? Akses SOS 119 Tanpa Login',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: AppColors.rose600,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12.5,
+                              ),
                             ),
                           ),
                         ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-              // Progress Pills + Bottom CTA + Emergency SOS
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 8, 22, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(_slides.length, (i) {
-                        final active = i == _currentIndex;
-                        return AnimatedContainer(
-                          duration: disableAnimations
-                              ? Duration.zero
-                              : const Duration(milliseconds: 220),
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          width: active ? 26 : 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: active
-                                ? AppColors.navy800
-                                : AppColors.sky300,
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                        );
-                      }),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    ElevatedButton.icon(
-                      onPressed: _nextOrFinish,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.navy800,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      icon: Icon(
-                        isLast
-                            ? Icons.login_rounded
-                            : Icons.arrow_forward_rounded,
-                        size: 20,
-                      ),
-                      label: Text(
-                        isLast ? 'Mulai & Masuk Sekarang' : 'Lanjut',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ),
-                    if (widget.onEmergency != null) ...[
-                      const SizedBox(height: 8),
-                      TextButton.icon(
-                        onPressed: widget.onEmergency,
-                        icon: const Icon(
-                          Icons.emergency_rounded,
-                          color: AppColors.rose600,
-                          size: 18,
-                        ),
-                        label: const Text(
-                          'Darurat Medis? Akses SOS 119 Tanpa Login',
-                          style: TextStyle(
-                            color: AppColors.rose600,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -407,7 +450,20 @@ class _OnboardingIllustration extends StatelessWidget {
                   'assets/lottie/introduction/${slide.lottieAsset}',
                   repeat: !reduceMotion,
                   animate: !reduceMotion,
+                  backgroundLoading: true,
                   fit: BoxFit.contain,
+                  frameBuilder: (_, animation, composition) =>
+                      composition != null
+                      ? animation
+                      : const Center(
+                          child: SkeletonBlock(
+                            width: 100,
+                            height: 76,
+                            radius: 16,
+                          ),
+                        ),
+                  errorBuilder: (_, error, stackTrace) =>
+                      const SizedBox.shrink(),
                 ),
               ),
             ),

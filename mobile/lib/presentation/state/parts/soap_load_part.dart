@@ -1,0 +1,29 @@
+part of '../healty_app_state.dart';
+
+extension HealtyAppStateSoapLoad on HealtyAppState {
+  /// Membuka catatan SOAP tersimpan terbaru lewat riwayat (GET ringan).
+  ///
+  /// Tidak pernah memanggil `loadSoapPreview`: preview membuat & menyimpan dokumen baru
+  /// di server (berat dan bisa lambat), jadi hanya boleh dipicu pengguna. Gagal memuat
+  /// riwayat tidak menjadi alert merah; layar tetap menampilkan keadaan kosong.
+  Future<void> openLatestSoap() async {
+    if (_soapRecord != null || _isLoadingSoap) return;
+    final requestId = ++_soapPreviewRequestId;
+    _isLoadingSoap = true;
+    _soapErrorMessage = null;
+    notifyListeners();
+    try {
+      final history = await _soapUseCase.loadHistory();
+      if (requestId != _soapPreviewRequestId || history.isEmpty) return;
+      final record = await _soapUseCase.loadSavedRecord(history.first.recordId);
+      if (requestId == _soapPreviewRequestId) _soapRecord = record;
+    } catch (_) {
+      // Riwayat belum bisa dimuat: tampilkan keadaan kosong, pengguna bisa buat catatan.
+    } finally {
+      if (requestId == _soapPreviewRequestId) {
+        _isLoadingSoap = false;
+        notifyListeners();
+      }
+    }
+  }
+}

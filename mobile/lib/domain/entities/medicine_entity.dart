@@ -70,4 +70,12 @@ class MedicineEntity {
 
   String get brandNamesFormatted =>
       brandNames.isEmpty ? '-' : brandNames.join(', ');
+
+  Uri? get bpomVerificationUri {
+    final registration = bpomRegistrationNumber?.trim();
+    if (registration == null || registration.isEmpty) return null;
+    return Uri.https('cekbpom.pom.go.id', '/all-produk', {
+      'query': registration,
+    });
+  }
 }

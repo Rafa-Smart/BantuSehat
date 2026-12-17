@@ -14,8 +14,10 @@ import '../../domain/services/digits_in_noise_service.dart';
 import '../../domain/services/hearing_screening_service.dart';
 import '../../domain/services/thi_questionnaire.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
+import '../widgets/healty_app_bar.dart';
 
 enum HearingScreeningTab { pureTone, digitsInNoise, tinnitus }
 
@@ -40,24 +42,6 @@ class HearingScreeningScreen extends StatefulWidget {
 class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
   static const _audioChannel = MethodChannel('id.healty.mobile/audio_tone');
 
-  static const _methodology = MethodologyReference(
-    title: 'Pemeriksaan Mandiri Pendengaran dan Dampak Tinnitus',
-    protocolSummary:
-        'Nada dan Digits-in-Noise adalah tugas audio indikatif dengan headphone; skala output perangkat tidak terkalibrasi. '
-        'Tinnitus mencakup pencocokan nada subjektif dan kuesioner dampak THI.',
-    metricNotes:
-        'Hasil nada dan DIN adalah respons terhadap level relatif pada perangkat ini, bukan dB HL. THI-25 mencatat dampak yang dirasakan, bukan ambang pendengaran.',
-    validationStatus:
-        'Protokol audio BantuSehat belum divalidasi terhadap audiometri pada kombinasi ponsel/headphone yang didukung. DIN 12-triplet Bahasa Indonesia berbeda dari hearWHO (23 triplet); angka akurasi WHO tidak berlaku untuk tes ini.',
-    citations: [
-      'ASHA (2005). Guidelines for Manual Pure-Tone Threshold Audiometry (Modified Hughson-Westlake).',
-      'Potgieter JM, Swanepoel DW, et al. (2016). Development and validation of a smartphone-based digits-in-noise hearing test (WHO hearWHO).',
-      'Newman CW, Jacobson GP, Spitzer JB (1996); Bashiruddin J, et al. (FKUI-RSCM) — Validasi THI versi Indonesia.',
-    ],
-    limitations:
-        'Bukan audiometri diagnostik dan tidak dapat menyingkirkan gangguan pendengaran. Volume, respons frekuensi perangkat/headphone, pemakaian satu/dua telinga, dan kebisingan memengaruhi hasil.',
-  );
-
   late HearingScreeningTab _activeTab;
   FlutterTts? _tts;
   Timer? _toneTimer;
@@ -66,7 +50,8 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
   // --- Tab 1: Pure-Tone (Modified Hughson-Westlake) ---
   bool _headphoneConfirmed = false;
   bool _quietRoomConfirmed = false;
-  String _stereoCheck = 'unchecked'; // unchecked | right_ok | reversed | both_ears
+  String _stereoCheck =
+      'unchecked'; // unchecked | right_ok | reversed | both_ears
   bool _hwStarted = false;
   late HughsonWestlakeEngine _hwEngine;
   HughsonWestlakeSummary? _hwSummary;
@@ -106,8 +91,12 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
   void initState() {
     super.initState();
     _activeTab = widget.initialTab;
-    _hwEngine = HughsonWestlakeEngine(seed: DateTime.now().millisecondsSinceEpoch % 10000);
-    _dinSession = DigitsInNoiseSession(seed: DateTime.now().millisecondsSinceEpoch % 10000);
+    _hwEngine = HughsonWestlakeEngine(
+      seed: DateTime.now().millisecondsSinceEpoch % 10000,
+    );
+    _dinSession = DigitsInNoiseSession(
+      seed: DateTime.now().millisecondsSinceEpoch % 10000,
+    );
     _loadHistory();
   }
 
@@ -136,9 +125,15 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
   Future<void> _loadHistory() async {
     try {
       final results = await Future.wait([
-        widget.appState.getHealthMeasurementHistory(instrumentId: 'hearing_screening'),
-        widget.appState.getHealthMeasurementHistory(instrumentId: 'digits_in_noise'),
-        widget.appState.getHealthMeasurementHistory(instrumentId: 'tinnitus_screening'),
+        widget.appState.getHealthMeasurementHistory(
+          instrumentId: 'hearing_screening',
+        ),
+        widget.appState.getHealthMeasurementHistory(
+          instrumentId: 'digits_in_noise',
+        ),
+        widget.appState.getHealthMeasurementHistory(
+          instrumentId: 'tinnitus_screening',
+        ),
       ]);
       if (mounted) {
         setState(() {
@@ -217,7 +212,9 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
     unawaited(_stopAudio());
     setState(() {
       _hwStarted = true;
-      _hwEngine = HughsonWestlakeEngine(seed: DateTime.now().millisecondsSinceEpoch % 10000);
+      _hwEngine = HughsonWestlakeEngine(
+        seed: DateTime.now().millisecondsSinceEpoch % 10000,
+      );
       _hwSummary = null;
       _hwMeasurementId = null;
       _hwSaveError = null;
@@ -246,7 +243,8 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
     final effectiveRel = _effectiveHwReliability(summary.reliabilityGrade);
     try {
       final rightDbMap = <String, dynamic>{
-        for (final e in summary.rightThresholdRelDb.entries) '${e.key}': e.value,
+        for (final e in summary.rightThresholdRelDb.entries)
+          '${e.key}': e.value,
       };
       final leftDbMap = <String, dynamic>{
         for (final e in summary.leftThresholdRelDb.entries) '${e.key}': e.value,
@@ -289,7 +287,9 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
       await _loadHistory();
     } catch (e) {
       if (mounted) {
-        setState(() => _hwSaveError = e.toString().replaceFirst('Exception: ', ''));
+        setState(
+          () => _hwSaveError = e.toString().replaceFirst('Exception: ', ''),
+        );
       }
     } finally {
       if (mounted) setState(() => _hwSaving = false);
@@ -301,7 +301,9 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
     unawaited(_stopAudio());
     setState(() {
       _dinStarted = true;
-      _dinSession = DigitsInNoiseSession(seed: DateTime.now().millisecondsSinceEpoch % 10000);
+      _dinSession = DigitsInNoiseSession(
+        seed: DateTime.now().millisecondsSinceEpoch % 10000,
+      );
       _dinSummary = null;
       _dinMeasurementId = null;
       _dinInput = '';
@@ -387,7 +389,9 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
       await _loadHistory();
     } catch (e) {
       if (mounted) {
-        setState(() => _dinSaveError = e.toString().replaceFirst('Exception: ', ''));
+        setState(
+          () => _dinSaveError = e.toString().replaceFirst('Exception: ', ''),
+        );
       }
     } finally {
       if (mounted) setState(() => _dinSaving = false);
@@ -454,7 +458,9 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
       );
       await _loadHistory();
       if (mounted) {
-        setState(() => _tinnitusStatus = 'Hasil skrining tinnitus & THI-25 tersimpan.');
+        setState(
+          () => _tinnitusStatus = 'Hasil skrining tinnitus & THI-25 tersimpan.',
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -510,23 +516,23 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: HealtyAppBar(
+        actions: const [ScreeningEvidenceButton(EvidenceTopic.hearing)],
         title: const Text('Skrining Pendengaran & Tinnitus'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
         children: [
-          ScreeningStageStepper(
-            current: _currentStage,
-            methodology: _methodology,
-            includePractice: false,
-          ),
+          ScreeningStageStepper(current: _currentStage, includePractice: false),
           const SizedBox(height: 12),
           _buildModeSelector(),
           const SizedBox(height: 14),
-          if (_activeTab == HearingScreeningTab.pureTone) _buildPureToneSection(),
-          if (_activeTab == HearingScreeningTab.digitsInNoise) _buildDinSection(),
-          if (_activeTab == HearingScreeningTab.tinnitus) _buildTinnitusSection(),
+          if (_activeTab == HearingScreeningTab.pureTone)
+            _buildPureToneSection(),
+          if (_activeTab == HearingScreeningTab.digitsInNoise)
+            _buildDinSection(),
+          if (_activeTab == HearingScreeningTab.tinnitus)
+            _buildTinnitusSection(),
           const SizedBox(height: 18),
           _buildHistoryCard(),
         ],
@@ -548,7 +554,9 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
             decoration: BoxDecoration(
-              color: selected ? AppColors.navy800 : Colors.white.withValues(alpha: 0.92),
+              color: selected
+                  ? AppColors.navy800
+                  : Colors.white.withValues(alpha: 0.92),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: selected ? AppColors.navy800 : AppColors.sky200,
@@ -582,11 +590,23 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
 
     return Row(
       children: [
-        tabChip(HearingScreeningTab.pureTone, 'Nada Murni', Icons.graphic_eq_rounded),
+        tabChip(
+          HearingScreeningTab.pureTone,
+          'Nada Murni',
+          Icons.graphic_eq_rounded,
+        ),
         const SizedBox(width: 8),
-        tabChip(HearingScreeningTab.digitsInNoise, 'Digits-in-Noise', Icons.record_voice_over_rounded),
+        tabChip(
+          HearingScreeningTab.digitsInNoise,
+          'Digits-in-Noise',
+          Icons.record_voice_over_rounded,
+        ),
         const SizedBox(width: 8),
-        tabChip(HearingScreeningTab.tinnitus, 'Tinnitus THI-25', Icons.hearing_disabled_rounded),
+        tabChip(
+          HearingScreeningTab.tinnitus,
+          'Tinnitus THI-25',
+          Icons.hearing_disabled_rounded,
+        ),
       ],
     );
   }
@@ -622,17 +642,28 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                   child: Text(
                     'Keamanan volume: atur volume perangkat sekitar 40–50% sebelum mulai. '
                     'Lepas earphone bila terasa tidak nyaman.',
-                    style: AppTypography.caption.copyWith(color: AppColors.navy800),
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.navy800,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text('1. Verifikasi Stereo Kiri / Kanan', style: AppTypography.titleMedium),
+                Text(
+                  '1. Verifikasi Stereo Kiri / Kanan',
+                  style: AppTypography.titleMedium,
+                ),
                 const SizedBox(height: 6),
                 OutlinedButton.icon(
                   onPressed: _playingTone ? null : _playStereoCheckTone,
-                  icon: Icon(_playingTone ? Icons.volume_up_rounded : Icons.headphones_rounded),
+                  icon: Icon(
+                    _playingTone
+                        ? Icons.volume_up_rounded
+                        : Icons.headphones_rounded,
+                  ),
                   label: Text(
-                    _playingTone ? 'Memutar Nada Uji Kanan...' : 'Uji Stereo Telinga Kanan (1000 Hz)',
+                    _playingTone
+                        ? 'Memutar Nada Uji Kanan...'
+                        : 'Uji Stereo Telinga Kanan (1000 Hz)',
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -643,17 +674,20 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                     ChoiceChip(
                       label: const Text('Terdengar di Kanan'),
                       selected: _stereoCheck == 'right_ok',
-                      onSelected: (_) => setState(() => _stereoCheck = 'right_ok'),
+                      onSelected: (_) =>
+                          setState(() => _stereoCheck = 'right_ok'),
                     ),
                     ChoiceChip(
                       label: const Text('Terdengar di Kiri (Terbalik)'),
                       selected: _stereoCheck == 'reversed',
-                      onSelected: (_) => setState(() => _stereoCheck = 'reversed'),
+                      onSelected: (_) =>
+                          setState(() => _stereoCheck = 'reversed'),
                     ),
                     ChoiceChip(
                       label: const Text('Kedua Telinga (Mono)'),
                       selected: _stereoCheck == 'both_ears',
-                      onSelected: (_) => setState(() => _stereoCheck = 'both_ears'),
+                      onSelected: (_) =>
+                          setState(() => _stereoCheck = 'both_ears'),
                     ),
                   ],
                 ),
@@ -661,28 +695,38 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                   const SizedBox(height: 6),
                   Text(
                     'Earphone Anda mungkin tertukar kiri/kanan. Tukar posisi sebelum memulai.',
-                    style: AppTypography.caption.copyWith(color: AppColors.triageYellow),
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.triageYellow,
+                    ),
                   ),
                 ],
                 const Divider(height: 22),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   value: _headphoneConfirmed,
-                  onChanged: (v) => setState(() => _headphoneConfirmed = v ?? false),
-                  title: const Text('Saya memakai earphone/headphone kiri & kanan dengan benar'),
+                  onChanged: (v) =>
+                      setState(() => _headphoneConfirmed = v ?? false),
+                  title: const Text(
+                    'Saya memakai earphone/headphone kiri & kanan dengan benar',
+                  ),
                 ),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   value: _quietRoomConfirmed,
-                  onChanged: (v) => setState(() => _quietRoomConfirmed = v ?? false),
-                  title: const Text('Saya berada di ruangan yang relatif tenang'),
+                  onChanged: (v) =>
+                      setState(() => _quietRoomConfirmed = v ?? false),
+                  title: const Text(
+                    'Saya berada di ruangan yang relatif tenang',
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 14),
           FilledButton.icon(
-            onPressed: (_headphoneConfirmed && _quietRoomConfirmed) ? _startHwTest : null,
+            onPressed: (_headphoneConfirmed && _quietRoomConfirmed)
+                ? _startHwTest
+                : null,
             icon: const Icon(Icons.hearing_rounded),
             label: const Text('Mulai Skrining Telinga Kanan'),
           ),
@@ -708,7 +752,9 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                 Text(earStep, style: AppTypography.titleMedium),
                 Text(
                   'Frekuensi $freqStepNum/$totalFreqs',
-                  style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
+                  style: AppTypography.caption.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
@@ -719,7 +765,9 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                 value: _hwEngine.progressFraction,
                 minHeight: 7,
                 backgroundColor: AppColors.sky100,
-                valueColor: const AlwaysStoppedAnimation<Color>(AppColors.sky600),
+                valueColor: const AlwaysStoppedAnimation<Color>(
+                  AppColors.sky600,
+                ),
               ),
             ),
             const SizedBox(height: 18),
@@ -748,9 +796,15 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                   const SizedBox(height: 14),
                   FilledButton.icon(
                     onPressed: _playingTone ? null : _playCurrentHwTone,
-                    icon: Icon(_playingTone ? Icons.volume_up_rounded : Icons.play_arrow_rounded),
+                    icon: Icon(
+                      _playingTone
+                          ? Icons.volume_up_rounded
+                          : Icons.play_arrow_rounded,
+                    ),
                     label: Text(
-                      _playingTone ? 'Memutar Stimulus...' : 'Putar Nada ${prompt.frequencyHz} Hz',
+                      _playingTone
+                          ? 'Memutar Stimulus...'
+                          : 'Putar Nada ${prompt.frequencyHz} Hz',
                     ),
                   ),
                 ],
@@ -791,13 +845,14 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
     final totalHeard = summary.rightHeardHz.length + summary.leftHeardHz.length;
     final effectiveRel = _effectiveHwReliability(summary.reliabilityGrade);
     final stereoOk = _stereoCheck == 'right_ok';
-    final status = (totalHeard == 14 &&
+    final status =
+        (totalHeard == 14 &&
             !summary.asymmetricAlert &&
             effectiveRel != ReliabilityGrade.low)
         ? IndicativeStatus.normal
         : (totalHeard >= 12 && !summary.asymmetricAlert)
-            ? IndicativeStatus.monitor
-            : IndicativeStatus.consult;
+        ? IndicativeStatus.monitor
+        : IndicativeStatus.consult;
     final relParts = <String>[
       summary.catchTrialsTotal > 0
           ? 'Konsistensi respons: ${summary.catchTrialsTotal - summary.catchFalsePositives}/${summary.catchTrialsTotal} catch trial tepat'
@@ -833,8 +888,12 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
         ScreeningMetricTile(
           label: 'Keseimbangan Kiri/Kanan',
           value: summary.asymmetricAlert ? 'Asimetris' : 'Seimbang',
-          sublabel: summary.asymmetricAlert ? 'Beda ≥12 dB rel' : 'Simetris relatif',
-          accentColor: summary.asymmetricAlert ? AppColors.triageRed : AppColors.triageGreen,
+          sublabel: summary.asymmetricAlert
+              ? 'Beda ≥12 dB rel'
+              : 'Simetris relatif',
+          accentColor: summary.asymmetricAlert
+              ? AppColors.triageRed
+              : AppColors.triageGreen,
         ),
       ],
       chart: AudiogramCurveChart(
@@ -920,10 +979,15 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Triplet $trialNum / ${DigitsInNoiseSession.totalTrials}',
-                    style: AppTypography.titleMedium),
+                Text(
+                  'Triplet $trialNum / ${DigitsInNoiseSession.totalTrials}',
+                  style: AppTypography.titleMedium,
+                ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.sky100,
                     borderRadius: BorderRadius.circular(12),
@@ -942,17 +1006,29 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: LinearProgressIndicator(
-                value: _dinSession.currentTrialIndex / DigitsInNoiseSession.totalTrials,
+                value:
+                    _dinSession.currentTrialIndex /
+                    DigitsInNoiseSession.totalTrials,
                 minHeight: 6,
                 backgroundColor: AppColors.sky100,
-                valueColor: const AlwaysStoppedAnimation<Color>(AppColors.teal700),
+                valueColor: const AlwaysStoppedAnimation<Color>(
+                  AppColors.teal700,
+                ),
               ),
             ),
             const SizedBox(height: 14),
             FilledButton.icon(
               onPressed: _dinPlaying ? null : _playDinTriplet,
-              icon: Icon(_dinPlaying ? Icons.graphic_eq_rounded : Icons.play_circle_fill_rounded),
-              label: Text(_dinPlaying ? 'Memutar Derau + 3 Angka...' : 'Putar Derau + 3 Angka'),
+              icon: Icon(
+                _dinPlaying
+                    ? Icons.graphic_eq_rounded
+                    : Icons.play_circle_fill_rounded,
+              ),
+              label: Text(
+                _dinPlaying
+                    ? 'Memutar Derau + 3 Angka...'
+                    : 'Putar Derau + 3 Angka',
+              ),
             ),
             const SizedBox(height: 16),
             Row(
@@ -999,8 +1075,11 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                   onPressed: _dinInput.isEmpty
                       ? null
                       : () => setState(
-                            () => _dinInput = _dinInput.substring(0, _dinInput.length - 1),
+                          () => _dinInput = _dinInput.substring(
+                            0,
+                            _dinInput.length - 1,
                           ),
+                        ),
                   child: const Icon(Icons.backspace_outlined, size: 18),
                 ),
                 OutlinedButton(
@@ -1033,11 +1112,11 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
     };
     final interp = switch (summary.band) {
       'good' =>
-      'Respons pada tugas 12 triplet ini berada di rentang SNR relatif ${summary.srtRelDb} dB. Tugas belum tervalidasi dan hasil ini tidak menyingkirkan gangguan pendengaran.',
+        'Respons pada tugas 12 triplet ini berada di rentang SNR relatif ${summary.srtRelDb} dB. Tugas belum tervalidasi dan hasil ini tidak menyingkirkan gangguan pendengaran.',
       'monitor' =>
         'Respons pada tugas ini berada di rentang SNR relatif ${summary.srtRelDb} dB. Ulangi hanya sebagai perbandingan pribadi; hasil bukan audiometri.',
       _ =>
-      'Respons pada tugas ini memerlukan SNR relatif ${summary.srtRelDb} dB. Pertimbangkan pemeriksaan audiologi/THT-KL, terutama bila ada keluhan; hasil aplikasi bukan audiometri.',
+        'Respons pada tugas ini memerlukan SNR relatif ${summary.srtRelDb} dB. Pertimbangkan pemeriksaan audiologi/THT-KL, terutama bila ada keluhan; hasil aplikasi bukan audiometri.',
     };
     final dinJourneyLabel =
         'Digits-in-Noise: Skor ${summary.indicativeScore0To100}/100 · '
@@ -1047,7 +1126,8 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
       title: 'Hasil Indikatif Digits-in-Noise (DIN)',
       status: status,
       reliability: ReliabilityGrade.medium,
-      reliabilityNote: '${summary.trials} triplet selesai · konsistensi sesi bukan bukti akurasi',
+      reliabilityNote:
+          '${summary.trials} triplet selesai · konsistensi sesi bukan bukti akurasi',
       metrics: [
         ScreeningMetricTile(
           label: 'Skor internal aplikasi (bukan norma klinis)',
@@ -1073,8 +1153,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
         color: AppColors.teal700,
       ),
       interpretation: interp,
-      whenToSeeDoctor:
-          'Bila Anda sering kesulitan memahami percakapan di tempat ramai (restoran/rapat) meski suara terdengar cukup keras, konsultasikan ke dokter THT-KL.',
+      whenToSeeDoctor: 'Bila Anda sering kesulitan memahami percakapan di tempat ramai (restoran/rapat) meski suara terdengar cukup keras, konsultasikan ke dokter THT-KL.',
       shareableSummary:
           'BantuSehat · Digits-in-Noise (Indikatif)\n'
           'Skor internal: ${summary.indicativeScore0To100}/100 | SRT relatif aplikasi: ${summary.srtRelDb} dB | Benar: ${summary.correctTriplets}/${summary.trials}. Bukan audiometri.',
@@ -1104,8 +1183,8 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
       final status = (!_hasTinnitus || eval.grade <= 1)
           ? IndicativeStatus.normal
           : eval.grade == 2
-              ? IndicativeStatus.monitor
-              : IndicativeStatus.consult;
+          ? IndicativeStatus.monitor
+          : IndicativeStatus.consult;
       final earLabel = _tinnitusEar == 'right'
           ? 'Kanan'
           : (_tinnitusEar == 'left' ? 'Kiri' : 'Keduanya');
@@ -1127,12 +1206,14 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
           ScreeningMetricTile(
             label: 'Keluhan Tinnitus',
             value: _hasTinnitus ? 'Ada ($earLabel)' : 'Tidak Ada',
-            sublabel: _hasTinnitus ? 'Nada ~$_tinnitusPitchHz Hz' : 'Skrining negatif',
+            sublabel: _hasTinnitus
+                ? 'Nada ~$_tinnitusPitchHz Hz'
+                : 'Skrining negatif',
             accentColor: status == IndicativeStatus.normal
                 ? AppColors.kemenkesGreen
                 : status == IndicativeStatus.monitor
-                    ? AppColors.amber600
-                    : AppColors.triageRed,
+                ? AppColors.amber600
+                : AppColors.triageRed,
           ),
           ScreeningMetricTile(
             label: 'Skor THI-25',
@@ -1169,8 +1250,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
               )
             : null,
         interpretation: interp,
-        whenToSeeDoctor:
-            'Segera konsultasi ke dokter THT-KL bila tinnitus hanya terdengar di satu telinga, berdenyut mengikuti detak nadi, atau disertai penurunan pendengaran dan pusing berputar.',
+        whenToSeeDoctor: 'Segera konsultasi ke dokter THT-KL bila tinnitus hanya terdengar di satu telinga, berdenyut mengikuti detak nadi, atau disertai penurunan pendengaran dan pusing berputar.',
         shareableSummary: _hasTinnitus
             ? 'BantuSehat · Skrining Tinnitus THI-25: ${eval.totalScore}/100 (${eval.gradeLabel}), ~$tinnitusSummaryHzLabel(), sisi $earLabel.'
             : 'BantuSehat · Skrining Tinnitus: Tidak ada keluhan berdenging.',
@@ -1203,11 +1283,13 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
 
     final logMin = math.log(250) / math.ln2;
     final logMax = math.log(12000) / math.ln2;
-    final logVal = (math.log(_tinnitusPitchHz.clamp(250, 12000)) / math.ln2).clamp(logMin, logMax);
+    final logVal = (math.log(_tinnitusPitchHz.clamp(250, 12000)) / math.ln2)
+        .clamp(logMin, logMax);
 
     final startIdx = _thiPage * 5;
     final pageQuestions = thiQuestions25.sublist(startIdx, startIdx + 5);
-    final canSaveTinnitus = !_tinnitusSaving && (!_hasTinnitus || answeredCount >= 25);
+    final canSaveTinnitus =
+        !_tinnitusSaving && (!_hasTinnitus || answeredCount >= 25);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1216,8 +1298,10 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Skrining Tinnitus & Kuesioner THI-25 (FKUI-RSCM)',
-                  style: AppTypography.titleMedium),
+              Text(
+                'Skrining Tinnitus & Kuesioner THI-25 (FKUI-RSCM)',
+                style: AppTypography.titleMedium,
+              ),
               const SizedBox(height: 6),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
@@ -1248,20 +1332,28 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                       ChoiceChip(
                         label: Text('$hz Hz'),
                         selected: _tinnitusPitchHz == hz,
-                        onSelected: (_) => setState(() => _tinnitusPitchHz = hz),
+                        onSelected: (_) =>
+                            setState(() => _tinnitusPitchHz = hz),
                       ),
                   ],
                 ),
                 const SizedBox(height: 10),
-                Text('Cek Oktaf (cegah bias oktaf ±1):', style: AppTypography.caption),
+                Text(
+                  'Cek Oktaf (cegah bias oktaf ±1):',
+                  style: AppTypography.caption,
+                ),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
                   runSpacing: 6,
                   children: [
                     OutlinedButton(
-                      onPressed: () => _playTinnitusPitch((_tinnitusPitchHz ~/ 2).clamp(250, 12000)),
-                      child: Text('0.5× (${(_tinnitusPitchHz ~/ 2).clamp(250, 12000)} Hz)'),
+                      onPressed: () => _playTinnitusPitch(
+                        (_tinnitusPitchHz ~/ 2).clamp(250, 12000),
+                      ),
+                      child: Text(
+                        '0.5× (${(_tinnitusPitchHz ~/ 2).clamp(250, 12000)} Hz)',
+                      ),
                     ),
                     FilledButton.icon(
                       onPressed: () => _playTinnitusPitch(_tinnitusPitchHz),
@@ -1269,8 +1361,12 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                       label: Text('1× ($_tinnitusPitchHz Hz)'),
                     ),
                     OutlinedButton(
-                      onPressed: () => _playTinnitusPitch((_tinnitusPitchHz * 2).clamp(250, 12000)),
-                      child: Text('2× (${(_tinnitusPitchHz * 2).clamp(250, 12000)} Hz)'),
+                      onPressed: () => _playTinnitusPitch(
+                        (_tinnitusPitchHz * 2).clamp(250, 12000),
+                      ),
+                      child: Text(
+                        '2× (${(_tinnitusPitchHz * 2).clamp(250, 12000)} Hz)',
+                      ),
                     ),
                   ],
                 ),
@@ -1281,7 +1377,9 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                     for (final side in ['right', 'left', 'both'])
                       ChoiceChip(
                         label: Text(
-                          side == 'right' ? 'Kanan' : (side == 'left' ? 'Kiri' : 'Keduanya'),
+                          side == 'right'
+                              ? 'Kanan'
+                              : (side == 'left' ? 'Kiri' : 'Keduanya'),
                         ),
                         selected: _tinnitusEar == side,
                         onSelected: (_) => setState(() => _tinnitusEar = side),
@@ -1298,7 +1396,9 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                     ),
                     Text(
                       '$answeredCount/25 terjawab',
-                      style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.caption.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
@@ -1315,7 +1415,10 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('${q.number}. ${q.text}', style: AppTypography.bodyMedium),
+                        Text(
+                          '${q.number}. ${q.text}',
+                          style: AppTypography.bodyMedium,
+                        ),
                         const SizedBox(height: 8),
                         Wrap(
                           spacing: 8,
@@ -1328,8 +1431,9 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                               ChoiceChip(
                                 label: Text(opt.$2),
                                 selected: _thiAnswers[q.number] == opt.$1,
-                                onSelected: (_) =>
-                                    setState(() => _thiAnswers[q.number] = opt.$1),
+                                onSelected: (_) => setState(
+                                  () => _thiAnswers[q.number] = opt.$1,
+                                ),
                               ),
                           ],
                         ),
@@ -1340,14 +1444,18 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: _thiPage > 0 ? () => setState(() => _thiPage--) : null,
+                        onPressed: _thiPage > 0
+                            ? () => setState(() => _thiPage--)
+                            : null,
                         child: const Text('Sebelumnya'),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: _thiPage < 4 ? () => setState(() => _thiPage++) : null,
+                        onPressed: _thiPage < 4
+                            ? () => setState(() => _thiPage++)
+                            : null,
                         child: const Text('Berikutnya'),
                       ),
                     ),
@@ -1445,12 +1553,18 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Riwayat Skrining Pendengaran', style: AppTypography.titleMedium),
+          Text(
+            'Riwayat Skrining Pendengaran',
+            style: AppTypography.titleMedium,
+          ),
           const SizedBox(height: 8),
           if (_pureToneHistory.isEmpty &&
               _dinHistory.isEmpty &&
               _tinnitusHistory.isEmpty)
-            Text('Belum ada riwayat skrining pendengaran.', style: AppTypography.caption)
+            Text(
+              'Belum ada riwayat skrining pendengaran.',
+              style: AppTypography.caption,
+            )
           else ...[
             for (final item in _pureToneHistory.take(4))
               ListTile(

@@ -187,7 +187,9 @@ class _ComposerSheetBodyState extends State<_ComposerSheetBody> {
                   OutlinedButton.icon(
                     onPressed: _pickVideo,
                     icon: const Icon(Icons.videocam_outlined, size: 18),
-                    label: Text(_video == null ? 'Video (≤25 MB)' : 'Ganti Video'),
+                    label: Text(
+                      _video == null ? 'Video (≤25 MB)' : 'Ganti Video',
+                    ),
                   ),
                 ],
               ),
@@ -241,7 +243,10 @@ class _ComposerSheetBodyState extends State<_ComposerSheetBody> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.movie_outlined, color: AppColors.navy800),
+                      const Icon(
+                        Icons.movie_outlined,
+                        color: AppColors.navy800,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -281,10 +286,7 @@ class _ComposerSheetBodyState extends State<_ComposerSheetBody> {
                 const SizedBox(height: 8),
               ],
               const SizedBox(height: 6),
-              ButtonInButton(
-                label: 'Terbitkan Postingan',
-                onPressed: _submit,
-              ),
+              ButtonInButton(label: 'Terbitkan Postingan', onPressed: _submit),
             ],
           ),
         ),

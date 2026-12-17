@@ -1,16 +1,9 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Light clinical canvas. The brand navy is retained for high-contrast actions.
-  static const Color canvasBg = Color(0xFFE8EFF4);
-  static const Color canvasGradStart = Color(0xFFF3F7FA);
-  static const Color canvasGradEnd = Color(0xFFDAE8F0);
-
-  static const LinearGradient canvasGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [canvasGradStart, canvasGradStart, canvasGradEnd],
-  );
+  static const Color canvasBg = Color(0xFFF5F7FA);
+  static const Color canvasGradStart = canvasBg;
+  static const Color canvasGradEnd = Color(0xFFF0F4F8);
 
   // Deep brand tones, reserved for high-contrast surfaces and overlays.
   static const Color navy950 = Color(0xFF061D2B);
@@ -37,6 +30,7 @@ class AppColors {
   // Surfaces
   static const Color surfacePure = Color(0xFFFFFFFF);
   static const Color surfaceOff = Color(0xFFF7FAFB);
+  static const Color surfaceLine = Color(0xFFDFE7ED);
   static const Color surfaceSoft = Color(0xFFEAF2F7);
 
   // BPOM Drug Class Indicators

@@ -48,7 +48,6 @@ dependencies:
   qr_flutter: ^4.1.0
   flutter_svg: ^2.5.0
   camera: ^0.12.2
-  heart_bpm: ^3.0.0+0
   sensors_plus: ^7.1.1
   lottie: ^3.8.2
   daily_flutter: ^0.41.0
@@ -84,9 +83,11 @@ flutter:
     - assets/mascot/bino-checklist.png
     - assets/mascot/brand-mark.png
     - assets/mascot/animated/
+    - assets/mascot/three-d/
     - assets/lottie/
     - assets/lottie/introduction/
     - assets/dashboard-clone/
+    - assets/evidence/interview-evidence.json
     - assets/demo_scans/
 
   fonts:

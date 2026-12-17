@@ -1,180 +1,357 @@
-// Pure Dart domain entities and Smart Inactivity Analyzer for Mobile Notifications.
-// Mirrors Web NotificationCenterStore & NotificationPreferencesCard without external packages.
+// Entitas notifikasi in-app, preferensi, aktivitas fitur, dan analisis engagement.
+// Pure Dart. Sumber kebenaran aturan: web/src/data/notifications/notification-center-store.ts
+// (TRACKABLE_FEATURES, DEFAULT_PREFS, recordFeatureVisit, runSmartEngagementAnalysis).
+
+/// Batas jumlah item di feed, sama dengan web (`items.slice(0, 40)`).
+const int notificationFeedLimit = 40;
+
+abstract final class NotificationChannel {
+  static const system = 'system';
+  static const telegram = 'telegram';
+}
+
+abstract final class NotificationCategory {
+  static const medication = 'medication';
+  static const community = 'community';
+  static const engagement = 'engagement';
+}
 
 class InAppNotificationEntity {
   final String id;
+  final String channel;
+  final String category;
   final String title;
   final String message;
-  final String category; // 'reminder' | 'clinical' | 'inactivity' | 'system'
+
+  /// Path tujuan, memakai path web yang sama (mis. `/app/komunitas`).
+  final String? href;
   final DateTime createdAt;
   final bool read;
-  final String? actionRoute; // e.g. 'chat', 'screening', 'early_detection', 'soap'
 
   const InAppNotificationEntity({
     required this.id,
+    required this.channel,
+    required this.category,
     required this.title,
     required this.message,
-    this.category = 'system',
+    this.href,
     required this.createdAt,
     this.read = false,
-    this.actionRoute,
   });
 
   InAppNotificationEntity copyWith({bool? read}) => InAppNotificationEntity(
     id: id,
+    channel: channel,
+    category: category,
     title: title,
     message: message,
-    category: category,
+    href: href,
     createdAt: createdAt,
     read: read ?? this.read,
-    actionRoute: actionRoute,
   );
 
   Map<String, dynamic> toJson() => {
     'id': id,
+    'channel': channel,
+    'category': category,
     'title': title,
     'message': message,
-    'category': category,
-    'created_at': createdAt.toUtc().toIso8601String(),
+    if (href != null) 'href': href,
+    'createdAt': createdAt.toUtc().toIso8601String(),
     'read': read,
-    if (actionRoute != null) 'action_route': actionRoute,
   };
 
-  factory InAppNotificationEntity.fromJson(Map<String, dynamic> json) =>
-      InAppNotificationEntity(
-        id: json['id']?.toString() ?? '',
-        title: json['title']?.toString() ?? 'Notifikasi',
-        message: json['message']?.toString() ?? '',
-        category: json['category']?.toString() ?? 'system',
-        createdAt:
-            DateTime.tryParse(json['created_at']?.toString() ?? '') ??
-            DateTime.now().toUtc(),
-        read: json['read'] == true,
-        actionRoute: json['action_route']?.toString(),
-      );
+  /// Mengembalikan null untuk data lama (format sebelum sinkronisasi web),
+  /// supaya item usang tidak ikut tampil.
+  static InAppNotificationEntity? tryFromJson(Map<String, dynamic> json) {
+    final channel = json['channel'];
+    final category = json['category'];
+    if (channel is! String || category is! String) return null;
+    return InAppNotificationEntity(
+      id: json['id']?.toString() ?? '',
+      channel: channel,
+      category: category,
+      title: json['title']?.toString() ?? 'Notifikasi',
+      message: json['message']?.toString() ?? '',
+      href: json['href']?.toString(),
+      createdAt:
+          DateTime.tryParse(json['createdAt']?.toString() ?? '')?.toUtc() ??
+          DateTime.now().toUtc(),
+      read: json['read'] == true,
+    );
+  }
 }
 
-class NotificationPreferencesEntity {
-  final bool systemNotificationsEnabled;
-  final bool telegramNotificationsEnabled;
-  final bool inactivityRemindersEnabled;
-  final int inactivityThresholdDays;
+/// Preferensi per kategori untuk satu channel (app atau telegram).
+class ChannelCategoryPrefs {
+  final bool medication;
+  final bool community;
+  final bool engagement;
 
-  const NotificationPreferencesEntity({
-    this.systemNotificationsEnabled = true,
-    this.telegramNotificationsEnabled = true,
-    this.inactivityRemindersEnabled = true,
-    this.inactivityThresholdDays = 7,
+  const ChannelCategoryPrefs({
+    this.medication = true,
+    this.community = true,
+    this.engagement = true,
   });
 
-  NotificationPreferencesEntity copyWith({
-    bool? systemNotificationsEnabled,
-    bool? telegramNotificationsEnabled,
-    bool? inactivityRemindersEnabled,
-    int? inactivityThresholdDays,
-  }) => NotificationPreferencesEntity(
-    systemNotificationsEnabled:
-        systemNotificationsEnabled ?? this.systemNotificationsEnabled,
-    telegramNotificationsEnabled:
-        telegramNotificationsEnabled ?? this.telegramNotificationsEnabled,
-    inactivityRemindersEnabled:
-        inactivityRemindersEnabled ?? this.inactivityRemindersEnabled,
-    inactivityThresholdDays:
-        inactivityThresholdDays ?? this.inactivityThresholdDays,
+  ChannelCategoryPrefs copyWith({
+    bool? medication,
+    bool? community,
+    bool? engagement,
+  }) => ChannelCategoryPrefs(
+    medication: medication ?? this.medication,
+    community: community ?? this.community,
+    engagement: engagement ?? this.engagement,
   );
 
   Map<String, dynamic> toJson() => {
-    'system_notifications_enabled': systemNotificationsEnabled,
-    'telegram_notifications_enabled': telegramNotificationsEnabled,
-    'inactivity_reminders_enabled': inactivityRemindersEnabled,
-    'inactivity_threshold_days': inactivityThresholdDays,
+    'medication': medication,
+    'community': community,
+    'engagement': engagement,
   };
 
-  factory NotificationPreferencesEntity.fromJson(Map<String, dynamic> json) =>
-      NotificationPreferencesEntity(
-        systemNotificationsEnabled:
-            json['system_notifications_enabled'] as bool? ?? true,
-        telegramNotificationsEnabled:
-            json['telegram_notifications_enabled'] as bool? ?? true,
-        inactivityRemindersEnabled:
-            json['inactivity_reminders_enabled'] as bool? ?? true,
-        inactivityThresholdDays:
-            (json['inactivity_threshold_days'] as int?)?.clamp(1, 30) ?? 7,
-      );
+  factory ChannelCategoryPrefs.fromJson(
+    Object? json, {
+    required ChannelCategoryPrefs fallback,
+  }) {
+    if (json is! Map) return fallback;
+    return ChannelCategoryPrefs(
+      medication: json['medication'] as bool? ?? fallback.medication,
+      community: json['community'] as bool? ?? fallback.community,
+      engagement: json['engagement'] as bool? ?? fallback.engagement,
+    );
+  }
 }
 
-class FeatureActivitySnapshot {
-  final DateTime? lastScreeningAt;
-  final DateTime? lastEarlyDetectionAt;
-  final DateTime? lastSoapAt;
-  final DateTime? lastReminderSyncAt;
+/// Preferensi feed notifikasi di dalam aplikasi. Pengiriman pengingat diatur di server
+/// (kanal Web Push dan Telegram), bukan di sini.
+class NotificationPreferencesEntity {
+  final ChannelCategoryPrefs app;
 
-  const FeatureActivitySnapshot({
-    this.lastScreeningAt,
-    this.lastEarlyDetectionAt,
-    this.lastSoapAt,
-    this.lastReminderSyncAt,
+  /// Default identik dengan web `DEFAULT_PREFS`.
+  const NotificationPreferencesEntity({
+    this.app = const ChannelCategoryPrefs(),
+  });
+
+  NotificationPreferencesEntity copyWith({ChannelCategoryPrefs? app}) =>
+      NotificationPreferencesEntity(app: app ?? this.app);
+
+  Map<String, dynamic> toJson() => {'app': app.toJson()};
+
+  factory NotificationPreferencesEntity.fromJson(Map<String, dynamic> json) {
+    const defaults = NotificationPreferencesEntity();
+    return NotificationPreferencesEntity(
+      app: ChannelCategoryPrefs.fromJson(json['app'], fallback: defaults.app),
+    );
+  }
+}
+
+class TrackableFeature {
+  final String key;
+  final String path;
+  final String label;
+  final String hint;
+
+  const TrackableFeature({
+    required this.key,
+    required this.path,
+    required this.label,
+    required this.hint,
   });
 }
 
-/// Pure Dart Smart Feature & Inactivity Analyzer (mirrors Web inactivity analyzer).
-class InactivityAnalyzer {
-  const InactivityAnalyzer();
+/// Daftar fitur yang dilacak, identik dengan web `TRACKABLE_FEATURES`.
+const List<TrackableFeature> trackableFeatures = [
+  TrackableFeature(
+    key: 'skrining',
+    path: '/app/skrining',
+    label: 'Skrining Gejala',
+    hint: 'Cek risiko gejala awal & pemeriksaan mandiri sebelum ke dokter.',
+  ),
+  TrackableFeature(
+    key: 'chat',
+    path: '/app/chat',
+    label: 'Chat AI Klinis',
+    hint: 'Tanya keluhan kesehatan & dapatkan panduan pertolongan pertama berbasis Kemenkes.',
+  ),
+  TrackableFeature(
+    key: 'pindai',
+    path: '/app/pindai',
+    label: 'Pindai Lab, Kulit & Luka',
+    hint: 'Unggah hasil lab, foto kulit, atau luka untuk analisis awal.',
+  ),
+  TrackableFeature(
+    key: 'radar',
+    path: '/app/radar',
+    label: 'Radar Faskes & Direktori Obat',
+    hint: 'Cari apotek, RS terdekat, serta katalog obat BPOM & OpenFDA.',
+  ),
+  TrackableFeature(
+    key: 'catatan',
+    path: '/app/catatan',
+    label: 'Catatan SOAP & Rujukan',
+    hint: 'Lihat riwayat ringkasan klinis terstruktur untuk konsultasi dokter.',
+  ),
+  TrackableFeature(
+    key: 'komunitas',
+    path: '/app/komunitas',
+    label: 'Komunitas Kesehatan',
+    hint: 'Ikuti diskusi, tips pemulihan, dan tanya jawab bersama komunitas.',
+  ),
+  TrackableFeature(
+    key: 'pengingat',
+    path: '/app/pengingat',
+    label: 'Pengingat Obat & Luka',
+    hint: 'Atur jadwal minum obat dan perawatan luka agar tidak terlewat.',
+  ),
+];
+
+/// Aktivitas pemakaian, identik dengan web `FeatureActivityState`.
+class FeatureActivityState {
+  final DateTime? lastAppOpenAt;
+  final DateTime? previousAppOpenAt;
+  final Map<String, DateTime> visitedFeatures;
+
+  const FeatureActivityState({
+    this.lastAppOpenAt,
+    this.previousAppOpenAt,
+    this.visitedFeatures = const {},
+  });
+
+  Map<String, dynamic> toJson() => {
+    'lastAppOpenAt': lastAppOpenAt?.toUtc().toIso8601String(),
+    'previousAppOpenAt': previousAppOpenAt?.toUtc().toIso8601String(),
+    'visitedFeatures': {
+      for (final e in visitedFeatures.entries)
+        e.key: e.value.toUtc().toIso8601String(),
+    },
+  };
+
+  factory FeatureActivityState.fromJson(Map<String, dynamic> json) {
+    DateTime? parse(Object? v) =>
+        v is String ? DateTime.tryParse(v)?.toUtc() : null;
+    final visited = <String, DateTime>{};
+    final raw = json['visitedFeatures'];
+    if (raw is Map) {
+      for (final e in raw.entries) {
+        final parsed = parse(e.value);
+        if (parsed != null) visited[e.key.toString()] = parsed;
+      }
+    }
+    return FeatureActivityState(
+      lastAppOpenAt: parse(json['lastAppOpenAt']),
+      previousAppOpenAt: parse(json['previousAppOpenAt']),
+      visitedFeatures: visited,
+    );
+  }
+}
+
+/// Port `recordFeatureVisit` dari web. Mengembalikan state baru.
+FeatureActivityState recordFeatureVisit(
+  FeatureActivityState current,
+  String path,
+  DateTime now,
+) {
+  final utcNow = now.toUtc();
+  TrackableFeature? matched;
+  for (final feature in trackableFeatures) {
+    if (path == feature.path || path.startsWith('${feature.path}/')) {
+      matched = feature;
+      break;
+    }
+  }
+  final last = current.lastAppOpenAt;
+  final shouldRotatePrevious =
+      last == null || utcNow.difference(last).inMilliseconds > 30 * 60 * 1000;
+  return FeatureActivityState(
+    lastAppOpenAt: utcNow,
+    previousAppOpenAt: shouldRotatePrevious
+        ? (last ?? utcNow)
+        : current.previousAppOpenAt,
+    visitedFeatures: matched == null
+        ? current.visitedFeatures
+        : {...current.visitedFeatures, matched.key: utcNow},
+  );
+}
+
+/// Port `runSmartEngagementAnalysis` dari web (tanpa efek samping).
+/// Mengembalikan item baru dalam urutan push web (yang terakhir di-push tampil paling atas).
+class EngagementAnalyzer {
+  const EngagementAnalyzer();
 
   List<InAppNotificationEntity> analyze({
-    required FeatureActivitySnapshot activity,
+    required FeatureActivityState activity,
     required NotificationPreferencesEntity prefs,
-    DateTime? now,
+    required List<InAppNotificationEntity> existing,
+    required DateTime now,
   }) {
-    if (!prefs.inactivityRemindersEnabled || !prefs.systemNotificationsEnabled) {
-      return const [];
-    }
-    final current = (now ?? DateTime.now()).toUtc();
-    final threshold = Duration(days: prefs.inactivityThresholdDays);
-    final suggestions = <InAppNotificationEntity>[];
+    if (!prefs.app.engagement) return const [];
+    final utcNow = now.toUtc();
+    final created = <InAppNotificationEntity>[];
+    final stamp = utcNow.microsecondsSinceEpoch;
 
-    void check(
-      String id,
-      DateTime? lastAt,
+    InAppNotificationEntity build(
+      int i,
       String title,
       String message,
-      String route,
-    ) {
-      if (lastAt == null || current.difference(lastAt.toUtc()) >= threshold) {
-        suggestions.add(
-          InAppNotificationEntity(
-            id: 'inactivity-$id-${current.year}-${current.month}-${current.day}',
-            title: title,
-            message: message,
-            category: 'inactivity',
-            createdAt: current,
-            actionRoute: route,
+      String href,
+    ) => InAppNotificationEntity(
+      id: 'system-engagement-$stamp-$i',
+      channel: NotificationChannel.system,
+      category: NotificationCategory.engagement,
+      title: title,
+      message: message,
+      href: href,
+      createdAt: utcNow,
+    );
+
+    final previous = activity.previousAppOpenAt;
+    if (previous != null) {
+      final diffDays =
+          utcNow.difference(previous).inMilliseconds ~/ (1000 * 60 * 60 * 24);
+      final hasUnreadInactivity = existing.any(
+        (n) =>
+            !n.read &&
+            n.category == NotificationCategory.engagement &&
+            n.title.contains('hari belum buka'),
+      );
+      if (diffDays >= 2 && !hasUnreadInactivity) {
+        created.add(
+          build(
+            created.length,
+            'Wah, kamu sudah $diffDays hari belum buka BantuSehat nih!',
+            'Yuk luangkan 1 menit untuk cek jadwal pengingat obat dan pantau kondisi kesehatanmu hari ini.',
+            '/app/pengingat',
           ),
         );
       }
     }
 
-    check(
-      'early-detection',
-      activity.lastEarlyDetectionAt,
-      'Waktunya Cek Deteksi Dini Mandiri',
-      'Sudah lebih dari ${prefs.inactivityThresholdDays} hari sejak uji mata, pendengaran, kognitif, atau motorik terakhir Anda.',
-      'early_detection',
-    );
-    check(
-      'screening',
-      activity.lastScreeningAt,
-      'Periksa Gejala via Skrining Terpandu',
-      'Pantau kondisi kesehatan Anda secara berkala dengan kuesioner skrining klinis Kemenkes.',
-      'screening',
-    );
-    check(
-      'soap',
-      activity.lastSoapAt,
-      'Perbarui Ringkasan RME & SOAP',
-      'Simpan dan sinkronkan catatan RME terbaru agar siap dibaca dokter saat kunjungan.',
-      'soap',
-    );
-    return suggestions;
+    TrackableFeature? target;
+    for (final feature in trackableFeatures) {
+      if (!activity.visitedFeatures.containsKey(feature.key)) {
+        target = feature;
+        break;
+      }
+    }
+    if (target != null) {
+      final alreadyPrompted = existing.any(
+        (n) =>
+            !n.read &&
+            n.category == NotificationCategory.engagement &&
+            n.href == target!.path,
+      );
+      if (!alreadyPrompted) {
+        created.add(
+          build(
+            created.length,
+            'Kamu belum pernah buka fitur ${target.label}',
+            target.hint,
+            target.path,
+          ),
+        );
+      }
+    }
+    return created;
   }
 }

@@ -1,12 +1,29 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
 import 'package:healty_mobile/data/datasources/multi_account_vault.dart';
+import 'package:healty_mobile/domain/entities/community_entities.dart';
 import 'package:healty_mobile/domain/entities/multi_account_session.dart';
 import 'package:healty_mobile/domain/errors/account_label_update_failure.dart';
 import 'package:healty_mobile/domain/repositories/i_auth_repository.dart';
 import 'package:healty_mobile/domain/repositories/i_account_label_repository.dart';
+import 'package:healty_mobile/domain/repositories/i_community_repository.dart';
 import 'package:healty_mobile/presentation/state/healty_app_state.dart';
+import 'package:healty_mobile/presentation/widgets/medical_profile_onboarding_gate.dart';
+
+class _FakeCommunityRepository implements ICommunityRepository {
+  @override
+  Future<CommunityMemberEntity> fetchMeTyped() async =>
+      const CommunityMemberEntity(
+        userId: 'user-a',
+        displayName: 'Ayah',
+        role: 'admin',
+      );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 class _FakeSessionAuth implements IAuthRepository, ISessionVaultAuth {
   _FakeSessionAuth(this._session);
@@ -170,6 +187,33 @@ void main() {
         expect(appState.accountRegistry.accounts.length, 2);
       },
     );
+
+    testWidgets('fresh login resolves role and releases the profile gate', (
+      tester,
+    ) async {
+      final state = HealtyAppState(
+        accountVault: MultiAccountVault(storage: InMemoryVaultStorage()),
+        authRepository: auth,
+        accountLabelRepository: labelRepository,
+        communityRepository: _FakeCommunityRepository(),
+      );
+      await state.addAccountToVault(acc1);
+      expect(state.isRoleResolved, isFalse);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MedicalProfileOnboardingGate(
+            appState: state,
+            child: const Text('Dashboard siap'),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(state.isRoleResolved, isTrue);
+      expect(find.text('Dashboard siap'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      state.dispose();
+    });
 
     test('server label lookup does not block session initialization', () async {
       await vault.addAccount(acc1);

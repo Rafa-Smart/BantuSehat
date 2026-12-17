@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/guide_content.dart';
+import '../widgets/healty_app_bar.dart';
 
 /// Halaman Panduan setara web (`/panduan`). Teks dan urutan judul diambil dari [guideSections].
 class GuideScreen extends StatelessWidget {
@@ -13,7 +14,9 @@ class GuideScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(guideTitle, style: AppTypography.titleLarge)),
+      appBar: HealtyAppBar(
+        title: Text(guideTitle, style: AppTypography.titleLarge),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [

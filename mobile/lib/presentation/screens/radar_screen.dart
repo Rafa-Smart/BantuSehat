@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/network/phone_uri.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
@@ -13,11 +14,16 @@ import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_segmented_control.dart';
 import '../../domain/entities/facility_entity.dart';
 import '../../domain/entities/medicine_entity.dart';
+import '../../domain/entities/user_location.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/facility_map_view.dart';
+import '../widgets/radar_location_panel.dart';
+import '../widgets/radar_name_search_field.dart';
+import '../widgets/radar_medicine_card.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/clone_section_header.dart';
+import 'reminder_screen.dart';
 
 class RadarScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -32,7 +38,7 @@ class _RadarScreenState extends State<RadarScreen> {
   int _activeSegment = 0; // 0: Radar Faskes, 1: Direktori Obat BPOM
   String? _selectedFacilityFilter;
   double _selectedRadiusKm = 5;
-  String? _lastLocationSearchQuery;
+  bool _requestedInitialLocation = false;
   String? _selectedDrugClassFilter;
   HealthcareFacilityEntity? _selectedFacility;
   final TextEditingController _medicineSearchController =
@@ -47,14 +53,8 @@ class _RadarScreenState extends State<RadarScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (widget.appState.radarResult == null &&
-          !widget.appState.isLoadingRadar) {
-        widget.appState.loadRadarNearby();
-      }
-      if (widget.appState.searchedMedicines.isEmpty &&
-          !widget.appState.isSearchingMedicines) {
-        widget.appState.searchMedicines('');
-      }
+      _requestedInitialLocation = true;
+      widget.appState.loadRadarNearby(forceCurrentLocation: true);
     });
   }
 
@@ -114,7 +114,6 @@ class _RadarScreenState extends State<RadarScreen> {
       return;
     }
     FocusScope.of(context).unfocus();
-    _lastLocationSearchQuery = query;
     setState(() => _selectedFacility = null);
     widget.appState.searchRadarLocation(
       query,
@@ -124,22 +123,23 @@ class _RadarScreenState extends State<RadarScreen> {
   }
 
   void _reloadFacilities({bool forceCurrentLocation = false}) {
-    if (forceCurrentLocation) {
-      _lastLocationSearchQuery = null;
-      _locationSearchController.clear();
-    }
-
-    final query = _lastLocationSearchQuery;
-    if (!forceCurrentLocation && query != null) {
-      widget.appState.searchRadarLocation(
-        query,
-        facilityType: _selectedFacilityFilter,
-        radiusKm: _selectedRadiusKm,
-      );
-      return;
-    }
+    if (forceCurrentLocation) _locationSearchController.clear();
+    setState(() => _selectedFacility = null);
     widget.appState.loadRadarNearby(
       forceCurrentLocation: forceCurrentLocation,
+      facilityType: _selectedFacilityFilter,
+      radiusKm: _selectedRadiusKm,
+    );
+  }
+
+  void _selectCity(UserLocation city) {
+    setState(() => _selectedFacility = null);
+    _locationSearchController.clear();
+    widget.appState.loadRadarNearby(
+      lat: city.latitude,
+      lng: city.longitude,
+      locationLabel: city.label,
+      isApproximate: city.isApproximate,
       facilityType: _selectedFacilityFilter,
       radiusKm: _selectedRadiusKm,
     );
@@ -226,7 +226,8 @@ class _RadarScreenState extends State<RadarScreen> {
         final highContrast = MediaQuery.highContrastOf(context);
         final compactWidth = MediaQuery.sizeOf(context).width < 380;
         final result = widget.appState.radarResult;
-        final isLoading = widget.appState.isLoadingRadar;
+        final isLoading =
+            !_requestedInitialLocation || widget.appState.isLoadingRadar;
         final err = widget.appState.radarErrorMessage;
         final selectedFacilityId = _selectedFacility?.id;
         final selectedFacilityIsInResults =
@@ -266,7 +267,26 @@ class _RadarScreenState extends State<RadarScreen> {
                       _buildSegmentSwitch(),
                       const SizedBox(height: 16),
                       if (_activeSegment == 0) ...[
-                        _buildLocationBar(),
+                        RadarLocationPanel(
+                          location: _requestedInitialLocation
+                              ? widget.appState.userLocation
+                              : UserLocation.fallback,
+                          isLoading: isLoading,
+                          controller: _locationSearchController,
+                          onUseGps: () =>
+                              _reloadFacilities(forceCurrentLocation: true),
+                          onSearchLocation: _searchLocation,
+                          onSelectCity: _selectCity,
+                        ),
+                        const SizedBox(height: 12),
+                        RadarNameSearchField(
+                          initialValue: widget.appState.radarNameQuery,
+                          enabled: !isLoading,
+                          onSearch: (value) {
+                            setState(() => _selectedFacility = null);
+                            widget.appState.setRadarNameQuery(value);
+                          },
+                        ),
                         const SizedBox(height: 14),
                         _buildRadiusFilter(),
                         const SizedBox(height: 10),
@@ -278,7 +298,12 @@ class _RadarScreenState extends State<RadarScreen> {
                             verticalPadding: 40,
                           )
                         else if (err != null)
-                          _buildErrorCard(onRetry: _reloadFacilities)
+                          _buildErrorCard(
+                            message: widget.appState.userLocation.isFallback
+                                ? err
+                                : null,
+                            onRetry: _reloadFacilities,
+                          )
                         else if (result != null) ...[
                           for (final warning in result.dataWarnings) ...[
                             _buildDataWarningCard(warning),
@@ -292,6 +317,7 @@ class _RadarScreenState extends State<RadarScreen> {
                             userLatitude: widget.appState.userLocation.latitude,
                             userLongitude:
                                 widget.appState.userLocation.longitude,
+                            radiusKm: _selectedRadiusKm,
                             isApproximateLocation:
                                 widget.appState.userLocation.isApproximate,
                             facilities: result.facilities,
@@ -412,294 +438,6 @@ class _RadarScreenState extends State<RadarScreen> {
           widget.appState.searchMedicines('');
         }
       },
-    );
-  }
-
-  Widget _buildLocationBar() {
-    final highContrast = MediaQuery.highContrastOf(context);
-    final location = widget.appState.userLocation;
-    final locationLabel = location.label?.trim();
-    final locationTitle = location.isFallback
-        ? 'Lokasi belum tersedia'
-        : locationLabel?.isNotEmpty == true
-        ? locationLabel!
-        : 'Lokasi GPS saat ini';
-    final locationSourceLabel = location.isFallback
-        ? 'Gunakan GPS atau cari kota/alamat.'
-        : location.isApproximate
-        ? 'Titik lokasi perkiraan.'
-        : locationLabel?.isNotEmpty == true
-        ? 'Lokasi hasil pencarian.'
-        : 'Berdasarkan koordinat perangkat.';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: highContrast
-            ? Colors.white
-            : Colors.white.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: highContrast ? AppColors.textMain : AppColors.sky200,
-          width: highContrast ? 1.5 : 1,
-        ),
-        boxShadow: highContrast
-            ? const []
-            : const [
-                BoxShadow(
-                  color: Color(0x0817313B),
-                  blurRadius: 16,
-                  offset: Offset(0, 6),
-                ),
-              ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.my_location_rounded,
-                color: highContrast ? AppColors.textMain : AppColors.sky500,
-                size: 20,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Semantics(
-                  label: '$locationTitle. $locationSourceLabel',
-                  child: ExcludeSemantics(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          locationTitle,
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textMain,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          locationSourceLabel,
-                          style: AppTypography.caption.copyWith(
-                            color: highContrast
-                                ? AppColors.textMain
-                                : AppColors.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: widget.appState.isLoadingRadar
-                    ? 'Sedang mencari fasilitas'
-                    : 'Gunakan GPS',
-                icon: widget.appState.isLoadingRadar
-                    ? const ExcludeSemantics(
-                        child: SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      )
-                    : Icon(
-                        Icons.gps_fixed_rounded,
-                        color: highContrast
-                            ? AppColors.textMain
-                            : AppColors.sky500,
-                        size: 20,
-                      ),
-                onPressed: widget.appState.isLoadingRadar
-                    ? null
-                    : () {
-                        setState(() => _selectedFacility = null);
-                        _reloadFacilities(forceCurrentLocation: true);
-                      },
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _locationSearchController,
-            enabled: !widget.appState.isLoadingRadar,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (_) => _searchLocation(),
-            decoration: InputDecoration(
-              hintText: 'Cari kota atau alamat',
-              prefixIcon: const Icon(Icons.search_rounded),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(
-                  color: highContrast ? AppColors.textMain : AppColors.sky200,
-                  width: highContrast ? 1.5 : 1,
-                ),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(
-                  color: highContrast ? AppColors.textMain : AppColors.sky200,
-                  width: highContrast ? 1.5 : 1,
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(
-                  color: AppColors.navy800,
-                  width: 1.5,
-                ),
-              ),
-              filled: true,
-              fillColor: highContrast ? Colors.white : AppColors.surfaceOff,
-              suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                valueListenable: _locationSearchController,
-                builder: (context, value, _) {
-                  final hasQuery = value.text.trim().isNotEmpty;
-                  if (widget.appState.isLoadingRadar) {
-                    return const ExcludeSemantics(
-                      child: Padding(
-                        padding: EdgeInsets.all(14),
-                        child: SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
-                    );
-                  }
-                  return Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (hasQuery)
-                        IconButton(
-                          tooltip: 'Hapus teks pencarian',
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: () {
-                            HapticFeedback.selectionClick();
-                            _locationSearchController.clear();
-                          },
-                        ),
-                      IconButton(
-                        tooltip: hasQuery
-                            ? 'Cari lokasi'
-                            : 'Masukkan kota atau alamat',
-                        icon: const Icon(Icons.arrow_forward_rounded),
-                        onPressed: hasQuery ? _searchLocation : null,
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
-          if (widget.appState.userLocation.isApproximate)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                'Koordinat perkiraan titik pusat kota; gunakan GPS untuk hasil yang lebih tepat.',
-                style: AppTypography.caption.copyWith(
-                  color: highContrast
-                      ? AppColors.textMain
-                      : AppColors.textMuted,
-                  fontSize: 13,
-                ),
-              ),
-            ),
-          const SizedBox(height: 10),
-          _buildQuickCityChips(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuickCityChips() {
-    final highContrast = MediaQuery.highContrastOf(context);
-    final cities = const [
-      ('Jakarta', -6.2088, 106.8456),
-      ('Bandung', -6.9175, 107.6191),
-      ('Surabaya', -7.2575, 112.7521),
-      ('Yogyakarta', -7.7956, 110.3695),
-      ('Semarang', -6.9667, 110.4167),
-      ('Medan', 3.5952, 98.6722),
-      ('Bali', -8.6705, 115.2126),
-      ('Makassar', -5.1477, 119.4327),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'PILIH KOTA CEPAT',
-          style: AppTypography.eyebrow.copyWith(
-            fontSize: 12,
-            letterSpacing: 1.1,
-            color: highContrast ? AppColors.textMain : AppColors.sky600,
-          ),
-        ),
-        const SizedBox(height: 6),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          child: Row(
-            children: cities.map((city) {
-              final isCurrentCity = widget.appState.userLocation.label
-                      ?.toLowerCase()
-                      .contains(city.$1.toLowerCase()) ??
-                  false;
-              return Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: ActionChip(
-                  avatar: Icon(
-                    Icons.location_city_rounded,
-                    size: 14,
-                    color: isCurrentCity
-                        ? Colors.white
-                        : (highContrast
-                            ? AppColors.textMain
-                            : AppColors.navy800),
-                  ),
-                  label: Text(city.$1),
-                  labelStyle: TextStyle(
-                    fontSize: 12,
-                    fontWeight:
-                        isCurrentCity ? FontWeight.w700 : FontWeight.w500,
-                    color: isCurrentCity
-                        ? Colors.white
-                        : (highContrast
-                            ? AppColors.textMain
-                            : AppColors.navy800),
-                  ),
-                  backgroundColor: isCurrentCity
-                      ? AppColors.navy800
-                      : (highContrast ? Colors.white : AppColors.sky100),
-                  side: BorderSide(
-                    color: isCurrentCity
-                        ? AppColors.navy800
-                        : (highContrast
-                            ? AppColors.textMain
-                            : AppColors.sky200),
-                    width: highContrast ? 1.5 : 1,
-                  ),
-                  onPressed: widget.appState.isLoadingRadar
-                      ? null
-                      : () {
-                          HapticFeedback.selectionClick();
-                          setState(() => _selectedFacility = null);
-                          _lastLocationSearchQuery = null;
-                          _locationSearchController.clear();
-                          widget.appState.loadRadarNearby(
-                            lat: city.$2,
-                            lng: city.$3,
-                            locationLabel: city.$1,
-                            isApproximate: true,
-                            facilityType: _selectedFacilityFilter,
-                            radiusKm: _selectedRadiusKm,
-                          );
-                        },
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-      ],
     );
   }
 
@@ -926,12 +664,12 @@ class _RadarScreenState extends State<RadarScreen> {
                       icon: Icons.phone_in_talk_rounded,
                       onPressed: () => _makeCall(ef.phone),
                     );
-              final routeAction = ef.gmapsUrl == null
+              final routeAction = ef.routeUrl == null
                   ? _unavailableRouteStatus()
                   : ButtonInButton(
                       label: 'Rute Peta Maps',
                       icon: Icons.directions_rounded,
-                      onPressed: () => _openMaps(ef.gmapsUrl),
+                      onPressed: () => _openMaps(ef.routeUrl),
                     );
 
               if (stackActions) {
@@ -1125,6 +863,7 @@ class _RadarScreenState extends State<RadarScreen> {
               spacing: 7,
               runSpacing: 7,
               children: [
+                _buildFacilitySourceChip(f),
                 _buildFacilityStatusChip(
                   icon: Icons.schedule_rounded,
                   label: f.isOpen24h == true
@@ -1186,7 +925,7 @@ class _RadarScreenState extends State<RadarScreen> {
                       icon: const Icon(Icons.phone_rounded, size: 18),
                       label: const Text('Telepon'),
                     ),
-                  if (f.gmapsUrl == null)
+                  if (f.routeUrl == null)
                     _unavailableRouteStatus()
                   else
                     FilledButton.tonalIcon(
@@ -1209,7 +948,7 @@ class _RadarScreenState extends State<RadarScreen> {
                               : BorderSide.none,
                         ),
                       ),
-                      onPressed: () => _openMaps(f.gmapsUrl),
+                      onPressed: () => _openMaps(f.routeUrl),
                       icon: const Icon(Icons.navigation_rounded, size: 18),
                       label: const Text('Lihat rute'),
                     ),
@@ -1219,6 +958,15 @@ class _RadarScreenState extends State<RadarScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildFacilitySourceChip(HealthcareFacilityEntity f) {
+    final info = describeFacilitySource(f.source);
+    return _buildFacilityStatusChip(
+      icon: info.verified ? Icons.verified_outlined : Icons.public_rounded,
+      label: info.label,
+      color: info.verified ? AppColors.triageGreen : AppColors.triageYellow,
     );
   }
 
@@ -1355,7 +1103,12 @@ class _RadarScreenState extends State<RadarScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          ...medicines.map((m) => _buildMedicineCard(m)),
+          for (final medicine in medicines)
+            RadarMedicineCard(
+              med: medicine,
+              onReminder: () => _openReminderForMedicine(medicine),
+              onVerify: (uri) => _openSourceLink(uri.toString()),
+            ),
         ],
       ],
     );
@@ -1483,316 +1236,20 @@ class _RadarScreenState extends State<RadarScreen> {
     );
   }
 
-  Widget _buildMedicineSourceChip(MedicineEntity med, bool highContrast) {
-    final url = (med.sourceUrl ?? '').toLowerCase();
-    final String label;
-    final Color color;
-    if (url.contains('openfda') || url.contains('fda.gov')) {
-      label = 'OpenFDA';
-      color = AppColors.sky600;
-    } else if (url.contains('rxnav') || url.contains('nlm.nih.gov')) {
-      label = 'RxNav NIH';
-      color = AppColors.teal700;
-    } else if (med.bpomRegistrationNumber?.trim().isNotEmpty == true ||
-        url.contains('bpom.go.id')) {
-      label = 'BPOM RI';
-      color = AppColors.kemenkesGreen;
-    } else {
-      label = 'Katalog Resmi';
-      color = AppColors.navy700;
-    }
-    return Container(
-      margin: const EdgeInsets.only(left: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: highContrast ? Colors.white : color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: highContrast ? AppColors.textMain : color.withValues(alpha: 0.45),
-        ),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: highContrast ? AppColors.textMain : color,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
+  void _openReminderForMedicine(MedicineEntity med) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReminderScreen(
+          appState: widget.appState,
+          prefillTitle: med.genericName,
+          prefillDosage: med.standardDosage,
         ),
       ),
     );
   }
 
-  Widget _buildMedicineCard(MedicineEntity med) {
-    final highContrast = MediaQuery.highContrastOf(context);
-    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    final safetyNote = med.warnings?.trim().isNotEmpty == true
-        ? med.warnings!.trim()
-        : 'Katalog ini hanya memuat status registrasi produk. Informasi dosis dan kesesuaian pasien tidak tersedia.';
-    final hasSourceUrl = med.sourceUrl?.trim().isNotEmpty == true;
-    Color classColor = AppColors.triageGreen;
-    if (med.drugClass == DrugClassification.bebasTerbatas) {
-      classColor = AppColors.sky500;
-    }
-    if (med.drugClass == DrugClassification.keras) {
-      classColor = AppColors.rose500;
-    }
-    final badgeColor = highContrast ? AppColors.textMain : classColor;
-    final metadata = <({IconData icon, String label, String value})>[
-      if (med.bpomRegistrationNumber?.trim().isNotEmpty == true)
-        (
-          icon: Icons.confirmation_number_outlined,
-          label: 'Nomor registrasi BPOM',
-          value: med.bpomRegistrationNumber!.trim(),
-        ),
-      if (med.verifiedAt?.trim().isNotEmpty == true)
-        (
-          icon: Icons.verified_outlined,
-          label: 'Diverifikasi',
-          value: _formatMedicineDate(med.verifiedAt!.trim()),
-        ),
-      if (med.registrationExpiresAt?.trim().isNotEmpty == true)
-        (
-          icon: Icons.event_available_outlined,
-          label: 'Izin edar tercatat berlaku sampai',
-          value: _formatMedicineDate(med.registrationExpiresAt!.trim()),
-        ),
-    ];
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: FrostedGlassCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final badge = Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: highContrast
-                        ? Colors.white
-                        : classColor.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: badgeColor,
-                      width: highContrast ? 1.5 : 1,
-                    ),
-                  ),
-                  child: Text(
-                    med.drugClass.displayName,
-                    style: TextStyle(
-                      color: badgeColor,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                );
-                final name = Text(
-                  med.genericName,
-                  style: AppTypography.titleMedium.copyWith(fontSize: 16),
-                );
-                if (constraints.maxWidth < 340 || textScale > 1.15) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [name, const SizedBox(height: 7), badge],
-                  );
-                }
-                return Row(
-                  children: [
-                    Expanded(child: name),
-                    const SizedBox(width: 8),
-                    Flexible(child: badge),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Merk: ${med.brandNamesFormatted}',
-                    style: AppTypography.bodySmall.copyWith(
-                      color: highContrast
-                          ? AppColors.textMain
-                          : AppColors.textMuted,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-                _buildMedicineSourceChip(med, highContrast),
-              ],
-            ),
-            if (metadata.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: highContrast ? Colors.white : AppColors.surfaceOff,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: highContrast ? AppColors.textMain : AppColors.sky200,
-                    width: highContrast ? 1.5 : 1,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var index = 0; index < metadata.length; index++) ...[
-                      if (index > 0) const SizedBox(height: 8),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            metadata[index].icon,
-                            size: 17,
-                            color: highContrast
-                                ? AppColors.textMain
-                                : AppColors.navy700,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              '${metadata[index].label}: ${metadata[index].value}',
-                              style: AppTypography.bodySmall.copyWith(
-                                color: highContrast
-                                    ? AppColors.textMain
-                                    : AppColors.textBody,
-                                fontSize: 13,
-                                height: 1.35,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: highContrast
-                    ? Colors.white
-                    : AppColors.amber500.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: highContrast
-                      ? AppColors.textMain
-                      : AppColors.amber500.withValues(alpha: 0.32),
-                  width: highContrast ? 1.5 : 1,
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    size: 18,
-                    color: highContrast
-                        ? AppColors.textMain
-                        : AppColors.navy700,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      safetyNote,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: highContrast
-                            ? AppColors.textMain
-                            : AppColors.textBody,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerRight,
-              child: !hasSourceUrl
-                  ? Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: highContrast
-                              ? AppColors.textMain
-                              : AppColors.sky200,
-                          width: highContrast ? 1.5 : 1,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.link_off_rounded,
-                            size: 16,
-                            color: highContrast
-                                ? AppColors.textMain
-                                : AppColors.textMuted,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Tanpa tautan BPOM',
-                            style: AppTypography.caption.copyWith(
-                              color: highContrast
-                                  ? AppColors.textMain
-                                  : AppColors.textMuted,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.navy800,
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size(0, 48),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      icon: Icon(Icons.verified_outlined, size: 16),
-                      label: const Text(
-                        'Lihat data BPOM',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      onPressed: () => _openSourceLink(med.sourceUrl),
-                    ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _formatMedicineDate(String value) {
-    final date = DateTime.tryParse(value)?.toLocal();
-    if (date == null) return value;
-    return '${date.day.toString().padLeft(2, '0')}/'
-        '${date.month.toString().padLeft(2, '0')}/${date.year}';
-  }
-
-  Widget _buildErrorCard({VoidCallback? onRetry}) {
+  Widget _buildErrorCard({String? message, VoidCallback? onRetry}) {
     final highContrast = MediaQuery.highContrastOf(context);
     return Semantics(
       container: true,
@@ -1816,9 +1273,10 @@ class _RadarScreenState extends State<RadarScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Periksa koneksi atau lokasi, lalu coba muat fasilitas lagi.',
-              style: TextStyle(color: AppColors.textMain, fontSize: 12),
+            Text(
+              message ??
+                  'Periksa koneksi atau lokasi, lalu coba muat fasilitas lagi.',
+              style: const TextStyle(color: AppColors.textMain, fontSize: 12),
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 8),
@@ -1860,9 +1318,7 @@ class _RadarScreenState extends State<RadarScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CircularProgressIndicator(
-                  color: highContrast ? AppColors.textMain : AppColors.sky500,
-                ),
+                ContentSkeleton(count: 1),
                 const SizedBox(height: 12),
                 Text(
                   message,

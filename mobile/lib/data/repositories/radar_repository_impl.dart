@@ -42,6 +42,7 @@ class RadarRepositoryImpl implements IRadarRepository {
     List<String>? medicineKeywords,
     bool onlyOpen24h = false,
     bool onlyEmergency = false,
+    String? nameQuery,
   }) async {
     if (!latitude.isFinite ||
         latitude < -90 ||
@@ -62,6 +63,7 @@ class RadarRepositoryImpl implements IRadarRepository {
       medicineKeywords: medicineKeywords,
       onlyOpen24h: onlyOpen24h,
       onlyEmergency: onlyEmergency,
+      nameQuery: nameQuery,
     );
 
     final responseLatitude = res['user_latitude'];

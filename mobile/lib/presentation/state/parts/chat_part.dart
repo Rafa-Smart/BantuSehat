@@ -54,11 +54,7 @@ extension HealtyAppStateChat on HealtyAppState {
     _activeJourney = null;
     _memberRole = 'patient';
     _roleResolved = false;
-    _notificationSnapshot = const NotificationCenterSnapshot(
-      items: [],
-      prefs: NotificationPreferencesEntity(),
-      activity: FeatureActivitySnapshot(),
-    );
+    _notificationSnapshot = NotificationCenterSnapshot.empty;
     _chatMessages.clear();
     _initDefaultState();
     _chatHistoryItems = const [];

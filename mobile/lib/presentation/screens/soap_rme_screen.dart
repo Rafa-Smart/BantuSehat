@@ -8,6 +8,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/bino_mascot.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/empty_state_card.dart';
@@ -28,12 +29,12 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
   @override
   void initState() {
     super.initState();
+    widget.appState.recordPatientVisit('/app/catatan');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
           widget.appState.soapRecord == null &&
-          !widget.appState.isLoadingSoap &&
-          widget.appState.hasSoapSource) {
-        widget.appState.loadSoapPreview();
+          !widget.appState.isLoadingSoap) {
+        widget.appState.openLatestSoap();
       }
     });
   }
@@ -137,7 +138,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                 const SizedBox(height: 12),
                 Expanded(
                   child: widget.appState.isLoadingSoapHistory
-                      ? const Center(child: CircularProgressIndicator())
+                      ? const Center(child: ContentSkeleton(count: 1))
                       : widget.appState.soapHistoryErrorMessage != null
                       ? Center(
                           child: Text(widget.appState.soapHistoryErrorMessage!),
@@ -398,14 +399,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                 ? SizedBox.square(
                     key: ValueKey('soap-refresh-loading'),
                     dimension: 20,
-                    child: ExcludeSemantics(
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: highContrast
-                            ? AppColors.textMain
-                            : AppColors.sky500,
-                      ),
-                    ),
+                    child: ExcludeSemantics(child: SkeletonAction()),
                   )
                 : Icon(
                     Icons.refresh_rounded,
@@ -723,9 +717,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CircularProgressIndicator(
-                  color: highContrast ? AppColors.textMain : AppColors.sky500,
-                ),
+                ContentSkeleton(layout: SkeletonLayout.document, count: 1),
                 const SizedBox(height: 12),
                 Text(
                   'Memuat ringkasan konsultasi…',

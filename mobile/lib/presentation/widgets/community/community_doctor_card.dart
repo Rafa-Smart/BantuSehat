@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/button_in_button.dart';
+import '../../../core/widgets/frosted_glass_card.dart';
+import '../../../domain/entities/community_entities.dart';
+import 'doctor_next_slot_badge.dart';
+
+class CommunityDoctorCard extends StatelessWidget {
+  const CommunityDoctorCard({
+    super.key,
+    required this.doctor,
+    required this.onOpenProfile,
+    required this.onOpenSchedule,
+  });
+
+  final CommunityMemberEntity doctor;
+  final VoidCallback onOpenProfile;
+  final VoidCallback onOpenSchedule;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: FrostedGlassCard(
+      padding: const EdgeInsets.all(14),
+      onTap: onOpenProfile,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const CircleAvatar(
+            backgroundColor: AppColors.teal50,
+            child: Icon(Icons.verified_user_rounded, color: AppColors.teal700),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(doctor.displayName, style: AppTypography.titleMedium),
+                Text(
+                  doctor.specialty ?? 'Dokter Umum',
+                  style: AppTypography.bodySmall,
+                ),
+                DoctorNextSlotBadge(nextSlotAt: doctor.nextSlotAt),
+              ],
+            ),
+          ),
+          ButtonInButton(
+            label: 'Jadwal',
+            icon: Icons.calendar_month_rounded,
+            onPressed: onOpenSchedule,
+          ),
+        ],
+      ),
+    ),
+  );
+}

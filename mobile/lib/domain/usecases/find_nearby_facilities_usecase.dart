@@ -19,6 +19,7 @@ class FindNearbyFacilitiesUseCase {
     List<String>? medicineKeywords,
     bool onlyOpen24h = false,
     bool onlyEmergency = false,
+    String? nameQuery,
   }) async {
     validateNearbyQuery(
       latitude: latitude,
@@ -33,6 +34,7 @@ class FindNearbyFacilitiesUseCase {
       medicineKeywords: medicineKeywords,
       onlyOpen24h: onlyOpen24h,
       onlyEmergency: onlyEmergency,
+      nameQuery: nameQuery,
     );
   }
 }

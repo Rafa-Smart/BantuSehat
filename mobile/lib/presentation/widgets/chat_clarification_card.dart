@@ -11,7 +11,8 @@ class ChatClarificationCard extends StatefulWidget {
   final void Function(
     String summaryText,
     List<ChatClarificationAnswerEntity> answers,
-  ) onComplete;
+  )
+  onComplete;
 
   const ChatClarificationCard({
     super.key,
@@ -123,7 +124,10 @@ class _ChatClarificationCardState extends State<ChatClarificationCard> {
               TextButton(
                 onPressed: widget.disabled ? null : () => _commitAnswer(null),
                 style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   minimumSize: const Size(0, 32),
                 ),
                 child: const Text(
@@ -173,57 +177,65 @@ class _ChatClarificationCardState extends State<ChatClarificationCard> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: current.options.map((opt) {
-                return OutlinedButton(
-                  onPressed: widget.disabled ? null : () => _commitAnswer(opt),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFFBAE6FD)),
-                    foregroundColor: const Color(0xFF0369A1),
-                    backgroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: Text(
-                    opt,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                );
-              }).toList(growable: false),
+              children: current.options
+                  .map((opt) {
+                    return OutlinedButton(
+                      onPressed: widget.disabled
+                          ? null
+                          : () => _commitAnswer(opt),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Color(0xFFBAE6FD)),
+                        foregroundColor: const Color(0xFF0369A1),
+                        backgroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: Text(
+                        opt,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    );
+                  })
+                  .toList(growable: false),
             ),
           if (current.options.isNotEmpty && isMulti) ...[
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: current.options.map((opt) {
-                final selected = _selectedMulti.contains(opt);
-                return FilterChip(
-                  selected: selected,
-                  label: Text(
-                    opt,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: selected ? Colors.white : const Color(0xFF0369A1),
-                    ),
-                  ),
-                  selectedColor: AppColors.sky500,
-                  backgroundColor: Colors.white,
-                  side: const BorderSide(color: Color(0xFFBAE6FD)),
-                  onSelected: widget.disabled
-                      ? null
-                      : (val) => setState(() {
-                            if (val) {
-                              _selectedMulti.add(opt);
-                            } else {
-                              _selectedMulti.remove(opt);
-                            }
-                          }),
-                );
-              }).toList(growable: false),
+              children: current.options
+                  .map((opt) {
+                    final selected = _selectedMulti.contains(opt);
+                    return FilterChip(
+                      selected: selected,
+                      label: Text(
+                        opt,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: selected
+                              ? Colors.white
+                              : const Color(0xFF0369A1),
+                        ),
+                      ),
+                      selectedColor: AppColors.sky500,
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(color: Color(0xFFBAE6FD)),
+                      onSelected: widget.disabled
+                          ? null
+                          : (val) => setState(() {
+                              if (val) {
+                                _selectedMulti.add(opt);
+                              } else {
+                                _selectedMulti.remove(opt);
+                              }
+                            }),
+                    );
+                  })
+                  .toList(growable: false),
             ),
             if (_selectedMulti.isNotEmpty) ...[
               const SizedBox(height: 10),
@@ -276,7 +288,8 @@ class _ChatClarificationCardState extends State<ChatClarificationCard> {
                     child: TextField(
                       controller: _customController,
                       decoration: InputDecoration(
-                        hintText: current.customPlaceholder ??
+                        hintText:
+                            current.customPlaceholder ??
                             'Ketik jawaban singkat Anda...',
                         isDense: true,
                         filled: true,

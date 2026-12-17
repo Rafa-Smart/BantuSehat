@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/loading/network_image_skeleton.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/frosted_glass_card.dart';
 import '../../../core/widgets/glass_segmented_control.dart';
+import '../../../core/widgets/loading/app_skeleton.dart';
 import '../../../domain/entities/community_entities.dart';
 import '../../../domain/entities/scanner_history_entity.dart';
 import '../../state/healty_app_state.dart';
@@ -132,7 +134,7 @@ class _ScannerHistorySheetBodyState extends State<_ScannerHistorySheetBody> {
           const SizedBox(height: 10),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(child: ContentSkeleton(count: 2))
                 : _error != null
                 ? Center(
                     child: Padding(
@@ -179,11 +181,10 @@ class _ScannerHistorySheetBodyState extends State<_ScannerHistorySheetBody> {
                 if (item.imageUrl != null && item.imageUrl!.isNotEmpty)
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      item.imageUrl!,
+                    child: NetworkImageSkeleton(
+                      url: item.imageUrl!,
                       width: 56,
                       height: 56,
-                      fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const SizedBox(
                         width: 56,
                         height: 56,
@@ -194,7 +195,10 @@ class _ScannerHistorySheetBodyState extends State<_ScannerHistorySheetBody> {
                 else
                   const CircleAvatar(
                     backgroundColor: AppColors.sky100,
-                    child: Icon(Icons.fingerprint_rounded, color: AppColors.navy800),
+                    child: Icon(
+                      Icons.fingerprint_rounded,
+                      color: AppColors.navy800,
+                    ),
                   ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -250,11 +254,10 @@ class _ScannerHistorySheetBodyState extends State<_ScannerHistorySheetBody> {
                 if (item.imageUrl != null && item.imageUrl!.isNotEmpty)
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      item.imageUrl!,
+                    child: NetworkImageSkeleton(
+                      url: item.imageUrl!,
                       width: 56,
                       height: 56,
-                      fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const SizedBox(
                         width: 56,
                         height: 56,
@@ -265,17 +268,17 @@ class _ScannerHistorySheetBodyState extends State<_ScannerHistorySheetBody> {
                 else
                   const CircleAvatar(
                     backgroundColor: AppColors.sky100,
-                    child: Icon(Icons.healing_outlined, color: AppColors.navy800),
+                    child: Icon(
+                      Icons.healing_outlined,
+                      color: AppColors.navy800,
+                    ),
                   ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        item.woundType,
-                        style: AppTypography.titleMedium,
-                      ),
+                      Text(item.woundType, style: AppTypography.titleMedium),
                       const SizedBox(height: 2),
                       Text(
                         'Tanda infeksi: ${item.infectionSigns ? 'Ada' : 'Tidak'}${item.emergencyLevel != null ? ' · Urgensi: ${item.emergencyLevel}' : ''}',

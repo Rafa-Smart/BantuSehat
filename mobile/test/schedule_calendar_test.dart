@@ -91,4 +91,97 @@ void main() {
   test('day heading uses Indonesian weekday and month names', () {
     expect(formatDayHeading('2026-12-14'), 'Senin, 14 Desember 2026');
   });
+
+  group('calendar selection helpers', () {
+    final now = DateTime(2026, 12, 14, 10);
+    final marks = buildSlotMarks([
+      _slot('a', DateTime(2026, 12, 14, 14)),
+      _slot('b', DateTime(2026, 12, 16, 9)),
+    ]);
+
+    test('isDayDisabled locks past days in both modes', () {
+      for (final mode in CalendarMode.values) {
+        expect(isDayDisabled('2026-12-13', '2026-12-14', marks, mode), isTrue);
+      }
+    });
+
+    test('patients can pick only days that have open slots', () {
+      bool disabled(String day) =>
+          isDayDisabled(day, '2026-12-14', marks, CalendarMode.patient);
+      expect(disabled('2026-12-14'), isFalse);
+      expect(disabled('2026-12-16'), isFalse);
+      expect(disabled('2026-12-15'), isTrue);
+    });
+
+    test('doctors can pick today and any future day', () {
+      bool disabled(String day) =>
+          isDayDisabled(day, '2026-12-14', const {}, CalendarMode.doctor);
+      expect(disabled('2026-12-14'), isFalse);
+      expect(disabled('2026-12-30'), isFalse);
+    });
+
+    test(
+      'nextAvailableSlots skips booked and past slots and honours limit',
+      () {
+        final result = nextAvailableSlots(
+          [
+            _slot('late', DateTime(2026, 12, 16, 9)),
+            _slot('past', DateTime(2026, 12, 14, 9)),
+            _slot('booked', DateTime(2026, 12, 14, 12), booking: 'requested'),
+            _slot('soon', DateTime(2026, 12, 14, 14)),
+            _slot('next', DateTime(2026, 12, 15, 9)),
+          ],
+          now,
+          2,
+        );
+        expect(result.map((s) => s.id), ['soon', 'next']);
+        expect(nextAvailableSlots(const [], now, 3), isEmpty);
+      },
+    );
+
+    test('groupSlotsByPeriod splits by local start hour', () {
+      final grouped = groupSlotsByPeriod([
+        _slot('m', DateTime(2026, 12, 14, 9)),
+        _slot('n', DateTime(2026, 12, 14, 12)),
+        _slot('a', DateTime(2026, 12, 14, 16, 30)),
+        _slot('e', DateTime(2026, 12, 14, 17)),
+        _slot('l', DateTime(2026, 12, 14, 23, 30)),
+      ]);
+      expect(grouped[DayPart.pagi]!.map((s) => s.id), ['m']);
+      expect(grouped[DayPart.siang]!.map((s) => s.id), ['n', 'a']);
+      expect(grouped[DayPart.malam]!.map((s) => s.id), ['e', 'l']);
+    });
+
+    test('formatNextSlot labels today, tomorrow, and later dates', () {
+      String label(DateTime at) => formatNextSlot(at.toIso8601String(), now);
+      expect(label(DateTime(2026, 12, 14, 14)), 'Hari ini 14:00');
+      expect(label(DateTime(2026, 12, 15, 9)), 'Besok 09:00');
+      expect(label(DateTime(2026, 12, 21, 14, 5)), 'Sen, 21 Des 14:05');
+      expect(label(DateTime(2026, 12, 14, 23, 30)), 'Hari ini 23:30');
+    });
+  });
+
+  test('member entity parses chat_allowed and next_slot_at', () {
+    final member = CommunityMemberEntity.fromJson({
+      'user_id': 'd1',
+      'display_name': 'dr. A',
+      'role': 'doctor',
+      'chat_allowed': true,
+      'next_slot_at': '2026-12-15T02:00:00+00:00',
+    });
+    expect(member.chatAllowed, isTrue);
+    expect(member.nextSlotAt, '2026-12-15T02:00:00+00:00');
+    final bare = CommunityMemberEntity.fromJson({'user_id': 'p1'});
+    expect(bare.chatAllowed, isFalse);
+    expect(bare.nextSlotAt, isNull);
+  });
+
+  test('slotDurationMinutes is the gap between start and end', () {
+    final slot = DoctorSlotEntity(
+      id: 'd',
+      startsAt: DateTime(2026, 12, 15, 9).toUtc().toIso8601String(),
+      endsAt: DateTime(2026, 12, 15, 9, 45).toUtc().toIso8601String(),
+    );
+    expect(slotDurationMinutes(slot), 45);
+  });
 }

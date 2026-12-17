@@ -8,9 +8,12 @@ import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
 import '../state/healty_app_state.dart';
+
 import 'package:flutter/services.dart';
+
 import '../../domain/services/handshake_claim_validation.dart';
 import '../widgets/simpus_copy_button.dart';
+import '../widgets/healty_app_bar.dart';
 
 class DoctorHandshakeReviewScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -129,7 +132,9 @@ class _DoctorHandshakeReviewScreenState
               final times = timeCtrl.text
                   .split(',')
                   .map((s) => s.trim())
-                  .where((s) => RegExp(r'^(?:[01]\d|2[0-3]):[0-5]\d$').hasMatch(s))
+                  .where(
+                    (s) => RegExp(r'^(?:[01]\d|2[0-3]):[0-5]\d$').hasMatch(s),
+                  )
                   .toList();
               Navigator.pop(
                 ctx,
@@ -185,7 +190,8 @@ class _DoctorHandshakeReviewScreenState
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
+        appBar: HealtyAppBar(
+          showSos: false,
           backgroundColor: Colors.transparent,
           elevation: 0,
           title: Text(
@@ -260,7 +266,9 @@ class _DoctorHandshakeReviewScreenState
                       const SizedBox(height: 8),
                     ],
                     ButtonInButton(
-                      label: _claiming ? 'Memverifikasi...' : 'Buka Ringkasan Pasien',
+                      label: _claiming
+                          ? 'Memverifikasi...'
+                          : 'Buka Ringkasan Pasien',
                       isLoading: _claiming,
                       onPressed: _claiming ? null : _claim,
                     ),
@@ -315,7 +323,9 @@ class _DoctorHandshakeReviewScreenState
                     for (var i = 0; i < _meds.length; i++)
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text('${_meds[i].medicineName} (${_meds[i].dosage})'),
+                        title: Text(
+                          '${_meds[i].medicineName} (${_meds[i].dosage})',
+                        ),
                         subtitle: Text(
                           '${_meds[i].frequency} · ${_meds[i].scheduledTimes.join(", ")} (${_meds[i].durationDays} hari)',
                         ),

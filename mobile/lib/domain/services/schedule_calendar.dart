@@ -7,6 +7,20 @@ const monthNames = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
   'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
 ];
+const _monthShortNames = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
 const _fullWeekdays = [
   'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu',
 ];
@@ -137,3 +151,82 @@ List<DateTime> expandSlotStarts({
   }
   return starts;
 }
+
+enum CalendarMode { patient, doctor }
+
+/// Hari lampau selalu terkunci; pasien hanya boleh memilih hari yang punya slot terbuka.
+bool isDayDisabled(
+  String dayKeyValue,
+  String todayKey,
+  Map<String, CalendarMark> marks,
+  CalendarMode mode,
+) {
+  if (dayKeyValue.compareTo(todayKey) < 0) return true;
+  return mode == CalendarMode.patient && !marks.containsKey(dayKeyValue);
+}
+
+/// Slot terbuka (belum dipesan) yang belum lewat, terurut waktu, maksimal [limit].
+List<DoctorSlotEntity> nextAvailableSlots(
+  List<DoctorSlotEntity> slots,
+  DateTime now,
+  int limit,
+) {
+  final upcoming =
+      slots
+          .where((s) => s.bookingStatus == null && slotStart(s).isAfter(now))
+          .toList()
+        ..sort((a, b) => slotStart(a).compareTo(slotStart(b)));
+  return upcoming.take(limit).toList();
+}
+
+enum DayPart {
+  pagi('Pagi'),
+  siang('Siang'),
+  malam('Malam');
+
+  final String label;
+  const DayPart(this.label);
+}
+
+DayPart _partOf(int hour) {
+  if (hour < 12) return DayPart.pagi;
+  return hour < 17 ? DayPart.siang : DayPart.malam;
+}
+
+/// Kelompok pagi (<12), siang (12-16), dan malam (>=17) menurut jam mulai lokal.
+Map<DayPart, List<DoctorSlotEntity>> groupSlotsByPeriod(
+  List<DoctorSlotEntity> slots,
+) {
+  final groups = {for (final p in DayPart.values) p: <DoctorSlotEntity>[]};
+  for (final slot in slots) {
+    groups[_partOf(slotStart(slot).hour)]!.add(slot);
+  }
+  return groups;
+}
+
+String _two(int value) => value.toString().padLeft(2, '0');
+
+/// Jam "HH:MM" lokal dari waktu ISO.
+String formatClock(String iso) {
+  final date = DateTime.parse(iso).toLocal();
+  return '${_two(date.hour)}:${_two(date.minute)}';
+}
+
+/// Label slot terdekat: "Hari ini 14:00", "Besok 09:00", atau "Sen, 21 Des 14:05".
+String formatNextSlot(String iso, DateTime now) {
+  final date = DateTime.parse(iso).toLocal();
+  final clock = formatClock(iso);
+  final key = dayKey(date);
+  if (key == dayKey(now)) return 'Hari ini $clock';
+  if (key == dayKey(DateTime(now.year, now.month, now.day + 1))) {
+    return 'Besok $clock';
+  }
+  final weekday = weekdayLabels[date.weekday % DateTime.daysPerWeek];
+  return '$weekday, ${date.day} ${_monthShortNames[date.month - 1]} $clock';
+}
+
+/// Durasi slot dalam menit (selisih mulai dan selesai).
+int slotDurationMinutes(DoctorSlotEntity slot) =>
+    DateTime.parse(slot.endsAt)
+        .difference(DateTime.parse(slot.startsAt))
+        .inMinutes;

@@ -5,13 +5,9 @@ import '../../../domain/entities/community_entities.dart';
 import '../../../domain/services/schedule_calendar.dart';
 import 'slot_kind_chip.dart';
 
-String formatSlotTime(DoctorSlotEntity slot) {
-  String hm(DateTime t) =>
-      '${t.hour.toString().padLeft(2, '0')}.${t.minute.toString().padLeft(2, '0')}';
-  final start = slotStart(slot);
-  final end = DateTime.tryParse(slot.endsAt)?.toLocal() ?? start;
-  return '${hm(start)}–${hm(end)}';
-}
+/// Rentang jam lokal, contoh "09:00–09:20".
+String formatSlotTime(DoctorSlotEntity slot) =>
+    '${formatClock(slot.startsAt)}–${formatClock(slot.endsAt)}';
 
 /// Daftar jadwal pada satu hari terpilih; [trailing] membangun aksi per jadwal
 /// (dokter: tutup, pasien: pesan) dan [subtitle] keterangan tambahan.
@@ -42,10 +38,7 @@ class SlotDayList extends StatelessWidget {
         for (final slot in slots)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(
-              formatSlotTime(slot),
-              style: AppTypography.titleMedium,
-            ),
+            title: Text(formatSlotTime(slot), style: AppTypography.titleMedium),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

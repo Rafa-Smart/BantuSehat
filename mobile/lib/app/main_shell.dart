@@ -5,10 +5,8 @@ import '../core/network/api_client.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
-import '../core/theme/app_typography.dart';
 import '../core/widgets/floating_nav_dock.dart';
 import '../core/widgets/glass_backdrop.dart';
-import '../core/widgets/brand_mark.dart';
 import '../presentation/screens/admin_dashboard_screen.dart';
 import '../presentation/screens/chat_screen.dart';
 import '../presentation/screens/community_screen.dart';
@@ -21,13 +19,28 @@ import '../presentation/screens/profile_settings_screen.dart';
 import '../presentation/screens/radar_screen.dart';
 import '../presentation/screens/scanner_hub_screen.dart';
 import '../presentation/screens/soap_rme_screen.dart';
-import '../presentation/screens/emergency_sos_screen.dart';
+import '../presentation/widgets/healty_app_bar.dart';
 import '../presentation/screens/reminder_screen.dart';
-import '../presentation/widgets/notification_bell_sheet.dart';
+import '../presentation/screens/early_detection_hub_screen.dart';
+import '../presentation/screens/emergency_sos_screen.dart';
+import '../presentation/screens/screening_catalog_screen.dart';
 import '../data/services/android_emergency_service.dart';
 import '../data/services/reminder_notification_service.dart';
 import '../presentation/state/healty_app_state.dart';
+import 'main_shell_header.dart';
 
+/// Judul header untuk tiap tab pasien (indeks sama dengan `_patientTabPaths`).
+const List<String> _patientTabTitles = [
+  'Beranda',
+  'Chat AI',
+  'Pindai',
+  'Radar',
+  'Catatan',
+  'Komunitas',
+  'Konsultasi',
+  'Chat DM',
+  'Pengingat',
+];
 
 class BouncingScrollBehavior extends ScrollBehavior {
   const BouncingScrollBehavior();
@@ -65,25 +78,45 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
   String _activeRoleKey = 'patient';
   int _screenGeneration = 0;
 
-  String _resolveRoleKey() {
-    if (widget.appState.isAdminRole) return 'admin';
-    if (widget.appState.isDoctorRole) return 'doctor';
-    return 'patient';
-  }
+  String _roleKey(String role) => switch (role) {
+    'admin' => 'admin',
+    'doctor' || 'doctor_applicant' => 'doctor',
+    _ => 'patient',
+  };
+
+  /// Pilihan di menu aksi kanan dock. Urutan ini juga dipakai di [_onPatientMoreSelected].
+  static const _patientMoreItems = [
+    NavDockItem(
+      Icons.monitor_heart_outlined,
+      'Deteksi Dini',
+      accent: AppColors.rose500,
+    ),
+    NavDockItem(
+      Icons.fact_check_outlined,
+      'Wawancara',
+      accent: AppColors.triageGreen,
+    ),
+    NavDockItem(
+      Icons.document_scanner_outlined,
+      'Pindai',
+      accent: AppColors.sky600,
+    ),
+    NavDockItem(Icons.groups_outlined, 'Komunitas', accent: AppColors.amber500),
+    NavDockItem(Icons.apps_rounded, 'Lainnya', accent: AppColors.navy700),
+  ];
 
   List<NavDockItem> _navItemsForRole(String roleKey) {
     return switch (roleKey) {
       'admin' => const [
-        NavDockItem(Icons.admin_panel_settings_outlined, 'Admin'),
-        NavDockItem(Icons.forum_outlined, 'Komunitas'),
-        NavDockItem(Icons.tune_outlined, 'Setelan'),
+        NavDockItem(Icons.admin_panel_settings_outlined, 'Panel Admin'),
+        NavDockItem(Icons.forum_outlined, 'Pantau Komunitas'),
+        NavDockItem(Icons.tune_outlined, 'Pengaturan'),
       ],
       'doctor' => const [
-        NavDockItem(Icons.medical_services_outlined, 'Dokter'),
+        NavDockItem(Icons.medical_services_outlined, 'Portal Dokter'),
         NavDockItem(Icons.forum_outlined, 'Komunitas'),
-        NavDockItem(Icons.mark_chat_unread_outlined, 'DM'),
-        NavDockItem(Icons.qr_code_scanner_outlined, 'Periksa'),
-        NavDockItem(Icons.tune_outlined, 'Setelan'),
+        NavDockItem(Icons.mark_chat_unread_outlined, 'Chats'),
+        NavDockItem(Icons.tune_outlined, 'Pengaturan'),
       ],
       _ => FloatingNavDock.defaultPatientItems,
     };
@@ -135,86 +168,133 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
       4 => SoapRmeScreen(key: key, appState: widget.appState),
       5 => CommunityScreen(key: key, appState: widget.appState),
       6 => PatientConsultationsScreen(key: key, appState: widget.appState),
-      _ => throw RangeError.range(index, 0, 6, 'index'),
+      7 => DmChatsScreen(key: key, appState: widget.appState),
+      8 => ReminderScreen(key: key, appState: widget.appState),
+      _ => throw RangeError.range(index, 0, 8, 'index'),
     };
   }
 
-  static const _patientDockTabs = [0, 5, 6, 1];
-  static const _patientTabCount = 7;
-  static const _patientMoreDockIndex = 4;
+  /// Tab yang ditampilkan di dock pasien, sesuai urutan [FloatingNavDock.defaultPatientItems].
+  static const _patientDockTabs = [0, 1, 8, 4];
+  static const _doctorDockTabs = [0, 1, 2, 4];
+  static const _adminDockTabs = [0, 1, 2];
 
-  int _tabCount(String roleKey) => roleKey == 'patient'
-      ? _patientTabCount
-      : _navItemsForRole(roleKey).length;
+  List<int> _dockTabsFor(String roleKey) => switch (roleKey) {
+    'admin' => _adminDockTabs,
+    'doctor' => _doctorDockTabs,
+    _ => _patientDockTabs,
+  };
 
-  int _dockIndexFor(String roleKey, int tabIndex) {
-    if (roleKey != 'patient') return tabIndex;
-    final pos = _patientDockTabs.indexOf(tabIndex);
-    return pos == -1 ? _patientMoreDockIndex : pos;
-  }
+  /// Jumlah tab yang dibangun untuk tiap peran (bisa lebih banyak dari dock).
+  int _tabCount(String roleKey) => switch (roleKey) {
+    'admin' => 3,
+    'doctor' => 5,
+    _ => 9,
+  };
+
+  /// Posisi item dock yang aktif. -1 jika tab tidak ada di dock.
+  int _dockIndexFor(String roleKey, int tabIndex) =>
+      roleKey == 'patient' && !_patientDockTabs.contains(tabIndex)
+      ? 2
+      : _dockTabsFor(roleKey).indexOf(tabIndex);
 
   void _onDockTap(String roleKey, int dockIndex) {
-    if (roleKey != 'patient') {
-      widget.appState.setTabIndex(dockIndex);
-      return;
-    }
-    if (dockIndex == _patientMoreDockIndex) {
-      _showPatientMore();
-      return;
-    }
-    widget.appState.setTabIndex(_patientDockTabs[dockIndex]);
+    final tabIndex = _dockTabsFor(roleKey)[dockIndex];
+    if (tabIndex >= 0) widget.appState.setTabIndex(tabIndex);
   }
 
-  void _showPatientMore() {
+  void _onPatientMoreSelected(int index) {
+    switch (index) {
+      case 0:
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => EarlyDetectionHubScreen(appState: widget.appState),
+          ),
+        );
+      case 1:
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ScreeningCatalogScreen(appState: widget.appState),
+          ),
+        );
+      case 2:
+        widget.appState.setTabIndex(2);
+      case 3:
+        widget.appState.setTabIndex(5);
+      case 4:
+        _showPatientMoreSheet();
+    }
+  }
+
+  void _showPatientMoreSheet() {
+    final destinations = <({String label, IconData icon, VoidCallback action})>[
+      (
+        label: 'Radar kesehatan',
+        icon: Icons.location_on_outlined,
+        action: () => widget.appState.setTabIndex(3),
+      ),
+      (
+        label: 'Komunitas',
+        icon: Icons.groups_outlined,
+        action: () => widget.appState.setTabIndex(5),
+      ),
+      (
+        label: 'Konsultasi dokter',
+        icon: Icons.medical_services_outlined,
+        action: () => widget.appState.setTabIndex(6),
+      ),
+      (
+        label: 'Chats',
+        icon: Icons.mark_chat_unread_outlined,
+        action: () => widget.appState.setTabIndex(7),
+      ),
+      (
+        label: 'Pengaturan',
+        icon: Icons.settings_outlined,
+        action: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ProfileSettingsScreen(
+              appState: widget.appState,
+              onSignOut: widget.onSignOut,
+              onDeleteAccount: widget.onDeleteAccount,
+              onSignOutAll: widget.onSignOutAll,
+            ),
+          ),
+        ),
+      ),
+    ];
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.camera_alt_outlined),
-              title: const Text('Pindai'),
-              onTap: () => _pickFromMore(sheetContext, 2),
-            ),
-            ListTile(
-              leading: const Icon(Icons.location_on_outlined),
-              title: const Text('Radar'),
-              onTap: () => _pickFromMore(sheetContext, 3),
-            ),
-            ListTile(
-              leading: const Icon(Icons.description_outlined),
-              title: const Text('Catatan'),
-              onTap: () => _pickFromMore(sheetContext, 4),
-            ),
-            ListTile(
-              leading: const Icon(Icons.tune_outlined),
-              title: const Text('Pengaturan'),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ProfileSettingsScreen(
-                      appState: widget.appState,
-                      onSignOut: widget.onSignOut,
-                      onDeleteAccount: widget.onDeleteAccount,
-                      onSignOutAll: widget.onSignOutAll,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
+                child: Text(
+                  'Menu lainnya',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                ),
+              ),
+              for (final destination in destinations)
+                ListTile(
+                  leading: Icon(destination.icon, color: AppColors.navy800),
+                  title: Text(destination.label),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    destination.action();
+                  },
+                ),
+            ],
+          ),
         ),
       ),
     );
-  }
-
-  void _pickFromMore(BuildContext sheetContext, int tabIndex) {
-    Navigator.pop(sheetContext);
-    widget.appState.setTabIndex(tabIndex);
   }
 
   void _resetScreensForRole(String roleKey) {
@@ -231,7 +311,11 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
     return IndexedStack(
       index: safeIndex,
       children: [
-        for (final screen in _screens) screen ?? const SizedBox.shrink(),
+        for (var index = 0; index < _screens.length; index++)
+          TickerMode(
+            enabled: index == safeIndex,
+            child: _screens[index] ?? const SizedBox.shrink(),
+          ),
       ],
     );
   }
@@ -239,7 +323,7 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    _resetScreensForRole(_resolveRoleKey());
+    _resetScreensForRole(_roleKey(widget.appState.effectiveRole));
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkEmergencyIntent();
@@ -253,7 +337,7 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
   void didUpdateWidget(covariant MainShell oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.appState, widget.appState)) {
-      _resetScreensForRole(_resolveRoleKey());
+      _resetScreensForRole(_roleKey(widget.appState.effectiveRole));
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           unawaited(widget.appState.refreshMemberRole());
@@ -392,138 +476,100 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return GlassBackdrop(
-      child: Center(
-        child: AnimatedBuilder(
-          animation: widget.appState,
-          builder: (context, _) {
-            final roleKey = _resolveRoleKey();
-            final navItems = _navItemsForRole(roleKey);
-            if (_activeRoleKey != roleKey || _screens.length != _tabCount(roleKey)) {
-              _resetScreensForRole(roleKey);
-              if (widget.appState.currentTabIndex >= _tabCount(roleKey)) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) widget.appState.setTabIndex(0);
-                });
-              }
-            }
-            return ValueListenableBuilder<int>(
-              valueListenable: widget.appState.currentTabIndexListenable,
-              builder: (context, rawIndex, _) {
-                final currentIndex = rawIndex.clamp(0, _tabCount(roleKey) - 1);
-                return PopScope<Object?>(
-                  canPop: currentIndex == 0,
-                  onPopInvokedWithResult: (didPop, _) {
-                    if (!didPop && currentIndex != 0) {
-                      widget.appState.setTabIndex(0);
-                    }
-                  },
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 680),
-                    child: Scaffold(
-                      backgroundColor: Colors.transparent,
-                      // Each tab owns a Scaffold that resizes its content for the keyboard.
-                      resizeToAvoidBottomInset: false,
-                      appBar: roleKey == 'patient' && currentIndex == 0 ? null : AppBar(
-                        toolbarHeight: 66,
-                        backgroundColor: Colors.transparent,
-                        titleSpacing: 22,
-                        title: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: AppColors.sky100,
-                                borderRadius: BorderRadius.circular(13),
-                                border: Border.all(color: Colors.white),
-                              ),
-                              child: const BrandMark(size: 36),
-                            ),
-                            const SizedBox(width: 10),
-                            Flexible(
-                              child: Text(
-                                'BantuSehat',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.titleMedium.copyWith(
-                                  fontFamily: 'Outfit',
-                                  fontSize: 23,
-                                  letterSpacing: -0.9,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.navy800,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        actions: [
-                          NotificationBellButton(appState: widget.appState),
-                          IconButton(
-                            icon: const Icon(
-                              Icons.emergency_rounded,
-                              color: AppColors.rose500,
-                            ),
-                            tooltip:
-                                'Buka bantuan darurat dan opsi panggilan 119',
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => EmergencySosScreen(
-                                    appState: widget.appState,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                          PopupMenuButton<String>(
-                            tooltip: 'Akun',
-                            icon: const Icon(Icons.account_circle_outlined),
-                            onSelected: (action) {
-                              if (action == 'delete') {
-                                unawaited(_confirmDeleteAccount(context));
-                              } else if (action == 'signout') {
-                                widget.onSignOut();
-                              } else if (action == 'withdraw') {
-                                unawaited(_confirmWithdrawConsent(context));
-                              }
-                            },
-                            itemBuilder: (_) => const [
-                              PopupMenuItem(
-                                value: 'delete',
-                                child: Text('Hapus akun dan data'),
-                              ),
-                              PopupMenuItem(
-                                value: 'withdraw',
-                                child: Text('Tarik persetujuan privasi'),
-                              ),
-                              PopupMenuItem(
-                                value: 'signout',
-                                child: Text('Keluar'),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      body: _buildScreenStack(roleKey, currentIndex),
-                      bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
-                          ? null
-                          : FloatingNavDock(
-                              currentIndex: _dockIndexFor(roleKey, currentIndex),
-                              items: navItems,
-                              onIndexChanged: (index) => _onDockTap(roleKey, index),
-                            ),
-                    ),
-                  ),
-                );
-              },
-            );
-          },
+  void _onAccountAction(BuildContext context, ShellAccountAction action) {
+    switch (action) {
+      case ShellAccountAction.delete:
+        unawaited(_confirmDeleteAccount(context));
+      case ShellAccountAction.withdrawConsent:
+        unawaited(_confirmWithdrawConsent(context));
+      case ShellAccountAction.signOut:
+        widget.onSignOut();
+    }
+  }
+
+  PreferredSizeWidget? _shellAppBar(
+    BuildContext context,
+    String roleKey,
+    int index,
+  ) {
+    if (roleKey == 'patient') {
+      if (index == 0) return null;
+      return HealtyAppBar(
+        title: Text(
+          _patientTabTitles[index.clamp(0, _patientTabTitles.length - 1)],
+        ),
+        onBack: () => widget.appState.goBackTab() || _backToHome(),
+      );
+    }
+    return MainShellHeader(
+      appState: widget.appState,
+      onAccountAction: (action) => _onAccountAction(context, action),
+    );
+  }
+
+  bool _backToHome() {
+    widget.appState.setTabIndex(0, remember: false);
+    return true;
+  }
+
+  Widget _buildTab(BuildContext context, String roleKey, int index) {
+    final isPatient = roleKey == 'patient';
+    return PopScope<Object?>(
+      canPop: index == 0 && !widget.appState.hasTabHistory,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (widget.appState.goBackTab()) return;
+        if (index != 0) widget.appState.setTabIndex(0);
+      },
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 680),
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          // Each tab resizes its own content for the keyboard.
+          resizeToAvoidBottomInset: false,
+          appBar: _shellAppBar(context, roleKey, index),
+          body: _buildScreenStack(roleKey, index),
+          bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
+              ? null
+              : FloatingNavDock(
+                  currentIndex: _dockIndexFor(roleKey, index),
+                  items: _navItemsForRole(roleKey),
+                  moreItems: isPatient ? _patientMoreItems : const [],
+                  onMoreSelected: isPatient ? _onPatientMoreSelected : null,
+                  onIndexChanged: (index) => _onDockTap(roleKey, index),
+                ),
         ),
       ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) => GlassBackdrop(
+    child: Center(
+      child: ValueListenableBuilder<String>(
+        valueListenable: widget.appState.effectiveRoleListenable,
+        builder: (context, role, _) {
+          final roleKey = _roleKey(role);
+          final tabCount = _tabCount(roleKey);
+          if (_activeRoleKey != roleKey) {
+            _resetScreensForRole(roleKey);
+            if (widget.appState.currentTabIndex >= tabCount) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted &&
+                    _activeRoleKey == roleKey &&
+                    widget.appState.currentTabIndex >= tabCount) {
+                  widget.appState.setTabIndex(0);
+                }
+              });
+            }
+          }
+          return ValueListenableBuilder<int>(
+            valueListenable: widget.appState.currentTabIndexListenable,
+            builder: (context, index, _) =>
+                _buildTab(context, roleKey, index.clamp(0, tabCount - 1)),
+          );
+        },
+      ),
+    ),
+  );
 }

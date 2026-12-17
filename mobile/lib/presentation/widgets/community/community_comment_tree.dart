@@ -177,8 +177,12 @@ class _CommentTile extends StatelessWidget {
           Text(
             comment.isDeleted ? '[Komentar telah dihapus]' : comment.body,
             style: AppTypography.bodyMedium.copyWith(
-              fontStyle: comment.isDeleted ? FontStyle.italic : FontStyle.normal,
-              color: comment.isDeleted ? AppColors.textMuted : AppColors.textBody,
+              fontStyle: comment.isDeleted
+                  ? FontStyle.italic
+                  : FontStyle.normal,
+              color: comment.isDeleted
+                  ? AppColors.textMuted
+                  : AppColors.textBody,
             ),
           ),
           if (!comment.isDeleted) ...[

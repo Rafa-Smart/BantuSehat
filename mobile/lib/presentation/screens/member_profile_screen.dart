@@ -5,14 +5,18 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
-import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
+import '../../core/widgets/loading/skeleton_refresh.dart';
 import '../../domain/entities/community_entities.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/community/community_post_card.dart';
+import '../widgets/community/doctor_booking_flow.dart';
+import '../widgets/community/member_profile_actions.dart';
 import 'dm_chats_screen.dart';
 import 'post_detail_screen.dart';
+import '../widgets/healty_app_bar.dart';
 
 class MemberProfileScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -70,11 +74,18 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
   Future<void> _toggleFollow() async {
     final m = _member;
     if (m == null) return;
-    await widget.appState.communityRepository.followDoctor(
-      m.userId,
-      follow: !m.viewerIsFollowing,
-    );
-    await _load();
+    try {
+      await widget.appState.communityRepository.followDoctor(
+        m.userId,
+        follow: !m.viewerIsFollowing,
+      );
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
   }
 
   Future<void> _openDm() async {
@@ -151,7 +162,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
+        appBar: HealtyAppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
           title: Text(
@@ -159,7 +170,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
             style: AppTypography.titleLarge,
           ),
         ),
-        body: RefreshIndicator(
+        body: SkeletonRefresh(
           onRefresh: _load,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
@@ -168,7 +179,10 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(32),
-                    child: CircularProgressIndicator(),
+                    child: ContentSkeleton(
+                      layout: SkeletonLayout.document,
+                      count: 2,
+                    ),
                   ),
                 )
               else if (_error != null && m == null)
@@ -235,34 +249,16 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                         const SizedBox(height: 12),
                         Text(m.bio, style: AppTypography.bodyMedium),
                       ],
-                      if (!m.viewerIsSelf) ...[
-                        const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _toggleFollow,
-                                icon: Icon(
-                                  m.viewerIsFollowing
-                                      ? Icons.check_rounded
-                                      : Icons.person_add_alt_1_rounded,
-                                  size: 18,
-                                ),
-                                label: Text(
-                                  m.viewerIsFollowing ? 'Diikuti' : 'Ikuti',
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: ButtonInButton(
-                                label: 'Kirim DM',
-                                onPressed: _openDm,
-                              ),
-                            ),
-                          ],
+                      MemberProfileActions(
+                        member: m,
+                        onToggleFollow: _toggleFollow,
+                        onChat: _openDm,
+                        onSchedule: () => showDoctorBookingSheet(
+                          context,
+                          repository: widget.appState.communityRepository,
+                          doctor: m,
                         ),
-                      ],
+                      ),
                     ],
                   ),
                 ),

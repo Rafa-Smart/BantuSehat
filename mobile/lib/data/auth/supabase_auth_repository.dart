@@ -199,8 +199,8 @@ class SupabaseAuthRepository implements IAuthRepository, ISessionVaultAuth {
     if (_url.isEmpty || _publicKey.isEmpty) {
       throw StateError('Konfigurasi login belum tersedia.');
     }
-    if (newPassword.length < 8) {
-      throw StateError('Kata sandi harus terdiri dari minimal 8 karakter.');
+    if (newPassword.length < 6) {
+      throw StateError('Kata sandi baru harus minimal 6 karakter.');
     }
 
     final uri = Uri.tryParse(callbackUrl);

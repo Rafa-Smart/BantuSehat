@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/button_in_button.dart';
+import '../../../core/widgets/loading/app_skeleton.dart';
 
 /// Opens a pure-Flutter image focus/crop sheet matching Web ImageFocusEditor (900x600 aspect 3:2)
 /// without external cropping packages.
@@ -23,10 +24,8 @@ Future<File?> showImageFocusEditorSheet({
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
-    builder: (ctx) => _ImageFocusEditorSheet(
-      sourceFile: sourceFile,
-      modeLabel: modeLabel,
-    ),
+    builder: (ctx) =>
+        _ImageFocusEditorSheet(sourceFile: sourceFile, modeLabel: modeLabel),
   );
 }
 
@@ -108,10 +107,7 @@ class _ImageFocusEditorSheetState extends State<_ImageFocusEditorSheet> {
     });
     try {
       final recorder = ui.PictureRecorder();
-      final canvas = Canvas(
-        recorder,
-        const Rect.fromLTWH(0, 0, 900, 600),
-      );
+      final canvas = Canvas(recorder, const Rect.fromLTWH(0, 0, 900, 600));
       final coverScale = math.max(
         _outputWidth / img.width,
         _outputHeight / img.height,
@@ -205,9 +201,7 @@ class _ImageFocusEditorSheetState extends State<_ImageFocusEditorSheet> {
                                 _error!,
                                 style: const TextStyle(color: Colors.white),
                               )
-                            : const CircularProgressIndicator(
-                                color: Colors.white,
-                              ),
+                            : const SkeletonAction(inverse: true),
                       )
                     : GestureDetector(
                         onPanUpdate: (d) {
@@ -241,7 +235,11 @@ class _ImageFocusEditorSheetState extends State<_ImageFocusEditorSheet> {
           const SizedBox(height: 12),
           Row(
             children: [
-              const Icon(Icons.zoom_in_rounded, size: 18, color: AppColors.navy800),
+              const Icon(
+                Icons.zoom_in_rounded,
+                size: 18,
+                color: AppColors.navy800,
+              ),
               Expanded(
                 child: Slider(
                   value: _zoom,
@@ -271,7 +269,9 @@ class _ImageFocusEditorSheetState extends State<_ImageFocusEditorSheet> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 _error!,
-                style: AppTypography.caption.copyWith(color: AppColors.triageRed),
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.triageRed,
+                ),
               ),
             ),
           const SizedBox(height: 6),

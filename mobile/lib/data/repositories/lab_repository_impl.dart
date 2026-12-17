@@ -4,6 +4,7 @@ import '../../domain/entities/lab_entity.dart';
 import '../../domain/repositories/i_lab_repository.dart';
 import '../datasources/medical_remote_datasource.dart';
 import '../mappers/clinical_citation_mapper.dart';
+import '../mappers/lab_reported_percentage_mapper.dart';
 
 class LabRepositoryImpl implements ILabRepository {
   final MedicalRemoteDataSource _remoteDataSource;
@@ -98,6 +99,14 @@ class LabRepositoryImpl implements ILabRepository {
         status: BiomarkerStatus.fromString(status),
         refLow: refLow.toDouble(),
         refHigh: refHigh.toDouble(),
+        description: raw['description'] is String
+            ? raw['description'] as String
+            : null,
+        referenceSource: switch (raw['reference_source']) {
+          'report' => 'report',
+          'standard' => 'standard',
+          _ => null,
+        },
       );
     }).toList();
 
@@ -135,6 +144,9 @@ class LabRepositoryImpl implements ILabRepository {
       panicAlerts: panicAlerts,
       summary: summary,
       citations: citations,
+      reportedPercentages: mapLabReportedPercentages(
+        res['reported_percentages'],
+      ),
     );
   }
 }

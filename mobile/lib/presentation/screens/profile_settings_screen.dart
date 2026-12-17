@@ -6,15 +6,17 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/network/api_endpoints.dart';
 import '../../core/services/telegram_notification_service.dart';
 import '../../core/services/native_notification_preference_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
+import '../controllers/telegram_link_controller.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/medical_profile_sheet.dart';
 import 'clinical_info_screen.dart';
+import '../widgets/healty_app_bar.dart';
 
 class ProfileSettingsScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -40,6 +42,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   bool _isAddingGoogle = false;
 
   late final TelegramNotificationService _telegramService;
+  TelegramLinkController? _telegramLink;
   late final NativeNotificationPreferenceService _nativeNotifications;
   bool _nativeNotificationsEnabled = true;
   final TextEditingController _phoneController = TextEditingController();
@@ -91,6 +94,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
   @override
   void dispose() {
+    _telegramLink?.dispose();
     _phoneController.dispose();
     super.dispose();
   }
@@ -156,17 +160,18 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     }
   }
 
-  Future<void> _openTelegramWebConnect() async {
-    final uri = Uri.parse(ApiEndpoints.webSettingsTelegramUrl);
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!launched && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Buka browser ke ${ApiEndpoints.webSettingsTelegramUrl}',
-          ),
-        ),
-      );
+  Future<void> _connectTelegram() async {
+    final controller = _telegramLink ??= TelegramLinkController(
+      service: _telegramService,
+      openUrl: (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
+    );
+    await controller.start();
+    if (!mounted) return;
+    if (controller.state == TelegramLinkState.linked) {
+      await _loadTelegramStatus();
+    } else if (controller.errorMessage != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(controller.errorMessage!)));
     }
   }
 
@@ -275,7 +280,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       final file = File(
         '${directory.path}/healty-rekam-medis-${DateTime.now().toIso8601String().substring(0, 10)}.json',
       );
-      await file.writeAsString(widget.appState.buildMedicalCopyJson());
+      final copyJson = await widget.appState.buildMedicalCopyJson();
+      await file.writeAsString(copyJson);
       if (mounted) {
         setState(() => _showCopySuccess = true);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -351,7 +357,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
     return Scaffold(
       backgroundColor: highContrast ? Colors.white : AppColors.surfaceSoft,
-      appBar: AppBar(
+      appBar: HealtyAppBar(
         title: Text(
           'Profil & Pengaturan',
           style: AppTypography.titleLarge.copyWith(
@@ -640,7 +646,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   ? const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: SkeletonAction(),
                     )
                   : const Icon(Icons.add_circle_outline_rounded, size: 20),
               label: const Text(
@@ -939,63 +945,38 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                         ),
                       ),
                       subtitle: Text(
-                        'Tampilkan saran pemeriksaan dan ringkasan sistem di lonceng aplikasi.',
+                        'Saran fitur yang belum dibuka dan ajakan kembali jika lama tidak membuka aplikasi, sama seperti web.',
                         style: AppTypography.caption,
                       ),
-                      value: prefs.systemNotificationsEnabled,
+                      value: prefs.app.engagement,
                       onChanged: (v) =>
                           widget.appState.updateNotificationPreferences(
-                            prefs.copyWith(systemNotificationsEnabled: v),
+                            prefs.copyWith(
+                              app: prefs.app.copyWith(engagement: v),
+                            ),
                           ),
-                    ),
-                    SwitchListTile.adaptive(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        'Pengingat Cerdas Ketidakaktifan',
-                        style: AppTypography.bodySmall.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Ingatkan jika deteksi dini atau skrining belum dijalankan > ${prefs.inactivityThresholdDays} hari.',
-                        style: AppTypography.caption,
-                      ),
-                      value: prefs.inactivityRemindersEnabled,
-                      onChanged: prefs.systemNotificationsEnabled
-                          ? (v) =>
-                                widget.appState.updateNotificationPreferences(
-                                  prefs.copyWith(inactivityRemindersEnabled: v),
-                                )
-                          : null,
                     ),
                   ],
                 ),
               ),
-              if (prefs.systemNotificationsEnabled &&
-                  prefs.inactivityRemindersEnabled) ...[
+              if (prefs.app.engagement) ...[
                 const SizedBox(height: 4),
                 Wrap(
                   spacing: 8,
                   children: [
-                    for (final days in const [3, 7, 14])
-                      ChoiceChip(
-                        label: Text('$days hari'),
-                        selected: prefs.inactivityThresholdDays == days,
-                        onSelected: (_) =>
-                            widget.appState.updateNotificationPreferences(
-                              prefs.copyWith(inactivityThresholdDays: days),
-                            ),
-                      ),
                     ActionChip(
                       avatar: const Icon(Icons.auto_awesome_rounded, size: 15),
-                      label: const Text('Cek Sekarang'),
+                      label: const Text('Analisis'),
                       onPressed: () async {
-                        await widget.appState.runSmartInactivityCheck();
+                        final created = await widget.appState
+                            .runSmartEngagementAnalysis();
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'Analisis selesai (${widget.appState.unreadNotificationCount} belum dibaca).',
+                                created == 0
+                                    ? 'Belum ada saran baru.'
+                                    : '$created saran baru ditambahkan.',
                               ),
                             ),
                           );
@@ -1013,9 +994,6 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   }
 
   Widget _buildTelegramReminderCard(bool highContrast) {
-    final hasPhone =
-        _telegramStatus.hasPhoneNumber &&
-        (_telegramStatus.phoneNumber?.isNotEmpty ?? false);
     final isLinked = _telegramStatus.isLinked;
 
     return Container(
@@ -1121,28 +1099,11 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          if (!hasPhone)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFFBEB),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFFDE68A)),
-              ),
-              child: Text(
-                'Simpan Nomor HP terlebih dahulu untuk memunculkan tombol Hubungkan Telegram.',
-                style: AppTypography.caption.copyWith(
-                  color: const Color(0xFF92400E),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            )
-          else if (!isLinked)
+          if (!isLinked)
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: _openTelegramWebConnect,
+                onPressed: _connectTelegram,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF0284C7),
                   foregroundColor: Colors.white,
@@ -1152,7 +1113,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 ),
                 icon: const Icon(Icons.login_rounded, size: 18),
                 label: const Text(
-                  'Login with Telegram (via Browser)',
+                  'Hubungkan Telegram',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
                 ),
               ),
@@ -1186,10 +1147,12 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   onPressed: _isSendingTelegramTest
                       ? null
                       : _handleSendTelegramTest,
-                  icon: const Icon(
-                    Icons.notifications_active_outlined,
-                    size: 16,
-                  ),
+                  icon: _isSendingTelegramTest
+                      ? const SkeletonAction()
+                      : const Icon(
+                          Icons.notifications_active_outlined,
+                          size: 16,
+                        ),
                   label: Text(
                     _isSendingTelegramTest ? 'Mengirim...' : 'Tes Notifikasi',
                   ),

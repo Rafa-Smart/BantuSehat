@@ -6,9 +6,12 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
+import '../../core/widgets/loading/skeleton_refresh.dart';
 import '../../domain/entities/community_entities.dart';
 import '../../domain/services/doctor_application_status.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/healty_app_bar.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -99,16 +102,31 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const labels = ['Aplikasi', 'Laporan', 'Dokter', 'Kuota', 'Audit'];
+    // Empat tab dan urutannya sama dengan web: Verifikasi Dokter, Dokter Aktif,
+    // Moderasi Laporan, Kapasitas & Log Audit. Indeks `_tab` internal dipertahankan.
+    final pendingCount = countApplicationsByStatus(
+      _apps,
+      'pending',
+      _appStatus,
+    );
+    final reportCount = _postReports.length + _commentReports.length;
+    final labels = [
+      'Verifikasi Dokter ($pendingCount)',
+      'Dokter Aktif (${_doctors.length})',
+      'Moderasi Laporan ($reportCount)',
+      'Kapasitas & Log Audit',
+    ];
+    const tabIndexes = [0, 2, 1, 3];
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
+        appBar: HealtyAppBar(
+          showSos: false,
           backgroundColor: Colors.transparent,
           elevation: 0,
           title: Text('Panel Admin', style: AppTypography.titleLarge),
         ),
-        body: RefreshIndicator(
+        body: SkeletonRefresh(
           onRefresh: _load,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
@@ -122,8 +140,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
                         label: Text(labels[i]),
-                        selected: _tab == i,
-                        onSelected: (_) => setState(() => _tab = i),
+                        selected: _tab == tabIndexes[i],
+                        onSelected: (_) => setState(() => _tab = tabIndexes[i]),
                       ),
                     ),
                   ),
@@ -144,7 +162,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(32),
-                    child: CircularProgressIndicator(),
+                    child: ContentSkeleton(count: 2),
                   ),
                 )
               else
@@ -419,37 +437,40 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               ],
             ),
           ),
+        ..._auditSection(),
       ],
-      _ =>
-        _auditLogs.isEmpty
-            ? [_empty('Belum ada catatan audit.')]
-            : _auditLogs
-                  .map(
-                    (log) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: FrostedGlassCard(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${log.action} · ${log.actorName}',
-                              style: AppTypography.titleMedium,
-                            ),
-                            if (log.detail.isNotEmpty)
-                              Text(log.detail, style: AppTypography.bodySmall),
-                            Text(
-                              formatRelativeTimeId(log.createdAt),
-                              style: AppTypography.caption,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  )
-                  .toList(),
+      _ => const [],
     };
   }
+
+  /// Log audit (tab terakhir), setelah kartu kapasitas, seperti web.
+  List<Widget> _auditSection() => _auditLogs.isEmpty
+      ? [_empty('Belum ada catatan audit.')]
+      : _auditLogs
+            .map(
+              (log) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: FrostedGlassCard(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${log.action} · ${log.actorName}',
+                        style: AppTypography.titleMedium,
+                      ),
+                      if (log.detail.isNotEmpty)
+                        Text(log.detail, style: AppTypography.bodySmall),
+                      Text(
+                        formatRelativeTimeId(log.createdAt),
+                        style: AppTypography.caption,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+            .toList();
 
   Widget _empty(String msg) => FrostedGlassCard(
     padding: const EdgeInsets.all(16),

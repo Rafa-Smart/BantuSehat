@@ -6,17 +6,21 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
-import '../../core/widgets/glass_segmented_control.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
+import '../../core/widgets/loading/skeleton_refresh.dart';
+import '../../core/widgets/sectioned_lazy_list.dart';
 import '../../domain/entities/community_entities.dart';
 import '../../domain/repositories/i_community_repository.dart';
+import '../controllers/community_feed_requests.dart';
 import '../controllers/community_feed_search_controller.dart';
 import '../state/healty_app_state.dart';
-import '../widgets/community/booking_calendar_sheet.dart';
 import '../widgets/community/community_composer_sheet.dart';
 import '../widgets/community/community_profile_sheet.dart';
+import '../widgets/community/doctor_booking_flow.dart';
+import '../widgets/community/community_doctor_card.dart';
+import '../widgets/community/community_menu_sheet.dart';
 import '../widgets/community/member_search_sheet.dart';
 import '../widgets/community/community_post_card.dart';
 import 'admin_dashboard_screen.dart';
@@ -25,6 +29,7 @@ import 'doctor_dashboard_screen.dart';
 import 'member_profile_screen.dart';
 import 'patient_consultations_screen.dart';
 import 'post_detail_screen.dart';
+import '../widgets/healty_app_bar.dart';
 
 class CommunityScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -36,12 +41,17 @@ class CommunityScreen extends StatefulWidget {
 
 class _CommunityScreenState extends State<CommunityScreen> {
   late final ICommunityRepository _repo;
+  late final CommunityFeedRequests _feed;
   CommunityMemberEntity? _me;
   List<CommunityPostEntity> _posts = const [];
   List<CommunityMemberEntity> _doctors = const [];
-  String _sort = 'new';
-  String _filter = 'all'; // 'all' | 'following' | 'saved' | 'liked' | 'doctors'
+  CommunityFeedSort _sort = CommunityFeedSort.latest;
+  CommunityFeedScope _scope = CommunityFeedScope.all;
+  int _feedRequest = 0;
   bool _loading = true;
+  bool _loadingDoctors = true;
+  String? _directoryError;
+  int _directoryRequest = 0;
   bool _submitting = false;
   String? _error;
   final _search = CommunityFeedSearchController();
@@ -50,8 +60,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
   void initState() {
     super.initState();
     _repo = widget.appState.communityRepository;
+    _feed = CommunityFeedRequests(_repo);
     _search.addListener(_onSearchSettled);
-    unawaited(_load());
+    unawaited(_refreshCommunity());
   }
 
   @override
@@ -62,47 +73,66 @@ class _CommunityScreenState extends State<CommunityScreen> {
     super.dispose();
   }
 
-  void _onSearchSettled() => unawaited(_load());
+  void _onSearchSettled() {
+    if (_scope != CommunityFeedScope.doctors) {
+      unawaited(_load(showSkeleton: true));
+    }
+  }
 
-  Future<void> _load() async {
-    setState(() => _error = null);
+  Future<void> _refreshCommunity() async {
+    if (!mounted) return;
+    await Future.wait([_loadDirectory(), _load()]);
+  }
+
+  Future<void> _loadDirectory() async {
+    final request = ++_directoryRequest;
+    final member = _feed.member(refresh: true);
+    setState(() {
+      _loadingDoctors = true;
+      _directoryError = null;
+    });
     try {
-      CommunityMemberEntity? me;
-      try {
-        me = await _repo.fetchMeTyped();
-      } catch (_) {}
+      final me = await member;
+      if (!mounted || request != _directoryRequest) return;
+      setState(() => _me = me);
+      final doctors = await _repo.fetchDoctorsTyped(authenticated: me != null);
+      if (!mounted || request != _directoryRequest) return;
+      setState(() => _doctors = doctors);
+    } catch (_) {
+      if (mounted && request == _directoryRequest) {
+        setState(() => _directoryError = 'Direktori dokter belum bisa dimuat.');
+      }
+    } finally {
+      if (mounted && request == _directoryRequest) {
+        setState(() => _loadingDoctors = false);
+      }
+    }
+  }
 
-      final authed = me != null;
-      final Future<List<CommunityPostEntity>> postsFuture = switch (_filter) {
-        'saved' when authed => _repo.fetchSavedPostsTyped(limit: 30),
-        'liked' when authed => _repo.fetchLikedPostsTyped(limit: 30),
-        'following' when authed => _repo.fetchFollowedPostsTyped(limit: 30),
-        _ => _repo.fetchPostsTyped(
-          sort: _sort,
-          limit: 30,
-          search: _search.debouncedQuery,
-          authenticated: authed,
-        ),
-      };
-
-      final results = await Future.wait([
-        postsFuture,
-        _repo.fetchDoctorsTyped(authenticated: authed),
-      ]);
-
-      if (!mounted) return;
-      setState(() {
-        _me = me;
-        _posts = results[0] as List<CommunityPostEntity>;
-        _doctors = results[1] as List<CommunityMemberEntity>;
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = e.toString().replaceFirst('Exception: ', '');
-      });
+  Future<void> _load({bool showSkeleton = false}) async {
+    if (!mounted) return;
+    final request = ++_feedRequest;
+    setState(() {
+      _error = null;
+      if (showSkeleton) _loading = true;
+    });
+    try {
+      final posts = await _feed.posts(
+        scope: _scope,
+        sort: _sort,
+        query: _search.debouncedQuery,
+      );
+      if (mounted && request == _feedRequest) setState(() => _posts = posts);
+    } catch (error) {
+      if (mounted && request == _feedRequest) {
+        setState(
+          () => _error = error.toString().replaceFirst('Exception: ', ''),
+        );
+      }
+    } finally {
+      if (mounted && request == _feedRequest) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -277,7 +307,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           member: me,
           onSaved: () {
             _notice('Profil komunitas tersimpan.');
-            _load();
+            unawaited(_refreshCommunity());
           },
         ),
       ),
@@ -322,75 +352,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
     );
   }
 
-  Future<void> _openDoctorBooking(CommunityMemberEntity doctor) async {
-    try {
-      final slots = await _repo.fetchDoctorSlotsTyped(doctor.userId);
-      if (!mounted) return;
-      await showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.white,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        builder: (sheetCtx) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            16,
-            20,
-            MediaQuery.viewInsetsOf(sheetCtx).bottom + 24,
-          ),
-          child: BookingCalendarSheet(
-            doctor: doctor,
-            slots: slots,
-            onBook: (slot) async {
-              Navigator.pop(sheetCtx);
-              await _confirmBookSlot(slot);
-            },
-          ),
-        ),
-      );
-    } catch (e) {
-      _notice('Gagal memuat jadwal dokter: $e');
-    }
-  }
-
-  Future<void> _confirmBookSlot(DoctorSlotEntity slot) async {
-    final noteCtrl = TextEditingController();
-    final submit = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Keluhan Singkat'),
-        content: TextField(
-          controller: noteCtrl,
-          maxLength: 500,
-          maxLines: 3,
-          decoration: const InputDecoration(
-            hintText: 'Tulis keluhan singkat untuk dokter (opsional)...',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Pesan Slot'),
-          ),
-        ],
-      ),
-    );
-    final note = noteCtrl.text.trim();
-    noteCtrl.dispose();
-    if (submit != true) return;
-    try {
-      await _repo.book(slot.id, note: note);
-      _notice('Permintaan konsultasi dikirim.');
-    } catch (e) {
-      _notice('Gagal memesan: $e');
-    }
-  }
+  Future<void> _openDoctorBooking(CommunityMemberEntity doctor) =>
+      showDoctorBookingSheet(context, repository: _repo, doctor: doctor);
 
   Future<void> _openApplyDoctorDialog() async {
     final specCtrl = TextEditingController();
@@ -460,308 +423,240 @@ class _CommunityScreenState extends State<CommunityScreen> {
         await _repo.uploadDoctorProof(proofFile!);
       }
       await widget.appState.refreshMemberRole();
-      await _load();
+      await _refreshCommunity();
       _notice('Pengajuan dokter dikirim untuk ditinjau Admin.');
     } catch (e) {
       _notice('Pengajuan gagal: $e');
     }
   }
 
+  void _push(Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  }
+
+  void _selectScope(CommunityFeedScope scope) {
+    if (scope == _scope) return;
+    setState(() {
+      _scope = scope;
+      if (scope != CommunityFeedScope.doctors) _loading = true;
+    });
+    if (scope != CommunityFeedScope.doctors) unawaited(_load());
+  }
+
+  void _selectSort(CommunityFeedSort sort) {
+    if (_scope == CommunityFeedScope.all && sort == _sort) return;
+    setState(() {
+      _sort = sort;
+      _scope = CommunityFeedScope.all;
+      _loading = true;
+    });
+    unawaited(_load());
+  }
+
+  void _openMenu() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final member = _me;
+    final state = widget.appState;
+    unawaited(
+      showCommunityMenu(
+        context: context,
+        scope: _scope,
+        sort: _sort,
+        onScope: _selectScope,
+        onSort: _selectSort,
+        shortcuts: [
+          if (member != null)
+            CommunityMenuEntry(
+              icon: Icons.edit_note_rounded,
+              title: _submitting ? 'Mengirim cerita…' : 'Bagikan Cerita',
+              onSelected: _submitting ? null : _openComposer,
+            ),
+          CommunityMenuEntry(
+            icon: Icons.chat_bubble_outline_rounded,
+            title: 'Pesan Langsung (DM)',
+            onSelected: () => _push(DmChatsScreen(appState: state)),
+          ),
+          CommunityMenuEntry(
+            icon: Icons.video_camera_front_outlined,
+            title: 'Konsultasi Saya',
+            onSelected: () =>
+                _push(PatientConsultationsScreen(appState: state)),
+          ),
+          if (member != null) ...[
+            CommunityMenuEntry(
+              icon: Icons.person_search_outlined,
+              title: 'Cari dokter',
+              onSelected: _openMemberSearch,
+            ),
+            CommunityMenuEntry(
+              icon: Icons.account_circle_outlined,
+              title: 'Profil komunitas',
+              onSelected: _openProfile,
+            ),
+            _roleShortcut(member),
+          ],
+        ],
+      ),
+    );
+  }
+
+  CommunityMenuEntry _roleShortcut(CommunityMemberEntity member) {
+    if (member.isDoctor || member.isDoctorApplicant) {
+      return CommunityMenuEntry(
+        icon: Icons.medical_services_outlined,
+        title: 'Portal Dokter',
+        onSelected: () =>
+            _push(DoctorDashboardScreen(appState: widget.appState)),
+      );
+    }
+    if (member.isAdmin) {
+      return CommunityMenuEntry(
+        icon: Icons.admin_panel_settings_outlined,
+        title: 'Panel Admin',
+        onSelected: () =>
+            _push(AdminDashboardScreen(appState: widget.appState)),
+      );
+    }
+    return CommunityMenuEntry(
+      icon: Icons.verified_outlined,
+      title: 'Daftar Sebagai Dokter',
+      onSelected: _openApplyDoctorDialog,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isDoctor = _me?.isDoctor == true || _me?.isDoctorApplicant == true;
-    final isAdmin = _me?.isAdmin == true;
     final visiblePosts = _posts
-        .where((p) => _search.matches(caption: p.caption, authorName: p.authorName))
-        .toList();
+        .where(
+          (post) => _search.matches(
+            caption: post.caption,
+            authorName: post.authorName,
+          ),
+        )
+        .toList(growable: false);
+    final showDoctors = _scope == CommunityFeedScope.doctors;
+    final count = showDoctors ? _doctors.length : visiblePosts.length;
+    final status = _feedStatus(count, showDoctors);
+    final label = _scope == CommunityFeedScope.all
+        ? '${_scope.label} · ${_sort.label}'
+        : _scope.label;
 
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
+        appBar: HealtyAppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          title: Text('Komunitas BantuSehat', style: AppTypography.titleLarge),
+          title: const Text('Komunitas'),
           actions: [
-            if (_me != null)
-              IconButton(
-                tooltip: _me!.username.isEmpty
-                    ? 'Profil komunitas'
-                    : 'Profil komunitas (@${_me!.username})',
-                icon: const Icon(Icons.account_circle_outlined),
-                onPressed: _openProfile,
-              ),
-            if (_me != null)
-              IconButton(
-                tooltip: 'Cari dokter',
-                icon: const Icon(Icons.person_search_outlined),
-                onPressed: _openMemberSearch,
-              ),
-            IconButton(
-              tooltip: 'Pesan Langsung (DM)',
-              icon: const Icon(Icons.mark_chat_unread_outlined),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => DmChatsScreen(appState: widget.appState),
-                ),
-              ),
-            ),
-            IconButton(
-              tooltip: 'Konsultasi Saya',
-              icon: const Icon(Icons.video_camera_front_outlined),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) =>
-                      PatientConsultationsScreen(appState: widget.appState),
-                ),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: TextButton.icon(
+                key: const Key('community-menu'),
+                onPressed: _openMenu,
+                icon: const Icon(Icons.more_horiz_rounded),
+                label: const Text('Menu'),
               ),
             ),
           ],
         ),
-        floatingActionButton: _me == null
-            ? null
-            : FloatingActionButton.extended(
-                onPressed: _submitting ? null : _openComposer,
-                backgroundColor: AppColors.navy800,
-                foregroundColor: Colors.white,
-                icon: const Icon(Icons.edit_note_rounded),
-                label: Text(_submitting ? 'Mengirim...' : 'Bagikan Cerita'),
-              ),
-        body: RefreshIndicator(
-          onRefresh: _load,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 100),
-            children: [
+        body: SkeletonRefresh(
+          onRefresh: _refreshCommunity,
+          child: SectionedLazyList(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+            itemCount: status == null ? count : 0,
+            itemBuilder: (_, index) => showDoctors
+                ? _buildDoctor(_doctors[index])
+                : _buildPost(visiblePosts[index]),
+            header: [
               TextField(
                 key: const Key('community-search'),
-                onChanged: (v) => setState(() => _search.setQuery(v)),
+                onChanged: (value) => setState(() => _search.setQuery(value)),
                 textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   hintText: 'Cari di komunitas',
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.7),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(999),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  if (isDoctor)
-                    ActionChip(
-                      avatar: const Icon(
-                        Icons.medical_services_outlined,
-                        size: 16,
-                      ),
-                      label: const Text('Portal Dokter'),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => DoctorDashboardScreen(
-                            appState: widget.appState,
-                          ),
-                        ),
-                      ),
-                    )
-                  else if (isAdmin)
-                    ActionChip(
-                      avatar: const Icon(
-                        Icons.admin_panel_settings_outlined,
-                        size: 16,
-                      ),
-                      label: const Text('Panel Admin'),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) =>
-                              AdminDashboardScreen(appState: widget.appState),
-                        ),
-                      ),
-                    )
-                  else if (_me != null)
-                    ActionChip(
-                      avatar: const Icon(Icons.verified_outlined, size: 16),
-                      label: const Text('Daftar Sebagai Dokter'),
-                      onPressed: _openApplyDoctorDialog,
-                    ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              GlassSegmentedControl(
-                items: const [
-                  (label: 'Terbaru', icon: Icons.schedule_rounded),
-                  (label: 'Hangat', icon: Icons.local_fire_department_outlined),
-                  (label: 'Teratas', icon: Icons.trending_up_rounded),
-                ],
-                selectedIndex: switch (_sort) {
-                  'hot' => 1,
-                  'top' => 2,
-                  _ => 0,
-                },
-                onChanged: (idx) {
-                  setState(() {
-                    _sort = switch (idx) {
-                      1 => 'hot',
-                      2 => 'top',
-                      _ => 'new',
-                    };
-                    _filter = 'all';
-                  });
-                  unawaited(_load());
-                },
-              ),
-              const SizedBox(height: 10),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final entry in const [
-                      ('all', 'Semua'),
-                      ('following', 'Diikuti'),
-                      ('saved', 'Disimpan'),
-                      ('liked', 'Disukai'),
-                      ('doctors', 'Dokter'),
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: Text(entry.$2),
-                          selected: _filter == entry.$1,
-                          onSelected: (_) {
-                            setState(() => _filter = entry.$1);
-                            if (entry.$1 != 'doctors') {
-                              unawaited(_load());
-                            }
-                          },
-                        ),
-                      ),
-                  ],
+                  prefixIcon: Icon(Icons.search_rounded),
                 ),
               ),
               const SizedBox(height: 14),
-              if (_error != null)
-                FrostedGlassCard(
-                  padding: const EdgeInsets.all(14),
-                  child: Text(
-                    _error!,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.triageRed,
-                    ),
-                  ),
-                )
-              else if (_loading)
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(32),
-                    child: CircularProgressIndicator(),
-                  ),
-                )
-              else if (_filter == 'doctors') ...[
-                if (_doctors.isEmpty)
-                  FrostedGlassCard(
-                    padding: const EdgeInsets.all(18),
-                    child: Text(
-                      'Belum ada dokter terverifikasi yang terdaftar.',
-                      style: AppTypography.bodyMedium,
-                    ),
-                  )
-                else
-                  for (final doc in _doctors)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: FrostedGlassCard(
-                        padding: const EdgeInsets.all(14),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => MemberProfileScreen(
-                              appState: widget.appState,
-                              memberId: doc.userId,
-                            ),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const CircleAvatar(
-                              backgroundColor: AppColors.teal50,
-                              child: Icon(
-                                Icons.verified_user_rounded,
-                                color: AppColors.teal700,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    doc.displayName,
-                                    style: AppTypography.titleMedium,
-                                  ),
-                                  Text(
-                                    doc.specialty ?? 'Dokter Umum',
-                                    style: AppTypography.bodySmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            ButtonInButton(
-                              label: 'Jadwal',
-                              icon: Icons.calendar_month_rounded,
-                              onPressed: () => _openDoctorBooking(doc),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-              ] else if (visiblePosts.isEmpty)
-                FrostedGlassCard(
-                  padding: const EdgeInsets.all(18),
-                  child: Text(
-                    _search.query.trim().isNotEmpty
-                        ? 'Tidak ada posting yang cocok dengan pencarian.'
-                        : 'Belum ada postingan pada kategori ini.',
-                    style: AppTypography.bodyMedium,
-                  ),
-                )
-              else
-                for (final post in visiblePosts)
-                  CommunityPostCard(
-                    post: post,
-                    onOpenDetail: () async {
-                      await Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => PostDetailScreen(
-                            appState: widget.appState,
-                            postId: post.id,
-                            initialPost: post,
-                          ),
-                        ),
-                      );
-                      unawaited(_load());
-                    },
-                    onOpenAuthor: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => MemberProfileScreen(
-                          appState: widget.appState,
-                          memberId: post.authorUserId,
-                        ),
-                      ),
-                    ),
-                    onToggleLike: () => _toggleLike(post),
-                    onToggleSave: () => _toggleSave(post),
-                    onEdit: post.viewerIsAuthor ? () => _editPost(post) : null,
-                    onDelete: post.viewerIsAuthor
-                        ? () => _deletePost(post)
-                        : null,
-                    onReport: () => _reportPost(post),
-                  ),
+              Text(label, style: AppTypography.titleMedium),
+              const SizedBox(height: 12),
+              if (_submitting) ...[
+                const ContentSkeleton(
+                  layout: SkeletonLayout.document,
+                  count: 1,
+                  label: 'Mengirim cerita',
+                ),
+                const SizedBox(height: 10),
+              ],
+              ?status,
             ],
           ),
         ),
       ),
     );
   }
+
+  Widget? _feedStatus(int count, bool showDoctors) {
+    final error = showDoctors ? _directoryError : _error;
+    if (error != null) {
+      return FrostedGlassCard(
+        child: Text(
+          error,
+          style: AppTypography.bodySmall.copyWith(color: AppColors.triageRed),
+        ),
+      );
+    }
+    if (showDoctors ? _loadingDoctors && count == 0 : _loading) {
+      return ContentSkeleton(
+        layout: showDoctors ? SkeletonLayout.list : SkeletonLayout.document,
+        count: 2,
+        label: showDoctors
+            ? 'Memuat direktori dokter'
+            : 'Memuat posting komunitas',
+      );
+    }
+    if (count > 0) return null;
+    return FrostedGlassCard(
+      child: Text(
+        showDoctors
+            ? 'Belum ada dokter terverifikasi yang terdaftar.'
+            : _search.query.trim().isNotEmpty
+            ? 'Tidak ada posting yang cocok dengan pencarian.'
+            : 'Belum ada postingan pada kategori ini.',
+        style: AppTypography.bodyMedium,
+      ),
+    );
+  }
+
+  Widget _buildDoctor(CommunityMemberEntity doctor) => CommunityDoctorCard(
+    doctor: doctor,
+    onOpenProfile: () => _openMember(doctor.userId),
+    onOpenSchedule: () => _openDoctorBooking(doctor),
+  );
+
+  void _openMember(String memberId) =>
+      _push(MemberProfileScreen(appState: widget.appState, memberId: memberId));
+
+  Widget _buildPost(CommunityPostEntity post) => CommunityPostCard(
+    post: post,
+    onOpenDetail: () async {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PostDetailScreen(
+            appState: widget.appState,
+            postId: post.id,
+            initialPost: post,
+          ),
+        ),
+      );
+      if (mounted) unawaited(_load());
+    },
+    onOpenAuthor: () => _openMember(post.authorUserId),
+    onToggleLike: () => _toggleLike(post),
+    onToggleSave: () => _toggleSave(post),
+    onEdit: post.viewerIsAuthor ? () => _editPost(post) : null,
+    onDelete: post.viewerIsAuthor ? () => _deletePost(post) : null,
+    onReport: () => _reportPost(post),
+  );
 }

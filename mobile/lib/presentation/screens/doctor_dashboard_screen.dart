@@ -9,14 +9,20 @@ import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
 import '../../core/di/service_locator.dart';
 import '../../core/widgets/glass_segmented_control.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
+import '../../core/widgets/loading/skeleton_refresh.dart';
 import '../../domain/entities/community_entities.dart';
 import '../../domain/services/consultation_timing.dart';
 import '../controllers/doctor_application_controller.dart';
 import '../state/healty_app_state.dart';
+import '../../domain/services/soap_share_token_parser.dart';
+import '../widgets/community/doctor_calendar_tab.dart';
 import '../widgets/doctor_application_card.dart';
+import 'shared_soap_screen.dart';
 import 'consultation_video_screen.dart';
 import 'doctor_handshake_review_screen.dart';
 import 'doctor_soap_screen.dart';
+import '../widgets/healty_app_bar.dart';
 
 class DoctorDashboardScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -85,41 +91,30 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
     }
   }
 
-  Future<void> _addSlot() async {
-    final date = await showDatePicker(
-      context: context,
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 30)),
-      initialDate: DateTime.now(),
-    );
-    if (date == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
-    if (time == null || !mounted) return;
-    final scheduled = DateTime(
-      date.year,
-      date.month,
-      date.day,
-      time.hour,
-      time.minute,
-    );
-    await widget.appState.communityRepository.createSlots(
-      SlotBatch(
-        starts: [scheduled],
-        durationMinutes: 20,
-        kind: DoctorSlotEntity.kindVideo,
-      ),
-    );
+  Future<void> _createSlots(SlotBatch batch) async {
+    await widget.appState.communityRepository.createSlots(batch);
     await _load();
+    _notice('${batch.starts.length} jadwal ditambahkan ke kalender.');
   }
 
-  AppointmentTiming _timingOf(AppointmentEntity appt) => getAppointmentTimeState(
-    startsAt: DateTime.tryParse(appt.slot?.startsAt ?? ''),
-    endsAt: DateTime.tryParse(appt.slot?.endsAt ?? ''),
-    nowMs: DateTime.now().millisecondsSinceEpoch,
-  );
+  Future<void> _closeSlot(String slotId) async {
+    await widget.appState.communityRepository.closeSlot(slotId);
+    await _load();
+    _notice('Jadwal ditutup.');
+  }
+
+  void _notice(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  AppointmentTiming _timingOf(AppointmentEntity appt) =>
+      getAppointmentTimeState(
+        startsAt: DateTime.tryParse(appt.slot?.startsAt ?? ''),
+        endsAt: DateTime.tryParse(appt.slot?.endsAt ?? ''),
+        nowMs: DateTime.now().millisecondsSinceEpoch,
+      );
 
   /// Selesai hanya bisa ditandai saat sesi sudah siap, berjalan, atau berakhir (seperti web).
   bool _canComplete(AppointmentEntity appt) {
@@ -130,8 +125,12 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
   }
 
   Future<void> _act(String id, String action) async {
-    await widget.appState.communityRepository.act(id, action);
-    await _load();
+    try {
+      await widget.appState.communityRepository.act(id, action);
+      await _load();
+    } catch (e) {
+      _notice(e.toString().replaceFirst('Exception: ', ''));
+    }
   }
 
   Future<void> _editDoctorNote(AppointmentEntity appt) async {
@@ -168,17 +167,75 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
     await _load();
   }
 
+  Future<void> _openSharedSoapDialog() async {
+    final controller = TextEditingController();
+    final link = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Buka SOAP bersama'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Tempel tautan SOAP dari pasien',
+            hintText: 'https://…/soap/share#token=…',
+          ),
+          minLines: 1,
+          maxLines: 3,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            child: const Text('Buka'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (!mounted || link == null) return;
+    final token = extractSoapShareToken(link);
+    if (token == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Tautan SOAP tidak valid. Minta pasien membagikan ulang.',
+          ),
+        ),
+      );
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SharedSoapScreen(
+          token: token,
+          auth: widget.appState.authRepository,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final me = _me;
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
+        appBar: HealtyAppBar(
+          showSos: false,
           backgroundColor: Colors.transparent,
           elevation: 0,
           title: Text('Portal Dokter', style: AppTypography.titleLarge),
           actions: [
+            if (me?.isDoctor == true)
+              IconButton(
+                tooltip: 'Muat ulang janji',
+                onPressed: _loading ? null : _load,
+                icon: const Icon(Icons.refresh_rounded),
+              ),
             IconButton(
               tooltip: 'Buka Portal Periksa PIN Pasien',
               onPressed: () => Navigator.of(context).push(
@@ -189,9 +246,14 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
               ),
               icon: const Icon(Icons.qr_code_scanner_rounded),
             ),
+            IconButton(
+              tooltip: 'Buka SOAP bersama dari tautan pasien',
+              onPressed: _openSharedSoapDialog,
+              icon: const Icon(Icons.link_rounded),
+            ),
           ],
         ),
-        body: RefreshIndicator(
+        body: SkeletonRefresh(
           onRefresh: _load,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
@@ -234,13 +296,23 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                           ),
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      ButtonInButton(
+                        label: 'Buka SOAP dari tautan pasien',
+                        onPressed: _openSharedSoapDialog,
+                      ),
                     ],
                   ],
                 ),
               ),
               const SizedBox(height: 14),
               if (me != null) ...[
-                DoctorApplicationCard(controller: _apply, member: me),
+                DoctorApplicationCard(
+                  controller: _apply,
+                  member: me,
+                  onLeaveDoctorMode: () =>
+                      widget.appState.setDoctorIntent(false),
+                ),
                 const SizedBox(height: 14),
               ],
               GlassSegmentedControl(
@@ -273,59 +345,17 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(32),
-                    child: CircularProgressIndicator(),
+                    child: ContentSkeleton(count: 2),
                   ),
                 )
-              else if (_tab == 'slots') ...[
-                ButtonInButton(
-                  label: '+ Tambah Slot Konsultasi (20 Menit)',
-                  onPressed: _addSlot,
-                ),
-                const SizedBox(height: 12),
-                if (_slots.isEmpty)
-                  FrostedGlassCard(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(
-                      'Belum ada slot konsultasi terbuka.',
-                      style: AppTypography.bodySmall,
-                    ),
-                  )
-                else
-                  for (final slot in _slots)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: FrostedGlassCard(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.event_available_rounded,
-                              color: AppColors.teal700,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                formatRelativeTimeId(slot.startsAt),
-                                style: AppTypography.titleMedium,
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: 'Tutup slot',
-                              onPressed: () async {
-                                await widget.appState.communityRepository
-                                    .closeSlot(slot.id);
-                                await _load();
-                              },
-                              icon: const Icon(
-                                Icons.delete_outline_rounded,
-                                color: AppColors.rose600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-              ] else ...[
+              else if (_tab == 'slots')
+                DoctorCalendarTab(
+                  slots: _slots,
+                  appointments: _appointments,
+                  onCreate: _createSlots,
+                  onClose: _closeSlot,
+                )
+              else ...[
                 if (_appointments.isEmpty)
                   FrostedGlassCard(
                     padding: const EdgeInsets.all(16),
@@ -392,26 +422,37 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                                   ),
                                 ],
                                 if (appt.status == 'confirmed') ...[
-                                  FilledButton.icon(
-                                    onPressed: () => Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) => ConsultationVideoScreen(
-                                          appState: widget.appState,
-                                          appointmentId: appt.id,
-                                        ),
+                                  if (appt.slot?.isInPerson == false &&
+                                      _timingOf(appt).state !=
+                                          AppointmentTimeState.ended)
+                                    FilledButton.icon(
+                                      onPressed: () =>
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute<void>(
+                                              builder: (_) =>
+                                                  ConsultationVideoScreen(
+                                                    appState: widget.appState,
+                                                    appointmentId: appt.id,
+                                                  ),
+                                            ),
+                                          ),
+                                      icon: const Icon(
+                                        Icons.video_call_rounded,
+                                        size: 16,
+                                      ),
+                                      label: Text(
+                                        _timingOf(appt).state ==
+                                                AppointmentTimeState.upcoming
+                                            ? 'Buka ruang tunggu'
+                                            : 'Masuk Video',
                                       ),
                                     ),
-                                    icon: const Icon(
-                                      Icons.video_call_rounded,
-                                      size: 16,
-                                    ),
-                                    label: const Text('Masuk Video'),
-                                  ),
                                   if (_canComplete(appt))
-                                  OutlinedButton(
-                                    onPressed: () => _act(appt.id, 'complete'),
-                                    child: const Text('Selesaikan'),
-                                  ),
+                                    OutlinedButton(
+                                      onPressed: () =>
+                                          _act(appt.id, 'complete'),
+                                      child: const Text('Selesaikan'),
+                                    ),
                                 ],
                                 OutlinedButton.icon(
                                   onPressed: () => _editDoctorNote(appt),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/loading/app_skeleton.dart';
 import '../../../domain/entities/community_entities.dart';
 import '../../../domain/repositories/i_community_repository.dart';
 
@@ -102,7 +103,7 @@ class _MemberSearchSheetState extends State<MemberSearchSheet> {
               : 'Ketik minimal 2 huruf nama atau username dokter.',
           style: AppTypography.caption,
         ),
-        if (_loading) const LinearProgressIndicator(),
+        if (_loading) const ContentSkeleton(count: 1),
         if (_error != null) Text(_error!, style: AppTypography.bodySmall),
         if (_searched && _results.isEmpty && _error == null)
           const Padding(

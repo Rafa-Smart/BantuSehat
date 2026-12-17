@@ -9,7 +9,9 @@ import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/fetal_movement.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_flow_shell.dart';
+import '../widgets/healty_app_bar.dart';
 
 class FetalMovementScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -32,10 +34,10 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
   List<HealthMeasurementEntity> _history = const [];
 
   FetalSessionEvaluation get _evaluation => evaluateFetalSession(
-        kickCount: _kicks,
-        elapsedSeconds: _elapsedSeconds,
-        stoppedByUser: _stoppedAt != null,
-      );
+    kickCount: _kicks,
+    elapsedSeconds: _elapsedSeconds,
+    stoppedByUser: _stoppedAt != null,
+  );
 
   @override
   void initState() {
@@ -51,7 +53,10 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
 
   Future<void> _loadHistory() async {
     try {
-      final rows = await widget.appState.getHealthMeasurementHistory(instrumentId: 'fetal_movement', limit: 20);
+      final rows = await widget.appState.getHealthMeasurementHistory(
+        instrumentId: 'fetal_movement',
+        limit: 20,
+      );
       if (mounted) setState(() => _history = rows);
     } catch (_) {
       // History is optional; the counter still works offline.
@@ -62,7 +67,10 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
     _startedAt = DateTime.now();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || _startedAt == null) return;
-      setState(() => _elapsedSeconds = DateTime.now().difference(_startedAt!).inSeconds);
+      setState(
+        () =>
+            _elapsedSeconds = DateTime.now().difference(_startedAt!).inSeconds,
+      );
       _finishIfDone();
     });
   }
@@ -123,14 +131,21 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
           algorithmVersion: 'acog-count-to-10',
           result: {
             'kick_count': _kicks,
-            'duration_seconds': _elapsedSeconds > fetalWindowSeconds ? fetalWindowSeconds : _elapsedSeconds,
+            'duration_seconds': _elapsedSeconds > fetalWindowSeconds
+                ? fetalWindowSeconds
+                : _elapsedSeconds,
             'status': evaluation.status.key,
           },
         ),
       );
       await _loadHistory();
     } catch (_) {
-      if (mounted) setState(() => _saveError = 'Hasil belum tersimpan ke akun. Hasil di layar tetap berlaku.');
+      if (mounted) {
+        setState(
+          () => _saveError =
+              'Hasil belum tersimpan ke akun. Hasil di layar tetap berlaku.',
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -143,8 +158,12 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
     final remaining = fetalWindowSeconds - _elapsedSeconds;
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
-      appBar: AppBar(
-        title: Text('Penghitung Gerakan Janin', style: AppTypography.titleLarge),
+      appBar: HealtyAppBar(
+        actions: const [ScreeningEvidenceButton(EvidenceTopic.fetalMovement)],
+        title: Text(
+          'Penghitung Gerakan Janin',
+          style: AppTypography.titleLarge,
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
@@ -155,17 +174,24 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
-                Text('Metode Count-to-10 (Trimester 3)', style: AppTypography.titleMedium),
+                Text(
+                  'Metode Count-to-10 (Trimester 3)',
+                  style: AppTypography.titleMedium,
+                ),
                 const SizedBox(height: 6),
                 Text(
-                  'Ketuk tombol setiap kali janin terasa bergerak. Idealnya 10 gerakan tercapai dalam 2 jam saat ibu rileks atau miring ke kiri.',
+                  'Ketuk setiap kali janin bergerak. Bila gerakan berkurang, berhenti, atau polanya berubah, segera hubungi bidan atau layanan kebidanan tanpa menunggu sesi selesai.',
                   textAlign: TextAlign.center,
                   style: AppTypography.bodySmall,
                 ),
                 const SizedBox(height: 18),
                 Text(
                   '$_kicks / $fetalTargetKicks',
-                  style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: Color(0xFF0F766E)),
+                  style: const TextStyle(
+                    fontSize: 40,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF0F766E),
+                  ),
                 ),
                 Text(
                   _startedAt == null
@@ -203,12 +229,15 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
               reliability: ReliabilityGrade.high,
               metrics: [
                 ScreeningMetricTile(label: 'Jumlah Gerakan', value: '$_kicks×'),
-                ScreeningMetricTile(label: 'Durasi', value: formatClock(_elapsedSeconds)),
+                ScreeningMetricTile(
+                  label: 'Durasi',
+                  value: formatClock(_elapsedSeconds),
+                ),
               ],
               interpretation: evaluation.interpretation,
-              whenToSeeDoctor:
-                  'Segera ke bidan, Puskesmas, atau IGD bila gerakan janin <10 kali dalam 2 jam, terasa jauh berkurang dari biasanya, atau tidak terasa bergerak sama sekali.',
-              shareableSummary: 'Hitung Gerakan Janin: $_kicks gerakan dalam ${formatClock(_elapsedSeconds)}.',
+              whenToSeeDoctor: 'Segera ke bidan, Puskesmas, atau IGD bila gerakan janin <10 kali dalam 2 jam, terasa jauh berkurang dari biasanya, atau tidak terasa bergerak sama sekali.',
+              shareableSummary:
+                  'Hitung Gerakan Janin: $_kicks gerakan dalam ${formatClock(_elapsedSeconds)}.',
               saving: _saving,
               saveError: _saveError,
               onRetrySave: _save,
@@ -219,15 +248,23 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
           Text('Riwayat Gerakan Janin', style: AppTypography.titleMedium),
           const SizedBox(height: 8),
           if (_history.isEmpty)
-            Text('Belum ada sesi gerakan janin.', style: AppTypography.bodySmall)
+            Text(
+              'Belum ada sesi gerakan janin.',
+              style: AppTypography.bodySmall,
+            )
           else
             ..._history.map(
               (r) => Card(
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
-                  leading: const Icon(Icons.child_care_rounded, color: Color(0xFFDB2777)),
+                  leading: const Icon(
+                    Icons.child_care_rounded,
+                    color: Color(0xFFDB2777),
+                  ),
                   title: Text('${r.result['kick_count'] ?? 0} gerakan'),
-                  subtitle: Text('${_statusLabel(r.result['status'])} • ${r.measuredAt.toString().substring(0, 16)}'),
+                  subtitle: Text(
+                    '${_statusLabel(r.result['status'])} • ${r.measuredAt.toString().substring(0, 16)}',
+                  ),
                 ),
               ),
             ),
@@ -237,9 +274,9 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
   }
 
   String _statusLabel(Object? status) => switch (status) {
-        'reached' => 'Target 10 tercapai',
-        'window_elapsed' => 'Kurang dari 10 dalam 2 jam',
-        'stopped_early' => 'Dihentikan sebelum target',
-        _ => '-',
-      };
+    'reached' => 'Target 10 tercapai',
+    'window_elapsed' => 'Kurang dari 10 dalam 2 jam',
+    'stopped_early' => 'Dihentikan sebelum target',
+    _ => '-',
+  };
 }

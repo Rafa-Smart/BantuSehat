@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/repositories/i_auth_repository.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
-import '../../core/widgets/bino_mascot.dart';
+import '../../core/widgets/brand_mark.dart';
 import '../widgets/server_config_modal.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -14,12 +15,29 @@ class LoginScreen extends StatefulWidget {
   final VoidCallback onSignedIn;
   final VoidCallback onEmergency;
   final String? initialNotice;
+
+  /// Dipanggil sebelum [onSignedIn] dengan peran yang dipilih pengguna (`true` = dokter),
+  /// untuk masuk dengan email, Google, maupun akun baru.
+  final ValueChanged<bool>? onRoleChosen;
+
+  /// Membuka halaman perkenalan BantuSehat (setara web /perkenalan).
+  final VoidCallback? onOpenIntro;
+
+  /// Buka panduan & edukasi (setara link "Panduan" di navbar publik web).
+  final VoidCallback? onOpenGuide;
+
+  /// Buka langsung mode daftar sebagai dokter (setara web `/masuk?peran=dokter&mode=register`).
+  final bool startAsDoctorRegistration;
   const LoginScreen({
     super.key,
     required this.auth,
     required this.onSignedIn,
     required this.onEmergency,
     this.initialNotice,
+    this.onRoleChosen,
+    this.onOpenIntro,
+    this.onOpenGuide,
+    this.startAsDoctorRegistration = false,
   });
 
   @override
@@ -32,6 +50,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _password = TextEditingController();
   bool _loading = false;
   bool _creatingAccount = false;
+  bool _registerAsDoctor = false;
   bool _obscurePassword = true;
   String? _error;
   String? _notice;
@@ -42,6 +61,10 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.startAsDoctorRegistration) {
+      _creatingAccount = true;
+      _registerAsDoctor = true;
+    }
     _notice = widget.initialNotice;
   }
 
@@ -78,12 +101,15 @@ class _LoginScreenState extends State<LoginScreen> {
         if (signedIn) {
           TextInput.finishAutofillContext(shouldSave: true);
           _password.clear();
+          widget.onRoleChosen?.call(_registerAsDoctor);
           widget.onSignedIn();
         } else {
           _password.clear();
           TextInput.finishAutofillContext(shouldSave: false);
           setState(
-            () => _notice = 'Jika pendaftaran dapat diproses, instruksi konfirmasi akan dikirim ke email. Periksa kotak masuk dan folder spam; jika Anda sudah punya akun, silakan masuk.',
+            () => _notice = _registerAsDoctor
+                ? 'Periksa email untuk konfirmasi akun. Setelah masuk, lengkapi verifikasi STR/SIP.'
+                : 'Periksa email untuk konfirmasi akun, termasuk folder spam.',
           );
         }
       } else {
@@ -91,6 +117,7 @@ class _LoginScreenState extends State<LoginScreen> {
         if (mounted) {
           TextInput.finishAutofillContext(shouldSave: true);
           _password.clear();
+          widget.onRoleChosen?.call(_registerAsDoctor);
           widget.onSignedIn();
         }
       }
@@ -105,7 +132,7 @@ class _LoginScreenState extends State<LoginScreen> {
         setState(
           () => _error = message.isNotEmpty && !message.contains('Instance of')
               ? message
-              : 'Belum dapat masuk. Periksa email, kata sandi, dan koneksi Anda. Jika tetap gagal, hubungi pengelola aplikasi.',
+              : 'Belum dapat masuk. Periksa email, kata sandi, dan koneksi Anda.',
         );
       }
     } finally {
@@ -134,7 +161,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await widget.auth.recoverPassword(email);
       if (mounted) {
         setState(
-          () => _notice = 'Jika email terdaftar, instruksi pemulihan akan dikirim. Periksa kotak masuk dan folder spam.',
+          () => _notice = 'Jika email terdaftar, tautan pemulihan akan dikirim. Periksa juga folder spam.',
         );
       }
     } catch (_) {
@@ -157,7 +184,10 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     try {
       await widget.auth.signInWithGoogle();
-      if (mounted && widget.auth.isSignedIn) widget.onSignedIn();
+      if (mounted && widget.auth.isSignedIn) {
+        widget.onRoleChosen?.call(_registerAsDoctor);
+        widget.onSignedIn();
+      }
     } catch (error) {
       if (mounted) {
         setState(
@@ -189,123 +219,110 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
+                    constraints: const BoxConstraints(maxWidth: 400),
                     child: FrostedGlassCard(
-                      enableDoubleBezel: !highContrast,
-                      padding: EdgeInsets.all(compactWidth ? 20 : 24),
+                      enableDoubleBezel: false,
+                      radius: 28,
+                      borderColor: highContrast
+                          ? AppColors.textMain
+                          : AppColors.sky200,
+                      padding: EdgeInsets.all(compactWidth ? 20 : 28),
                       child: AutofillGroup(
                         child: Form(
                           key: _form,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Align(
-                                alignment: Alignment.topRight,
-                                child: IconButton(
-                                  icon: const Icon(
-                                    Icons.dns_outlined,
-                                    size: 20,
-                                    color: AppColors.navy700,
-                                  ),
-                                  tooltip: 'Pengaturan Server',
-                                  onPressed: () =>
-                                      showServerConfigModal(context),
-                                ),
-                              ),
-                              Center(
-                                child: Container(
-                                  width: compactWidth ? 112 : 128,
-                                  height: compactWidth ? 112 : 128,
-                                  decoration: BoxDecoration(
-                                    color: highContrast
-                                        ? Colors.white
-                                        : AppColors.sky100.withValues(
-                                            alpha: 0.74,
-                                          ),
-                                    borderRadius: BorderRadius.circular(32),
-                                    border: Border.all(
-                                      color: highContrast
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  TextButton.icon(
+                                    onPressed: widget.onEmergency,
+                                    icon: const Icon(
+                                      Icons.emergency_outlined,
+                                      size: 17,
+                                    ),
+                                    label: const Text('SOS 119'),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: highContrast
                                           ? AppColors.textMain
-                                          : Colors.white,
+                                          : AppColors.rose600,
+                                      visualDensity: VisualDensity.compact,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 4,
+                                      ),
                                     ),
                                   ),
-                                  child: BinoMascot(
-                                    pose: BinoPose.happy,
-                                    width: compactWidth ? 100 : 116,
-                                    height: compactWidth ? 100 : 116,
-                                    semanticLabel: 'Bino menyambut Anda',
+                                  IconButton(
+                                    icon: const Icon(
+                                      Icons.dns_outlined,
+                                      size: 19,
+                                      color: AppColors.navy700,
+                                    ),
+                                    tooltip: 'Pengaturan Server',
+                                    visualDensity: VisualDensity.compact,
+                                    constraints: const BoxConstraints.tightFor(
+                                      width: 32,
+                                      height: 32,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    onPressed: () =>
+                                        showServerConfigModal(context),
                                   ),
-                                ),
+                                ],
                               ),
-                              const SizedBox(height: 18),
+                              Center(
+                                child: BrandMark(size: compactWidth ? 70 : 78),
+                              ),
+                              const SizedBox(height: 12),
                               Text(
                                 'BantuSehat',
                                 textAlign: TextAlign.center,
-                                style: AppTypography.eyebrow.copyWith(
-                                  color: AppColors.navy700,
-                                  letterSpacing: 1.6,
+                                style: AppTypography.titleMedium.copyWith(
+                                  color: AppColors.navy800,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 18),
                               Semantics(
                                 header: true,
                                 child: Text(
-                                  _creatingAccount
-                                      ? 'Buat akun Anda'
-                                      : 'Selamat datang kembali',
-                                  textAlign: TextAlign.center,
+                                  _creatingAccount ? 'Buat akun' : 'Masuk',
+                                  textAlign: TextAlign.left,
                                   style: AppTypography.displayMedium.copyWith(
                                     height: 1.15,
                                     letterSpacing: -0.65,
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 8),
-                              Text(
-                                _creatingAccount
-                                    ? 'Simpan riwayat kesehatan Anda dalam satu tempat.'
-                                    : 'Masuk untuk melanjutkan ke ruang kesehatan Anda.',
-                                textAlign: TextAlign.center,
-                                style: AppTypography.bodyMedium.copyWith(
-                                  color: highContrast
-                                      ? AppColors.textMain
-                                      : AppColors.textMuted,
+                              const SizedBox(height: 20),
+                              Semantics(
+                                label: _creatingAccount
+                                    ? 'Pilih peran pendaftaran'
+                                    : 'Pilih peran masuk',
+                                child: SegmentedButton<bool>(
+                                  segments: const [
+                                    ButtonSegment<bool>(
+                                      value: false,
+                                      label: Text('Pasien'),
+                                    ),
+                                    ButtonSegment<bool>(
+                                      value: true,
+                                      label: Text('Dokter'),
+                                    ),
+                                  ],
+                                  selected: {_registerAsDoctor},
+                                  showSelectedIcon: false,
+                                  onSelectionChanged: _loading
+                                      ? null
+                                      : (selection) => setState(() {
+                                          _registerAsDoctor = selection.first;
+                                          _notice = null;
+                                        }),
                                 ),
                               ),
-                              const SizedBox(height: 18),
-                              OutlinedButton.icon(
-                                onPressed: widget.onEmergency,
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: highContrast
-                                      ? AppColors.textMain
-                                      : AppColors.rose500,
-                                  minimumSize: const Size.fromHeight(52),
-                                  side: BorderSide(
-                                    color: highContrast
-                                        ? AppColors.textMain
-                                        : AppColors.rose500.withValues(
-                                            alpha: 0.65,
-                                          ),
-                                    width: highContrast ? 1.5 : 1,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                ),
-                                icon: const Icon(Icons.emergency_rounded),
-                                label: const Text('Buka bantuan darurat'),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Akses panggilan 119 dan kartu medis ICE tanpa masuk.',
-                                textAlign: TextAlign.center,
-                                style: AppTypography.caption.copyWith(
-                                  color: highContrast
-                                      ? AppColors.textMain
-                                      : AppColors.textMuted,
-                                ),
-                              ),
-                              const SizedBox(height: 22),
+                              const SizedBox(height: 20),
                               TextFormField(
                                 controller: _email,
                                 enabled: !_loading,
@@ -369,6 +386,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ? 'Masukkan kata sandi.'
                                     : _creatingAccount && value.length < 8
                                     ? 'Kata sandi harus terdiri dari minimal 8 karakter.'
+                                    : !_creatingAccount && value.length < 6
+                                    ? 'Kata sandi harus minimal 6 karakter.'
                                     : null,
                               ),
                               if (_creatingAccount)
@@ -527,11 +546,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                               const SizedBox(
                                                 height: 18,
                                                 width: 18,
-                                                child:
-                                                    CircularProgressIndicator(
-                                                      strokeWidth: 2,
-                                                      color: Colors.white,
-                                                    ),
+                                                child: SkeletonAction(
+                                                  inverse: true,
+                                                ),
                                               ),
                                               const SizedBox(width: 10),
                                               Text(
@@ -586,7 +603,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 icon: const Icon(Icons.g_mobiledata, size: 28),
                                 label: const Text('Lanjutkan dengan Google'),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 8),
                               TextButton(
                                 onPressed: _loading
                                     ? null
@@ -601,17 +618,30 @@ class _LoginScreenState extends State<LoginScreen> {
                                       : 'Belum punya akun? Daftar',
                                 ),
                               ),
-                              const SizedBox(height: 12),
-                              Text(
-                                'Gunakan email yang dapat Anda akses. Jika diminta, konfirmasi email sebelum masuk. Sesi disimpan di perangkat dan mungkin perlu diperbarui setelah berakhir.',
-                                textAlign: TextAlign.center,
-                                style: AppTypography.caption.copyWith(
-                                  color: highContrast
-                                      ? AppColors.textMain
-                                      : AppColors.textMuted,
-                                  height: 1.45,
+                              if (widget.onOpenIntro != null ||
+                                  widget.onOpenGuide != null) ...[
+                                const SizedBox(height: 4),
+                                Wrap(
+                                  alignment: WrapAlignment.center,
+                                  spacing: 8,
+                                  children: [
+                                    if (widget.onOpenIntro != null)
+                                      TextButton(
+                                        onPressed: _loading
+                                            ? null
+                                            : widget.onOpenIntro,
+                                        child: const Text('Tentang aplikasi'),
+                                      ),
+                                    if (widget.onOpenGuide != null)
+                                      TextButton(
+                                        onPressed: _loading
+                                            ? null
+                                            : widget.onOpenGuide,
+                                        child: const Text('Panduan'),
+                                      ),
+                                  ],
                                 ),
-                              ),
+                              ],
                             ],
                           ),
                         ),

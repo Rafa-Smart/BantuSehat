@@ -4,10 +4,13 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/anthropometry.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/health_log_result_banner.dart';
+import '../widgets/healty_app_bar.dart';
 
 class AnthropometryScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -44,7 +47,10 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
 
   Future<void> _loadHistory() async {
     try {
-      final rows = await widget.appState.getHealthMeasurementHistory(instrumentId: 'anthropometry', limit: 20);
+      final rows = await widget.appState.getHealthMeasurementHistory(
+        instrumentId: 'anthropometry',
+        limit: 20,
+      );
       if (mounted) {
         setState(() {
           _history = rows;
@@ -60,12 +66,22 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
     final w = double.tryParse(_weightCtrl.text.trim().replaceAll(',', '.'));
     final h = double.tryParse(_heightCtrl.text.trim().replaceAll(',', '.'));
     final waist = double.tryParse(_waistCtrl.text.trim().replaceAll(',', '.'));
-    final error = validateAnthropometry(weightKg: w, heightCm: h, waistCm: waist);
+    final error = validateAnthropometry(
+      weightKg: w,
+      heightCm: h,
+      waistCm: waist,
+    );
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
       return;
     }
-    final evaluation = evaluateAnthropometry(weightKg: w!, heightCm: h!, waistCm: waist, sex: _sex);
+    final evaluation = evaluateAnthropometry(
+      weightKg: w!,
+      heightCm: h!,
+      waistCm: waist,
+      sex: _sex,
+    );
     setState(() => _saving = true);
     try {
       await widget.appState.saveHealthMeasurement(
@@ -94,7 +110,8 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
       await _loadHistory();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -106,16 +123,27 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
     final h = (result['height_cm'] as num?)?.toDouble();
     if (w == null || h == null || h <= 0) return '';
     final waist = (result['waist_cm'] as num?)?.toDouble();
-    final sex = BiologicalSex.values.where((s) => s.name == result['sex']).firstOrNull;
-    return evaluateAnthropometry(weightKg: w, heightCm: h, waistCm: waist, sex: sex).categoryLabel;
+    final sex = BiologicalSex.values
+        .where((s) => s.name == result['sex'])
+        .firstOrNull;
+    return evaluateAnthropometry(
+      weightKg: w,
+      heightCm: h,
+      waistCm: waist,
+      sex: sex,
+    ).categoryLabel;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
-      appBar: AppBar(
-        title: Text('Antropometri Dewasa (IMT & Lingkar Perut)', style: AppTypography.titleLarge),
+      appBar: HealtyAppBar(
+        actions: const [ScreeningEvidenceButton(EvidenceTopic.anthropometry)],
+        title: Text(
+          'Antropometri Dewasa (IMT & Lingkar Perut)',
+          style: AppTypography.titleLarge,
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
@@ -127,23 +155,36 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Hitung BMI (WHO WPRO Asia-Pasifik)', style: AppTypography.titleMedium),
+                Text(
+                  'Hitung BMI (WHO WPRO Asia-Pasifik)',
+                  style: AppTypography.titleMedium,
+                ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
                       child: TextField(
                         controller: _weightCtrl,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: const InputDecoration(labelText: 'Berat (kg)', hintText: '65'),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: const InputDecoration(
+                          labelText: 'Berat (kg)',
+                          hintText: '65',
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: TextField(
                         controller: _heightCtrl,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: const InputDecoration(labelText: 'Tinggi (cm)', hintText: '170'),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: const InputDecoration(
+                          labelText: 'Tinggi (cm)',
+                          hintText: '170',
+                        ),
                       ),
                     ),
                   ],
@@ -151,7 +192,9 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
                 const SizedBox(height: 10),
                 TextField(
                   controller: _waistCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: const InputDecoration(
                     labelText: 'Lingkar Perut (cm, opsional)',
                     hintText: '82',
@@ -160,19 +203,31 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
                 const SizedBox(height: 10),
                 DropdownButtonFormField<BiologicalSex>(
                   initialValue: _sex,
-                  decoration: const InputDecoration(labelText: 'Jenis Kelamin (untuk ambang lingkar perut)'),
+                  decoration: const InputDecoration(
+                    labelText: 'Jenis Kelamin (untuk ambang lingkar perut)',
+                  ),
                   items: const [
-                    DropdownMenuItem(value: BiologicalSex.male, child: Text('Laki-laki (≥90 cm)')),
-                    DropdownMenuItem(value: BiologicalSex.female, child: Text('Perempuan (≥80 cm)')),
+                    DropdownMenuItem(
+                      value: BiologicalSex.male,
+                      child: Text('Laki-laki (≥90 cm)'),
+                    ),
+                    DropdownMenuItem(
+                      value: BiologicalSex.female,
+                      child: Text('Perempuan (≥80 cm)'),
+                    ),
                   ],
-                  onChanged: (v) => setState(() => _sex = v ?? BiologicalSex.male),
+                  onChanged: (v) =>
+                      setState(() => _sex = v ?? BiologicalSex.male),
                 ),
                 const SizedBox(height: 14),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: _saving ? null : _save,
-                    child: Text(_saving ? 'Menyimpan...' : 'Hitung & Simpan Antropometri'),
+                    child: SkeletonLabel(
+                      'Hitung & Simpan Antropometri',
+                      busy: _saving,
+                    ),
                   ),
                 ),
               ],
@@ -190,20 +245,28 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
           Text('Riwayat Terbaru', style: AppTypography.titleMedium),
           const SizedBox(height: 8),
           if (_loading)
-            const LinearProgressIndicator()
+            const ContentSkeleton(count: 1)
           else if (_history.isEmpty)
-            Text('Belum ada catatan antropometri.', style: AppTypography.bodySmall)
+            Text(
+              'Belum ada catatan antropometri.',
+              style: AppTypography.bodySmall,
+            )
           else
             ..._history.map(
               (r) => Card(
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
-                  leading: const Icon(Icons.straighten_rounded, color: Color(0xFF0F766E)),
+                  leading: const Icon(
+                    Icons.straighten_rounded,
+                    color: Color(0xFF0F766E),
+                  ),
                   title: Text(
                     'BMI ${r.result['bmi'] ?? '-'} (${r.result['weight_kg'] ?? '-'} kg / ${r.result['height_cm'] ?? '-'} cm)',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text('${_historyCategory(r.result)} • ${r.measuredAt.toString().substring(0, 16)}'),
+                  subtitle: Text(
+                    '${_historyCategory(r.result)} • ${r.measuredAt.toString().substring(0, 16)}',
+                  ),
                 ),
               ),
             ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/lab_entity.dart';
 import '../../domain/entities/skin_entity.dart';
 
@@ -15,9 +16,14 @@ class ScannerBiomarkerTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final highContrast = MediaQuery.highContrastOf(context);
     final b = biomarker;
+    final referenceLabel = switch (b.referenceSource) {
+      'report' => 'Rentang rujukan pada laporan',
+      'standard' => 'Rentang rujukan bawaan aplikasi',
+      _ => 'Nilai rujukan',
+    };
     final referenceRange = b.refLow == null && b.refHigh == null
         ? 'Rentang rujukan tidak terdeteksi pada dokumen.'
-        : 'Nilai rujukan: ${b.refLow?.toString() ?? 'batas bawah tidak terdeteksi'} – ${b.refHigh?.toString() ?? 'batas atas tidak terdeteksi'}${b.unit.isEmpty ? '' : ' ${b.unit}'}';
+        : '$referenceLabel: ${b.refLow?.toString() ?? 'batas bawah tidak terdeteksi'} – ${b.refHigh?.toString() ?? 'batas atas tidak terdeteksi'}${b.unit.isEmpty ? '' : ' ${b.unit}'}';
     final statusColor = highContrast
         ? AppColors.textMain
         : switch (b.status) {
@@ -35,6 +41,8 @@ class ScannerBiomarkerTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(b.testName, style: AppTypography.titleMedium),
+            if (b.description case final description?)
+              Text(description, style: AppTypography.bodySmall),
             const SizedBox(height: 12),
             Wrap(
               spacing: 12,
@@ -58,7 +66,9 @@ class ScannerBiomarkerTile extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    b.status.label,
+                    b.status == BiomarkerStatus.normal
+                        ? 'Dalam rentang rujukan'
+                        : b.status.label,
                     style: AppTypography.bodySmall.copyWith(
                       color: statusColor,
                       fontWeight: FontWeight.w600,
@@ -102,7 +112,10 @@ class ScannerAbcdeCard extends StatelessWidget {
     return FrostedGlassCard(
       child: Column(
         children: [
-          _AbcdeRow(label: 'A - Asymmetry (Asimetris)', isTrue: abcde.asymmetry),
+          _AbcdeRow(
+            label: 'A - Asymmetry (Asimetris)',
+            isTrue: abcde.asymmetry,
+          ),
           _AbcdeRow(
             label: 'B - Border Irregularity (Tepi Tidak Beraturan)',
             isTrue: abcde.borderIrregularity,
@@ -307,14 +320,15 @@ class ScannerProbabilityBar extends StatelessWidget {
                 ),
                 Text(
                   p.percentageText,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ).copyWith(
-                    color: highContrast
-                        ? AppColors.navy800
-                        : AppColors.sky500,
-                  ),
+                  style:
+                      const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ).copyWith(
+                        color: highContrast
+                            ? AppColors.navy800
+                            : AppColors.sky500,
+                      ),
                 ),
               ],
             ),
@@ -446,9 +460,7 @@ class ScannerLoadingView extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 40),
             child: Column(
               children: [
-                CircularProgressIndicator(
-                  color: highContrast ? AppColors.textMain : AppColors.sky500,
-                ),
+                ContentSkeleton(layout: SkeletonLayout.document, count: 1),
                 const SizedBox(height: 14),
                 Text(
                   message,

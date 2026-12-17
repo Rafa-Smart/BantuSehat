@@ -1,232 +1,282 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../theme/app_colors.dart';
-import '../theme/app_typography.dart';
+import 'dock/dock_action_menu.dart';
+import 'dock/dock_style.dart';
+import 'dock/glass_surface.dart';
+import 'nav_dock_item.dart';
 
-class NavDockItem {
-  final IconData icon;
-  final String label;
-  const NavDockItem(this.icon, this.label);
-}
+export 'nav_dock_item.dart';
 
-class FloatingNavDock extends StatelessWidget {
+/// Dock navigasi kaca gelap: pill berisi ikon tujuan, dan tombol bulat di kanan
+/// yang membuka menu aksi bila [moreItems] diisi.
+class FloatingNavDock extends StatefulWidget {
   final int currentIndex;
   final ValueChanged<int> onIndexChanged;
   final List<NavDockItem>? items;
+  final List<NavDockItem> moreItems;
+  final ValueChanged<int>? onMoreSelected;
+
   const FloatingNavDock({
     super.key,
     required this.currentIndex,
     required this.onIndexChanged,
     this.items,
+    this.moreItems = const [],
+    this.onMoreSelected,
   });
 
+  /// Empat tujuan utama pasien. Menu aksi di kanan berisi pilihan lainnya.
   static const List<NavDockItem> defaultPatientItems = [
-    NavDockItem(Icons.grid_view_outlined, 'Beranda'),
-    NavDockItem(Icons.forum_outlined, 'Komunitas'),
-    NavDockItem(Icons.event_note_outlined, 'Konsultasi'),
-    NavDockItem(Icons.chat_bubble_outline_rounded, 'Chat'),
-    NavDockItem(Icons.more_horiz_rounded, 'Lainnya'),
+    NavDockItem(Icons.home_rounded, 'Beranda'),
+    NavDockItem(Icons.chat_bubble_outline_rounded, 'Chat AI'),
+    NavDockItem(Icons.alarm_rounded, 'Pengingat'),
+    NavDockItem(Icons.description_outlined, 'Catatan'),
   ];
 
   @override
-  Widget build(BuildContext context) {
-    final highContrast = MediaQuery.highContrastOf(context);
-    final resolvedItems = items ?? defaultPatientItems;
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: 'Navigasi utama',
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: highContrast
-                  ? null
-                  : const [
-                      BoxShadow(
-                        color: Color(0x1F0B3A4F),
-                        blurRadius: 30,
-                        offset: Offset(0, 10),
-                      ),
-                    ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: Builder(
-                builder: (context) {
-                  final dockMaterial = Material(
-                    color: highContrast
-                        ? Colors.white
-                        : Colors.white.withValues(alpha: 0.94),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                      side: BorderSide(
-                        color: highContrast ? AppColors.textMain : Colors.white,
-                        width: highContrast ? 1.5 : 1,
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(6),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final textScale =
-                              MediaQuery.textScalerOf(context).scale(14) / 14;
-                          final useTwoRows =
-                              textScale >= 1.2 || constraints.maxWidth < 300;
-                          if (!useTwoRows) {
-                            return Row(
-                              children: List.generate(
-                                resolvedItems.length,
-                                (index) => Expanded(
-                                  child: _buildDestination(
-                                    context,
-                                    index: index,
-                                    item: resolvedItems[index],
-                                    selected: index == currentIndex,
-                                  ),
-                                ),
-                              ),
-                            );
-                          }
+  State<FloatingNavDock> createState() => _FloatingNavDockState();
+}
 
-                          final itemWidth = (constraints.maxWidth - 12) / 3;
-                          return Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: List.generate(
-                              resolvedItems.length,
-                              (index) => SizedBox(
-                                width: itemWidth,
-                                child: _buildDestination(
-                                  context,
-                                  index: index,
-                                  item: resolvedItems[index],
-                                  selected: index == currentIndex,
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  );
-                  if (highContrast) return dockMaterial;
-                  return BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                    child: dockMaterial,
-                  );
+class _FloatingNavDockState extends State<FloatingNavDock>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _menu = AnimationController(
+    vsync: this,
+    duration: DockStyle.openDuration,
+    reverseDuration: DockStyle.closeDuration,
+  );
+  final OverlayPortalController _portal = OverlayPortalController();
+  final LayerLink _anchor = LayerLink();
+
+  bool get _hasMenu =>
+      widget.moreItems.isNotEmpty && widget.onMoreSelected != null;
+
+  @override
+  void initState() {
+    super.initState();
+    // Setelah menutup sepenuhnya, lepaskan lapisan overlay agar tidak memakan
+    // layout. Status "dismissed" juga tercapai bila pembukaan dibatalkan.
+    _menu.addStatusListener((status) {
+      if (status == AnimationStatus.dismissed) _portal.hide();
+    });
+  }
+
+  @override
+  void dispose() {
+    _menu.dispose();
+    super.dispose();
+  }
+
+  bool get _isOpen =>
+      _menu.status == AnimationStatus.forward ||
+      _menu.status == AnimationStatus.completed;
+
+  void _toggleMenu() {
+    HapticFeedback.selectionClick();
+    if (_isOpen) {
+      _closeMenu();
+    } else {
+      _openMenu();
+    }
+  }
+
+  void _openMenu() {
+    if (!_portal.isShowing) _portal.show();
+    _menu.forward();
+  }
+
+  void _closeMenu() => _menu.reverse();
+
+  void _selectMenuItem(int index) {
+    HapticFeedback.selectionClick();
+    _closeMenu();
+    widget.onMoreSelected?.call(index);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = widget.items ?? FloatingNavDock.defaultPatientItems;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: _NavPill(
+                items: items,
+                currentIndex: widget.currentIndex,
+                onSelected: (index) {
+                  HapticFeedback.selectionClick();
+                  widget.onIndexChanged(index);
                 },
               ),
             ),
-          ),
+            if (_hasMenu) ...[const SizedBox(width: 12), _menuButton()],
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildDestination(
-    BuildContext context, {
-    required int index,
-    required NavDockItem item,
-    required bool selected,
-  }) {
-    final highContrast = MediaQuery.highContrastOf(context);
-    void selectTab() {
-      HapticFeedback.selectionClick();
-      onIndexChanged(index);
-    }
+  Widget _menuButton() => OverlayPortal(
+    controller: _portal,
+    overlayChildBuilder: (context) => DockActionMenu(
+      animation: _menu,
+      anchor: _anchor,
+      items: widget.moreItems,
+      onSelected: _selectMenuItem,
+      onDismiss: _closeMenu,
+    ),
+    child: CompositedTransformTarget(
+      link: _anchor,
+      child: _ActionButton(turns: _menu, onPressed: _toggleMenu),
+    ),
+  );
+}
 
-    return Semantics(
-      selected: selected,
-      button: true,
-      label: item.label,
-      hint: selected ? 'Tab aktif' : 'Buka tab ${item.label}',
-      onTap: selectTab,
-      child: Tooltip(
-        message: item.label,
-        child: ExcludeSemantics(
-          child: AnimatedContainer(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 360),
-            curve: Curves.easeOutCubic,
-            decoration: BoxDecoration(
-              color: selected
-                  ? AppColors.sky100.withValues(alpha: 0.94)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: selected && !highContrast
-                  ? const [
-                      BoxShadow(
-                        color: Color(0x14377E99),
-                        blurRadius: 12,
-                        offset: Offset(0, 4),
+/// Pill navigasi berisi ikon. Item aktif ditandai lingkaran biru yang bergeser halus.
+class _NavPill extends StatelessWidget {
+  const _NavPill({
+    required this.items,
+    required this.currentIndex,
+    required this.onSelected,
+  });
+
+  final List<NavDockItem> items;
+  final int currentIndex;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(DockStyle.pillHeight / 2);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return GlassSurface(
+      borderRadius: radius,
+      height: DockStyle.pillHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final cell = constraints.maxWidth / items.length;
+          final selected = currentIndex >= 0 && currentIndex < items.length;
+          return Stack(
+            children: [
+              if (selected)
+                AnimatedPositioned(
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : DockStyle.selectionDuration,
+                  curve: Curves.easeOutCubic,
+                  left: cell * currentIndex + (cell - DockStyle.itemSize) / 2,
+                  top: (DockStyle.pillHeight - DockStyle.itemSize) / 2,
+                  width: DockStyle.itemSize,
+                  height: DockStyle.itemSize,
+                  child: const DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: DockStyle.activeFill,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              Row(
+                children: [
+                  for (var index = 0; index < items.length; index++)
+                    Expanded(
+                      child: _NavIcon(
+                        index: index,
+                        item: items[index],
+                        selected: index == currentIndex,
+                        onTap: () => onSelected(index),
                       ),
-                    ]
-                  : null,
+                    ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _NavIcon extends StatelessWidget {
+  const _NavIcon({
+    required this.index,
+    required this.item,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final int index;
+  final NavDockItem item;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    label: item.label,
+    child: Tooltip(
+      message: item.label,
+      child: ExcludeSemantics(
+        child: InkResponse(
+          key: ValueKey('nav-$index'),
+          onTap: onTap,
+          radius: DockStyle.itemSize / 2,
+          containedInkWell: false,
+          highlightShape: BoxShape.circle,
+          child: SizedBox(
+            height: DockStyle.pillHeight,
+            child: Center(
+              child: Icon(
+                item.icon,
+                size: 24,
+                color: selected ? Colors.white : DockStyle.idleIcon,
+              ),
             ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Tombol bulat kanan. Ikon "+" berputar 45° menjadi "×" saat menu terbuka.
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({required this.turns, required this.onPressed});
+
+  final Animation<double> turns;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    const size = DockStyle.actionSize;
+    return Semantics(
+      button: true,
+      label: 'Menu aksi',
+      child: Tooltip(
+        message: 'Menu aksi',
+        child: GlassSurface(
+          borderRadius: BorderRadius.circular(size / 2),
+          height: size,
+          child: SizedBox(
+            width: size,
+            height: size,
             child: Material(
               color: Colors.transparent,
-              borderRadius: BorderRadius.circular(18),
+              shape: const CircleBorder(),
               child: InkWell(
-                key: ValueKey('nav-$index'),
-                borderRadius: BorderRadius.circular(18),
-                overlayColor: WidgetStateProperty.resolveWith((states) {
-                  if (states.contains(WidgetState.focused)) {
-                    return selected
-                        ? Colors.white.withValues(alpha: 0.32)
-                        : AppColors.sky200;
-                  }
-                  return null;
-                }),
-                onTap: selectTab,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 52),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        AnimatedScale(
-                          scale: selected ? 1.08 : 1,
-                          duration: MediaQuery.disableAnimationsOf(context)
-                              ? Duration.zero
-                              : const Duration(milliseconds: 360),
-                          curve: Curves.easeOutCubic,
-                          child: Icon(
-                            item.icon,
-                            size: 21,
-                            color: selected
-                                ? AppColors.navy800
-                                : highContrast
-                                ? AppColors.textMain
-                                : AppColors.textMuted,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          item.label,
-                          textAlign: TextAlign.center,
-                          style: AppTypography.caption.copyWith(
-                            fontSize: 10,
-                            fontWeight: selected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: selected
-                                ? AppColors.navy800
-                                : highContrast
-                                ? AppColors.textMain
-                                : AppColors.textBody,
-                          ),
-                        ),
-                      ],
+                key: const ValueKey('dock-action'),
+                customBorder: const CircleBorder(),
+                onTap: onPressed,
+                child: Center(
+                  child: RotationTransition(
+                    turns: Tween<double>(begin: 0, end: 0.125).animate(turns),
+                    child: const Icon(
+                      Icons.add_rounded,
+                      size: 30,
+                      color: Colors.white,
                     ),
                   ),
                 ),

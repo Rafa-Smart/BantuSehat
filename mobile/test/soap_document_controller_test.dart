@@ -43,6 +43,11 @@ class _Share implements IFileShareService {
   }) async {
     calls.add({'filename': filename, 'content': content, 'mime': mimeType, 'subject': subject});
   }
+
+  @override
+  Future<void> shareText({required String text, String? subject}) async {
+    calls.add({'text': text, 'subject': subject});
+  }
 }
 
 void main() {

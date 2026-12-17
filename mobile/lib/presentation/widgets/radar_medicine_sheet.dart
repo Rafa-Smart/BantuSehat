@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/medicine_entity.dart';
 import '../state/healty_app_state.dart';
 
@@ -29,10 +30,8 @@ class RadarMedicineSheet extends StatefulWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => RadarMedicineSheet(
-        appState: appState,
-        initialQuery: medicineName,
-      ),
+      builder: (_) =>
+          RadarMedicineSheet(appState: appState, initialQuery: medicineName),
     );
   }
 
@@ -166,32 +165,28 @@ class _RadarMedicineSheetState extends State<RadarMedicineSheet> {
                     child: isLoading
                         ? const Padding(
                             padding: EdgeInsets.symmetric(vertical: 28),
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                color: AppColors.sky500,
+                            child: Center(child: ContentSkeleton(count: 2)),
+                          )
+                        : results.isEmpty
+                        ? const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24),
+                            child: Text(
+                              'Belum ada hasil obat yang cocok. Coba kata kunci generik (misal Parasetamol, Antasida) atau buka peta apotek terdekat.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: Color(0xFF64748B),
                               ),
                             ),
                           )
-                        : results.isEmpty
-                            ? const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 24),
-                                child: Text(
-                                  'Belum ada hasil obat yang cocok. Coba kata kunci generik (misal Parasetamol, Antasida) atau buka peta apotek terdekat.',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: Color(0xFF64748B),
-                                  ),
-                                ),
-                              )
-                            : ListView.separated(
-                                shrinkWrap: true,
-                                itemCount: results.length,
-                                separatorBuilder: (_, _) =>
-                                    const SizedBox(height: 8),
-                                itemBuilder: (_, index) =>
-                                    _buildMedicineTile(results[index]),
-                              ),
+                        : ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: results.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 8),
+                            itemBuilder: (_, index) =>
+                                _buildMedicineTile(results[index]),
+                          ),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
@@ -287,10 +282,7 @@ class _RadarMedicineSheetState extends State<RadarMedicineSheet> {
               med.indication,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12,
-                color: Color(0xFF475569),
-              ),
+              style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
             ),
           ],
         ],

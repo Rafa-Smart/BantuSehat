@@ -108,6 +108,7 @@ void main() {
 
       await tester.pumpWidget(
         HealtyApp(
+          roleLoader: _stubRole,
           auth: _SignedInAuth(),
           patientConsentRepository: _ConsentRepository(),
           accountVault: MultiAccountVault(storage: InMemoryVaultStorage()),
@@ -121,7 +122,9 @@ void main() {
       await _pumpUi(tester);
 
       // Verify screening hub header & filter chips
-      expect(find.text('Pusat Deteksi Dini'), findsOneWidget);
+      expect(find.text('Pilih topik wawancara'), findsOneWidget);
+      expect(find.text('Keluhan Ringan'), findsOneWidget);
+      expect(find.text('Prioritas'), findsOneWidget);
       expect(find.text('Semua (14)'), findsOneWidget);
       expect(find.text('Keluhan Ringan (5)'), findsOneWidget);
       expect(find.text('Prioritas (9)'), findsOneWidget);
@@ -138,6 +141,7 @@ void main() {
 
       expect(find.text('Flu & Batuk'), findsOneWidget);
       expect(find.text('Sakit Maag'), findsOneWidget);
+      expect(find.text('Prioritas'), findsNothing);
 
       // Switch to Prioritas
       await tester.ensureVisible(find.text('Prioritas (9)'));
@@ -147,6 +151,7 @@ void main() {
 
       expect(find.text('Diabetes'), findsOneWidget);
       expect(find.text('DBD (Dengue)'), findsOneWidget);
+      expect(find.text('Keluhan Ringan'), findsNothing);
 
       // Switch back to Semua
       await tester.ensureVisible(find.text('Semua (14)'));
@@ -158,3 +163,6 @@ void main() {
     },
   );
 }
+
+/// Peran uji untuk HealtyApp: pasien, tanpa panggilan jaringan.
+Future<String?> _stubRole() async => 'patient';

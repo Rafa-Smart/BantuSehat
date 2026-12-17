@@ -56,7 +56,9 @@ class BarComparisonChart extends StatelessWidget {
                 Expanded(
                   child: Text(
                     item.label,
-                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMain),
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.textMain,
+                    ),
                   ),
                 ),
                 Text(
@@ -118,7 +120,9 @@ class AudiogramCurveChart extends StatelessWidget {
               Text('Kurva Ambang Relatif', style: AppTypography.titleMedium),
               Text(
                 'O Kanan  ·  X Kiri',
-                style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
+                style: AppTypography.caption.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
@@ -171,7 +175,11 @@ class _AudiogramPainter extends CustomPainter {
     for (final db in const [-36, -24, -12, 0]) {
       final t = (db + 36) / 36.0;
       final y = padTop + t * plotH;
-      canvas.drawLine(Offset(padLeft, y), Offset(padLeft + plotW, y), gridPaint);
+      canvas.drawLine(
+        Offset(padLeft, y),
+        Offset(padLeft + plotW, y),
+        gridPaint,
+      );
       _drawText(canvas, '${db}dB', Offset(0, y - 6), 9.5, AppColors.textMuted);
     }
 
@@ -192,11 +200,31 @@ class _AudiogramPainter extends CustomPainter {
       canvas.drawLine(Offset(x, padTop), Offset(x, padTop + plotH), gridPaint);
       final hz = frequenciesHz[i];
       final label = hz >= 1000 ? '${hz ~/ 1000}k' : '$hz';
-      _drawText(canvas, label, Offset(x - 10, padTop + plotH + 6), 9.5, AppColors.textMuted);
+      _drawText(
+        canvas,
+        label,
+        Offset(x - 10, padTop + plotH + 6),
+        9.5,
+        AppColors.textMuted,
+      );
     }
 
-    _drawSeries(canvas, rightRelDb, xForIndex, yForDb, AppColors.rose600, isCircle: true);
-    _drawSeries(canvas, leftRelDb, xForIndex, yForDb, AppColors.navy700, isCircle: false);
+    _drawSeries(
+      canvas,
+      rightRelDb,
+      xForIndex,
+      yForDb,
+      AppColors.rose600,
+      isCircle: true,
+    );
+    _drawSeries(
+      canvas,
+      leftRelDb,
+      xForIndex,
+      yForDb,
+      AppColors.navy700,
+      isCircle: false,
+    );
   }
 
   void _drawSeries(
@@ -227,8 +255,16 @@ class _AudiogramPainter extends CustomPainter {
       if (isCircle) {
         canvas.drawCircle(pt, 5.0, linePaint);
       } else {
-        canvas.drawLine(pt + const Offset(-4.5, -4.5), pt + const Offset(4.5, 4.5), linePaint);
-        canvas.drawLine(pt + const Offset(4.5, -4.5), pt + const Offset(-4.5, 4.5), linePaint);
+        canvas.drawLine(
+          pt + const Offset(-4.5, -4.5),
+          pt + const Offset(4.5, 4.5),
+          linePaint,
+        );
+        canvas.drawLine(
+          pt + const Offset(4.5, -4.5),
+          pt + const Offset(-4.5, 4.5),
+          linePaint,
+        );
       }
     }
   }
@@ -265,9 +301,19 @@ class QuadrantHeatmapChart extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: _SingleEyeQuadrant(label: 'Mata Kanan', ratios: rightSeenRatio)),
+              Expanded(
+                child: _SingleEyeQuadrant(
+                  label: 'Mata Kanan',
+                  ratios: rightSeenRatio,
+                ),
+              ),
               const SizedBox(width: 12),
-              Expanded(child: _SingleEyeQuadrant(label: 'Mata Kiri', ratios: leftSeenRatio)),
+              Expanded(
+                child: _SingleEyeQuadrant(
+                  label: 'Mata Kiri',
+                  ratios: leftSeenRatio,
+                ),
+              ),
             ],
           ),
         ],
@@ -309,7 +355,10 @@ class _SingleEyeQuadrant extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(shortLabel, style: TextStyle(fontSize: 10, color: _textColor(r))),
+            Text(
+              shortLabel,
+              style: TextStyle(fontSize: 10, color: _textColor(r)),
+            ),
             Text(
               '${(r * 100).round()}%',
               style: TextStyle(
@@ -325,7 +374,10 @@ class _SingleEyeQuadrant extends StatelessWidget {
 
     return Column(
       children: [
-        Text(label, style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700)),
+        Text(
+          label,
+          style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
+        ),
         const SizedBox(height: 6),
         Row(
           children: [
@@ -372,7 +424,10 @@ class StatokinesigramPlot extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Statokinesigram 2D (ML vs AP)', style: AppTypography.titleMedium),
+              Text(
+                'Statokinesigram 2D (ML vs AP)',
+                style: AppTypography.titleMedium,
+              ),
               Text(
                 'Biru: Terbuka · Oranye: Tertutup',
                 style: AppTypography.caption,
@@ -417,8 +472,16 @@ class _StatokinesigramPainter extends CustomPainter {
       ..strokeWidth = 1;
     canvas.drawCircle(center, radius, axisPaint..style = PaintingStyle.stroke);
     canvas.drawCircle(center, radius * 0.5, axisPaint);
-    canvas.drawLine(Offset(center.dx - radius, center.dy), Offset(center.dx + radius, center.dy), axisPaint);
-    canvas.drawLine(Offset(center.dx, center.dy - radius), Offset(center.dx, center.dy + radius), axisPaint);
+    canvas.drawLine(
+      Offset(center.dx - radius, center.dy),
+      Offset(center.dx + radius, center.dy),
+      axisPaint,
+    );
+    canvas.drawLine(
+      Offset(center.dx, center.dy - radius),
+      Offset(center.dx, center.dy + radius),
+      axisPaint,
+    );
 
     final allPts = [...eyesOpenPoints, ...eyesClosedPoints];
     var maxAbs = 0.5;
@@ -498,9 +561,7 @@ class SpectrumBarChart extends StatelessWidget {
           const SizedBox(height: 10),
           SizedBox(
             height: 120,
-            child: CustomPaint(
-              painter: _SpectrumPainter(bins: bins),
-            ),
+            child: CustomPaint(painter: _SpectrumPainter(bins: bins)),
           ),
         ],
       ),
@@ -531,8 +592,8 @@ class _SpectrumPainter extends CustomPainter {
       final color = (b.freqHz >= 4.0 && b.freqHz <= 6.0)
           ? AppColors.amber600
           : (b.freqHz > 6.0 && b.freqHz <= 12.0)
-              ? AppColors.sky600
-              : AppColors.sky300;
+          ? AppColors.sky600
+          : AppColors.sky300;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(x, plotH - h, barW, h),
@@ -546,7 +607,13 @@ class _SpectrumPainter extends CustomPainter {
       final idx = bins.indexWhere((b) => b.freqHz >= tick);
       if (idx >= 0) {
         final x = (idx / bins.length) * size.width;
-        _drawText(canvas, '${tick}Hz', Offset(x, plotH + 4), 9.0, AppColors.textMuted);
+        _drawText(
+          canvas,
+          '${tick}Hz',
+          Offset(x, plotH + 4),
+          9.0,
+          AppColors.textMuted,
+        );
       }
     }
   }
@@ -587,7 +654,12 @@ class SparklineTrendChart extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700)),
+              Text(
+                title,
+                style: AppTypography.caption.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               Text(
                 '${minV.toStringAsFixed(1)}–${maxV.toStringAsFixed(1)} $unit',
                 style: AppTypography.caption,
@@ -628,7 +700,8 @@ class _SparklinePainter extends CustomPainter {
 
     for (var i = 0; i < values.length; i++) {
       final x = 6 + (i / (values.length - 1)) * (size.width - 12);
-      final y = size.height - 8 - ((values[i] - minV) / span) * (size.height - 16);
+      final y =
+          size.height - 8 - ((values[i] - minV) / span) * (size.height - 16);
       if (i == 0) {
         path.moveTo(x, y);
       } else {
@@ -643,11 +716,21 @@ class _SparklinePainter extends CustomPainter {
   bool shouldRepaint(covariant _SparklinePainter oldDelegate) => true;
 }
 
-void _drawText(Canvas canvas, String text, Offset offset, double fontSize, Color color) {
+void _drawText(
+  Canvas canvas,
+  String text,
+  Offset offset,
+  double fontSize,
+  Color color,
+) {
   final tp = TextPainter(
     text: TextSpan(
       text: text,
-      style: TextStyle(fontSize: fontSize, color: color, fontWeight: FontWeight.w600),
+      style: TextStyle(
+        fontSize: fontSize,
+        color: color,
+        fontWeight: FontWeight.w600,
+      ),
     ),
     textDirection: TextDirection.ltr,
   )..layout();

@@ -4,10 +4,13 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/glucose_log.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/health_log_result_banner.dart';
+import '../widgets/healty_app_bar.dart';
 
 class GlucoseLogScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -40,7 +43,10 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
 
   Future<void> _loadHistory() async {
     try {
-      final rows = await widget.appState.getHealthMeasurementHistory(instrumentId: 'glucose_log', limit: 20);
+      final rows = await widget.appState.getHealthMeasurementHistory(
+        instrumentId: 'glucose_log',
+        limit: 20,
+      );
       if (mounted) {
         setState(() {
           _history = rows;
@@ -53,10 +59,13 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
   }
 
   Future<void> _save() async {
-    final value = double.tryParse(_glucoseCtrl.text.trim().replaceAll(',', '.'));
+    final value = double.tryParse(
+      _glucoseCtrl.text.trim().replaceAll(',', '.'),
+    );
     final error = validateGlucose(_context, value);
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
       return;
     }
     setState(() => _saving = true);
@@ -84,7 +93,8 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
       await _loadHistory();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -92,7 +102,9 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
   }
 
   String _historyTitle(Map<String, dynamic> result) {
-    if (result['context'] == 'hba1c') return 'HbA1c ${result['hba1c_pct'] ?? '-'}%';
+    if (result['context'] == 'hba1c') {
+      return 'HbA1c ${result['hba1c_pct'] ?? '-'}%';
+    }
     return '${result['glucose_mg_dl'] ?? '-'} mg/dL (${_contextLabel(result['context'])})';
   }
 
@@ -104,7 +116,8 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
   }
 
   String _historyBand(Map<String, dynamic> result) {
-    final value = ((result['hba1c_pct'] ?? result['glucose_mg_dl']) as num?)?.toDouble();
+    final value = ((result['hba1c_pct'] ?? result['glucose_mg_dl']) as num?)
+        ?.toDouble();
     if (value == null) return '';
     for (final c in GlucoseContext.values) {
       if (c.key == result['context']) return classifyGlucose(c, value).label;
@@ -116,7 +129,8 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
-      appBar: AppBar(
+      appBar: HealtyAppBar(
+        actions: const [ScreeningEvidenceButton(EvidenceTopic.glucose)],
         title: Text('Log Gula Darah & HbA1c', style: AppTypography.titleLarge),
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -133,18 +147,26 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
                 const SizedBox(height: 10),
                 DropdownButtonFormField<GlucoseContext>(
                   initialValue: _context,
-                  decoration: const InputDecoration(labelText: 'Jenis Pemeriksaan'),
+                  decoration: const InputDecoration(
+                    labelText: 'Jenis Pemeriksaan',
+                  ),
                   items: [
-                    for (final c in GlucoseContext.values) DropdownMenuItem(value: c, child: Text(c.label)),
+                    for (final c in GlucoseContext.values)
+                      DropdownMenuItem(value: c, child: Text(c.label)),
                   ],
-                  onChanged: (v) => setState(() => _context = v ?? GlucoseContext.fasting),
+                  onChanged: (v) =>
+                      setState(() => _context = v ?? GlucoseContext.fasting),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: _glucoseCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: InputDecoration(
-                    labelText: _context == GlucoseContext.hba1c ? 'HbA1c (%)' : 'Gula Darah (mg/dL)',
+                    labelText: _context == GlucoseContext.hba1c
+                        ? 'HbA1c (%)'
+                        : 'Gula Darah (mg/dL)',
                     hintText: _context == GlucoseContext.hba1c ? '5,6' : '95',
                   ),
                 ),
@@ -153,7 +175,10 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: _saving ? null : _save,
-                    child: Text(_saving ? 'Menyimpan...' : 'Simpan Catatan Gula Darah'),
+                    child: SkeletonLabel(
+                      'Simpan Catatan Gula Darah',
+                      busy: _saving,
+                    ),
                   ),
                 ),
               ],
@@ -171,20 +196,28 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
           Text('Riwayat Terbaru', style: AppTypography.titleMedium),
           const SizedBox(height: 8),
           if (_loading)
-            const LinearProgressIndicator()
+            const ContentSkeleton(count: 1)
           else if (_history.isEmpty)
-            Text('Belum ada catatan gula darah.', style: AppTypography.bodySmall)
+            Text(
+              'Belum ada catatan gula darah.',
+              style: AppTypography.bodySmall,
+            )
           else
             ..._history.map(
               (r) => Card(
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
-                  leading: const Icon(Icons.water_drop_rounded, color: Color(0xFF0284C7)),
+                  leading: const Icon(
+                    Icons.water_drop_rounded,
+                    color: Color(0xFF0284C7),
+                  ),
                   title: Text(
                     _historyTitle(r.result),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text('${_historyBand(r.result)} • ${r.measuredAt.toString().substring(0, 16)}'),
+                  subtitle: Text(
+                    '${_historyBand(r.result)} • ${r.measuredAt.toString().substring(0, 16)}',
+                  ),
                 ),
               ),
             ),

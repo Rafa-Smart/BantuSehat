@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/di/service_locator.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/repositories/i_auth_repository.dart';
 
 Future<void> showMedicalProfileSheet(
@@ -155,7 +156,7 @@ class _MedicalProfileSheetBodyState extends State<_MedicalProfileSheetBody> {
             const Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
-                child: CircularProgressIndicator(),
+                child: ContentSkeleton(layout: SkeletonLayout.form, count: 2),
               ),
             )
           else ...[
@@ -228,7 +229,7 @@ class _MedicalProfileSheetBodyState extends State<_MedicalProfileSheetBody> {
               children: [
                 FilledButton(
                   onPressed: _saving ? null : _save,
-                  child: Text(_saving ? 'Menyimpan…' : 'Simpan'),
+                  child: SkeletonLabel('Simpan', busy: _saving),
                 ),
                 const SizedBox(width: 12),
                 if (widget.allowSkip)

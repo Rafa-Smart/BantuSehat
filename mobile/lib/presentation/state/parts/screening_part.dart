@@ -19,6 +19,8 @@ extension HealtyAppStateScreening on HealtyAppState {
     moduleId: moduleId,
     category: category,
   );
+  Future<ScreeningRecordEntity?> getScreeningRecordDetail(String recordId) =>
+      _getScreeningRecordDetailUseCase.execute(recordId);
   Future<bool> deleteScreeningRecord(String recordId) =>
       _deleteScreeningRecordUseCase.execute(recordId);
   Future<DoctorHandshakeStatusEntity> pollDoctorHandshakeStatus(

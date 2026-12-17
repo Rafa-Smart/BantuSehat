@@ -159,4 +159,13 @@ class ChatConversationSummaryEntity {
     required this.urgency,
     this.isEmergency = false,
   });
+
+  /// Bentuk JSON sama dengan item `conversations` dari `/triage/chat/history`.
+  Map<String, dynamic> toJson() => {
+    'consultation_id': consultationId,
+    'created_at': createdAt,
+    'title': title,
+    'urgency': urgency,
+    'is_emergency': isEmergency,
+  };
 }

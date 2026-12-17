@@ -39,6 +39,48 @@ void main() {
     HttpOverrides.global = _TestHttpOverrides();
   });
 
+  testWidgets(
+    'radius changes the circle and zooms out around the same center',
+    (tester) async {
+      Widget radar(double radius) => MaterialApp(
+        home: Scaffold(
+          body: FacilityMapView(
+            userLatitude: -6.9175,
+            userLongitude: 107.6191,
+            radiusKm: radius,
+            facilities: const [],
+            onFacilityTap: (_) {},
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(radar(5));
+      await tester.pump();
+      final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+      final narrowZoom = map.mapController!.camera.zoom;
+      expect(
+        tester
+            .widget<CircleLayer>(find.byType(CircleLayer))
+            .circles
+            .single
+            .radius,
+        5000,
+      );
+
+      await tester.pumpWidget(radar(10));
+      await tester.pump();
+      expect(map.mapController!.camera.zoom, lessThan(narrowZoom));
+      expect(
+        tester
+            .widget<CircleLayer>(find.byType(CircleLayer))
+            .circles
+            .single
+            .radius,
+        10000,
+      );
+    },
+  );
+
   testWidgets('FacilityMapView merender FlutterMap dan komponen markers', (
     tester,
   ) async {

@@ -7,11 +7,14 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
 import '../../core/widgets/glass_segmented_control.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
+import '../../core/widgets/loading/skeleton_refresh.dart';
 import '../../domain/entities/community_entities.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/community/community_comment_tree.dart';
 import '../widgets/community/community_post_card.dart';
 import 'member_profile_screen.dart';
+import '../widgets/healty_app_bar.dart';
 
 class PostDetailScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -198,7 +201,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
+        appBar: HealtyAppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
           title: Text('Detail Diskusi', style: AppTypography.titleLarge),
@@ -206,7 +209,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
         body: Column(
           children: [
             Expanded(
-              child: RefreshIndicator(
+              child: SkeletonRefresh(
                 onRefresh: _load,
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
@@ -254,10 +257,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                                 label: 'Terbaik',
                                 icon: Icons.auto_awesome_outlined,
                               ),
-                              (
-                                label: 'Terbaru',
-                                icon: Icons.schedule_rounded,
-                              ),
+                              (label: 'Terbaru', icon: Icons.schedule_rounded),
                             ],
                             selectedIndex: _commentSort == 'new' ? 1 : 0,
                             onChanged: (idx) {
@@ -272,7 +272,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                     ),
                     const SizedBox(height: 10),
                     if (_loading && _comments.isEmpty)
-                      const Center(child: CircularProgressIndicator())
+                      const Center(child: ContentSkeleton(count: 2))
                     else if (tree.isEmpty)
                       FrostedGlassCard(
                         padding: const EdgeInsets.all(16),
@@ -364,10 +364,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                             ? const SizedBox(
                                 width: 18,
                                 height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
+                                child: SkeletonAction(inverse: true),
                               )
                             : const Icon(Icons.send_rounded, size: 18),
                       ),

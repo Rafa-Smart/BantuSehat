@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../screens/reminder_screen.dart';
@@ -225,20 +226,7 @@ class _ReminderCardWidgetState extends State<ReminderCardWidget>
           ),
           const SizedBox(height: 14),
           if (isLoading) ...[
-            Semantics(
-              liveRegion: true,
-              label: 'Memuat jadwal pengingat.',
-              child: ExcludeSemantics(
-                child: Text(
-                  'Memuat jadwal pengingat…',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: highContrast
-                        ? AppColors.textMain
-                        : AppColors.textMuted,
-                  ),
-                ),
-              ),
-            ),
+            const ContentSkeleton(count: 1, label: 'Memuat jadwal pengingat'),
           ] else if (loadFailed) ...[
             Semantics(
               liveRegion: true,

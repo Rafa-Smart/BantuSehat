@@ -3,10 +3,14 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
+import '../../core/widgets/loading/skeleton_refresh.dart';
+import '../../core/widgets/sectioned_lazy_list.dart';
 import '../../domain/entities/screening_entities.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/screening_trend_chart.dart';
 import 'screening_result_screen.dart';
+import '../widgets/healty_app_bar.dart';
 
 class ScreeningHistoryScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -32,6 +36,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
   @override
   void initState() {
     super.initState();
+    widget.appState.recordPatientVisit('/app/skrining');
     _selectedModuleId = widget.initialModuleId;
     _loadHistory();
   }
@@ -516,18 +521,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                             ),
                             onPressed: () {
                               Navigator.of(ctx).pop();
-                              final eval = ScreeningEvaluationEntity(
-                                moduleId: record.moduleId,
-                                riskLevel: record.riskLevel,
-                                score: record.score,
-                                triggeredRules: record.triggeredRules,
-                                redFlags: record.redFlags,
-                                handoffTriggers: record.handoffTriggers,
-                                title: record.title,
-                                summary: record.summary,
-                                nextSteps: record.nextSteps,
-                                disclaimer: record.disclaimer,
-                              );
+                              final eval = record.toEvaluation();
                               Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (context) => ScreeningResultScreen(
@@ -535,6 +529,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                                     evaluation: eval,
                                     moduleTitle: record.moduleTitle,
                                     answers: record.answers,
+                                    moduleId: record.moduleId,
                                   ),
                                 ),
                               );
@@ -729,7 +724,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
-      appBar: AppBar(
+      appBar: HealtyAppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -757,12 +752,16 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
           ),
         ],
       ),
-      body: RefreshIndicator(
+      body: SkeletonRefresh(
         onRefresh: _loadHistory,
-        color: AppColors.sky600,
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          children: [
+        child: SectionedLazyList(
+          padding: const EdgeInsets.all(16),
+          itemCount: !_isLoading && _errorMessage == null ? _records.length : 0,
+          itemBuilder: (_, index) => Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _buildRecordCard(_records[index]),
+          ),
+          header: [
             // KPI Summary Metrics
             _buildSummaryKPI(),
             const SizedBox(height: 16),
@@ -784,9 +783,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
             if (_isLoading)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 48),
-                child: Center(
-                  child: CircularProgressIndicator(color: AppColors.sky600),
-                ),
+                child: Center(child: ContentSkeleton(count: 2)),
               )
             // Error State
             else if (_errorMessage != null)
@@ -880,13 +877,7 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
                     ),
                   ],
                 ),
-              )
-            // History Records List
-            else
-              for (final record in _records) ...[
-                _buildRecordCard(record),
-                const SizedBox(height: 12),
-              ],
+              ),
           ],
         ),
       ),

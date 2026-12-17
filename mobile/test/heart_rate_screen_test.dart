@@ -21,7 +21,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Cek Detak Jantung (PPG)'), findsOneWidget);
-    expect(find.text('Contact PPG Kamera + Flash (HeartBPM)'), findsOneWidget);
+    expect(find.text('Pengukuran nadi dengan kamera dan flash'), findsOneWidget);
     expect(find.text('Mulai Ukur Detak Jantung'), findsOneWidget);
     expect(find.text('Punya Oximeter / Smartwatch?'), findsOneWidget);
 

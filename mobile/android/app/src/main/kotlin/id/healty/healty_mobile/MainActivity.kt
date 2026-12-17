@@ -411,7 +411,11 @@ class MainActivity : FlutterActivity() {
 
     private fun getSecretKey(): SecretKey {
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        val existing = keyStore.getKey(keyAlias, null) as? SecretKey
+        val existing = if (keyStore.containsAlias(keyAlias)) {
+            keyStore.getKey(keyAlias, null) as? SecretKey
+        } else {
+            null
+        }
         if (existing != null) return existing
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         generator.init(

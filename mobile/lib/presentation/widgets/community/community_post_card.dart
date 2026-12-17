@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/widgets/loading/network_image_skeleton.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -200,7 +201,10 @@ class _CommunityPostCardState extends State<CommunityPostCard> {
                 IconButton(
                   tooltip: 'Salin tautan',
                   onPressed: () => _copyLink(post.id),
-                  icon: const Icon(Icons.link_rounded, color: AppColors.textMuted),
+                  icon: const Icon(
+                    Icons.link_rounded,
+                    color: AppColors.textMuted,
+                  ),
                 ),
                 IconButton(
                   tooltip: post.viewerSaved ? 'Hapus simpanan' : 'Simpan',
@@ -253,7 +257,10 @@ class _CommunityPostCardState extends State<CommunityPostCard> {
                           const SizedBox(height: 8),
                           FilledButton.icon(
                             onPressed: () => _openVideo(item.url),
-                            icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                            icon: const Icon(
+                              Icons.open_in_new_rounded,
+                              size: 16,
+                            ),
                             label: const Text('Putar Video Lampiran'),
                           ),
                         ],
@@ -261,9 +268,9 @@ class _CommunityPostCardState extends State<CommunityPostCard> {
                     ),
                   );
                 }
-                return Image.network(
-                  item.url,
-                  fit: BoxFit.cover,
+                return NetworkImageSkeleton(
+                  url: item.url,
+                  height: 220,
                   errorBuilder: (_, _, _) => Container(
                     color: AppColors.surfaceSoft,
                     alignment: Alignment.center,

@@ -1,0 +1,604 @@
+{
+  "anemia": {
+    "title": "Skrining Risiko Anemia & Kekurangan Zat Besi (WHO & Kemenkes)",
+    "version": "2.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Lelah, pusing, pucat, sesak, pola makan, kehilangan darah, dan ada atau tidaknya hasil hemoglobin.",
+    "rationale": "Gejala memberi alasan untuk mempertimbangkan anemia. Riwayat menstruasi, pola makan, atau kehilangan darah membantu menilai kemungkinan penyebab.",
+    "limit": "Keluhan dan pucat tidak khusus untuk anemia. Diagnosis serta derajat anemia menggunakan pengukuran hemoglobin dan konteks pasien.",
+    "sources": [
+      {
+        "title": "WHO · Guideline on haemoglobin cutoffs to define anaemia (2024)",
+        "href": "https://www.who.int/publications/i/item/9789240088542",
+        "type": "Sumber resmi",
+        "summary": "Menetapkan cara menggunakan konsentrasi hemoglobin untuk mendefinisikan anemia sesuai kelompok populasi."
+      }
+    ]
+  },
+  "asthma": {
+    "title": "Skrining Asma Bronkial & Kontrol Gejala (GINA 2024)",
+    "version": "2.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Mengi, sesak, gejala siang dan malam, penggunaan pereda, pembatasan aktivitas, pemicu, dan riwayat serangan.",
+    "rationale": "Empat pertanyaan kontrol mengikuti tema GINA untuk empat minggu terakhir. Riwayat serangan dan kesulitan bernapas membantu memilah risiko di luar kontrol harian.",
+    "limit": "Klasifikasi dan nilai total aplikasi tidak sama dengan penilaian GINA. Diagnosis memerlukan penilaian klinis dan bukti variasi aliran udara.",
+    "sources": [
+      {
+        "title": "GINA · Summary Guide for Asthma Management and Prevention (2024), Tabel 2",
+        "href": "https://ginasthma.org/wp-content/uploads/2024/12/GINA-Summary-Guide-2024-WEB-WMS.pdf#page=12",
+        "type": "Sumber resmi",
+        "summary": "Memisahkan kendali gejala dalam empat minggu terakhir dari faktor risiko serangan di masa depan."
+      }
+    ]
+  },
+  "cancer_awareness": {
+    "title": "Edukasi & Faktor Risiko Deteksi Dini Kanker (SADARI & IVA)",
+    "version": "1.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Kelompok usia, perubahan payudara, perdarahan yang tidak biasa, dan riwayat skrining serviks.",
+    "rationale": "Kesadaran terhadap perubahan baru membantu pasien mencari evaluasi lebih awal. Riwayat skrining dibedakan dari penilaian atas gejala yang sudah muncul.",
+    "limit": "Daftar pertanyaan tidak menilai semua kanker, memastikan diagnosis, atau menggantikan skrining dan pemeriksaan klinis.",
+    "sources": [
+      {
+        "title": "WHO · Guide to cancer early diagnosis",
+        "href": "https://www.who.int/publications/i/item/9789241511940",
+        "type": "Sumber resmi",
+        "summary": "Membedakan diagnosis dini pada orang bergejala dari skrining pada populasi yang tampak sehat."
+      }
+    ]
+  },
+  "child_illness_imci": {
+    "title": "Balita Sakit (Tanda Bahaya MTBS)",
+    "version": "1.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Usia anak, kemampuan minum, kesadaran, kejang, batuk, napas, diare, demam, dan pemberian makan.",
+    "rationale": "Usia menentukan alur penilaian. MTBS/IMCI mengutamakan tanda bahaya umum sebelum menilai keluhan seperti batuk, diare, dan demam.",
+    "limit": "MTBS/IMCI memakai pemeriksaan langsung dan alur berbeda untuk bayi muda. Kuesioner ini hanya merangkum sebagian pertanyaan untuk pengasuh.",
+    "sources": [
+      {
+        "title": "WHO · Integrated Management of Childhood Illness",
+        "href": "https://www.who.int/publications/i/item/9789241506823",
+        "type": "Sumber resmi",
+        "summary": "Menjelaskan langkah skrining tanda bahaya serta penilaian batuk, diare, demam, dan masalah makan."
+      },
+      {
+        "title": "WHO · Chart booklet untuk bayi sakit sampai usia dua bulan",
+        "href": "https://www.who.int/publications/i/item/9789241516365",
+        "type": "Sumber resmi",
+        "summary": "Menjelaskan alur khusus untuk bayi muda yang berbeda dari penilaian balita yang lebih tua."
+      }
+    ]
+  },
+  "common_cold": {
+    "title": "Skrining Batuk, Pilek & ISPA (Centor & Sinusitis)",
+    "version": "2.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Durasi pilek atau batuk, suhu, gejala tenggorokan, sesak, dan faktor kerentanan.",
+    "rationale": "Durasi dan pola gejala membantu menyusun riwayat infeksi saluran napas. Sesak, demam yang bertahan, atau kondisi yang memburuk mengubah urgensi pemeriksaan.",
+    "limit": "Daftar gejala dan bobot aplikasi tidak membedakan virus dari bakteri atau menentukan kebutuhan antibiotik.",
+    "sources": [
+      {
+        "title": "CDC · Manage Common Cold",
+        "href": "https://www.cdc.gov/common-cold/treatment/",
+        "type": "Sumber resmi",
+        "summary": "Menjelaskan perjalanan pilek dan kapan gejala seperti sulit bernapas, dehidrasi, atau perburukan memerlukan evaluasi."
+      }
+    ]
+  },
+  "copd_capture": {
+    "title": "Skrining Risiko PPOK (CAPTURE)",
+    "version": "1.0.0",
+    "basis": "Adaptasi instrumen",
+    "inputs": "Paparan asap atau debu, variasi napas, sesak saat aktivitas, kelelahan, riwayat pernapasan, dan tanda bahaya.",
+    "rationale": "Paparan dan dampak gejala membantu mengenali keluhan yang layak dinilai lebih lanjut.",
+    "limit": "Studi CAPTURE menggabungkan kuesioner dan pengukuran arus puncak ekspirasi pada peserta tertentu. Modul ini tidak mengukur arus puncak atau menjalankan algoritme CAPTURE lengkap. Diagnosis PPOK memerlukan spirometri.",
+    "sources": [
+      {
+        "title": "Martinez dkk. · Pengembangan CAPTURE (2017)",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/27783539/",
+        "type": "Studi primer",
+        "summary": "Mengembangkan cara menemukan pasien dengan kemungkinan PPOK yang belum dikenali, dengan memadukan pertanyaan dan pengukuran fungsi napas."
+      }
+    ]
+  },
+  "dengue": {
+    "title": "Skrining Demam Berdarah Dengue (DBD — WHO 2009)",
+    "version": "2.2.0",
+    "basis": "Panduan triase",
+    "inputs": "Hari demam, keluhan penyerta, paparan setempat, perdarahan, nyeri perut, muntah menetap, tanda syok, dan ketersediaan hasil lab.",
+    "rationale": "Hari sakit dan perubahan saat demam turun memberi konteks fase penyakit. Tanda bahaya membantu membedakan keluhan umum dari kemungkinan perburukan yang perlu dinilai segera.",
+    "limit": "Pola demam dan jawaban tidak memastikan atau menyingkirkan dengue. Ketersediaan hasil lab mengarahkan langkah lanjut, tanpa menafsirkan hasil lab lewat wawancara ini.",
+    "sources": [
+      {
+        "title": "PAHO/WHO · Panduan klinis dengue, chikungunya, dan Zika (2022)",
+        "href": "https://www.who.int/publications/i/item/9789275124871",
+        "type": "Sumber resmi",
+        "summary": "Menjelaskan pengenalan gejala, tanda bahaya, dan penilaian keparahan pada penyakit arbovirus."
+      },
+      {
+        "title": "WHO · Dengue Outbreak Toolbox",
+        "href": "https://www.who.int/emergencies/outbreak-toolkit/disease-outbreak-toolboxes/dengue-outbreak-toolbox",
+        "type": "Sumber resmi",
+        "summary": "Memisahkan tanda bahaya seperti muntah menetap dan perdarahan mukosa dari kriteria dengue berat."
+      }
+    ]
+  },
+  "dental": {
+    "title": "Triage Kesehatan Gigi & Mulut",
+    "version": "1.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Nyeri gigi, perdarahan atau pembengkakan gusi, riwayat pemeriksaan, dan tanda gawat pada mulut atau wajah.",
+    "rationale": "Nyeri dan perdarahan membantu menentukan keluhan utama. Tanda gawat dipisahkan agar keluhan yang perlu dilihat langsung tidak tersembunyi dalam skor.",
+    "limit": "Jawaban tidak menentukan ada tidaknya karies, penyakit gusi, atau abses. Modul bukan indeks kesehatan gigi tervalidasi.",
+    "sources": [
+      {
+        "title": "WHO · Oral health",
+        "href": "https://www.who.int/en/news-room/fact-sheets/detail/oral-health",
+        "type": "Sumber resmi",
+        "summary": "Menjelaskan beban karies dan penyakit periodontal serta hubungan keduanya dengan nyeri, perdarahan, dan bengkak."
+      }
+    ]
+  },
+  "diabetes": {
+    "title": "Skrining Faktor Risiko Diabetes Tipe 2",
+    "version": "2.2.0",
+    "basis": "Panduan dan instrumen",
+    "inputs": "Usia, IMT, lingkar pinggang, aktivitas, pola makan, obat tekanan darah, gula tinggi sebelumnya, riwayat keluarga, gejala, dan luka kaki.",
+    "rationale": "Sebagian domain mengikuti pendekatan FINDRISC untuk risiko masa depan. Gejala, luka, dan riwayat hasil lab ditanyakan terpisah untuk membantu menentukan tindak lanjut.",
+    "limit": "Bobot dan rentang pilihan aplikasi tidak boleh dibaca sebagai persentase risiko FINDRISC. Gejala atau skor tidak menggantikan pemeriksaan glukosa untuk diagnosis.",
+    "sources": [
+      {
+        "title": "Kemenkes RI · PNPK Tata Laksana Diabetes Melitus Tipe 2 Dewasa (2026)",
+        "href": "https://jdih.kemkes.go.id/storage/documents/pdfs/2026kepmenkes302.pdf",
+        "type": "Sumber resmi",
+        "summary": "Membedakan faktor risiko, evaluasi gejala, pemeriksaan glukosa untuk diagnosis, dan penilaian komplikasi."
+      },
+      {
+        "title": "Lindström & Tuomilehto · The Diabetes Risk Score (2003)",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/12610029/",
+        "type": "Studi primer",
+        "summary": "Mengembangkan skor prediksi diabetes tipe 2 dari data kohort Finlandia. Bukti tersebut berlaku untuk instrumen dan populasi yang diteliti."
+      }
+    ]
+  },
+  "diabetes_risk_findrisc": {
+    "title": "Risiko Diabetes Tipe 2 (FINDRISC)",
+    "version": "1.0.0",
+    "basis": "Adaptasi instrumen",
+    "inputs": "Usia, IMT, kategori lingkar pinggang, aktivitas, pola makan, riwayat obat, gula darah, keluarga, dan gejala tambahan.",
+    "rationale": "Riwayat dan antropometri membantu memperkirakan risiko diabetes tipe 2 di masa depan. Gejala tambahan digunakan untuk konteks tindak lanjut saat ini.",
+    "limit": "Populasi, kategori dan tambahan triase aplikasi dapat berbeda dari studi FINDRISC. Hasil tidak memberikan probabilitas yang tervalidasi untuk pengguna BantuSehat.",
+    "sources": [
+      {
+        "title": "Lindström & Tuomilehto · The Diabetes Risk Score (2003)",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/12610029/",
+        "type": "Studi primer",
+        "summary": "Mengembangkan dan menguji skor faktor risiko pada kohort berbasis populasi di Finlandia untuk memprediksi diabetes tipe 2."
+      }
+    ]
+  },
+  "diarrhea": {
+    "title": "Skrining Diare Akut & Derajat Dehidrasi (WHO)",
+    "version": "2.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Frekuensi dan durasi BAB cair, darah pada tinja, muntah, kemampuan minum, serta tanda kehilangan cairan.",
+    "rationale": "Diare dan muntah bisa menyebabkan dehidrasi. Kemampuan minum, kesadaran, dan tanda kehilangan cairan membantu memilah kebutuhan penilaian langsung.",
+    "limit": "Laporan mandiri tidak menggantikan pemeriksaan hidrasi. Skor aplikasi tidak mengidentifikasi kuman penyebab.",
+    "sources": [
+      {
+        "title": "WHO · Diarrhoeal disease",
+        "href": "https://www.who.int/news-room/fact-sheets/detail/diarrhoeal-disease",
+        "type": "Sumber resmi",
+        "summary": "Menguraikan jenis diare dan tanda dehidrasi yang digunakan untuk menilai keparahan."
+      }
+    ]
+  },
+  "dyspepsia": {
+    "title": "Skrining Dispepsia, Sakit Maag & GERD (Rome IV & PGI)",
+    "version": "2.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Lokasi dan pemicu keluhan ulu hati, durasi, obat, perdarahan, kesulitan menelan, dan nyeri dada.",
+    "rationale": "Riwayat obat dan karakter keluhan memberikan konteks. Perdarahan dan gejala alarm dipisahkan dari keluhan pencernaan rutin karena membutuhkan penilaian yang berbeda.",
+    "limit": "Wawancara tidak membedakan dispepsia fungsional dari tukak, GERD, atau penyebab nyeri dada. Pemeriksaan tambahan ditentukan klinisi.",
+    "sources": [
+      {
+        "title": "ACG/CAG · Pedoman penanganan dispepsia",
+        "href": "https://gi.org/guideline/management-of-dyspepsia/",
+        "type": "Sumber resmi",
+        "summary": "Menjelaskan peran usia, gejala alarm, serta kapan klinisi mempertimbangkan pemeriksaan H. pylori atau endoskopi."
+      }
+    ]
+  },
+  "epds": {
+    "title": "Skrining Depresi Perinatal (EPDS)",
+    "version": "1.0.0",
+    "basis": "Adaptasi instrumen",
+    "inputs": "Sepuluh respons tentang suasana hati, kegembiraan, kecemasan, dan keselamatan selama tujuh hari terakhir.",
+    "rationale": "EPDS disusun untuk membantu mengenali kemungkinan depresi setelah persalinan dengan pertanyaan singkat tentang pengalaman terkini.",
+    "limit": "Studi asli pada ibu setelah persalinan tidak menetapkan ambang aplikasi untuk semua tahap kehamilan atau nifas. Jawaban perlu ditafsirkan sesuai konteks.",
+    "sources": [
+      {
+        "title": "Cox, Holden & Sagovsky · Pengembangan EPDS (1987)",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/3651732/",
+        "type": "Studi primer",
+        "summary": "Mengembangkan dan menguji skala sepuluh butir sebagai alat skrining gejala depresi setelah persalinan."
+      }
+    ]
+  },
+  "eye_ear_triage": {
+    "title": "Triage Gejala Mata & Telinga",
+    "version": "1.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Perubahan penglihatan, kilatan atau bayangan, pajanan bahan kimia, mata merah, dan cairan dari telinga.",
+    "rationale": "Perubahan penglihatan mendadak dan cedera mata dipisahkan dari keluhan ringan. Cairan telinga menjadi alasan untuk menilai telinga secara langsung.",
+    "limit": "Daftar singkat ini tidak mencakup semua keadaan darurat mata dan telinga dan tidak menggantikan pemeriksaan organ tersebut.",
+    "sources": [
+      {
+        "title": "American Academy of Ophthalmology · Top 10 Eye Emergencies",
+        "href": "https://www.aao.org/young-ophthalmologists/yo-info/article/essentials-for-top-10-eye-emergencies",
+        "type": "Sumber resmi",
+        "summary": "Merangkum keadaan mendesak pada mata, termasuk cedera kimia dan kondisi yang mengancam penglihatan."
+      },
+      {
+        "title": "NHS · Ear infections",
+        "href": "https://www.nhs.uk/conditions/ear-infections/",
+        "type": "Sumber resmi",
+        "summary": "Mencantumkan cairan telinga, perubahan pendengaran, dan gejala lain yang membantu menentukan kebutuhan pemeriksaan."
+      }
+    ]
+  },
+  "frailty_frail": {
+    "title": "Skrining Kerapuhan & Risiko Jatuh Lansia (FRAIL)",
+    "version": "1.0.0",
+    "basis": "Adaptasi instrumen",
+    "inputs": "Kelelahan, kemampuan naik tangga, berjalan, jumlah kondisi kesehatan, penurunan berat badan, dan jatuh.",
+    "rationale": "FRAIL merangkum lima domain terkait cadangan fisik dan keterbatasan fungsi. Riwayat jatuh memberi konteks tambahan.",
+    "limit": "Butir jatuh berada di luar lima domain FRAIL. Sebutan tingkat risiko dan penilaian aplikasi tidak menggantikan asesmen fungsi geriatri.",
+    "sources": [
+      {
+        "title": "Morley dkk. · FRAIL dan luaran kesehatan (2012)",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/22836700/",
+        "type": "Studi primer",
+        "summary": "Menguji hubungan kuesioner FRAIL dengan luaran kesehatan pada kohort orang dewasa paruh baya Afrika-Amerika."
+      }
+    ]
+  },
+  "gad7": {
+    "title": "Skrining Kecemasan (GAD-7)",
+    "version": "1.0.0",
+    "basis": "Adaptasi instrumen",
+    "inputs": "Frekuensi tujuh keluhan kecemasan, termasuk rasa khawatir, sulit rileks, gelisah, dan rasa takut.",
+    "rationale": "Frekuensi gejala memberi gambaran tentang intensitas keluhan, sehingga pembicaraan selanjutnya dapat lebih terarah.",
+    "limit": "Studi asli tidak menilai terjemahan, antarmuka digital, atau hasil triase BantuSehat. Diagnosis memerlukan penilaian klinis.",
+    "sources": [
+      {
+        "title": "Spitzer dkk. · Pengembangan GAD-7 (2006)",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/16717171/",
+        "type": "Studi primer",
+        "summary": "Menilai performa tujuh butir pada pasien layanan primer dengan pembanding wawancara tenaga kesehatan mental."
+      }
+    ]
+  },
+  "gerd_gerdq": {
+    "title": "Skrining Refluks Asam Lambung (GerdQ)",
+    "version": "1.0.0",
+    "basis": "Adaptasi instrumen",
+    "inputs": "Frekuensi rasa panas dada, regurgitasi, nyeri ulu hati, mual, gangguan tidur, penggunaan obat tambahan, dan gejala alarm.",
+    "rationale": "GerdQ mengumpulkan pola keluhan terkait refluks dan dampaknya. Gejala alarm tambahan berfungsi sebagai konteks triase.",
+    "limit": "Penambahan pertanyaan dan pengelompokan hasil aplikasi tidak memiliki validasi yang sama dengan instrumen asli. Keluhan dapat memiliki penyebab lain.",
+    "sources": [
+      {
+        "title": "Jones dkk. · Development of the GerdQ (2009)",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/19737151/",
+        "type": "Studi primer",
+        "summary": "Mengembangkan kuesioner singkat berbasis gejala untuk mendukung evaluasi refluks di layanan primer."
+      }
+    ]
+  },
+  "hepatitis_risk": {
+    "title": "Skrining Faktor Risiko Hepatitis B & C",
+    "version": "1.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Riwayat hepatitis pada ibu atau anggota rumah, transfusi atau dialisis, pajanan jarum, dan mata atau kulit kuning.",
+    "rationale": "Riwayat pajanan memberi konteks untuk membicarakan tes hepatitis. Gejala kuning membutuhkan pertimbangan berbagai penyebab.",
+    "limit": "Jenis pajanan dan cara penularan hepatitis B dan C berbeda. Hasil wawancara tidak menunjukkan status infeksi tanpa tes.",
+    "sources": [
+      {
+        "title": "WHO · Panduan terintegrasi hepatitis B dan C (2026)",
+        "href": "https://www.who.int/publications/i/item/9789240119529",
+        "type": "Sumber resmi",
+        "summary": "Merangkum pencegahan dan pendekatan pemeriksaan berdasarkan pajanan dan kebutuhan layanan."
+      }
+    ]
+  },
+  "hiv_sti_risk": {
+    "title": "Skrining Faktor Risiko HIV & IMS (Rahasia)",
+    "version": "1.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Pajanan seksual atau jarum, keluhan infeksi menular seksual, kehamilan, dan keluhan umum.",
+    "rationale": "Jenis pajanan dan konteks kehamilan membantu pembicaraan tentang tes yang relevan. Keluhan umum dapat tumpang tindih dengan banyak kondisi.",
+    "limit": "Modul tidak memastikan status HIV atau IMS. Evaluasi mempertimbangkan jenis dan waktu pajanan serta hasil tes yang sesuai.",
+    "sources": [
+      {
+        "title": "WHO · Consolidated guidelines on differentiated HIV testing services (2024)",
+        "href": "https://www.who.int/publications/i/item/9789240096394",
+        "type": "Sumber resmi",
+        "summary": "Menjelaskan pendekatan testing HIV untuk konteks layanan dan populasi yang berbeda, termasuk integrasi dengan tes IMS."
+      }
+    ]
+  },
+  "hypertension": {
+    "title": "Skrining Faktor Risiko dan Pemantauan Tekanan Darah",
+    "version": "2.2.0",
+    "basis": "Panduan triase",
+    "inputs": "Hasil tensi terakhir yang dilaporkan, riwayat obat, komorbiditas, kebiasaan, tanda bahaya, dan akses alat ukur.",
+    "rationale": "Angka tensi memberi konteks pemeriksaan ulang. Keluhan yang mengarah pada gangguan organ dinilai terpisah dari faktor risiko jangka panjang.",
+    "limit": "Satu angka yang dilaporkan, gejala, atau skor tidak cukup untuk diagnosis. Konfirmasi bergantung pada pengukuran yang benar dan penilaian klinis.",
+    "sources": [
+      {
+        "title": "Kemenkes RI · PNPK Tata Laksana Hipertensi Dewasa (2026)",
+        "href": "https://www.kemkes.go.id/id/pnpk-hipertensi-dewasa-kemenkes-2026",
+        "type": "Sumber resmi",
+        "summary": "Menjelaskan pengukuran tekanan darah, konfirmasi diagnosis, penilaian risiko, dan evaluasi kemungkinan kegawatan."
+      }
+    ]
+  },
+  "ibs_rome4": {
+    "title": "Skrining Sindrom Usus Iritabel (Rome IV)",
+    "version": "1.0.0",
+    "basis": "Adaptasi instrumen",
+    "inputs": "Waktu awal keluhan, frekuensi nyeri perut, hubungan dengan buang air besar atau perubahan tinja, dan gejala alarm.",
+    "rationale": "Rome IV memperhatikan hubungan nyeri berulang dengan buang air besar, perubahan frekuensi, atau bentuk tinja. Tanda alarm memberi alasan untuk mencari penyebab lain.",
+    "limit": "Pengelompokan empat pertanyaan ini tidak menjalankan kuesioner diagnostik Rome IV lengkap dan tidak memastikan IBS.",
+    "sources": [
+      {
+        "title": "Rome Foundation · Rome IV Diagnostic Questionnaires (2016)",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/27144634/",
+        "type": "Sumber resmi",
+        "summary": "Memaparkan instrumen diagnostik yang dikembangkan oleh kelompok Rome IV untuk penilaian gangguan interaksi usus dan otak."
+      }
+    ]
+  },
+  "ili_covid": {
+    "title": "Skrining Gejala Influenza-Like Illness (ILI) & COVID-19",
+    "version": "1.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Demam, batuk atau nyeri tenggorokan, perubahan penciuman, kelompok rentan, dan tanda bahaya pernapasan.",
+    "rationale": "Demam dan batuk membantu menyusun riwayat penyakit mirip influenza. Gejala berat serta kondisi berisiko membantu menilai urgensi.",
+    "limit": "Definisi ILI WHO dibuat untuk surveilans. Gejala yang tumpang tindih tidak bisa memastikan apakah penyebabnya influenza, COVID-19, atau infeksi lain.",
+    "sources": [
+      {
+        "title": "WHO · Definisi surveilans influenza dan SARI",
+        "href": "https://www.who.int/teams/global-influenza-programme/surveillance-and-monitoring/influenza",
+        "type": "Ulasan klinis",
+        "summary": "Menjelaskan definisi untuk pemantauan tren populasi serta batas penggunaannya pada kasus individual."
+      },
+      {
+        "title": "CDC · Symptoms of COVID-19",
+        "href": "https://www.cdc.gov/covid/signs-symptoms/index.html",
+        "type": "Sumber resmi",
+        "summary": "Menjelaskan tumpang tindih gejala COVID-19 dan influenza serta tanda yang memerlukan pertolongan segera."
+      }
+    ]
+  },
+  "ipss": {
+    "title": "Skor Gejala Prostat / Saluran Kemih Bawah (IPSS)",
+    "version": "1.0.0",
+    "basis": "Adaptasi instrumen",
+    "inputs": "Tujuh keluhan terkait berkemih, termasuk aliran lemah, rasa tidak tuntas, nokturia, dan satu pertanyaan tambahan tentang tidak bisa BAK.",
+    "rationale": "Tujuh butir menilai beban gejala saluran kemih bawah. Ketidakmampuan BAK dicatat terpisah karena dapat memerlukan penilaian segera.",
+    "limit": "Total gejala tidak membuktikan pembesaran prostat. Pertanyaan tambahan dan versi aplikasi tidak termasuk dalam studi indeks asli.",
+    "sources": [
+      {
+        "title": "Barry dkk. · AUA Symptom Index (1992)",
+        "href": "https://doi.org/10.1016/S0022-5347(17)36966-5",
+        "type": "Studi primer",
+        "summary": "Mengembangkan dan menguji tujuh butir untuk mengukur beratnya gejala saluran kemih bawah dalam konteks pembesaran prostat jinak."
+      }
+    ]
+  },
+  "isi": {
+    "title": "Indeks Keparahan Insomnia (ISI)",
+    "version": "1.0.0",
+    "basis": "Adaptasi instrumen",
+    "inputs": "Tujuh respons tentang mulai tidur, mempertahankan tidur, bangun dini, kepuasan tidur, dampak siang hari, dan kekhawatiran.",
+    "rationale": "Waktu tidur saja tidak menggambarkan beban insomnia. ISI juga menanyakan persepsi pasien mengenai dampak dan ketidakpuasan terhadap tidurnya.",
+    "limit": "Wawancara tidak mengukur fisiologi tidur, memastikan insomnia, atau membedakan penyebab gangguan tidur. Studi instrumen tidak menguji versi aplikasi.",
+    "sources": [
+      {
+        "title": "Bastien, Vallières & Morin · Validasi Insomnia Severity Index (2001)",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/11438246/",
+        "type": "Studi primer",
+        "summary": "Menilai karakteristik pengukuran ISI dalam dua sampel pasien insomnia, termasuk penggunaannya untuk mengukur perubahan."
+      }
+    ]
+  },
+  "malaria": {
+    "title": "Skrining Demam dan Paparan Malaria",
+    "version": "2.2.0",
+    "basis": "Panduan triase",
+    "inputs": "Riwayat tinggal atau perjalanan ke daerah endemis, waktu paparan, demam, riwayat malaria, tanda berat, dan ketersediaan RDT atau hapusan darah.",
+    "rationale": "Paparan membantu memperkirakan kemungkinan awal. Tanda berat dan ketersediaan tes mempengaruhi kebutuhan penilaian berikutnya.",
+    "limit": "Demam berkala atau menggigil tidak cukup untuk memastikan malaria. Konfirmasi mengikuti pemeriksaan parasit dengan metode yang sesuai.",
+    "sources": [
+      {
+        "title": "WHO · Guidelines for malaria",
+        "href": "https://www.who.int/publications/i/item/guidelines-for-malaria/",
+        "type": "Sumber resmi",
+        "summary": "Pedoman hidup WHO mencakup konfirmasi parasitologis dan penanganan malaria berat."
+      }
+    ]
+  },
+  "osteoporosis_osta": {
+    "title": "Risiko Osteoporosis (OSTA Asia)",
+    "version": "1.0.0",
+    "basis": "Adaptasi instrumen",
+    "inputs": "Kategori usia, kategori berat badan, riwayat fraktur, dan pemakaian steroid.",
+    "rationale": "Usia dan berat badan dipilih karena digunakan dalam OSTA. Fraktur dan steroid memberi konteks klinis tambahan.",
+    "limit": "OSTA asli memakai angka usia dan berat badan dengan rumus tertentu. Aplikasi memakai kategori serta poin tambahan, sehingga hasilnya tidak ekuivalen dengan OSTA asli atau hasil pengukuran kepadatan tulang.",
+    "sources": [
+      {
+        "title": "Koh dkk. · Osteoporosis Self-Assessment Tool for Asians (2001)",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/11580084/",
+        "type": "Studi primer",
+        "summary": "Mengembangkan alat sederhana berbasis usia dan berat badan untuk menemukan perempuan Asia pascamenopause yang mungkin perlu evaluasi osteoporosis."
+      }
+    ]
+  },
+  "phq9": {
+    "title": "Skrining Depresi (PHQ-9)",
+    "version": "1.0.0",
+    "basis": "Adaptasi instrumen",
+    "inputs": "Frekuensi sembilan gejala selama dua minggu dan satu pertanyaan tambahan tentang dampaknya pada kegiatan.",
+    "rationale": "Frekuensi membantu menggambarkan beban gejala. Dampak fungsi dan kebutuhan penilaian keselamatan memberikan konteks di luar total skor.",
+    "limit": "Validitas yang dilaporkan penelitian berlaku pada PHQ-9 dan cara pemberiannya dalam studi. Format Bahasa Indonesia, logika pertanyaan tambahan, dan aturan triase aplikasi belum dikonfirmasi oleh studi tersebut.",
+    "sources": [
+      {
+        "title": "Kroenke, Spitzer & Williams · Validitas PHQ-9 (2001)",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/11556941/",
+        "type": "Studi primer",
+        "summary": "Membandingkan gejala yang dilaporkan pasien layanan primer dan obstetri-ginekologi dengan wawancara klinis serta melihat kaitannya dengan fungsi."
+      }
+    ]
+  },
+  "pregnancy_danger_signs": {
+    "title": "Tanda Bahaya Kehamilan",
+    "version": "1.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Tahap hamil atau nifas serta laporan perdarahan, keluhan berat, gangguan penglihatan, atau perubahan gerak janin.",
+    "rationale": "Tahap kehamilan atau nifas memberi konteks untuk tanda bahaya. Buku KIA membantu ibu dan keluarga mengenali perubahan yang memerlukan pertolongan.",
+    "limit": "Daftar pertanyaan bukan pemeriksaan antenatal atau nifas lengkap dan tidak bisa menyingkirkan komplikasi.",
+    "sources": [
+      {
+        "title": "Kemenkes RI · Buku Kesehatan Ibu dan Anak",
+        "href": "https://ayosehat.kemkes.go.id/buku-kia-kesehatan-ibu-dan-anak",
+        "type": "Sumber resmi",
+        "summary": "Buku KIA memuat tanda bahaya pada kehamilan dan nifas yang perlu dikenali ibu dan keluarga."
+      }
+    ]
+  },
+  "skin_allergy": {
+    "title": "Skrining Alergi Kulit, Biduran & Tanda Anafilaksis (WAO & PERDOSKI)",
+    "version": "2.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Bentuk dan lama ruam, gatal, pemicu, obat baru, gejala pernapasan, dan keterlibatan mulut atau mata.",
+    "rationale": "Riwayat paparan membantu memahami urutan munculnya gejala. Gangguan napas atau bengkak pada jalan napas perlu dipisahkan dari keluhan kulit lokal.",
+    "limit": "Pedoman WAO mendukung pengenalan reaksi sistemik. Penilaian ruam, pemicu pasti, dan bobot skrining aplikasi tidak divalidasi oleh pedoman ini.",
+    "sources": [
+      {
+        "title": "World Allergy Organization · Anaphylaxis Guidance (2020)",
+        "href": "https://doi.org/10.1016/j.waojou.2020.100472",
+        "type": "Sumber resmi",
+        "summary": "Merangkum peran waktu paparan dan keterlibatan napas atau sirkulasi dalam mengenali kemungkinan anafilaksis."
+      }
+    ]
+  },
+  "sleep_apnea_stopbang": {
+    "title": "Risiko Henti Napas Saat Tidur (STOP-Bang)",
+    "version": "1.0.0",
+    "basis": "Adaptasi instrumen",
+    "inputs": "Dengkur, kantuk, henti napas yang diamati, hipertensi, IMT, usia, lingkar leher, jenis kelamin, dan kantuk saat mengemudi.",
+    "rationale": "Gejala dan karakteristik tubuh merupakan bagian pendekatan STOP-Bang untuk memilah risiko apnea tidur. Kantuk saat mengemudi menambah konteks keselamatan.",
+    "limit": "Studi pengembangan melibatkan pasien bedah. Pertanyaan tambahan dan skor aplikasi belum divalidasi untuk populasi pengguna dan tidak menggantikan pemeriksaan tidur.",
+    "sources": [
+      {
+        "title": "Chung dkk. · STOP Questionnaire (2008)",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/18431116/",
+        "type": "Studi primer",
+        "summary": "Membandingkan pertanyaan STOP, dengan dan tanpa tambahan faktor BANG, terhadap pemeriksaan tidur pada pasien praoperasi."
+      }
+    ]
+  },
+  "srq20": {
+    "title": "Skrining Kesehatan Jiwa (SRQ-20)",
+    "version": "1.0.0",
+    "basis": "Adaptasi instrumen",
+    "inputs": "Dua puluh jawaban ya atau tidak tentang keluhan fisik, perasaan, dan fungsi dalam 30 hari terakhir.",
+    "rationale": "SRQ-20 menggabungkan beberapa jenis keluhan yang dapat muncul bersamaan pada distres psikologis. Pertanyaan keselamatan membutuhkan perhatian tersendiri.",
+    "limit": "Ambang dan cara interpretasi bergantung pada populasi serta cara pemberian. Manual WHO tidak memvalidasi pilihan ambang atau alur keselamatan BantuSehat.",
+    "sources": [
+      {
+        "title": "WHO · A User’s Guide to the Self Reporting Questionnaire (1994)",
+        "href": "https://ddb.gov.ph/images/Board_Regulation/2019/BD.REG7/Annex_C_WHO_SRQ_Manual.pdf",
+        "type": "Sumber resmi",
+        "summary": "Manual instrumen WHO, disalin oleh lembaga pemerintah, menjelaskan tujuan skrining serta perlunya menyesuaikan interpretasi dengan konteks setempat."
+      }
+    ]
+  },
+  "tbc": {
+    "title": "Skrining Gejala Tuberkulosis (TBC — WHO W4SS & PNPK)",
+    "version": "2.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Durasi batuk, demam, keringat malam, berat badan turun, kontak erat, riwayat TB, dan pemeriksaan yang pernah dilakukan.",
+    "rationale": "Gejala umum dan riwayat paparan berperan dalam skrining TB. Kelompok risiko dapat memerlukan pendekatan skrining yang berbeda.",
+    "limit": "Modul mengadaptasi beberapa domain WHO, bukan algoritme baku W4SS. Jawaban negatif tidak mengesampingkan TB dan gejala positif perlu pemeriksaan lanjutan.",
+    "sources": [
+      {
+        "title": "WHO · Module 2, Systematic Screening for Tuberculosis Disease",
+        "href": "https://tbksp.who.int/en/node/1274",
+        "type": "Sumber resmi",
+        "summary": "Membahas kombinasi gejala, foto toraks, dan metode tes yang dipilih sesuai kelompok populasi."
+      }
+    ]
+  },
+  "tension_headache": {
+    "title": "Skrining Sakit Kepala (ICHD-3: Tegang, Migrain & SNOOP10)",
+    "version": "2.0.0",
+    "basis": "Panduan triase",
+    "inputs": "Karakter, frekuensi, lama nyeri, gejala penyerta, penggunaan pereda nyeri, cedera, dan gejala saraf.",
+    "rationale": "Pola nyeri membantu menggambarkan keluhan. Onset mendadak, defisit saraf, atau perubahan pola membantu mengenali kapan penyebab sekunder perlu dinilai.",
+    "limit": "ICHD-3 dipakai untuk konteks pola gejala dan SNNOOP10 untuk tanda bahaya. Keduanya tidak memvalidasi total skor aplikasi.",
+    "sources": [
+      {
+        "title": "International Headache Society · ICHD-3, tension-type headache",
+        "href": "https://ichd-3.org/2-tension-type-headache/",
+        "type": "Sumber resmi",
+        "summary": "Mendeskripsikan pola klinis nyeri kepala tipe tegang."
+      },
+      {
+        "title": "Do dkk. · Daftar tanda bahaya SNNOOP10 (2019)",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/30587518/",
+        "type": "Ulasan klinis",
+        "summary": "Ulasan klinis yang menyusun tanda bahaya penyebab sekunder dan membahas batas bukti tiap tanda."
+      }
+    ]
+  },
+  "typhoid": {
+    "title": "Skrining Demam Tifoid / Tipes (Skor Nelwan & Kemenkes)",
+    "version": "2.0.0",
+    "basis": "Panduan dan instrumen",
+    "inputs": "Durasi dan pola demam, keluhan pencernaan, paparan makanan, antibiotik sebelumnya, tanda komplikasi, dan riwayat tes.",
+    "rationale": "Riwayat demam dan gejala pencernaan membantu menyusun dugaan klinis, tetapi banyak penyebab demam memiliki pola serupa.",
+    "limit": "Wawancara terinspirasi beberapa butir Nelwan. Versi aplikasi tidak menerapkan skor asli dan tidak mengonfirmasi tifoid.",
+    "sources": [
+      {
+        "title": "Kemenkes RI · PNPK Tata Laksana Demam Tifoid pada Dewasa (2026)",
+        "href": "https://jdih.kemkes.go.id/storage/documents/pdfs/2026kepmenkes875.pdf",
+        "type": "Sumber resmi",
+        "summary": "Membahas evaluasi klinis, pemeriksaan penunjang, dan pengenalan komplikasi tifoid."
+      },
+      {
+        "title": "Nelwan dkk. · Validasi skor Nelwan pada dewasa di Indonesia",
+        "href": "https://doi.org/10.1371/journal.pone.0256508",
+        "type": "Studi primer",
+        "summary": "Membandingkan skor klinis pada pasien dewasa tersangka tifoid. Desain dan alat pembanding penelitian tidak membuktikan kinerja versi aplikasi."
+      }
+    ]
+  },
+  "uti": {
+    "title": "Skrining Infeksi Saluran Kemih (ISK — ACSS: Sistitis vs Pielonefritis)",
+    "version": "2.0.0",
+    "basis": "Panduan dan instrumen",
+    "inputs": "Nyeri saat BAK, frekuensi, rasa mendesak, keluhan perut bawah, demam, nyeri pinggang, dan faktor risiko.",
+    "rationale": "Keluhan BAK mendukung penilaian gejala saluran kemih bawah. Demam atau nyeri pinggang memberi konteks kemungkinan infeksi yang memerlukan evaluasi berbeda.",
+    "limit": "Aplikasi memakai contoh gejala dari ACSS dan pertanyaan tambahan. Skor aplikasi bukan skor ACSS asli dan tidak menggantikan pemeriksaan urine bila diperlukan.",
+    "sources": [
+      {
+        "title": "Alidjanov dkk. · Pengembangan Acute Cystitis Symptom Score (2014)",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/24457349/",
+        "type": "Studi primer",
+        "summary": "Menilai kuesioner gejala sistitis, gejala pembeda, dan dampaknya pada pasien dalam penelitian pengembangan instrumen."
+      }
+    ]
+  }
+}

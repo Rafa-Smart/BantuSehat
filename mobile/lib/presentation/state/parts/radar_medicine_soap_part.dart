@@ -3,6 +3,12 @@ part of '../healty_app_state.dart';
 extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
   RadarNearbyResultEntity? get radarResult => _radarResult;
   bool get isLoadingRadar => _isLoadingRadar;
+  String get radarNameQuery => _radarNameQuery;
+  /// Cari faskes berdasarkan nama pada lokasi yang sedang dipakai; kosong = tampilkan semua.
+  Future<void> setRadarNameQuery(String value) {
+    _radarNameQuery = value.trim();
+    return loadRadarNearby();
+  }
   String? get radarErrorMessage => _radarErrorMessage;
   String get medicineSearchQuery => _medicineSearchQuery;
   List<MedicineEntity> get searchedMedicines =>
@@ -77,23 +83,21 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
     } else if (_userLocation.isFallback || forceCurrentLocation) {
       final currentLocation = await _locationService.getCurrent();
       if (requestId != _radarRequestId) return;
+      if (currentLocation.isFallback) {
+        _radarResult = null;
+        _radarErrorMessage =
+            'Posisi perangkat belum tersedia. Aktifkan izin lokasi atau cari kota/alamat.';
+        return;
+      }
       _userLocation = currentLocation;
     }
     if (requestId != _radarRequestId) return;
-    if (_userLocation.isFallback) {
-      _userLocation = const UserLocation(
-        -6.2088,
-        106.8456,
-        isFallback: true,
-        isApproximate: true,
-        label: 'DKI Jakarta (Pusat)',
-      );
-    }
     final result = await _radarUseCase.execute(
       latitude: _userLocation.latitude,
       longitude: _userLocation.longitude,
       radiusKm: radiusKm,
       facilityType: _normalizeFacilityType(facilityType),
+      nameQuery: _radarNameQuery.isEmpty ? null : _radarNameQuery,
     );
     if (requestId != _radarRequestId) return;
     _radarResult = result;

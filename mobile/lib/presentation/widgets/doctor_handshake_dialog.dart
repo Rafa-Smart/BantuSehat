@@ -7,6 +7,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/doctor_handshake_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../../domain/usecases/auto_convert_handshake_prescriptions_usecase.dart';
@@ -419,13 +420,7 @@ class _DoctorHandshakeDialogState extends State<DoctorHandshakeDialog> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox.square(
-              dimension: 10,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: highContrast ? AppColors.textMain : AppColors.navy800,
-              ),
-            ),
+            SizedBox.square(dimension: 10, child: SkeletonAction()),
             const SizedBox(width: 6),
             Text(
               'Dokter memeriksa…',
