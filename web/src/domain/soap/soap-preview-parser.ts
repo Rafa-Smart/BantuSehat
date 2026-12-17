@@ -98,6 +98,22 @@ function parseSoapEntries(rawEntries: unknown[]): SoapEntry[] {
     }));
 }
 
+/** Ubah objek tanda vital menjadi baris "Label: nilai" yang mudah dibaca (bukan JSON mentah). */
+export function formatVitalSigns(value: unknown): string {
+  if (value == null || typeof value !== 'object' || Array.isArray(value)) return String(value ?? '');
+  const lines: string[] = [];
+  for (const [label, item] of Object.entries(value as Record<string, unknown>)) {
+    if (item == null) continue;
+    if (typeof item === 'object' && !Array.isArray(item)) {
+      const inner = Object.values(item as Record<string, unknown>).filter((v) => v != null).map(String);
+      if (inner.length > 0) lines.push(`${label}: ${inner.join(', ')}`);
+    } else {
+      lines.push(`${label}: ${String(item)}`);
+    }
+  }
+  return lines.join('\n');
+}
+
 export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
   if (!raw || typeof raw !== 'object') {
     throw new Error('Format data pratinjau SOAP tidak valid.');
@@ -162,7 +178,7 @@ export function parseSoapPreviewResponse(raw: unknown): SoapRecord {
       typeof rawObj.summary === 'string'
         ? rawObj.summary.trim()
         : rawObj.vital_signs != null
-          ? JSON.stringify(rawObj.vital_signs)
+          ? formatVitalSigns(rawObj.vital_signs)
           : '',
   };
 

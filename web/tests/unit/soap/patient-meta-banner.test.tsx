@@ -26,7 +26,7 @@ describe('PatientMetaBanner Component', () => {
     expect(html).toContain('29 tahun');
     expect(html).toContain('Perempuan');
     expect(html).toContain('RME-202611-0099');
-    expect(html).toContain('Pratinjau Otomatis');
+    expect(html).toContain('Pratinjau Catatan');
   });
 
   it('handles null age gracefully with fallback text', () => {

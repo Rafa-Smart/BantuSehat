@@ -59,7 +59,7 @@ export function SoapNarrativeTimeline({ record }: SoapNarrativeTimelineProps) {
               }`}
             >
               {record.aiStatus === 'fallback'
-                ? 'Mode Cadangan Deterministik'
+                ? 'Disusun tanpa AI'
                 : 'Ringkasan AI • Perlu Konfirmasi Dokter'}
             </span>
           </div>

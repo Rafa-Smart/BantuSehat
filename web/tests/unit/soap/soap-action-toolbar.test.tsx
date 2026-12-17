@@ -50,8 +50,8 @@ describe('SoapActionToolbar Component', () => {
       />,
     );
 
-    expect(html).toContain('Aksi Cepat Dokumen SOAP');
-    expect(html).toContain('Salin Teks SOAP');
+    expect(html).toContain('Salin atau bagikan');
+    expect(html).toContain('Salin teks catatan');
     expect(html).toContain('Ekspor Dokumen Resmi');
     expect(html).not.toContain('disabled=""');
   });
