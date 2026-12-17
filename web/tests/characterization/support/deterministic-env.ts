@@ -26,6 +26,10 @@ export function seededUuid(next: () => number): () => string {
  * Mengembalikan fungsi pemulih.
  */
 export function freezeEnvironment(): () => void {
+  // Zona waktu dikunci ke Asia/Jakarta (WIB, zona pengguna) agar teks jam dan tanggal di golden
+  // sama di setiap mesin. Tanpa ini, golden bergantung pada TZ mesin perekam.
+  const previousTz = process.env.TZ;
+  process.env.TZ = 'Asia/Jakarta';
   vi.useFakeTimers({ now: FROZEN_NOW });
   const random = vi.spyOn(Math, 'random').mockImplementation(seededRandom(42));
   const uuid = vi.spyOn(crypto, 'randomUUID').mockImplementation(seededUuid(seededRandom(7)));
@@ -33,5 +37,7 @@ export function freezeEnvironment(): () => void {
     uuid.mockRestore();
     random.mockRestore();
     vi.useRealTimers();
+    if (previousTz === undefined) delete process.env.TZ;
+    else process.env.TZ = previousTz;
   };
 }
