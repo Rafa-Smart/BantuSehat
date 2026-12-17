@@ -34,7 +34,7 @@ interface ScenarioState {
   doseFailure: unknown;
   pushStatus: WebNotificationStatus | Error;
   pushUpdated: WebNotificationStatus;
-  /** Penolakan `setWebNotificationsEnabled` (nilai apa pun, termasuk non-Error); null bila tidak gagal. */
+  /** Penolakan `enableWebPush` (nilai apa pun, termasuk non-Error); null bila tidak gagal. */
   pushFailure: unknown;
   notification: 'unsupported' | NotificationPermission;
   uuidCounter: number;
@@ -168,11 +168,10 @@ export const webPushFake = createRecordingFake(
       if (state.pushStatus instanceof Error) throw state.pushStatus;
       return { ...state.pushStatus };
     },
-    setWebNotificationsEnabled: async (_enabled: boolean, _publicKey: string): Promise<WebNotificationStatus> => {
+    enableWebPush: async (_publicKey: string): Promise<WebNotificationStatus> => {
       if (state.pushFailure !== null) throw state.pushFailure;
       return { ...state.pushUpdated };
     },
-    testWebPushConnection: async (): Promise<void> => undefined,
   },
   calls,
 );
@@ -340,8 +339,9 @@ export const SCENARIOS: Scenario[] = [
       await d.type(TIME, '07:15', 'pilih jam 07:15');
       await d.click('+ Tambah Jam', 'tambah jam urut');
       await d.click('✕', 'hapus jam 07:15', 1);
-      await d.click('✕', 'hapus jam 08:00', 1);
-      await d.click('✕', 'hapus semua jam', 1);
+      await d.type(TIME, '08:00', 'pilih jam 08:00');
+      await d.click('+ Tambah Jam', 'tambah jam 08:00');
+      await d.click('✕', 'hapus jam 08:00', 2);
       await d.type(INSTR, '  Ganti tiap pagi  ', 'isi instruksi');
       await d.emit('siapkan cloud menimpa', () => {
         state.cloudResult = [{ ...MED, title: 'Hasil cloud' }];
