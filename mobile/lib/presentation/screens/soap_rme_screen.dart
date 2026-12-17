@@ -130,7 +130,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Riwayat SOAP', style: AppTypography.titleLarge),
+                Text('Riwayat Catatan', style: AppTypography.titleLarge),
                 const SizedBox(height: 4),
                 const Text(
                   'Dokumen yang benar-benar tersimpan pada akun Anda.',
@@ -379,7 +379,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
         ),
         const BinoMascot(pose: BinoPose.checklist, width: 39, height: 43),
         IconButton(
-          tooltip: 'Riwayat SOAP',
+          tooltip: 'Riwayat Catatan',
           onPressed: _showSoapHistory,
           icon: const Icon(Icons.history_rounded),
         ),
@@ -562,7 +562,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'PRATINJAU OTOMATIS',
+                  'PRATINJAU CATATAN',
                   style: AppTypography.caption.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -651,7 +651,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
           size: 25,
         ),
         title: Text(
-          'Verifikasi integritas dokumen',
+          'Cek keaslian dokumen',
           style: AppTypography.titleMedium.copyWith(fontSize: 14),
         ),
         subtitle: Text(
@@ -683,7 +683,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                 ),
               ),
               IconButton(
-                tooltip: 'Salin kode integritas SHA-256',
+                tooltip: 'Salin kode keaslian',
                 icon: Icon(
                   Icons.copy_rounded,
                   color: highContrast
@@ -828,7 +828,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
         children: [
           _buildSoapSectionHeader(
             code: 'S',
-            title: 'Subjektif',
+            title: 'Keluhan Anda (S)',
             description: 'Keluhan dan riwayat',
             icon: Icons.person_search_rounded,
             color: AppColors.sky500,
@@ -844,7 +844,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Skala Nyeri: ${s.painScale == null ? 'Belum tercatat' : '${s.painScale}/10'} • Durasi: ${s.durationDays == null ? 'Belum tercatat' : '${s.durationDays} hari'}',
+            'Tingkat nyeri: ${s.painScale == null ? 'Belum tercatat' : '${s.painScale}/10'} • Sudah berapa lama: ${s.durationDays == null ? 'Belum tercatat' : '${s.durationDays} hari'}',
             style: AppTypography.bodySmall.copyWith(
               color: highContrast ? AppColors.textMain : AppColors.textBody,
               fontSize: 13,
@@ -873,7 +873,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
         children: [
           _buildSoapSectionHeader(
             code: 'O',
-            title: 'Objektif',
+            title: 'Hasil pemeriksaan (O)',
             description: 'Temuan pemeriksaan',
             icon: Icons.biotech_rounded,
             color: AppColors.triageYellow,
@@ -974,7 +974,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
         children: [
           _buildSoapSectionHeader(
             code: 'A',
-            title: 'Asesmen',
+            title: 'Kesimpulan (A)',
             description: 'Kesan klinis dan kode ICD-10',
             icon: Icons.analytics_rounded,
             color: AppColors.triageGreen,
