@@ -5,10 +5,13 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/health_measurement_entity.dart';
+import '../../domain/entities/soap_save_entities.dart';
 import '../../domain/services/early_detection/early_detection_instruments.dart';
+import '../../domain/services/early_detection/measurement_plain_summary.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/healty_app_bar.dart';
+import '../widgets/save_to_soap_sheet.dart';
 
 class EarlyDetectionSummaryScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -114,32 +117,66 @@ class _EarlyDetectionSummaryScreenState
                     ),
                   )
                 else
-                  ...recorded.map((entry) {
-                    final latest = entry.value.first;
-                    final instrument = earlyDetectionInstruments[entry.key]!;
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      child: ListTile(
-                        leading: const Icon(
-                          Icons.fact_check_rounded,
-                          color: AppColors.navy800,
-                        ),
-                        title: Text(
-                          instrument.title,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        subtitle: Text(
-                          'Terakhir: ${latest.measuredAt.toString().substring(0, 16)}\n${latest.result.entries.take(3).map((e) => '${e.key}: ${e.value}').join(' · ')}',
-                        ),
-                        trailing: ScreeningEvidenceButton(
-                          instrument.topic,
-                          moduleTitle: instrument.title,
-                        ),
-                      ),
-                    );
-                  }),
+                  ...recorded.map(_buildInstrumentCard),
               ],
             ),
+    );
+  }
+
+  Widget _buildInstrumentCard(
+    MapEntry<String, List<HealthMeasurementEntity>> entry,
+  ) {
+    final latest = entry.value.first;
+    final instrument = earlyDetectionInstruments[entry.key]!;
+    final summary = plainSummaryFor(latest);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.fact_check_rounded, color: AppColors.navy800),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    instrument.title,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                ScreeningEvidenceButton(
+                  instrument.topic,
+                  moduleTitle: instrument.title,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(summary.headline, style: AppTypography.titleMedium),
+            const SizedBox(height: 4),
+            Text(summary.meaning, style: AppTypography.bodySmall),
+            const SizedBox(height: 4),
+            Text(
+              'Langkah: ${summary.nextStep}',
+              style: AppTypography.bodySmall,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Diukur ${latest.measuredAt.toString().substring(0, 16)}',
+              style: AppTypography.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            SaveToSoapButton(
+              secondary: true,
+              label: 'Simpan hasil ke SOAP',
+              sources: SoapSources(measurementRecordIds: [latest.id]),
+              onOpenRecord: (id) =>
+                  openSavedSoapInApp(context, widget.appState, id),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

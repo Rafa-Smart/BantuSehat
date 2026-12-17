@@ -48,7 +48,10 @@ class DashboardHeader extends StatelessWidget {
           ],
         ),
       ),
-      SosBadgeButton(onPressed: onSos),
+      SizedBox.square(
+        dimension: 44,
+        child: Center(child: SosBadgeButton(onPressed: onSos, size: 28)),
+      ),
       IconButton(
         tooltip: 'Profil',
         onPressed: onProfile,
