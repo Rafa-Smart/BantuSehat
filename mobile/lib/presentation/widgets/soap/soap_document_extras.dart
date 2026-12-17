@@ -75,14 +75,14 @@ class _SoapQuickActionsState extends State<SoapQuickActions> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Aksi Cepat Dokumen SOAP',
+            'Salin atau bagikan',
             style: AppTypography.bodyMedium.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 2),
           Text(
-            'Salin teks lengkap rekam medis atau ekspor dokumen bertanda tangan resmi.',
+            'Salin teks lengkap catatan, atau unduh dokumennya.',
             style: AppTypography.caption,
           ),
           const SizedBox(height: 12),
@@ -98,7 +98,7 @@ class _SoapQuickActionsState extends State<SoapQuickActions> {
                   size: 16,
                 ),
                 label: Text(
-                  _copied ? 'Tersalin ke Clipboard' : 'Salin Teks SOAP',
+                  _copied ? 'Tersalin ke Clipboard' : 'Salin teks catatan',
                 ),
               ),
               ListenableBuilder(
@@ -114,7 +114,7 @@ class _SoapQuickActionsState extends State<SoapQuickActions> {
                   label: Text(
                     _controller.busy
                         ? 'Menyiapkan Dokumen…'
-                        : 'Ekspor Dokumen Resmi',
+                        : 'Unduh dokumen',
                   ),
                 ),
               ),
@@ -171,7 +171,7 @@ class _SoapManualNoteFormState extends State<SoapManualNoteForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Tambah Catatan Keluhan / Observasi Baru ke Riwayat SOAP',
+            'Tulis keluhan atau kondisi Anda hari ini',
             style: AppTypography.caption.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
@@ -199,7 +199,7 @@ class _SoapManualNoteFormState extends State<SoapManualNoteForm> {
                           value.text.trim().isEmpty
                       ? null
                       : () => unawaited(_submit()),
-                  child: SkeletonLabel('Simpan ke Riwayat SOAP', busy: _saving),
+                  child: SkeletonLabel('Simpan Catatan', busy: _saving),
                 ),
               ],
             ),
@@ -262,7 +262,7 @@ class SoapNarrativeTimeline extends StatelessWidget {
                     ),
                     _badge(
                       record.isFallback
-                          ? 'Mode Cadangan Deterministik'
+                          ? 'Disusun tanpa AI'
                           : 'Ringkasan AI • Perlu Konfirmasi Dokter',
                       fallback: record.isFallback,
                     ),
@@ -276,7 +276,7 @@ class SoapNarrativeTimeline extends StatelessWidget {
         if (entries.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(
-            'Linimasa Entri Klinis (${entries.length} entri)',
+            'Perkembangan catatan (${entries.length})',
             style: AppTypography.bodyMedium.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -294,13 +294,13 @@ class SoapNarrativeTimeline extends StatelessWidget {
                       runSpacing: 6,
                       children: [
                         Text(
-                          'Entri #${i + 1} • ${formatSoapDateIndonesian(entry.createdAt)}',
+                          'Catatan ke-${i + 1} • ${formatSoapDateIndonesian(entry.createdAt)}',
                           style: AppTypography.caption.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         _badge(
-                          entry.isFallback ? 'Cadangan' : 'Narasi AI',
+                          entry.isFallback ? 'Ringkasan sederhana' : 'Disusun AI',
                           fallback: entry.isFallback,
                         ),
                       ],
@@ -357,7 +357,7 @@ class _SoapEntryBasisTile extends StatelessWidget {
     return ExpansionTile(
       tilePadding: EdgeInsets.zero,
       title: Text(
-        'Mengapa catatan ini berisi demikian (${basis.length} sumber)',
+        'Dari mana isi catatan ini (${basis.length} sumber)',
         style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
       ),
       children: [
