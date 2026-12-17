@@ -3,7 +3,7 @@ import { BrandMark } from '../components/brand-mark';
 
 export function LandingHeader() {
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header role="banner" className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex w-full max-w-[100rem] flex-wrap items-center justify-between gap-2 px-[clamp(1rem,2vw,2rem)] py-2.5">
         <Link href="/" className="inline-flex items-center gap-2 text-base font-bold text-navy-900">
           <BrandMark className="size-9" /> BantuSehat
@@ -25,7 +25,7 @@ export function LandingHeader() {
 
 export function LandingFooter() {
   return (
-    <footer className="border-t border-slate-200 bg-white">
+    <footer role="contentinfo" className="border-t border-slate-200 bg-white">
       <div className="mx-auto flex w-full max-w-[100rem] flex-wrap items-center justify-between gap-4 px-[clamp(1rem,2vw,2rem)] py-5">
         <span className="inline-flex items-center gap-2 text-sm font-semibold text-navy-900">
           <BrandMark className="size-7" /> &copy; 2026 BantuSehat

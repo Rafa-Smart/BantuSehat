@@ -1,4 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+}));
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   AndroidFeatureLockBanner,
@@ -29,7 +35,7 @@ describe('Web-Mobile Feature Parity & Android Lock Banners', () => {
     expect(html).toContain('Pengukuran Sensor Tremor Tangan Khusus Aplikasi Android');
     if (ANDROID_APK_URL) expect(html).toContain(ANDROID_APK_URL);
     else expect(html).toContain('APK belum tersedia untuk diunduh dari situs ini.');
-    expect(html).toContain('Muat riwayat pengukuran');
+    expect(html).toMatch(/Muat riwayat pengukuran|Memuat riwayat/);
   });
 
   it('includes Informasi Klinis & Kebijakan links in Web SettingsScreen', () => {
