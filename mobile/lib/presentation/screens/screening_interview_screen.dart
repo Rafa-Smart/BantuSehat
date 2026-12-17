@@ -3,24 +3,30 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
+import '../../domain/services/screening_chat_facts.dart';
 import '../../domain/entities/screening_entities.dart';
 import '../../domain/services/screening_selection.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/interview_catalog/interview_evidence_button.dart';
 import 'emergency_sos_screen.dart';
 import 'radar_screen.dart';
 import 'scanner_hub_screen.dart';
 import 'screening_result_screen.dart';
+import '../widgets/healty_app_bar.dart';
 
 class ScreeningInterviewScreen extends StatefulWidget {
   final HealtyAppState appState;
   final String moduleId;
   final String moduleTitle;
+  final String? moduleVersion;
 
   const ScreeningInterviewScreen({
     super.key,
     required this.appState,
     required this.moduleId,
     required this.moduleTitle,
+    this.moduleVersion,
   });
 
   @override
@@ -30,6 +36,8 @@ class ScreeningInterviewScreen extends StatefulWidget {
 
 class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
   final Map<String, dynamic> _answers = {};
+  // Label pertanyaan (teks dokter) untuk fakta chat, paritas `setQuestionLabels` web.
+  final Map<String, String> _questionLabels = {};
   final List<String> _questionIdHistory = [];
   ScreeningQuestionEntity? _currentQuestion;
   bool _isLoading = true;
@@ -66,6 +74,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
         return;
       }
 
+      _questionLabels[nextQ.id] = nextQ.textDoctorStyle;
       setState(() {
         _currentQuestion = nextQ;
         _isLoading = false;
@@ -134,7 +143,9 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
   }
 
   void _checkForRedFlagHandoff(ScreeningQuestionEntity q, dynamic value) {
-    final answered = value is List ? value.map((v) => v.toString()) : [value.toString()];
+    final answered = value is List
+        ? value.map((v) => v.toString())
+        : [value.toString()];
     final flagged = q.options
         .where((opt) => opt.redFlag && answered.contains(opt.value))
         .map((opt) => opt.label)
@@ -248,6 +259,31 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
 
       if (!mounted) return;
 
+      // Perjalanan klinis dibuat saat evaluasi selesai (paritas `recordEvaluationJourney` web),
+      // lengkap dengan fakta jawaban agar bisa dibaca chat.
+      final facts = extractScreeningFactsForChat(
+        _answers,
+        questionLabels: _questionLabels,
+      );
+      widget.appState.startOrUpdateJourneyFromScreening(
+        moduleId: evaluation.moduleId,
+        moduleTitle: widget.moduleTitle,
+        riskLevel: evaluation.riskLevel,
+        score: evaluation.score,
+        summaryHighlight: evaluation.summary.isNotEmpty
+            ? evaluation.summary
+            : evaluation.title,
+        triggeredRules: evaluation.triggeredRules
+            .map((r) => r.explanation)
+            .toList(),
+        recordId: evaluation.recordId,
+        redFlags: evaluation.redFlags,
+        handoffTriggers: evaluation.handoffTriggers,
+        answeredFacts: facts.answeredFacts,
+        knownDurationDays: facts.knownDurationDays,
+        knownPainScale: facts.knownPainScale,
+      );
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -256,6 +292,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
             evaluation: evaluation,
             moduleTitle: widget.moduleTitle,
             answers: _answers,
+            moduleId: widget.moduleId,
           ),
         ),
       );
@@ -303,7 +340,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(
+      appBar: HealtyAppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
@@ -317,6 +354,8 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
           children: [
             Text(
               widget.moduleTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTypography.titleLarge.copyWith(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -338,6 +377,14 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
             tooltip: 'Tutup Wawancara',
             onPressed: () => Navigator.pop(context),
           ),
+          InterviewEvidenceButton(
+            moduleId: widget.moduleId,
+            moduleTitle: widget.moduleTitle,
+            moduleVersion: widget.moduleVersion,
+            whyAsked: _isLoading || _errorMessage != null
+                ? null
+                : _currentQuestion?.whyAsked,
+          ),
         ],
       ),
       body: SafeArea(
@@ -346,7 +393,7 @@ class _ScreeningInterviewScreenState extends State<ScreeningInterviewScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CircularProgressIndicator(),
+                    ContentSkeleton(layout: SkeletonLayout.form, count: 2),
                     SizedBox(height: 16),
                     Text('Menyiapkan pertanyaan dokter...'),
                   ],

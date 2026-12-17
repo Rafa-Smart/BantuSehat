@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/facility_entity.dart';
 
 /// Peta OpenStreetMap berisi posisi pengguna dan pin faskes.
@@ -13,6 +14,7 @@ import '../../domain/entities/facility_entity.dart';
 class FacilityMapView extends StatefulWidget {
   final double userLatitude;
   final double userLongitude;
+  final double? radiusKm;
   final bool isApproximateLocation;
   final List<HealthcareFacilityEntity> facilities;
   final ValueChanged<HealthcareFacilityEntity> onFacilityTap;
@@ -22,6 +24,7 @@ class FacilityMapView extends StatefulWidget {
     super.key,
     required this.userLatitude,
     required this.userLongitude,
+    this.radiusKm,
     this.isApproximateLocation = false,
     required this.facilities,
     required this.onFacilityTap,
@@ -84,7 +87,8 @@ class _FacilityMapViewState extends State<FacilityMapView> {
         oldWidget.userLongitude != widget.userLongitude;
     final selectionChanged =
         oldWidget.selectedFacilityId != widget.selectedFacilityId;
-    if (!locationChanged && !selectionChanged) return;
+    final radiusChanged = oldWidget.radiusKm != widget.radiusKm;
+    if (!locationChanged && !radiusChanged && !selectionChanged) return;
 
     if (locationChanged) {
       _hasTileError = false;
@@ -92,11 +96,14 @@ class _FacilityMapViewState extends State<FacilityMapView> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (locationChanged) {
-        _mapController.move(
-          LatLng(widget.userLatitude, widget.userLongitude),
-          14,
-        );
+      if (locationChanged || radiusChanged) {
+        final center = LatLng(widget.userLatitude, widget.userLongitude);
+        final fit = _radiusFit(center);
+        if (fit != null) {
+          _mapController.fitCamera(fit);
+        } else {
+          _mapController.move(center, 14);
+        }
       } else if (selectionChanged && widget.selectedFacilityId != null) {
         for (final facility in widget.facilities) {
           if (facility.id != widget.selectedFacilityId) continue;
@@ -108,6 +115,19 @@ class _FacilityMapViewState extends State<FacilityMapView> {
         }
       }
     });
+  }
+
+  CameraFit? _radiusFit(LatLng center) {
+    final radius = widget.radiusKm;
+    if (radius == null) return null;
+    return CameraFit.coordinates(
+      coordinates: [
+        for (final heading in [0, 90, 180, 270])
+          const Distance().offset(center, radius * 1000, heading),
+      ],
+      padding: const EdgeInsets.all(16),
+      maxZoom: 14,
+    );
   }
 
   @override
@@ -176,7 +196,11 @@ class _FacilityMapViewState extends State<FacilityMapView> {
               children: [
                 FlutterMap(
                   mapController: _mapController,
-                  options: MapOptions(initialCenter: user, initialZoom: 14),
+                  options: MapOptions(
+                    initialCenter: user,
+                    initialZoom: 14,
+                    initialCameraFit: _radiusFit(user),
+                  ),
                   children: [
                     TileLayer(
                       urlTemplate:
@@ -185,7 +209,28 @@ class _FacilityMapViewState extends State<FacilityMapView> {
                       errorTileCallback: _onTileError,
                       evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
                       reset: _tileResetController.stream,
+                      tileDisplay: const TileDisplay.instantaneous(),
+                      tileBuilder: (_, tile, image) =>
+                          image.loadFinishedAt == null
+                          ? const SkeletonBlock(
+                              height: double.infinity,
+                              radius: 0,
+                            )
+                          : tile,
                     ),
+                    if (widget.radiusKm case final radius?)
+                      CircleLayer(
+                        circles: [
+                          CircleMarker(
+                            point: user,
+                            radius: radius * 1000,
+                            useRadiusInMeter: true,
+                            color: AppColors.sky500.withValues(alpha: 0.08),
+                            borderColor: AppColors.sky600,
+                            borderStrokeWidth: 2,
+                          ),
+                        ],
+                      ),
                     MarkerLayer(
                       markers: [
                         Marker(

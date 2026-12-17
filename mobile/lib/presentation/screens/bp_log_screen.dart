@@ -4,10 +4,13 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/blood_pressure_log.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/health_log_result_banner.dart';
+import '../widgets/healty_app_bar.dart';
 
 class BpLogScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -43,7 +46,10 @@ class _BpLogScreenState extends State<BpLogScreen> {
 
   Future<void> _loadHistory() async {
     try {
-      final rows = await widget.appState.getHealthMeasurementHistory(instrumentId: 'blood_pressure_log', limit: 20);
+      final rows = await widget.appState.getHealthMeasurementHistory(
+        instrumentId: 'blood_pressure_log',
+        limit: 20,
+      );
       if (mounted) {
         setState(() {
           _history = rows;
@@ -61,7 +67,8 @@ class _BpLogScreenState extends State<BpLogScreen> {
     final pulse = int.tryParse(_pulseCtrl.text.trim());
     final error = validateBloodPressure(sys, dia, pulse);
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
       return;
     }
     setState(() => _saving = true);
@@ -91,9 +98,8 @@ class _BpLogScreenState extends State<BpLogScreen> {
       await _loadHistory();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal menyimpan: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -104,7 +110,8 @@ class _BpLogScreenState extends State<BpLogScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
-      appBar: AppBar(
+      appBar: HealtyAppBar(
+        actions: const [ScreeningEvidenceButton(EvidenceTopic.bloodPressure)],
         title: Text('Log Tekanan Darah', style: AppTypography.titleLarge),
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -158,7 +165,10 @@ class _BpLogScreenState extends State<BpLogScreen> {
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: _saving ? null : _save,
-                    child: Text(_saving ? 'Menyimpan...' : 'Simpan Catatan Tekanan Darah'),
+                    child: SkeletonLabel(
+                      'Simpan Catatan Tekanan Darah',
+                      busy: _saving,
+                    ),
                   ),
                 ),
               ],
@@ -176,20 +186,28 @@ class _BpLogScreenState extends State<BpLogScreen> {
           Text('Riwayat Terbaru', style: AppTypography.titleMedium),
           const SizedBox(height: 8),
           if (_loading)
-            const LinearProgressIndicator()
+            const ContentSkeleton(count: 1)
           else if (_history.isEmpty)
-            Text('Belum ada catatan tekanan darah.', style: AppTypography.bodySmall)
+            Text(
+              'Belum ada catatan tekanan darah.',
+              style: AppTypography.bodySmall,
+            )
           else
             ..._history.map(
               (r) => Card(
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
-                  leading: const Icon(Icons.monitor_heart_rounded, color: Color(0xFFDC2626)),
+                  leading: const Icon(
+                    Icons.monitor_heart_rounded,
+                    color: Color(0xFFDC2626),
+                  ),
                   title: Text(
                     '${r.result['systolic_mmhg'] ?? '-'}/${r.result['diastolic_mmhg'] ?? '-'} mmHg',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text('${_bandLabel(r.result)} • ${r.measuredAt.toString().substring(0, 16)}'),
+                  subtitle: Text(
+                    '${_bandLabel(r.result)} • ${r.measuredAt.toString().substring(0, 16)}',
+                  ),
                 ),
               ),
             ),

@@ -34,12 +34,16 @@ class DoctorCalendarTab extends StatefulWidget {
   final Future<void> Function(SlotBatch batch) onCreate;
   final Future<void> Function(String slotId) onClose;
 
+  /// Waktu sekarang; bisa disuntik untuk pengujian.
+  final DateTime? now;
+
   const DoctorCalendarTab({
     super.key,
     required this.slots,
     required this.appointments,
     required this.onCreate,
     required this.onClose,
+    this.now,
   });
 
   @override
@@ -49,14 +53,9 @@ class DoctorCalendarTab extends StatefulWidget {
 class _DoctorCalendarTabState extends State<DoctorCalendarTab> {
   String? _selectedDay;
 
-  Future<void> _add() async {
-    final initial = _selectedDay == null
-        ? DateTime.now()
-        : DateTime.parse(_selectedDay!);
-    final batch = await showDoctorSlotForm(context, initialDay: initial);
-    if (batch == null || !mounted) return;
+  Future<void> _run(Future<void> Function() action) async {
     try {
-      await widget.onCreate(batch);
+      await action();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -65,14 +64,22 @@ class _DoctorCalendarTabState extends State<DoctorCalendarTab> {
     }
   }
 
+  Future<void> _add(String day) async {
+    final batch = await showDoctorSlotForm(
+      context,
+      initialDay: DateTime.parse(day),
+    );
+    if (batch == null || !mounted) return;
+    await _run(() => widget.onCreate(batch));
+  }
+
   @override
   Widget build(BuildContext context) {
     final byDay = groupSlotsByDay(widget.slots);
+    final selectedDay = _selectedDay;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ButtonInButton(label: '+ Tambah jadwal', onPressed: _add),
-        const SizedBox(height: 4),
         Text(
           'Chat tidak perlu jadwal. Kalender ini untuk video call dan janji tatap muka.',
           style: AppTypography.caption,
@@ -81,35 +88,48 @@ class _DoctorCalendarTabState extends State<DoctorCalendarTab> {
         FrostedGlassCard(
           padding: const EdgeInsets.all(14),
           child: ScheduleCalendar(
+            mode: CalendarMode.doctor,
             marks: buildSlotMarks(widget.slots),
-            selectedDay: _selectedDay,
+            selectedDay: selectedDay,
             onSelectDay: (day) => setState(() => _selectedDay = day),
+            now: widget.now,
           ),
         ),
         const CalendarLegend(tones: CalendarTone.values),
-        if (_selectedDay != null)
+        const SizedBox(height: 8),
+        if (selectedDay == null)
+          Text(
+            'Pilih tanggal di kalender untuk menambah jadwal.',
+            style: AppTypography.bodySmall,
+          )
+        else
           FrostedGlassCard(
             padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 DayHeading(
-                  dayKeyValue: _selectedDay!,
-                  count: byDay[_selectedDay]?.length ?? 0,
+                  dayKeyValue: selectedDay,
+                  count: byDay[selectedDay]?.length ?? 0,
                 ),
                 SlotDayList(
-                  slots: byDay[_selectedDay] ?? const [],
+                  slots: byDay[selectedDay] ?? const [],
                   subtitle: (slot) => _bookingText(slot, widget.appointments),
                   trailing: (slot) => slot.bookingStatus != null
                       ? null
                       : IconButton(
                           tooltip: 'Tutup jadwal',
-                          onPressed: () => widget.onClose(slot.id),
+                          onPressed: () => _run(() => widget.onClose(slot.id)),
                           icon: const Icon(
                             Icons.delete_outline_rounded,
                             color: AppColors.rose600,
                           ),
                         ),
+                ),
+                const SizedBox(height: 8),
+                ButtonInButton(
+                  label: '+ Tambah jadwal',
+                  onPressed: () => _add(selectedDay),
                 ),
               ],
             ),

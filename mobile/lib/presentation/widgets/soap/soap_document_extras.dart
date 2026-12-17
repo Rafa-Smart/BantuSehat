@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/widgets/loading/app_skeleton.dart';
+
 import '../../../core/di/service_locator.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -74,7 +76,9 @@ class _SoapQuickActionsState extends State<SoapQuickActions> {
         children: [
           Text(
             'Aksi Cepat Dokumen SOAP',
-            style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w700),
+            style: AppTypography.bodyMedium.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 2),
           Text(
@@ -89,17 +93,28 @@ class _SoapQuickActionsState extends State<SoapQuickActions> {
               OutlinedButton.icon(
                 key: const Key('soap-copy-full-text'),
                 onPressed: _copyFullText,
-                icon: Icon(_copied ? Icons.check_rounded : Icons.copy_rounded, size: 16),
-                label: Text(_copied ? 'Tersalin ke Clipboard' : 'Salin Teks SOAP'),
+                icon: Icon(
+                  _copied ? Icons.check_rounded : Icons.copy_rounded,
+                  size: 16,
+                ),
+                label: Text(
+                  _copied ? 'Tersalin ke Clipboard' : 'Salin Teks SOAP',
+                ),
               ),
               ListenableBuilder(
                 listenable: _controller,
                 builder: (context, _) => FilledButton.icon(
                   key: const Key('soap-export-share'),
-                  onPressed: _controller.busy ? null : () => unawaited(_export()),
-                  icon: const Icon(Icons.ios_share_rounded, size: 16),
+                  onPressed: _controller.busy
+                      ? null
+                      : () => unawaited(_export()),
+                  icon: _controller.busy
+                      ? const SkeletonAction(inverse: true)
+                      : const Icon(Icons.ios_share_rounded, size: 16),
                   label: Text(
-                    _controller.busy ? 'Menyiapkan Dokumen…' : 'Ekspor Dokumen Resmi',
+                    _controller.busy
+                        ? 'Menyiapkan Dokumen…'
+                        : 'Ekspor Dokumen Resmi',
                   ),
                 ),
               ),
@@ -172,19 +187,19 @@ class _SoapManualNoteFormState extends State<SoapManualNoteForm> {
                   maxLines: 4,
                   maxLength: 2000,
                   decoration: const InputDecoration(
-                    hintText:
-                        'Contoh: Hari ini pusing berkurang, suhu pagi 36.9 C, obat diminum setelah makan…',
+                    hintText: 'Contoh: Hari ini pusing berkurang, suhu pagi 36.9 C, obat diminum setelah makan…',
                     border: OutlineInputBorder(),
                   ),
                 ),
                 FilledButton(
                   key: const Key('soap-manual-note-submit'),
-                  onPressed: _saving ||
+                  onPressed:
+                      _saving ||
                           widget.appState.isLoadingSoap ||
                           value.text.trim().isEmpty
                       ? null
                       : () => unawaited(_submit()),
-                  child: Text(_saving ? 'Menyimpan…' : 'Simpan ke Riwayat SOAP'),
+                  child: SkeletonLabel('Simpan ke Riwayat SOAP', busy: _saving),
                 ),
               ],
             ),
@@ -241,7 +256,9 @@ class SoapNarrativeTimeline extends StatelessWidget {
                   children: [
                     Text(
                       'Ringkasan Klinis Terpadu (Versi ${record.version})',
-                      style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     _badge(
                       record.isFallback
@@ -260,7 +277,9 @@ class SoapNarrativeTimeline extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             'Linimasa Entri Klinis (${entries.length} entri)',
-            style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w700),
+            style: AppTypography.bodyMedium.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
           ),
           for (final (i, entry) in entries.indexed)
             Card(
@@ -276,7 +295,9 @@ class SoapNarrativeTimeline extends StatelessWidget {
                       children: [
                         Text(
                           'Entri #${i + 1} • ${formatSoapDateIndonesian(entry.createdAt)}',
-                          style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
+                          style: AppTypography.caption.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         _badge(
                           entry.isFallback ? 'Cadangan' : 'Narasi AI',
@@ -288,7 +309,9 @@ class SoapNarrativeTimeline extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         'Rangkuman',
-                        style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
+                        style: AppTypography.caption.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       Text(entry.plainSummary),
                     ],
@@ -297,7 +320,8 @@ class SoapNarrativeTimeline extends StatelessWidget {
                     Text('O: ${entry.objectiveNarrative}'),
                     Text('A: ${entry.assessmentNarrative}'),
                     Text('P: ${entry.planNarrative}'),
-                    if (entry.basis.isNotEmpty) _SoapEntryBasisTile(entry.basis),
+                    if (entry.basis.isNotEmpty)
+                      _SoapEntryBasisTile(entry.basis),
                   ],
                 ),
               ),
@@ -319,7 +343,10 @@ class _SoapEntryBasisTile extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(heading, style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700)),
+        Text(
+          heading,
+          style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
+        ),
         for (final item in items) Text('• $item'),
       ],
     );
@@ -344,7 +371,9 @@ class _SoapEntryBasisTile extends StatelessWidget {
                 children: [
                   Text(
                     b.title.isEmpty ? b.label : '${b.label} • ${b.title}',
-                    style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
+                    style: AppTypography.caption.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   if (b.reason.isNotEmpty) Text(b.reason),
                   _lines('Yang diambil', b.taken),

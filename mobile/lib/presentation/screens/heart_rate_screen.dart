@@ -3,18 +3,24 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:heart_bpm/heart_bpm.dart';
 
+import '../../core/di/service_locator.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/heart_rate_entity.dart';
+import '../../domain/services/ppg_pulse_preview.dart';
 import '../../domain/entities/soap_save_entities.dart';
 import '../../domain/services/ppg_signal_processor.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/early_detection/screening_evidence_button.dart';
+import '../widgets/measurements/ppg_waveform.dart';
+import '../widgets/measurements/ppg_camera_preview.dart';
 import '../widgets/save_to_soap_sheet.dart';
+import '../widgets/healty_app_bar.dart';
 
-enum _PpgPhase { idle, measuring, completed, rejected }
+enum _PpgPhase { idle, preparing, measuring, completed, rejected }
 
 class HeartRateScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -30,7 +36,8 @@ class HeartRateScreen extends StatefulWidget {
   State<HeartRateScreen> createState() => _HeartRateScreenState();
 }
 
-class _HeartRateScreenState extends State<HeartRateScreen> {
+class _HeartRateScreenState extends State<HeartRateScreen>
+    with WidgetsBindingObserver {
   static const int _warmupMs = 4000;
   static const int _measureDurationMs = 20000;
 
@@ -41,37 +48,109 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
   HeartRateResult? _result;
   int? _measureStartMs;
   Timer? _progressTimer;
+  final _cameraSession = ServiceLocator.ppgCameraSession();
+  final _pulsePreview = PpgPulsePreview();
+  late (String?, String?) _historyState;
 
   final List<HeartRateSample> _samples = [];
   final List<double> _liveWaveform = [];
+  final _waveformRevision = ValueNotifier<int>(0);
   final List<int> _stabilizedBpmReadings = [];
   final TextEditingController _manualBpmController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _historyState = _readHistoryState();
     widget.appState.addListener(_onAppStateChanged);
     _statusMessage = 'Tempelkan ujung jari telunjuk dengan lembut menutupi kamera belakang & lampu flash, lalu tekan Mulai.';
   }
 
   @override
+  void didUpdateWidget(covariant HeartRateScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (identical(oldWidget.appState, widget.appState)) return;
+    oldWidget.appState.removeListener(_onAppStateChanged);
+    _historyState = _readHistoryState();
+    widget.appState.addListener(_onAppStateChanged);
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_cameraSession.stop());
     widget.appState.removeListener(_onAppStateChanged);
     _progressTimer?.cancel();
     _manualBpmController.dispose();
+    _waveformRevision.dispose();
     super.dispose();
   }
 
+  (String?, String?) _readHistoryState() => (
+    widget.appState.heartRateHistoryError,
+    widget.appState.latestHeartRate?.id,
+  );
+
   void _onAppStateChanged() {
-    if (mounted) setState(() {});
+    final next = _readHistoryState();
+    if (mounted && next != _historyState) setState(() => _historyState = next);
   }
 
-  void _startMeasurement() {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.paused &&
+        state != AppLifecycleState.hidden &&
+        state != AppLifecycleState.detached) {
+      return;
+    }
+    if (_phase != _PpgPhase.preparing && _phase != _PpgPhase.measuring) return;
+    _progressTimer?.cancel();
+    unawaited(_cameraSession.stop());
+    _rejectCamera(
+      'Pengukuran dihentikan saat aplikasi berada di latar belakang. Silakan ukur ulang.',
+    );
+  }
+
+  void _rejectCamera(String message) {
+    if (!mounted) return;
+    setState(() {
+      _phase = _PpgPhase.rejected;
+      _progress = 0;
+      _statusMessage = message;
+    });
+  }
+
+  Future<void> _startMeasurement() async {
+    if (_phase == _PpgPhase.preparing || _phase == _PpgPhase.measuring) return;
     HapticFeedback.mediumImpact();
     _progressTimer?.cancel();
     _samples.clear();
     _liveWaveform.clear();
+    _waveformRevision.value++;
     _stabilizedBpmReadings.clear();
+    _pulsePreview.reset();
+
+    if (widget.autoStartCamera) {
+      setState(() {
+        _phase = _PpgPhase.preparing;
+        _progress = 0;
+        _liveBpm = null;
+        _result = null;
+        _statusMessage = 'Menyiapkan kamera belakang dan lampu flash…';
+      });
+      try {
+        final started = await _cameraSession.start(_onRawSensorData);
+        if (!mounted || !started || _phase != _PpgPhase.preparing) return;
+      } catch (_) {
+        if (_phase == _PpgPhase.preparing) {
+          _rejectCamera(
+            'Kamera atau flash belum siap. Periksa izin kamera, lalu ukur ulang atau masukkan nadi manual.',
+          );
+        }
+        return;
+      }
+    }
 
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     _measureStartMs = nowMs;
@@ -107,26 +186,25 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
               'Menstabilkan cahaya (${((_warmupMs - elapsed) / 1000).ceil()} dtk)... Jaga jari tetap diam.';
         } else {
           _statusMessage =
-              'Mengukur dengan HeartBPM + filter akurasi... ($remainingSec dtk tersisa)';
+              'Mengukur perubahan cahaya kamera… ($remainingSec dtk tersisa)';
         }
       });
     });
   }
 
-  void _onRawSensorData(SensorValue value) {
+  void _onRawSensorData(HeartRateSample sample) {
     if (!mounted || _phase != _PpgPhase.measuring) return;
-    final tsMs = value.time.millisecondsSinceEpoch;
+    final tsMs = sample.timestampMs;
     final startMs = _measureStartMs ?? tsMs;
     if (tsMs - startMs < _warmupMs) return;
 
-    final intensity = value.value.toDouble();
-    _samples.add(HeartRateSample(timestampMs: tsMs, redIntensity: intensity));
-    setState(() {
-      _liveWaveform.add(intensity);
-      if (_liveWaveform.length > 120) {
-        _liveWaveform.removeAt(0);
-      }
-    });
+    final intensity = sample.redIntensity;
+    _samples.add(sample);
+    final bpm = _pulsePreview.add(sample);
+    if (bpm != null) _onHeartBpmUpdate(bpm);
+    _liveWaveform.add(intensity);
+    if (_liveWaveform.length > 120) _liveWaveform.removeAt(0);
+    _waveformRevision.value++;
   }
 
   void _onHeartBpmUpdate(int bpm) {
@@ -139,18 +217,18 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
     if (elapsed < _warmupMs) return;
 
     _stabilizedBpmReadings.add(bpm);
-    setState(() {
-      _liveBpm = bpm;
-    });
+    if (_liveBpm != bpm) setState(() => _liveBpm = bpm);
   }
 
   void _finalizeMeasurement() {
     if (!mounted) return;
 
+    unawaited(_cameraSession.stop());
+
     // 1. Evaluate waveform quality via pure-Dart DSP SQI
     final dspOutput = PpgSignalProcessor.analyzeSamples(_samples);
 
-    // 2. Evaluate stabilized median from HeartBPM readings (trimmed outliers)
+    // 2. Evaluate stabilized median from live readings (trimmed outliers)
     final validReadings = List<int>.from(_stabilizedBpmReadings)..sort();
     if (validReadings.length < 4 && !dspOutput.isValid) {
       HapticFeedback.vibrate();
@@ -191,7 +269,7 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
       final consistency = (1.0 - (stdDevBpm / 14.0)).clamp(0.0, 1.0);
 
       if (dspOutput.isValid && dspOutput.bpm != null) {
-        // Cross-check HeartBPM EMA & DSP autocorrelation: weighted consensus
+        // Cross-check live EMA & DSP autocorrelation: weighted consensus
         final diff = (avgInlier - dspOutput.bpm!).abs();
         finalBpm = diff <= 8
             ? ((avgInlier * 0.55) + (dspOutput.bpm! * 0.45)).round()
@@ -255,6 +333,8 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
       return;
     }
     FocusScope.of(context).unfocus();
+    _progressTimer?.cancel();
+    unawaited(_cameraSession.stop());
     final result = HeartRateResult(
       bpm: parsed,
       quality: PpgSignalQuality.good,
@@ -305,7 +385,12 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
                   future: history,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const Center(
+                        child: ContentSkeleton(
+                          layout: SkeletonLayout.media,
+                          count: 1,
+                        ),
+                      );
                     }
                     if (snapshot.hasError) {
                       return const Center(
@@ -354,11 +439,13 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
   @override
   Widget build(BuildContext context) {
     final highContrast = MediaQuery.highContrastOf(context);
+    final isPreparing = _phase == _PpgPhase.preparing;
     final isRunning = _phase == _PpgPhase.measuring;
 
     return Scaffold(
       backgroundColor: highContrast ? Colors.white : AppColors.surfaceSoft,
-      appBar: AppBar(
+      appBar: HealtyAppBar(
+        actions: const [ScreeningEvidenceButton(EvidenceTopic.pulse)],
         title: Text(
           'Cek Detak Jantung (PPG)',
           style: AppTypography.titleLarge.copyWith(
@@ -410,14 +497,14 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Contact PPG Kamera + Flash (HeartBPM)',
+                              'Pengukuran nadi dengan kamera dan flash',
                               style: AppTypography.titleMedium.copyWith(
                                 color: AppColors.navy800,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                             Text(
-                              'Kalibrasi 20 detik dengan filter EMA + validasi stabilitas sinyal.',
+                              'Sesi 20 detik, termasuk 4 detik stabilisasi cahaya.',
                               style: AppTypography.caption.copyWith(
                                 color: AppColors.textMuted,
                               ),
@@ -429,23 +516,14 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  if (isRunning && widget.autoStartCamera)
+                  if ((isRunning || isPreparing) && widget.autoStartCamera)
                     Center(
                       child: Column(
                         children: [
-                          HeartBPMDialog(
-                            context: context,
-                            sampleDelay: 1000 ~/ 30,
-                            alpha: 0.35,
-                            cameraWidgetHeight: 130,
-                            cameraWidgetWidth: 160,
-                            borderRadius: 16,
-                            showTextValues: false,
-                            centerLoadingWidget: const Center(
-                              child: CircularProgressIndicator(),
-                            ),
-                            onRawData: _onRawSensorData,
-                            onBPM: _onHeartBpmUpdate,
+                          PpgCameraPreview(
+                            controller: isRunning
+                                ? _cameraSession.camera
+                                : null,
                           ),
                           if (_liveBpm != null) ...[
                             const SizedBox(height: 8),
@@ -490,26 +568,11 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
 
                   const SizedBox(height: 14),
 
-                  // Live Waveform
-                  Container(
-                    height: 84,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0B1F33),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: CustomPaint(
-                      painter: _PpgWaveformPainter(
-                        samples:
-                            _result != null &&
-                                _result!.waveformSamples.isNotEmpty
-                            ? _result!.waveformSamples
-                            : _liveWaveform,
-                      ),
-                    ),
+                  PpgWaveform(
+                    samples: _result?.waveformSamples.isNotEmpty == true
+                        ? _result!.waveformSamples
+                        : _liveWaveform,
+                    repaint: isRunning ? _waveformRevision : null,
                   ),
 
                   const SizedBox(height: 12),
@@ -542,7 +605,9 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
 
                   const SizedBox(height: 14),
                   ElevatedButton.icon(
-                    onPressed: isRunning ? null : _startMeasurement,
+                    onPressed: (isRunning || isPreparing)
+                        ? null
+                        : _startMeasurement,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.navy800,
                       foregroundColor: Colors.white,
@@ -553,7 +618,9 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
                     ),
                     icon: const Icon(Icons.favorite_rounded, size: 20),
                     label: Text(
-                      isRunning
+                      isPreparing
+                          ? 'Menyiapkan kamera…'
+                          : isRunning
                           ? 'Sedang Mengukur (20 Detik)...'
                           : (_result != null || _phase == _PpgPhase.rejected
                                 ? 'Ukur Ulang Detak Jantung'
@@ -572,7 +639,9 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Text(
                     widget.appState.heartRateHistoryError!,
-                    style: AppTypography.caption.copyWith(color: AppColors.rose600),
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.rose600,
+                    ),
                   ),
                 ),
               FrostedGlassCard(
@@ -661,15 +730,21 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
                     ListenableBuilder(
                       listenable: widget.appState,
                       builder: (context, _) {
-                        final savedId = widget.appState.latestHeartRate?.id ?? '';
+                        final savedId =
+                            widget.appState.latestHeartRate?.id ?? '';
                         if (savedId.isEmpty) return const SizedBox.shrink();
                         return Padding(
                           padding: const EdgeInsets.only(top: 10),
                           child: SaveToSoapButton(
                             secondary: true,
-                            sources: SoapSources(measurementRecordIds: [savedId]),
-                            onOpenRecord: (id) =>
-                                openSavedSoapInApp(context, widget.appState, id),
+                            sources: SoapSources(
+                              measurementRecordIds: [savedId],
+                            ),
+                            onOpenRecord: (id) => openSavedSoapInApp(
+                              context,
+                              widget.appState,
+                              id,
+                            ),
                           ),
                         );
                       },
@@ -753,45 +828,4 @@ class _HeartRateScreenState extends State<HeartRateScreen> {
       ),
     );
   }
-}
-
-class _PpgWaveformPainter extends CustomPainter {
-  final List<double> samples;
-
-  const _PpgWaveformPainter({required this.samples});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFF34D399)
-      ..strokeWidth = 2.2
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    if (samples.length < 2) {
-      final midY = size.height / 2;
-      canvas.drawLine(Offset(0, midY), Offset(size.width, midY), paint);
-      return;
-    }
-
-    final minVal = samples.reduce(math.min);
-    final maxVal = samples.reduce(math.max);
-    final range = (maxVal - minVal).abs() < 1e-6 ? 1.0 : (maxVal - minVal);
-
-    final path = Path();
-    for (var i = 0; i < samples.length; i++) {
-      final x = (i / (samples.length - 1)) * size.width;
-      final normalized = (samples[i] - minVal) / range;
-      final y = size.height - (normalized * (size.height - 8) + 4);
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
-    }
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _PpgWaveformPainter oldDelegate) => true;
 }

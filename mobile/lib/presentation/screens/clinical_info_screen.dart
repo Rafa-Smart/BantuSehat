@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'guide_screen.dart';
+import 'medical_disclaimer_screen.dart';
+import 'privacy_policy_screen.dart';
+import '../widgets/healty_app_bar.dart';
 
 class ClinicalInfoScreen extends StatefulWidget {
   const ClinicalInfoScreen({super.key});
@@ -13,22 +16,43 @@ class _ClinicalInfoScreenState extends State<ClinicalInfoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Panduan Penggunaan, Kebijakan Privasi & Disclaimer Medis',
-        ),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-      ),
+      appBar: HealtyAppBar(title: const Text('Panduan dan privasi')),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: OutlinedButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const GuideScreen()),
-              ),
-              icon: const Icon(Icons.menu_book_rounded),
-              label: const Text('Buka Panduan Lengkap'),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const GuideScreen(),
+                    ),
+                  ),
+                  icon: const Icon(Icons.menu_book_rounded),
+                  label: const Text('Buka Panduan Lengkap'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const MedicalDisclaimerScreen(),
+                    ),
+                  ),
+                  icon: const Icon(Icons.gavel_rounded),
+                  label: const Text('Disclaimer Medis Lengkap'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PrivacyPolicyScreen(),
+                    ),
+                  ),
+                  icon: const Icon(Icons.privacy_tip_outlined),
+                  label: const Text('Kebijakan Privasi Lengkap'),
+                ),
+              ],
             ),
           ),
           Expanded(child: _buildContent(context)),
@@ -99,7 +123,7 @@ Pelanggaran Data:
 • Kami wajib melaporkan pelanggaran keamanan yang mempengaruhi data pribadi kepada otoritas berwenang dan subjek data dalam waktu 72 jam
 • Kami memiliki prosedur untuk mengurangi dampak pelanggaran data
 
-Jika Anda memiliki pertanyaan tentang kebijakan privasi kami atau ingin menggunakan hak-hak Anda, silakan hubungi kami melalui aplikasi atau email: privacy@healty.co.id
+Jika Anda memiliki pertanyaan tentang kebijakan privasi kami atau ingin menggunakan hak-hak Anda, silakan hubungi kami melalui aplikasi atau email: privasi@bantusehat.id
 
 Informasi lebih lanjut tentang UU PDP dapat diakses di: https://www.kejaksaan.go.id/new/view/informasi-peraturan/peraturan-uu/uu-no-27-tahun-2022-tentang-perlindungan-data-pribadi/''',
           ),

@@ -22,6 +22,7 @@ class _RecordingRadarRepository implements IRadarRepository {
     List<String>? medicineKeywords,
     bool onlyOpen24h = false,
     bool onlyEmergency = false,
+    String? nameQuery,
   }) async {
     this.radiusKm = radiusKm;
     throw _StopAfterRecording();

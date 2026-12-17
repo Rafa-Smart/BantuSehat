@@ -264,6 +264,7 @@ class MedicalRemoteDataSource {
     List<String>? medicineKeywords,
     bool onlyOpen24h = false,
     bool onlyEmergency = false,
+    String? nameQuery,
   }) async {
     final payload = <String, dynamic>{
       'latitude': latitude,
@@ -273,6 +274,9 @@ class MedicalRemoteDataSource {
       'only_emergency': onlyEmergency,
     };
     if (facilityType != null) payload['facility_type'] = facilityType;
+    if (nameQuery != null && nameQuery.isNotEmpty) {
+      payload['name_query'] = nameQuery;
+    }
     if (medicineKeywords != null) {
       payload['medicine_keywords'] = medicineKeywords;
     }
@@ -319,6 +323,7 @@ class MedicalRemoteDataSource {
       ApiEndpoints.soapPreview,
       body: payload,
       authenticated: true,
+      timeout: ApiClient.aiTimeoutDuration,
     );
   }
 

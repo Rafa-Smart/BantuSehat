@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/widgets/loading/app_skeleton.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
@@ -17,10 +19,14 @@ class DoctorApplicationCard extends StatefulWidget {
     super.key,
     required this.controller,
     required this.member,
+    this.onLeaveDoctorMode,
   });
 
   final DoctorApplicationController controller;
   final CommunityMemberEntity member;
+
+  /// Aksi "Saya bukan dokter" untuk akun yang memilih dokter saat masuk tetapi belum mengajukan.
+  final VoidCallback? onLeaveDoctorMode;
 
   @override
   State<DoctorApplicationCard> createState() => _DoctorApplicationCardState();
@@ -191,6 +197,12 @@ class _DoctorApplicationCardState extends State<DoctorApplicationCard> {
             'Lencana dan jadwal baru aktif setelah diverifikasi admin.',
             style: AppTypography.bodySmall,
           ),
+          if (widget.member.role == 'patient' &&
+              widget.onLeaveDoctorMode != null)
+            TextButton(
+              onPressed: widget.onLeaveDoctorMode,
+              child: const Text('Saya bukan dokter, kembali ke beranda pasien'),
+            ),
           const SizedBox(height: 12),
           TextField(
             controller: _specialty,
@@ -229,7 +241,7 @@ class _DoctorApplicationCardState extends State<DoctorApplicationCard> {
             children: [
               FilledButton(
                 onPressed: c.busy ? null : _submitApplication,
-                child: Text(c.busy ? 'Mengirim…' : 'Kirim untuk diverifikasi'),
+                child: SkeletonLabel('Kirim untuk diverifikasi', busy: c.busy),
               ),
               if (c.reapplying) ...[
                 const SizedBox(width: 8),

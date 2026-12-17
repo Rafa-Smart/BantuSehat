@@ -1,3 +1,4 @@
+import '../../data/services/journey_storage_repository_impl.dart';
 import '../../data/datasources/medical_remote_datasource.dart';
 import '../../data/datasources/multi_account_vault.dart';
 import '../../data/repositories/community_repository.dart';
@@ -15,15 +16,19 @@ import '../../data/repositories/medical_profile_repository.dart';
 import '../../data/repositories/medicine_repository_impl.dart';
 import '../../data/repositories/radar_repository_impl.dart';
 import '../../data/repositories/reminder_repository_impl.dart';
+import '../../data/repositories/bundled_interview_evidence.dart';
 import '../../data/repositories/screening_repository_impl.dart';
 import '../../data/repositories/server_health_repository_impl.dart';
 import '../../data/repositories/skin_repository_impl.dart';
 import '../../data/repositories/soap_repository_impl.dart';
 import '../../data/repositories/soap_sharing_repository.dart';
+import '../../data/repositories/shared_soap_repository_impl.dart';
+import '../../domain/repositories/i_shared_soap_repository.dart';
 import '../../data/repositories/sos_config_repository.dart';
 import '../../data/repositories/wound_repository_impl.dart';
 import '../../data/services/location_service.dart';
 import '../../data/services/notification_center_service.dart';
+import '../../data/services/ppg_camera_session.dart';
 import '../../data/services/reminder_notification_service.dart';
 import '../../domain/repositories/i_doctor_handshake_repository.dart';
 import '../../domain/repositories/i_community_repository.dart';
@@ -37,6 +42,7 @@ import '../../domain/repositories/i_multi_account_vault.dart';
 import '../../domain/repositories/i_notification_center_repository.dart';
 import '../../domain/repositories/i_reminder_notification_service.dart';
 import '../../domain/repositories/i_reminder_repository.dart';
+import '../../domain/repositories/i_interview_evidence_repository.dart';
 import '../../domain/repositories/i_screening_repository.dart';
 import '../../domain/repositories/i_server_health_repository.dart';
 import '../../domain/repositories/i_skin_repository.dart';
@@ -45,6 +51,7 @@ import '../../domain/usecases/analyze_lab_document_usecase.dart';
 import '../../domain/usecases/analyze_skin_lesion_usecase.dart';
 import '../../domain/usecases/analyze_wound_usecase.dart';
 import '../../domain/repositories/i_scan_profile_preference_repository.dart';
+import '../../domain/repositories/i_journey_storage_repository.dart';
 import '../../data/repositories/scan_profile_preference_repository_impl.dart';
 import '../../domain/usecases/conduct_clinical_chat_usecase.dart';
 import '../../domain/usecases/export_soap_record_usecase.dart';
@@ -55,6 +62,7 @@ import '../../domain/services/crisis_sos_throttle.dart';
 import '../../data/repositories/soap_save_repository_impl.dart';
 import '../../domain/entities/soap_save_entities.dart';
 import '../../data/services/file_share_service.dart';
+import '../../domain/repositories/i_file_share_service.dart';
 import '../../data/repositories/medical_profile_repository_impl.dart';
 import '../../presentation/controllers/doctor_application_controller.dart';
 import '../../presentation/controllers/medical_profile_wizard_controller.dart';
@@ -65,6 +73,14 @@ import '../../presentation/controllers/sos_countdown_controller.dart';
 
 /// Composition Root for wiring concrete Data implementations to Domain contracts.
 abstract final class ServiceLocator {
+  static PpgCameraSession ppgCameraSession() => PpgCameraSession();
+
+  static final IInterviewEvidenceRepository interviewEvidence =
+      BundledInterviewEvidence();
+
+  static ISharedSoapRepository sharedSoapRepository({IAuthRepository? auth}) =>
+      SharedSoapRepositoryImpl(client: ApiClient(auth: auth));
+
   static ICommunityRepository communityRepository({
     IAuthRepository? auth,
     Future<String> Function()? accessTokenProvider,
@@ -86,7 +102,8 @@ abstract final class ServiceLocator {
   static IServerHealthRepository serverHealthRepository() =>
       const ServerHealthRepositoryImpl();
 
-  static ILocationService locationService() => LocationService();
+  static ILocationService locationService({bool preferPrecise = false}) =>
+      LocationService(preferPrecise: preferPrecise);
 
   static IMultiAccountVault multiAccountVault() => MultiAccountVault();
 
@@ -172,8 +189,9 @@ abstract final class ServiceLocator {
     apiClient: _resolveRemote(remoteDataSource).apiClient,
   );
 
-  static INotificationCenterRepository notificationCenterRepository() =>
-      NotificationCenterService();
+  static INotificationCenterRepository notificationCenterRepository({
+    String? Function()? accountIdProvider,
+  }) => NotificationCenterService(accountIdProvider: accountIdProvider);
 
   static MedicalProfileRepository medicalProfileRepository({
     required IAuthRepository auth,
@@ -192,6 +210,9 @@ abstract final class ServiceLocator {
 
   static IScanProfilePreferenceRepository scanProfilePreferenceRepository() =>
       ScanProfilePreferenceRepositoryImpl();
+
+  static IJourneyStorageRepository journeyStorageRepository() =>
+      JourneyStorageRepositoryImpl();
 
   // --- Controller fitur paritas web (satu ChangeNotifier per fitur) ---
   static ScanChatHandoffController? _scanChatHandoffController;
@@ -232,6 +253,9 @@ abstract final class ServiceLocator {
     repository: SoapSaveRepositoryImpl(_resolveRemote(remoteDataSource).apiClient),
     sources: sources,
   );
+
+  /// Penyedia berbagi berkas (teks/.ics) lewat menu berbagi Android.
+  static IFileShareService fileShareService() => FileShareService();
 
   /// Bagikan dokumen SOAP (HTML) sebagai berkas lewat menu berbagi Android.
   static SoapDocumentController soapDocumentController([Object? remoteDataSource]) =>

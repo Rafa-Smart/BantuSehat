@@ -8,9 +8,12 @@ import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
 import '../../core/widgets/glass_segmented_control.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
+import '../../core/widgets/loading/skeleton_refresh.dart';
 import '../../domain/entities/community_entities.dart';
 import '../controllers/dm_messages_controller.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/healty_app_bar.dart';
 
 class DmChatsScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -63,12 +66,12 @@ class _DmChatsScreenState extends State<DmChatsScreen> {
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
+        appBar: HealtyAppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
           title: Text('Pesan Langsung (DM)', style: AppTypography.titleLarge),
         ),
-        body: RefreshIndicator(
+        body: SkeletonRefresh(
           onRefresh: _load,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
@@ -103,16 +106,14 @@ class _DmChatsScreenState extends State<DmChatsScreen> {
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(32),
-                    child: CircularProgressIndicator(),
+                    child: ContentSkeleton(count: 2),
                   ),
                 )
               else if (shown.isEmpty)
                 FrostedGlassCard(
                   padding: const EdgeInsets.all(18),
                   child: Text(
-                    _filter == 'pending'
-                        ? 'Tidak ada permintaan pesan masuk.'
-                        : 'Belum ada percakapan DM aktif. Buka profil anggota/dokter di Komunitas untuk memulai.',
+                    _filter == 'pending' ? 'Tidak ada permintaan pesan masuk.' : 'Belum ada percakapan DM aktif. Buka profil anggota/dokter di Komunitas untuk memulai.',
                     style: AppTypography.bodyMedium,
                   ),
                 )
@@ -330,7 +331,7 @@ class _DmThreadDetailScreenState extends State<DmThreadDetailScreen> {
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
+        appBar: HealtyAppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
           title: Text(
@@ -391,10 +392,15 @@ class _DmThreadDetailScreenState extends State<DmThreadDetailScreen> {
                 ),
               ),
             Expanded(
-              child: RefreshIndicator(
+              child: SkeletonRefresh(
                 onRefresh: _load,
                 child: _loading && _messages.isEmpty
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const Center(
+                        child: ContentSkeleton(
+                          layout: SkeletonLayout.conversation,
+                          count: 2,
+                        ),
+                      )
                     : ListView.builder(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                         itemCount: _messages.length + 1,

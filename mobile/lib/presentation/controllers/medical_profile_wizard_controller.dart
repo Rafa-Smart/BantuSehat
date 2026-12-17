@@ -19,31 +19,31 @@ class MedicalProfileWizardController extends ChangeNotifier {
   static const stepMeta = <WizardStepMeta>[
     WizardStepMeta(
       'Siapa nama lengkap Anda?',
-      'Nama ini digunakan untuk mempersonalisasi ringkasan SOAP dan rujukan dokter.',
+      'Nama untuk ringkasan medis dan rujukan dokter.',
     ),
     WizardStepMeta(
       'Tanggal lahir & jenis kelamin',
-      'Membantu AI menghitung usia dan konteks klinis secara akurat.',
+      'Membantu menyesuaikan informasi kesehatan Anda.',
     ),
     WizardStepMeta(
       'Nomor HP Pasien (Terdaftar di Telegram)',
-      'Nomor ini sekaligus terhubung ke pengingat minum obat dan perawatan luka di Telegram.',
+      'Untuk pengingat obat melalui Telegram.',
     ),
     WizardStepMeta(
       'Kontak darurat & alamat',
-      'Opsional — berguna saat kondisi darurat atau saat Anda membagikan ringkasan medis.',
+      'Berguna saat darurat atau saat berbagi ringkasan medis.',
     ),
     WizardStepMeta(
       'Apakah Anda memiliki alergi?',
-      'Pilih dari saran katalog medis, atau ketik sendiri lalu klik + Tambah.',
+      'Catat alergi obat, makanan, atau pemicu lainnya.',
     ),
     WizardStepMeta(
       'Penyakit atau kondisi kronis?',
-      'Pilih kondisi yang sedang atau pernah Anda alami, atau tambahkan sendiri.',
+      'Catat kondisi yang sedang atau pernah Anda alami.',
     ),
     WizardStepMeta(
       'Obat yang rutin dikonsumsi?',
-      'Cari dari database obat BPOM/RxTerms, pilih cepat, atau tambahkan manual.',
+      'Catat obat yang Anda minum secara rutin.',
     ),
   ];
 
@@ -69,7 +69,9 @@ class MedicalProfileWizardController extends ChangeNotifier {
     _loading = true;
     notifyListeners();
     try {
-      final profile = await repository.get();
+      final profile = await repository.get().timeout(
+        const Duration(seconds: 15),
+      );
       if (!profile.needsOnboarding) return false;
       _nik = profile.nik;
       _draft = MedicalProfileDraft.fromProfile(profile);
@@ -108,7 +110,9 @@ class MedicalProfileWizardController extends ChangeNotifier {
     notifyListeners();
     try {
       if (hasAnyMedicalProfileField(_draft)) {
-        await repository.update(buildMedicalProfileUpdatePayload(_draft, nik: _nik));
+        await repository.update(
+          buildMedicalProfileUpdatePayload(_draft, nik: _nik),
+        );
       } else {
         await repository.skip();
       }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/loading/app_skeleton.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/entities/community_entities.dart';
@@ -63,7 +65,10 @@ class _CommunityProfileSheetState extends State<CommunityProfileSheet> {
       _error = null;
     });
     try {
-      await widget.repository.updateProfile(_name.text.trim(), _bio.text.trim());
+      await widget.repository.updateProfile(
+        _name.text.trim(),
+        _bio.text.trim(),
+      );
       if (_wantedUsername != widget.member.username) {
         await widget.repository.changeUsername(_wantedUsername);
       }
@@ -120,7 +125,7 @@ class _CommunityProfileSheetState extends State<CommunityProfileSheet> {
             ),
           FilledButton(
             onPressed: _saving ? null : _save,
-            child: Text(_saving ? 'Menyimpan…' : 'Simpan'),
+            child: SkeletonLabel('Simpan', busy: _saving),
           ),
         ],
       ),

@@ -153,6 +153,7 @@ class MedicalRepository {
     final res = await _apiClient.post(
       ApiEndpoints.soapPreview,
       body: payload,
+      timeout: ApiClient.aiTimeoutDuration,
       authenticated: true,
     );
     return SoapRecordModel.fromJson(res);

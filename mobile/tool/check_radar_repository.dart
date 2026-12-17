@@ -17,6 +17,7 @@ class RadarDatasourceStub extends MedicalRemoteDataSource {
     List<String>? medicineKeywords,
     bool onlyOpen24h = false,
     bool onlyEmergency = false,
+    String? nameQuery,
   }) async => response;
 }
 

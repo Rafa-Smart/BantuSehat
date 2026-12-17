@@ -12,24 +12,9 @@ import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_flow_shell.dart';
-
-const _astigmatismMethodology = MethodologyReference(
-  title: 'Tugas Persepsi Garis Radial (Eksploratif)',
-  protocolSummary:
-      'Setiap mata mengamati 12 garis radial (posisi jam 1–12) pada jarak 40–50 cm. '
-      'Jika ada garis tampak lebih gelap/tegas, pengguna dapat mengetuk langsung garis pada dial '
-      'dan memverifikasi kontrasnya terhadap aksis tegak lurus (+90°).',
-  metricNotes: 'Mencatat garis yang dirasa lebih tegas. Hasil tidak menghitung sumbu atau kekuatan silinder.',
-  validationStatus: 'Dial buatan BantuSehat belum divalidasi terhadap refraksi subjektif/objektif. Sensitivitas dan spesifisitasnya belum diketahui.',
-  citations: [
-    'Benjamin WJ. Borish’s Clinical Refraction (2nd Ed.) — Astigmatic Dial / Fan-and-Block Screening.',
-    'AAO Preferred Practice Pattern: Refractive Errors & Refractive Surgery.',
-  ],
-  limitations:
-      'Bukan alat refraksi klinis, tidak mengukur kekuatan silinder (diopter), dan tidak menentukan '
-      'sumbu resep kacamata.',
-);
+import '../widgets/healty_app_bar.dart';
 
 class AstigmatismScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -221,7 +206,8 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
-      appBar: AppBar(
+      appBar: HealtyAppBar(
+        actions: const [ScreeningEvidenceButton(EvidenceTopic.radialLines)],
         title: Text(
           'Tugas Persepsi Garis Radial',
           style: AppTypography.titleLarge.copyWith(color: AppColors.navy800),
@@ -230,15 +216,11 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
         elevation: 0,
       ),
       body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.canvasGradient),
+        color: AppColors.canvasBg,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
           children: [
-            ScreeningStageStepper(
-              current: _stage,
-              methodology: _astigmatismMethodology,
-              includePractice: false,
-            ),
+            ScreeningStageStepper(current: _stage, includePractice: false),
             const SizedBox(height: 14),
             if (!_started) ...[
               FrostedGlassCard(
@@ -428,16 +410,16 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                   final status = allUniform
                       ? IndicativeStatus.normal
                       : (hasDiff &&
-                              ((!_rightUniform && _rightOrthoConfirmed) ||
-                                  (!_leftUniform && _leftOrthoConfirmed)))
-                          ? IndicativeStatus.consult
-                          : IndicativeStatus.monitor;
+                            ((!_rightUniform && _rightOrthoConfirmed) ||
+                                (!_leftUniform && _leftOrthoConfirmed)))
+                      ? IndicativeStatus.consult
+                      : IndicativeStatus.monitor;
                   final orthoConsistent = rightOrtho && leftOrtho;
                   final orthoValue = allUniform
                       ? 'Tidak diperlukan'
                       : orthoConsistent
-                          ? 'Konsisten'
-                          : 'Belum konsisten';
+                      ? 'Konsisten'
+                      : 'Belum konsisten';
                   final rightDesc = _rightUniform
                       ? 'tidak ada garis dominan yang ditandai'
                       : 'garis jam ${rightSorted.join(", ")} ditandai lebih tegas';
@@ -490,8 +472,7 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                       ),
                     ],
                     interpretation: interp,
-                    whenToSeeDoctor:
-                        'Konsultasikan ke dokter mata/optometris jika sering pusing saat membaca, silau di malam hari, atau huruf tampak berbayang.',
+                    whenToSeeDoctor: 'Konsultasikan ke dokter mata/optometris jika sering pusing saat membaca, silau di malam hari, atau huruf tampak berbayang.',
                     shareableSummary:
                         'Tugas garis radial BantuSehat (eksploratif): kanan $rightSummary; kiri $leftSummary; konfirmasi 90° $orthoValue. Bukan pemeriksaan refraksi.',
                     saving: _saving,

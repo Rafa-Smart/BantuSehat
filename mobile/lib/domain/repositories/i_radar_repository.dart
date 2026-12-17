@@ -28,5 +28,6 @@ abstract class IRadarRepository {
     List<String>? medicineKeywords,
     bool onlyOpen24h = false,
     bool onlyEmergency = false,
+    String? nameQuery,
   });
 }

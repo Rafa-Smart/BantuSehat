@@ -35,6 +35,25 @@ class SosEmergencyContactItem {
     );
   }
 
+  SosEmergencyContactItem copyWith({
+    String? name,
+    String? phone,
+    String? relation,
+    bool? isActive,
+  }) {
+    return SosEmergencyContactItem(
+      id: id,
+      name: name ?? this.name,
+      phone: phone ?? this.phone,
+      relation: relation ?? this.relation,
+      isActive: isActive ?? this.isActive,
+      telegramLinked: telegramLinked,
+      telegramUsername: telegramUsername,
+      inviteToken: inviteToken,
+      inviteLink: inviteLink,
+    );
+  }
+
   Map<String, dynamic> toPayload() => {
         if (id != null && id!.isNotEmpty) 'id': id,
         'name': name.trim(),

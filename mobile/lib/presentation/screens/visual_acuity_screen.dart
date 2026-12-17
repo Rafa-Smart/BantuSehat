@@ -15,27 +15,10 @@ import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/visual_acuity_staircase.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
-
-const _visualAcuityMethodology = MethodologyReference(
-  title: 'Skrining Ketajaman Penglihatan Jarak Jauh',
-  protocolSummary:
-      'Menggunakan algoritma Adaptive Staircase 1-up 2-down (step 0,1 logMAR dari 1,0 hingga -0,1) '
-      'dengan 2 trial latihan awal, kalibrasi kartu standar ISO/IEC 7810 (85,6 mm), opsi crowding bars, '
-      'serta tombol "Buram/Tidak Jelas" untuk mengurangi bias tebakan acak 25%.',
-  metricNotes:
-      'Estimasi logMAR dirata-ratakan dari titik reversal lalu ditampilkan sebagai ekuivalen Snellen; ini bukan hasil refraksi klinis.',
-  validationStatus:
-      'Tumbling E digunakan dalam skrining komunitas Kemenkes. Implementasi layar dan algoritma BantuSehat belum dibandingkan langsung dengan kartu standar/ETDRS; akurasi versi ini belum diketahui.',
-  citations: [
-    'Bastawrous A, et al. Development and Validation of a Smartphone-Based Visual Acuity Test (Peek Acuity). JAMA Ophthalmology. 2015.',
-    'Ferris FL, et al. New visual acuity charts for clinical research (ETDRS). Am J Ophthalmol. 1982.',
-    'WHO. Vision and eye screening implementation handbook. 2024.',
-  ],
-  limitations:
-      'Hanya menilai ketajaman jarak jauh, bukan kesehatan mata secara menyeluruh. Kemenkes memakai 6/12 sebagai batas tindak lanjut skrining sederhana. Ukuran optotipe, jarak, koreksi kacamata, kecerahan, dan skala layar dapat memengaruhi hasil.',
-);
+import '../widgets/healty_app_bar.dart';
 
 class VisualAcuityScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -116,7 +99,8 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
   Future<void> _saveCalibration(double availableWidth) async {
     final referenceLengthDp = availableWidth * _calibrationFraction;
     if (referenceLengthDp < 70) return;
-    final ppm = referenceLengthDp / DisplayCalibrationStore.referenceCardWidthMm;
+    final ppm =
+        referenceLengthDp / DisplayCalibrationStore.referenceCardWidthMm;
     await DisplayCalibrationStore.save(ppm);
     if (!mounted) return;
     setState(() {
@@ -156,8 +140,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
     final ok = dir == _currentDirection;
     if (!ok) {
       setState(() {
-        _practiceFeedback =
-            'Belum tepat — lihat arah bukaan simbol lalu tekan panah yang sama.';
+        _practiceFeedback = 'Belum tepat — lihat arah bukaan simbol lalu tekan panah yang sama.';
       });
       return;
     }
@@ -216,11 +199,13 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
       _saveError = null;
     });
     final id = _measurementId ??= generateUuidV4();
-    final rel = (right.reliabilityGrade == 'low' || left.reliabilityGrade == 'low')
+    final rel =
+        (right.reliabilityGrade == 'low' || left.reliabilityGrade == 'low')
         ? 'low'
-        : (right.reliabilityGrade == 'medium' || left.reliabilityGrade == 'medium')
-            ? 'medium'
-            : 'high';
+        : (right.reliabilityGrade == 'medium' ||
+              left.reliabilityGrade == 'medium')
+        ? 'medium'
+        : 'high';
 
     try {
       await widget.appState.saveHealthMeasurement(
@@ -250,11 +235,13 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
             'platform': 'android',
             'optotype': _optotype,
             'crowding_bars': _crowdingBars,
-            'display_calibration_mm': DisplayCalibrationStore.referenceCardWidthMm,
-            'pixels_per_mm': double.parse((_logicalPixelsPerMm ?? 4.0).toStringAsFixed(3)),
+            'display_calibration_mm':
+                DisplayCalibrationStore.referenceCardWidthMm,
+            'pixels_per_mm': double.parse(
+              (_logicalPixelsPerMm ?? 4.0).toStringAsFixed(3),
+            ),
             'reliability_grade': rel,
-            'protocol_note':
-                'Adaptive staircase 1-up 2-down; hasil indikatif non-diagnostik.',
+            'protocol_note': 'Adaptive staircase 1-up 2-down; hasil indikatif non-diagnostik.',
           },
         ),
       );
@@ -271,8 +258,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
     } catch (_) {
       if (mounted) {
         setState(
-          () => _saveError =
-              'Hasil tampil, tetapi belum tersimpan. Periksa koneksi lalu coba simpan ulang.',
+          () => _saveError = 'Hasil tampil, tetapi belum tersimpan. Periksa koneksi lalu coba simpan ulang.',
         );
       }
     } finally {
@@ -284,7 +270,8 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
-      appBar: AppBar(
+      appBar: HealtyAppBar(
+        actions: const [ScreeningEvidenceButton(EvidenceTopic.visualAcuity)],
         title: Text(
           'Ketajaman Penglihatan',
           style: AppTypography.titleLarge.copyWith(color: AppColors.navy800),
@@ -293,16 +280,13 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
         elevation: 0,
       ),
       body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.canvasGradient),
+        color: AppColors.canvasBg,
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) => ListView(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
               children: [
-                ScreeningStageStepper(
-                  current: _stage,
-                  methodology: _visualAcuityMethodology,
-                ),
+                ScreeningStageStepper(current: _stage),
                 const SizedBox(height: 14),
                 if (_stage == ScreeningStage.prepare)
                   _buildPrepareStage(constraints.maxWidth)
@@ -330,9 +314,15 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('TUMBLING E & LANDOLT C · ADAPTIVE STAIRCASE', style: AppTypography.eyebrow),
+              Text(
+                'TUMBLING E & LANDOLT C · ADAPTIVE STAIRCASE',
+                style: AppTypography.eyebrow,
+              ),
               const SizedBox(height: 4),
-              Text('Persiapan Pengukuran (Jarak 2 Meter)', style: AppTypography.titleLarge),
+              Text(
+                'Persiapan Pengukuran (Jarak 2 Meter)',
+                style: AppTypography.titleLarge,
+              ),
               const SizedBox(height: 8),
               const _PrepBullet(
                 icon: Icons.straighten_rounded,
@@ -370,7 +360,9 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                 value: _crowdingBars,
                 onChanged: (v) => setState(() => _crowdingBars = v),
                 title: const Text('Aktifkan bingkai optotipe (opsional)'),
-                subtitle: const Text('Bingkai ini mengubah tampilan stimulus; belum divalidasi untuk aplikasi ini.'),
+                subtitle: const Text(
+                  'Bingkai ini mengubah tampilan stimulus; belum divalidasi untuk aplikasi ini.',
+                ),
               ),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
@@ -390,7 +382,10 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Kalibrasi Kartu 85,6 mm', style: AppTypography.titleMedium),
+                  Text(
+                    'Kalibrasi Kartu 85,6 mm',
+                    style: AppTypography.titleMedium,
+                  ),
                   if (calibrated)
                     TextButton(
                       onPressed: () => setState(() => _showRecalibrate = true),
@@ -404,16 +399,24 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                   decoration: BoxDecoration(
                     color: const Color(0xFFECFDF5),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.triageGreen.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: AppColors.triageGreen.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.verified_rounded, color: AppColors.triageGreen, size: 20),
+                      const Icon(
+                        Icons.verified_rounded,
+                        color: AppColors.triageGreen,
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Layar terkalibrasi (${_logicalPixelsPerMm!.toStringAsFixed(2)} dp/mm) & tersimpan otomatis untuk semua tes mata.',
-                          style: AppTypography.bodySmall.copyWith(color: AppColors.triageGreen),
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.triageGreen,
+                          ),
                         ),
                       ),
                     ],
@@ -474,7 +477,8 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ScreeningPracticeBanner(
-          message: 'Percobaan ${_practiceDone + 1}/2: Pilih arah bukaan simbol di bawah.',
+          message:
+              'Percobaan ${_practiceDone + 1}/2: Pilih arah bukaan simbol di bawah.',
           onSkip: _startActiveSession,
         ),
         const SizedBox(height: 12),
@@ -495,7 +499,10 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                 ),
               ],
               const SizedBox(height: 16),
-              _directionPad(onSelect: _handlePracticeAnswer, allowUnsure: false),
+              _directionPad(
+                onSelect: _handlePracticeAnswer,
+                allowUnsure: false,
+              ),
             ],
           ),
         ),
@@ -548,7 +555,9 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
             children: [
               Text(
                 '$eyeName · ${sc.currentLogMar.toStringAsFixed(1)} logMAR',
-                style: AppTypography.titleMedium.copyWith(color: AppColors.navy800),
+                style: AppTypography.titleMedium.copyWith(
+                  color: AppColors.navy800,
+                ),
               ),
               Text(
                 'Uji #${sc.trialCount + 1} · Rev ${sc.reversalCount}/4',
@@ -645,24 +654,32 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
     required bool allowUnsure,
   }) {
     Widget padBtn(String dir, IconData icon, String label) => SizedBox(
-          width: 96,
-          height: 52,
-          child: OutlinedButton(
-            onPressed: () => onSelect(dir),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.navy800,
-              side: const BorderSide(color: AppColors.sky300, width: 1.5),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 22),
-                Text(label, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700)),
-              ],
-            ),
+      width: 96,
+      height: 52,
+      child: OutlinedButton(
+        onPressed: () => onSelect(dir),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.navy800,
+          side: const BorderSide(color: AppColors.sky300, width: 1.5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
           ),
-        );
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 22),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
 
     return Column(
       children: [
@@ -680,7 +697,9 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                 child: FilledButton.tonal(
                   onPressed: () => onSelect(null),
                   style: FilledButton.styleFrom(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                     padding: EdgeInsets.zero,
                   ),
                   child: const Text(
@@ -708,13 +727,13 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
     final rel = (r.reliabilityGrade == 'low' || l.reliabilityGrade == 'low')
         ? ReliabilityGrade.low
         : (r.reliabilityGrade == 'medium' || l.reliabilityGrade == 'medium')
-            ? ReliabilityGrade.medium
-            : ReliabilityGrade.high;
+        ? ReliabilityGrade.medium
+        : ReliabilityGrade.high;
     final status = worst >= 0.30
         ? IndicativeStatus.consult
         : (worst < 0.20 && rel != ReliabilityGrade.low)
-            ? IndicativeStatus.normal
-            : IndicativeStatus.monitor;
+        ? IndicativeStatus.normal
+        : IndicativeStatus.monitor;
 
     final trendValues = _history
         .map((e) => (e.result['right_logmar_estimate'] as num?)?.toDouble())
@@ -724,8 +743,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
         .toList();
 
     final interpretation = switch (status) {
-      IndicativeStatus.normal =>
-        'Ketajaman relatif pada kedua mata berada di rentang baik (< 0.20 logMAR, setara ≥ 6/9.5) dengan konsistensi memadai. Tetap lakukan pemeriksaan mata rutin bila ada keluhan.',
+      IndicativeStatus.normal => 'Ketajaman relatif pada kedua mata berada di rentang baik (< 0.20 logMAR, setara ≥ 6/9.5) dengan konsistensi memadai. Tetap lakukan pemeriksaan mata rutin bila ada keluhan.',
       IndicativeStatus.monitor =>
         'Salah satu mata mencatat estimasi ${worst.toStringAsFixed(2)} logMAR atau keandalan sesi belum tinggi. Ulangi skrining pada jarak dan pencahayaan stabil atau jadwalkan pengecekan refraksi.',
       IndicativeStatus.consult =>
@@ -755,8 +773,8 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
               accentColor: r.estimatedLogMar >= 0.30
                   ? AppColors.triageRed
                   : r.estimatedLogMar < 0.20
-                      ? AppColors.kemenkesGreen
-                      : AppColors.amber600,
+                  ? AppColors.kemenkesGreen
+                  : AppColors.amber600,
             ),
             ScreeningMetricTile(
               label: 'Mata Kiri',
@@ -765,8 +783,8 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
               accentColor: l.estimatedLogMar >= 0.30
                   ? AppColors.triageRed
                   : l.estimatedLogMar < 0.20
-                      ? AppColors.kemenkesGreen
-                      : AppColors.amber600,
+                  ? AppColors.kemenkesGreen
+                  : AppColors.amber600,
             ),
             ScreeningMetricTile(
               label: 'Total Percobaan',
@@ -777,8 +795,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
           chart: Column(
             children: [
               BarComparisonChart(
-                title:
-                    'Perbandingan Ketajaman Relatif (Semakin tinggi semakin tajam)',
+                title: 'Perbandingan Ketajaman Relatif (Semakin tinggi semakin tajam)',
                 items: [
                   BarChartItem(
                     label: 'Mata Kanan (${r.snellenEquivalent})',
@@ -799,8 +816,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
               if (trendValues.length >= 2) ...[
                 const SizedBox(height: 10),
                 SparklineTrendChart(
-                  title:
-                      'Tren Estimasi logMAR Mata Kanan (lebih rendah lebih tajam)',
+                  title: 'Tren Estimasi logMAR Mata Kanan (lebih rendah lebih tajam)',
                   values: trendValues,
                   unit: 'logMAR',
                 ),
@@ -808,8 +824,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
             ],
           ),
           interpretation: interpretation,
-          whenToSeeDoctor:
-              'Segera cari pertolongan bila penglihatan turun mendadak, mata nyeri hebat, muncul kilatan/bayangan seperti tirai, atau lapang pandang hilang. Hasil tes mandiri yang baik tidak menyingkirkan masalah mata.',
+          whenToSeeDoctor: 'Segera cari pertolongan bila penglihatan turun mendadak, mata nyeri hebat, muncul kilatan/bayangan seperti tirai, atau lapang pandang hilang. Hasil tes mandiri yang baik tidak menyingkirkan masalah mata.',
           shareableSummary: summaryText,
           saving: _saving,
           saveError: _saveError,
@@ -847,16 +862,16 @@ class _PrepBullet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 17, color: AppColors.sky600),
-            const SizedBox(width: 8),
-            Expanded(child: Text(text, style: AppTypography.bodySmall)),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.only(top: 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 17, color: AppColors.sky600),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text, style: AppTypography.bodySmall)),
+      ],
+    ),
+  );
 }
 
 class _TumblingEPainter extends CustomPainter {

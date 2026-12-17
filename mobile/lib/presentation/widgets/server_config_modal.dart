@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../core/di/service_locator.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/repositories/i_server_health_repository.dart';
 
 void showServerConfigModal(
@@ -10,7 +12,8 @@ void showServerConfigModal(
   IServerHealthRepository? healthRepository,
 }) {
   final controller = TextEditingController(text: ApiEndpoints.baseUrl);
-  final healthRepo = healthRepository ?? ServiceLocator.serverHealthRepository();
+  final healthRepo =
+      healthRepository ?? ServiceLocator.serverHealthRepository();
   String? statusMessage;
   bool isTesting = false;
 
@@ -64,7 +67,10 @@ void showServerConfigModal(
                   const SizedBox(height: 6),
                   const Text(
                     'Atur URL backend API untuk koneksi mobile ke cloud atau lokal.',
-                    style: TextStyle(fontSize: 12.5, color: AppColors.textMuted),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: AppColors.textMuted,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   TextField(
@@ -86,7 +92,10 @@ void showServerConfigModal(
                     children: [
                       ActionChip(
                         avatar: const Icon(Icons.cloud_outlined, size: 14),
-                        label: const Text('Default Cloud', style: TextStyle(fontSize: 11.5)),
+                        label: const Text(
+                          'Default Cloud',
+                          style: TextStyle(fontSize: 11.5),
+                        ),
                         onPressed: () {
                           setModalState(() {
                             controller.text = ApiEndpoints.prodUrl;
@@ -95,16 +104,23 @@ void showServerConfigModal(
                       ),
                       ActionChip(
                         avatar: const Icon(Icons.wifi, size: 14),
-                        label: const Text('Wi-Fi Lokal', style: TextStyle(fontSize: 11.5)),
+                        label: const Text(
+                          'Wi-Fi Lokal',
+                          style: TextStyle(fontSize: 11.5),
+                        ),
                         onPressed: () {
                           setModalState(() {
-                            controller.text = 'http://192.168.101.12:8000/api/v1';
+                            controller.text =
+                                'http://192.168.101.12:8000/api/v1';
                           });
                         },
                       ),
                       ActionChip(
                         avatar: const Icon(Icons.refresh, size: 14),
-                        label: const Text('Reset', style: TextStyle(fontSize: 11.5)),
+                        label: const Text(
+                          'Reset',
+                          style: TextStyle(fontSize: 11.5),
+                        ),
                         onPressed: () {
                           setModalState(() {
                             controller.text = ApiEndpoints.prodUrl;
@@ -116,7 +132,10 @@ void showServerConfigModal(
                   if (statusMessage != null) ...[
                     const SizedBox(height: 12),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: statusMessage!.contains('✓')
                             ? Colors.green.withValues(alpha: 0.1)
@@ -150,15 +169,16 @@ void showServerConfigModal(
                               : () async {
                                   setModalState(() {
                                     isTesting = true;
-                                    statusMessage = 'Menghubungkan ke server...';
+                                    statusMessage =
+                                        'Menghubungkan ke server...';
                                   });
                                   try {
-                                    final normalized = ApiEndpoints.normalizeUrl(
-                                      controller.text.trim(),
-                                    );
-                                    final statusCode = await healthRepo.checkHealth(
-                                      normalized,
-                                    );
+                                    final normalized =
+                                        ApiEndpoints.normalizeUrl(
+                                          controller.text.trim(),
+                                        );
+                                    final statusCode = await healthRepo
+                                        .checkHealth(normalized);
                                     if (statusCode == 200) {
                                       setModalState(() {
                                         statusMessage = '✓ Server terhubung normal (200 OK)';
@@ -166,7 +186,8 @@ void showServerConfigModal(
                                       });
                                     } else {
                                       setModalState(() {
-                                        statusMessage = '✕ Respon status: $statusCode';
+                                        statusMessage =
+                                            '✕ Respon status: $statusCode';
                                         isTesting = false;
                                       });
                                     }
@@ -181,9 +202,12 @@ void showServerConfigModal(
                               ? const SizedBox(
                                   width: 14,
                                   height: 14,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                  child: SkeletonAction(),
                                 )
-                              : const Text('Tes Koneksi', style: TextStyle(fontSize: 13)),
+                              : const Text(
+                                  'Tes Koneksi',
+                                  style: TextStyle(fontSize: 13),
+                                ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -201,14 +225,19 @@ void showServerConfigModal(
                               Navigator.of(sheetContext).pop();
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text('Server backend disimpan: ${ApiEndpoints.baseUrl}'),
+                                  content: Text(
+                                    'Server backend disimpan: ${ApiEndpoints.baseUrl}',
+                                  ),
                                   backgroundColor: AppColors.sky600,
                                 ),
                               );
                               onSaved?.call();
                             }
                           },
-                          child: const Text('Simpan URL', style: TextStyle(fontSize: 13)),
+                          child: const Text(
+                            'Simpan URL',
+                            style: TextStyle(fontSize: 13),
+                          ),
                         ),
                       ),
                     ],

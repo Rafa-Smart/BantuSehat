@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/chat_entity.dart';
 
 /// aplikasi chat modern-style expandable progressive thinking steps card for Flutter Chat AI.
@@ -28,9 +28,9 @@ class _ChatThinkingStepsWidgetState extends State<ChatThinkingStepsWidget> {
 
     final isExpanded = _userExpanded ?? widget.isStreaming;
     final activeStep = widget.steps.cast<ChatThinkingStepEntity?>().firstWhere(
-          (s) => s?.status == 'active',
-          orElse: () => null,
-        );
+      (s) => s?.status == 'active',
+      orElse: () => null,
+    );
     final doneCount = widget.steps.where((s) => s.status == 'done').length;
     final headerLabel = widget.isStreaming
         ? (activeStep?.label ?? 'Sedang menganalisis keluhan Anda...')
@@ -62,10 +62,7 @@ class _ChatThinkingStepsWidgetState extends State<ChatThinkingStepsWidget> {
                       const SizedBox(
                         width: 14,
                         height: 14,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.sky500,
-                        ),
+                        child: SkeletonAction(),
                       )
                     else
                       const Icon(
@@ -103,71 +100,70 @@ class _ChatThinkingStepsWidgetState extends State<ChatThinkingStepsWidget> {
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: widget.steps.map((step) {
-                    final isDone = step.status == 'done';
-                    final isActive = step.status == 'active';
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 7),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: isDone
-                                ? const Icon(
-                                    Icons.check_rounded,
-                                    size: 14,
-                                    color: Color(0xFF059669),
-                                  )
-                                : isActive
+                  children: widget.steps
+                      .map((step) {
+                        final isDone = step.status == 'done';
+                        final isActive = step.status == 'active';
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 7),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: isDone
+                                    ? const Icon(
+                                        Icons.check_rounded,
+                                        size: 14,
+                                        color: Color(0xFF059669),
+                                      )
+                                    : isActive
                                     ? const SizedBox(
                                         width: 12,
                                         height: 12,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 1.8,
-                                          color: AppColors.sky500,
-                                        ),
+                                        child: SkeletonAction(),
                                       )
                                     : const Icon(
                                         Icons.circle,
                                         size: 8,
                                         color: Color(0xFFCBD5E1),
                                       ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  step.label,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: isActive
-                                        ? const Color(0xFF0369A1)
-                                        : const Color(0xFF334155),
-                                  ),
-                                ),
-                                if (step.detail != null &&
-                                    step.detail!.isNotEmpty)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 2),
-                                    child: Text(
-                                      step.detail!,
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        color: Color(0xFF64748B),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      step.label,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: isActive
+                                            ? const Color(0xFF0369A1)
+                                            : const Color(0xFF334155),
                                       ),
                                     ),
-                                  ),
-                              ],
-                            ),
+                                    if (step.detail != null &&
+                                        step.detail!.isNotEmpty)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 2),
+                                        child: Text(
+                                          step.detail!,
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            color: Color(0xFF64748B),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    );
-                  }).toList(growable: false),
+                        );
+                      })
+                      .toList(growable: false),
                 ),
               ),
             ],

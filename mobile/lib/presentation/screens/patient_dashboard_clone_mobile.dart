@@ -2,66 +2,29 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../domain/entities/reminder_entity.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/utils/uuid_v4.dart';
+import '../../domain/entities/adherence_log_entity.dart';
 import '../../domain/entities/community_entities.dart';
+import '../../domain/entities/screening_entities.dart';
+import '../../domain/entities/soap_entity.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/home/dashboard_agenda_helpers.dart';
+import '../widgets/home/dashboard_consult_card.dart';
+import '../widgets/home/dashboard_dose_agenda.dart';
+import '../widgets/home/dashboard_feature_section.dart';
+import '../widgets/home/dashboard_feature_tile.dart';
+import '../widgets/home/dashboard_header.dart';
+import '../widgets/home/dashboard_screening_card.dart';
+import '../widgets/home/dashboard_search_sheet.dart';
+import '../widgets/home/dashboard_soap_card.dart';
+import '../widgets/home/dashboard_style.dart';
+import '../widgets/home/dashboard_summary_grid.dart';
+import '../widgets/home/dashboard_week_agenda_card.dart';
 
-const _blue = Color(0xff1478dc);
-const _ink = Color(0xff08174a);
-const _muted = Color(0xff5b6a91);
-const _bg = Color(0xfff4f8fe);
-const _border = Color(0xffe3ecf8);
-const _days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-const _fullDays = [
-  'Senin',
-  'Selasa',
-  'Rabu',
-  'Kamis',
-  'Jumat',
-  'Sabtu',
-  'Minggu',
-];
-const _months = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'Mei',
-  'Jun',
-  'Jul',
-  'Agu',
-  'Sep',
-  'Okt',
-  'Nov',
-  'Des',
-];
-String _fmt(DateTime d) => '${d.day} ${_months[d.month - 1]}';
-String _greeting() {
-  final h = DateTime.now().hour;
-  return 'Selamat ${h < 11
-      ? 'pagi'
-      : h < 15
-      ? 'siang'
-      : h < 18
-      ? 'sore'
-      : 'malam'}';
-}
-
+/// Beranda pasien. Tata letak dan aksi di sini; perhitungan agenda ada di
+/// `dashboard_dose_agenda.dart` dan setiap kartu ada di `widgets/home/`.
 class PatientDashboardCloneMobile extends StatefulWidget {
-  final HealtyAppState appState;
-  final void Function(String, String) onScreening;
-  final VoidCallback onScreeningHome,
-      onConsultation,
-      onReminders,
-      onEarlyDetection,
-      onVision,
-      onHearing,
-      onSos,
-      onProfile,
-      onScanner,
-      onRadar,
-      onRecords;
-  final Widget legacy;
   const PatientDashboardCloneMobile({
     super.key,
     required this.appState,
@@ -72,13 +35,27 @@ class PatientDashboardCloneMobile extends StatefulWidget {
     required this.onEarlyDetection,
     required this.onVision,
     required this.onHearing,
+    required this.onHeartRate,
     required this.onSos,
+    required this.onChat,
     required this.onProfile,
-    required this.onScanner,
-    required this.onRadar,
     required this.onRecords,
-    required this.legacy,
   });
+
+  final HealtyAppState appState;
+  final void Function(String moduleId, String title) onScreening;
+  final VoidCallback onScreeningHome;
+  final VoidCallback onConsultation;
+  final VoidCallback onReminders;
+  final VoidCallback onEarlyDetection;
+  final VoidCallback onVision;
+  final VoidCallback onHearing;
+  final VoidCallback onHeartRate;
+  final VoidCallback onSos;
+  final VoidCallback onChat;
+  final VoidCallback onProfile;
+  final VoidCallback onRecords;
+
   @override
   State<PatientDashboardCloneMobile> createState() =>
       _PatientDashboardCloneMobileState();
@@ -86,692 +63,406 @@ class PatientDashboardCloneMobile extends StatefulWidget {
 
 class _PatientDashboardCloneMobileState
     extends State<PatientDashboardCloneMobile> {
-  int selected = DateTime.now().weekday - 1;
-  bool agendaOpen = false, soapOpen = false;
-  List<AppointmentEntity> appointments = const [];
-  DateTime get firstDay {
-    final n = DateTime.now();
-    return DateTime(n.year, n.month, n.day - (n.weekday - 1));
-  }
+  /// Ketukan jam: menjaga status "terlewat" tetap sesuai waktu nyata.
+  static const _clockInterval = Duration(seconds: 30);
 
-  DateTime day(int index) => firstDay.add(Duration(days: index));
-  List<({String title, String time, bool doctor})> agenda(DateTime date) {
-    final rows = <({String title, String time, bool doctor})>[];
-    for (final r in widget.appState.activeReminders) {
-      final check = DateTime(date.year, date.month, date.day);
-      if (check.isBefore(
-        DateTime(r.startDate.year, r.startDate.month, r.startDate.day),
-      )) {
-        continue;
-      }
-      if (r.endDate != null &&
-          check.isAfter(
-            DateTime(r.endDate!.year, r.endDate!.month, r.endDate!.day),
-          )) {
-        continue;
-      }
-      for (final t in r.scheduledTimes) {
-        if (ReminderEntity.isValidScheduledTime(t)) {
-          rows.add((title: r.title, time: t, doctor: false));
-        }
-      }
-    }
-    for (final appointment in appointments) {
-      if (appointment.status != 'confirmed' || appointment.slot == null) {
-        continue;
-      }
-      final start = DateTime.tryParse(appointment.slot!.startsAt)?.toLocal();
-      if (start == null ||
-          start.year != date.year ||
-          start.month != date.month ||
-          start.day != date.day) {
-        continue;
-      }
-      rows.add((
-        title: appointment.doctorName == null
-            ? 'Konsultasi Online'
-            : 'Konsultasi ${appointment.doctorName}',
-        time:
-            '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')}',
-        doctor: true,
-      ));
-    }
-    rows.sort((a, b) => a.time.compareTo(b.time));
-    return rows;
-  }
+  /// Pembaruan data pengingat & catatan di latar belakang.
+  static const _refreshInterval = Duration(minutes: 1);
+
+  Timer? _clock;
+  Timer? _refresh;
+  DateTime _now = DateTime.now();
+  int _selected = DateTime.now().weekday - 1;
+  bool _agendaOpen = false;
+  List<AppointmentEntity> _appointments = const [];
+  bool _loadingAppointments = false;
+  List<ScreeningModuleEntity> _screeningModules = const [];
+
+  HealtyAppState get _state => widget.appState;
 
   @override
   void initState() {
     super.initState();
+    _clock = Timer.periodic(_clockInterval, (_) {
+      if (mounted) setState(() => _now = DateTime.now());
+    });
+    _refresh = Timer.periodic(
+      _refreshInterval,
+      (_) => unawaited(_refreshAll()),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      unawaited(widget.appState.loadReminders());
-      if (widget.appState.canLoadRemoteData) {
-        unawaited(_loadSoap());
-        unawaited(_loadAppointments());
-      }
+      unawaited(_state.syncReminders());
+      unawaited(_refreshAll());
+      unawaited(_loadScreeningModules());
     });
   }
 
-  Future<void> _loadSoap() async {
-    await widget.appState.loadSoapHistory();
-    final history = widget.appState.soapHistoryItems;
-    if (history.isEmpty) return;
-    final latest = ([
-      ...history,
-    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt))).first;
-    try {
-      await widget.appState.openSavedSoapRecord(latest.recordId);
-    } catch (_) {}
+  @override
+  void dispose() {
+    _clock?.cancel();
+    _refresh?.cancel();
+    super.dispose();
+  }
+
+  /// Muat ulang semua data ringkasan: pengingat, catatan, dan jadwal konsultasi.
+  Future<void> _refreshAll() async {
+    if (!_state.canLoadRemoteData) return;
+    setState(() => _now = DateTime.now());
+    await Future.wait<void>([
+      _state.loadReminders(),
+      _state.loadSoapHistory(),
+      _loadAppointments(),
+    ]);
   }
 
   Future<void> _loadAppointments() async {
+    setState(() => _loadingAppointments = true);
     try {
-      final items = await widget.appState.communityRepository
-          .fetchAppointmentsTyped();
-      if (mounted) setState(() => appointments = items);
-    } catch (_) {}
+      final items = await _state.communityRepository.fetchAppointmentsTyped();
+      if (mounted) setState(() => _appointments = items);
+    } catch (_) {
+      // Bagian lain beranda tetap tampil bila jadwal gagal dimuat.
+    } finally {
+      if (mounted) setState(() => _loadingAppointments = false);
+    }
   }
 
-  Widget _panel(
-    Widget child, {
-    EdgeInsets padding = const EdgeInsets.all(16),
-  }) => Container(
-    padding: padding,
-    decoration: BoxDecoration(
-      color: Colors.white,
-      border: Border.all(color: _border),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: child,
-  );
-  Widget _section(String title, VoidCallback onAll, List<Widget> cards) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: _ink,
-                ),
-              ),
-              TextButton(
-                onPressed: onAll,
-                child: const Text(
-                  'Semua',
-                  style: TextStyle(color: _blue, fontWeight: FontWeight.w700),
-                ),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              for (var i = 0; i < cards.length; i++) ...[
-                if (i > 0) const SizedBox(width: 12),
-                Expanded(child: cards[i]),
-              ],
-            ],
-          ),
-        ],
+  Future<void> _loadScreeningModules() async {
+    if (!_state.canLoadScreeningCatalog) return;
+    try {
+      final modules = await _state.getScreeningModules();
+      if (mounted) setState(() => _screeningModules = modules);
+    } catch (_) {
+      // Tanpa katalog, kartu wawancara memakai pilihan bawaan.
+    }
+  }
+
+  DateTime get _firstDay {
+    final today = DateTime(_now.year, _now.month, _now.day);
+    return today.subtract(Duration(days: today.weekday - 1));
+  }
+
+  bool _isDoseTaken(String reminderId, String time, DateTime date) =>
+      _state.adherenceLogs.any(
+        (log) =>
+            log.reminderId == reminderId &&
+            log.scheduledTime == time &&
+            log.action == AdherenceAction.taken &&
+            DateUtils.isSameDay(log.scheduledDate ?? log.recordedAt, date),
       );
-  Widget _feature(
-    String asset,
-    String title,
-    String subtitle,
-    VoidCallback action,
-  ) => InkWell(
-    onTap: action,
-    borderRadius: BorderRadius.circular(20),
-    child: _panel(
-      Column(
-        children: [
-          SizedBox(
-            height: 80,
-            child: Image.asset(
-              'assets/dashboard-clone/$asset.webp',
-              fit: BoxFit.contain,
-            ),
+
+  /// Catat dosis hari ini dari beranda (sama dengan "Sudah Dilakukan" di halaman pengingat).
+  Future<void> _markDoseTaken(DashboardAgendaItem item) async {
+    final reminderId = item.reminderId;
+    if (reminderId == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await _state.recordAdherence(
+        id: generateUuidV4(),
+        reminderId: reminderId,
+        scheduledTime: item.time,
+        action: AdherenceAction.taken,
+      );
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            'Ditandai sudah diminum: ${item.title} pukul ${item.time}.',
           ),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: _ink,
-            ),
-          ),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 11, color: _muted),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(9),
-    ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Gagal mencatat dosis. Coba lagi.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  List<DashboardAgendaItem> _agendaFor(DateTime date) => buildDayAgenda(
+    date: date,
+    now: _now,
+    reminders: _state.activeReminders,
+    appointments: _appointments,
+    isTaken: _isDoseTaken,
   );
+
+  void _openSearch() {
+    showDashboardSearchSheet(context, [
+      DashboardSearchItem(
+        label: 'Dashboard',
+        icon: Icons.grid_view_outlined,
+        action: () {},
+      ),
+      DashboardSearchItem(
+        label: 'Skrining Kesehatan',
+        icon: Icons.fact_check_outlined,
+        action: widget.onScreeningHome,
+      ),
+      DashboardSearchItem(
+        label: 'Konsultasi Online',
+        icon: Icons.event_outlined,
+        action: widget.onConsultation,
+      ),
+      DashboardSearchItem(
+        label: 'Obat & Pengingat',
+        icon: Icons.medication_outlined,
+        action: widget.onReminders,
+      ),
+      DashboardSearchItem(
+        label: 'Riwayat Kesehatan',
+        icon: Icons.description_outlined,
+        action: widget.onRecords,
+      ),
+      DashboardSearchItem(
+        label: 'Jadwal',
+        icon: Icons.calendar_month_outlined,
+        action: widget.onReminders,
+      ),
+      DashboardSearchItem(
+        label: 'Komunitas',
+        icon: Icons.forum_outlined,
+        action: widget.onChat,
+      ),
+      DashboardSearchItem(
+        label: 'Pengaturan',
+        icon: Icons.tune_outlined,
+        action: widget.onProfile,
+      ),
+      DashboardSearchItem(
+        label: 'Bantuan',
+        icon: Icons.support_agent_outlined,
+        action: widget.onChat,
+      ),
+      DashboardSearchItem(
+        label: 'Tes Mata',
+        icon: Icons.visibility_outlined,
+        action: widget.onVision,
+      ),
+      DashboardSearchItem(
+        label: 'Tes Pendengaran',
+        icon: Icons.hearing_outlined,
+        action: widget.onHearing,
+      ),
+      DashboardSearchItem(
+        label: 'Diabetes Melitus',
+        icon: Icons.bloodtype_outlined,
+        action: () => widget.onScreening('diabetes', 'Diabetes Melitus'),
+      ),
+      DashboardSearchItem(
+        label: 'Demam Berdarah',
+        icon: Icons.coronavirus_outlined,
+        action: () => widget.onScreening('dengue', 'Demam Berdarah'),
+      ),
+      DashboardSearchItem(
+        label: 'Chat dengan Bino',
+        icon: Icons.chat_bubble_outline,
+        action: widget.onChat,
+      ),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final n = DateTime.now();
-    final today = day(selected);
-    final events = agenda(today);
-    final history = widget.appState.soapHistoryItems;
-    final latest = history.isEmpty
-        ? null
-        : ([
-            ...history,
-          ]..sort((a, b) => b.createdAt.compareTo(a.createdAt))).first;
+    final weekDays = List.generate(7, (i) => _firstDay.add(Duration(days: i)));
+    final agendaByDay = [for (final day in weekDays) _agendaFor(day)];
     return Theme(
       data: Theme.of(context).copyWith(
         textTheme: Theme.of(context).textTheme.apply(fontFamily: 'Figtree'),
       ),
       child: Scaffold(
-        backgroundColor: _bg,
+        backgroundColor: AppColors.canvasGradStart,
         body: SafeArea(
           bottom: false,
-          child: AnimatedBuilder(
-            animation: widget.appState,
-            builder: (context, _) => ListView(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 110),
-              children: [
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${_fullDays[n.weekday - 1]}, ${n.day} ${_months[n.month - 1]}',
-                          style: const TextStyle(fontSize: 12, color: _muted),
-                        ),
-                        Text(
-                          _greeting(),
-                          style: const TextStyle(
-                            fontSize: 23,
-                            fontWeight: FontWeight.w800,
-                            color: _ink,
-                          ),
-                        ),
-                      ],
-                    ),
-                    TextButton.icon(
-                      onPressed: widget.onSos,
-                      icon: const Icon(
-                        Icons.circle,
-                        size: 9,
-                        color: Colors.red,
-                      ),
-                      label: const Text('SOS 119'),
-                      style: TextButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xffb42318),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Akun',
-                      onPressed: widget.onProfile,
-                      icon: const Icon(
-                        Icons.account_circle_outlined,
-                        color: _ink,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  height: 182,
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(34),
-                    gradient: const LinearGradient(
-                      colors: [Color(0xff0b4fa8), Color(0xff2290f0)],
-                    ),
-                  ),
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: 22,
-                        top: 24,
-                        child: Text(
-                          'Cek kesehatanmu\nhari ini',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            height: 1.2,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        right: 0,
-                        bottom: 0,
-                        child: Image.asset(
-                          'assets/dashboard-clone/c578557c.webp',
-                          height: 182,
-                        ),
-                      ),
-                      Positioned(
-                        left: 0,
-                        bottom: 0,
-                        child: ElevatedButton(
-                          onPressed: widget.onScreeningHome,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _ink,
-                            foregroundColor: Colors.white,
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.only(
-                                topRight: Radius.circular(28),
-                              ),
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 25,
-                              vertical: 14,
-                            ),
-                          ),
-                          child: const Text('Mulai skrining'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _panel(
-                  Column(
-                    children: [
-                      Material(
-                        color: Colors.transparent,
-                        child: ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(
-                            Icons.document_scanner_outlined,
-                            color: _blue,
-                          ),
-                          title: const Text('Pindai kesehatan'),
-                          trailing: const Icon(
-                            Icons.chevron_right,
-                            color: _blue,
-                          ),
-                          onTap: widget.onScanner,
-                        ),
-                      ),
-                      const Divider(height: 1, color: _border),
-                      Material(
-                        color: Colors.transparent,
-                        child: ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(
-                            Icons.location_on_outlined,
-                            color: _blue,
-                          ),
-                          title: const Text('Radar kesehatan'),
-                          trailing: const Icon(
-                            Icons.chevron_right,
-                            color: _blue,
-                          ),
-                          onTap: widget.onRadar,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _panel(
-                  Column(
-                    children: [
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
-                          const Text(
-                            'Jadwal Minggu Ini',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: _ink,
-                            ),
-                          ),
-                          Text(
-                            '${_fmt(day(0))} – ${_fmt(day(6))}',
-                            style: const TextStyle(fontSize: 12, color: _muted),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          for (var i = 0; i < 7; i++)
-                            Expanded(
-                              child: InkWell(
-                                onTap: () => setState(() {
-                                  selected = i;
-                                  agendaOpen = true;
-                                }),
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      _days[i],
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        color: _muted,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 7),
-                                    Container(
-                                      width: 32,
-                                      height: 32,
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: selected == i
-                                            ? _blue
-                                            : Colors.transparent,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Text(
-                                        '${day(i).day}',
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w700,
-                                          color: selected == i
-                                              ? Colors.white
-                                              : _ink,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    CircleAvatar(
-                                      radius: 2,
-                                      backgroundColor: agenda(day(i)).isNotEmpty
-                                          ? _blue
-                                          : Colors.transparent,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      const Divider(height: 16, color: _border),
-                      InkWell(
-                        onTap: () => setState(() => agendaOpen = !agendaOpen),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 5),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  '${selected == n.weekday - 1 ? 'Hari ini' : _fullDays[selected]} · ${events.length} agenda',
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: _ink,
-                                  ),
-                                ),
-                              ),
-                              Icon(
-                                agendaOpen
-                                    ? Icons.keyboard_arrow_up
-                                    : Icons.keyboard_arrow_down,
-                                color: _blue,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (agendaOpen) ...[
-                        if (events.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.all(8),
-                            child: Text(
-                              'Belum ada jadwal pada hari ini.',
-                              style: TextStyle(color: _muted),
-                            ),
-                          ),
-                        for (final event in events)
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            dense: true,
-                            leading: Text(
-                              event.time,
-                              style: const TextStyle(
-                                color: _blue,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            title: Text(event.title),
-                            subtitle: Text(
-                              event.doctor
-                                  ? 'Via aplikasi'
-                                  : 'Buka pengingat untuk mencatat',
-                            ),
-                            trailing: const Icon(
-                              Icons.chevron_right,
-                              color: _blue,
-                            ),
-                            onTap: event.doctor
-                                ? widget.onConsultation
-                                : widget.onReminders,
-                          ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                InkWell(
-                  onTap: widget.onConsultation,
-                  borderRadius: BorderRadius.circular(20),
-                  child: _panel(
-                    Row(
-                      children: [
-                        const CircleAvatar(
-                          backgroundColor: Color(0xffeef5ff),
-                          child: Icon(Icons.chat_bubble_outline, color: _blue),
-                        ),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Konsultasi dengan Dokter',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  color: _ink,
-                                ),
-                              ),
-                              Text(
-                                'Online kapan saja, di mana saja',
-                                style: TextStyle(fontSize: 12, color: _muted),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const CircleAvatar(
-                          backgroundColor: _blue,
-                          child: Icon(Icons.chevron_right, color: Colors.white),
-                        ),
-                      ],
-                    ),
-                    padding: const EdgeInsets.all(14),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _panel(
-                  Column(
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Catatan SOAP',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w800,
-                                    color: _ink,
-                                  ),
-                                ),
-                                Text(
-                                  latest == null
-                                      ? 'Belum ada catatan'
-                                      : 'Terbaru · ${latest.createdAt.length >= 10 ? latest.createdAt.substring(0, 10) : latest.createdAt}',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: _muted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: widget.onRecords,
-                            tooltip: 'Buka catatan dan bagikan QR',
-                            icon: const Icon(Icons.qr_code, color: _blue),
-                          ),
-                        ],
-                      ),
-                      if (latest != null)
-                        InkWell(
-                          onTap: () => setState(() => soapOpen = !soapOpen),
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: const Color(0xfff7faff),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Row(
-                              children: [
-                                for (final letter in ['S', 'O', 'A', 'P'])
-                                  CircleAvatar(
-                                    radius: 10,
-                                    backgroundColor: _blue,
-                                    child: Text(
-                                      letter,
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    latest.clinicalSummary.isNotEmpty
-                                        ? latest.clinicalSummary
-                                        : latest.chiefComplaint,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 13),
-                                  ),
-                                ),
-                                Icon(
-                                  soapOpen
-                                      ? Icons.keyboard_arrow_up
-                                      : Icons.keyboard_arrow_down,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      if (soapOpen && latest != null)
-                        Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: Text(
-                            widget.appState.soapRecord?.recordId ==
-                                    latest.recordId
-                                ? 'S · Subjektif: ${widget.appState.soapRecord!.subjective.chiefComplaint}\nO · Objektif: ${widget.appState.soapRecord!.objective.summary}\nA · Asesmen: ${widget.appState.soapRecord!.assessment.clinicalImpression}\nP · Rencana: ${widget.appState.soapRecord!.plan.referralRecommendation}'
-                                : 'Keluhan: ${latest.chiefComplaint}\nRingkasan: ${latest.clinicalSummary}',
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        ),
-                      if (latest == null)
-                        const Text(
-                          'Catatan SOAP akan muncul setelah disimpan.',
-                          style: TextStyle(color: _muted, fontSize: 13),
-                        ),
-                      const Divider(color: _border),
-                      InkWell(
-                        onTap: widget.onRecords,
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                'Buka catatan lengkap',
-                                style: TextStyle(
-                                  color: _blue,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            Icon(Icons.chevron_right, color: _blue),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
-                ),
-                const SizedBox(height: 12),
-                _section('Deteksi Dini', widget.onEarlyDetection, [
-                  _feature(
-                    '510eb3ce',
-                    'Tes Mata',
-                    'Ketajaman & buta warna',
-                    widget.onVision,
-                  ),
-                  _feature(
-                    '7a1adb45',
-                    'Tes Pendengaran',
-                    'Deteksi gangguan dengar',
-                    widget.onHearing,
-                  ),
-                ]),
-                const SizedBox(height: 12),
-                _section('Wawancara', widget.onScreeningHome, [
-                  _feature(
-                    'b17421e2',
-                    'Diabetes Melitus',
-                    'Gula darah & luka kaki',
-                    () => widget.onScreening('diabetes', 'Diabetes Melitus'),
-                  ),
-                  _feature(
-                    'e58271fe',
-                    'Demam Berdarah',
-                    'Fase kritis & tanda syok',
-                    () => widget.onScreening('dengue', 'Demam Berdarah'),
-                  ),
-                ]),
-                const SizedBox(height: 18),
-                ExpansionTile(
-                  title: const Text(
-                    'Fitur BantuSehat lainnya',
-                    style: TextStyle(color: _blue, fontWeight: FontWeight.w700),
-                  ),
-                  children: [SizedBox(height: 1000, child: widget.legacy)],
-                ),
-              ],
+          child: RefreshIndicator(
+            onRefresh: _refreshAll,
+            child: AnimatedBuilder(
+              animation: _state,
+              builder: (context, _) => ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+                children: _children(weekDays, agendaByDay),
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
+  List<Widget> _children(
+    List<DateTime> weekDays,
+    List<List<DashboardAgendaItem>> agendaByDay,
+  ) => [
+    DashboardHeader(
+      date: '${dashboardFullDays[_now.weekday - 1]}, ${dashboardDate(_now)}',
+      greeting: dashboardGreeting(_now),
+      onSos: widget.onSos,
+      onProfile: widget.onProfile,
+    ),
+    const SizedBox(height: 14),
+    _SearchPill(onTap: _openSearch),
+    const SizedBox(height: 14),
+    DashboardSummaryGrid(
+      condition: _conditionText(),
+      activeReminderCount: _state.activeReminders.length,
+      nextVisitText: _nextVisitText(),
+      lastScreeningText: _lastScreeningText(),
+      onOpenRecords: widget.onRecords,
+      onOpenReminders: widget.onReminders,
+      onOpenConsultation: widget.onConsultation,
+      onOpenScreening: widget.onScreeningHome,
+      loadingHistory: _state.isLoadingSoapHistory,
+      loadingReminders: _state.isLoadingReminders,
+      loadingAppointments: _loadingAppointments,
+    ),
+    const SizedBox(height: 14),
+    DashboardScreeningCard(onStart: widget.onScreeningHome),
+    const SizedBox(height: 12),
+    DashboardWeekAgendaCard(
+      weekDays: weekDays,
+      selectedIndex: _selected,
+      todayIndex: _now.weekday - 1,
+      agendaByDay: agendaByDay,
+      agendaOpen: _agendaOpen,
+      onSelectDay: (index) => setState(() {
+        _selected = index;
+        _agendaOpen = true;
+      }),
+      onToggleAgenda: () => setState(() => _agendaOpen = !_agendaOpen),
+      onCloseAgenda: () => setState(() => _agendaOpen = false),
+      onMarkTaken: _markDoseTaken,
+      onOpenReminders: () {
+        setState(() => _agendaOpen = false);
+        widget.onReminders();
+      },
+      onOpenConsultation: () {
+        setState(() => _agendaOpen = false);
+        widget.onConsultation();
+      },
+    ),
+    const SizedBox(height: 12),
+    DashboardConsultCard(onTap: widget.onConsultation),
+    const SizedBox(height: 12),
+    DashboardSoapCard(
+      latest: _latestSoap(),
+      record: _state.soapRecord,
+      onOpenRecords: widget.onRecords,
+    ),
+    const SizedBox(height: 12),
+    DashboardFeatureSection(
+      title: 'Deteksi Dini',
+      onSeeAll: widget.onEarlyDetection,
+      cards: [
+        DashboardFeatureTile(
+          asset: '510eb3ce',
+          title: 'Tes Mata',
+          subtitle: 'Ketajaman & buta warna',
+          onTap: widget.onVision,
+        ),
+        DashboardFeatureTile(
+          asset: '7a1adb45',
+          title: 'Tes Pendengaran',
+          subtitle: 'Deteksi gangguan dengar',
+          onTap: widget.onHearing,
+        ),
+        DashboardFeatureTile(
+          asset: '12e6fa55',
+          title: 'Detak Jantung',
+          subtitle: 'Kamera PPG + flash',
+          onTap: widget.onHeartRate,
+        ),
+      ],
+    ),
+    const SizedBox(height: 12),
+    DashboardFeatureSection(
+      title: 'Wawancara',
+      onSeeAll: widget.onScreeningHome,
+      cards: _interviewCards(),
+    ),
+  ];
+
+  List<Widget> _interviewCards() {
+    if (_screeningModules.isEmpty) {
+      return [
+        DashboardFeatureTile(
+          asset: 'b17421e2',
+          title: 'Diabetes Melitus',
+          subtitle: 'Gula darah & luka kaki',
+          onTap: () => widget.onScreening('diabetes', 'Diabetes Melitus'),
+        ),
+        DashboardFeatureTile(
+          asset: 'e58271fe',
+          title: 'Demam Berdarah',
+          subtitle: 'Fase kritis & tanda syok',
+          onTap: () => widget.onScreening('dengue', 'Demam Berdarah'),
+        ),
+      ];
+    }
+    return [
+      for (final module in _screeningModules)
+        DashboardFeatureTile(
+          title: module.title,
+          subtitle: '${module.questionCount} pertanyaan',
+          onTap: () => widget.onScreening(module.id, module.title),
+        ),
+    ];
+  }
+
+  String _conditionText() {
+    final impression = _state.soapRecord?.assessment.clinicalImpression;
+    return (impression == null || impression.isEmpty)
+        ? 'Belum dinilai'
+        : impression;
+  }
+
+  String _nextVisitText() {
+    final next = nextConfirmedVisit(_appointments, _now);
+    return next == null ? 'Belum ada' : '${dashboardDate(next)}, ${hhmm(next)}';
+  }
+
+  String _lastScreeningText() {
+    final latest = latestHistoryDate(_state.soapHistoryItems);
+    return latest == null ? 'Belum ada' : dashboardDate(latest);
+  }
+
+  SoapHistoryItemEntity? _latestSoap() =>
+      latestSoapItem(_state.soapHistoryItems);
+}
+
+class _SearchPill extends StatelessWidget {
+  const _SearchPill({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(999),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: dashboardBorder),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.search, color: dashboardMuted, size: 20),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Cari skrining, konsultasi, obat…',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: dashboardMuted, fontSize: 14),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

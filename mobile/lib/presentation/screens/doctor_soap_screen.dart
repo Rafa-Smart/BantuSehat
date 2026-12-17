@@ -1,10 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+
+import '../../core/widgets/loading/app_skeleton.dart';
+
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../core/di/service_locator.dart';
 import '../../domain/repositories/i_auth_repository.dart';
+import '../widgets/healty_app_bar.dart';
 
 class DoctorSoapScreen extends StatefulWidget {
   final IAuthRepository auth;
@@ -132,7 +136,7 @@ class _DoctorSoapScreenState extends State<DoctorSoapScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('SOAP pasien')),
+    appBar: HealtyAppBar(showSos: false, title: const Text('SOAP pasien')),
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -164,6 +168,8 @@ class _DoctorSoapScreenState extends State<DoctorSoapScreen> {
           onPressed: _busy ? null : () => _open(_input.text),
           child: const Text('Buka SOAP'),
         ),
+        if (_busy && _record == null)
+          const ContentSkeleton(layout: SkeletonLayout.document, count: 2),
         if (_message != null) Text(_message!),
         if (_record != null) ...[
           const Divider(),

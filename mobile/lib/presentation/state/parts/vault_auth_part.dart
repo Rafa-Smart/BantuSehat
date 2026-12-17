@@ -11,21 +11,47 @@ extension HealtyAppStateVaultAuth on HealtyAppState {
   ClinicalJourney? get activeJourney => _activeJourney;
   String get memberRole => _memberRole;
   bool get isRoleResolved => _roleResolved;
-  bool get isAdminRole => _memberRole == 'admin';
+  bool get _wantsDoctor =>
+      _doctorIntentUserId != null &&
+      _doctorIntentUserId == _activeAccount?.userId;
+
+  /// Peran untuk tampilan: calon dokter (pasien yang memilih dokter) memakai portal dokter.
+  String get effectiveRole =>
+      resolveEffectiveRole(_memberRole, wantsDoctor: _wantsDoctor);
+  bool get isAdminRole => effectiveRole == 'admin';
   bool get isDoctorRole =>
-      _memberRole == 'doctor' || _memberRole == 'doctor_applicant';
+      effectiveRole == 'doctor' || effectiveRole == 'doctor_applicant';
+  bool get isPatientRole => !isAdminRole && !isDoctorRole;
+
+  /// Mencatat pilihan peran saat masuk untuk akun aktif; hilang bila akun berganti atau keluar.
+  void setDoctorIntent(bool wantsDoctor) {
+    _doctorIntentUserId = wantsDoctor ? _activeAccount?.userId : null;
+    notifyListeners();
+  }
+
   Future<void> refreshMemberRole() async {
-    if (!canLoadScreeningCatalog || _activeAccount == null) return;
+    final userId = _activeAccount?.userId;
+    if (!canLoadScreeningCatalog || userId == null) return;
     try {
-      final profile = await communityRepository.fetchMeTyped();
+      final profile = await communityRepository.fetchMeTyped().timeout(
+        const Duration(seconds: 12),
+      );
+      if (_activeAccount?.userId != userId) return;
       final nextRole = profile.role.isNotEmpty ? profile.role : 'patient';
+      // Niat dokter hanya berlaku sampai server menetapkan peran selain pasien.
+      if (nextRole != 'patient') _doctorIntentUserId = null;
       if (_memberRole != nextRole || !_roleResolved) {
         _memberRole = nextRole;
         _roleResolved = true;
         notifyListeners();
       }
     } catch (_) {
+      if (_activeAccount?.userId != userId) return;
       // Keep safe default ('patient') when offline or unauthenticated.
+      if (!_roleResolved) {
+        _roleResolved = true;
+        notifyListeners();
+      }
     }
   }
 
@@ -36,21 +62,32 @@ extension HealtyAppStateVaultAuth on HealtyAppState {
   NotificationPreferencesEntity get notificationPreferences =>
       _notificationSnapshot.prefs;
   Future<void> loadNotificationCenter() async {
-    final loaded = await _notificationCenterRepository.load();
-    _notificationSnapshot = _notificationCenterRepository
-        .mergeInactivitySuggestions(loaded);
+    _notificationSnapshot = await _notificationCenterRepository.load();
     notifyListeners();
   }
 
-  Future<void> runSmartInactivityCheck() async {
-    final merged = _notificationCenterRepository.mergeInactivitySuggestions(
-      _notificationSnapshot,
+  /// Port tombol "Analisis" web: hanya dijalankan saat pengguna memintanya.
+  /// Mengembalikan jumlah saran baru yang ditambahkan.
+  Future<int> runSmartEngagementAnalysis() async {
+    final created = const EngagementAnalyzer().analyze(
+      activity: _notificationSnapshot.activity,
+      prefs: _notificationSnapshot.prefs,
+      existing: _notificationSnapshot.items,
+      now: DateTime.now(),
     );
-    if (!identical(merged, _notificationSnapshot)) {
-      _notificationSnapshot = merged;
-      await _notificationCenterRepository.save(merged);
-      notifyListeners();
-    }
+    if (created.isEmpty) return 0;
+    // Web mem-push satu per satu ke depan; urutan akhirnya dibalik agar sama.
+    _notificationSnapshot = NotificationCenterSnapshot(
+      items: [
+        ...created.reversed,
+        ..._notificationSnapshot.items,
+      ].take(notificationFeedLimit).toList(growable: false),
+      prefs: _notificationSnapshot.prefs,
+      activity: _notificationSnapshot.activity,
+    );
+    await _notificationCenterRepository.save(_notificationSnapshot);
+    notifyListeners();
+    return created.length;
   }
 
   Future<void> markNotificationRead(String id) async {
@@ -91,23 +128,20 @@ extension HealtyAppStateVaultAuth on HealtyAppState {
     notifyListeners();
   }
 
-  Future<void> recordFeatureActivity(String featureKey) async {
-    final now = DateTime.now().toUtc();
-    final act = _notificationSnapshot.activity;
-    final nextActivity = FeatureActivitySnapshot(
-      lastScreeningAt: featureKey == 'screening' ? now : act.lastScreeningAt,
-      lastEarlyDetectionAt: featureKey == 'early_detection'
-          ? now
-          : act.lastEarlyDetectionAt,
-      lastSoapAt: featureKey == 'soap' ? now : act.lastSoapAt,
-      lastReminderSyncAt: featureKey == 'reminders'
-          ? now
-          : act.lastReminderSyncAt,
+  /// Port `recordFeatureVisit` web. Dipanggil dengan path web (mis. `/app/pengingat`)
+  /// setiap pasien membuka halaman, sehingga aktivitas tercatat sama seperti web.
+  /// Hanya berlaku untuk pasien, seperti web (`memberRole !== 'patient'` diabaikan).
+  Future<void> recordPatientVisit(String path) async {
+    if (!isPatientRole) return;
+    final next = recordFeatureVisit(
+      _notificationSnapshot.activity,
+      path,
+      DateTime.now(),
     );
     _notificationSnapshot = NotificationCenterSnapshot(
       items: _notificationSnapshot.items,
       prefs: _notificationSnapshot.prefs,
-      activity: nextActivity,
+      activity: next,
     );
     await _notificationCenterRepository.save(_notificationSnapshot);
   }
@@ -120,6 +154,7 @@ extension HealtyAppStateVaultAuth on HealtyAppState {
   Future<void> _initVaultState() async {
     _accountRegistry = await _accountVault.loadRegistry();
     _activeAccount = _accountRegistry.getActiveAccount();
+    unawaited(restoreActiveJourney());
     notifyListeners();
     unawaited(loadNotificationCenter());
     final active = _activeAccount;
@@ -156,6 +191,7 @@ extension HealtyAppStateVaultAuth on HealtyAppState {
       }
       _accountRegistry = await _accountVault.loadRegistry();
       _activeAccount = _accountRegistry.getActiveAccount();
+      unawaited(restoreActiveJourney());
       notifyListeners();
     } catch (_) {
       // Labels are display metadata. Keep the last local value while offline.
@@ -224,6 +260,8 @@ extension HealtyAppStateVaultAuth on HealtyAppState {
 
     _clearPatientScopedState();
     _activeAccount = nextSession;
+    unawaited(restoreActiveJourney());
+    unawaited(loadNotificationCenter());
     await restoreLatestChatHistory();
     await loadReminders();
     notifyListeners();
@@ -237,7 +275,13 @@ extension HealtyAppStateVaultAuth on HealtyAppState {
     await _accountVault.addAccount(session, setActive: setActive);
     _accountRegistry = await _accountVault.loadRegistry();
     if (setActive) {
+      if (_activeAccount?.userId != session.userId) {
+        _memberRole = 'patient';
+        _roleResolved = false;
+      }
       _activeAccount = session;
+      unawaited(restoreActiveJourney());
+      unawaited(loadNotificationCenter());
     }
     notifyListeners();
   }
@@ -247,6 +291,8 @@ extension HealtyAppStateVaultAuth on HealtyAppState {
     await _accountVault.removeAccount(userId);
     _accountRegistry = await _accountVault.loadRegistry();
     _activeAccount = _accountRegistry.getActiveAccount();
+    unawaited(restoreActiveJourney());
+    unawaited(loadNotificationCenter());
     notifyListeners();
   }
 
@@ -302,6 +348,7 @@ extension HealtyAppStateVaultAuth on HealtyAppState {
     await _accountVault.addAccount(updated, setActive: isActive);
     _accountRegistry = await _accountVault.loadRegistry();
     if (isActive) _activeAccount = updated;
+    if (isActive) unawaited(restoreActiveJourney());
     notifyListeners();
   }
 
@@ -380,6 +427,8 @@ extension HealtyAppStateVaultAuth on HealtyAppState {
     _activeJourney = null;
 
     _activeAccount = updatedSession;
+    unawaited(restoreActiveJourney());
+    unawaited(loadNotificationCenter());
 
     // 4. Reload latest chat for the newly active account
     await restoreLatestChatHistory();

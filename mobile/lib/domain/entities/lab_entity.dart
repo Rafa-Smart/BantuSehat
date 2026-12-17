@@ -44,6 +44,8 @@ class LabBiomarkerEntity {
   final double? refHigh;
   final double? panicLow;
   final double? panicHigh;
+  final String? description;
+  final String? referenceSource;
 
   const LabBiomarkerEntity({
     required this.testName,
@@ -55,10 +57,19 @@ class LabBiomarkerEntity {
     this.refHigh,
     this.panicLow,
     this.panicHigh,
+    this.description,
+    this.referenceSource,
   });
 
   bool get isPanic => status == BiomarkerStatus.panic;
   bool get isAbnormal => status != BiomarkerStatus.normal;
+}
+
+class LabReportedPercentage {
+  final String testName;
+  final double value;
+
+  const LabReportedPercentage({required this.testName, required this.value});
 }
 
 class LabScanResultEntity {
@@ -69,6 +80,7 @@ class LabScanResultEntity {
   final String summary;
   final List<ClinicalCitationEntity> citations;
   final List<String> citedGuidelines;
+  final List<LabReportedPercentage> reportedPercentages;
 
   const LabScanResultEntity({
     required this.recordId,
@@ -78,5 +90,6 @@ class LabScanResultEntity {
     required this.summary,
     this.citations = const [],
     this.citedGuidelines = const [],
+    this.reportedPercentages = const [],
   });
 }

@@ -122,6 +122,10 @@ class ApiEndpoints {
   static String soapHistoryRecord(String id) => '$baseUrl/soap/history/$id';
   static String get soapEvidencePreview => '$baseUrl/soap/evidence/preview';
   static String get soapSave => '$baseUrl/soap/save';
+  static String soapShareView(String token) =>
+      '$baseUrl/soap/share/${Uri.encodeComponent(token)}';
+  static String soapShareSave(String token) =>
+      '$baseUrl/soap/share/${Uri.encodeComponent(token)}/save';
 
   // Feature 7: Android Native Reminders & Adherence Sync + Telegram Bot
   static String get reminderSync => '$baseUrl/reminders/sync';
@@ -132,6 +136,7 @@ class ApiEndpoints {
   static String get telegramPhone => '$baseUrl/telegram/phone';
   static String get telegramPreferences => '$baseUrl/telegram/preferences';
   static String get telegramLink => '$baseUrl/telegram/link';
+  static String get telegramLinkToken => '$baseUrl/telegram/link-token';
   static String get telegramTest => '$baseUrl/telegram/test';
   static String get sosConfig => '$baseUrl/sos/config';
   static String get sosValidatePhone => '$baseUrl/sos/validate-phone';

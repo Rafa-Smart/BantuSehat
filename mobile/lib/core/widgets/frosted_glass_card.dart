@@ -23,10 +23,10 @@ class FrostedGlassCard extends StatelessWidget {
     required this.child,
     this.onTap,
     this.padding = const EdgeInsets.all(20),
-    this.radius = 24,
-    this.enableDoubleBezel = true,
+    this.radius = 14,
+    this.enableDoubleBezel = false,
     this.enableBackdropBlur = false,
-    this.useRepaintBoundary = true,
+    this.useRepaintBoundary = false,
     this.fillColor,
     this.backgroundColor,
     this.borderColor,
@@ -40,14 +40,13 @@ class FrostedGlassCard extends StatelessWidget {
       Directionality.of(context),
     );
     final highContrast = MediaQuery.highContrastOf(context);
-    final requestedFill =
-        backgroundColor ?? fillColor ?? Colors.white.withValues(alpha: 0.96);
+    final requestedFill = backgroundColor ?? fillColor ?? AppColors.surfacePure;
     final fill = highContrast
         ? Color.alphaBlend(requestedFill, Colors.white)
         : requestedFill;
     final edge =
         borderColor ??
-        (highContrast ? AppColors.textMain : const Color(0xFFE5EEF3));
+        (highContrast ? AppColors.textMain : AppColors.surfaceLine);
     final edgeWidth = borderWidth ?? (highContrast ? 1.5 : 1);
     final bezelInset = enableDoubleBezel ? 3.0 : 0.0;
     Radius insetRadius(Radius radius) => Radius.elliptical(
@@ -89,22 +88,8 @@ class FrostedGlassCard extends StatelessWidget {
         : card;
     final clippedSurface = ClipRRect(borderRadius: corners, child: surface);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: corners,
-        boxShadow: highContrast
-            ? const []
-            : const [
-                BoxShadow(
-                  color: Color(0x0B0A3248),
-                  blurRadius: 18,
-                  offset: Offset(0, 7),
-                ),
-              ],
-      ),
-      child: useRepaintBoundary
-          ? RepaintBoundary(child: clippedSurface)
-          : clippedSurface,
-    );
+    return useRepaintBoundary
+        ? RepaintBoundary(child: clippedSurface)
+        : clippedSurface;
   }
 }

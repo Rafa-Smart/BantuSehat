@@ -1,18 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/di/service_locator.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/screening_entities.dart';
 import '../../domain/entities/soap_save_entities.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/doctor_handshake_dialog.dart';
+import '../widgets/interview_catalog/interview_evidence_button.dart';
 import '../widgets/save_to_soap_sheet.dart';
 import 'emergency_sos_screen.dart';
 import 'radar_screen.dart';
 import 'reminder_screen.dart';
 import 'scanner_hub_screen.dart';
 import 'screening_history_screen.dart';
+import 'screening_interview_screen.dart';
+import '../widgets/healty_app_bar.dart';
+
+enum _JourneyGuardChoice { continueContext, startFresh, cancel }
 
 class ScreeningResultScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -20,12 +27,16 @@ class ScreeningResultScreen extends StatefulWidget {
   final String moduleTitle;
   final Map<String, dynamic> answers;
 
+  /// Modul asal, dipakai tombol "Ulangi Skrining". Null jika tidak diketahui.
+  final String? moduleId;
+
   const ScreeningResultScreen({
     super.key,
     required this.appState,
     required this.evaluation,
     required this.moduleTitle,
     required this.answers,
+    this.moduleId,
   });
 
   @override
@@ -34,6 +45,12 @@ class ScreeningResultScreen extends StatefulWidget {
 
 class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
   bool _isCreatingHandshake = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.appState.recordPatientVisit('/app/skrining');
+  }
 
   Color _getRiskColor(String riskLevel) {
     switch (riskLevel.toLowerCase()) {
@@ -160,18 +177,124 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
     );
   }
 
-  void _openWoundScan() {
-    widget.appState.setScannerTab(2);
-    Navigator.push(
+  void _openDermaScan() => _openScanWithJourneyGuard(
+    tab: 1,
+    targetLabel: 'DermaScan (Pindai Ruam Kulit)',
+  );
+
+  void _restartScreening() {
+    final moduleId = widget.moduleId;
+    if (moduleId == null) {
+      Navigator.pop(context);
+      return;
+    }
+    Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (context) => ScannerHubScreen(appState: widget.appState),
+        builder: (context) => ScreeningInterviewScreen(
+          appState: widget.appState,
+          moduleId: moduleId,
+          moduleTitle: widget.moduleTitle,
+        ),
       ),
     );
   }
 
-  void _openLabScan() {
-    widget.appState.setScannerTab(0);
+  Future<void> _printSummary() async {
+    final e = widget.evaluation;
+    final buffer = StringBuffer()
+      ..writeln('RESUME SKRINING ${widget.moduleTitle.toUpperCase()}')
+      ..writeln(
+        'Tingkat risiko: ${e.riskLevel.toUpperCase()} (skor ${e.score})',
+      )
+      ..writeln()
+      ..writeln(e.summary);
+    if (e.redFlags.isNotEmpty) {
+      buffer
+        ..writeln()
+        ..writeln('Tanda bahaya:')
+        ..writeln(e.redFlags.map((f) => '- $f').join('\n'));
+    }
+    if (e.nextSteps.isNotEmpty) {
+      buffer
+        ..writeln()
+        ..writeln('Langkah berikutnya:')
+        ..writeln(e.nextSteps.map((s) => '- $s').join('\n'));
+    }
+    buffer
+      ..writeln()
+      ..writeln(e.disclaimer);
+    try {
+      await ServiceLocator.fileShareService().shareText(
+        text: buffer.toString(),
+        subject: 'Resume Skrining HEALTY',
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Resume belum dapat dibagikan. Coba lagi.'),
+        ),
+      );
+    }
+  }
+
+  void _openWoundScan() => _openScanWithJourneyGuard(
+    tab: 2,
+    targetLabel: 'WoundScan (Analisis Infeksi Luka)',
+  );
+
+  void _openLabScan() => _openScanWithJourneyGuard(
+    tab: 0,
+    targetLabel: 'LabScan (Analisis Hasil Lab)',
+  );
+
+  /// Penjaga konteks perjalanan (paritas `JourneyContextGuardModal` web):
+  /// jika ada perjalanan klinis aktif, pengguna memilih melanjutkan konteks,
+  /// memulai scan baru (menghapus konteks), atau batal.
+  Future<void> _openScanWithJourneyGuard({
+    required int tab,
+    required String targetLabel,
+  }) async {
+    if (widget.appState.activeJourney?.hasContext == true) {
+      final choice = await showDialog<_JourneyGuardChoice>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Konteks perjalanan klinis aktif'),
+          content: Text(
+            'Pemeriksaan $targetLabel dapat ditautkan ke perjalanan klinis yang sedang aktif. '
+            'Lanjutkan konteks ini, atau mulai pemeriksaan baru tanpa konteks?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, _JourneyGuardChoice.cancel),
+              child: const Text('Batal'),
+            ),
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, _JourneyGuardChoice.startFresh),
+              child: const Text('Mulai Baru'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(
+                dialogContext,
+                _JourneyGuardChoice.continueContext,
+              ),
+              child: const Text('Lanjutkan Konteks'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || choice == null || choice == _JourneyGuardChoice.cancel) {
+        return;
+      }
+      if (choice == _JourneyGuardChoice.startFresh) {
+        widget.appState.clearActiveJourney();
+      }
+    }
+    widget.appState.setScannerTab(tab);
+    if (!mounted) return;
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -208,7 +331,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(
+      appBar: HealtyAppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
@@ -221,6 +344,15 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
           'Hasil Skrining',
           style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.bold),
         ),
+        actions: [
+          InterviewEvidenceButton(
+            moduleId: eval.moduleId.isNotEmpty
+                ? eval.moduleId
+                : widget.moduleId ?? '',
+            moduleTitle: widget.moduleTitle,
+            moduleVersion: eval.moduleVersion,
+          ),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -655,10 +787,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                   ? const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
+                      child: SkeletonAction(inverse: true),
                     )
                   : const Icon(Icons.handshake_rounded, size: 22),
               label: Text(
@@ -689,16 +818,6 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                 final triggeredInfo = eval.triggeredRules
                     .map((r) => r.explanation)
                     .join(', ');
-                widget.appState.startOrUpdateJourneyFromScreening(
-                  moduleId: eval.moduleId,
-                  moduleTitle: widget.moduleTitle,
-                  riskLevel: eval.riskLevel,
-                  score: eval.score,
-                  summaryHighlight: eval.summary,
-                  triggeredRules: eval.triggeredRules
-                      .map((r) => r.explanation)
-                      .toList(),
-                );
                 final summary =
                     'Halo Dokter AI, saya baru saja melakukan skrining mandiri ${widget.moduleTitle} dengan hasil ${eval.title} (${eval.riskLevel.toUpperCase()}, Skor: ${eval.score}).'
                     '${triggeredInfo.isNotEmpty ? " Gejala yang terpicu: $triggeredInfo." : ""}'
@@ -749,16 +868,6 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                 final triggeredInfo = eval.triggeredRules
                     .map((r) => r.explanation)
                     .join(', ');
-                widget.appState.startOrUpdateJourneyFromScreening(
-                  moduleId: eval.moduleId,
-                  moduleTitle: widget.moduleTitle,
-                  riskLevel: eval.riskLevel,
-                  score: eval.score,
-                  summaryHighlight: eval.summary,
-                  triggeredRules: eval.triggeredRules
-                      .map((r) => r.explanation)
-                      .toList(),
-                );
                 final summary =
                     'Halo Dokter AI, saya baru saja melakukan skrining mandiri ${widget.moduleTitle} dengan hasil ${eval.title} (${eval.riskLevel.toUpperCase()}, Skor: ${eval.score}).'
                     '${triggeredInfo.isNotEmpty ? " Gejala yang terpicu: $triggeredInfo." : ""}'
@@ -798,10 +907,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                   ? const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
+                      child: SkeletonAction(inverse: true),
                     )
                   : const Icon(Icons.handshake_rounded, size: 22),
               label: Text(
@@ -863,6 +969,50 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
         ),
         const SizedBox(height: 12),
 
+        // Ulangi Skrining & Cetak Resume (paritas ScreeningResultFooterButtons web)
+        SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: OutlinedButton.icon(
+            onPressed: _restartScreening,
+            icon: const Icon(
+              Icons.refresh_rounded,
+              color: AppColors.sky600,
+              size: 20,
+            ),
+            label: const Text(
+              'Ulangi Skrining',
+              style: TextStyle(
+                color: AppColors.sky600,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: OutlinedButton.icon(
+            onPressed: _printSummary,
+            icon: const Icon(
+              Icons.print_rounded,
+              color: AppColors.sky600,
+              size: 20,
+            ),
+            label: const Text(
+              'Cetak Resume',
+              style: TextStyle(
+                color: AppColors.sky600,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+
         // History & Health Risk Tracking Button
         SizedBox(
           width: double.infinity,
@@ -901,6 +1051,15 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
         const SizedBox(height: 12),
 
         // Quick Tool Handoff Shortcuts
+        if (handoffs.contains('derma')) ...[
+          _buildShortcutTile(
+            icon: Icons.camera_alt_rounded,
+            title: 'Periksa Ruam Kulit dengan DermaScan',
+            subtitle: 'Analisis visual ruam kulit berbasis AI',
+            onTap: _openDermaScan,
+          ),
+          const SizedBox(height: 8),
+        ],
         if (handoffs.contains('wound')) ...[
           _buildShortcutTile(
             icon: Icons.healing_rounded,
@@ -999,4 +1158,31 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
       ),
     );
   }
+}
+
+/// Membuka hasil dari rekam tersimpan (paritas `?record=` web).
+Future<void> openScreeningRecordResult(
+  BuildContext context,
+  HealtyAppState appState,
+  String recordId,
+) async {
+  final record = await appState.getScreeningRecordDetail(recordId);
+  if (!context.mounted) return;
+  if (record == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Rekam skrining tidak ditemukan.')),
+    );
+    return;
+  }
+  Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (context) => ScreeningResultScreen(
+        appState: appState,
+        evaluation: record.toEvaluation(),
+        moduleTitle: record.moduleTitle,
+        answers: record.answers,
+        moduleId: record.moduleId,
+      ),
+    ),
+  );
 }

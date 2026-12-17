@@ -70,3 +70,10 @@ String formatCountdown(int ms) {
   if (hours > 0) return '${hours}j ${mins}m ${secs}d';
   return '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
 }
+
+const _noShowGrace = Duration(minutes: 5);
+
+/// Batas menunggu lawan bicara: 5 menit setelah yang lebih akhir antara jadwal mulai
+/// dan waktu kita bergabung, agar peserta yang telat tidak langsung terdepak.
+DateTime noShowDeadline(DateTime startsAt, DateTime joinedAt) =>
+    (joinedAt.isAfter(startsAt) ? joinedAt : startsAt).add(_noShowGrace);

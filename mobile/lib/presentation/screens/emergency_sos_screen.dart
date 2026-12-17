@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -7,10 +9,15 @@ import '../../core/network/phone_uri.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
+import '../../domain/entities/emergency_first_aid_guide.dart';
 import '../../domain/entities/emergency_ice_profile_entity.dart';
 import '../../domain/repositories/i_emergency_sos_repository.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/sos_countdown_sheet.dart';
+import '../widgets/sos_location_card.dart';
 import '../widgets/telegram_sos_section.dart';
+import '../widgets/healty_app_bar.dart';
 
 class EmergencySosScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -28,7 +35,8 @@ class EmergencySosScreen extends StatefulWidget {
 
 class _EmergencySosScreenState extends State<EmergencySosScreen> {
   late final IEmergencySosRepository _emergencyRepo =
-      widget.emergencyRepository ?? ServiceLocator.emergencySosRepository(
+      widget.emergencyRepository ??
+      ServiceLocator.emergencySosRepository(
         patientId: widget.appState.activeAccount?.userId,
       );
 
@@ -129,9 +137,17 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
 
   Future<void> _showEditProfileDialog() async {
     HapticFeedback.selectionClick();
-    final bloodController = TextEditingController(
-      text: _profileValueForEditing(_profile.bloodType),
+    final fullNameController = TextEditingController(text: _profile.fullName);
+    final relationController = TextEditingController(
+      text: _profile.emergencyContactRelation,
     );
+    // Nilai lama di luar daftar web tetap ditampilkan, tidak dihapus diam-diam.
+    final bloodOptions = [
+      ...EmergencyIceProfile.bloodTypeOptions,
+      if (!EmergencyIceProfile.bloodTypeOptions.contains(_profile.bloodType))
+        _profile.bloodType,
+    ];
+    var selectedBloodType = _profile.bloodType;
     final allergiesController = TextEditingController(
       text: _profileValueForEditing(_profile.allergies),
     );
@@ -253,16 +269,41 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                         ),
                         const SizedBox(height: 16),
                         TextField(
-                          controller: bloodController,
+                          controller: fullNameController,
                           enabled: !isSaving,
+                          textCapitalization: TextCapitalization.words,
                           textInputAction: TextInputAction.next,
                           onSubmitted: (_) => FocusScope.of(ctx).nextFocus(),
                           decoration: InputDecoration(
-                            labelText: 'Golongan Darah (cth: O+, A+, B+, AB-)',
+                            labelText: 'Nama Lengkap Pasien:',
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
                           ),
+                        ),
+                        const SizedBox(height: 12),
+                        DropdownButtonFormField<String>(
+                          initialValue: selectedBloodType,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: 'Golongan Darah & Rhesus:',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          items: [
+                            for (final option in bloodOptions)
+                              DropdownMenuItem(
+                                value: option,
+                                child: Text(option),
+                              ),
+                          ],
+                          onChanged: isSaving
+                              ? null
+                              : (value) => setSheetState(
+                                  () => selectedBloodType =
+                                      value ?? selectedBloodType,
+                                ),
                         ),
                         const SizedBox(height: 12),
                         TextField(
@@ -274,8 +315,8 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                           textInputAction: TextInputAction.next,
                           onSubmitted: (_) => FocusScope.of(ctx).nextFocus(),
                           decoration: InputDecoration(
-                            labelText:
-                                'Riwayat Alergi (cth: Penisilin, Seafood)',
+                            labelText: 'Alergi Obat / Makanan:',
+                            hintText: 'Misal: Penisilin, Parasetamol, Seafood',
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -291,8 +332,23 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                           textInputAction: TextInputAction.next,
                           onSubmitted: (_) => FocusScope.of(ctx).nextFocus(),
                           decoration: InputDecoration(
-                            labelText:
-                                'Penyakit Kronis (cth: Asma, Hipertensi)',
+                            labelText: 'Riwayat Penyakit Kronis / Komorbid:',
+                            hintText: 'Misal: Asma, Hipertensi, Diabetes',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: relationController,
+                          enabled: !isSaving,
+                          textCapitalization: TextCapitalization.words,
+                          textInputAction: TextInputAction.next,
+                          onSubmitted: (_) => FocusScope.of(ctx).nextFocus(),
+                          decoration: InputDecoration(
+                            labelText: 'Hubungan ICE:',
+                            hintText: 'Istri / Suami / Ayah',
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -306,8 +362,8 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                           textInputAction: TextInputAction.next,
                           onSubmitted: (_) => FocusScope.of(ctx).nextFocus(),
                           decoration: InputDecoration(
-                            labelText:
-                                'Nama Kontak Darurat (cth: Budi - Suami)',
+                            labelText: 'Nama Kontak ICE:',
+                            hintText: 'Nama kontak',
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -326,9 +382,8 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                           },
                           onSubmitted: (_) => FocusScope.of(ctx).nextFocus(),
                           decoration: InputDecoration(
-                            labelText: 'Nomor HP Kontak Darurat',
-                            hintText:
-                                'Contoh: 0812 3456 7890 atau +62 812 3456 7890',
+                            labelText: 'No. Telp ICE:',
+                            hintText: '08123456789',
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -344,8 +399,9 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                           textInputAction: TextInputAction.done,
                           onSubmitted: (_) => FocusScope.of(ctx).unfocus(),
                           decoration: InputDecoration(
-                            labelText:
-                                'Catatan Khusus (cth: Bawa inhaler di saku)',
+                            labelText: 'Catatan Medis Darurat Tambahan:',
+                            hintText:
+                                'Instruksi khusus jika pasien tidak sadar...',
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -415,8 +471,20 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                                       isSaving = true;
                                       saveError = null;
                                     });
+                                    final fullName = fullNameController.text
+                                        .trim();
+                                    if (fullName.isEmpty) {
+                                      setSheetState(
+                                        () => saveError =
+                                            'Nama lengkap pasien wajib diisi.',
+                                      );
+                                      return;
+                                    }
                                     final updated = _profile.copyWith(
-                                      bloodType: bloodController.text.trim(),
+                                      fullName: fullName,
+                                      emergencyContactRelation:
+                                          relationController.text.trim(),
+                                      bloodType: selectedBloodType,
                                       allergies: allergiesController.text
                                           .trim(),
                                       chronicConditions: chronicController.text
@@ -427,9 +495,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                                       notes: notesController.text.trim(),
                                     );
                                     try {
-                                      await _emergencyRepo.saveProfile(
-                                        updated,
-                                      );
+                                      await _emergencyRepo.saveProfile(updated);
                                       if (mounted) {
                                         setState(() => _profile = updated);
                                       }
@@ -456,9 +522,8 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                                           SizedBox(
                                             width: 18,
                                             height: 18,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: Colors.white,
+                                            child: SkeletonAction(
+                                              inverse: true,
                                             ),
                                           ),
                                           SizedBox(width: 10),
@@ -486,7 +551,8 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
         },
       ),
     );
-    bloodController.dispose();
+    fullNameController.dispose();
+    relationController.dispose();
     allergiesController.dispose();
     chronicController.dispose();
     contactNameController.dispose();
@@ -501,9 +567,9 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
     final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
     final bloodType = _profileValueForDisplay(
       _profile.bloodType,
-      fallback: 'Belum diketahui',
+      fallback: 'Belum dicatat',
     );
-    final bloodTypeUnknown = bloodType == 'Belum diketahui';
+    final bloodTypeUnknown = bloodType == 'Belum dicatat';
     final allergies = _profileValueForDisplay(_profile.allergies);
     final chronicConditions = _profileValueForDisplay(
       _profile.chronicConditions,
@@ -512,7 +578,8 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
 
     return Scaffold(
       backgroundColor: highContrast ? Colors.white : const Color(0xFFFFF8F7),
-      appBar: AppBar(
+      appBar: HealtyAppBar(
+        showSos: false,
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
@@ -544,6 +611,12 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
             40,
           ),
           children: [
+            _TelegramSosTriggerCard(
+              onPressed: () => unawaited(
+                showSosCountdownSheet(context, triggerSource: 'manual_sos'),
+              ),
+            ),
+            const SizedBox(height: 16),
             // Ambulance 119 Primary Card
             Container(
               padding: const EdgeInsets.all(22),
@@ -662,8 +735,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
               ),
             ),
             const SizedBox(height: 16),
-
-            TelegramSosSection(appState: widget.appState),
+            SosLocationCard(profile: _profile),
             const SizedBox(height: 16),
 
             // Secondary Action: Radar Faskes Terdekat
@@ -817,10 +889,9 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                CircularProgressIndicator(
-                                  color: highContrast
-                                      ? AppColors.textMain
-                                      : AppColors.sky500,
+                                ContentSkeleton(
+                                  layout: SkeletonLayout.form,
+                                  count: 1,
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
@@ -896,9 +967,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                                 ),
                               ),
                               Text(
-                                bloodTypeUnknown
-                                    ? 'Belum\ndiketahui'
-                                    : bloodType,
+                                bloodTypeUnknown ? 'Belum\ndicatat' : bloodType,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: bloodTypeUnknown ? 13 : 22,
@@ -914,6 +983,15 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                         final medicalSummary = Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Text(
+                              'Nama Lengkap Pasien: ${_profileValueForDisplay(_profile.fullName, fallback: EmergencyIceProfile.defaultFullName)}',
+                              style: AppTypography.bodySmall.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.navy800,
+                                fontSize: 13,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
                             Text(
                               'Alergi: $allergies',
                               style: AppTypography.bodySmall.copyWith(
@@ -957,6 +1035,24 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                         );
                       },
                     ),
+                    if (_profile.notes.trim().isNotEmpty) ...[
+                      const Divider(height: 24),
+                      Text(
+                        'Catatan Penanganan Medis Tambahan',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.textMuted,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _profile.notes,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textBody,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
                     const Divider(height: 24),
                     LayoutBuilder(
                       builder: (context, constraints) {
@@ -1116,25 +1212,20 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
               ),
             ),
             const SizedBox(height: 10),
-            _ProtocolStepTile(
-              number: '1',
-              title: 'Amankan Diri & Korban',
-              description: 'Pastikan lingkungan sekitar bebas dari bahaya listrik, api, atau lalu lintas sebelum mendekat.',
-            ),
-            _ProtocolStepTile(
-              number: '2',
-              title: 'Periksa Kesadaran',
-              description: 'Tepuk bahu korban dan panggil dengan lantang. Periksa apakah dada bergerak saat korban bernapas.',
-            ),
-            _ProtocolStepTile(
-              number: '3',
-              title: 'Hubungi 119 Segera',
-              description: 'Sebutkan lokasi kejadian secara jelas, kondisi korban, dan apakah butuh ambulans darurat.',
-            ),
-            _ProtocolStepTile(
-              number: '4',
-              title: 'Bantuan Hidup Dasar (BHD / CPR)',
-              description: 'Jika korban tidak merespons dan tidak bernapas, lakukan kompresi dada 30 kali sedalam 5–6 cm dengan kecepatan 100–120 kali per menit.',
+            for (final guide in emergencyFirstAidGuides)
+              _FirstAidGuideTile(
+                key: ValueKey('first-aid-${guide.id}'),
+                guide: guide,
+                initiallyExpanded: guide.id == emergencyFirstAidGuides.first.id,
+              ),
+            const SizedBox(height: 20),
+            TelegramSosSection(appState: widget.appState),
+            const SizedBox(height: 16),
+            Text(
+              'Layanan Darurat HEALTY memfasilitasi panggilan ke Sentra Komunikasi 119 Kemenkes RI.\n'
+              'Data profil ICE disimpan secara privat pada penyimpanan lokal perangkat Anda (UU PDP No. 27/2022).',
+              textAlign: TextAlign.center,
+              style: AppTypography.caption.copyWith(color: AppColors.textMuted),
             ),
           ],
         ),
@@ -1143,23 +1234,22 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
   }
 }
 
-class _ProtocolStepTile extends StatelessWidget {
-  final String number;
-  final String title;
-  final String description;
+class _FirstAidGuideTile extends StatelessWidget {
+  final FirstAidGuide guide;
+  final bool initiallyExpanded;
 
-  const _ProtocolStepTile({
-    required this.number,
-    required this.title,
-    required this.description,
+  const _FirstAidGuideTile({
+    super.key,
+    required this.guide,
+    this.initiallyExpanded = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final highContrast = MediaQuery.highContrastOf(context);
+    final critical = guide.urgency == FirstAidUrgency.critical;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -1168,62 +1258,180 @@ class _ProtocolStepTile extends StatelessWidget {
           width: highContrast ? 1.5 : 1,
         ),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: highContrast ? Colors.white : const Color(0xFFFEE2E2),
-              shape: BoxShape.circle,
-              border: highContrast
-                  ? Border.all(color: AppColors.textMain, width: 1.5)
-                  : null,
-            ),
-            child: Center(
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        initiallyExpanded: initiallyExpanded,
+        shape: const Border(),
+        collapsedShape: const Border(),
+        tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        title: Row(
+          children: [
+            Flexible(
               child: Text(
-                number,
-                style: TextStyle(
-                  color: highContrast
-                      ? AppColors.textMain
-                      : const Color(0xFF991B1B),
-                  fontWeight: FontWeight.w800,
-                  fontSize: 13,
+                guide.title,
+                style: AppTypography.bodyMedium.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: highContrast ? AppColors.textMain : AppColors.navy800,
+                  fontSize: 14,
                 ),
               ),
             ),
+            if (critical) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEE2E2),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: const Text(
+                  'KRITIS',
+                  style: TextStyle(
+                    color: Color(0xFF991B1B),
+                    fontSize: 9,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        subtitle: Text(
+          guide.subtitle,
+          style: AppTypography.caption.copyWith(
+            color: highContrast ? AppColors.textMain : AppColors.textBody,
+            fontSize: 12,
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppTypography.bodyMedium.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: highContrast
-                        ? AppColors.textMain
-                        : AppColors.navy800,
-                    fontSize: 14,
+        ),
+        children: [
+          for (var i = 0; i < guide.steps.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${i + 1}.',
+                    style: TextStyle(
+                      color: highContrast
+                          ? AppColors.textMain
+                          : const Color(0xFF991B1B),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  description,
-                  style: AppTypography.caption.copyWith(
-                    color: highContrast
-                        ? AppColors.textMain
-                        : AppColors.textBody,
-                    fontSize: 13,
-                    height: 1.45,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      guide.steps[i],
+                      style: AppTypography.caption.copyWith(
+                        color: highContrast
+                            ? AppColors.textMain
+                            : AppColors.textBody,
+                        fontSize: 13,
+                        height: 1.45,
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
+            ),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFBEB),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFFDE68A)),
+            ),
+            child: Text(
+              'Peringatan Khusus: ${guide.warningNote}',
+              style: AppTypography.caption.copyWith(
+                color: const Color(0xFF78350F),
+                fontSize: 12,
+                height: 1.45,
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Tombol "KIRIM SOS KE TELEGRAM" (paritas `SosActions` web): membuka sheet
+/// countdown bersama yang juga dipakai dari chat krisis.
+class _TelegramSosTriggerCard extends StatelessWidget {
+  final VoidCallback onPressed;
+
+  const _TelegramSosTriggerCard({required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onPressed,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: const LinearGradient(
+              colors: [Color(0xFFD97706), Color(0xFFEA580C), Color(0xFFE11D48)],
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'OTOMATIS DI BACKGROUND (100% GRATIS)',
+                style: AppTypography.caption.copyWith(
+                  color: const Color(0xFFFEF3C7),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'KIRIM SOS KE TELEGRAM',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Mengirim pesan darurat & pin lokasi GPS ke semua kontak aktif dengan countdown yang dapat dibatalkan.',
+                style: AppTypography.bodySmall.copyWith(color: Colors.white),
+              ),
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    'MULAI SOS',
+                    style: TextStyle(
+                      color: Color(0xFFBE123C),
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

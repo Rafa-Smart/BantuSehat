@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/services/indicative_status.dart';
 
 export '../../domain/services/indicative_status.dart';
@@ -15,24 +16,6 @@ export '../../domain/services/indicative_status.dart';
 enum ScreeningStage { prepare, practice, active, result }
 
 enum ReliabilityGrade { high, medium, low }
-
-class MethodologyReference {
-  final String title;
-  final String protocolSummary;
-  final String metricNotes;
-  final String? validationStatus;
-  final List<String> citations;
-  final String limitations;
-
-  const MethodologyReference({
-    required this.title,
-    required this.protocolSummary,
-    required this.metricNotes,
-    this.validationStatus,
-    required this.citations,
-    required this.limitations,
-  });
-}
 
 class ScreeningMetricTile {
   final String label;
@@ -90,145 +73,13 @@ IconData statusIcon(IndicativeStatus status) => switch (status) {
   IndicativeStatus.consult => Icons.medical_information_rounded,
 };
 
-void showMethodologySheet(BuildContext context, MethodologyReference ref) {
-  showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    backgroundColor: Colors.white,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    builder: (ctx) => SafeArea(
-      child: DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.68,
-        maxChildSize: 0.9,
-        minChildSize: 0.45,
-        builder: (_, controller) => ListView(
-          controller: controller,
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.sky100,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.science_rounded,
-                    color: AppColors.navy800,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('METODOLOGI & REFERENSI', style: AppTypography.eyebrow),
-                      Text(ref.title, style: AppTypography.titleLarge),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            _MethodSection(
-              icon: Icons.rule_rounded,
-              title: 'Protokol Pengujian',
-              body: ref.protocolSummary,
-            ),
-            const SizedBox(height: 12),
-            _MethodSection(
-              icon: Icons.functions_rounded,
-              title: 'Parameter & Skoring',
-              body: ref.metricNotes,
-            ),
-            const SizedBox(height: 12),
-            _MethodSection(
-              icon: Icons.warning_amber_rounded,
-              title: 'Batasan Non-Diagnostik',
-              body: ref.limitations,
-            ),
-            if (ref.validationStatus != null) ...[
-              const SizedBox(height: 12),
-              _MethodSection(
-                icon: Icons.fact_check_outlined,
-                title: 'Status Bukti untuk Versi BantuSehat',
-                body: ref.validationStatus!,
-              ),
-            ],
-            const SizedBox(height: 14),
-            Text('Referensi Ilmiah', style: AppTypography.titleMedium),
-            const SizedBox(height: 6),
-            for (final cite in ref.citations)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('• ', style: TextStyle(fontWeight: FontWeight.bold)),
-                    Expanded(child: Text(cite, style: AppTypography.bodySmall)),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class _MethodSection extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String body;
-
-  const _MethodSection({
-    required this.icon,
-    required this.title,
-    required this.body,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceOff,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.sky200),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 17, color: AppColors.sky600),
-              const SizedBox(width: 6),
-              Text(title, style: AppTypography.titleMedium),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(body, style: AppTypography.bodyMedium),
-        ],
-      ),
-    );
-  }
-}
-
 class ScreeningStageStepper extends StatelessWidget {
   final ScreeningStage current;
-  final MethodologyReference? methodology;
   final bool includePractice;
 
   const ScreeningStageStepper({
     super.key,
     required this.current,
-    this.methodology,
     this.includePractice = true,
   });
 
@@ -257,56 +108,21 @@ class ScreeningStageStepper extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(
-            child: Row(
-              children: [
-                for (var i = 0; i < steps.length; i++) ...[
-                  _StepPill(
-                    index: i + 1,
-                    label: steps[i].$2,
-                    active: i == currentIdx,
-                    done: i < currentIdx,
-                  ),
-                  if (i + 1 < steps.length)
-                    Expanded(
-                      child: Container(
-                        height: 2,
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        color: i < currentIdx ? AppColors.sky600 : AppColors.sky200,
-                      ),
-                    ),
-                ],
-              ],
+          for (var i = 0; i < steps.length; i++) ...[
+            _StepPill(
+              index: i + 1,
+              label: steps[i].$2,
+              active: i == currentIdx,
+              done: i < currentIdx,
             ),
-          ),
-          if (methodology != null) ...[
-            const SizedBox(width: 8),
-            InkWell(
-              onTap: () => showMethodologySheet(context, methodology!),
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.sky100,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.science_outlined, size: 15, color: AppColors.navy800),
-                    SizedBox(width: 4),
-                    Text(
-                      'Info',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.navy800,
-                      ),
-                    ),
-                  ],
+            if (i + 1 < steps.length)
+              Expanded(
+                child: Container(
+                  height: 2,
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  color: i < currentIdx ? AppColors.sky600 : AppColors.sky200,
                 ),
               ),
-            ),
           ],
         ],
       ),
@@ -403,16 +219,15 @@ class ScreeningPracticeBanner extends StatelessWidget {
                 ),
                 Text(
                   message,
-                  style: AppTypography.bodySmall.copyWith(color: AppColors.teal800),
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.teal800,
+                  ),
                 ),
               ],
             ),
           ),
           if (onSkip != null)
-            TextButton(
-              onPressed: onSkip,
-              child: const Text('Lewati'),
-            ),
+            TextButton(onPressed: onSkip, child: const Text('Lewati')),
         ],
       ),
     );
@@ -501,7 +316,10 @@ class ScreeningResultCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: rColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
@@ -545,7 +363,10 @@ class ScreeningResultCard extends StatelessWidget {
                 for (final m in metrics)
                   Container(
                     constraints: const BoxConstraints(minWidth: 118),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceOff,
                       borderRadius: BorderRadius.circular(14),
@@ -572,10 +393,7 @@ class ScreeningResultCard extends StatelessWidget {
               ],
             ),
           ],
-          if (chart != null) ...[
-            const SizedBox(height: 16),
-            chart!,
-          ],
+          if (chart != null) ...[const SizedBox(height: 16), chart!],
           const SizedBox(height: 14),
           Text('Interpretasi Ringkas', style: AppTypography.titleMedium),
           const SizedBox(height: 4),
@@ -617,14 +435,16 @@ class ScreeningResultCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           if (saving)
-            const LinearProgressIndicator()
+            const SkeletonAction()
           else if (saveError != null)
             Row(
               children: [
                 Expanded(
                   child: Text(
                     saveError!,
-                    style: AppTypography.caption.copyWith(color: AppColors.triageRed),
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.triageRed,
+                    ),
                   ),
                 ),
                 if (onRetrySave != null)
@@ -646,7 +466,9 @@ class ScreeningResultCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   'Tersimpan otomatis ke riwayat & konteks RME akun.',
-                  style: AppTypography.caption.copyWith(color: AppColors.triageGreen),
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.triageGreen,
+                  ),
                 ),
               ],
             ),
@@ -684,7 +506,9 @@ class ScreeningResultCard extends StatelessWidget {
                       Clipboard.setData(ClipboardData(text: shareableSummary!));
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Ringkasan hasil disalin ke clipboard.'),
+                          content: Text(
+                            'Ringkasan hasil disalin ke clipboard.',
+                          ),
                         ),
                       );
                     },

@@ -29,6 +29,12 @@ class CommunityMemberEntity {
   final bool viewerIsFollowing;
   final bool viewerIsSelf;
 
+  /// Profil: penonton boleh DM (dokter hanya lewat janji konsultasi).
+  final bool chatAllowed;
+
+  /// Direktori dokter: mulai slot terbuka terdekat, null bila belum ada jadwal.
+  final String? nextSlotAt;
+
   const CommunityMemberEntity({
     required this.userId,
     this.username = '',
@@ -41,6 +47,8 @@ class CommunityMemberEntity {
     this.hasProof = false,
     this.viewerIsFollowing = false,
     this.viewerIsSelf = false,
+    this.chatAllowed = false,
+    this.nextSlotAt,
   });
 
   bool get isDoctor => role == 'doctor';
@@ -60,6 +68,8 @@ class CommunityMemberEntity {
         hasProof: _bool(json['has_proof']),
         viewerIsFollowing: _bool(json['viewer_is_following']),
         viewerIsSelf: _bool(json['viewer_is_self']),
+        chatAllowed: _bool(json['chat_allowed']),
+        nextSlotAt: json['next_slot_at']?.toString(),
       );
 }
 

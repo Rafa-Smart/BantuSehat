@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/di/service_locator.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../../domain/entities/soap_save_entities.dart';
 import '../controllers/save_to_soap_controller.dart';
@@ -33,7 +34,11 @@ class SaveToSoapButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final onPressed = enabled
         ? () => unawaited(
-            showSaveToSoapSheet(context, sources: sources, onOpenRecord: onOpenRecord),
+            showSaveToSoapSheet(
+              context,
+              sources: sources,
+              onOpenRecord: onOpenRecord,
+            ),
           )
         : null;
     final icon = const Icon(Icons.description_outlined, size: 18);
@@ -167,7 +172,9 @@ class _SaveToSoapSheetState extends State<SaveToSoapSheet> {
             children: [
               Text(
                 'SOAP berhasil ${appended ? 'ditambahkan' : 'dibuat'} (${saved.recordNumber})',
-                style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w700),
+                style: AppTypography.bodyMedium.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
@@ -285,7 +292,9 @@ class _SaveToSoapSheetState extends State<SaveToSoapSheet> {
       ),
       if (saving) ...[
         const SizedBox(height: 12),
-        const _Busy(text: 'AI sedang menyusun narasi klinis deskriptif dari data Anda...'),
+        const _Busy(
+          text: 'AI sedang menyusun narasi klinis deskriptif dari data Anda...',
+        ),
       ],
       const SizedBox(height: 16),
       Wrap(
@@ -299,7 +308,7 @@ class _SaveToSoapSheetState extends State<SaveToSoapSheet> {
           FilledButton(
             key: const Key('save-to-soap-submit'),
             onPressed: saving || _c.loading ? null : () => unawaited(_c.save()),
-            child: Text(saving ? 'Menyimpan...' : 'Simpan ke SOAP'),
+            child: SkeletonLabel('Simpan ke SOAP', busy: saving),
           ),
         ],
       ),
@@ -353,7 +362,9 @@ class _EvidenceSummary extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Catatan Kelengkapan Data',
-              style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
+              style: AppTypography.caption.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
             for (final warning in evidence.completeness.take(5))
               Text('• $warning', style: AppTypography.caption),
@@ -376,11 +387,7 @@ class _Busy extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
+          const SizedBox(width: 20, height: 20, child: SkeletonAction()),
           const SizedBox(width: 8),
           Flexible(child: Text(text)),
         ],
@@ -390,7 +397,11 @@ class _Busy extends StatelessWidget {
 }
 
 /// "Lihat Hasil SOAP": kembali ke shell, buka tab Catatan dan dokumen tersimpan.
-void openSavedSoapInApp(BuildContext context, HealtyAppState state, String recordId) {
+void openSavedSoapInApp(
+  BuildContext context,
+  HealtyAppState state,
+  String recordId,
+) {
   Navigator.of(context).popUntil((route) => route.isFirst);
   state.setTabIndex(4);
   unawaited(state.openSavedSoapRecord(recordId));

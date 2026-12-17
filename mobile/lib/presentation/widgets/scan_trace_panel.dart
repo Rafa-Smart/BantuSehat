@@ -51,7 +51,8 @@ class ScanTracePanel extends StatelessWidget {
                   TextSpan(
                     text: '[${_statusLabels[step.status] ?? step.status}]',
                   ),
-                  if (step.detail.isNotEmpty) TextSpan(text: ' — ${step.detail}'),
+                  if (step.detail.isNotEmpty)
+                    TextSpan(text: ' — ${step.detail}'),
                 ],
               ),
             ),

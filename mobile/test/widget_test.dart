@@ -9,13 +9,16 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healty_mobile/main.dart';
+import 'package:healty_mobile/core/widgets/floating_nav_dock.dart';
 import 'package:healty_mobile/presentation/screens/chat_screen.dart';
 import 'package:healty_mobile/presentation/screens/home_screen.dart';
+import 'package:healty_mobile/presentation/screens/patient_dashboard_clone_mobile.dart';
 import 'package:healty_mobile/presentation/screens/radar_screen.dart';
+import 'package:healty_mobile/presentation/screens/reminder_screen.dart';
 import 'package:healty_mobile/presentation/screens/scanner_hub_screen.dart';
 import 'package:healty_mobile/presentation/screens/soap_rme_screen.dart';
 import 'package:healty_mobile/presentation/screens/profile_settings_screen.dart';
-import 'package:healty_mobile/core/widgets/bino_mascot.dart';
+import 'package:healty_mobile/core/widgets/brand_mark.dart';
 import 'package:healty_mobile/data/datasources/multi_account_vault.dart';
 
 Future<void> _pumpUi(WidgetTester tester) async {
@@ -121,6 +124,7 @@ void main() {
     final auth = _SignedInAuth(signedIn: false);
     await tester.pumpWidget(
       HealtyApp(
+        roleLoader: _stubRole,
         auth: auth,
         patientConsentRepository: _ConsentRepository(),
         accountVault: _testAccountVault(),
@@ -137,15 +141,21 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await _pumpUi(tester);
     expect(find.byType(HomeScreen), findsOneWidget);
-    await tester.tap(find.byTooltip('Akun'));
+    await tester.tap(find.text('Cari skrining, konsultasi, obat…'));
+    await _pumpUi(tester);
+    await tester.enterText(find.byType(TextField), 'Pengaturan');
+    await _pumpUi(tester);
+    await tester.tap(find.widgetWithText(ListTile, 'Pengaturan'));
     await _pumpUi(tester);
     await tester.scrollUntilVisible(
       find.text('Keluar dari Akun Aktif'),
       400,
-      scrollable: find.descendant(
-        of: find.byType(ProfileSettingsScreen),
-        matching: find.byType(Scrollable),
-      ).first,
+      scrollable: find
+          .descendant(
+            of: find.byType(ProfileSettingsScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.tap(find.text('Keluar dari Akun Aktif'));
     await _pumpUi(tester);
@@ -164,6 +174,7 @@ void main() {
 
     await tester.pumpWidget(
       HealtyApp(
+        roleLoader: _stubRole,
         auth: _SignedInAuth(),
         patientConsentRepository: _ConsentRepository(),
         accountVault: _testAccountVault(),
@@ -173,40 +184,105 @@ void main() {
 
     // Verify HomeScreen elements
     expect(find.byType(HomeScreen), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(PatientDashboardCloneMobile)).height,
+      greaterThan(400),
+    );
+    expect(
+      tester.getSize(find.byType(FloatingNavDock)).height,
+      lessThan(180),
+    );
+    expect(find.text('Cari skrining, konsultasi, obat…'), findsOneWidget);
+    expect(find.text('Ringkasan Kesehatan Anda'), findsOneWidget);
+    expect(find.text('Kondisi Umum'), findsOneWidget);
+    expect(find.text('Pengingat aktif'), findsOneWidget);
+    expect(find.text('Jadwal Berikutnya'), findsOneWidget);
+    expect(find.text('Skrining Terakhir'), findsOneWidget);
+    final homeScroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Mulai skrining'),
+      200,
+      scrollable: homeScroll,
+    );
     expect(find.text('Mulai skrining'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Jadwal Minggu Ini'),
+      200,
+      scrollable: homeScroll,
+    );
     expect(find.text('Jadwal Minggu Ini'), findsOneWidget);
 
-    // The home dashboard links to scanner; other tabs use the floating dock.
-    await tester.tap(find.text('Pindai kesehatan'));
+    // Pindai berada di menu aksi, bukan daftar tautan berulang di Beranda.
+    expect(find.text('Pindai kesehatan'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('dock-action')));
+    await _pumpUi(tester);
+    await tester.tap(find.byKey(const ValueKey('nav-more-2')));
     await _pumpUi(tester);
     expect(find.byType(ScannerHubScreen), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('nav-3')));
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
     await _pumpUi(tester);
     expect(find.byType(ChatScreen), findsOneWidget);
-    expect(find.text('Chat AI'), findsOneWidget);
+    expect(find.text('Chat AI'), findsWidgets);
 
-    await tester.tap(find.byKey(const ValueKey('nav-4')));
+    await tester.tap(find.byKey(const ValueKey('dock-action')));
     await _pumpUi(tester);
-    await tester.tap(find.text('Pindai'));
+    await tester.tap(find.byKey(const ValueKey('nav-more-2')));
     await _pumpUi(tester);
     expect(find.byType(ScannerHubScreen), findsOneWidget);
     expect(find.text('Pindai kesehatan'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('nav-4')));
+    await tester.tap(find.byKey(const ValueKey('dock-action')));
     await _pumpUi(tester);
-    await tester.tap(find.text('Radar'));
+    // Urutan menu aksi: Deteksi Dini, Wawancara, Pindai, Komunitas, Lainnya.
+    await tester.tap(find.byKey(const ValueKey('nav-more-4')));
+    await _pumpUi(tester);
+    await tester.tap(find.text('Radar kesehatan').last);
     await _pumpUi(tester);
     expect(find.byType(RadarScreen), findsOneWidget);
     expect(find.text('Radar kesehatan'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('nav-4')));
+    await tester.tap(find.byKey(const ValueKey('nav-2')));
     await _pumpUi(tester);
-    await tester.tap(find.text('Catatan'));
+    expect(find.byType(ReminderScreen), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('nav-3')));
     await _pumpUi(tester);
     expect(find.byType(SoapRmeScreen), findsOneWidget);
     expect(find.text('Catatan medis'), findsOneWidget);
     // Drain API timeout timers started by the Radar tab in this smoke test.
+    await tester.pump(const Duration(seconds: 30));
+  });
+
+  testWidgets('home search sheet filters features and navigates', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      HealtyApp(
+        roleLoader: _stubRole,
+        auth: _SignedInAuth(),
+        patientConsentRepository: _ConsentRepository(),
+        accountVault: _testAccountVault(),
+      ),
+    );
+    await _pumpUi(tester);
+
+    await tester.tap(find.text('Cari skrining, konsultasi, obat…'));
+    await _pumpUi(tester);
+    await tester.enterText(find.byType(TextField), 'zzz tidak ada');
+    await _pumpUi(tester);
+    expect(find.text('Tidak ada hasil.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'pengingat');
+    await _pumpUi(tester);
+    expect(find.text('Obat & Pengingat'), findsOneWidget);
+    await tester.tap(find.text('Obat & Pengingat'));
+    await _pumpUi(tester);
+    expect(find.byType(TextField), findsNothing);
     await tester.pump(const Duration(seconds: 30));
   });
 
@@ -219,6 +295,7 @@ void main() {
 
     await tester.pumpWidget(
       HealtyApp(
+        roleLoader: _stubRole,
         auth: _SignedInAuth(),
         patientConsentRepository: _ConsentRepository(),
         accountVault: _testAccountVault(),
@@ -226,11 +303,17 @@ void main() {
     );
     await _pumpUi(tester);
 
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Mulai skrining'),
+      160,
+      scrollable: scrollable,
+    );
     expect(find.text('Mulai skrining'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Jadwal Minggu Ini'),
       200,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: scrollable,
     );
     expect(find.text('Jadwal Minggu Ini'), findsOneWidget);
   });
@@ -247,6 +330,7 @@ void main() {
     final auth = _SignedInAuth(signedIn: false);
     await tester.pumpWidget(
       HealtyApp(
+        roleLoader: _stubRole,
         auth: auth,
         patientConsentRepository: _ConsentRepository(),
         accountVault: _testAccountVault(),
@@ -254,7 +338,7 @@ void main() {
     );
     await _pumpUi(tester);
     expect(find.byType(LoginScreen), findsOneWidget);
-    expect(find.byType(BinoMascot), findsOneWidget);
+    expect(find.byType(BrandMark), findsOneWidget);
 
     await tester.enterText(
       find.byType(TextFormField).at(0),
@@ -271,9 +355,11 @@ void main() {
     await _pumpUi(tester);
     expect(find.byType(HomeScreen), findsOneWidget);
 
-    await tester.tap(find.text('Pindai kesehatan'));
+    await tester.tap(find.byKey(const ValueKey('dock-action')));
     await _pumpUi(tester);
-    for (var index = 1; index <= 3; index++) {
+    await tester.tap(find.byKey(const ValueKey('nav-more-2')));
+    await _pumpUi(tester);
+    for (final index in [1, 2, 3]) {
       await tester.tap(find.byKey(ValueKey('nav-$index')));
       await _pumpUi(tester);
       final scrollable = find.byType(Scrollable);
@@ -292,6 +378,7 @@ void main() {
     final consent = _ConsentRepository(accepted: false);
     await tester.pumpWidget(
       HealtyApp(
+        roleLoader: _stubRole,
         auth: _SignedInAuth(),
         patientConsentRepository: consent,
         accountVault: _testAccountVault(),
@@ -303,11 +390,16 @@ void main() {
     expect(find.byType(HomeScreen), findsNothing);
     for (var index = 0; index < 3; index++) {
       final checkbox = find.byType(CheckboxListTile).at(index);
-      await tester.ensureVisible(checkbox);
+      await Scrollable.ensureVisible(
+        tester.element(checkbox),
+        alignment: 0.5,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+      );
+      await tester.pump();
       await tester.tap(checkbox);
       await tester.pump();
     }
-    await tester.tap(find.text('Saya setuju dan lanjut'));
+    await tester.tap(find.text('Setujui & lanjutkan'));
     await _pumpUi(tester);
 
     expect(consent.accepted, isTrue);
@@ -317,3 +409,6 @@ void main() {
     await tester.pump(const Duration(seconds: 30));
   });
 }
+
+/// Peran uji untuk HealtyApp: pasien, tanpa panggilan jaringan.
+Future<String?> _stubRole() async => 'patient';

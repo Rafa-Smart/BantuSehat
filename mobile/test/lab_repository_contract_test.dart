@@ -54,6 +54,18 @@ void main() {
     expect(result.panicAlerts, hasLength(1));
   });
 
+  test('maps reported percentages without adding a biomarker status', () {
+    final response = labResponse()
+      ..['reported_percentages'] = [
+        {'test_name': 'Eosinofil', 'value': 1.3},
+      ];
+    final result = LabRepositoryImpl.parseLabScanResponse(response);
+
+    expect(result.biomarkers, hasLength(1));
+    expect(result.reportedPercentages.single.testName, 'Eosinofil');
+    expect(result.reportedPercentages.single.value, 1.3);
+  });
+
   test('rejects item panic flags that disagree with the clinical status', () {
     expect(
       () => LabRepositoryImpl.parseLabScanResponse(

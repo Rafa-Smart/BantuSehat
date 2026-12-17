@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/reminder_entity.dart';
 import '../state/healty_app_state.dart';
 
@@ -242,10 +243,7 @@ class _ReminderSuggestionDialogState extends State<ReminderSuggestionDialog> {
                   children: [
                     const SizedBox.square(
                       dimension: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
+                      child: SkeletonAction(inverse: true),
                     ),
                     const SizedBox(width: 8),
                     Text(

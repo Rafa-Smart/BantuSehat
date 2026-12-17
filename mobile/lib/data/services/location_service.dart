@@ -9,6 +9,10 @@ import '../../domain/repositories/i_location_service.dart';
 export '../../domain/entities/user_location.dart';
 
 class LocationService implements ILocationService {
+  const LocationService({this.preferPrecise = false});
+
+  final bool preferPrecise;
+
   @override
   Future<UserLocation> getCurrent() async {
     // Di lingkungan unit/widget test, platform channel geolocator tidak terhubung
@@ -28,12 +32,19 @@ class LocationService implements ILocationService {
         return UserLocation.fallback;
       }
       final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-          timeLimit: Duration(seconds: 10),
+        locationSettings: LocationSettings(
+          accuracy: preferPrecise
+              ? LocationAccuracy.high
+              : LocationAccuracy.medium,
+          timeLimit: Duration(seconds: preferPrecise ? 12 : 10),
         ),
       );
-      return UserLocation(pos.latitude, pos.longitude);
+      return UserLocation(
+        pos.latitude,
+        pos.longitude,
+        isApproximate: pos.accuracy >= 1000,
+        accuracyMeters: pos.accuracy,
+      );
     } catch (_) {
       return UserLocation.fallback;
     }

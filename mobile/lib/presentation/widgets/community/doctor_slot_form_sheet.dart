@@ -24,11 +24,12 @@ class _SlotForm extends StatefulWidget {
 }
 
 class _SlotFormState extends State<_SlotForm> {
-  late DateTime _from = widget.initialDay;
-  late DateTime _to = widget.initialDay;
+  late final DateTime _day = widget.initialDay;
+  late DateTime _until = widget.initialDay;
+  bool _repeat = false;
   String _kind = DoctorSlotEntity.kindVideo;
   int _duration = 20;
-  final _weekdays = <int>{0, 1, 2, 3, 4, 5, 6};
+  late final Set<int> _weekdays = {_day.weekday % DateTime.daysPerWeek};
   TimeOfDay _start = const TimeOfDay(hour: 9, minute: 0);
   TimeOfDay _end = const TimeOfDay(hour: 12, minute: 0);
   final _location = TextEditingController();
@@ -40,8 +41,8 @@ class _SlotFormState extends State<_SlotForm> {
   }
 
   List<DateTime> get _starts => expandSlotStarts(
-    fromDay: _from,
-    toDay: _to.isBefore(_from) ? _from : _to,
+    fromDay: _day,
+    toDay: _repeat && _until.isAfter(_day) ? _until : _day,
     weekdays: _weekdays,
     startMinutes: _start.hour * 60 + _start.minute,
     endMinutes: _end.hour * 60 + _end.minute,
@@ -49,17 +50,18 @@ class _SlotFormState extends State<_SlotForm> {
   );
 
   bool get _locationMissing =>
-      _kind == DoctorSlotEntity.kindInPerson && _location.text.trim().length < 3;
+      _kind == DoctorSlotEntity.kindInPerson &&
+      _location.text.trim().length < 3;
 
-  Future<void> _pickDay({required bool from}) async {
+  Future<void> _pickUntil() async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: from ? _from : _to,
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
-      lastDate: DateTime.now().add(const Duration(days: 60)),
+      initialDate: _until,
+      firstDate: _day,
+      lastDate: _day.add(const Duration(days: 120)),
     );
     if (picked == null) return;
-    setState(() => from ? _from = picked : _to = picked);
+    setState(() => _until = picked);
   }
 
   Future<void> _pickTime({required bool start}) async {
@@ -76,12 +78,18 @@ class _SlotFormState extends State<_SlotForm> {
     final starts = _starts;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
-        20, 16, 20, MediaQuery.viewInsetsOf(context).bottom + 24,
+        20,
+        16,
+        20,
+        MediaQuery.viewInsetsOf(context).bottom + 24,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Tambah jadwal', style: AppTypography.titleLarge),
+          Text(
+            'Tambah jadwal — ${formatDayHeading(dayKey(_day))}',
+            style: AppTypography.titleLarge,
+          ),
           const SizedBox(height: 12),
           SegmentedButton<String>(
             segments: [
@@ -118,32 +126,6 @@ class _SlotFormState extends State<_SlotForm> {
             spacing: 8,
             children: [
               OutlinedButton(
-                onPressed: () => _pickDay(from: true),
-                child: Text('Mulai ${dayKey(_from)}'),
-              ),
-              OutlinedButton(
-                onPressed: () => _pickDay(from: false),
-                child: Text('Sampai ${dayKey(_to)}'),
-              ),
-            ],
-          ),
-          Wrap(
-            spacing: 6,
-            children: [
-              for (var day = 0; day < weekdayLabels.length; day++)
-                FilterChip(
-                  label: Text(weekdayLabels[day]),
-                  selected: _weekdays.contains(day),
-                  onSelected: (on) => setState(
-                    () => on ? _weekdays.add(day) : _weekdays.remove(day),
-                  ),
-                ),
-            ],
-          ),
-          Wrap(
-            spacing: 8,
-            children: [
-              OutlinedButton(
                 onPressed: () => _pickTime(start: true),
                 child: Text('Jam mulai ${_start.format(context)}'),
               ),
@@ -153,6 +135,31 @@ class _SlotFormState extends State<_SlotForm> {
               ),
             ],
           ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Ulangi mingguan'),
+            value: _repeat,
+            onChanged: (on) => setState(() => _repeat = on),
+          ),
+          if (_repeat) ...[
+            OutlinedButton(
+              onPressed: _pickUntil,
+              child: Text('Sampai tanggal ${dayKey(_until)}'),
+            ),
+            Wrap(
+              spacing: 6,
+              children: [
+                for (var day = 0; day < weekdayLabels.length; day++)
+                  FilterChip(
+                    label: Text(weekdayLabels[day]),
+                    selected: _weekdays.contains(day),
+                    onSelected: (on) => setState(
+                      () => on ? _weekdays.add(day) : _weekdays.remove(day),
+                    ),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: 8),
           Text(
             starts.isEmpty

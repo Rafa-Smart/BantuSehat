@@ -7,9 +7,18 @@ import '../../core/di/service_locator.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
+import '../../domain/repositories/i_file_share_service.dart';
 import '../../domain/repositories/i_sos_config_repository.dart';
 import '../state/healty_app_state.dart';
 
+const _defaultMessageTemplate =
+    'Saya sedang dalam kondisi darurat dan membutuhkan bantuan segera.';
+
+/// Manajer kontak darurat Telegram (paritas `EmergencyContactsManager` web):
+/// tambah/edit/hapus, aktif-nonaktif (Kirim SOS), cek status Telegram per nomor,
+/// bagikan undangan, dan pengaturan template, lokasi, serta countdown.
+/// Pemicu SOS ada di layar SOS dan memakai sheet countdown bersama.
 class TelegramSosSection extends StatefulWidget {
   final HealtyAppState appState;
 
@@ -21,11 +30,21 @@ class TelegramSosSection extends StatefulWidget {
 
 class _TelegramSosSectionState extends State<TelegramSosSection> {
   late final ISosConfigRepository _repo = ServiceLocator.sosConfigRepository();
+  late final IFileShareService _shareService =
+      ServiceLocator.fileShareService();
+  late final TextEditingController _templateCtrl = TextEditingController(
+    text: _defaultMessageTemplate,
+  );
 
   bool _loading = true;
   bool _saving = false;
   String? _error;
-  SosConfigData? _config;
+  String? _notice;
+  String? _copiedKey;
+  Timer? _copiedTimer;
+  List<SosEmergencyContactItem> _contacts = const [];
+  bool _includeLocation = true;
+  int _countdownSeconds = 7;
 
   @override
   void initState() {
@@ -37,175 +56,237 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
     }
   }
 
+  @override
+  void dispose() {
+    _copiedTimer?.cancel();
+    _templateCtrl.dispose();
+    super.dispose();
+  }
+
+  String _errorText(Object error) =>
+      error.toString().replaceFirst('ApiException: ', '');
+
+  void _applyConfig(SosConfigData data) {
+    _contacts = data.contacts;
+    _templateCtrl.text = data.messageTemplate;
+    _includeLocation = data.includeLocation;
+    // Pilihan countdown di UI hanya 5..10 detik, sama dengan web.
+    _countdownSeconds = data.countdownSeconds.clamp(5, 10);
+  }
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
       _error = null;
+      _notice = null;
     });
     try {
       final data = await _repo.getConfig();
       if (!mounted) return;
       setState(() {
-        _config = data;
+        _applyConfig(data);
         _loading = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString().replaceFirst('ApiException: ', '');
+        _error = _errorText(e);
         _loading = false;
       });
     }
   }
 
-  Future<void> _triggerWithCountdown() async {
-    final cfg = _config;
-    if (cfg == null) return;
-    final activeLinked = cfg.contacts
-        .where((c) => c.isActive && c.telegramLinked)
-        .toList();
-    if (activeLinked.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Tambahkan & hubungkan minimal 1 kontak darurat Telegram terlebih dahulu.',
-          ),
-        ),
-      );
-      return;
-    }
-
-    int remaining = cfg.countdownSeconds.clamp(5, 10);
-    bool cancelled = false;
-    Timer? timer;
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) {
-          timer ??= Timer.periodic(const Duration(seconds: 1), (t) {
-            if (cancelled) {
-              t.cancel();
-              return;
-            }
-            if (remaining <= 1) {
-              t.cancel();
-              if (Navigator.of(ctx).canPop()) {
-                Navigator.of(ctx).pop(true);
-              }
-            } else {
-              setDialogState(() => remaining -= 1);
-            }
-          });
-          return AlertDialog(
-            title: const Text('Mengirim SOS ke Telegram...'),
-            content: Text(
-              'Pesan darurat & lokasi GPS akan dikirim ke ${activeLinked.length} kontak dalam $remaining detik.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  cancelled = true;
-                  timer?.cancel();
-                  Navigator.of(ctx).pop(false);
-                },
-                child: const Text('Batalkan'),
-              ),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFDC2626),
-                ),
-                onPressed: () {
-                  timer?.cancel();
-                  Navigator.of(ctx).pop(true);
-                },
-                child: const Text('Kirim Sekarang'),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-    timer?.cancel();
-    if (confirmed != true || !mounted) return;
-
-    double? lat;
-    double? lng;
+  /// Menyimpan seluruh konfigurasi (kontak + template + pengaturan), seperti `persistAll` web.
+  Future<bool> _persist(
+    List<SosEmergencyContactItem> contacts,
+    String successMessage,
+  ) async {
+    setState(() {
+      _saving = true;
+      _error = null;
+      _notice = null;
+    });
     try {
-      final loc = await ServiceLocator.locationService().getCurrent();
-      lat = loc.latitude;
-      lng = loc.longitude;
-    } catch (_) {}
-
-    try {
-      final res = await _repo.triggerSos(
-        latitude: lat,
-        longitude: lng,
+      final template = _templateCtrl.text.trim();
+      final saved = await _repo.upsertConfig(
+        contacts: contacts,
+        messageTemplate: template.isEmpty ? _defaultMessageTemplate : template,
+        includeLocation: _includeLocation,
+        countdownSeconds: _countdownSeconds,
       );
-      if (!mounted) return;
-      final sent = res['sent_count'] ?? 0;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('SOS Telegram terkirim ke $sent kontak darurat.'),
-        ),
-      );
+      if (!mounted) return true;
+      setState(() {
+        _applyConfig(saved);
+        _notice = successMessage;
+      });
+      return true;
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal mengirim SOS: $e')),
-      );
+      if (mounted) setState(() => _error = _errorText(e));
+      return false;
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
-  Future<void> _openAddContactDialog() async {
-    final nameCtrl = TextEditingController();
-    final phoneCtrl = TextEditingController();
-    final relationCtrl = TextEditingController();
+  Future<void> _toggleActive(int index) {
+    final next = [
+      for (var i = 0; i < _contacts.length; i++)
+        i == index
+            ? _contacts[i].copyWith(isActive: !_contacts[i].isActive)
+            : _contacts[i],
+    ];
+    return _persist(next, 'Status penerima SOS diperbarui.').then((_) {});
+  }
+
+  Future<void> _delete(int index) {
+    final next = [
+      for (var i = 0; i < _contacts.length; i++)
+        if (i != index) _contacts[i],
+    ];
+    return _persist(next, 'Kontak darurat dihapus.').then((_) {});
+  }
+
+  Future<void> _copyInvite(String key, String link) async {
+    await Clipboard.setData(ClipboardData(text: link));
+    if (!mounted) return;
+    setState(() => _copiedKey = key);
+    _copiedTimer?.cancel();
+    _copiedTimer = Timer(const Duration(milliseconds: 2500), () {
+      if (mounted && _copiedKey == key) setState(() => _copiedKey = null);
+    });
+  }
+
+  Future<void> _shareInvite(String key, String name, String link) async {
+    final text =
+        'Halo $name, klik tautan ini lalu tekan Start di Telegram agar saya bisa mengirim sinyal darurat SOS ke Anda via BantuSehat:\n$link';
+    try {
+      await _shareService.shareText(
+        text: text,
+        subject: 'Undangan Kontak Darurat BantuSehat',
+      );
+    } catch (_) {
+      // Sistem berbagi tidak tersedia: salin tautan sebagai cadangan (sama dengan web).
+      await _copyInvite(key, link);
+    }
+  }
+
+  Future<void> _openContactForm({int? index}) async {
+    final existing = index == null ? null : _contacts[index];
+    final nameCtrl = TextEditingController(text: existing?.name ?? '');
+    final phoneCtrl = TextEditingController(text: existing?.phone ?? '');
+    final relationCtrl = TextEditingController(text: existing?.relation ?? '');
     Timer? debounce;
-    bool checking = false;
+    var checking = false;
     SosPhoneValidationResult? checkResult;
     String? checkError;
+    String? formError;
+    var submitting = false;
 
-    final saved = await showDialog<bool>(
+    // Hasil simpan tampil di banner `_notice` lewat `_persist`.
+    await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) {
-          void scheduleCheck(String raw) {
+        builder: (ctx, setDialog) {
+          void schedulePhoneCheck(String raw) {
             debounce?.cancel();
+            setDialog(() {
+              checkResult = null;
+              checkError = null;
+              formError = null;
+            });
             final clean = raw.trim();
             if (clean.length < 8) {
-              setDialogState(() {
-                checking = false;
-                checkResult = null;
-                checkError = null;
-              });
+              setDialog(() => checking = false);
               return;
             }
             debounce = Timer(const Duration(milliseconds: 600), () async {
-              setDialogState(() {
+              setDialog(() {
                 checking = true;
                 checkError = null;
               });
               try {
                 final res = await _repo.validatePhone(clean);
                 if (!ctx.mounted) return;
-                setDialogState(() {
+                setDialog(() {
                   checking = false;
                   checkResult = res;
                 });
               } catch (e) {
                 if (!ctx.mounted) return;
-                setDialogState(() {
+                setDialog(() {
                   checking = false;
-                  checkError = e.toString().replaceFirst('ApiException: ', '');
+                  checkError = _errorText(e);
                 });
               }
             });
           }
 
+          Future<void> submit() async {
+            final name = nameCtrl.text.trim();
+            final phone = phoneCtrl.text.trim();
+            if (name.isEmpty || phone.length < 8) {
+              setDialog(
+                () => formError =
+                    'Nama dan nomor telepon minimal 8 digit wajib diisi.',
+              );
+              return;
+            }
+            debounce?.cancel();
+            setDialog(() {
+              submitting = true;
+              formError = null;
+            });
+            try {
+              // Selalu cek ulang saat simpan agar status Telegram tidak basi.
+              final check = await _repo.validatePhone(phone);
+              final relation = relationCtrl.text.trim();
+              final item = SosEmergencyContactItem(
+                id: existing?.id,
+                name: name,
+                phone: phone,
+                relation: relation.isEmpty ? null : relation,
+                isActive: existing?.isActive ?? true,
+                telegramLinked: check.found,
+                telegramUsername: check.telegramUsername,
+                inviteToken: check.inviteToken,
+                inviteLink: check.inviteLink,
+              );
+              final next = index == null
+                  ? [..._contacts, item]
+                  : [
+                      for (var i = 0; i < _contacts.length; i++)
+                        i == index ? item : _contacts[i],
+                    ];
+              final ok = await _persist(
+                next,
+                check.found
+                    ? 'Kontak $name tersimpan & terhubung ke Telegram.'
+                    : 'Kontak $name tersimpan. Bagikan link undangan Telegram agar aktif menerima SOS.',
+              );
+              if (!ctx.mounted) return;
+              if (ok) {
+                Navigator.of(ctx).pop(true);
+              } else {
+                setDialog(() {
+                  submitting = false;
+                  formError = _error ?? 'Gagal menyimpan kontak.';
+                });
+              }
+            } catch (e) {
+              if (!ctx.mounted) return;
+              setDialog(() {
+                submitting = false;
+                formError = _errorText(e);
+              });
+            }
+          }
+
           return AlertDialog(
-            title: const Text('Tambah Kontak Darurat Telegram'),
+            title: Text(
+              index == null
+                  ? 'Tambah Kontak Darurat Telegram'
+                  : 'Edit Kontak Darurat',
+            ),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -213,6 +294,7 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                 children: [
                   TextField(
                     controller: nameCtrl,
+                    enabled: !submitting,
                     decoration: const InputDecoration(
                       labelText: 'Nama Kontak',
                       hintText: 'Contoh: Ibu / Suami',
@@ -221,8 +303,9 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                   const SizedBox(height: 10),
                   TextField(
                     controller: phoneCtrl,
+                    enabled: !submitting,
                     keyboardType: TextInputType.phone,
-                    onChanged: scheduleCheck,
+                    onChanged: schedulePhoneCheck,
                     decoration: const InputDecoration(
                       labelText: 'Nomor Telepon',
                       hintText: '081234567890',
@@ -239,7 +322,7 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                       checkError!,
                       style: const TextStyle(fontSize: 12, color: Colors.red),
                     )
-                  else if (checkResult != null) ...[
+                  else if (checkResult != null)
                     Text(
                       checkResult!.found && checkResult!.telegramLoggedIn
                           ? 'Terhubung ke Telegram (@${checkResult!.telegramUsername ?? checkResult!.fullName ?? 'aktif'})'
@@ -254,68 +337,41 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                             : Colors.amber.shade800,
                       ),
                     ),
-                  ],
                   const SizedBox(height: 10),
                   TextField(
                     controller: relationCtrl,
+                    enabled: !submitting,
                     decoration: const InputDecoration(
                       labelText: 'Hubungan (Opsional)',
                       hintText: 'Keluarga / Pasangan',
                     ),
                   ),
+                  if (formError != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      formError!,
+                      style: const TextStyle(fontSize: 12, color: Colors.red),
+                    ),
+                  ],
                 ],
               ),
             ),
             actions: [
               TextButton(
-                onPressed: () {
-                  debounce?.cancel();
-                  Navigator.of(ctx).pop(false);
-                },
+                onPressed: submitting
+                    ? null
+                    : () {
+                        debounce?.cancel();
+                        Navigator.of(ctx).pop(false);
+                      },
                 child: const Text('Batal'),
               ),
               FilledButton(
-                onPressed: () async {
-                  if (nameCtrl.text.trim().isEmpty ||
-                      phoneCtrl.text.trim().length < 6) {
-                    return;
-                  }
-                  debounce?.cancel();
-                  final current = _config;
-                  final updated = [
-                    ...(current?.contacts ?? const <SosEmergencyContactItem>[]),
-                    SosEmergencyContactItem(
-                      name: nameCtrl.text.trim(),
-                      phone: phoneCtrl.text.trim(),
-                      relation: relationCtrl.text.trim(),
-                      inviteToken: checkResult?.inviteToken,
-                    ),
-                  ];
-                  setState(() => _saving = true);
-                  try {
-                    final savedCfg = await _repo.upsertConfig(
-                      contacts: updated,
-                      messageTemplate:
-                          current?.messageTemplate ??
-                          'Saya sedang dalam kondisi darurat dan membutuhkan bantuan segera.',
-                      includeLocation: current?.includeLocation ?? true,
-                      countdownSeconds: current?.countdownSeconds ?? 7,
-                    );
-                    if (!mounted) return;
-                    setState(() {
-                      _config = savedCfg;
-                      _saving = false;
-                    });
-                    if (ctx.mounted) Navigator.of(ctx).pop(true);
-                  } catch (e) {
-                    if (!mounted) return;
-                    setState(() => _saving = false);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Gagal menyimpan kontak: $e')),
-                    );
-                  }
-                },
-                child: const Text('Simpan'),
+                onPressed: submitting ? null : submit,
+                child: SkeletonLabel(
+                  index == null ? 'Tambah Kontak' : 'Simpan Perubahan Kontak',
+                  busy: submitting,
+                ),
               ),
             ],
           );
@@ -326,11 +382,130 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
     nameCtrl.dispose();
     phoneCtrl.dispose();
     relationCtrl.dispose();
-    if (saved == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Kontak darurat Telegram disimpan.')),
-      );
-    }
+  }
+
+  Widget _contactTile(int index, SosEmergencyContactItem contact) {
+    final linked = contact.telegramLinked;
+    final key = 'invite-$index';
+    return Container(
+      key: ValueKey('sos-contact-$index'),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.sky200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                contact.name,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              if (contact.relation != null && contact.relation!.isNotEmpty)
+                Chip(
+                  label: Text(contact.relation!),
+                  visualDensity: VisualDensity.compact,
+                ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: linked
+                      ? const Color(0xFFECFDF5)
+                      : const Color(0xFFFFFBEB),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  linked
+                      ? 'Terhubung${contact.telegramUsername != null ? ' (@${contact.telegramUsername})' : ''}'
+                      : 'Menunggu Start Telegram',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: linked
+                        ? const Color(0xFF047857)
+                        : const Color(0xFF92400E),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Text(contact.phone, style: AppTypography.caption),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Switch(
+                value: contact.isActive,
+                onChanged: _saving ? null : (_) => _toggleActive(index),
+              ),
+              const Text('Kirim SOS', style: TextStyle(fontSize: 12)),
+              TextButton(
+                onPressed: _saving
+                    ? null
+                    : () => _openContactForm(index: index),
+                child: const Text('Edit'),
+              ),
+              TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: Colors.red.shade700,
+                ),
+                onPressed: _saving ? null : () => _delete(index),
+                child: const Text('Hapus'),
+              ),
+            ],
+          ),
+          if (!linked && contact.inviteLink != null) ...[
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFBEB),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Kirim link undangan ini ke ${contact.name} agar terhubung:',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF78350F),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      OutlinedButton(
+                        onPressed: () => _copyInvite(key, contact.inviteLink!),
+                        child: Text(
+                          _copiedKey == key ? 'Tersalin!' : 'Salin Link',
+                        ),
+                      ),
+                      FilledButton(
+                        onPressed: () => _shareInvite(
+                          key,
+                          contact.name,
+                          contact.inviteLink!,
+                        ),
+                        child: const Text('Bagikan'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   @override
@@ -357,95 +532,143 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
           children: [
             Row(
               children: [
-                const Icon(Icons.send_rounded, color: Color(0xFFD97706)),
-                const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    'SOS Telegram Kontak Darurat',
-                    style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.navy800,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Kontak Darurat Telegram (Gratis & Otomatis)',
+                        style: AppTypography.titleMedium.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.navy800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Nomor dicek ke database Telegram. Jika belum terdaftar, salin link undangan lalu minta kontak menekan Start 1x.',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                TextButton.icon(
-                  onPressed: _saving ? null : _openAddContactDialog,
-                  icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                  label: const Text('Tambah'),
+                TextButton(
+                  onPressed: _loading || _saving ? null : _load,
+                  child: const Text('Refresh Status'),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFD97706),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-                onPressed: (_loading || _saving) ? null : _triggerWithCountdown,
-                icon: const Icon(Icons.warning_amber_rounded),
-                label: const Text(
-                  'KIRIM SOS KE TELEGRAM',
-                  style: TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
+            if (_error != null) ...[
+              Text(_error!, style: const TextStyle(color: Colors.red)),
+              const SizedBox(height: 8),
+            ],
+            if (_notice != null) ...[
+              Text(_notice!, style: const TextStyle(color: Color(0xFF047857))),
+              const SizedBox(height: 8),
+            ],
             if (_loading)
-              const LinearProgressIndicator()
-            else if (_error != null)
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _error!,
-                      style: AppTypography.caption.copyWith(color: Colors.red),
-                    ),
-                  ),
-                  TextButton(onPressed: _load, child: const Text('Muat ulang')),
-                ],
-              )
-            else if (_config == null || _config!.contacts.isEmpty)
-              Text(
-                'Belum ada kontak darurat Telegram. Ketuk "Tambah" untuk mendaftarkan nomor keluarga.',
-                style: AppTypography.caption.copyWith(color: AppColors.textMuted),
-              )
-            else
-              ..._config!.contacts.map(
-                (c) => ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    c.telegramLinked
-                        ? Icons.verified_rounded
-                        : Icons.link_off_rounded,
-                    color: c.telegramLinked ? Colors.teal : Colors.amber.shade700,
-                  ),
-                  title: Text(
-                    '${c.name}${c.relation != null ? ' (${c.relation})' : ''}',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    c.telegramLinked
-                        ? '${c.phone} • Telegram terhubung'
-                        : '${c.phone} • Belum terhubung ke bot',
-                  ),
-                  trailing: !c.telegramLinked && c.inviteLink != null
-                      ? IconButton(
-                          tooltip: 'Salin Link Undangan Bot',
-                          icon: const Icon(Icons.copy_rounded, size: 18),
-                          onPressed: () {
-                            Clipboard.setData(ClipboardData(text: c.inviteLink!));
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Link undangan Telegram disalin.'),
-                              ),
-                            );
-                          },
-                        )
-                      : null,
+              const ContentSkeleton(layout: SkeletonLayout.form, count: 1)
+            else ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: _saving ? null : () => _openContactForm(),
+                  icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+                  label: const Text('Tambah Kontak'),
                 ),
               ),
+              const SizedBox(height: 10),
+              if (_contacts.isEmpty)
+                Text(
+                  'Belum ada kontak darurat. Tambahkan minimal 1 kontak keluarga atau teman.',
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+                )
+              else
+                for (var i = 0; i < _contacts.length; i++)
+                  _contactTile(i, _contacts[i]),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.sky200),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Template Pesan & Pengaturan Pengiriman',
+                      style: AppTypography.bodySmall.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _templateCtrl,
+                      enabled: !_saving,
+                      minLines: 2,
+                      maxLines: 4,
+                      decoration: const InputDecoration(
+                        hintText: 'Tulis template pesan darurat Anda...',
+                      ),
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        'Sertakan Pin Lokasi GPS & Google Maps otomatis',
+                        style: TextStyle(fontSize: 13),
+                      ),
+                      value: _includeLocation,
+                      onChanged: _saving
+                          ? null
+                          : (value) => setState(() => _includeLocation = value),
+                    ),
+                    Row(
+                      children: [
+                        const Text('Countdown:'),
+                        const SizedBox(width: 8),
+                        DropdownButton<int>(
+                          value: _countdownSeconds,
+                          items: [
+                            for (var sec = 5; sec <= 10; sec++)
+                              DropdownMenuItem(
+                                value: sec,
+                                child: Text('$sec detik'),
+                              ),
+                          ],
+                          onChanged: _saving
+                              ? null
+                              : (value) => setState(
+                                  () => _countdownSeconds =
+                                      value ?? _countdownSeconds,
+                                ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: _saving
+                            ? null
+                            : () => _persist(
+                                _contacts,
+                                'Template & pengaturan SOS disimpan.',
+                              ),
+                        child: SkeletonLabel(
+                          'Simpan Template & Pengaturan SOS',
+                          busy: _saving,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),

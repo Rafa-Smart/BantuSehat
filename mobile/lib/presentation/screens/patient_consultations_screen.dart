@@ -7,10 +7,14 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
 import '../../core/widgets/glass_segmented_control.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
+import '../../core/widgets/loading/skeleton_refresh.dart';
+import '../../core/widgets/sectioned_lazy_list.dart';
 import '../../domain/entities/community_entities.dart';
 import '../../domain/services/consultation_timing.dart';
 import '../state/healty_app_state.dart';
 import 'consultation_video_screen.dart';
+import '../widgets/healty_app_bar.dart';
 
 class PatientConsultationsScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -30,6 +34,8 @@ class _PatientConsultationsScreenState
   String? _error;
   DateTime _now = DateTime.now();
   Timer? _ticker;
+  Timer? _refreshTimer;
+  bool _fetching = false;
 
   @override
   void initState() {
@@ -37,35 +43,47 @@ class _PatientConsultationsScreenState
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() => _now = DateTime.now());
     });
+    _refreshTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (ModalRoute.of(context)?.isCurrent == true &&
+          _items.any(
+            (item) => ['requested', 'confirmed'].contains(item.status),
+          )) {
+        unawaited(_load(background: true));
+      }
+    });
     unawaited(_load());
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
+    _refreshTimer?.cancel();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  Future<void> _load({bool background = false}) async {
+    if (!mounted || _fetching) return;
+    _fetching = true;
+    if (!background) setState(() => _loading = true);
     try {
       final list = await widget.appState.communityRepository
           .fetchAppointmentsTyped();
       if (!mounted) return;
-      setState(() => _items = list);
+      setState(() {
+        _items = list;
+        _error = null;
+      });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || background) return;
       setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
     } finally {
-      if (mounted) setState(() => _loading = false);
+      _fetching = false;
+      if (mounted && !background) setState(() => _loading = false);
     }
   }
 
-  void _openVideo(String appointmentId) {
-    Navigator.of(context).push(
+  Future<void> _openVideo(String appointmentId) async {
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ConsultationVideoScreen(
           appState: widget.appState,
@@ -73,11 +91,19 @@ class _PatientConsultationsScreenState
         ),
       ),
     );
+    if (mounted) await _load(background: true);
   }
 
   Future<void> _cancel(String id) async {
-    await widget.appState.communityRepository.act(id, 'cancel');
-    await _load();
+    try {
+      await widget.appState.communityRepository.act(id, 'cancel');
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
   }
 
   @override
@@ -98,16 +124,25 @@ class _PatientConsultationsScreenState
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
+        appBar: HealtyAppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
           title: Text('Konsultasi Saya', style: AppTypography.titleLarge),
+          actions: [
+            IconButton(
+              tooltip: 'Muat ulang janji',
+              onPressed: _loading ? null : () => _load(),
+              icon: const Icon(Icons.refresh_rounded),
+            ),
+          ],
         ),
-        body: RefreshIndicator(
+        body: SkeletonRefresh(
           onRefresh: _load,
-          child: ListView(
+          child: SectionedLazyList(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-            children: [
+            itemCount: _error == null ? shown.length : 0,
+            itemBuilder: (_, index) => _buildAppointmentCard(shown[index]),
+            header: [
               GlassSegmentedControl(
                 items: [
                   (
@@ -138,21 +173,17 @@ class _PatientConsultationsScreenState
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(32),
-                    child: CircularProgressIndicator(),
+                    child: ContentSkeleton(count: 2),
                   ),
                 )
               else if (shown.isEmpty)
                 FrostedGlassCard(
                   padding: const EdgeInsets.all(18),
                   child: Text(
-                    _filter == 'past'
-                        ? 'Belum ada riwayat konsultasi.'
-                        : 'Belum ada jadwal konsultasi aktif. Pilih dokter di Direktori Komunitas untuk memesan sesi.',
+                    _filter == 'past' ? 'Belum ada riwayat konsultasi.' : 'Belum ada jadwal konsultasi aktif. Pilih dokter di Direktori Komunitas untuk memesan sesi.',
                     style: AppTypography.bodyMedium,
                   ),
-                )
-              else
-                for (final item in shown) _buildAppointmentCard(item),
+                ),
             ],
           ),
         ),
@@ -169,6 +200,7 @@ class _PatientConsultationsScreenState
     );
     final canJoin =
         item.status == 'confirmed' &&
+        item.slot?.isInPerson == false &&
         (timing.state == AppointmentTimeState.ready ||
             timing.state == AppointmentTimeState.live);
     final canCancel =
@@ -269,17 +301,30 @@ class _PatientConsultationsScreenState
                       label: const Text('Masuk ruang video'),
                     )
                   else if (item.status == 'confirmed' &&
+                      item.slot?.isInPerson == false &&
                       timing.state == AppointmentTimeState.upcoming)
                     OutlinedButton.icon(
                       onPressed: () => _openVideo(item.id),
-                      icon: const Icon(Icons.hourglass_bottom_rounded, size: 18),
+                      icon: const Icon(
+                        Icons.hourglass_bottom_rounded,
+                        size: 18,
+                      ),
                       label: Text(
                         'Buka ruang tunggu (buka dalam ${formatCountdown(timing.msUntilOpen)})',
                       ),
                     )
-                  else if (item.status == 'confirmed')
+                  else if (item.status == 'confirmed' &&
+                      item.slot?.isInPerson == false)
                     Text(
                       'Waktu sesi telah berakhir.',
+                      style: AppTypography.bodySmall,
+                    ),
+                  if (item.status == 'confirmed' &&
+                      item.slot?.isInPerson == true)
+                    Text(
+                      item.slot!.location.isEmpty
+                          ? 'Janji tatap muka'
+                          : 'Lokasi: ${item.slot!.location}',
                       style: AppTypography.bodySmall,
                     ),
                   if (canCancel)

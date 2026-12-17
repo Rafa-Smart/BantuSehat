@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import 'loading/app_skeleton.dart';
 
 class ButtonInButton extends StatelessWidget {
   final String label;
@@ -88,14 +89,7 @@ class ButtonInButton extends StatelessWidget {
               liveRegion: true,
               label: 'Sedang memproses',
               child: ExcludeSemantics(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: textColor,
-                  ),
-                ),
+                child: SizedBox(width: 20, height: 20, child: SkeletonAction()),
               ),
             )
           else
@@ -119,11 +113,7 @@ class ButtonInButton extends StatelessWidget {
               ),
               child: SizedBox.square(
                 dimension: 30,
-                child: Icon(
-                  icon ?? trailingIcon,
-                  size: 17,
-                  color: iconColor,
-                ),
+                child: Icon(icon ?? trailingIcon, size: 17, color: iconColor),
               ),
             ),
         ],

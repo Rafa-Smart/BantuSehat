@@ -171,6 +171,7 @@ class ScreeningEvaluationEntity {
   final String? recordId;
   final bool? historySaved;
   final String moduleId;
+  final String? moduleVersion;
   final String riskLevel; // 'low' | 'medium' | 'high' | 'emergency'
   final int score;
   final List<ScreeningTriggeredRuleEntity> triggeredRules;
@@ -185,6 +186,7 @@ class ScreeningEvaluationEntity {
     this.historySaved,
     this.recordId,
     required this.moduleId,
+    this.moduleVersion,
     required this.riskLevel,
     required this.score,
     required this.triggeredRules,
@@ -231,6 +233,7 @@ class ScreeningEvaluationEntity {
           ? json['history_saved'] as bool
           : null,
       moduleId: json['module_id']?.toString() ?? '',
+      moduleVersion: json['module_version']?.toString(),
       riskLevel: json['risk_level']?.toString() ?? 'low',
       score: (json['score'] as num?)?.toInt() ?? 0,
       triggeredRules: rules,
@@ -403,4 +406,21 @@ class ScreeningHistorySummaryEntity {
       byCategory: byCat,
     );
   }
+}
+
+/// Mengubah rekam tersimpan menjadi hasil evaluasi untuk layar hasil.
+extension ScreeningRecordToEvaluation on ScreeningRecordEntity {
+  ScreeningEvaluationEntity toEvaluation() => ScreeningEvaluationEntity(
+    moduleId: moduleId,
+    moduleVersion: moduleVersion,
+    riskLevel: riskLevel,
+    score: score,
+    triggeredRules: triggeredRules,
+    redFlags: redFlags,
+    handoffTriggers: handoffTriggers,
+    title: title,
+    summary: summary,
+    nextSteps: nextSteps,
+    disclaimer: disclaimer,
+  );
 }

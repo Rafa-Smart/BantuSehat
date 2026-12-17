@@ -6,12 +6,16 @@ class UserLocation {
   final bool isApproximate;
   final String? label;
 
+  /// Akurasi horizontal dalam meter (null bila tidak diketahui).
+  final double? accuracyMeters;
+
   const UserLocation(
     this.latitude,
     this.longitude, {
     this.isFallback = false,
     this.isApproximate = false,
     this.label,
+    this.accuracyMeters,
   });
 
   /// Sentinel only; callers must not send it as a real location.

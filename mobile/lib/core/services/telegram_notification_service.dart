@@ -40,6 +40,33 @@ class TelegramNotificationStatus {
   }
 }
 
+/// Tautan sekali pakai dari backend: buka `appLink` (aplikasi Telegram), atau `deepLink` (https).
+class TelegramLinkToken {
+  final String appLink;
+  final String deepLink;
+  final int expiresIn;
+
+  const TelegramLinkToken({
+    required this.appLink,
+    required this.deepLink,
+    required this.expiresIn,
+  });
+
+  factory TelegramLinkToken.fromJson(Map<String, dynamic> json) {
+    final app = json['app_link'];
+    final web = json['deep_link'];
+    if (app is! String || web is! String) {
+      throw const FormatException('Tautan Telegram dari server tidak valid.');
+    }
+    final ttl = json['expires_in'];
+    return TelegramLinkToken(
+      appLink: app,
+      deepLink: web,
+      expiresIn: ttl is int ? ttl : 600,
+    );
+  }
+}
+
 class TelegramNotificationService {
   final ApiClient _apiClient;
 
@@ -79,6 +106,14 @@ class TelegramNotificationService {
     return TelegramNotificationStatus.fromJson(
       Map<String, dynamic>.from(res as Map),
     );
+  }
+
+  Future<TelegramLinkToken> createLinkToken() async {
+    final res = await _apiClient.post(
+      ApiEndpoints.telegramLinkToken,
+      authenticated: true,
+    );
+    return TelegramLinkToken.fromJson(Map<String, dynamic>.from(res as Map));
   }
 
   Future<void> sendTestNotification() async {

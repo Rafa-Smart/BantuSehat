@@ -71,4 +71,68 @@ void main() {
       findsOneWidget,
     );
   });
+
+  group('keluar dari mode dokter', () {
+    const patient = CommunityMemberEntity(
+      userId: 'u2',
+      displayName: 'Uji Pasien',
+      role: 'patient',
+    );
+
+    Future<void> pump(
+      WidgetTester tester,
+      CommunityMemberEntity member,
+      VoidCallback? onLeave,
+    ) async {
+      final c = _controller()..update(role: member.role, doctorStatus: 'none');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: DoctorApplicationCard(
+                controller: c,
+                member: member,
+                onLeaveDoctorMode: onLeave,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('akun yang belum mengajukan bisa kembali ke beranda pasien', (
+      tester,
+    ) async {
+      var left = 0;
+      await pump(tester, patient, () => left++);
+
+      await tester.tap(
+        find.text('Saya bukan dokter, kembali ke beranda pasien'),
+      );
+
+      expect(left, 1);
+    });
+
+    testWidgets('tidak ditawarkan saat sudah menjadi calon dokter', (
+      tester,
+    ) async {
+      await pump(tester, applicant, () {});
+
+      expect(
+        find.text('Saya bukan dokter, kembali ke beranda pasien'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('tidak muncul bila layar tidak menyediakan aksinya', (
+      tester,
+    ) async {
+      await pump(tester, patient, null);
+
+      expect(
+        find.text('Saya bukan dokter, kembali ke beranda pasien'),
+        findsNothing,
+      );
+    });
+  });
 }

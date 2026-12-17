@@ -7,7 +7,6 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/community_entities.dart';
 import '../../domain/entities/notification_entities.dart';
-import '../screens/early_detection_hub_screen.dart';
 import '../screens/reminder_screen.dart';
 import '../screens/screening_history_screen.dart';
 import '../state/healty_app_state.dart';
@@ -15,7 +14,14 @@ import '../state/healty_app_state.dart';
 class NotificationBellButton extends StatelessWidget {
   final HealtyAppState appState;
 
-  const NotificationBellButton({super.key, required this.appState});
+  /// Jika true, tampilkan teks "Notifikasi" di samping ikon agar mudah ditemukan.
+  final bool showLabel;
+
+  const NotificationBellButton({
+    super.key,
+    required this.appState,
+    this.showLabel = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,41 +29,53 @@ class NotificationBellButton extends StatelessWidget {
       animation: appState,
       builder: (context, _) {
         final unread = appState.unreadNotificationCount;
-        return IconButton(
-          tooltip: 'Pusat Notifikasi Sistem',
-          onPressed: () => showNotificationCenterSheet(context, appState),
-          icon: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              const Icon(
-                Icons.notifications_none_rounded,
-                color: AppColors.navy800,
-              ),
-              if (unread > 0)
-                Positioned(
-                  right: -4,
-                  top: -4,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 5,
-                      vertical: 1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.rose600,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white, width: 1.5),
-                    ),
-                    child: Text(
-                      unread > 9 ? '9+' : '$unread',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w800,
-                      ),
+        final bell = Stack(
+          clipBehavior: Clip.none,
+          children: [
+            const Icon(
+              Icons.notifications_none_rounded,
+              color: AppColors.navy800,
+            ),
+            if (unread > 0)
+              Positioned(
+                right: -4,
+                top: -4,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.rose600,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: Colors.white, width: 1.5),
+                  ),
+                  child: Text(
+                    unread > 9 ? '9+' : '$unread',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
-            ],
+              ),
+          ],
+        );
+        if (!showLabel) {
+          return IconButton(
+            tooltip: 'Pusat Notifikasi Sistem',
+            onPressed: () => showNotificationCenterSheet(context, appState),
+            icon: bell,
+          );
+        }
+        return TextButton.icon(
+          onPressed: () => showNotificationCenterSheet(context, appState),
+          icon: bell,
+          label: const Text('Notifikasi'),
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            minimumSize: const Size(0, 40),
           ),
         );
       },
@@ -69,7 +87,6 @@ Future<void> showNotificationCenterSheet(
   BuildContext context,
   HealtyAppState appState,
 ) {
-  unawaited(appState.runSmartInactivityCheck());
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -89,24 +106,25 @@ class _NotificationSheetBody extends StatelessWidget {
   void _openRoute(BuildContext context, InAppNotificationEntity item) {
     unawaited(appState.markNotificationRead(item.id));
     Navigator.of(context).pop();
-    switch (item.actionRoute) {
-      case 'chat':
+    // Rute sama dengan href web (lihat trackableFeatures dan feed notifikasi web).
+    switch (item.href) {
+      case '/app/chat':
         appState.setTabIndex(1);
-      case 'soap':
+      case '/app/pindai':
+        appState.setTabIndex(2);
+      case '/app/radar':
+        appState.setTabIndex(3);
+      case '/app/catatan':
         appState.setTabIndex(4);
-      case 'early_detection':
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => EarlyDetectionHubScreen(appState: appState),
-          ),
-        );
-      case 'screening':
+      case '/app/komunitas':
+        appState.setTabIndex(5);
+      case '/app/skrining':
         Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => ScreeningHistoryScreen(appState: appState),
           ),
         );
-      case 'reminders':
+      case '/app/pengingat':
         Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => ReminderScreen(appState: appState),
@@ -145,6 +163,11 @@ class _NotificationSheetBody extends StatelessWidget {
                         style: AppTypography.titleLarge,
                       ),
                     ),
+                    TextButton(
+                      onPressed: () =>
+                          unawaited(appState.runSmartEngagementAnalysis()),
+                      child: const Text('Analisis'),
+                    ),
                     if (appState.unreadNotificationCount > 0)
                       TextButton(
                         onPressed: () =>
@@ -182,7 +205,8 @@ class _NotificationSheetBody extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Icon(
-                                    n.category == 'inactivity'
+                                    n.category ==
+                                            NotificationCategory.engagement
                                         ? Icons.auto_awesome_rounded
                                         : Icons.notifications_rounded,
                                     color: n.read

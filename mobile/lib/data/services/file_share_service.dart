@@ -27,4 +27,11 @@ class FileShareService implements IFileShareService {
       ),
     );
   }
+
+  @override
+  Future<void> shareText({required String text, String? subject}) async {
+    await SharePlus.instance.share(
+      ShareParams(text: text, subject: subject, title: subject),
+    );
+  }
 }

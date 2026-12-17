@@ -8,6 +8,7 @@ import '../../core/network/phone_uri.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../controllers/sos_countdown_controller.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 
 /// Membuka panel hitung mundur SOS (setara `SosCountdownModal` web).
 Future<void> showSosCountdownSheet(
@@ -94,7 +95,9 @@ class _SosCountdownSheetState extends State<SosCountdownSheet> {
               children: [
                 Text(
                   _title(phase),
-                  style: AppTypography.titleLarge.copyWith(color: AppColors.textMain),
+                  style: AppTypography.titleLarge.copyWith(
+                    color: AppColors.textMain,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -119,27 +122,29 @@ class _SosCountdownSheetState extends State<SosCountdownSheet> {
                       '${_c.secondsLeft}',
                       key: const Key('sos-seconds-left'),
                       textAlign: TextAlign.center,
-                      style: AppTypography.displayMedium.copyWith(color: AppColors.rose600),
+                      style: AppTypography.displayMedium.copyWith(
+                        color: AppColors.rose600,
+                      ),
                     ),
                   ),
                   Text(
                     'Tekan Batalkan jika tombol tertekan tidak sengaja.',
                     textAlign: TextAlign.center,
-                    style: AppTypography.caption.copyWith(color: AppColors.rose600),
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.rose600,
+                    ),
                   ),
                 ],
                 if (phase == SosCountdownPhase.sending)
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
+                      SizedBox(width: 20, height: 20, child: SkeletonAction()),
                       SizedBox(width: 8),
                       Flexible(
-                        child: Text('Mengambil lokasi & mengirim pesan Telegram...'),
+                        child: Text(
+                          'Mengambil lokasi & mengirim pesan Telegram...',
+                        ),
                       ),
                     ],
                   ),
@@ -204,7 +209,9 @@ class _SentSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sentTo = result['sent_to'] is List ? result['sent_to'] as List : const [];
+    final sentTo = result['sent_to'] is List
+        ? result['sent_to'] as List
+        : const [];
     final withLocation = result['location_included'] == true
         ? ' (dengan Pin Lokasi GPS)'
         : '';

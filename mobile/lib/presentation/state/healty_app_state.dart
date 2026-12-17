@@ -40,6 +40,7 @@ import '../../domain/repositories/i_reminder_repository.dart';
 import '../../domain/repositories/i_screening_repository.dart';
 import '../../domain/repositories/i_skin_repository.dart';
 import '../../domain/repositories/i_wound_repository.dart';
+import '../../domain/services/role_landing_resolver.dart';
 import '../../domain/usecases/analyze_lab_document_usecase.dart';
 import '../../domain/usecases/analyze_skin_lesion_usecase.dart';
 import '../../domain/usecases/analyze_wound_usecase.dart';
@@ -56,6 +57,7 @@ import '../../domain/usecases/get_adherence_logs_usecase.dart';
 import '../../domain/usecases/get_doctor_handshake_status_usecase.dart';
 import '../../domain/usecases/get_next_screening_question_usecase.dart';
 import '../../domain/usecases/get_screening_history_usecase.dart';
+import '../../domain/usecases/get_screening_record_detail_usecase.dart';
 import '../../domain/usecases/get_screening_modules_usecase.dart';
 import '../../domain/usecases/record_adherence_usecase.dart';
 import '../../domain/usecases/schedule_medication_reminder_usecase.dart';
@@ -68,11 +70,17 @@ part 'parts/journey_nav_part.dart';
 part 'parts/chat_part.dart';
 part 'parts/scanner_part.dart';
 part 'parts/radar_medicine_soap_part.dart';
+part 'parts/soap_load_part.dart';
 part 'parts/screening_part.dart';
 part 'parts/reminder_ppg_part.dart';
 
 class HealtyAppState extends ChangeNotifier {
   bool _disposed = false;
+  final _effectiveRoleNotifier = ValueNotifier<String>('patient');
+  final _highContrastNotifier = ValueNotifier<bool>(false);
+
+  ValueListenable<String> get effectiveRoleListenable => _effectiveRoleNotifier;
+  ValueListenable<bool> get highContrastListenable => _highContrastNotifier;
 
   String _scanErrorMessage(Object error, {required String fallback}) =>
       switch (error) {
@@ -84,13 +92,18 @@ class HealtyAppState extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _effectiveRoleNotifier.dispose();
+    _highContrastNotifier.dispose();
     _currentTabIndexNotifier.dispose();
     super.dispose();
   }
 
   @override
   void notifyListeners() {
-    if (!_disposed) super.notifyListeners();
+    if (_disposed) return;
+    _effectiveRoleNotifier.value = effectiveRole;
+    _highContrastNotifier.value = highContrastMode;
+    super.notifyListeners();
   }
 
   // --- Clean Architecture Use Cases (Ponytail Fat Services) ---
@@ -123,6 +136,7 @@ class HealtyAppState extends ChangeNotifier {
   late final GetNextScreeningQuestionUseCase _getNextScreeningQuestionUseCase;
   late final EvaluateScreeningUseCase _evaluateScreeningUseCase;
   late final GetScreeningHistoryUseCase _getScreeningHistoryUseCase;
+  late final GetScreeningRecordDetailUseCase _getScreeningRecordDetailUseCase;
   late final DeleteScreeningRecordUseCase _deleteScreeningRecordUseCase;
   late final IMultiAccountVault _accountVault;
   late final IAccountLabelRepository _accountLabelRepository;
@@ -136,16 +150,15 @@ class HealtyAppState extends ChangeNotifier {
   ClinicalJourney? _activeJourney;
   String _memberRole = 'patient';
   bool _roleResolved = false;
+
+  /// Akun yang memilih "Dokter" saat masuk tetapi belum mengirim pengajuan (peran server masih pasien).
+  String? _doctorIntentUserId;
   final IReminderNotificationService _alarmService;
   final Future<String> Function()? accessTokenProvider;
   late final ICommunityRepository communityRepository;
   late final INotificationCenterRepository _notificationCenterRepository;
   NotificationCenterSnapshot _notificationSnapshot =
-      const NotificationCenterSnapshot(
-        items: [],
-        prefs: NotificationPreferencesEntity(),
-        activity: FeatureActivitySnapshot(),
-      );
+      NotificationCenterSnapshot.empty;
 
   HealtyAppState({
     Object? remoteDataSource,
@@ -176,6 +189,7 @@ class HealtyAppState extends ChangeNotifier {
     GetNextScreeningQuestionUseCase? getNextScreeningQuestionUseCase,
     EvaluateScreeningUseCase? evaluateScreeningUseCase,
     GetScreeningHistoryUseCase? getScreeningHistoryUseCase,
+    GetScreeningRecordDetailUseCase? getScreeningRecordDetailUseCase,
     DeleteScreeningRecordUseCase? deleteScreeningRecordUseCase,
     IMultiAccountVault? accountVault,
     IAccountLabelRepository? accountLabelRepository,
@@ -186,9 +200,6 @@ class HealtyAppState extends ChangeNotifier {
     INotificationCenterRepository? notificationCenterRepository,
   }) : _alarmService =
            alarmService ?? ServiceLocator.reminderNotificationService(),
-       _notificationCenterRepository =
-           notificationCenterRepository ??
-           ServiceLocator.notificationCenterRepository(),
        communityRepository =
            communityRepository ??
            ServiceLocator.communityRepository(
@@ -279,51 +290,38 @@ class HealtyAppState extends ChangeNotifier {
     _getScreeningHistoryUseCase =
         getScreeningHistoryUseCase ??
         GetScreeningHistoryUseCase(repository: _screeningRepository);
+    _getScreeningRecordDetailUseCase =
+        getScreeningRecordDetailUseCase ??
+        GetScreeningRecordDetailUseCase(repository: _screeningRepository);
     _deleteScreeningRecordUseCase =
         deleteScreeningRecordUseCase ??
         DeleteScreeningRecordUseCase(repository: _screeningRepository);
     _accountVault = accountVault ?? ServiceLocator.multiAccountVault();
-    _locationService = locationService ?? ServiceLocator.locationService();
+    _notificationCenterRepository =
+        notificationCenterRepository ??
+        ServiceLocator.notificationCenterRepository(
+          accountIdProvider: () => _activeAccount?.userId,
+        );
+    _locationService =
+        locationService ?? ServiceLocator.locationService(preferPrecise: true);
     _initDefaultState();
     _vaultReady = _initVaultState();
   }
 
   // --- Multi-Account Vault & Accessibility State ---
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   // --- Active Clinical Journey Context (Screening/Scanner -> Chat -> SOAP) ---
-
-
-
 
   // --- Navigation State ---
   int _currentTabIndex = 0;
   final ValueNotifier<int> _currentTabIndexNotifier = ValueNotifier(0);
-
+  /// Tab yang pernah dibuka sebelum tab aktif; dipakai tombol kembali.
+  final List<int> _tabHistory = [];
 
   // --- Feature 1: Clinical Chat Anamnesis & Emergency Triage ---
   final List<ChatMessageEntity> _chatMessages = [];
   String? _pendingChatDraft;
   bool _pendingChatDraftShouldSend = false;
-
-
-
 
   bool _isChatLoading = false;
   bool _isLoadingChatHistory = false;
@@ -337,19 +335,12 @@ class HealtyAppState extends ChangeNotifier {
 
   int? _durationDays;
 
-
   int _patientContextGeneration = 0;
-
-
-
-
 
   /// Starts a fresh local consultation without altering saved history.
   /// The next message is sent without the previous consultation ID.
 
   List<ChatThinkingStepEntity> _activeThinkingSteps = const [];
-
-
 
   // --- Feature 2, 3, 4: Scanner Hub State ---
   int _scannerTab = 0; // 0: LabScan, 1: DermaScan, 2: WoundScan
@@ -361,9 +352,6 @@ class HealtyAppState extends ChangeNotifier {
   String? _labErrorMessage;
   int _labAnalysisRequestId = 0;
 
-
-
-
   // DermaScan State
   File? _selectedSkinFile;
   SkinScanResultEntity? _skinResult;
@@ -372,8 +360,6 @@ class HealtyAppState extends ChangeNotifier {
   int _skinAnalysisRequestId = 0;
   bool _includeScanProfile = false;
 
-
-
   // WoundScan State
   File? _selectedWoundFile;
   WoundScanResultEntity? _woundResult;
@@ -381,15 +367,12 @@ class HealtyAppState extends ChangeNotifier {
   String? _woundErrorMessage;
   int _woundAnalysisRequestId = 0;
 
-
-
-
-
   // --- Feature 5: Radar Faskes & BPOM Medicine Directory ---
   RadarNearbyResultEntity? _radarResult;
   bool _isLoadingRadar = false;
   String? _radarErrorMessage;
   int _radarRequestId = 0;
+  String _radarNameQuery = '';
 
   // Medicine Catalog Search (FTS & Hybrid)
   String _medicineSearchQuery = '';
@@ -399,13 +382,7 @@ class HealtyAppState extends ChangeNotifier {
   int _medicineSearchRequestId = 0;
   MedicineEntity? _selectedMedicineGuard;
 
-
   UserLocation _userLocation = UserLocation.fallback;
-
-
-
-
-
 
   // --- Feature 6: Permenkes No. 24/2022 SOAP RME & Surat Rujukan ---
   SoapRecordEntity? _soapRecord;
@@ -419,24 +396,9 @@ class HealtyAppState extends ChangeNotifier {
   int _soapPreviewRequestId = 0;
   int _soapExportRequestId = 0;
 
-
-
-
-
-
   // --- Feature 8: Doctor Handshake (Zero-Login Ephemeral Handshake) ---
 
-
   // --- Feature 9: Guided Screening Cards & Doctor-Style Interview ---
-
-
-
-
-
-
-
-
-
 
   // --- Feature 7: Android Native Reminders & Adherence Sync ---
   List<ReminderEntity> _reminders = [];
@@ -447,27 +409,8 @@ class HealtyAppState extends ChangeNotifier {
 
   List<AdherenceLogEntity> _adherenceLogs = [];
 
-
-
-
-
-
-
-
-
-
-
-
-
   // --- Feature: Contact PPG Heart Rate State ---
   HeartRateResult? _latestHeartRate;
 
-
-
   String? _heartRateHistoryError;
-
-
-
-
-
 }

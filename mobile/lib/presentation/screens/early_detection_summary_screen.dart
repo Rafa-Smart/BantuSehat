@@ -3,8 +3,12 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/health_measurement_entity.dart';
+import '../../domain/services/early_detection/early_detection_instruments.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/early_detection/screening_evidence_button.dart';
+import '../widgets/healty_app_bar.dart';
 
 class EarlyDetectionSummaryScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -21,21 +25,6 @@ class _EarlyDetectionSummaryScreenState
   bool _loading = true;
   final Map<String, List<HealthMeasurementEntity>> _byInstrument = {};
 
-  static const _instruments = <String, String>{
-    'blood_pressure_log': 'Tekanan Darah',
-    'glucose_log': 'Gula Darah & HbA1c',
-    'anthropometry': 'Antropometri & BMI',
-    'fetal_movement': 'Gerakan Janin',
-    'heart_rate_ppg': 'Detak Jantung',
-    'visual_acuity': 'Ketajaman Penglihatan',
-    'hearing_screening': 'Pendengaran Nada Murni',
-    'cognitive_screening': 'Skrining Kognitif',
-    'spiral_drawing': 'Spiral Archimedes',
-    'finger_tapping': 'Finger Tapping',
-    'balance_romberg': 'Keseimbangan Romberg',
-    'hand_tremor': 'Tremor Tangan (IMU)',
-  };
-
   @override
   void initState() {
     super.initState();
@@ -45,9 +34,12 @@ class _EarlyDetectionSummaryScreenState
   Future<void> _loadAll() async {
     setState(() => _loading = true);
     final entries = await Future.wait(
-      _instruments.keys.map((id) async {
+      earlyDetectionInstruments.keys.map((id) async {
         try {
-          final rows = await widget.appState.getHealthMeasurementHistory(instrumentId: id, limit: 3);
+          final rows = await widget.appState.getHealthMeasurementHistory(
+            instrumentId: id,
+            limit: 1,
+          );
           return MapEntry(id, rows);
         } catch (_) {
           return MapEntry(id, const <HealthMeasurementEntity>[]);
@@ -65,23 +57,28 @@ class _EarlyDetectionSummaryScreenState
 
   @override
   Widget build(BuildContext context) {
-    final recorded = _byInstrument.entries.where((e) => e.value.isNotEmpty).toList();
+    final recorded = _byInstrument.entries
+        .where((e) => e.value.isNotEmpty)
+        .toList();
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
-      appBar: AppBar(
+      appBar: HealtyAppBar(
         title: Text('Ringkasan Deteksi Dini', style: AppTypography.titleLarge),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
+          const ScreeningEvidenceButton.overview(),
           IconButton(
             tooltip: 'Muat ulang',
             icon: const Icon(Icons.refresh_rounded),
-            onPressed: _loadAll,
+            onPressed: _loading ? null : _loadAll,
           ),
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(
+              child: ContentSkeleton(layout: SkeletonLayout.document, count: 2),
+            )
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -90,10 +87,13 @@ class _EarlyDetectionSummaryScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('RINGKASAN LINTAS DOMAIN', style: AppTypography.eyebrow),
+                      Text(
+                        'RINGKASAN LINTAS DOMAIN',
+                        style: AppTypography.eyebrow,
+                      ),
                       const SizedBox(height: 4),
                       Text(
-                        '${recorded.length} dari ${_instruments.length} instrumen memiliki catatan',
+                        '${recorded.length} dari ${earlyDetectionInstruments.length} instrumen memiliki catatan',
                         style: AppTypography.titleMedium,
                       ),
                       const SizedBox(height: 6),
@@ -116,14 +116,24 @@ class _EarlyDetectionSummaryScreenState
                 else
                   ...recorded.map((entry) {
                     final latest = entry.value.first;
-                    final label = _instruments[entry.key] ?? entry.key;
+                    final instrument = earlyDetectionInstruments[entry.key]!;
                     return Card(
                       margin: const EdgeInsets.only(bottom: 10),
                       child: ListTile(
-                        leading: const Icon(Icons.fact_check_rounded, color: AppColors.navy800),
-                        title: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+                        leading: const Icon(
+                          Icons.fact_check_rounded,
+                          color: AppColors.navy800,
+                        ),
+                        title: Text(
+                          instrument.title,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
                         subtitle: Text(
                           'Terakhir: ${latest.measuredAt.toString().substring(0, 16)}\n${latest.result.entries.take(3).map((e) => '${e.key}: ${e.value}').join(' · ')}',
+                        ),
+                        trailing: ScreeningEvidenceButton(
+                          instrument.topic,
+                          moduleTitle: instrument.title,
                         ),
                       ),
                     );

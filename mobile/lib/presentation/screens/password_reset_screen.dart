@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/repositories/i_auth_repository.dart';
 
 class PasswordResetScreen extends StatefulWidget {
@@ -210,7 +211,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  'Gunakan minimal 8 karakter. Tautan hanya dapat digunakan sekali dan dapat kedaluwarsa.',
+                                  'Gunakan minimal 6 karakter. Tautan hanya dapat digunakan sekali dan dapat kedaluwarsa.',
                                   textAlign: TextAlign.center,
                                   style: AppTypography.bodyMedium.copyWith(
                                     color: highContrast
@@ -262,8 +263,8 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                                     ),
                                   ),
                                   validator: (value) =>
-                                      value == null || value.length < 8
-                                      ? 'Kata sandi minimal 8 karakter.'
+                                      value == null || value.length < 6
+                                      ? 'Kata sandi baru harus minimal 6 karakter.'
                                       : null,
                                 ),
                                 const SizedBox(height: 16),
@@ -382,11 +383,9 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                                                 const SizedBox(
                                                   height: 18,
                                                   width: 18,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                        strokeWidth: 2,
-                                                        color: Colors.white,
-                                                      ),
+                                                  child: SkeletonAction(
+                                                    inverse: true,
+                                                  ),
                                                 ),
                                                 const SizedBox(width: 10),
                                                 Text(

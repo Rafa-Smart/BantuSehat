@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,12 +9,15 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/di/service_locator.dart';
 import '../../core/network/phone_uri.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
+import 'image_focus_screen.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/button_in_button.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_segmented_control.dart';
 import '../../core/widgets/focus_overlay_comparison_slider.dart';
+import '../../domain/entities/clinical_journey.dart';
 import '../../domain/entities/demo_scan_sample_entity.dart';
 import '../../domain/entities/lab_entity.dart';
 import '../../domain/entities/clinical_citation_entity.dart';
@@ -32,11 +34,14 @@ import '../widgets/scan_trace_panel.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
 import '../widgets/save_to_soap_sheet.dart';
 import '../widgets/scanner/image_focus_editor_sheet.dart';
+import '../widgets/scanner/lab_reported_percentages.dart';
 import '../widgets/scanner/scanner_history_sheet.dart';
 import '../widgets/scanner_result_cards.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/clone_section_header.dart';
 import '../state/healty_app_state.dart';
+import 'screening_interview_screen.dart';
+import 'screening_result_screen.dart';
 import 'soap_rme_screen.dart';
 
 class ScannerHubScreen extends StatefulWidget {
@@ -49,7 +54,6 @@ class ScannerHubScreen extends StatefulWidget {
 }
 
 class _ScannerHubScreenState extends State<ScannerHubScreen> {
-
   final ImagePicker _picker = ImagePicker();
   final IDemoScanRepository _demoScans = ServiceLocator.demoScanRepository();
   final GlobalKey _resultsKey = GlobalKey();
@@ -112,11 +116,16 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
 
       if (targetTab == 0) {
         _selectLabFile(file);
-      } else if (targetTab == 1) {
+        return;
+      }
+      // Derma & luka: fokuskan area scan lewat editor (setara web) dulu.
+      final focused = await _openFocusEditor(file, targetTab);
+      if (focused == null || !mounted) return;
+      if (targetTab == 1) {
         _clearFocusOverlayCache();
-        _selectSkinFile(file);
+        _selectSkinFile(focused);
       } else {
-        _selectWoundFile(file);
+        _selectWoundFile(focused);
       }
     } on PlatformException catch (error) {
       final message = error.code == 'no_available_camera'
@@ -135,6 +144,23 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
         });
       }
     }
+  }
+
+  /// Membuka editor fokus gambar; null bila pengguna membatalkan.
+  Future<File?> _openFocusEditor(File file, int tab) async {
+    // Hentikan indikator "memilih gambar" selama editor terbuka.
+    if (mounted) {
+      setState(() {
+        _isPickingInput = false;
+        _activePickerLabel = null;
+      });
+    }
+    return Navigator.of(context).push<File>(
+      MaterialPageRoute<File>(
+        builder: (_) =>
+            ImageFocusScreen(file: file, mode: tab == 1 ? 'skin' : 'wound'),
+      ),
+    );
   }
 
   Future<void> _pickDemoSample(int tab) async {
@@ -296,7 +322,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                     delegate: SliverChildListDelegate([
                       _buildHeader(),
                       if (widget.appState.activeJourney?.hasContext == true)
-                        Card(color: AppColors.sky100, child: ListTile(dense: true, leading: const Icon(Icons.timeline_rounded), title: const Text('Perjalanan klinis aktif'), subtitle: Text(widget.appState.activeJourney!.buildSummaryText()))),
+                        _JourneyContextCard(appState: widget.appState),
                       const SizedBox(height: 13),
                       _buildSegmentedTab(currentTab),
                       const SizedBox(height: 16),
@@ -446,6 +472,10 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
           child: Column(
             children: [
+              if (res.reportedPercentages.isNotEmpty) ...[
+                LabReportedPercentages(items: res.reportedPercentages),
+                const SizedBox(height: 16),
+              ],
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -456,7 +486,8 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  onPressed: () => _discussInChat(ScanChatHandoffBuilder.lab(res)),
+                  onPressed: () =>
+                      _discussInChat(ScanChatHandoffBuilder.lab(res)),
                   icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
                   label: const Text(
                     'Konsultasikan Hasil Lab Ini ke Dokter AI',
@@ -673,7 +704,10 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           ),
           const SizedBox(height: 16),
           if (currentTab == 0) ...[
-            _buildInputPrompt('Umur pasien (tahun)', highContrast: highContrast),
+            _buildInputPrompt(
+              'Umur pasien (tahun)',
+              highContrast: highContrast,
+            ),
             const SizedBox(height: 8),
             SizedBox(
               width: 160,
@@ -775,7 +809,8 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
             ScanProfileToggle(
               value: widget.appState.includeScanProfile,
               enabled: !isScanning,
-              onChanged: (value) => widget.appState.setIncludeScanProfile(value),
+              onChanged: (value) =>
+                  widget.appState.setIncludeScanProfile(value),
             ),
             TextField(
               controller: _skinNotesController,
@@ -801,7 +836,8 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
             ScanProfileToggle(
               value: widget.appState.includeScanProfile,
               enabled: !isScanning,
-              onChanged: (value) => widget.appState.setIncludeScanProfile(value),
+              onChanged: (value) =>
+                  widget.appState.setIncludeScanProfile(value),
             ),
             TextField(
               controller: _woundNotesController,
@@ -912,12 +948,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                         child: SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: highContrast
-                                ? AppColors.textMain
-                                : AppColors.navy800,
-                          ),
+                          child: SkeletonAction(),
                         ),
                       )
                     : const Icon(Icons.health_and_safety_outlined),
@@ -1423,7 +1454,8 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
   Widget _buildDermaResults() {
     if (widget.appState.isScanningSkin) {
       return const ScannerLoadingView(
-        message: 'Menganalisis lesi kulit dan memperkirakan area fokus model...',
+        message:
+            'Menganalisis lesi kulit dan memperkirakan area fokus model...',
       );
     }
 
@@ -1583,8 +1615,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           const SizedBox(height: 14),
         ],
         const ScannerDisclaimerBanner(
-          message:
-              'Skrining eksperimental. Hasil dan skor AI belum tervalidasi klinis, bukan diagnosis, dan tidak dapat memastikan lesi aman. Periksakan perubahan yang membesar, berdarah, nyeri, atau membuat Anda khawatir.',
+          message: 'Skrining eksperimental. Hasil dan skor AI belum tervalidasi klinis, bukan diagnosis, dan tidak dapat memastikan lesi aman. Periksakan perubahan yang membesar, berdarah, nyeri, atau membuat Anda khawatir.',
         ),
         const SizedBox(height: 14),
         if (originalFile != null && focusOverlayBase64 != null) ...[
@@ -1679,7 +1710,9 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
         if (res.classProbabilities.isNotEmpty) ...[
           _buildSectionHeader('Distribusi kelas yang dikembalikan layanan'),
           const SizedBox(height: 10),
-          ...res.classProbabilities.map((p) => ScannerProbabilityBar(probability: p)),
+          ...res.classProbabilities.map(
+            (p) => ScannerProbabilityBar(probability: p),
+          ),
         ],
       ],
     );
@@ -1689,7 +1722,8 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
   Widget _buildWoundResults() {
     if (widget.appState.isScanningWound) {
       return const ScannerLoadingView(
-        message: 'Memeriksa foto, menilai pola luka, dan menyiapkan panduan awal...',
+        message:
+            'Memeriksa foto, menilai pola luka, dan menyiapkan panduan awal...',
       );
     }
 
@@ -1814,8 +1848,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           const SizedBox(height: 14),
         ],
         const ScannerDisclaimerBanner(
-          message:
-              'Analisis foto luka hanya panduan awal dan belum divalidasi klinis. Perdarahan berat, luka dalam, mati rasa, luka gigitan, luka bakar luas, demam, atau nanah memerlukan pemeriksaan langsung; jangan menunggu hasil aplikasi.',
+          message: 'Analisis foto luka hanya panduan awal dan belum divalidasi klinis. Perdarahan berat, luka dalam, mati rasa, luka gigitan, luka bakar luas, demam, atau nanah memerlukan pemeriksaan langsung; jangan menunggu hasil aplikasi.',
         ),
         const SizedBox(height: 14),
         if (res.tetanusRisk) ...[
@@ -1983,7 +2016,8 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                 ),
                 const SizedBox(height: 4),
                 ...res.firstAid.donts.map(
-                  (d) => ScannerFirstAidItem(instruction: d, recommended: false),
+                  (d) =>
+                      ScannerFirstAidItem(instruction: d, recommended: false),
                 ),
               ],
               if (res.firstAid.dos.isEmpty && res.firstAid.donts.isEmpty)
@@ -2186,5 +2220,56 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
       ),
     );
   }
+}
 
+/// Kartu perjalanan klinis aktif di hub scan. Jika perjalanan berasal dari
+/// skrining, tersedia "Kembali ke Skrining" (paritas `buildScreeningReturnHref` web):
+/// membuka rekam tersimpan bila ada, atau wawancara modulnya bila tidak.
+class _JourneyContextCard extends StatelessWidget {
+  final HealtyAppState appState;
+
+  const _JourneyContextCard({required this.appState});
+
+  @override
+  Widget build(BuildContext context) {
+    final journey = appState.activeJourney;
+    if (journey?.hasContext != true) return const SizedBox.shrink();
+    final screening = journey!.screening;
+    return Card(
+      color: AppColors.sky100,
+      child: ListTile(
+        dense: true,
+        leading: const Icon(Icons.timeline_rounded),
+        title: const Text('Perjalanan klinis aktif'),
+        subtitle: Text(journey.buildSummaryText()),
+        trailing: screening == null
+            ? null
+            : TextButton(
+                onPressed: () => _returnToScreening(context, screening),
+                child: const Text('Kembali ke Skrining'),
+              ),
+      ),
+    );
+  }
+
+  void _returnToScreening(
+    BuildContext context,
+    JourneyScreeningContext screening,
+  ) {
+    final recordId = screening.recordId;
+    if (recordId != null) {
+      openScreeningRecordResult(context, appState, recordId);
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ScreeningInterviewScreen(
+          appState: appState,
+          moduleId: screening.moduleId,
+          moduleTitle: screening.moduleTitle,
+        ),
+      ),
+    );
+  }
 }

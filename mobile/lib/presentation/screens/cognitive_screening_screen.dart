@@ -10,8 +10,11 @@ import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/cognitive_screening_service.dart';
 import '../state/healty_app_state.dart';
+import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
+import '../widgets/early_detection/trace_gesture_surface.dart';
 import '../widgets/screening_flow_shell.dart';
+import '../widgets/healty_app_bar.dart';
 
 enum CognitiveTaskType {
   reaction,
@@ -61,27 +64,6 @@ class CognitiveScreeningScreen extends StatefulWidget {
 }
 
 class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
-  static const _methodology = MethodologyReference(
-    title: 'Suite Pemantauan Kognitif (8 Tugas Non-Diagnostik)',
-    protocolSummary:
-        'Mencakup PVT Reaksi (2 latihan + 10 trial, ISI 1,5–4,5 dtk), Memori Tertunda 5 kata (5 set acak + '
-        '3 pengalih hitung + ingatan bebas & rekognisi), TMT-A 15 titik & TMT-B 16 titik berbasis kanvas 2D spasial, '
-        'Stroop 24 trial seimbang (Netral/Kongruen/Inkongruen), tugas rentang digit maju/mundur, '
-        'SDMT 9-simbol 90 detik, serta Digital Clock Drawing (kinematika + Rubrik Shulman 5-poin).',
-    metricNotes:
-        'Mengukur median & IQR waktu reaksi, rasio TMT-B/A, Stroop Interference Cost (Inkongruen − Kongruen), '
-        'panjang maksimum Digit Span Maju/Mundur, laju SDMT per 30 detik, dan sirkularitas/jeda menggambar jam.',
-    citations: [
-      'Dinges DF, Powell JW (1985). Microcomputer analyses of performance on a portable PVT.',
-      'Reitan RM (1958). Validity of the Trail Making Test as an indicator of organic brain damage.',
-      'Golden CJ (1978). Stroop Color and Word Test. | Wechsler D (2008). WAIS-IV Digit Span.',
-      'Smith A (1982). Symbol Digit Modalities Test (SDMT, 90s). | Shulman KI (2000). Clock-drawing test.',
-    ],
-    limitations:
-        'Bukan instrumen Mini-Cog, MMSE, atau MoCA dan bukan alat diagnosis gangguan kognitif atau demensia. '
-        'Faktor usia, pendidikan, kelelahan, dan ukuran layar memengaruhi kecepatan respons.',
-  );
-
   CognitiveTaskType _selectedTask = CognitiveTaskType.reaction;
   bool _ageConfirmed = false;
   String _ageBracket = '18-29';
@@ -309,8 +291,9 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
     final view = _resultView;
     if (view == null) return;
     final task = _lastTask ?? _selectedTask.name;
-    final metricsSummary =
-        view.metrics.map((m) => '${m.label}: ${m.value}').join(', ');
+    final metricsSummary = view.metrics
+        .map((m) => '${m.label}: ${m.value}')
+        .join(', ');
     widget.appState.attachScanToJourney(
       tab: 'cognitive_$task',
       label:
@@ -649,9 +632,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         title: isB
             ? 'Ringkasan TMT-B Spasial (16 Titik)'
             : 'Ringkasan TMT-A Spasial (15 Titik)',
-        status: tmtNormal
-            ? IndicativeStatus.normal
-            : IndicativeStatus.monitor,
+        status: tmtNormal ? IndicativeStatus.normal : IndicativeStatus.monitor,
         reliability: _mapRel(rel),
         reliabilityNote:
             'Jeda terlama antar titik: ${(maxH / 1000).toStringAsFixed(1)} dtk',
@@ -1049,8 +1030,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
     final kin = analyzeClockDrawing(strokes: _clockStrokes, canvasSize: 270);
     if (kin.strokeCount == 0) {
       setState(
-        () => _saveError =
-            'Buat minimal satu goresan garis pada kanvas jam (bukan hanya ketukan titik).',
+        () => _saveError = 'Buat minimal satu goresan garis pada kanvas jam (bukan hanya ketukan titik).',
       );
       return;
     }
@@ -1130,15 +1110,14 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Skrining Kognitif (8 Tugas)')),
+      appBar: HealtyAppBar(
+        actions: const [ScreeningEvidenceButton(EvidenceTopic.cognitive)],
+        title: const Text('Skrining Kognitif (8 Tugas)'),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
         children: [
-          ScreeningStageStepper(
-            current: _currentStage,
-            methodology: _methodology,
-            includePractice: true,
-          ),
+          ScreeningStageStepper(current: _currentStage, includePractice: true),
           const SizedBox(height: 12),
           FrostedGlassCard(
             child: Column(
@@ -1926,29 +1905,21 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
           ),
           const SizedBox(height: 12),
           Center(
-            child: GestureDetector(
-              onPanStart: (details) {
+            child: TraceGestureSurface(
+              onStart: (position) {
                 final now = DateTime.now().millisecondsSinceEpoch;
                 setState(() {
                   _clockStrokes.add([
-                    ClockStrokePoint(
-                      details.localPosition.dx,
-                      details.localPosition.dy,
-                      now,
-                    ),
+                    ClockStrokePoint(position.dx, position.dy, now),
                   ]);
                 });
               },
-              onPanUpdate: (details) {
+              onMove: (position) {
                 if (_clockStrokes.isEmpty) return;
                 final now = DateTime.now().millisecondsSinceEpoch;
                 setState(() {
                   _clockStrokes.last.add(
-                    ClockStrokePoint(
-                      details.localPosition.dx,
-                      details.localPosition.dy,
-                      now,
-                    ),
+                    ClockStrokePoint(position.dx, position.dy, now),
                   );
                 });
               },

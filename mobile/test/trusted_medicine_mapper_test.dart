@@ -37,6 +37,10 @@ void main() {
     expect(result, isNotNull);
     expect(result!.drugClass, DrugClassification.bebas);
     expect(result.sourceUrl, startsWith('https://cekbpom.pom.go.id/'));
+    expect(
+      result.bpomVerificationUri.toString(),
+      'https://cekbpom.pom.go.id/all-produk?query=DBL1234567890A1',
+    );
     expect(result.indication, isEmpty);
     expect(result.standardDosage, isEmpty);
     expect(result.contraindications, isNull);

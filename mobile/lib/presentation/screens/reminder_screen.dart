@@ -7,18 +7,36 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/uuid_v4.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
+import '../../core/di/service_locator.dart';
 import '../../core/widgets/glass_backdrop.dart';
+import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/adherence_log_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
+import '../../domain/repositories/i_file_share_service.dart';
+import '../../domain/services/reminder_calendar_builder.dart';
 import '../../domain/usecases/calculate_adherence_analytics_usecase.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/adherence_analytics_card.dart';
 import '../widgets/empty_state_card.dart';
+import '../widgets/healty_app_bar.dart';
 
 class ReminderScreen extends StatefulWidget {
   final HealtyAppState appState;
 
-  const ReminderScreen({super.key, required this.appState});
+  /// Penyedia berbagi berkas; null memakai [FileShareService] bawaan.
+  final IFileShareService? fileShare;
+
+  /// Prefill dari radar obat / rute `/app/pengingat?title=&dosage=` (paritas web).
+  final String? prefillTitle;
+  final String? prefillDosage;
+
+  const ReminderScreen({
+    super.key,
+    required this.appState,
+    this.fileShare,
+    this.prefillTitle,
+    this.prefillDosage,
+  });
 
   @override
   State<ReminderScreen> createState() => _ReminderScreenState();
@@ -37,18 +55,69 @@ class _ReminderScreenState extends State<ReminderScreen>
   Timer? _clockRefreshTimer;
 
   final _analyticsUseCase = const CalculateAdherenceAnalyticsUseCase();
+  late final IFileShareService _fileShare =
+      widget.fileShare ?? ServiceLocator.fileShareService();
+
+  /// Ekspor jadwal pengingat aktif sebagai berkas .ics (setara web "Unduh Jadwal").
+  Future<void> _exportCalendar() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final active = widget.appState.reminders
+        .where((reminder) => reminder.isActive)
+        .toList();
+    if (active.isEmpty) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Belum ada pengingat aktif untuk diunduh.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    try {
+      await _fileShare.shareTextFile(
+        filename: 'healty-pengingat.ics',
+        content: buildReminderCalendar(active),
+        mimeType: 'text/calendar',
+        subject: 'Jadwal pengingat BantuSehat',
+      );
+    } catch (error) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Gagal menyiapkan jadwal kalender: $error'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    unawaited(
-      widget.appState
-          .loadReminders()
-          .then((_) => widget.appState.syncReminders())
-          .then<void>((_) {})
-          .catchError((Object _) {}),
-    );
+    widget.appState.recordPatientVisit('/app/pengingat');
+    // loadReminders() notifies listeners immediately; defer it past this build.
+    if (widget.prefillTitle != null && widget.prefillTitle!.trim().isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(
+          _showAddDialog(
+            initialType: ReminderType.medication,
+            prefillTitle: widget.prefillTitle,
+            prefillDosage: widget.prefillDosage,
+          ),
+        );
+      });
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        widget.appState
+            .loadReminders()
+            .then((_) => widget.appState.syncReminders())
+            .then<void>((_) {})
+            .catchError((Object _) {}),
+      );
+    });
     _syncClockRefreshTimer();
   }
 
@@ -246,18 +315,31 @@ class _ReminderScreenState extends State<ReminderScreen>
     }
   }
 
-  Future<void> _correctTodayDose(ReminderEntity reminder, List<String> slots) async {
+  Future<void> _correctTodayDose(
+    ReminderEntity reminder,
+    List<String> slots,
+  ) async {
     if (slots.isEmpty) return;
-    final selected = slots.length == 1 ? slots.first : await showModalBottomSheet<String>(
-      context: context,
-      builder: (sheetContext) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const ListTile(title: Text('Pilih dosis yang ingin dikoreksi')),
-          for (final slot in slots)
-            ListTile(title: Text(slot), onTap: () => Navigator.pop(sheetContext, slot)),
-        ]),
-      ),
-    );
+    final selected = slots.length == 1
+        ? slots.first
+        : await showModalBottomSheet<String>(
+            context: context,
+            builder: (sheetContext) => SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const ListTile(
+                    title: Text('Pilih dosis yang ingin dikoreksi'),
+                  ),
+                  for (final slot in slots)
+                    ListTile(
+                      title: Text(slot),
+                      onTap: () => Navigator.pop(sheetContext, slot),
+                    ),
+                ],
+              ),
+            ),
+          );
     if (selected == null) {
       return;
     }
@@ -271,7 +353,9 @@ class _ReminderScreenState extends State<ReminderScreen>
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Koreksi gagal disimpan. Periksa koneksi.')),
+          const SnackBar(
+            content: Text('Koreksi gagal disimpan. Periksa koneksi.'),
+          ),
         );
       }
     }
@@ -316,12 +400,16 @@ class _ReminderScreenState extends State<ReminderScreen>
   Future<void> _showAddDialog({
     ReminderEntity? existing,
     ReminderType? initialType,
+    String? prefillTitle,
+    String? prefillDosage,
   }) async {
-    final titleController = TextEditingController(text: existing?.title ?? '');
+    final titleController = TextEditingController(
+      text: existing?.title ?? prefillTitle ?? '',
+    );
     var reminderType = existing?.type ?? initialType ?? ReminderType.medication;
     final medicationInstructionsController = TextEditingController(
       text: reminderType == ReminderType.medication
-          ? existing?.dosageInstructions ?? ''
+          ? existing?.dosageInstructions ?? prefillDosage ?? ''
           : '',
     );
     final woundCareInstructionsController = TextEditingController(
@@ -332,10 +420,13 @@ class _ReminderScreenState extends State<ReminderScreen>
     var isSaving = false;
     String? formError;
     var startDate = DateUtils.dateOnly(existing?.startDate ?? DateTime.now());
-    DateTime? endDate = existing?.endDate;
-    final times = <String>[
-      ...(existing?.scheduledTimes ?? const ['08:00']),
-    ]..sort();
+    // Pengingat baru berlaku 30 hari secara default; bisa diubah atau dikosongkan.
+    DateTime? endDate =
+        existing?.endDate ??
+        (existing == null ? startDate.add(const Duration(days: 30)) : null);
+    // Jam minum tidak diisi otomatis: pengguna memilih sendiri (wajib minimal satu).
+    final times = <String>[...(existing?.scheduledTimes ?? const <String>[])]
+      ..sort();
 
     await showDialog<void>(
       context: context,
@@ -360,6 +451,22 @@ class _ReminderScreenState extends State<ReminderScreen>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (existing == null &&
+                      prefillTitle != null &&
+                      prefillTitle.trim().isNotEmpty) ...[
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.sky200,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Text(
+                        'Nama dan dosis diisi dari Radar. Pilih jam minum dan tanggal selesai, lalu tekan Simpan. Pengingat dikirim ke perangkat ini dan Telegram jika aktif.',
+                        style: AppTypography.bodyMedium,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   if (existing == null)
                     Text(
                       'Tipe Pengingat:',
@@ -498,6 +605,17 @@ class _ReminderScreenState extends State<ReminderScreen>
                     ),
                   ),
                   const SizedBox(height: 8),
+                  if (times.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        'Belum ada jam. Pilih jam minum dengan tombol Tambah jam.',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textMain,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   Wrap(
                     spacing: 8,
                     children: [
@@ -716,8 +834,7 @@ class _ReminderScreenState extends State<ReminderScreen>
                             );
                             await widget.appState.updateReminder(updated);
                           } else if (reminderType == ReminderType.medication) {
-                            final id =
-                                generateUuidV4();
+                            final id = generateUuidV4();
                             await widget.appState.addMedicationReminder(
                               id: id,
                               medicineName: name,
@@ -728,8 +845,7 @@ class _ReminderScreenState extends State<ReminderScreen>
                               source: ReminderSource.manual,
                             );
                           } else {
-                            final id =
-                                generateUuidV4();
+                            final id = generateUuidV4();
                             await widget.appState.addWoundCareReminder(
                               id: id,
                               woundTitle: name,
@@ -770,10 +886,7 @@ class _ReminderScreenState extends State<ReminderScreen>
                             children: [
                               const SizedBox.square(
                                 dimension: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
+                                child: SkeletonAction(inverse: true),
                               ),
                               const SizedBox(width: 8),
                               Text('Menyimpan…', style: AppTypography.button),
@@ -842,7 +955,7 @@ class _ReminderScreenState extends State<ReminderScreen>
         return GlassBackdrop(
           child: Scaffold(
             backgroundColor: Colors.transparent,
-            appBar: AppBar(
+            appBar: HealtyAppBar(
               backgroundColor: Colors.transparent,
               elevation: 0,
               leading: IconButton(
@@ -865,6 +978,14 @@ class _ReminderScreenState extends State<ReminderScreen>
               ),
               actions: [
                 IconButton(
+                  tooltip: 'Unduh jadwal (.ics)',
+                  icon: const Icon(
+                    Icons.event_available_outlined,
+                    color: AppColors.navy800,
+                  ),
+                  onPressed: _exportCalendar,
+                ),
+                IconButton(
                   tooltip: widget.appState.isSyncingReminders
                       ? 'Sedang menyinkronkan pengingat'
                       : 'Sinkronkan dengan Cloud',
@@ -873,10 +994,7 @@ class _ReminderScreenState extends State<ReminderScreen>
                           child: SizedBox(
                             width: 20,
                             height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.navy800,
-                            ),
+                            child: SkeletonAction(),
                           ),
                         )
                       : const Icon(
@@ -912,22 +1030,20 @@ class _ReminderScreenState extends State<ReminderScreen>
                 ),
               ],
             ),
-            floatingActionButton: _currentViewMode == 0
-                ? FloatingActionButton.extended(
-                    backgroundColor: AppColors.navy800,
-                    onPressed: () => _showAddDialog(
-                      initialType: _newReminderTypeForCurrentFilter(),
-                    ),
-                    icon: const Icon(Icons.add_rounded, color: Colors.white),
-                    label: const Text(
-                      'Tambah Jadwal',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  )
-                : null,
+            floatingActionButton: FloatingActionButton.extended(
+              backgroundColor: AppColors.navy800,
+              onPressed: () => _showAddDialog(
+                initialType: _newReminderTypeForCurrentFilter(),
+              ),
+              icon: const Icon(Icons.add_rounded, color: Colors.white),
+              label: const Text(
+                'Tambah Jadwal',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
             body: SafeArea(
               child: CustomScrollView(
                 slivers: [
@@ -1077,9 +1193,7 @@ class _ReminderScreenState extends State<ReminderScreen>
                                 child: Padding(
                                   padding: EdgeInsets.symmetric(vertical: 36),
                                   child: Center(
-                                    child: CircularProgressIndicator(
-                                      color: AppColors.navy800,
-                                    ),
+                                    child: ContentSkeleton(count: 2),
                                   ),
                                 ),
                               ),
@@ -1221,10 +1335,23 @@ class _ReminderScreenState extends State<ReminderScreen>
                                   AdherenceAction.skipped;
                               final canChooseAdherenceAction =
                                   canRecordAdherence && !isRecordingAdherence;
-                              final takenTodaySlots = _validScheduledTimes(reminder).where((slot) =>
-                                logs.any((log) => log.reminderId == reminder.id &&
-                                  log.scheduledTime == slot && log.action == AdherenceAction.taken &&
-                                  DateUtils.isSameDay(log.scheduledDate ?? log.recordedAt, now))).toList();
+                              final takenTodaySlots =
+                                  _validScheduledTimes(reminder)
+                                      .where(
+                                        (slot) => logs.any(
+                                          (log) =>
+                                              log.reminderId == reminder.id &&
+                                              log.scheduledTime == slot &&
+                                              log.action ==
+                                                  AdherenceAction.taken &&
+                                              DateUtils.isSameDay(
+                                                log.scheduledDate ??
+                                                    log.recordedAt,
+                                                now,
+                                              ),
+                                        ),
+                                      )
+                                      .toList();
                               final isTogglingReminder =
                                   _pendingReminderToggleIds.contains(
                                     reminder.id,
@@ -1375,10 +1502,7 @@ class _ReminderScreenState extends State<ReminderScreen>
                                                 child: ExcludeSemantics(
                                                   child: SizedBox.square(
                                                     dimension: 18,
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                          strokeWidth: 2,
-                                                        ),
+                                                    child: SkeletonAction(),
                                                   ),
                                                 ),
                                               ),
@@ -1599,14 +1723,7 @@ class _ReminderScreenState extends State<ReminderScreen>
                                                     child: ExcludeSemantics(
                                                       child: SizedBox.square(
                                                         dimension: 16,
-                                                        child: CircularProgressIndicator(
-                                                          strokeWidth: 2,
-                                                          color: highContrast
-                                                              ? AppColors
-                                                                    .textMain
-                                                              : AppColors
-                                                                    .triageRed,
-                                                        ),
+                                                        child: SkeletonAction(),
                                                       ),
                                                     ),
                                                   )
@@ -1680,16 +1797,7 @@ class _ReminderScreenState extends State<ReminderScreen>
                                                     child: ExcludeSemantics(
                                                       child: SizedBox.square(
                                                         dimension: 16,
-                                                        child:
-                                                            CircularProgressIndicator(
-                                                              strokeWidth: 2,
-                                                              color:
-                                                                  highContrast
-                                                                  ? AppColors
-                                                                        .textMain
-                                                                  : Colors
-                                                                        .white,
-                                                            ),
+                                                        child: SkeletonAction(),
                                                       ),
                                                     ),
                                                   )
@@ -1713,10 +1821,18 @@ class _ReminderScreenState extends State<ReminderScreen>
                                                   )
                                                 : null,
                                           ),
-                                          if (reminder.type == ReminderType.medication && takenTodaySlots.isNotEmpty)
+                                          if (reminder.type ==
+                                                  ReminderType.medication &&
+                                              takenTodaySlots.isNotEmpty)
                                             TextButton(
-                                              onPressed: () => _correctTodayDose(reminder, takenTodaySlots),
-                                              child: const Text('Koreksi catatan'),
+                                              onPressed: () =>
+                                                  _correctTodayDose(
+                                                    reminder,
+                                                    takenTodaySlots,
+                                                  ),
+                                              child: const Text(
+                                                'Koreksi catatan',
+                                              ),
                                             ),
                                         ],
                                       ),

@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+
+import '../../../domain/entities/community_entities.dart';
+import '../../../domain/repositories/i_community_repository.dart';
+import 'booking_calendar_sheet.dart';
+
+String _message(Object error) =>
+    error.toString().replaceFirst('Exception: ', '');
+
+/// Memuat jadwal dokter, menampilkan kalender pemesanan, lalu mengirim permintaan
+/// konsultasi. Hasil dan kegagalan dilaporkan lewat SnackBar.
+Future<void> showDoctorBookingSheet(
+  BuildContext context, {
+  required ICommunityRepository repository,
+  required CommunityMemberEntity doctor,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  void notice(String text) =>
+      messenger.showSnackBar(SnackBar(content: Text(text)));
+
+  final List<DoctorSlotEntity> slots;
+  try {
+    slots = await repository.fetchDoctorSlotsTyped(doctor.userId);
+  } catch (e) {
+    notice('Gagal memuat jadwal dokter: ${_message(e)}');
+    return;
+  }
+  if (!context.mounted) return;
+
+  final request = await showModalBottomSheet<(DoctorSlotEntity, String)>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (sheetContext) => Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        16,
+        20,
+        MediaQuery.viewInsetsOf(sheetContext).bottom + 24,
+      ),
+      child: BookingCalendarSheet(
+        doctor: doctor,
+        slots: slots,
+        onBook: (slot, note) => Navigator.pop(sheetContext, (slot, note)),
+      ),
+    ),
+  );
+  if (request == null) return;
+
+  try {
+    await repository.book(request.$1.id, note: request.$2);
+    notice('Permintaan konsultasi dikirim.');
+  } catch (e) {
+    notice('Gagal memesan: ${_message(e)}');
+  }
+}
