@@ -10,10 +10,13 @@ import {
   type WebNotificationStatus,
 } from '@/composition/notifications';
 import { setTelegramNotificationsEnabled, type TelegramNotificationStatus } from '@/composition/settings';
-import { loadTelegramStatusOnce } from './telegram-status-request';
+import {
+  announceTelegramStatus,
+  loadTelegramStatusOnce,
+  TELEGRAM_STATUS_CHANGED_EVENT,
+} from './telegram-status-request';
 
-/** Dikirim setelah status Telegram berubah agar kartu Telegram ikut memuat ulang. */
-export const TELEGRAM_STATUS_CHANGED_EVENT = 'healty:telegram-status-changed';
+export { TELEGRAM_STATUS_CHANGED_EVENT };
 
 type Feedback = { tone: 'ok' | 'error'; text: string } | null;
 
@@ -38,8 +41,9 @@ export function useNotificationPreferences() {
     });
     void refreshWeb();
     void refreshTelegram();
-    window.addEventListener(TELEGRAM_STATUS_CHANGED_EVENT, refreshTelegram);
-    return () => window.removeEventListener(TELEGRAM_STATUS_CHANGED_EVENT, refreshTelegram);
+    const onTelegramChanged = (event: Event) => setTelegram((event as CustomEvent<TelegramNotificationStatus>).detail);
+    window.addEventListener(TELEGRAM_STATUS_CHANGED_EVENT, onTelegramChanged);
+    return () => window.removeEventListener(TELEGRAM_STATUS_CHANGED_EVENT, onTelegramChanged);
   }, []);
 
   const webOn = Boolean(web?.web_enabled && web?.this_browser_subscribed && web?.push_configured);
@@ -83,7 +87,7 @@ export function useNotificationPreferences() {
     try {
       const status = await setTelegramNotificationsEnabled(next);
       setTelegram(status);
-      window.dispatchEvent(new Event(TELEGRAM_STATUS_CHANGED_EVENT));
+      announceTelegramStatus(status);
       setFeedback({ tone: 'ok', text: next ? 'Pengingat Telegram aktif.' : 'Pengingat Telegram dijeda.' });
     } catch (error) {
       setFeedback({ tone: 'error', text: error instanceof Error ? error.message : 'Gagal memperbarui Telegram.' });
