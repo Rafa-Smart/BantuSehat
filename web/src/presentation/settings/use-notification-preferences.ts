@@ -9,11 +9,8 @@ import {
   sendWebPushTest,
   type WebNotificationStatus,
 } from '@/composition/notifications';
-import {
-  getTelegramStatus,
-  setTelegramNotificationsEnabled,
-  type TelegramNotificationStatus,
-} from '@/composition/settings';
+import { setTelegramNotificationsEnabled, type TelegramNotificationStatus } from '@/composition/settings';
+import { loadTelegramStatusOnce } from './telegram-status-request';
 
 /** Dikirim setelah status Telegram berubah agar kartu Telegram ikut memuat ulang. */
 export const TELEGRAM_STATUS_CHANGED_EVENT = 'healty:telegram-status-changed';
@@ -31,7 +28,7 @@ export function useNotificationPreferences() {
   const [feedback, setFeedback] = useState<Feedback>(null);
 
   const refreshWeb = () => getWebNotificationStatus().then(setWeb).catch(() => setFeedback({ tone: 'error', text: 'Status Web Push belum dapat dimuat.' })).finally(() => setLoadingWeb(false));
-  const refreshTelegram = () => getTelegramStatus().then(setTelegram).catch(() => setTelegram(null)).finally(() => setLoadingTelegram(false));
+  const refreshTelegram = () => loadTelegramStatusOnce().then(setTelegram).catch(() => setTelegram(null)).finally(() => setLoadingTelegram(false));
 
   useEffect(() => {
     queueMicrotask(() => {

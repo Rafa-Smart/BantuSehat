@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { loadTelegramStatusOnce } from './telegram-status-request';
 import {
-  getTelegramStatus,
   linkTelegramAccount,
   sendTelegramTestMessage,
   unlinkTelegramAccount,
@@ -26,7 +26,7 @@ export function useTelegramStatus({ initialStatus, skipInitialFetch }: TelegramS
   useEffect(() => {
     if (skipInitialFetch) return;
     let active = true;
-    getTelegramStatus()
+    loadTelegramStatusOnce()
       .then((res) => {
         if (!active) return;
         setStatus(res);
