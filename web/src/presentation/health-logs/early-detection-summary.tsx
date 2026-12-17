@@ -1,44 +1,38 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
 import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
-
-import { useEffect, useState } from 'react';
 import { workspacePrimaryAction } from '../workspace/workspace-page-header';
-import {
-  listMeasurementRecords,
-  type MeasurementRecordDto,
-} from '@/composition/measurements';
-import { getJourneyTabDisplayName } from '@/domain/entities/clinical-journey';
 import { WorkspacePanel } from '../workspace/workspace-panel';
+import { SaveToSoapButton } from '../soap/save-to-soap-button';
+import { listMeasurementRecords, type MeasurementRecordDto } from '@/composition/measurements';
+import { getJourneyTabDisplayName } from '@/domain/entities/clinical-journey';
+import { plainSummaryFor } from '@/domain/services/early-detection/measurement-plain-summary';
 
-function formatResultSnippet(row: MeasurementRecordDto): string {
-  const r = row.result ?? {};
-  switch (row.instrument_id) {
-    case 'blood_pressure_log':
-      return `${r.systolic_mmhg ?? '-'}/${r.diastolic_mmhg ?? '-'} mmHg`;
-    case 'glucose_log':
-      return r.context === 'hba1c'
-        ? `HbA1c ${r.hba1c_pct ?? '-'}%`
-        : `${r.glucose_mg_dl ?? '-'} mg/dL (${r.context ?? '-'})`;
-    case 'anthropometry':
-      return `IMT ${r.bmi ?? '-'} kg/m²${r.waist_cm ? `, LP ${r.waist_cm} cm` : ''}`;
-    case 'fetal_movement':
-      return `${r.kick_count ?? '-'} gerakan dalam ${Math.round(Number(r.duration_seconds ?? 0) / 60)} mnt`;
-    case 'visual_acuity':
-      return `Kanan ${r.right_snellen ?? '-'}, Kiri ${r.left_snellen ?? '-'}`;
-    case 'hearing_screening':
-      return `Kanan ${Array.isArray(r.right_heard_hz) ? r.right_heard_hz.length : '-'}/7, Kiri ${Array.isArray(r.left_heard_hz) ? r.left_heard_hz.length : '-'}/7 Hz`;
-    case 'digits_in_noise':
-      return `Skor ${r.indicative_score_0_100 ?? '-'}/100 (${r.band ?? '-'})`;
-    case 'cognitive_screening':
-      return `Tugas ${r.task ?? '-'}`;
-    default:
-      return Object.entries(r)
-        .slice(0, 3)
-        .map(([k, v]) => `${k}: ${String(v)}`)
-        .join(' · ') || 'Tercatat';
-  }
+function MeasurementCard({ row }: { row: MeasurementRecordDto }) {
+  const summary = plainSummaryFor(row);
+  return (
+    <article className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-bold text-navy-800">{getJourneyTabDisplayName(row.instrument_id)}</h3>
+        <span className="text-xs text-text-muted">{new Date(row.measured_at).toLocaleString('id-ID')}</span>
+      </div>
+      <p className="text-base font-semibold text-navy-800">{summary.headline}</p>
+      <p className="text-sm text-text-body">{summary.meaning}</p>
+      <p className="text-sm text-text-body">
+        <span className="font-semibold">Langkah: </span>
+        {summary.nextStep}
+      </p>
+      <div className="pt-1 print:hidden">
+        <SaveToSoapButton
+          variant="secondary"
+          label="Simpan hasil ke SOAP"
+          sources={{ measurement_record_ids: [row.id] }}
+        />
+      </div>
+    </article>
+  );
 }
 
 export function EarlyDetectionSummaryScreen() {
@@ -64,7 +58,7 @@ export function EarlyDetectionSummaryScreen() {
     <ClinicalDetailPage
       evidenceTopic="overview"
       title="Ringkasan Deteksi Dini &amp; Cetak Dokter"
-      description="Linimasa catatan pengukuran mandiri Anda, siap dicetak atau disimpan sebagai PDF."
+      description="Catatan pengukuran mandiri Anda dengan penjelasan hasil, siap dicetak atau disimpan sebagai PDF."
       backLabel="Kembali"
       printReport
       actions={
@@ -84,35 +78,12 @@ export function EarlyDetectionSummaryScreen() {
         {loading ? (
           <LoadingSkeleton variant="list" label="Memuat riwayat pengukuran" />
         ) : records.length === 0 ? (
-          <p className="text-sm text-text-muted">
-            Belum ada catatan pengukuran tersimpan pada akun ini.
-          </p>
+          <p className="text-sm text-text-muted">Belum ada catatan pengukuran tersimpan pada akun ini.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs uppercase text-text-muted">
-                  <th className="py-2 pr-4">Tanggal</th>
-                  <th className="py-2 pr-4">Instrumen</th>
-                  <th className="py-2 pr-4">Ringkasan Hasil</th>
-                  <th className="py-2">Mutu</th>
-                </tr>
-              </thead>
-              <tbody>
-                {records.map((row) => (
-                  <tr key={row.id} className="border-b border-slate-100">
-                    <td className="py-2.5 pr-4 whitespace-nowrap text-xs text-text-muted">
-                      {new Date(row.measured_at).toLocaleString('id-ID')}
-                    </td>
-                    <td className="py-2.5 pr-4 font-semibold text-navy-800">
-                      {getJourneyTabDisplayName(row.instrument_id)}
-                    </td>
-                    <td className="py-2.5 pr-4">{formatResultSnippet(row)}</td>
-                    <td className="py-2.5 text-xs uppercase text-text-muted">{row.quality_status}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="grid gap-3">
+            {records.map((row) => (
+              <MeasurementCard key={row.id} row={row} />
+            ))}
           </div>
         )}
       </WorkspacePanel>
