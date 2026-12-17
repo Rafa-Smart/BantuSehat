@@ -8,6 +8,7 @@ import {
 import { defaultSoapClient, loadSoapHistorySummaries } from '@/composition/soap';
 import { parseSoapEvidencePreviewResponse } from '@/domain/soap/soap-document-parsers';
 import { parseSoapPreviewResponse } from '@/domain/soap/soap-preview-parser';
+import { findSameDayRecord } from '@/domain/soap/soap-timeline';
 
 interface Props { open: boolean; sources: SoapSourcesPayload; onSaved?: (r: SoapRecord) => void }
 
@@ -35,7 +36,8 @@ export function useSaveToSoapDialog({ open, sources, onSaved }: Props) {
       .then(([histories, preview]) => {
         if (!active) return;
         setHistoryList(histories); setEvidence(preview);
-        if (histories.length > 0) { setMode('append'); setTargetRecordId(histories[0]?.recordId ?? ''); }
+        const sameDay = findSameDayRecord(histories, new Date());
+        if (sameDay) { setMode('append'); setTargetRecordId(sameDay.recordId); }
         else { setMode('new'); setTargetRecordId(''); }
       })
       .catch((err) => { if (active) setError(err instanceof Error ? err.message : 'Gagal memuat pratinjau data klinis.'); })

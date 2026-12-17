@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../domain/services/soap_timeline.dart';
 import '../../core/network/api_client.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../../domain/entities/soap_save_entities.dart';
@@ -51,9 +52,10 @@ class SaveToSoapController extends ChangeNotifier {
       ]);
       _history = results[0] as List<SoapHistoryItemEntity>;
       _evidence = results[1] as SoapEvidencePreview;
-      if (_history.isNotEmpty) {
+      final sameDay = findSameDayRecord(_history, DateTime.now());
+      if (sameDay != null) {
         _mode = SoapSaveMode.append;
-        _targetRecordId = _history.first.recordId;
+        _targetRecordId = sameDay.recordId;
       } else {
         _mode = SoapSaveMode.newRecord;
         _targetRecordId = null;

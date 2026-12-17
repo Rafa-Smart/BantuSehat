@@ -278,6 +278,7 @@ extension HealtyAppStateChat on HealtyAppState {
       );
       if (contextGeneration != _patientContextGeneration) return false;
       _consultationId = aiMsg.consultationId;
+      linkChatConsultationToJourney(aiMsg.consultationId);
       _invalidateSoapPreview();
       _chatMessages.add(aiMsg);
       sent = true;

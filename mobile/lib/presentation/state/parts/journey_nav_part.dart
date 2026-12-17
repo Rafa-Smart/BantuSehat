@@ -47,6 +47,22 @@ extension HealtyAppStateJourneyNav on HealtyAppState {
         knownPainScale: knownPainScale,
       ),
       scans: current?.scans ?? const <JourneyScanItem>[],
+      chatConsultationId: current?.chatConsultationId,
+      updatedAt: DateTime.now(),
+    );
+    _persistActiveJourney();
+    notifyListeners();
+  }
+
+  /// Menautkan sesi chat ke perjalanan aktif (paritas `applyAiReply` di web).
+  void linkChatConsultationToJourney(String? consultationId) {
+    final current = _activeJourney;
+    if (current == null || consultationId == null || consultationId.isEmpty) {
+      return;
+    }
+    if (current.chatConsultationId == consultationId) return;
+    _activeJourney = current.copyWith(
+      chatConsultationId: consultationId,
       updatedAt: DateTime.now(),
     );
     _persistActiveJourney();
@@ -77,6 +93,7 @@ extension HealtyAppStateJourneyNav on HealtyAppState {
       status: 'active',
       screening: current?.screening,
       scans: nextScans,
+      chatConsultationId: current?.chatConsultationId,
       updatedAt: DateTime.now(),
     );
     _persistActiveJourney();

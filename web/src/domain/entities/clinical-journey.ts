@@ -163,6 +163,26 @@ export function createJourneyFromScreening(
   };
 }
 
+/**
+ * Skrining baru mempertahankan konteks sesi aktif (scan dan chat yang tertaut),
+ * sama seperti perilaku Flutter. Sesi yang sudah kedaluwarsa tidak dibawa.
+ */
+export function carryOverJourneyContext(
+  previous: ClinicalJourney | null | undefined,
+  next: ClinicalJourney,
+  now: Date = new Date(),
+): ClinicalJourney {
+  if (!previous || previous.status !== 'active' || isJourneyExpired(previous, now.getTime())) {
+    return next;
+  }
+  return {
+    ...next,
+    id: previous.id,
+    scans: previous.scans,
+    chatConsultationId: previous.chatConsultationId,
+  };
+}
+
 export function appendScanToJourney(
   journey: ClinicalJourney,
   scan: {

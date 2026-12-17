@@ -2,6 +2,7 @@
 
 import { AlertTriangleIcon, DocumentIcon } from '@/presentation/components/icons';
 import { formatSoapDateIndonesian, type SoapEntry } from '@/domain/entities/soap';
+import { soapSourceLabel } from '@/domain/soap/soap-timeline';
 
 function EntryRangkuman({ entry }: { entry: SoapEntry }) {
   if (!entry.plainSummary) return null;
@@ -44,6 +45,7 @@ function EntryBasis({ entry }: { entry: SoapEntry }) {
 /** Satu entri klinis bertanggal: rangkuman, dasar penyusunan, lalu narasi S/O/A/P. */
 export function SoapEntryCard({ entry, index }: { entry: SoapEntry; index: number }) {
   const idx = index;
+  const sourceNames = [...new Set(entry.sources.map((source) => soapSourceLabel(source.source_type)))];
   return (
     <article
       className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3"
@@ -54,6 +56,9 @@ export function SoapEntryCard({ entry, index }: { entry: SoapEntry; index: numbe
           <span>
             Catatan ke-{idx + 1} • {formatSoapDateIndonesian(entry.createdAt)}
           </span>
+          {sourceNames.length > 0 && (
+            <span className="text-[11px] font-semibold text-slate-600">Dari: {sourceNames.join(', ')}</span>
+          )}
         </div>
         <span
           className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
