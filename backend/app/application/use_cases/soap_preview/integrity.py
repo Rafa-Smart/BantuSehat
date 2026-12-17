@@ -9,18 +9,12 @@ from typing import Any, Dict
 
 from app.application.dtos.soap_dtos import GenerateSoapInput
 from app.application.use_cases.soap_preview.subjective import PatientProfile
+from app.domain.services.soap_wording import LEGAL_DISCLAIMER
 from app.domain.entities.soap_record import (
     AssessmentData, ObjectiveData, PlanData, SoapMedicalRecord, SubjectiveData,
 )
 
 MASKED_NIK = "Belum tersedia"
-
-LEGAL_DISCLAIMER = (
-    "PRATINJAU RINGKASAN KLINIS OTOMATIS. Dokumen ini bukan RME resmi, bukan surat rujukan, "
-    "belum ditandatangani tenaga kesehatan, dan belum dapat diverifikasi secara daring. "
-    "Diagnosis serta keputusan medis harus ditetapkan dan disahkan oleh tenaga kesehatan berwenang."
-)
-
 
 def integrity_hash(integrity_payload: Dict[str, Any]) -> str:
     hash_payload = json.dumps(
