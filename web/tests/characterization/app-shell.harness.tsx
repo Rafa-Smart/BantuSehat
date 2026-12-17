@@ -47,7 +47,16 @@ export const appFake = createRecordingFake(
     recordLastSoapDate: () => undefined,
     locationAssign: (_url: string) => undefined,
     getSosConfig: async () => ({ contacts: [], countdown_seconds: 7, include_location: false }),
-    triggerSosAlert: async (_body: unknown) => ({ ok: true }),
+    triggerSosAlert: async (_body: unknown) => ({
+      ok: true,
+      sent_count: 1,
+      failed_count: 0,
+      total_active: 1,
+      sent_to: [{ id: 'c-1', name: 'Kontak Uji', phone: null }],
+      failed_to: [],
+      location_included: false,
+      dispatched_at: '2026-01-15T02:00:00.000Z',
+    }),
   },
   calls,
 );
