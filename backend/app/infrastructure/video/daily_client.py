@@ -1,6 +1,7 @@
 """Small Daily REST adapter. The API key never leaves the backend."""
 
 import logging
+from urllib.parse import urlparse
 import httpx
 
 from app.application.ports.video_gateway import VideoUnavailable
@@ -25,8 +26,7 @@ class DailyClient:
                 response.raise_for_status()
                 return response.json()
         except httpx.HTTPStatusError as exc:
-            detail = (exc.response.text or "")[:200]
-            logger.warning("Daily API %s %s failed (%s): %s", method, path, exc.response.status_code, detail)
+            logger.warning("Daily API %s failed (%s)", method, exc.response.status_code)
             raise
         except (httpx.HTTPError, ValueError) as exc:
             logger.warning("Daily API %s %s transport error: %s", method, path, type(exc).__name__)
@@ -40,6 +40,7 @@ class DailyClient:
                 "max_participants": 2, "eject_at_room_exp": True,
                 "enable_prejoin_ui": True,
                 "enable_chat": False, "enable_screenshare": False,
+                "enable_knocking": False, "enforce_unique_user_ids": True,
             },
         }
         try:
@@ -56,13 +57,20 @@ class DailyClient:
             except httpx.HTTPError as lookup_exc:
                 raise VideoUnavailable("Ruang video gagal diperiksa.") from lookup_exc
         # Daily accepts `properties` on create but returns them under `config`.
-        properties = room.get("config", {})
+        properties = room.get("config")
         if (room.get("name") != name or room.get("privacy") != "private"
-                or int(properties.get("max_participants") or 0) != 2
-                or int(properties.get("exp") or 0) != int(end_epoch)):
+                or not isinstance(properties, dict)
+                or properties.get("max_participants") != 2
+                or properties.get("exp") != end_epoch):
             raise VideoUnavailable("Konfigurasi ruang video tidak sesuai janji.")
         url = room.get("url")
-        if not isinstance(url, str) or not url.startswith("https://"):
+        try:
+            parsed = urlparse(url) if isinstance(url, str) else None
+        except ValueError as exc:
+            raise VideoUnavailable("Alamat ruang video tidak valid.") from exc
+        if (not parsed or parsed.scheme != "https" or not parsed.hostname
+                or not parsed.hostname.endswith(".daily.co") or parsed.path != f"/{name}"
+                or parsed.username is not None or parsed.password is not None):
             raise VideoUnavailable("Alamat ruang video tidak valid.")
         return url
 
@@ -83,3 +91,17 @@ class DailyClient:
         if not isinstance(token, str) or not token:
             raise VideoUnavailable("Token video tidak tersedia.")
         return token
+
+    async def close_room(self, name: str, participant_ids: list[str]) -> None:
+        try:
+            await self._request("POST", f"/rooms/{name}/eject", {
+                "user_ids": participant_ids, "ban": True,
+            })
+        except (httpx.HTTPError, VideoUnavailable):
+            # A room with nobody inside can still be removed before a token is reused.
+            logger.info("Daily did not acknowledge participant ejection.")
+        try:
+            await self._request("DELETE", f"/rooms/{name}")
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code != 404:
+                raise VideoUnavailable("Ruang video belum dapat ditutup.") from exc

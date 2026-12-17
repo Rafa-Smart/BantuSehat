@@ -144,6 +144,17 @@ class CommunityServiceTests(IsolatedAsyncioTestCase):
 
 
 class ConsultationVideoServiceTests(IsolatedAsyncioTestCase):
+    async def test_completed_room_is_closed_only_if_it_belongs_to_the_appointment(self):
+        appointment_id = uuid4()
+        daily = SimpleNamespace(close_room=AsyncMock())
+        service = ConsultationVideoService(SimpleNamespace(), daily)
+        completed = {"status": "completed", "patient_id": "patient", "doctor_id": "doctor"}
+        await service.close_completed_room(appointment_id, {**completed, "daily_room_name": "unrelated"})
+        daily.close_room.assert_not_awaited()
+        name = f"bs-{appointment_id.hex}"
+        await service.close_completed_room(appointment_id, {**completed, "daily_room_name": name})
+        daily.close_room.assert_awaited_once_with(name, ["patient", "doctor"])
+
     async def test_non_participant_cannot_receive_daily_token(self):
         community = SimpleNamespace(appointment=AsyncMock(side_effect=CommunityError("Bukan peserta", 403)))
         daily = SimpleNamespace(ensure_room=AsyncMock(), token=AsyncMock())
@@ -207,12 +218,17 @@ class ConsultationVideoServiceTests(IsolatedAsyncioTestCase):
         patient = str(uuid4())
         appointment_id = uuid4()
         start = datetime.now(timezone.utc) - timedelta(minutes=1)
-        patch_mock = AsyncMock(return_value=[])
+        appointment = {
+            "status": "confirmed", "doctor_id": doctor, "patient_id": patient,
+            "slot_id": str(uuid4()), "daily_room_name": None,
+        }
+
+        async def save_room(_table, _filters, updates):
+            appointment.update(updates)
+
+        patch_mock = AsyncMock(side_effect=save_room)
         community = SimpleNamespace(
-            appointment=AsyncMock(return_value={
-                "status": "confirmed", "doctor_id": doctor, "patient_id": patient,
-                "slot_id": str(uuid4()), "daily_room_name": None,
-            }),
+            appointment=AsyncMock(return_value=appointment),
             require_role=AsyncMock(),
             member=AsyncMock(return_value={"display_name": "Pasien demo"}),
             db=SimpleNamespace(
@@ -232,6 +248,37 @@ class ConsultationVideoServiceTests(IsolatedAsyncioTestCase):
         self.assertEqual(res["token"], "tok-123")
         self.assertIn("starts_at", res)
         patch_mock.assert_awaited_once()
+
+    async def test_completion_during_join_closes_room_and_does_not_return_token(self):
+        appointment_id = uuid4()
+        appointment = {
+            "status": "confirmed", "doctor_id": "doctor", "patient_id": "patient",
+            "slot_id": str(uuid4()), "daily_room_name": None,
+        }
+        start = datetime.now(timezone.utc) - timedelta(minutes=1)
+        community = SimpleNamespace(
+            appointment=AsyncMock(side_effect=[appointment, {**appointment, "status": "completed"}]),
+            require_role=AsyncMock(),
+            member=AsyncMock(return_value={"display_name": "Pasien demo"}),
+            db=SimpleNamespace(
+                get=AsyncMock(return_value=[{
+                    "starts_at": start.isoformat(),
+                    "ends_at": (start + timedelta(minutes=20)).isoformat(),
+                }]),
+                patch=AsyncMock(return_value=[]),
+            ),
+        )
+        daily = SimpleNamespace(
+            ensure_room=AsyncMock(return_value="https://bantusehat.daily.co/bs-room"),
+            token=AsyncMock(return_value="tok-123"),
+            close_room=AsyncMock(),
+        )
+
+        with self.assertRaises(CommunityError) as caught:
+            await ConsultationVideoService(community, daily).join_credentials("patient", appointment_id)
+
+        self.assertEqual(caught.exception.status_code, 410)
+        daily.close_room.assert_awaited_once_with(f"bs-{appointment_id.hex}", ["patient", "doctor"])
 
     async def test_complete_rejected_before_session_opens_and_appointment_detail_enforces_owner(self):
         doctor = str(uuid4())

@@ -1,6 +1,8 @@
 import unittest
+from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
+from app.application.services.community.chat_policy import CHAT_WINDOW
 from app.application.services.community_dm_service import CommunityDmService
 from app.application.services.community_service import CommunityError, CommunityService
 
@@ -14,6 +16,7 @@ class FakeDmStore:
             "community_members", "community_posts", "community_follows", "community_likes",
             "community_comments", "community_saves", "community_dm_threads",
             "community_dm_messages", "community_dm_blocks",
+            "consultation_appointments", "doctor_slots",
         )}
 
     async def get(self, table, params=None):
@@ -168,6 +171,121 @@ class CommunityDmTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(first["id"], again["id"])
         self.assertEqual(len(self.db.tables["community_dm_threads"]), 1)
         self.assertEqual(len(self.db.tables["community_dm_messages"]), 1)
+
+
+DENIED = "Chat dengan dokter dibuka setelah janji konsultasi disetujui"
+
+
+class DoctorFixture(unittest.IsolatedAsyncioTestCase):
+    """Pasien, dua dokter terverifikasi, dan pembuat janji; tanpa tes sendiri."""
+
+    async def asyncSetUp(self):
+        self.db = FakeDmStore()
+        self.patient, self.doctor, self.other_doctor = (str(uuid4()) for _ in range(3))
+        for user_id, name in ((self.patient, "Pasien"), (self.doctor, "Dokter"), (self.other_doctor, "Dokter Lain")):
+            await self.db.upsert("community_members", {"user_id": user_id, "display_name": name})
+        self._member(self.doctor).update(role="doctor", doctor_status="approved")
+        self._member(self.other_doctor).update(role="doctor", doctor_status="approved")
+        self.service = CommunityDmService(self.db)
+
+    def _member(self, user_id: str) -> dict:
+        return next(row for row in self.db.tables["community_members"] if row["user_id"] == user_id)
+
+    def _appointment(self, status: str, ended_ago: timedelta) -> dict:
+        slot = {"id": str(uuid4()), "doctor_id": self.doctor,
+                "ends_at": (datetime.now(timezone.utc) - ended_ago).isoformat()}
+        appointment = {"id": str(uuid4()), "slot_id": slot["id"], "patient_id": self.patient,
+                       "doctor_id": self.doctor, "status": status}
+        self.db.tables["doctor_slots"].append(slot)
+        self.db.tables["consultation_appointments"].append(appointment)
+        return appointment
+
+
+class DoctorChatPolicyTests(DoctorFixture):
+    async def assertDenied(self, coroutine):
+        with self.assertRaises(CommunityError) as raised:
+            await coroutine
+        self.assertEqual(raised.exception.status_code, 403)
+        self.assertEqual(str(raised.exception), DENIED)
+
+    async def test_patient_cannot_start_chat_with_doctor_without_appointment(self):
+        await self.assertDenied(self.service.start(self.patient, UUID(self.doctor), "Halo", uuid4()))
+
+    async def test_doctor_cannot_start_chat_with_patient_without_appointment(self):
+        await self.assertDenied(self.service.start(self.doctor, UUID(self.patient), "Halo", uuid4()))
+
+    async def test_requested_appointment_does_not_open_chat(self):
+        self._appointment("requested", timedelta(hours=-1))
+        await self.assertDenied(self.service.start(self.patient, UUID(self.doctor), "Halo", uuid4()))
+
+    async def test_confirmed_appointment_opens_chat_for_both_sides(self):
+        self._appointment("confirmed", timedelta(hours=-1))
+        thread = await self.service.start(self.patient, UUID(self.doctor), "Halo dok", uuid4())
+        self.assertEqual(thread["status"], "active")
+        sent = await self.service.send(self.doctor, UUID(thread["id"]), "Silakan", uuid4())
+        self.assertEqual(sent["body"], "Silakan")
+
+    async def test_doctor_started_thread_is_active_for_the_patient_too(self):
+        self._appointment("confirmed", timedelta(hours=-1))
+        thread = await self.service.start(self.doctor, UUID(self.patient), "Halo pasien", uuid4())
+        self.assertEqual(thread["status"], "active")
+        sent = await self.service.send(self.patient, UUID(thread["id"]), "Terima kasih", uuid4())
+        self.assertEqual(sent["body"], "Terima kasih")
+
+    async def test_send_is_denied_after_window_but_history_stays_readable(self):
+        appointment = self._appointment("confirmed", timedelta(hours=-1))
+        thread = await self.service.start(self.patient, UUID(self.doctor), "Halo", uuid4())
+        await self.service.decide(self.doctor, UUID(thread["id"]), True)
+        slot = self.db.tables["doctor_slots"][0]
+        slot["ends_at"] = (datetime.now(timezone.utc) - CHAT_WINDOW - timedelta(minutes=1)).isoformat()
+        appointment["status"] = "completed"
+        await self.assertDenied(self.service.send(self.patient, UUID(thread["id"]), "Telat", uuid4()))
+        self.assertEqual(len(await self.service.list_messages(self.patient, UUID(thread["id"]))), 1)
+
+    async def test_two_doctors_can_chat_without_appointment(self):
+        thread = await self.service.start(self.doctor, UUID(self.other_doctor), "Rujukan", uuid4())
+        self.assertEqual(thread["status"], "pending")
+
+    async def test_suspended_doctor_is_still_gated(self):
+        self._member(self.doctor).update(role="doctor_applicant", doctor_status="suspended")
+        await self.assertDenied(self.service.start(self.patient, UUID(self.doctor), "Halo", uuid4()))
+
+    async def test_chat_allowed_reports_policy_for_profile_payload(self):
+        self.assertFalse(await CommunityService(self.db).chat_allowed(self.patient, self.doctor))
+        self._appointment("completed", timedelta(days=1))
+        self.assertTrue(await CommunityService(self.db).chat_allowed(self.patient, self.doctor))
+        self.assertTrue(await CommunityService(self.db).chat_allowed(self.doctor, self.patient))
+
+
+class DoctorDirectoryPayloadTests(DoctorFixture):
+    def _open_slot(self, doctor_id: str, starts_in: timedelta) -> dict:
+        start = datetime.now(timezone.utc) + starts_in
+        slot = {"id": str(uuid4()), "doctor_id": doctor_id, "is_open": True,
+                "starts_at": start.isoformat(), "ends_at": (start + timedelta(minutes=20)).isoformat()}
+        self.db.tables["doctor_slots"].append(slot)
+        return slot
+
+    async def test_profile_chat_allowed_follows_policy_and_hides_for_self_and_guests(self):
+        service = CommunityService(self.db)
+        before = await service.profile_for_viewer(UUID(self.doctor), self.patient)
+        self.assertFalse(before["chat_allowed"])
+        self._appointment("confirmed", timedelta(hours=-1))
+        after = await service.profile_for_viewer(UUID(self.doctor), self.patient)
+        self.assertTrue(after["chat_allowed"])
+        self.assertFalse((await service.profile_for_viewer(UUID(self.doctor), self.doctor))["chat_allowed"])
+        self.assertFalse((await service.profile_for_viewer(UUID(self.doctor), None))["chat_allowed"])
+
+    async def test_directory_lists_earliest_free_slot_per_doctor(self):
+        late = self._open_slot(self.doctor, timedelta(days=3))
+        booked = self._open_slot(self.doctor, timedelta(days=1))
+        early_free = self._open_slot(self.doctor, timedelta(days=2))
+        self.db.tables["consultation_appointments"].append(
+            {"id": str(uuid4()), "slot_id": booked["id"], "patient_id": self.patient,
+             "doctor_id": self.doctor, "status": "requested"})
+        doctors = {row["user_id"]: row for row in await CommunityService(self.db).list_doctors(None)}
+        self.assertEqual(doctors[self.doctor]["next_slot_at"], early_free["starts_at"])
+        self.assertNotEqual(doctors[self.doctor]["next_slot_at"], late["starts_at"])
+        self.assertIsNone(doctors[self.other_doctor]["next_slot_at"])
 
 
 if __name__ == "__main__":

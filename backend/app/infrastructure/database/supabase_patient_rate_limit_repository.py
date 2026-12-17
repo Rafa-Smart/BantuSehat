@@ -14,6 +14,8 @@ class SupabasePatientRateLimitRepository(BasePatientRateLimitRepository):
         "soap_preview", "soap_export", "pharmacy_search", "handshake_create",
         "reminder_sync", "telegram_phone", "telegram_link", "telegram_test",
         "sos_config", "sos_validate_phone", "sos_trigger",
+        "dose_confirm", "dose_correct", "web_push_subscribe", "web_push_test",
+        "skin_history", "wound_history", "soap_evidence_preview", "soap_save_ai",
     }
 
     def __init__(self, client: SupabaseClient):

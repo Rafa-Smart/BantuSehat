@@ -10885,6 +10885,12 @@
        "_client": "SINGLETON:get_supabase_client"
       }
      },
+     "_link_tokens": {
+      "type": "app.infrastructure.database.supabase_telegram_link_token_store.SupabaseTelegramLinkTokenStore",
+      "attrs": {
+       "_client": "SINGLETON:get_supabase_client"
+      }
+     },
      "_public_web_url": "<str>",
      "_repo": {
       "type": "app.infrastructure.database.supabase_telegram_profile_repository.SupabaseTelegramProfileRepository",

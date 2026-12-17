@@ -4,6 +4,7 @@ Goldens in golden/radar_medicine.json were recorded from the pre-refactor code
 (record_task10_expected.py, base commit 565d870). Each case pins the whole outcome object (repr of
 the frozen dataclasses), every recorded collaborator/HTTP call with full arguments, and log records.
 A few explicit assertions below keep the goldens from being blind (ties, fallback, BPOM links).
+The Overpass transport and query expectations track the intentional Radar coverage and fallback update.
 """
 
 import json
@@ -65,11 +66,11 @@ def test_osm_parse_type_filters_unchanged(current):
 
 
 @pytest.mark.parametrize("name", sorted(og.SEARCH_CASES))
-def test_osm_search_unchanged(name):
+def test_osm_search(name):
     assert _norm(og.run_search(name)) == GOLDEN["osm_search"][name]
 
 
-def test_osm_search_timeout_and_filters_unchanged():
+def test_osm_search_timeout_and_filters():
     assert _norm(og.run_search("ok_first_server", 9.5)) == GOLDEN["osm_search_timeout"]
     assert og.run_filters() == GOLDEN["osm_filters"]
 

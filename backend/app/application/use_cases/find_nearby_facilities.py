@@ -6,7 +6,9 @@ import urllib.parse
 from typing import List, Optional, Set
 from app.domain.entities.facility import HealthcareFacility, FacilityType
 from app.domain.entities.medicine import Medicine
-from app.domain.repositories.base_facility_repository import BaseFacilityRepository, BaseOverpassGateway
+from app.domain.repositories.base_facility_repository import (
+    BaseFacilityRepository, BaseOverpassGateway, IncompleteFacilityCoverage,
+)
 from app.domain.repositories.base_medicine_repository import BaseMedicineRepository
 from app.domain.services.haversine_calculator import HaversineCalculator
 from app.core.errors import ThirdPartyServiceError
@@ -51,6 +53,20 @@ def _validate_query(inp: RadarQueryInput) -> None:
         raise ValueError("Koordinat lokasi tidak valid.")
     if not math.isfinite(inp.radius_km) or not 0.5 <= inp.radius_km <= 50:
         raise ValueError("Radius pencarian harus 0,5–50 km.")
+    if inp.name_query is not None and len(inp.name_query) > MAX_NAME_QUERY_LENGTH:
+        raise ValueError("Nama fasilitas maksimal 60 karakter.")
+
+
+MAX_NAME_QUERY_LENGTH = 60
+
+
+def _compact(value: str) -> str:
+    """Huruf/angka saja, huruf kecil: 'R.S.  Mata' dan 'rs mata' dianggap sama."""
+    return re.sub(r"[\W_]+", "", value.casefold())
+
+
+def _name_matches(fac: HealthcareFacility, compact_query: str) -> bool:
+    return not compact_query or compact_query in _compact(fac.name)
 
 
 def _raise_if_all_sources_failed(results: list) -> None:
@@ -60,7 +76,10 @@ def _raise_if_all_sources_failed(results: list) -> None:
         for result in results
         if isinstance(result, Exception) or not _is_list_result(result)
     ]
-    if len(source_errors) == len(results):
+    if len(source_errors) == len(results) and not any(
+        isinstance(result, IncompleteFacilityCoverage) and result.facilities
+        for result in results
+    ):
         # Empty results are valid only when at least one provider answered.
         raise ThirdPartyServiceError(
             "Pencarian fasilitas tidak tersedia karena semua sumber data gagal."
@@ -75,7 +94,12 @@ def _build_data_warnings(local_result: object, osm_result: object) -> List[str]:
         )
     elif not local_result:
         warnings.append(NO_OFFICIAL_RESULTS_WARNING)
-    if not _is_list_result(osm_result):
+    if isinstance(osm_result, IncompleteFacilityCoverage):
+        warnings.append(
+            "Cakupan OpenStreetMap pada radius ini belum lengkap. "
+            "Sebagian fasilitas masih ditampilkan dari pencarian terakhir di area ini."
+        )
+    elif not _is_list_result(osm_result):
         warnings.append(
             "OpenStreetMap tidak tersedia; hasil hanya mencakup direktori fasilitas terverifikasi."
         )
@@ -85,6 +109,8 @@ def _build_data_warnings(local_result: object, osm_result: object) -> List[str]:
 def _usable_facilities(result: object, failure_message: str) -> List[HealthcareFacility]:
     if _is_list_result(result):
         return result
+    if isinstance(result, IncompleteFacilityCoverage):
+        return result.facilities
     if isinstance(result, Exception):
         logger.warning(failure_message, type(result).__name__)
     return []
@@ -126,7 +152,10 @@ def _score_facilities(
 ) -> List[HealthcareFacilityDTO]:
     """Jarak garis lurus Haversine, filter radius/opsi, urut jarak ASC (stabil untuk jarak sama)."""
     scored: List[HealthcareFacilityDTO] = []
+    compact_query = _compact(inp.name_query or "")
     for fac in merged:
+        if not _name_matches(fac, compact_query):
+            continue
         dist_km = HaversineCalculator.calculate_distance(
             inp.latitude, inp.longitude, fac.latitude, fac.longitude
         )

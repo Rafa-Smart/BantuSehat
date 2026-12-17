@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
 from app.application.ports.community_store import CommunityStore, StoreRequestError
+from .chat_policy import CHAT_OPENING_STATUSES, appointment_opens_chat, is_doctor_member
 from .constants import (
     MAX_SLOTS_PER_REQUEST,
     validate_slot_options,
@@ -21,6 +22,68 @@ from .constants import (
 )
 
 class CommunityConsultationsMixin:
+    async def _pair_doctor(self, actor: str, other: str) -> str | None:
+        """Id dokter bila tepat satu dari dua anggota adalah dokter; selain itu None."""
+        members = await self.db.get("community_members", {
+            "user_id": f"in.({actor},{other})", "select": "user_id,role,doctor_status", "limit": 2,
+        })
+        doctors = [member["user_id"] for member in members if is_doctor_member(member)]
+        return doctors[0] if len(doctors) == 1 else None
+
+    async def is_doctor_pair(self, actor: str, other: str) -> bool:
+        self.ready()
+        return await self._pair_doctor(actor, other) is not None
+
+    async def chat_allowed(self, actor: str, other: str) -> bool:
+        """Chat dengan dokter hanya terbuka lewat janji; pasangan tanpa dokter, atau dua dokter, bebas."""
+        self.ready()
+        doctor_id = await self._pair_doctor(actor, other)
+        if doctor_id is None:
+            return True
+        patient_id = other if doctor_id == actor else actor
+        appointments = await self.db.get("consultation_appointments", {
+            "doctor_id": f"eq.{doctor_id}", "patient_id": f"eq.{patient_id}",
+            "status": f"in.({','.join(CHAT_OPENING_STATUSES)})", "select": "slot_id,status", "limit": 100,
+        })
+        if not appointments:
+            return False
+        slots = await self.db.get("doctor_slots", {
+            "id": f"in.({','.join(row['slot_id'] for row in appointments)})",
+            "select": "id,ends_at", "limit": 100,
+        })
+        ends_at = {row["id"]: row["ends_at"] for row in slots}
+        now = datetime.now(timezone.utc)
+        return any(
+            row["slot_id"] in ends_at and appointment_opens_chat(row["status"], ends_at[row["slot_id"]], now)
+            for row in appointments
+        )
+
+    async def next_slot_by_doctor(self, doctor_ids: list[str]) -> dict[str, str]:
+        """Waktu mulai slot terbuka terdekat yang belum dipesan, per dokter (dokter tanpa slot tidak muncul).
+
+        Satu query untuk semua dokter; dibatasi 500 slot terdekat agar permintaan tetap ringan.
+        """
+        if not doctor_ids:
+            return {}
+        slots = await self.db.get("doctor_slots", {
+            "doctor_id": f"in.({','.join(doctor_ids)})", "is_open": "eq.true",
+            "starts_at": f"gt.{datetime.now(timezone.utc).isoformat()}",
+            "select": "id,doctor_id,starts_at", "order": "starts_at.asc", "limit": 500,
+        })
+        if not slots:
+            return {}
+        active = await self.db.get("consultation_appointments", {
+            "slot_id": f"in.({','.join(row['id'] for row in slots)})",
+            "status": "in.(requested,confirmed)", "select": "slot_id", "limit": 500,
+        })
+        booked_ids = {row["slot_id"] for row in active}
+        earliest: dict[str, str] = {}
+        for slot in slots:
+            current = earliest.get(slot["doctor_id"])
+            if slot["id"] not in booked_ids and (current is None or slot["starts_at"] < current):
+                earliest[slot["doctor_id"]] = slot["starts_at"]
+        return earliest
+
     async def slots(self, doctor_id: UUID) -> list[dict]:
         self.ready()
         slots = await self.db.get("doctor_slots", {

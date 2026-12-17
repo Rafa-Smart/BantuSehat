@@ -1,11 +1,20 @@
 from unittest import IsolatedAsyncioTestCase
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, call
 
 from app.application.ports.video_gateway import VideoUnavailable
 from app.infrastructure.video.daily_client import DailyClient
 
 
 class DailyClientTests(IsolatedAsyncioTestCase):
+    async def test_closing_a_room_ejects_both_roles_before_deletion(self):
+        client = DailyClient("synthetic-key")
+        client._request = AsyncMock(return_value={})
+        await client.close_room("bs-test", ["patient", "doctor"])
+        self.assertEqual(client._request.await_args_list, [
+            call("POST", "/rooms/bs-test/eject", {"user_ids": ["patient", "doctor"], "ban": True}),
+            call("DELETE", "/rooms/bs-test"),
+        ])
+
     async def test_create_response_reads_daily_config_field(self):
         client = DailyClient("synthetic-key")
         client._request = AsyncMock(return_value={

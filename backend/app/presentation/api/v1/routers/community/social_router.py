@@ -69,7 +69,7 @@ async def member_profile(member_id: UUID,
                          user_id: str | None = Depends(get_optional_user_id),
                          use_case: CommunityService = Depends(service)):
     try:
-        return await use_case.public_profile(member_id, user_id)
+        return await use_case.profile_for_viewer(member_id, user_id)
     except Exception as exc:
         raise translate(exc) from exc
 

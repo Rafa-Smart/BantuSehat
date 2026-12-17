@@ -10,6 +10,7 @@ class RadarQueryInput:
     medicine_keywords: Optional[List[str]] = None
     only_open_24h: bool = False
     only_emergency: bool = False
+    name_query: Optional[str] = None
 
 @dataclass(frozen=True)
 class HealthcareFacilityDTO:

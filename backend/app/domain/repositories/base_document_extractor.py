@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import List
 
-from app.domain.entities.lab_record import LabTestItem
+from app.domain.entities.lab_record import LabReportedPercentage, LabTestItem
 
 
 class BaseDocumentExtractor(ABC):
@@ -14,3 +14,6 @@ class BaseDocumentExtractor(ABC):
     def parse_lab_text(
         self, raw_text: str, gender: str, patient_age_years: int | None = None
     ) -> List[LabTestItem]: ...
+
+    def parse_reported_percentages(self, raw_text: str) -> list[LabReportedPercentage]:
+        return []

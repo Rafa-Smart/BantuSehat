@@ -14,10 +14,7 @@ REQUIRED_WOUND_FIELDS = {
 
 
 def validate_wound_vision_parsed(parsed: Dict[str, Any]) -> Tuple[str, bool, bool]:
-    """Validate a complete wound response; return (taxonomy key, infection, tetanus).
-
-    An `infected_wound` key forces infection_signs to True, also inside ``parsed``.
-    """
+    """Validate a complete wound response and reject conflicting infection fields."""
     key = parsed["wound_type_key"]
     if not isinstance(key, str) or key not in WOUND_TAXONOMY:
         raise ValueError("Kode tipe luka tidak dikenal.")
@@ -26,9 +23,8 @@ def validate_wound_vision_parsed(parsed: Dict[str, Any]) -> Tuple[str, bool, boo
     tetanus = parsed["tetanus_risk"]
     if type(infection) is not bool or type(tetanus) is not bool:
         raise ValueError("Status infeksi/tetanus bukan nilai boolean.")
-    if key == "infected_wound":
-        infection = True
-        parsed["infection_signs"] = True
+    if key == "infected_wound" and not infection:
+        raise ValueError("Model memberikan penilaian tanda infeksi yang bertentangan.")
     description = parsed["clinical_description"]
     if not isinstance(description, str) or not 20 <= len(description.strip()) <= 2000:
         raise ValueError("Deskripsi klinis vision tidak valid.")

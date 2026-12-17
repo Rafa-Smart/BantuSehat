@@ -13,6 +13,7 @@ ambang yang tercantum eksplisit untuk dewasa yang diaktifkan di kamus ini.
 import re
 from typing import Dict, List, Optional, Tuple
 from app.domain.entities.lab_record import LabValueStatus
+from app.infrastructure.standards.cbc_printed_tests import CBC_PRINTED_INTERVAL_TESTS
 
 LOINC_KEMENKES_MASTER = [
     {
@@ -40,7 +41,7 @@ LOINC_KEMENKES_MASTER = [
     {
         "canonical_name": "Trombosit",
         "loinc_code": "777-3",
-        "aliases": ["trombosit", "platelet", "plt", "at", "angka trombosit"],
+        "aliases": ["trombosit", "platelet", "platelets", "platelet count", "plt", "at", "angka trombosit"],
         "unit": "/uL",
         "male_range": (150000.0, 450000.0),
         "female_range": (150000.0, 450000.0),
@@ -51,7 +52,7 @@ LOINC_KEMENKES_MASTER = [
     {
         "canonical_name": "Hematokrit",
         "loinc_code": "4544-3",
-        "aliases": ["hematokrit", "ht", "hct", "pcv"],
+        "aliases": ["hematokrit", "hematocrit", "ht", "hct", "pcv"],
         "unit": "%",
         "male_range": (40.0, 52.0),
         "female_range": (36.0, 48.0),
@@ -247,7 +248,7 @@ def find_loinc_entry(text: str) -> Optional[dict]:
     """Match the most specific whole-word alias; short aliases must not match inside names."""
     text_lower = text.lower().strip()
     aliases = sorted(
-        ((alias, entry) for entry in LOINC_KEMENKES_MASTER for alias in entry["aliases"]),
+        ((alias, entry) for entry in (*LOINC_KEMENKES_MASTER, *CBC_PRINTED_INTERVAL_TESTS) for alias in entry["aliases"]),
         key=lambda pair: len(pair[0]),
         reverse=True,
     )

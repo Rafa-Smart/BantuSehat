@@ -3,7 +3,7 @@ import shutil
 import subprocess  # noqa: F401 - kept importable so tests can patch document_extractor.subprocess
 from typing import List, Optional
 
-from app.domain.entities.lab_record import LabTestItem
+from app.domain.entities.lab_record import LabReportedPercentage, LabTestItem
 from app.domain.repositories.base_document_extractor import BaseDocumentExtractor
 from app.infrastructure.ocr.bounded_subprocess import MAX_EXTRACTED_MARKDOWN_BYTES  # noqa: F401 - kept for direct callers/tests; not used by this facade
 from app.infrastructure.ocr.document_conversion import convert_document_to_markdown
@@ -13,6 +13,7 @@ from app.infrastructure.ocr.image_ocr import (  # noqa: F401
     preprocess_lab_image_for_ocr,
 )
 from app.infrastructure.ocr.lab_text_parser import parse_lab_text
+from app.infrastructure.ocr.lab_reported_percentages import parse_reported_percentages
 from app.infrastructure.ocr.pdf_ocr import MAX_OCR_PDF_PAGES, MAX_RENDERED_PDF_PAGE_BYTES  # noqa: F401
 
 
@@ -52,3 +53,6 @@ class DocumentExtractor(BaseDocumentExtractor):
         patient_age_years: Optional[int] = None,
     ) -> List[LabTestItem]:
         return parse_lab_text(raw_text, gender, patient_age_years)
+
+    def parse_reported_percentages(self, raw_text: str) -> list[LabReportedPercentage]:
+        return parse_reported_percentages(raw_text)

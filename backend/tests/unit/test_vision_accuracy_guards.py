@@ -3,6 +3,8 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from PIL import Image
 
+from app.application.use_cases.analyze_skin_lesion import _apply_abcde_guard, _patient_facing_finding
+from app.core.errors import ThirdPartyServiceError
 from app.infrastructure.vision.vision_image_utils import (
     crop_focal_box,
     normalize_image_for_vision,
@@ -10,6 +12,31 @@ from app.infrastructure.vision.vision_image_utils import (
 from app.infrastructure.vision.gemini_skin_classifier import GeminiSkinClassifierGateway
 from app.infrastructure.vision.gemini_wound_classifier import GeminiWoundClassifierGateway
 from app.domain.entities.skin_record import LesionRiskLevel
+
+
+@pytest.mark.parametrize(
+    ("code", "asymmetry", "evolving", "expected"),
+    [
+        ("mel", False, None, LesionRiskLevel.MODERATE),
+        ("mel", True, True, LesionRiskLevel.HIGH),
+        ("inflammatory", True, None, LesionRiskLevel.UNKNOWN),
+        ("wound", True, None, LesionRiskLevel.UNKNOWN),
+    ],
+)
+def test_dermascan_uses_structured_findings_without_exposing_cancer_verdicts(code, asymmetry, evolving, expected):
+    model_verdict = "Model menyebut melanoma sebagai diagnosis."
+    meta = {
+        "predicted_class_code": code,
+        "asymmetry_detected": asymmetry,
+        "border_irregular": False,
+        "detected_colors": ["red"],
+        "clinical_notes": model_verdict,
+    }
+    result_code, risk, assessment = _apply_abcde_guard(meta, LesionRiskLevel.HIGH, evolving)
+    label, description = _patient_facing_finding(result_code, model_verdict, meta)
+
+    assert risk == expected
+    assert "melanoma" not in f"{label} {description} {assessment.clinical_notes}".lower()
 
 
 def _make_jpeg_bytes(width: int = 1600, height: int = 1200) -> bytes:
@@ -122,13 +149,14 @@ async def test_skin_gateway_can_reject_wound_without_forcing_cancer_label():
     with patch("httpx.AsyncClient.post", new=AsyncMock(return_value=_FakeResp())):
         label, _, risk, _, raw = await gw.classify_and_locate(_make_jpeg_bytes(800, 800))
 
-    assert "Bukan Klasifikasi Kanker" in label
+    assert label == "Tampak luka atau lecet"
     assert risk == LesionRiskLevel.UNKNOWN
     assert raw["predicted_class_code"] == "wound"
 
 
 @pytest.mark.asyncio
-async def test_wound_gateway_enforces_infected_wound_sign_consistency():
+@pytest.mark.parametrize("reported_infection", [True, False])
+async def test_wound_gateway_enforces_infected_wound_sign_consistency(reported_infection):
     class _FakeResp:
         status_code = 200
 
@@ -145,7 +173,7 @@ async def test_wound_gateway_enforces_infected_wound_sign_consistency():
                                 {
                                     "text": json.dumps({
                                         "wound_type_key": "infected_wound",
-                                        "infection_signs": False,
+                                        "infection_signs": reported_infection,
                                         "tetanus_risk": True,
                                         "clinical_description": "Tampak eksudat keruh purulen di sekitar tepi luka.",
                                     })
@@ -158,13 +186,16 @@ async def test_wound_gateway_enforces_infected_wound_sign_consistency():
 
     gw = GeminiWoundClassifierGateway(api_key="test-key")
     post = AsyncMock(return_value=_FakeResp())
+    image = _make_jpeg_bytes(800, 800)
+    notes = "Tergores paku kemarin, sekarang nyeri dan demam"
     with patch("httpx.AsyncClient.post", new=post):
-        key, phase, _, _, infection_signs, _, _ = await gw.classify_wound(
-            _make_jpeg_bytes(800, 800),
-            patient_context="Tergores paku kemarin, sekarang nyeri dan demam",
-        )
+        if not reported_infection:
+            with pytest.raises(ThirdPartyServiceError):
+                await gw.classify_wound(image, patient_context=notes)
+            return
+        key, phase, _, _, infection_signs, _, _ = await gw.classify_wound(image, patient_context=notes)
 
-    assert "Luka Terinfeksi" in key
+    assert key == "Luka dengan kemungkinan tanda infeksi"
     assert infection_signs is True
     prompt = post.await_args.kwargs["json"]["contents"][0]["parts"][0]["text"]
     assert "Tergores paku kemarin, sekarang nyeri dan demam" in prompt

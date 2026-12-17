@@ -1,3 +1,4 @@
+import asyncio
 from typing import Optional
 
 from app.domain.entities.soap_record import ObjectiveData, SoapMedicalRecord
@@ -37,22 +38,25 @@ class GenerateSoapPreviewUseCase:
         self.radar_use_case = radar_use_case
 
     async def execute(self, inp: GenerateSoapInput) -> SoapPreviewDTO:
-        # 1. Ambil Profil Pasien
+        # 1. Profil dulu (dipakai Subjective), lalu semua query independen berjalan paralel.
         profile = await load_patient_profile(self.soap_repo, inp.user_id, self._calculate_age)
-
-        # 2. Ambil Sesi Konsultasi & Riwayat Chat (Subjective)
-        subjective = await collect_subjective(self.soap_repo, inp, profile)
-
-        # 3. Ambil Rekam Uji Laboratorium LOINC (Objective)
-        lab_records, lab_findings = await collect_lab_findings(self.soap_repo, inp)
-
-        # 4. Ambil Rekam Skrining Kulit & Luka (Objective)
-        skin_records, skin_finding = await collect_skin_finding(self.soap_repo, inp)
-        wound_records, wound_finding, first_aid_steps = await collect_wound_finding(self.soap_repo, inp)
-
-        measurement_rows = await self.soap_repo.get_patient_measurements(inp.user_id)
+        # Radar (jaringan, paling lambat) ikut paralel kecuali SOAP wajib punya data klinis:
+        # saat itu radar baru dipanggil setelah data terbukti ada.
+        radar_in_parallel = not inp.require_clinical_data
+        (
+            subjective, (lab_records, lab_findings), (skin_records, skin_finding),
+            (wound_records, wound_finding, first_aid_steps), measurement_rows, reminder_rows,
+            *parallel_referral,
+        ) = await asyncio.gather(
+            collect_subjective(self.soap_repo, inp, profile),
+            collect_lab_findings(self.soap_repo, inp),
+            collect_skin_finding(self.soap_repo, inp),
+            collect_wound_finding(self.soap_repo, inp),
+            self.soap_repo.get_patient_measurements(inp.user_id),
+            self.soap_repo.get_patient_reminders(inp.user_id),
+            *([find_referral_facility(self.radar_use_case, inp)] if radar_in_parallel else []),
+        )
         vital_signs = summarize_measurements(measurement_rows)
-        reminder_rows = await self.soap_repo.get_patient_reminders(inp.user_id)
         first_aid_steps.extend(reminder_care_steps(reminder_rows))
 
         if inp.require_clinical_data and not (
@@ -60,6 +64,10 @@ class GenerateSoapPreviewUseCase:
             or wound_records or measurement_rows or subjective.manual_note
         ):
             raise ValueError("Belum ada hasil skrining, pemindaian, pengukuran, catatan, atau konsultasi untuk disusun menjadi SOAP.")
+        referral_facility = (
+            parallel_referral[0] if radar_in_parallel
+            else await find_referral_facility(self.radar_use_case, inp)
+        )
 
         objective_data = ObjectiveData(
             vital_signs=vital_signs,
@@ -72,7 +80,6 @@ class GenerateSoapPreviewUseCase:
         assessment_data = build_assessment(subjective.urgency, subjective.is_emergency, subjective.cited_sources)
 
         # 6. Plan (Farmakoterapi BPOM, Tindakan Non-Farmakologi, & Radar Faskes)
-        referral_facility = await find_referral_facility(self.radar_use_case, inp)
         plan_data = build_plan(first_aid_steps, referral_facility)
 
         # 7. Metadata, Kriptografi SHA-256 & Privacy Masking

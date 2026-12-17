@@ -92,15 +92,74 @@ class FacilityStatusProvenanceTests(unittest.IsolatedAsyncioTestCase):
             ["official", "osm-clinic", "osm-other-city"],
         )
 
-    async def test_overpass_query_includes_relation_facilities(self):
+    async def test_overpass_query_targets_nodes_ways_and_relations(self):
         response = SimpleNamespace(status_code=200, json=lambda: {"elements": []})
         client = AsyncMock()
         client.__aenter__.return_value = client
-        client.post.return_value = response
+        client.get.return_value = response
         with patch("app.infrastructure.spatial.osm_overpass_gateway.httpx.AsyncClient", return_value=client):
             await OsmOverpassGateway().search_nearby(-6.2, 106.8, 5000)
+        query = client.get.await_args.kwargs["params"]["data"]
+        self.assertIn("nwr[", query)
+
+    async def test_overpass_retries_incomplete_response_and_reads_healthcare_only_hospital(self):
+        server_timeout = SimpleNamespace(
+            status_code=200,
+            json=lambda: {"remark": "runtime error: query timed out", "elements": []},
+        )
+        available = SimpleNamespace(status_code=200, json=lambda: {"elements": [{
+            "id": 12, "type": "node", "lat": -6.91, "lon": 107.61,
+            "tags": {"name": "Rumah Sakit Bandung", "healthcare": "hospital"},
+        }]})
+        client = AsyncMock()
+        client.__aenter__.return_value = client
+        client.get.return_value = server_timeout
+        client.post.return_value = available
+        with patch("app.infrastructure.spatial.osm_overpass_gateway.httpx.AsyncClient", return_value=client):
+            facilities = await OsmOverpassGateway().search_nearby(
+                -6.9175, 107.6191, 10_000, FacilityType.HOSPITAL,
+            )
+        self.assertEqual([item.name for item in facilities], ["Rumah Sakit Bandung"])
+        client.get.assert_awaited_once()
+        client.post.assert_awaited_once()
         query = client.post.await_args.kwargs["data"]["data"]
-        self.assertIn("relation[", query)
+        self.assertIn('nwr["healthcare"="hospital"](-7.02000,107.52000,-6.82000,107.72000)', query)
+        self.assertNotIn("-6.9175", query)
+
+    async def test_radar_keeps_cached_facilities_if_wider_osm_search_fails(self):
+        class EmptyDirectory:
+            async def find_facilities(self, *args):
+                return []
+
+        available = SimpleNamespace(status_code=200, json=lambda: {"elements": [{
+            "id": 12, "type": "node", "lat": -6.91, "lon": 107.61,
+            "tags": {"name": "Rumah Sakit Bandung", "healthcare": "hospital"},
+        }, {
+            "id": 13, "type": "node", "lat": -6.91, "lon": 107.685,
+            "tags": {"name": "Rumah Sakit Bandung Timur", "healthcare": "hospital"},
+        }]})
+        unavailable = SimpleNamespace(status_code=503)
+        client = AsyncMock()
+        client.__aenter__.return_value = client
+        client.get.side_effect = [available, unavailable]
+        client.post.return_value = unavailable
+        use_case = FindNearbyFacilitiesUseCase(EmptyDirectory(), OsmOverpassGateway())
+
+        two_mirrors = [("https://m1.test/api", "GET"), ("https://m2.test/api", "POST")]
+        with patch("app.infrastructure.spatial.osm_overpass_gateway.httpx.AsyncClient", return_value=client), \
+                patch("app.infrastructure.spatial.osm_overpass_gateway.OVERPASS_SERVERS", two_mirrors):
+            for radius in (5, 10, 25):
+                result = await use_case.execute(RadarQueryInput(
+                    latitude=-6.9175, longitude=107.6191, radius_km=radius,
+                ))
+                self.assertEqual(result.radius_km, radius)
+                expected = ["Rumah Sakit Bandung"]
+                if radius >= 10:
+                    expected.append("Rumah Sakit Bandung Timur")
+                self.assertEqual([item.name for item in result.facilities], expected)
+        self.assertEqual(client.get.await_count, 2)
+        client.post.assert_awaited_once()
+        self.assertTrue(any("radius ini belum lengkap" in warning for warning in result.data_warnings))
 
     async def test_nominatim_rejects_non_finite_coordinates(self):
         request = httpx.Request("GET", "https://nominatim.openstreetmap.org/search")

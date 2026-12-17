@@ -28,7 +28,8 @@ async def find_nearby_facilities(
     inp = RadarQueryInput(
         latitude=req.latitude, longitude=req.longitude, radius_km=req.radius_km,
         facility_type=req.facility_type, medicine_keywords=req.medicine_keywords,
-        only_open_24h=req.only_open_24h, only_emergency=req.only_emergency
+        only_open_24h=req.only_open_24h, only_emergency=req.only_emergency,
+        name_query=req.name_query,
     )
     try:
         res = await use_case.execute(inp)

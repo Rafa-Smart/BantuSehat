@@ -9,6 +9,7 @@ class RadarNearbyRequest(BaseModel):
     medicine_keywords: Optional[List[str]] = Field(default=None, description="Daftar nama obat untuk dicari link resminya")
     only_open_24h: bool = Field(default=False, description="Hanya tampilkan faskes yang buka 24 jam")
     only_emergency: bool = Field(default=False, description="Hanya tampilkan faskes dengan IGD")
+    name_query: Optional[str] = Field(default=None, max_length=60, description="Cari berdasarkan nama fasilitas")
 
 class HealthcareFacilityResponse(BaseModel):
     id: str

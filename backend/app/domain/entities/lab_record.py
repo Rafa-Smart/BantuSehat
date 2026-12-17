@@ -20,6 +20,13 @@ class LabTestItem:
     status: LabValueStatus
     is_panic: bool = False
     original_line: Optional[str] = None
+    description: Optional[str] = field(default=None, repr=False)
+    reference_source: Optional[str] = field(default=None, repr=False)
+
+@dataclass(frozen=True)
+class LabReportedPercentage:
+    test_name: str
+    value: float
 
 @dataclass(frozen=True)
 class LabAnalysisResult:

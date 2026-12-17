@@ -20,6 +20,9 @@ from app.infrastructure.database.supabase_reminder_repository import SupabaseRem
 from app.infrastructure.database.supabase_telegram_profile_repository import (
     SupabaseTelegramProfileRepository,
 )
+from app.infrastructure.database.supabase_telegram_link_token_store import (
+    SupabaseTelegramLinkTokenStore,
+)
 from app.infrastructure.database.supabase_web_push_repository import SupabaseWebPushRepository
 from app.infrastructure.notifications.telegram_bot_client import TelegramBotClient
 from app.infrastructure.notifications.web_push_client import WebPushClient
@@ -76,6 +79,7 @@ def get_telegram_notifications_use_case() -> ManageTelegramNotificationsUseCase:
         bot_username=bot_username,
         dose_repo=SupabaseDoseRepository(get_supabase_client()),
         public_web_url=settings.PUBLIC_WEB_URL,
+        link_token_store=SupabaseTelegramLinkTokenStore(get_supabase_client()),
     )
 
 

@@ -6,7 +6,7 @@ Pure text processing: result values, units and printed reference intervals. No I
 import re
 from typing import List, Optional, Tuple
 
-from app.domain.entities.lab_record import LabTestItem
+from app.domain.entities.lab_record import LabTestItem, LabValueStatus
 from app.infrastructure.standards.loinc_kemenkes_dictionary import (
     evaluate_lab_value,
     find_loinc_entry,
@@ -14,6 +14,10 @@ from app.infrastructure.standards.loinc_kemenkes_dictionary import (
 
 _TEST_HEADER_TERMS = ("pemeriksaan", "parameter", "test")
 _RESULT_HEADERS = {"hasil", "result", "value", "nilai"}
+_SPECIMEN_ID_PATTERN = re.compile(
+    r"\b(?:specimen[ \t]+id|(?:id|nomor|no\.?)[ \t]+spesimen)[ \t]*:[ \t]*([\w-]*\d[\w-]*)",
+    re.IGNORECASE,
+)
 
 
 def parse_numeric_value(val_str: str) -> Optional[float]:
@@ -53,6 +57,8 @@ _THOUSAND_PREFIXES = ("10^3", "10*3", "10³", "10e3", "x10^3", "x10³", "ribu", 
 def normalize_lab_unit(source_unit: str, entry: dict, value: float) -> Optional[float]:
     """Convert only recognized equivalent units; reject unsupported/missing units."""
     source = normalize_unit(source_unit).replace("×", "x")
+    source = re.sub(r"/ull$", "/ul", source)
+    source = {"x10e3/ul": "10e3/ul", "x10e6/ul": "10^6/ul"}.get(source, source)
     target = normalize_unit(entry["unit"]).replace("×", "x")
     if source == target:
         return value
@@ -79,10 +85,10 @@ def normalize_lab_unit(source_unit: str, entry: dict, value: float) -> Optional[
 def extract_unit(text: str) -> Optional[str]:
     match = re.search(
         r"(?i)(?:g\s*/\s*d[lL]|g\s*/\s*[lL]|mg\s*/\s*d[lL]|"
-        r"(?:x\s*)?(?:10\s*(?:\^\s*3|\^\s*6|³|⁶|e3)|10\s*\*\s*3)\s*(?:cells?\s*)?\s*/\s*[uµμ]?[lL]|"
-        r"(?:ribu|rb|k|thousand)\s*/\s*[uµμ]?[lL]|"
+        r"(?:x\s*)?(?:10\s*(?:\^\s*3|\^\s*6|³|⁶|e[36])|10\s*\*\s*3)\s*(?:cells?\s*)?\s*/\s*[uµμ]?[lL]|"
+        r"(?:ribu|rb|k|thousand)\s*/\s*[uµμ]?[lL]+|"
         r"10\s*\^\s*6\s*/\s*[uµμ]?[lL]|1076\s*/\s*[uµμ]?[lL]|million\s*/\s*[uµμ]?[lL]|"
-        r"cells?\s*/\s*[uµμ]?[lL]|/[uµμ]?[lL]|%|mg\s*/\s*[dD][lL]|"
+        r"cells?\s*/\s*[uµμ]?[lL]+|/[uµμ]?[lL]|%|mg\s*/\s*[dD][lL]|"
         r"(?:IU|mIU|U)\s*/\s*[lL]|[uµμ]?kat\s*/\s*[lL]|fL|pg)",
         text,
     )
@@ -120,7 +126,7 @@ def _single_numeric_token(result_text: str, explicit_unit: str) -> Optional[str]
     numeric_text = result_text[:unit_match.start()] if unit_match else result_text
     # Exclude interval endpoints (13 - 17) while retaining a preceding result (7 g/dL).
     without_ranges = re.sub(
-        r"(?<![\w.])\d+(?:[.,]\d+)?\s*[-–—~=]\s*\d+(?:[.,]\d+)?(?![\w.])",
+        _RANGE_PATTERN,
         " ", numeric_text,
     )
     numeric_tokens = re.findall(r"(?<![\w.])[+-]?\d+(?:[.,]\d+)*(?![\w.])", without_ranges)
@@ -187,6 +193,11 @@ def _reference_range_candidates(result_text: str) -> List["re.Match[str]"]:
             match = _RANGE_PATTERN.search(result_text[marker.end():])
             if match:
                 candidates.append(match)
+    if not candidates:
+        # Printed reports may use either `result unit range` or `result range unit`.
+        # The numeric result must precede the range, and the row must contain one range.
+        candidates = [match for match in _RANGE_PATTERN.finditer(result_text)
+                      if re.search(r"\d", result_text[:match.start()])]
     return candidates
 
 
@@ -293,6 +304,7 @@ def _build_lab_item(
     table_unit: Optional[str],
     gender: str,
     patient_age_years: Optional[int],
+    report_has_reference_column: bool,
 ) -> Optional[LabTestItem]:
     """Extract and clinically evaluate one row; None when no safe result can be read."""
     extracted = extract_result(line_str, entry, table_unit)
@@ -302,6 +314,8 @@ def _build_lab_item(
 
     # Evaluasi status klinis secara deterministik berbasis standar Kemenkes
     reference_interval = extract_reference_interval(line_str, entry, table_unit)
+    if reference_interval is None and (report_has_reference_column or entry.get("requires_printed_interval")):
+        return None
     if patient_age_years is not None and patient_age_years < 18 and reference_interval is None:
         raise ValueError(
             "Rentang rujukan khusus usia anak tidak terbaca pada laporan. "
@@ -314,6 +328,9 @@ def _build_lab_item(
         reference_range=reference_interval,
         patient_age_years=patient_age_years,
     )
+    result_text = _text_after_alias(line_str, entry) or ""
+    if re.match(r"\s*[:=]?\s*[+-]?\d+(?:[.,]\d+)*\s+(?:critical|kritis)\b", result_text, re.I):
+        status, is_panic = LabValueStatus.PANIC, True
     return LabTestItem(
         test_name=entry["canonical_name"],
         loinc_code=entry["loinc_code"],
@@ -324,6 +341,8 @@ def _build_lab_item(
         status=status,
         is_panic=is_panic,
         original_line=line_str,
+        description=entry.get("description"),
+        reference_source="report" if reference_interval else "standard",
     )
 
 
@@ -338,9 +357,16 @@ def parse_lab_text(
     """
     if gender not in {"male", "female"}:
         raise ValueError("Jenis acuan laboratorium harus dipilih sebagai male atau female.")
+    specimen_ids = {specimen_id.upper() for specimen_id in _SPECIMEN_ID_PATTERN.findall(raw_text)}
+    if len(specimen_ids) > 1:
+        raise ValueError("PDF memuat beberapa spesimen. Unggah satu laporan untuk satu spesimen.")
     detected_items: List[LabTestItem] = []
-    found_loinc_codes = set()
+    found_loinc_codes: dict[str, LabTestItem] = {}
     table_headers: Optional[List[str]] = None
+    report_has_reference_column = bool(re.search(
+        r"(?im)^\s*(?:test|tests|pemeriksaan)\b[^\n]*(?:reference\s+(?:range|interval)|nilai\s+rujukan)",
+        raw_text,
+    ))
 
     for line in merge_multiline_lab_rows(raw_text.splitlines()):
         line_str = line.strip()
@@ -353,18 +379,30 @@ def parse_lab_text(
             continue
 
         # Cek apakah baris mengandung nama tes di kamus LOINC
-        entry = find_loinc_entry(line_str)
-        # Hindari duplikasi tes yang sama dalam 1 dokumen
-        if not entry or entry["loinc_code"] in found_loinc_codes:
-            continue
-
         table_unit = None
         if table_headers and "|" in line_str:
+            if not find_loinc_entry(line_str):
+                continue
             line_str, table_unit = _map_table_row(line_str, table_headers)
 
-        item = _build_lab_item(entry, line_str, table_unit, gender, patient_age_years)
+        entry = find_loinc_entry(line_str)
+        if not entry:
+            continue
+        item = _build_lab_item(
+            entry, line_str, table_unit, gender, patient_age_years, report_has_reference_column
+        )
         if item is not None:
+            previous = found_loinc_codes.get(item.loinc_code)
+            if previous is not None:
+                if (previous.extracted_value, previous.unit, previous.ref_min, previous.ref_max, previous.status) != (
+                    item.extracted_value, item.unit, item.ref_min, item.ref_max, item.status
+                ):
+                    raise ValueError(
+                        "Ada hasil berbeda untuk pemeriksaan yang sama. "
+                        "Unggah satu laporan untuk satu spesimen dan waktu pemeriksaan."
+                    )
+                continue
             detected_items.append(item)
-            found_loinc_codes.add(entry["loinc_code"])
+            found_loinc_codes[item.loinc_code] = item
 
     return detected_items
