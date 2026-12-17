@@ -6,9 +6,10 @@ import sys
 from urllib import request, error
 
 
+# Jendela 30 menit harus sama dengan DEFAULT_DISPATCH_WINDOW_MINUTES di backend.
 PATHS = (
-    "/api/v1/telegram/dispatch-due",
-    "/api/v1/notifications/dispatch-due",
+    "/api/v1/telegram/dispatch-due?window_minutes=30",
+    "/api/v1/notifications/dispatch-due?window_minutes=30",
     "/api/v1/notifications/consultations/dispatch-due",
 )
 
