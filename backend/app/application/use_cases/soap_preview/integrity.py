@@ -4,7 +4,7 @@ import hashlib
 import json
 import uuid
 from dataclasses import asdict
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict
 
 from app.application.dtos.soap_dtos import GenerateSoapInput
@@ -41,7 +41,8 @@ def build_soap_record(
     record_id = str(uuid.uuid4())
     date_str = datetime.now().strftime("%Y%m%d")
     record_number = f"RM-{date_str}-{record_id[:6].upper()}"
-    now_iso = datetime.now().strftime("%d %B %Y %H:%M WIB")
+    # created_at disimpan sebagai ISO 8601 (UTC); klien memformat tampilannya sendiri.
+    now_iso = datetime.now(timezone.utc).isoformat()
 
     # NIK Masking (UU PDP No. 27/2022): the preview never carries the NIK itself.
     masked_nik = MASKED_NIK
