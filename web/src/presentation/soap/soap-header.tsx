@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { WorkspacePageHeader, workspaceHeaderAction } from '../workspace/workspace-page-header';
 import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 export interface SoapHeaderProps {
@@ -19,25 +19,22 @@ export function SoapHeader({
   onRefresh,
 }: SoapHeaderProps) {
   return (
-    <header className="soap-hero">
-      <div className="soap-hero__copy">
-        <div className="soap-hero__eyebrow"><span aria-hidden="true">{glyph}</span>{eyebrow}</div>
-        <h1>{title}</h1>
-        <p>{description}</p>
-        {onRefresh && (
+    <WorkspacePageHeader
+      title={title}
+      eyebrow={<><span aria-hidden="true">{glyph}</span>{eyebrow}</>}
+      description={description}
+      actions={onRefresh ? (
         <button
           type="button"
           onClick={onRefresh}
           disabled={isLoading}
           aria-label={isLoading ? 'Sedang memuat catatan' : 'Muat ulang catatan'}
-          className="soap-hero__refresh"
+          className={workspaceHeaderAction}
         >
           {isLoading ? <LoadingSkeleton variant="inline" label="Memuat catatan" /> : <span aria-hidden="true">↻</span>}
           <span>{isLoading ? 'Memuat…' : 'Perbarui'}</span>
         </button>
-        )}
-      </div>
-      <Image src="/dashboard-clone/67925a58.webp" width={180} height={200} alt="" className="soap-hero__mascot" priority />
-    </header>
+      ) : null}
+    />
   );
 }

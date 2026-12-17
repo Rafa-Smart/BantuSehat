@@ -1,10 +1,12 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import Link from 'next/link';
 import type { PatientConsent } from '@/domain/entities/patient-consent';
 import { FALLBACK_PATIENT_CONSENT } from '@/composition/consent';
-import { FrostedGlassCard } from '../components/frosted-glass-card';
-import { AlertTriangleIcon, CheckIcon, SpinnerIcon } from '../components/icons';
+import { WorkspacePanel } from '../workspace/workspace-panel';
+import { WorkspacePageHeader } from '../workspace/workspace-page-header';
+import { AlertTriangleIcon, CheckIcon } from '../components/icons';
 import { UiGlyph } from '../components/ui-glyph';
 import { useConsentScreen } from './use-consent-screen';
 
@@ -29,23 +31,23 @@ export function ConsentScreen({
   } = useConsentScreen({ initialConsent, onAccept, onSignOut, onDeleteAccount });
 
   return (
-    <div className={`w-full max-w-2xl mx-auto space-y-6 animate-slide-in-right ${className}`}>
-      {/* Header */}
-      <div className="text-center space-y-2">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-700 to-navy-800 text-white font-black text-2xl flex items-center justify-center mx-auto shadow-md">
-          <UiGlyph name="shield" size={26} />
-        </div>
-        <p className="text-xs font-bold tracking-widest text-sky-700 uppercase">PERLINDUNGAN DATA PRIBADI</p>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-800 tracking-tight">Pemberitahuan &amp; Persetujuan Privasi</h1>
-        <div className="flex items-center justify-center gap-2 pt-1">
-          <span className="text-[11px] font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200">{`Versi: ${consent.noticeVersion}`}</span>
-          {consent.accepted ? (
-            <span className="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-300 flex items-center gap-1"><CheckIcon size={12} /><span>Persetujuan Aktif</span></span>
-          ) : (
-            <span className="text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full border border-amber-300">Menunggu Persetujuan</span>
-          )}
-        </div>
-      </div>
+    <div className={`mx-auto w-full max-w-4xl space-y-5 ${className}`}>
+      <WorkspacePageHeader
+        title="Pemberitahuan &amp; Persetujuan Privasi"
+        eyebrow="PERLINDUNGAN DATA PRIBADI"
+        details={
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <span className="rounded-lg bg-white/10 px-2.5 py-1.5">{`Versi: ${consent.noticeVersion}`}</span>
+            {consent.accepted ? (
+              <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-2.5 py-1.5 text-emerald-900">
+                <CheckIcon size={12} /> Persetujuan Aktif
+              </span>
+            ) : (
+              <span className="rounded-lg bg-amber-100 px-2.5 py-1.5 text-amber-900">Menunggu Persetujuan</span>
+            )}
+          </div>
+        }
+      />
 
       {error ? (
         <div role="alert" className="p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-800 leading-relaxed font-semibold flex items-start gap-2 text-left">
@@ -53,9 +55,9 @@ export function ConsentScreen({
         </div>
       ) : null}
 
-      <FrostedGlassCard padding="p-5 sm:p-6" className="text-left space-y-5">
+      <WorkspacePanel className="space-y-5 p-4 text-left sm:p-6">
         {/* Notice sections */}
-        <div className="max-h-72 overflow-y-auto space-y-4 pr-2 text-xs leading-relaxed text-text-body divide-y divide-slate-100">
+        <div className="space-y-4 text-sm leading-relaxed text-text-body divide-y divide-slate-100">
           {consent.noticeSections.map((sec, idx) => (
             <div key={idx} className={idx > 0 ? 'pt-3.5 space-y-1' : 'space-y-1'}>
               <h2 className="font-bold text-sm text-navy-800 flex items-center gap-1.5">
@@ -84,14 +86,14 @@ export function ConsentScreen({
         <div className="pt-4 border-t border-slate-200/80 space-y-3">
           <button type="button" disabled={!canAccept || isBusy} onClick={handleAccept}
             className="w-full py-3.5 px-4 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-[0.98] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-            {isBusy ? (<><SpinnerIcon size={18} /><span>Memproses...</span></>) : consent.accepted ? <span>Lanjutkan ke Aplikasi</span> : <span>Setujui &amp; Lanjutkan</span>}
+            {isBusy ? (<><BusySkeleton /><span>Memproses...</span></>) : consent.accepted ? <span>Lanjutkan ke Aplikasi</span> : <span>Setujui &amp; Lanjutkan</span>}
           </button>
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <button type="button" disabled={isBusy} onClick={handleSignOut} className="px-4 py-2 rounded-xl text-xs font-bold text-text-muted hover:text-navy-800 hover:bg-slate-100 transition-all cursor-pointer">Keluar Akun</button>
             <button type="button" disabled={isBusy} onClick={() => setShowDeleteModal(true)} className="px-4 py-2 rounded-xl text-xs font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-all cursor-pointer">Hapus Akun &amp; Data Permanen</button>
           </div>
         </div>
-      </FrostedGlassCard>
+      </WorkspacePanel>
 
       <div className="text-center pt-2">
         <Link href="/sos" className="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-600 hover:text-rose-700 hover:underline">
@@ -101,8 +103,8 @@ export function ConsentScreen({
 
       {showDeleteModal ? (
         <div role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title"
-          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl space-y-4 text-left">
+          className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-6 space-y-4 text-left">
             <div className="flex items-center gap-2.5 text-rose-600">
               <AlertTriangleIcon size={20} />
               <h2 id="delete-dialog-title" className="text-base font-extrabold text-navy-800">Hapus Akun dan Data Permanen?</h2>

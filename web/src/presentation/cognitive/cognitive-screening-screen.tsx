@@ -1,5 +1,7 @@
 'use client';
 
+import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
+
 import { computeMedianMs } from '@/domain/services/cognitive-screening';
 import {
   ScreeningResultCard,
@@ -33,7 +35,7 @@ const METHODOLOGY = COGNITIVE_METHODOLOGY;
 export function CognitiveScreeningScreen() {
   // Urutan hook sama dengan layar lama: sesi, PVT, memori, TMT, Stroop, digit, SDMT, jam, lalu efek mount.
   const session = useCognitiveSession();
-  const { selectedTask, ageConfirmed, resultView, lastSaveRef } = session;
+  const { selectedTask, ageConfirmed, resultView, measurementId } = session;
   const taskDeps = {
     stopAllTasks: () => stopAllTasks(),
     setResultView: session.setResultView,
@@ -65,7 +67,7 @@ export function CognitiveScreeningScreen() {
 
   const resetForRetake = () => {
     stopAllTasks();
-    lastSaveRef.current = null;
+    session.clearSavedResult();
     session.setResultView(null);
     session.setSaveError(null);
     recall.setPickedWords([]);
@@ -90,7 +92,11 @@ export function CognitiveScreeningScreen() {
         : 'prepare';
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 py-4">
+    <ClinicalDetailPage
+      evidenceTopic="cognitive"
+      title="Pemantauan Kognitif"
+      description="Pilih tugas mandiri untuk melihat performa perhatian, ingatan, dan fungsi eksekutif."
+    >
       <ScreeningStageStepper current={currentStage} methodology={METHODOLOGY} includePractice />
 
       <CognitiveIntroCard
@@ -139,7 +145,7 @@ export function CognitiveScreeningScreen() {
             instrumentTab: 'cognitive_screening',
             instrumentLabel: resultView.title,
             summary: resultView.shareableSummary,
-            measurementId: lastSaveRef.current?.id,
+            measurementId,
           }}
         />
       ) : null}
@@ -150,6 +156,6 @@ export function CognitiveScreeningScreen() {
         onReload={() => void session.loadHistory()}
         onDelete={(id) => void session.handleDeleteHistory(id)}
       />
-    </div>
+    </ClinicalDetailPage>
   );
 }

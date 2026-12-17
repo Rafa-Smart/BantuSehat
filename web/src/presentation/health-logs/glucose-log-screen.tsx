@@ -1,17 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
+import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
+
+import { useState } from 'react';
 import {
   createUuidV4,
-  listMeasurementRecords,
   saveMeasurementRecord,
-  type MeasurementRecordDto,
 } from '@/composition/measurements';
 import { classifyGlucose, type GlucoseContext } from '@/domain/services/glucose-log';
-import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
+import { WorkspacePanel } from '../workspace/workspace-panel';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
 import { SimpleTrendChart } from './trend-chart';
+import { useMeasurementLogHistory } from './use-measurement-log-history';
 
 const CTX_LABEL: Record<GlucoseContext, string> = {
   fasting: 'Gula Darah Puasa (GDP)',
@@ -27,19 +28,7 @@ export function GlucoseLogScreen() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [measurementId, setMeasurementId] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<{ ctx: GlucoseContext; val: number } | null>(null);
-  const [history, setHistory] = useState<MeasurementRecordDto[]>([]);
-
-  const loadHistory = async () => {
-    try {
-      setHistory(await listMeasurementRecords('glucose_log', 14));
-    } catch {
-      // Unauthenticated users still get local evaluation.
-    }
-  };
-
-  useEffect(() => {
-    void loadHistory();
-  }, []);
+  const { history, loadHistory } = useMeasurementLogHistory('glucose_log');
 
   const persist = async (id: string, ctx: GlucoseContext, val: number) => {
     setSaving(true);
@@ -87,20 +76,14 @@ export function GlucoseLogScreen() {
     .reverse();
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-navy-800">Log Gula Darah & HbA1c</h1>
-          <p className="text-sm text-text-muted">
-            Klasifikasi menurut konsensus PERKENI 2021 & ADA. Bukan pengganti diagnosis laboratorium.
-          </p>
-        </div>
-        <Link href="/app/deteksi-dini" className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy-800">
-          Kembali
-        </Link>
-      </div>
+    <ClinicalDetailPage
+      evidenceTopic="glucose"
+      title="Log Gula Darah &amp; HbA1c"
+      description="Klasifikasi menurut konsensus PERKENI 2021 &amp; ADA. Bukan pengganti diagnosis laboratorium."
+      backLabel="Kembali"
+    >
 
-      <FrostedGlassCard className="p-6">
+      <WorkspacePanel className="p-4 sm:p-6">
         <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1 text-sm">
             <span className="font-semibold text-navy-800">Konteks Pengukuran</span>
@@ -116,11 +99,11 @@ export function GlucoseLogScreen() {
           </label>
           <div className="sm:col-span-2">
             <button type="submit" disabled={saving} className="rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50">
-              {saving ? 'Menyimpan...' : 'Catat & Evaluasi'}
+              {saving ? <><BusySkeleton /> Menyimpan...</> : 'Catat & Evaluasi'}
             </button>
           </div>
         </form>
-      </FrostedGlassCard>
+      </WorkspacePanel>
 
       {submitted && cls ? (
         <ScreeningResultCard
@@ -151,6 +134,6 @@ export function GlucoseLogScreen() {
           onRetake={() => { setSubmitted(null); setSaveError(null); }}
         />
       ) : null}
-    </main>
+    </ClinicalDetailPage>
   );
 }

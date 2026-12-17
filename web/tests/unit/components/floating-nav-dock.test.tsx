@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { FloatingNavDock } from '@/presentation/components/floating-nav-dock';
+import { DEFAULT_NAV_DESTINATIONS, FloatingNavDock } from '@/presentation/components/floating-nav-dock';
 import { render } from '../helpers/render';
 
 describe('FloatingNavDock (Paritas Mobile 1:1)', () => {
@@ -54,6 +54,17 @@ describe('FloatingNavDock (Paritas Mobile 1:1)', () => {
         onIndexChanged={() => {}}
         twoRows
       />
+    );
+
+    // Default berisi 7 destinasi: 4 kolom menjaga dock tetap dua baris (4 + 3), bukan tiga baris.
+    expect(res.html).toContain('grid-cols-4');
+    expect(res.html).not.toContain('grid-cols-3');
+  });
+
+  it('memakai 3 kolom bila destinasi 6 atau kurang', () => {
+    const six = DEFAULT_NAV_DESTINATIONS.slice(0, 6);
+    const res = render(
+      <FloatingNavDock currentIndex={0} onIndexChanged={() => {}} destinations={six} twoRows />
     );
 
     expect(res.html).toContain('grid-cols-3');

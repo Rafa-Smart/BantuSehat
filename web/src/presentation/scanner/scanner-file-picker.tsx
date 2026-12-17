@@ -1,10 +1,11 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { ImageFocusEditor, type ImageFocusEditorHandle } from './image-focus-editor';
 import {
-  BiotechIcon, CameraIcon, HealingIcon, UploadFileIcon, CloseIcon, CheckCircleIcon, DocumentIcon, SpinnerIcon,
+  BiotechIcon, CameraIcon, HealingIcon, UploadFileIcon, CloseIcon, CheckCircleIcon, DocumentIcon,
 } from '@/presentation/components/icons';
 import { ScannerLabOptions, ScannerSkinOptions, ScannerWoundOptions } from './scanner-file-picker-sections';
 import { ScanProfileToggle } from './scan-profile-toggle';
@@ -132,7 +133,7 @@ export function ScannerFilePicker({ currentTab, selectedFile, previewUrl: extern
             </div>
             <div className="pt-2 border-t border-sky-200/60">
               <button type="button" disabled={isAnalyzeDisabled} onClick={async () => { setPickerError(null); try { const preparedFile = currentTab === 1 || currentTab === 2 ? await focusEditorRef.current?.exportFocusedFile() : undefined; await onAnalyze(preparedFile); } catch (error) { setPickerError(error instanceof Error ? error.message : 'Area fokus tidak dapat diproses.'); } }} className="w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed">
-                {isScanning ? (<><SpinnerIcon size={18} className="text-white" /><span>Sedang menganalisis…</span></>) : (<span>{tabConfig.analyzeLabel}</span>)}
+                {isScanning ? (<><BusySkeleton /><span>Sedang menganalisis…</span></>) : (<span>{tabConfig.analyzeLabel}</span>)}
               </button>
               <p className="text-[11px] text-text-muted text-center mt-1.5">File hanya dikirim setelah Anda menekan tombol analisis.</p>
             </div>

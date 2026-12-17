@@ -13,6 +13,7 @@ describe('CognitiveScreeningScreen', () => {
 
   it('renders non-diagnostic disclaimer, demographic context, and all 8 cognitive tasks', () => {
     const html = renderToString(<CognitiveScreeningScreen />);
+    expect(html.match(/<h1(?:\s|>)/g)).toHaveLength(1);
     expect(html).toContain('Latihan &amp; Pemantauan Kognitif (Non-Diagnostik)');
     expect(html).toContain('Bukan instrumen Mini-Cog');
     expect(html).toContain('Mulai Tugas Reaksi');

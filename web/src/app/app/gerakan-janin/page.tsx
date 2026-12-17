@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function GerakanJaninPage() {
   return (
-    <AppShell currentPath="/app/gerakan-janin" title="Hitung Gerakan Janin">
+    <AppShell currentPath="/app/gerakan-janin">
       <FetalMovementCounterScreen />
     </AppShell>
   );

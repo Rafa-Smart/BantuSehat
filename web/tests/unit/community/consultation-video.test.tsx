@@ -4,6 +4,7 @@ import {
   formatCountdown,
   getAppointmentTimeState,
 } from '@/data/community/community-api';
+import { noShowDeadlineMs } from '@/domain/community/video-call-view';
 import { PatientConsultationsScreen } from '@/presentation/community/patient-consultations-screen';
 import { VideoCallScreen } from '@/presentation/community/video-call-screen';
 import { render } from '../helpers/render';
@@ -32,10 +33,23 @@ describe('Konsultasi & Video Call', () => {
     expect(res.hasText('Janji Aktif')).toBe(true);
   });
 
-  it('merender pre-call lobby pada ruang video konsultasi', () => {
+  it('merender skeleton ruang video selama detail janji dimuat', () => {
     const res = render(<VideoCallScreen appointmentId="appt-123" />);
     expect(res.hasText('Ruang video dokter')).toBe(true);
-    expect(res.hasText('Pre-call Lobby')).toBe(true);
+    expect(res.html).toContain('aria-label="Memuat detail janji"');
     expect(res.hasText('Masuk konsultasi')).toBe(true);
+  });
+});
+
+describe('noShowDeadlineMs', () => {
+  const startsAt = new Date(2026, 11, 14, 10, 0).getTime();
+  const minutes = (value: number) => value * 60_000;
+
+  it('waits 5 minutes after the scheduled start when joining early', () => {
+    expect(noShowDeadlineMs(startsAt, startsAt - minutes(5))).toBe(startsAt + minutes(5));
+  });
+
+  it('waits 5 minutes after joining when joining after the scheduled start', () => {
+    expect(noShowDeadlineMs(startsAt, startsAt + minutes(7))).toBe(startsAt + minutes(12));
   });
 });

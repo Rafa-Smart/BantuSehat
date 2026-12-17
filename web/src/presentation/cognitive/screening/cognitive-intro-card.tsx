@@ -20,9 +20,9 @@ export function CognitiveIntroCard({
 }) {
   return (
     <FrostedGlassCard padding="p-6" className="space-y-3">
-      <h1 className="text-xl font-bold text-navy-800">
+      <h2 className="text-xl font-bold text-navy-800">
         Latihan &amp; Pemantauan Kognitif (Non-Diagnostik)
-      </h1>
+      </h2>
       <p className="text-sm leading-relaxed text-text-muted">
         Berisi 8 tugas kognitif mandiri: PVT reaksi, memori 5 kata, TMT-A &amp; TMT-B spasial 2D,
         Stroop, rentang digit, pencocokan simbol, dan gambar jam. Tugas ini belum tervalidasi sebagai satu baterai klinis.

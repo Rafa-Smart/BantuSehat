@@ -62,6 +62,27 @@ export async function updateCloudDoseState(
   reconcileDoseStates([state]);
 }
 
+export type ReminderSyncIssue = 'offline' | 'consent' | 'server';
+export interface ReminderSyncStatus {
+  issue: ReminderSyncIssue;
+  message: string;
+}
+
+let lastSyncStatus: ReminderSyncStatus | null = null;
+
+/** Status sinkron terakhir agar beranda dapat menjelaskan kenapa data pengingat belum tampil. */
+export function getReminderSyncStatus(): ReminderSyncStatus | null {
+  return lastSyncStatus;
+}
+
+function setSyncStatus(next: ReminderSyncStatus | null): void {
+  const changed = (lastSyncStatus?.issue ?? null) !== (next?.issue ?? null);
+  lastSyncStatus = next;
+  if (changed && typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('healty:reminders-updated'));
+  }
+}
+
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Upgrade IDs created by older browser versions before sending to UUID columns. */
@@ -121,7 +142,10 @@ function fromApiReminder(item: ApiReminder): PatientReminder {
 }
 
 export async function syncRemindersWithCloud(): Promise<PatientReminder[] | null> {
-  if (typeof navigator !== 'undefined' && !navigator.onLine) return null;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    setSyncStatus({ issue: 'offline', message: 'Tidak ada koneksi. Pengingat tetap tersimpan di perangkat ini.' });
+    return null;
+  }
   const { reminders, logs } = migrateLegacyIds(readPatientReminders(), readAdherenceLogs());
   try {
     const response = await fetch('/api/healty/reminders/sync', {
@@ -140,6 +164,9 @@ export async function syncRemindersWithCloud(): Promise<PatientReminder[] | null
       cache: 'no-store',
     });
     if (!response.ok) {
+      setSyncStatus(response.status === 403
+        ? { issue: 'consent', message: 'Pengingat belum bisa dikirim ke server. Aktifkan persetujuan pemrosesan data kesehatan di Pengaturan.' }
+        : { issue: 'server', message: 'Sinkronisasi pengingat gagal. Coba lagi beberapa saat lagi.' });
       let detail: string | undefined;
       try {
         const errorBody = await response.json() as { detail?: unknown };
@@ -157,7 +184,11 @@ export async function syncRemindersWithCloud(): Promise<PatientReminder[] | null
       return null;
     }
     const payload = await response.json() as { active_reminders?: ApiReminder[]; dose_states?: ApiDoseState[] };
-    if (!Array.isArray(payload.active_reminders)) return null;
+    if (!Array.isArray(payload.active_reminders)) {
+      setSyncStatus({ issue: 'server', message: 'Respons sinkronisasi pengingat tidak valid.' });
+      return null;
+    }
+    setSyncStatus(null);
 
     const serverActive = payload.active_reminders.map(fromApiReminder);
     const tombstones = reminders.filter((item) => !item.enabled);
@@ -166,6 +197,7 @@ export async function syncRemindersWithCloud(): Promise<PatientReminder[] | null
     if (Array.isArray(payload.dose_states)) reconcileDoseStates(payload.dose_states);
     return merged;
   } catch {
+    setSyncStatus({ issue: 'server', message: 'Sinkronisasi pengingat gagal. Coba lagi beberapa saat lagi.' });
     return null;
   }
 }

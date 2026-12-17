@@ -1,13 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import {
-  consumeOAuthNextPath,
-  sanitizeRelativeRedirectPath,
-  saveOAuthSessionToVault,
-  switchActiveAccountOnServer,
-} from '@/composition/account';
-import { SpinnerIcon } from '../components/icons';
+import { LoadingSkeleton } from '../components/loading-skeleton';
 
 /**
  * Global client handler for Supabase Implicit OAuth hash fragments (`#access_token=...`).
@@ -31,34 +25,27 @@ export function OAuthHashHandler() {
     if (!accessToken || !refreshToken || type === 'recovery') return;
 
     let isMounted = true;
-    const searchParams = new URLSearchParams(window.location.search);
-    const queryNext = searchParams.get('redirect') || searchParams.get('next');
-    const storedNext = consumeOAuthNextPath('/app');
-    const targetPath = queryNext
-      ? sanitizeRelativeRedirectPath(queryNext, storedNext)
-      : storedNext;
-
-    const timer = setTimeout(() => {
+    const timer = setTimeout(async () => {
       if (!isMounted) return;
       setStatus('syncing');
-
-      switchActiveAccountOnServer({ refreshToken })
-        .then(({ account }) => {
-          saveOAuthSessionToVault({
-            account,
-          });
-          if (isMounted) {
-            window.location.replace(targetPath);
-          }
-        })
-        .catch((err) => {
-          if (isMounted) {
-            setStatus('idle');
-            const message =
-              err instanceof Error ? err.message : 'Gagal menyambungkan sesi Google.';
-            window.location.replace(`/masuk?error=${encodeURIComponent(message)}`);
-          }
-        });
+      try {
+        const accountSession = await import('@/composition/account');
+        if (!isMounted) return;
+        const params = new URLSearchParams(window.location.search);
+        const queryNext = params.get('redirect') || params.get('next');
+        const storedNext = accountSession.consumeOAuthNextPath('/app');
+        const targetPath = queryNext
+          ? accountSession.sanitizeRelativeRedirectPath(queryNext, storedNext)
+          : storedNext;
+        const { account } = await accountSession.switchActiveAccountOnServer({ refreshToken });
+        accountSession.saveOAuthSessionToVault({ account });
+        if (isMounted) window.location.replace(targetPath);
+      } catch (error) {
+        if (!isMounted) return;
+        setStatus('idle');
+        const message = error instanceof Error ? error.message : 'Gagal menyambungkan sesi Google.';
+        window.location.replace(`/masuk?error=${encodeURIComponent(message)}`);
+      }
     }, 0);
 
     return () => {
@@ -71,18 +58,13 @@ export function OAuthHashHandler() {
 
   return (
     <div
-      role="status"
-      aria-live="polite"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-white/85 backdrop-blur-md p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-50/95 p-6"
     >
-      <div className="flex flex-col items-center gap-3 rounded-3xl border border-sky-100 bg-white/95 px-8 py-6 shadow-xl text-center">
-        <SpinnerIcon className="h-7 w-7 text-sky-600" />
+      <div className="w-full max-w-sm space-y-3 rounded-3xl border border-sky-100 bg-white px-6 py-6 shadow-sm">
         <p className="text-sm font-bold text-navy-800">
           Menghubungkan akun Google Anda...
         </p>
-        <p className="text-xs text-text-muted">
-          Mengarahkan ke dashboard BantuSehat.
-        </p>
+        <LoadingSkeleton variant="form" count={1} label="Menghubungkan akun Google" />
       </div>
     </div>
   );

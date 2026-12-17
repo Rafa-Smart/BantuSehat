@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function SkriningWarnaPage() {
   return (
-    <AppShell currentPath="/app/skrining-warna" title="Skrining Warna">
+    <AppShell currentPath="/app/skrining-warna">
       <ColorVisionScreen />
     </AppShell>
   );

@@ -1,35 +1,24 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import Link from 'next/link';
-import { SpinnerIcon } from '../components/icons';
 import { UiGlyph } from '../components/ui-glyph';
-import { BinoMascot } from '../components/bino-mascot';
+import { AccountFormHeading } from './account-form-heading';
 import type { LoginMode, LoginRole } from './use-login-form';
 
 export function LoginBrandHeader({ mode, registerRole }: { mode: LoginMode; registerRole: LoginRole }) {
-  return (
-    <div className="text-center space-y-2">
-      <div className="mx-auto flex h-24 w-24 items-end justify-center rounded-[28px] bg-sky-100/80 ring-1 ring-white/90">
-        <BinoMascot pose="waving" className="h-[90px] w-auto" sizes="90px" />
-      </div>
-      <p className="text-xs font-bold tracking-widest text-sky-700 uppercase">BantuSehat</p>
-      <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-800 tracking-tight">
-        {mode === 'login' ? 'Selamat datang kembali' : 'Buat akun Anda'}
-      </h1>
-      <p className="text-xs sm:text-sm text-text-body font-normal max-w-xs mx-auto">
-        {mode === 'login'
-          ? 'Masuk untuk melanjutkan ke ruang kesehatan Anda.'
-          : registerRole === 'doctor'
-            ? 'Daftar akun untuk mengajukan verifikasi dokter dan membuka jadwal konsultasi.'
-            : 'Buat akun untuk menyimpan informasi kesehatan Anda dalam satu tempat.'}
-      </p>
-    </div>
-  );
+  const isDoctor = registerRole === 'doctor';
+  const title = mode === 'login' ? 'Selamat datang kembali' : 'Buat akun Anda';
+  const description = mode === 'login'
+    ? isDoctor ? 'Masuk untuk membuka portal dokter dan jadwal konsultasi.' : 'Masuk untuk membuka ruang kesehatan Anda.'
+    : isDoctor ? 'Daftar untuk mengajukan verifikasi dan membuka jadwal konsultasi dokter.' : 'Buat akun untuk menyimpan informasi kesehatan Anda.';
+
+  return <AccountFormHeading title={title} description={description} />;
 }
 
-export function LoginRolePicker({ registerRole, onSelect }: { registerRole: LoginRole; onSelect: (r: LoginRole) => void }) {
+export function LoginRolePicker({ mode, registerRole, onSelect }: { mode: LoginMode; registerRole: LoginRole; onSelect: (r: LoginRole) => void }) {
   return (
-    <div className="grid grid-cols-2 gap-2 rounded-2xl bg-sky-50 p-1.5" role="group" aria-label="Pilih peran pendaftaran">
+    <div className="grid grid-cols-2 gap-2 rounded-2xl bg-sky-50 p-1.5" role="group" aria-label={mode === 'login' ? 'Pilih peran masuk' : 'Pilih peran pendaftaran'}>
       <button type="button" onClick={() => onSelect('patient')} aria-pressed={registerRole === 'patient'}
         className={`rounded-xl py-2.5 text-xs font-bold transition ${registerRole === 'patient' ? 'bg-white text-navy-900 shadow-xs' : 'text-text-muted hover:text-navy-800'}`}>
         Pasien / Umum
@@ -114,7 +103,7 @@ export function LoginEmailForm({ mode, email, onEmailChange, password, onPasswor
       <button type="submit" disabled={isLoading}
         className="w-full py-3.5 px-4 rounded-2xl bg-navy-800 hover:bg-navy-900 active:scale-[0.98] text-white font-bold text-sm shadow-[0_12px_28px_rgba(19,73,92,0.13)] transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-2">
         {isLoading ? (
-          <><SpinnerIcon size={18} /><span>Memproses...</span></>
+          <><BusySkeleton /><span>Memproses...</span></>
         ) : (
           <span>{mode === 'login' ? 'Masuk ke Akun' : 'Daftar Akun Baru'}</span>
         )}

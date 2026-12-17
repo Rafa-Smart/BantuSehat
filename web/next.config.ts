@@ -15,7 +15,9 @@ const consultationHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
   {
     key: 'Permissions-Policy',
-    value: 'camera=*, microphone=*, autoplay=*, fullscreen=*, geolocation=(self)',
+    value: ['camera', 'microphone', 'autoplay', 'fullscreen']
+      .map((feature) => `${feature}=(self "https://*.daily.co" "https://*.dailywebrtc.com")`)
+      .concat('geolocation=(self)').join(', '),
   },
 ];
 
@@ -25,7 +27,7 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: '/(.*)', headers: securityHeaders },
-      { source: '/app/konsultasi/:path*', headers: consultationHeaders },
+      { source: '/app/konsultasi/:id', headers: consultationHeaders },
     ];
   },
 };

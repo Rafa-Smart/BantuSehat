@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PengingatPage() {
   return (
-    <AppShell currentPath="/app/pengingat" title="Jadwal & Pengingat">
+    <AppShell currentPath="/app/pengingat">
       <ReminderScreen />
     </AppShell>
   );

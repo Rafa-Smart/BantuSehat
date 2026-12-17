@@ -20,7 +20,14 @@ describe('LoginForm Component', () => {
     expect(res.hasText('Lupa kata sandi?')).toBe(true);
     expect(res.hasText('Belum punya akun? Daftar di sini')).toBe(true);
     expect(res.hasText('Darurat Medis? Panggil 119')).toBe(true);
-    expect(res.html).toContain('/mascot/animated/wave.svg');
+    expect(res.html.match(/<h1(?:\s|>)/g)).toHaveLength(1);
+  });
+
+  it('offers the doctor role choice when signing in so Google login can open the doctor portal', () => {
+    const res = render(<LoginForm initialMode="login" />);
+
+    expect(res.hasText('Pasien / Umum')).toBe(true);
+    expect(res.hasText('Dokter / Tenaga Medis')).toBe(true);
   });
 
   it('renders register mode with create account header and submit label', () => {

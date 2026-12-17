@@ -1,8 +1,9 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import { useState } from 'react';
 import { checkServerReadiness, type ServerReadiness } from '@/composition/home';
-import { CheckIcon, SpinnerIcon } from '../components/icons';
+import { CheckIcon } from '../components/icons';
 import { UiGlyph } from '../components/ui-glyph';
 
 export interface ServerConfigDialogProps {
@@ -97,7 +98,7 @@ export function ServerConfigDialog({
             >
               {isPinging ? (
                 <>
-                  <SpinnerIcon size={14} />
+                  <BusySkeleton />
                   <span>Menguji...</span>
                 </>
               ) : (

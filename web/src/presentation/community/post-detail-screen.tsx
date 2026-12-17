@@ -13,6 +13,7 @@ import {
   type CommunityMember,
   type CommunityPost,
 } from '@/composition/community';
+import { WorkspacePageHeader, workspaceHeaderAction } from '../workspace/workspace-page-header';
 import { PostCard } from './post-card';
 
 export function PostDetailScreen({ postId }: { postId: string }) {
@@ -101,46 +102,46 @@ export function PostDetailScreen({ postId }: { postId: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-[720px] space-y-5 px-4 py-8 sm:px-6">
-      <div className="flex items-center justify-between gap-3">
-        <Link href="/komunitas" className="text-sm font-bold text-sky-700 hover:underline">
-          ← Kembali ke Komunitas
-        </Link>
+    <>
+      <WorkspacePageHeader
+        title="Diskusi Komunitas"
+        actions={<Link href="/komunitas" className={workspaceHeaderAction}>← Kembali ke Komunitas</Link>}
+      />
+      <div className="mx-auto w-full max-w-4xl space-y-4">
+        {notice && (
+          <p role="status" className="rounded-2xl bg-sky-50 px-5 py-3 text-sm text-navy-800">
+            {notice}
+          </p>
+        )}
+
+        {loading ? (
+          <LoadingSkeleton variant="cards" count={1} label="Memuat cerita" />
+        ) : post ? (
+          <PostCard
+            post={post}
+            me={me}
+            commentsOpen
+            showDetailLink={false}
+            onToggleComments={() => {}}
+            onToggleLike={handleToggleLike}
+            onToggleSave={handleToggleSave}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onCommentCountChange={(_, delta) =>
+              setPost((current) =>
+                current
+                  ? { ...current, comments_count: Math.max(0, (current.comments_count ?? 0) + delta) }
+                  : current,
+              )
+            }
+            onNotify={setNotice}
+          />
+        ) : (
+          <div className="rounded-2xl border border-sky-100 bg-white p-8 text-center text-sm text-text-muted">
+            Cerita tidak ditemukan atau sudah dihapus.
+          </div>
+        )}
       </div>
-
-      {notice && (
-        <p role="status" className="rounded-2xl bg-sky-50 px-5 py-3 text-sm text-navy-800">
-          {notice}
-        </p>
-      )}
-
-      {loading ? (
-        <LoadingSkeleton variant="cards" count={1} label="Memuat cerita" />
-      ) : post ? (
-        <PostCard
-          post={post}
-          me={me}
-          commentsOpen
-          showDetailLink={false}
-          onToggleComments={() => {}}
-          onToggleLike={handleToggleLike}
-          onToggleSave={handleToggleSave}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onCommentCountChange={(_, delta) =>
-            setPost((current) =>
-              current
-                ? { ...current, comments_count: Math.max(0, (current.comments_count ?? 0) + delta) }
-                : current,
-            )
-          }
-          onNotify={setNotice}
-        />
-      ) : (
-        <div className="rounded-2xl border border-sky-100 bg-white p-8 text-center text-sm text-text-muted">
-          Cerita tidak ditemukan atau sudah dihapus.
-        </div>
-      )}
-    </div>
+    </>
   );
 }

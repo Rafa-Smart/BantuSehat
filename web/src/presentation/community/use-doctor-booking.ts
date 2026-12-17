@@ -1,0 +1,59 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { communityJson, communityRequest, type DoctorSlot } from '@/composition/community';
+
+const errorMessage = (cause: unknown, fallback: string) => (cause instanceof Error ? cause.message : fallback);
+
+/** Memuat jadwal terbuka seorang dokter dan memesan satu slot. Pasang `key={doctorId}` agar keadaan ikut reset. */
+export function useDoctorBooking(doctorId: string, onBooked?: () => void) {
+  const [slots, setSlots] = useState<DoctorSlot[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [selectedSlot, setSelectedSlot] = useState<DoctorSlot | null>(null);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [booked, setBooked] = useState(false);
+
+  const fetchSlots = useCallback(async () => {
+    try {
+      setSlots(await communityRequest<DoctorSlot[]>(`/doctors/${doctorId}/slots`));
+    } catch (cause) {
+      setError(errorMessage(cause, 'Jadwal gagal dimuat.'));
+    }
+  }, [doctorId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchSlots().finally(() => {
+      if (!cancelled) setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchSlots]);
+
+  const book = useCallback(async () => {
+    if (!selectedSlot || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await communityRequest('/appointments', communityJson('POST', { slot_id: selectedSlot.id, note: note.trim() }));
+      setSlots((current) => current.filter((item) => item.id !== selectedSlot.id));
+      setSelectedSlot(null);
+      setNote('');
+      setBooked(true);
+      onBooked?.();
+    } catch (cause) {
+      setError(errorMessage(cause, 'Jadwal gagal dipesan.'));
+      setSelectedSlot(null);
+      await fetchSlots();
+    } finally {
+      setBusy(false);
+    }
+  }, [selectedSlot, busy, note, onBooked, fetchSlots]);
+
+  return { slots, loading, error, selectedSlot, setSelectedSlot, note, setNote, busy, booked, book };
+}
+
+export type DoctorBookingState = ReturnType<typeof useDoctorBooking>;

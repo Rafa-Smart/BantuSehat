@@ -54,7 +54,7 @@ describe('HomeDashboard Component', () => {
     ).toBe(true);
     expect(res.hasText('Buka konsultasi')).toBe(true);
     expect(res.html).toContain('href="/app/chat"');
-    expect(res.html).toContain('/mascot/animated/chat.svg');
+    expect(res.html).toContain('bino-laptop.png');
 
     // 4. Emergency SOS Card
     expect(res.hasText('Bantuan darurat & profil ICE')).toBe(true);

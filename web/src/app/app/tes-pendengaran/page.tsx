@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function TesPendengaranPage() {
   return (
-    <AppShell currentPath="/app/tes-pendengaran" title="Skrining Pendengaran">
+    <AppShell currentPath="/app/tes-pendengaran">
       <HearingScreeningScreen />
     </AppShell>
   );

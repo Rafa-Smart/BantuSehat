@@ -5,6 +5,7 @@ export type { CommunityMember } from '@/domain/entities/community';
 export { inferPathRoleHint, isPathAllowedForRole, resolveRoleLandingPath } from '@/domain/community/member-roles';
 
 const ROLE_CACHE_KEY = 'healty_member_role_v1';
+const DOCTOR_INTENT_KEY = 'healty_doctor_intent_v1';
 
 export function readCachedMemberRole(): CommunityMember['role'] | null {
   if (typeof window === 'undefined') return null;
@@ -32,6 +33,34 @@ export function clearCachedMemberRole(): void {
   if (typeof window === 'undefined') return;
   try {
     window.sessionStorage.removeItem(ROLE_CACHE_KEY);
+  } catch {
+    // Abaikan jika sessionStorage diblokir.
+  }
+}
+
+/** Niat menjadi dokter dipilih saat masuk; bertahan selama tab terbuka sampai pengajuan dikirim atau keluar. */
+export function readDoctorIntent(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.sessionStorage.getItem(DOCTOR_INTENT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function writeDoctorIntent(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(DOCTOR_INTENT_KEY, '1');
+  } catch {
+    // Abaikan jika sessionStorage diblokir.
+  }
+}
+
+export function clearDoctorIntent(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(DOCTOR_INTENT_KEY);
   } catch {
     // Abaikan jika sessionStorage diblokir.
   }

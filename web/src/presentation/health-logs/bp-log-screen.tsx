@@ -1,20 +1,21 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
+import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
+
+import { useState } from 'react';
 import {
   createUuidV4,
-  listMeasurementRecords,
   saveMeasurementRecord,
-  type MeasurementRecordDto,
 } from '@/composition/measurements';
 import {
   classifyBloodPressure,
   summarizeBpSeries,
 } from '@/domain/services/blood-pressure-log';
-import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
+import { WorkspacePanel } from '../workspace/workspace-panel';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
 import { SimpleTrendChart } from './trend-chart';
+import { useMeasurementLogHistory } from './use-measurement-log-history';
 
 export function BpLogScreen() {
   const [systolic, setSystolic] = useState('120');
@@ -24,19 +25,7 @@ export function BpLogScreen() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [measurementId, setMeasurementId] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<{ sys: number; dia: number; pul?: number } | null>(null);
-  const [history, setHistory] = useState<MeasurementRecordDto[]>([]);
-
-  const loadHistory = async () => {
-    try {
-      setHistory(await listMeasurementRecords('blood_pressure_log', 14));
-    } catch {
-      // Unauthenticated users still get local evaluation.
-    }
-  };
-
-  useEffect(() => {
-    void loadHistory();
-  }, []);
+  const { history, loadHistory } = useMeasurementLogHistory('blood_pressure_log');
 
   const persist = async (id: string, sys: number, dia: number, pul?: number) => {
     setSaving(true);
@@ -92,20 +81,14 @@ export function BpLogScreen() {
   const sysTrend = histReadings.map((r) => r.systolic).reverse();
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-navy-800">Log Tekanan Darah Rumahan</h1>
-          <p className="text-sm text-text-muted">
-            Catat tensi pagi dan malam setelah istirahat 5 menit (ambang rumahan ≥135/85 mmHg, krisis ≥180/120).
-          </p>
-        </div>
-        <Link href="/app/deteksi-dini" className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy-800">
-          Kembali
-        </Link>
-      </div>
+    <ClinicalDetailPage
+      evidenceTopic="bloodPressure"
+      title="Log Tekanan Darah Rumahan"
+      description="Catat tensi pagi dan malam setelah istirahat 5 menit (ambang rumahan ≥135/85 mmHg, krisis ≥180/120)."
+      backLabel="Kembali"
+    >
 
-      <FrostedGlassCard className="p-6">
+      <WorkspacePanel className="p-4 sm:p-6">
         <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-3">
           <label className="space-y-1 text-sm">
             <span className="font-semibold text-navy-800">Sistolik (mmHg)</span>
@@ -121,11 +104,11 @@ export function BpLogScreen() {
           </label>
           <div className="sm:col-span-3">
             <button type="submit" disabled={saving} className="rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50">
-              {saving ? 'Menyimpan...' : 'Catat & Evaluasi'}
+              {saving ? <><BusySkeleton /> Menyimpan...</> : 'Catat & Evaluasi'}
             </button>
           </div>
         </form>
-      </FrostedGlassCard>
+      </WorkspacePanel>
 
       {submitted && cls ? (
         <ScreeningResultCard
@@ -157,6 +140,6 @@ export function BpLogScreen() {
           onRetake={() => { setSubmitted(null); setSaveError(null); }}
         />
       ) : null}
-    </main>
+    </ClinicalDetailPage>
   );
 }

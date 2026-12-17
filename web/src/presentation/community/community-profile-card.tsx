@@ -1,5 +1,6 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import type { CommunityScreenState } from './use-community-screen';
 
 export function CommunityProfileCard({ screen }: { screen: CommunityScreenState }) {
@@ -54,7 +55,7 @@ export function CommunityProfileCard({ screen }: { screen: CommunityScreenState 
                 />
               </label>
               <button disabled={profileSaving} className="rounded-full bg-navy-900 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">
-                {profileSaving ? 'Menyimpan…' : 'Simpan'}
+                {profileSaving ? <><BusySkeleton /> Menyimpan…</> : 'Simpan'}
               </button>
             </form>
           ) : (

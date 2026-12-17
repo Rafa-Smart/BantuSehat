@@ -5,6 +5,7 @@ import { HearingScreeningScreen } from '@/presentation/hearing/hearing-screening
 describe('HearingScreeningScreen', () => {
   it('renders uncalibrated Hughson-Westlake safety disclaimer, stereo check, and 3-mode tabs', () => {
     const html = renderToString(<HearingScreeningScreen />);
+    expect(html.match(/<h1(?:\s|>)/g)).toHaveLength(1);
     expect(html).toContain('Skrining Pendengaran Pure-Tone (Indikatif)');
     expect(html).toContain('bukan dB HL');
     expect(html).toContain('Verifikasi Stereo Kiri / Kanan');

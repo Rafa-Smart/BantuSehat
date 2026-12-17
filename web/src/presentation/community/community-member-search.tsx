@@ -1,5 +1,6 @@
 'use client';
 
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import Link from 'next/link';
 import type { CommunityMember } from '@/composition/community';
 import type { CommunityScreenState } from './use-community-screen';
@@ -33,7 +34,7 @@ export function CommunityMemberSearch({ screen }: { screen: CommunityScreenState
           : 'Ketik minimal 2 huruf nama atau username dokter.'}
       </p>
       <div className="mt-3 space-y-1" aria-live="polite">
-        {search.status === 'loading' && <p className="text-sm text-text-muted">Mencari…</p>}
+        {search.status === 'loading' && <LoadingSkeleton variant="list" count={2} label="Mencari anggota" />}
         {search.status === 'error' && <p role="alert" className="text-sm text-rose-700">{search.error}</p>}
         {search.status === 'done' && search.results.length === 0 && (
           <p className="text-sm text-text-muted">Tidak ada anggota yang cocok.</p>

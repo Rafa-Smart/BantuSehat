@@ -1,0 +1,95 @@
+import type { InterviewEvidenceCatalog } from './interview-evidence-types';
+
+export const questionnaireEvidence = {
+  phq9: {
+    version: '1.0.0',
+    basis: 'Adaptasi instrumen',
+    inputs: 'Frekuensi sembilan gejala selama dua minggu dan satu pertanyaan tambahan tentang dampaknya pada kegiatan.',
+    rationale: 'Frekuensi membantu menggambarkan beban gejala. Dampak fungsi dan kebutuhan penilaian keselamatan memberikan konteks di luar total skor.',
+    limit: 'Validitas yang dilaporkan penelitian berlaku pada PHQ-9 dan cara pemberiannya dalam studi. Format Bahasa Indonesia, logika pertanyaan tambahan, dan aturan triase aplikasi belum dikonfirmasi oleh studi tersebut.',
+    sources: [{
+      title: 'Kroenke, Spitzer & Williams · Validitas PHQ-9 (2001)',
+      href: 'https://pubmed.ncbi.nlm.nih.gov/11556941/',
+      type: 'Studi primer',
+      summary: 'Membandingkan gejala yang dilaporkan pasien layanan primer dan obstetri-ginekologi dengan wawancara klinis serta melihat kaitannya dengan fungsi.',
+    }],
+  },
+  gad7: {
+    version: '1.0.0',
+    basis: 'Adaptasi instrumen',
+    inputs: 'Frekuensi tujuh keluhan kecemasan, termasuk rasa khawatir, sulit rileks, gelisah, dan rasa takut.',
+    rationale: 'Frekuensi gejala memberi gambaran tentang intensitas keluhan, sehingga pembicaraan selanjutnya dapat lebih terarah.',
+    limit: 'Studi asli tidak menilai terjemahan, antarmuka digital, atau hasil triase BantuSehat. Diagnosis memerlukan penilaian klinis.',
+    sources: [{
+      title: 'Spitzer dkk. · Pengembangan GAD-7 (2006)',
+      href: 'https://pubmed.ncbi.nlm.nih.gov/16717171/',
+      type: 'Studi primer',
+      summary: 'Menilai performa tujuh butir pada pasien layanan primer dengan pembanding wawancara tenaga kesehatan mental.',
+    }],
+  },
+  srq20: {
+    version: '1.0.0',
+    basis: 'Adaptasi instrumen',
+    inputs: 'Dua puluh jawaban ya atau tidak tentang keluhan fisik, perasaan, dan fungsi dalam 30 hari terakhir.',
+    rationale: 'SRQ-20 menggabungkan beberapa jenis keluhan yang dapat muncul bersamaan pada distres psikologis. Pertanyaan keselamatan membutuhkan perhatian tersendiri.',
+    limit: 'Ambang dan cara interpretasi bergantung pada populasi serta cara pemberian. Manual WHO tidak memvalidasi pilihan ambang atau alur keselamatan BantuSehat.',
+    sources: [{
+      title: 'WHO · A User’s Guide to the Self Reporting Questionnaire (1994)',
+      href: 'https://ddb.gov.ph/images/Board_Regulation/2019/BD.REG7/Annex_C_WHO_SRQ_Manual.pdf',
+      type: 'Sumber resmi',
+      summary: 'Manual instrumen WHO, disalin oleh lembaga pemerintah, menjelaskan tujuan skrining serta perlunya menyesuaikan interpretasi dengan konteks setempat.',
+    }],
+  },
+  epds: {
+    version: '1.0.0',
+    basis: 'Adaptasi instrumen',
+    inputs: 'Sepuluh respons tentang suasana hati, kegembiraan, kecemasan, dan keselamatan selama tujuh hari terakhir.',
+    rationale: 'EPDS disusun untuk membantu mengenali kemungkinan depresi setelah persalinan dengan pertanyaan singkat tentang pengalaman terkini.',
+    limit: 'Studi asli pada ibu setelah persalinan tidak menetapkan ambang aplikasi untuk semua tahap kehamilan atau nifas. Jawaban perlu ditafsirkan sesuai konteks.',
+    sources: [{
+      title: 'Cox, Holden & Sagovsky · Pengembangan EPDS (1987)',
+      href: 'https://pubmed.ncbi.nlm.nih.gov/3651732/',
+      type: 'Studi primer',
+      summary: 'Mengembangkan dan menguji skala sepuluh butir sebagai alat skrining gejala depresi setelah persalinan.',
+    }],
+  },
+  isi: {
+    version: '1.0.0',
+    basis: 'Adaptasi instrumen',
+    inputs: 'Tujuh respons tentang mulai tidur, mempertahankan tidur, bangun dini, kepuasan tidur, dampak siang hari, dan kekhawatiran.',
+    rationale: 'Waktu tidur saja tidak menggambarkan beban insomnia. ISI juga menanyakan persepsi pasien mengenai dampak dan ketidakpuasan terhadap tidurnya.',
+    limit: 'Wawancara tidak mengukur fisiologi tidur, memastikan insomnia, atau membedakan penyebab gangguan tidur. Studi instrumen tidak menguji versi aplikasi.',
+    sources: [{
+      title: 'Bastien, Vallières & Morin · Validasi Insomnia Severity Index (2001)',
+      href: 'https://pubmed.ncbi.nlm.nih.gov/11438246/',
+      type: 'Studi primer',
+      summary: 'Menilai karakteristik pengukuran ISI dalam dua sampel pasien insomnia, termasuk penggunaannya untuk mengukur perubahan.',
+    }],
+  },
+  gerd_gerdq: {
+    version: '1.0.0',
+    basis: 'Adaptasi instrumen',
+    inputs: 'Frekuensi rasa panas dada, regurgitasi, nyeri ulu hati, mual, gangguan tidur, penggunaan obat tambahan, dan gejala alarm.',
+    rationale: 'GerdQ mengumpulkan pola keluhan terkait refluks dan dampaknya. Gejala alarm tambahan berfungsi sebagai konteks triase.',
+    limit: 'Penambahan pertanyaan dan pengelompokan hasil aplikasi tidak memiliki validasi yang sama dengan instrumen asli. Keluhan dapat memiliki penyebab lain.',
+    sources: [{
+      title: 'Jones dkk. · Development of the GerdQ (2009)',
+      href: 'https://pubmed.ncbi.nlm.nih.gov/19737151/',
+      type: 'Studi primer',
+      summary: 'Mengembangkan kuesioner singkat berbasis gejala untuk mendukung evaluasi refluks di layanan primer.',
+    }],
+  },
+  ibs_rome4: {
+    version: '1.0.0',
+    basis: 'Adaptasi instrumen',
+    inputs: 'Waktu awal keluhan, frekuensi nyeri perut, hubungan dengan buang air besar atau perubahan tinja, dan gejala alarm.',
+    rationale: 'Rome IV memperhatikan hubungan nyeri berulang dengan buang air besar, perubahan frekuensi, atau bentuk tinja. Tanda alarm memberi alasan untuk mencari penyebab lain.',
+    limit: 'Pengelompokan empat pertanyaan ini tidak menjalankan kuesioner diagnostik Rome IV lengkap dan tidak memastikan IBS.',
+    sources: [{
+      title: 'Rome Foundation · Rome IV Diagnostic Questionnaires (2016)',
+      href: 'https://pubmed.ncbi.nlm.nih.gov/27144634/',
+      type: 'Sumber resmi',
+      summary: 'Memaparkan instrumen diagnostik yang dikembangkan oleh kelompok Rome IV untuk penilaian gangguan interaksi usus dan otak.',
+    }],
+  },
+} satisfies InterviewEvidenceCatalog;

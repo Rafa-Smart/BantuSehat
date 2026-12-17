@@ -8,6 +8,7 @@ export const SLOT_KIND_LABELS: Record<SlotKind, string> = {
 export const SLOT_DURATIONS = [15, 20, 30, 45] as const;
 export const MAX_SLOTS_PER_REQUEST = 60;
 export const WEEKDAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as const;
+const MONTH_SHORT_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'] as const;
 
 export function slotKindLabel(kind?: SlotKind): string {
   return SLOT_KIND_LABELS[kind ?? 'video'];
@@ -19,6 +20,12 @@ function pad(value: number): string {
 
 export function toDayKey(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Hari dalam minggu dari kunci hari lokal; 0 = Minggu. */
+export function weekdayOfDay(dayKey: string): number {
+  const [y = 0, m = 1, d = 1] = dayKey.split('-').map(Number);
+  return new Date(y, m - 1, d).getDay();
 }
 
 export interface CalendarCell {
@@ -121,4 +128,69 @@ export function formatDayHeading(dayKey: string): string {
     month: 'long',
     year: 'numeric',
   });
+}
+
+export type CalendarMode = 'patient' | 'doctor';
+
+/** Hari lampau selalu terkunci; pasien hanya boleh memilih hari yang punya slot terbuka. */
+export function isDayDisabled(
+  dayKey: string,
+  todayKey: string,
+  marks: Record<string, CalendarMark>,
+  mode: CalendarMode,
+): boolean {
+  if (dayKey < todayKey) return true;
+  return mode === 'patient' && !marks[dayKey];
+}
+
+/** Slot terbuka (belum dipesan) yang belum lewat, terurut waktu, maksimal [limit]. */
+export function nextAvailableSlots(slots: DoctorSlot[], now: Date, limit: number): DoctorSlot[] {
+  return slots
+    .filter((slot) => !slot.booking_status && new Date(slot.starts_at) > now)
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+    .slice(0, limit);
+}
+
+export type DayPeriod = 'pagi' | 'siang' | 'malam';
+export const DAY_PERIODS: readonly DayPeriod[] = ['pagi', 'siang', 'malam'];
+export const DAY_PERIOD_LABELS: Record<DayPeriod, string> = {
+  pagi: 'Pagi',
+  siang: 'Siang',
+  malam: 'Malam',
+};
+
+function periodOf(hour: number): DayPeriod {
+  if (hour < 12) return 'pagi';
+  return hour < 17 ? 'siang' : 'malam';
+}
+
+/** Kelompok pagi (<12), siang (12-16), dan malam (>=17) menurut jam mulai lokal. */
+export function groupSlotsByPeriod(slots: DoctorSlot[]): Record<DayPeriod, DoctorSlot[]> {
+  const groups: Record<DayPeriod, DoctorSlot[]> = { pagi: [], siang: [], malam: [] };
+  for (const slot of slots) {
+    groups[periodOf(new Date(slot.starts_at).getHours())].push(slot);
+  }
+  return groups;
+}
+
+/** Jam "HH:MM" lokal, selalu dengan titik dua. */
+export function formatClock(iso: string): string {
+  const date = new Date(iso);
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** Label slot terdekat: "Hari ini 14:00", "Besok 09:00", atau "Sen, 21 Des 14:05". */
+export function formatNextSlot(iso: string, now: Date): string {
+  const date = new Date(iso);
+  const dayKey = toDayKey(date);
+  const clock = formatClock(iso);
+  if (dayKey === toDayKey(now)) return `Hari ini ${clock}`;
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  if (dayKey === toDayKey(tomorrow)) return `Besok ${clock}`;
+  return `${WEEKDAY_LABELS[date.getDay()]}, ${date.getDate()} ${MONTH_SHORT_LABELS[date.getMonth()]} ${clock}`;
+}
+
+/** Lama slot dalam menit, dibulatkan. */
+export function slotDurationMinutes(slot: Pick<DoctorSlot, 'starts_at' | 'ends_at'>): number {
+  return Math.round((new Date(slot.ends_at).getTime() - new Date(slot.starts_at).getTime()) / 60_000);
 }

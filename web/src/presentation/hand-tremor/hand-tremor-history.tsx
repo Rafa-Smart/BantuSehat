@@ -1,6 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
+import { useRouter } from 'next/navigation';
+
+import { workspacePrimaryAction } from '../workspace/workspace-page-header';
+import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
+
+import { useCallback, useEffect, useState } from 'react';
 import {
   deleteMeasurementRecord,
   listMeasurementRecords,
@@ -47,11 +53,12 @@ function HandTremorRecordCard({ record, onConsult, onRemove }: { record: Measure
 }
 
 export function HandTremorHistory() {
+  const router = useRouter();
   const [records, setRecords] = useState<MeasurementRecordDto[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  const loadHistory = async () => {
+  const loadHistory = useCallback(async () => {
     setLoading(true); setMessage(null);
     try {
       const items = await listMeasurementRecords('hand_tremor', 30);
@@ -61,9 +68,12 @@ export function HandTremorHistory() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { void loadHistory(); }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void loadHistory(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadHistory]);
 
   const removeRecord = async (id: string) => {
     try {
@@ -80,24 +90,21 @@ export function HandTremorHistory() {
     const nextJourney = upsertEarlyDetectionJourney(currentJourney, { tab: 'hand_tremor', recordIds: [record.id], highlight: summaryLine.slice(0, 280) });
     writeActiveJourney(nextJourney);
     writeScanChatHandoff(buildEarlyDetectionChatHandoff({ instrumentLabel: 'Gerakan Tangan IMU', summary: summaryLine, status: statusBadge, reliability: 'Eksploratif', measurementId: record.id }));
-    window.location.assign('/app/chat');
+    router.push('/app/chat');
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <AndroidFeatureLockBanner variant="locked" title="Pengukuran Sensor Tremor Tangan Khusus Aplikasi Android" description="Perekaman sensor IMU 3 postur (Istirahat, Postural, Aksi) dengan analisis spektrum Hann DFT 1–15 Hz memerlukan akses akselerometer dan giroskop langsung di perangkat Android. Install aplikasi BantuSehat untuk melakukan pengukuran baru, lalu pantau riwayatnya di halaman ini." highlights={['Akselerometer & Giroskop Real-time', 'Analisis Hann DFT 1–15 Hz', 'Sinkron Otomatis ke Akun Web']} manualOpenInstructions="Jika aplikasi sudah terpasang, buka BantuSehat di Android → Deteksi dini → Motorik → Gerakan tangan. Pengukuran sensor baru belum dapat dimulai dari web." />
-
-      <LockedFeatureTrigger title="Rekam Tremor via Sensor IMU HP" buttonLabel="Mulai Rekam Sensor" description="Perekaman 3 postur tremor menggunakan akselerometer & giroskop hardware ponsel hanya tersedia di aplikasi Flutter Android." highlights={['Sampling sensor akselerometer & giroskop langsung', 'Analisis spektrum Hann DFT 1–15 Hz']} />
-
-      <FrostedGlassCard padding="p-5 sm:p-7" className="border border-sky-200/80">
-        <p className="text-xs font-bold uppercase tracking-wider text-sky-700">Sensor IMU Android · eksploratif</p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-navy-800">Riwayat Gerakan Tangan</h1>
-        <p className="mt-2 text-sm leading-relaxed text-text-body">Halaman web ini menampilkan dan mengelola riwayat ringkasan sensor gerakan yang sudah direkam melalui aplikasi Android BantuSehat pada akun Anda. Ringkasan sinyal bersifat eksploratif dan bukan diagnosis medis.</p>
-        <button type="button" onClick={() => void loadHistory()} disabled={loading} className="mt-5 rounded-xl bg-navy-800 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
-          {loading ? 'Memuat riwayat…' : 'Muat riwayat pengukuran'}
+    <ClinicalDetailPage
+      evidenceTopic="handTremor"
+      title="Riwayat Gerakan Tangan"
+      eyebrow="Sensor IMU Android · eksploratif"
+      description="Lihat ringkasan sensor yang direkam lewat aplikasi Android BantuSehat. Ringkasan bersifat eksploratif dan bukan diagnosis medis."
+      actions={
+        <button type="button" onClick={() => void loadHistory()} disabled={loading} className={workspacePrimaryAction}>
+          {loading ? <><BusySkeleton /> Memuat riwayat…</> : 'Muat riwayat pengukuran'}
         </button>
-      </FrostedGlassCard>
-
+      }
+    >
       {message && <p role="alert" className="text-sm text-rose-700">{message}</p>}
 
       {records ? (
@@ -107,6 +114,10 @@ export function HandTremorHistory() {
           records.map((record) => <HandTremorRecordCard key={record.id} record={record} onConsult={handleConsultAi} onRemove={(id) => void removeRecord(id)} />)
         )
       ) : null}
-    </div>
+
+      <AndroidFeatureLockBanner variant="locked" title="Pengukuran Sensor Tremor Tangan Khusus Aplikasi Android" description="Perekaman sensor IMU 3 postur (Istirahat, Postural, Aksi) dengan analisis spektrum Hann DFT 1–15 Hz memerlukan akses akselerometer dan giroskop langsung di perangkat Android. Install aplikasi BantuSehat untuk melakukan pengukuran baru, lalu pantau riwayatnya di halaman ini." highlights={['Akselerometer & Giroskop Real-time', 'Analisis Hann DFT 1–15 Hz', 'Sinkron Otomatis ke Akun Web']} manualOpenInstructions="Jika aplikasi sudah terpasang, buka BantuSehat di Android → Deteksi dini → Motorik → Gerakan tangan. Pengukuran sensor baru belum dapat dimulai dari web." />
+
+      <LockedFeatureTrigger title="Rekam Tremor via Sensor IMU HP" buttonLabel="Mulai Rekam Sensor" description="Perekaman 3 postur tremor menggunakan akselerometer & giroskop hardware ponsel hanya tersedia di aplikasi Flutter Android." highlights={['Sampling sensor akselerometer & giroskop langsung', 'Analisis spektrum Hann DFT 1–15 Hz']} />
+    </ClinicalDetailPage>
   );
 }

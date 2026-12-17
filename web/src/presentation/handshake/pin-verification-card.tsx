@@ -1,7 +1,7 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import { useState, useRef, useEffect, type ChangeEvent, type KeyboardEvent, type ClipboardEvent } from 'react';
-import { FrostedGlassCard } from '../components/frosted-glass-card';
 import { BinoMascot } from '../components/bino-mascot';
 
 export interface PinVerificationCardProps {
@@ -83,8 +83,8 @@ export function PinVerificationCard({
   };
 
   return (
-    <FrostedGlassCard radius={32} padding="p-1.5" className="w-full bg-white/70 ring-1 ring-white/95 shadow-[0_30px_80px_rgba(19,73,98,0.12)]">
-      <div className="rounded-[27px] bg-white/90 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] sm:p-8 lg:p-10">
+    <div className="w-full min-w-0 rounded-2xl border border-slate-200 bg-white">
+      <div className="p-4 sm:p-6">
         <div className="flex items-start justify-between gap-5">
           <div className="min-w-0">
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-sky-700">Langkah 01 / Verifikasi</span>
@@ -113,13 +113,13 @@ export function PinVerificationCard({
           {errorMessage && <div role="alert" className="rounded-2xl bg-rose-50 p-3 text-sm font-medium text-rose-800 ring-1 ring-rose-200">{errorMessage}</div>}
 
           <button type="submit" disabled={isLoading || !sessionId.trim() || digits.join('').length !== 4} className="group flex min-h-13 w-full items-center justify-between rounded-full bg-navy-900 py-1.5 pl-5 pr-1.5 text-sm font-bold text-white transition-[transform,background-color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5 hover:bg-navy-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0">
-            <span>{isLoading ? 'Memverifikasi sesi...' : 'Buka ringkasan pasien'}</span>
+            <span>{isLoading ? <><BusySkeleton /> Memverifikasi sesi...</> : 'Buka ringkasan pasien'}</span>
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 transition-transform duration-500 group-hover:translate-x-0.5" aria-hidden>→</span>
           </button>
         </form>
 
         <div className="mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-sky-100 pt-4 text-[11px] text-text-muted"><span>Akses terbatas untuk pemeriksaan bersama</span><span>Maksimal 5 percobaan PIN</span></div>
       </div>
-    </FrostedGlassCard>
+    </div>
   );
 }

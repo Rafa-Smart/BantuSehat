@@ -1,199 +1,49 @@
-import Image from "next/image";
-import Link from "next/link";
+import Link from 'next/link';
+import { workspacePrimaryAction } from '../workspace/workspace-page-header';
 
 export function LandingDoctors() {
   return (
-    <section className="sec" id="dokter">
-      <div className="wrap docs">
-        <div>
-          <h2>Konsultasi dokter sesuai jadwal.</h2>
-          <p style={{ marginTop: "16px" }}>
-            Lihat dokter yang disetujui admin dan slot konsultasi yang tersedia di Komunitas.
-          </p>
-          <ul className="list">
-            <li>
-              Pilih dokter <span>di direktori</span>
-            </li>
-            <li>
-              Ajukan jadwal <span>sesuai slot</span>
-            </li>
-            <li>
-              Masuk ruang video <span>saat sesi dikonfirmasi</span>
-            </li>
-          </ul>
-        </div>
-        <div className="pillrow">
-          <div className="pc">
-            <Image
-              className="lt"
-              data-i="berpikir"
-              src="/landing/berpikir.webp"
-              loading="lazy"
-              decoding="async"
-              alt=""
-              width={362}
-              height={460}
-            />
-            <span>Cari dokter</span>
-          </div>
-          <div className="pc">
-            <Image
-              className="lt"
-              data-i="peluk-hati"
-              src="/landing/peluk-hati.webp"
-              loading="lazy"
-              decoding="async"
-              alt=""
-              width={348}
-              height={470}
-            />
-            <span>Pilih jadwal</span>
-          </div>
-          <div className="pc">
-            <Image
-              className="lt"
-              data-i="kaca-pembesar"
-              src="/landing/kaca-pembesar.webp"
-              loading="lazy"
-              decoding="async"
-              alt=""
-              width={354}
-              height={463}
-            />
-            <span>Konsultasi video</span>
-          </div>
-        </div>
+    <section id="dokter" className="grid items-center gap-5 rounded-2xl bg-navy-900 p-4 text-white sm:p-7 lg:grid-cols-2">
+      <div className="space-y-3">
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Konsultasi dokter sesuai jadwal</h2>
+        <p className="max-w-lg text-sm leading-relaxed text-sky-100">
+          Lihat dokter yang disetujui admin dan slot konsultasi yang tersedia di Komunitas.
+        </p>
+        <Link href="/komunitas" className={workspacePrimaryAction}>Cari dokter dan jadwal</Link>
       </div>
+      <ol className="grid gap-2 text-sm font-semibold text-sky-100">
+        <li className="rounded-xl bg-white/10 px-4 py-3">1. Pilih dokter di direktori</li>
+        <li className="rounded-xl bg-white/10 px-4 py-3">2. Ajukan jadwal sesuai slot</li>
+        <li className="rounded-xl bg-white/10 px-4 py-3">3. Masuk ke ruang video setelah dikonfirmasi</li>
+      </ol>
     </section>
   );
 }
 
 export function LandingVision() {
   return (
-    <section className="visi" id="visi">
-      <div className="wrap">
-        <p className="mani">
-          Kami percaya{" "}
-          <span className="cap c-a">
-            <Image
-              className="hd"
-              data-i="h-berpikir"
-              src="/landing/h-berpikir.webp"
-              loading="lazy"
-              decoding="async"
-              alt=""
-              width={260}
-              height={197}
-            />
-          </span>{" "}
-          kesehatan bukan hak istimewa, tapi hak{" "}
-          <span className="cap c-b">
-            <Image
-              className="hd"
-              data-i="h-peluk-hati"
-              src="/landing/h-peluk-hati.webp"
-              loading="lazy"
-              decoding="async"
-              alt=""
-              width={260}
-              height={200}
-            />
-          </span>{" "}
-          setiap keluarga, di mana pun mereka tinggal.{" "}
-          <span className="dim">
-            BantuSehat menyediakan skrining awal, catatan kesehatan, dan akses
-            konsultasi dokter sesuai jadwal yang tersedia.
-          </span>
-        </p>
-        <div className="steps">
-          <div className="st rv">
-            <Image
-              className="pkh"
-              data-i="h-berpikir"
-              src="/landing/h-berpikir.webp"
-              loading="lazy"
-              decoding="async"
-              alt=""
-              width={260}
-              height={197}
-            />
-            <b>01</b>
-            <h3>Chat AI Klinis RAG</h3>
-            <p>Ceritakan keluhan dan lihat rujukan saat tersedia.</p>
-          </div>
-          <div className="st rv">
-            <Image
-              className="pkh"
-              data-i="h-mencatat"
-              src="/landing/h-mencatat.webp"
-              loading="lazy"
-              decoding="async"
-              alt=""
-              width={260}
-              height={192}
-            />
-            <b>02</b>
-            <h3>Skrining terpandu</h3>
-            <p>Jawab wawancara sesuai keluhan dan baca panduan awal.</p>
-          </div>
-          <div className="st rv">
-            <Image
-              className="pkh"
-              data-i="h-kaca-pembesar"
-              src="/landing/h-kaca-pembesar.webp"
-              loading="lazy"
-              decoding="async"
-              alt=""
-              width={260}
-              height={203}
-            />
-            <b>03</b>
-            <h3>Tes pancaindra</h3>
-            <p>Coba tugas penglihatan, persepsi warna, dan pendengaran.</p>
-          </div>
-          <div className="st rv">
-            <Image
-              className="pkh"
-              data-i="h-peluk-hati"
-              src="/landing/h-peluk-hati.webp"
-              loading="lazy"
-              decoding="async"
-              alt=""
-              width={260}
-              height={200}
-            />
-            <b>04</b>
-            <h3>Konsultasi terjadwal</h3>
-            <p>Pilih dokter dan ajukan slot yang tersedia.</p>
-          </div>
-        </div>
-      </div>
+    <section id="visi" className="space-y-3 border-y border-slate-200 py-5 sm:py-7">
+      <h2 className="text-xl font-bold tracking-tight text-navy-900 sm:text-2xl">Panduan awal untuk kesehatan keluarga</h2>
+      <p className="max-w-[70ch] text-sm leading-relaxed text-text-body">
+        BantuSehat menyediakan skrining awal, catatan kesehatan, dan akses konsultasi dokter sesuai jadwal yang tersedia.
+      </p>
+      <Link href="/disclaimer-medis" className="inline-flex min-h-11 items-center text-sm font-semibold text-sky-800 hover:underline">
+        Baca batasan medis
+      </Link>
     </section>
   );
 }
 
 export function LandingClosing() {
   return (
-    <section className="final">
-      <div className="wrap">
-        <div style={{ paddingBottom: "96px" }}>
-          <h2>Mulai jaga keluarga hari ini.</h2>
-          <p>Buat akun untuk menyimpan catatan dan menggunakan fitur BantuSehat.</p>
-          <Link className="btn dark" href="/daftar">
-            Buat akun <span aria-hidden="true">&rarr;</span>
-          </Link>
-        </div>
-        <Image
-          className="lt"
-          data-i="p3k"
-          src="/landing/p3k.webp"
-          loading="lazy"
-          decoding="async"
-          alt=""
-          width={366}
-          height={460}
-        />
+    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sky-200 bg-sky-50 p-4 sm:p-6">
+      <div>
+        <h2 className="text-xl font-bold text-navy-900 sm:text-2xl">Mulai jaga keluarga hari ini.</h2>
+        <p className="mt-1 text-sm leading-relaxed text-text-body">Buat akun untuk menyimpan catatan kesehatan Anda.</p>
       </div>
+      <Link href="/daftar" className="inline-flex min-h-11 items-center rounded-xl bg-navy-900 px-4 text-sm font-bold text-white hover:bg-navy-800">
+        Buat akun <span aria-hidden="true" className="ml-2">→</span>
+      </Link>
     </section>
   );
 }

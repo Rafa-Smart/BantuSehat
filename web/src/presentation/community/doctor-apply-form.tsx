@@ -1,9 +1,17 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
+import { clearDoctorIntent } from '@/composition/doctor-intent';
 import type { DoctorDashboardState } from './use-doctor-dashboard';
 
+function backToPatientHome() {
+  clearDoctorIntent();
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign('/app');
+}
+
 export function DoctorApplyForm({ dash }: { dash: DoctorDashboardState }) {
-  const { busy, reapplying, setReapplying, specialty, setSpecialty, license, setLicense, setProof, apply } = dash;
+  const { me, busy, reapplying, setReapplying, specialty, setSpecialty, license, setLicense, setProof, apply } = dash;
 
   return (
     <section className="rounded-[28px] bg-white p-6 sm:p-8">
@@ -23,6 +31,11 @@ export function DoctorApplyForm({ dash }: { dash: DoctorDashboardState }) {
         Lengkapi bidang praktik, nomor STR/SIP, dan foto bukti kewenangan. Lencana dan jadwal
         baru aktif setelah diverifikasi admin.
       </p>
+      {me?.role === 'patient' && (
+        <button type="button" onClick={backToPatientHome} className="mt-3 text-xs font-bold text-sky-700 underline">
+          Saya bukan dokter, kembali ke beranda pasien
+        </button>
+      )}
       <form onSubmit={apply} className="mt-6 grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-semibold text-navy-900">
           Bidang praktik
@@ -62,7 +75,7 @@ export function DoctorApplyForm({ dash }: { dash: DoctorDashboardState }) {
           disabled={busy}
           className="rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50 sm:col-span-2 sm:justify-self-start"
         >
-          {busy ? 'Mengirim…' : 'Kirim untuk diverifikasi'}
+          {busy ? <><BusySkeleton /> Mengirim…</> : 'Kirim untuk diverifikasi'}
         </button>
       </form>
       <p className="mt-4 text-xs text-text-muted">

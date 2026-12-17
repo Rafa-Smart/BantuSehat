@@ -4,7 +4,7 @@ import { AppShell } from '@/presentation/shell/app-shell';
 import { render } from '../helpers/render';
 
 describe('AppShell (Kerangka Responsif Aplikasi)', () => {
-  it('merender judul halaman dan konten child di dalam kanvas', () => {
+  it('menahan konten dashboard sampai pemeriksaan profil selesai', () => {
     const res = render(
       <AppShell title="Beranda Pasien">
         <div data-testid="app-content">Selamat datang di BantuSehat</div>
@@ -12,8 +12,9 @@ describe('AppShell (Kerangka Responsif Aplikasi)', () => {
     );
 
     expect(res.hasText('Beranda Pasien')).toBe(true);
-    expect(res.hasText('Selamat datang di BantuSehat')).toBe(true);
-    expect(res.html).toContain('data-testid="app-content"');
+    expect(res.hasText('Selamat datang di BantuSehat')).toBe(false);
+    expect(res.html).not.toContain('data-testid="app-content"');
+    expect(res.html).toContain('Menyiapkan halaman Anda');
   });
 
   it('merender AdaptiveSideNav untuk desktop dan FloatingNavDock untuk mobile', () => {

@@ -1,9 +1,10 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import React from 'react';
 import Link from 'next/link';
 import {
-  AlertTriangleIcon, CheckCircleIcon, DocumentIcon, SpinnerIcon,
+  AlertTriangleIcon, CheckCircleIcon, DocumentIcon,
 } from '@/presentation/components/icons';
 import {
   formatSoapDateIndonesian, type SoapRecord, type SoapSourcesPayload,
@@ -108,14 +109,14 @@ function SaveDialogForm({ mode, setMode, targetRecordId, setTargetRecordId, hist
       </div>
       {saving && (
         <div className="flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs font-medium text-sky-900">
-          <SpinnerIcon size={16} className="text-sky-600" /><span>AI sedang menyusun narasi klinis deskriptif dari data Anda...</span>
+          <BusySkeleton /><span>AI sedang menyusun narasi klinis deskriptif dari data Anda...</span>
         </div>
       )}
       <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
         <button type="button" onClick={onClose} disabled={saving} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">Batal</button>
         <button type="button" onClick={handleSave} disabled={saving || loadingInit}
           className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50">
-          {saving && <SpinnerIcon size={16} />}{saving ? 'Menyimpan...' : 'Simpan ke SOAP'}
+          {saving && <BusySkeleton />}{saving ? 'Menyimpan...' : 'Simpan ke SOAP'}
         </button>
       </div>
     </div>
@@ -140,7 +141,7 @@ export function SaveToSoapDialog({ open, onClose, sources, onSaved }: SaveToSoap
         </div>
         {loadingInit ? (
           <div className="flex flex-col items-center justify-center gap-2 py-10 text-sm text-slate-600">
-            <SpinnerIcon size={24} className="text-sky-600" /><span>Memeriksa kelengkapan data klinis...</span>
+            <BusySkeleton /><span>Memeriksa kelengkapan data klinis...</span>
           </div>
         ) : savedRecord ? (
           <SavedView savedRecord={savedRecord} mode={mode} onClose={onClose} />

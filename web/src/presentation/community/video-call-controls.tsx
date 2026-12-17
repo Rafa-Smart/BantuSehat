@@ -1,4 +1,5 @@
 'use client';
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 
 interface VideoCallControlsProps {
   joining: boolean;
@@ -22,13 +23,13 @@ export function VideoCallControls({ joining, active, canJoinNow, canComplete, co
       >
         {joining ? 'Membuka ruang…' : active ? 'Sedang terhubung' : 'Masuk konsultasi'}
       </button>
-      {active && (
+      {(active || joining) && (
         <button
           type="button"
           onClick={() => void onLeave()}
           className="rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-rose-700"
         >
-          Akhiri panggilan
+          {joining ? 'Batal masuk' : 'Akhiri panggilan'}
         </button>
       )}
       {canComplete && (
@@ -38,7 +39,7 @@ export function VideoCallControls({ joining, active, canJoinNow, canComplete, co
           onClick={() => void onComplete()}
           className="rounded-full border border-teal-200 bg-teal-50 px-5 py-3 text-sm font-bold text-teal-900 disabled:opacity-50"
         >
-          {completing ? 'Menyimpan…' : 'Tandai Konsultasi Selesai'}
+          {completing ? <><BusySkeleton /> Menyimpan…</> : 'Tandai Konsultasi Selesai'}
         </button>
       )}
     </div>

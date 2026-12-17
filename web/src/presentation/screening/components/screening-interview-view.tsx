@@ -59,6 +59,7 @@ export function ScreeningInterviewView({
       <InterviewHeader
         onGoBack={onGoBack}
         questionNumber={questionNumber}
+        currentQuestion={currentQuestion}
         selectedModule={selectedModule}
       />
 

@@ -1,7 +1,8 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import { type KeyboardEvent, useRef } from 'react';
-import { ArrowRightIcon, MicIcon, SpinnerIcon, StopCircleIcon, TuneIcon } from '@/presentation/components/icons';
+import { ArrowRightIcon, MicIcon, StopCircleIcon, TuneIcon } from '@/presentation/components/icons';
 
 export interface ChatComposerProps {
   text: string;
@@ -84,11 +85,12 @@ export function ChatComposer({
           type="button"
           onClick={onSendMessage}
           disabled={isSendDisabled}
+          aria-busy={isLoading || undefined}
           title="Kirim pesan"
           aria-label="Kirim pesan"
           className="p-2 sm:p-2.5 rounded-xl bg-[#0b4057] hover:bg-[#14566f] active:scale-95 disabled:opacity-35 disabled:hover:bg-[#0b4057] disabled:active:scale-100 text-white transition-all shrink-0 shadow-xs cursor-pointer disabled:cursor-not-allowed"
         >
-          {isLoading ? <SpinnerIcon size={18} /> : <ArrowRightIcon size={18} />}
+          {isLoading ? <BusySkeleton /> : <ArrowRightIcon size={18} />}
         </button>
       </div>
     </footer>

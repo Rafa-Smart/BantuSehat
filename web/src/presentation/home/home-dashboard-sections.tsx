@@ -43,11 +43,11 @@ export function HomeHeader({ setShowConfig }: { setShowConfig: React.Dispatch<Re
 
       {/* 2. Header & Subtitle */}
       <header className="space-y-2 text-left md:col-span-2 xl:col-span-12 mb-1">
-        <h1 className="text-3xl sm:text-4xl xl:text-[clamp(2.7rem,3vw,3.5rem)] font-bold text-navy-800 tracking-[-0.045em] leading-[1.08]">
+        <h2 className="text-xl sm:text-2xl font-bold text-navy-800 tracking-[-0.045em] leading-[1.08]">
           Apa yang Anda
           <br />
           butuhkan hari ini?
-        </h1>
+        </h2>
         <p className="text-sm sm:text-base text-text-muted leading-relaxed font-normal max-w-xl">
           Mulai dari keluhan, hasil lab, atau layanan kesehatan di sekitar Anda.
         </p>

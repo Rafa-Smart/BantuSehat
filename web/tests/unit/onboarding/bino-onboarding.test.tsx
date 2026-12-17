@@ -17,13 +17,13 @@ describe('Web BinoOnboardingExperience', () => {
     ]);
   });
 
-  it('renders distinct Desktop split-screen and Mobile Web compact containers with SOS 119 and Login CTAs', () => {
+  it('renders one responsive layout with the introduction, SOS, and account links', () => {
     const res = render(<BinoOnboardingExperience />);
 
-    expect(res.html).toContain('data-testid="onboarding-desktop"');
-    expect(res.html).toContain('data-testid="onboarding-mobile-web"');
+    expect(res.html).toContain('data-testid="onboarding-responsive"');
+    expect(res.html.match(/<h1(?:\s|>)/g)).toHaveLength(1);
     expect(res.hasText('Halo, aku Bino!')).toBe(true);
-    expect(res.html).toContain('/mascot/onboarding-static/wave.svg');
+    expect(res.html).toContain('bino-melambai-v2.png');
     expect(res.html).toContain('/masuk');
     expect(res.html).toContain('/sos');
   });

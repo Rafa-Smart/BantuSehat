@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { GlassBackdrop } from '../components/glass-backdrop';
+import { WorkspaceSosContext } from '../workspace/workspace-mobile-tools';
+import { AppShellFrame } from './app-shell-frame';
+import { AppShellPlaceholder, MobileDockPlaceholder } from './app-shell-placeholder';
 import { SosCountdownModal } from '../sos/sos-countdown-modal';
 import {
   DEFAULT_NAV_DESTINATIONS,
@@ -18,14 +20,14 @@ import {
 import { shouldPromptJourneyContextGuard } from '../journey/journey-context-guard-modal';
 import { useActiveJourney } from '../journey/use-active-journey';
 
-import { type BinoPose } from '../components/bino-mascot';
-
 import { useShellPreferences, useShellRole } from './use-shell-session';
-import { ShellJourneyGuard, ShellMain, ShellMobileHeader } from './app-shell-sections';
+import { ShellJourneyGuard, ShellMain } from './app-shell-sections';
 
 export interface AppShellProps {
   children: ReactNode;
   title?: string;
+  description?: string;
+  headerAction?: ReactNode;
   currentPath?: string;
   onNavigate?: (path: string, index: number) => void;
   showNav?: boolean;
@@ -43,20 +45,15 @@ const PATH_TO_INDEX: Record<string, number> = {
   '/app/pindai': 3,
   '/app/scan': 3,
   '/app/radar': 4,
-  '/app/catatan': 5,
-  '/app/pengingat': 0,
-};
-
-const PAGE_POSE: Record<string, BinoPose> = {
-  '/app/chat': 'chat', '/app/chats': 'chat', '/app/pindai': 'lab', '/app/scan': 'lab',
-  '/app/radar': 'search', '/app/catatan': 'clipboard',
-  '/app/pengingat': 'check', '/app/skrining': 'doctor',
-  '/app/pengaturan': 'smile',
+  '/app/pengingat': 5,
+  '/app/catatan': 6,
 };
 
 export function AppShell({
   children,
   title,
+  description,
+  headerAction,
   currentPath = '/app',
   onNavigate,
   showNav = true,
@@ -68,9 +65,8 @@ export function AppShell({
   const router = useRouter();
   const activeJourney = useActiveJourney();
   const currentIndex = PATH_TO_INDEX[currentPath] ?? 0;
-  const pagePose = PAGE_POSE[currentPath] ?? 'happy';
   const { isNavCollapsed, savedHighContrast, toggleNav } = useShellPreferences();
-  const { needsConsent, isDoctorRole, isAdminRole, isPatientRole, isRestrictedRole, isUnauthorizedRoute } = useShellRole(currentPath, showNav, router);
+  const { needsConsent, isDoctorRole, isAdminRole, isPatientRole, isRestrictedRole, isUnauthorizedRoute, isEntryReady, isRoleLoading } = useShellRole(currentPath, showNav, router);
   const [pendingNavGuard, setPendingNavGuard] = useState<{
     path: string;
     index: number;
@@ -108,6 +104,8 @@ export function AppShell({
     ? DEFAULT_NAV_DESTINATIONS
     : [];
 
+  const openSos = useCallback(() => setIsSosModalOpen(true), []);
+
   const navSubtitle = isAdminRole
     ? 'Panel Admin'
     : isDoctorRole
@@ -138,67 +136,61 @@ export function AppShell({
   };
 
   return (
-    <GlassBackdrop highContrast={highContrast || savedHighContrast} className="flex min-h-dvh">
-      {/* Sidebar Desktop (>= 1024px) */}
-      {showNav ? (
-        <div className="md:block hidden shrink-0">
-          <AdaptiveSideNav
-            currentPath={currentPath}
-            onNavigate={handleDesktopNavigate}
-            destinations={sideDestinations}
-            subtitle={navSubtitle}
-            hidePatientExtras={!isPatientRole}
-            userEmail={userEmail}
-            onLogout={onLogout}
-            highContrast={highContrast || savedHighContrast}
-            collapsed={isNavCollapsed}
-            onToggleCollapse={toggleNav}
-          />
-        </div>
+    <AppShellFrame
+      collapsed={isNavCollapsed}
+      highContrast={highContrast || savedHighContrast}
+      sidebar={showNav ? (
+        <AdaptiveSideNav
+          currentPath={currentPath}
+          onNavigate={handleDesktopNavigate}
+          onPrefetch={onNavigate ? undefined : (path) => router.prefetch(path)}
+          destinations={sideDestinations}
+          subtitle={navSubtitle}
+          hidePatientExtras={!isPatientRole}
+          userEmail={userEmail}
+          onLogout={onLogout}
+          highContrast={highContrast || savedHighContrast}
+          collapsed={isNavCollapsed}
+          loading={isRoleLoading}
+          onToggleCollapse={toggleNav}
+        />
       ) : null}
-
-      {/* Kontainer Konten Utama */}
-      <div className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${showNav ? (isNavCollapsed ? 'md:pl-[88px]' : 'md:pl-[224px] xl:pl-64') : ''}`}>
-        {/* Header ponsel */}
-        <ShellMobileHeader title={title} isPatientRole={isPatientRole} setIsSosModalOpen={setIsSosModalOpen} navSubtitle={navSubtitle} />
-
-        {/* Area Utama */}
+      dock={showNav ? (
+        mobileDestinations.length > 0 ? (
+          <FloatingNavDock
+            currentIndex={activeMobileIndex}
+            onIndexChanged={handleMobileIndexChanged}
+            destinations={mobileDestinations}
+            twoRows={mobileDestinations.length > 5}
+            highContrast={highContrast || savedHighContrast}
+          />
+        ) : <MobileDockPlaceholder />
+      ) : null}
+    >
+      <WorkspaceSosContext.Provider value={showNav && isPatientRole ? openSos : null}>
         <ShellMain
           showNav={showNav}
           className={className}
           title={title}
+          description={description}
+          headerAction={headerAction}
           currentPath={currentPath}
-          isRestrictedRole={isRestrictedRole}
-          pagePose={pagePose}
           needsConsent={needsConsent}
           isPatientRole={isPatientRole}
           isUnauthorizedRoute={isUnauthorizedRoute}
           navSubtitle={navSubtitle}
         >
-          {children}
+          {isEntryReady ? children : <AppShellPlaceholder checkingProfile />}
         </ShellMain>
+      </WorkspaceSosContext.Provider>
 
-        {/* Dock Bawah Mobile (< 1024px) */}
-        {showNav ? (
-          <div className="md:hidden">
-            <FloatingNavDock
-              currentIndex={activeMobileIndex}
-              onIndexChanged={handleMobileIndexChanged}
-              destinations={mobileDestinations}
-              twoRows={mobileDestinations.length > 5}
-              highContrast={highContrast || savedHighContrast}
-            />
-          </div>
-        ) : null}
-
-        <ShellJourneyGuard pendingNavGuard={pendingNavGuard} activeJourney={activeJourney} isSavingGuardSoap={isSavingGuardSoap} guardSoapError={guardSoapError} setIsSavingGuardSoap={setIsSavingGuardSoap} setGuardSoapError={setGuardSoapError} setPendingNavGuard={setPendingNavGuard} executeNavigation={executeNavigation} />
-        <SosCountdownModal
-          open={isSosModalOpen}
-          triggerSource="manual_sos"
-          onClose={() => setIsSosModalOpen(false)}
-        />
-      </div>
-    </GlassBackdrop>
+      <ShellJourneyGuard pendingNavGuard={pendingNavGuard} activeJourney={activeJourney} isSavingGuardSoap={isSavingGuardSoap} guardSoapError={guardSoapError} setIsSavingGuardSoap={setIsSavingGuardSoap} setGuardSoapError={setGuardSoapError} setPendingNavGuard={setPendingNavGuard} executeNavigation={executeNavigation} />
+      <SosCountdownModal
+        open={isSosModalOpen}
+        triggerSource="manual_sos"
+        onClose={() => setIsSosModalOpen(false)}
+      />
+    </AppShellFrame>
   );
 }
 

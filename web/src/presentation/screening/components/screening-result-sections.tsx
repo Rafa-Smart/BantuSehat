@@ -5,16 +5,19 @@ import type { ScreeningEvaluation, ScreeningModule } from '@/domain/entities/scr
 import { FrostedGlassCard } from '../../components/frosted-glass-card';
 import { UiGlyph } from '../../components/ui-glyph';
 import { EmergencySirenIcon, NearMeIcon } from '../../components/icons';
+import { InterviewEvidenceButton } from '../evidence/interview-evidence-button';
 
 export function ScreeningResultHeader({
   selectedModule,
+  moduleVersion,
   onBackToCatalog,
 }: {
   selectedModule: ScreeningModule;
+  moduleVersion: string | null;
   onBackToCatalog: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
       <button
         type="button"
         onClick={onBackToCatalog}
@@ -22,7 +25,8 @@ export function ScreeningResultHeader({
       >
         &larr; Beranda Skrining
       </button>
-      <span className="text-xs text-text-muted">{selectedModule.title}</span>
+      <span className="text-right text-xs text-text-muted">{selectedModule.title}</span>
+      <InterviewEvidenceButton module={selectedModule} moduleVersion={moduleVersion} />
     </div>
   );
 }

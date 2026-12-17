@@ -1,8 +1,7 @@
-import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
-import { GlassBackdrop } from '@/presentation/components/glass-backdrop';
+import { WorkspacePanel } from '@/presentation/workspace/workspace-panel';
+import { PublicDetailLayout } from '@/presentation/landing/public-detail-layout';
+import { WorkspacePageHeader } from '@/presentation/workspace/workspace-page-header';
 import { AlertTriangleIcon, CameraIcon, ChatIcon, CheckIcon, DocumentIcon, LocationIcon, RefreshIcon, PhoneIcon, ArrowRightIcon } from '@/presentation/components/icons';
-import { PublicFooter } from '@/presentation/landing/public-footer';
-import { PublicNavbar } from '@/presentation/landing/public-navbar';
 
 export const metadata = {
   title: 'Panduan Penggunaan BantuSehat | MediCore AI',
@@ -18,7 +17,7 @@ function PanduanTriaseSection() {
         <p className="text-xs sm:text-sm text-text-body leading-relaxed">Setiap hasil analisis triase HEALTY mengkategorikan kondisi pasien ke dalam 3 tingkatan prioritas kegawatan klinis:</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <FrostedGlassCard padding="p-6" className="space-y-4 border-l-4 border-l-rose-500 text-left">
+        <WorkspacePanel className="p-6 space-y-4 border-l-4 border-l-rose-500 text-left">
           <div className="flex items-center justify-between">
             <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800">PRIORITAS 1</span>
             <span className="w-3 h-3 rounded-full bg-rose-500 animate-ping" />
@@ -27,8 +26,8 @@ function PanduanTriaseSection() {
           <p className="text-xs text-text-body leading-relaxed font-normal">Kondisi yang mengancam nyawa atau fungsi organ vital. Pasien membutuhkan penanganan medis segera tanpa penundaan.</p>
           <div className="pt-2 border-t border-slate-200/70 text-xs text-rose-900 font-medium"><strong>Tanda Bahaya:</strong> Sesak napas berat, nyeri dada kiri tembus ke belakang, penurunan kesadaran, perdarahan masif, kejang aktif.</div>
           <a href="/sos" className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 hover:text-rose-800 pt-1"><span>Buka Akses Darurat 119</span><ArrowRightIcon size={14} /></a>
-        </FrostedGlassCard>
-        <FrostedGlassCard padding="p-6" className="space-y-4 border-l-4 border-l-amber-500 text-left">
+        </WorkspacePanel>
+        <WorkspacePanel className="p-6 space-y-4 border-l-4 border-l-amber-500 text-left">
           <div className="flex items-center justify-between">
             <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">PRIORITAS 2</span>
             <span className="w-3 h-3 rounded-full bg-amber-500" />
@@ -36,8 +35,8 @@ function PanduanTriaseSection() {
           <h3 className="text-lg font-bold text-navy-800">Kuning (Observasi - Prioritas 2)</h3>
           <p className="text-xs text-text-body leading-relaxed font-normal">Kondisi darurat yang berpotensi memburuk bila tidak ditangani dalam beberapa jam. Pasien memerlukan observasi klinis di faskes primer.</p>
           <div className="pt-2 border-t border-slate-200/70 text-xs text-amber-900 font-medium"><strong>Contoh:</strong> Demam tinggi lebih dari 3 hari, dehidrasi sedang dengan muntah berkepanjangan, nyeri perut akut, patah tulang tertutup.</div>
-        </FrostedGlassCard>
-        <FrostedGlassCard padding="p-6" className="space-y-4 border-l-4 border-l-emerald-500 text-left">
+        </WorkspacePanel>
+        <WorkspacePanel className="p-6 space-y-4 border-l-4 border-l-emerald-500 text-left">
           <div className="flex items-center justify-between">
             <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">PRIORITAS 3</span>
             <span className="w-3 h-3 rounded-full bg-emerald-500" />
@@ -45,7 +44,7 @@ function PanduanTriaseSection() {
           <h3 className="text-lg font-bold text-navy-800">Hijau (Ringan - Prioritas 3)</h3>
           <p className="text-xs text-text-body leading-relaxed font-normal">Kondisi non-urgent yang dapat ditangani dengan edukasi mandiri, perawatan di rumah, dan terapi suportif obat bebas resmi BPOM.</p>
           <div className="pt-2 border-t border-slate-200/70 text-xs text-emerald-900 font-medium"><strong>Contoh:</strong> Batuk pilek biasa tanpa sesak napas, luka lecet ringan terkelupas, dermatitis kontak ringan, dispepsia ringan.</div>
-        </FrostedGlassCard>
+        </WorkspacePanel>
       </div>
     </section>
   );
@@ -69,13 +68,13 @@ function PanduanModulesSection() {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {modules.map((m) => (
-          <FrostedGlassCard key={m.title} padding="p-6" className="space-y-3 text-left">
+          <WorkspacePanel key={m.title} className="p-6 space-y-3 text-left">
             <div className="flex items-center gap-3">
               <div className={`w-9 h-9 rounded-xl ${m.bg} ${m.text} flex items-center justify-center shrink-0`}>{m.icon}</div>
               <div><h3 className="text-base font-bold text-navy-800">{m.title}</h3><span className="text-[11px] text-text-muted">{m.sub}</span></div>
             </div>
             <p className="text-xs text-text-body leading-relaxed font-normal">{m.desc}</p>
-          </FrostedGlassCard>
+          </WorkspacePanel>
         ))}
       </div>
     </section>
@@ -97,13 +96,13 @@ function PanduanPhotoTipsSection() {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {tips.map((t) => (
-          <FrostedGlassCard key={t.title} padding="p-6" className="space-y-3 text-left">
+          <WorkspacePanel key={t.title} className="p-6 space-y-3 text-left">
             <div className="flex items-center gap-2">
               <span className={`w-6 h-6 rounded-full ${t.bg} ${t.text} flex items-center justify-center shrink-0`}><CheckIcon size={14} /></span>
               <h3 className="text-sm font-bold text-navy-800">{t.title}</h3>
             </div>
             <p className="text-xs text-text-body leading-relaxed font-normal">{t.desc}</p>
-          </FrostedGlassCard>
+          </WorkspacePanel>
         ))}
       </div>
     </section>
@@ -126,22 +125,18 @@ function PanduanEmergencyCta() {
 
 export default function PanduanPage() {
   return (
-    <GlassBackdrop className="flex min-h-dvh flex-col">
-      <PublicNavbar />
-      <main className="flex-1 py-20 lg:py-28">
-        <div className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 space-y-20">
-          <header className="text-center space-y-4 max-w-3xl mx-auto">
-            <span className="inline-block text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-3 py-1 rounded-full">Pusat Panduan &amp; Edukasi Klinis</span>
-            <h1 className="text-[clamp(2.7rem,5vw,4.8rem)] font-bold text-navy-800 tracking-[-0.05em] leading-[1.08]">Panduan Penggunaan BantuSehat</h1>
-            <p className="text-sm sm:text-base text-text-body leading-relaxed">Pelajari langkah praktis penggunaan 6 modul klinis, standar pengambilan foto scanner medis (LabScan, DermaScan, WoundScan), serta pemahaman kode warna triase kegawatdaruratan berbasis KMK No. HK.01.07/MENKES/1186/2022.</p>
-          </header>
-          <PanduanTriaseSection />
-          <PanduanModulesSection />
-          <PanduanPhotoTipsSection />
-          <PanduanEmergencyCta />
-        </div>
-      </main>
-      <PublicFooter />
-    </GlassBackdrop>
+    <PublicDetailLayout footer>
+      <WorkspacePageHeader
+        title="Panduan Penggunaan BantuSehat"
+        eyebrow="Pusat Panduan &amp; Edukasi Klinis"
+        description="Pelajari langkah praktis penggunaan 6 modul klinis, standar pengambilan foto scanner medis (LabScan, DermaScan, WoundScan), serta pemahaman kode warna triase kegawatdaruratan berbasis KMK No. HK.01.07/MENKES/1186/2022."
+      />
+      <div className="mx-auto max-w-7xl space-y-8 sm:space-y-10">
+      <PanduanTriaseSection />
+      <PanduanModulesSection />
+      <PanduanPhotoTipsSection />
+      <PanduanEmergencyCta />
+      </div>
+    </PublicDetailLayout>
   );
 }

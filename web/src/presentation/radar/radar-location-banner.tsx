@@ -1,10 +1,12 @@
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import { UiGlyph } from '../components/ui-glyph';
 import { useState } from 'react';
 
 export interface RadarLocationBannerProps {
   isGpsActive: boolean;
-  latitude: number;
-  longitude: number;
+  latitude?: number;
+  longitude?: number;
+  accuracyMeters?: number | null;
   locationName?: string | null;
   isLocating?: boolean;
   isSearchingGeocode?: boolean;
@@ -18,6 +20,7 @@ export function RadarLocationBanner({
   isGpsActive,
   latitude,
   longitude,
+  accuracyMeters,
   locationName,
   isLocating = false,
   isSearchingGeocode = false,
@@ -39,7 +42,8 @@ export function RadarLocationBanner({
     }
   };
 
-  const formattedCoords = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+  const formattedCoords = latitude !== undefined && longitude !== undefined
+    ? `${latitude.toFixed(4)}, ${longitude.toFixed(4)}` : null;
 
   return (
     <div
@@ -76,14 +80,17 @@ export function RadarLocationBanner({
                     isGpsActive ? 'bg-emerald-500 animate-pulse' : 'bg-sky-500'
                   }`}
                 />
-                {isGpsActive ? 'GPS Aktif' : 'Lokasi Manual'}
+                {isLocating ? 'Mendeteksi lokasi' : isGpsActive ? 'GPS Aktif' : formattedCoords ? 'Lokasi Manual' : 'Lokasi belum tersedia'}
               </span>
-              <span className="text-xs font-mono text-text-muted">{formattedCoords}</span>
+              {formattedCoords && <span className="text-xs font-mono text-text-muted">{formattedCoords}</span>}
             </div>
 
             <p className="text-sm font-semibold text-navy-900 mt-0.5">
-              {locationName || (isGpsActive ? 'Posisi GPS Perangkat Saat Ini' : 'Monas, Jakarta Pusat (Default)')}
+              {locationName || (isGpsActive ? 'Posisi GPS Perangkat Saat Ini' : formattedCoords ? 'Lokasi yang dipilih' : 'Gunakan GPS atau cari kota/alamat.')}
             </p>
+            {accuracyMeters != null && accuracyMeters >= 1000 && (
+              <p className="text-xs text-text-muted">Akurasi posisi sekitar {Math.round(accuracyMeters / 1000)} km.</p>
+            )}
           </div>
         </div>
 
@@ -133,7 +140,7 @@ export function RadarLocationBanner({
               disabled={isSearchingGeocode || manualQuery.trim().length < 2}
               className="px-4 py-2 text-xs font-bold rounded-xl bg-navy-900 text-white hover:bg-navy-800 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isSearchingGeocode ? 'Mencari...' : 'Cari'}
+              {isSearchingGeocode ? <><BusySkeleton /> Mencari...</> : 'Cari'}
             </button>
           </div>
           {geocodeError && (

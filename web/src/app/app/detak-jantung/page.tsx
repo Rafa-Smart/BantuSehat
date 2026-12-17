@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function DetakJantungPage() {
   return (
-    <AppShell currentPath="/app/detak-jantung" title="Detak Jantung">
+    <AppShell currentPath="/app/detak-jantung">
       <HeartRateLockedView />
     </AppShell>
   );

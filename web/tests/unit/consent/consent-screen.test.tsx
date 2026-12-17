@@ -49,7 +49,7 @@ describe('ConsentScreen Component & /consent Page', () => {
     expect(res.hasText('Darurat Medis? Panggil 119')).toBe(true);
   });
 
-  it('renders /consent page wrapped in GlassBackdrop', () => {
+  it('renders /consent with one title and the consent form', () => {
     const res = render(<ConsentPage />);
 
     expect(res.hasText('PERLINDUNGAN DATA PRIBADI')).toBe(true);

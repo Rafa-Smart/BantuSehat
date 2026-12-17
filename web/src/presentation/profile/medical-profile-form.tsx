@@ -1,5 +1,6 @@
 'use client';
 
+import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import { useState, type FormEvent } from 'react';
 import {
   updateMedicalProfile,
@@ -169,7 +170,7 @@ export function MedicalProfileForm({
           disabled={saving}
           className="rounded-xl bg-[#0d6873] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#0b5360] disabled:opacity-50 transition-colors cursor-pointer active:scale-[0.98]"
         >
-          {saving ? 'Menyimpan...' : 'Simpan Profil Medis'}
+          {saving ? <><BusySkeleton /> Menyimpan...</> : 'Simpan Profil Medis'}
         </button>
         {onSkip && (
           <button

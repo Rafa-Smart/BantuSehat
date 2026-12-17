@@ -31,6 +31,7 @@ export class RadarRepositoryImpl implements IRadarRepository {
         medicine_keywords: query.medicineKeywords,
         only_open_24h: query.onlyOpen24h ?? false,
         only_emergency: query.onlyEmergency ?? false,
+        name_query: query.nameQuery?.trim() || undefined,
       });
       return parseRadarNearbyResponse(response);
     } catch (err: unknown) {

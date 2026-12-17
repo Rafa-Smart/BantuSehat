@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { GlassBackdrop } from '@/presentation/components/glass-backdrop';
 import { BinoOnboardingExperience } from '@/presentation/onboarding/bino-onboarding-experience';
 
 export const metadata: Metadata = {
@@ -10,8 +9,8 @@ export const metadata: Metadata = {
 
 export default function PerkenalanPage() {
   return (
-    <GlassBackdrop className="min-h-dvh">
+    <div className="min-h-dvh bg-canvas-bg">
       <BinoOnboardingExperience />
-    </GlassBackdrop>
+    </div>
   );
 }

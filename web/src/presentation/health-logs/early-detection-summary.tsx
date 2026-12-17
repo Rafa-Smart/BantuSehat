@@ -1,14 +1,16 @@
 'use client';
+
+import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
 import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { workspacePrimaryAction } from '../workspace/workspace-page-header';
 import {
   listMeasurementRecords,
   type MeasurementRecordDto,
 } from '@/composition/measurements';
 import { getJourneyTabDisplayName } from '@/domain/entities/clinical-journey';
-import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
+import { WorkspacePanel } from '../workspace/workspace-panel';
 
 function formatResultSnippet(row: MeasurementRecordDto): string {
   const r = row.result ?? {};
@@ -59,29 +61,19 @@ export function EarlyDetectionSummaryScreen() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
-        <div>
-          <h1 className="text-2xl font-bold text-navy-800">Ringkasan Deteksi Dini & Cetak Dokter</h1>
-          <p className="text-sm text-text-muted">
-            Linimasa terpadu seluruh catatan pengukuran mandiri Anda (non-diagnostik) siap dicetak atau disimpan sebagai PDF.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700"
-          >
-            Cetak / Simpan PDF
-          </button>
-          <Link href="/app/deteksi-dini" className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy-800">
-            Kembali
-          </Link>
-        </div>
-      </div>
-
-      <FrostedGlassCard className="p-6">
+    <ClinicalDetailPage
+      evidenceTopic="overview"
+      title="Ringkasan Deteksi Dini &amp; Cetak Dokter"
+      description="Linimasa catatan pengukuran mandiri Anda, siap dicetak atau disimpan sebagai PDF."
+      backLabel="Kembali"
+      printReport
+      actions={
+        <button type="button" onClick={() => window.print()} className={workspacePrimaryAction}>
+          Cetak / Simpan PDF
+        </button>
+      }
+    >
+      <WorkspacePanel className="p-4 sm:p-6 print:border-0 print:p-0">
         <div className="mb-4 border-b border-slate-200 pb-3">
           <h2 className="text-lg font-bold text-navy-800">Laporan Ringkasan Pengukuran Mandiri — BantuSehat</h2>
           <p className="text-xs text-text-muted">
@@ -123,7 +115,7 @@ export function EarlyDetectionSummaryScreen() {
             </table>
           </div>
         )}
-      </FrostedGlassCard>
-    </main>
+      </WorkspacePanel>
+    </ClinicalDetailPage>
   );
 }

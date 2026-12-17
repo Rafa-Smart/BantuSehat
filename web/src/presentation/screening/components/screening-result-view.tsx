@@ -70,7 +70,11 @@ export function ScreeningResultView({
   return (
     <div className={`w-full max-w-xl mx-auto space-y-5 pb-20 sm:pb-8 text-left ${className}`}>
       {/* Top Header */}
-      <ScreeningResultHeader selectedModule={selectedModule} onBackToCatalog={onBackToCatalog} />
+      <ScreeningResultHeader
+        selectedModule={selectedModule}
+        moduleVersion={evaluation.moduleVersion ?? null}
+        onBackToCatalog={onBackToCatalog}
+      />
 
       {evaluation.historySaved === false ? (
         <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">

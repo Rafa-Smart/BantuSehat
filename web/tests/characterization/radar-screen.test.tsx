@@ -39,8 +39,8 @@ const scenarios: SuiteScenario<RadarScreenProps>[] = [
     },
   },
   {
-    name: 'pengingat obat dari kartu: jadwalkan, toast 3500 ms',
-    props: { ...base, onScheduleReminder: () => undefined },
+    name: 'pengingat obat dari kartu: tautan ke formulir pengingat',
+    props: { ...base },
     play: async (d) => {
       await d.advance(0, 'gps dimuat');
       await d.clickSelector('button', 'tab obat', 1);

@@ -32,6 +32,9 @@ export function mapScreeningQuestion(raw: unknown): ScreeningQuestion | null {
     whyAsked: typeof obj.why_asked === 'string' ? obj.why_asked : (typeof obj.whyAsked === 'string' ? obj.whyAsked : undefined),
     showIf: obj.show_if && typeof obj.show_if === 'object' ? (obj.show_if as Record<string, unknown>) : undefined,
     options: optionsRaw.map(mapScreeningOption),
+    min: typeof obj.min === 'number' && Number.isFinite(obj.min) ? obj.min : undefined,
+    max: typeof obj.max === 'number' && Number.isFinite(obj.max) ? obj.max : undefined,
+    unit: typeof obj.unit === 'string' ? obj.unit : undefined,
     isCriticalRedFlag: Boolean(obj.is_critical_red_flag ?? obj.isCriticalRedFlag ?? false),
   };
 }
@@ -46,6 +49,7 @@ export function mapScreeningModule(raw: unknown): ScreeningModule {
     iconName: String(obj.icon || obj.icon_name || obj.iconName || 'medical_services'),
     targetCondition: String(obj.target_condition || obj.targetCondition || ''),
     reviewStatus: String(obj.review_status || obj.reviewStatus || 'draft_unreviewed'),
+    ...(typeof obj.version === 'string' && obj.version ? { version: obj.version } : {}),
   };
 }
 

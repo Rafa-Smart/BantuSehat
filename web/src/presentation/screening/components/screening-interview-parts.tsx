@@ -5,14 +5,16 @@ import type { ScreeningModule, ScreeningOption, ScreeningQuestion } from '@/doma
 import { FrostedGlassCard } from '../../components/frosted-glass-card';
 import { UiGlyph } from '../../components/ui-glyph';
 import { EmergencySirenIcon, InfoIcon } from '../../components/icons';
+import { InterviewEvidenceButton } from '../evidence/interview-evidence-button';
 
-export function InterviewHeader({ onGoBack, questionNumber, selectedModule }: {
+export function InterviewHeader({ onGoBack, questionNumber, selectedModule, currentQuestion }: {
   onGoBack: () => void;
   questionNumber: number;
   selectedModule: ScreeningModule;
+  currentQuestion: ScreeningQuestion;
 }) {
   return (
-    <div className="flex items-center justify-between text-xs">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 text-xs">
       <button
         type="button"
         onClick={onGoBack}
@@ -23,6 +25,7 @@ export function InterviewHeader({ onGoBack, questionNumber, selectedModule }: {
       <span className="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 font-bold text-[11px] border border-teal-200/70">
         Pertanyaan {questionNumber} • {selectedModule.title}
       </span>
+      <InterviewEvidenceButton module={selectedModule} question={currentQuestion} />
     </div>
   );
 }

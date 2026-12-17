@@ -13,8 +13,11 @@ export {
   type SystemNotificationItem,
 } from '@/data/notifications/notification-center-store';
 export {
+  disableWebPush,
+  enableWebPush,
   getWebNotificationStatus,
-  setWebNotificationsEnabled,
-  testWebPushConnection,
+  isWebPushSupported,
+  sendWebPushTest,
   type WebNotificationStatus,
+  type WebPushTestResult,
 } from '@/data/notifications/web-push-client';

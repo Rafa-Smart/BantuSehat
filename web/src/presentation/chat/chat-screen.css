@@ -15,74 +15,6 @@
   box-shadow: 0 16px 44px rgb(27 83 101 / 9%);
 }
 
-.chat-hero {
-  position: relative;
-  flex: none;
-  min-height: 145px;
-  overflow: hidden;
-  padding: 22px 28px;
-  border-radius: 22px;
-  background:
-    radial-gradient(ellipse at 82% 40%, rgb(93 187 204 / 25%), transparent 48%),
-    linear-gradient(120deg, #0b4057, #104d62 60%, #0b4057);
-  color: #fff;
-}
-
-.chat-hero::before {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgb(221 247 250 / 6%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(221 247 250 / 6%) 1px, transparent 1px);
-  background-size: 28px 28px;
-  content: "";
-  mask-image: linear-gradient(90deg, transparent 12%, #000);
-  pointer-events: none;
-}
-
-.chat-hero-copy {
-  position: relative;
-  z-index: 1;
-  max-width: min(66%, 580px);
-}
-
-.chat-hero-eyebrow {
-  color: #bce7ee;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-}
-
-.chat-hero h1 {
-  margin: 5px 0 7px;
-  font-size: clamp(25px, 3vw, 36px);
-  font-weight: 750;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-  text-wrap: balance;
-}
-
-.chat-hero p {
-  max-width: 52ch;
-  margin: 0;
-  color: #e5f5f7;
-  font-size: 13px;
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-
-.chat-hero-mascot {
-  position: absolute;
-  right: 34px;
-  bottom: 0;
-  width: auto;
-  height: 143px;
-  max-width: 28%;
-  object-fit: contain;
-  object-position: bottom;
-  pointer-events: none;
-}
-
 .chat-toolbar {
   display: flex;
   flex: none;
@@ -197,37 +129,6 @@
     border-radius: 20px;
   }
 
-  .chat-hero {
-    min-height: 136px;
-    padding: 19px 19px;
-    border-radius: 18px;
-  }
-
-  .chat-hero-copy {
-    max-width: 69%;
-  }
-
-  .chat-hero-eyebrow {
-    font-size: 9px;
-    letter-spacing: 0.12em;
-  }
-
-  .chat-hero h1 {
-    margin: 6px 0;
-    font-size: clamp(20px, 5.5vw, 26px);
-  }
-
-  .chat-hero p {
-    font-size: 11px;
-    line-height: 1.4;
-  }
-
-  .chat-hero-mascot {
-    right: 5px;
-    height: 120px;
-    max-width: 31%;
-  }
-
   .chat-toolbar {
     display: block;
     padding: 9px 10px;
@@ -295,23 +196,6 @@
 }
 
 @media (max-width: 360px) {
-  .chat-hero {
-    min-height: 126px;
-    padding: 15px;
-  }
-
-  .chat-hero h1 {
-    font-size: 18px;
-  }
-
-  .chat-hero p {
-    font-size: 10px;
-  }
-
-  .chat-hero-mascot {
-    right: 2px;
-    height: 108px;
-  }
 
   .chat-toolbar-label {
     display: none;

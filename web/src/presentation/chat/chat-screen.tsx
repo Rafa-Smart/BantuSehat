@@ -30,7 +30,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
     session;
 
   return (
-    <div className="chat-workspace w-full flex flex-col min-h-0 h-[calc(100dvh-247px)] md:min-h-[390px] md:h-[calc(100dvh-60px)] max-w-6xl mx-auto">
+    <div className="chat-workspace w-full flex flex-col min-h-[435px] h-[calc(100dvh-11rem)] md:min-h-[390px] md:h-[calc(100dvh-60px)]">
       {/* Toast Feedback */}
       {feedback && (
         <div

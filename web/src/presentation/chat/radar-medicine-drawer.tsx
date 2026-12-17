@@ -1,10 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { BpomMedicine, RadarFacility } from '@/domain/entities/radar';
 import { RadarRepositoryImpl } from '@/composition/radar';
-import { AlarmIcon, CloseIcon, HealthAndSafetyIcon, NearMeIcon, SpinnerIcon } from '@/presentation/components/icons';
+import { FindNearbyFacilitiesUseCase } from '@/domain/usecases/find-nearby-facilities';
+import { GeocodeAddressUseCase } from '@/domain/usecases/geocode-address';
+import { AlarmIcon, CloseIcon, HealthAndSafetyIcon, NearMeIcon } from '@/presentation/components/icons';
+import { useRadarFacilities } from '../radar/use-radar-facilities';
+import { useRadarLocation } from '../radar/use-radar-location';
 
 export interface RadarMedicineDrawerProps {
   medicineName: string | null;
@@ -35,7 +40,7 @@ function RadarMedicineHighlightCard({ medicine, medicineName, onSetReminder }: {
 }
 
 function RadarFacilitiesList({ facilities, isLoading, error }: { facilities: RadarFacility[]; isLoading: boolean; error: string | null }) {
-  if (isLoading) return <div className="flex flex-col items-center justify-center py-10 text-slate-400"><SpinnerIcon size={24} className="text-sky-600 mb-2" /><p className="text-xs">Mencari apotek dan faskes terdekat...</p></div>;
+  if (isLoading) return <LoadingSkeleton variant="list" label="Mencari apotek dan faskes terdekat" />;
   if (error) return <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800"><p>{error}</p></div>;
   return (
     <div className="space-y-3">
@@ -59,34 +64,28 @@ function RadarFacilitiesList({ facilities, isLoading, error }: { facilities: Rad
   );
 }
 
-export function RadarMedicineDrawer({ medicineName, isOpen, onClose, onSetReminder }: RadarMedicineDrawerProps) {
-  const [isLoading, setIsLoading] = useState(false);
-  const [medicines, setMedicines] = useState<BpomMedicine[]>([]);
-  const [facilities, setFacilities] = useState<RadarFacility[]>([]);
-  const [error, setError] = useState<string | null>(null);
+export function RadarMedicineDrawer(props: RadarMedicineDrawerProps) {
+  if (!props.isOpen) return null;
+  return <OpenRadarMedicineDrawer {...props} />;
+}
+
+function OpenRadarMedicineDrawer({ medicineName, onClose, onSetReminder }: RadarMedicineDrawerProps) {
+  const repo = useMemo(() => new RadarRepositoryImpl(), []);
+  const geocode = useMemo(() => new GeocodeAddressUseCase(repo), [repo]);
+  const findNearby = useMemo(() => new FindNearbyFacilitiesUseCase(repo), [repo]);
+  const location = useRadarLocation(geocode);
+  const radar = useRadarFacilities(findNearby, location.coords, 10);
+  const [product, setProduct] = useState<{ query: string; medicine?: BpomMedicine } | null>(null);
 
   useEffect(() => {
-    if (!isOpen || !medicineName) return;
+    if (!medicineName) return;
     let active = true;
-    const repo = new RadarRepositoryImpl();
-    const timer = setTimeout(() => {
-      if (!active) return;
-      setIsLoading(true); setError(null);
-      Promise.all([
-        repo.searchMedicines({ query: medicineName, limit: 5 }),
-        repo.getNearbyFacilities({ latitude: -6.1754, longitude: 106.8272, radiusKm: 10, medicineKeywords: [medicineName] }),
-      ]).then(([medResult, facResult]) => {
-        if (!active) return;
-        setMedicines(medResult.items); setFacilities(facResult.facilities.slice(0, 4)); setIsLoading(false);
-      }).catch((err: unknown) => {
-        if (!active) return;
-        setError(err instanceof Error ? err.message : 'Gagal memuat informasi apotek terdekat.'); setIsLoading(false);
-      });
-    }, 0);
-    return () => { active = false; clearTimeout(timer); };
-  }, [isOpen, medicineName]);
-
-  if (!isOpen) return null;
+    void repo.searchMedicines({ query: medicineName, limit: 5 }).then(
+      ({ items }) => { if (active) setProduct({ query: medicineName, medicine: items[0] }); },
+      () => { if (active) setProduct({ query: medicineName }); },
+    );
+    return () => { active = false; };
+  }, [medicineName, repo]);
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Panel Radar Apotek Terdekat" className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs transition-opacity duration-300">
@@ -100,8 +99,8 @@ export function RadarMedicineDrawer({ medicineName, isOpen, onClose, onSetRemind
           <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer" aria-label="Tutup panel radar"><CloseIcon size={16} /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
-          <RadarMedicineHighlightCard medicine={medicines[0]} medicineName={medicineName} onSetReminder={onSetReminder} />
-          <RadarFacilitiesList facilities={facilities} isLoading={isLoading} error={error} />
+          <RadarMedicineHighlightCard medicine={product?.query === medicineName ? product.medicine : undefined} medicineName={medicineName} onSetReminder={onSetReminder} />
+          <RadarFacilitiesList facilities={radar.facilities.slice(0, 4)} isLoading={location.isLocating || radar.isLoadingFacilities} error={location.geocodeError ?? radar.facilitiesError} />
         </div>
         <div className="border-t border-slate-100 bg-slate-50/80 p-4">
           <Link href={`/app/radar?query=${encodeURIComponent(medicineName ?? '')}`} onClick={onClose} className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-sky-300 bg-white px-4 py-2.5 text-xs font-bold text-sky-800 hover:bg-sky-50 active:scale-[0.98] transition-all shadow-xs cursor-pointer">

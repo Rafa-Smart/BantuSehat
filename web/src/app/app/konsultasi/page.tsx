@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Konsultasi Saya — BantuSehat' };
 
 export default function PatientConsultationsPage() {
   return (
-    <AppShell currentPath="/app/konsultasi" title="Konsultasi">
+    <AppShell currentPath="/app/konsultasi">
       <PatientConsultationsScreen />
     </AppShell>
   );

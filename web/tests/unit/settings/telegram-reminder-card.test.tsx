@@ -51,7 +51,7 @@ describe('TelegramReminderCard', () => {
     expect(res.html).toContain('BantuSehatBot');
   });
 
-  it('renders connected controls (toggle, test, unlink) when Telegram is linked', () => {
+  it('renders connected controls (status, test, unlink) when Telegram is linked; toggle lives in preferences', () => {
     const res = render(
       <TelegramReminderCard
         skipInitialFetch
@@ -71,7 +71,8 @@ describe('TelegramReminderCard', () => {
     );
 
     expect(res.hasText('@rafa_sehat')).toBe(true);
-    expect(res.hasText('Notifikasi Aktif')).toBe(true);
+    expect(res.hasText('Pengingat Telegram aktif')).toBe(true);
+    expect(res.html).not.toContain('Notifikasi Aktif');
     expect(res.hasText('Kirim Tes Notifikasi')).toBe(true);
     expect(res.hasText('Putuskan Telegram')).toBe(true);
     expect(res.html).not.toContain('data-testid="telegram-login-widget"');

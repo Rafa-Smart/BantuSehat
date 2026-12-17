@@ -11,6 +11,10 @@ export interface CommunityMember {
   has_proof?: boolean;
   viewer_is_following?: boolean;
   viewer_is_self?: boolean;
+  /** Profil: apakah penonton boleh mengirim DM (dokter hanya lewat janji konsultasi). */
+  chat_allowed?: boolean;
+  /** Direktori dokter: mulai slot terbuka terdekat, null bila belum ada jadwal. */
+  next_slot_at?: string | null;
 }
 
 export interface CommunityComment {

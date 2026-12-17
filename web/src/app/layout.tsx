@@ -23,6 +23,7 @@ const healtySans = localFont({
   ],
   variable: '--font-healty-sans',
   display: 'swap',
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -72,7 +73,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${outfit.variable} ${healtySans.variable}`}>
+    <html lang="id" data-scroll-behavior="smooth" className={`${outfit.variable} ${healtySans.variable}`}>
       <body>
         <OAuthHashHandler />
         <AndroidLockedAlertHost />

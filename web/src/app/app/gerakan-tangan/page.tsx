@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function GerakanTanganPage() {
   return (
-    <AppShell currentPath="/app/gerakan-tangan" title="Gerakan Tangan">
+    <AppShell currentPath="/app/gerakan-tangan">
       <HandTremorHistory />
     </AppShell>
   );

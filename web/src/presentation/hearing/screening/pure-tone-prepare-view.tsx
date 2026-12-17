@@ -32,9 +32,9 @@ export function PureTonePrepareView({
     <div className="space-y-4">
       <FrostedGlassCard padding="p-6" className="space-y-4">
         <div>
-          <h1 className="text-xl font-bold text-navy-800">
+          <h2 className="text-xl font-bold text-navy-800">
             Skrining Pendengaran Pure-Tone (Indikatif)
-          </h1>
+          </h2>
           <p className="mt-1 text-sm leading-relaxed text-text-muted">
             Menggunakan protokol Modified Hughson-Westlake (250–8000 Hz, 7 level relatif logaritmik,
             catch trial hening) dengan earphone/headphone. Tidak terkalibrasi (bukan dB HL),

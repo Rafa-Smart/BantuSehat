@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import {
   createUuidV4,
   deleteMeasurementRecord,
@@ -47,7 +47,7 @@ export function useCognitiveSession() {
   const [resultView, setResultView] = useState<CognitiveResultView | null>(null);
   const [history, setHistory] = useState<MeasurementRecordDto[] | null>(null);
   const [historyError, setHistoryError] = useState<string | null>(null);
-  const lastSaveRef = useRef<CognitiveSavePayload | null>(null);
+  const [lastSavePayload, setLastSavePayload] = useState<CognitiveSavePayload | null>(null);
 
   const loadHistory = async () => {
     setHistoryError(null);
@@ -103,7 +103,7 @@ export function useCognitiveSession() {
       result,
       reliabilityGrade,
     };
-    lastSaveRef.current = payload;
+    setLastSavePayload(payload);
     setSaving(true);
     setSaveError(null);
     setResultView(view);
@@ -111,7 +111,7 @@ export function useCognitiveSession() {
   };
 
   const retrySaveLastResult = async () => {
-    const payload = lastSaveRef.current;
+    const payload = lastSavePayload;
     if (!payload) return;
     setSaving(true);
     setSaveError(null);
@@ -135,7 +135,8 @@ export function useCognitiveSession() {
     history,
     historyError,
     setHistory,
-    lastSaveRef,
+    measurementId: lastSavePayload?.id,
+    clearSavedResult: () => setLastSavePayload(null),
     loadHistory,
     handleDeleteHistory,
     saveCognitiveResult,

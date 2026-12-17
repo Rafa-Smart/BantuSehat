@@ -13,6 +13,7 @@ export interface NearbyFacilitiesQuery {
   medicineKeywords?: string[] | null;
   onlyOpen24h?: boolean;
   onlyEmergency?: boolean;
+  nameQuery?: string | null;
 }
 
 export interface MedicineSearchQuery {

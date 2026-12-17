@@ -16,7 +16,7 @@ export function QuickSheetMetaBar({ bundle, timeLeft, copySuccess, onCopy, onOpe
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold text-gray-900">Pasien {bundle.patientInitials}</h1>
+              <h2 className="text-lg font-bold text-gray-900">Pasien {bundle.patientInitials}</h2>
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-navy-800">Sesi Aktif</span>
             </div>
             <p className="text-xs text-text-muted mt-0.5">
