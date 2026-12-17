@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../../domain/services/soap_timeline.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -303,6 +304,11 @@ class SoapNarrativeTimeline extends StatelessWidget {
                           entry.isFallback ? 'Ringkasan sederhana' : 'Disusun AI',
                           fallback: entry.isFallback,
                         ),
+                        if (entry.basis.isNotEmpty)
+                          Text(
+                            'Dari: ${soapEntrySourceNames(entry.basis)}',
+                            style: AppTypography.caption,
+                          ),
                       ],
                     ),
                     if (entry.plainSummary.isNotEmpty) ...[

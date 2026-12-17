@@ -151,6 +151,7 @@ class ClinicalJourney {
   final String status; // 'active' | 'completed'
   final JourneyScreeningContext? screening;
   final List<JourneyScanItem> scans;
+  final String? chatConsultationId;
   final DateTime updatedAt;
 
   const ClinicalJourney({
@@ -158,6 +159,7 @@ class ClinicalJourney {
     this.status = 'active',
     this.screening,
     this.scans = const [],
+    this.chatConsultationId,
     required this.updatedAt,
   });
 
@@ -252,6 +254,7 @@ class ClinicalJourney {
     'status': status,
     'screening': screening?.toJson(),
     'scans': scans.map((s) => s.toJson()).toList(),
+    'chat_consultation_id': chatConsultationId,
     'updated_at': updatedAt.toUtc().toIso8601String(),
   };
 
@@ -267,6 +270,7 @@ class ClinicalJourney {
           .whereType<Map<String, dynamic>>()
           .map(JourneyScanItem.fromJson)
           .toList(growable: false),
+      chatConsultationId: json['chat_consultation_id']?.toString(),
       updatedAt:
           DateTime.tryParse(json['updated_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
@@ -278,6 +282,7 @@ class ClinicalJourney {
     String? status,
     JourneyScreeningContext? screening,
     List<JourneyScanItem>? scans,
+    String? chatConsultationId,
     DateTime? updatedAt,
   }) {
     return ClinicalJourney(
@@ -285,6 +290,7 @@ class ClinicalJourney {
       status: status ?? this.status,
       screening: screening ?? this.screening,
       scans: scans ?? this.scans,
+      chatConsultationId: chatConsultationId ?? this.chatConsultationId,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
