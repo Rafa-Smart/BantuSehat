@@ -43,16 +43,13 @@ def _element_coordinates(el: dict) -> Optional[tuple]:
 
 
 def _facility_type(tags: dict, name: str) -> Optional[FacilityType]:
-    amenity = tags.get("amenity")
-    if not isinstance(amenity, str):
-        return None
-    amenity = amenity.strip().lower()
-    if amenity == "pharmacy":
-        return FacilityType.PHARMACY
-    if amenity == "hospital":
-        return FacilityType.HOSPITAL
-    if amenity == "clinic":
-        return FacilityType.PUSKESMAS if "puskesmas" in name.casefold() else FacilityType.CLINIC
+    types = {"pharmacy": FacilityType.PHARMACY, "hospital": FacilityType.HOSPITAL, "clinic": FacilityType.CLINIC}
+    for key in ("amenity", "healthcare"):
+        facility_type = types.get((_tag_text(tags, key) or "").lower())
+        if facility_type is not None:
+            if facility_type == FacilityType.CLINIC and "puskesmas" in name.casefold():
+                return FacilityType.PUSKESMAS
+            return facility_type
     return None
 
 

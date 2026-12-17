@@ -6,6 +6,10 @@ from pydantic import BaseModel, Field
 from app.application.use_cases.manage_telegram_notifications import (
     ManageTelegramNotificationsUseCase,
 )
+from app.application.use_cases.telegram.telegram_reminder_dispatch import (
+    DEFAULT_DISPATCH_WINDOW_MINUTES,
+    MAX_DISPATCH_WINDOW_MINUTES,
+)
 from app.core.config import get_settings
 from app.presentation.dependencies import get_telegram_notifications_use_case
 from app.presentation.patient_security import get_current_user_id
@@ -84,6 +88,20 @@ async def link_telegram_account(
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from None
 
 
+@router.post(
+    "/link-token",
+    dependencies=[Depends(patient_rate_limit("telegram_link", per_minute=5, per_hour=20))],
+)
+async def create_telegram_link_token(
+    user_id: str = Depends(get_current_user_id),
+    use_case: ManageTelegramNotificationsUseCase = Depends(get_telegram_notifications_use_case),
+):
+    try:
+        return await use_case.create_link_token(user_id)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from None
+
+
 @router.put("/preferences")
 @router.patch("/preferences")
 async def update_telegram_preferences(
@@ -131,7 +149,7 @@ async def send_telegram_test(
 
 @router.post("/dispatch-due")
 async def dispatch_due_telegram_reminders(
-    window_minutes: int = 5,
+    window_minutes: int = DEFAULT_DISPATCH_WINDOW_MINUTES,
     x_cron_secret: Optional[str] = Header(default=None, alias="X-Cron-Secret"),
     use_case: ManageTelegramNotificationsUseCase = Depends(get_telegram_notifications_use_case),
 ):
@@ -139,8 +157,31 @@ async def dispatch_due_telegram_reminders(
     expected_secret = (get_settings().TELEGRAM_DISPATCH_SECRET or "").strip()
     if not expected_secret or not x_cron_secret or not hmac.compare_digest(expected_secret, x_cron_secret.strip()):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cron secret tidak valid.")
-    bounded_window = max(1, min(int(window_minutes), 15))
+    bounded_window = max(1, min(int(window_minutes), MAX_DISPATCH_WINDOW_MINUTES))
     return await use_case.dispatch_due_reminders(window_minutes=bounded_window)
+
+
+async def _handle_start_command(
+    message: dict, use_case: ManageTelegramNotificationsUseCase
+) -> Optional[dict]:
+    """Kembalikan hasil bila pesan adalah /start sos_<..> atau /start link_<..>; selain itu None."""
+    text = str(message.get("text") or "").strip()
+    chat_id = (message.get("chat") or {}).get("id")
+    if not text.startswith("/start") or not isinstance(chat_id, int) or isinstance(chat_id, bool):
+        return None
+    start_arg = text.split(None, 1)[1].strip() if " " in text else ""
+    sender = message.get("from") or {}
+    if start_arg.startswith("sos_"):
+        from app.presentation.dependencies import get_manage_emergency_sos_use_case
+
+        return await get_manage_emergency_sos_use_case().bind_invite_start_command(
+            start_arg=start_arg, chat_id=chat_id, username=sender.get("username")
+        )
+    if start_arg.startswith("link_"):
+        return await use_case.bind_link_start_command(
+            start_arg, chat_id, sender.get("username"), sender.get("first_name")
+        )
+    return None
 
 
 @router.post("/webhook")
@@ -151,8 +192,6 @@ async def telegram_webhook(
     ),
     use_case: ManageTelegramNotificationsUseCase = Depends(get_telegram_notifications_use_case),
 ):
-    from app.presentation.dependencies import get_manage_emergency_sos_use_case
-
     expected = (get_settings().TELEGRAM_WEBHOOK_SECRET_TOKEN or "").strip()
     if not expected or not x_telegram_bot_api_secret_token or not hmac.compare_digest(
         expected, x_telegram_bot_api_secret_token
@@ -161,19 +200,9 @@ async def telegram_webhook(
 
     message = payload.get("message")
     if isinstance(message, dict):
-        text = str(message.get("text") or "").strip()
-        if text.startswith("/start sos_"):
-            start_arg = text.split(None, 1)[1].strip() if " " in text else text.replace("/start", "", 1).strip()
-            chat = message.get("chat") or {}
-            sender = message.get("from") or {}
-            chat_id = chat.get("id")
-            if isinstance(chat_id, int) and not isinstance(chat_id, bool):
-                sos_use_case = get_manage_emergency_sos_use_case()
-                return await sos_use_case.bind_invite_start_command(
-                    start_arg=start_arg,
-                    chat_id=chat_id,
-                    username=sender.get("username"),
-                )
+        handled = await _handle_start_command(message, use_case)
+        if handled is not None:
+            return handled
 
     if "callback_query" not in payload:
         return {"ok": True, "ignored": True}

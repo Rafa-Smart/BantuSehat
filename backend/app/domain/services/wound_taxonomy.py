@@ -67,10 +67,10 @@ WOUND_TAXONOMY: Dict[str, Dict[str, Any]] = {
     },
     "infected_wound": {
         "key": "infected_wound",
-        "name": "Luka Terinfeksi Bakteri (Purulen / Pus)",
+        "name": "Luka dengan kemungkinan tanda infeksi",
         "emergency_level": "yellow",
         "tetanus_risk": True,
-        "description": "Luka dengan komplikasi infeksi bakteri; terdapat cairan nanah kuning kehijauan, bau menyengat, dan bengkak kemerahan meluas."
+        "description": "Cairan keruh, kemerahan yang meluas, bengkak, nyeri memburuk, atau demam perlu dinilai. Foto saja tidak dapat memastikan infeksi atau penyebabnya."
     },
     "diabetic_ulcer": {
         "key": "diabetic_ulcer",

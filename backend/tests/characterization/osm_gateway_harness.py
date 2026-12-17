@@ -11,10 +11,18 @@ import logging
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import httpx
+
 from app.domain.entities.facility import FacilityType
 from app.infrastructure.spatial.osm_overpass_gateway import OsmOverpassGateway
 
 PATCH = "app.infrastructure.spatial.osm_overpass_gateway.httpx.AsyncClient"
+SERVERS_PATCH = "app.infrastructure.spatial.osm_overpass_gateway.OVERPASS_SERVERS"
+# Golden transport mengunci dua mirror pertama; mirror tambahan diuji di test_overpass_mirror_breaker.py.
+PINNED_SERVERS = [
+    ("https://maps.vk.com/osm/tools/overpass/api/interpreter", "GET"),
+    ("https://overpass.private.coffee/api/interpreter", "POST"),
+]
 
 
 def node(i=1, name="Apotek Sehat", amenity="pharmacy", lat=-6.2, lon=106.8, **tags):
@@ -151,6 +159,13 @@ class FakeClient:
 
     async def post(self, url, data=None, headers=None):
         self.log.append(["client.post", url, data, headers])
+        return self._response()
+
+    async def get(self, url, params=None):
+        self.log.append(["client.get", url, params])
+        return self._response()
+
+    def _response(self):
         behavior = self.behaviors.pop(0)
         if isinstance(behavior, Exception):
             raise behavior
@@ -172,15 +187,15 @@ SEARCH_CASES = {
     "ok_filtered_puskesmas": ((-6.2, 106.8, 2500, FacilityType.PUSKESMAS), [resp(200, {"elements": SAMPLE_RESPONSE})]),
     "ok_filtered_pharmacy": ((-6.2, 106.8, 100, FacilityType.PHARMACY), [resp(200, {"elements": SAMPLE_RESPONSE})]),
     "int_coords_converted": ((-6, 107, 50000, None), [resp(200, {"elements": []})]),
-    "no_elements_key": ((-6.2, 106.8, 5000, None), [resp(200, {})]),
+    "no_elements_key": ((-6.2, 106.8, 5000, None), [resp(200, {}), resp(200, {})]),
     "second_after_500": ((-6.2, 106.8, 5000, None), [resp(500), resp(200, {"elements": [node(9)]})]),
-    "second_after_exception": ((-6.2, 106.8, 5000, None), [RuntimeError("boom"), resp(200, {"elements": [node(9)]})]),
-    "third_after_bad_json": ((-6.2, 106.8, 5000, None),
-                              [resp(200, json_exc=ValueError("bad")), resp(429), resp(200, {"elements": [node(9)]})]),
+    "second_after_exception": ((-6.2, 106.8, 5000, None), [httpx.ConnectError("boom"), resp(200, {"elements": [node(9)]})]),
+    "second_rate_limited_after_bad_json": ((-6.2, 106.8, 5000, None),
+                                          [resp(200, json_exc=ValueError("bad")), resp(429)]),
     "parse_error_falls_over": ((-6.2, 106.8, 5000, None),
                                 [resp(200, ["not", "dict"]), resp(200, {"elements": [node(9)]})]),
-    "all_fail": ((-6.2, 106.8, 5000, None), [resp(503), RuntimeError("x"), resp(404)]),
-    "all_exceptions": ((-6.2, 106.8, 5000, None), [OSError("a"), ValueError("b"), KeyError("c")]),
+    "all_fail": ((-6.2, 106.8, 5000, None), [resp(503), resp(404)]),
+    "all_exceptions": ((-6.2, 106.8, 5000, None), [httpx.ReadTimeout("a"), httpx.ConnectError("b")]),
     "bad_lat_nan": ((float("nan"), 106.8, 5000, None), []),
     "bad_lat_bool": ((True, 106.8, 5000, None), []),
     "bad_lat_str": (("-6.2", 106.8, 5000, None), []),
@@ -199,14 +214,14 @@ def run_search(case, timeout_seconds=None):
     behaviors = list(behaviors)
     log = []
 
-    def factory(timeout=None):
-        log.append(["AsyncClient", timeout])
+    def factory(timeout=None, headers=None):
+        log.append(["AsyncClient", timeout, headers])
         return FakeClient(log, behaviors, timeout)
 
     logs = _capture()
     gateway = OsmOverpassGateway() if timeout_seconds is None else OsmOverpassGateway(timeout_seconds)
     try:
-        with patch(PATCH, side_effect=factory):
+        with patch(PATCH, side_effect=factory), patch(SERVERS_PATCH, PINNED_SERVERS):
             try:
                 result = {"ok": repr(asyncio.run(gateway.search_nearby(*args)))}
             except Exception as exc:  # noqa: BLE001
@@ -220,4 +235,4 @@ def run_search(case, timeout_seconds=None):
 
 def run_filters():
     gateway = OsmOverpassGateway()
-    return {str(t): gateway._build_amenity_filter(t) for t in FILTER_TYPES}
+    return {str(t): gateway._facility_filters(t) for t in FILTER_TYPES}

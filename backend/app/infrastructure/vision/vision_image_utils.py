@@ -95,6 +95,8 @@ WOUND_DIFFERENTIAL_RUBRIC = (
     "RUBRIK PEMBEDA VISUAL LUKA (perhatikan ciri khas jaringan sebelum memilih wound_type_key):\n"
     "- 'not_wound': tidak tampak luka terbuka yang jelas, atau gambar lebih menyerupai ruam/benjolan/kulit utuh. Jangan paksa menjadi luka bakar atau luka terinfeksi.\n"
     "- 'minor_wound': tampak cedera kulit ringan tetapi cirinya tidak cukup khas untuk kategori lain dan tidak ada tanda bahaya visual.\n"
+    "Kemerahan lokal ringan pada goresan baru, keropeng kering, atau bayangan saja tidak cukup untuk memilih infected_wound. "
+    "Pisahkan cairan yang terlihat dari bentuk yang baru diduga dan jelaskan bila foto tidak cukup jelas.\n"
     "- 'abrasion': luka lecet mekanis superfisial dengan kulit terkelupas dangkal, permukaan merah muda/merah, dan mungkin perdarahan ringan tanpa nanah atau kemerahan meluas.\n"
     "- 'burn_degree_1': HANYA kemerahan (eritema) kulit kering utuh rata TANPA pengelupasan/denudasi epidermis, TANPA lepuh/bula, dan TANPA jaringan nekrotik.\n"
     "- 'burn_degree_2': tampak pengelupasan/denudasi epidermis akibat luka bakar termal atau lepuh/bula berisi cairan bening. JANGAN pilih 'burn_degree_2' jika tampak luka lecet mekanis dengan darah segar atau titik pus/abses dengan selulitis meluas.\n"

@@ -8,7 +8,9 @@ from app.domain.services.telegram_auth_verifier import (
 )
 from app.application.ports.dose_repository import DoseRepository
 from app.application.ports.telegram_bot_gateway import TelegramBotGateway
+from app.application.ports.telegram_link_token_store import TelegramLinkTokenStore
 from app.application.ports.telegram_profile_repository import TelegramProfileRepository
+from app.application.use_cases.telegram import telegram_link_flow
 from app.application.use_cases.telegram.telegram_linking import (
     ensure_bot_identity,
     linked_profile_fields,
@@ -22,6 +24,7 @@ from app.application.use_cases.telegram.telegram_messages import (
     build_welcome_text,
 )
 from app.application.use_cases.telegram.telegram_reminder_dispatch import (
+    DEFAULT_DISPATCH_WINDOW_MINUTES,
     ReminderPhaseSender,
     due_phases,
     is_reminder_due_at,
@@ -43,6 +46,7 @@ class ManageTelegramNotificationsUseCase:
         bot_username: str = "BantuSehatBot",
         dose_repo: Optional[DoseRepository] = None,
         *, public_web_url: str,
+        link_token_store: Optional[TelegramLinkTokenStore] = None,
     ):
         self._repo = repo
         self._bot = bot_client
@@ -50,6 +54,7 @@ class ManageTelegramNotificationsUseCase:
         self._bot_username = (bot_username or "BantuSehatBot").lstrip("@")
         self._dose_repo = dose_repo
         self._public_web_url = public_web_url
+        self._link_tokens = link_token_store
 
     def _serialize_status(
         self,
@@ -112,6 +117,21 @@ class ManageTelegramNotificationsUseCase:
         if not welcome_res.get("ok"):
             result["welcome_error"] = welcome_res.get("error")
         return result
+
+    async def create_link_token(self, user_id: str) -> Dict[str, Any]:
+        if self._link_tokens is None or not self._bot.is_configured:
+            raise RuntimeError("Tautan Telegram belum tersedia di server.")
+        return await telegram_link_flow.create_link_token(self._link_tokens, user_id, self._bot_username)
+
+    async def bind_link_start_command(
+        self, start_arg: str, chat_id: int, username: Optional[str], first_name: Optional[str]
+    ) -> Dict[str, Any]:
+        if self._link_tokens is None:
+            return {"ok": False, "reason": "not_configured"}
+        return await telegram_link_flow.bind_link_start_command(
+            store=self._link_tokens, repo=self._repo, bot=self._bot, bot_username=self._bot_username,
+            start_arg=start_arg, chat_id=chat_id, username=username, first_name=first_name,
+        )
 
     async def set_notifications_enabled(self, user_id: str, enabled: bool) -> Dict[str, Any]:
         profile = await self._repo.get_profile(user_id)
@@ -202,7 +222,7 @@ class ManageTelegramNotificationsUseCase:
         self,
         *,
         now_utc: Optional[datetime] = None,
-        window_minutes: int = 5,
+        window_minutes: int = DEFAULT_DISPATCH_WINDOW_MINUTES,
     ) -> Dict[str, Any]:
         """Kirim seluruh pengingat aktif yang jatuh tempo ke Telegram secara idempoten."""
         utc_now = now_utc or datetime.now(timezone.utc)

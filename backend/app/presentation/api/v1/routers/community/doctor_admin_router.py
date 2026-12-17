@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Query, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Query, Response, UploadFile
 
 from app.application.services.community_dm_service import CommunityDmService
 from app.application.services.community_service import CommunityService
@@ -244,11 +244,15 @@ async def appointment_detail(appointment_id: UUID,
 
 
 @router.post("/appointments/{appointment_id}/action")
-async def appointment_action(appointment_id: UUID, payload: AppointmentAction,
+async def appointment_action(appointment_id: UUID, payload: AppointmentAction, background_tasks: BackgroundTasks,
                              user_id: str = Depends(get_current_user_id),
-                             use_case: CommunityService = Depends(service)):
+                             use_case: CommunityService = Depends(service),
+                             video: ConsultationVideoService = Depends(get_consultation_video_service)):
     try:
-        return await use_case.change_appointment(user_id, appointment_id, payload.action)
+        appointment = await use_case.change_appointment(user_id, appointment_id, payload.action)
+        if payload.action == "complete":
+            background_tasks.add_task(video.close_completed_room, appointment_id, appointment)
+        return appointment
     except Exception as exc:
         raise translate(exc) from exc
 

@@ -79,6 +79,9 @@ class CommunityCoreMixin:
             "select": "user_id,username,display_name,bio,role,specialty,doctor_status", "order": "display_name.asc", "limit": 100,
         })
         doctors = [self.public_member(row) for row in rows]
+        next_slots = await self.next_slot_by_doctor([doctor["user_id"] for doctor in doctors])
+        for doctor in doctors:
+            doctor["next_slot_at"] = next_slots.get(doctor["user_id"])
         if viewer_id and doctors:
             follows = await self.db.get("community_follows", {
                 "follower_id": f"eq.{viewer_id}",
@@ -102,6 +105,14 @@ class CommunityCoreMixin:
                 "follower_id": f"eq.{viewer_id}", "followed_id": f"eq.{member_id}", "limit": 1,
             })
             profile["viewer_is_following"] = bool(follows)
+        return profile
+
+    async def profile_for_viewer(self, member_id: UUID, viewer_id: str | None = None) -> dict:
+        """Profil publik ditambah `chat_allowed`: apakah penonton boleh mengirim DM ke anggota ini."""
+        profile = await self.public_profile(member_id, viewer_id)
+        profile["chat_allowed"] = bool(viewer_id) and not profile["viewer_is_self"] and await self.chat_allowed(
+            viewer_id, str(member_id),
+        )
         return profile
 
     async def public_member_posts(self, member_id: UUID, viewer_id: str | None = None,

@@ -8,6 +8,7 @@ from app.application.ports.telegram_profile_repository import TelegramProfileRep
 from app.application.ports.web_push_gateway import WebPushGateway
 from app.application.ports.web_push_repository import WebPushRepository
 from app.application.use_cases.manage_telegram_notifications import ManageTelegramNotificationsUseCase
+from app.application.use_cases.telegram.telegram_reminder_dispatch import DEFAULT_DISPATCH_WINDOW_MINUTES
 
 
 ALLOWED_PUSH_HOSTS = (
@@ -31,9 +32,15 @@ class ManageWebNotificationsUseCase:
         self._sender = sender
         self._public_key = public_key.strip()
 
+    @property
+    def push_configured(self) -> bool:
+        """Server siap mengirim web push hanya jika kunci privat dan publik VAPID keduanya ada."""
+        return bool(self._sender.is_configured and self._public_key)
+
     async def status(self, patient_id: str) -> dict[str, Any]:
         return {**await self._repo.get_status(patient_id),
-                "vapid_public_key": self._public_key if self._sender.is_configured else ""}
+                "push_configured": self.push_configured,
+                "vapid_public_key": self._public_key if self.push_configured else ""}
 
     async def subscribe(self, patient_id: str, endpoint: str, p256dh: str, auth_secret: str) -> dict[str, Any]:
         host = (urlparse(endpoint).hostname or "").lower()
@@ -48,14 +55,44 @@ class ManageWebNotificationsUseCase:
         return await self.status(patient_id)
 
     async def unsubscribe(self, patient_id: str, endpoint: str) -> dict[str, Any]:
+        """Lepas satu browser. Jika tidak ada browser lain yang terdaftar, Web Push ikut dimatikan."""
         await self._repo.remove_subscription(patient_id, endpoint)
+        if not await self._repo.list_subscriptions(patient_id):
+            await self._repo.set_preferences(patient_id, web=False)
         return await self.status(patient_id)
 
     async def set_preferences(self, patient_id: str, web: bool | None, native: bool | None) -> dict[str, Any]:
+        if web is True:
+            if not self.push_configured:
+                raise RuntimeError("Web push belum dikonfigurasi di server.")
+            if not await self._repo.list_subscriptions(patient_id):
+                raise ValueError("Aktifkan Web Push dari browser ini terlebih dahulu.")
         await self._repo.set_preferences(patient_id, web=web, native=native)
         return await self.status(patient_id)
 
-    async def dispatch_due(self, now_utc: datetime | None = None, window_minutes: int = 5) -> dict[str, Any]:
+    async def send_test(self, patient_id: str) -> dict[str, Any]:
+        """Kirim push uji sungguhan ke semua browser pasien. Bukan pengingat obat."""
+        if not self.push_configured:
+            raise RuntimeError("Web push belum dikonfigurasi di server.")
+        subscriptions = await self._repo.list_subscriptions(patient_id)
+        if not subscriptions:
+            raise ValueError("Browser ini belum terdaftar untuk notifikasi web.")
+        sent = failed = 0
+        for subscription in subscriptions:
+            ok, expired = await self._sender.send(subscription, {
+                "title": "Tes BantuSehat", "body": "Web push berfungsi. Ini bukan pengingat obat.",
+                "url": "/app/pengingat", "tag": f"web-test:{subscription['id']}",
+            })
+            sent += int(ok)
+            failed += int(not ok)
+            if expired:
+                await self._repo.remove_subscription(patient_id, subscription["endpoint"])
+        if sent == 0:
+            raise RuntimeError("Push gagal dikirim ke browser. Daftarkan ulang Web Push lalu coba lagi.")
+        return {"ok": True, "sent": sent, "failed": failed}
+
+    async def dispatch_due(self, now_utc: datetime | None = None,
+                           window_minutes: int = DEFAULT_DISPATCH_WINDOW_MINUTES) -> dict[str, Any]:
         now_utc = now_utc or datetime.now(timezone.utc)
         sent = failed = skipped = 0
         for profile in await self._repo.list_web_enabled_profiles():

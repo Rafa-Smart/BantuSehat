@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import List, Optional, Tuple
+from app.core.errors import ThirdPartyServiceError
 from app.domain.entities.facility import HealthcareFacility, FacilityType
 
 class BaseFacilityRepository(ABC):
@@ -18,6 +19,12 @@ class BaseFacilityRepository(ABC):
     async def save_facility(self, facility: HealthcareFacility) -> HealthcareFacility:
         """Simpan atau perbarui faskes di basis data lokal Supabase."""
         pass
+
+class IncompleteFacilityCoverage(ThirdPartyServiceError):
+    def __init__(self, facilities: List[HealthcareFacility]):
+        super().__init__("Cakupan OpenStreetMap belum lengkap.")
+        self.facilities = facilities
+
 
 class BaseOverpassGateway(ABC):
     @abstractmethod

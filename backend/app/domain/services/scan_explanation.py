@@ -160,7 +160,7 @@ def build_wound_explanation(
         _section("temuan", "Yang terbaca dari foto", [
             _item(f"Jenis luka menurut model: {wound_type}.", SOURCE_AI),
             _item(description, SOURCE_AI),
-            _item("Indikasi infeksi terdeteksi." if infection_signs else "Tidak ada indikasi infeksi yang terbaca.", SOURCE_AI),
+            _item("Model melihat kemungkinan tanda infeksi." if infection_signs else "Tidak ada indikasi infeksi yang terbaca.", SOURCE_AI),
         ]),
         _section("alasan", "Mengapa tingkat daruratnya begini", [
             _item(_wound_level_reason(base_level, final_level, infection_signs, tetanus_flag, wound_type), SOURCE_RULE),

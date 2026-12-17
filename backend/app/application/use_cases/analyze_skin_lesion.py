@@ -32,6 +32,7 @@ LEGAL_MEDICAL_DISCLAIMER = (
 _SKIN_RAG_TOPIC_WOUND = "tatalaksana_luka_kemenkes"
 _SKIN_RAG_TOPIC_INFLAMMATORY = "kulit_non_kanker_phc"
 _SKIN_RAG_TOPIC_DEFAULT = "skrining_kanker_kulit"
+_SENSITIVE_LESION_CODES = frozenset({"mel", "bcc", "akiec"})
 
 
 def _validate_skin_input(input_dto: SkinScanInput) -> None:
@@ -81,10 +82,7 @@ def _apply_abcde_guard(raw_meta: dict, initial_risk: LesionRiskLevel, evolving_s
             detected_colors=[],
             diameter_mm=None,
             evolving_signs=None,
-            clinical_notes=(
-                "Kriteria ABCDE tidak diterapkan karena gambar tidak lolos gerbang cakupan lesi berpigmen. "
-                + (raw_meta.get("clinical_notes", "") or "")
-            ).strip(),
+            clinical_notes="Kriteria ABCDE digunakan untuk lesi berpigmen yang terlihat cukup jelas.",
         )
         return predicted_code, LesionRiskLevel.UNKNOWN, abcde_eval
 
@@ -95,17 +93,26 @@ def _apply_abcde_guard(raw_meta: dict, initial_risk: LesionRiskLevel, evolving_s
         detected_colors=colors,
         diameter_mm=None,
         evolving_signs=evolving_signs,
-        clinical_notes=(
-            (raw_meta.get("clinical_notes", "") or "")
-            + (" Riwayat perubahan dilaporkan pasien: "
-               + ("ya." if evolving_signs else "tidak." if evolving_signs is False else "belum dijawab."))
-        ).strip()
     )
     final_risk = abcde_risk
-    # Jika kelas awal adalah Melanoma atau BCC, pastikan status akhir tetap HIGH
-    if initial_risk == LesionRiskLevel.HIGH:
-        final_risk = LesionRiskLevel.HIGH
+    if initial_risk == LesionRiskLevel.HIGH and abcde_risk != LesionRiskLevel.HIGH:
+        # A model class alone cannot produce a high-risk verdict. Keep the
+        # recommendation to have a clinician inspect this finding in person.
+        final_risk = LesionRiskLevel.MODERATE
     return predicted_code, final_risk, abcde_eval
+
+
+def _patient_facing_finding(predicted_code: str, model_label: str, raw_meta: dict) -> tuple[str, str]:
+    if predicted_code in DERMASCAN_OUT_OF_SCOPE_CODES:
+        finding = DERMASCAN_TAXONOMY[predicted_code]
+        return finding["indonesian_name"], finding["pathology"]
+    if predicted_code in _SENSITIVE_LESION_CODES:
+        return (
+            "Temuan kulit yang perlu diperiksa langsung",
+            "Foto menunjukkan area kulit yang perlu dinilai langsung. "
+            "Bentuk, tepi, warna, dan riwayat perubahan membantu dokter menentukan pemeriksaan lanjutan.",
+        )
+    return model_label, _extract_visual_description(raw_meta)
 
 
 def _skin_rag_topic(predicted_code: str) -> str:
@@ -131,7 +138,7 @@ def _triage_guideline(predicted_code: str, final_risk: LesionRiskLevel) -> str:
         return DERMASCAN_TAXONOMY[predicted_code]["kemenkes_triage"]
     if final_risk == LesionRiskLevel.HIGH:
         return (
-            "🔴 TRISE RISIKO TINGGI: Ditemukan karakteristik atipikal yang mencurigakan keganasan. "
+            "🔴 PRIORITAS PEMERIKSAAN: Ada kombinasi temuan atau riwayat perubahan yang perlu dinilai langsung. "
             "Segera minta penilaian langsung dari tenaga kesehatan/dokter kulit; urgensi dan pemeriksaan "
             "lanjut ditentukan klinisi setelah memeriksa lesi secara langsung. "
             "Jangan menggaruk, memencet, atau mengobati lesi secara mandiri."
@@ -223,10 +230,10 @@ class AnalyzeSkinLesionUseCase:
         pred_class, conf, initial_risk, focal_box, raw_meta = await self._classifier.classify_and_locate(
             sanitized_bytes, patient_context=patient_context
         )
-        visual_description = _extract_visual_description(raw_meta)
         predicted_code, final_risk, abcde_eval = _apply_abcde_guard(
             raw_meta, initial_risk, input_dto.evolving_signs
         )
+        pred_class, visual_description = _patient_facing_finding(predicted_code, pred_class, raw_meta)
 
         # Render model focus-box annotation; do not present it as an explanation.
         focus_overlay_png = self._image_processor.generate_focus_overlay(base_img, focal_box)

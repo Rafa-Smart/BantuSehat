@@ -4,6 +4,7 @@ from typing import Any
 from uuid import UUID
 
 from app.application.ports.community_store import CommunityStore, StoreRequestError
+from app.application.services.community.chat_policy import CHAT_DENIED_MESSAGE
 from app.application.services.community_service import CommunityError, CommunityService
 
 
@@ -19,6 +20,10 @@ class CommunityDmService:
             if exc.code in ("P0001", "22023"):
                 raise CommunityError("Percakapan tidak tersedia untuk tindakan ini.", 403) from exc
             raise
+
+    async def _ensure_chat_allowed(self, actor: str, other: str) -> None:
+        if not await self.community.chat_allowed(actor, other):
+            raise CommunityError(CHAT_DENIED_MESSAGE, 403)
 
     async def _thread(self, actor: str, thread_id: UUID) -> dict:
         self.community.ready()
@@ -115,11 +120,19 @@ class CommunityDmService:
         mine, theirs = await self._blocked(actor, str(other))
         if mine or theirs:
             raise CommunityError("Percakapan tidak tersedia.", 403)
+        await self._ensure_chat_allowed(actor, str(other))
         await self.community.limit(actor, "dm_start", 12)
         thread_id = await self._rpc("community_dm_start", {
             "p_actor": actor, "p_other": str(other), "p_body": body.strip(), "p_nonce": str(nonce),
         })
-        return await self.get_thread(actor, UUID(str(thread_id)))
+        thread = await self.get_thread(actor, UUID(str(thread_id)))
+        if thread["status"] == "pending" and await self.community.is_doctor_pair(actor, str(other)):
+            # Janji yang disetujui dokter adalah persetujuan chat; tidak perlu persetujuan kedua.
+            await self._rpc("community_dm_decide", {
+                "p_actor": str(other), "p_thread": str(thread_id), "p_accept": True,
+            })
+            thread = await self.get_thread(actor, UUID(str(thread_id)))
+        return thread
 
     async def send(self, actor: str, thread_id: UUID, body: str, nonce: UUID) -> dict:
         row = await self._thread(actor, thread_id)
@@ -134,6 +147,7 @@ class CommunityDmService:
         mine, theirs = await self._blocked(actor, peer)
         if mine or theirs or row["status"] == "declined" or (row["status"] == "pending" and (row["requested_by"] != actor or row.get("last_message_at"))):
             raise CommunityError("Percakapan tidak tersedia untuk mengirim pesan.", 403)
+        await self._ensure_chat_allowed(actor, peer)
         await self.community.limit(actor, "dm_send", 120)
         return await self._rpc("community_dm_send", {
             "p_actor": actor, "p_thread": str(thread_id), "p_body": body.strip(), "p_nonce": str(nonce),

@@ -9,7 +9,16 @@ from app.application.ports.telegram_bot_gateway import TelegramBotGateway
 from app.application.ports.telegram_profile_repository import TelegramProfileRepository
 from app.application.use_cases.telegram.telegram_messages import build_dose_markup, build_reminder_text
 
-MEDICATION_PHASES = [("pre", -60), ("due", 0), ("plus30", 30), ("plus60", 60), ("plus90", 90)]
+# Tidak ada fase sebelum jam minum: notifikasi pertama baru dikirim tepat di jamnya (due).
+# Fase plus* hanya pengingat lanjutan setelah jam lewat dan berhenti begitu dosis dikonfirmasi.
+MEDICATION_PHASES = [("due", 0), ("plus30", 30), ("plus60", 60), ("plus90", 90)]
+
+# Cron dispatch jalan tiap 5 menit. Jendela 30 menit memberi beberapa kesempatan kirim atau
+# kirim ulang untuk satu fase (klaim di database mencegah pesan ganda), sehingga satu run
+# yang telat atau gagal tidak membuat pengingat hilang. Fase obat berjarak 30 menit,
+# jadi jendela tiap fase tidak pernah tumpang tindih.
+DEFAULT_DISPATCH_WINDOW_MINUTES = 30
+MAX_DISPATCH_WINDOW_MINUTES = 30
 
 
 def _parse_slot(slot: Any) -> Optional[tuple]:
@@ -133,7 +142,7 @@ class ReminderPhaseSender:
             return
         msg = build_reminder_text(rem, scheduled_date, slot, phase, tz_name, self._public_web_url)
         markup = None
-        if self._dose_repo and rem.get("reminder_type") == "medication" and phase != "pre":
+        if self._dose_repo and rem.get("reminder_type") == "medication":
             markup = build_dose_markup(rem, scheduled_date, slot)
         if markup:
             res = await self._bot.send_message(chat_id=int(chat_id), text=msg, reply_markup=markup)

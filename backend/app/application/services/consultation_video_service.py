@@ -44,7 +44,7 @@ class ConsultationVideoService:
             try:
                 await self.community.db.patch(
                     "consultation_appointments",
-                    {"id": f"eq.{appointment_id}"},
+                    {"id": f"eq.{appointment_id}", "status": "eq.confirmed"},
                     {"daily_room_name": room_name, "daily_room_expires_at": end.isoformat()},
                 )
             except Exception as exc:
@@ -53,9 +53,31 @@ class ConsultationVideoService:
                     appointment_id,
                     type(exc).__name__,
                 )
+                raise CommunityError("Ruang video belum dapat disiapkan. Coba kembali nanti.", 503) from exc
+
+        # Register the room before rechecking status so a concurrent completion can find it.
+        latest = await self.community.appointment(user_id, appointment_id)
+        if latest["status"] != "confirmed" or datetime.now(timezone.utc) >= end:
+            await self._close(appointment_id, latest)
+            raise CommunityError("Ruang video sudah ditutup.", 410)
+        if latest.get("daily_room_name") != room_name:
+            raise CommunityError("Ruang video belum dapat disiapkan. Coba kembali nanti.", 503)
         return {
             "room_url": room_url,
             "token": token,
             "starts_at": start.isoformat(),
             "expires_at": end.isoformat(),
         }
+
+    async def close_completed_room(self, appointment_id: UUID, appointment: dict) -> None:
+        if (appointment.get("status") == "completed"
+                and appointment.get("daily_room_name") == f"bs-{appointment_id.hex}"):
+            await self._close(appointment_id, appointment)
+
+    async def _close(self, appointment_id: UUID, appointment: dict) -> None:
+        try:
+            await self.daily.close_room(
+                f"bs-{appointment_id.hex}", [appointment["patient_id"], appointment["doctor_id"]],
+            )
+        except VideoUnavailable:
+            logger.warning("Daily belum menutup ruang konsultasi %s.", appointment_id)

@@ -12,6 +12,7 @@ from app.infrastructure.ocr.image_ocr import extract_image_text
 
 MAX_OCR_PDF_PAGES = 10
 MAX_RENDERED_PDF_PAGE_BYTES = 20 * 1024 * 1024
+OCR_PDF_MAX_EDGE_PIXELS = 3300
 
 
 def has_pdf_signature(file_path: str) -> bool:
@@ -56,7 +57,7 @@ def _render_pdf_page(file_path: str, page_number: int, work_dir: str, child_env:
         rendered = subprocess.run(
             [
                 "pdftoppm", "-f", str(page_number), "-l", str(page_number),
-                "-scale-to", "1800", "-singlefile", "-png", file_path,
+                "-scale-to", str(OCR_PDF_MAX_EDGE_PIXELS), "-singlefile", "-png", file_path,
                 output_prefix,
             ],
             stdout=subprocess.DEVNULL,

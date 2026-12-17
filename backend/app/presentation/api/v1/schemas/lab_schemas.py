@@ -24,8 +24,14 @@ class LabTestItemSchema(BaseModel):
     status: str = Field(..., description="Status klinis ('low', 'normal', 'high', 'panic')")
     is_panic: bool = Field(..., description="Penanda kondisi kritis gawat darurat (Panic Value)")
     original_line: Optional[str] = Field(None, description="Baris teks asli hasil ekstraksi")
+    description: Optional[str] = None
+    reference_source: Optional[Literal["report", "standard"]] = None
 
 from app.presentation.api.v1.schemas.chat_schemas import CitationSchema
+
+class LabReportedPercentageSchema(BaseModel):
+    test_name: str
+    value: float = Field(ge=0, le=100)
 
 class LabScanResponse(BaseModel):
     user_id: str
@@ -38,6 +44,7 @@ class LabScanResponse(BaseModel):
     clinical_summary: str
     record_ids: List[str] = Field(default_factory=list)
     citations: List[CitationSchema] = Field(default_factory=list)
+    reported_percentages: List[LabReportedPercentageSchema] = Field(default_factory=list)
 
     @classmethod
     def from_result(cls, res: Any) -> "LabScanResponse":
@@ -55,6 +62,8 @@ class LabScanResponse(BaseModel):
                     status=it.status.value,
                     is_panic=it.is_panic,
                     original_line=it.original_line,
+                    description=it.description,
+                    reference_source=it.reference_source,
                 )
                 for it in res.items
             ],
@@ -65,6 +74,10 @@ class LabScanResponse(BaseModel):
             clinical_summary=res.clinical_summary,
             record_ids=res.record_ids,
             citations=CitationSchema.from_domain_list(res.citations),
+            reported_percentages=[
+                LabReportedPercentageSchema(test_name=item.test_name, value=item.value)
+                for item in res.reported_percentages
+            ],
         )
 
 

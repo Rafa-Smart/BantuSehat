@@ -105,6 +105,42 @@ def test_report_specific_reference_range_overrides_generic_sex_range():
     assert items[0].ref_min == 35.0
     assert items[0].ref_max == 52.0
     assert items[0].status == LabValueStatus.NORMAL
+    assert items[0].reference_source == "report"
+
+
+def test_cbc_reads_printed_reference_before_the_unit_and_keeps_bare_percentages_unclassified():
+    extractor = DocumentExtractor()
+    raw_text = (
+        "Test Name In Range Out Of Range Reference Range Lab\n"
+        "WHITE BLOOD CELL COUNT 6.9 3.8-10.8 x10E3/uL\n"
+        "ABSOLUTE EOSINOPHILS 90 15-500 cells/ulL\n"
+        "EOSINOPHILS 1.3 %\n"
+        "HEMOGLOBIN 13.0 g/dL"
+    )
+    results = extractor.parse_lab_text(raw_text, gender="female", patient_age_years=42)
+    assert [
+        (item.test_name, item.extracted_value, item.unit, item.ref_min, item.ref_max)
+        for item in results
+    ] == [
+        ("Leukosit", 6900, "/uL", 3800, 10800),
+        ("Eosinofil absolut", 90, "/uL", 15, 500),
+    ]
+    assert all(item.reference_source == "report" and item.description for item in results)
+    percentages = extractor.parse_reported_percentages(raw_text)
+    assert [(item.test_name, item.value) for item in percentages] == [("Eosinofil", 1.3)]
+
+
+@pytest.mark.parametrize(
+    ("raw_text", "error"),
+    [
+        ("Specimen ID: A-12\nSpecimen ID: B-23\nHemoglobin 13.0 g/dL", "beberapa spesimen"),
+        ("Nomor Spesimen: A-12\nNo. Spesimen: B-23\nHemoglobin 13.0 g/dL", "beberapa spesimen"),
+        ("Hemoglobin 13.0 g/dL\nHemoglobin 8.5 g/dL", "hasil berbeda"),
+    ],
+)
+def test_parser_rejects_conflicting_specimens_or_duplicate_results(raw_text, error):
+    with pytest.raises(ValueError, match=error):
+        DocumentExtractor().parse_lab_text(raw_text, gender="female")
 
 
 def test_reference_range_column_is_used_and_not_mistaken_for_result():

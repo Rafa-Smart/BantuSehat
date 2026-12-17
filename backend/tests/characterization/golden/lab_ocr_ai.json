@@ -1443,7 +1443,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -1522,7 +1522,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -1665,7 +1665,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -1756,7 +1756,7 @@
       "-l",
       "2",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -2013,7 +2013,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -2188,7 +2188,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -2290,7 +2290,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -2401,7 +2401,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -2514,7 +2514,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -2657,7 +2657,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -3108,7 +3108,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -3185,7 +3185,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -3328,7 +3328,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -3407,7 +3407,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -3520,7 +3520,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -3597,7 +3597,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -3688,7 +3688,7 @@
       "-l",
       "2",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -3767,7 +3767,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -3858,7 +3858,7 @@
       "-l",
       "2",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -3937,7 +3937,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -4014,7 +4014,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -4093,7 +4093,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -4170,7 +4170,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -4343,7 +4343,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -4516,7 +4516,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -4607,7 +4607,7 @@
       "-l",
       "2",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -4698,7 +4698,7 @@
       "-l",
       "3",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -4789,7 +4789,7 @@
       "-l",
       "4",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -4880,7 +4880,7 @@
       "-l",
       "5",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -4971,7 +4971,7 @@
       "-l",
       "6",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -5062,7 +5062,7 @@
       "-l",
       "7",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -5153,7 +5153,7 @@
       "-l",
       "8",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -5244,7 +5244,7 @@
       "-l",
       "9",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -5335,7 +5335,7 @@
       "-l",
       "10",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -5476,7 +5476,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -5567,7 +5567,7 @@
       "-l",
       "2",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.pdf",
@@ -5708,7 +5708,7 @@
       "-l",
       "1",
       "-scale-to",
-      "1800",
+      "3300",
       "-singlefile",
       "-png",
       "<TMP>/report.PDF",
@@ -15960,7 +15960,7 @@
  },
  "parse_lab_text": {
   "alias_longest|female|30": {
-   "items": "[LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=45.0, unit='mg/dL', ref_min=50.0, ref_max=85.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Kolesterol HDL 45 mg/dL 40 - 70')]"
+   "items": "[LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=45.0, unit='mg/dL', ref_min=40.0, ref_max=70.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kolesterol HDL 45 mg/dL 40 - 70')]"
   },
   "alias_longest|male|None": {
    "items": "[LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=45.0, unit='mg/dL', ref_min=40.0, ref_max=70.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kolesterol HDL 45 mg/dL 40 - 70')]"
@@ -16026,10 +16026,10 @@
    "items": "[LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total 265 mg/dL (120 - 200)')]"
   },
   "duplicate_test|female|30": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=14.0, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 14 g/dL')]"
+   "error": "ValueError: Ada hasil berbeda untuk pemeriksaan yang sama. Unggah satu laporan untuk satu spesimen dan waktu pemeriksaan."
   },
   "duplicate_test|male|None": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=14.0, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 14 g/dL')]"
+   "error": "ValueError: Ada hasil berbeda untuk pemeriksaan yang sama. Unggah satu laporan untuk satu spesimen dan waktu pemeriksaan."
   },
   "empty|female|30": {
    "items": "[]"
@@ -16044,31 +16044,31 @@
    "items": "[LabTestItem(test_name='Gula Darah Sewaktu', loinc_code='2339-0', extracted_value=250.0, unit='mg/dL', ref_min=70.0, ref_max=140.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='GDS 250 mg/dL')]"
   },
   "gula_puasa|female|30": {
-   "items": "[LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185 mg/dL 70 - 100')]"
+   "items": "[LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185 mg/dL 70 - 100')]"
   },
   "gula_puasa|male|None": {
-   "items": "[LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185 mg/dL 70 - 100')]"
+   "items": "[LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185 mg/dL 70 - 100')]"
   },
   "hb_comma_decimal|female|0": {
-   "error": "ValueError: Rentang rujukan khusus usia anak tidak terbaca pada laporan. Unggah hasil lab yang mencantumkan nilai rujukan agar tidak memakai batas dewasa."
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=12.5, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hb 12,5 g/dL 12 - 16')]"
   },
   "hb_comma_decimal|female|17": {
-   "error": "ValueError: Rentang rujukan khusus usia anak tidak terbaca pada laporan. Unggah hasil lab yang mencantumkan nilai rujukan agar tidak memakai batas dewasa."
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=12.5, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hb 12,5 g/dL 12 - 16')]"
   },
   "hb_comma_decimal|female|30": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=12.5, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hb 12,5 g/dL 12 - 16')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=12.5, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hb 12,5 g/dL 12 - 16')]"
   },
   "hb_comma_decimal|male|10": {
-   "error": "ValueError: Rentang rujukan khusus usia anak tidak terbaca pada laporan. Unggah hasil lab yang mencantumkan nilai rujukan agar tidak memakai batas dewasa."
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=12.5, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hb 12,5 g/dL 12 - 16')]"
   },
   "hb_comma_decimal|male|18": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=12.5, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hb 12,5 g/dL 12 - 16')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=12.5, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hb 12,5 g/dL 12 - 16')]"
   },
   "hb_comma_decimal|male|90": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=12.5, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hb 12,5 g/dL 12 - 16')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=12.5, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hb 12,5 g/dL 12 - 16')]"
   },
   "hb_comma_decimal|male|None": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=12.5, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hb 12,5 g/dL 12 - 16')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=12.5, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hb 12,5 g/dL 12 - 16')]"
   },
   "hb_flag_h|female|30": {
    "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=19.1, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Hemoglobin 19,1 H g/dL (12 - 16)')]"
@@ -16197,10 +16197,10 @@
    "items": "[LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit 28,0 % 36,0 - 48,0')]"
   },
   "hct_percent|male|None": {
-   "items": "[LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit 28,0 % 36,0 - 48,0')]"
+   "items": "[LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit 28,0 % 36,0 - 48,0')]"
   },
   "hdl_flag|female|30": {
-   "items": "[LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=34.0, unit='mg/dL', ref_min=50.0, ref_max=85.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Kolesterol HDL 34 L mg/dL 40 - 70')]"
+   "items": "[LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=34.0, unit='mg/dL', ref_min=40.0, ref_max=70.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Kolesterol HDL 34 L mg/dL 40 - 70')]"
   },
   "hdl_flag|male|None": {
    "items": "[LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=34.0, unit='mg/dL', ref_min=40.0, ref_max=70.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Kolesterol HDL 34 L mg/dL 40 - 70')]"
@@ -16230,16 +16230,16 @@
    "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=14.2, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin LOINC: 718-7 14,2 g/dL')]"
   },
   "mch_mchc|female|30": {
-   "items": "[LabTestItem(test_name='MCH', loinc_code='785-6', extracted_value=23.0, unit='pg', ref_min=27.0, ref_max=33.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCH 23,0 pg 27,0 - 32,0'), LabTestItem(test_name='MCHC', loinc_code='786-4', extracted_value=31.0, unit='g/dL', ref_min=32.0, ref_max=36.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCHC 31,0 g/dL 32,0 - 36,0')]"
+   "items": "[LabTestItem(test_name='MCH', loinc_code='785-6', extracted_value=23.0, unit='pg', ref_min=27.0, ref_max=32.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCH 23,0 pg 27,0 - 32,0'), LabTestItem(test_name='MCHC', loinc_code='786-4', extracted_value=31.0, unit='g/dL', ref_min=32.0, ref_max=36.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCHC 31,0 g/dL 32,0 - 36,0')]"
   },
   "mch_mchc|male|None": {
-   "items": "[LabTestItem(test_name='MCH', loinc_code='785-6', extracted_value=23.0, unit='pg', ref_min=27.0, ref_max=33.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCH 23,0 pg 27,0 - 32,0'), LabTestItem(test_name='MCHC', loinc_code='786-4', extracted_value=31.0, unit='g/dL', ref_min=32.0, ref_max=36.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCHC 31,0 g/dL 32,0 - 36,0')]"
+   "items": "[LabTestItem(test_name='MCH', loinc_code='785-6', extracted_value=23.0, unit='pg', ref_min=27.0, ref_max=32.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCH 23,0 pg 27,0 - 32,0'), LabTestItem(test_name='MCHC', loinc_code='786-4', extracted_value=31.0, unit='g/dL', ref_min=32.0, ref_max=36.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCHC 31,0 g/dL 32,0 - 36,0')]"
   },
   "mcv|female|30": {
-   "items": "[LabTestItem(test_name='MCV', loinc_code='787-2', extracted_value=71.5, unit='fL', ref_min=80.0, ref_max=100.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCV 71,5 fL 80 - 96')]"
+   "items": "[LabTestItem(test_name='MCV', loinc_code='787-2', extracted_value=71.5, unit='fL', ref_min=80.0, ref_max=96.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCV 71,5 fL 80 - 96')]"
   },
   "mcv|male|None": {
-   "items": "[LabTestItem(test_name='MCV', loinc_code='787-2', extracted_value=71.5, unit='fL', ref_min=80.0, ref_max=100.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCV 71,5 fL 80 - 96')]"
+   "items": "[LabTestItem(test_name='MCV', loinc_code='787-2', extracted_value=71.5, unit='fL', ref_min=80.0, ref_max=96.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCV 71,5 fL 80 - 96')]"
   },
   "micro_sign_unit|female|30": {
    "items": "[LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=7500.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Leukosit 7500 /µL')]"
@@ -16254,19 +16254,19 @@
    "error": "ValueError: Rentang rujukan khusus usia anak tidak terbaca pada laporan. Unggah hasil lab yang mencantumkan nilai rujukan agar tidak memakai batas dewasa."
   },
   "mixed_report|female|30": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.4, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin: 9,4 g/dL 13,0 - 17,0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit 28 % 40 - 52'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit 3.100 /uL 4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit 38.000 /uL 150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185 mg/dL 70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total 265 mg/dL < 200')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.4, unit='g/dL', ref_min=13.0, ref_max=17.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin: 9,4 g/dL 13,0 - 17,0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit 28 % 40 - 52'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit 3.100 /uL 4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit 38.000 /uL 150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185 mg/dL 70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total 265 mg/dL < 200')]"
   },
   "mixed_report|male|10": {
    "error": "ValueError: Rentang rujukan khusus usia anak tidak terbaca pada laporan. Unggah hasil lab yang mencantumkan nilai rujukan agar tidak memakai batas dewasa."
   },
   "mixed_report|male|18": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.4, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin: 9,4 g/dL 13,0 - 17,0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit 28 % 40 - 52'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit 3.100 /uL 4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit 38.000 /uL 150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185 mg/dL 70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total 265 mg/dL < 200')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.4, unit='g/dL', ref_min=13.0, ref_max=17.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin: 9,4 g/dL 13,0 - 17,0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit 28 % 40 - 52'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit 3.100 /uL 4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit 38.000 /uL 150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185 mg/dL 70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total 265 mg/dL < 200')]"
   },
   "mixed_report|male|90": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.4, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin: 9,4 g/dL 13,0 - 17,0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit 28 % 40 - 52'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit 3.100 /uL 4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit 38.000 /uL 150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185 mg/dL 70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total 265 mg/dL < 200')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.4, unit='g/dL', ref_min=13.0, ref_max=17.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin: 9,4 g/dL 13,0 - 17,0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit 28 % 40 - 52'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit 3.100 /uL 4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit 38.000 /uL 150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185 mg/dL 70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total 265 mg/dL < 200')]"
   },
   "mixed_report|male|None": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.4, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin: 9,4 g/dL 13,0 - 17,0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit 28 % 40 - 52'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit 3.100 /uL 4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit 38.000 /uL 150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185 mg/dL 70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total 265 mg/dL < 200')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.4, unit='g/dL', ref_min=13.0, ref_max=17.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin: 9,4 g/dL 13,0 - 17,0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit 28 % 40 - 52'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit 3.100 /uL 4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit 38.000 /uL 150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185 mg/dL 70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total 265 mg/dL < 200')]"
   },
   "mixed_sep_comma_dot|female|30": {
    "items": "[LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=1234.5, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Glukosa Puasa 1,234.5 mg/dL')]"
@@ -16296,7 +16296,7 @@
    "items": "[LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 41 % 36 - 48')]"
   },
   "multiline_next_is_test|male|None": {
-   "items": "[LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 41 % 36 - 48')]"
+   "items": "[LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 41 % 36 - 48')]"
   },
   "multiline_next_no_digit|female|30": {
    "items": "[]"
@@ -16305,10 +16305,10 @@
    "items": "[]"
   },
   "multiline_rows|female|30": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.5, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin: 13,5 g/dL 12 - 16'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit: 41 % 36 - 48')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.5, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin: 13,5 g/dL 12 - 16'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit: 41 % 36 - 48')]"
   },
   "multiline_rows|male|None": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.5, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin: 13,5 g/dL 12 - 16'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit: 41 % 36 - 48')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.5, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin: 13,5 g/dL 12 - 16'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit: 41 % 36 - 48')]"
   },
   "negative_value|female|30": {
    "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=-5.0, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Hemoglobin -5 g/dL')]"
@@ -16416,34 +16416,34 @@
    "items": "[]"
   },
   "sample_anemia|female|28": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=8.2, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin         8.2        g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit         28.0       %          36.0 - 48.0'), LabTestItem(test_name='Eritrosit', loinc_code='789-8', extracted_value=3.5, unit='10^6/uL', ref_min=4.1, ref_max=5.1, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Eritrosit          3.5        10^6/uL    4.1 - 5.1'), LabTestItem(test_name='MCV', loinc_code='787-2', extracted_value=71.5, unit='fL', ref_min=80.0, ref_max=100.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCV                71.5       fL         80.0 - 96.0'), LabTestItem(test_name='MCH', loinc_code='785-6', extracted_value=23.0, unit='pg', ref_min=27.0, ref_max=33.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCH                23.0       pg         27.0 - 32.0'), LabTestItem(test_name='MCHC', loinc_code='786-4', extracted_value=31.0, unit='g/dL', ref_min=32.0, ref_max=36.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCHC               31.0       g/dL       32.0 - 36.0')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=8.2, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin         8.2        g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit         28.0       %          36.0 - 48.0'), LabTestItem(test_name='Eritrosit', loinc_code='789-8', extracted_value=3.5, unit='10^6/uL', ref_min=4.1, ref_max=5.1, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Eritrosit          3.5        10^6/uL    4.1 - 5.1'), LabTestItem(test_name='MCV', loinc_code='787-2', extracted_value=71.5, unit='fL', ref_min=80.0, ref_max=96.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCV                71.5       fL         80.0 - 96.0'), LabTestItem(test_name='MCH', loinc_code='785-6', extracted_value=23.0, unit='pg', ref_min=27.0, ref_max=32.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCH                23.0       pg         27.0 - 32.0'), LabTestItem(test_name='MCHC', loinc_code='786-4', extracted_value=31.0, unit='g/dL', ref_min=32.0, ref_max=36.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCHC               31.0       g/dL       32.0 - 36.0')]"
   },
   "sample_anemia|female|5": {
-   "error": "ValueError: Rentang rujukan khusus usia anak tidak terbaca pada laporan. Unggah hasil lab yang mencantumkan nilai rujukan agar tidak memakai batas dewasa."
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=8.2, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin         8.2        g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit         28.0       %          36.0 - 48.0'), LabTestItem(test_name='Eritrosit', loinc_code='789-8', extracted_value=3.5, unit='10^6/uL', ref_min=4.1, ref_max=5.1, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Eritrosit          3.5        10^6/uL    4.1 - 5.1'), LabTestItem(test_name='MCV', loinc_code='787-2', extracted_value=71.5, unit='fL', ref_min=80.0, ref_max=96.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCV                71.5       fL         80.0 - 96.0'), LabTestItem(test_name='MCH', loinc_code='785-6', extracted_value=23.0, unit='pg', ref_min=27.0, ref_max=32.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCH                23.0       pg         27.0 - 32.0'), LabTestItem(test_name='MCHC', loinc_code='786-4', extracted_value=31.0, unit='g/dL', ref_min=32.0, ref_max=36.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCHC               31.0       g/dL       32.0 - 36.0')]"
   },
   "sample_anemia|female|None": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=8.2, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin         8.2        g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit         28.0       %          36.0 - 48.0'), LabTestItem(test_name='Eritrosit', loinc_code='789-8', extracted_value=3.5, unit='10^6/uL', ref_min=4.1, ref_max=5.1, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Eritrosit          3.5        10^6/uL    4.1 - 5.1'), LabTestItem(test_name='MCV', loinc_code='787-2', extracted_value=71.5, unit='fL', ref_min=80.0, ref_max=100.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCV                71.5       fL         80.0 - 96.0'), LabTestItem(test_name='MCH', loinc_code='785-6', extracted_value=23.0, unit='pg', ref_min=27.0, ref_max=33.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCH                23.0       pg         27.0 - 32.0'), LabTestItem(test_name='MCHC', loinc_code='786-4', extracted_value=31.0, unit='g/dL', ref_min=32.0, ref_max=36.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCHC               31.0       g/dL       32.0 - 36.0')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=8.2, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin         8.2        g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit         28.0       %          36.0 - 48.0'), LabTestItem(test_name='Eritrosit', loinc_code='789-8', extracted_value=3.5, unit='10^6/uL', ref_min=4.1, ref_max=5.1, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Eritrosit          3.5        10^6/uL    4.1 - 5.1'), LabTestItem(test_name='MCV', loinc_code='787-2', extracted_value=71.5, unit='fL', ref_min=80.0, ref_max=96.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCV                71.5       fL         80.0 - 96.0'), LabTestItem(test_name='MCH', loinc_code='785-6', extracted_value=23.0, unit='pg', ref_min=27.0, ref_max=32.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCH                23.0       pg         27.0 - 32.0'), LabTestItem(test_name='MCHC', loinc_code='786-4', extracted_value=31.0, unit='g/dL', ref_min=32.0, ref_max=36.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCHC               31.0       g/dL       32.0 - 36.0')]"
   },
   "sample_anemia|male|10": {
-   "error": "ValueError: Rentang rujukan khusus usia anak tidak terbaca pada laporan. Unggah hasil lab yang mencantumkan nilai rujukan agar tidak memakai batas dewasa."
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=8.2, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin         8.2        g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit         28.0       %          36.0 - 48.0'), LabTestItem(test_name='Eritrosit', loinc_code='789-8', extracted_value=3.5, unit='10^6/uL', ref_min=4.1, ref_max=5.1, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Eritrosit          3.5        10^6/uL    4.1 - 5.1'), LabTestItem(test_name='MCV', loinc_code='787-2', extracted_value=71.5, unit='fL', ref_min=80.0, ref_max=96.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCV                71.5       fL         80.0 - 96.0'), LabTestItem(test_name='MCH', loinc_code='785-6', extracted_value=23.0, unit='pg', ref_min=27.0, ref_max=32.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCH                23.0       pg         27.0 - 32.0'), LabTestItem(test_name='MCHC', loinc_code='786-4', extracted_value=31.0, unit='g/dL', ref_min=32.0, ref_max=36.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCHC               31.0       g/dL       32.0 - 36.0')]"
   },
   "sample_anemia|male|32": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=8.2, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin         8.2        g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit         28.0       %          36.0 - 48.0'), LabTestItem(test_name='Eritrosit', loinc_code='789-8', extracted_value=3.5, unit='10^6/uL', ref_min=4.5, ref_max=5.9, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Eritrosit          3.5        10^6/uL    4.1 - 5.1'), LabTestItem(test_name='MCV', loinc_code='787-2', extracted_value=71.5, unit='fL', ref_min=80.0, ref_max=100.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCV                71.5       fL         80.0 - 96.0'), LabTestItem(test_name='MCH', loinc_code='785-6', extracted_value=23.0, unit='pg', ref_min=27.0, ref_max=33.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCH                23.0       pg         27.0 - 32.0'), LabTestItem(test_name='MCHC', loinc_code='786-4', extracted_value=31.0, unit='g/dL', ref_min=32.0, ref_max=36.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCHC               31.0       g/dL       32.0 - 36.0')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=8.2, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin         8.2        g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit         28.0       %          36.0 - 48.0'), LabTestItem(test_name='Eritrosit', loinc_code='789-8', extracted_value=3.5, unit='10^6/uL', ref_min=4.1, ref_max=5.1, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Eritrosit          3.5        10^6/uL    4.1 - 5.1'), LabTestItem(test_name='MCV', loinc_code='787-2', extracted_value=71.5, unit='fL', ref_min=80.0, ref_max=96.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCV                71.5       fL         80.0 - 96.0'), LabTestItem(test_name='MCH', loinc_code='785-6', extracted_value=23.0, unit='pg', ref_min=27.0, ref_max=32.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCH                23.0       pg         27.0 - 32.0'), LabTestItem(test_name='MCHC', loinc_code='786-4', extracted_value=31.0, unit='g/dL', ref_min=32.0, ref_max=36.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCHC               31.0       g/dL       32.0 - 36.0')]"
   },
   "sample_anemia|male|None": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=8.2, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin         8.2        g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit         28.0       %          36.0 - 48.0'), LabTestItem(test_name='Eritrosit', loinc_code='789-8', extracted_value=3.5, unit='10^6/uL', ref_min=4.5, ref_max=5.9, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Eritrosit          3.5        10^6/uL    4.1 - 5.1'), LabTestItem(test_name='MCV', loinc_code='787-2', extracted_value=71.5, unit='fL', ref_min=80.0, ref_max=100.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCV                71.5       fL         80.0 - 96.0'), LabTestItem(test_name='MCH', loinc_code='785-6', extracted_value=23.0, unit='pg', ref_min=27.0, ref_max=33.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCH                23.0       pg         27.0 - 32.0'), LabTestItem(test_name='MCHC', loinc_code='786-4', extracted_value=31.0, unit='g/dL', ref_min=32.0, ref_max=36.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCHC               31.0       g/dL       32.0 - 36.0')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=8.2, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin         8.2        g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit         28.0       %          36.0 - 48.0'), LabTestItem(test_name='Eritrosit', loinc_code='789-8', extracted_value=3.5, unit='10^6/uL', ref_min=4.1, ref_max=5.1, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Eritrosit          3.5        10^6/uL    4.1 - 5.1'), LabTestItem(test_name='MCV', loinc_code='787-2', extracted_value=71.5, unit='fL', ref_min=80.0, ref_max=96.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCV                71.5       fL         80.0 - 96.0'), LabTestItem(test_name='MCH', loinc_code='785-6', extracted_value=23.0, unit='pg', ref_min=27.0, ref_max=32.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCH                23.0       pg         27.0 - 32.0'), LabTestItem(test_name='MCHC', loinc_code='786-4', extracted_value=31.0, unit='g/dL', ref_min=32.0, ref_max=36.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='MCHC               31.0       g/dL       32.0 - 36.0')]"
   },
   "sample_dengue|female|28": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=16.5, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Hemoglobin         16.5       g/dL       13.0 - 17.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=49.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Hematokrit         49.0       %          40.0 - 52.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit           3.100      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit          38.000     /uL        150.000 - 450.000')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=16.5, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         16.5       g/dL       13.0 - 17.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=49.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         49.0       %          40.0 - 52.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit           3.100      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit          38.000     /uL        150.000 - 450.000')]"
   },
   "sample_dengue|female|5": {
-   "error": "ValueError: Rentang rujukan khusus usia anak tidak terbaca pada laporan. Unggah hasil lab yang mencantumkan nilai rujukan agar tidak memakai batas dewasa."
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=16.5, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         16.5       g/dL       13.0 - 17.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=49.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         49.0       %          40.0 - 52.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit           3.100      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit          38.000     /uL        150.000 - 450.000')]"
   },
   "sample_dengue|female|None": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=16.5, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Hemoglobin         16.5       g/dL       13.0 - 17.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=49.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Hematokrit         49.0       %          40.0 - 52.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit           3.100      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit          38.000     /uL        150.000 - 450.000')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=16.5, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         16.5       g/dL       13.0 - 17.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=49.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         49.0       %          40.0 - 52.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit           3.100      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit          38.000     /uL        150.000 - 450.000')]"
   },
   "sample_dengue|male|10": {
-   "error": "ValueError: Rentang rujukan khusus usia anak tidak terbaca pada laporan. Unggah hasil lab yang mencantumkan nilai rujukan agar tidak memakai batas dewasa."
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=16.5, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         16.5       g/dL       13.0 - 17.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=49.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         49.0       %          40.0 - 52.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit           3.100      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit          38.000     /uL        150.000 - 450.000')]"
   },
   "sample_dengue|male|32": {
    "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=16.5, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         16.5       g/dL       13.0 - 17.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=49.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         49.0       %          40.0 - 52.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit           3.100      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit          38.000     /uL        150.000 - 450.000')]"
@@ -16452,40 +16452,40 @@
    "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=16.5, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         16.5       g/dL       13.0 - 17.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=49.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         49.0       %          40.0 - 52.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit           3.100      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit          38.000     /uL        150.000 - 450.000')]"
   },
   "sample_metabolik|female|28": {
-   "items": "[LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa      185        mg/dL      70 - 100'), LabTestItem(test_name='HbA1c', loinc_code='4548-4', extracted_value=8.9, unit='%', ref_min=4.0, ref_max=5.6, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='HbA1c              8.9        %          4.0 - 5.6'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total   265        mg/dL      120 - 200'), LabTestItem(test_name='Kolesterol LDL', loinc_code='13457-7', extracted_value=175.0, unit='mg/dL', ref_min=50.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol LDL     175        mg/dL      50 - 100'), LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=34.0, unit='mg/dL', ref_min=50.0, ref_max=85.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Kolesterol HDL     34         mg/dL      40 - 70'), LabTestItem(test_name='Trigliserida', loinc_code='2571-8', extracted_value=310.0, unit='mg/dL', ref_min=50.0, ref_max=150.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Trigliserida       310        mg/dL      50 - 150'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=8.8, unit='mg/dL', ref_min=2.6, ref_max=6.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Asam Urat          8.8        mg/dL      3.5 - 7.2'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=32.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Ureum              32         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=1.2, unit='mg/dL', ref_min=0.6, ref_max=1.1, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kreatinin          1.2        mg/dL      0.7 - 1.3'), LabTestItem(test_name='SGOT / AST', loinc_code='1920-8', extracted_value=28.0, unit='U/L', ref_min=0.0, ref_max=31.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGOT               28         U/L        0 - 35'), LabTestItem(test_name='SGPT / ALT', loinc_code='1742-6', extracted_value=36.0, unit='U/L', ref_min=0.0, ref_max=34.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='SGPT               36         U/L        0 - 45')]"
+   "items": "[LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa      185        mg/dL      70 - 100'), LabTestItem(test_name='HbA1c', loinc_code='4548-4', extracted_value=8.9, unit='%', ref_min=4.0, ref_max=5.6, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='HbA1c              8.9        %          4.0 - 5.6'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total   265        mg/dL      120 - 200'), LabTestItem(test_name='Kolesterol LDL', loinc_code='13457-7', extracted_value=175.0, unit='mg/dL', ref_min=50.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol LDL     175        mg/dL      50 - 100'), LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=34.0, unit='mg/dL', ref_min=40.0, ref_max=70.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Kolesterol HDL     34         mg/dL      40 - 70'), LabTestItem(test_name='Trigliserida', loinc_code='2571-8', extracted_value=310.0, unit='mg/dL', ref_min=50.0, ref_max=150.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Trigliserida       310        mg/dL      50 - 150'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=8.8, unit='mg/dL', ref_min=3.5, ref_max=7.2, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Asam Urat          8.8        mg/dL      3.5 - 7.2'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=32.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Ureum              32         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=1.2, unit='mg/dL', ref_min=0.7, ref_max=1.3, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          1.2        mg/dL      0.7 - 1.3'), LabTestItem(test_name='SGOT / AST', loinc_code='1920-8', extracted_value=28.0, unit='U/L', ref_min=0.0, ref_max=35.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGOT               28         U/L        0 - 35'), LabTestItem(test_name='SGPT / ALT', loinc_code='1742-6', extracted_value=36.0, unit='U/L', ref_min=0.0, ref_max=45.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGPT               36         U/L        0 - 45')]"
   },
   "sample_metabolik|female|5": {
-   "error": "ValueError: Rentang rujukan khusus usia anak tidak terbaca pada laporan. Unggah hasil lab yang mencantumkan nilai rujukan agar tidak memakai batas dewasa."
+   "items": "[LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa      185        mg/dL      70 - 100'), LabTestItem(test_name='HbA1c', loinc_code='4548-4', extracted_value=8.9, unit='%', ref_min=4.0, ref_max=5.6, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='HbA1c              8.9        %          4.0 - 5.6'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total   265        mg/dL      120 - 200'), LabTestItem(test_name='Kolesterol LDL', loinc_code='13457-7', extracted_value=175.0, unit='mg/dL', ref_min=50.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol LDL     175        mg/dL      50 - 100'), LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=34.0, unit='mg/dL', ref_min=40.0, ref_max=70.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Kolesterol HDL     34         mg/dL      40 - 70'), LabTestItem(test_name='Trigliserida', loinc_code='2571-8', extracted_value=310.0, unit='mg/dL', ref_min=50.0, ref_max=150.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Trigliserida       310        mg/dL      50 - 150'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=8.8, unit='mg/dL', ref_min=3.5, ref_max=7.2, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Asam Urat          8.8        mg/dL      3.5 - 7.2'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=32.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Ureum              32         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=1.2, unit='mg/dL', ref_min=0.7, ref_max=1.3, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          1.2        mg/dL      0.7 - 1.3'), LabTestItem(test_name='SGOT / AST', loinc_code='1920-8', extracted_value=28.0, unit='U/L', ref_min=0.0, ref_max=35.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGOT               28         U/L        0 - 35'), LabTestItem(test_name='SGPT / ALT', loinc_code='1742-6', extracted_value=36.0, unit='U/L', ref_min=0.0, ref_max=45.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGPT               36         U/L        0 - 45')]"
   },
   "sample_metabolik|female|None": {
-   "items": "[LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa      185        mg/dL      70 - 100'), LabTestItem(test_name='HbA1c', loinc_code='4548-4', extracted_value=8.9, unit='%', ref_min=4.0, ref_max=5.6, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='HbA1c              8.9        %          4.0 - 5.6'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total   265        mg/dL      120 - 200'), LabTestItem(test_name='Kolesterol LDL', loinc_code='13457-7', extracted_value=175.0, unit='mg/dL', ref_min=50.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol LDL     175        mg/dL      50 - 100'), LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=34.0, unit='mg/dL', ref_min=50.0, ref_max=85.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Kolesterol HDL     34         mg/dL      40 - 70'), LabTestItem(test_name='Trigliserida', loinc_code='2571-8', extracted_value=310.0, unit='mg/dL', ref_min=50.0, ref_max=150.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Trigliserida       310        mg/dL      50 - 150'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=8.8, unit='mg/dL', ref_min=2.6, ref_max=6.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Asam Urat          8.8        mg/dL      3.5 - 7.2'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=32.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Ureum              32         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=1.2, unit='mg/dL', ref_min=0.6, ref_max=1.1, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kreatinin          1.2        mg/dL      0.7 - 1.3'), LabTestItem(test_name='SGOT / AST', loinc_code='1920-8', extracted_value=28.0, unit='U/L', ref_min=0.0, ref_max=31.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGOT               28         U/L        0 - 35'), LabTestItem(test_name='SGPT / ALT', loinc_code='1742-6', extracted_value=36.0, unit='U/L', ref_min=0.0, ref_max=34.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='SGPT               36         U/L        0 - 45')]"
+   "items": "[LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa      185        mg/dL      70 - 100'), LabTestItem(test_name='HbA1c', loinc_code='4548-4', extracted_value=8.9, unit='%', ref_min=4.0, ref_max=5.6, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='HbA1c              8.9        %          4.0 - 5.6'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total   265        mg/dL      120 - 200'), LabTestItem(test_name='Kolesterol LDL', loinc_code='13457-7', extracted_value=175.0, unit='mg/dL', ref_min=50.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol LDL     175        mg/dL      50 - 100'), LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=34.0, unit='mg/dL', ref_min=40.0, ref_max=70.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Kolesterol HDL     34         mg/dL      40 - 70'), LabTestItem(test_name='Trigliserida', loinc_code='2571-8', extracted_value=310.0, unit='mg/dL', ref_min=50.0, ref_max=150.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Trigliserida       310        mg/dL      50 - 150'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=8.8, unit='mg/dL', ref_min=3.5, ref_max=7.2, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Asam Urat          8.8        mg/dL      3.5 - 7.2'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=32.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Ureum              32         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=1.2, unit='mg/dL', ref_min=0.7, ref_max=1.3, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          1.2        mg/dL      0.7 - 1.3'), LabTestItem(test_name='SGOT / AST', loinc_code='1920-8', extracted_value=28.0, unit='U/L', ref_min=0.0, ref_max=35.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGOT               28         U/L        0 - 35'), LabTestItem(test_name='SGPT / ALT', loinc_code='1742-6', extracted_value=36.0, unit='U/L', ref_min=0.0, ref_max=45.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGPT               36         U/L        0 - 45')]"
   },
   "sample_metabolik|male|10": {
-   "error": "ValueError: Rentang rujukan khusus usia anak tidak terbaca pada laporan. Unggah hasil lab yang mencantumkan nilai rujukan agar tidak memakai batas dewasa."
+   "items": "[LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa      185        mg/dL      70 - 100'), LabTestItem(test_name='HbA1c', loinc_code='4548-4', extracted_value=8.9, unit='%', ref_min=4.0, ref_max=5.6, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='HbA1c              8.9        %          4.0 - 5.6'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total   265        mg/dL      120 - 200'), LabTestItem(test_name='Kolesterol LDL', loinc_code='13457-7', extracted_value=175.0, unit='mg/dL', ref_min=50.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol LDL     175        mg/dL      50 - 100'), LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=34.0, unit='mg/dL', ref_min=40.0, ref_max=70.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Kolesterol HDL     34         mg/dL      40 - 70'), LabTestItem(test_name='Trigliserida', loinc_code='2571-8', extracted_value=310.0, unit='mg/dL', ref_min=50.0, ref_max=150.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Trigliserida       310        mg/dL      50 - 150'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=8.8, unit='mg/dL', ref_min=3.5, ref_max=7.2, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Asam Urat          8.8        mg/dL      3.5 - 7.2'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=32.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Ureum              32         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=1.2, unit='mg/dL', ref_min=0.7, ref_max=1.3, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          1.2        mg/dL      0.7 - 1.3'), LabTestItem(test_name='SGOT / AST', loinc_code='1920-8', extracted_value=28.0, unit='U/L', ref_min=0.0, ref_max=35.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGOT               28         U/L        0 - 35'), LabTestItem(test_name='SGPT / ALT', loinc_code='1742-6', extracted_value=36.0, unit='U/L', ref_min=0.0, ref_max=45.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGPT               36         U/L        0 - 45')]"
   },
   "sample_metabolik|male|32": {
-   "items": "[LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa      185        mg/dL      70 - 100'), LabTestItem(test_name='HbA1c', loinc_code='4548-4', extracted_value=8.9, unit='%', ref_min=4.0, ref_max=5.6, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='HbA1c              8.9        %          4.0 - 5.6'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total   265        mg/dL      120 - 200'), LabTestItem(test_name='Kolesterol LDL', loinc_code='13457-7', extracted_value=175.0, unit='mg/dL', ref_min=50.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol LDL     175        mg/dL      50 - 100'), LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=34.0, unit='mg/dL', ref_min=40.0, ref_max=70.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Kolesterol HDL     34         mg/dL      40 - 70'), LabTestItem(test_name='Trigliserida', loinc_code='2571-8', extracted_value=310.0, unit='mg/dL', ref_min=50.0, ref_max=150.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Trigliserida       310        mg/dL      50 - 150'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=8.8, unit='mg/dL', ref_min=3.5, ref_max=7.2, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Asam Urat          8.8        mg/dL      3.5 - 7.2'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=32.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Ureum              32         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=1.2, unit='mg/dL', ref_min=0.7, ref_max=1.3, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          1.2        mg/dL      0.7 - 1.3'), LabTestItem(test_name='SGOT / AST', loinc_code='1920-8', extracted_value=28.0, unit='U/L', ref_min=0.0, ref_max=35.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGOT               28         U/L        0 - 35'), LabTestItem(test_name='SGPT / ALT', loinc_code='1742-6', extracted_value=36.0, unit='U/L', ref_min=0.0, ref_max=45.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGPT               36         U/L        0 - 45')]"
+   "items": "[LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa      185        mg/dL      70 - 100'), LabTestItem(test_name='HbA1c', loinc_code='4548-4', extracted_value=8.9, unit='%', ref_min=4.0, ref_max=5.6, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='HbA1c              8.9        %          4.0 - 5.6'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total   265        mg/dL      120 - 200'), LabTestItem(test_name='Kolesterol LDL', loinc_code='13457-7', extracted_value=175.0, unit='mg/dL', ref_min=50.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol LDL     175        mg/dL      50 - 100'), LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=34.0, unit='mg/dL', ref_min=40.0, ref_max=70.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Kolesterol HDL     34         mg/dL      40 - 70'), LabTestItem(test_name='Trigliserida', loinc_code='2571-8', extracted_value=310.0, unit='mg/dL', ref_min=50.0, ref_max=150.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Trigliserida       310        mg/dL      50 - 150'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=8.8, unit='mg/dL', ref_min=3.5, ref_max=7.2, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Asam Urat          8.8        mg/dL      3.5 - 7.2'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=32.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Ureum              32         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=1.2, unit='mg/dL', ref_min=0.7, ref_max=1.3, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          1.2        mg/dL      0.7 - 1.3'), LabTestItem(test_name='SGOT / AST', loinc_code='1920-8', extracted_value=28.0, unit='U/L', ref_min=0.0, ref_max=35.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGOT               28         U/L        0 - 35'), LabTestItem(test_name='SGPT / ALT', loinc_code='1742-6', extracted_value=36.0, unit='U/L', ref_min=0.0, ref_max=45.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGPT               36         U/L        0 - 45')]"
   },
   "sample_metabolik|male|None": {
-   "items": "[LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa      185        mg/dL      70 - 100'), LabTestItem(test_name='HbA1c', loinc_code='4548-4', extracted_value=8.9, unit='%', ref_min=4.0, ref_max=5.6, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='HbA1c              8.9        %          4.0 - 5.6'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total   265        mg/dL      120 - 200'), LabTestItem(test_name='Kolesterol LDL', loinc_code='13457-7', extracted_value=175.0, unit='mg/dL', ref_min=50.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol LDL     175        mg/dL      50 - 100'), LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=34.0, unit='mg/dL', ref_min=40.0, ref_max=70.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Kolesterol HDL     34         mg/dL      40 - 70'), LabTestItem(test_name='Trigliserida', loinc_code='2571-8', extracted_value=310.0, unit='mg/dL', ref_min=50.0, ref_max=150.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Trigliserida       310        mg/dL      50 - 150'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=8.8, unit='mg/dL', ref_min=3.5, ref_max=7.2, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Asam Urat          8.8        mg/dL      3.5 - 7.2'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=32.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Ureum              32         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=1.2, unit='mg/dL', ref_min=0.7, ref_max=1.3, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          1.2        mg/dL      0.7 - 1.3'), LabTestItem(test_name='SGOT / AST', loinc_code='1920-8', extracted_value=28.0, unit='U/L', ref_min=0.0, ref_max=35.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGOT               28         U/L        0 - 35'), LabTestItem(test_name='SGPT / ALT', loinc_code='1742-6', extracted_value=36.0, unit='U/L', ref_min=0.0, ref_max=45.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGPT               36         U/L        0 - 45')]"
+   "items": "[LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa      185        mg/dL      70 - 100'), LabTestItem(test_name='HbA1c', loinc_code='4548-4', extracted_value=8.9, unit='%', ref_min=4.0, ref_max=5.6, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='HbA1c              8.9        %          4.0 - 5.6'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total   265        mg/dL      120 - 200'), LabTestItem(test_name='Kolesterol LDL', loinc_code='13457-7', extracted_value=175.0, unit='mg/dL', ref_min=50.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol LDL     175        mg/dL      50 - 100'), LabTestItem(test_name='Kolesterol HDL', loinc_code='2085-9', extracted_value=34.0, unit='mg/dL', ref_min=40.0, ref_max=70.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Kolesterol HDL     34         mg/dL      40 - 70'), LabTestItem(test_name='Trigliserida', loinc_code='2571-8', extracted_value=310.0, unit='mg/dL', ref_min=50.0, ref_max=150.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Trigliserida       310        mg/dL      50 - 150'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=8.8, unit='mg/dL', ref_min=3.5, ref_max=7.2, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Asam Urat          8.8        mg/dL      3.5 - 7.2'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=32.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Ureum              32         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=1.2, unit='mg/dL', ref_min=0.7, ref_max=1.3, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          1.2        mg/dL      0.7 - 1.3'), LabTestItem(test_name='SGOT / AST', loinc_code='1920-8', extracted_value=28.0, unit='U/L', ref_min=0.0, ref_max=35.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGOT               28         U/L        0 - 35'), LabTestItem(test_name='SGPT / ALT', loinc_code='1742-6', extracted_value=36.0, unit='U/L', ref_min=0.0, ref_max=45.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGPT               36         U/L        0 - 45')]"
   },
   "sample_normal|female|28": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.5, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         13.5       g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         41.0       %          36.0 - 48.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=6800.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Leukosit           6.800      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=265000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Trombosit          265.000    /uL        150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=88.0, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Glukosa Puasa      88         mg/dL      70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=165.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kolesterol Total   165        mg/dL      120 - 200'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=4.2, unit='mg/dL', ref_min=2.6, ref_max=6.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Asam Urat          4.2        mg/dL      2.6 - 6.0'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=18.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Ureum              18         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=0.8, unit='mg/dL', ref_min=0.6, ref_max=1.1, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          0.8        mg/dL      0.6 - 1.1')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.5, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         13.5       g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         41.0       %          36.0 - 48.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=6800.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Leukosit           6.800      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=265000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Trombosit          265.000    /uL        150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=88.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Glukosa Puasa      88         mg/dL      70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=165.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kolesterol Total   165        mg/dL      120 - 200'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=4.2, unit='mg/dL', ref_min=2.6, ref_max=6.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Asam Urat          4.2        mg/dL      2.6 - 6.0'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=18.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Ureum              18         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=0.8, unit='mg/dL', ref_min=0.6, ref_max=1.1, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          0.8        mg/dL      0.6 - 1.1')]"
   },
   "sample_normal|female|5": {
-   "error": "ValueError: Rentang rujukan khusus usia anak tidak terbaca pada laporan. Unggah hasil lab yang mencantumkan nilai rujukan agar tidak memakai batas dewasa."
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.5, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         13.5       g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         41.0       %          36.0 - 48.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=6800.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Leukosit           6.800      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=265000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Trombosit          265.000    /uL        150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=88.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Glukosa Puasa      88         mg/dL      70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=165.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kolesterol Total   165        mg/dL      120 - 200'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=4.2, unit='mg/dL', ref_min=2.6, ref_max=6.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Asam Urat          4.2        mg/dL      2.6 - 6.0'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=18.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Ureum              18         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=0.8, unit='mg/dL', ref_min=0.6, ref_max=1.1, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          0.8        mg/dL      0.6 - 1.1')]"
   },
   "sample_normal|female|None": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.5, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         13.5       g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         41.0       %          36.0 - 48.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=6800.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Leukosit           6.800      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=265000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Trombosit          265.000    /uL        150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=88.0, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Glukosa Puasa      88         mg/dL      70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=165.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kolesterol Total   165        mg/dL      120 - 200'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=4.2, unit='mg/dL', ref_min=2.6, ref_max=6.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Asam Urat          4.2        mg/dL      2.6 - 6.0'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=18.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Ureum              18         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=0.8, unit='mg/dL', ref_min=0.6, ref_max=1.1, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          0.8        mg/dL      0.6 - 1.1')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.5, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         13.5       g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         41.0       %          36.0 - 48.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=6800.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Leukosit           6.800      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=265000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Trombosit          265.000    /uL        150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=88.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Glukosa Puasa      88         mg/dL      70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=165.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kolesterol Total   165        mg/dL      120 - 200'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=4.2, unit='mg/dL', ref_min=2.6, ref_max=6.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Asam Urat          4.2        mg/dL      2.6 - 6.0'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=18.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Ureum              18         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=0.8, unit='mg/dL', ref_min=0.6, ref_max=1.1, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          0.8        mg/dL      0.6 - 1.1')]"
   },
   "sample_normal|male|10": {
-   "error": "ValueError: Rentang rujukan khusus usia anak tidak terbaca pada laporan. Unggah hasil lab yang mencantumkan nilai rujukan agar tidak memakai batas dewasa."
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.5, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         13.5       g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         41.0       %          36.0 - 48.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=6800.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Leukosit           6.800      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=265000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Trombosit          265.000    /uL        150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=88.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Glukosa Puasa      88         mg/dL      70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=165.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kolesterol Total   165        mg/dL      120 - 200'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=4.2, unit='mg/dL', ref_min=2.6, ref_max=6.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Asam Urat          4.2        mg/dL      2.6 - 6.0'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=18.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Ureum              18         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=0.8, unit='mg/dL', ref_min=0.6, ref_max=1.1, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          0.8        mg/dL      0.6 - 1.1')]"
   },
   "sample_normal|male|32": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.5, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         13.5       g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         41.0       %          36.0 - 48.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=6800.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Leukosit           6.800      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=265000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Trombosit          265.000    /uL        150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=88.0, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Glukosa Puasa      88         mg/dL      70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=165.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kolesterol Total   165        mg/dL      120 - 200'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=4.2, unit='mg/dL', ref_min=3.5, ref_max=7.2, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Asam Urat          4.2        mg/dL      2.6 - 6.0'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=18.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Ureum              18         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=0.8, unit='mg/dL', ref_min=0.7, ref_max=1.3, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          0.8        mg/dL      0.6 - 1.1')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.5, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         13.5       g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         41.0       %          36.0 - 48.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=6800.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Leukosit           6.800      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=265000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Trombosit          265.000    /uL        150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=88.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Glukosa Puasa      88         mg/dL      70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=165.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kolesterol Total   165        mg/dL      120 - 200'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=4.2, unit='mg/dL', ref_min=2.6, ref_max=6.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Asam Urat          4.2        mg/dL      2.6 - 6.0'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=18.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Ureum              18         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=0.8, unit='mg/dL', ref_min=0.6, ref_max=1.1, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          0.8        mg/dL      0.6 - 1.1')]"
   },
   "sample_normal|male|None": {
-   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.5, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         13.5       g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         41.0       %          36.0 - 48.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=6800.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Leukosit           6.800      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=265000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Trombosit          265.000    /uL        150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=88.0, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Glukosa Puasa      88         mg/dL      70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=165.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kolesterol Total   165        mg/dL      120 - 200'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=4.2, unit='mg/dL', ref_min=3.5, ref_max=7.2, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Asam Urat          4.2        mg/dL      2.6 - 6.0'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=18.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Ureum              18         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=0.8, unit='mg/dL', ref_min=0.7, ref_max=1.3, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          0.8        mg/dL      0.6 - 1.1')]"
+   "items": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.5, unit='g/dL', ref_min=12.0, ref_max=15.5, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin         13.5       g/dL       12.0 - 15.5'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=41.0, unit='%', ref_min=36.0, ref_max=48.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit         41.0       %          36.0 - 48.0'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=6800.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Leukosit           6.800      /uL        4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=265000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Trombosit          265.000    /uL        150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=88.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Glukosa Puasa      88         mg/dL      70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=165.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kolesterol Total   165        mg/dL      120 - 200'), LabTestItem(test_name='Asam Urat', loinc_code='3084-1', extracted_value=4.2, unit='mg/dL', ref_min=2.6, ref_max=6.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Asam Urat          4.2        mg/dL      2.6 - 6.0'), LabTestItem(test_name='Ureum', loinc_code='3094-0', extracted_value=18.0, unit='mg/dL', ref_min=8.0, ref_max=24.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Ureum              18         mg/dL      8.0 - 24.0'), LabTestItem(test_name='Kreatinin', loinc_code='2160-0', extracted_value=0.8, unit='mg/dL', ref_min=0.6, ref_max=1.1, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Kreatinin          0.8        mg/dL      0.6 - 1.1')]"
   },
   "second_alias_no_unit|female|0": {
    "error": "ValueError: Rentang rujukan khusus usia anak tidak terbaca pada laporan. Unggah hasil lab yang mencantumkan nilai rujukan agar tidak memakai batas dewasa."
@@ -16536,7 +16536,7 @@
    "items": "[]"
   },
   "sgot_sgpt|female|30": {
-   "items": "[LabTestItem(test_name='SGOT / AST', loinc_code='1920-8', extracted_value=28.0, unit='U/L', ref_min=0.0, ref_max=31.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGOT 28 U/L 0 - 35'), LabTestItem(test_name='SGPT / ALT', loinc_code='1742-6', extracted_value=36.0, unit='U/L', ref_min=0.0, ref_max=34.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='SGPT 36 U/L 0 - 45')]"
+   "items": "[LabTestItem(test_name='SGOT / AST', loinc_code='1920-8', extracted_value=28.0, unit='U/L', ref_min=0.0, ref_max=35.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGOT 28 U/L 0 - 35'), LabTestItem(test_name='SGPT / ALT', loinc_code='1742-6', extracted_value=36.0, unit='U/L', ref_min=0.0, ref_max=45.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGPT 36 U/L 0 - 45')]"
   },
   "sgot_sgpt|male|None": {
    "items": "[LabTestItem(test_name='SGOT / AST', loinc_code='1920-8', extracted_value=28.0, unit='U/L', ref_min=0.0, ref_max=35.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGOT 28 U/L 0 - 35'), LabTestItem(test_name='SGPT / ALT', loinc_code='1742-6', extracted_value=36.0, unit='U/L', ref_min=0.0, ref_max=45.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='SGPT 36 U/L 0 - 45')]"
@@ -16752,7 +16752,7 @@
    "items": "[LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=7500.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Leukosit: 7.5 x10^3/uL')]"
   }
  },
- "parse_lab_text_keywords": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.4, unit='g/dL', ref_min=13.0, ref_max=17.5, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin: 9,4 g/dL 13,0 - 17,0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit 28 % 40 - 52'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit 3.100 /uL 4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit 38.000 /uL 150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=99.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185 mg/dL 70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total 265 mg/dL < 200')]",
+ "parse_lab_text_keywords": "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.4, unit='g/dL', ref_min=13.0, ref_max=17.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin: 9,4 g/dL 13,0 - 17,0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=28.0, unit='%', ref_min=40.0, ref_max=52.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hematokrit 28 % 40 - 52'), LabTestItem(test_name='Leukosit', loinc_code='6690-2', extracted_value=3100.0, unit='/uL', ref_min=4000.0, ref_max=10000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Leukosit 3.100 /uL 4.000 - 10.000'), LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=38000.0, unit='/uL', ref_min=150000.0, ref_max=450000.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Trombosit 38.000 /uL 150.000 - 450.000'), LabTestItem(test_name='Gula Darah Puasa', loinc_code='1558-6', extracted_value=185.0, unit='mg/dL', ref_min=70.0, ref_max=100.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185 mg/dL 70 - 100'), LabTestItem(test_name='Kolesterol Total', loinc_code='2093-3', extracted_value=265.0, unit='mg/dL', ref_min=120.0, ref_max=200.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Kolesterol Total 265 mg/dL < 200')]",
  "use_case": {
   "abnormal_no_citations_safe_summary": {
    "calls": [
@@ -16798,7 +16798,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=3, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Beberapa hasil berada di luar rentang rujukan (Hemoglobin). Rentang rujukan bukan diagnosis dan hasil dapat dipengaruhi kondisi serta metode pemeriksaan. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1', 'rec-2'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=3, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1', 'rec-2'], citations=[], reported_percentages=[])"
   },
   "abnormal_ok_with_citations": {
    "calls": [
@@ -16837,11 +16837,6 @@
      ]
     ],
     [
-     "gemini.interpret",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]",
-     "[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)]"
-    ],
-    [
      "lab.save",
      "u1",
      "co1",
@@ -16849,7 +16844,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=3, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ringkasan AI', record_ids=['rec-0', 'rec-1', 'rec-2'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=3, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1', 'rec-2'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[])"
   },
   "abnormal_two_with_citations": {
    "calls": [
@@ -16888,11 +16883,6 @@
      ]
     ],
     [
-     "gemini.interpret",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Glukosa Puasa', loinc_code='1558-6', extracted_value=185.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185.0')]",
-     "[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)]"
-    ],
-    [
      "lab.save",
      "u1",
      "co1",
@@ -16900,7 +16890,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Glukosa Puasa', loinc_code='1558-6', extracted_value=185.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=4, abnormal_count=2, panic_count=0, has_panic_alert=False, clinical_summary='Dua temuan', record_ids=['rec-0', 'rec-1', 'rec-2', 'rec-3'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Glukosa Puasa', loinc_code='1558-6', extracted_value=185.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=4, abnormal_count=2, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin, Glukosa Puasa. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1', 'rec-2', 'rec-3'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[])"
   },
   "age_120_ok": {
    "calls": [
@@ -16918,7 +16908,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Semua parameter yang berhasil dibaca berada dalam rentang rujukan yang digunakan. Kesimpulan ini hanya berlaku untuk baris yang tercantum di bawah; cocokkan kembali nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
   },
   "age_121": {
    "calls": [],
@@ -16948,7 +16938,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Semua parameter yang berhasil dibaca berada dalam rentang rujukan yang digunakan. Kesimpulan ini hanya berlaku untuk baris yang tercantum di bawah; cocokkan kembali nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
   },
   "all_normal": {
    "calls": [
@@ -16966,7 +16956,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Semua parameter yang berhasil dibaca berada dalam rentang rujukan yang digunakan. Kesimpulan ini hanya berlaku untuk baris yang tercantum di bawah; cocokkan kembali nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
   },
   "all_normal_no_consultation": {
    "calls": [
@@ -16984,7 +16974,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id=None, items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Semua parameter yang berhasil dibaca berada dalam rentang rujukan yang digunakan. Kesimpulan ini hanya berlaku untuk baris yang tercantum di bawah; cocokkan kembali nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id=None, items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
   },
   "converted_text_empty_string": {
    "calls": [
@@ -17006,7 +16996,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Semua parameter yang berhasil dibaca berada dalam rentang rujukan yang digunakan. Kesimpulan ini hanya berlaku untuk baris yang tercantum di bawah; cocokkan kembali nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
   },
   "converted_text_over_limit": {
    "calls": [
@@ -17039,7 +17029,7 @@
     ]
    ],
    "stdout": "[NormalizeLabReportUseCase] RAG tidak tersedia (RuntimeError).\n",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Beberapa hasil berada di luar rentang rujukan (Hemoglobin). Rentang rujukan bukan diagnosis dan hasil dapat dipengaruhi kondisi serta metode pemeriksaan. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0'], citations=[], reported_percentages=[])"
   },
   "embedding_failure_panic_degrades": {
    "calls": [
@@ -17061,7 +17051,7 @@
     ]
    ],
    "stdout": "[NormalizeLabReportUseCase] RAG tidak tersedia (ThirdPartyServiceError).\n",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0')], total_tests=1, abnormal_count=1, panic_count=1, has_panic_alert=True, clinical_summary='Terdapat nilai laboratorium kritis pada Trombosit. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.', record_ids=['rec-0'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0')], total_tests=1, abnormal_count=1, panic_count=1, has_panic_alert=True, clinical_summary='Terdapat nilai laboratorium kritis pada Trombosit. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.', record_ids=['rec-0'], citations=[], reported_percentages=[])"
   },
   "file_convert_service_error": {
    "calls": [
@@ -17105,7 +17095,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Semua parameter yang berhasil dibaca berada dalam rentang rujukan yang digunakan. Kesimpulan ini hanya berlaku untuk baris yang tercantum di bawah; cocokkan kembali nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
   },
   "file_path_wins_over_raw_text": {
    "calls": [
@@ -17127,7 +17117,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Semua parameter yang berhasil dibaca berada dalam rentang rujukan yang digunakan. Kesimpulan ini hanya berlaku untuk baris yang tercantum di bawah; cocokkan kembali nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
   },
   "interpretation_empty_string_kept": {
    "calls": [
@@ -17166,11 +17156,6 @@
      ]
     ],
     [
-     "gemini.interpret",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]",
-     "[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)]"
-    ],
-    [
      "lab.save",
      "u1",
      "co1",
@@ -17178,7 +17163,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ringkasan AI', record_ids=['rec-0'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[])"
   },
   "interpretation_failure_degrades": {
    "calls": [
@@ -17217,19 +17202,14 @@
      ]
     ],
     [
-     "gemini.interpret",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]",
-     "[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)]"
-    ],
-    [
      "lab.save",
      "u1",
      "co1",
      "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]"
     ]
    ],
-   "stdout": "[NormalizeLabReportUseCase] Interpretasi AI tidak tersedia (RuntimeError).\n",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Beberapa hasil berada di luar rentang rujukan (Hemoglobin). Rentang rujukan bukan diagnosis dan hasil dapat dipengaruhi kondisi serta metode pemeriksaan. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)])"
+   "stdout": "",
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[])"
   },
   "interpretation_failure_panic_degrades": {
    "calls": [
@@ -17268,19 +17248,14 @@
      ]
     ],
     [
-     "gemini.interpret",
-     "[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0')]",
-     "[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)]"
-    ],
-    [
      "lab.save",
      "u1",
      "co1",
      "[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0')]"
     ]
    ],
-   "stdout": "[NormalizeLabReportUseCase] Interpretasi AI tidak tersedia (ThirdPartyServiceError).\n",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0')], total_tests=1, abnormal_count=1, panic_count=1, has_panic_alert=True, clinical_summary='Terdapat nilai laboratorium kritis pada Trombosit. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.', record_ids=['rec-0'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)])"
+   "stdout": "",
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0')], total_tests=1, abnormal_count=1, panic_count=1, has_panic_alert=True, clinical_summary='Terdapat nilai laboratorium kritis pada Trombosit. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.', record_ids=['rec-0'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[])"
   },
   "keyboard_interrupt_not_swallowed": {
    "calls": [
@@ -17343,7 +17318,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Beberapa hasil berada di luar rentang rujukan (Hemoglobin). Rentang rujukan bukan diagnosis dan hasil dapat dipengaruhi kondisi serta metode pemeriksaan. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=1, abnormal_count=1, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0'], citations=[], reported_percentages=[])"
   },
   "many_abnormal_no_citations_names_cut": {
    "calls": [
@@ -17389,7 +17364,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Tes0', loinc_code='c0', extracted_value=0.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes0 0.0'), LabTestItem(test_name='Tes1', loinc_code='c1', extracted_value=1.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes1 1.0'), LabTestItem(test_name='Tes2', loinc_code='c2', extracted_value=2.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes2 2.0'), LabTestItem(test_name='Tes3', loinc_code='c3', extracted_value=3.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes3 3.0'), LabTestItem(test_name='Tes4', loinc_code='c4', extracted_value=4.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes4 4.0'), LabTestItem(test_name='Tes5', loinc_code='c5', extracted_value=5.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes5 5.0'), LabTestItem(test_name='Tes6', loinc_code='c6', extracted_value=6.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes6 6.0')], total_tests=7, abnormal_count=7, panic_count=0, has_panic_alert=False, clinical_summary='Beberapa hasil berada di luar rentang rujukan (Tes0, Tes1, Tes2, Tes3, Tes4). Rentang rujukan bukan diagnosis dan hasil dapat dipengaruhi kondisi serta metode pemeriksaan. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1', 'rec-2', 'rec-3', 'rec-4', 'rec-5', 'rec-6'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Tes0', loinc_code='c0', extracted_value=0.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes0 0.0'), LabTestItem(test_name='Tes1', loinc_code='c1', extracted_value=1.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes1 1.0'), LabTestItem(test_name='Tes2', loinc_code='c2', extracted_value=2.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes2 2.0'), LabTestItem(test_name='Tes3', loinc_code='c3', extracted_value=3.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes3 3.0'), LabTestItem(test_name='Tes4', loinc_code='c4', extracted_value=4.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes4 4.0'), LabTestItem(test_name='Tes5', loinc_code='c5', extracted_value=5.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes5 5.0'), LabTestItem(test_name='Tes6', loinc_code='c6', extracted_value=6.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Tes6 6.0')], total_tests=7, abnormal_count=7, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Tes0, Tes1, Tes2, Tes3, Tes4. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1', 'rec-2', 'rec-3', 'rec-4', 'rec-5', 'rec-6'], citations=[], reported_percentages=[])"
   },
   "match_failure_degrades": {
    "calls": [
@@ -17435,7 +17410,7 @@
     ]
    ],
    "stdout": "[NormalizeLabReportUseCase] RAG tidak tersedia (RuntimeError).\n",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Glukosa Puasa', loinc_code='1558-6', extracted_value=185.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185.0')], total_tests=2, abnormal_count=2, panic_count=0, has_panic_alert=False, clinical_summary='Beberapa hasil berada di luar rentang rujukan (Hemoglobin, Glukosa Puasa). Rentang rujukan bukan diagnosis dan hasil dapat dipengaruhi kondisi serta metode pemeriksaan. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0'), LabTestItem(test_name='Glukosa Puasa', loinc_code='1558-6', extracted_value=185.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.HIGH: 'high'>, is_panic=False, original_line='Glukosa Puasa 185.0')], total_tests=2, abnormal_count=2, panic_count=0, has_panic_alert=False, clinical_summary='Ada hasil di luar rentang rujukan antara lain pada Hemoglobin, Glukosa Puasa. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
   },
   "no_items": {
    "calls": [
@@ -17494,7 +17469,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=2, abnormal_count=2, panic_count=1, has_panic_alert=True, clinical_summary='Terdapat nilai laboratorium kritis pada Trombosit, Hemoglobin. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.', record_ids=['rec-0', 'rec-1'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=2, abnormal_count=2, panic_count=1, has_panic_alert=True, clinical_summary='Terdapat nilai laboratorium kritis pada Trombosit. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
   },
   "panic_with_citations": {
    "calls": [
@@ -17533,11 +17508,6 @@
      ]
     ],
     [
-     "gemini.interpret",
-     "[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]",
-     "[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)]"
-    ],
-    [
      "lab.save",
      "u1",
      "co1",
@@ -17545,7 +17515,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=2, abnormal_count=2, panic_count=1, has_panic_alert=True, clinical_summary='Ringkasan AI', record_ids=['rec-0', 'rec-1'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Trombosit', loinc_code='777-3', extracted_value=15000.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.PANIC: 'panic'>, is_panic=True, original_line='Trombosit 15000.0'), LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')], total_tests=2, abnormal_count=2, panic_count=1, has_panic_alert=True, clinical_summary='Terdapat nilai laboratorium kritis pada Trombosit. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.', record_ids=['rec-0', 'rec-1'], citations=[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)], reported_percentages=[])"
   },
   "parse_error_propagates": {
    "calls": [
@@ -17576,7 +17546,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Semua parameter yang berhasil dibaca berada dalam rentang rujukan yang digunakan. Kesimpulan ini hanya berlaku untuk baris yang tercantum di bawah; cocokkan kembali nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
   },
   "save_failure_after_rag": {
    "calls": [
@@ -17613,11 +17583,6 @@
        ]
       ]
      ]
-    ],
-    [
-     "gemini.interpret",
-     "[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=9.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.LOW: 'low'>, is_panic=False, original_line='Hemoglobin 9.0')]",
-     "[MedicalKnowledgeChunk(id='c1', disease_name='Param 1', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=23, source_url='https://example.invalid', similarity=0.9), MedicalKnowledgeChunk(id='c2', disease_name='Param 2', icd_10_code='718-7', topic_category='interpretasi_lab_kemenkes', content_chunk='isi', source_title='PIDK', source_chapter='Bab II', page_number=24, source_url='https://example.invalid', similarity=0.9)]"
     ],
     [
      "lab.save",
@@ -17665,7 +17630,7 @@
     ]
    ],
    "stdout": "",
-   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Semua parameter yang berhasil dibaca berada dalam rentang rujukan yang digunakan. Kesimpulan ini hanya berlaku untuk baris yang tercantum di bawah; cocokkan kembali nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[])"
+   "value": "LabScanOutput(user_id='u1', consultation_id='co1', items=[LabTestItem(test_name='Hemoglobin', loinc_code='718-7', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hemoglobin 13.0'), LabTestItem(test_name='Hematokrit', loinc_code='4544-3', extracted_value=13.0, unit='g/dL', ref_min=12.0, ref_max=16.0, status=<LabValueStatus.NORMAL: 'normal'>, is_panic=False, original_line='Hematokrit 13.0')], total_tests=2, abnormal_count=0, panic_count=0, has_panic_alert=False, clinical_summary='Parameter yang tercantum berada dalam rentang rujukan yang digunakan. Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli.', record_ids=['rec-0', 'rec-1'], citations=[], reported_percentages=[])"
   },
   "text_over_limit": {
    "calls": [],
@@ -17675,10 +17640,10 @@
   }
  },
  "use_case_safe_summary": {
-  "empty_names": "Beberapa hasil berada di luar rentang rujukan (parameter laboratorium). Rentang rujukan bukan diagnosis dan hasil dapat dipengaruhi kondisi serta metode pemeriksaan. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.",
-  "empty_names_panic": "Terdapat nilai laboratorium kritis pada salah satu pemeriksaan. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.",
-  "five_names": "Beberapa hasil berada di luar rentang rujukan (Tes0, Tes1, Tes2, Tes3, Tes4). Rentang rujukan bukan diagnosis dan hasil dapat dipengaruhi kondisi serta metode pemeriksaan. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.",
-  "normal_nonpanic": "Beberapa hasil berada di luar rentang rujukan (Hemoglobin). Rentang rujukan bukan diagnosis dan hasil dapat dipengaruhi kondisi serta metode pemeriksaan. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.",
+  "empty_names": "Ada hasil di luar rentang rujukan. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.",
+  "empty_names_panic": "Terdapat nilai laboratorium kritis. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk.",
+  "five_names": "Ada hasil di luar rentang rujukan antara lain pada Tes0, Tes1, Tes2, Tes3, Tes4. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.",
+  "normal_nonpanic": "Ada hasil di luar rentang rujukan antara lain pada Hemoglobin. Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis.",
   "panic": "Terdapat nilai laboratorium kritis pada Trombosit. Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk."
  }
 }

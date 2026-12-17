@@ -60,7 +60,6 @@ def build_reminder_text(
     dosage = html_escape(str(rem.get("dosage_instructions") or ""))
     label = "Obat" if rem.get("reminder_type") == "medication" else "Perawatan"
     phase_title = {
-        "pre": "Pengingat Obat — 1 Jam Lagi",
         "due": f"Waktunya {r_type}",
         "plus30": "Obat Belum Dikonfirmasi",
         "plus60": "Obat Belum Dikonfirmasi",

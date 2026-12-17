@@ -1675,7 +1675,7 @@
     {
      "status": "ok",
      "checked_profiles": 1,
-     "sent": 1,
+     "sent": 0,
      "skipped_duplicate": 0,
      "failed": 0,
      "dispatched_at_utc": "2026-12-11T00:00:00+00:00"
@@ -1695,56 +1695,6 @@
       "p1"
      ],
      {}
-    ],
-    [
-     "dose",
-     "get_state",
-     [
-      "p1",
-      "11111111-2222-3333-4444-555555555555",
-      {
-       "__repr__": "datetime.date(2026, 12, 11)"
-      },
-      "08:00"
-     ],
-     {}
-    ],
-    [
-     "repo",
-     "claim_dispatch",
-     [],
-     {
-      "reminder_id": "11111111-2222-3333-4444-555555555555",
-      "patient_id": "p1",
-      "scheduled_date": "2026-12-11",
-      "scheduled_time": "08:00",
-      "phase": "pre",
-      "telegram_chat_id": 9001
-     }
-    ],
-    [
-     "bot",
-     "send_message",
-     [],
-     {
-      "chat_id": 9001,
-      "text": "<b>Pengingat Obat — 1 Jam Lagi</b>\n━━━━━━━━━━━━━━━━━━━━\nObat : <b>Amoxicillin &lt;500mg&gt; &amp; &quot;vit&quot;</b>\nWaktu : 11-12-2026 - 08:00 Asia/Jakarta\nCatatan : 1 tablet &lt;sesudah&gt; makan &amp; minum\n━━━━━━━━━━━━━━━━━━━━\n<a href=\"https://bantu.example/a&amp;b/app/pengingat\">Buka jadwal hari ini</a>"
-     }
-    ],
-    [
-     "repo",
-     "record_dispatch",
-     [],
-     {
-      "reminder_id": "11111111-2222-3333-4444-555555555555",
-      "patient_id": "p1",
-      "scheduled_date": "2026-12-11",
-      "scheduled_time": "08:00",
-      "phase": "pre",
-      "telegram_chat_id": 9001,
-      "status": "sent",
-      "telegram_message_id": 501
-     }
     ]
    ]
   },
@@ -2910,7 +2860,7 @@
     {
      "status": "ok",
      "checked_profiles": 1,
-     "sent": 2,
+     "sent": 0,
      "skipped_duplicate": 0,
      "failed": 0,
      "dispatched_at_utc": "2026-12-11T16:00:00+00:00"
@@ -2930,106 +2880,6 @@
       "p1"
      ],
      {}
-    ],
-    [
-     "dose",
-     "get_state",
-     [
-      "p1",
-      "11111111-2222-3333-4444-555555555555",
-      {
-       "__repr__": "datetime.date(2026, 12, 11)"
-      },
-      "23:58"
-     ],
-     {}
-    ],
-    [
-     "repo",
-     "claim_dispatch",
-     [],
-     {
-      "reminder_id": "11111111-2222-3333-4444-555555555555",
-      "patient_id": "p1",
-      "scheduled_date": "2026-12-11",
-      "scheduled_time": "23:58",
-      "phase": "pre",
-      "telegram_chat_id": 9001
-     }
-    ],
-    [
-     "bot",
-     "send_message",
-     [],
-     {
-      "chat_id": 9001,
-      "text": "<b>Pengingat Obat — 1 Jam Lagi</b>\n━━━━━━━━━━━━━━━━━━━━\nObat : <b>Amoxicillin &lt;500mg&gt; &amp; &quot;vit&quot;</b>\nWaktu : 11-12-2026 - 23:58 Asia/Jakarta\nCatatan : 1 tablet &lt;sesudah&gt; makan &amp; minum\n━━━━━━━━━━━━━━━━━━━━\n<a href=\"https://bantu.example/a&amp;b/app/pengingat\">Buka jadwal hari ini</a>"
-     }
-    ],
-    [
-     "repo",
-     "record_dispatch",
-     [],
-     {
-      "reminder_id": "11111111-2222-3333-4444-555555555555",
-      "patient_id": "p1",
-      "scheduled_date": "2026-12-11",
-      "scheduled_time": "23:58",
-      "phase": "pre",
-      "telegram_chat_id": 9001,
-      "status": "sent",
-      "telegram_message_id": 501
-     }
-    ],
-    [
-     "dose",
-     "get_state",
-     [
-      "p1",
-      "11111111-2222-3333-4444-555555555555",
-      {
-       "__repr__": "datetime.date(2026, 12, 12)"
-      },
-      "00:00"
-     ],
-     {}
-    ],
-    [
-     "repo",
-     "claim_dispatch",
-     [],
-     {
-      "reminder_id": "11111111-2222-3333-4444-555555555555",
-      "patient_id": "p1",
-      "scheduled_date": "2026-12-12",
-      "scheduled_time": "00:00",
-      "phase": "pre",
-      "telegram_chat_id": 9001
-     }
-    ],
-    [
-     "bot",
-     "send_message",
-     [],
-     {
-      "chat_id": 9001,
-      "text": "<b>Pengingat Obat — 1 Jam Lagi</b>\n━━━━━━━━━━━━━━━━━━━━\nObat : <b>Amoxicillin &lt;500mg&gt; &amp; &quot;vit&quot;</b>\nWaktu : 12-12-2026 - 00:00 Asia/Jakarta\nCatatan : 1 tablet &lt;sesudah&gt; makan &amp; minum\n━━━━━━━━━━━━━━━━━━━━\n<a href=\"https://bantu.example/a&amp;b/app/pengingat\">Buka jadwal hari ini</a>"
-     }
-    ],
-    [
-     "repo",
-     "record_dispatch",
-     [],
-     {
-      "reminder_id": "11111111-2222-3333-4444-555555555555",
-      "patient_id": "p1",
-      "scheduled_date": "2026-12-12",
-      "scheduled_time": "00:00",
-      "phase": "pre",
-      "telegram_chat_id": 9001,
-      "status": "sent",
-      "telegram_message_id": 502
-     }
     ]
    ]
   },
@@ -13179,13 +13029,7 @@
   ],
   "med_due_window_end": [],
   "med_before_due": [],
-  "med_pre": [
-   [
-    "2026-12-11",
-    "08:00",
-    "pre"
-   ]
-  ],
+  "med_pre": [],
   "med_plus30": [
    [
     "2026-12-11",
@@ -13224,18 +13068,7 @@
     "due"
    ]
   ],
-  "midnight_pre_of_next_day": [
-   [
-    "2026-12-11",
-    "23:58",
-    "pre"
-   ],
-   [
-    "2026-12-12",
-    "00:00",
-    "pre"
-   ]
-  ],
+  "midnight_pre_of_next_day": [],
   "midnight_slot_before": [
    [
     "2026-12-11",

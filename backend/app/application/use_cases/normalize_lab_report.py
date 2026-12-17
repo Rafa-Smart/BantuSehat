@@ -15,7 +15,7 @@ class NormalizeLabReportUseCase:
     2. Mencocokkan baris tes darah dengan Standar Kamus LOINC Kemenkes RI.
     3. Mengevaluasi ambang batas normal, low, high, dan nilai kritis (panic value).
     4. Melakukan Semantic RAG ke Pedoman Interpretasi Data Klinik Kemenkes RI (PIDK).
-    5. Menginterpretasikan temuan abnormal secara ringkas (<200 token) dengan rujukan resmi via Gemini Flash.
+    5. Merangkum temuan terukur secara deterministik dan menyertakan rujukan yang tersedia.
     6. Menyimpan hasil terstruktur ke tabel public.lab_records Supabase.
     """
 
@@ -50,6 +50,7 @@ class NormalizeLabReportUseCase:
                 "Unggah PDF asli atau foto lurus, tajam, dan menampilkan nama pemeriksaan, hasil, serta satuan."
             )
         abnormal_items = [it for it in items if it.status != LabValueStatus.NORMAL]
+        reported_percentages = self._extractor.parse_reported_percentages(raw_text)
         panic_count = len([it for it in items if it.is_panic])
         has_panic_alert = (panic_count > 0)
 
@@ -74,7 +75,8 @@ class NormalizeLabReportUseCase:
             has_panic_alert=has_panic_alert,
             clinical_summary=clinical_summary,
             record_ids=record_ids,
-            citations=citations
+            citations=citations,
+            reported_percentages=reported_percentages,
         )
 
     async def _load_raw_text(self, input_data: LabScanInput) -> str:
@@ -92,27 +94,16 @@ class NormalizeLabReportUseCase:
     async def _summarize_findings(
         self, abnormal_items: List[LabTestItem], has_panic_alert: bool
     ) -> Tuple[str, List[MedicalKnowledgeChunk]]:
-        """Ringkasan klinis dan sitasi; degradasi ke ringkasan aman bila RAG/AI tidak tersedia."""
+        """Rangkum status terukur dan lampirkan pedoman yang ditemukan."""
         if not abnormal_items:
             return (
-                "Semua parameter yang berhasil dibaca berada dalam rentang rujukan yang digunakan. "
-                "Kesimpulan ini hanya berlaku untuk baris yang tercantum di bawah; cocokkan kembali nama tes, "
-                "angka, satuan, dan rentang rujukan dengan dokumen asli."
+                "Parameter yang tercantum berada dalam rentang rujukan yang digunakan. "
+                "Jumlah yang ditampilkan mencakup baris yang berhasil dibaca dan dievaluasi. "
+                "Cocokkan nama tes, angka, satuan, dan rentang rujukan dengan dokumen asli."
             ), []
 
         citations = await self._retrieve_citations(abnormal_items)
-        if not citations:
-            return self._safe_abnormal_summary(abnormal_items, has_panic_alert), citations
-        try:
-            summary = await asyncio.to_thread(
-                self._gemini.generate_lab_interpretation,
-                abnormal_items=abnormal_items,
-                context_chunks=citations,
-            )
-        except Exception as e:
-            print(f"[NormalizeLabReportUseCase] Interpretasi AI tidak tersedia ({type(e).__name__}).")
-            summary = self._safe_abnormal_summary(abnormal_items, has_panic_alert)
-        return summary, citations
+        return self._safe_abnormal_summary(abnormal_items, has_panic_alert), citations
 
     async def _retrieve_citations(self, abnormal_items: List[LabTestItem]) -> List[MedicalKnowledgeChunk]:
         """3. Grounded Clinical RAG ke Pedoman Interpretasi Data Klinik Kemenkes RI."""
@@ -133,16 +124,19 @@ class NormalizeLabReportUseCase:
         return citations
 
     @staticmethod
-    def _safe_abnormal_summary(abnormal_items, has_panic: bool) -> str:
-        names = ", ".join(item.test_name for item in abnormal_items[:5])
+    def _safe_abnormal_summary(abnormal_items: List[LabTestItem], has_panic: bool) -> str:
         if has_panic:
+            critical_names = ", ".join(item.test_name for item in abnormal_items if item.is_panic)
+            finding = f" pada {critical_names}" if critical_names else ""
             return (
-                f"Terdapat nilai laboratorium kritis pada {names or 'salah satu pemeriksaan'}. "
+                f"Terdapat nilai laboratorium kritis{finding}. "
                 "Hasil ini tidak menentukan diagnosis, tetapi memerlukan penilaian tenaga kesehatan segera. "
                 "Hubungi dokter atau menuju IGD sekarang; jangan menunggu gejala memburuk."
             )
+        names = ", ".join(item.test_name for item in abnormal_items[:5])
+        finding = f" antara lain pada {names}" if names else ""
         return (
-            f"Beberapa hasil berada di luar rentang rujukan ({names or 'parameter laboratorium'}). "
-            "Rentang rujukan bukan diagnosis dan hasil dapat dipengaruhi kondisi serta metode pemeriksaan. "
+            f"Ada hasil di luar rentang rujukan{finding}. "
+            "Ringkasan ini hanya mencakup baris yang berhasil dibaca dan dievaluasi. "
             "Tinjau hasil bersama dokter, terutama bila ada keluhan atau kondisi kronis."
         )

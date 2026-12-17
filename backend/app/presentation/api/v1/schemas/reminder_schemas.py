@@ -1,7 +1,24 @@
+import re
 from typing import List, Optional
 from datetime import date, datetime
 from uuid import UUID
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+_SLOT_PATTERN = re.compile(r"^([01]?[0-9]|2[0-3]):([0-5][0-9])$")
+
+
+def normalize_slots(slots: List[str]) -> List[str]:
+    """Ubah '8:00' menjadi '08:00' dan buang slot yang bukan jam valid.
+
+    Dispatch hanya mengenali HH:MM. Slot rusak tidak boleh ikut tersimpan, tetapi satu slot
+    rusak tidak boleh menggagalkan seluruh batch sync (klien mengirim semua pengingat lokal).
+    """
+    normalized: List[str] = []
+    for slot in slots:
+        match = _SLOT_PATTERN.match(slot.strip()) if isinstance(slot, str) else None
+        if match:
+            normalized.append(f"{int(match.group(1)):02d}:{match.group(2)}")
+    return list(dict.fromkeys(normalized))
 
 class ReminderItemSchema(BaseModel):
     id: str
@@ -14,6 +31,11 @@ class ReminderItemSchema(BaseModel):
     is_active: bool = True
     source: str = Field(default="manual", pattern="^(triage_chat|wound_scan|manual)$")
     updated_at: Optional[str] = None
+
+    @field_validator("scheduled_times")
+    @classmethod
+    def _normalize_scheduled_times(cls, value: List[str]) -> List[str]:
+        return normalize_slots(value)
 
 class AdherenceLogItemSchema(BaseModel):
     id: str

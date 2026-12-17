@@ -15,7 +15,7 @@ REMINDER = {
 
 
 @pytest.mark.parametrize("hour,minute,expected", [
-    (7, 0, "pre"), (8, 0, "due"), (8, 30, "plus30"),
+    (8, 0, "due"), (8, 30, "plus30"),
     (9, 0, "plus60"), (9, 30, "plus90"),
 ])
 def test_medication_dispatch_phases(hour: int, minute: int, expected: str):
@@ -24,11 +24,19 @@ def test_medication_dispatch_phases(hour: int, minute: int, expected: str):
     assert [(day, slot, phase) for day, slot, phase in phases] == [(date(2026, 12, 4), "08:00", expected)]
 
 
-def test_pre_reminder_handles_midnight_boundary():
+@pytest.mark.parametrize("hour,minute", [(7, 0), (7, 30), (7, 55), (6, 0)])
+def test_no_notification_before_the_scheduled_hour(hour: int, minute: int):
+    now = datetime(2026, 12, 4, hour, minute, tzinfo=ZoneInfo("Asia/Jakarta"))
+    assert ManageTelegramNotificationsUseCase._due_phases(REMINDER, now, 30) == []
+
+
+def test_midnight_boundary_does_not_notify_the_evening_before():
     reminder = {**REMINDER, "scheduled_times": ["00:30"]}
-    now = datetime(2026, 12, 3, 23, 30, tzinfo=ZoneInfo("Asia/Jakarta"))
-    assert ManageTelegramNotificationsUseCase._due_phases(reminder, now, 5) == [
-        (date(2026, 12, 4), "00:30", "pre")
+    before = datetime(2026, 12, 3, 23, 30, tzinfo=ZoneInfo("Asia/Jakarta"))
+    on_time = datetime(2026, 12, 4, 0, 30, tzinfo=ZoneInfo("Asia/Jakarta"))
+    assert ManageTelegramNotificationsUseCase._due_phases(reminder, before, 5) == []
+    assert ManageTelegramNotificationsUseCase._due_phases(reminder, on_time, 5) == [
+        (date(2026, 12, 4), "00:30", "due")
     ]
 
 

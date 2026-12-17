@@ -62,6 +62,9 @@ class Recorder:
             raise self.parse_exc
         return self.items
 
+    def parse_reported_percentages(self, raw_text):
+        return []
+
     # gemini
     def generate_embedding(self, text):
         self.calls.append(["gemini.embedding", text])
