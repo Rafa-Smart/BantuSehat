@@ -576,7 +576,7 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
                 FilledButton.icon(
                   onPressed: _media.busy || !_canJoin ? null : _media.join,
                   icon: const Icon(Icons.video_call_rounded),
-                  label: SkeletonLabel('Masuk video', busy: _media.busy),
+                  label: SkeletonLabel('Masuk konsultasi', busy: _media.busy),
                 ),
               if (_media.busy && !_media.joined)
                 TextButton(
