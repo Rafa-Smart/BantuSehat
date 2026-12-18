@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../data/repositories/soap_sharing_repository.dart';
+import '../../../domain/repositories/i_soap_bundle_sharing.dart';
 import '../../../domain/entities/soap_entity.dart';
 import '../../../domain/services/soap_day_groups.dart';
 
@@ -17,7 +17,7 @@ class SoapBundleSharePicker extends StatefulWidget {
 
   final List<SoapHistoryItemEntity> items;
   final String initialRecordId;
-  final SoapSharingRepository repository;
+  final ISoapBundleSharing repository;
   final Map<String, bool> shareOptions;
   final ValueChanged<({String bundleId, String url})> onShared;
 
