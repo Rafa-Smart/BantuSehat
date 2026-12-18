@@ -14,13 +14,14 @@ const WED_SLOT: DoctorSlot = {
   booking_status: null,
 };
 
-function Harness({ addSlots }: { addSlots: () => void }) {
+function Harness({ addSlots, closeSlot = vi.fn() }: { addSlots: () => void; closeSlot?: (id: string) => void }) {
   const slotForm = useSlotForm();
-  const dash = { slotForm, addSlots, busy: false, slots: [WED_SLOT], closeSlot: vi.fn(), appointments: [] };
+  const dash = { slotForm, addSlots, busy: false, slots: [WED_SLOT], closeSlot, appointments: [] };
   return <DoctorSchedulePanel dash={dash as unknown as DoctorDashboardState} />;
 }
 
 const dayButton = (key: string) => screen.getByRole('button', { name: new RegExp(`^${key}`) });
+const dialog = () => screen.getByRole('dialog', { name: /Jadwal Rabu, 16 Desember 2026/ });
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date(2026, 11, 14, 10), toFake: ['Date'] });
@@ -31,24 +32,23 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it('asks the doctor to pick a date before showing the form', () => {
+it('tidak menampilkan popup sebelum tanggal dipilih', () => {
   render(<Harness addSlots={vi.fn()} />);
 
-  expect(screen.getByText('Pilih tanggal di kalender untuk menambah jadwal.')).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Simpan jadwal' })).toBeNull();
+  expect(screen.queryByRole('dialog')).toBeNull();
 });
 
-it('opens the add form for the clicked day and lists that day\'s slots', () => {
+it('membuka popup untuk tanggal yang diklik dan mendaftar slot hari itu', () => {
   render(<Harness addSlots={vi.fn()} />);
 
   fireEvent.click(dayButton('2026-12-16'));
 
-  expect(screen.getByRole('heading', { name: /Tambah jadwal — Rabu, 16 Desember 2026/ })).toBeTruthy();
+  expect(dialog()).toBeTruthy();
   expect(screen.getByText(/09:00–09:20/)).toBeTruthy();
   expect(screen.getByText('9 jadwal akan dibuat.')).toBeTruthy();
 });
 
-it('updates the slot count from the time window and weekly repeat', () => {
+it('memperbarui jumlah slot dari jam dan pengulangan mingguan', () => {
   render(<Harness addSlots={vi.fn()} />);
   fireEvent.click(dayButton('2026-12-16'));
 
@@ -60,7 +60,7 @@ it('updates the slot count from the time window and weekly repeat', () => {
   expect(screen.getByText('9 jadwal akan dibuat.')).toBeTruthy();
 });
 
-it('submits through addSlots', () => {
+it('mengirim form lewat addSlots', () => {
   const addSlots = vi.fn((event?: unknown) => (event as Event | undefined)?.preventDefault?.());
   render(<Harness addSlots={addSlots} />);
   fireEvent.click(dayButton('2026-12-16'));
@@ -68,4 +68,26 @@ it('submits through addSlots', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Simpan jadwal' }));
 
   expect(addSlots).toHaveBeenCalledTimes(1);
+});
+
+it('menutup slot kosong dari popup', () => {
+  const closeSlot = vi.fn();
+  render(<Harness addSlots={vi.fn()} closeSlot={closeSlot} />);
+  fireEvent.click(dayButton('2026-12-16'));
+
+  fireEvent.click(screen.getByRole('button', { name: 'Tutup slot' }));
+
+  expect(closeSlot).toHaveBeenCalledWith('wed');
+});
+
+it('menutup popup dengan tombol tutup dan tombol Escape', () => {
+  render(<Harness addSlots={vi.fn()} />);
+  fireEvent.click(dayButton('2026-12-16'));
+
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).toBeNull();
+
+  fireEvent.click(dayButton('2026-12-16'));
+  fireEvent.click(screen.getByRole('button', { name: 'Tutup popup jadwal' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
 });
