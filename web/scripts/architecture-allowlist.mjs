@@ -10,5 +10,4 @@ export const FUNCTION_LENGTH_ALLOWLIST = {};
 
 // File di atas 400 baris: path file -> panjang saat ini.
 export const FILE_LENGTH_ALLOWLIST = {
-  'src/domain/entities/clinical-journey.ts': 426,
 };

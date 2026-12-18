@@ -100,7 +100,7 @@ class SuggestMedicalTermsUseCase:
         nlm_client: Optional[MedicalTermLookup] = None,
     ):
         self._client = supabase_client
-        self._nlm = nlm_client
+        self._term_lookup = nlm_client
 
     async def suggest(
         self,
@@ -167,9 +167,9 @@ class SuggestMedicalTermsUseCase:
             return []
 
     async def _search_nlm(self, source: Literal["rxterms", "conditions"], query: str) -> list[str]:
-        if self._nlm is None:
+        if self._term_lookup is None:
             return []
         try:
-            return await self._nlm.search(source, query)
+            return await self._term_lookup.search(source, query)
         except Exception:
             return []

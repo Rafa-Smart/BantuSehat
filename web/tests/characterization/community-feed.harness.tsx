@@ -271,6 +271,7 @@ export const SCENARIOS: Scenario[] = [
       state.routes['POST /appointments'] = new Error(CONFLICT_BOOKING);
       await d.submit('aside form', 'pesan ditolak 409');
       state.routes['POST /appointments'] = {};
+      await d.clickSelector('aside button.w-full.p-3', 'pilih slot setelah galat 409');
       await d.submit('aside form', 'pesan sukses');
       await d.clickStarting('Ddr. Raka', 'jadwal dokter kedua gagal');
       await d.click('Ikuti', 'ikuti dokter pertama');

@@ -13,7 +13,7 @@ import { renderToString } from 'react-dom/server';
 import { vi } from 'vitest';
 import type { StoredAccountSession } from '@/domain/entities/multi-account';
 import type { TelegramNotificationStatus, TelegramWidgetUser } from '@/data/settings/telegram-client';
-import type { WebNotificationStatus } from '@/data/notifications/web-push-client';
+import type { WebNotificationStatus, WebPushTestResult } from '@/data/notifications/web-push-client';
 import { freezeEnvironment } from './support/deterministic-env';
 import { renderWithSteps, type StepRecorder } from './support/dom-steps';
 import { createRecordingFake, type RecordedCall } from './support/recording-fake';
@@ -155,8 +155,9 @@ export const webPushFake = createRecordingFake(
   'webPush',
   {
     getWebNotificationStatus: async (): Promise<WebNotificationStatus> => ({ ...PUSH_OFF }),
-    setWebNotificationsEnabled: async (_enabled: boolean, _key: string): Promise<WebNotificationStatus> => ({ ...PUSH_OFF }),
-    testWebPushConnection: async (): Promise<void> => undefined,
+    enableWebPush: async (_publicKey: string): Promise<WebNotificationStatus> => ({ ...PUSH_OFF }),
+    disableWebPush: async (): Promise<WebNotificationStatus> => ({ ...PUSH_OFF }),
+    sendWebPushTest: async (): Promise<WebPushTestResult> => ({ ok: true, sent: 1, failed: 0 }),
   },
   calls,
 );

@@ -37,6 +37,10 @@ class FakeCall {
     log('daily.on', event);
     return this;
   }
+  iframe() {
+    log('daily.iframe');
+    return document.createElement('iframe');
+  }
   async join(options: { url: string; token: string }) {
     log('daily.join', options);
     if (daily.joinGate) await daily.joinGate;
@@ -102,11 +106,11 @@ export const SCENARIOS: Scenario[] = [
       await d.advance(1000, 'hitung mundur berjalan');
       daily.counts = { present: 1 };
       await d.emit('lawan bicara keluar', () => emit('participant-left'));
+      await d.click('Akhiri panggilan', 'akhiri panggilan');
       await d.emit('kamera ditolak', () => emit('camera-error'));
       await d.emit('galat Daily dengan pesan', () => emit('error', { errorMsg: 'Koneksi terputus.' }));
       await d.emit('galat Daily tanpa pesan', () => emit('error', {}));
       await d.emit('galat Daily bukan objek', () => emit('error'));
-      await d.click('Akhiri panggilan', 'akhiri panggilan');
     },
   },
   {

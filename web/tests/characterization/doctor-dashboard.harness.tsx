@@ -92,11 +92,12 @@ export const SCENARIOS: Scenario[] = [
     setup: () => doctorRoutes({ 'POST /doctor/slots/bulk': {}, 'DELETE /doctor/slots/s-1': {}, 'PUT /me': {} }),
     play: async (d) => {
       await d.advance(0, 'mount selesai');
+      await d.clickSelector('button[aria-label^="2026-01-17"]', 'pilih tanggal untuk form jadwal');
       await d.submit('aside form', 'tambah jadwal kosong diabaikan');
-      await d.fill('input[type="date"]', '2026-01-17', 'isi tanggal');
+      await d.clickSelector('button[aria-label^="2026-01-17"]', 'pilih tanggal 17');
       await d.submit('aside form', 'tambah jadwal');
       state.routes['POST /doctor/slots/bulk'] = new Error('Slot bentrok dengan jadwal lain.');
-      await d.fill('input[type="date"]', '2026-01-18', 'isi tanggal lagi');
+      await d.clickSelector('button[aria-label^="2026-01-18"]', 'pilih tanggal 18');
       await d.submit('aside form', 'tambah jadwal gagal');
       state.routes['POST /doctor/slots/bulk'] = 'x';
       state.fns.communityRequest = async () => Promise.reject('putus');

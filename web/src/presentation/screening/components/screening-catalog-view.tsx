@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { ClinicalJourney } from '@/domain/entities/clinical-journey';
-import { buildScreeningReturnHref } from '@/domain/entities/clinical-journey';
+import { buildScreeningReturnHref } from '@/domain/entities/clinical-journey-views';
 import type { ScreeningModule } from '@/domain/entities/screening';
 import type { IScreeningRepository } from '@/domain/repositories/screening-repository';
 import { ScreeningHistoryTab } from './screening-history-tab';

@@ -36,7 +36,9 @@ export interface SuiteScenario<P> {
   afterUnmount?: () => Promise<void>;
 }
 
-export const MAX_STEPS = 30;
+// Batas langkah per skenario: cukup untuk navigasi pasien penuh (≈12 tombol nav + aksi lain,
+// mis. skenario journey aktif merekam 31 langkah). Di atas ini biasanya tanda render berulang.
+export const MAX_STEPS = 40;
 
 function dumpStorage(storage: Storage): Record<string, string> {
   const out: Record<string, string> = {};
