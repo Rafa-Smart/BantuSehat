@@ -25,13 +25,20 @@ export function useDoctorBooking(doctorId: string, onBooked?: () => void) {
 
   useEffect(() => {
     let cancelled = false;
-    void fetchSlots().finally(() => {
-      if (!cancelled) setLoading(false);
-    });
+    communityRequest<DoctorSlot[]>(`/doctors/${doctorId}/slots`)
+      .then((list) => {
+        if (!cancelled) setSlots(list);
+      })
+      .catch((cause: unknown) => {
+        if (!cancelled) setError(errorMessage(cause, 'Jadwal gagal dimuat.'));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
     return () => {
       cancelled = true;
     };
-  }, [fetchSlots]);
+  }, [doctorId]);
 
   const book = useCallback(async () => {
     if (!selectedSlot || busy) return;
