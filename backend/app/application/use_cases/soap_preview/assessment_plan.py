@@ -8,6 +8,9 @@ from app.application.dtos.radar_dtos import HealthcareFacilityDTO, RadarQueryInp
 from app.application.dtos.soap_dtos import GenerateSoapInput
 from app.application.use_cases.find_nearby_facilities import FindNearbyFacilitiesUseCase
 from app.domain.entities.soap_record import AssessmentData, PlanData
+from app.domain.services.soap_wording import (
+    CLINICAL_SUMMARY_PENDING, DIAGNOSIS_NOT_ASSIGNED, DOCTOR_FOLLOW_UP, ICD10_NOT_ASSIGNED,
+)
 
 # Keeps the original logger name so existing log routing is unchanged.
 logger = logging.getLogger("healty.generate_soap_preview")
@@ -15,12 +18,9 @@ logger = logging.getLogger("healty.generate_soap_preview")
 
 def build_assessment(urgency: str, is_emergency: Optional[bool], cited_sources: List[str]) -> AssessmentData:
     """Step 5: the preview never sets a diagnosis; it only carries triage data."""
-    primary_dx = {"icd10": "Belum ditetapkan", "name": "Belum dinilai oleh tenaga kesehatan"}
+    primary_dx = {"icd10": ICD10_NOT_ASSIGNED, "name": DIAGNOSIS_NOT_ASSIGNED}
     diff_dx: List[Dict[str, str]] = []
-    clinical_summary = (
-        "Lembar ini merangkum data yang tercatat. Diagnosis dan penilaian klinis "
-        "belum ditetapkan oleh tenaga kesehatan."
-    )
+    clinical_summary = CLINICAL_SUMMARY_PENDING
     return AssessmentData(
         primary_diagnosis=primary_dx,
         differential_diagnoses=diff_dx,
@@ -87,5 +87,5 @@ def build_plan(first_aid_steps: List[str], referral_facility: Optional[Dict[str,
         prescribed_medications=prescribed_meds,
         first_aid_and_care=first_aid_steps,
         referral_facility=referral_facility,
-        doctor_instructions="Konsultasikan lembar SOAP dan hasil lab ini ke dokter jaga di faskes tujuan.",
+        doctor_instructions=DOCTOR_FOLLOW_UP,
     )

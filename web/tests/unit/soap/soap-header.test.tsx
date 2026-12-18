@@ -5,8 +5,8 @@ import { SoapHeader } from '@/presentation/soap/soap-header';
 describe('SoapHeader Component', () => {
   it('renders default RME SOAP header in Indonesian', () => {
     const html = renderToString(<SoapHeader />);
-    expect(html).toContain('REKAM MEDIS ELEKTRONIK (RME)');
-    expect(html).toContain('Catatan Medis S-O-A-P');
+    expect(html).toContain('CATATAN KESEHATAN SAYA');
+    expect(html).toContain('Catatan Medis Saya');
     expect(html).toContain('Ringkasan pemeriksaan klinis terstandarisasi');
     expect(html).toContain('⌗');
   });

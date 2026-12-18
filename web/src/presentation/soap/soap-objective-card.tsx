@@ -28,9 +28,9 @@ export function SoapObjectiveCard({ objective }: SoapObjectiveCardProps) {
             <span className="px-1.5 py-0.5 text-[10px] font-extrabold text-amber-700 bg-amber-50 border border-amber-200 rounded">
               O
             </span>
-            <h2 className="text-base font-bold text-navy-900">Objektif</h2>
+            <h2 className="text-base font-bold text-navy-900">Hasil pemeriksaan (O)</h2>
           </div>
-          <p className="text-xs text-text-muted mt-0.5">Temuan pemeriksaan fisik dan hasil pemindaian</p>
+          <p className="text-xs text-text-muted mt-0.5">Hasil cek kesehatan dan pemindaian</p>
         </div>
       </div>
 
@@ -49,7 +49,7 @@ export function SoapObjectiveCard({ objective }: SoapObjectiveCardProps) {
         {hasLab && (
           <div>
             <div className="text-[11px] font-bold text-text-muted uppercase tracking-wider mb-1">
-              Temuan Laboratorium (LOINC)
+              Hasil laboratorium
             </div>
             <ul className="space-y-1 text-xs sm:text-sm text-text-body">
               {objective.labFindings.map((finding, idx) => (
@@ -65,7 +65,7 @@ export function SoapObjectiveCard({ objective }: SoapObjectiveCardProps) {
         {hasSkin && (
           <div>
             <div className="text-[11px] font-bold text-text-muted uppercase tracking-wider mb-1">
-              Temuan Skrining Kulit Berbantuan AI (DermaScan)
+              Hasil cek kulit (DermaScan)
             </div>
             <ul className="space-y-1 text-xs sm:text-sm text-text-body">
               {objective.skinFindings.map((finding, idx) => (
@@ -81,7 +81,7 @@ export function SoapObjectiveCard({ objective }: SoapObjectiveCardProps) {
         {hasWound && (
           <div>
             <div className="text-[11px] font-bold text-text-muted uppercase tracking-wider mb-1">
-              Temuan Luka (WoundScan)
+              Hasil cek luka (WoundScan)
             </div>
             <ul className="space-y-1 text-xs sm:text-sm text-text-body">
               {objective.woundFindings.map((finding, idx) => (

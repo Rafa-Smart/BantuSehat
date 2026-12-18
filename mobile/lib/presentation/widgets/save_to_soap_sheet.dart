@@ -17,6 +17,7 @@ class SaveToSoapButton extends StatelessWidget {
     super.key,
     required this.sources,
     required this.onOpenRecord,
+    this.onSaved,
     this.label = 'Simpan ke SOAP',
     this.enabled = true,
     this.secondary = false,
@@ -30,6 +31,9 @@ class SaveToSoapButton extends StatelessWidget {
   /// Dipanggil saat pengguna menekan "Lihat Hasil SOAP".
   final void Function(String recordId) onOpenRecord;
 
+  /// Dipanggil setelah SOAP tersimpan (untuk menautkan ke jurnal aktif).
+  final void Function(String recordId)? onSaved;
+
   @override
   Widget build(BuildContext context) {
     final onPressed = enabled
@@ -38,6 +42,7 @@ class SaveToSoapButton extends StatelessWidget {
               context,
               sources: sources,
               onOpenRecord: onOpenRecord,
+              onSaved: onSaved,
             ),
           )
         : null;
@@ -62,6 +67,7 @@ Future<void> showSaveToSoapSheet(
   BuildContext context, {
   required SoapSources sources,
   required void Function(String recordId) onOpenRecord,
+  void Function(String recordId)? onSaved,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -70,7 +76,10 @@ Future<void> showSaveToSoapSheet(
     showDragHandle: true,
     backgroundColor: AppColors.surfacePure,
     builder: (_) => SaveToSoapSheet(
-      controller: ServiceLocator.saveToSoapController(sources: sources),
+      controller: ServiceLocator.saveToSoapController(
+        sources: sources,
+        onSaved: onSaved,
+      ),
       onOpenRecord: onOpenRecord,
     ),
   );

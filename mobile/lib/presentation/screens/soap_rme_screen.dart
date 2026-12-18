@@ -14,6 +14,7 @@ import '../state/healty_app_state.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/soap_share_card.dart';
+import '../widgets/soap/soap_history_day_list.dart';
 import '../widgets/soap/soap_document_extras.dart';
 
 class SoapRmeScreen extends StatefulWidget {
@@ -130,7 +131,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Riwayat SOAP', style: AppTypography.titleLarge),
+                Text('Riwayat Catatan', style: AppTypography.titleLarge),
                 const SizedBox(height: 4),
                 const Text(
                   'Dokumen yang benar-benar tersimpan pada akun Anda.',
@@ -147,39 +148,12 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                       ? const Center(
                           child: Text('Belum ada dokumen SOAP tersimpan.'),
                         )
-                      : ListView.separated(
-                          itemCount: widget.appState.soapHistoryItems.length,
-                          separatorBuilder: (_, _) => const Divider(height: 1),
-                          itemBuilder: (context, index) {
-                            final item =
-                                widget.appState.soapHistoryItems[index];
-                            final date = DateTime.parse(item.createdAt)
-                                .toLocal();
-                            final dateLabel = MaterialLocalizations.of(context)
-                                .formatMediumDate(date);
-                            final timeLabel = MaterialLocalizations.of(context)
-                                .formatTimeOfDay(TimeOfDay.fromDateTime(date));
-                            return ListTile(
-                              leading: const Icon(Icons.description_outlined),
-                              title: Text(
-                                item.chiefComplaint,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Text(
-                                '$dateLabel · $timeLabel\n${item.clinicalSummary.isEmpty ? item.recordNumber : item.clinicalSummary}',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              isThreeLine: true,
-                              onTap: () {
-                                Navigator.pop(sheetContext);
-                                unawaited(
-                                  widget.appState.openSavedSoapRecord(
-                                    item.recordId,
-                                  ),
-                                );
-                              },
+                      : SoapHistoryDayList(
+                          items: widget.appState.soapHistoryItems,
+                          onSelect: (recordId) {
+                            Navigator.pop(sheetContext);
+                            unawaited(
+                              widget.appState.openSavedSoapRecord(recordId),
                             );
                           },
                         ),
@@ -303,6 +277,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                       SoapShareCard(
                         key: ValueKey(record.recordId),
                         recordId: record.recordId,
+                        history: widget.appState.soapHistoryItems,
                         auth: widget.appState.authRepository!,
                       ),
                       const SizedBox(height: 12),
@@ -379,7 +354,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
         ),
         const BinoMascot(pose: BinoPose.checklist, width: 39, height: 43),
         IconButton(
-          tooltip: 'Riwayat SOAP',
+          tooltip: 'Riwayat Catatan',
           onPressed: _showSoapHistory,
           icon: const Icon(Icons.history_rounded),
         ),
@@ -562,7 +537,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'PRATINJAU OTOMATIS',
+                  'PRATINJAU CATATAN',
                   style: AppTypography.caption.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -651,7 +626,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
           size: 25,
         ),
         title: Text(
-          'Verifikasi integritas dokumen',
+          'Cek keaslian dokumen',
           style: AppTypography.titleMedium.copyWith(fontSize: 14),
         ),
         subtitle: Text(
@@ -683,7 +658,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                 ),
               ),
               IconButton(
-                tooltip: 'Salin kode integritas SHA-256',
+                tooltip: 'Salin kode keaslian',
                 icon: Icon(
                   Icons.copy_rounded,
                   color: highContrast
@@ -828,7 +803,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
         children: [
           _buildSoapSectionHeader(
             code: 'S',
-            title: 'Subjektif',
+            title: 'Keluhan Anda (S)',
             description: 'Keluhan dan riwayat',
             icon: Icons.person_search_rounded,
             color: AppColors.sky500,
@@ -844,7 +819,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Skala Nyeri: ${s.painScale == null ? 'Belum tercatat' : '${s.painScale}/10'} • Durasi: ${s.durationDays == null ? 'Belum tercatat' : '${s.durationDays} hari'}',
+            'Tingkat nyeri: ${s.painScale == null ? 'Belum tercatat' : '${s.painScale}/10'} • Sudah berapa lama: ${s.durationDays == null ? 'Belum tercatat' : '${s.durationDays} hari'}',
             style: AppTypography.bodySmall.copyWith(
               color: highContrast ? AppColors.textMain : AppColors.textBody,
               fontSize: 13,
@@ -873,7 +848,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
         children: [
           _buildSoapSectionHeader(
             code: 'O',
-            title: 'Objektif',
+            title: 'Hasil pemeriksaan (O)',
             description: 'Temuan pemeriksaan',
             icon: Icons.biotech_rounded,
             color: AppColors.triageYellow,
@@ -974,7 +949,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
         children: [
           _buildSoapSectionHeader(
             code: 'A',
-            title: 'Asesmen',
+            title: 'Kesimpulan (A)',
             description: 'Kesan klinis dan kode ICD-10',
             icon: Icons.analytics_rounded,
             color: AppColors.triageGreen,

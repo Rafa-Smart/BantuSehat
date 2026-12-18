@@ -85,6 +85,8 @@ export interface ClinicalJourney {
   readonly screening?: ScreeningJourneyRef;
   readonly scans: readonly ScanJourneyRef[];
   readonly chatConsultationId?: string;
+  /** Rekam SOAP harian yang memuat hasil sesi ini (diisi saat "Simpan ke SOAP" berhasil). */
+  readonly soapRecordId?: string;
 }
 
 export const JOURNEY_TTL_MS = 48 * 60 * 60 * 1000;
@@ -161,6 +163,35 @@ export function createJourneyFromScreening(
     },
     scans: [],
   };
+}
+
+/**
+ * Skrining baru mempertahankan konteks sesi aktif (scan dan chat yang tertaut),
+ * sama seperti perilaku Flutter. Sesi yang sudah kedaluwarsa tidak dibawa.
+ */
+export function carryOverJourneyContext(
+  previous: ClinicalJourney | null | undefined,
+  next: ClinicalJourney,
+  now: Date = new Date(),
+): ClinicalJourney {
+  if (!previous || previous.status !== 'active' || isJourneyExpired(previous, now.getTime())) {
+    return next;
+  }
+  return {
+    ...next,
+    id: previous.id,
+    scans: previous.scans,
+    chatConsultationId: previous.chatConsultationId,
+    soapRecordId: previous.soapRecordId,
+  };
+}
+
+export function attachSoapRecordToJourney(
+  journey: ClinicalJourney,
+  soapRecordId: string,
+  now: Date = new Date(),
+): ClinicalJourney {
+  return { ...journey, soapRecordId, updatedAt: now.toISOString() };
 }
 
 export function appendScanToJourney(

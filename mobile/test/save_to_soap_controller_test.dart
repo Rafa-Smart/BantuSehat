@@ -46,13 +46,27 @@ const _h = SoapHistoryItemEntity(
 void main() {
   const sources = SoapSources(consultationId: 'c-1', manualNote: 'awal');
 
-  test('riwayat ada → default append ke riwayat pertama', () async {
-    final c = SaveToSoapController(repository: _FakeRepo(history: [_h]), sources: sources);
+  test('riwayat hari ini → default append ke catatan hari ini', () async {
+    final today = SoapHistoryItemEntity(
+      recordId: 'r-today',
+      recordNumber: 'RME-2',
+      createdAt: DateTime.now().toUtc().toIso8601String(),
+      chiefComplaint: 'Demam',
+      clinicalSummary: '',
+    );
+    final c = SaveToSoapController(repository: _FakeRepo(history: [_h, today]), sources: sources);
     await c.load();
     expect(c.mode, SoapSaveMode.append);
-    expect(c.targetRecordId, 'r-1');
+    expect(c.targetRecordId, 'r-today');
     expect(c.manualNote, 'awal');
     expect(c.evidence, isNotNull);
+  });
+
+  test('riwayat hanya dari hari lain → default catatan baru', () async {
+    final c = SaveToSoapController(repository: _FakeRepo(history: [_h]), sources: sources);
+    await c.load();
+    expect(c.mode, SoapSaveMode.newRecord);
+    expect(c.targetRecordId, isNull);
   });
 
   test('append tidak bisa dipilih tanpa riwayat', () async {
@@ -74,6 +88,7 @@ void main() {
     final repo = _FakeRepo(history: [_h]);
     final c = SaveToSoapController(repository: repo, sources: sources);
     await c.load();
+    c.selectMode(SoapSaveMode.append);
     c.selectTarget('');
     await c.save();
     expect(c.error, 'Pilih dokumen SOAP tujuan terlebih dahulu.');

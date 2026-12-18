@@ -54,23 +54,23 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
       <SoapHeader isLoading={isLoading || isHistoryLoading} onRefresh={() => void refreshCurrentRecord()} />
 
       <div className="soap-actions-overview">
-        <p className="text-xs text-text-muted">Setiap penyusunan atau catatan baru otomatis disimpan ke <strong>Riwayat SOAP</strong> tanpa menimpa catatan lama.</p>
+        <p className="text-xs text-text-muted">Setiap catatan baru disimpan di <strong>Riwayat Catatan</strong>. Catatan lama tidak akan hilang.</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={isLoading} onClick={() => void loadRecord()} className="soap-primary-action inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-800 disabled:opacity-50">
-            + Susun SOAP Baru dari Semua Data
+            + Buat Catatan Baru dari Data Saya
           </button>
           <button type="button" onClick={openSoapHistory} className="soap-history-action inline-flex min-h-11 items-center gap-2 rounded-xl border border-sky-200 bg-white px-4 py-2 text-xs font-bold text-navy-800 shadow-xs hover:bg-sky-50">
-            <span aria-hidden="true">◷</span> Riwayat SOAP ({soapHistory.length})
+            <span aria-hidden="true">◷</span> Riwayat Catatan ({soapHistory.length})
           </button>
         </div>
       </div>
 
       <form onSubmit={handleSaveManualNote} className="soap-manual-form rounded-2xl border border-sky-200 bg-white p-4 shadow-xs space-y-3">
-        <label htmlFor="soap-manual-note" className="block text-xs font-extrabold text-navy-900">Tambah Catatan Keluhan / Observasi Baru ke Riwayat SOAP</label>
+        <label htmlFor="soap-manual-note" className="block text-xs font-extrabold text-navy-900">Tulis keluhan atau kondisi Anda hari ini</label>
         <div className="flex flex-col sm:flex-row gap-2">
           <textarea id="soap-manual-note" rows={2} maxLength={2000} value={manualNote} onChange={(e) => setManualNote(e.target.value)} placeholder="Contoh: Hari ini pusing berkurang, suhu pagi 36.9 C, obat diminum setelah makan…" className="flex-1 rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500" />
           <button type="submit" disabled={isSavingNote || isLoading || !manualNote.trim()} className="min-h-11 shrink-0 rounded-xl bg-navy-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-navy-800 disabled:opacity-50">
-            {isSavingNote ? <><BusySkeleton /> Menyimpan…</> : 'Simpan ke Riwayat SOAP'}
+            {isSavingNote ? <><BusySkeleton /> Menyimpan…</> : 'Simpan Catatan'}
           </button>
         </div>
       </form>
@@ -79,13 +79,13 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
 
       {activeJourney && (activeJourney.screening || activeJourney.scans.length > 0) && <SoapJourneyContextCard journey={activeJourney} />}
 
-      {isLoading && <LoadingSkeleton variant="page" label="Menyusun Catatan Medis S-O-A-P" />}
+      {isLoading && <LoadingSkeleton variant="page" label="Menyiapkan catatan Anda" />}
 
       {!isLoading && errorMessage && (
         <div role="alert" className="p-6 bg-rose-50 border border-rose-200 rounded-3xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <span aria-hidden="true" className="text-rose-600 text-lg">⚠️</span>
-            <div><h3 className="text-sm font-bold text-rose-900">Gagal Memuat Rekam Medis Elektronik</h3><p className="text-xs text-rose-700 mt-0.5">{errorMessage}</p></div>
+            <div><h3 className="text-sm font-bold text-rose-900">Catatan belum bisa dimuat</h3><p className="text-xs text-rose-700 mt-0.5">{errorMessage}</p></div>
           </div>
           <button type="button" onClick={() => void loadRecord()} className="self-start sm:self-auto px-4 py-2 text-xs font-bold text-white bg-rose-600 rounded-xl hover:bg-rose-700 active:scale-95 transition shadow-xs">Coba Lagi</button>
         </div>

@@ -10,12 +10,12 @@ class ConductClinicalChatUseCase {
       _repository.loadLatestHistory();
   Future<List<ChatConversationSummaryEntity>> loadConversationList() =>
       _repository is IChatHistoryRepository
-          ? (_repository as IChatHistoryRepository).loadConversationList()
-          : Future.value(const <ChatConversationSummaryEntity>[]);
+      ? (_repository as IChatHistoryRepository).loadConversationList()
+      : Future.value(const <ChatConversationSummaryEntity>[]);
   Future<ChatConversationHistoryEntity?> loadConversation(String id) =>
       _repository is IChatHistoryRepository
-          ? (_repository as IChatHistoryRepository).loadConversation(id)
-          : Future.value(null);
+      ? (_repository as IChatHistoryRepository).loadConversation(id)
+      : Future.value(null);
 
   Future<ChatMessageEntity> execute({
     required String message,
@@ -23,6 +23,7 @@ class ConductClinicalChatUseCase {
     int? durationDays,
     int? painScale,
     Map<String, dynamic>? screeningContext,
+    String? soapRecordId,
     String mode = 'standard',
     int deepenRound = 0,
     List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
@@ -44,6 +45,7 @@ class ConductClinicalChatUseCase {
       durationDays: sanitizedDuration,
       painScale: sanitizedPain,
       screeningContext: screeningContext,
+      soapRecordId: soapRecordId,
       mode: mode,
       deepenRound: deepenRound,
       clarificationAnswers: clarificationAnswers,

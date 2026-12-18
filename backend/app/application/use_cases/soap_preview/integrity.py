@@ -4,23 +4,17 @@ import hashlib
 import json
 import uuid
 from dataclasses import asdict
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict
 
 from app.application.dtos.soap_dtos import GenerateSoapInput
 from app.application.use_cases.soap_preview.subjective import PatientProfile
+from app.domain.services.soap_wording import LEGAL_DISCLAIMER
 from app.domain.entities.soap_record import (
     AssessmentData, ObjectiveData, PlanData, SoapMedicalRecord, SubjectiveData,
 )
 
 MASKED_NIK = "Belum tersedia"
-
-LEGAL_DISCLAIMER = (
-    "PRATINJAU RINGKASAN KLINIS OTOMATIS. Dokumen ini bukan RME resmi, bukan surat rujukan, "
-    "belum ditandatangani tenaga kesehatan, dan belum dapat diverifikasi secara daring. "
-    "Diagnosis serta keputusan medis harus ditetapkan dan disahkan oleh tenaga kesehatan berwenang."
-)
-
 
 def integrity_hash(integrity_payload: Dict[str, Any]) -> str:
     hash_payload = json.dumps(
@@ -41,7 +35,8 @@ def build_soap_record(
     record_id = str(uuid.uuid4())
     date_str = datetime.now().strftime("%Y%m%d")
     record_number = f"RM-{date_str}-{record_id[:6].upper()}"
-    now_iso = datetime.now().strftime("%d %B %Y %H:%M WIB")
+    # created_at disimpan sebagai ISO 8601 (UTC); klien memformat tampilannya sendiri.
+    now_iso = datetime.now(timezone.utc).isoformat()
 
     # NIK Masking (UU PDP No. 27/2022): the preview never carries the NIK itself.
     masked_nik = MASKED_NIK

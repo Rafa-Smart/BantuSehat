@@ -44,10 +44,10 @@ export function IntegritySealCard({
           </div>
           <div>
             <h3 className="text-sm font-bold text-navy-900">
-              Verifikasi Integritas Dokumen RME
+              Cek keaslian dokumen
             </h3>
             <p className="text-xs text-text-muted mt-0.5">
-              Stempel kriptografis SHA-256 untuk membuktikan catatan asli dan belum diubah.
+              Kode ini membuktikan catatan Anda asli dan belum diubah sejak disimpan.
             </p>
           </div>
         </div>
@@ -67,7 +67,7 @@ export function IntegritySealCard({
 
       <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80 mb-3">
         <div className="text-[11px] font-medium text-text-muted mb-1">
-          Digital Signature Hash (SHA-256):
+          Kode keaslian (SHA-256):
         </div>
         <div className="font-mono text-xs text-navy-900 break-all select-all leading-relaxed">
           {digitalSignatureSha256}

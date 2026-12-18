@@ -47,6 +47,36 @@ extension HealtyAppStateJourneyNav on HealtyAppState {
         knownPainScale: knownPainScale,
       ),
       scans: current?.scans ?? const <JourneyScanItem>[],
+      chatConsultationId: current?.chatConsultationId,
+      soapRecordId: current?.soapRecordId,
+      updatedAt: DateTime.now(),
+    );
+    _persistActiveJourney();
+    notifyListeners();
+  }
+
+  /// Menautkan sesi chat ke perjalanan aktif (paritas `applyAiReply` di web).
+  void linkChatConsultationToJourney(String? consultationId) {
+    final current = _activeJourney;
+    if (current == null || consultationId == null || consultationId.isEmpty) {
+      return;
+    }
+    if (current.chatConsultationId == consultationId) return;
+    _activeJourney = current.copyWith(
+      chatConsultationId: consultationId,
+      updatedAt: DateTime.now(),
+    );
+    _persistActiveJourney();
+    notifyListeners();
+  }
+
+  /// Menautkan rekam SOAP yang baru disimpan agar chat berikutnya ikut membacanya.
+  void linkSoapRecordToJourney(String? soapRecordId) {
+    final current = _activeJourney;
+    if (current == null || soapRecordId == null || soapRecordId.isEmpty) return;
+    if (current.soapRecordId == soapRecordId) return;
+    _activeJourney = current.copyWith(
+      soapRecordId: soapRecordId,
       updatedAt: DateTime.now(),
     );
     _persistActiveJourney();
@@ -57,6 +87,7 @@ extension HealtyAppStateJourneyNav on HealtyAppState {
     required String tab,
     required String label,
     String? urgency,
+    String? recordId,
   }) {
     final current = _activeJourney;
     final nextScans = [
@@ -68,6 +99,7 @@ extension HealtyAppStateJourneyNav on HealtyAppState {
         label: label,
         urgency: urgency,
         recordedAt: DateTime.now(),
+        recordId: recordId,
       ),
     ];
     _activeJourney = ClinicalJourney(
@@ -75,6 +107,8 @@ extension HealtyAppStateJourneyNav on HealtyAppState {
       status: 'active',
       screening: current?.screening,
       scans: nextScans,
+      chatConsultationId: current?.chatConsultationId,
+      soapRecordId: current?.soapRecordId,
       updatedAt: DateTime.now(),
     );
     _persistActiveJourney();

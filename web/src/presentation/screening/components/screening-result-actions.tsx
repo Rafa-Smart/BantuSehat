@@ -8,12 +8,6 @@ import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
 import { UiGlyph } from '../../components/ui-glyph';
 import { ChatIcon, EmergencySirenIcon, NearMeIcon } from '../../components/icons';
 
-export interface ResultGuardTarget {
-  continueHref: string;
-  freshHref: string;
-  targetLabel: string;
-}
-
 interface HandshakeButtonProps {
   show: boolean;
   generating: boolean;
@@ -149,21 +143,17 @@ export function ScreeningStandardActions({
 interface HandoffProps {
   evaluation: ScreeningEvaluation;
   buildScanHref: (tab: JourneyScanTab) => string;
-  onRequestGuard: (target: ResultGuardTarget) => void;
+  onNavigate: (href: string) => void;
 }
 
-export function ScreeningHandoffButtons({ evaluation, buildScanHref, onRequestGuard }: HandoffProps) {
+export function ScreeningHandoffButtons({ evaluation, buildScanHref, onNavigate }: HandoffProps) {
   return (
     <div className="space-y-2 pt-1">
       {evaluation.handoffTriggers.includes('derma') && (
         <button
           type="button"
           onClick={() =>
-            onRequestGuard({
-              continueHref: buildScanHref('derma'),
-              freshHref: '/app/scan?tab=derma',
-              targetLabel: 'DermaScan (Pindai Ruam Kulit)',
-            })
+            onNavigate(buildScanHref('derma'))
           }
           className="min-h-11 w-full py-3 px-4 bg-teal-50 hover:bg-teal-100 border border-teal-300 text-teal-900 font-extrabold rounded-2xl text-xs flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
         >
@@ -176,11 +166,7 @@ export function ScreeningHandoffButtons({ evaluation, buildScanHref, onRequestGu
         <button
           type="button"
           onClick={() =>
-            onRequestGuard({
-              continueHref: buildScanHref('lab'),
-              freshHref: '/app/scan?tab=lab',
-              targetLabel: 'LabScan (Analisis Hasil Lab)',
-            })
+            onNavigate(buildScanHref('lab'))
           }
           className="min-h-11 w-full py-3 px-4 bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-900 font-extrabold rounded-2xl text-xs flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
         >
@@ -193,11 +179,7 @@ export function ScreeningHandoffButtons({ evaluation, buildScanHref, onRequestGu
         <button
           type="button"
           onClick={() =>
-            onRequestGuard({
-              continueHref: buildScanHref('wound'),
-              freshHref: '/app/scan?tab=wound',
-              targetLabel: 'WoundScan (Analisis Infeksi Luka)',
-            })
+            onNavigate(buildScanHref('wound'))
           }
           className="min-h-11 w-full py-3 px-4 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-extrabold rounded-2xl text-xs flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
         >

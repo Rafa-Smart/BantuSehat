@@ -8,6 +8,7 @@ backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if backend_dir not in sys.path:
     sys.path.insert(0, backend_dir)
 
+from app.domain.services.soap_wording import ICD10_NOT_ASSIGNED
 from app.domain.entities.triage import TriageFinding, TriageUrgency
 from app.domain.entities.medicine import Medicine, DrugClass
 from app.domain.entities.medical_knowledge import MedicalKnowledgeChunk, ClinicalChatMessage
@@ -1260,7 +1261,7 @@ class CleanArchitectureBackendTests(unittest.IsolatedAsyncioTestCase):
 
         # 3. Assessment check
         self.assertIn("icd10", res.assessment["primary_diagnosis"])
-        self.assertEqual(res.assessment["primary_diagnosis"]["icd10"], "Belum ditetapkan")
+        self.assertEqual(res.assessment["primary_diagnosis"]["icd10"], ICD10_NOT_ASSIGNED)
         self.assertIn("DBD", res.assessment["cited_guidelines"][0])
 
         # 4. Plan check

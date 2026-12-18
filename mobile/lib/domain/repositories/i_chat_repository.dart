@@ -7,6 +7,7 @@ abstract class IChatRepository {
     int? durationDays,
     int? painScale,
     Map<String, dynamic>? screeningContext,
+    String? soapRecordId,
     String mode = 'standard',
     int deepenRound = 0,
     List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
@@ -19,5 +20,7 @@ abstract class IChatRepository {
 
 abstract interface class IChatHistoryRepository {
   Future<List<ChatConversationSummaryEntity>> loadConversationList();
-  Future<ChatConversationHistoryEntity?> loadConversation(String consultationId);
+  Future<ChatConversationHistoryEntity?> loadConversation(
+    String consultationId,
+  );
 }

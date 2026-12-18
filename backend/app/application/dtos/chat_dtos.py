@@ -60,6 +60,7 @@ class ClinicalChatInput:
     duration_days: Optional[int] = None
     pain_scale: Optional[int] = None
     screening_context: Optional[ScreeningContextDTO] = None
+    soap_record_id: Optional[str] = None
     mode: str = "standard"  # 'standard' | 'deepen'
     deepen_round: int = 0
     clarification_answers: List[ChatClarificationAnswer] = field(default_factory=list)

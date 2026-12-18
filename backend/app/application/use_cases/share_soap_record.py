@@ -17,7 +17,7 @@ DEFAULT_SHARE_OPTIONS: dict[str, bool] = {
 }
 
 
-def _normalize_share_options(raw: Any) -> dict[str, bool]:
+def normalize_share_options(raw: Any) -> dict[str, bool]:
     if not isinstance(raw, dict):
         return dict(DEFAULT_SHARE_OPTIONS)
     return {key: bool(raw.get(key, False)) for key in DEFAULT_SHARE_OPTIONS}
@@ -58,7 +58,7 @@ class ShareSoapRecordUseCase:
             await self.shares.revoke(existing["id"], patient_id)
         token = secrets.token_urlsafe(32)
         token_hash = hashlib.sha256(token.encode()).hexdigest()
-        options = _normalize_share_options(share_options)
+        options = normalize_share_options(share_options)
         if _accepts_kwarg(self.shares.create, "share_options"):
             share = await self.shares.create(record_id, patient_id, token_hash, share_options=options)
         else:
@@ -80,26 +80,28 @@ class ShareSoapRecordUseCase:
         _, record = await self._resolve_share_and_record(token)
         return record
 
+    async def latest_profile(self, patient_id: str, options: dict[str, bool]) -> dict[str, Any] | None:
+        if self.profiles is None:
+            return None
+        prof = await self.profiles.get_medical_profile(patient_id)
+        return {
+            "full_name": prof.full_name.strip() or None,
+            "age_years": prof.age_years(),
+            "gender": prof.gender,
+            "allergies": list(prof.allergies),
+            "chronic_conditions": list(prof.chronic_conditions),
+            "regular_medications": list(prof.regular_medications),
+            "address": prof.address if options["include_address"] else None,
+            "phone": prof.phone if options["include_phone"] else None,
+            "emergency_contact": prof.emergency_contact if options["include_emergency_contact"] else None,
+            "nik": prof.nik if options["include_nik"] else None,
+            "updated_at": prof.medical_profile_updated_at,
+        }
+
     async def view_bundle(self, token: str) -> dict[str, Any]:
         share, record = await self._resolve_share_and_record(token)
-        options = _normalize_share_options(share.get("share_options"))
-        latest_profile: dict[str, Any] | None = None
-
-        if self.profiles is not None:
-            prof = await self.profiles.get_medical_profile(share["patient_id"])
-            latest_profile = {
-                "full_name": prof.full_name.strip() or None,
-                "age_years": prof.age_years(),
-                "gender": prof.gender,
-                "allergies": list(prof.allergies),
-                "chronic_conditions": list(prof.chronic_conditions),
-                "regular_medications": list(prof.regular_medications),
-                "address": prof.address if options["include_address"] else None,
-                "phone": prof.phone if options["include_phone"] else None,
-                "emergency_contact": prof.emergency_contact if options["include_emergency_contact"] else None,
-                "nik": prof.nik if options["include_nik"] else None,
-                "updated_at": prof.medical_profile_updated_at,
-            }
+        options = normalize_share_options(share.get("share_options"))
+        latest_profile = await self.latest_profile(share["patient_id"], options)
 
         return {
             "soap": record,
@@ -112,19 +114,32 @@ class ShareSoapRecordUseCase:
             return await self.shares.save_copy(doctor_id, source_id, snapshot, patient_id=patient_id)
         return await self.shares.save_copy(doctor_id, source_id, snapshot)
 
-    async def save(self, token: str, doctor_id: str):
+    async def ensure_doctor(self, doctor_id: str) -> None:
         if await self.shares.doctor_role(doctor_id) not in ("doctor", "doctor_applicant"):
             raise PermissionError("Akun dokter diperlukan untuk menyimpan SOAP.")
-        bundle = await self.view_bundle(token)
-        record = bundle["soap"]
+
+    async def copy_to_doctor(
+        self,
+        doctor_id: str,
+        record: Any,
+        latest_profile: dict[str, Any] | None,
+        share_options: dict[str, bool],
+    ):
         snapshot = {
             **asdict(record),
             "soap_created_at": record.created_at,
-            "latest_medical_profile": bundle["latest_medical_profile"],
-            "share_options": bundle["share_options"],
+            "latest_medical_profile": latest_profile,
+            "share_options": share_options,
             "snapshot_saved_at": datetime.now(timezone.utc).isoformat(),
         }
         return await self._save_copy(doctor_id, record.id, snapshot, record.user_id)
+
+    async def save(self, token: str, doctor_id: str):
+        await self.ensure_doctor(doctor_id)
+        bundle = await self.view_bundle(token)
+        return await self.copy_to_doctor(
+            doctor_id, bundle["soap"], bundle["latest_medical_profile"], bundle["share_options"]
+        )
 
     async def _active_appointment(self, appointment_id: str):
         appointment = await self.shares.appointment(appointment_id)

@@ -29,9 +29,9 @@ export function SoapSubjectiveCard({ subjective }: SoapSubjectiveCardProps) {
             <span className="px-1.5 py-0.5 text-[10px] font-extrabold text-sky-600 bg-sky-50 border border-sky-200 rounded">
               S
             </span>
-            <h2 className="text-base font-bold text-navy-900">Subjektif</h2>
+            <h2 className="text-base font-bold text-navy-900">Keluhan Anda (S)</h2>
           </div>
-          <p className="text-xs text-text-muted mt-0.5">Keluhan utama dan riwayat penyakit</p>
+          <p className="text-xs text-text-muted mt-0.5">Apa yang Anda rasakan dan riwayat sakit</p>
         </div>
       </div>
 
@@ -49,7 +49,7 @@ export function SoapSubjectiveCard({ subjective }: SoapSubjectiveCardProps) {
 
         <div className="flex flex-wrap items-center gap-2 py-2 px-3 bg-slate-50 rounded-xl border border-slate-100 text-xs">
           <div className="flex items-center gap-1.5">
-            <span className="text-text-muted">Skala Nyeri:</span>
+            <span className="text-text-muted">Tingkat nyeri:</span>
             <span className="font-semibold text-navy-900">
               {subjective.painScale != null ? `${subjective.painScale}/10` : 'Belum tercatat'}
             </span>
@@ -61,7 +61,7 @@ export function SoapSubjectiveCard({ subjective }: SoapSubjectiveCardProps) {
           </div>
           <span className="text-slate-300">•</span>
           <div className="flex items-center gap-1.5">
-            <span className="text-text-muted">Durasi:</span>
+            <span className="text-text-muted">Sudah berapa lama:</span>
             <span className="font-semibold text-navy-900">{durationText}</span>
           </div>
         </div>

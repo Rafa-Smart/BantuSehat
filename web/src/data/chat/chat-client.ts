@@ -37,6 +37,7 @@ export interface PostChatMessagePayload {
   readonly duration_days?: number;
   readonly pain_scale?: number;
   readonly screening_context?: ScreeningContextPayload;
+  readonly soap_record_id?: string;
   readonly mode?: 'standard' | 'deepen';
   readonly deepen_round?: number;
   readonly clarification_answers?: readonly ClarificationAnswerPayload[];

@@ -45,6 +45,7 @@ export class ConductClinicalChatUseCase {
       durationDays: sanitizedDuration,
       painScale: sanitizedPain,
       screeningContext: params.screeningContext,
+      soapRecordId: params.soapRecordId,
       mode: params.mode,
       deepenRound: params.deepenRound,
       clarificationAnswers: params.clarificationAnswers,

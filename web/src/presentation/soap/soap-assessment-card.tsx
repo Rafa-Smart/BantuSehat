@@ -27,9 +27,9 @@ export function SoapAssessmentCard({ assessment }: SoapAssessmentCardProps) {
             <span className="px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded">
               A
             </span>
-            <h2 className="text-base font-bold text-navy-900">Asesmen</h2>
+            <h2 className="text-base font-bold text-navy-900">Kesimpulan (A)</h2>
           </div>
-          <p className="text-xs text-text-muted mt-0.5">Kesan klinis dan pengkodean diagnosis ICD-10</p>
+          <p className="text-xs text-text-muted mt-0.5">Kesan dari data Anda, belum diagnosis dokter</p>
         </div>
       </div>
 
@@ -53,7 +53,7 @@ export function SoapAssessmentCard({ assessment }: SoapAssessmentCardProps) {
         {hasImpression && (
           <div>
             <div className="text-[11px] font-bold text-text-muted uppercase tracking-wider mb-0.5">
-              Kesan Klinis
+              Kesan
             </div>
             <p className="text-xs sm:text-sm text-text-body leading-relaxed">
               {assessment.clinicalImpression.trim()}

@@ -1,3 +1,5 @@
+import 'soap_save_entities.dart';
+
 /// Masa berlaku perjalanan klinis sejak pembaruan terakhir (paritas `JOURNEY_TTL_MS` web: 48 jam).
 const Duration clinicalJourneyTtl = Duration(hours: 48);
 
@@ -7,11 +9,15 @@ class JourneyScanItem {
   final String? urgency;
   final DateTime recordedAt;
 
+  /// Id rekam pemindaian di server; dipakai untuk menyimpan data asli ke SOAP.
+  final String? recordId;
+
   const JourneyScanItem({
     required this.tab,
     required this.label,
     this.urgency,
     required this.recordedAt,
+    this.recordId,
   });
 
   Map<String, dynamic> toPayload() => {
@@ -25,6 +31,7 @@ class JourneyScanItem {
     'label': label,
     'urgency': urgency,
     'recorded_at': recordedAt.toUtc().toIso8601String(),
+    'record_id': recordId,
   };
 
   factory JourneyScanItem.fromJson(Map<String, dynamic> json) =>
@@ -35,6 +42,7 @@ class JourneyScanItem {
         recordedAt:
             DateTime.tryParse(json['recorded_at']?.toString() ?? '') ??
             DateTime.now(),
+        recordId: json['record_id']?.toString(),
       );
 }
 
@@ -143,6 +151,10 @@ class ClinicalJourney {
   final String status; // 'active' | 'completed'
   final JourneyScreeningContext? screening;
   final List<JourneyScanItem> scans;
+  final String? chatConsultationId;
+
+  /// Rekam SOAP harian yang memuat hasil sesi ini.
+  final String? soapRecordId;
   final DateTime updatedAt;
 
   const ClinicalJourney({
@@ -150,6 +162,8 @@ class ClinicalJourney {
     this.status = 'active',
     this.screening,
     this.scans = const [],
+    this.chatConsultationId,
+    this.soapRecordId,
     required this.updatedAt,
   });
 
@@ -157,6 +171,20 @@ class ClinicalJourney {
       status == 'active' && (screening != null || scans.isNotEmpty);
 
   /// Perjalanan dianggap kedaluwarsa 48 jam setelah pembaruan terakhir (paritas `isJourneyExpired`).
+  /// Sumber SOAP dari rekam asli yang tersimpan di server (bukan ringkasan).
+  SoapSources toSoapSources() {
+    List<String> idsFor(String tab) => [
+      for (final item in scans)
+        if (item.tab == tab && item.recordId != null) item.recordId!,
+    ];
+    return SoapSources(
+      screeningRecordId: screening?.recordId,
+      labRecordIds: idsFor('lab'),
+      skinRecordIds: idsFor('derma'),
+      woundRecordIds: idsFor('wound'),
+    );
+  }
+
   bool isExpired({DateTime? now}) =>
       (now ?? DateTime.now()).difference(updatedAt) >= clinicalJourneyTtl;
 
@@ -230,6 +258,8 @@ class ClinicalJourney {
     'status': status,
     'screening': screening?.toJson(),
     'scans': scans.map((s) => s.toJson()).toList(),
+    'chat_consultation_id': chatConsultationId,
+    'soap_record_id': soapRecordId,
     'updated_at': updatedAt.toUtc().toIso8601String(),
   };
 
@@ -245,6 +275,8 @@ class ClinicalJourney {
           .whereType<Map<String, dynamic>>()
           .map(JourneyScanItem.fromJson)
           .toList(growable: false),
+      chatConsultationId: json['chat_consultation_id']?.toString(),
+      soapRecordId: json['soap_record_id']?.toString(),
       updatedAt:
           DateTime.tryParse(json['updated_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
@@ -256,6 +288,8 @@ class ClinicalJourney {
     String? status,
     JourneyScreeningContext? screening,
     List<JourneyScanItem>? scans,
+    String? chatConsultationId,
+    String? soapRecordId,
     DateTime? updatedAt,
   }) {
     return ClinicalJourney(
@@ -263,6 +297,8 @@ class ClinicalJourney {
       status: status ?? this.status,
       screening: screening ?? this.screening,
       scans: scans ?? this.scans,
+      chatConsultationId: chatConsultationId ?? this.chatConsultationId,
+      soapRecordId: soapRecordId ?? this.soapRecordId,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }

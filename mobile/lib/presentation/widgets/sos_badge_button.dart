@@ -5,11 +5,12 @@ import '../../core/theme/app_colors.dart';
 /// Tombol SOS berbentuk lingkaran merah dengan tanda "!". Dipakai di header
 /// beranda dan semua halaman lain agar tampilannya seragam.
 class SosBadgeButton extends StatelessWidget {
-  const SosBadgeButton({super.key, required this.onPressed});
+  const SosBadgeButton({super.key, required this.onPressed, this.size = 40});
 
   final VoidCallback onPressed;
 
-  static const double _size = 40;
+  /// Diameter lingkaran. Header beranda memakai ukuran yang sejajar dengan ikon profil.
+  final double size;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -23,14 +24,14 @@ class SosBadgeButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onPressed,
-          child: const SizedBox.square(
-            dimension: _size,
+          child: SizedBox.square(
+            dimension: size,
             child: Center(
               child: Text(
                 '!',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 22,
+                  fontSize: size * 0.5,
                   fontWeight: FontWeight.w900,
                   height: 1,
                 ),

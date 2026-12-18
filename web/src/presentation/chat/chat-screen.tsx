@@ -26,7 +26,7 @@ export interface ChatScreenProps {
 
 export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   const session = useChatSession({ repository, initialHistory });
-  const { prefill, feedback, journeyContext, conversation, draft, dialogs, voice, messageActions, history, send } =
+  const { prefill, feedback, journeyContext, conversation, draft, dialogs, voice, messageActions, history, send, soapRecord } =
     session;
 
   return (
@@ -53,6 +53,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
           onOpenHistory={history.loadConversationList}
           onOpenParameters={() => dialogs.setIsParametersOpen(true)}
           onRequestNewConsultation={() => dialogs.setIsNewConsultationConfirmOpen(true)}
+          onSoapSaved={soapRecord.rememberSavedRecord}
         />
 
         {history.isHistoryOpen && (

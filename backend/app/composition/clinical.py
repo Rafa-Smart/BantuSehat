@@ -8,6 +8,7 @@ from app.application.use_cases.get_loinc_dictionary import GetLoincDictionaryUse
 from app.application.use_cases.load_latest_clinical_chat_history import LoadLatestClinicalChatHistoryUseCase
 from app.application.use_cases.manage_measurements import ManageMeasurementsUseCase
 from app.application.use_cases.normalize_lab_report import NormalizeLabReportUseCase
+from app.application.use_cases.soap_chat_context import ResolveSoapChatContextUseCase
 from app.application.use_cases.search_medicines import SearchMedicinesUseCase
 from app.composition.core import (
     get_gemini_service,
@@ -82,12 +83,15 @@ async def get_clinical_chat_use_case() -> ConductClinicalChatUseCase:
     knowledge_repo = get_knowledge_repository()
     triage_repo = get_triage_repository()
     gemini_service = get_gemini_service()
+    from app.composition.soap import get_soap_repository
+
     return ConductClinicalChatUseCase(
         triage_use_case=triage_use_case,
         knowledge_repo=knowledge_repo,
         triage_repo=triage_repo,
         gemini_service=gemini_service,
         profile_repository=get_patient_profile_repository(),
+        soap_context_resolver=ResolveSoapChatContextUseCase(soap_repo=get_soap_repository()),
     )
 
 
