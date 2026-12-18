@@ -2,6 +2,7 @@
 
 import { useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
 import { communityJson, communityRequest } from '@/composition/community';
+import type { SlotUpdatePayload } from '@/domain/community/slot-update';
 import { useSlotForm } from './use-slot-form';
 
 export interface DoctorActionContext {
@@ -118,7 +119,23 @@ export function useDoctorSlotActions({ load, setMessage, setBusy }: DoctorAction
     }
   }
 
-  return { slotForm: form, addSlots, closeSlot };
+  async function updateSlot(id: string, payload: SlotUpdatePayload): Promise<boolean> {
+    setBusy(true);
+    setMessage('');
+    try {
+      await communityRequest(`/doctor/slots/${id}`, communityJson('PATCH', payload));
+      await load();
+      setMessage('Jadwal diperbarui.');
+      return true;
+    } catch (cause) {
+      setMessage(cause instanceof Error ? cause.message : 'Jadwal gagal diperbarui.');
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return { slotForm: form, addSlots, closeSlot, updateSlot };
 }
 
 export function useDoctorAppointmentActions(

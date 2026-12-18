@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { DoctorSlot } from '@/domain/entities/community';
 import { DoctorSchedulePanel } from '@/presentation/community/doctor-schedule-panel';
@@ -14,9 +14,13 @@ const WED_SLOT: DoctorSlot = {
   booking_status: null,
 };
 
-function Harness({ addSlots, closeSlot = vi.fn() }: { addSlots: () => void; closeSlot?: (id: string) => void }) {
+function Harness({ addSlots, closeSlot = vi.fn(), updateSlot = vi.fn(async () => true) }: {
+  addSlots: () => void;
+  closeSlot?: (id: string) => void;
+  updateSlot?: (id: string, payload: unknown) => Promise<boolean>;
+}) {
   const slotForm = useSlotForm();
-  const dash = { slotForm, addSlots, busy: false, slots: [WED_SLOT], closeSlot, appointments: [] };
+  const dash = { slotForm, addSlots, busy: false, slots: [WED_SLOT], closeSlot, updateSlot, appointments: [] };
   return <DoctorSchedulePanel dash={dash as unknown as DoctorDashboardState} />;
 }
 
@@ -90,4 +94,48 @@ it('menutup popup dengan tombol tutup dan tombol Escape', () => {
   fireEvent.click(dayButton('2026-12-16'));
   fireEvent.click(screen.getByRole('button', { name: 'Tutup popup jadwal' }));
   expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+it('mengubah jadwal terbuka lewat form Ubah dan menutup form setelah berhasil', async () => {
+  const updateSlot = vi.fn(async () => true);
+  render(<Harness addSlots={vi.fn()} updateSlot={updateSlot} />);
+  fireEvent.click(dayButton('2026-12-16'));
+
+  fireEvent.click(screen.getByRole('button', { name: 'Ubah' }));
+  expect((screen.getByLabelText('Jam mulai', { selector: 'form[aria-label="Ubah jadwal"] input' }) as HTMLInputElement).value).toBe('09:00');
+  fireEvent.change(screen.getByLabelText('Jam mulai', { selector: 'form[aria-label="Ubah jadwal"] input' }), { target: { value: '10:30' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Simpan perubahan' }));
+
+  await waitFor(() => expect(updateSlot).toHaveBeenCalledTimes(1));
+  expect(updateSlot).toHaveBeenCalledWith('wed', {
+    starts_at: new Date(2026, 11, 16, 10, 30).toISOString(),
+    duration_minutes: 20,
+    kind: 'video',
+    location: '',
+  });
+  await waitFor(() => expect(screen.queryByRole('form', { name: 'Ubah jadwal' })).toBeNull());
+});
+
+it('membatalkan ubah jadwal tanpa memanggil updateSlot', () => {
+  const updateSlot = vi.fn(async () => true);
+  render(<Harness addSlots={vi.fn()} updateSlot={updateSlot} />);
+  fireEvent.click(dayButton('2026-12-16'));
+
+  fireEvent.click(screen.getByRole('button', { name: 'Ubah' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Batal' }));
+
+  expect(screen.queryByRole('form', { name: 'Ubah jadwal' })).toBeNull();
+  expect(updateSlot).not.toHaveBeenCalled();
+});
+
+it('menyisakan form Ubah terbuka saat penyimpanan gagal', async () => {
+  const updateSlot = vi.fn(async () => false);
+  render(<Harness addSlots={vi.fn()} updateSlot={updateSlot} />);
+  fireEvent.click(dayButton('2026-12-16'));
+
+  fireEvent.click(screen.getByRole('button', { name: 'Ubah' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Simpan perubahan' }));
+
+  await waitFor(() => expect(updateSlot).toHaveBeenCalled());
+  expect(screen.getByRole('form', { name: 'Ubah jadwal' })).toBeTruthy();
 });

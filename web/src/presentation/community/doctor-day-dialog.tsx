@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { formatAppointmentStatus } from '@/domain/community/appointment-schedule';
 import { formatClock, formatDayHeading } from '@/domain/community/schedule-calendar';
 import type { Appointment, DoctorSlot } from '@/domain/entities/community';
+import type { SlotUpdatePayload } from '@/domain/community/slot-update';
+import { DoctorSlotEditForm } from './doctor-slot-edit-form';
 import { DoctorSlotForm } from './doctor-slot-form';
 import { SlotKindBadge } from './slot-badge';
 import type { SlotFormState } from './use-slot-form';
@@ -17,6 +19,7 @@ interface DoctorDayDialogProps {
   onClose: () => void;
   onSubmit: (event: React.FormEvent) => void;
   onCloseSlot: (id: string) => void;
+  onUpdateSlot: (id: string, payload: SlotUpdatePayload) => Promise<boolean>;
 }
 
 const BORDER_BY_STATUS: Record<string, string> = {
@@ -25,9 +28,10 @@ const BORDER_BY_STATUS: Record<string, string> = {
 };
 
 /** Popup pengelolaan jadwal untuk satu tanggal: daftar slot, tutup slot kosong, dan tambah jadwal baru. */
-export function DoctorDayDialog({ dayKey, daySlots, appointments, form, busy, onClose, onSubmit, onCloseSlot }: DoctorDayDialogProps) {
+export function DoctorDayDialog({ dayKey, daySlots, appointments, form, busy, onClose, onSubmit, onCloseSlot, onUpdateSlot }: DoctorDayDialogProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   useEffect(() => {
     panelRef.current?.focus();
@@ -63,8 +67,11 @@ export function DoctorDayDialog({ dayKey, daySlots, appointments, form, busy, on
                   <div key={slot.id} className={`rounded-xl border-l-4 bg-sky-50 p-3 text-sm text-navy-800 ${BORDER_BY_STATUS[slot.booking_status ?? ''] ?? 'border-sky-300'}`}>
                     <div className="flex items-center justify-between gap-2">
                       <strong>{formatClock(slot.starts_at)}–{formatClock(slot.ends_at)}</strong>
-                      {!slot.booking_status && (
-                        <button type="button" onClick={() => onCloseSlot(slot.id)} className="rounded-full px-3 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50">Tutup slot</button>
+                      {!slot.booking_status && editingId !== slot.id && (
+                        <span className="flex gap-1">
+                          <button type="button" onClick={() => setEditingId(slot.id)} className="rounded-full px-3 py-1 text-xs font-bold text-sky-800 hover:bg-white">Ubah</button>
+                          <button type="button" onClick={() => onCloseSlot(slot.id)} className="rounded-full px-3 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50">Tutup slot</button>
+                        </span>
                       )}
                     </div>
                     <SlotKindBadge slot={slot} />
@@ -73,6 +80,16 @@ export function DoctorDayDialog({ dayKey, daySlots, appointments, form, busy, on
                         ? `${booked?.patient_name ?? 'Pasien'} — ${formatAppointmentStatus(slot.booking_status)}`
                         : 'Belum dipesan'}
                     </p>
+                    {editingId === slot.id && (
+                      <DoctorSlotEditForm
+                        slot={slot}
+                        busy={busy}
+                        onCancel={() => setEditingId(null)}
+                        onSave={async (payload) => {
+                          if (await onUpdateSlot(slot.id, payload)) setEditingId(null);
+                        }}
+                      />
+                    )}
                   </div>
                 );
               })}
