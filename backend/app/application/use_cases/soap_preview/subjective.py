@@ -122,8 +122,8 @@ def _apply_screening(draft: _SubjectiveDraft, screening_record: Dict[str, Any]) 
 
 
 def _apply_manual_note(draft: _SubjectiveDraft, manual_note: str) -> None:
-    if draft.chief_complaint == NOT_RECORDED:
-        draft.chief_complaint = manual_note.splitlines()[0][:200]
+    # Keluhan yang ditulis pasien selalu menjadi keluhan utama, mengalahkan judul skrining/konsultasi.
+    draft.chief_complaint = manual_note.splitlines()[0][:200]
     if draft.history_present == NOT_RECORDED:
         draft.history_present = f"Catatan pasien: {manual_note}"[:8000]
     else:

@@ -15,7 +15,7 @@ from soap_preview_expected import EXPECTED
 from soap_preview_harness import FULL_PROFILE, SCENARIOS, full_scenario, run_preview
 from app.application.dtos.soap_dtos import SoapPreviewDTO
 
-FULL_DATA_HASH = "16a480dfa76d7186b2a7daad12c7404c0b5b91afe40fa8ffe0a3ec8115b265f0"
+FULL_DATA_HASH = "8c5f1ac2485925ebee68bc24e15f3272996649ca86dd09bcb4a705ecf5d0a5f3"
 
 
 @pytest.mark.parametrize("name", sorted(SCENARIOS))
