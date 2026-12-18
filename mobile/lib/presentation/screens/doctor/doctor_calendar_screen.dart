@@ -79,6 +79,11 @@ class _DoctorCalendarScreenState extends State<DoctorCalendarScreen> {
                     '${batch.starts.length} jadwal ditambahkan ke kalender.',
                   );
                 },
+                onUpdate: (slotId, update) async {
+                  await _ws.updateSlot(slotId, update);
+                  if (!context.mounted) return;
+                  showDoctorNotice(context, 'Jadwal diperbarui.');
+                },
                 onClose: (slotId) async {
                   await _ws.closeSlot(slotId);
                   if (!context.mounted) return;

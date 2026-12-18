@@ -66,6 +66,11 @@ class DoctorWorkspaceController extends ChangeNotifier {
     await load();
   }
 
+  Future<void> updateSlot(String slotId, SlotUpdate update) async {
+    await repository.updateSlot(slotId, update);
+    await load();
+  }
+
   Future<void> act(String appointmentId, String action) async {
     await repository.act(appointmentId, action);
     await load();
