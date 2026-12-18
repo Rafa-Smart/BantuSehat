@@ -107,7 +107,7 @@ describe('Community Social v2 (Web)', () => {
 
   it('renders VideoCallScreen with a responsive video container and join action', () => {
     const html = renderToString(<VideoCallScreen appointmentId="appt-1" />);
-    expect(html).toContain('Ruang video dokter');
+    expect(html).toContain('Ruang konsultasi video');
     expect(html).toContain('h-[clamp(18rem,56vw,36rem)]');
     expect(html).toContain('Masuk konsultasi');
   });

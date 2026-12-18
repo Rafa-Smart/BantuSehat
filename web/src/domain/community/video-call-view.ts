@@ -22,8 +22,9 @@ export interface VideoCallViewInput {
 /** Turunan tampilan layar video call: peran, tautan kembali, label lawan bicara, waktu, dan izin tombol. */
 export function deriveVideoCallView({ appointment, me, startsAt, expiresAt, nowMs }: VideoCallViewInput) {
   const isDoctorOwner = Boolean(me && appointment && me.user_id === appointment.doctor_id);
-  const backHref = isDoctorOwner || me?.role === 'doctor' ? '/app/dokter' : '/app/konsultasi';
-  const backLabel = isDoctorOwner || me?.role === 'doctor' ? 'Kembali ke Dashboard Dokter' : 'Kembali ke Konsultasi';
+  const isDoctorViewer = isDoctorOwner || me?.role === 'doctor';
+  const backHref = isDoctorViewer ? '/app/dokter/permintaan' : '/app/konsultasi';
+  const backLabel = isDoctorViewer ? 'Kembali ke permintaan konsultasi' : 'Kembali ke Konsultasi Saya';
   const peerLabel = appointment
     ? isDoctorOwner
       ? `Pasien: ${appointment.patient_name || 'Pasien BantuSehat'}`

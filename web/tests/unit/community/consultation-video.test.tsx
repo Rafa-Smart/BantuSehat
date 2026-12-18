@@ -35,7 +35,7 @@ describe('Konsultasi & Video Call', () => {
 
   it('merender skeleton ruang video selama detail janji dimuat', () => {
     const res = render(<VideoCallScreen appointmentId="appt-123" />);
-    expect(res.hasText('Ruang video dokter')).toBe(true);
+    expect(res.hasText('Ruang konsultasi video')).toBe(true);
     expect(res.html).toContain('aria-label="Memuat detail janji"');
     expect(res.hasText('Masuk konsultasi')).toBe(true);
   });
