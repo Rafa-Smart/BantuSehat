@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import {
   clearPendingSoapToken,
@@ -24,6 +25,7 @@ function extractToken(value: string): string {
 }
 
 export function DoctorSoapHistory({ role }: { role: string }) {
+  const router = useRouter();
   const [copies, setCopies] = useState<Copy[]>([]);
   const [input, setInput] = useState('');
   const [message, setMessage] = useState('');
@@ -85,7 +87,7 @@ export function DoctorSoapHistory({ role }: { role: string }) {
   async function open() {
     const token = extractToken(input);
     if (!token) { setMessage('Tempel tautan SOAP yang valid dari QR pasien.'); return; }
-    try { await readSoapShare(token); window.location.assign(`/soap/share#token=${encodeURIComponent(token)}`); }
+    try { await readSoapShare(token); router.push(`/soap/share#token=${encodeURIComponent(token)}`); }
     catch (cause) { setMessage(cause instanceof Error ? cause.message : 'QR tidak berlaku.'); }
   }
 
