@@ -21,6 +21,7 @@ import '../../data/repositories/screening_repository_impl.dart';
 import '../../data/repositories/server_health_repository_impl.dart';
 import '../../data/repositories/skin_repository_impl.dart';
 import '../../data/repositories/soap_repository_impl.dart';
+import '../../data/repositories/soap_group_repository_impl.dart';
 import '../../data/repositories/soap_sharing_repository.dart';
 import '../../data/repositories/shared_soap_repository_impl.dart';
 import '../../domain/repositories/i_shared_soap_repository.dart';
@@ -55,6 +56,7 @@ import '../../domain/repositories/i_journey_storage_repository.dart';
 import '../../data/repositories/scan_profile_preference_repository_impl.dart';
 import '../../domain/usecases/conduct_clinical_chat_usecase.dart';
 import '../../domain/usecases/export_soap_record_usecase.dart';
+import '../../domain/usecases/manage_soap_groups_usecase.dart';
 import '../../domain/usecases/find_nearby_facilities_usecase.dart';
 import '../../domain/usecases/generate_soap_rme_usecase.dart';
 import '../../domain/usecases/search_medicines_usecase.dart';
@@ -68,6 +70,7 @@ import '../../presentation/controllers/doctor_application_controller.dart';
 import '../../presentation/controllers/medical_profile_wizard_controller.dart';
 import '../../presentation/controllers/save_to_soap_controller.dart';
 import '../../presentation/controllers/soap_document_controller.dart';
+import '../../presentation/controllers/soap_groups_controller.dart';
 import '../../presentation/controllers/scan_chat_handoff_controller.dart';
 import '../../presentation/controllers/sos_countdown_controller.dart';
 
@@ -200,6 +203,15 @@ abstract final class ServiceLocator {
   static SoapSharingRepository soapSharingRepository({
     required IAuthRepository auth,
   }) => SoapSharingRepository(ApiClient(auth: auth));
+
+  /// Controller grup catatan SOAP: use case validasi di atas repositori REST.
+  static SoapGroupsController soapGroupsController({
+    required IAuthRepository auth,
+  }) => SoapGroupsController(
+    useCase: ManageSoapGroupsUseCase(
+      SoapGroupRepositoryImpl(ApiClient(auth: auth)),
+    ),
+  );
 
   static ISosConfigRepository sosConfigRepository([Object? remoteDataSource]) =>
       SosConfigRepository(

@@ -52,6 +52,8 @@ class SoapSaveRequest(BaseModel):
     mode: Literal["new", "append"]
     target_record_id: Optional[str] = Field(default=None, max_length=64)
     sources: SoapSourcesRequest
+    group_id: Optional[str] = Field(default=None, max_length=64)
+    new_group_name: Optional[str] = Field(default=None, max_length=80)
 
     @model_validator(mode="after")
     def validate_target(self):

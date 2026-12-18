@@ -63,6 +63,8 @@ from app.composition.soap import (  # noqa: F401
     get_render_soap_document_use_case,
     get_save_to_soap_use_case,
     get_soap_repository,
+    get_manage_soap_groups_use_case,
+    get_soap_group_chat_context_resolver,
     get_soap_share_bundle_use_case,
     get_soap_share_use_case,
 )

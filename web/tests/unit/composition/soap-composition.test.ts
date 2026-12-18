@@ -3,6 +3,7 @@ import * as composition from '@/composition/soap';
 import * as pendingShare from '@/data/soap/pending-soap-share';
 import * as soapClient from '@/data/soap/soap-client';
 import * as history from '@/data/soap/soap-history-client';
+import * as groupRepository from '@/data/soap/soap-group-repository-impl';
 import * as repository from '@/data/soap/soap-repository-impl';
 import * as sharing from '@/data/soap/soap-sharing-client';
 import * as legacyMappers from '@/data/soap/soap-mappers';
@@ -15,6 +16,7 @@ const SOURCES = [
   [soapClient, ['DefaultSoapClient', 'defaultSoapClient']],
   [history, ['loadSoapHistoryRecord', 'loadSoapHistoryRecords', 'loadSoapHistorySummaries', 'recordLastSoapDate']],
   [repository, ['SoapRepositoryImpl']],
+  [groupRepository, ['SoapGroupRepositoryImpl']],
   [
     sharing,
     [

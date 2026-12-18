@@ -8,6 +8,7 @@ export {
   loadSoapHistorySummaries,
   recordLastSoapDate,
 } from '@/data/soap/soap-history-client';
+export { SoapGroupRepositoryImpl } from '@/data/soap/soap-group-repository-impl';
 export { SoapRepositoryImpl } from '@/data/soap/soap-repository-impl';
 export {
   createSoapShare,

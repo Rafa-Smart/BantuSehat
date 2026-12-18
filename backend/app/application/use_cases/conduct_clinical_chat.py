@@ -17,6 +17,7 @@ from app.application.use_cases.soap_chat_context import (
     ResolveSoapChatContextUseCase,
     merge_soap_into_context,
 )
+from app.application.use_cases.soap_chat_context.group_resolver import ResolveSoapGroupChatContextUseCase
 from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
 from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
 from app.domain.repositories.base_triage_repository import BaseTriageRepository
@@ -44,6 +45,7 @@ class ConductClinicalChatUseCase(ClinicalChatHelpersMixin):
         gemini_service: BaseClinicalAIService,
         profile_repository: Optional[Any] = None,
         soap_context_resolver: Optional[ResolveSoapChatContextUseCase] = None,
+        soap_group_context_resolver: Optional[ResolveSoapGroupChatContextUseCase] = None,
     ):
         self._triage_use_case = triage_use_case
         self._knowledge_repo = knowledge_repo
@@ -51,6 +53,7 @@ class ConductClinicalChatUseCase(ClinicalChatHelpersMixin):
         self._gemini_service = gemini_service
         self._profile_repository = profile_repository
         self._soap_context_resolver = soap_context_resolver
+        self._soap_group_context_resolver = soap_group_context_resolver
 
     async def execute(self, inp: ClinicalChatInput) -> ClinicalChatOutput:
         final_output: Optional[ClinicalChatOutput] = None
@@ -63,6 +66,14 @@ class ConductClinicalChatUseCase(ClinicalChatHelpersMixin):
 
     async def _with_soap_context(self, inp: ClinicalChatInput) -> ClinicalChatInput:
         """Muat rekam SOAP (id terkirim, atau rekam hari ini bila tidak ada id) lalu gabungkan ke konteks jurnal."""
+        if inp.soap_group_ids and self._soap_group_context_resolver is not None:
+            group_context = await self._soap_group_context_resolver.execute(inp.user_id, inp.soap_group_ids)
+            if group_context is None:
+                return inp
+            return replace(
+                inp,
+                screening_context=merge_soap_into_context(inp.screening_context, group_context),
+            )
         if self._soap_context_resolver is None:
             return inp
         if inp.soap_record_id:
