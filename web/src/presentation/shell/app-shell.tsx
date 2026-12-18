@@ -21,6 +21,7 @@ import { buildJourneyCarryHref } from '../journey/journey-carry';
 import { useActiveJourney } from '../journey/use-active-journey';
 
 import { useShellPreferences, useShellRole } from './use-shell-session';
+import { findActiveDestinationIndex, resolveNavPath } from './active-destination';
 import { ShellMain } from './app-shell-sections';
 
 export interface AppShellProps {
@@ -68,6 +69,7 @@ export function AppShell({
   const { isNavCollapsed, savedHighContrast, toggleNav } = useShellPreferences();
   const { needsConsent, isDoctorRole, isAdminRole, isPatientRole, isRestrictedRole, isUnauthorizedRoute, isEntryReady, isRoleLoading } = useShellRole(currentPath, showNav, router);
   const [isSosModalOpen, setIsSosModalOpen] = useState(false);
+  const navPath = resolveNavPath(currentPath, isDoctorRole);
 
   const executeNavigation = (path: string, index: number) => {
     if (onNavigate) onNavigate(path, index);
@@ -106,12 +108,7 @@ export function AppShell({
     : 'Memverifikasi akses…';
 
   const activeMobileIndex = isRestrictedRole
-    ? Math.max(
-        0,
-        mobileDestinations.findIndex(
-          (dest) => dest.path === currentPath || (dest.path && currentPath.startsWith(`${dest.path}/`)),
-        ),
-      )
+    ? findActiveDestinationIndex(mobileDestinations.map((dest) => dest.path), navPath)
     : currentIndex;
 
   const handleMobileIndexChanged = (index: number) => {
@@ -132,7 +129,7 @@ export function AppShell({
       highContrast={highContrast || savedHighContrast}
       sidebar={showNav ? (
         <AdaptiveSideNav
-          currentPath={currentPath}
+          currentPath={navPath}
           onNavigate={handleDesktopNavigate}
           onPrefetch={onNavigate ? undefined : (path) => router.prefetch(path)}
           destinations={sideDestinations}
