@@ -33,6 +33,7 @@ abstract interface class ICommunityRepository {
   Future<void> applyDoctor(String specialty, String license);
   Future<void> createSlots(SlotBatch batch);
   Future<void> closeSlot(String id);
+  Future<void> updateSlot(String id, SlotUpdate update);
   Future<void> act(String id, String action);
   Future<void> reviewDoctor(String id, bool approved, String note);
   Future<void> reviewReport(String id, bool hide);

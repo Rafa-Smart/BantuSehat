@@ -10,8 +10,7 @@ String _str(dynamic v, [String fallback = '']) =>
 int _int(dynamic v, [int fallback = 0]) =>
     v is int ? v : (int.tryParse(v?.toString() ?? '') ?? fallback);
 
-bool _bool(dynamic v, [bool fallback = false]) =>
-    v is bool ? v : fallback;
+bool _bool(dynamic v, [bool fallback = false]) => v is bool ? v : fallback;
 
 Map<String, dynamic> _asMap(dynamic v) =>
     v is Map ? Map<String, dynamic>.from(v) : const <String, dynamic>{};
@@ -166,9 +165,9 @@ class CommunityPostEntity {
     final rawMedia = json['media_items'];
     final media = rawMedia is List
         ? rawMedia
-            .map((e) => CommunityMediaItemEntity.fromJson(_asMap(e)))
-            .where((m) => m.url.isNotEmpty)
-            .toList(growable: false)
+              .map((e) => CommunityMediaItemEntity.fromJson(_asMap(e)))
+              .where((m) => m.url.isNotEmpty)
+              .toList(growable: false)
         : const <CommunityMediaItemEntity>[];
     return CommunityPostEntity(
       id: _str(json['id']),
@@ -378,6 +377,28 @@ class DoctorSlotEntity {
       );
 }
 
+/// Perubahan satu jadwal terbuka (PATCH /doctor/slots/{id}).
+class SlotUpdate {
+  final DateTime startsAt;
+  final int durationMinutes;
+  final String kind;
+  final String location;
+
+  const SlotUpdate({
+    required this.startsAt,
+    required this.durationMinutes,
+    required this.kind,
+    this.location = '',
+  });
+
+  Map<String, dynamic> toJson() => {
+    'starts_at': startsAt.toUtc().toIso8601String(),
+    'duration_minutes': durationMinutes,
+    'kind': kind,
+    'location': kind == DoctorSlotEntity.kindInPerson ? location.trim() : '',
+  };
+}
+
 /// Permintaan membuat banyak jadwal sekaligus (satu jenis, durasi, dan lokasi).
 class SlotBatch {
   final List<DateTime> starts;
@@ -402,7 +423,8 @@ class SlotBatch {
 
 class AppointmentEntity {
   final String id;
-  final String status; // 'requested' | 'confirmed' | 'declined' | 'cancelled' | 'completed'
+  final String
+  status; // 'requested' | 'confirmed' | 'declined' | 'cancelled' | 'completed'
   final String note;
   final String doctorNote;
   final String doctorId;

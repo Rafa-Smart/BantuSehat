@@ -6,6 +6,7 @@ import '../../../core/widgets/button_in_button.dart';
 import '../../../core/widgets/frosted_glass_card.dart';
 import '../../../domain/entities/community_entities.dart';
 import '../../../domain/services/schedule_calendar.dart';
+import 'doctor_slot_edit_sheet.dart';
 import 'doctor_slot_form_sheet.dart';
 import 'schedule_calendar.dart';
 import 'slot_day_list.dart';
@@ -32,6 +33,7 @@ class DoctorCalendarTab extends StatefulWidget {
   final List<DoctorSlotEntity> slots;
   final List<AppointmentEntity> appointments;
   final Future<void> Function(SlotBatch batch) onCreate;
+  final Future<void> Function(String slotId, SlotUpdate update) onUpdate;
   final Future<void> Function(String slotId) onClose;
 
   /// Waktu sekarang; bisa disuntik untuk pengujian.
@@ -42,6 +44,7 @@ class DoctorCalendarTab extends StatefulWidget {
     required this.slots,
     required this.appointments,
     required this.onCreate,
+    required this.onUpdate,
     required this.onClose,
     this.now,
   });
@@ -101,21 +104,40 @@ class _DoctorCalendarTabState extends State<DoctorCalendarTab> {
                     subtitle: (slot) => _bookingText(slot, widget.appointments),
                     trailing: (slot) => slot.bookingStatus != null
                         ? null
-                        : IconButton(
-                            tooltip: 'Tutup slot',
-                            onPressed: () =>
-                                runAndRefresh(() => widget.onClose(slot.id)),
-                            icon: const Icon(
-                              Icons.delete_outline_rounded,
-                              color: AppColors.rose600,
-                            ),
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: 'Ubah jadwal',
+                                onPressed: () async {
+                                  final update = await showDoctorSlotEditSheet(
+                                    sheetContext,
+                                    slot: slot,
+                                  );
+                                  if (update == null || !sheetContext.mounted) {
+                                    return;
+                                  }
+                                  await runAndRefresh(
+                                    () => widget.onUpdate(slot.id, update),
+                                  );
+                                },
+                                icon: const Icon(Icons.edit_outlined),
+                              ),
+                              IconButton(
+                                tooltip: 'Tutup slot',
+                                onPressed: () => runAndRefresh(
+                                  () => widget.onClose(slot.id),
+                                ),
+                                icon: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  color: AppColors.rose600,
+                                ),
+                              ),
+                            ],
                           ),
                   ),
                   const SizedBox(height: 12),
-                  ButtonInButton(
-                    label: '+ Tambah jadwal',
-                    onPressed: add,
-                  ),
+                  ButtonInButton(label: '+ Tambah jadwal', onPressed: add),
                 ],
               ),
             ),

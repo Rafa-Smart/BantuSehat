@@ -221,6 +221,15 @@ class CommunityRepository implements ICommunityRepository {
   }
 
   @override
+  Future<void> updateSlot(String id, SlotUpdate update) async {
+    await _client.patch(
+      '$_base/doctor/slots/$id',
+      authenticated: true,
+      body: update.toJson(),
+    );
+  }
+
+  @override
   Future<void> act(String id, String action) async {
     await _client.post(
       '$_base/appointments/$id/action',
@@ -345,9 +354,7 @@ class CommunityRepository implements ICommunityRepository {
   }
 
   @override
-  Future<CommunityMemberEntity> fetchMemberProfileTyped(
-    String memberId,
-  ) async {
+  Future<CommunityMemberEntity> fetchMemberProfileTyped(String memberId) async {
     final raw = await _client.get(
       '$_base/members/${Uri.encodeComponent(memberId)}',
       authenticated: true,
@@ -429,7 +436,11 @@ class CommunityRepository implements ICommunityRepository {
   @override
   Future<void> togglePostLike(String postId, {required bool like}) async {
     if (like) {
-      await _client.put('$_base/posts/$postId/like', authenticated: true, body: {});
+      await _client.put(
+        '$_base/posts/$postId/like',
+        authenticated: true,
+        body: {},
+      );
     } else {
       await _client.delete('$_base/posts/$postId/like', authenticated: true);
     }
@@ -438,7 +449,11 @@ class CommunityRepository implements ICommunityRepository {
   @override
   Future<void> togglePostSave(String postId, {required bool save}) async {
     if (save) {
-      await _client.put('$_base/posts/$postId/save', authenticated: true, body: {});
+      await _client.put(
+        '$_base/posts/$postId/save',
+        authenticated: true,
+        body: {},
+      );
     } else {
       await _client.delete('$_base/posts/$postId/save', authenticated: true);
     }
@@ -493,10 +508,7 @@ class CommunityRepository implements ICommunityRepository {
   }
 
   @override
-  Future<void> toggleCommentLike(
-    String commentId, {
-    required bool like,
-  }) async {
+  Future<void> toggleCommentLike(String commentId, {required bool like}) async {
     if (like) {
       await _client.put(
         '$_base/comments/$commentId/like',
@@ -549,7 +561,9 @@ class CommunityRepository implements ICommunityRepository {
       ),
     );
     final t = raw['thread'];
-    return t is Map ? DmThreadEntity.fromJson(Map<String, dynamic>.from(t)) : null;
+    return t is Map
+        ? DmThreadEntity.fromJson(Map<String, dynamic>.from(t))
+        : null;
   }
 
   @override
@@ -632,9 +646,10 @@ class CommunityRepository implements ICommunityRepository {
   @override
   Future<List<CommunityMemberEntity>> fetchDoctorsTyped({
     bool authenticated = true,
-  }) async => (await doctors(authenticated: authenticated))
-      .map(CommunityMemberEntity.fromJson)
-      .toList();
+  }) async =>
+      (await doctors(authenticated: authenticated))
+          .map(CommunityMemberEntity.fromJson)
+          .toList();
 
   @override
   Future<List<DoctorSlotEntity>> fetchMySlotsTyped() async =>
