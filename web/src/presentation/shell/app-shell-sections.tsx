@@ -3,7 +3,6 @@
 import { type ReactNode } from 'react';
 import Link from 'next/link';
 import { ActiveJourneyBanner } from '../journey/active-journey-banner';
-import { JourneyContextGuardModal, buildJourneyCarryHref, resolveJourneyTargetLabel } from '../journey/journey-context-guard-modal';
 import type { ClinicalJourney } from '@/domain/entities/clinical-journey';
 import { clearActiveJourney } from '@/composition/journey';
 import { WorkspacePageHeader } from '../workspace/workspace-page-header';
@@ -80,73 +79,3 @@ export function ShellMain({
   );
 }
 
-export function ShellJourneyGuard({ pendingNavGuard, activeJourney, isSavingGuardSoap, guardSoapError, setIsSavingGuardSoap, setGuardSoapError, setPendingNavGuard, executeNavigation }: { pendingNavGuard: { path: string; index: number; } | null; activeJourney: ClinicalJourney | null; isSavingGuardSoap: boolean; guardSoapError: string | null; setIsSavingGuardSoap: React.Dispatch<React.SetStateAction<boolean>>; setGuardSoapError: React.Dispatch<React.SetStateAction<string | null>>; setPendingNavGuard: React.Dispatch<React.SetStateAction<{ path: string; index: number; } | null>>; executeNavigation: (path: string, index: number) => void }) {
-  return (
-    <>
-      <JourneyContextGuardModal
-        open={Boolean(
-          pendingNavGuard &&
-            (activeJourney?.screening ||
-              activeJourney?.chatConsultationId ||
-              activeJourney?.scans.length),
-        )}
-        journeyTitle={
-          activeJourney?.screening?.moduleTitle ??
-          (activeJourney?.scans.length
-            ? `Pemindaian (${activeJourney.scans.length} temuan)`
-            : 'Sesi Konsultasi AI')
-        }
-        riskLevel={activeJourney?.screening?.riskLevel}
-        targetLabel={pendingNavGuard ? resolveJourneyTargetLabel(pendingNavGuard.path) : ''}
-        isSavingSoap={isSavingGuardSoap}
-        soapError={guardSoapError}
-        onSaveToSoapAndExit={async () => {
-          if (!pendingNavGuard || isSavingGuardSoap) return;
-          setIsSavingGuardSoap(true);
-          setGuardSoapError(null);
-          try {
-            const { DefaultSoapClient, recordLastSoapDate } = await import('@/composition/soap');
-            await new DefaultSoapClient().fetchSoapPreview({
-              consultation_id: activeJourney?.chatConsultationId,
-            });
-            recordLastSoapDate();
-            const target = pendingNavGuard.path;
-            const idx = pendingNavGuard.index;
-            clearActiveJourney();
-            setPendingNavGuard(null);
-            executeNavigation(target, idx);
-          } catch (err) {
-            setGuardSoapError(
-              err instanceof Error
-                ? err.message
-                : 'Gagal menyimpan sesi ke Catatan SOAP.',
-            );
-          } finally {
-            setIsSavingGuardSoap(false);
-          }
-        }}
-        onContinueContext={() => {
-          if (!pendingNavGuard || !activeJourney) return;
-          const target = buildJourneyCarryHref(pendingNavGuard.path, activeJourney.id);
-          const idx = pendingNavGuard.index;
-          setGuardSoapError(null);
-          setPendingNavGuard(null);
-          executeNavigation(target, idx);
-        }}
-        onStartFresh={() => {
-          if (!pendingNavGuard) return;
-          const target = pendingNavGuard.path;
-          const idx = pendingNavGuard.index;
-          clearActiveJourney();
-          setGuardSoapError(null);
-          setPendingNavGuard(null);
-          executeNavigation(target, idx);
-        }}
-        onCancel={() => {
-          setGuardSoapError(null);
-          setPendingNavGuard(null);
-        }}
-      />
-    </>
-  );
-}

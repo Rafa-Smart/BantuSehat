@@ -15,27 +15,39 @@ class SoapSharingRepository {
     return response['active'] == true;
   }
 
-  Future<String> share(
-    String recordId, {
+  /// Satu tautan untuk beberapa catatan yang dipilih pasien.
+  Future<({String bundleId, String url})> shareBundle(
+    List<String> recordIds, {
     Map<String, bool>? shareOptions,
   }) async {
     final response = await _client.post(
-      '$_base/history/$recordId/share',
+      '$_base/share-bundles',
       authenticated: true,
-      body:
-          shareOptions ??
-          const {
-            'include_address': false,
-            'include_phone': false,
-            'include_emergency_contact': false,
-            'include_nik': false,
-          },
+      body: {
+        'record_ids': recordIds,
+        'share_options':
+            shareOptions ??
+            const {
+              'include_address': false,
+              'include_phone': false,
+              'include_emergency_contact': false,
+              'include_nik': false,
+            },
+      },
     );
     final url = response['url'];
-    if (url is! String || url.isEmpty) {
+    final bundleId = response['bundle_id'];
+    if (url is! String || url.isEmpty || bundleId is! String) {
       throw const FormatException('Tautan SOAP tidak valid.');
     }
-    return url;
+    return (bundleId: bundleId, url: url);
+  }
+
+  Future<void> revokeBundle(String bundleId) async {
+    await _client.delete(
+      '$_base/share-bundles/$bundleId',
+      authenticated: true,
+    );
   }
 
   Future<void> revoke(String recordId) async {

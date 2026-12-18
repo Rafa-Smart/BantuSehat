@@ -1,12 +1,10 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import type { JourneyScanTab } from '@/domain/entities/clinical-journey';
 import type { ScreeningEvaluation, ScreeningModule } from '@/domain/entities/screening';
 import { buildScreeningPrefillQuery } from '@/domain/services/screening-flow';
-import {
-  JourneyContextGuardModal,
-  resolveJourneyTargetLabel,
-} from '../../journey/journey-context-guard-modal';
+import { useActiveJourney } from '../../journey/use-active-journey';
 import { ScreeningHandshakeCard } from './screening-handshake-card';
 import {
   ScreeningEmergencyActions,
@@ -21,7 +19,6 @@ import {
   ScreeningResultHeader,
   ScreeningRiskCard,
 } from './screening-result-sections';
-import { useResultJourneyGuard } from './use-result-journey-guard';
 
 export interface ScreeningResultViewProps {
   className?: string;
@@ -61,8 +58,8 @@ export function ScreeningResultView({
   onRestartScreening,
   onOpenHistory,
 }: ScreeningResultViewProps) {
-  const guard = useResultJourneyGuard();
-  const { activeJourney, pendingGuard, setPendingGuard } = guard;
+  const router = useRouter();
+  const activeJourney = useActiveJourney();
 
   const isEmergency = evaluation.riskLevel === 'emergency';
   const prefillPrompt = buildScreeningPrefillQuery(selectedModule.title, evaluation);
@@ -113,13 +110,11 @@ export function ScreeningResultView({
             isGeneratingHandshake={isGeneratingHandshake}
             onGenerateHandshake={onGenerateHandshake}
             onConsultAi={() =>
-              setPendingGuard({
-                continueHref: `/app/chat?prefill=${prefillPrompt}&send=1${
+              router.push(
+                `/app/chat?prefill=${prefillPrompt}&send=1${
                   activeJourney ? `&journey=${encodeURIComponent(activeJourney.id)}` : ''
                 }`,
-                freshHref: '/app/chat',
-                targetLabel: resolveJourneyTargetLabel('/app/chat'),
-              })
+              )
             }
           />
         )}
@@ -137,7 +132,7 @@ export function ScreeningResultView({
         <ScreeningHandoffButtons
           evaluation={evaluation}
           buildScanHref={buildScanHref}
-          onRequestGuard={setPendingGuard}
+          onNavigate={(href) => router.push(href)}
         />
 
         <ScreeningResultFooterButtons
@@ -145,16 +140,6 @@ export function ScreeningResultView({
           onOpenHistory={onOpenHistory}
         />
       </div>
-
-      <JourneyContextGuardModal
-        open={Boolean(pendingGuard)}
-        journeyTitle={selectedModule.title}
-        riskLevel={evaluation.riskLevel}
-        targetLabel={pendingGuard?.targetLabel ?? ''}
-        onContinueContext={guard.continueContext}
-        onStartFresh={guard.startFresh}
-        onCancel={guard.cancel}
-      />
     </div>
   );
 }

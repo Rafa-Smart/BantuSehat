@@ -14,6 +14,7 @@ import '../state/healty_app_state.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/soap_share_card.dart';
+import '../widgets/soap/soap_history_day_list.dart';
 import '../widgets/soap/soap_document_extras.dart';
 
 class SoapRmeScreen extends StatefulWidget {
@@ -147,39 +148,12 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                       ? const Center(
                           child: Text('Belum ada dokumen SOAP tersimpan.'),
                         )
-                      : ListView.separated(
-                          itemCount: widget.appState.soapHistoryItems.length,
-                          separatorBuilder: (_, _) => const Divider(height: 1),
-                          itemBuilder: (context, index) {
-                            final item =
-                                widget.appState.soapHistoryItems[index];
-                            final date = DateTime.parse(item.createdAt)
-                                .toLocal();
-                            final dateLabel = MaterialLocalizations.of(context)
-                                .formatMediumDate(date);
-                            final timeLabel = MaterialLocalizations.of(context)
-                                .formatTimeOfDay(TimeOfDay.fromDateTime(date));
-                            return ListTile(
-                              leading: const Icon(Icons.description_outlined),
-                              title: Text(
-                                item.chiefComplaint,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Text(
-                                '$dateLabel · $timeLabel\n${item.clinicalSummary.isEmpty ? item.recordNumber : item.clinicalSummary}',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              isThreeLine: true,
-                              onTap: () {
-                                Navigator.pop(sheetContext);
-                                unawaited(
-                                  widget.appState.openSavedSoapRecord(
-                                    item.recordId,
-                                  ),
-                                );
-                              },
+                      : SoapHistoryDayList(
+                          items: widget.appState.soapHistoryItems,
+                          onSelect: (recordId) {
+                            Navigator.pop(sheetContext);
+                            unawaited(
+                              widget.appState.openSavedSoapRecord(recordId),
                             );
                           },
                         ),
@@ -303,6 +277,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                       SoapShareCard(
                         key: ValueKey(record.recordId),
                         recordId: record.recordId,
+                        history: widget.appState.soapHistoryItems,
                         auth: widget.appState.authRepository!,
                       ),
                       const SizedBox(height: 12),

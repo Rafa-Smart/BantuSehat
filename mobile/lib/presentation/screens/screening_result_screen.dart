@@ -19,8 +19,6 @@ import 'screening_history_screen.dart';
 import 'screening_interview_screen.dart';
 import '../widgets/healty_app_bar.dart';
 
-enum _JourneyGuardChoice { continueContext, startFresh, cancel }
-
 class ScreeningResultScreen extends StatefulWidget {
   final HealtyAppState appState;
   final ScreeningEvaluationEntity evaluation;
@@ -177,10 +175,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
     );
   }
 
-  void _openDermaScan() => _openScanWithJourneyGuard(
-    tab: 1,
-    targetLabel: 'DermaScan (Pindai Ruam Kulit)',
-  );
+  void _openDermaScan() => _openScan(tab: 1);
 
   void _restartScreening() {
     final moduleId = widget.moduleId;
@@ -239,60 +234,12 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
     }
   }
 
-  void _openWoundScan() => _openScanWithJourneyGuard(
-    tab: 2,
-    targetLabel: 'WoundScan (Analisis Infeksi Luka)',
-  );
+  void _openWoundScan() => _openScan(tab: 2);
 
-  void _openLabScan() => _openScanWithJourneyGuard(
-    tab: 0,
-    targetLabel: 'LabScan (Analisis Hasil Lab)',
-  );
+  void _openLabScan() => _openScan(tab: 0);
 
-  /// Penjaga konteks perjalanan (paritas `JourneyContextGuardModal` web):
-  /// jika ada perjalanan klinis aktif, pengguna memilih melanjutkan konteks,
-  /// memulai scan baru (menghapus konteks), atau batal.
-  Future<void> _openScanWithJourneyGuard({
-    required int tab,
-    required String targetLabel,
-  }) async {
-    if (widget.appState.activeJourney?.hasContext == true) {
-      final choice = await showDialog<_JourneyGuardChoice>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('Konteks perjalanan klinis aktif'),
-          content: Text(
-            'Pemeriksaan $targetLabel dapat ditautkan ke perjalanan klinis yang sedang aktif. '
-            'Lanjutkan konteks ini, atau mulai pemeriksaan baru tanpa konteks?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () =>
-                  Navigator.pop(dialogContext, _JourneyGuardChoice.cancel),
-              child: const Text('Batal'),
-            ),
-            TextButton(
-              onPressed: () =>
-                  Navigator.pop(dialogContext, _JourneyGuardChoice.startFresh),
-              child: const Text('Mulai Baru'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(
-                dialogContext,
-                _JourneyGuardChoice.continueContext,
-              ),
-              child: const Text('Lanjutkan Konteks'),
-            ),
-          ],
-        ),
-      );
-      if (!mounted || choice == null || choice == _JourneyGuardChoice.cancel) {
-        return;
-      }
-      if (choice == _JourneyGuardChoice.startFresh) {
-        widget.appState.clearActiveJourney();
-      }
-    }
+  /// Membuka scan langsung tanpa popup konteks; konteks jurnal tetap tersimpan.
+  Future<void> _openScan({required int tab}) async {
     widget.appState.setScannerTab(tab);
     if (!mounted) return;
     Navigator.push(
@@ -929,6 +876,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
             width: double.infinity,
             height: 50,
             child: SaveToSoapButton(
+              onSaved: widget.appState.linkSoapRecordToJourney,
               secondary: true,
               sources: SoapSources(
                 screeningRecordId: widget.evaluation.recordId,

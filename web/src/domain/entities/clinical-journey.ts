@@ -85,6 +85,8 @@ export interface ClinicalJourney {
   readonly screening?: ScreeningJourneyRef;
   readonly scans: readonly ScanJourneyRef[];
   readonly chatConsultationId?: string;
+  /** Rekam SOAP harian yang memuat hasil sesi ini (diisi saat "Simpan ke SOAP" berhasil). */
+  readonly soapRecordId?: string;
 }
 
 export const JOURNEY_TTL_MS = 48 * 60 * 60 * 1000;
@@ -180,7 +182,16 @@ export function carryOverJourneyContext(
     id: previous.id,
     scans: previous.scans,
     chatConsultationId: previous.chatConsultationId,
+    soapRecordId: previous.soapRecordId,
   };
+}
+
+export function attachSoapRecordToJourney(
+  journey: ClinicalJourney,
+  soapRecordId: string,
+  now: Date = new Date(),
+): ClinicalJourney {
+  return { ...journey, soapRecordId, updatedAt: now.toISOString() };
 }
 
 export function appendScanToJourney(

@@ -168,6 +168,7 @@ class _EarlyDetectionSummaryScreenState
             ),
             const SizedBox(height: 8),
             SaveToSoapButton(
+              onSaved: widget.appState.linkSoapRecordToJourney,
               secondary: true,
               label: 'Simpan hasil ke SOAP',
               sources: SoapSources(measurementRecordIds: [latest.id]),

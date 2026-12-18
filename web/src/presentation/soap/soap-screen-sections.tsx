@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import { SaveToSoapButton } from './save-to-soap-button';
+import { SoapDayGroupList } from './soap-day-group-list';
 import { PatientMetaBanner } from './patient-meta-banner';
 import { SoapNarrativeTimeline } from './soap-narrative-timeline';
 import { SoapSubjectiveCard } from './soap-subjective-card';
@@ -78,13 +79,7 @@ export function SoapHistoryDialog({ isOpen, onClose, isHistoryLoading, historyEr
           <button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Tutup</button>
         </div>
         <div className="max-h-[70dvh] space-y-2 overflow-y-auto p-4">
-          {isHistoryLoading ? <LoadingSkeleton variant="list" label="Memuat dokumen SOAP" /> : historyError ? <p role="alert" className="py-8 text-center text-sm text-rose-700">{historyError}</p> : soapHistory.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">Belum ada dokumen SOAP tersimpan.</p> : soapHistory.map((item) => (
-            <button key={item.record_id} type="button" onClick={() => onSelectRecord(item.record_id)} className="w-full rounded-xl border border-slate-200 p-3 text-left hover:border-sky-400 hover:bg-sky-50">
-              <span className="block break-words text-sm font-semibold text-slate-800">{item.chief_complaint || 'Ringkasan konsultasi'}</span>
-              <span className="mt-1 block text-xs text-slate-600">{new Date(item.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} · {new Date(item.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
-              <span className="mt-1 block break-words text-xs text-slate-500">{item.clinical_summary || item.record_number}</span>
-            </button>
-          ))}
+          {isHistoryLoading ? <LoadingSkeleton variant="list" label="Memuat dokumen SOAP" /> : historyError ? <p role="alert" className="py-8 text-center text-sm text-rose-700">{historyError}</p> : soapHistory.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">Belum ada dokumen SOAP tersimpan.</p> : <SoapDayGroupList items={soapHistory} onSelectRecord={onSelectRecord} />}
         </div>
       </section>
     </div>

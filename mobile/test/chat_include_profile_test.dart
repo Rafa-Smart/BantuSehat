@@ -13,6 +13,7 @@ class _RecordingChatRepository implements IChatRepository {
     int? durationDays,
     int? painScale,
     Map<String, dynamic>? screeningContext,
+    String? soapRecordId,
     String mode = 'standard',
     int deepenRound = 0,
     List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
@@ -34,14 +35,17 @@ class _RecordingChatRepository implements IChatRepository {
 }
 
 void main() {
-  test('profile opt-in is forwarded to the repository and defaults to off', () async {
-    final repo = _RecordingChatRepository();
-    final useCase = ConductClinicalChatUseCase(repo);
+  test(
+    'profile opt-in is forwarded to the repository and defaults to off',
+    () async {
+      final repo = _RecordingChatRepository();
+      final useCase = ConductClinicalChatUseCase(repo);
 
-    await useCase.execute(message: 'Saya demam');
-    expect(repo.lastIncludeProfile, isFalse);
+      await useCase.execute(message: 'Saya demam');
+      expect(repo.lastIncludeProfile, isFalse);
 
-    await useCase.execute(message: 'Saya demam', includeProfile: true);
-    expect(repo.lastIncludeProfile, isTrue);
-  });
+      await useCase.execute(message: 'Saya demam', includeProfile: true);
+      expect(repo.lastIncludeProfile, isTrue);
+    },
+  );
 }

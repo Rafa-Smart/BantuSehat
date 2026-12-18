@@ -13,6 +13,8 @@ export interface SendClinicalMessageParams {
   readonly durationDays?: number;
   readonly painScale?: number;
   readonly screeningContext?: ChatScreeningContext;
+  /** Id rekam SOAP milik pengguna; backend memuat isi lengkapnya sebagai konteks. */
+  readonly soapRecordId?: string;
   readonly mode?: 'standard' | 'deepen';
   readonly deepenRound?: number;
   readonly clarificationAnswers?: readonly ChatClarificationAnswer[];

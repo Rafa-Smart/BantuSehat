@@ -9,16 +9,19 @@ extension HealtyAppStateChat on HealtyAppState {
     setTabIndex(1);
     notifyListeners();
   }
+
   String? consumePendingChatDraft() {
     final draft = _pendingChatDraft;
     _pendingChatDraft = null;
     return draft;
   }
+
   bool consumePendingChatDraftSendFlag() {
     final shouldSend = _pendingChatDraftShouldSend;
     _pendingChatDraftShouldSend = false;
     return shouldSend;
   }
+
   bool get isChatLoading => _isChatLoading;
   bool get isLoadingChatHistory => _isLoadingChatHistory;
   String? get chatHistoryErrorMessage => _chatHistoryErrorMessage;
@@ -32,11 +35,13 @@ extension HealtyAppStateChat on HealtyAppState {
     _painScale = val?.clamp(0, 10);
     notifyListeners();
   }
+
   int? get durationDays => _durationDays;
   void setDurationDays(int days) {
     _durationDays = days == -1 ? null : days.clamp(0, 365);
     notifyListeners();
   }
+
   void _initDefaultState() {
     _chatMessages.add(
       ChatMessageEntity(
@@ -49,6 +54,7 @@ extension HealtyAppStateChat on HealtyAppState {
       ),
     );
   }
+
   void _clearPatientScopedState() {
     _patientContextGeneration++;
     _activeJourney = null;
@@ -116,6 +122,7 @@ extension HealtyAppStateChat on HealtyAppState {
     _heartRateHistoryError = null;
     _updateNativeWidgetWithNextReminder();
   }
+
   Future<void> restoreLatestChatHistory() async {
     if (_isLoadingChatHistory || _isChatLoading) return;
     final contextGeneration = _patientContextGeneration;
@@ -144,6 +151,7 @@ extension HealtyAppStateChat on HealtyAppState {
       }
     }
   }
+
   Future<void> loadChatHistoryList() async {
     final contextGeneration = _patientContextGeneration;
     _isLoadingChatHistory = true;
@@ -163,6 +171,7 @@ extension HealtyAppStateChat on HealtyAppState {
       }
     }
   }
+
   Future<void> openChatConversation(String consultationId) async {
     if (_isChatLoading || _isLoadingChatHistory) return;
     final contextGeneration = _patientContextGeneration;
@@ -191,6 +200,7 @@ extension HealtyAppStateChat on HealtyAppState {
       }
     }
   }
+
   void startNewConsultation() {
     if (_isChatLoading || _isLoadingChatHistory) return;
     _consultationId = null;
@@ -214,6 +224,7 @@ extension HealtyAppStateChat on HealtyAppState {
     _invalidateSoapPreview();
     notifyListeners();
   }
+
   List<ChatThinkingStepEntity> get activeThinkingSteps =>
       List.unmodifiable(_activeThinkingSteps);
   void _upsertThinkingStep(ChatThinkingStepEntity step) {
@@ -227,6 +238,7 @@ extension HealtyAppStateChat on HealtyAppState {
     _activeThinkingSteps = next;
     notifyListeners();
   }
+
   Future<bool> sendChatMessage(
     String message, {
     String mode = 'standard',
@@ -266,6 +278,7 @@ extension HealtyAppStateChat on HealtyAppState {
         painScale: _painScale,
         durationDays: _durationDays,
         screeningContext: _activeJourney?.toScreeningContextPayload(),
+        soapRecordId: _activeJourney?.soapRecordId,
         mode: mode,
         deepenRound: deepenRound,
         clarificationAnswers: clarificationAnswers,

@@ -16,6 +16,7 @@ import { useChatDraft } from './use-chat-draft';
 import { useChatHistory } from './use-chat-history';
 import { useChatJourneyContext } from './use-chat-journey-context';
 import { useChatMessageActions } from './use-chat-message-actions';
+import { useChatSoapRecord } from './use-chat-soap-record';
 import { useChatAutoSend, useChatSend } from './use-chat-send';
 import { useChatToast } from './use-chat-toast';
 import { useChatVoice } from './use-chat-voice';
@@ -31,7 +32,7 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
   const prefill = searchParams?.get('prefill');
   const shouldSendPrefill = searchParams?.get('send') === '1';
   const journeyContext = useChatJourneyContext();
-  const { activeScreeningContext } = journeyContext;
+  const { activeScreeningContext, activeSoapRecordId } = journeyContext;
 
   const [useCase] = useState(
     () => new ConductClinicalChatUseCase(repository ?? new ChatRepositoryImpl()),
@@ -46,10 +47,12 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
   const voice = useChatVoice(draft.setText, showToast);
   const messageActions = useChatMessageActions(showToast);
   const history = useChatHistory(useCase, conversation.applyHistory);
+  const soapRecord = useChatSoapRecord(conversation.consultationId);
   const send = useChatSend({
     useCase,
     conversation,
     activeScreeningContext,
+    soapRecordId: soapRecord.soapRecordId ?? activeSoapRecordId,
     isLoadingHistory: history.isLoadingHistory,
     setText: draft.setText,
     stopListening: voice.stopListening,
@@ -143,6 +146,7 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
     messageActions,
     history,
     send,
+    soapRecord,
     handleSendMessage,
     handleSuggestedAction,
     handleCompleteFollowUpWizard,

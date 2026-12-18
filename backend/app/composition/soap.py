@@ -21,6 +21,7 @@ from app.infrastructure.database.supabase_doctor_handshake_repository import Sup
 from app.infrastructure.database.supabase_soap_repository import SupabaseSoapRepository
 
 if TYPE_CHECKING:  # annotation-only imports; runtime imports stay lazy in the providers
+    from app.application.use_cases.share_soap_bundle import ShareSoapBundleUseCase
     from app.application.use_cases.collect_soap_evidence import CollectSoapEvidenceUseCase
     from app.application.use_cases.generate_soap_narrative import GenerateSoapNarrativeUseCase
     from app.application.use_cases.save_to_soap import SaveToSoapUseCase
@@ -40,6 +41,18 @@ def get_soap_share_use_case() -> "ShareSoapRecordUseCase":
         get_soap_repository(),
         SupabaseSoapShareRepository(get_supabase_client(), encryptor=get_data_encryptor()),
         profiles=get_patient_profile_repository(),
+    )
+
+
+def get_soap_share_bundle_use_case() -> "ShareSoapBundleUseCase":
+    from app.application.use_cases.share_soap_bundle import ShareSoapBundleUseCase
+    from app.infrastructure.database.supabase_soap_share_bundle_repository import (
+        SupabaseSoapShareBundleRepository,
+    )
+    return ShareSoapBundleUseCase(
+        get_soap_repository(),
+        SupabaseSoapShareBundleRepository(get_supabase_client()),
+        single=get_soap_share_use_case(),
     )
 
 

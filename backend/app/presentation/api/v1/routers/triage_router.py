@@ -47,6 +47,7 @@ def _build_chat_input(payload: ChatRequest, authenticated_user: str) -> Clinical
         screening_context=(
             payload.screening_context.to_dto() if payload.screening_context else None
         ),
+        soap_record_id=payload.soap_record_id,
         mode=payload.mode,
         deepen_round=payload.deepen_round,
         include_profile=payload.include_profile,
@@ -118,6 +119,8 @@ async def clinical_chat(
     inp = _build_chat_input(payload, authenticated_user)
     try:
         output = await use_case.execute(inp)
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except ThirdPartyServiceError as exc:
@@ -149,7 +152,7 @@ async def _ndjson_chat_stream(
                     "data": ChatResponse.from_output(event["output"]).model_dump(),
                 }
                 yield json.dumps(line, ensure_ascii=False) + "\n"
-    except ValueError as exc:
+    except (ValueError, PermissionError) as exc:
         yield json.dumps({"type": "error", "detail": str(exc)}, ensure_ascii=False) + "\n"
     except Exception as exc:
         logger.error("Chat streaming gagal (%s).", type(exc).__name__)
