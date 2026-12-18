@@ -194,3 +194,10 @@ export function formatNextSlot(iso: string, now: Date): string {
 export function slotDurationMinutes(slot: Pick<DoctorSlot, 'starts_at' | 'ends_at'>): number {
   return Math.round((new Date(slot.ends_at).getTime() - new Date(slot.starts_at).getTime()) / 60_000);
 }
+
+/** Gabungan tanggal "YYYY-MM-DD" dan jam lokal "HH:MM" menjadi satu Date. */
+export function combineDayAndTime(dayKey: string, time: string): Date {
+  const [y = 0, m = 1, d = 1] = dayKey.split('-').map(Number);
+  const [hour = 0, minute = 0] = time.split(':').map(Number);
+  return new Date(y, m - 1, d, hour, minute);
+}

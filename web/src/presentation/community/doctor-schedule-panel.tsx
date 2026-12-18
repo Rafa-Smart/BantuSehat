@@ -9,7 +9,7 @@ import type { DoctorDashboardState } from './use-doctor-dashboard';
 
 /** Kalender jadwal dokter: klik tanggal membuka popup pengelolaan jadwal untuk hari tersebut. */
 export function DoctorSchedulePanel({ dash }: { dash: DoctorDashboardState }) {
-  const { addSlots, slotForm, busy, slots, closeSlot, appointments } = dash;
+  const { addSlots, slotForm, busy, slots, closeSlot, updateSlot, appointments } = dash;
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const marks = useMemo(() => buildSlotMarks(slots), [slots]);
   const slotsByDay = useMemo(() => groupByDay(slots, (slot) => slot.starts_at), [slots]);
@@ -45,6 +45,7 @@ export function DoctorSchedulePanel({ dash }: { dash: DoctorDashboardState }) {
           onClose={closeDay}
           onSubmit={addSlots}
           onCloseSlot={(id) => void closeSlot(id)}
+          onUpdateSlot={updateSlot}
         />
       )}
     </>
