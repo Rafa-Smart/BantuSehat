@@ -17,9 +17,9 @@ export function VideoCallHeader({ appointment, view, active, remoteOnline }: Vid
   const { backHref, backLabel, peerLabel, timing } = view;
   return (
     <WorkspacePageHeader
-      title="Ruang video dokter"
+      title="Ruang konsultasi video"
       eyebrow="Konsultasi privat"
-      description="Ruang dibuka lima menit sebelum jadwal yang sudah dikonfirmasi dan berakhir sesuai slot. Jika belum bertemu lawan bicara, aplikasi menunggu lima menit sejak jadwal mulai atau sejak Anda masuk, mana yang lebih akhir."
+      description="Ruang terbuka 5 menit sebelum jadwal yang sudah dikonfirmasi. Jika lawan bicara belum hadir, ruang menunggu sampai 5 menit setelah jadwal mulai atau sejak Anda masuk, mana yang lebih akhir."
       actions={<Link href={backHref} className={workspaceHeaderAction}>{backLabel}</Link>}
       details={appointment ? (
         <div className="flex flex-wrap gap-2 text-xs font-semibold text-sky-100">
