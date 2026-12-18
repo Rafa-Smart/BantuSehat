@@ -9,20 +9,39 @@ import { DoctorProfileForm } from './doctor-profile-form';
 import { DoctorSchedulePanel } from './doctor-schedule-panel';
 import { DoctorSoapHistory } from './doctor-soap-history';
 import { DoctorStats } from './doctor-stats';
-import { useDoctorDashboard } from './use-doctor-dashboard';
+import { useDoctorDashboard, type DoctorDashboardState } from './use-doctor-dashboard';
 
-export function DoctorDashboard() {
+export type DoctorDashboardSection = 'overview' | 'requests' | 'schedule';
+
+const SECTION_HEADER: Record<DoctorDashboardSection, { title: string; description: string }> = {
+  overview: {
+    title: 'Portal dokter',
+    description: 'Ringkasan praktik, status verifikasi, dan profil Anda.',
+  },
+  requests: {
+    title: 'Permintaan konsultasi',
+    description: 'Tinjau permintaan pasien sebelum jadwal dimulai, lalu masuk ruang video saat sesi dibuka.',
+  },
+  schedule: {
+    title: 'Kalender jadwal',
+    description: 'Atur slot video call dan tatap muka. Klik tanggal di kalender untuk menambah atau menutup jadwal.',
+  },
+};
+
+/** Dashboard dokter dipecah per menu sidebar: ringkasan, permintaan, dan kalender. */
+export function DoctorDashboard({ section = 'overview' }: { section?: DoctorDashboardSection }) {
   const dash = useDoctorDashboard();
   const { me, loading, refreshing, message } = dash;
+  const header = SECTION_HEADER[section];
 
   return (
     <div className="w-full space-y-6">
       <WorkspacePageHeader
-        title="Dashboard dokter"
-        description="Kelola verifikasi, jadwal, permintaan konsultasi, dan panggilan video."
-        actions={me?.role === 'doctor' ? (
+        title={header.title}
+        description={header.description}
+        actions={me?.role === 'doctor' && section !== 'overview' ? (
           <button type="button" disabled={loading || refreshing} aria-busy={refreshing || undefined} onClick={() => void dash.reload()} className={workspaceHeaderAction}>
-            {refreshing ? <><BusySkeleton /> Memperbarui janji</> : 'Muat ulang janji'}
+            {refreshing ? <><BusySkeleton /> Memperbarui</> : 'Muat ulang'}
           </button>
         ) : null}
       />
@@ -42,25 +61,54 @@ export function DoctorDashboard() {
             Masuk
           </Link>
         </p>
+      ) : section === 'overview' ? (
+        <OverviewSection dash={dash} />
+      ) : me.role !== 'doctor' ? (
+        <DoctorOnlyNotice />
+      ) : section === 'requests' ? (
+        <DoctorAppointmentsPanel dash={dash} />
       ) : (
-        <>
-          {(me.role === 'doctor' || (me.role === 'doctor_applicant' && me.doctor_status === 'pending')) && <DoctorSoapHistory role={me.role} />}
-          <DoctorApplicationPanels dash={dash} />
-
-          {me.role === 'doctor' && (
-            <>
-              <DoctorStats dash={dash} />
-
-              <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
-                <DoctorAppointmentsPanel dash={dash} />
-                <DoctorSchedulePanel dash={dash} />
-              </div>
-            </>
-          )}
-
-          <DoctorProfileForm dash={dash} />
-        </>
+        <DoctorSchedulePanel dash={dash} />
       )}
     </div>
+  );
+}
+
+function OverviewSection({ dash }: { dash: DoctorDashboardState }) {
+  const { me } = dash;
+  if (!me) return null;
+  const isDoctor = me.role === 'doctor';
+  return (
+    <>
+      {(isDoctor || (me.role === 'doctor_applicant' && me.doctor_status === 'pending')) && <DoctorSoapHistory role={me.role} />}
+      <DoctorApplicationPanels dash={dash} />
+
+      {isDoctor && (
+        <>
+          <DoctorStats dash={dash} />
+          <nav aria-label="Pintasan dokter" className="grid gap-4 sm:grid-cols-2">
+            <Link href="/app/dokter/permintaan" className="rounded-2xl border border-sky-100 bg-white p-5 text-sm font-bold text-navy-900 hover:bg-sky-50">
+              Permintaan konsultasi →
+              <span className="mt-1 block text-xs font-normal text-text-muted">Setujui atau tolak permintaan pasien.</span>
+            </Link>
+            <Link href="/app/dokter/jadwal" className="rounded-2xl border border-sky-100 bg-white p-5 text-sm font-bold text-navy-900 hover:bg-sky-50">
+              Kalender jadwal →
+              <span className="mt-1 block text-xs font-normal text-text-muted">Tambah atau tutup slot video call dan tatap muka.</span>
+            </Link>
+          </nav>
+        </>
+      )}
+
+      <DoctorProfileForm dash={dash} />
+    </>
+  );
+}
+
+function DoctorOnlyNotice() {
+  return (
+    <p className="rounded-2xl bg-white p-6 text-text-body">
+      Menu ini tersedia setelah akun dokter Anda terverifikasi. Cek status di{' '}
+      <Link href="/app/dokter" className="font-bold text-sky-700 underline">Portal dokter</Link>.
+    </p>
   );
 }

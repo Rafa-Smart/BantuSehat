@@ -5,6 +5,7 @@ import { SideNavPlaceholder } from './app-shell-placeholder';
 import { BrandMark } from '../components/brand-mark';
 import {
   AlarmIcon,
+  CalendarIcon,
   CameraIcon,
   ChatIcon,
   DocumentIcon,
@@ -16,6 +17,7 @@ import {
   HealthAndSafetyIcon,
   LocalHospitalIcon,
   MicIcon,
+  PhoneInTalkIcon,
   UserCircleIcon,
 } from '../components/icons';
 
@@ -43,6 +45,8 @@ export const DEFAULT_SIDE_DESTINATIONS: SideNavDestination[] = [
 
 export const DOCTOR_SIDE_DESTINATIONS: SideNavDestination[] = [
   { label: 'Portal Dokter', icon: LocalHospitalIcon, path: '/app/dokter', category: 'Utama' },
+  { label: 'Permintaan Konsultasi', icon: PhoneInTalkIcon, path: '/app/dokter/permintaan', category: 'Layanan' },
+  { label: 'Kalender Jadwal', icon: CalendarIcon, path: '/app/dokter/jadwal', category: 'Layanan' },
   { label: 'Komunitas', icon: ChatIcon, path: '/komunitas', category: 'Komunikasi' },
   { label: 'Chats', icon: ChatIcon, path: '/app/chats', category: 'Komunikasi' },
   { label: 'Pengaturan', icon: SettingsGearIcon, path: '/app/pengaturan', category: 'Akun' },
