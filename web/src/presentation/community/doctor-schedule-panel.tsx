@@ -1,77 +1,52 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { formatAppointmentStatus } from '@/domain/community/appointment-schedule';
-import { buildSlotMarks, formatClock, groupByDay } from '@/domain/community/schedule-calendar';
-import { DoctorSlotForm } from './doctor-slot-form';
-import { CalendarLegend, DayHeading, ScheduleCalendar } from './schedule-calendar';
-import { SlotKindBadge } from './slot-badge';
+import { useCallback, useMemo, useState } from 'react';
+import { buildSlotMarks, groupByDay } from '@/domain/community/schedule-calendar';
+import { CalendarLegend, ScheduleCalendar } from './schedule-calendar';
+import { DoctorDayDialog } from './doctor-day-dialog';
 import type { DoctorDashboardState } from './use-doctor-dashboard';
 
+/** Kalender jadwal dokter: klik tanggal membuka popup pengelolaan jadwal untuk hari tersebut. */
 export function DoctorSchedulePanel({ dash }: { dash: DoctorDashboardState }) {
   const { addSlots, slotForm, busy, slots, closeSlot, appointments } = dash;
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const marks = useMemo(() => buildSlotMarks(slots), [slots]);
-  const dayItems = useMemo(
-    () => (selectedDay ? groupByDay(slots, (slot) => slot.starts_at).get(selectedDay) ?? [] : []),
-    [slots, selectedDay],
-  );
+  const slotsByDay = useMemo(() => groupByDay(slots, (slot) => slot.starts_at), [slots]);
 
-  function selectDay(day: string) {
-    setSelectedDay(day);
+  const openDay = useCallback((day: string) => {
     slotForm.setDay(day);
-  }
+    setSelectedDay(day);
+  }, [slotForm]);
+  const closeDay = useCallback(() => setSelectedDay(null), []);
 
   return (
-    <aside className="space-y-6">
-      <section className="rounded-[28px] bg-white p-6">
-        <h2 className="text-lg font-bold text-navy-900">Kalender jadwal</h2>
-        <p className="mb-4 mt-1 text-xs text-text-muted">
+    <>
+      <section className="mx-auto w-full max-w-3xl rounded-[28px] bg-white p-5 sm:p-8">
+        <h2 className="text-lg font-bold text-navy-900">Pilih tanggal</h2>
+        <p className="mb-5 mt-1 text-xs text-text-muted">
           Chat tidak perlu jadwal. Kalender ini untuk video call dan janji tatap muka.
         </p>
-        <ScheduleCalendar mode="doctor" marks={marks} selectedDay={selectedDay} onSelectDay={selectDay} />
+        <ScheduleCalendar mode="doctor" marks={marks} selectedDay={selectedDay} onSelectDay={openDay} />
         <CalendarLegend tones={['open', 'pending', 'confirmed']} />
-        {selectedDay && (
-          <div aria-live="polite" className="space-y-2">
-            <DayHeading dayKey={selectedDay} count={dayItems.length} />
-            {dayItems.length === 0 && <p className="text-sm text-text-muted">Belum ada jadwal di tanggal ini.</p>}
-            {dayItems.map((slot) => {
-              const booked = appointments.find((a) => a.id === slot.appointment_id);
-              return (
-                <div
-                  key={slot.id}
-                  className={`rounded-xl border-l-4 bg-sky-50 p-3 text-sm text-navy-800 ${
-                    slot.booking_status === 'requested' ? 'border-amber-500' : slot.booking_status === 'confirmed' ? 'border-teal-600' : 'border-sky-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <strong>{formatClock(slot.starts_at)}–{formatClock(slot.ends_at)}</strong>
-                    {!slot.booking_status && (
-                      <button type="button" onClick={() => void closeSlot(slot.id)} className="font-bold text-rose-700">Tutup</button>
-                    )}
-                  </div>
-                  <SlotKindBadge slot={slot} />
-                  <p className="mt-1 text-xs">
-                    {slot.booking_status
-                      ? `${booked?.patient_name ?? 'Pasien'} — ${formatAppointmentStatus(slot.booking_status)}`
-                      : 'Belum dipesan'}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        )}
-        {selectedDay ? (
-          <DoctorSlotForm form={slotForm} busy={busy} onSubmit={addSlots} />
-        ) : (
-          <p className="mt-4 text-sm text-text-muted">Pilih tanggal di kalender untuk menambah jadwal.</p>
-        )}
+        <p className="mt-6 text-center text-xs text-text-muted">
+          Ingin melihat percakapan dengan pasien?{' '}
+          <Link href="/app/chats" className="font-bold text-sky-700 underline">Buka Chats</Link>
+        </p>
       </section>
 
-      <Link href="/komunitas" className="block rounded-[28px] bg-teal-50 p-6 text-sm font-bold text-teal-800">
-        Lihat komunitas dan diskusi →
-      </Link>
-    </aside>
+      {selectedDay && (
+        <DoctorDayDialog
+          dayKey={selectedDay}
+          daySlots={slotsByDay.get(selectedDay) ?? []}
+          appointments={appointments}
+          form={slotForm}
+          busy={busy}
+          onClose={closeDay}
+          onSubmit={addSlots}
+          onCloseSlot={(id) => void closeSlot(id)}
+        />
+      )}
+    </>
   );
 }
