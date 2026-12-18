@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import '../lib/domain/services/early_detection/screening_evidence.dart';
+import 'package:healty_mobile/domain/services/early_detection/screening_evidence.dart';
 
 void main(List<String> args) {
   final path = Platform.script.resolve(

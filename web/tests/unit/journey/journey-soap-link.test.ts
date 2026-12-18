@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  attachSoapRecordToJourney,
-  carryOverJourneyContext,
-  createJourneyFromScreening,
-  buildScreeningContextForChat,
-} from '@/domain/entities/clinical-journey';
+import { attachSoapRecordToJourney, carryOverJourneyContext, createJourneyFromScreening } from '@/domain/entities/clinical-journey';
+import { buildScreeningContextForChat } from '@/domain/entities/clinical-journey-views';
 
 const now = new Date('2026-12-18T08:00:00Z');
 

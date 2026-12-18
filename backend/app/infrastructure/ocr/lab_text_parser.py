@@ -6,11 +6,8 @@ Pure text processing: result values, units and printed reference intervals. No I
 import re
 from typing import List, Optional, Tuple
 
-from app.infrastructure.ocr.lab_value_units import (  # noqa: F401  (re-ekspor untuk pemanggil lama)
-    _PER_UL_UNITS,
-    _THOUSAND_PREFIXES,
+from app.infrastructure.ocr.lab_value_units import (
     extract_unit,
-    lab_signal_score,
     normalize_lab_unit,
     normalize_unit,
     parse_numeric_value,
@@ -27,6 +24,15 @@ _SPECIMEN_ID_PATTERN = re.compile(
     r"\b(?:specimen[ \t]+id|(?:id|nomor|no\.?)[ \t]+spesimen)[ \t]*:[ \t]*([\w-]*\d[\w-]*)",
     re.IGNORECASE,
 )
+
+
+def lab_signal_score(text: str) -> int:
+    """Score OCR candidates by complete-looking lab rows, not raw text length."""
+    score = 0
+    for line in text.splitlines():
+        if find_loinc_entry(line) and re.search(r"\d", line) and extract_unit(line):
+            score += 1
+    return score
 
 
 def _text_after_alias(text: str, entry: dict) -> Optional[str]:

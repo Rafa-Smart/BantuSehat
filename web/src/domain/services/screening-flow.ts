@@ -3,12 +3,8 @@ import type {
   ScreeningModule,
   ScreeningRecord,
 } from '../entities/screening';
-import {
-  extractScreeningFactsForChat,
-  type CreateJourneyScreeningInput,
-  type ClinicalJourney,
-  type JourneyScanTab,
-} from '../entities/clinical-journey';
+import { type CreateJourneyScreeningInput, type ClinicalJourney, type JourneyScanTab } from '../entities/clinical-journey';
+import { extractScreeningFactsForChat } from '../entities/clinical-journey-views';
 
 export const MILD_SCREENING_MODULE_IDS: ReadonlySet<string> = new Set([
   'common_cold',

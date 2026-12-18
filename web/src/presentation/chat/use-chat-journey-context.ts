@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { buildScreeningContextForChat } from '@/domain/entities/clinical-journey';
+import { buildScreeningContextForChat } from '@/domain/entities/clinical-journey-views';
 import { useActiveJourney } from '@/presentation/journey/use-active-journey';
 
 export function useChatJourneyContext() {

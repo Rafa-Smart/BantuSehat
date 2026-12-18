@@ -10045,6 +10045,12 @@
        "_encryptor": "SINGLETON:get_data_encryptor"
       }
      },
+     "_soap_context_resolver": {
+      "type": "app.application.use_cases.soap_chat_context.resolver.ResolveSoapChatContextUseCase",
+      "attrs": {
+       "_soap_repo": "SINGLETON:get_soap_repository"
+      }
+     },
      "_triage_repo": {
       "type": "app.infrastructure.database.supabase_triage_repository.SupabaseTriageRepository",
       "attrs": {

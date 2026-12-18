@@ -2,12 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import {
-  buildJourneySummaryText,
-  buildScreeningReturnHref,
-  getJourneyTabDisplayName,
-  type ClinicalJourney,
-} from '@/domain/entities/clinical-journey';
+import { getJourneyTabDisplayName, type ClinicalJourney } from '@/domain/entities/clinical-journey';
+import { buildJourneySummaryText, buildScreeningReturnHref } from '@/domain/entities/clinical-journey-views';
 import { clearActiveJourney } from '@/composition/journey';
 import { useActiveJourney } from './use-active-journey';
 

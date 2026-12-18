@@ -79,12 +79,3 @@ def extract_unit(text: str) -> Optional[str]:
         text,
     )
     return match.group(0).strip() if match else None
-
-
-def lab_signal_score(text: str) -> int:
-    """Score OCR candidates by complete-looking lab rows, not raw text length."""
-    score = 0
-    for line in text.splitlines():
-        if find_loinc_entry(line) and re.search(r"\d", line) and extract_unit(line):
-            score += 1
-    return score
