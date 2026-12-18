@@ -35,30 +35,31 @@ Future<List<String>> _pump(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('asks to pick a date before offering to add slots', (
+  testWidgets('asks to tap a date before offering to add slots', (
     tester,
   ) async {
     await _pump(tester);
 
     expect(
-      find.text('Pilih tanggal di kalender untuk menambah jadwal.'),
+      find.text('Ketuk tanggal untuk melihat dan menambah jadwal.'),
       findsOneWidget,
     );
     expect(find.text('+ Tambah jadwal'), findsNothing);
   });
 
-  testWidgets('tapping a date shows its slots and the add button', (
+  testWidgets('tapping a date opens a sheet with its slots and add button', (
     tester,
   ) async {
     final closed = await _pump(tester);
 
     await tester.tap(find.byKey(const ValueKey('day-2026-12-16')));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.textContaining('Rabu, 16 Desember 2026'), findsOneWidget);
+    expect(find.textContaining('Rabu, 16 Desember 2026'), findsWidgets);
     expect(find.text('+ Tambah jadwal'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Tutup jadwal'));
+    await tester.tap(find.byTooltip('Tutup slot'));
+    await tester.pumpAndSettle();
     expect(closed, ['open']);
   });
 }
