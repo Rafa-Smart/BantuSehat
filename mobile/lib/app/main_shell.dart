@@ -12,7 +12,8 @@ import '../presentation/screens/chat_screen.dart';
 import '../presentation/screens/community_screen.dart';
 import '../presentation/screens/dm_chats_screen.dart';
 import '../presentation/screens/doctor_dashboard_screen.dart';
-import '../presentation/screens/doctor_handshake_review_screen.dart';
+import '../presentation/screens/doctor/doctor_calendar_screen.dart';
+import '../presentation/screens/doctor/doctor_requests_screen.dart';
 import '../presentation/screens/home_screen.dart';
 import '../presentation/screens/patient_consultations_screen.dart';
 import '../presentation/screens/profile_settings_screen.dart';
@@ -115,7 +116,8 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
       ],
       'doctor' => const [
         NavDockItem(Icons.medical_services_outlined, 'Portal Dokter'),
-        NavDockItem(Icons.forum_outlined, 'Komunitas'),
+        NavDockItem(Icons.assignment_outlined, 'Permintaan'),
+        NavDockItem(Icons.calendar_month_outlined, 'Kalender'),
         NavDockItem(Icons.mark_chat_unread_outlined, 'Chats'),
         NavDockItem(Icons.tune_outlined, 'Pengaturan'),
       ],
@@ -142,9 +144,9 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
     if (roleKey == 'doctor') {
       return switch (index) {
         0 => DoctorDashboardScreen(key: key, appState: widget.appState),
-        1 => CommunityScreen(key: key, appState: widget.appState),
-        2 => DmChatsScreen(key: key, appState: widget.appState),
-        3 => DoctorHandshakeReviewScreen(key: key, appState: widget.appState),
+        1 => DoctorRequestsScreen(key: key, appState: widget.appState),
+        2 => DoctorCalendarScreen(key: key, appState: widget.appState),
+        3 => DmChatsScreen(key: key, appState: widget.appState),
         4 => ProfileSettingsScreen(
           key: key,
           appState: widget.appState,
@@ -177,7 +179,7 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   /// Tab yang ditampilkan di dock pasien, sesuai urutan [FloatingNavDock.defaultPatientItems].
   static const _patientDockTabs = [0, 1, 8, 4];
-  static const _doctorDockTabs = [0, 1, 2, 4];
+  static const _doctorDockTabs = [0, 1, 2, 3, 4];
   static const _adminDockTabs = [0, 1, 2];
 
   List<int> _dockTabsFor(String roleKey) => switch (roleKey) {
