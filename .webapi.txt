@@ -1,0 +1,10 @@
+/account/delete
+/auth/account-label
+/auth/callback
+/auth/login
+/auth/logout
+/auth/recover
+/auth/session
+/auth/signup
+/auth/switch-account
+/healty/[...path]
