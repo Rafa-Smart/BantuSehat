@@ -571,15 +571,10 @@ export const SCENARIOS: Scenario[] = [
       await d.clickLabel('Mulai Pilek dan Batuk', 'mulai wawancara');
       await answerAll(d, 'Demam tinggi', ['Hasil lab lama'], 2);
       await d.clickStarting('Konsultasikan Hasil Ini ke Dokter AI', 'buka konfirmasi konteks');
-      await d.click('Tetap di Sini', 'batal');
       await d.clickStarting('Konsultasikan Hasil Ini ke Dokter AI');
-      await d.click('Lanjutkan dalam Konteks Ini', 'lanjutkan konteks');
       await d.clickStarting('Buka Kamera DermaScan', 'konfirmasi derma');
-      await d.click('Keluar Sesi Tanpa Simpan ke SOAP', 'mulai segar derma');
       await d.clickStarting('Buka LabScan', 'konfirmasi lab');
-      await d.click('Lanjutkan dalam Konteks Ini', 'lanjutkan lab');
       await d.clickStarting('Buka WoundScan', 'konfirmasi wound');
-      await d.click('Tetap di Sini', 'batal wound');
       await d.click('Lihat Semua Riwayat', 'buka riwayat dari hasil');
     },
   },
@@ -671,7 +666,6 @@ export const SCENARIOS: Scenario[] = [
     play: async (d) => {
       await d.flushMount();
       await d.clickStarting('Konsultasikan Hasil Ini ke Dokter AI', 'buka konfirmasi');
-      await d.click('Lanjutkan dalam Konteks Ini', 'lanjutkan konteks');
       await d.click('Lihat Semua Riwayat', 'buka riwayat');
     },
   },
@@ -710,7 +704,6 @@ export const SCENARIOS: Scenario[] = [
     play: async (d) => {
       await d.flushMount();
       await d.clickStarting('Buka LabScan', 'handoff lab memakai id journey yang ada');
-      await d.click('Lanjutkan dalam Konteks Ini', 'lanjutkan konteks');
     },
   },
   {

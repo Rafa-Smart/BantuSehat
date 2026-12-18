@@ -421,7 +421,7 @@
  },
  "rem_ok": {
   "outcome": "('ok', [{'id': 'r'}])",
-  "calls": "[('get', 'patient_reminders', {'user_id': 'eq.u-1', 'enabled': 'eq.true', 'select': 'id,title,type,times,instructions', 'order': 'created_at.desc', 'limit': '3'})]",
+  "calls": "[('get', 'patient_reminders', {'patient_id': 'eq.u-1', 'is_active': 'eq.true', 'select': 'id,title,type:reminder_type,times:scheduled_times,instructions:dosage_instructions', 'order': 'created_at.desc', 'limit': '3'})]",
   "logs": "[]",
   "cache": "{}"
  },

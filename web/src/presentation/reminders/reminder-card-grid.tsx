@@ -81,7 +81,7 @@ export function ReminderCardGrid({ filteredReminders, onToggle, onDelete }: Remi
                   <button
                     type="button"
                     onClick={() => onDelete(rem.id)}
-                    className="text-xs text-rose-600 hover:text-rose-800 font-semibold p-1"
+                    className="shrink-0 whitespace-nowrap text-xs text-rose-600 hover:text-rose-800 font-semibold p-1"
                   >
                     Hapus
                   </button>
