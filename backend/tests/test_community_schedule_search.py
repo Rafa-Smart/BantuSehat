@@ -157,3 +157,50 @@ class SlotCreationTests(IsolatedAsyncioTestCase):
         slots = await CommunityService(db).my_slots(did)
         self.assertIsNone(slots[0]["booking_status"])
         self.assertEqual(slots[1]["booking_status"], "confirmed")
+
+
+class SlotUpdateTests(IsolatedAsyncioTestCase):
+    def _setup(self, *, owned=True, booked=False):
+        did, sid = str(uuid4()), uuid4()
+        db = _db({did: {"user_id": did, "role": "doctor"}},
+                 doctor_slots=[{"id": str(sid)}] if owned else [],
+                 consultation_appointments=[{"id": "a1"}] if booked else [])
+        db.patch.return_value = [{"id": str(sid), "kind": "video"}]
+        return did, sid, db
+
+    async def test_updates_open_unbooked_slot(self):
+        did, sid, db = self._setup()
+        row = await CommunityService(db).update_slot(
+            did, sid, _start(hour=10), duration_minutes=30, kind="in_person", location=" Klinik Sehat ")
+        self.assertEqual(row["id"], str(sid))
+        params, data = db.patch.await_args.args[1:]
+        self.assertEqual(params["is_open"], "eq.true")
+        self.assertEqual(data["kind"], "in_person")
+        self.assertEqual(data["location"], "Klinik Sehat")
+        self.assertEqual(datetime.fromisoformat(data["ends_at"]) - datetime.fromisoformat(data["starts_at"]),
+                         timedelta(minutes=30))
+
+    async def test_rejects_booked_slot(self):
+        did, sid, db = self._setup(booked=True)
+        with self.assertRaises(CommunityError) as caught:
+            await CommunityService(db).update_slot(
+                did, sid, _start(), duration_minutes=20, kind="video", location="")
+        self.assertEqual(caught.exception.status_code, 409)
+        db.patch.assert_not_awaited()
+
+    async def test_missing_or_closed_slot_is_404(self):
+        did, sid, db = self._setup(owned=False)
+        with self.assertRaises(CommunityError) as caught:
+            await CommunityService(db).update_slot(
+                did, sid, _start(), duration_minutes=20, kind="video", location="")
+        self.assertEqual(caught.exception.status_code, 404)
+
+    async def test_in_person_requires_location_and_window_is_enforced(self):
+        did, sid, db = self._setup()
+        with self.assertRaises(CommunityError):
+            await CommunityService(db).update_slot(
+                did, sid, _start(), duration_minutes=20, kind="in_person", location=" ")
+        with self.assertRaises(CommunityError):
+            await CommunityService(db).update_slot(
+                did, sid, _start(days=90), duration_minutes=20, kind="video", location="")
+        db.patch.assert_not_awaited()
