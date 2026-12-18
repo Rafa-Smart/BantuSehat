@@ -1,7 +1,8 @@
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../domain/repositories/i_soap_bundle_sharing.dart';
 
-class SoapSharingRepository {
+class SoapSharingRepository implements ISoapBundleSharing {
   final ApiClient _client;
   SoapSharingRepository(this._client);
 
@@ -16,6 +17,7 @@ class SoapSharingRepository {
   }
 
   /// Satu tautan untuk beberapa catatan yang dipilih pasien.
+  @override
   Future<({String bundleId, String url})> shareBundle(
     List<String> recordIds, {
     Map<String, bool>? shareOptions,
@@ -43,6 +45,7 @@ class SoapSharingRepository {
     return (bundleId: bundleId, url: url);
   }
 
+  @override
   Future<void> revokeBundle(String bundleId) async {
     await _client.delete(
       '$_base/share-bundles/$bundleId',
