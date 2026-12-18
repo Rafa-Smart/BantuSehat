@@ -2,7 +2,8 @@
 
 import { BusySkeleton, LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import Link from 'next/link';
-import { buildJourneySummaryText, buildScreeningReturnHref, type ClinicalJourney } from '@/domain/entities/clinical-journey';
+import { type ClinicalJourney } from '@/domain/entities/clinical-journey';
+import { buildJourneySummaryText, buildScreeningReturnHref } from '@/domain/entities/clinical-journey-views';
 import type { ISoapRepository } from '@/domain/repositories/soap-repository';
 import { SoapHeader } from './soap-header';
 import { SoapExportModal } from './soap-export-modal';

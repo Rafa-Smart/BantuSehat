@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildScreeningContextForChat,
-  createJourneyFromScreening,
-  extractScreeningFactsForChat,
-} from '@/domain/entities/clinical-journey';
+import { createJourneyFromScreening } from '@/domain/entities/clinical-journey';
+import { buildScreeningContextForChat, extractScreeningFactsForChat } from '@/domain/entities/clinical-journey-views';
 
 describe('extractScreeningFactsForChat', () => {
   it('extracts knownDurationDays from string option values and numeric inputs', () => {

@@ -1,12 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import {
-  appendScanToJourney,
-  buildScreeningReturnHref,
-  sanitizeInternalAppHref,
-  type ClinicalJourney,
-} from '@/domain/entities/clinical-journey';
+import { appendScanToJourney, sanitizeInternalAppHref, type ClinicalJourney } from '@/domain/entities/clinical-journey';
+import { buildScreeningReturnHref } from '@/domain/entities/clinical-journey-views';
 import { writeScanChatHandoff, type ScanChatHandoff } from '@/composition/scanner';
 import { GlassSegmentedControl, type SegmentItem } from '@/presentation/components/glass-segmented-control';
 import { BiotechIcon, CameraIcon, HealingIcon } from '@/presentation/components/icons';

@@ -1,9 +1,7 @@
 'use client';
 
-import {
-  buildJourneySummaryText,
-  type ClinicalJourney,
-} from '@/domain/entities/clinical-journey';
+import { type ClinicalJourney } from '@/domain/entities/clinical-journey';
+import { buildJourneySummaryText } from '@/domain/entities/clinical-journey-views';
 
 export function buildJourneyChatPrompt(journey: ClinicalJourney): string {
   const summary = buildJourneySummaryText(journey);
