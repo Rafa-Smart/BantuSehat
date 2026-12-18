@@ -156,6 +156,44 @@ class CommunityConsultationsMixin:
             "booking_status": by_slot.get(slot["id"], {}).get("status"),
         } for slot in slots]
 
+    async def update_slot(
+        self, doctor_id: str, slot_id: UUID, start: datetime, *,
+        duration_minutes: int, kind: str, location: str,
+    ) -> dict:
+        """Ubah waktu, durasi, jenis, atau lokasi jadwal yang masih terbuka dan belum dipesan."""
+        await self.require_role(doctor_id, "doctor")
+        await self.limit(doctor_id, "slot", 100)
+        validate_slot_options(duration_minutes, kind, location)
+        now = datetime.now(timezone.utc)
+        start_utc = start.astimezone(timezone.utc)
+        if start_utc < now + timedelta(minutes=30) or start_utc > now + timedelta(days=60):
+            raise CommunityError("Jadwal harus 30 menit sampai 60 hari dari sekarang.")
+        owned = await self.db.get("doctor_slots", {
+            "id": f"eq.{slot_id}", "doctor_id": f"eq.{doctor_id}", "is_open": "eq.true", "limit": 1,
+        })
+        if not owned:
+            raise CommunityError("Jadwal tidak ditemukan atau sudah ditutup.", 404)
+        active = await self.db.get("consultation_appointments", {
+            "slot_id": f"eq.{slot_id}", "status": "in.(requested,confirmed)", "select": "id", "limit": 1,
+        })
+        if active:
+            raise CommunityError("Jadwal sudah dipesan. Proses janji terlebih dahulu.", 409)
+        end_utc = start_utc + timedelta(minutes=duration_minutes)
+        try:
+            updated = await self.db.patch(
+                "doctor_slots",
+                {"id": f"eq.{slot_id}", "doctor_id": f"eq.{doctor_id}", "is_open": "eq.true"},
+                {"starts_at": start_utc.isoformat(), "ends_at": end_utc.isoformat(),
+                 "kind": kind, "location": location.strip()},
+            )
+        except StoreRequestError as exc:
+            if exc.status_code in (409, 400):
+                raise CommunityError("Jadwal bentrok dengan jadwal Anda yang sudah ada.", 409) from exc
+            raise
+        if not updated:
+            raise CommunityError("Jadwal tidak ditemukan atau sudah ditutup.", 404)
+        return updated[0]
+
     async def close_slot(self, doctor_id: str, slot_id: UUID) -> None:
         await self.require_role(doctor_id, "doctor")
         try:

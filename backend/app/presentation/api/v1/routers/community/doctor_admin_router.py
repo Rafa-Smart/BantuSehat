@@ -205,6 +205,18 @@ async def my_slots(user_id: str = Depends(get_current_user_id),
         raise translate(exc) from exc
 
 
+@router.patch("/doctor/slots/{slot_id}")
+async def update_slot(slot_id: UUID, payload: SlotInput, user_id: str = Depends(get_current_user_id),
+                      use_case: CommunityService = Depends(service)):
+    try:
+        return await use_case.update_slot(
+            user_id, slot_id, payload.starts_at, duration_minutes=payload.duration_minutes,
+            kind=payload.kind, location=payload.location,
+        )
+    except Exception as exc:
+        raise translate(exc) from exc
+
+
 @router.delete("/doctor/slots/{slot_id}")
 async def close_slot(slot_id: UUID, user_id: str = Depends(get_current_user_id),
                      use_case: CommunityService = Depends(service)):
