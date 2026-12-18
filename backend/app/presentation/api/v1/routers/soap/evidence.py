@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.application.use_cases.collect_soap_evidence import CollectSoapEvidenceUseCase
 from app.application.use_cases.save_to_soap import SaveToSoapInput, SaveToSoapUseCase
+from app.application.use_cases.manage_soap_groups import ManageSoapGroupsUseCase
 from app.core.errors import ThirdPartyServiceError
 from app.presentation.api.v1.routers.soap.mappers import _soap_record_response, _to_sources_input
 from app.presentation.api.v1.schemas.soap_schemas import (
@@ -13,6 +14,7 @@ from app.presentation.api.v1.schemas.soap_schemas import (
 )
 from app.presentation.dependencies import (
     get_collect_soap_evidence_use_case,
+    get_manage_soap_groups_use_case,
     get_save_to_soap_use_case,
 )
 from app.presentation.patient_consent_security import require_patient_consent
@@ -76,6 +78,7 @@ async def save_to_soap(
     req: SoapSaveRequest,
     authenticated_user: str = Depends(get_current_user_id),
     use_case: SaveToSoapUseCase = Depends(get_save_to_soap_use_case),
+    groups: ManageSoapGroupsUseCase = Depends(get_manage_soap_groups_use_case),
 ) -> SoapPreviewResponse:
     try:
         result = await use_case.execute(
@@ -92,5 +95,22 @@ async def save_to_soap(
         raise HTTPException(status_code=422, detail=str(exc)) from None
     except ThirdPartyServiceError:
         raise HTTPException(status_code=503, detail="Dokumen SOAP belum berhasil disimpan. Coba lagi.") from None
+
+    # Rekam baru selalu masuk grup (grup yang dipilih, atau grup baru). Rekam yang ditambah
+    # (append) tetap di grupnya kecuali pasien memilih grup lain.
+    if req.group_id or req.new_group_name or req.mode == "new":
+        try:
+            await groups.assign_record(
+                authenticated_user, str(result.record.id), req.group_id, req.new_group_name
+            )
+        except LookupError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from None
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+        except ThirdPartyServiceError:
+            raise HTTPException(
+                status_code=503,
+                detail="SOAP tersimpan, tetapi belum masuk grup. Pindahkan dari halaman SOAP.",
+            ) from None
 
     return _soap_record_response(result.record)

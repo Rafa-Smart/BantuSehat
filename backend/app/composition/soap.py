@@ -21,6 +21,8 @@ from app.infrastructure.database.supabase_doctor_handshake_repository import Sup
 from app.infrastructure.database.supabase_soap_repository import SupabaseSoapRepository
 
 if TYPE_CHECKING:  # annotation-only imports; runtime imports stay lazy in the providers
+    from app.application.use_cases.manage_soap_groups import ManageSoapGroupsUseCase
+    from app.application.use_cases.soap_chat_context.group_resolver import ResolveSoapGroupChatContextUseCase
     from app.application.use_cases.share_soap_bundle import ShareSoapBundleUseCase
     from app.application.use_cases.collect_soap_evidence import CollectSoapEvidenceUseCase
     from app.application.use_cases.generate_soap_narrative import GenerateSoapNarrativeUseCase
@@ -41,6 +43,30 @@ def get_soap_share_use_case() -> "ShareSoapRecordUseCase":
         get_soap_repository(),
         SupabaseSoapShareRepository(get_supabase_client(), encryptor=get_data_encryptor()),
         profiles=get_patient_profile_repository(),
+    )
+
+
+def get_manage_soap_groups_use_case() -> "ManageSoapGroupsUseCase":
+    from app.application.use_cases.manage_soap_groups import ManageSoapGroupsUseCase
+    from app.infrastructure.database.supabase_soap_group_repository import SupabaseSoapGroupRepository
+    from app.infrastructure.security.data_text_cipher import DataTextCipher
+
+    return ManageSoapGroupsUseCase(
+        SupabaseSoapGroupRepository(get_supabase_client()),
+        get_soap_repository(),
+        DataTextCipher(get_data_encryptor()),
+    )
+
+
+def get_soap_group_chat_context_resolver() -> "ResolveSoapGroupChatContextUseCase":
+    from app.application.use_cases.soap_chat_context.group_resolver import ResolveSoapGroupChatContextUseCase
+    from app.infrastructure.database.supabase_soap_group_repository import SupabaseSoapGroupRepository
+    from app.infrastructure.security.data_text_cipher import DataTextCipher
+
+    return ResolveSoapGroupChatContextUseCase(
+        SupabaseSoapGroupRepository(get_supabase_client()),
+        get_soap_repository(),
+        DataTextCipher(get_data_encryptor()),
     )
 
 

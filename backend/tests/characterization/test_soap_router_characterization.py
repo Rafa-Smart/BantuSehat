@@ -24,8 +24,8 @@ def public_url():
 
 def test_route_table_is_unchanged_and_in_registration_order():
     assert repr(h.route_snapshot()) == GOLDEN["routes"]
-    # 15 rute SOAP asli + 4 rute bundel berbagi (fitur baru; dicakup test_soap_share_bundles.py).
-    assert len(h.route_snapshot()) == 19
+    # 15 rute SOAP asli + 4 rute bundel berbagi (test_soap_share_bundles.py) + 5 rute grup (test_soap_groups.py).
+    assert len(h.route_snapshot()) == 24
 
 
 def test_dependency_identities_incl_rate_limit_buckets_are_unchanged():
@@ -65,6 +65,11 @@ def test_expected_covers_every_scenario():
 def test_every_soap_endpoint_is_exercised():
     # Rute bundel berbagi tidak punya skenario di harness ini; diuji di test_soap_share_bundles.py.
     bundle_endpoints = {"create_share_bundle", "view_share_bundle", "revoke_share_bundle", "save_share_bundle"}
+    # Rute grup SOAP dicakup test_soap_groups.py, bukan skenario harness ini.
+    group_endpoints = {
+        "list_soap_groups", "create_soap_group", "rename_soap_group", "rename_soap_record", "move_soap_record",
+    }
+    bundle_endpoints = bundle_endpoints | group_endpoints
     assert {s["endpoint"] for s in h.SCENARIOS.values()} == {r.name for r in h.soap_routes()} - bundle_endpoints
 
 

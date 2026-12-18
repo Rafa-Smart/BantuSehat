@@ -10051,6 +10051,24 @@
        "_soap_repo": "SINGLETON:get_soap_repository"
       }
      },
+     "_soap_group_context_resolver": {
+      "type": "app.application.use_cases.soap_chat_context.group_resolver.ResolveSoapGroupChatContextUseCase",
+      "attrs": {
+       "_cipher": {
+        "type": "app.infrastructure.security.data_text_cipher.DataTextCipher",
+        "attrs": {
+         "_encryptor": "SINGLETON:get_data_encryptor"
+        }
+       },
+       "_groups": {
+        "type": "app.infrastructure.database.supabase_soap_group_repository.SupabaseSoapGroupRepository",
+        "attrs": {
+         "client": "SINGLETON:get_supabase_client"
+        }
+       },
+       "_records": "SINGLETON:get_soap_repository"
+      }
+     },
      "_triage_repo": {
       "type": "app.infrastructure.database.supabase_triage_repository.SupabaseTriageRepository",
       "attrs": {

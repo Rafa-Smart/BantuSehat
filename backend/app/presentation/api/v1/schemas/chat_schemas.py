@@ -121,6 +121,11 @@ class ChatRequest(BaseModel):
         max_length=64,
         description="ID rekam SOAP milik pasien; backend memuat isi lengkapnya sebagai konteks chat",
     )
+    soap_group_ids: Optional[list[str]] = Field(
+        default=None,
+        max_length=10,
+        description="ID grup SOAP yang dipilih pasien; rekam di dalamnya dimuat berurutan dari yang terlama",
+    )
     mode: str = Field(default="standard", pattern="^(standard|deepen)$")
     deepen_round: int = Field(default=0, ge=0, le=10)
     clarification_answers: List[ClarificationAnswerSchema] = Field(default_factory=list, max_length=20)

@@ -258,6 +258,8 @@ def run_scenario(name, monkeypatch=None):
     for key in ("use_case", "repository"):
         if key in params:
             kwargs[key] = uc if fn.__name__ in _SHARE_HANDLERS else Recorder(calls, "use_case" if key == "use_case" else "repo", uc_behaviour)
+    if "groups" in params:
+        kwargs["groups"] = Recorder(calls, "groups", {"assign_record": "grp-1"})
     if "access" in params:
         owns = spec.get("owns", True)
         kwargs["access"] = AuthorizePatientAccessUseCase(Recorder(calls, "access_repo", {"owns_consultation": owns}))

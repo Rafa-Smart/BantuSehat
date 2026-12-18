@@ -7,6 +7,7 @@ import { buildJourneySummaryText, buildScreeningReturnHref } from '@/domain/enti
 import type { ISoapRepository } from '@/domain/repositories/soap-repository';
 import { SoapHeader } from './soap-header';
 import { SoapExportModal } from './soap-export-modal';
+import { SoapGroupsPanel } from './soap-groups-panel';
 import { useSoapScreen } from './use-soap-screen';
 import { SoapHistoryPreview, SoapHistoryDialog, SoapEmptyState, SoapRecordContent } from './soap-screen-sections';
 import './soap-screen.css';
@@ -77,6 +78,8 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
       </form>
 
       <SoapHistoryPreview soapHistory={soapHistory} selectedRecordId={record?.recordId} onSelectRecord={(id) => void openSavedSoapRecord(id)} />
+
+      <SoapGroupsPanel />
 
       {activeJourney && (activeJourney.screening || activeJourney.scans.length > 0) && <SoapJourneyContextCard journey={activeJourney} />}
 

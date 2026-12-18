@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/di/service_locator.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/button_in_button.dart';
@@ -15,6 +16,7 @@ import '../widgets/empty_state_card.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/soap_share_card.dart';
 import '../widgets/soap/soap_history_day_list.dart';
+import '../widgets/soap/soap_groups_panel.dart';
 import '../widgets/soap/soap_document_extras.dart';
 
 class SoapRmeScreen extends StatefulWidget {
@@ -114,6 +116,30 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
     }
   }
 
+  /// Panel grup catatan. Controller dibuat per sheet dan dibuang setelah sheet tertutup.
+  Future<void> _showSoapGroupsSheet() async {
+    final controller = ServiceLocator.soapGroupsController(
+      auth: widget.appState.authRepository!,
+    );
+    try {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        showDragHandle: true,
+        builder: (sheetContext) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: SizedBox(
+            height: MediaQuery.sizeOf(sheetContext).height * 0.75,
+            child: SoapGroupsPanel(controller: controller),
+          ),
+        ),
+      );
+    } finally {
+      controller.dispose();
+    }
+  }
+
   Future<void> _showSoapHistory() async {
     unawaited(widget.appState.loadSoapHistory());
     if (!mounted) return;
@@ -131,7 +157,21 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Riwayat Catatan', style: AppTypography.titleLarge),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Riwayat Catatan',
+                        style: AppTypography.titleLarge,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: _showSoapGroupsSheet,
+                      icon: const Icon(Icons.folder_outlined),
+                      label: const Text('Kelola grup'),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 4),
                 const Text(
                   'Dokumen yang benar-benar tersimpan pada akun Anda.',
