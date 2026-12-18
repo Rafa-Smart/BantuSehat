@@ -61,6 +61,11 @@ def format_screening_context_block(screening_context: Optional[dict]) -> str:
             "(NON-DIAGNOSTIK — rujuk metrik/temuan ini secara akurat, jelaskan maknanya & batasannya, "
             "dan JANGAN menyebut 'tingkat risiko kuesioner' bila tidak ada):"
         )
+    elif context_type == "soap":
+        header = (
+            "REKAM SOAP HARIAN PASIEN (dokumen klinis lengkap: wawancara, pemindaian, deteksi dini). "
+            "Pahami kondisi pasien dari seluruh isi ini; JANGAN tanyakan ulang data yang sudah tercatat:"
+        )
     elif context_type == "mixed":
         header = (
             "KONTEKS SKRINING & HASIL DETEKSI DINI PASIEN "

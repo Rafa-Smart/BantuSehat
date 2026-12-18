@@ -7,7 +7,8 @@ import '../mappers/js_coercion.dart';
 import '../mappers/clinical_citation_mapper.dart';
 import '../datasources/medical_remote_datasource.dart';
 
-class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryRepository {
+class ChatRepositoryImpl
+    implements IChatRepository, chat_contract.IChatHistoryRepository {
   final MedicalRemoteDataSource _remoteDataSource;
 
   ChatRepositoryImpl(this._remoteDataSource);
@@ -25,7 +26,9 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
   }
 
   @override
-  Future<ChatConversationHistoryEntity?> loadConversation(String consultationId) async {
+  Future<ChatConversationHistoryEntity?> loadConversation(
+    String consultationId,
+  ) async {
     final response = await _remoteDataSource.getChatHistory(consultationId);
     return parseClinicalChatHistoryResponse(response);
   }
@@ -113,6 +116,7 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
     int? durationDays,
     int? painScale,
     Map<String, dynamic>? screeningContext,
+    String? soapRecordId,
     String mode = 'standard',
     int deepenRound = 0,
     List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
@@ -130,6 +134,7 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
             durationDays: durationDays,
             painScale: painScale,
             screeningContext: screeningContext,
+            soapRecordId: soapRecordId,
             mode: mode,
             deepenRound: deepenRound,
             clarificationAnswers: serializedClarifications,
@@ -145,6 +150,7 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
             durationDays: durationDays,
             painScale: painScale,
             screeningContext: screeningContext,
+            soapRecordId: soapRecordId,
             mode: mode,
             deepenRound: deepenRound,
             clarificationAnswers: serializedClarifications,
@@ -160,7 +166,8 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
     final label = (raw['label'] ?? '').toString().trim();
     if (id.isEmpty || label.isEmpty) return null;
     final rawStatus = (raw['status'] ?? 'done').toString().trim();
-    final status = (rawStatus == 'pending' || rawStatus == 'active' || rawStatus == 'done')
+    final status =
+        (rawStatus == 'pending' || rawStatus == 'active' || rawStatus == 'done')
         ? rawStatus
         : 'done';
     final detail = raw['detail']?.toString().trim();
@@ -227,13 +234,23 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
           final rawOpts = item['options'];
           final opts = rawOpts is List
               ? rawOpts
-                  .map((e) => e.toString().trim())
-                  .where((e) => e.isNotEmpty)
-                  .take(4)
-                  .toList(growable: false)
+                    .map((e) => e.toString().trim())
+                    .where((e) => e.isNotEmpty)
+                    .take(4)
+                    .toList(growable: false)
               : const <String>[];
-          final rawType = (item['input_type'] ?? 'single').toString().trim().toLowerCase();
-          final inputType = const {'single', 'multi', 'scale', 'duration', 'text'}.contains(rawType)
+          final rawType = (item['input_type'] ?? 'single')
+              .toString()
+              .trim()
+              .toLowerCase();
+          final inputType =
+              const {
+                'single',
+                'multi',
+                'scale',
+                'duration',
+                'text',
+              }.contains(rawType)
               ? rawType
               : 'single';
           followUpQuestions.add(
@@ -241,7 +258,9 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
               id: qId,
               question: qText,
               options: opts,
-              allowCustom: item['allow_custom'] is bool ? item['allow_custom'] as bool : true,
+              allowCustom: item['allow_custom'] is bool
+                  ? item['allow_custom'] as bool
+                  : true,
               customPlaceholder: item['custom_placeholder']?.toString(),
               inputType: inputType,
             ),
@@ -259,7 +278,9 @@ class ChatRepositoryImpl implements IChatRepository, chat_contract.IChatHistoryR
       }
     }
 
-    final deepenRound = res['deepen_round'] is int ? res['deepen_round'] as int : 0;
+    final deepenRound = res['deepen_round'] is int
+        ? res['deepen_round'] as int
+        : 0;
 
     return ChatMessageEntity(
       id: (receivedAt ?? DateTime.now()).millisecondsSinceEpoch.toString(),

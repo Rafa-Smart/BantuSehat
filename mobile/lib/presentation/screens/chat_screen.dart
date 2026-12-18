@@ -279,6 +279,8 @@ class _ChatScreenState extends State<ChatScreen> {
                                 ),
                                 // Setara web: simpan percakapan tersimpan ke SOAP (aktif bila ada consultation_id).
                                 SaveToSoapButton(
+                                  onSaved:
+                                      widget.appState.linkSoapRecordToJourney,
                                   secondary: true,
                                   enabled:
                                       !isLoading &&

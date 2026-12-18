@@ -10,10 +10,12 @@ export function useChatJourneyContext() {
   const activeScreeningContext = useJourneyContext
     ? buildScreeningContextForChat(activeJourney)
     : undefined;
+  const activeSoapRecordId = useJourneyContext ? activeJourney?.soapRecordId : undefined;
 
   return {
     activeJourney,
     activeScreeningContext,
+    activeSoapRecordId,
     releaseJourneyContext: () => setUseJourneyContext(false),
   };
 }

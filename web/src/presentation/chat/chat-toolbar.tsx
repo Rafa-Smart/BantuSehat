@@ -10,6 +10,7 @@ export interface ChatToolbarProps {
   onOpenHistory: () => void;
   onOpenParameters: () => void;
   onRequestNewConsultation: () => void;
+  onSoapSaved?: (recordId: string) => void;
 }
 
 export function ChatToolbar({
@@ -19,6 +20,7 @@ export function ChatToolbar({
   onOpenHistory,
   onOpenParameters,
   onRequestNewConsultation,
+  onSoapSaved,
 }: ChatToolbarProps) {
   return (
     <div className="chat-toolbar">
@@ -38,6 +40,7 @@ export function ChatToolbar({
         <SaveToSoapButton
           sources={{ consultation_id: consultationId ?? undefined }}
           disabled={!consultationId}
+          onSaved={(record) => onSoapSaved?.(record.recordId)}
           label="Simpan ke SOAP"
           className="chat-toolbar-soap !min-h-10 !rounded-xl !bg-[#0b4057] !px-3 !py-2 !text-xs !font-bold hover:!bg-[#14566f]"
         />

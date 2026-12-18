@@ -63,3 +63,40 @@ export async function getSessionSoaps(appointmentId: string): Promise<{ records:
 export async function saveSessionSoap(appointmentId: string, recordId: string): Promise<void> {
   await checked(await fetch(`${base}/session/${encodeURIComponent(appointmentId)}/${encodeURIComponent(recordId)}/save`, { method: 'POST', headers: { [CSRF_HEADER]: '1' } }));
 }
+
+export async function createSoapShareBundle(
+  recordIds: readonly string[],
+  options?: SoapShareOptions,
+): Promise<{ bundle_id: string; url: string; record_count: number }> {
+  return checked(await fetch(`${base}/share-bundles`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', [CSRF_HEADER]: '1' },
+    body: JSON.stringify({
+      record_ids: [...recordIds],
+      share_options: options ?? {
+        include_address: false,
+        include_phone: false,
+        include_emergency_contact: false,
+        include_nik: false,
+      },
+    }),
+  }));
+}
+
+export async function revokeSoapShareBundle(bundleId: string): Promise<void> {
+  await checked(await fetch(`${base}/share-bundles/${encodeURIComponent(bundleId)}`, {
+    method: 'DELETE', headers: { [CSRF_HEADER]: '1' },
+  }));
+}
+
+export async function readSoapShareBundle(
+  token: string,
+): Promise<{ records: unknown[]; share_options: SoapShareOptions }> {
+  return checked(await fetch(`${base}/share-bundles/${encodeURIComponent(token)}`, { cache: 'no-store' }));
+}
+
+export async function saveSoapShareBundle(token: string): Promise<{ saved: number }> {
+  return checked(await fetch(`${base}/share-bundles/${encodeURIComponent(token)}/save`, {
+    method: 'POST', headers: { [CSRF_HEADER]: '1' },
+  }));
+}

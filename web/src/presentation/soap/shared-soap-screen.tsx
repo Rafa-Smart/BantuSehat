@@ -17,8 +17,25 @@ import { formatSoapDateIndonesian, type SoapRecord } from '@/domain/entities/soa
 import { WorkspacePublicFrame } from '../workspace/workspace-public-frame';
 import { WorkspacePageHeader } from '../workspace/workspace-page-header';
 import { soapLine, soapList, SoapSectionsView } from './shared-soap-sections';
+import { SharedSoapBundleView } from './shared-soap-bundle-view';
 
+type ShareLink = { kind: 'pending' } | { kind: 'single' } | { kind: 'bundle'; token: string };
+
+/** Memilih tampilan sesuai fragmen tautan: #token= (satu catatan) atau #bundle= (beberapa catatan). */
 export function SharedSoapScreen() {
+  const [link, setLink] = useState<ShareLink>({ kind: 'pending' });
+
+  useEffect(() => {
+    const bundle = new URLSearchParams(window.location.hash.slice(1)).get('bundle');
+    setLink(bundle ? { kind: 'bundle', token: bundle } : { kind: 'single' });
+  }, []);
+
+  if (link.kind === 'pending') return <LoadingSkeleton variant="page" label="Memuat SOAP" />;
+  if (link.kind === 'bundle') return <SharedSoapBundleView token={link.token} />;
+  return <SingleSharedSoapScreen />;
+}
+
+function SingleSharedSoapScreen() {
   const router = useRouter();
   const [record, setRecord] = useState<SoapRecord | null>(null);
   const [rawSoap, setRawSoap] = useState<Record<string, unknown> | null>(null);

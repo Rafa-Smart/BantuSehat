@@ -22,6 +22,7 @@ Future<void> showJourneyContextSheet(
             journey: appState.activeJourney,
             onOpenRecord: (id) =>
                 openSavedSoapInApp(sheetContext, appState, id),
+            onSoapSaved: appState.linkSoapRecordToJourney,
             onContinueToChat: () {
               Navigator.of(sheetContext).pop();
               appState.setTabIndex(1);
@@ -37,11 +38,13 @@ class _JourneyContextDetail extends StatelessWidget {
   const _JourneyContextDetail({
     required this.journey,
     required this.onOpenRecord,
+    required this.onSoapSaved,
     required this.onContinueToChat,
   });
 
   final ClinicalJourney? journey;
   final void Function(String recordId) onOpenRecord;
+  final void Function(String recordId) onSoapSaved;
   final VoidCallback onContinueToChat;
 
   @override
@@ -98,6 +101,7 @@ class _JourneyContextDetail extends StatelessWidget {
             label: 'Simpan konteks ke SOAP',
             sources: sources,
             onOpenRecord: onOpenRecord,
+            onSaved: onSoapSaved,
           ),
         const SizedBox(height: 8),
         FilledButton.icon(

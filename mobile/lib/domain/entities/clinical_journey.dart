@@ -152,6 +152,9 @@ class ClinicalJourney {
   final JourneyScreeningContext? screening;
   final List<JourneyScanItem> scans;
   final String? chatConsultationId;
+
+  /// Rekam SOAP harian yang memuat hasil sesi ini.
+  final String? soapRecordId;
   final DateTime updatedAt;
 
   const ClinicalJourney({
@@ -160,6 +163,7 @@ class ClinicalJourney {
     this.screening,
     this.scans = const [],
     this.chatConsultationId,
+    this.soapRecordId,
     required this.updatedAt,
   });
 
@@ -255,6 +259,7 @@ class ClinicalJourney {
     'screening': screening?.toJson(),
     'scans': scans.map((s) => s.toJson()).toList(),
     'chat_consultation_id': chatConsultationId,
+    'soap_record_id': soapRecordId,
     'updated_at': updatedAt.toUtc().toIso8601String(),
   };
 
@@ -271,6 +276,7 @@ class ClinicalJourney {
           .map(JourneyScanItem.fromJson)
           .toList(growable: false),
       chatConsultationId: json['chat_consultation_id']?.toString(),
+      soapRecordId: json['soap_record_id']?.toString(),
       updatedAt:
           DateTime.tryParse(json['updated_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
@@ -283,6 +289,7 @@ class ClinicalJourney {
     JourneyScreeningContext? screening,
     List<JourneyScanItem>? scans,
     String? chatConsultationId,
+    String? soapRecordId,
     DateTime? updatedAt,
   }) {
     return ClinicalJourney(
@@ -291,6 +298,7 @@ class ClinicalJourney {
       screening: screening ?? this.screening,
       scans: scans ?? this.scans,
       chatConsultationId: chatConsultationId ?? this.chatConsultationId,
+      soapRecordId: soapRecordId ?? this.soapRecordId,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }

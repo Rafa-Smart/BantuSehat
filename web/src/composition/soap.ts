@@ -11,12 +11,16 @@ export {
 export { SoapRepositoryImpl } from '@/data/soap/soap-repository-impl';
 export {
   createSoapShare,
+  createSoapShareBundle,
   getDoctorSoapHistory,
   getSessionSoaps,
   getSoapShareStatus,
   readSoapShare,
+  readSoapShareBundle,
+  revokeSoapShareBundle,
   revokeSoapShare,
   saveSessionSoap,
   saveSoapShare,
+  saveSoapShareBundle,
   sendSessionSoap,
 } from '@/data/soap/soap-sharing-client';
