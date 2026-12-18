@@ -736,6 +736,7 @@ class _HeartRateScreenState extends State<HeartRateScreen>
                         return Padding(
                           padding: const EdgeInsets.only(top: 10),
                           child: SaveToSoapButton(
+                            onSaved: widget.appState.linkSoapRecordToJourney,
                             secondary: true,
                             sources: SoapSources(
                               measurementRecordIds: [savedId],

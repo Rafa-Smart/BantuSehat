@@ -1,3 +1,4 @@
+from dataclasses import replace
 from typing import Any, AsyncIterator, Dict, Optional
 
 from app.application.dtos.chat_dtos import ClinicalChatInput, ClinicalChatOutput
@@ -12,6 +13,10 @@ from app.application.use_cases.clinical_chat import (
 from app.application.use_cases.clinical_chat.helpers_mixin import ClinicalChatHelpersMixin
 from app.application.use_cases.clinical_chat.turn_state import ChatTurnState
 from app.application.use_cases.evaluate_triage import EvaluateTriageUseCase
+from app.application.use_cases.soap_chat_context import (
+    ResolveSoapChatContextUseCase,
+    merge_soap_into_context,
+)
 from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
 from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
 from app.domain.repositories.base_triage_repository import BaseTriageRepository
@@ -38,12 +43,14 @@ class ConductClinicalChatUseCase(ClinicalChatHelpersMixin):
         triage_repo: BaseTriageRepository,
         gemini_service: BaseClinicalAIService,
         profile_repository: Optional[Any] = None,
+        soap_context_resolver: Optional[ResolveSoapChatContextUseCase] = None,
     ):
         self._triage_use_case = triage_use_case
         self._knowledge_repo = knowledge_repo
         self._triage_repo = triage_repo
         self._gemini_service = gemini_service
         self._profile_repository = profile_repository
+        self._soap_context_resolver = soap_context_resolver
 
     async def execute(self, inp: ClinicalChatInput) -> ClinicalChatOutput:
         final_output: Optional[ClinicalChatOutput] = None
@@ -54,12 +61,28 @@ class ConductClinicalChatUseCase(ClinicalChatHelpersMixin):
             raise RuntimeError("Alur chat klinis selesai tanpa menghasilkan output.")
         return final_output
 
+    async def _with_soap_context(self, inp: ClinicalChatInput) -> ClinicalChatInput:
+        """Muat rekam SOAP (id terkirim, atau rekam hari ini bila tidak ada id) lalu gabungkan ke konteks jurnal."""
+        if self._soap_context_resolver is None:
+            return inp
+        if inp.soap_record_id:
+            soap_context = await self._soap_context_resolver.execute(inp.user_id, inp.soap_record_id)
+        else:
+            soap_context = await self._soap_context_resolver.execute_today(inp.user_id)
+            if soap_context is None:
+                return inp
+        return replace(
+            inp,
+            screening_context=merge_soap_into_context(inp.screening_context, soap_context),
+        )
+
     async def execute_stream(self, inp: ClinicalChatInput) -> AsyncIterator[Dict]:
         """Menjalankan alur anamnesis klinis sambil memancarkan progres langkah berpikir."""
         if not inp.message.strip():
             raise ValueError("Pesan keluhan tidak boleh kosong.")
         if len(inp.message) > 4000:
             raise ValueError("Pesan keluhan maksimal 4.000 karakter.")
+        inp = await self._with_soap_context(inp)
 
         state = ChatTurnState(inp=inp)
         for stage in _STAGES:

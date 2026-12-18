@@ -35,6 +35,7 @@ interface UseChatSendParams {
   useCase: ConductClinicalChatUseCase;
   conversation: ChatConversation;
   activeScreeningContext: ChatScreeningContext | undefined;
+  soapRecordId: string | undefined;
   isLoadingHistory: boolean;
   setText: (text: string) => void;
   stopListening: () => void;
@@ -46,6 +47,7 @@ export function useChatSend({
   useCase,
   conversation,
   activeScreeningContext,
+  soapRecordId,
   isLoadingHistory,
   setText,
   stopListening,
@@ -142,6 +144,7 @@ export function useChatSend({
         painScale: effectivePainScale ?? undefined,
         durationDays: effectiveDurationDays ?? undefined,
         screeningContext: activeScreeningContext,
+        soapRecordId,
         mode: options?.mode,
         deepenRound: options?.deepenRound,
         clarificationAnswers: options?.clarificationAnswers,

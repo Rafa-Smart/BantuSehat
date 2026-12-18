@@ -38,6 +38,7 @@ class MedicalRemoteDataSource {
     int? durationDays,
     int? painScale,
     Map<String, dynamic>? screeningContext,
+    String? soapRecordId,
     String mode = 'standard',
     int deepenRound = 0,
     List<Map<String, dynamic>> clarificationAnswers = const [],
@@ -49,6 +50,7 @@ class MedicalRemoteDataSource {
       durationDays: durationDays,
       painScale: painScale,
       screeningContext: screeningContext,
+      soapRecordId: soapRecordId,
       mode: mode,
       deepenRound: deepenRound,
       clarificationAnswers: clarificationAnswers,
@@ -68,6 +70,7 @@ class MedicalRemoteDataSource {
     int? durationDays,
     int? painScale,
     Map<String, dynamic>? screeningContext,
+    String? soapRecordId,
     String mode = 'standard',
     int deepenRound = 0,
     List<Map<String, dynamic>> clarificationAnswers = const [],
@@ -80,6 +83,7 @@ class MedicalRemoteDataSource {
       durationDays: durationDays,
       painScale: painScale,
       screeningContext: screeningContext,
+      soapRecordId: soapRecordId,
       mode: mode,
       deepenRound: deepenRound,
       clarificationAnswers: clarificationAnswers,
@@ -112,6 +116,7 @@ class MedicalRemoteDataSource {
         durationDays: durationDays,
         painScale: painScale,
         screeningContext: screeningContext,
+        soapRecordId: soapRecordId,
         mode: mode,
         deepenRound: deepenRound,
         clarificationAnswers: clarificationAnswers,
@@ -133,6 +138,7 @@ class MedicalRemoteDataSource {
     int? durationDays,
     int? painScale,
     Map<String, dynamic>? screeningContext,
+    String? soapRecordId,
     String mode = 'standard',
     int deepenRound = 0,
     List<Map<String, dynamic>> clarificationAnswers = const [],
@@ -148,6 +154,9 @@ class MedicalRemoteDataSource {
     if (painScale != null) payload['pain_scale'] = painScale;
     if (screeningContext != null && screeningContext.isNotEmpty) {
       payload['screening_context'] = screeningContext;
+    }
+    if (soapRecordId != null && soapRecordId.isNotEmpty) {
+      payload['soap_record_id'] = soapRecordId;
     }
     if (clarificationAnswers.isNotEmpty) {
       payload['clarification_answers'] = clarificationAnswers;

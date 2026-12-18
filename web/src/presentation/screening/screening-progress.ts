@@ -1,7 +1,7 @@
 import type { ScreeningEvaluation, ScreeningModule, ScreeningQuestion } from '@/domain/entities/screening';
-import { createJourneyFromScreening } from '@/domain/entities/clinical-journey';
+import { carryOverJourneyContext, createJourneyFromScreening } from '@/domain/entities/clinical-journey';
 import { buildCompletedScreeningJourneyInput } from '@/domain/services/screening-flow';
-import { clearScreeningDraft, writeActiveJourney } from '@/composition/journey';
+import { clearScreeningDraft, readActiveJourney, writeActiveJourney } from '@/composition/journey';
 import type { EvaluateScreeningUseCase } from '@/domain/usecases/evaluate-screening';
 import type { GetNextScreeningQuestionUseCase } from '@/domain/usecases/get-next-screening-question';
 
@@ -23,8 +23,9 @@ export function recordEvaluationJourney(
   labels: Record<string, string>,
   setActiveJourneyId: Setter<string | null>,
 ) {
-  const journey = createJourneyFromScreening(
-    buildCompletedScreeningJourneyInput(mod, evalResult, usedAnswers, labels),
+  const journey = carryOverJourneyContext(
+    readActiveJourney(),
+    createJourneyFromScreening(buildCompletedScreeningJourneyInput(mod, evalResult, usedAnswers, labels)),
   );
   writeActiveJourney(journey);
   setActiveJourneyId(journey.id);

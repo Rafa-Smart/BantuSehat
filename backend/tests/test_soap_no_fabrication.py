@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
+from app.domain.services.soap_wording import ICD10_NOT_ASSIGNED
 from app.application.dtos.soap_dtos import GenerateSoapInput
 from app.application.use_cases.generate_soap_preview import GenerateSoapPreviewUseCase
 from app.infrastructure.database.supabase_soap_repository import SupabaseSoapRepository
@@ -114,13 +115,13 @@ class SoapNoFabricationTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(result.patient_gender)
         self.assertEqual(result.patient_nik_masked, "Belum tersedia")
         self.assertEqual(result.verification_url, "")
-        self.assertIn("bukan RME resmi", result.legal_disclaimer)
+        self.assertIn("bukan rekam medis resmi", result.legal_disclaimer)
         self.assertEqual(result.subjective["chief_complaint"], "Belum tercatat")
         self.assertEqual(result.subjective["allergies"], ["Belum tercatat"])
         self.assertIsNone(result.subjective["pain_scale"])
         self.assertEqual(result.objective["vital_signs"], {})
         self.assertEqual(result.assessment["triage_urgency"], "not_assessed")
-        self.assertEqual(result.assessment["primary_diagnosis"]["icd10"], "Belum ditetapkan")
+        self.assertEqual(result.assessment["primary_diagnosis"]["icd10"], ICD10_NOT_ASSIGNED)
         self.assertEqual(result.assessment["cited_guidelines"], [])
         self.assertEqual(result.plan["prescribed_medications"], [])
         self.assertEqual(result.plan["first_aid_and_care"], [])
@@ -328,7 +329,7 @@ class SoapNoFabricationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.subjective["chief_complaint"], "Demam")
         self.assertEqual(result.assessment["triage_urgency"], "yellow")
         self.assertTrue(result.assessment["is_emergency"])
-        self.assertEqual(result.assessment["primary_diagnosis"]["icd10"], "Belum ditetapkan")
+        self.assertEqual(result.assessment["primary_diagnosis"]["icd10"], ICD10_NOT_ASSIGNED)
         self.assertEqual(result.assessment["cited_guidelines"], ["Pedoman uji"])
         self.assertIn("demam sejak kemarin", result.subjective["history_of_present_illness"].lower())
         self.assertEqual(result.subjective["duration_days"], 1)

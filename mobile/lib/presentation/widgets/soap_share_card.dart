@@ -3,12 +3,20 @@ import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/di/service_locator.dart';
+import '../../domain/entities/soap_entity.dart';
 import '../../domain/repositories/i_auth_repository.dart';
+import '../widgets/soap/soap_bundle_share_picker.dart';
 
 class SoapShareCard extends StatefulWidget {
   final String recordId;
+  final List<SoapHistoryItemEntity> history;
   final IAuthRepository auth;
-  const SoapShareCard({super.key, required this.recordId, required this.auth});
+  const SoapShareCard({
+    super.key,
+    required this.recordId,
+    required this.history,
+    required this.auth,
+  });
 
   @override
   State<SoapShareCard> createState() => _SoapShareCardState();
@@ -20,11 +28,13 @@ class _SoapShareCardState extends State<SoapShareCard> {
   );
   bool _active = false;
   bool _busy = false;
+  bool _picking = false;
   bool _includeAddress = false;
   bool _includePhone = false;
   bool _includeEmergencyContact = false;
   bool _includeNik = false;
   String? _url;
+  String? _bundleId;
   String? _error;
 
   @override
@@ -42,25 +52,28 @@ class _SoapShareCardState extends State<SoapShareCard> {
     }
   }
 
-  Future<void> _share() async {
+  void _onShared(({String bundleId, String url}) shared) {
+    setState(() {
+      _active = true;
+      _url = shared.url;
+      _bundleId = shared.bundleId;
+      _picking = false;
+    });
+  }
+
+  Future<void> _revokeBundle() async {
+    final bundleId = _bundleId;
+    if (bundleId == null) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final url = await _repository.share(
-        widget.recordId,
-        shareOptions: {
-          'include_address': _includeAddress,
-          'include_phone': _includePhone,
-          'include_emergency_contact': _includeEmergencyContact,
-          'include_nik': _includeNik,
-        },
-      );
+      await _repository.revokeBundle(bundleId);
       if (mounted) {
         setState(() {
-          _active = true;
-          _url = url;
+          _url = null;
+          _bundleId = null;
         });
       }
     } catch (error) {
@@ -98,14 +111,14 @@ class _SoapShareCardState extends State<SoapShareCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Bagikan SOAP ini',
+            'Bagikan catatan',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
           const Text(
-            'Tautan QR dapat dibuka siapa saja yang memilikinya sampai Anda mencabut akses. Secara bawaan, QR menampilkan SOAP serta identitas dasar dan profil medis terbaru. Salinan di riwayat dokter tetap tersimpan jika QR dicabut.',
+            'Pilih catatan yang ingin dibagikan, lalu QR dibuat. Siapa pun yang memiliki QR ini bisa melihat catatan yang dipilih sampai Anda mencabut akses. Secara bawaan, QR menampilkan catatan serta identitas dasar dan profil medis terbaru.',
           ),
-          if (_url == null) ...[
+          if (_url == null && !_picking) ...[
             const SizedBox(height: 8),
             CheckboxListTile(
               dense: true,
@@ -137,12 +150,25 @@ class _SoapShareCardState extends State<SoapShareCard> {
               onChanged: (v) => setState(() => _includeNik = v ?? false),
             ),
           ],
-          if (_active && _url == null)
+          if (_active && _url == null && !_picking)
             const Padding(
               padding: EdgeInsets.only(top: 8),
               child: Text(
                 'QR masih aktif. Buat QR baru untuk menampilkannya; QR lama akan berhenti berlaku.',
               ),
+            ),
+          if (_picking)
+            SoapBundleSharePicker(
+              items: widget.history,
+              initialRecordId: widget.recordId,
+              repository: _repository,
+              shareOptions: {
+                'include_address': _includeAddress,
+                'include_phone': _includePhone,
+                'include_emergency_contact': _includeEmergencyContact,
+                'include_nik': _includeNik,
+              },
+              onShared: _onShared,
             ),
           if (_url != null) ...[
             const SizedBox(height: 12),
@@ -166,16 +192,32 @@ class _SoapShareCardState extends State<SoapShareCard> {
           Wrap(
             spacing: 8,
             children: [
-              FilledButton(
-                onPressed: _busy ? null : _share,
-                child: Text(
-                  _busy
-                      ? 'Menyiapkan…'
-                      : _active
-                      ? 'Buat QR baru'
-                      : 'Bagikan',
+              if (_url == null)
+                FilledButton(
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() => _picking = !_picking),
+                  child: Text(
+                    _picking
+                        ? 'Batal'
+                        : _active
+                        ? 'Buat QR baru'
+                        : 'Pilih catatan lalu buat QR',
+                  ),
+                )
+              else
+                FilledButton(
+                  onPressed: () => setState(() {
+                    _url = null;
+                    _picking = true;
+                  }),
+                  child: const Text('Ubah pilihan'),
                 ),
-              ),
+              if (_url != null)
+                OutlinedButton(
+                  onPressed: _busy ? null : _revokeBundle,
+                  child: const Text('Cabut QR ini'),
+                ),
               if (_active)
                 OutlinedButton(
                   onPressed: _busy ? null : _revoke,

@@ -1304,6 +1304,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
   Widget _saveToSoapButton(SoapSources sources) => SizedBox(
     width: double.infinity,
     child: SaveToSoapButton(
+      onSaved: widget.appState.linkSoapRecordToJourney,
       secondary: true,
       sources: sources,
       onOpenRecord: (id) => openSavedSoapInApp(context, widget.appState, id),

@@ -116,6 +116,11 @@ class ChatRequest(BaseModel):
         default=None,
         description="Konteks hasil skrining mandiri aktif (non-PII) agar AI tidak mengulang pertanyaan",
     )
+    soap_record_id: Optional[str] = Field(
+        default=None,
+        max_length=64,
+        description="ID rekam SOAP milik pasien; backend memuat isi lengkapnya sebagai konteks chat",
+    )
     mode: str = Field(default="standard", pattern="^(standard|deepen)$")
     deepen_round: int = Field(default=0, ge=0, le=10)
     clarification_answers: List[ClarificationAnswerSchema] = Field(default_factory=list, max_length=20)

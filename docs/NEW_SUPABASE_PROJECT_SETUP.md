@@ -65,6 +65,7 @@ scripts/migration_community_username_schedule.sql
 scripts/migration_screening_number_range.sql
 scripts/migration_consultation_notification_dispatch.sql
 scripts/migration_soap_sharing.sql
+scripts/migration_soap_share_bundles.sql
 scripts/migration_medical_profile_and_soap_encryption.sql
 scripts/migration_reminder_push_rate_limits.sql
 ```

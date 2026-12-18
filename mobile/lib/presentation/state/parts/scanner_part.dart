@@ -70,6 +70,7 @@ extension HealtyAppStateScanner on HealtyAppState {
         tab: 'lab',
         label: result.summary,
         urgency: result.hasPanicValues ? 'urgent' : null,
+        recordId: result.recordId,
       );
     } catch (e) {
       if (requestId != _labAnalysisRequestId) return;
@@ -136,6 +137,7 @@ extension HealtyAppStateScanner on HealtyAppState {
         tab: 'derma',
         label: '${result.label} — ${result.recommendation}',
         urgency: result.riskCategory,
+        recordId: result.recordId,
       );
     } catch (e) {
       if (requestId != _skinAnalysisRequestId) return;
@@ -185,6 +187,7 @@ extension HealtyAppStateScanner on HealtyAppState {
         tab: 'wound',
         label: '${result.label} — ${result.recommendation}',
         urgency: result.emergencyLevel,
+        recordId: result.recordId,
       );
     } catch (e) {
       if (requestId != _woundAnalysisRequestId) return;

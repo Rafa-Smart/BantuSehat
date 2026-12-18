@@ -17,11 +17,11 @@ import {
   DOCTOR_SIDE_DESTINATIONS,
 } from './adaptive-side-nav';
 
-import { shouldPromptJourneyContextGuard } from '../journey/journey-context-guard-modal';
+import { buildJourneyCarryHref } from '../journey/journey-carry';
 import { useActiveJourney } from '../journey/use-active-journey';
 
 import { useShellPreferences, useShellRole } from './use-shell-session';
-import { ShellJourneyGuard, ShellMain } from './app-shell-sections';
+import { ShellMain } from './app-shell-sections';
 
 export interface AppShellProps {
   children: ReactNode;
@@ -67,12 +67,6 @@ export function AppShell({
   const currentIndex = PATH_TO_INDEX[currentPath] ?? 0;
   const { isNavCollapsed, savedHighContrast, toggleNav } = useShellPreferences();
   const { needsConsent, isDoctorRole, isAdminRole, isPatientRole, isRestrictedRole, isUnauthorizedRoute, isEntryReady, isRoleLoading } = useShellRole(currentPath, showNav, router);
-  const [pendingNavGuard, setPendingNavGuard] = useState<{
-    path: string;
-    index: number;
-  } | null>(null);
-  const [isSavingGuardSoap, setIsSavingGuardSoap] = useState(false);
-  const [guardSoapError, setGuardSoapError] = useState<string | null>(null);
   const [isSosModalOpen, setIsSosModalOpen] = useState(false);
 
   const executeNavigation = (path: string, index: number) => {
@@ -80,12 +74,9 @@ export function AppShell({
     else router.push(path);
   };
 
-  const navigateWithGuard = (path: string, index: number) => {
-    if (!isRestrictedRole && shouldPromptJourneyContextGuard(currentPath, path, activeJourney)) {
-      setPendingNavGuard({ path, index });
-      return;
-    }
-    executeNavigation(path, index);
+  const navigateToDestination = (path: string, index: number) => {
+    const carriesJourney = !isRestrictedRole && activeJourney !== null && path.startsWith('/app/chat');
+    executeNavigation(carriesJourney ? buildJourneyCarryHref(path, activeJourney.id) : path, index);
   };
 
   const sideDestinations = isAdminRole
@@ -126,13 +117,13 @@ export function AppShell({
   const handleMobileIndexChanged = (index: number) => {
     const dest = mobileDestinations[index];
     if (dest?.path) {
-      navigateWithGuard(dest.path, index);
+      navigateToDestination(dest.path, index);
     }
   };
 
   const handleDesktopNavigate = (path: string) => {
     const idx = PATH_TO_INDEX[path] ?? 0;
-    navigateWithGuard(path, idx);
+    navigateToDestination(path, idx);
   };
 
   return (
@@ -184,7 +175,6 @@ export function AppShell({
         </ShellMain>
       </WorkspaceSosContext.Provider>
 
-      <ShellJourneyGuard pendingNavGuard={pendingNavGuard} activeJourney={activeJourney} isSavingGuardSoap={isSavingGuardSoap} guardSoapError={guardSoapError} setIsSavingGuardSoap={setIsSavingGuardSoap} setGuardSoapError={setGuardSoapError} setPendingNavGuard={setPendingNavGuard} executeNavigation={executeNavigation} />
       <SosCountdownModal
         open={isSosModalOpen}
         triggerSource="manual_sos"

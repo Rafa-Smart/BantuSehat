@@ -42,6 +42,7 @@ export class ChatRepositoryImpl implements IChatRepository {
         mode: params.mode,
         deepen_round: params.deepenRound,
         include_profile: params.includeProfile ? true : undefined,
+        soap_record_id: params.soapRecordId,
         clarification_answers:
           params.clarificationAnswers && params.clarificationAnswers.length > 0
             ? params.clarificationAnswers.map((item) => ({

@@ -412,11 +412,13 @@ class _PatientDashboardCloneMobileState
     ];
   }
 
+  /// Kondisi umum dari catatan terakhir. Riwayat beranda dipakai bila catatan
+  /// lengkap belum dibuka di tab Catatan, sehingga nilainya tidak tertinggal.
   String _conditionText() {
     final impression = _state.soapRecord?.assessment.clinicalImpression;
-    return (impression == null || impression.isEmpty)
-        ? 'Belum dinilai'
-        : impression;
+    if (impression != null && impression.trim().isNotEmpty) return impression;
+    final summary = _latestSoap()?.clinicalSummary.trim() ?? '';
+    return summary.isEmpty ? 'Belum dinilai' : summary;
   }
 
   String _nextVisitText() {

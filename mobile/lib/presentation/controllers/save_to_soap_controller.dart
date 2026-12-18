@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../domain/services/soap_timeline.dart';
 import '../../core/network/api_client.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../../domain/entities/soap_save_entities.dart';
@@ -7,15 +8,22 @@ import '../../domain/repositories/i_soap_save_repository.dart';
 
 /// Logika dialog "Simpan ke Catatan SOAP" web, satu instance per sheet.
 class SaveToSoapController extends ChangeNotifier {
-  SaveToSoapController({required this.repository, required this.sources})
-    : _manualNote = sources.manualNote ?? '';
+  SaveToSoapController({
+    required this.repository,
+    required this.sources,
+    this.onSaved,
+  }) : _manualNote = sources.manualNote ?? '';
 
-  static const missingTargetMessage = 'Pilih dokumen SOAP tujuan terlebih dahulu.';
+  static const missingTargetMessage =
+      'Pilih dokumen SOAP tujuan terlebih dahulu.';
   static const loadFallbackMessage = 'Gagal memuat pratinjau data klinis.';
   static const saveFallbackMessage = 'Dokumen SOAP belum berhasil disimpan.';
 
   final ISoapSaveRepository repository;
   final SoapSources sources;
+
+  /// Dipanggil setelah rekam tersimpan, untuk menautkannya ke jurnal aktif.
+  final void Function(String recordId)? onSaved;
 
   SoapSaveMode _mode = SoapSaveMode.newRecord;
   String? _targetRecordId;
@@ -46,14 +54,17 @@ class SaveToSoapController extends ChangeNotifier {
     _notify();
     try {
       final results = await Future.wait<Object>([
-        repository.listHistory().catchError((_) => const <SoapHistoryItemEntity>[]),
+        repository.listHistory().catchError(
+          (_) => const <SoapHistoryItemEntity>[],
+        ),
         repository.previewEvidence(sources),
       ]);
       _history = results[0] as List<SoapHistoryItemEntity>;
       _evidence = results[1] as SoapEvidencePreview;
-      if (_history.isNotEmpty) {
+      final sameDay = findSameDayRecord(_history, DateTime.now());
+      if (sameDay != null) {
         _mode = SoapSaveMode.append;
-        _targetRecordId = _history.first.recordId;
+        _targetRecordId = sameDay.recordId;
       } else {
         _mode = SoapSaveMode.newRecord;
         _targetRecordId = null;
@@ -101,6 +112,8 @@ class SaveToSoapController extends ChangeNotifier {
           manualNote: _manualNote,
         ),
       );
+      final savedId = _saved?.recordId;
+      if (savedId != null && savedId.isNotEmpty) onSaved?.call(savedId);
     } catch (error) {
       _error = _messageOf(error, saveFallbackMessage);
     } finally {

@@ -238,7 +238,11 @@ abstract final class ServiceLocator {
         final location = await locationService().getCurrent();
         // Lokasi cadangan (bukan GPS nyata) tidak dikirim ke kontak darurat.
         if (location.isFallback) return (lat: null, lng: null, accuracy: null);
-        return (lat: location.latitude, lng: location.longitude, accuracy: null);
+        return (
+          lat: location.latitude,
+          lng: location.longitude,
+          accuracy: null,
+        );
       } catch (_) {
         return (lat: null, lng: null, accuracy: null);
       }
@@ -249,20 +253,25 @@ abstract final class ServiceLocator {
   static SaveToSoapController saveToSoapController({
     required SoapSources sources,
     Object? remoteDataSource,
+    void Function(String recordId)? onSaved,
   }) => SaveToSoapController(
-    repository: SoapSaveRepositoryImpl(_resolveRemote(remoteDataSource).apiClient),
+    repository: SoapSaveRepositoryImpl(
+      _resolveRemote(remoteDataSource).apiClient,
+    ),
     sources: sources,
+    onSaved: onSaved,
   );
 
   /// Penyedia berbagi berkas (teks/.ics) lewat menu berbagi Android.
   static IFileShareService fileShareService() => FileShareService();
 
   /// Bagikan dokumen SOAP (HTML) sebagai berkas lewat menu berbagi Android.
-  static SoapDocumentController soapDocumentController([Object? remoteDataSource]) =>
-      SoapDocumentController(
-        exportUseCase: exportSoapUseCase(remoteDataSource),
-        share: FileShareService(),
-      );
+  static SoapDocumentController soapDocumentController([
+    Object? remoteDataSource,
+  ]) => SoapDocumentController(
+    exportUseCase: exportSoapUseCase(remoteDataSource),
+    share: FileShareService(),
+  );
 
   /// Controller status & pengajuan ulang dokter (satu per dashboard dokter).
   static DoctorApplicationController doctorApplicationController({
