@@ -64,13 +64,65 @@ class _DoctorCalendarTabState extends State<DoctorCalendarTab> {
     }
   }
 
-  Future<void> _add(String day) async {
-    final batch = await showDoctorSlotForm(
-      context,
-      initialDay: DateTime.parse(day),
+  /// Ketuk tanggal: buka lembar jadwal untuk hari itu (sejalan dengan popup di web).
+  Future<void> _openDay(String day) async {
+    setState(() => _selectedDay = day);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) {
+          Future<void> runAndRefresh(Future<void> Function() action) async {
+            await _run(action);
+            if (sheetContext.mounted) setSheetState(() {});
+          }
+
+          Future<void> add() async {
+            final batch = await showDoctorSlotForm(
+              sheetContext,
+              initialDay: DateTime.parse(day),
+            );
+            if (batch == null || !sheetContext.mounted) return;
+            await runAndRefresh(() => widget.onCreate(batch));
+          }
+
+          final daySlots = groupSlotsByDay(widget.slots)[day] ?? const [];
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DayHeading(dayKeyValue: day, count: daySlots.length),
+                  const SizedBox(height: 8),
+                  SlotDayList(
+                    slots: daySlots,
+                    subtitle: (slot) => _bookingText(slot, widget.appointments),
+                    trailing: (slot) => slot.bookingStatus != null
+                        ? null
+                        : IconButton(
+                            tooltip: 'Tutup slot',
+                            onPressed: () =>
+                                runAndRefresh(() => widget.onClose(slot.id)),
+                            icon: const Icon(
+                              Icons.delete_outline_rounded,
+                              color: AppColors.rose600,
+                            ),
+                          ),
+                  ),
+                  const SizedBox(height: 12),
+                  ButtonInButton(
+                    label: '+ Tambah jadwal',
+                    onPressed: add,
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
-    if (batch == null || !mounted) return;
-    await _run(() => widget.onCreate(batch));
   }
 
   @override
@@ -91,49 +143,18 @@ class _DoctorCalendarTabState extends State<DoctorCalendarTab> {
             mode: CalendarMode.doctor,
             marks: buildSlotMarks(widget.slots),
             selectedDay: selectedDay,
-            onSelectDay: (day) => setState(() => _selectedDay = day),
+            onSelectDay: _openDay,
             now: widget.now,
           ),
         ),
         const CalendarLegend(tones: CalendarTone.values),
         const SizedBox(height: 8),
-        if (selectedDay == null)
-          Text(
-            'Pilih tanggal di kalender untuk menambah jadwal.',
-            style: AppTypography.bodySmall,
-          )
-        else
-          FrostedGlassCard(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                DayHeading(
-                  dayKeyValue: selectedDay,
-                  count: byDay[selectedDay]?.length ?? 0,
-                ),
-                SlotDayList(
-                  slots: byDay[selectedDay] ?? const [],
-                  subtitle: (slot) => _bookingText(slot, widget.appointments),
-                  trailing: (slot) => slot.bookingStatus != null
-                      ? null
-                      : IconButton(
-                          tooltip: 'Tutup jadwal',
-                          onPressed: () => _run(() => widget.onClose(slot.id)),
-                          icon: const Icon(
-                            Icons.delete_outline_rounded,
-                            color: AppColors.rose600,
-                          ),
-                        ),
-                ),
-                const SizedBox(height: 8),
-                ButtonInButton(
-                  label: '+ Tambah jadwal',
-                  onPressed: () => _add(selectedDay),
-                ),
-              ],
-            ),
-          ),
+        Text(
+          selectedDay == null
+              ? 'Ketuk tanggal untuk melihat dan menambah jadwal.'
+              : '${byDay[selectedDay]?.length ?? 0} slot di ${formatDayHeading(selectedDay)}.',
+          style: AppTypography.bodySmall,
+        ),
       ],
     );
   }
