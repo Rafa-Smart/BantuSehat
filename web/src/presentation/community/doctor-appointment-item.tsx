@@ -66,6 +66,8 @@ export function DoctorAppointmentItem({ item, dash }: { item: Appointment; dash:
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {item.doctor_slots?.kind === 'in_person' ? (
             <SlotKindBadge slot={item.doctor_slots} />
+          ) : timing.state === 'ended' ? (
+            <span className="text-xs font-semibold text-rose-700">Waktu sesi telah berakhir.</span>
           ) : (
             <VideoRoomLink
               appointmentId={item.id}

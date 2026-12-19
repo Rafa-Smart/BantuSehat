@@ -120,6 +120,8 @@ class _PatientConsultationsScreenState
         )
         .toList(growable: false);
     final shown = _filter == 'past' ? past : active;
+    // Akun dokter memakai layar yang sama, tetapi bukan pemesan: jangan tawarkan "Cari dokter".
+    final isDoctorAccount = widget.appState.memberRole == 'doctor';
 
     return GlassBackdrop(
       child: Scaffold(
@@ -180,7 +182,11 @@ class _PatientConsultationsScreenState
                 FrostedGlassCard(
                   padding: const EdgeInsets.all(18),
                   child: Text(
-                    _filter == 'past' ? 'Belum ada riwayat konsultasi.' : 'Belum ada jadwal konsultasi aktif. Pilih dokter di Direktori Komunitas untuk memesan sesi.',
+                    _filter == 'past'
+                        ? 'Belum ada riwayat konsultasi.'
+                        : isDoctorAccount
+                        ? 'Belum ada janji aktif. Pasien yang memesan jadwal Anda akan muncul di sini.'
+                        : 'Belum ada jadwal konsultasi aktif. Pilih dokter di Direktori Komunitas untuk memesan sesi.',
                     style: AppTypography.bodyMedium,
                   ),
                 ),

@@ -8,11 +8,13 @@ String _message(Object error) =>
     error.toString().replaceFirst('Exception: ', '');
 
 /// Memuat jadwal dokter, menampilkan kalender pemesanan, lalu mengirim permintaan
-/// konsultasi. Hasil dan kegagalan dilaporkan lewat SnackBar.
+/// konsultasi. Hasil dan kegagalan dilaporkan lewat SnackBar. Bila [onOpenConsultations]
+/// diisi, SnackBar sukses menampilkan aksi "Lihat" menuju Konsultasi Saya.
 Future<void> showDoctorBookingSheet(
   BuildContext context, {
   required ICommunityRepository repository,
   required CommunityMemberEntity doctor,
+  VoidCallback? onOpenConsultations,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   void notice(String text) =>
@@ -52,7 +54,14 @@ Future<void> showDoctorBookingSheet(
 
   try {
     await repository.book(request.$1.id, note: request.$2);
-    notice('Permintaan konsultasi dikirim.');
+    messenger.showSnackBar(
+      SnackBar(
+        content: const Text('Permintaan konsultasi dikirim.'),
+        action: onOpenConsultations == null
+            ? null
+            : SnackBarAction(label: 'Lihat', onPressed: onOpenConsultations),
+      ),
+    );
   } catch (e) {
     notice('Gagal memesan: ${_message(e)}');
   }

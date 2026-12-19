@@ -15,6 +15,7 @@ import '../widgets/community/community_post_card.dart';
 import '../widgets/community/doctor_booking_flow.dart';
 import '../widgets/community/member_profile_actions.dart';
 import 'dm_chats_screen.dart';
+import 'patient_consultations_screen.dart';
 import 'post_detail_screen.dart';
 import '../widgets/healty_app_bar.dart';
 
@@ -257,6 +258,13 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                           context,
                           repository: widget.appState.communityRepository,
                           doctor: m,
+                          onOpenConsultations: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => PatientConsultationsScreen(
+                                appState: widget.appState,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],
