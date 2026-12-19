@@ -69,7 +69,7 @@ export const TRACKABLE_FEATURES: TrackableFeature[] = [
   },
   {
     key: 'komunitas',
-    path: '/app/komunitas',
+    path: '/komunitas',
     label: 'Komunitas Kesehatan',
     hint: 'Ikuti diskusi, tips pemulihan, dan tanya jawab bersama komunitas.',
   },

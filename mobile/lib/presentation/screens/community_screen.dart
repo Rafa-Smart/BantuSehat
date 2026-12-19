@@ -353,7 +353,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
   }
 
   Future<void> _openDoctorBooking(CommunityMemberEntity doctor) =>
-      showDoctorBookingSheet(context, repository: _repo, doctor: doctor);
+      showDoctorBookingSheet(
+        context,
+        repository: _repo,
+        doctor: doctor,
+        onOpenConsultations: () =>
+            _push(PatientConsultationsScreen(appState: widget.appState)),
+      );
 
   Future<void> _openApplyDoctorDialog() async {
     final specCtrl = TextEditingController();
