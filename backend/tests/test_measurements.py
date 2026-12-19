@@ -2,12 +2,20 @@ import unittest
 from datetime import datetime, timezone
 from fastapi.testclient import TestClient
 
+from app.presentation.dependencies import get_consume_patient_rate_limit_use_case
 from app.main import app
 from app.domain.repositories.base_measurement_repository import BaseMeasurementRepository
 from app.application.use_cases.manage_measurements import ManageMeasurementsUseCase
 from app.presentation.dependencies import get_manage_measurements_use_case
 from app.presentation.patient_security import get_current_user_id
 from app.presentation.patient_consent_security import require_patient_consent
+
+
+class _AllowAllPatientRateLimit:
+    """Pembatas palsu untuk tes: selalu mengizinkan, tanpa database."""
+
+    async def execute(self, *args, **kwargs):
+        return 0
 
 
 class _InMemoryMeasurementRepo(BaseMeasurementRepository):
@@ -49,6 +57,7 @@ class MeasurementRouterTests(unittest.TestCase):
         app.dependency_overrides[get_manage_measurements_use_case] = lambda: uc
         app.dependency_overrides[get_current_user_id] = lambda: "00000000-0000-0000-0000-000000000099"
         app.dependency_overrides[require_patient_consent] = lambda: None
+        app.dependency_overrides[get_consume_patient_rate_limit_use_case] = lambda: _AllowAllPatientRateLimit()
         self.client = TestClient(app)
 
     def tearDown(self) -> None:

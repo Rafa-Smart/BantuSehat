@@ -360,12 +360,16 @@ class SupabasePatientProfileRepository(BasePatientProfileRepository):
         matched: Optional[EmergencyContactItem] = None
         for contact in profile.emergency_contacts:
             if contact.invite_token == invite_token:
-                contact.telegram_chat_id = chat_id
-                contact.telegram_username = username
                 matched = contact
                 break
         if matched is None:
             return None
+        # An invite link binds one Telegram account. A contact that is already
+        # linked to another chat cannot be re-pointed by whoever holds the link.
+        if matched.telegram_chat_id and int(matched.telegram_chat_id) != int(chat_id):
+            return None
+        matched.telegram_chat_id = chat_id
+        matched.telegram_username = username
         await self.save_medical_profile(profile)
         return matched
 

@@ -1,4 +1,3 @@
-import hmac
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -11,6 +10,7 @@ from app.application.use_cases.telegram.telegram_reminder_dispatch import (
     MAX_DISPATCH_WINDOW_MINUTES,
 )
 from app.core.config import get_settings
+from app.presentation.cron_auth import require_cron_secret
 from app.presentation.dependencies import get_manage_web_notifications_use_case, get_consultation_notification_dispatcher
 from app.presentation.patient_security import get_current_user_id
 from app.presentation.rate_limiting import patient_rate_limit
@@ -89,9 +89,8 @@ async def dispatch_web_notifications(
     x_cron_secret: Optional[str] = Header(default=None, alias="X-Cron-Secret"),
     use_case: ManageWebNotificationsUseCase = Depends(get_manage_web_notifications_use_case),
 ):
-    expected = (get_settings().TELEGRAM_DISPATCH_SECRET or "").strip()
-    if not expected or not x_cron_secret or not hmac.compare_digest(expected, x_cron_secret.strip()):
-        raise HTTPException(status_code=403, detail="Cron secret tidak valid.")
+    settings = get_settings()
+    require_cron_secret(x_cron_secret, settings.WEB_PUSH_DISPATCH_SECRET or settings.TELEGRAM_DISPATCH_SECRET)
     return await use_case.dispatch_due(window_minutes=max(1, min(window_minutes, MAX_DISPATCH_WINDOW_MINUTES)))
 
 
@@ -101,7 +100,9 @@ async def dispatch_consultation_notifications(
     x_cron_secret: Optional[str] = Header(default=None, alias="X-Cron-Secret"),
     use_case: DispatchConsultationNotificationsUseCase = Depends(get_consultation_notification_dispatcher),
 ):
-    expected = (get_settings().TELEGRAM_DISPATCH_SECRET or "").strip()
-    if not expected or not x_cron_secret or not hmac.compare_digest(expected, x_cron_secret.strip()):
-        raise HTTPException(status_code=403, detail="Cron secret tidak valid.")
+    settings = get_settings()
+    require_cron_secret(
+        x_cron_secret,
+        settings.CONSULTATION_DISPATCH_SECRET or settings.TELEGRAM_DISPATCH_SECRET,
+    )
     return await use_case.dispatch_due(window_minutes=max(1, min(window_minutes, 15)))

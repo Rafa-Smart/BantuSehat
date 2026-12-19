@@ -2,12 +2,23 @@
 
 from __future__ import annotations
 
+import re
 from typing import Literal, Optional
 
 from app.application.ports.medical_term_lookup import MedicalTermLookup
 from app.application.ports.rest_table_gateway import RestTableGateway
 
 SuggestionKind = Literal["allergy", "condition", "medication"]
+
+# PostgREST filter syntax uses , ( ) . : * and quotes. Anything outside letters,
+# digits, spaces, and hyphens is dropped so user text can never add filters.
+_FILTER_UNSAFE_CHARS = re.compile(r"[^\w\s-]|_")
+_MIN_FILTER_QUERY_LENGTH = 2
+
+
+def to_filter_safe_query(raw: str) -> str:
+    """Return ``raw`` reduced to characters that are inert inside a PostgREST filter."""
+    return " ".join(_FILTER_UNSAFE_CHARS.sub(" ", raw).split())
 
 CURATED_ALLERGIES: tuple[str, ...] = (
     "Penisilin",
@@ -145,12 +156,15 @@ class SuggestMedicalTermsUseCase:
     async def _search_supabase_medicines(self, query: str) -> list[str]:
         if not self._client or not self._client.is_configured:
             return []
+        safe_query = to_filter_safe_query(query)
+        if len(safe_query) < _MIN_FILTER_QUERY_LENGTH:
+            return []
         try:
             rows = await self._client.get(
                 "medicines",
                 params={
                     "select": "name,generic_name",
-                    "or": f"(name.ilike.*{query}*,generic_name.ilike.*{query}*)",
+                    "or": f"(name.ilike.*{safe_query}*,generic_name.ilike.*{safe_query}*)",
                     "limit": "8",
                 },
             )

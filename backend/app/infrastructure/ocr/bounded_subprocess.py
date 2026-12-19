@@ -4,10 +4,28 @@ import os
 import subprocess
 import threading
 from dataclasses import dataclass
+from typing import Callable, Optional
 
 from app.core.errors import ThirdPartyServiceError
 
+try:
+    import resource
+except ImportError:  # pragma: no cover - resource limits are POSIX-only
+    resource = None
+
 MAX_EXTRACTED_MARKDOWN_BYTES = 200_000
+# A zip bomb expands in the child, not in the backend. Cap its address space so a
+# crafted Office or image file cannot take the whole worker down with it.
+MAX_CHILD_ADDRESS_SPACE_BYTES = 2 * 1024 * 1024 * 1024
+MAX_CHILD_CPU_SECONDS = 120
+
+
+def _child_limits_preexec() -> None:
+    """Runs in the forked child before exec: apply memory and CPU ceilings."""
+    if resource is None:
+        return
+    resource.setrlimit(resource.RLIMIT_AS, (MAX_CHILD_ADDRESS_SPACE_BYTES, MAX_CHILD_ADDRESS_SPACE_BYTES))
+    resource.setrlimit(resource.RLIMIT_CPU, (MAX_CHILD_CPU_SECONDS, MAX_CHILD_CPU_SECONDS))
 
 
 def build_child_env() -> dict:
@@ -41,6 +59,7 @@ def run_bounded_capture(
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         env=child_env,
+        preexec_fn=_child_limits_preexec if resource is not None else None,
     )
     if process.stdout is None:
         process.kill()

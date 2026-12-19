@@ -2,6 +2,8 @@ from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 
+from app.presentation.rate_limiting import patient_rate_limit
+from app.presentation.ip_rate_limiting import ip_rate_limit
 from app.application.dtos.lab_dtos import LabScanInput
 from app.application.use_cases.authorize_patient_access import AuthorizePatientAccessUseCase
 from app.application.use_cases.get_loinc_dictionary import GetLoincDictionaryUseCase
@@ -23,7 +25,6 @@ from app.presentation.patient_security import (
     get_current_user_id,
     get_patient_access,
 )
-from app.presentation.rate_limiting import patient_rate_limit
 
 router = APIRouter(prefix="/lab", tags=["LabScan & LOINC Normalization"])
 
@@ -103,7 +104,12 @@ async def upload_lab_document(
         return await _execute_lab_normalization(use_case, inp)
 
 
-@router.get("/dictionary", response_model=LoincDictionaryResponse, status_code=status.HTTP_200_OK)
+@router.get(
+    "/dictionary",
+    response_model=LoincDictionaryResponse,
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(ip_rate_limit("lab_dictionary", per_minute=120))],
+)
 async def get_loinc_dictionary(
     use_case: GetLoincDictionaryUseCase = Depends(get_loinc_dictionary_use_case),
 ):

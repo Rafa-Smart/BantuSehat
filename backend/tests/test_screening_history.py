@@ -1,11 +1,20 @@
 import unittest
 from datetime import datetime, timezone
 from typing import List, Optional
+from app.presentation.dependencies import get_consume_patient_rate_limit_use_case
+from app.presentation.patient_security import get_current_user_id
 from app.domain.entities.screening_record import ScreeningRecord, ScreeningRecordFilter
 from app.domain.repositories.base_screening_repository import BaseScreeningRepository
 from app.application.use_cases.screening.save_screening_record import SaveScreeningRecordUseCase
 from app.application.use_cases.screening.get_screening_history import GetScreeningHistoryUseCase
 from app.application.use_cases.screening.delete_screening_record import DeleteScreeningRecordUseCase
+
+
+class _AllowAllPatientRateLimit:
+    """Pembatas palsu untuk tes: selalu mengizinkan, tanpa database."""
+
+    async def execute(self, *args, **kwargs):
+        return 0
 
 
 class FakeScreeningRepository(BaseScreeningRepository):
@@ -201,6 +210,8 @@ class TestScreeningEvaluateRecordId(unittest.TestCase):
 
         app.dependency_overrides[get_optional_user_id] = lambda: "user-1"
         app.dependency_overrides[require_patient_consent] = lambda: None
+        app.dependency_overrides[get_consume_patient_rate_limit_use_case] = lambda: _AllowAllPatientRateLimit()
+        app.dependency_overrides[get_current_user_id] = lambda: "11111111-1111-4111-8111-111111111111"
         app.dependency_overrides[get_save_screening_record_use_case] = lambda: mock_save
         from app.presentation.api.v1.routers.screening_router import engine as router_engine
 

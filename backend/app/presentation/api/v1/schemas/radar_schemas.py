@@ -6,7 +6,7 @@ class RadarNearbyRequest(BaseModel):
     longitude: float = Field(..., ge=-180.0, le=180.0, description="Koordinat Longitude GPS pengguna")
     radius_km: float = Field(default=5.0, ge=0.5, le=50.0, description="Radius pencarian dalam kilometer")
     facility_type: Optional[Literal["hospital", "puskesmas", "clinic", "pharmacy"]] = Field(default=None, description="Filter fasilitas")
-    medicine_keywords: Optional[List[str]] = Field(default=None, description="Daftar nama obat untuk dicari link resminya")
+    medicine_keywords: Optional[List[str]] = Field(default=None, max_length=20, description="Daftar nama obat untuk dicari link resminya (maks 20)")
     only_open_24h: bool = Field(default=False, description="Hanya tampilkan faskes yang buka 24 jam")
     only_emergency: bool = Field(default=False, description="Hanya tampilkan faskes dengan IGD")
     name_query: Optional[str] = Field(default=None, max_length=60, description="Cari berdasarkan nama fasilitas")

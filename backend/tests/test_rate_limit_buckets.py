@@ -13,7 +13,7 @@ from app.infrastructure.database.supabase_patient_rate_limit_repository import (
 )
 
 BACKEND = Path(__file__).resolve().parents[1]
-MIGRATION = BACKEND.parent / "scripts" / "migration_reminder_push_rate_limits.sql"
+MIGRATION = BACKEND.parent / "scripts" / "migration_patient_api_rate_limits_expand.sql"
 BUCKET_USE = re.compile(r'patient_rate_limit\(\s*"([a-z_]+)"')
 QUOTED = re.compile(r"'([a-z_]+)'")
 

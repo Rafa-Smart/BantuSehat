@@ -12,6 +12,7 @@ from app.application.use_cases.telegram.telegram_reminder_dispatch import (
 )
 from app.core.config import get_settings
 from app.presentation.dependencies import get_telegram_notifications_use_case
+from app.presentation.cron_auth import require_cron_secret
 from app.presentation.patient_security import get_current_user_id
 from app.presentation.rate_limiting import patient_rate_limit
 
@@ -154,9 +155,7 @@ async def dispatch_due_telegram_reminders(
     use_case: ManageTelegramNotificationsUseCase = Depends(get_telegram_notifications_use_case),
 ):
     """Endpoint cron terproteksi secret header untuk mengirim pengingat obat/luka yang jatuh tempo."""
-    expected_secret = (get_settings().TELEGRAM_DISPATCH_SECRET or "").strip()
-    if not expected_secret or not x_cron_secret or not hmac.compare_digest(expected_secret, x_cron_secret.strip()):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cron secret tidak valid.")
+    require_cron_secret(x_cron_secret, get_settings().TELEGRAM_DISPATCH_SECRET)
     bounded_window = max(1, min(int(window_minutes), MAX_DISPATCH_WINDOW_MINUTES))
     return await use_case.dispatch_due_reminders(window_minutes=bounded_window)
 

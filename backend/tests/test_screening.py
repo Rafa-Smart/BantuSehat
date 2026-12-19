@@ -4,7 +4,16 @@ from fastapi.testclient import TestClient
 from backend.app.main import app
 from backend.app.application.use_cases.screening.screening_engine import ScreeningEngine
 from backend.app.application.use_cases.screening.screening_engine import ScreeningModuleUnavailable
+from app.presentation.dependencies import get_consume_patient_rate_limit_use_case
+from app.presentation.patient_security import get_current_user_id
 from app.presentation.patient_consent_security import require_patient_consent
+
+
+class _AllowAllPatientRateLimit:
+    """Pembatas palsu untuk tes: selalu mengizinkan, tanpa database."""
+
+    async def execute(self, *args, **kwargs):
+        return 0
 
 
 client = TestClient(app)
@@ -148,6 +157,8 @@ def test_screening_router_api_endpoints():
 
     local_catalog = ScreeningEngine()
     app.dependency_overrides[require_patient_consent] = lambda: None
+    app.dependency_overrides[get_consume_patient_rate_limit_use_case] = lambda: _AllowAllPatientRateLimit()
+    app.dependency_overrides[get_current_user_id] = lambda: "11111111-1111-4111-8111-111111111111"
     # Jawaban dibuat dari definisi modul di repo; katalog live Supabase tidak boleh menggantinya.
     with patch.multiple(
         router_engine,

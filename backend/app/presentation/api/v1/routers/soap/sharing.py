@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from app.application.use_cases.share_soap_record import ShareSoapRecordUseCase
 from app.core.config import get_settings
 from app.core.errors import ThirdPartyServiceError
+from app.domain.services.share_expiry import is_share_expired
 from app.presentation.api.v1.routers.soap.mappers import _soap_record_response
 from app.presentation.api.v1.schemas.soap_schemas import SoapPreviewResponse, SoapShareOptionsRequest
 from app.presentation.dependencies import get_soap_share_use_case
@@ -43,7 +44,8 @@ async def soap_share_status(record_id: str, user_id: str = Depends(get_current_u
         if record is None or record.user_id != user_id:
             raise HTTPException(404, "SOAP tidak ditemukan.")
         share = await use_case.shares.active_for_record(record_id, user_id)
-        return {"active": bool(share), "created_at": share["created_at"] if share else None}
+        active = bool(share) and not is_share_expired(share)
+        return {"active": active, "created_at": share["created_at"] if share else None}
     except ThirdPartyServiceError:
         raise HTTPException(503, "Status QR SOAP belum dapat dimuat.") from None
 

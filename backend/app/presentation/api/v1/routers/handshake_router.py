@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from app.presentation.rate_limiting import patient_rate_limit
+from app.presentation.ip_rate_limiting import ip_rate_limit
 from app.core.errors import ThirdPartyServiceError
 from app.presentation.patient_security import get_current_user_id
 from app.presentation.patient_consent_security import require_patient_consent
-from app.presentation.rate_limiting import patient_rate_limit
 from app.application.dtos.handshake_dtos import (
     ClaimHandshakeDTO,
     CompleteHandshakeDTO,
@@ -66,6 +67,7 @@ async def create_handshake_session(
     "/claim",
     response_model=ClaimHandshakeResponse,
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(ip_rate_limit("handshake_claim", per_minute=20, per_hour=200))],
 )
 async def claim_handshake_session(
     payload: ClaimHandshakeRequest,
@@ -103,6 +105,7 @@ async def claim_handshake_session(
     "/complete",
     response_model=CompleteHandshakeResponse,
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(ip_rate_limit("handshake_complete", per_minute=30, per_hour=300))],
 )
 async def complete_handshake_session(
     payload: CompleteHandshakeRequest,
@@ -135,6 +138,7 @@ async def complete_handshake_session(
     "/status/{session_id}",
     response_model=HandshakeStatusResponse,
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(ip_rate_limit("handshake_status", per_minute=60, per_hour=1200))],
 )
 async def get_handshake_status(
     session_id: str,

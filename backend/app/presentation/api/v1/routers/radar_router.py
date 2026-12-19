@@ -52,7 +52,7 @@ async def find_nearby_facilities(
     dependencies=[Depends(require_patient_consent), Depends(patient_rate_limit("radar_geocode", per_minute=20, per_hour=100))],
 )
 async def geocode_city_or_address(
-    q: str = Query(..., min_length=2, description="Nama kota atau alamat manual"),
+    q: str = Query(..., min_length=2, max_length=120, description="Nama kota atau alamat manual"),
     authenticated_user: str = Depends(get_current_user_id),
     use_case: GeocodeAddressUseCase = Depends(get_geocode_address_use_case)
 ):
