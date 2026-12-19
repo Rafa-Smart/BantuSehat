@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import '../services/upload_image_sanitizer.dart';
 import 'api_endpoints.dart';
 import 'url_security_policy.dart';
+import '../feedback/rate_limit_feedback.dart';
 
 class ApiClient {
   final http.Client _client;
@@ -399,24 +400,39 @@ class ApiClient {
       if (response.body.isEmpty) return {};
       return jsonDecode(utf8.decode(response.bodyBytes));
     } else {
-      String errMsg = switch (response.statusCode) {
-        401 => 'Sesi login berakhir. Silakan masuk kembali.',
-        403 => 'Anda tidak memiliki akses untuk data ini.',
-        404 => 'Layanan yang diminta belum tersedia. Coba lagi nanti.',
-        503 => 'Server Healty sedang menyala. Tunggu sebentar lalu coba lagi.',
-        >= 500 => 'Layanan Healty sedang mengalami gangguan. Coba lagi nanti.',
-        _ => 'Permintaan belum dapat diproses. Periksa data lalu coba lagi.',
-      };
-      try {
-        final errJson = jsonDecode(utf8.decode(response.bodyBytes));
-        if (response.statusCode < 500 &&
-            errJson is Map &&
-            errJson.containsKey('detail')) {
-          errMsg = errJson['detail'].toString();
-        }
-      } catch (_) {}
-      throw ApiException(errMsg, statusCode: response.statusCode);
+      if (response.statusCode == 429) {
+        rateLimitFeedback.report(
+          retryAfter: parseRetryAfter(response.headers['retry-after']),
+        );
+      }
+      throw ApiException(
+        _errorMessage(response),
+        statusCode: response.statusCode,
+      );
     }
+  }
+
+  String _errorMessage(http.Response response) {
+    if (response.statusCode == 429) {
+      return rateLimitMessage(parseRetryAfter(response.headers['retry-after']));
+    }
+    var message = switch (response.statusCode) {
+      401 => 'Sesi login berakhir. Silakan masuk kembali.',
+      403 => 'Anda tidak memiliki akses untuk data ini.',
+      404 => 'Layanan yang diminta belum tersedia. Coba lagi nanti.',
+      503 => 'Server Healty sedang menyala. Tunggu sebentar lalu coba lagi.',
+      >= 500 => 'Layanan Healty sedang mengalami gangguan. Coba lagi nanti.',
+      _ => 'Permintaan belum dapat diproses. Periksa data lalu coba lagi.',
+    };
+    try {
+      final errJson = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode < 500 &&
+          errJson is Map &&
+          errJson.containsKey('detail')) {
+        message = errJson['detail'].toString();
+      }
+    } catch (_) {}
+    return message;
   }
 }
 

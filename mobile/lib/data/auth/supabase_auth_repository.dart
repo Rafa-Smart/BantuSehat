@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../domain/repositories/i_google_identity_provider.dart';
+import '../../core/feedback/rate_limit_feedback.dart';
 import '../../core/network/url_security_policy.dart';
 
 import '../../domain/entities/multi_account_session.dart';
+import '../../domain/entities/password_policy.dart';
 import '../../domain/repositories/i_auth_repository.dart';
 import 'auth_session_store.dart';
 import 'auth_session_store_stub.dart'
@@ -129,6 +131,7 @@ class SupabaseAuthRepository implements IAuthRepository, ISessionVaultAuth {
           body: jsonEncode({'email': email.trim(), 'password': password}),
         )
         .timeout(const Duration(seconds: 15));
+    _reportRateLimit(response);
     if (response.statusCode != 200 && response.statusCode != 201) {
       var errorMessage = 'Akun belum dapat dibuat. Periksa data dan coba lagi.';
       try {
@@ -143,7 +146,7 @@ class SupabaseAuthRepository implements IAuthRepository, ISessionVaultAuth {
           } else if (errorCode == 'weak_password' ||
               msg.toLowerCase().contains('at least')) {
             errorMessage =
-                'Kata sandi terlalu pendek. Gunakan minimal 8 karakter.';
+                'Kata sandi terlalu pendek. Gunakan minimal $passwordMinLength karakter.';
           } else if (errorCode == 'over_email_send_rate_limit' ||
               response.statusCode == 429) {
             errorMessage = 'Terlalu banyak permintaan pendaftaran. Silakan tunggu 60 detik sebelum mencoba lagi.';
@@ -184,6 +187,7 @@ class SupabaseAuthRepository implements IAuthRepository, ISessionVaultAuth {
           body: jsonEncode({'email': email.trim()}),
         )
         .timeout(const Duration(seconds: 15));
+    _reportRateLimit(response);
     if (response.statusCode != 200 && response.statusCode != 204) {
       throw StateError(
         'Permintaan pemulihan belum dapat diproses. Coba lagi nanti.',
@@ -231,6 +235,7 @@ class SupabaseAuthRepository implements IAuthRepository, ISessionVaultAuth {
             body: jsonEncode({'token_hash': tokenHash, 'type': 'recovery'}),
           )
           .timeout(const Duration(seconds: 15));
+    _reportRateLimit(verified);
       if (verified.statusCode != 200) {
         throw StateError('Tautan pemulihan kedaluwarsa atau sudah digunakan.');
       }
@@ -254,6 +259,7 @@ class SupabaseAuthRepository implements IAuthRepository, ISessionVaultAuth {
           body: jsonEncode({'password': newPassword}),
         )
         .timeout(const Duration(seconds: 15));
+    _reportRateLimit(response);
     if (response.statusCode != 200) {
       throw StateError('Tautan pemulihan tidak valid atau sudah kedaluwarsa.');
     }
@@ -347,6 +353,14 @@ class SupabaseAuthRepository implements IAuthRepository, ISessionVaultAuth {
     }
   }
 
+  /// Batas permintaan dari Supabase Auth ditampilkan lewat umpan balik global.
+  void _reportRateLimit(http.Response response) {
+    if (response.statusCode != 429) return;
+    rateLimitFeedback.report(
+      retryAfter: parseRetryAfter(response.headers['retry-after']),
+    );
+  }
+
   Future<Map<String, dynamic>> _tokenRequest(
     String grant,
     Map<String, dynamic> body,
@@ -363,6 +377,7 @@ class SupabaseAuthRepository implements IAuthRepository, ISessionVaultAuth {
           body: jsonEncode(body),
         )
         .timeout(const Duration(seconds: 15));
+    _reportRateLimit(response);
     if (response.statusCode == 400 || response.statusCode == 401) {
       if (grant == 'refresh_token') throw InvalidRefreshSession();
       var errorMessage =
