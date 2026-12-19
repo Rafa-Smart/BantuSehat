@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../domain/services/soap_timeline.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -114,9 +115,7 @@ class _SoapQuickActionsState extends State<SoapQuickActions> {
                       ? const SkeletonAction(inverse: true)
                       : const Icon(Icons.ios_share_rounded, size: 16),
                   label: Text(
-                    _controller.busy
-                        ? 'Menyiapkan Dokumen…'
-                        : 'Unduh dokumen',
+                    _controller.busy ? 'Menyiapkan Dokumen…' : 'Unduh dokumen',
                   ),
                 ),
               ),
@@ -210,9 +209,15 @@ class _SoapCreateCardState extends State<SoapCreateCard> {
               Row(
                 children: [
                   const Expanded(child: Divider()),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Text('atau tulis sendiri', style: AppTypography.caption),
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text(
+                        'atau tulis sendiri',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.caption,
+                      ),
+                    ),
                   ),
                   const Expanded(child: Divider()),
                 ],
@@ -220,7 +225,9 @@ class _SoapCreateCardState extends State<SoapCreateCard> {
               const SizedBox(height: 12),
               Text(
                 'Tulis keluhan atau kondisi Anda hari ini',
-                style: AppTypography.caption.copyWith(fontWeight: FontWeight.w800),
+                style: AppTypography.caption.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -341,7 +348,9 @@ class SoapNarrativeTimeline extends StatelessWidget {
                           ),
                         ),
                         _badge(
-                          entry.isFallback ? 'Ringkasan sederhana' : 'Disusun AI',
+                          entry.isFallback
+                              ? 'Ringkasan sederhana'
+                              : 'Disusun AI',
                           fallback: entry.isFallback,
                         ),
                         if (entry.basis.isNotEmpty)
