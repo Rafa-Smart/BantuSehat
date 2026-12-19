@@ -80,8 +80,9 @@ class _DoctorRequestsScreenState extends State<DoctorRequestsScreen> {
     await _run(() => _ws.saveNote(appt.id, note));
   }
 
-  void _openVideo(AppointmentEntity appt) {
-    Navigator.of(context).push(
+  /// Setelah ruang video ditutup, daftar dimuat ulang agar status (mis. selesai) ikut berubah.
+  Future<void> _openVideo(AppointmentEntity appt) async {
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ConsultationVideoScreen(
           appState: widget.appState,
@@ -89,6 +90,7 @@ class _DoctorRequestsScreenState extends State<DoctorRequestsScreen> {
         ),
       ),
     );
+    if (mounted) await _ws.load();
   }
 
   @override
@@ -149,7 +151,7 @@ class _DoctorRequestsScreenState extends State<DoctorRequestsScreen> {
                       appointment: appt,
                       onAct: (action) => _run(() => _ws.act(appt.id, action)),
                       onEditNote: () => _editNote(appt),
-                      onOpenVideo: () => _openVideo(appt),
+                      onOpenVideo: () => unawaited(_openVideo(appt)),
                     ),
                   ),
             ],
