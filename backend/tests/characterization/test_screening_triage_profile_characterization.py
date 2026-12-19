@@ -29,8 +29,26 @@ def _norm(value):
     return json.loads(json.dumps(value, ensure_ascii=False))
 
 
+# CPython reworded these built-in TypeError messages in newer releases (3.13+ vs. the 3.11 goldens).
+# Both sides are rewritten to the golden wording, so the exception type, args and all other data
+# remain pinned; only the interpreter's phrasing is ignored.
+_INTERPRETER_MESSAGE_VARIANTS = (
+    (" is not a container or iterable", " is not iterable"),
+    ("cannot use 'list' as a dict key (unhashable type: 'list')", "unhashable type: 'list'"),
+    ("cannot use 'list' as a set element (unhashable type: 'list')", "unhashable type: 'list'"),
+)
+
+
+def _canonical_messages(value):
+    text = json.dumps(value, ensure_ascii=False)
+    for variant, golden in _INTERPRETER_MESSAGE_VARIANTS:
+        text = text.replace(variant, golden)
+    return json.loads(text)
+
+
 def _same(actual, expected):
-    actual = _norm(actual)
+    actual = _canonical_messages(_norm(actual))
+    expected = _canonical_messages(expected)
     assert actual == expected
     assert json.dumps(actual, ensure_ascii=False) == json.dumps(expected, ensure_ascii=False)
 
