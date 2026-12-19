@@ -9,6 +9,13 @@ export function forbidden(): NextResponse {
   return jsonResponse({ detail: 'Permintaan ditolak.' }, 403);
 }
 
+export function tooManyRequests(retryAfterSeconds: number): NextResponse {
+  return NextResponse.json(
+    { detail: 'Terlalu banyak percobaan. Tunggu sebelum mencoba kembali.' },
+    { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': String(retryAfterSeconds) } },
+  );
+}
+
 export function errorResponse(error: unknown): NextResponse {
   if (error instanceof AuthUnavailable) return jsonResponse({ detail: error.message }, 503);
   if (error instanceof AuthError) return jsonResponse({ detail: error.message }, 400);

@@ -28,6 +28,15 @@ vi.mock('@/data/sos/sos-client', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ...(await import('./chat-screen.harness')).sosFake.exports,
 }));
+// Konteks SOAP memuat grup saat layar dibuka. Di tes ini dibuat deterministik (tanpa jaringan).
+vi.mock('@/composition/soap', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  SoapGroupRepositoryImpl: class {
+    async listGroups() {
+      return { groups: [], ungrouped: [] };
+    }
+  },
+}));
 vi.mock('@/data/radar/radar-repository-impl', async () => ({
   RadarRepositoryImpl: (await import('./chat-screen.harness')).FakeRadarRepository,
 }));

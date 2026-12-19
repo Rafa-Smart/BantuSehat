@@ -98,7 +98,7 @@ describe('SupabaseAuthRepository.signUp', () => {
     );
     const weak = repoWith(async () => json(422, { error_code: 'weak_password' }));
     await expect(weak.repo.signUp('a@b.co', '12345678')).rejects.toThrow(
-      'Kata sandi terlalu pendek. Gunakan minimal 8 karakter.',
+      'Kata sandi terlalu pendek. Gunakan minimal 10 karakter.',
     );
     const limited = repoWith(async () => json(429, {}));
     await expect(limited.repo.signUp('a@b.co', '12345678')).rejects.toThrow(

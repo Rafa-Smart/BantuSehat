@@ -1,6 +1,7 @@
 import type { AuthSession } from '@/domain/entities/auth-session';
 import { AuthError, AuthUnavailable, InvalidRefreshSession } from '@/domain/errors/auth-errors';
 import type { IAuthRepository } from '@/domain/repositories/auth-repository';
+import { PASSWORD_MIN_LENGTH } from '@/domain/entities/password-policy';
 
 const TIMEOUT_MS = 15_000;
 const UNAVAILABLE = 'Layanan login sedang tidak tersedia. Coba kembali nanti.';
@@ -126,7 +127,7 @@ export class SupabaseAuthRepository implements IAuthRepository {
       return 'Email ini sudah terdaftar. Silakan pilih tab "Masuk" dengan kata sandi Anda.';
     }
     if (code === 'weak_password' || lower.includes('at least')) {
-      return 'Kata sandi terlalu pendek. Gunakan minimal 8 karakter.';
+      return `Kata sandi terlalu pendek. Gunakan minimal ${PASSWORD_MIN_LENGTH} karakter.`;
     }
     if (code === 'over_email_send_rate_limit' || response.status === 429) {
       return 'Terlalu banyak permintaan pendaftaran. Silakan tunggu 60 detik sebelum mencoba lagi.';

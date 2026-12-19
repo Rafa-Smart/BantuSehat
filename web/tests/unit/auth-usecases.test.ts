@@ -41,17 +41,17 @@ describe('SignInPatientUseCase', () => {
 });
 
 describe('SignUpPatientUseCase', () => {
-  it('mewajibkan kata sandi minimal 8 karakter', async () => {
+  it('mewajibkan kata sandi minimal 10 karakter', async () => {
     const repo = fakeRepo();
-    await expect(new SignUpPatientUseCase(repo).execute('a@b.co', '1234567')).rejects.toThrow(
-      'Kata sandi harus terdiri dari minimal 8 karakter.',
+    await expect(new SignUpPatientUseCase(repo).execute('a@b.co', '123456789')).rejects.toThrow(
+      'Kata sandi harus terdiri dari minimal 10 karakter.',
     );
     expect(repo.signUp).not.toHaveBeenCalled();
   });
 
   it('mengembalikan null bila perlu konfirmasi email', async () => {
     const repo = fakeRepo();
-    expect(await new SignUpPatientUseCase(repo).execute('a@b.co', '12345678')).toBeNull();
+    expect(await new SignUpPatientUseCase(repo).execute('a@b.co', '1234567890')).toBeNull();
   });
 });
 
