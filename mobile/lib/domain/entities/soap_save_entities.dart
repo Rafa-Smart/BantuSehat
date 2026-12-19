@@ -1,3 +1,5 @@
+import 'soap_group_entity.dart';
+
 /// Sumber data nyata yang dirangkum ke SOAP (setara `SoapSourcesPayload` web).
 class SoapSources {
   const SoapSources({
@@ -31,7 +33,8 @@ class SoapSources {
   Map<String, dynamic> toJson() => {
     'consultation_id': ?consultationId,
     'screening_record_id': ?screeningRecordId,
-    if (measurementRecordIds.isNotEmpty) 'measurement_record_ids': measurementRecordIds,
+    if (measurementRecordIds.isNotEmpty)
+      'measurement_record_ids': measurementRecordIds,
     if (labRecordIds.isNotEmpty) 'lab_record_ids': labRecordIds,
     if (skinRecordIds.isNotEmpty) 'skin_record_ids': skinRecordIds,
     if (woundRecordIds.isNotEmpty) 'wound_record_ids': woundRecordIds,
@@ -161,11 +164,18 @@ Map<String, dynamic> buildSoapSaveBody({
   String? targetRecordId,
   required SoapSources sources,
   required String manualNote,
+  SoapGroupTarget? groupTarget,
 }) {
   final note = manualNote.trim();
+  final group = switch (groupTarget) {
+    SoapGroupTargetExisting(:final groupId) => {'group_id': groupId},
+    SoapGroupTargetNew(:final name) => {'new_group_name': name},
+    SoapGroupTargetNone() || null => const <String, dynamic>{},
+  };
   return {
     'mode': mode.wire,
     if (mode == SoapSaveMode.append) 'target_record_id': ?targetRecordId,
     'sources': sources.withManualNote(note.isEmpty ? null : note).toJson(),
+    ...group,
   };
 }

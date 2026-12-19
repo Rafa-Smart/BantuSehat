@@ -15,6 +15,10 @@ export interface SendClinicalMessageParams {
   readonly screeningContext?: ChatScreeningContext;
   /** Id rekam SOAP milik pengguna; backend memuat isi lengkapnya sebagai konteks. */
   readonly soapRecordId?: string;
+  /** Grup SOAP yang dipilih pengguna sebagai konteks riwayat; maksimal SOAP_GROUPS_CHAT_LIMIT. */
+  readonly soapGroupIds?: readonly string[];
+  /** Rekam SOAP tunggal (tanpa grup) yang dipilih pengguna; maksimal SOAP_RECORDS_CHAT_LIMIT. */
+  readonly soapRecordIds?: readonly string[];
   readonly mode?: 'standard' | 'deepen';
   readonly deepenRound?: number;
   readonly clarificationAnswers?: readonly ChatClarificationAnswer[];

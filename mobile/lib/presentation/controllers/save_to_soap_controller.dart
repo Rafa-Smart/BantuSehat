@@ -4,7 +4,10 @@ import '../../domain/services/soap_timeline.dart';
 import '../../core/network/api_client.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../../domain/entities/soap_save_entities.dart';
+import '../../domain/entities/soap_group_entity.dart';
+import '../../domain/repositories/i_soap_group_repository.dart';
 import '../../domain/repositories/i_soap_save_repository.dart';
+import '../../domain/services/soap_group_rules.dart';
 
 /// Logika dialog "Simpan ke Catatan SOAP" web, satu instance per sheet.
 class SaveToSoapController extends ChangeNotifier {
@@ -12,6 +15,7 @@ class SaveToSoapController extends ChangeNotifier {
     required this.repository,
     required this.sources,
     this.onSaved,
+    this.groupRepository,
   }) : _manualNote = sources.manualNote ?? '';
 
   static const missingTargetMessage =
@@ -21,6 +25,9 @@ class SaveToSoapController extends ChangeNotifier {
 
   final ISoapSaveRepository repository;
   final SoapSources sources;
+
+  /// Sumber daftar grup untuk pilihan "Grup Catatan". Null berarti tanpa pilihan grup.
+  final ISoapGroupRepository? groupRepository;
 
   /// Dipanggil setelah rekam tersimpan, untuk menautkannya ke jurnal aktif.
   final void Function(String recordId)? onSaved;
@@ -34,6 +41,9 @@ class SaveToSoapController extends ChangeNotifier {
   SoapSavedRecord? _saved;
   SoapEvidencePreview? _evidence;
   List<SoapHistoryItemEntity> _history = const [];
+  List<SoapGroupEntity> _groups = const [];
+  /// Null = default (otomatis dari keluhan, atau tetap di grup sekarang saat menambah SOAP lama).
+  SoapGroupTarget? _groupTarget;
   bool _disposed = false;
 
   SoapSaveMode get mode => _mode;
@@ -45,6 +55,8 @@ class SaveToSoapController extends ChangeNotifier {
   SoapSavedRecord? get saved => _saved;
   SoapEvidencePreview? get evidence => _evidence;
   List<SoapHistoryItemEntity> get history => _history;
+  List<SoapGroupEntity> get groups => _groups;
+  SoapGroupTarget? get groupTarget => _groupTarget;
 
   Future<void> load() async {
     _loading = true;
@@ -61,6 +73,8 @@ class SaveToSoapController extends ChangeNotifier {
       ]);
       _history = results[0] as List<SoapHistoryItemEntity>;
       _evidence = results[1] as SoapEvidencePreview;
+      _groups = await _loadGroups();
+      _groupTarget = null;
       final sameDay = findSameDayRecord(_history, DateTime.now());
       if (sameDay != null) {
         _mode = SoapSaveMode.append;
@@ -88,6 +102,16 @@ class SaveToSoapController extends ChangeNotifier {
     _notify();
   }
 
+  /// Pilihan grup dari dropdown: null = default, grup yang ada, atau grup baru (nama diisi lewat [setNewGroupName]).
+  void selectGroup(SoapGroupTarget? target) {
+    _groupTarget = target;
+    _notify();
+  }
+
+  void setNewGroupName(String name) {
+    _groupTarget = SoapGroupTargetNew(name);
+  }
+
   void setManualNote(String value) {
     _manualNote = value;
   }
@@ -100,6 +124,15 @@ class SaveToSoapController extends ChangeNotifier {
       _notify();
       return;
     }
+    final target = _groupTarget;
+    if (target is SoapGroupTargetNew) {
+      final groupError = validateSoapGroupName(target.name);
+      if (groupError != null) {
+        _error = groupError;
+        _notify();
+        return;
+      }
+    }
     _saving = true;
     _error = null;
     _notify();
@@ -110,6 +143,9 @@ class SaveToSoapController extends ChangeNotifier {
           targetRecordId: _targetRecordId,
           sources: sources,
           manualNote: _manualNote,
+          groupTarget: target is SoapGroupTargetNew
+              ? SoapGroupTargetNew(normalizeSoapLabel(target.name))
+              : target,
         ),
       );
       final savedId = _saved?.recordId;
@@ -119,6 +155,17 @@ class SaveToSoapController extends ChangeNotifier {
     } finally {
       _saving = false;
       _notify();
+    }
+  }
+
+  Future<List<SoapGroupEntity>> _loadGroups() async {
+    final repo = groupRepository;
+    if (repo == null) return const [];
+    try {
+      return (await repo.listGroups()).groups;
+    } catch (_) {
+      // Pilihan grup cukup kosong bila gagal dimuat; simpan SOAP tetap berjalan.
+      return const [];
     }
   }
 

@@ -5,6 +5,7 @@ import type { IChatRepository } from '@/domain/repositories/chat-repository';
 import { SosCountdownModal } from '@/presentation/sos/sos-countdown-modal';
 import { ChatComposer } from './chat-composer';
 import { ChatContextChips } from './chat-context-chips';
+import { ChatSoapContextDialog } from './chat-soap-context-dialog';
 import { ChatProfileToggle } from './chat-profile-toggle';
 import { ChatHero } from './chat-hero';
 import { ChatHistoryDialog } from './chat-history-dialog';
@@ -54,7 +55,23 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
           onOpenParameters={() => dialogs.setIsParametersOpen(true)}
           onRequestNewConsultation={() => dialogs.setIsNewConsultationConfirmOpen(true)}
           onSoapSaved={soapRecord.rememberSavedRecord}
+          soapContextCount={session.soapContext.coveredCount}
+          onOpenSoapContext={session.soapContext.openDialog}
         />
+
+        {session.soapContext.isDialogOpen && (
+          <ChatSoapContextDialog
+            list={session.soapContext.list}
+            selection={session.soapContext.selection}
+            coveredCount={session.soapContext.coveredCount}
+            isLoading={session.soapContext.isLoading}
+            loadFailed={session.soapContext.loadFailed}
+            onToggleGroup={session.soapContext.toggleGroup}
+            onToggleRecord={session.soapContext.toggleRecord}
+            onClear={session.soapContext.clearSelection}
+            onClose={session.soapContext.closeDialog}
+          />
+        )}
 
         {history.isHistoryOpen && (
           <ChatHistoryDialog

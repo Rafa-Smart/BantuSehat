@@ -90,12 +90,11 @@ class SoapGroupsTests(unittest.TestCase):
         self.groups = MemoryGroups()
         self.use_case = ManageSoapGroupsUseCase(self.groups, self.records, DataTextCipher(self.encryptor))
 
-    def test_orphan_records_are_grouped_automatically_and_named_by_complaint(self):
+    def test_orphan_records_stay_ungrouped_until_the_patient_chooses(self):
         view = run(self.use_case.list_groups("patient-1"))
-        self.assertEqual(view.ungrouped, [])
-        self.assertEqual(len(view.groups), 2)
-        self.assertEqual({g.name for g in view.groups}, {"Luka jatuh", "Luka jatuh membaik"})
-        self.assertEqual(len(self.groups.members), 2)
+        self.assertEqual(view.groups, [])
+        self.assertEqual({r.record_id for r in view.ungrouped}, {"r1", "r2"})
+        self.assertEqual(self.groups.members, {})
 
     def test_group_names_are_stored_encrypted(self):
         run(self.use_case.create_group("patient-1", "Luka jatuh"))
@@ -124,7 +123,7 @@ class SoapGroupsTests(unittest.TestCase):
     def test_rename_record_needs_membership_and_stores_encrypted_title(self):
         with self.assertRaises(LookupError):
             run(self.use_case.rename_record("patient-1", "r1", "Judul"))
-        run(self.use_case.list_groups("patient-1"))
+        run(self.use_case.assign_record("patient-1", "r1", None, "Luka jatuh"))
         run(self.use_case.rename_record("patient-1", "r1", "Hari pertama"))
         token = self.groups.members["r1"]["title_ciphertext"]
         self.assertNotIn("Hari", token)
@@ -159,6 +158,26 @@ class SoapGroupChatContextTests(unittest.TestCase):
         foreign = run(self.groups.create_group("patient-2", self.encryptor.encrypt_text("Lain", aad="soap_group_name")))
         with self.assertRaises(PermissionError):
             run(self.resolver.execute("patient-1", [foreign["id"]]))
+
+    def test_single_records_without_group_are_included_once_and_oldest_first(self):
+        group = run(self.manage.create_group("patient-1", "Luka jatuh"))
+        run(self.manage.assign_record("patient-1", "r1", group["id"], None))
+        ctx = run(self.resolver.execute("patient-1", [group["id"]], ["r2", "r1"]))
+        text = ctx.summary_highlight
+        self.assertEqual(text.count("17/12/2026"), 1)
+        self.assertEqual(text.count("18/12/2026"), 1)
+        self.assertLess(text.index("Grup: Luka jatuh"), text.index("Grup: Catatan pilihan"))
+        self.assertLess(text.index("17/12/2026"), text.index("Grup: Catatan pilihan"))
+
+    def test_single_record_alone_is_listed_under_catatan_pilihan(self):
+        ctx = run(self.resolver.execute("patient-1", [], ["r1"]))
+        self.assertIn("Grup: Catatan pilihan", ctx.summary_highlight)
+        self.assertIn("17/12/2026", ctx.summary_highlight)
+        self.assertNotIn("18/12/2026", ctx.summary_highlight)
+
+    def test_foreign_single_record_is_refused(self):
+        with self.assertRaises(PermissionError):
+            run(self.resolver.execute("patient-2", [], ["r1"]))
 
 
 if __name__ == "__main__":

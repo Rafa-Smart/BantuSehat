@@ -17,6 +17,7 @@ import { useChatHistory } from './use-chat-history';
 import { useChatJourneyContext } from './use-chat-journey-context';
 import { useChatMessageActions } from './use-chat-message-actions';
 import { useChatSoapRecord } from './use-chat-soap-record';
+import { useChatSoapContext } from './use-chat-soap-context';
 import { useChatAutoSend, useChatSend } from './use-chat-send';
 import { useChatToast } from './use-chat-toast';
 import { useChatVoice } from './use-chat-voice';
@@ -48,11 +49,13 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
   const messageActions = useChatMessageActions(showToast);
   const history = useChatHistory(useCase, conversation.applyHistory);
   const soapRecord = useChatSoapRecord(conversation.consultationId);
+  const soapContext = useChatSoapContext();
   const send = useChatSend({
     useCase,
     conversation,
     activeScreeningContext,
     soapRecordId: soapRecord.soapRecordId ?? activeSoapRecordId,
+    soapSelection: soapContext.selection,
     isLoadingHistory: history.isLoadingHistory,
     setText: draft.setText,
     stopListening: voice.stopListening,
@@ -138,6 +141,7 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
   return {
     prefill,
     feedback,
+    soapContext,
     journeyContext,
     conversation,
     draft,

@@ -67,12 +67,7 @@ class ManageSoapGroupsUseCase:
         records = await self._records.list_soap_records(patient_id, limit=LIST_RECORD_LIMIT)
         by_id = {record.id: record for record in records}
         memberships = {m["record_id"]: m for m in await self._groups.list_memberships(patient_id)}
-
-        orphans = [record for record in records if str(record.id) not in memberships]
-        if orphans:
-            for record in orphans:
-                await self._assign(patient_id, record, None, None)
-            memberships = {m["record_id"]: m for m in await self._groups.list_memberships(patient_id)}
+        # Rekam tanpa grup tetap tanpa grup: pengguna memilih grup saat membuat catatan.
 
         group_rows = await self._groups.list_groups(patient_id)
         groups: list[SoapGroupView] = []

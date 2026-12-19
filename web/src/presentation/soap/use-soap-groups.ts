@@ -71,6 +71,7 @@ export function useSoapGroups(repository?: ISoapGroupRepository) {
     isLoading,
     errorMessage,
     dismissError: () => setErrorMessage(null),
+    reload: refresh,
     createGroup: (name: string) => runAction(() => useCase.createGroup(name)),
     renameGroup: (groupId: string, name: string) => runAction(() => useCase.renameGroup(groupId, name)),
     renameRecord: (recordId: string, title: string) => runAction(() => useCase.renameRecord(recordId, title)),

@@ -116,6 +116,37 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
     }
   }
 
+  /// Pintu masuk grup catatan di layar utama: penjelasan singkat dan tombol buka panel grup.
+  Widget _buildGroupsEntryCard() {
+    return Container(
+      key: const Key('soap-groups-entry'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surfacePure,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.sky200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Grup Catatan', style: AppTypography.titleMedium),
+          const SizedBox(height: 4),
+          Text(
+            'Kelompokkan catatan per keluhan, misalnya "Luka jatuh", agar AI chat memahami riwayat Anda.',
+            style: AppTypography.caption,
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: _showSoapGroupsSheet,
+            icon: const Icon(Icons.folder_outlined),
+            label: const Text('Kelola grup'),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Panel grup catatan. Controller dibuat per sheet dan dibuang setelah sheet tertutup.
   Future<void> _showSoapGroupsSheet() async {
     final controller = ServiceLocator.soapGroupsController(
@@ -323,21 +354,15 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                       const SizedBox(height: 12),
                       _buildExportAction(),
                       const SizedBox(height: 12),
-                      SoapManualNoteForm(appState: widget.appState),
+                      SoapCreateCard(appState: widget.appState),
+                      const SizedBox(height: 12),
+                      _buildGroupsEntryCard(),
                     ] else ...[
+                      SoapCreateCard(appState: widget.appState),
+                      const SizedBox(height: 12),
+                      _buildGroupsEntryCard(),
+                      const SizedBox(height: 12),
                       _buildEmptyState(),
-                      const SizedBox(height: 8),
-                      Center(
-                        child: OutlinedButton.icon(
-                          onPressed: widget.appState.isLoadingSoap
-                              ? null
-                              : widget.appState.loadSoapPreview,
-                          icon: const Icon(Icons.auto_awesome_outlined),
-                          label: const Text(
-                            'Buat dari skrining/pemindaian tersimpan',
-                          ),
-                        ),
-                      ),
                     ],
                   ],
                 ),
@@ -426,7 +451,7 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
               ? null
               : () {
                   HapticFeedback.lightImpact();
-                  widget.appState.loadSoapPreview();
+                  widget.appState.reloadCurrentSoap();
                 },
         ),
       ],

@@ -1,13 +1,17 @@
 'use client';
 
+import { useState, type FormEvent } from 'react';
 import { BusySkeleton, LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import Link from 'next/link';
 import { type ClinicalJourney } from '@/domain/entities/clinical-journey';
 import { buildJourneySummaryText, buildScreeningReturnHref } from '@/domain/entities/clinical-journey-views';
 import type { ISoapRepository } from '@/domain/repositories/soap-repository';
+import type { SoapGroupTarget } from '@/domain/entities/soap-group';
 import { SoapHeader } from './soap-header';
 import { SoapExportModal } from './soap-export-modal';
 import { SoapGroupsPanel } from './soap-groups-panel';
+import { SoapGroupChoiceDialog } from './soap-group-choice-dialog';
+import { useSoapGroups } from './use-soap-groups';
 import { useSoapScreen } from './use-soap-screen';
 import { SoapHistoryPreview, SoapHistoryDialog, SoapEmptyState, SoapRecordContent } from './soap-screen-sections';
 import './soap-screen.css';
@@ -46,40 +50,124 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
     requestedConsultationId, activeJourney, record, isLoading, errorMessage,
     isExporting, exportedDoc, isModalOpen, setIsModalOpen, exportError, setExportError,
     isHistoryOpen, setIsHistoryOpen, isHistoryLoading, historyError, soapHistory,
-    manualNote, setManualNote, isSavingNote,
-    loadRecord, refreshHistoryList, refreshCurrentRecord, setRecord, handleSaveManualNote, handleExport,
+    manualNote, setManualNote,
+    loadRecord, refreshHistoryList, refreshCurrentRecord, setRecord, handleExport,
     openSoapHistory, openSavedSoapRecord,
   } = useSoapScreen({ repository, initialCoords });
+  const soapGroups = useSoapGroups();
+  // Permintaan buat catatan yang menunggu pilihan grup. note kosong = dari data pasien.
+  const [pendingCreate, setPendingCreate] = useState<{ note?: string } | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+  const [groupError, setGroupError] = useState<string | null>(null);
+
+  function handleManualSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const note = manualNote.trim();
+    if (note) setPendingCreate({ note });
+  }
+
+  // Muat catatan dulu, lalu masukkan ke grup yang dipilih. Catatan tetap tersimpan bila pindah grup gagal.
+  async function confirmCreate(target: SoapGroupTarget) {
+    if (!pendingCreate) return;
+    const note = pendingCreate.note;
+    setIsCreating(true);
+    setGroupError(null);
+    try {
+      const created = await loadRecord(note);
+      setPendingCreate(null);
+      if (!created) return;
+      if (note) setManualNote('');
+      if (target.kind !== 'none') {
+        const moved = await soapGroups.moveRecord(created.recordId, target);
+        if (!moved) setGroupError(soapGroups.errorMessage ?? 'Catatan tersimpan, tetapi belum masuk grup. Pindahkan dari bagian Grup Catatan.');
+      } else {
+        await soapGroups.reload();
+      }
+    } finally {
+      setIsCreating(false);
+    }
+  }
 
   return (
     <div className={`soap-page ${className}`}>
       <SoapHeader isLoading={isLoading || isHistoryLoading} onRefresh={() => void refreshCurrentRecord()} />
 
-      <div className="soap-actions-overview">
-        <p className="text-xs text-text-muted">Setiap catatan baru disimpan di <strong>Riwayat Catatan</strong>. Catatan lama tidak akan hilang.</p>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={isLoading} onClick={() => void loadRecord()} className="soap-primary-action inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-800 disabled:opacity-50">
-            + Buat Catatan Baru dari Data Saya
-          </button>
-          <button type="button" onClick={openSoapHistory} className="soap-history-action inline-flex min-h-11 items-center gap-2 rounded-xl border border-sky-200 bg-white px-4 py-2 text-xs font-bold text-navy-800 shadow-xs hover:bg-sky-50">
+      <section aria-labelledby="soap-create-heading" className="soap-create-card rounded-2xl border border-sky-200 bg-white p-4 shadow-xs space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h2 id="soap-create-heading" className="text-sm font-extrabold text-navy-900">Buat catatan SOAP baru</h2>
+            <p className="mt-1 text-xs text-slate-600">Pilih cara membuatnya. Sebelum disimpan, Anda memilih apakah catatan masuk ke grup atau berdiri sendiri.</p>
+          </div>
+          <button
+            type="button"
+            onClick={openSoapHistory}
+            className="soap-history-action inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-sky-200 bg-white px-4 py-2 text-xs font-bold text-navy-800 hover:bg-sky-50"
+          >
             <span aria-hidden="true">◷</span> Riwayat Catatan ({soapHistory.length})
           </button>
         </div>
-      </div>
 
-      <form onSubmit={handleSaveManualNote} className="soap-manual-form rounded-2xl border border-sky-200 bg-white p-4 shadow-xs space-y-3">
-        <label htmlFor="soap-manual-note" className="block text-xs font-extrabold text-navy-900">Tulis keluhan atau kondisi Anda hari ini</label>
-        <div className="flex flex-col sm:flex-row gap-2">
-          <textarea id="soap-manual-note" rows={2} maxLength={2000} value={manualNote} onChange={(e) => setManualNote(e.target.value)} placeholder="Contoh: Hari ini pusing berkurang, suhu pagi 36.9 C, obat diminum setelah makan…" className="flex-1 rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500" />
-          <button type="submit" disabled={isSavingNote || isLoading || !manualNote.trim()} className="min-h-11 shrink-0 rounded-xl bg-navy-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-navy-800 disabled:opacity-50">
-            {isSavingNote ? <><BusySkeleton /> Menyimpan…</> : 'Simpan Catatan'}
-          </button>
+        <button
+          type="button"
+          disabled={isLoading || isCreating}
+          onClick={() => setPendingCreate({})}
+          className="soap-primary-action flex min-h-11 w-full flex-col items-start rounded-xl bg-teal-700 px-4 py-3 text-left text-white shadow-xs hover:bg-teal-800 disabled:opacity-50"
+        >
+          <span className="text-sm font-bold">Buat dari data saya</span>
+          <span className="text-[11px] opacity-90">Mengambil data dari chat, skrining, pindai, dan lab yang sudah ada.</span>
+        </button>
+
+        <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wide text-slate-400" aria-hidden="true">
+          <span className="h-px flex-1 bg-sky-100" />atau tulis sendiri<span className="h-px flex-1 bg-sky-100" />
         </div>
-      </form>
+
+        <form onSubmit={handleManualSubmit} className="soap-manual-form space-y-2">
+          <label htmlFor="soap-manual-note" className="block text-xs font-bold text-navy-900">Tulis keluhan atau kondisi Anda hari ini</label>
+          <textarea
+            id="soap-manual-note"
+            rows={3}
+            maxLength={2000}
+            value={manualNote}
+            onChange={(e) => setManualNote(e.target.value)}
+            placeholder="Contoh: Hari ini pusing berkurang, suhu pagi 36.9 C, obat diminum setelah makan…"
+            className="w-full rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-sm text-navy-900 outline-none focus:border-sky-500"
+          />
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={isLoading || isCreating || !manualNote.trim()}
+              className="min-h-11 rounded-xl bg-navy-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-navy-800 disabled:opacity-50"
+            >
+              Lanjut pilih grup
+            </button>
+          </div>
+        </form>
+      </section>
+
+      {groupError && (
+        <div role="alert" className="flex items-start justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          <span>⚠️ {groupError}</span>
+          <button type="button" onClick={() => setGroupError(null)} className="px-2 font-bold text-amber-900">✕</button>
+        </div>
+      )}
+
+      {pendingCreate && (
+        <SoapGroupChoiceDialog
+          title={pendingCreate.note ? 'Simpan catatan ini ke grup?' : 'Buat catatan dari data Anda'}
+          description={pendingCreate.note
+            ? 'Catatan dari tulisan Anda akan disimpan sebagai catatan SOAP baru.'
+            : 'Catatan baru dibuat dari data kesehatan Anda yang sudah tersimpan di aplikasi.'}
+          confirmLabel={pendingCreate.note ? 'Simpan catatan' : 'Buat catatan'}
+          groups={soapGroups.groups}
+          busy={isCreating}
+          onConfirm={(target) => void confirmCreate(target)}
+          onClose={() => setPendingCreate(null)}
+        />
+      )}
 
       <SoapHistoryPreview soapHistory={soapHistory} selectedRecordId={record?.recordId} onSelectRecord={(id) => void openSavedSoapRecord(id)} />
 
-      <SoapGroupsPanel />
+      <SoapGroupsPanel groups={soapGroups} />
 
       {activeJourney && (activeJourney.screening || activeJourney.scans.length > 0) && <SoapJourneyContextCard journey={activeJourney} />}
 

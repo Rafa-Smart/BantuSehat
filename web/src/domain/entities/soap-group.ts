@@ -2,6 +2,8 @@
 
 export const SOAP_GROUP_NAME_MAX_LENGTH = 80;
 export const SOAP_RECORD_TITLE_MAX_LENGTH = 120;
+/** Batas grup yang dikirim ke AI chat per pesan (sama dengan MAX_GROUPS_IN_CHAT di backend). */
+export const SOAP_GROUPS_CHAT_LIMIT = 10;
 
 export interface SoapGroupRecord {
   recordId: string;

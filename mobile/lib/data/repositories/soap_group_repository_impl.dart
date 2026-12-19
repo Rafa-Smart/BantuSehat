@@ -54,6 +54,9 @@ class SoapGroupRepositoryImpl implements ISoapGroupRepository {
     final body = switch (target) {
       SoapGroupTargetExisting(:final groupId) => {'group_id': groupId},
       SoapGroupTargetNew(:final name) => {'new_group_name': name},
+      SoapGroupTargetNone() => throw ArgumentError(
+        'Tanpa grup tidak memindahkan catatan. Pilih grup dulu.',
+      ),
     };
     await _client.put(
       '$_base/records/$recordId/group',

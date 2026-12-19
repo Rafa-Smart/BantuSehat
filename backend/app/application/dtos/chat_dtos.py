@@ -62,6 +62,7 @@ class ClinicalChatInput:
     screening_context: Optional[ScreeningContextDTO] = None
     soap_record_id: Optional[str] = None
     soap_group_ids: Optional[list[str]] = None
+    soap_record_ids: Optional[list[str]] = None
     mode: str = "standard"  # 'standard' | 'deepen'
     deepen_round: int = 0
     clarification_answers: List[ChatClarificationAnswer] = field(default_factory=list)

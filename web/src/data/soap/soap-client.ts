@@ -91,6 +91,8 @@ export class DefaultSoapClient implements SoapClient {
     mode: 'new' | 'append';
     target_record_id?: string;
     sources: SoapSourcesPayload;
+    group_id?: string;
+    new_group_name?: string;
   }): Promise<unknown> {
     return postSoapJson(
       ApiEndpoints.soapSave,

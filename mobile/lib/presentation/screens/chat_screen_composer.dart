@@ -3,6 +3,58 @@ part of 'chat_screen.dart';
 extension _ChatComposer on _ChatScreenState {
   /// Chip atribusi rujukan klinis (setara web): tampil selama draf terisi.
 
+  /// Tombol "Konteks SOAP" di kanan atas chat; menampilkan jumlah catatan yang dibaca AI.
+  Widget _buildSoapContextButton({required bool disabled}) {
+    final groups = _soapGroups;
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        ?groups,
+        widget.appState,
+      ]),
+      builder: (context, _) {
+        final covered = coveredSoapRecordIds(
+          groups: groups?.groups ?? const [],
+          groupIds: widget.appState.chatSoapGroupIds,
+          recordIds: widget.appState.chatSoapRecordIds,
+        ).length;
+        return TextButton.icon(
+          key: const Key('chat-soap-context-button'),
+          onPressed: disabled || groups == null ? null : _openSoapContext,
+          icon: const Icon(Icons.library_books_outlined, size: 18),
+          label: Text(covered > 0 ? 'Konteks SOAP · $covered' : 'Konteks SOAP'),
+        );
+      },
+    );
+  }
+
+  /// Buka lembar pilihan grup dan catatan SOAP; daftar dimuat ulang setiap dibuka.
+  Future<void> _openSoapContext() async {
+    final groups = _soapGroups;
+    if (groups == null) return;
+    unawaited(groups.load());
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheetContext) => ListenableBuilder(
+        listenable: Listenable.merge([groups, widget.appState]),
+        builder: (context, _) => ChatSoapContextSheet(
+          groups: groups.groups,
+          ungrouped: groups.ungrouped,
+          selectedGroupIds: widget.appState.chatSoapGroupIds,
+          selectedRecordIds: widget.appState.chatSoapRecordIds,
+          loading: groups.loading,
+          error: groups.error,
+          onToggleGroup: widget.appState.toggleChatSoapGroup,
+          onToggleRecord: widget.appState.toggleChatSoapRecord,
+          onClear: widget.appState.clearChatSoapSelection,
+          onDone: () => Navigator.pop(sheetContext),
+        ),
+      ),
+    );
+  }
+
   Widget _buildInputArea(
     bool isLoading, {
     required bool isLoadingHistory,

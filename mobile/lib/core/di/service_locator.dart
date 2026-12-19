@@ -266,13 +266,15 @@ abstract final class ServiceLocator {
     required SoapSources sources,
     Object? remoteDataSource,
     void Function(String recordId)? onSaved,
-  }) => SaveToSoapController(
-    repository: SoapSaveRepositoryImpl(
-      _resolveRemote(remoteDataSource).apiClient,
-    ),
-    sources: sources,
-    onSaved: onSaved,
-  );
+  }) {
+    final apiClient = _resolveRemote(remoteDataSource).apiClient;
+    return SaveToSoapController(
+      repository: SoapSaveRepositoryImpl(apiClient),
+      groupRepository: SoapGroupRepositoryImpl(apiClient),
+      sources: sources,
+      onSaved: onSaved,
+    );
+  }
 
   /// Penyedia berbagi berkas (teks/.ics) lewat menu berbagi Android.
   static IFileShareService fileShareService() => FileShareService();
