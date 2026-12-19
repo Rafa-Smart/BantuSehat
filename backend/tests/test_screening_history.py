@@ -179,7 +179,7 @@ class TestScreeningHistory(unittest.IsolatedAsyncioTestCase):
 class TestScreeningEvaluateRecordId(unittest.TestCase):
     def test_evaluate_screening_returns_saved_record_id_when_authenticated(self):
         from fastapi.testclient import TestClient
-        from unittest.mock import AsyncMock, MagicMock
+        from unittest.mock import AsyncMock, MagicMock, patch
         from app.main import app
         from app.presentation.dependencies import get_save_screening_record_use_case
         from app.presentation.patient_security import get_optional_user_id
@@ -202,6 +202,8 @@ class TestScreeningEvaluateRecordId(unittest.TestCase):
         app.dependency_overrides[get_optional_user_id] = lambda: "user-1"
         app.dependency_overrides[require_patient_consent] = lambda: None
         app.dependency_overrides[get_save_screening_record_use_case] = lambda: mock_save
+        from app.presentation.api.v1.routers.screening_router import engine as router_engine
+
         try:
             client = TestClient(app)
             engine = ScreeningEngine()
@@ -213,7 +215,15 @@ class TestScreeningEvaluateRecordId(unittest.TestCase):
                     answers[question["id"]] = min(
                         question["options"], key=lambda option: option.get("points", 0)
                     )["value"]
-            resp = client.post("/api/v1/screening/anemia/evaluate", json={"answers": answers})
+            # Jawaban dibuat dari definisi modul di repo; katalog live Supabase tidak boleh menggantinya.
+            with patch.multiple(
+                router_engine,
+                ensure_loaded_from_supabase=AsyncMock(return_value=None),
+                _modules_cache=dict(engine._modules_cache),
+                _module_sources=dict(engine._module_sources),
+                _data_source="local_fallback",
+            ):
+                resp = client.post("/api/v1/screening/anemia/evaluate", json={"answers": answers})
             self.assertEqual(resp.status_code, 200)
             self.assertEqual(resp.json().get("record_id"), "rec-uuid-999")
         finally:
