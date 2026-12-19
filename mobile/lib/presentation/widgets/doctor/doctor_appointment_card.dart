@@ -73,6 +73,13 @@ class DoctorAppointmentCard extends StatelessWidget {
                   onPressed: () => onAct('decline'),
                   child: const Text('Tolak'),
                 ),
+                if (timing.state != AppointmentTimeState.upcoming)
+                  Text(
+                    'Batas konfirmasi (5 menit sebelum mulai) sudah lewat.',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.triageRed,
+                    ),
+                  ),
               ],
               if (appt.status == 'confirmed') ...[
                 if (appt.slot?.isInPerson == false &&
