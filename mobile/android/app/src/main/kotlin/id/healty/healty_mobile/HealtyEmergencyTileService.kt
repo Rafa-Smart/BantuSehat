@@ -20,9 +20,8 @@ class HealtyEmergencyTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
+        EmergencySosTrigger.request()
         val intent = Intent(this, MainActivity::class.java).apply {
-            action = "id.healty.mobile.EMERGENCY_SOS"
-            putExtra("action_emergency_sos", true)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
 

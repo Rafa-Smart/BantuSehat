@@ -29,6 +29,7 @@ import '../core/theme/app_theme.dart';
 import '../core/widgets/loading/app_skeleton.dart';
 import '../presentation/screens/emergency_sos_screen.dart';
 import '../data/services/android_emergency_service.dart';
+import '../core/feedback/rate_limit_feedback.dart';
 import '../presentation/state/healty_app_state.dart';
 
 import 'main_shell.dart';
@@ -60,6 +61,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
 
   late HealtyAppState _appState;
   late final IAuthRepository _auth;
+  StreamSubscription<RateLimitNotice>? _rateLimitSubscription;
   bool _pendingDoctorIntent = false;
   late final IOnboardingPreferences _onboardingPreferences;
   late final ApiClient _apiClient;
@@ -77,6 +79,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _rateLimitSubscription = attachRateLimitSnackBars();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkEmergencyActionRoot();
     });
@@ -230,6 +233,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _rateLimitSubscription?.cancel();
     _appState.dispose();
     super.dispose();
   }
@@ -406,6 +410,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return MaterialApp(
       navigatorKey: _navigatorKey,
+      scaffoldMessengerKey: rateLimitMessengerKey,
       title: 'BantuSehat — Asisten kesehatan',
       debugShowCheckedModeBanner: false,
       locale: const Locale('id', 'ID'),

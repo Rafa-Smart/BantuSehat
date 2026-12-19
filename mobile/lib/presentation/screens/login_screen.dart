@@ -9,6 +9,7 @@ import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
 import '../../core/widgets/brand_mark.dart';
 import '../widgets/server_config_modal.dart';
+import '../../domain/entities/password_policy.dart';
 
 class LoginScreen extends StatefulWidget {
   final IAuthRepository auth;
@@ -384,8 +385,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 validator: (value) =>
                                     value == null || value.isEmpty
                                     ? 'Masukkan kata sandi.'
-                                    : _creatingAccount && value.length < 8
-                                    ? 'Kata sandi harus terdiri dari minimal 8 karakter.'
+                                    : _creatingAccount && value.length < passwordMinLength
+                                    ? passwordTooShortMessage
                                     : !_creatingAccount && value.length < 6
                                     ? 'Kata sandi harus minimal 6 karakter.'
                                     : null,

@@ -125,7 +125,7 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "checkEmergencyAction" -> {
-                        val triggered = emergencyTriggered || (intent?.action == "id.healty.mobile.EMERGENCY_SOS") || (intent?.getBooleanExtra("action_emergency_sos", false) == true)
+                        val triggered = emergencyTriggered || EmergencySosTrigger.consume()
                         emergencyTriggered = false
                         result.success(triggered)
                     }
@@ -297,7 +297,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
-        if (intent?.action == "id.healty.mobile.EMERGENCY_SOS" || intent?.getBooleanExtra("action_emergency_sos", false) == true) {
+        if (EmergencySosTrigger.consume()) {
             emergencyTriggered = true
         }
         if (intent?.action == "id.healty.mobile.OPEN_REMINDERS") {
@@ -308,7 +308,7 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.action == "id.healty.mobile.EMERGENCY_SOS" || intent.getBooleanExtra("action_emergency_sos", false)) {
+        if (EmergencySosTrigger.consume()) {
             emergencyTriggered = true
         }
         if (intent.action == "id.healty.mobile.OPEN_REMINDERS") {

@@ -125,6 +125,7 @@ class RadarLocationPanel extends StatelessWidget {
           TextField(
             controller: controller,
             enabled: !isLoading,
+            maxLength: 120,
             textInputAction: TextInputAction.search,
             onSubmitted: (_) => onSearchLocation(),
             decoration: InputDecoration(

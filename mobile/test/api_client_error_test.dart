@@ -52,6 +52,55 @@ void main() {
     }
   });
 
+  test('rate limited responses show the Retry-After window in seconds', () async {
+    final client = ApiClient(
+      client: MockClient(
+        (_) async => http.Response(
+          '{"detail":"Batas permintaan tercapai."}',
+          429,
+          headers: {'retry-after': '42'},
+        ),
+      ),
+    );
+
+    try {
+      await client.get('https://api.example.test/measurements');
+      fail('Expected rate limit error');
+    } on ApiException catch (error) {
+      expect(error.statusCode, 429);
+      expect(error.message, contains('42 detik'));
+    }
+  });
+
+  test('rate limited responses without Retry-After still give a clear message', () async {
+    final client = ApiClient(
+      client: MockClient((_) async => http.Response('{}', 429)),
+    );
+
+    try {
+      await client.get('https://api.example.test/measurements');
+      fail('Expected rate limit error');
+    } on ApiException catch (error) {
+      expect(error.statusCode, 429);
+      expect(error.message, startsWith('Terlalu banyak permintaan.'));
+    }
+  });
+
+  test('rate limit windows of a minute or more are shown in minutes', () async {
+    final client = ApiClient(
+      client: MockClient(
+        (_) async => http.Response('{}', 429, headers: {'retry-after': '150'}),
+      ),
+    );
+
+    try {
+      await client.get('https://api.example.test/measurements');
+      fail('Expected rate limit error');
+    } on ApiException catch (error) {
+      expect(error.message, contains('3 menit'));
+    }
+  });
+
   test('unencrypted non-local requests are rejected before sending', () async {
     var sent = false;
     final client = ApiClient(

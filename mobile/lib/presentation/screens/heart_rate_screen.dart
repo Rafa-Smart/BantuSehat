@@ -19,6 +19,7 @@ import '../widgets/measurements/ppg_waveform.dart';
 import '../widgets/measurements/ppg_camera_preview.dart';
 import '../widgets/save_to_soap_sheet.dart';
 import '../widgets/healty_app_bar.dart';
+import '../../core/utils/action_throttle.dart';
 
 enum _PpgPhase { idle, preparing, measuring, completed, rejected }
 
@@ -57,6 +58,7 @@ class _HeartRateScreenState extends State<HeartRateScreen>
   final _waveformRevision = ValueNotifier<int>(0);
   final List<int> _stabilizedBpmReadings = [];
   final TextEditingController _manualBpmController = TextEditingController();
+  final ActionThrottle _manualSubmitThrottle = ActionThrottle();
 
   @override
   void initState() {
@@ -332,6 +334,8 @@ class _HeartRateScreenState extends State<HeartRateScreen>
       );
       return;
     }
+    // Spam-klik Simpan setelah nilai valid tidak boleh menulis pengukuran berkali-kali.
+    if (!_manualSubmitThrottle.tryAcquire()) return;
     FocusScope.of(context).unfocus();
     _progressTimer?.cancel();
     unawaited(_cameraSession.stop());

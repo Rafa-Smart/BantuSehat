@@ -18,7 +18,7 @@
         android:label="healty_mobile"
         android:name="${applicationName}"
         android:allowBackup="false"
-        android:usesCleartextTraffic="true"
+        android:usesCleartextTraffic="false"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
@@ -57,10 +57,6 @@
                 <data
                     android:scheme="id.healty.mobile"
                     android:host="login-callback" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="id.healty.mobile.EMERGENCY_SOS" />
-                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
