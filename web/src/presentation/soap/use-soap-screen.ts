@@ -43,7 +43,6 @@ export function useSoapScreen({ repository, initialCoords }: {
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [soapHistory, setSoapHistory] = useState<SoapHistoryItem[]>([]);
   const [manualNote, setManualNote] = useState('');
-  const [isSavingNote, setIsSavingNote] = useState(false);
 
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
@@ -75,9 +74,9 @@ export function useSoapScreen({ repository, initialCoords }: {
         latitude: coords.latitude, longitude: coords.longitude,
         manualNote: noteOverride?.trim() || undefined,
       });
-      setRecord(res); recordLastSoapDate(res.createdAt); void refreshHistoryList(); return true;
+      setRecord(res); recordLastSoapDate(res.createdAt); void refreshHistoryList(); return res;
     } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : 'Gagal memuat catatan rekam medis SOAP.'); return false;
+      setErrorMessage(err instanceof Error ? err.message : 'Gagal memuat catatan rekam medis SOAP.'); return null;
     } finally { setIsLoading(false); }
   }, [previewUseCase, coords.latitude, coords.longitude, activeJourney, requestedConsultationId, refreshHistoryList]);
 
@@ -110,15 +109,6 @@ export function useSoapScreen({ repository, initialCoords }: {
     finally { setIsLoading(false); }
   };
 
-  const handleSaveManualNote = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const trimmed = manualNote.trim();
-    if (!trimmed || isSavingNote) return;
-    setIsSavingNote(true);
-    try { const saved = await loadRecord(trimmed); if (saved) setManualNote(''); }
-    finally { setIsSavingNote(false); }
-  };
-
   const handleExport = async () => {
     if (!record) return;
     setIsExporting(true); setExportError(null);
@@ -142,8 +132,8 @@ export function useSoapScreen({ repository, initialCoords }: {
     requestedConsultationId, requestedRecordId, activeJourney,
     record, isLoading, errorMessage, isExporting, exportedDoc, isModalOpen, setIsModalOpen,
     exportError, setExportError, isHistoryOpen, setIsHistoryOpen, isHistoryLoading,
-    historyError, soapHistory, manualNote, setManualNote, isSavingNote,
-    loadRecord, refreshHistoryList, refreshCurrentRecord, setRecord, handleSaveManualNote, handleExport,
+    historyError, soapHistory, manualNote, setManualNote,
+    loadRecord, refreshHistoryList, refreshCurrentRecord, setRecord, handleExport,
     openSoapHistory, openSavedSoapRecord,
   };
 }

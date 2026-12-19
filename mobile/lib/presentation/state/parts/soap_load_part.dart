@@ -26,4 +26,27 @@ extension HealtyAppStateSoapLoad on HealtyAppState {
       }
     }
   }
+  /// Muat ulang rekam yang sedang dibuka dari server (GET). Tidak pernah membuat rekam baru.
+  Future<void> reloadCurrentSoap() async {
+    final current = _soapRecord;
+    if (current == null) {
+      await openLatestSoap();
+      return;
+    }
+    final requestId = ++_soapPreviewRequestId;
+    _isLoadingSoap = true;
+    _soapErrorMessage = null;
+    notifyListeners();
+    try {
+      final record = await _soapUseCase.loadSavedRecord(current.recordId);
+      if (requestId == _soapPreviewRequestId) _soapRecord = record;
+    } catch (e) {
+      if (requestId == _soapPreviewRequestId) _soapErrorMessage = e.toString();
+    } finally {
+      if (requestId == _soapPreviewRequestId) {
+        _isLoadingSoap = false;
+        notifyListeners();
+      }
+    }
+  }
 }

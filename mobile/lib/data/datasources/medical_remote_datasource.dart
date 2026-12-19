@@ -39,6 +39,8 @@ class MedicalRemoteDataSource {
     int? painScale,
     Map<String, dynamic>? screeningContext,
     String? soapRecordId,
+    List<String> soapGroupIds = const [],
+    List<String> soapRecordIds = const [],
     String mode = 'standard',
     int deepenRound = 0,
     List<Map<String, dynamic>> clarificationAnswers = const [],
@@ -51,6 +53,8 @@ class MedicalRemoteDataSource {
       painScale: painScale,
       screeningContext: screeningContext,
       soapRecordId: soapRecordId,
+      soapGroupIds: soapGroupIds,
+      soapRecordIds: soapRecordIds,
       mode: mode,
       deepenRound: deepenRound,
       clarificationAnswers: clarificationAnswers,
@@ -71,6 +75,8 @@ class MedicalRemoteDataSource {
     int? painScale,
     Map<String, dynamic>? screeningContext,
     String? soapRecordId,
+    List<String> soapGroupIds = const [],
+    List<String> soapRecordIds = const [],
     String mode = 'standard',
     int deepenRound = 0,
     List<Map<String, dynamic>> clarificationAnswers = const [],
@@ -84,6 +90,8 @@ class MedicalRemoteDataSource {
       painScale: painScale,
       screeningContext: screeningContext,
       soapRecordId: soapRecordId,
+      soapGroupIds: soapGroupIds,
+      soapRecordIds: soapRecordIds,
       mode: mode,
       deepenRound: deepenRound,
       clarificationAnswers: clarificationAnswers,
@@ -117,6 +125,8 @@ class MedicalRemoteDataSource {
         painScale: painScale,
         screeningContext: screeningContext,
         soapRecordId: soapRecordId,
+        soapGroupIds: soapGroupIds,
+        soapRecordIds: soapRecordIds,
         mode: mode,
         deepenRound: deepenRound,
         clarificationAnswers: clarificationAnswers,
@@ -139,6 +149,8 @@ class MedicalRemoteDataSource {
     int? painScale,
     Map<String, dynamic>? screeningContext,
     String? soapRecordId,
+    List<String> soapGroupIds = const [],
+    List<String> soapRecordIds = const [],
     String mode = 'standard',
     int deepenRound = 0,
     List<Map<String, dynamic>> clarificationAnswers = const [],
@@ -158,6 +170,8 @@ class MedicalRemoteDataSource {
     if (soapRecordId != null && soapRecordId.isNotEmpty) {
       payload['soap_record_id'] = soapRecordId;
     }
+    if (soapGroupIds.isNotEmpty) payload['soap_group_ids'] = soapGroupIds;
+    if (soapRecordIds.isNotEmpty) payload['soap_record_ids'] = soapRecordIds;
     if (clarificationAnswers.isNotEmpty) {
       payload['clarification_answers'] = clarificationAnswers;
     }

@@ -11,6 +11,8 @@ export interface ChatToolbarProps {
   onOpenParameters: () => void;
   onRequestNewConsultation: () => void;
   onSoapSaved?: (recordId: string) => void;
+  soapContextCount: number;
+  onOpenSoapContext: () => void;
 }
 
 export function ChatToolbar({
@@ -21,6 +23,8 @@ export function ChatToolbar({
   onOpenParameters,
   onRequestNewConsultation,
   onSoapSaved,
+  soapContextCount,
+  onOpenSoapContext,
 }: ChatToolbarProps) {
   return (
     <div className="chat-toolbar">
@@ -29,6 +33,15 @@ export function ChatToolbar({
         <span>{consultationId ? 'Percakapan aktif' : 'Percakapan baru'}</span>
       </div>
       <div className="chat-toolbar-actions">
+        <button
+          type="button"
+          onClick={onOpenSoapContext}
+          disabled={isLoading}
+          aria-label={soapContextCount > 0 ? `Konteks SOAP untuk AI, ${soapContextCount} catatan dipilih` : 'Pilih konteks SOAP untuk AI'}
+          className="chat-toolbar-button"
+        >
+          Konteks SOAP{soapContextCount > 0 ? ` · ${soapContextCount}` : ''}
+        </button>
         <button
           type="button"
           onClick={onOpenHistory}

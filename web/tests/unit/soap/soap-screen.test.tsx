@@ -52,7 +52,7 @@ describe('SoapScreen Master Component', () => {
     expect(html).toContain('CATATAN KESEHATAN SAYA');
     expect(html).toContain('Catatan Medis Saya');
     expect(html).toContain('Tulis keluhan atau kondisi Anda hari ini');
-    expect(html).toContain('Buat Catatan Baru dari Data Saya');
+    expect(html).toContain('Buat dari data saya');
     expect(html).toContain('Perbarui');
   });
 

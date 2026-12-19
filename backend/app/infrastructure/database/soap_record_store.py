@@ -12,6 +12,9 @@ from app.infrastructure.database.soap_rows import read_rows
 
 logger = logging.getLogger("healty.supabase_soap_repo")
 
+# Batas baris per pembacaan riwayat; grup SOAP memuat seluruh riwayat pasien hingga batas ini.
+MAX_LIST_RECORDS = 500
+
 _SHA256_HEX = r"[a-fA-F0-9]{64}"
 
 
@@ -162,7 +165,7 @@ class SoapRecordStore:
         return None
 
     async def list_records(self, user_id: str, limit: int = 50) -> List[SoapMedicalRecord]:
-        if not isinstance(limit, int) or not 1 <= limit <= 100:
+        if not isinstance(limit, int) or not 1 <= limit <= MAX_LIST_RECORDS:
             raise ValueError("Batas riwayat SOAP tidak valid.")
         rows = await read_rows(
             self.supabase,

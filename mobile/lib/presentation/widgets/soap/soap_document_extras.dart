@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/widgets/loading/app_skeleton.dart';
+import 'soap_create_flow.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/theme/app_colors.dart';
@@ -127,19 +128,20 @@ class _SoapQuickActionsState extends State<SoapQuickActions> {
   }
 }
 
-/// Form "Tambah Catatan Keluhan / Observasi Baru ke Riwayat SOAP" web.
-class SoapManualNoteForm extends StatefulWidget {
-  const SoapManualNoteForm({super.key, required this.appState});
+/// Kartu "Buat catatan SOAP baru": dari data pasien, atau dari tulisan sendiri.
+/// Keduanya lewat dialog pilihan grup sebelum catatan dibuat.
+class SoapCreateCard extends StatefulWidget {
+  const SoapCreateCard({super.key, required this.appState});
 
   final HealtyAppState appState;
 
   @override
-  State<SoapManualNoteForm> createState() => _SoapManualNoteFormState();
+  State<SoapCreateCard> createState() => _SoapCreateCardState();
 }
 
-class _SoapManualNoteFormState extends State<SoapManualNoteForm> {
+class _SoapCreateCardState extends State<SoapCreateCard> {
   final _note = TextEditingController();
-  bool _saving = false;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -147,65 +149,103 @@ class _SoapManualNoteFormState extends State<SoapManualNoteForm> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    final trimmed = _note.text.trim();
-    if (trimmed.isEmpty || _saving) return;
-    setState(() => _saving = true);
+  Future<void> _create({String? note}) async {
+    if (_busy || widget.appState.isLoadingSoap) return;
+    setState(() => _busy = true);
     try {
-      final saved = await widget.appState.loadSoapPreview(manualNote: trimmed);
-      if (saved && mounted) _note.clear();
+      final saved = await runSoapCreateWithGroup(
+        context,
+        appState: widget.appState,
+        title: note == null
+            ? 'Buat catatan dari data Anda'
+            : 'Simpan catatan ini ke grup?',
+        description: note == null
+            ? 'Catatan dibuat dari data kesehatan yang sudah tersimpan di aplikasi.'
+            : 'Catatan dari tulisan Anda akan disimpan sebagai catatan SOAP baru.',
+        confirmLabel: note == null ? 'Buat catatan' : 'Simpan catatan',
+        create: () => widget.appState.loadSoapPreview(manualNote: note),
+      );
+      if (saved && note != null && mounted) _note.clear();
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      key: const Key('soap-create-card'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surfacePure,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.sky200),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Tulis keluhan atau kondisi Anda hari ini',
-            style: AppTypography.caption.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: _note,
-            builder: (context, value, _) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  key: const Key('soap-manual-note'),
-                  controller: _note,
-                  minLines: 2,
-                  maxLines: 4,
-                  maxLength: 2000,
-                  decoration: const InputDecoration(
-                    hintText: 'Contoh: Hari ini pusing berkurang, suhu pagi 36.9 C, obat diminum setelah makan…',
-                    border: OutlineInputBorder(),
+      child: ValueListenableBuilder<TextEditingValue>(
+        valueListenable: _note,
+        builder: (context, value, _) {
+          final canSubmitNote = !_busy && value.text.trim().isNotEmpty;
+          final disabled = _busy || widget.appState.isLoadingSoap;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Buat catatan SOAP baru', style: AppTypography.titleMedium),
+              const SizedBox(height: 4),
+              Text(
+                'Pilih cara membuatnya. Sebelum disimpan, Anda memilih grup atau tanpa grup.',
+                style: AppTypography.caption,
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                key: const Key('soap-create-from-data'),
+                onPressed: disabled ? null : () => unawaited(_create()),
+                child: SkeletonLabel('Buat dari data saya', busy: _busy),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Mengambil data dari chat, skrining, pindai, dan lab yang sudah ada.',
+                style: AppTypography.caption,
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  const Expanded(child: Divider()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text('atau tulis sendiri', style: AppTypography.caption),
                   ),
+                  const Expanded(child: Divider()),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Tulis keluhan atau kondisi Anda hari ini',
+                style: AppTypography.caption.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                key: const Key('soap-manual-note'),
+                controller: _note,
+                minLines: 2,
+                maxLines: 4,
+                maxLength: 2000,
+                enabled: !_busy,
+                decoration: const InputDecoration(
+                  hintText: 'Contoh: Hari ini pusing berkurang, suhu pagi 36.9 C, obat diminum setelah makan…',
+                  border: OutlineInputBorder(),
                 ),
-                FilledButton(
-                  key: const Key('soap-manual-note-submit'),
-                  onPressed:
-                      _saving ||
-                          widget.appState.isLoadingSoap ||
-                          value.text.trim().isEmpty
-                      ? null
-                      : () => unawaited(_submit()),
-                  child: SkeletonLabel('Simpan Catatan', busy: _saving),
-                ),
-              ],
-            ),
-          ),
-        ],
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                key: const Key('soap-manual-note-submit'),
+                onPressed: canSubmitNote && !widget.appState.isLoadingSoap
+                    ? () => unawaited(_create(note: value.text.trim()))
+                    : null,
+                child: const Text('Lanjut pilih grup'),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

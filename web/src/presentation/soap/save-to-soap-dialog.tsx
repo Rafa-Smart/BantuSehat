@@ -9,6 +9,7 @@ import {
 import {
   formatSoapDateIndonesian, type SoapRecord, type SoapSourcesPayload,
 } from '@/domain/entities/soap';
+import type { SoapGroup } from '@/domain/entities/soap-group';
 import { useSaveToSoapDialog } from './use-save-to-soap-dialog';
 
 function CloseIcon() {
@@ -45,7 +46,38 @@ function SavedView({ savedRecord, mode, onClose }: { savedRecord: SoapRecord; mo
   );
 }
 
-function SaveDialogForm({ mode, setMode, targetRecordId, setTargetRecordId, historyList, evidence, manualNote, setManualNote, saving, loadingInit, error, handleSave, onClose }: ReturnType<typeof useSaveToSoapDialog> & { onClose: () => void }) {
+interface SaveGroupSectionProps {
+  mode: 'new' | 'append';
+  groups: SoapGroup[];
+  groupChoice: string;
+  setGroupChoice: (value: string) => void;
+  newGroupName: string;
+  setNewGroupName: (value: string) => void;
+  saving: boolean;
+}
+
+function SaveGroupSection({ mode, groups, groupChoice, setGroupChoice, newGroupName, setNewGroupName, saving }: SaveGroupSectionProps) {
+  const keepLabel = mode === 'append' ? 'Tetap di grup saat ini' : 'Otomatis dari keluhan utama';
+  return (
+    <div className="space-y-2 rounded-xl border border-slate-200 p-3.5">
+      <label htmlFor="save-soap-group" className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Grup Catatan</label>
+      <select id="save-soap-group" value={groupChoice} onChange={(e) => setGroupChoice(e.target.value)} disabled={saving}
+        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-sky-500 focus:outline-none">
+        <option value="">{keepLabel}</option>
+        {groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
+        <option value="__new__">+ Grup baru</option>
+      </select>
+      {groupChoice === '__new__' && (
+        <input aria-label="Nama grup baru" value={newGroupName} maxLength={80} disabled={saving} placeholder="Contoh: Luka jatuh"
+          onChange={(e) => setNewGroupName(e.target.value)}
+          className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 focus:border-sky-500 focus:outline-none" />
+      )}
+      <p className="text-[11px] text-slate-500">Grup membantu AI chat membaca riwayat per keluhan.</p>
+    </div>
+  );
+}
+
+function SaveDialogForm({ mode, setMode, targetRecordId, setTargetRecordId, historyList, evidence, manualNote, setManualNote, saving, loadingInit, error, handleSave, onClose, groups, groupChoice, setGroupChoice, newGroupName, setNewGroupName }: ReturnType<typeof useSaveToSoapDialog> & { onClose: () => void }) {
   return (
     <div className="mt-4 space-y-4">
       {error && <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">{error}</div>}
@@ -76,6 +108,10 @@ function SaveDialogForm({ mode, setMode, targetRecordId, setTargetRecordId, hist
           </div>
         </label>
       </div>
+      <SaveGroupSection
+        mode={mode} groups={groups} groupChoice={groupChoice} setGroupChoice={setGroupChoice}
+        newGroupName={newGroupName} setNewGroupName={setNewGroupName} saving={saving}
+      />
       {evidence && (
         <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">Data Nyata yang Akan Disimpan ({evidence.items.length} sumber)</p>

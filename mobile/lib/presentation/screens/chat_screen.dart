@@ -10,6 +10,9 @@ import '../../core/di/service_locator.dart';
 import '../../core/network/phone_uri.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/brand_mark.dart';
+import '../controllers/soap_groups_controller.dart';
+import '../../domain/services/soap_group_rules.dart';
+import '../widgets/chat_soap_context_sheet.dart';
 import '../../core/widgets/loading/chat_skeletons.dart';
 import '../widgets/chat/chat_history_sheet.dart';
 import '../../core/theme/app_typography.dart';
@@ -68,6 +71,8 @@ class _ChatScreenState extends State<ChatScreen> {
   int? _activeVoiceRequestGeneration;
   int _ttsRequestGeneration = 0;
   Future<void>? _speechInitialization;
+  /// Grup SOAP untuk picker chat; null bila pengguna belum login.
+  SoapGroupsController? _soapGroups;
   Future<void>? _ttsInitialization;
 
   @override
@@ -77,6 +82,10 @@ class _ChatScreenState extends State<ChatScreen> {
     _ttsInitialization = _initializeTts();
     unawaited(_ttsInitialization!);
     unawaited(widget.appState.loadScanProfilePreference());
+    final auth = widget.appState.authRepository;
+    if (auth != null) {
+      _soapGroups = ServiceLocator.soapGroupsController(auth: auth)..load();
+    }
     final existing = widget.appState.chatMessages;
     _lastCrisisCheckedId = existing.isEmpty ? null : existing.last.id;
   }
@@ -110,6 +119,7 @@ class _ChatScreenState extends State<ChatScreen> {
     unawaited(_tts.stop());
     _controller.dispose();
     _scrollController.dispose();
+    _soapGroups?.dispose();
     super.dispose();
   }
 
@@ -270,6 +280,9 @@ class _ChatScreenState extends State<ChatScreen> {
                               spacing: 8,
                               runSpacing: 4,
                               children: [
+                                _buildSoapContextButton(
+                                  disabled: isLoading || isLoadingHistory,
+                                ),
                                 IconButton(
                                   tooltip: 'Riwayat chat',
                                   onPressed: isLoading || isLoadingHistory

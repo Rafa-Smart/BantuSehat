@@ -242,7 +242,7 @@ _tampered = replace(FULL, patient_name="Tampered")
 add("get_hash_not_recomputed", lambda r: r.get_soap_record("soap-1"), gets={"soap_records": [row_for(_tampered)]})
 
 # list
-for label, lim in {"zero": 0, "over": 101, "str": "5", "float": 5.0, "bool_true": True}.items():
+for label, lim in {"zero": 0, "over": 501, "str": "5", "float": 5.0, "bool_true": True}.items():
     add(f"list_limit_{label}", (lambda lim: lambda r: r.list_soap_records("user-1", lim))(lim), gets={"soap_records": []})
 add("list_default_empty", lambda r: r.list_soap_records("user-1"), gets={"soap_records": []})
 add("list_ok", lambda r: r.list_soap_records("user-1", 10), enc={},

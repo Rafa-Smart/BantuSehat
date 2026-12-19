@@ -49,6 +49,7 @@ def _build_chat_input(payload: ChatRequest, authenticated_user: str) -> Clinical
         ),
         soap_record_id=payload.soap_record_id,
         soap_group_ids=payload.soap_group_ids,
+        soap_record_ids=payload.soap_record_ids,
         mode=payload.mode,
         deepen_round=payload.deepen_round,
         include_profile=payload.include_profile,

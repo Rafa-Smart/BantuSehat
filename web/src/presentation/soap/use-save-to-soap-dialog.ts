@@ -5,7 +5,9 @@ import {
   type SoapEvidencePreview, type SoapHistorySummary,
   type SoapRecord, type SoapSourcesPayload,
 } from '@/domain/entities/soap';
-import { defaultSoapClient, loadSoapHistorySummaries } from '@/composition/soap';
+import { defaultSoapClient, loadSoapHistorySummaries, SoapGroupRepositoryImpl } from '@/composition/soap';
+import type { SoapGroup } from '@/domain/entities/soap-group';
+import { toSoapGroupTarget, validateSoapGroupName } from '@/domain/soap/soap-group-rules';
 import { parseSoapEvidencePreviewResponse } from '@/domain/soap/soap-document-parsers';
 import { parseSoapPreviewResponse } from '@/domain/soap/soap-preview-parser';
 import { findSameDayRecord } from '@/domain/soap/soap-timeline';
@@ -23,6 +25,10 @@ export function useSaveToSoapDialog({ open, sources, onSaved }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedRecord, setSavedRecord] = useState<SoapRecord | null>(null);
+  const [groups, setGroups] = useState<SoapGroup[]>([]);
+  // '' = otomatis (rekam baru) atau tetap di grup sekarang (tambah ke SOAP lama); '__new__' = grup baru.
+  const [groupChoice, setGroupChoice] = useState('');
+  const [newGroupName, setNewGroupName] = useState('');
 
   useEffect(() => {
     if (!open) return;
@@ -33,10 +39,12 @@ export function useSaveToSoapDialog({ open, sources, onSaved }: Props) {
     Promise.all([
       loadSoapHistorySummaries().catch(() => [] as SoapHistorySummary[]),
       defaultSoapClient.previewSoapEvidence(sources).then(parseSoapEvidencePreviewResponse),
+      new SoapGroupRepositoryImpl().listGroups().then((list) => list.groups).catch(() => [] as SoapGroup[]),
     ])
-      .then(([histories, preview]) => {
+      .then(([histories, preview, groupList]) => {
         if (!active) return;
-        setHistoryList(histories); setEvidence(preview);
+        setHistoryList(histories); setEvidence(preview); setGroups(groupList);
+        setGroupChoice(''); setNewGroupName('');
         const sameDay = findSameDayRecord(histories, new Date());
         if (sameDay) { setMode('append'); setTargetRecordId(sameDay.recordId); }
         else { setMode('new'); setTargetRecordId(''); }
@@ -49,11 +57,20 @@ export function useSaveToSoapDialog({ open, sources, onSaved }: Props) {
 
   const handleSave = async () => {
     if (mode === 'append' && !targetRecordId) { setError('Pilih dokumen SOAP tujuan terlebih dahulu.'); return; }
+    const target = toSoapGroupTarget(groupChoice, newGroupName);
+    if (target.kind === 'new') {
+      const groupError = validateSoapGroupName(target.name);
+      if (groupError) { setError(groupError); return; }
+    }
+    const groupFields = target.kind === 'existing'
+      ? { group_id: target.groupId }
+      : target.kind === 'new' ? { new_group_name: target.name } : {};
     setSaving(true); setError(null);
     try {
       const payloadSources: SoapSourcesPayload = { ...sources, manual_note: manualNote.trim() || undefined };
       const raw = await defaultSoapClient.saveToSoap({
         mode, target_record_id: mode === 'append' ? targetRecordId : undefined, sources: payloadSources,
+        ...groupFields,
       });
       const parsed = parseSoapPreviewResponse(raw);
       setSavedRecord(parsed); linkSavedSoapToActiveJourney(parsed.recordId); onSaved?.(parsed);
@@ -65,6 +82,7 @@ export function useSaveToSoapDialog({ open, sources, onSaved }: Props) {
   return {
     mode, setMode, targetRecordId, setTargetRecordId,
     historyList, evidence, manualNote, setManualNote,
+    groups, groupChoice, setGroupChoice, newGroupName, setNewGroupName,
     loadingInit, saving, error, savedRecord, handleSave,
   };
 }

@@ -9,6 +9,7 @@ import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../../domain/entities/soap_save_entities.dart';
 import '../controllers/save_to_soap_controller.dart';
+import 'save_to_soap_group_picker.dart';
 import '../state/healty_app_state.dart';
 
 /// Tombol "Simpan ke SOAP" (setara `SaveToSoapButton` web).
@@ -284,6 +285,7 @@ class _SaveToSoapSheetState extends State<SaveToSoapSheet> {
           ],
         ),
       ),
+      SaveToSoapGroupPicker(controller: _c),
       if (evidence != null) _EvidenceSummary(evidence: evidence),
       const SizedBox(height: 12),
       TextField(

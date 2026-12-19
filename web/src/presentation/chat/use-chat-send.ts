@@ -8,6 +8,7 @@ import type { ConductClinicalChatUseCase } from '@/domain/usecases/conduct-clini
 import { readActiveJourney, writeActiveJourney } from '@/composition/journey';
 import { useScanProfilePreference } from '@/presentation/scanner/use-scan-profile-preference';
 import type { ChatConversation } from './use-chat-conversation';
+import type { SoapChatSelection } from '@/domain/soap/soap-chat-selection';
 
 export interface ChatSendOptions {
   mode?: 'standard' | 'deepen';
@@ -36,6 +37,7 @@ interface UseChatSendParams {
   conversation: ChatConversation;
   activeScreeningContext: ChatScreeningContext | undefined;
   soapRecordId: string | undefined;
+  soapSelection?: SoapChatSelection;
   isLoadingHistory: boolean;
   setText: (text: string) => void;
   stopListening: () => void;
@@ -48,6 +50,7 @@ export function useChatSend({
   conversation,
   activeScreeningContext,
   soapRecordId,
+  soapSelection,
   isLoadingHistory,
   setText,
   stopListening,
@@ -145,6 +148,8 @@ export function useChatSend({
         durationDays: effectiveDurationDays ?? undefined,
         screeningContext: activeScreeningContext,
         soapRecordId,
+        soapGroupIds: soapSelection?.groupIds,
+        soapRecordIds: soapSelection?.recordIds,
         mode: options?.mode,
         deepenRound: options?.deepenRound,
         clarificationAnswers: options?.clarificationAnswers,

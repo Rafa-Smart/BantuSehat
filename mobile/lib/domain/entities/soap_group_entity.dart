@@ -36,9 +36,14 @@ class SoapGroupListEntity {
   final List<SoapGroupRecordEntity> ungrouped;
 }
 
-/// Tujuan pemindahan rekam: grup yang sudah ada, atau grup baru dengan nama ini.
+/// Tujuan pemindahan rekam: tanpa grup, grup yang sudah ada, atau grup baru dengan nama ini.
 sealed class SoapGroupTarget {
   const SoapGroupTarget();
+}
+
+/// Catatan berdiri sendiri, tidak masuk grup mana pun.
+final class SoapGroupTargetNone extends SoapGroupTarget {
+  const SoapGroupTargetNone();
 }
 
 final class SoapGroupTargetExisting extends SoapGroupTarget {

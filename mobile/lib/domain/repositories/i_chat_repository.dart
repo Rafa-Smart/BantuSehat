@@ -8,6 +8,8 @@ abstract class IChatRepository {
     int? painScale,
     Map<String, dynamic>? screeningContext,
     String? soapRecordId,
+    List<String> soapGroupIds = const [],
+    List<String> soapRecordIds = const [],
     String mode = 'standard',
     int deepenRound = 0,
     List<ChatClarificationAnswerEntity> clarificationAnswers = const [],

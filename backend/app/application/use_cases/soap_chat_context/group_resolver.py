@@ -24,7 +24,9 @@ from app.domain.repositories.base_soap_repository import BaseSoapRepository
 from app.domain.services.text_cipher import BaseTextCipher, TextCipherError
 
 MAX_GROUPS_IN_CHAT = 10
+MAX_RECORDS_IN_CHAT = 20
 MIN_PER_RECORD_CHARS = 1_500
+LOOSE_RECORDS_LABEL = "Catatan pilihan"
 _CONTEXT_TYPE = "soap"
 
 
@@ -47,15 +49,25 @@ class ResolveSoapGroupChatContextUseCase:
         except TextCipherError:
             return fallback
 
-    async def execute(self, user_id: str, group_ids: list[str]) -> Optional[ScreeningContextDTO]:
+    async def execute(
+        self,
+        user_id: str,
+        group_ids: list[str],
+        record_ids: Optional[list[str]] = None,
+    ) -> Optional[ScreeningContextDTO]:
         ids = list(dict.fromkeys(group_ids))[:MAX_GROUPS_IN_CHAT]
-        if not ids:
+        picked = list(dict.fromkeys(record_ids or []))[:MAX_RECORDS_IN_CHAT]
+        if not ids and not picked:
             return None
 
         records = {str(r.id): r for r in await self._records.list_soap_records(user_id, limit=LIST_RECORD_LIMIT)}
+        for record_id in picked:
+            if record_id not in records:
+                raise PermissionError("Catatan SOAP untuk konteks chat bukan milik Anda.")
         memberships = await self._groups.list_memberships(user_id)
 
         selected: list[tuple[str, list[tuple[SoapMedicalRecord, str]]]] = []
+        included: set[str] = set()
         for group_id in ids:
             row = await self._groups.get_group(group_id, user_id)
             if row is None:
@@ -72,8 +84,18 @@ class ResolveSoapGroupChatContextUseCase:
                     record.subjective.chief_complaint or DEFAULT_GROUP_NAME,
                 )
                 members.append((record, title))
+                included.add(str(record.id))
             members.sort(key=lambda item: item[0].created_at)
             selected.append((name, members))
+
+        loose = [
+            (records[rid], records[rid].subjective.chief_complaint or DEFAULT_GROUP_NAME)
+            for rid in picked
+            if rid not in included
+        ]
+        if loose:
+            loose.sort(key=lambda item: item[0].created_at)
+            selected.append((LOOSE_RECORDS_LABEL, loose))
 
         all_records = [record for _, members in selected for record, _ in members]
         if not all_records:

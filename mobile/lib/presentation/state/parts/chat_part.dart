@@ -2,6 +2,21 @@ part of '../healty_app_state.dart';
 
 extension HealtyAppStateChat on HealtyAppState {
   List<ChatMessageEntity> get chatMessages => List.unmodifiable(_chatMessages);
+  List<String> get chatSoapGroupIds => _chatSoapGroupIds;
+  List<String> get chatSoapRecordIds => _chatSoapRecordIds;
+  void toggleChatSoapGroup(String groupId) {
+    _chatSoapGroupIds = toggleSoapGroupSelection(_chatSoapGroupIds, groupId);
+    notifyListeners();
+  }
+  void toggleChatSoapRecord(String recordId) {
+    _chatSoapRecordIds = toggleSoapRecordSelection(_chatSoapRecordIds, recordId);
+    notifyListeners();
+  }
+  void clearChatSoapSelection() {
+    _chatSoapGroupIds = const [];
+    _chatSoapRecordIds = const [];
+    notifyListeners();
+  }
   String? get pendingChatDraft => _pendingChatDraft;
   void prepareChatDraft(String draftText, {bool sendImmediately = false}) {
     _pendingChatDraft = draftText;
@@ -279,6 +294,8 @@ extension HealtyAppStateChat on HealtyAppState {
         durationDays: _durationDays,
         screeningContext: _activeJourney?.toScreeningContextPayload(),
         soapRecordId: _activeJourney?.soapRecordId,
+        soapGroupIds: _chatSoapGroupIds,
+        soapRecordIds: _chatSoapRecordIds,
         mode: mode,
         deepenRound: deepenRound,
         clarificationAnswers: clarificationAnswers,

@@ -38,6 +38,8 @@ export interface PostChatMessagePayload {
   readonly pain_scale?: number;
   readonly screening_context?: ScreeningContextPayload;
   readonly soap_record_id?: string;
+  readonly soap_group_ids?: readonly string[];
+  readonly soap_record_ids?: readonly string[];
   readonly mode?: 'standard' | 'deepen';
   readonly deepen_round?: number;
   readonly clarification_answers?: readonly ClarificationAnswerPayload[];

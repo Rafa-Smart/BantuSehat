@@ -2,19 +2,17 @@
 
 import { useState, type FormEvent } from 'react';
 import { BusySkeleton, LoadingSkeleton } from '@/presentation/components/loading-skeleton';
-import type { ISoapGroupRepository } from '@/domain/repositories/soap-group-repository';
 import { validateSoapGroupName } from '@/domain/soap/soap-group-rules';
-import { useSoapGroups } from './use-soap-groups';
+import type { useSoapGroups } from './use-soap-groups';
 import { SoapGroupCard } from './soap-group-card';
 import { SoapGroupRecordRow } from './soap-group-record-row';
 
 export interface SoapGroupsPanelProps {
-  repository?: ISoapGroupRepository;
+  groups: ReturnType<typeof useSoapGroups>;
 }
 
 /** Panel grup catatan SOAP: buat grup, ganti nama, dan kelompokkan rekam yang belum punya grup. */
-export function SoapGroupsPanel({ repository }: SoapGroupsPanelProps) {
-  const groups = useSoapGroups(repository);
+export function SoapGroupsPanel({ groups }: SoapGroupsPanelProps) {
   const [newGroupName, setNewGroupName] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
