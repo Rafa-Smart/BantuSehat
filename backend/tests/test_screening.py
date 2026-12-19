@@ -141,11 +141,25 @@ def test_screening_evaluation_malaria_endemic_cyclic_fever():
 
 
 def test_screening_router_api_endpoints():
+    from unittest.mock import AsyncMock, patch
+
+    # app.main memasang router dari paket `app`, bukan `backend.app`.
+    from app.presentation.api.v1.routers.screening_router import engine as router_engine
+
+    local_catalog = ScreeningEngine()
     app.dependency_overrides[require_patient_consent] = lambda: None
-    try:
-        _test_screening_router_api_endpoints_with_consent_override()
-    finally:
-        app.dependency_overrides.clear()
+    # Jawaban dibuat dari definisi modul di repo; katalog live Supabase tidak boleh menggantinya.
+    with patch.multiple(
+        router_engine,
+        ensure_loaded_from_supabase=AsyncMock(return_value=None),
+        _modules_cache=dict(local_catalog._modules_cache),
+        _module_sources=dict(local_catalog._module_sources),
+        _data_source="local_fallback",
+    ):
+        try:
+            _test_screening_router_api_endpoints_with_consent_override()
+        finally:
+            app.dependency_overrides.clear()
 
 
 def _test_screening_router_api_endpoints_with_consent_override():
