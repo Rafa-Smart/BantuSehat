@@ -39,20 +39,26 @@ function downloadDocument(content: string, filename: string) {
   }
 }
 
+// Print through a hidden iframe instead of writing into a new window. The
+// iframe has no allow-scripts, so anything inside the exported HTML cannot run
+// with the app's origin. Only the document itself is printed.
 function printDocument(content: string) {
-  try {
-    const printWindow = window.open('', '_blank');
-    if (printWindow) {
-      printWindow.document.write(content);
-      printWindow.document.close();
-      printWindow.focus();
-      printWindow.print();
-    } else {
+  const frame = window.document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+  frame.sandbox.value = 'allow-same-origin allow-modals';
+  frame.srcdoc = content;
+  frame.onload = () => {
+    try {
+      frame.contentWindow?.focus();
+      frame.contentWindow?.print();
+    } catch {
       window.print();
+    } finally {
+      setTimeout(() => frame.remove(), 1000);
     }
-  } catch {
-    window.print();
-  }
+  };
+  window.document.body.appendChild(frame);
 }
 
 export function SoapExportModal({

@@ -1,5 +1,6 @@
 import type { AuthSession } from '../entities/auth-session';
 import { isValidEmail } from '../entities/email';
+import { PASSWORD_MIN_LENGTH, PASSWORD_TOO_SHORT_MESSAGE } from '../entities/password-policy';
 import { AuthError } from '../errors/auth-errors';
 import type { IAuthRepository } from '../repositories/auth-repository';
 
@@ -9,7 +10,7 @@ export class SignUpPatientUseCase {
   async execute(email: string, password: string): Promise<AuthSession | null> {
     const trimmed = email.trim();
     if (!isValidEmail(trimmed)) throw new AuthError('Masukkan email yang valid.');
-    if (password.length < 8) throw new AuthError('Kata sandi harus terdiri dari minimal 8 karakter.');
+    if (password.length < PASSWORD_MIN_LENGTH) throw new AuthError(PASSWORD_TOO_SHORT_MESSAGE);
     return this.auth.signUp(trimmed, password);
   }
 }

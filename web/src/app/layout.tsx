@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { OAuthHashHandler } from '@/presentation/auth/oauth-hash-handler';
 import { AndroidLockedAlertHost } from '@/presentation/components/android-locked-alert-host';
+import { RateLimitFetchBridge } from '@/presentation/components/rate-limit-fetch-bridge';
+import { RateLimitToastHost } from '@/presentation/components/rate-limit-toast-host';
 import './globals.css';
 
 const outfit = localFont({
@@ -76,6 +78,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="id" data-scroll-behavior="smooth" className={`${outfit.variable} ${healtySans.variable}`}>
       <body>
         <OAuthHashHandler />
+        <RateLimitFetchBridge />
+        <RateLimitToastHost />
         <AndroidLockedAlertHost />
         {children}
       </body>

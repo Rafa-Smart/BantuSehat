@@ -3,6 +3,7 @@
  * Isolated from presentation to comply with Clean Architecture rules.
  */
 
+import { DEFAULT_SUPABASE_URL } from '@/core/config/env';
 import { CSRF_HEADER } from '@/core/security/csrf';
 import { sanitizeRelativeRedirectPath } from '@/core/security/redirect-path';
 import type { StoredAccountSession } from '@/domain/entities/multi-account';
@@ -261,7 +262,7 @@ export function buildGoogleOAuthUrl(nextPath = '/app/pengaturan'): string {
   }
   rememberOAuthNextPath(safeNext);
   const callbackUrl = `${window.location.origin}/api/auth/callback?next=${encodeURIComponent(safeNext)}`;
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ygmrbyoebraipdptwloi.supabase.co';
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || DEFAULT_SUPABASE_URL;
   return `${supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(callbackUrl)}&prompt=select_account`;
 }
 

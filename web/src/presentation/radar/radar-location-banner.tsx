@@ -129,6 +129,7 @@ export function RadarLocationBanner({
             <input
               type="text"
               aria-label="Cari kota atau alamat"
+              maxLength={120}
               value={manualQuery}
               onChange={(e) => setManualQuery(e.target.value)}
               placeholder="Ketik nama kota, kecamatan, atau alamat (mis: Bandung, Tebet)..."
