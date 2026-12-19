@@ -57,6 +57,12 @@ class Settings(BaseSettings):
     TELEGRAM_BOT_TOKEN: str = ""
     TELEGRAM_BOT_USERNAME: str = "BantuSehatBot"
     TELEGRAM_DISPATCH_SECRET: str = ""
+    # Dokumentasi API (/docs, /redoc, /openapi.json) mati secara default. Nyalakan hanya untuk pengembangan lokal dengan API_DOCS_ENABLED=true.
+    API_DOCS_ENABLED: bool = False
+    # Optional per-scheduler secrets. When empty, the endpoint falls back to
+    # TELEGRAM_DISPATCH_SECRET so existing deployments keep working.
+    WEB_PUSH_DISPATCH_SECRET: str = ""
+    CONSULTATION_DISPATCH_SECRET: str = ""
     TELEGRAM_WEBHOOK_SECRET_TOKEN: str = ""
     TELEGRAM_WEBHOOK_PUBLIC_URL: str = "https://rafa-smart-ai-healty-backend.hf.space/api/v1/telegram/webhook"
     WEB_PUSH_VAPID_PUBLIC_KEY: str = ""

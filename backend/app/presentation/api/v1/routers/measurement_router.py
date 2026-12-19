@@ -6,6 +6,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field, field_validator
 
+from app.presentation.rate_limiting import patient_rate_limit
 from app.application.use_cases.manage_measurements import (
     ManageMeasurementsUseCase,
     MeasurementValidationError,
@@ -71,7 +72,10 @@ class MeasurementList(BaseModel):
     "",
     response_model=MeasurementRecord,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_patient_consent)],
+    dependencies=[
+        Depends(require_patient_consent),
+        Depends(patient_rate_limit("measurement_write", per_minute=60, per_hour=300)),
+    ],
 )
 async def save_measurement(
     payload: MeasurementCreate,

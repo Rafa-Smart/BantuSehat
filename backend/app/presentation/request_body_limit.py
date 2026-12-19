@@ -6,13 +6,22 @@ from typing import Any
 
 
 class RequestBodyLimitMiddleware:
+    """Limit bodies for listed paths, or for every path when match_all is set.
+
+    With match_all, paths in exempt_paths/exempt_prefixes are left to their own
+    more specific limit middleware.
+    """
+
     def __init__(
         self,
         app: Any,
         *,
         max_body_bytes: int,
-        paths: Iterable[str],
+        paths: Iterable[str] = (),
         prefixes: Iterable[str] = (),
+        match_all: bool = False,
+        exempt_paths: Iterable[str] = (),
+        exempt_prefixes: Iterable[str] = (),
     ) -> None:
         if max_body_bytes < 1:
             raise ValueError("Batas body request harus positif.")
@@ -20,12 +29,21 @@ class RequestBodyLimitMiddleware:
         self.max_body_bytes = max_body_bytes
         self.paths = frozenset(paths)
         self.prefixes = tuple(prefixes)
+        self.match_all = match_all
+        self.exempt_paths = frozenset(exempt_paths)
+        self.exempt_prefixes = tuple(exempt_prefixes)
+
+    def _applies_to(self, path: str) -> bool:
+        if self.match_all:
+            return not (
+                path in self.exempt_paths
+                or any(path.startswith(prefix) for prefix in self.exempt_prefixes)
+            )
+        return path in self.paths or any(path.startswith(prefix) for prefix in self.prefixes)
 
     async def __call__(self, scope: dict, receive: Any, send: Any) -> None:
         path = scope.get("path", "")
-        if scope.get("type") != "http" or not (
-            path in self.paths or any(path.startswith(prefix) for prefix in self.prefixes)
-        ):
+        if scope.get("type") != "http" or not self._applies_to(path):
             await self.app(scope, receive, send)
             return
 

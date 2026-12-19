@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field, StrictBool
 
+from app.presentation.rate_limiting import patient_rate_limit
 from app.application.use_cases.get_patient_consent import GetPatientConsentUseCase
 from app.application.use_cases.record_patient_consent import (
     RecordPatientConsentUseCase,
@@ -123,7 +124,11 @@ async def get_consent_status(
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(exc)) from None
 
 
-@router.post("/consent", response_model=PatientConsentStatus)
+@router.post(
+    "/consent",
+    response_model=PatientConsentStatus,
+    dependencies=[Depends(patient_rate_limit("consent_write", per_minute=10, per_hour=30))],
+)
 async def record_consent(
     payload: RecordPatientConsentRequest,
     user_id: str = Depends(get_current_user_id),
@@ -148,7 +153,11 @@ async def record_consent(
         raise HTTPException(code, str(exc)) from None
 
 
-@router.post("/consent/withdraw", status_code=status.HTTP_204_NO_CONTENT)
+@router.post(
+    "/consent/withdraw",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(patient_rate_limit("consent_write", per_minute=10, per_hour=30))],
+)
 async def withdraw_consent(
     user_id: str = Depends(get_current_user_id),
     use_case: WithdrawPatientConsentUseCase = Depends(get_withdraw_patient_consent_use_case),

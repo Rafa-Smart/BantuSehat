@@ -153,12 +153,17 @@ class ManageEmergencySosUseCase:
             raise ValidationException("Nama dan nomor telepon kontak darurat wajib diisi.")
         cid = str(raw.get("id") or "").strip() or str(uuid.uuid4())
         existing = existing_by_id.get(cid)
-        invite_token = (
-            str(raw.get("invite_token") or "").strip()
-            or (existing.invite_token if existing and existing.invite_token else None)
-            or secrets.token_hex(8)
-        )
         phone_changed = existing is not None and (existing.phone or "").strip() != phone
+        # A new phone number is a new contact: rotate the invite so links handed
+        # out for the old number stop working.
+        if phone_changed:
+            invite_token = secrets.token_hex(8)
+        else:
+            invite_token = (
+                str(raw.get("invite_token") or "").strip()
+                or (existing.invite_token if existing and existing.invite_token else None)
+                or secrets.token_hex(8)
+            )
         chat_id = None if phone_changed else (existing.telegram_chat_id if existing else None)
         tg_username = None if phone_changed else (existing.telegram_username if existing else None)
 

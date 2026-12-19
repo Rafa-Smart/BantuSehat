@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from app.core.errors import ThirdPartyServiceError
+from app.domain.services.share_expiry import is_share_expired
 from app.domain.repositories.base_soap_share_bundle_repository import BaseSoapShareBundleRepository
 
 DEFAULT_SHARE_OPTIONS = {
@@ -56,7 +57,9 @@ class SupabaseSoapShareBundleRepository(BaseSoapShareBundleRepository):
             "soap_share_bundles",
             {"token_hash": f"eq.{token_hash}", "revoked_at": "is.null", "limit": "1"},
         )
-        return rows[0] if rows else None
+        if not rows or is_share_expired(rows[0]):
+            return None
+        return rows[0]
 
     async def revoke(self, bundle_id: str, patient_id: str) -> bool:
         self._ready()

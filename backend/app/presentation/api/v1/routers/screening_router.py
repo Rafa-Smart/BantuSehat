@@ -1,6 +1,8 @@
 import logging
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from app.presentation.rate_limiting import patient_rate_limit
+from app.presentation.ip_rate_limiting import ip_rate_limit
 from app.application.use_cases.screening.screening_engine import ScreeningEngine, ScreeningModuleUnavailable
 from app.application.use_cases.screening.save_screening_record import SaveScreeningRecordUseCase
 from app.application.use_cases.screening.get_screening_history import GetScreeningHistoryUseCase
@@ -61,7 +63,11 @@ def _to_record_item(r) -> ScreeningRecordItem:
     )
 
 
-@router.get("/modules", response_model=List[ScreeningModuleSummary])
+@router.get(
+    "/modules",
+    response_model=List[ScreeningModuleSummary],
+    dependencies=[Depends(ip_rate_limit("screening_modules", per_minute=120))],
+)
 async def list_screening_modules():
     """Daftar modul skrining mandiri aktif (keluhan ringan & penyakit kronis prioritas)."""
     await engine.ensure_loaded_from_supabase(catalog_repo)
@@ -71,7 +77,10 @@ async def list_screening_modules():
 @router.post(
     "/{module_id}/next",
     response_model=NextQuestionResponse,
-    dependencies=[Depends(require_patient_consent)],
+    dependencies=[
+        Depends(require_patient_consent),
+        Depends(patient_rate_limit("screening_write", per_minute=30, per_hour=300)),
+    ],
 )
 async def get_next_screening_question(module_id: str, payload: NextQuestionRequest):
     """Mendapatkan pertanyaan skrining berikutnya secara adaptif."""
@@ -127,7 +136,10 @@ async def _auto_save_screening_result(
 @router.post(
     "/{module_id}/evaluate",
     response_model=EvaluateScreeningResponse,
-    dependencies=[Depends(require_patient_consent)],
+    dependencies=[
+        Depends(require_patient_consent),
+        Depends(patient_rate_limit("screening_write", per_minute=30, per_hour=300)),
+    ],
 )
 async def evaluate_screening_session(
     module_id: str,
@@ -212,7 +224,10 @@ async def get_screening_record_detail(
     "/history",
     response_model=ScreeningRecordItem,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_patient_consent)],
+    dependencies=[
+        Depends(require_patient_consent),
+        Depends(patient_rate_limit("screening_write", per_minute=30, per_hour=300)),
+    ],
 )
 async def save_screening_record_manual(
     payload: SaveScreeningRecordRequest,

@@ -3,6 +3,7 @@ from typing import List, Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field, StrictStr
 
+from app.presentation.rate_limiting import patient_rate_limit
 from app.application.use_cases.manage_account_label import ManageAccountLabelUseCase
 from app.application.use_cases.manage_medical_profile import ManageMedicalProfileUseCase
 from app.application.use_cases.suggest_medical_terms import SuggestMedicalTermsUseCase, SuggestionKind
@@ -115,7 +116,11 @@ async def get_medical_profile(
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
 
 
-@router.put("/medical", response_model=MedicalProfileResponse)
+@router.put(
+    "/medical",
+    response_model=MedicalProfileResponse,
+    dependencies=[Depends(patient_rate_limit("profile_write", per_minute=20, per_hour=100))],
+)
 async def update_medical_profile(
     payload: MedicalProfileRequest,
     user_id: str = Depends(get_current_user_id),

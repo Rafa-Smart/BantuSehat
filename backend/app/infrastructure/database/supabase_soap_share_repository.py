@@ -4,6 +4,7 @@ from uuid import NAMESPACE_URL, uuid5
 
 from app.core.encryption import DataEncryptor, EncryptionError
 from app.core.errors import ThirdPartyServiceError
+from app.domain.services.share_expiry import is_share_expired
 from app.domain.repositories.base_soap_share_repository import BaseSoapShareRepository
 
 DEFAULT_SHARE_OPTIONS = {
@@ -68,7 +69,9 @@ class SupabaseSoapShareRepository(BaseSoapShareRepository):
             "soap_shares",
             {"token_hash": f"eq.{token_hash}", "revoked_at": "is.null", "limit": "1"},
         )
-        return rows[0] if rows else None
+        if not rows or is_share_expired(rows[0]):
+            return None
+        return rows[0]
 
     async def revoke(self, share_id: str, patient_id: str) -> bool:
         self._ready()

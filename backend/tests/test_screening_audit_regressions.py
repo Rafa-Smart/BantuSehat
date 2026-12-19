@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from unittest.mock import AsyncMock, MagicMock
 
 from backend.app.main import app
+from app.presentation.dependencies import get_consume_patient_rate_limit_use_case
 from app.presentation.dependencies import get_save_screening_record_use_case
 from app.presentation.patient_security import get_current_user_id
 from app.presentation.patient_consent_security import require_patient_consent
@@ -15,6 +16,13 @@ from app.application.use_cases.evaluate_triage import has_emergency_red_flag
 from app.domain.screening.answer_validation import ScreeningAnswersError
 from app.infrastructure.database.supabase_screening_catalog_repository import SupabaseScreeningCatalogRepository
 from scripts import sync_screening_to_supabase as seed
+
+
+class _AllowAllPatientRateLimit:
+    """Pembatas palsu untuk tes: selalu mengizinkan, tanpa database."""
+
+    async def execute(self, *args, **kwargs):
+        return 0
 
 
 class CatalogRowsClient:
@@ -84,6 +92,8 @@ async def test_diabetes_seed_round_trip_preserves_risk_and_handoffs(monkeypatch,
 
 def test_empty_and_invalid_answers_cannot_finalize():
     app.dependency_overrides[require_patient_consent] = lambda: None
+    app.dependency_overrides[get_consume_patient_rate_limit_use_case] = lambda: _AllowAllPatientRateLimit()
+    app.dependency_overrides[get_current_user_id] = lambda: "user-1"
     try:
         response = TestClient(app).post("/api/v1/screening/anemia/evaluate", json={"answers": {}})
     finally:
@@ -121,6 +131,7 @@ def test_manual_history_save_cannot_store_unanswered_low_result():
     save.execute = AsyncMock()
     app.dependency_overrides[get_current_user_id] = lambda: "user-1"
     app.dependency_overrides[require_patient_consent] = lambda: None
+    app.dependency_overrides[get_consume_patient_rate_limit_use_case] = lambda: _AllowAllPatientRateLimit()
     app.dependency_overrides[get_save_screening_record_use_case] = lambda: save
     try:
         response = TestClient(app).post("/api/v1/screening/history", json={

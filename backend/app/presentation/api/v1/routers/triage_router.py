@@ -3,6 +3,8 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 
+from app.presentation.rate_limiting import patient_rate_limit
+from app.presentation.ip_rate_limiting import ip_rate_limit
 from app.application.dtos.chat_dtos import ChatClarificationAnswer, ClinicalChatInput
 from app.application.dtos.triage_dtos import TriageEvaluationInput
 from app.application.use_cases.authorize_patient_access import AuthorizePatientAccessUseCase
@@ -31,7 +33,6 @@ from app.presentation.patient_security import (
     get_current_user_id,
     get_patient_access,
 )
-from app.presentation.rate_limiting import patient_rate_limit
 
 router = APIRouter(prefix="/triage", tags=["Clinical Triage & Chatbot"])
 logger = logging.getLogger(__name__)
@@ -249,7 +250,11 @@ async def clinical_chat_history_by_id(
     return ChatHistoryResponse.from_history(history)
 
 
-@router.get("/guidelines/sources", response_model=OfficialSourcesResponse)
+@router.get(
+    "/guidelines/sources",
+    response_model=OfficialSourcesResponse,
+    dependencies=[Depends(ip_rate_limit("guideline_sources", per_minute=120))],
+)
 async def get_official_sources():
     """Daftar tautan repositori dokumen resmi Kemenkes RI & WHO."""
     return OfficialSourcesResponse.from_sources(OFFICIAL_CLINICAL_SOURCES)

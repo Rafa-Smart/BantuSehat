@@ -40,26 +40,40 @@ app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     description="Backend API Terpadu MediCore AI — 100% Clean Architecture & Ponytail (FastAPI, pgvector, BPOM & Kemenkes RAG)",
-    docs_url="/docs",
-    redoc_url="/redoc",
+    docs_url="/docs" if settings.API_DOCS_ENABLED else None,
+    redoc_url="/redoc" if settings.API_DOCS_ENABLED else None,
+    openapi_url="/openapi.json" if settings.API_DOCS_ENABLED else None,
     lifespan=lifespan,
 )
 
-# Bound medical multipart requests before FastAPI parses/spools UploadFile bodies.
+# Bound request bodies before FastAPI parses them. Upload routes get their own
+# limits; every other route gets a default that still fits normal JSON traffic.
+MEDICAL_UPLOAD_PATHS = frozenset({
+    "/api/v1/lab/upload-doc",
+    "/api/v1/skin/analyze",
+    "/api/v1/wound/analyze",
+})
+COMMUNITY_UPLOAD_PATHS = frozenset({"/api/v1/community/doctor/proof"})
+COMMUNITY_UPLOAD_PREFIXES = ("/api/v1/community/posts/",)
+DEFAULT_REQUEST_BODY_BYTES = 4 * 1024 * 1024
+
+app.add_middleware(
+    RequestBodyLimitMiddleware,
+    max_body_bytes=DEFAULT_REQUEST_BODY_BYTES,
+    match_all=True,
+    exempt_paths=MEDICAL_UPLOAD_PATHS | COMMUNITY_UPLOAD_PATHS,
+    exempt_prefixes=COMMUNITY_UPLOAD_PREFIXES,
+)
 app.add_middleware(
     RequestBodyLimitMiddleware,
     max_body_bytes=MAX_MEDICAL_REQUEST_BODY_BYTES,
-    paths={
-        "/api/v1/lab/upload-doc",
-        "/api/v1/skin/analyze",
-        "/api/v1/wound/analyze",
-    },
+    paths=MEDICAL_UPLOAD_PATHS,
 )
 app.add_middleware(
     RequestBodyLimitMiddleware,
     max_body_bytes=6 * 1024 * 1024,
-    paths={"/api/v1/community/doctor/proof"},
-    prefixes={"/api/v1/community/posts/"},
+    paths=COMMUNITY_UPLOAD_PATHS,
+    prefixes=COMMUNITY_UPLOAD_PREFIXES,
 )
 
 # CORS Middleware
@@ -67,8 +81,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
 )
 
 # Mount API Routers

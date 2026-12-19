@@ -30,6 +30,9 @@ class FakeSupabase:
         return self.result
 
 
+OPERATOR_SECRET = "ops-secret-test"
+
+
 def settings(*, url="https://project.supabase.co", key="sb_secret_test-secret", gemini="configured-gemini", env="production"):
     return SimpleNamespace(
         SUPABASE_URL=url,
@@ -37,6 +40,7 @@ def settings(*, url="https://project.supabase.co", key="sb_secret_test-secret", 
         GEMINI_API_KEY=gemini,
         PROJECT_NAME="HEALTY",
         ENVIRONMENT=env,
+        TELEGRAM_DISPATCH_SECRET=OPERATOR_SECRET,
     )
 
 
@@ -127,9 +131,21 @@ class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn(b"configured-secret", response.body)
         self.assertFalse(supabase.called)
 
+    async def test_anonymous_readiness_hides_schema_and_record_inventory(self):
+        response = await check_readiness(settings(), x_cron_secret=None, supabase=FakeSupabase(result=COMPLETE_SCHEMA))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'"status":"ready"', response.body)
+        self.assertIn(b'"checks":', response.body)
+        self.assertNotIn(b"data_readiness", response.body)
+        self.assertNotIn(b"schema_checks", response.body)
+        self.assertNotIn(b"eligible_record_counts", response.body)
+        self.assertNotIn(b"check_type", response.body)
+        self.assertNotIn(b"configured-secret", response.body)
+
     async def test_configured_credentials_require_live_complete_schema(self):
         supabase = FakeSupabase(result=COMPLETE_SCHEMA)
-        response = await check_readiness(settings(), supabase=supabase)
+        response = await check_readiness(settings(), x_cron_secret=OPERATOR_SECRET, supabase=supabase)
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'"status":"ready"', response.body)
@@ -148,7 +164,7 @@ class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
             "verified_medicine_count": 0,
             "verified_facility_count": 12,
         }
-        response = await check_readiness(settings(), supabase=FakeSupabase(result=probe))
+        response = await check_readiness(settings(), x_cron_secret=OPERATOR_SECRET, supabase=FakeSupabase(result=probe))
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'"status":"ready"', response.body)
@@ -167,7 +183,7 @@ class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
             "verified_medicine_count": -1,
             "verified_facility_count": 1,
         }
-        response = await check_readiness(settings(), supabase=FakeSupabase(result=probe))
+        response = await check_readiness(settings(), x_cron_secret=OPERATOR_SECRET, supabase=FakeSupabase(result=probe))
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'"data_readiness":{"status":"unknown"', response.body)
@@ -176,7 +192,7 @@ class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
     async def test_missing_migration_or_schema_contract_is_not_ready(self):
         incomplete_schema = {**COMPLETE_SCHEMA, "patient_rate_limit_rpc": False}
         supabase = FakeSupabase(result=incomplete_schema)
-        response = await check_readiness(settings(), supabase=supabase)
+        response = await check_readiness(settings(), x_cron_secret=OPERATOR_SECRET, supabase=supabase)
 
         self.assertEqual(response.status_code, 503)
         self.assertIn(b'"schema":false', response.body)
@@ -184,14 +200,14 @@ class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
 
         missing_reminders = {**COMPLETE_SCHEMA, "patient_reminders_owner_policy": False}
         response = await check_readiness(
-            settings(), supabase=FakeSupabase(result=missing_reminders)
+            settings(), x_cron_secret=OPERATOR_SECRET, supabase=FakeSupabase(result=missing_reminders)
         )
         self.assertEqual(response.status_code, 503)
         self.assertIn(b'"patient_reminders_owner_policy":false', response.body)
 
         stale_triage = {**COMPLETE_SCHEMA, "triage_legacy_low_acuity_revoked": False}
         response = await check_readiness(
-            settings(), supabase=FakeSupabase(result=stale_triage)
+            settings(), x_cron_secret=OPERATOR_SECRET, supabase=FakeSupabase(result=stale_triage)
         )
         self.assertEqual(response.status_code, 503)
         self.assertIn(b'"triage_legacy_low_acuity_revoked":false', response.body)
@@ -202,7 +218,7 @@ class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
             FakeSupabase(result=None),
         ):
             with self.subTest(supabase=supabase):
-                response = await check_readiness(settings(), supabase=supabase)
+                response = await check_readiness(settings(), x_cron_secret=OPERATOR_SECRET, supabase=supabase)
                 self.assertEqual(response.status_code, 503)
                 self.assertIn(b'"schema":false', response.body)
                 self.assertNotIn(b"private url and key", response.body)
@@ -210,7 +226,7 @@ class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
     async def test_partial_schema_probe_cannot_report_ready(self):
         for result in ({"profiles": True}, {name: True for name in REQUIRED_SCHEMA_CHECKS if name != "medical_rag_rpc"}):
             with self.subTest(result=result):
-                response = await check_readiness(settings(), supabase=FakeSupabase(result=result))
+                response = await check_readiness(settings(), x_cron_secret=OPERATOR_SECRET, supabase=FakeSupabase(result=result))
                 self.assertEqual(response.status_code, 503)
                 self.assertIn(b'"schema":false', response.body)
 
@@ -240,7 +256,7 @@ class ReadinessEndpointTests(unittest.IsolatedAsyncioTestCase):
             "app.infrastructure.health.runtime_probes.is_ocr_runtime_ready",
             return_value=False,
         ):
-            response = await check_readiness(settings(), supabase=supabase)
+            response = await check_readiness(settings(), x_cron_secret=OPERATOR_SECRET, supabase=supabase)
 
         self.assertEqual(response.status_code, 503)
         self.assertIn(b'"ocr":false', response.body)

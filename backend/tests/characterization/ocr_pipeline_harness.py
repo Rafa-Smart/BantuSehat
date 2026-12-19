@@ -104,6 +104,10 @@ class Env:
     def norm_kwargs(self, kwargs):
         out = {}
         for key, value in sorted(kwargs.items()):
+            if key == "preexec_fn":
+                # Child memory/CPU ceilings are verified by tests/test_bounded_subprocess_limits.py.
+                # A callable cannot be pinned in a JSON golden, and the golden stays valid.
+                continue
             if key == "env":
                 out[key] = dict(sorted(value.items()))
             elif value is subprocess.PIPE:
