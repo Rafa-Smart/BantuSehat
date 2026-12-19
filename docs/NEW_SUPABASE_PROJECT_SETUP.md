@@ -34,6 +34,7 @@ scripts/migration_unverified_knowledge_licenses.sql
 scripts/migration_revoke_stale_typhoid_guidance.sql
 scripts/migration_revoke_unverified_skin_wound_guidance.sql
 scripts/migration_patient_api_rate_limits.sql
+scripts/migration_patient_api_rate_limits_expand.sql
 scripts/migration_patient_pharmacy_rate_limit.sql
 scripts/migration_sos_rate_limits.sql
 scripts/migration_patient_privacy_consents.sql
@@ -69,6 +70,9 @@ scripts/migration_soap_share_bundles.sql
 scripts/migration_medical_profile_and_soap_encryption.sql
 scripts/migration_soap_groups.sql
 scripts/migration_reminder_push_rate_limits.sql
+scripts/migration_soap_share_expiry.sql
+scripts/migration_revoke_direct_client_writes.sql
+scripts/migration_lock_down_client_privileges.sql
 ```
 
 Migrasi `migration_multi_account_family_label.sql` menambahkan label tampilan
