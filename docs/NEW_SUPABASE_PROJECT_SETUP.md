@@ -3,6 +3,12 @@
 Panduan ini untuk proyek Supabase baru dan kosong. Jangan jalankan skrip baseline
 di database lama yang sudah berisi data karena ia bukan migration upgrade.
 
+> Hanya ingin mencoba atau mengembangkan secara lokal? Tidak perlu proyek cloud:
+> `docker compose up` menjalankan semua langkah skema dan seed di bawah secara
+> otomatis (lihat [`LOCAL_DOCKER.md`](LOCAL_DOCKER.md)). Urutan migrasi yang dipakai
+> Docker ada di [`scripts/migrations.txt`](../scripts/migrations.txt) dan sama dengan
+> daftar di bawah.
+
 ## 1. Buat proyek dan siapkan kunci
 
 1. Buat proyek Supabase baru dan simpan project URL, publishable/anon key, serta

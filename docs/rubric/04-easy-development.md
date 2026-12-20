@@ -2,6 +2,35 @@
 
 Dokumen ini menjelaskan cara menyiapkan dan menjalankan lingkungan pengembangan BantuSehat secara otomatis — dari satu perintah setup hingga build APK rilis, tanpa perlu menghafal argumen panjang.
 
+**Ringkasan untuk penilai.** Setelah `git clone`, satu perintah `docker compose up` menghasilkan aplikasi yang lengkap dan terisi data, dengan Docker sebagai satu-satunya syarat. BantuSehat memakai banyak layanan (Supabase dengan pgvector, Gemini, Groq, Daily, Telegram, Web Push), jadi kemudahan dibangun berlapis:
+
+| Lapisan | Yang diotomasi | Bukti |
+|---|---|---|
+| Infrastruktur | Supabase lokal lengkap (Postgres + pgvector, Auth, REST, Storage), 62 migrasi berurutan, seed data klinis, 2 akun demo, backend, web | [`docker-compose.yml`](../../docker-compose.yml), [`docs/LOCAL_DOCKER.md`](../LOCAL_DOCKER.md) |
+| Kunci internal | Kunci enkripsi data medis, pasangan VAPID, dan secret dispatch dibuat sendiri | [`autogen.py`](../../scripts/bantusehat_setup/autogen.py) |
+| Kunci pihak ketiga | Panduan interaktif per layanan; tiap kunci dicek formatnya lalu diuji langsung ke penyedianya | [`wizard.py`](../../scripts/bantusehat_setup/wizard.py) |
+| Bukti berulang | Job CI `compose` membangun stack dari nol pada setiap push, memeriksa idempotensi migrasi, dan menguji login akun demo | [`ci.yml`](../../.github/workflows/ci.yml) |
+| Lintas OS | Hanya Docker yang dibutuhkan; `.gitattributes` menjaga skrip tetap LF di Windows; port bisa diatur | [`.gitattributes`](../../.gitattributes) |
+
+---
+
+## 0. Satu Perintah: Docker Compose
+
+```bash
+git clone https://github.com/Rafa-Smart/BantuSehat.git && cd BantuSehat
+docker compose up            # atau ./bantusehat up
+```
+
+| Yang terjadi | Detail |
+|---|---|
+| Supabase lokal hidup | `db`, `auth`, `rest`, `storage`, di belakang gateway dengan path sama seperti Supabase cloud |
+| Skema dibangun | `migrate` menjalankan [`scripts/migrations.txt`](../../scripts/migrations.txt); setiap file dicatat beserta checksum, jadi run berikutnya hanya menjalankan migrasi baru |
+| Data diisi | `seed` mengisi 35 modul skrining, katalog obat, fasilitas terverifikasi, korpus RAG ber-embedding (bila ada `GEMINI_API_KEY`), dan akun demo; data yang tidak berubah tidak diproses ulang |
+| Aplikasi jalan | backend FastAPI dan web Next.js dengan hot reload; kode di-mount dari laptop |
+| Siap dipakai | http://localhost:3000, login `pasien.demo@example.com` / `DemoLokal123!` |
+
+Kunci Supabase lokal di compose bersifat publik tetapi aman: kunci itu membawa klaim `iss=bantusehat-local-dev`, dan backend produksi menolak untuk start bila memakainya. Detail lengkap ada di [`docs/LOCAL_DOCKER.md`](../LOCAL_DOCKER.md).
+
 ---
 
 ## 1. BantuSehat CLI — Satu Alat untuk Semua Kebutuhan
@@ -10,6 +39,10 @@ Dokumen ini menjelaskan cara menyiapkan dan menjalankan lingkungan pengembangan 
 
 ```
 ./bantusehat help           # Daftar semua perintah
+./bantusehat up             # Stack lokal lengkap via Docker (Supabase + data + backend + web)
+./bantusehat logs seed      # Ikuti log satu layanan
+./bantusehat down           # Hentikan stack (data tetap)
+./bantusehat reset          # Database lokal dari nol
 ./bantusehat setup          # Panduan langkah demi langkah: dependensi, kunci otomatis, API key
 ./bantusehat setup gemini   # Isi/ganti satu layanan (supabase, gemini, groq, daily, telegram, google)
 ./bantusehat setup status   # Lihat layanan yang aktif dan yang dilewati
@@ -110,17 +143,18 @@ make erd          # Update docs/database/ERD.md
 ```
 
 Skema awal: [`scripts/setup_supabase_db.sql`](../../scripts/setup_supabase_db.sql)  
-Migrasi berurutan: `scripts/migration_*.sql`  
+Urutan migrasi (satu sumber untuk Docker dan cloud): [`scripts/migrations.txt`](../../scripts/migrations.txt)  
 Panduan Supabase baru: [`docs/NEW_SUPABASE_PROJECT_SETUP.md`](../NEW_SUPABASE_PROJECT_SETUP.md)
 
 ---
 
 ## 6. CI Otomatis (GitHub Actions)
 
-[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) menjalankan 3 job paralel pada setiap push ke `main`:
+[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) menjalankan 4 job paralel pada setiap push ke `main`:
 
 | Job | Perintah |
 |---|---|
-| backend | `pytest backend/tests/` |
+| compose | `docker compose up` dari nol, tunggu skema siap, cek migrasi idempoten, login akun demo |
+| backend | `pytest backend/tests/` + tes panduan setup |
 | web | `tokens:check && arch:check && typecheck && vitest` |
 | mobile | `flutter analyze && flutter test` |

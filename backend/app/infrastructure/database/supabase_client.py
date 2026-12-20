@@ -38,6 +38,8 @@ class SupabaseClient:
     def __init__(self):
         settings = get_settings()
         self.base_url = settings.SUPABASE_URL.rstrip("/")
+        # URL yang dikirim ke klien harus bisa dibuka dari browser/HP.
+        self.public_url = (getattr(settings, "SUPABASE_PUBLIC_URL", "") or self.base_url).rstrip("/")
         self.service_key = settings.SUPABASE_SERVICE_ROLE_KEY
         self.is_configured = bool(self.base_url and is_service_key(self.service_key))
         self.headers = {
@@ -176,11 +178,13 @@ class SupabaseClient:
             payload = response.json()
         raw_url = str(payload.get("url") or "")
         if raw_url.startswith("/"):
-            signed_url = f"{self.base_url}/storage/v1{raw_url}"
+            signed_url = f"{self.public_url}/storage/v1{raw_url}"
+        elif raw_url.startswith(self.base_url + "/"):
+            signed_url = self.public_url + raw_url[len(self.base_url):]
         elif raw_url.startswith("http"):
             signed_url = raw_url
         else:
-            signed_url = f"{self.base_url}/storage/v1/object/upload/sign/{encoded_bucket}/{encoded_path}?token={payload.get('token', '')}"
+            signed_url = f"{self.public_url}/storage/v1/object/upload/sign/{encoded_bucket}/{encoded_path}?token={payload.get('token', '')}"
         return {
             "signed_url": signed_url,
             "token": str(payload.get("token") or ""),

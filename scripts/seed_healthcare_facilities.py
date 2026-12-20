@@ -19,7 +19,7 @@ if backend_dir not in sys.path:
     sys.path.insert(0, backend_dir)
 
 from app.infrastructure.standards.healthcare_facilities_catalog import FACILITIES_MASTER_DATA
-from app.core.supabase_credentials import is_service_key
+from app.core.supabase_credentials import is_allowed_supabase_target, is_service_key
 
 VERIFIED_AT_ISO = "2026-12-03T08:40:00+07:00"
 SOURCE_URL_BY_TYPE = {
@@ -84,17 +84,7 @@ def validate_seed_provenance(records):
 
 
 def validate_runtime_credentials(url, service_key):
-    try:
-        parsed = urlparse((url or "").strip())
-        valid_url = (
-            parsed.scheme == "https" and bool(parsed.hostname)
-            and parsed.hostname.endswith(".supabase.co")
-            and parsed.username is None and parsed.password is None
-            and parsed.port in (None, 443)
-        )
-    except ValueError:
-        valid_url = False
-    if not valid_url or not is_service_key(service_key):
+    if not is_allowed_supabase_target(url, service_key) or not is_service_key(service_key):
         raise ValueError("Konfigurasi backend Supabase tidak valid.")
 
 

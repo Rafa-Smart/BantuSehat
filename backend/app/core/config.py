@@ -4,6 +4,8 @@ from typing import List
 from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.core.supabase_credentials import is_local_dev_key
+
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 _ROOT_ENV_FILE = _PROJECT_ROOT / ".env"
 _ENV_FILE = _ROOT_ENV_FILE if _ROOT_ENV_FILE.exists() else _PROJECT_ROOT / "backend" / ".env"
@@ -19,7 +21,7 @@ class Settings(BaseSettings):
     VERSION: str = "1.0.2"
     ENVIRONMENT: str = "development"
     PUBLIC_WEB_URL: str = "https://www.bantusehat.web.id"
-    
+
     # Server Binding
     BACKEND_HOST: str = "0.0.0.0"
     BACKEND_PORT: int = 8000
@@ -28,6 +30,9 @@ class Settings(BaseSettings):
 
     # Supabase Settings
     SUPABASE_URL: str = ""
+    # URL Supabase yang dapat dibuka browser/HP. Kosong = sama dengan SUPABASE_URL.
+    # Di docker compose, SUPABASE_URL adalah alamat internal antar-container.
+    SUPABASE_PUBLIC_URL: str = ""
     SUPABASE_ANON_KEY: str = Field(
         default="",
         validation_alias=AliasChoices("SUPABASE_PUBLISHABLE_KEY", "SUPABASE_ANON_KEY"),
@@ -76,6 +81,19 @@ class Settings(BaseSettings):
     DATA_ENCRYPTION_ACTIVE_KEY_ID: str = ""
 
 
+def assert_production_safe(settings: Settings) -> None:
+    """Gagal start bila produksi memakai kunci Supabase lokal yang publik."""
+    if settings.ENVIRONMENT.strip().lower() != "production":
+        return
+    if is_local_dev_key(settings.SUPABASE_SERVICE_ROLE_KEY) or is_local_dev_key(settings.SUPABASE_ANON_KEY):
+        raise RuntimeError(
+            "Kunci Supabase lokal (docker compose) tidak boleh dipakai di produksi. "
+            "Isi SUPABASE_SECRET_KEY dan SUPABASE_PUBLISHABLE_KEY dari proyek Supabase cloud."
+        )
+
+
 @lru_cache()
 def get_settings() -> Settings:
-    return Settings()
+    settings = Settings()
+    assert_production_safe(settings)
+    return settings

@@ -10,7 +10,7 @@ BACKEND_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "backend"
 if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
-from app.core.supabase_credentials import is_service_key
+from app.core.supabase_credentials import is_allowed_supabase_target, is_service_key
 
 
 def compute_hash(text: str) -> str:
@@ -70,17 +70,7 @@ def validate_knowledge_dataset(chunks):
 
 
 def validate_runtime_credentials(url, service_key, gemini_key):
-    try:
-        parsed = urlparse((url or "").strip())
-        valid_url = (
-            parsed.scheme == "https" and bool(parsed.hostname)
-            and parsed.hostname.endswith(".supabase.co")
-            and parsed.username is None and parsed.password is None
-            and parsed.port in (None, 443)
-        )
-    except ValueError:
-        valid_url = False
-    if not valid_url or not is_service_key(service_key):
+    if not is_allowed_supabase_target(url, service_key) or not is_service_key(service_key):
         raise ValueError("Konfigurasi backend Supabase tidak valid.")
     if not isinstance(gemini_key, str) or not gemini_key.strip():
         raise ValueError("GEMINI_API_KEY belum dikonfigurasi.")
