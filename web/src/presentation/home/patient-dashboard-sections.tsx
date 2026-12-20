@@ -118,6 +118,12 @@ export function DashboardOverview({
             "Tes Pendengaran",
             "Deteksi gangguan dengar",
           )}
+          {feature(
+            "/app/detak-jantung",
+            "12e6fa55",
+            "Detak Jantung",
+            "Catat BPM atau ukur di Android",
+          )}
         </div>
       </section>
       <section className="hc-group hc-card">

@@ -248,6 +248,11 @@ class _PatientDashboardCloneMobileState
         action: widget.onHearing,
       ),
       DashboardSearchItem(
+        label: 'Detak Jantung',
+        icon: Icons.monitor_heart_outlined,
+        action: widget.onHeartRate,
+      ),
+      DashboardSearchItem(
         label: 'Diabetes Melitus',
         icon: Icons.bloodtype_outlined,
         action: () => widget.onScreening('diabetes', 'Diabetes Melitus'),

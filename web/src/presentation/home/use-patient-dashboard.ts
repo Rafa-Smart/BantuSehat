@@ -14,6 +14,7 @@ const searchDestinations = [
   ...nav.map(([label, href]) => ({ label, href })),
   { label: 'Tes Mata', href: '/app/tes-penglihatan' },
   { label: 'Tes Pendengaran', href: '/app/tes-pendengaran' },
+  { label: 'Detak Jantung', href: '/app/detak-jantung' },
   { label: 'Diabetes Melitus', href: '/app/skrining?module=diabetes' },
   { label: 'Demam Berdarah', href: '/app/skrining?module=dengue' },
   { label: 'Chat dengan Bino', href: '/app/chat' },
