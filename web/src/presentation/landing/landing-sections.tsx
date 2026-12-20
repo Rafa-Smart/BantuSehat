@@ -1,29 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
 import { landingFeatures, landingImages, imageSizes } from "./landing-features";
-
-export function LandingFeatures() {
-  return (
-    <section className="panel pt" id="fitur" aria-label="Peta fitur kesehatan BantuSehat">
-      <div className="pin" id="pin">
-        <div className="stick" id="stick">
-          {[1, 2, 3, 4].map((number) => <div className="bgl" id={`b${number}`} key={number} />)}
-          <div className="stars" id="stars" aria-hidden="true" />
-          <div className="cel" id="cel" aria-hidden="true"><i className="moon" id="moon" /><i className="sun" id="sun" /></div>
-          <svg className="hl h1" id="h1" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110C200 30 420 40 620 110S1020 190 1200 80V200H0Z" /></svg>
-          <svg className="hl h2" id="h2" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 130C240 60 380 150 620 120S980 40 1200 120V200H0Z" /></svg>
-          <div className="hud"><span className="eb2">Peta fitur kesehatan</span><div className="clk" id="clk">01.00</div></div>
-          <div className="trk" id="trk">
-            <svg className="rt" id="rt" aria-hidden="true"><path id="p0" /></svg>
-            <svg className="rt lit" id="rt2" aria-hidden="true"><path id="g0" /><path id="p1" /></svg>
-            <div id="cards" />
-            <img className="trv" id="trv" alt="" />
-          </div>
-          <div className="bar" aria-hidden="true"><i id="bar" /></div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export function LandingDay() {
   return (
@@ -159,6 +136,177 @@ export function LandingExplorer() {
               />
             </button>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function LandingDoctors() {
+  return (
+    <section className="sec" id="dokter">
+      <div className="wrap docs">
+        <div>
+          <h2>Konsultasi dokter sesuai jadwal.</h2>
+          <p style={{ marginTop: "16px" }}>
+            Lihat dokter yang disetujui admin dan slot konsultasi yang tersedia di Komunitas.
+          </p>
+          <ul className="list">
+            <li>
+              Pilih dokter <span>di direktori</span>
+            </li>
+            <li>
+              Ajukan jadwal <span>sesuai slot</span>
+            </li>
+            <li>
+              Masuk ruang video <span>saat sesi dikonfirmasi</span>
+            </li>
+          </ul>
+        </div>
+        <div className="pillrow">
+          <div className="pc">
+            <Image
+              className="lt"
+              data-i="berpikir"
+              src="/landing/berpikir.webp"
+              loading="lazy"
+              decoding="async"
+              alt=""
+              width={362}
+              height={460}
+            />
+            <span>Cari dokter</span>
+          </div>
+          <div className="pc">
+            <Image
+              className="lt"
+              data-i="peluk-hati"
+              src="/landing/peluk-hati.webp"
+              loading="lazy"
+              decoding="async"
+              alt=""
+              width={348}
+              height={470}
+            />
+            <span>Pilih jadwal</span>
+          </div>
+          <div className="pc">
+            <Image
+              className="lt"
+              data-i="kaca-pembesar"
+              src="/landing/kaca-pembesar.webp"
+              loading="lazy"
+              decoding="async"
+              alt=""
+              width={354}
+              height={463}
+            />
+            <span>Konsultasi video</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function LandingVision() {
+  return (
+    <section className="visi" id="visi">
+      <div className="wrap">
+        <p className="mani">
+          Kami percaya{" "}
+          <span className="cap c-a">
+            <Image
+              className="hd"
+              data-i="h-berpikir"
+              src="/landing/h-berpikir.webp"
+              loading="lazy"
+              decoding="async"
+              alt=""
+              width={260}
+              height={197}
+            />
+          </span>{" "}
+          kesehatan bukan hak istimewa, tapi hak{" "}
+          <span className="cap c-b">
+            <Image
+              className="hd"
+              data-i="h-peluk-hati"
+              src="/landing/h-peluk-hati.webp"
+              loading="lazy"
+              decoding="async"
+              alt=""
+              width={260}
+              height={200}
+            />
+          </span>{" "}
+          setiap keluarga, di mana pun mereka tinggal.{" "}
+          <span className="dim">
+            BantuSehat menyediakan skrining awal, catatan kesehatan, dan akses
+            konsultasi dokter sesuai jadwal yang tersedia.
+          </span>
+        </p>
+        <div className="steps">
+          <div className="st rv">
+            <Image
+              className="pkh"
+              data-i="h-berpikir"
+              src="/landing/h-berpikir.webp"
+              loading="lazy"
+              decoding="async"
+              alt=""
+              width={260}
+              height={197}
+            />
+            <b>01</b>
+            <h3>Chat AI Klinis RAG</h3>
+            <p>Ceritakan keluhan dan lihat rujukan saat tersedia.</p>
+          </div>
+          <div className="st rv">
+            <Image
+              className="pkh"
+              data-i="h-mencatat"
+              src="/landing/h-mencatat.webp"
+              loading="lazy"
+              decoding="async"
+              alt=""
+              width={260}
+              height={192}
+            />
+            <b>02</b>
+            <h3>Skrining terpandu</h3>
+            <p>Jawab wawancara sesuai keluhan dan baca panduan awal.</p>
+          </div>
+          <div className="st rv">
+            <Image
+              className="pkh"
+              data-i="h-kaca-pembesar"
+              src="/landing/h-kaca-pembesar.webp"
+              loading="lazy"
+              decoding="async"
+              alt=""
+              width={260}
+              height={203}
+            />
+            <b>03</b>
+            <h3>Tes pancaindra</h3>
+            <p>Coba tugas penglihatan, persepsi warna, dan pendengaran.</p>
+          </div>
+          <div className="st rv">
+            <Image
+              className="pkh"
+              data-i="h-peluk-hati"
+              src="/landing/h-peluk-hati.webp"
+              loading="lazy"
+              decoding="async"
+              alt=""
+              width={260}
+              height={200}
+            />
+            <b>04</b>
+            <h3>Konsultasi terjadwal</h3>
+            <p>Pilih dokter dan ajukan slot yang tersedia.</p>
+          </div>
         </div>
       </div>
     </section>

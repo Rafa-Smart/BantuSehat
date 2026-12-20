@@ -25,6 +25,18 @@ export interface ChatScreenProps {
   initialHistory?: ChatConversationHistory | null;
 }
 
+function ChatFeedbackToast({ message }: { message: string }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[#1E293B] text-white text-xs sm:text-sm font-semibold shadow-xl animate-in fade-in slide-in-from-top duration-200"
+    >
+      {message}
+    </div>
+  );
+}
+
 export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   const session = useChatSession({ repository, initialHistory });
   const { prefill, feedback, journeyContext, conversation, draft, dialogs, voice, messageActions, history, send, soapRecord } =
@@ -32,17 +44,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
 
   return (
     <div className="chat-workspace w-full flex flex-col min-h-[435px] h-[calc(100dvh-11rem)] md:min-h-[390px] md:h-[calc(100dvh-60px)]">
-      {/* Toast Feedback */}
-      {feedback && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[#1E293B] text-white text-xs sm:text-sm font-semibold shadow-xl animate-in fade-in slide-in-from-top duration-200"
-        >
-          {feedback}
-        </div>
-      )}
-
+      {feedback && <ChatFeedbackToast message={feedback} />}
       <ChatHero />
 
       <section className="chat-panel" aria-label="Percakapan dengan Bino">
