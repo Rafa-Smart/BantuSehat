@@ -10,7 +10,9 @@ Dokumen ini menjelaskan cara menyiapkan dan menjalankan lingkungan pengembangan 
 
 ```
 ./bantusehat help           # Daftar semua perintah
-./bantusehat setup          # Pasang semua dependensi (backend + web + mobile)
+./bantusehat setup          # Panduan langkah demi langkah: dependensi, kunci otomatis, API key
+./bantusehat setup gemini   # Isi/ganti satu layanan (supabase, gemini, groq, daily, telegram, google)
+./bantusehat setup status   # Lihat layanan yang aktif dan yang dilewati
 ./bantusehat doctor         # Periksa tools, versi, dan konfigurasi .env
 ./bantusehat check          # Ping HF Space + Supabase, verifikasi koneksi live
 ./bantusehat wake           # Bangunkan HF Space dari cold start
@@ -28,11 +30,28 @@ Dokumen ini menjelaskan cara menyiapkan dan menjalankan lingkungan pengembangan 
 **Alur onboarding developer baru:**
 ```bash
 git clone https://github.com/Rafa-Smart/BantuSehat.git && cd BantuSehat
-./bantusehat setup    # ~3 menit: venv + npm ci + flutter pub get
-# → isi API key di .env
+./bantusehat setup    # panduan interaktif, lihat di bawah
 ./bantusehat doctor   # verifikasi semua siap
 ./bantusehat run      # mulai development
 ```
+
+**Isi `./bantusehat setup`:**
+
+1. Membuat `.env` dan `web/.env.local` dari template. File yang sudah ada tidak ditimpa.
+2. Memasang dependensi backend, web, dan Flutter (`--tanpa-install` untuk melewati).
+3. Membuat kunci internal otomatis: kunci enkripsi data medis, pasangan VAPID Web Push,
+   dan secret dispatch. Nilai yang sudah ada tidak pernah diganti; mengganti kunci
+   enkripsi membuat data terenkripsi tidak bisa dibaca lagi.
+4. Memandu enam layanan eksternal satu per satu: Supabase (wajib), Gemini (disarankan),
+   Groq, Daily, Telegram, dan Google Sign-In (opsional). Tiap layanan menampilkan
+   kegunaannya, akibat bila dilewati, langkah mengambil kunci, lalu kolom input.
+   Enter kosong melewati layanan. Format kunci dicek, lalu kunci diuji langsung ke
+   penyedianya. Input secret tidak ditampilkan di layar.
+5. Ringkasan akhir: layanan aktif dan perintah untuk mengisi yang dilewati.
+
+Kunci Supabase juga disalin ke `web/.env.local` agar web memakai proyek yang sama.
+Untuk CI atau skrip, gunakan `./bantusehat setup --yes` (tanpa pertanyaan).
+Tes panduan: `.venv/bin/python -m pytest scripts/bantusehat_setup/tests -q`.
 
 ---
 
