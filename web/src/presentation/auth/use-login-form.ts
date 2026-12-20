@@ -2,6 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  PASSWORD_LOGIN_MIN_LENGTH,
+  PASSWORD_LOGIN_TOO_SHORT_MESSAGE,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_TOO_SHORT_MESSAGE,
+} from '@/domain/entities/password-policy';
 import { buildGoogleOAuthUrl, signInWithEmail, signUpWithEmail } from '@/composition/account';
 import { PatientConsentRepositoryImpl } from '@/composition/consent';
 import {
@@ -71,7 +77,12 @@ export function useLoginForm({
     if (isLoading) return;
     const trimmedEmail = email.trim();
     if (!isValidEmail(trimmedEmail)) { setError('Masukkan alamat email yang valid.'); return; }
-    if (password.length < 6) { setError('Kata sandi harus minimal 6 karakter.'); return; }
+    // Masuk memakai batas longgar agar akun lama tidak terkunci; daftar wajib sesuai kebijakan sandi.
+    const minLength = mode === 'login' ? PASSWORD_LOGIN_MIN_LENGTH : PASSWORD_MIN_LENGTH;
+    if (password.length < minLength) {
+      setError(mode === 'login' ? PASSWORD_LOGIN_TOO_SHORT_MESSAGE : PASSWORD_TOO_SHORT_MESSAGE);
+      return;
+    }
     setIsLoading(true); setError(null); setNotice(null);
     try {
       if (mode === 'login') {

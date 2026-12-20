@@ -4,6 +4,8 @@ Dokumen ini adalah pusat kendali dan rencana kerja teknis untuk pengembangan **M
 
 **Blueprint Arsitektur:** [../README.md](../README.md)  
 **Design System Master & Glassmorphism:** [design/components.html](design/components.html)  
+**Paritas fitur web ↔ Flutter (sumber kebenaran):** [FEATURE-PARITY.md](FEATURE-PARITY.md)  
+**Cek paritas otomatis:** `python3 scripts/check-parity.py`  
 **Target Pengembang:** Solo Developer (SMK) | **Durasi Pengerjaan:** ~68 Hari (Scope Freeze: 17 Des 2026)
 
 ---

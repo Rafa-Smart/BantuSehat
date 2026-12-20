@@ -1,5 +1,7 @@
 # Inventaris fitur web vs mobile (Flutter)
 
+> **USANG (20 Des 2026).** Dokumen ini berisi klaim yang sudah terbukti salah, misalnya kotak persetujuan "sama" (bagian H) dan email DPO "perlu keputusan" (bagian B4). Sumber kebenaran sekarang: [FEATURE-PARITY.md](FEATURE-PARITY.md). Jangan pakai dokumen ini untuk memutuskan status paritas.
+
 Dokumen ini memecah setiap halaman web (`web/src/app/**/page.tsx`) menjadi daftar fitur,
 lalu mencocokkannya dengan layar Flutter (`mobile/lib/presentation/screens/`).
 Urutan: dari halaman paling kecil ke yang paling besar.
