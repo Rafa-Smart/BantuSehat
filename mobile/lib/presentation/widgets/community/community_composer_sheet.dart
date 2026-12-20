@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/button_in_button.dart';
 import '../../../domain/entities/community_entities.dart';
+import '../../../domain/entities/community_limits.dart';
 
 class CommunityComposerResult {
   final String caption;
@@ -161,7 +162,7 @@ class _ComposerSheetBodyState extends State<_ComposerSheetBody> {
               TextField(
                 controller: _controller,
                 maxLines: 4,
-                maxLength: 1000,
+                maxLength: communityPostMaxLength,
                 decoration: InputDecoration(
                   hintText: 'Apa yang ingin Anda diskusikan hari ini?',
                   filled: true,

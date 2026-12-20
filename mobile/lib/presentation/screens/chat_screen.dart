@@ -37,6 +37,7 @@ import 'emergency_sos_screen.dart';
 import 'reminder_screen.dart';
 import 'screening_interview_screen.dart';
 import 'screening_result_screen.dart';
+import '../../domain/entities/chat_limits.dart';
 
 part 'chat_screen_actions.dart';
 part 'chat_screen_guidance.dart';

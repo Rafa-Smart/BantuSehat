@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../domain/entities/community_limits.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/glass_backdrop.dart';
@@ -199,7 +200,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Edit Postingan'),
-        content: TextField(controller: ctrl, maxLines: 4, maxLength: 2000),
+        content: TextField(controller: ctrl, maxLines: 4, maxLength: communityPostMaxLength),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),

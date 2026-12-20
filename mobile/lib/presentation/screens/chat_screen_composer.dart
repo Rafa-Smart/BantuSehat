@@ -181,6 +181,8 @@ extension _ChatComposer on _ChatScreenState {
                       ),
                       minLines: 1,
                       maxLines: maxLines,
+                      maxLength: chatMessageMaxLength,
+                      buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
                       textCapitalization: TextCapitalization.sentences,
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _sendMessage(),
