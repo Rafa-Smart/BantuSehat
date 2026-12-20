@@ -4,6 +4,37 @@
 > Stack: **FastAPI** (Python) · **Next.js** (TypeScript) · **Flutter** (Android/Mobile) · **Supabase** (PostgreSQL + `pgvector` + RLS)
 
 > *English Summary:* BantuSehat is an integrated multi-platform health screening and clinical guidance prototype combining 35 structured clinical interview modules (292 questions with conditional branching), multi-modal early-detection tools (12 web / 9 mobile instruments, 3 AI scanners, camera PPG), RAG-grounded clinical chat with deterministic red-flag triage, Daily video consultations, facility/pharmacy radar, moderated community + DM, Telegram/Web Push medication reminders, and Emergency SOS. See [`docs/REVIEWER_GUIDE.md`](docs/REVIEWER_GUIDE.md) for the complete evidence map.
+> **Run it in one command:** `git clone … && docker compose up` starts a local Supabase (Postgres + pgvector, Auth, REST, Storage), applies all 62 migrations, seeds the clinical data, and serves the FastAPI backend and Next.js web. Docker is the only prerequisite (Linux, macOS, Windows).
+
+---
+
+## Jalankan dalam 1 Perintah (Docker)
+
+Satu-satunya syarat: **Docker** (Docker Desktop di macOS/Windows, Docker Engine di Linux). Tidak perlu Python, Node, akun Supabase, atau mengimpor SQL secara manual.
+
+```bash
+git clone https://github.com/Rafa-Smart/BantuSehat.git && cd BantuSehat
+docker compose up        # atau: ./bantusehat up
+```
+
+Sekitar 2 menit kemudian (build pertama lebih lama karena mengunduh image), seluruh stack sudah hidup:
+
+| Layanan | Alamat | Isi |
+|---|---|---|
+| Web (Next.js) | http://localhost:3000 | Aplikasi pasien & dokter, hot reload |
+| API (FastAPI) | http://localhost:8000/docs | Swagger; `/api/v1/ready` memeriksa skema, Supabase, Gemini, OCR |
+| Supabase lokal | http://localhost:54321 | `/auth/v1`, `/rest/v1`, `/storage/v1`, path sama dengan Supabase cloud |
+| Mailpit | http://localhost:54324 | Menangkap email konfirmasi & reset sandi |
+| Studio (opsional) | http://localhost:54323 | `./bantusehat up --studio` |
+
+**Langsung terisi otomatis:** 62 migrasi berurutan (tabel, 60+ policy RLS, fungsi RPC, bucket Storage), 35 modul skrining klinis, katalog obat, fasilitas kesehatan terverifikasi, korpus RAG ber-embedding `pgvector` (bila `GEMINI_API_KEY` diisi), serta dua akun demo:
+
+| Peran | Email | Sandi |
+|---|---|---|
+| Pasien | `pasien.demo@example.com` | `DemoLokal123!` |
+| Dokter (terverifikasi) | `dokter.demo@example.com` | `DemoLokal123!` |
+
+Fitur AI eksternal (Gemini, Groq, Daily, Telegram) memakai kunci milik developer; `./bantusehat setup` memandu pengisiannya satu per satu dan menguji tiap kunci langsung ke penyedianya. Tanpa kunci, aplikasi tetap berjalan dan hanya fitur terkait yang nonaktif. Detail cara kerja: [`docs/LOCAL_DOCKER.md`](docs/LOCAL_DOCKER.md).
 
 ---
 
@@ -25,7 +56,7 @@ Setiap klaim di repositori ini tertaut langsung ke dokumen bukti, kode sumber, d
 | **Logika Code (15%)** | [`docs/rubric/01-logic.md`](docs/rubric/01-logic.md) | Triase red-flag deterministik, `ScreeningEngine` (35 modul / 292 pertanyaan / logika `show_if`), *Active Interviewer*, hybrid search RRF, staircase & FFT |
 | **User Interface (15%)** | [`docs/rubric/02-ui-ux.md`](docs/rubric/02-ui-ux.md) | Alur pengguna web & mobile, desain token, tes aksesibilitas/semantics mobile, panduan pengambilan screenshot aktual |
 | **Keamanan Aplikasi (10%)** | [`docs/rubric/03-security.md`](docs/rubric/03-security.md) | **60 policy RLS** pada 15 migrasi SQL, validasi JWT Supabase, rate limit DB, threat model, [`test_unauthorized_access_matrix.py`](backend/tests/test_unauthorized_access_matrix.py) |
-| **Easy Development (10%)** | [`docs/rubric/04-easy-development.md`](docs/rubric/04-easy-development.md) | [`Makefile`](Makefile), [`scripts/bootstrap.sh`](scripts/bootstrap.sh), `.env.example` (root & web), skrip seed terstandar |
+| **Easy Development (10%)** | [`docs/rubric/04-easy-development.md`](docs/rubric/04-easy-development.md) | **`docker compose up` = Supabase lokal + 62 migrasi + seed + backend + web** ([`docker-compose.yml`](docker-compose.yml), job CI `compose` membuktikannya dari nol), CLI [`./bantusehat`](bantusehat) dengan panduan API key interaktif yang memvalidasi kunci, kunci internal dibuat otomatis |
 | **Kreativitas Ide (10%)** | [`docs/rubric/05-creativity.md`](docs/rubric/05-creativity.md) | Analisis masalah, perbandingan solusi sejenis, inovasi deteksi dini multi-modal & RAG bersumber resmi Kemenkes/WHO |
 | **Performa Sistem (10%)** | [`docs/rubric/06-performance.md`](docs/rubric/06-performance.md) | Skrip benchmark [`scripts/benchmark_scanners.py`](scripts/benchmark_scanners.py) & [`scripts/benchmark_api.py`](scripts/benchmark_api.py) + metodologi pengukuran |
 | **Pengetahuan Dasar Code (10%)** | [`docs/rubric/07-technical-knowledge.md`](docs/rubric/07-technical-knowledge.md) | Penjelasan algoritma (RRF, Haversine, *1-up 2-down staircase*, Hughson-Westlake, FFT/PSD), pilihan teknologi & *trade-off* |
@@ -92,14 +123,21 @@ flowchart LR
 
 ## Quick Start & Verifikasi
 
+Ada dua jalur. Keduanya memakai kode yang sama; bedanya hanya di mana Supabase berada.
+
 ```bash
-# 1. Setup dependensi (Python venv, Web npm, Mobile pub)
-make setup
+# Jalur A — semua lokal di Docker (paling cepat untuk mencoba/menilai)
+docker compose up
 
-# 2. Salin konfigurasi contoh
-cp .env.example .env && cp web/.env.example web/.env.local
+# Jalur B — tanpa Docker, terhubung ke Supabase cloud milik Anda
+./bantusehat setup      # pasang dependensi, buat kunci internal, panduan API key
+./bantusehat run        # web + backend
+```
 
-# 3. Jalankan seluruh verifikasi arsitektur, tipe, dan tes
+Perintah harian: `./bantusehat up | down | logs <layanan> | reset` (Docker), `./bantusehat doctor` (diagnosa), `./bantusehat test` (semua tes).
+
+```bash
+# Seluruh verifikasi arsitektur, tipe, dan tes
 make test
 ```
 

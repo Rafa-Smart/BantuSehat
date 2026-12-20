@@ -1,0 +1,330 @@
+# BantuSehat — seluruh stack lokal dengan satu perintah:
+#
+#     docker compose up            (atau: ./bantusehat up)
+#
+# Isi: Supabase lokal (Postgres + pgvector, Auth, REST, Storage), migrasi dan
+# seed otomatis, backend FastAPI, web Next.js, dan Mailpit (kotak surat uji).
+# Satu-satunya syarat: Docker. Berjalan sama di Linux, macOS, dan Windows.
+#
+#   Web            http://localhost:3000
+#   API            http://localhost:8000/api/v1   (docs: /docs)
+#   Supabase       http://localhost:54321          (/auth/v1, /rest/v1, /storage/v1)
+#   Mailpit        http://localhost:54324          (email reset sandi dsb.)
+#   Postgres       localhost:54322                  (user postgres, sandi di bawah)
+#   Studio (opsi)  http://localhost:54323          (docker compose --profile studio up)
+#
+# Port bisa diganti tanpa mengubah file ini, misalnya:
+#   BANTUSEHAT_WEB_PORT=3100 BANTUSEHAT_API_PORT=8100 docker compose up
+# Uji dari HP fisik di Wi-Fi yang sama: BANTUSEHAT_BIND=0.0.0.0 docker compose up
+#
+# Kunci API pihak ketiga (Gemini, Groq, Daily, Telegram) dibaca dari .env milik
+# Anda; isi dengan ./bantusehat setup. Tanpa kunci itu aplikasi tetap berjalan,
+# fitur AI terkait saja yang nonaktif.
+#
+# KEAMANAN: rahasia JWT, kunci anon/service_role, dan sandi Postgres di bawah ini
+# PUBLIK dan khusus laptop developer. Kunci membawa klaim iss=bantusehat-local-dev;
+# backend menolak kunci tersebut bila ENVIRONMENT=production.
+
+name: bantusehat
+
+x-supabase-local: &supabase-local
+  JWT_SECRET: &jwt-secret bantusehat-local-dev-jwt-secret-only-for-docker-compose-0001
+  ANON_KEY: &anon-key eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJiYW50dXNlaGF0LWxvY2FsLWRldiIsImlhdCI6MTc2NjE4ODgwMCwiZXhwIjoyMDgxNzIxNjAwLCJyb2xlIjoiYW5vbiJ9.fc0V7poFRrhQElWvfx8-us1las4Eva3h9GHpsiSS1bU
+  SERVICE_ROLE_KEY: &service-key eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJiYW50dXNlaGF0LWxvY2FsLWRldiIsImlhdCI6MTc2NjE4ODgwMCwiZXhwIjoyMDgxNzIxNjAwLCJyb2xlIjoic2VydmljZV9yb2xlIn0.egl13yPwyuuFmmUx4agzEduTpP3Pf3OjWlztn4Dvcy4
+  POSTGRES_PASSWORD: &pg-password bantusehat-local-postgres
+
+x-bind: &bind ${BANTUSEHAT_BIND:-127.0.0.1}
+
+services:
+  # ───────────────────────── Supabase lokal ─────────────────────────
+  db:
+    image: supabase/postgres:17.6.1.136
+    restart: unless-stopped
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: 5432
+      POSTGRES_PORT: 5432
+      PGPASSWORD: *pg-password
+      POSTGRES_PASSWORD: *pg-password
+      PGDATABASE: postgres
+      POSTGRES_DB: postgres
+      JWT_EXP: 3600
+    volumes:
+      - ./docker/supabase/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./docker/supabase/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+      - db-data:/var/lib/postgresql/data
+      - db-config:/etc/postgresql-custom
+    ports:
+      - target: 5432
+        published: ${BANTUSEHAT_DB_PORT:-54322}
+        host_ip: *bind
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  auth:
+    image: supabase/gotrue:v2.199.0
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: &public-supabase http://localhost:${BANTUSEHAT_SUPABASE_PORT:-54321}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:bantusehat-local-postgres@db:5432/postgres
+      GOTRUE_DB_MAX_POOL_SIZE: 10
+      GOTRUE_SITE_URL: http://localhost:${BANTUSEHAT_WEB_PORT:-3000}
+      GOTRUE_URI_ALLOW_LIST: http://localhost:${BANTUSEHAT_WEB_PORT:-3000}/**,io.healty.app://**
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_SECRET: *jwt-secret
+      GOTRUE_JWT_ISSUER: *public-supabase
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      # Pendaftaran lokal langsung aktif; email konfirmasi tetap tertangkap di Mailpit.
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_PASSWORD_MIN_LENGTH: 10
+      GOTRUE_SMTP_ADMIN_EMAIL: noreply@bantusehat.local
+      GOTRUE_SMTP_HOST: mailpit
+      GOTRUE_SMTP_PORT: 1025
+      GOTRUE_SMTP_USER: ""
+      GOTRUE_SMTP_PASS: ""
+      GOTRUE_SMTP_SENDER_NAME: BantuSehat Lokal
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rest:
+    image: postgrest/postgrest:v14.18
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:bantusehat-local-postgres@db:5432/postgres
+      PGRST_DB_SCHEMAS: public,graphql_public
+      PGRST_DB_MAX_ROWS: 1000
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_ADMIN_SERVER_PORT: 3001
+      PGRST_ADMIN_SERVER_HOST: localhost
+      PGRST_JWT_SECRET: *jwt-secret
+      PGRST_APP_SETTINGS_JWT_SECRET: *jwt-secret
+      PGRST_APP_SETTINGS_JWT_EXP: 3600
+    healthcheck:
+      test: ["CMD", "postgrest", "--ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  storage:
+    image: supabase/storage-api:v1.98.7
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+      rest: { condition: service_started }
+    environment:
+      ANON_KEY: *anon-key
+      SERVICE_KEY: *service-key
+      AUTH_JWT_SECRET: *jwt-secret
+      DATABASE_URL: postgres://supabase_storage_admin:bantusehat-local-postgres@db:5432/postgres
+      STORAGE_PUBLIC_URL: *public-supabase
+      REQUEST_ALLOW_X_FORWARDED_PATH: "true"
+      FILE_SIZE_LIMIT: 52428800
+      UPLOAD_SIGNED_URL_EXPIRATION_TIME: 7200
+      STORAGE_BACKEND: file
+      GLOBAL_S3_BUCKET: stub
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: stub
+      REGION: stub
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes:
+      - storage-data:/var/lib/storage
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5000/status"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  # Satu pintu dengan path yang sama seperti Supabase cloud.
+  supabase-gateway:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    depends_on: [auth, rest, storage]
+    volumes:
+      - ./docker/supabase/gateway.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - target: 8000
+        published: ${BANTUSEHAT_SUPABASE_PORT:-54321}
+        host_ip: *bind
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.29
+    restart: unless-stopped
+    ports:
+      - target: 8025
+        published: ${BANTUSEHAT_MAIL_PORT:-54324}
+        host_ip: *bind
+
+  # ───────────────────────── Data ─────────────────────────
+  # Menjalankan scripts/migrations.txt berurutan; hanya file baru yang dijalankan.
+  migrate:
+    image: supabase/postgres:17.6.1.136
+    depends_on:
+      db: { condition: service_healthy }
+      auth: { condition: service_healthy }
+      storage: { condition: service_healthy }
+    entrypoint: ["sh", "/repo/docker/migrate.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: *pg-password
+      PGDATABASE: postgres
+    volumes:
+      - ./:/repo:ro
+    restart: "no"
+
+  # Skrining, katalog obat, fasilitas, korpus RAG, dan akun demo. Aman diulang.
+  seed:
+    build: { context: ., dockerfile: docker/backend.Dockerfile }
+    image: bantusehat-backend-dev
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      supabase-gateway: { condition: service_healthy }
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      SUPABASE_URL: http://supabase-gateway:8000
+      SUPABASE_SECRET_KEY: *service-key
+      SUPABASE_PUBLISHABLE_KEY: *anon-key
+    command: ["python", "/src/docker/seed.py"]
+    volumes:
+      - ./:/src:ro
+      - seed-state:/state
+    restart: "no"
+
+  # ───────────────────────── Aplikasi ─────────────────────────
+  backend:
+    build: { context: ., dockerfile: docker/backend.Dockerfile }
+    image: bantusehat-backend-dev
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      supabase-gateway: { condition: service_healthy }
+    # Kunci AI/Daily/Telegram dari .env Anda; nilai di `environment` selalu menang
+    # sehingga backend lokal tidak pernah menyentuh Supabase produksi.
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      ENVIRONMENT: development
+      API_DOCS_ENABLED: "true"
+      SUPABASE_URL: http://supabase-gateway:8000
+      SUPABASE_PUBLIC_URL: *public-supabase
+      SUPABASE_SECRET_KEY: *service-key
+      SUPABASE_SERVICE_ROLE_KEY: *service-key
+      SUPABASE_PUBLISHABLE_KEY: *anon-key
+      SUPABASE_ANON_KEY: *anon-key
+      PUBLIC_WEB_URL: http://localhost:${BANTUSEHAT_WEB_PORT:-3000}
+      CORS_ORIGINS: '["http://localhost:${BANTUSEHAT_WEB_PORT:-3000}"]'
+    volumes:
+      - ./backend:/srv/backend
+    ports:
+      - target: 8000
+        published: ${BANTUSEHAT_API_PORT:-8000}
+        host_ip: *bind
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  web:
+    build: { context: ., dockerfile: docker/web.Dockerfile }
+    image: bantusehat-web-dev
+    restart: unless-stopped
+    depends_on:
+      backend: { condition: service_healthy }
+    environment:
+      NODE_ENV: development
+      # Server Next.js (BFF) memanggil backend dan Supabase lewat jaringan Docker…
+      HEALTY_API_URL: http://backend:8000/api/v1
+      SUPABASE_URL: http://supabase-gateway:8000
+      SUPABASE_PUBLISHABLE_KEY: *anon-key
+      # …sedangkan browser memakai alamat localhost.
+      NEXT_PUBLIC_HEALTY_API_URL: http://localhost:${BANTUSEHAT_API_PORT:-8000}/api/v1
+      NEXT_PUBLIC_SUPABASE_URL: *public-supabase
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - target: 3000
+        published: ${BANTUSEHAT_WEB_PORT:-3000}
+        host_ip: *bind
+
+  # ───────────────────────── Opsional ─────────────────────────
+  meta:
+    profiles: [studio]
+    image: supabase/postgres-meta:v0.100.1
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PG_META_PORT: 8080
+      PG_META_DB_HOST: db
+      PG_META_DB_PORT: 5432
+      PG_META_DB_NAME: postgres
+      PG_META_DB_USER: postgres
+      PG_META_DB_PASSWORD: *pg-password
+
+  studio:
+    profiles: [studio]
+    image: supabase/studio:2026.11.30-sha-2135b29
+    restart: unless-stopped
+    depends_on: [meta]
+    environment:
+      HOSTNAME: "::"
+      STUDIO_PG_META_URL: http://meta:8080
+      POSTGRES_PASSWORD: *pg-password
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: postgres
+      DEFAULT_ORGANIZATION_NAME: BantuSehat Lokal
+      DEFAULT_PROJECT_NAME: bantusehat
+      SUPABASE_URL: http://supabase-gateway:8000
+      SUPABASE_PUBLIC_URL: *public-supabase
+      SUPABASE_ANON_KEY: *anon-key
+      SUPABASE_SERVICE_KEY: *service-key
+      AUTH_JWT_SECRET: *jwt-secret
+    ports:
+      - target: 3000
+        published: ${BANTUSEHAT_STUDIO_PORT:-54323}
+        host_ip: *bind
+
+volumes:
+  db-data:
+  db-config:
+  storage-data:
+  seed-state:

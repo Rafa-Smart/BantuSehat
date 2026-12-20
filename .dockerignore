@@ -1,0 +1,6 @@
+# Image dev hanya butuh manifest dependensi; kode di-mount oleh docker-compose.yml.
+# Whitelist agar build tidak mengirim node_modules/.venv/data (ratusan MB) ke Docker.
+*
+!backend/requirements.txt
+!web/package.json
+!web/package-lock.json

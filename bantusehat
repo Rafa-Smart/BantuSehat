@@ -107,6 +107,13 @@ def _is_placeholder(val: str) -> bool:
 # ─── help ─────────────────────────────────────────────────────────────────────
 
 HELP_GROUPS = [
+    ("Satu Perintah (Docker)", [
+        ("up",              "Supabase lokal + migrasi + seed + backend + web, langsung jalan"),
+        ("up --studio",     "Sama, ditambah Supabase Studio di http://localhost:54323"),
+        ("logs [layanan]",  "Ikuti log: backend, web, seed, migrate, db, auth, ..."),
+        ("down",            "Hentikan stack (data lokal tetap)"),
+        ("reset",           "Hapus database lokal lalu bangun ulang dari nol"),
+    ]),
     ("Setup & Diagnostik", [
         ("setup",           "Panduan setup langkah demi langkah: dependensi, kunci otomatis, API key"),
         ("setup <layanan>", "Isi/ganti satu layanan: supabase, gemini, groq, daily, telegram, google"),
@@ -681,10 +688,79 @@ def cmd_deploy(args):
     print()
 
 
+# ─── Docker Compose (stack lokal lengkap) ────────────────────────────────────
+
+def _compose(*args, check=True):
+    if not shutil.which("docker"):
+        fail("Docker belum terpasang. Pasang Docker Desktop (macOS/Windows) atau Docker Engine (Linux).")
+        sys.exit(1)
+    return subprocess.run(["docker", "compose", *args], cwd=ROOT, check=check)
+
+
+def _compose_urls():
+    env = os.environ
+    web = env.get("BANTUSEHAT_WEB_PORT", "3000")
+    api = env.get("BANTUSEHAT_API_PORT", "8000")
+    return [
+        ("Web",       f"http://localhost:{web}"),
+        ("API docs",  f"http://localhost:{api}/docs"),
+        ("Readiness", f"http://localhost:{api}/api/v1/ready"),
+        ("Supabase",  f"http://localhost:{env.get('BANTUSEHAT_SUPABASE_PORT', '54321')}"),
+        ("Mailpit",   f"http://localhost:{env.get('BANTUSEHAT_MAIL_PORT', '54324')}"),
+    ], f"http://localhost:{api}/api/v1/ready"
+
+
+def cmd_up(args):
+    step("Up — Supabase lokal + migrasi + seed + backend + web (Docker)")
+    extra = ["--profile", "studio"] if "--studio" in args else []
+    _compose(*extra, "up", "-d", "--build", "--remove-orphans")
+    urls, ready_url = _compose_urls()
+    info("Menunggu backend siap (migrasi dan seed berjalan otomatis)...")
+    for _ in range(60):
+        try:
+            with urllib.request.urlopen(ready_url, timeout=5) as resp:
+                if resp.status == 200:
+                    break
+        except (urllib.error.URLError, OSError):
+            pass
+        time.sleep(3)
+    else:
+        warn("Backend belum siap. Lihat log: ./bantusehat logs backend")
+    print()
+    for label, url in urls:
+        ok(f"{label:<10} {url}")
+    info("Akun demo: pasien.demo@example.com / dokter.demo@example.com, sandi DemoLokal123!")
+    info("Progres seed: ./bantusehat logs seed   ·   Berhenti: ./bantusehat down\n")
+
+
+def cmd_down(_args):
+    step("Down — hentikan stack lokal (data tetap tersimpan)")
+    _compose("--profile", "studio", "down")
+
+
+def cmd_reset(args):
+    step("Reset — hapus database lokal lalu bangun ulang dari nol")
+    if "--yes" not in args and "-y" not in args:
+        answer = input("  Semua data Supabase LOKAL akan dihapus (cloud tidak tersentuh). Lanjut? [y/N] ")
+        if answer.strip().lower() not in ("y", "ya", "yes"):
+            info("Dibatalkan.")
+            return
+    _compose("--profile", "studio", "down", "-v")
+    cmd_up([a for a in args if a not in ("--yes", "-y")])
+
+
+def cmd_logs(args):
+    _compose("logs", "-f", "--tail", "200", *args, check=False)
+
+
 # ─── Dispatcher ───────────────────────────────────────────────────────────────
 
 DISPATCH = {
     "help":    cmd_help,
+    "up":      cmd_up,
+    "down":    cmd_down,
+    "reset":   cmd_reset,
+    "logs":    cmd_logs,
     "setup":   cmd_setup,
     "doctor":  cmd_doctor,
     "check":   cmd_check,

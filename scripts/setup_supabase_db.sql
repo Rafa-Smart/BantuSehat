@@ -592,6 +592,9 @@ create policy "Restrict client deletes of medical scans"
 -- Read-only contract probe for backend /ready. It exposes schema booleans and
 -- aggregate provenance-qualified catalog counts, never patient data. Keep in
 -- sync with scripts/migration_backend_readiness_probe.sql.
+-- Badan fungsi merujuk tabel dari migrasi berikutnya (healthcare_facilities), jadi
+-- validasinya ditunda agar database baru (docker compose) bisa dibangun dari nol.
+set check_function_bodies = off;
 create or replace function public.healty_readiness_check()
 returns jsonb
 language sql
@@ -738,3 +741,4 @@ as $$
 $$;
 revoke all on function public.healty_readiness_check() from public, anon, authenticated;
 grant execute on function public.healty_readiness_check() to service_role;
+reset check_function_bodies;

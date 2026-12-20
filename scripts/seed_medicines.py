@@ -20,23 +20,11 @@ from rag_seed_contract import is_valid_embedding
 backend_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "backend")
 if backend_dir not in sys.path:
     sys.path.insert(0, backend_dir)
-from app.core.supabase_credentials import is_service_key
+from app.core.supabase_credentials import is_allowed_supabase_target, is_service_key
 
 
 def validate_runtime_credentials(url, service_key, gemini_key):
-    try:
-        parsed = urlparse((url or "").strip())
-        valid_url = (
-            parsed.scheme == "https"
-            and bool(parsed.hostname)
-            and parsed.hostname.endswith(".supabase.co")
-            and parsed.username is None
-            and parsed.password is None
-            and parsed.port in (None, 443)
-        )
-    except ValueError:
-        valid_url = False
-    if not valid_url:
+    if not is_allowed_supabase_target(url, service_key):
         raise ValueError("SUPABASE_URL harus berupa URL proyek HTTPS yang valid.")
     if not is_service_key(service_key):
         raise ValueError("Secret backend Supabase belum dikonfigurasi dengan format service role.")

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Any, Awaitable, Callable
 from urllib.parse import urlparse
 
-from app.core.supabase_credentials import is_service_key
+from app.core.supabase_credentials import is_allowed_supabase_target, is_service_key
 from app.core.secret_values import is_configured_secret
 
 REQUIRED_SCHEMA_CHECKS = frozenset(
@@ -47,7 +47,10 @@ PRODUCT_DATA_COUNT_KEYS = {
 }
 
 
-def _is_configured_supabase_url(value: str, *, allow_local: bool) -> bool:
+def _is_configured_supabase_url(value: str, *, allow_local: bool, service_key: str = "") -> bool:
+    # Supabase lokal docker compose (gateway internal) hanya bersama kunci dev lokal.
+    if allow_local and is_allowed_supabase_target(value, service_key):
+        return True
     try:
         parsed = urlparse(value.strip())
         host = (parsed.hostname or "").lower()
@@ -96,6 +99,7 @@ class CheckSystemReadinessUseCase:
             _is_configured_supabase_url(
                 settings.SUPABASE_URL,
                 allow_local=settings.ENVIRONMENT.strip().lower() != "production",
+                service_key=settings.SUPABASE_SERVICE_ROLE_KEY,
             )
             and is_service_key(settings.SUPABASE_SERVICE_ROLE_KEY)
         )
