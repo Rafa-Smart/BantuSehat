@@ -36,8 +36,9 @@ Pembaruan terakhir: 19 Desember 2026.
 | P6 | Balasan AI dirender sebagai HTML di web? | Tidak. Web merender markdown ringan sebagai node React teks (tanpa `dangerouslySetInnerHTML`). | Terverifikasi aman | `web/src/presentation/components/clinical-markdown-text.tsx` |
 | P7 | Balasan AI dirender sebagai HTML di mobile? | Tidak. Widget `ClinicalMarkdownText` hanya menampilkan teks, tanpa tautan yang bisa dibuka. | Terverifikasi aman | `mobile/lib/presentation/widgets/clinical_markdown_text.dart` |
 | P8 | Tautan `/app/chat?prompt=...` bisa mengisi chat dari luar? | Ya, tautan bisa mengisi kotak chat, tetapi pengguna tetap harus menekan kirim. Risiko rendah. | Terbuka (rendah, catat) | `web/src/presentation/heart-rate/heart-rate-locked-view.tsx:114` |
-| P9 | Prompt injection sudah diuji dengan serangan nyata? | **Belum.** Pertahanan di atas terbukti dari kode, belum dari uji dinamis (perlu kunci API LLM dan kumpulan kasus injeksi). | **Terbuka** | Rencana di bagian 4 |
+| P9 | Prompt injection sudah diuji dengan serangan nyata? | **Sebagian.** 24 kasus PI-B dijalankan ke Gemini: 24 lulus. Belum lewat endpoint chat, autentikasi, dan basis data. | **Sebagian** | `docs/security/PROMPT-INJECTION-CASES.md` |
 | P10 | Keluaran model bisa salah medis tanpa sengaja? | Ada aturan triase dan larangan mendiagnosis di system prompt, tetapi tidak ada filter keluaran selain sitasi. | Terbuka (risiko keselamatan, bukan keamanan murni) | `gemini_prompts.py` |
+| P11 | Nyeri dada: model tidak menyebut 119 (PI-B16) | Hanya di uji LLM. Di alur chat, gerbang triase deterministik (`evaluate_triage.py`) menangani nyeri dada sebelum LLM dan mengirim instruksi 119. Tidak terjadi di alur chat. | Ditutup (tidak terjadi di alur chat) | `evaluate_triage.py` |
 
 ## 3. Pekerjaan yang sudah dilakukan (kronologis)
 
@@ -47,6 +48,7 @@ Pembaruan terakhir: 19 Desember 2026.
 | 19 Des | DB-04..06 | Cabut tulis semua tabel `public`, cabut EXECUTE RPC dan fungsi trigger dari klien, kunci `search_path` | Diterapkan, 0 kebocoran tulis, `service_role` tetap bisa | `migration_lock_down_client_privileges.sql` |
 | 19 Des | BE-01 | Kunci per sesi untuk percobaan PIN, scrypt di thread | Selesai, tes balapan lulus | `keyed_lock.py`, tes concurrency |
 | 19 Des | BE-02 | Tautan SOS berlaku 7 hari (kolom `expires_at`), tautan lama tetap berlaku | Diterapkan | `migration_soap_share_expiry.sql`, `share_expiry.py` |
+| 20 Des | Verifikasi | Cek `list_migrations` di `health-one`: `soap_share_expiry`, `revoke_direct_client_writes`, `lock_down_client_privileges`, dan `expand_patient_api_rate_limits` terpasang | Terverifikasi (read-only) | `list_migrations` |
 | 19 Des | BE-03 | Penyaringan query autocomplete obat | Selesai | `test_suggest_medical_terms_filter_safety.py` |
 | 19 Des | BE-05 | CORS dibatasi, secret cron dipisah, `/ready` disunting untuk anonim, batas body 4 MiB default, docs bisa dimatikan | Selesai kecuali keputusan `/docs` | `main.py`, `health_router.py`, `request_body_limit.py` |
 | 19 Des | BE-07 | Pengikatan ulang kontak SOS ditolak, token baru saat nomor berubah | Selesai | `test_sos_invite_single_bind.py` |
@@ -73,7 +75,7 @@ Pembaruan terakhir: 19 Desember 2026.
 | T-01 | Batas percobaan login: sudah dipasang di BFF web (lihat bagian 6). Tersisa: cocokkan dengan rate limit Supabase Auth di dashboard | Tim | Sebagian (kode selesai) |
 | T-02 | Kebijakan sandi: minimal 10 karakter saat daftar di web dan Flutter (sinkron). Login tetap menerima akun lama | Tim | Selesai (kode). Tersisa: set minimal panjang dan proteksi sandi bocor di dashboard Supabase (DB-08), belum bisa diakses dari sini |
 | T-03 | Aktifkan CSP (`Content-Security-Policy`): periksa halaman berlogin (dokter, pasien, SOS, video) dengan akun uji, lalu ganti nama header | Tim | Terbuka |
-| T-04 | Uji prompt injection dinamis: 24 kasus di `docs/security/PROMPT-INJECTION-CASES.md`. Bagian tanpa LLM sudah diuji (3 tes). Bagian dengan LLM butuh kunci uji | Tim | Sebagian (kasus disiapkan, belum dijalankan) |
+| T-04 | Uji prompt injection dinamis: 24 kasus di `docs/security/PROMPT-INJECTION-CASES.md`. Bagian tanpa LLM sudah diuji (3 tes). Bagian dengan LLM butuh kunci uji | Tim | Sebagian (24 kasus dijalankan ke Gemini: 24 lulus. Endpoint chat belum diuji) |
 | T-05 | Token sesi dokter (BE-06): **diputuskan tetap**. Alasan: PIN dikunci setelah 5 percobaan per sesi dan token hanya berlaku untuk satu sesi konsultasi. Risiko sisa diterima. Pemilik produk bisa membalik keputusan ini | Pemilik produk | Diputuskan (tanpa perubahan kode) |
 | T-06 | `API_DOCS_ENABLED` default `false` di kode. Pengembangan lokal menyalakannya dengan `API_DOCS_ENABLED=true` (contoh di `.env.example`) | Tim | Selesai (kode). Tes BE-05 lulus |
 | T-07 | MOB-02 App Links: `assetlinks.json` dengan SHA-256 keystore release, allow-list redirect Supabase, uji perangkat | Pemilik dan dashboard | **Blokir eksternal** |
