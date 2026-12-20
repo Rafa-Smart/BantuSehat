@@ -88,7 +88,7 @@ Pembaruan terakhir: 20 Desember 2026. Angka tes di dokumen ini dijalankan ulang 
 | T-10 | Audit klasifikasi kulit, luka, radar, dan Dart. Radar: batas input diperketat (S8). Kulit dan luka: autentikasi, consent, rate limit, validasi signature, dan batas catatan 2000 karakter sudah ada. Dart: pindai log, penyimpanan, HTTP, dan backup bersih. Sisa: audit mendalam model klasifikasi dan seluruh berkas Dart | Tim | Sebagian |
 | T-11 | Pemeriksaan `secure` pada cookie di server produksi (A5) | DevOps | Kode sudah benar (`cookieSecure = isProduction`). Pembuktian langsung di produksi perlu login |
 | T-13 | Isi asli tiga berkas batas input (`chat_limits.dart`, `community_limits.dart`, `chat-limits.ts`) tertimpa saat sinkronisasi 20 Des tanpa dibaca dulu. Versi sekarang memakai nilai yang sama dengan backend. Bandingkan dengan salinan asli bila ada | Tim | **Terbuka** |
-| T-14 | Push commit `6eecdb6` ke `origin/main` (memicu deploy). Menunggu persetujuan pemilik | Tim | Menunggu |
+| T-14 | Push `6eecdb6` dan `19a354e` ke `origin/main`. Selesai 20 Des, CI hijau di backend, web, dan mobile | Tim | Selesai |
 | T-15 | Audit fitur penuh web vs Flutter per rute dan layar (belum selesai; yang sudah dicek: batas input, NIK, Detak Jantung, rate-limit feedback) | Tim | Sebagian |
 | T-16 | 46 error lint warisan (aturan React Compiler: `setState` di effect, akses ref saat render) di 21 berkas hook dan komponen. Jumlahnya sama dengan commit dasar; tidak diblokir CI, tetapi `npm run verify` lokal gagal | Tim | Terbuka |
 | T-12 | Ulang tes web (`tsc` dan seluruh vitest) setelah semua perubahan | Tim | Selesai: 221 file, 1340 tes lulus, `tsc` 0 |
