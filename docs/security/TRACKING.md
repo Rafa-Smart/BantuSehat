@@ -49,6 +49,7 @@ Pembaruan terakhir: 19 Desember 2026.
 | 19 Des | BE-01 | Kunci per sesi untuk percobaan PIN, scrypt di thread | Selesai, tes balapan lulus | `keyed_lock.py`, tes concurrency |
 | 19 Des | BE-02 | Tautan SOS berlaku 7 hari (kolom `expires_at`), tautan lama tetap berlaku | Diterapkan | `migration_soap_share_expiry.sql`, `share_expiry.py` |
 | 20 Des | Verifikasi | Cek `list_migrations` di `health-one`: `soap_share_expiry`, `revoke_direct_client_writes`, `lock_down_client_privileges`, dan `expand_patient_api_rate_limits` terpasang | Terverifikasi (read-only) | `list_migrations` |
+| 20 Des | Deploy web | Push `main` (0049d50: refactor komponen sesuai batas arsitektur). CI hijau di backend, mobile, web. Build produksi lolos. Header `Content-Security-Policy-Report-Only` sekarang tampil di produksi | Terverifikasi | `web/next.config.ts` |
 | 19 Des | BE-03 | Penyaringan query autocomplete obat | Selesai | `test_suggest_medical_terms_filter_safety.py` |
 | 19 Des | BE-05 | CORS dibatasi, secret cron dipisah, `/ready` disunting untuk anonim, batas body 4 MiB default, docs bisa dimatikan | Selesai kecuali keputusan `/docs` | `main.py`, `health_router.py`, `request_body_limit.py` |
 | 19 Des | BE-07 | Pengikatan ulang kontak SOS ditolak, token baru saat nomor berubah | Selesai | `test_sos_invite_single_bind.py` |
@@ -74,7 +75,7 @@ Pembaruan terakhir: 19 Desember 2026.
 |---|---|---|---|
 | T-01 | Batas percobaan login: sudah dipasang di BFF web (lihat bagian 6). Tersisa: cocokkan dengan rate limit Supabase Auth di dashboard | Tim | Sebagian (kode selesai) |
 | T-02 | Kebijakan sandi: minimal 10 karakter saat daftar di web dan Flutter (sinkron). Login tetap menerima akun lama | Tim | Selesai (kode). Tersisa: set minimal panjang dan proteksi sandi bocor di dashboard Supabase (DB-08), belum bisa diakses dari sini |
-| T-03 | Aktifkan CSP (`Content-Security-Policy`): periksa halaman berlogin (dokter, pasien, SOS, video) dengan akun uji, lalu ganti nama header | Tim | Terbuka |
+| T-03 | Aktifkan CSP (`Content-Security-Policy`): Report-Only sudah tayang di produksi (20 Des). Tahap 2 masih terbuka: periksa halaman berlogin (dokter, pasien, SOS, video) dengan akun uji, lalu ganti nama header | Tim | Sebagian (Report-Only tayang) |
 | T-04 | Uji prompt injection dinamis: 24 kasus di `docs/security/PROMPT-INJECTION-CASES.md`. Bagian tanpa LLM sudah diuji (3 tes). Bagian dengan LLM butuh kunci uji | Tim | Sebagian (24 kasus dijalankan ke Gemini: 24 lulus. Endpoint chat belum diuji) |
 | T-05 | Token sesi dokter (BE-06): **diputuskan tetap**. Alasan: PIN dikunci setelah 5 percobaan per sesi dan token hanya berlaku untuk satu sesi konsultasi. Risiko sisa diterima. Pemilik produk bisa membalik keputusan ini | Pemilik produk | Diputuskan (tanpa perubahan kode) |
 | T-06 | `API_DOCS_ENABLED` default `false` di kode. Pengembangan lokal menyalakannya dengan `API_DOCS_ENABLED=true` (contoh di `.env.example`) | Tim | Selesai (kode). Tes BE-05 lulus |
@@ -82,7 +83,7 @@ Pembaruan terakhir: 19 Desember 2026.
 | T-08 | DB-10: jendela verifikasi faskes **diputuskan tetap 180 hari**. Ditinjau ulang setiap enam bulan | Pemilik produk | Diputuskan (tanpa perubahan kode) |
 | T-09 | Uji perangkat: tile SOS dan peluncuran dari ikon (MOB-03) | Tim mobile | **Blokir eksternal** |
 | T-10 | Audit klasifikasi kulit, luka, radar, dan Dart. Radar: batas input diperketat (S8). Kulit dan luka: autentikasi, consent, rate limit, validasi signature, dan batas catatan 2000 karakter sudah ada. Dart: pindai log, penyimpanan, HTTP, dan backup bersih. Sisa: audit mendalam model klasifikasi dan seluruh berkas Dart | Tim | Sebagian |
-| T-11 | Pemeriksaan `secure` pada cookie di server produksi (A5) | DevOps | Terbuka |
+| T-11 | Pemeriksaan `secure` pada cookie di server produksi (A5) | DevOps | Kode sudah benar (`cookieSecure = isProduction`). Pembuktian langsung di produksi perlu login |
 | T-12 | Ulang tes web (`tsc` dan seluruh vitest) setelah semua perubahan | Tim | Selesai: 221 file, 1340 tes lulus, `tsc` 0 |
 
 ## 6. Pembatasan permintaan (rate limit dan anti-DoS)
