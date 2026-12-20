@@ -45,6 +45,27 @@ export function SoapJourneyContextCard({ journey }: { journey: ClinicalJourney }
   );
 }
 
+function SoapLoadErrorAlert({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div role="alert" className="p-6 bg-rose-50 border border-rose-200 rounded-3xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex items-start gap-3">
+        <span aria-hidden="true" className="text-rose-600 text-lg">⚠️</span>
+        <div><h3 className="text-sm font-bold text-rose-900">Catatan belum bisa dimuat</h3><p className="text-xs text-rose-700 mt-0.5">{message}</p></div>
+      </div>
+      <button type="button" onClick={onRetry} className="self-start sm:self-auto px-4 py-2 text-xs font-bold text-white bg-rose-600 rounded-xl hover:bg-rose-700 active:scale-95 transition shadow-xs">Coba Lagi</button>
+    </div>
+  );
+}
+
+function SoapExportErrorBanner({ message, onDismiss }: { message: string; onDismiss: () => void }) {
+  return (
+    <div role="alert" className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-800 flex items-center justify-between gap-2">
+      <div className="flex items-center gap-2"><span>⚠️</span><span>{message}</span></div>
+      <button type="button" onClick={onDismiss} className="text-amber-800 hover:text-amber-950 font-bold px-2 py-0.5">✕</button>
+    </div>
+  );
+}
+
 export function SoapScreen({ repository, initialCoords, className = '' }: SoapScreenProps) {
   const {
     requestedConsultationId, activeJourney, record, isLoading, errorMessage,
@@ -173,22 +194,9 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
 
       {isLoading && <LoadingSkeleton variant="page" label="Menyiapkan catatan Anda" />}
 
-      {!isLoading && errorMessage && (
-        <div role="alert" className="p-6 bg-rose-50 border border-rose-200 rounded-3xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <span aria-hidden="true" className="text-rose-600 text-lg">⚠️</span>
-            <div><h3 className="text-sm font-bold text-rose-900">Catatan belum bisa dimuat</h3><p className="text-xs text-rose-700 mt-0.5">{errorMessage}</p></div>
-          </div>
-          <button type="button" onClick={() => void loadRecord()} className="self-start sm:self-auto px-4 py-2 text-xs font-bold text-white bg-rose-600 rounded-xl hover:bg-rose-700 active:scale-95 transition shadow-xs">Coba Lagi</button>
-        </div>
-      )}
+      {!isLoading && errorMessage && <SoapLoadErrorAlert message={errorMessage} onRetry={() => void loadRecord()} />}
 
-      {exportError && (
-        <div role="alert" className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-800 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2"><span>⚠️</span><span>{exportError}</span></div>
-          <button type="button" onClick={() => setExportError(null)} className="text-amber-800 hover:text-amber-950 font-bold px-2 py-0.5">✕</button>
-        </div>
-      )}
+      {exportError && <SoapExportErrorBanner message={exportError} onDismiss={() => setExportError(null)} />}
 
       {!isLoading && !errorMessage && !record && (
         <SoapEmptyState requestedConsultationId={requestedConsultationId} activeJourney={activeJourney} onSaved={(saved) => { setRecord(saved); void refreshHistoryList(); }} />
