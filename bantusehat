@@ -90,16 +90,27 @@ def _ping_url(url: str, timeout: int = 10):
     except Exception:
         return False, 0
 
+def _setup_pkg():
+    """Paket panduan setup di scripts/bantusehat_setup (satu sumber aturan .env)."""
+    scripts_dir = str(ROOT / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import bantusehat_setup.envfile as envfile
+    import bantusehat_setup.wizard as wizard
+    return envfile, wizard
+
 def _is_placeholder(val: str) -> bool:
-    flags = {"replace-me", "your-project-id", "AIzaSy...", "sb_publishable_", "sb_secret_", ""}
-    return not val or any(f in val for f in flags)
+    # Kunci asli Supabase diawali sb_publishable_/sb_secret_, jadi prefix bukan placeholder.
+    return _setup_pkg()[0].is_placeholder(val)
 
 
 # ─── help ─────────────────────────────────────────────────────────────────────
 
 HELP_GROUPS = [
     ("Setup & Diagnostik", [
-        ("setup",           "Pasang semua dependensi: backend (.venv), web (npm), mobile (flutter)"),
+        ("setup",           "Panduan setup langkah demi langkah: dependensi, kunci otomatis, API key"),
+        ("setup <layanan>", "Isi/ganti satu layanan: supabase, gemini, groq, daily, telegram, google"),
+        ("setup status",    "Lihat layanan yang sudah aktif dan yang dilewati"),
         ("doctor",          "Periksa tools, versi Python/Node/Flutter, dan konfigurasi .env"),
         ("check",           "Ping HF Space + Supabase, verifikasi koneksi live"),
         ("wake",            "Bangunkan HF Space dari cold start (tunggu hingga merespons)"),
@@ -144,22 +155,14 @@ def cmd_help(_args):
 
 # ─── setup ────────────────────────────────────────────────────────────────────
 
-def cmd_setup(_args):
-    step("Setup — Pasang Semua Dependensi")
+def cmd_setup(args):
+    """Panduan setup: berkas, dependensi, kunci otomatis, lalu API key satu per satu."""
+    banner()
+    _, wizard = _setup_pkg()
+    sys.exit(wizard.run_setup(ROOT, args, install_deps=_install_dependencies))
 
-    # Env templates
-    for src, dst, label in [
-        (ROOT / ".env.example",         ROOT / ".env",             ".env"),
-        (ROOT / "web" / ".env.example", ROOT / "web" / ".env.local", "web/.env.local"),
-    ]:
-        if not dst.exists() and src.exists():
-            shutil.copy(src, dst)
-            ok(f"{label} dibuat dari template")
-        elif dst.exists():
-            ok(f"{label} sudah ada")
-        else:
-            warn(f"Template {src.name} tidak ditemukan — lewati")
 
+def _install_dependencies():
     # Python venv
     step("Backend — Python virtual environment")
     venv = ROOT / ".venv"
@@ -190,10 +193,6 @@ def cmd_setup(_args):
         ok("Dependensi mobile terpasang")
     else:
         warn("flutter tidak ditemukan — lewati mobile setup")
-
-    print(f"\n  {BOLD}{GRN}Setup selesai!{R}")
-    info("Jalankan ./bantusehat doctor untuk memeriksa kesiapan lingkungan")
-    info("Jalankan ./bantusehat run untuk memulai development\n")
 
 
 # ─── doctor ───────────────────────────────────────────────────────────────────
@@ -270,10 +269,11 @@ def cmd_doctor(_args):
         for key, label in REQUIRED_ENV:
             val = env.get(key, "")
             if _is_placeholder(val):
-                fail(f"{key:<42} {DIM}Belum diisi — {label}{R}")
+                fail(f"{key:<42} {DIM}Belum diisi — {label} → ./bantusehat setup{R}")
                 has_errors = True
             else:
-                masked = val if len(val) < 20 else val[:16] + "..."
+                # Jangan cetak potongan awal secret; cukup 4 karakter terakhir.
+                masked = val if key in ("SUPABASE_URL", "GEMINI_MODEL") else _setup_pkg()[0].mask(val)
                 ok(f"{key:<42} {DIM}{masked}{R}")
 
         print(f"\n  {BOLD}Konfigurasi .env (opsional):{R}")
