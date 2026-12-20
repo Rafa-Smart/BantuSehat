@@ -3,6 +3,7 @@
 import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import { type KeyboardEvent, useRef } from 'react';
 import { ArrowRightIcon, MicIcon, StopCircleIcon, TuneIcon } from '@/presentation/components/icons';
+import { CHAT_MESSAGE_MAX_LENGTH } from '@/domain/entities/chat-limits';
 
 export interface ChatComposerProps {
   text: string;
@@ -56,6 +57,7 @@ export function ChatComposer({
           <textarea
             ref={textareaRef}
             rows={1}
+            maxLength={CHAT_MESSAGE_MAX_LENGTH}
             value={text}
             onChange={(e) => onChangeText(e.target.value)}
             onKeyDown={handleKeyDown}

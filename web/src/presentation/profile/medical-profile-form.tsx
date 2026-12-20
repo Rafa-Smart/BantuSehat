@@ -23,10 +23,11 @@ interface MedicalBasicFieldsProps {
   phone: string; setPhone: (v: string) => void;
   emergencyContact: string; setEmergencyContact: (v: string) => void;
   address: string; setAddress: (v: string) => void;
+  nik: string; setNik: (v: string) => void;
   compact: boolean;
 }
 
-function MedicalBasicFields({ fullName, setFullName, birthDate, setBirthDate, gender, setGender, phone, setPhone, emergencyContact, setEmergencyContact, address, setAddress, compact }: MedicalBasicFieldsProps) {
+function MedicalBasicFields({ fullName, setFullName, birthDate, setBirthDate, gender, setGender, phone, setPhone, emergencyContact, setEmergencyContact, address, setAddress, nik, setNik, compact }: MedicalBasicFieldsProps) {
   return (
     <div className={`grid gap-3.5 ${compact ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 md:grid-cols-2'}`}>
       <label className="block text-xs font-semibold text-slate-700">
@@ -58,6 +59,10 @@ function MedicalBasicFields({ fullName, setFullName, birthDate, setBirthDate, ge
         Alamat
         <input type="text" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Belum diisi" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900" />
       </label>
+      <label className="block text-xs font-semibold text-slate-700">
+        NIK (16 digit, opsional)
+        <input type="text" inputMode="numeric" maxLength={16} value={nik} onChange={(e) => setNik(e.target.value.replace(/\D/g, ''))} placeholder="Belum diisi" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900" />
+      </label>
     </div>
   );
 }
@@ -74,6 +79,7 @@ export function MedicalProfileForm({
   const [address, setAddress] = useState(initial.address || '');
   const [phone, setPhone] = useState(initial.phone || '');
   const [emergencyContact, setEmergencyContact] = useState(initial.emergency_contact || '');
+  const [nik, setNik] = useState(initial.nik || '');
   const [allergies, setAllergies] = useState<string[]>(initial.allergies || []);
   const [chronicConditions, setChronicConditions] = useState<string[]>(
     initial.chronic_conditions || [],
@@ -101,7 +107,7 @@ export function MedicalProfileForm({
         allergies,
         chronic_conditions: chronicConditions,
         regular_medications: regularMedications,
-        nik: initial.nik ?? null,
+        nik: nik.trim() || null,
       });
       setStatus('Profil medis tersimpan, terenkripsi, dan tersinkron ke pengingat Telegram.');
       onSaved?.(saved);
@@ -121,6 +127,7 @@ export function MedicalProfileForm({
         phone={phone} setPhone={setPhone}
         emergencyContact={emergencyContact} setEmergencyContact={setEmergencyContact}
         address={address} setAddress={setAddress}
+        nik={nik} setNik={setNik}
         compact={compact}
       />
 
