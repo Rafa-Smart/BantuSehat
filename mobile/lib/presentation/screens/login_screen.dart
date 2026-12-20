@@ -387,8 +387,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ? 'Masukkan kata sandi.'
                                     : _creatingAccount && value.length < passwordMinLength
                                     ? passwordTooShortMessage
-                                    : !_creatingAccount && value.length < 6
-                                    ? 'Kata sandi harus minimal 6 karakter.'
+                                    : !_creatingAccount && value.length < passwordLoginMinLength
+                                    ? passwordLoginTooShortMessage
                                     : null,
                               ),
                               if (_creatingAccount)
@@ -411,7 +411,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       const SizedBox(width: 6),
                                       Expanded(
                                         child: Text(
-                                          'Gunakan minimal 8 karakter untuk kata sandi.',
+                                          'Gunakan minimal $passwordMinLength karakter untuk kata sandi.',
                                           style: AppTypography.caption.copyWith(
                                             color: highContrast
                                                 ? AppColors.textMain

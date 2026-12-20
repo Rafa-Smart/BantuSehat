@@ -1,5 +1,7 @@
 # Tracker Sinkronisasi Web ↔ Mobile (per halaman)
 
+> **USANG (20 Des 2026).** Angka "teks belum ketemu" di tabel ini adalah batas atas dan tidak bisa dipakai untuk memutuskan paritas. Sumber kebenaran sekarang: [FEATURE-PARITY.md](FEATURE-PARITY.md).
+
 Dibuat dari pengukuran otomatis: teks yang tampil di komponen web tiap halaman lalu dicari persis di seluruh sumber Flutter (`mobile/lib`).
 Angka ini **batas atas**: sebagian sudah ada dengan susunan kata berbeda, dan sebagian false positive dari fragmen JSX. Setiap baris harus diaudit ulang sebelum dinyatakan sinkron.
 

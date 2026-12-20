@@ -2,6 +2,7 @@
 
 import { BusySkeleton } from '@/presentation/components/loading-skeleton';
 import Link from 'next/link';
+import { PASSWORD_MIN_LENGTH } from '@/domain/entities/password-policy';
 import { UiGlyph } from '../components/ui-glyph';
 import { AccountFormHeading } from './account-form-heading';
 import type { LoginMode, LoginRole } from './use-login-form';
@@ -91,7 +92,7 @@ export function LoginEmailForm({ mode, email, onEmailChange, password, onPasswor
           <input id="password-input" type={showPassword ? 'text' : 'password'} required
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
             value={password} disabled={isLoading} onChange={(e) => onPasswordChange(e.target.value)}
-            placeholder="Minimal 6 karakter"
+            placeholder={mode === 'login' ? 'Kata sandi Anda' : `Minimal ${PASSWORD_MIN_LENGTH} karakter`}
             className="w-full px-4 py-3 rounded-xl bg-white/80 border border-slate-300 text-sm text-text-main placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all disabled:opacity-50 pr-12" />
           <button type="button" aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
             onClick={onTogglePassword}

@@ -5,6 +5,7 @@ import { AccountFormHeading } from './account-form-heading';
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { PASSWORD_MIN_LENGTH, PASSWORD_TOO_SHORT_MESSAGE } from '@/domain/entities/password-policy';
 
 export interface ResetPasswordFormProps {
   className?: string;
@@ -23,7 +24,7 @@ async function submitPasswordReset(
 ) {
   e.preventDefault();
   if (isLoading) return;
-  if (newPassword.length < 6) { setError('Kata sandi baru harus minimal 6 karakter.'); return; }
+  if (newPassword.length < PASSWORD_MIN_LENGTH) { setError(PASSWORD_TOO_SHORT_MESSAGE); return; }
   if (newPassword !== confirmPassword) { setError('Konfirmasi kata sandi tidak cocok.'); return; }
   setIsLoading(true);
   setError(null);
@@ -96,7 +97,7 @@ export function ResetPasswordForm({
                 setNewPassword(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="Minimal 6 karakter"
+              placeholder={`Minimal ${PASSWORD_MIN_LENGTH} karakter`}
               className="w-full px-4 py-3 rounded-xl bg-white/80 border border-slate-300 text-sm text-text-main placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-colors disabled:opacity-50 pr-12"
             />
             <button

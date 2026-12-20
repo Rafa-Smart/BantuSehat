@@ -86,19 +86,19 @@ class PrivacyNoticeContent extends StatelessWidget {
         _ConsentCheck(
           value: noticeRead,
           busy: busy,
-          label: 'Saya telah membaca pemberitahuan privasi.',
+          label: 'Saya telah membaca dan memahami seluruh pemberitahuan privasi di atas.',
           onChanged: onNoticeReadChanged,
         ),
         _ConsentCheck(
           value: healthDataAccepted,
           busy: busy,
-          label: 'Saya setuju keluhan, hasil lab, dan foto medis diproses untuk layanan BantuSehat.',
+          label: 'Saya menyetujui pemrosesan data kesehatan (keluhan, hasil lab, foto medis) semata-mata untuk layanan klinis BantuSehat.',
           onChanged: onHealthDataChanged,
         ),
         _ConsentCheck(
           value: aiProcessingAcknowledged,
           busy: busy,
-          label: 'Saya paham saran AI tidak menggantikan diagnosis dokter.',
+          label: 'Saya memahami bahwa AI berfungsi sebagai Clinical Decision Support System (CDSS) dan bukan pengganti diagnosis dokter.',
           onChanged: onAiProcessingChanged,
         ),
       ],
