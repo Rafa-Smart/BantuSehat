@@ -19,6 +19,11 @@ def _iso(delta: timedelta) -> str:
     return (NOW + delta).isoformat()
 
 
+def _live_iso(delta: timedelta) -> str:
+    # Repository membandingkan dengan jam sistem, jadi tes repository memakai waktu sekarang.
+    return (datetime.now(timezone.utc) + delta).isoformat()
+
+
 class ShareExpiryRuleTests(unittest.TestCase):
     def test_legacy_rows_without_expiry_stay_valid(self):
         self.assertFalse(is_share_expired({}, NOW))
@@ -55,14 +60,14 @@ class RepositoryExpiryTests(unittest.TestCase):
 
     def test_both_repositories_serve_live_and_legacy_links(self):
         for repository_class in (SupabaseSoapShareRepository, SupabaseSoapShareBundleRepository):
-            for expires_at in (None, _iso(timedelta(days=1))):
+            for expires_at in (None, _live_iso(timedelta(days=1))):
                 with self.subTest(repository=repository_class.__name__, expires_at=expires_at):
                     self.assertIsNotNone(self._by_token(repository_class, expires_at))
 
     def test_both_repositories_hide_expired_links(self):
         for repository_class in (SupabaseSoapShareRepository, SupabaseSoapShareBundleRepository):
             with self.subTest(repository=repository_class.__name__):
-                self.assertIsNone(self._by_token(repository_class, _iso(-timedelta(days=1))))
+                self.assertIsNone(self._by_token(repository_class, _live_iso(-timedelta(days=1))))
 
 
 class ShareExpiryMigrationTests(unittest.TestCase):

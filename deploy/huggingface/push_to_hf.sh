@@ -31,7 +31,8 @@ cp deploy/huggingface/requirements.txt "$STAGING_DIR/"
 cp deploy/huggingface/packages.txt "$STAGING_DIR/"
 cp deploy/huggingface/README.md "$STAGING_DIR/"
 rm -rf "$STAGING_DIR/app"
-cp -r backend/app "$STAGING_DIR/app"
+# Kecualikan cache bytecode: __pycache__/*.pyc milik laptop tidak boleh ikut ke Space.
+tar -C backend --exclude='__pycache__' --exclude='*.pyc' -cf - app | tar -C "$STAGING_DIR" -xf -
 
 echo "==> 3. Membuat commit dari revisi Space yang aktif..."
 cd "$STAGING_DIR"

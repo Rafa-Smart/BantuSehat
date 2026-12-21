@@ -167,7 +167,7 @@ Kontak Darurat:
 Jika Anda mengalami kondisi yang mengancam jiwa atau segera memerlukan perawatan medis, segera hubungi layanan darurat atau pergi ke unit gawat darurat terdekat. Jangan mengandalkan aplikasi ini sebagai satu-satunya sumber informasi medis.
 
 Kontak Kami:
-Jika Anda memiliki pertanyaan tentang disclaimer ini atau saran medis yang diberikan oleh aplikasi, silakan hubungi tim dukungan kami melalui aplikasi atau email: support@healty.co.id''',
+Jika Anda memiliki pertanyaan tentang disclaimer ini atau saran medis yang diberikan oleh aplikasi, silakan hubungi tim dukungan kami melalui aplikasi.''',
           ),
         ],
       ),

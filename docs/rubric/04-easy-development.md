@@ -136,7 +136,7 @@ make erd          # Update docs/database/ERD.md
 
 ```bash
 ./bantusehat seed                # Seed semua sekaligus
-./bantusehat seed screening      # Hanya 35 modul skrining (292 pertanyaan)
+./bantusehat seed screening      # Hanya 35 modul skrining (293 pertanyaan)
 ./bantusehat seed knowledge      # Knowledge klinis KMK/WHO
 ./bantusehat seed medicines      # Database obat BPOM PIONAS
 ./bantusehat seed facilities     # Fasilitas kesehatan (Puskesmas, RS)

@@ -33,9 +33,9 @@ Dokumen ini menyajikan indeks terstruktur untuk meninjau arsitektur, logika klin
 
 ## Inventaris Lengkap Fitur & Lokasi Kode
 
-### 1. Sistem Wawancara Klinis (35 Modul / 292 Pertanyaan + Active Interviewer)
+### 1. Sistem Wawancara Klinis (35 Modul / 293 Pertanyaan + Active Interviewer)
 - **Mesin Skrining Deterministik:** [`backend/app/application/use_cases/screening/screening_engine.py`](../backend/app/application/use_cases/screening/screening_engine.py)
-- **35 Modul JSON (23 kategori klinis, 292 pertanyaan, 8 kondisi `show_if`):** [`backend/app/domain/screening/modules/`](../backend/app/domain/screening/modules)
+- **35 Modul JSON (23 kategori klinis, 293 pertanyaan, 8 kondisi `show_if`):** [`backend/app/domain/screening/modules/`](../backend/app/domain/screening/modules)
 - **Active Interviewer (anamnesis dinamis di chat):** [`backend/app/application/use_cases/clinical_chat/helpers_mixin.py`](../backend/app/application/use_cases/clinical_chat/helpers_mixin.py)
 - **UI Wawancara:** [`web/src/presentation/screening/screening-screen.tsx`](../web/src/presentation/screening/screening-screen.tsx) & [`mobile/lib/presentation/screens/screening_interview_screen.dart`](../mobile/lib/presentation/screens/screening_interview_screen.dart)
 

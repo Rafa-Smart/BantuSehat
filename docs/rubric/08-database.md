@@ -27,5 +27,5 @@ Berdasarkan `scripts/*.sql`, terdapat **49 `CREATE INDEX`** yang dikelompokkan u
 
 ## 3. Row Level Security (RLS) & Migrasi
 
-- **60 Policy RLS** tersebar di **15 file migrasi** untuk mengisolasi data pribadi pasien (`auth.uid() = user_id`), DM, dan hak akses dokter/admin.
+- **61 Policy RLS** tersebar di **15 file migrasi** untuk mengisolasi data pribadi pasien (`auth.uid() = user_id`), DM, dan hak akses dokter/admin.
 - **Migrasi Inkremental:** Tersimpan berurutan per fitur di [`scripts/`](../../scripts) (`migration_*.sql`), disertai skrip sinkronisasi modul skrining [`scripts/sync_screening_to_supabase.py`](../../scripts/sync_screening_to_supabase.py).

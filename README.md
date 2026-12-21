@@ -1,9 +1,9 @@
 # BantuSehat (HEALTY) — Platform Kesehatan Terpadu Multi-Platform
 
-> **Skrining Klinis Terpandu (35 Modul / 292 Pertanyaan), Deteksi Dini Multi-Modal, Chat Klinis RAG + Triase Red-Flag, Konsultasi Video Dokter, Radar Faskes/Apotek, Komunitas, Pengingat Telegram/Web Push, dan SOS Darurat.**  
+> **Skrining Klinis Terpandu (35 Modul / 293 Pertanyaan), Deteksi Dini Multi-Modal, Chat Klinis RAG + Triase Red-Flag, Konsultasi Video Dokter, Radar Faskes/Apotek, Komunitas, Pengingat Telegram/Web Push, dan SOS Darurat.**  
 > Stack: **FastAPI** (Python) · **Next.js** (TypeScript) · **Flutter** (Android/Mobile) · **Supabase** (PostgreSQL + `pgvector` + RLS)
 
-> *English Summary:* BantuSehat is an integrated multi-platform health screening and clinical guidance prototype combining 35 structured clinical interview modules (292 questions with conditional branching), multi-modal early-detection tools (12 web / 9 mobile instruments, 3 AI scanners, camera PPG), RAG-grounded clinical chat with deterministic red-flag triage, Daily video consultations, facility/pharmacy radar, moderated community + DM, Telegram/Web Push medication reminders, and Emergency SOS. See [`docs/REVIEWER_GUIDE.md`](docs/REVIEWER_GUIDE.md) for the complete evidence map.
+> *English Summary:* BantuSehat is an integrated multi-platform health screening and clinical guidance prototype combining 35 structured clinical interview modules (293 questions with conditional branching), multi-modal early-detection tools (12 web / 9 mobile instruments, 3 AI scanners, camera PPG), RAG-grounded clinical chat with deterministic red-flag triage, Daily video consultations, facility/pharmacy radar, moderated community + DM, Telegram/Web Push medication reminders, and Emergency SOS. See [`docs/REVIEWER_GUIDE.md`](docs/REVIEWER_GUIDE.md) for the complete evidence map.
 > **Run it in one command:** `git clone … && docker compose up` starts a local Supabase (Postgres + pgvector, Auth, REST, Storage), applies all 62 migrations, seeds the clinical data, and serves the FastAPI backend and Next.js web. Docker is the only prerequisite (Linux, macOS, Windows).
 
 ---
@@ -27,7 +27,7 @@ Sekitar 2 menit kemudian (build pertama lebih lama karena mengunduh image), selu
 | Mailpit | http://localhost:54324 | Menangkap email konfirmasi & reset sandi |
 | Studio (opsional) | http://localhost:54323 | `./bantusehat up --studio` |
 
-**Langsung terisi otomatis:** 62 migrasi berurutan (tabel, 60+ policy RLS, fungsi RPC, bucket Storage), 35 modul skrining klinis, katalog obat, fasilitas kesehatan terverifikasi, korpus RAG ber-embedding `pgvector` (bila `GEMINI_API_KEY` diisi), serta dua akun demo:
+**Langsung terisi otomatis:** 62 migrasi berurutan (tabel, 61 policy RLS, fungsi RPC, bucket Storage), 35 modul skrining klinis, katalog obat, fasilitas kesehatan terverifikasi, korpus RAG ber-embedding `pgvector` (bila `GEMINI_API_KEY` diisi), serta dua akun demo:
 
 | Peran | Email | Sandi |
 |---|---|---|
@@ -53,14 +53,14 @@ Setiap klaim di repositori ini tertaut langsung ke dokumen bukti, kode sumber, d
 
 | Kriteria | Dokumen Bukti | Ringkasan Bukti di Repo |
 |---|---|---|
-| **Logika Code (15%)** | [`docs/rubric/01-logic.md`](docs/rubric/01-logic.md) | Triase red-flag deterministik, `ScreeningEngine` (35 modul / 292 pertanyaan / logika `show_if`), *Active Interviewer*, hybrid search RRF, staircase & FFT |
+| **Logika Code (15%)** | [`docs/rubric/01-logic.md`](docs/rubric/01-logic.md) | Triase red-flag deterministik, `ScreeningEngine` (35 modul / 293 pertanyaan / logika `show_if`), *Active Interviewer*, hybrid search RRF, staircase & FFT |
 | **User Interface (15%)** | [`docs/rubric/02-ui-ux.md`](docs/rubric/02-ui-ux.md) | Alur pengguna web & mobile, desain token, tes aksesibilitas/semantics mobile, panduan pengambilan screenshot aktual |
-| **Keamanan Aplikasi (10%)** | [`docs/rubric/03-security.md`](docs/rubric/03-security.md) | **60 policy RLS** pada 15 migrasi SQL, validasi JWT Supabase, rate limit DB, threat model, [`test_unauthorized_access_matrix.py`](backend/tests/test_unauthorized_access_matrix.py) |
+| **Keamanan Aplikasi (10%)** | [`docs/rubric/03-security.md`](docs/rubric/03-security.md) | **61 policy RLS** pada 15 migrasi SQL, validasi JWT Supabase, rate limit DB, threat model, [`test_unauthorized_access_matrix.py`](backend/tests/test_unauthorized_access_matrix.py) |
 | **Easy Development (10%)** | [`docs/rubric/04-easy-development.md`](docs/rubric/04-easy-development.md) | **`docker compose up` = Supabase lokal + 62 migrasi + seed + backend + web** ([`docker-compose.yml`](docker-compose.yml), job CI `compose` membuktikannya dari nol), CLI [`./bantusehat`](bantusehat) dengan panduan API key interaktif yang memvalidasi kunci, kunci internal dibuat otomatis |
 | **Kreativitas Ide (10%)** | [`docs/rubric/05-creativity.md`](docs/rubric/05-creativity.md) | Analisis masalah, perbandingan solusi sejenis, inovasi deteksi dini multi-modal & RAG bersumber resmi Kemenkes/WHO |
 | **Performa Sistem (10%)** | [`docs/rubric/06-performance.md`](docs/rubric/06-performance.md) | Skrip benchmark [`scripts/benchmark_scanners.py`](scripts/benchmark_scanners.py) & [`scripts/benchmark_api.py`](scripts/benchmark_api.py) + metodologi pengukuran |
 | **Pengetahuan Dasar Code (10%)** | [`docs/rubric/07-technical-knowledge.md`](docs/rubric/07-technical-knowledge.md) | Penjelasan algoritma (RRF, Haversine, *1-up 2-down staircase*, Hughson-Westlake, FFT/PSD), pilihan teknologi & *trade-off* |
-| **Penggunaan Database (10%)** | [`docs/rubric/08-database.md`](docs/rubric/08-database.md) & [`docs/database/ERD.md`](docs/database/ERD.md) | ERD otomatis dari skema SQL, **49 index** (HNSW `pgvector`, GIN FTS, B-tree), migrasi berurutan, hybrid search RRF |
+| **Penggunaan Database (10%)** | [`docs/rubric/08-database.md`](docs/rubric/08-database.md) & [`docs/database/ERD.md`](docs/database/ERD.md) | ERD otomatis dari skema SQL, **59 index** (HNSW `pgvector`, GIN FTS, B-tree), migrasi berurutan, hybrid search RRF |
 | **Kerapihan Code (10%)** | [`docs/rubric/09-code-quality.md`](docs/rubric/09-code-quality.md) & [`ARCHITECTURE.md`](ARCHITECTURE.md) | Clean Architecture lintas 3 platform ditegakkan oleh [`test_ponytail_architecture.py`](backend/tests/test_ponytail_architecture.py) & `check-architecture.mjs` |
 
 > Panduan navigasi cepat 10 menit tersedia di [`docs/REVIEWER_GUIDE.md`](docs/REVIEWER_GUIDE.md).
@@ -86,7 +86,7 @@ flowchart LR
     end
 
     subgraph External["Data & Layanan Eksternal"]
-        SUPA["Supabase (PostgreSQL, pgvector, Auth, Storage, 60 RLS)"]
+        SUPA["Supabase (PostgreSQL, pgvector, Auth, Storage, 61 RLS)"]
         LLM["Gemini API (Chat RAG, DermaScan, WoundScan, LabScan)"]
         DAILY["Daily.co (Video Konsultasi)"]
         OSM["OpenStreetMap Overpass (Radar Faskes/Apotek)"]
@@ -108,7 +108,7 @@ flowchart LR
 
 | Fitur | Cakupan Terverifikasi | Lokasi Kode Utama | Status & Batasan |
 |---|---|---|---|
-| **1. Wawancara Klinis & Skrining Terpandu** | **35 modul** (23 kategori), **292 pertanyaan** (8 *branching* `show_if`), **31 `approved_clinical`** + **4 `evidence_reviewed_public_preview`**, plus **Active Interviewer** di chat | [`screening_engine.py`](backend/app/application/use_cases/screening/screening_engine.py), [`helpers_mixin.py`](backend/app/application/use_cases/clinical_chat/helpers_mixin.py) | Logika wawancara & risiko berjalan deterministik; bersifat skrining non-diagnostik |
+| **1. Wawancara Klinis & Skrining Terpandu** | **35 modul** (23 kategori), **293 pertanyaan** (8 *branching* `show_if`), **31 `approved_clinical`** + **4 `evidence_reviewed_public_preview`**, plus **Active Interviewer** di chat | [`screening_engine.py`](backend/app/application/use_cases/screening/screening_engine.py), [`helpers_mixin.py`](backend/app/application/use_cases/clinical_chat/helpers_mixin.py) | Logika wawancara & risiko berjalan deterministik; bersifat skrining non-diagnostik |
 | **2. Deteksi Dini Multi-Modal** | **12 instrumen Hub Web** / **9 instrumen Hub Mobile**: Penglihatan (4), Pendengaran (Nada Murni + DIN + THI-25), Kognitif (8 tugas), Motorik & Tremor (Spiral FFT, Finger Tapping, Romberg 2D, IMU), Pemantauan Kronis & Janin (4 di web) | [`early-detection-hub.tsx`](web/src/presentation/early-detection/early-detection-hub.tsx), [`early_detection_hub_screen.dart`](mobile/lib/presentation/screens/early_detection_hub_screen.dart) | Alat eksploratif/edukasi; bukan pengganti pemeriksaan klinis atau audiometri/refraksi terkalibrasi |
 | **3. AI Medical Scanner & PPG** | **DermaScan** (kulit), **WoundScan** (luka + P3K), **LabScan** (LOINC + RAG PIDK), dan **Detak Jantung PPG** kamera | [`scanner-hub-screen.tsx`](web/src/presentation/scanner/scanner-hub-screen.tsx), [`heart_rate_screen.dart`](mobile/lib/presentation/screens/heart_rate_screen.dart) | DermaScan/WoundScan memanggil Gemini backend (bukan TFLite on-device); kotak fokus bersifat perkiraan |
 | **4. Chat Klinis RAG + Triase** | Triase red-flag deterministik *fail-closed* + hybrid search `pgvector` + FTS (RRF) bersumber Kemenkes/WHO/BPOM | [`conduct_clinical_chat.py`](backend/app/application/use_cases/conduct_clinical_chat.py) | Jawaban bersumber memerlukan Gemini & korpus Supabase aktif; jika tidak tersedia, sistem memberi fallback aman |
