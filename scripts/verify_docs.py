@@ -41,16 +41,16 @@ def check_metrics() -> list[str]:
     total_q = sum(len(json.loads(Path(p).read_text(encoding="utf-8")).get("questions", [])) for p in module_files)
     if len(module_files) != 35:
         errors.append(f"Expected 35 screening modules, found {len(module_files)}")
-    if total_q != 292:
-        errors.append(f"Expected 292 screening questions, found {total_q}")
+    if total_q != 293:
+        errors.append(f"Expected 293 screening questions, found {total_q}")
 
     sql_texts = [p.read_text(encoding="utf-8", errors="ignore") for p in (ROOT / "scripts").glob("*.sql")]
     policy_count = sum(len(re.findall(r"CREATE\s+POLICY", t, re.IGNORECASE)) for t in sql_texts)
     index_count = sum(len(re.findall(r"CREATE\s+INDEX", t, re.IGNORECASE)) for t in sql_texts)
-    if policy_count != 60:
-        errors.append(f"Expected 60 RLS policies, found {policy_count}")
-    if index_count != 52:
-        errors.append(f"Expected 52 SQL indexes, found {index_count}")
+    if policy_count != 61:
+        errors.append(f"Expected 61 RLS policies, found {policy_count}")
+    if index_count != 59:
+        errors.append(f"Expected 59 SQL indexes, found {index_count}")
     return errors
 
 
@@ -60,7 +60,7 @@ def main() -> int:
         for err in errors:
             print(f"ERROR: {err}", file=sys.stderr)
         return 1
-    print(f"OK: verified {len(DOC_FILES)} documentation files, 35 screening modules (292 questions), 60 RLS policies, 52 indexes.")
+    print(f"OK: verified {len(DOC_FILES)} documentation files, 35 screening modules (293 questions), 61 RLS policies, 59 indexes.")
     return 0
 
 

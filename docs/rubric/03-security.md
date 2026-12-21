@@ -18,7 +18,7 @@ Dokumen ini memetakan model ancaman, kontrol pertahanan berlapis (autentikasi JW
 
 ---
 
-## 2. Pertahanan Database: 60 Policy RLS
+## 2. Pertahanan Database: 61 Policy RLS
 
 Berdasarkan audit skrip SQL di `scripts/*.sql`, terdapat **60 `CREATE POLICY`** yang tersebar di **15 file migrasi** (termasuk [`migration_patient_rls_hardening.sql`](../../scripts/migration_patient_rls_hardening.sql)), membatasi akses baris data medis pasien (`auth.uid() = user_id`) dan peran komunitas/dokter di tingkat PostgreSQL.
 

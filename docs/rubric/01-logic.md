@@ -22,8 +22,8 @@ flowchart TD
 
 ## 2. Mesin Wawancara Klinis (`ScreeningEngine`) & Active Interviewer
 
-### A. 35 Modul Wawancara Deterministik (292 Pertanyaan)
-[`ScreeningEngine`](../../backend/app/application/use_cases/screening/screening_engine.py) memuat **35 modul JSON** di [`backend/app/domain/screening/modules/`](../../backend/app/domain/screening/modules) yang mencakup **23 kategori klinis** dengan total **292 pertanyaan** (**8 pertanyaan bercabang adaptif `show_if`**):
+### A. 35 Modul Wawancara Deterministik (293 Pertanyaan)
+[`ScreeningEngine`](../../backend/app/application/use_cases/screening/screening_engine.py) memuat **35 modul JSON** di [`backend/app/domain/screening/modules/`](../../backend/app/domain/screening/modules) yang mencakup **23 kategori klinis** dengan total **293 pertanyaan** (**8 pertanyaan bercabang adaptif `show_if`**):
 
 ```mermaid
 flowchart LR
