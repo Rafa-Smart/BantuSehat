@@ -1,0 +1,21 @@
+{
+  "description": "pengirim tidak dikenal ditolak",
+  "input": {
+    "consultation_id": " c-9 ",
+    "urgency": "yellow",
+    "is_emergency": false,
+    "emergency_instruction": null,
+    "messages": [
+      {
+        "id": " m1 ",
+        "sender": "bot",
+        "message_text": " Jawaban AI ",
+        "created_at": "2026-12-20T10:00:00.000Z",
+        "citations": []
+      }
+    ]
+  },
+  "expected": {
+    "error": "Isi riwayat chat tidak lengkap."
+  }
+}

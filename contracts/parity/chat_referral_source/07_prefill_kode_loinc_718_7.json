@@ -1,0 +1,9 @@
+{
+  "description": "prefill \"kode LOINC 718-7\"",
+  "input": {
+    "prefill": "kode LOINC 718-7"
+  },
+  "expected": {
+    "source": "Rujukan Hasil LabScan"
+  }
+}

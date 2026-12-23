@@ -1,0 +1,15 @@
+{
+  "description": "citations bukan array ditolak",
+  "input": {
+    "reply": "Halo, saya bantu.",
+    "urgency": "green",
+    "is_emergency": false,
+    "consultation_id": "c-1",
+    "conversation_persisted": true,
+    "emergency_instruction": null,
+    "citations": null
+  },
+  "expected": {
+    "error": "Daftar sitasi chatbot tidak valid."
+  }
+}

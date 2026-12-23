@@ -1,0 +1,9 @@
+{
+  "description": "galat \"\"",
+  "input": {
+    "message": ""
+  },
+  "expected": {
+    "text": "Pesan belum terkirim. Terjadi gangguan pada koneksi atau server."
+  }
+}

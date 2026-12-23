@@ -1,0 +1,41 @@
+{
+  "description": "sitasi subdomain resmi diterima",
+  "input": {
+    "reply": "Halo, saya bantu.",
+    "urgency": "green",
+    "is_emergency": false,
+    "consultation_id": "c-1",
+    "conversation_persisted": true,
+    "emergency_instruction": null,
+    "citations": [
+      {
+        "source_title": "Pedoman",
+        "source_chapter": "Bab 1",
+        "page_number": 3,
+        "source_url": "https://jdih.kemkes.go.id/x"
+      }
+    ]
+  },
+  "expected": {
+    "text": "Halo, saya bantu.",
+    "urgency": "green",
+    "is_emergency": false,
+    "consultation_id": "c-1",
+    "conversation_persisted": true,
+    "emergency_instruction": null,
+    "crisis_detected": false,
+    "deepen_round": 0,
+    "citations": [
+      {
+        "title": "Pedoman",
+        "chapter": "Bab 1",
+        "page": 3,
+        "url": "https://jdih.kemkes.go.id/x"
+      }
+    ],
+    "follow_up": [],
+    "thinking": [],
+    "reminder_drafts": [],
+    "suggested_action_count": 0
+  }
+}

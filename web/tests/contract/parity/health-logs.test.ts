@@ -1,16 +1,14 @@
 // Kontrak paritas aturan klinis log kesehatan (tensi, gula darah, antropometri, gerakan janin).
 // Web adalah sumber kebenaran. Rekam ulang fixture: RECORD_PARITY=1 npx vitest run tests/contract/parity/health-logs.test.ts
 // Flutter membaca fixture yang sama di mobile/test/parity/health_logs_test.dart.
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { classifyBloodPressure, summarizeBpSeries } from '@/domain/services/blood-pressure-log';
 import { classifyGlucose, type GlucoseContext } from '@/domain/services/glucose-log';
 import { evaluateAnthropometry, type BiologicalSex } from '@/domain/services/anthropometry';
 import { evaluateFetalSession, formatClock } from '@/domain/services/fetal-movement';
 import { loadParityCases } from './parity-fixtures';
+import { recordParityCases } from './parity-recorder';
 
-const ROOT = join(__dirname, '..', '..', '..', '..', 'contracts', 'parity');
 const RECORD = process.env.RECORD_PARITY === '1';
 
 type Case = { description: string; input: unknown };
@@ -98,17 +96,7 @@ const FEATURES: Record<string, { fn: (input: never) => unknown; cases: Case[] }>
 describe('parity: health logs', () => {
   for (const [feature, { fn, cases }] of Object.entries(FEATURES)) {
     if (RECORD) {
-      it(`record ${feature}`, () => {
-        const dir = join(ROOT, feature);
-        rmSync(dir, { recursive: true, force: true });
-        mkdirSync(dir, { recursive: true });
-        cases.forEach((c, i) => {
-          const file = `${String(i + 1).padStart(2, '0')}_${c.description.replace(/[^a-z0-9]+/gi, '_').toLowerCase()}.json`;
-          const body = { description: c.description, input: c.input, expected: fn(c.input as never) };
-          writeFileSync(join(dir, file), `${JSON.stringify(body, null, 2)}\n`);
-        });
-        expect(readdirSync(dir).length).toBe(cases.length);
-      });
+      it(`record ${feature}`, () => recordParityCases(feature, cases, fn as (input: unknown) => unknown));
       continue;
     }
     for (const c of loadParityCases(feature)) {

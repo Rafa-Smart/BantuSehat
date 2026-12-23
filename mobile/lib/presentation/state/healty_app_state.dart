@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/di/service_locator.dart';
 import '../../core/network/api_client.dart';
+import '../../domain/services/chat_send_error.dart';
 import '../../domain/services/soap_group_rules.dart';
 import '../../domain/entities/adherence_log_entity.dart';
 import '../../domain/entities/chat_entity.dart';

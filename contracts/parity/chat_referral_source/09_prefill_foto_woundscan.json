@@ -1,0 +1,9 @@
+{
+  "description": "prefill \"Foto WoundScan\"",
+  "input": {
+    "prefill": "Foto WoundScan"
+  },
+  "expected": {
+    "source": "Rujukan Foto WoundScan (Luka)"
+  }
+}

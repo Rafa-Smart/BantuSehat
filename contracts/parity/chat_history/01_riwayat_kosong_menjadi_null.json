@@ -1,0 +1,10 @@
+{
+  "description": "riwayat kosong menjadi null",
+  "input": {
+    "consultation_id": null,
+    "messages": []
+  },
+  "expected": {
+    "history": null
+  }
+}

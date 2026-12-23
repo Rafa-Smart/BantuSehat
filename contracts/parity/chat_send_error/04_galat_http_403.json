@@ -1,0 +1,9 @@
+{
+  "description": "galat \"HTTP 403\"",
+  "input": {
+    "message": "HTTP 403"
+  },
+  "expected": {
+    "text": "Persetujuan privasi aktif diperlukan sebelum fitur kesehatan digunakan. Silakan buka halaman /consent untuk menyetujui pemrosesan data medis."
+  }
+}
