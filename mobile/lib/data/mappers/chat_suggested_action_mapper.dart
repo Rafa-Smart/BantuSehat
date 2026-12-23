@@ -1,7 +1,8 @@
 import '../../domain/entities/chat_suggested_action.dart';
 
 /// Hanya rute aplikasi internal dan panggilan 119 yang boleh dibuka (sama web).
-bool isSafeActionHref(String href) => href.startsWith('/app/') || href == 'tel:119';
+bool isSafeActionHref(String href) =>
+    href.startsWith('/app/') || href == 'tel:119';
 
 String? _trimmedText(Object? value) {
   if (value is! String) return null;
@@ -24,12 +25,16 @@ ChatSuggestedAction? mapChatSuggestedAction(Object? raw) {
   final id = _trimmedText(raw['id']);
   final label = _trimmedText(raw['label']);
   final rawKind = raw['kind'];
-  final kind = rawKind is String ? ChatSuggestedActionKind.fromWire(rawKind) : null;
+  final kind = rawKind is String
+      ? ChatSuggestedActionKind.fromWire(rawKind)
+      : null;
   if (id == null || label == null || kind == null) return null;
 
   final rawHref = raw['href'];
   final trimmedHref = rawHref is String ? rawHref.trim() : null;
-  final href = trimmedHref != null && isSafeActionHref(trimmedHref) ? trimmedHref : null;
+  final href = trimmedHref != null && isSafeActionHref(trimmedHref)
+      ? trimmedHref
+      : null;
   if ((kind == ChatSuggestedActionKind.navigate ||
           kind == ChatSuggestedActionKind.emergencyCall) &&
       href == null) {

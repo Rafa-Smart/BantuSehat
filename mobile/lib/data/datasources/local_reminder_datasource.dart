@@ -8,7 +8,9 @@ import '../../core/utils/uuid_v4.dart';
 import 'package:path_provider/path_provider.dart';
 
 class LocalReminderDataSource {
-  static final RegExp _uuidPattern = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
+  static final RegExp _uuidPattern = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
   final Map<String, ReminderEntity> _reminders = {};
   final List<AdherenceLogEntity> _logs = [];
   Future<void>? _loading;
@@ -51,7 +53,10 @@ class LocalReminderDataSource {
     }
     for (var i = 0; i < _logs.length; i++) {
       final old = _logs[i];
-      if (!replacements.containsKey(old.reminderId) && _uuidPattern.hasMatch(old.id)) continue;
+      if (!replacements.containsKey(old.reminderId) &&
+          _uuidPattern.hasMatch(old.id)) {
+        continue;
+      }
       _logs[i] = AdherenceLogEntity(
         id: _uuidPattern.hasMatch(old.id) ? old.id : generateUuidV4(),
         reminderId: replacements[old.reminderId]?.id ?? old.reminderId,
@@ -93,7 +98,9 @@ class LocalReminderDataSource {
       final other = existing.scheduledDate ?? existing.recordedAt;
       return existing.reminderId == log.reminderId &&
           existing.scheduledTime == log.scheduledTime &&
-          other.year == date.year && other.month == date.month && other.day == date.day &&
+          other.year == date.year &&
+          other.month == date.month &&
+          other.day == date.day &&
           existing.action == log.action;
     })) {
       return;
@@ -112,20 +119,28 @@ class LocalReminderDataSource {
       if (reminderId == null || slot == null || date == null) continue;
       _logs.removeWhere((log) {
         final existingDate = log.scheduledDate ?? log.recordedAt;
-        return log.reminderId == reminderId && log.scheduledTime == slot &&
-            existingDate.year == date.year && existingDate.month == date.month &&
-            existingDate.day == date.day && log.action == AdherenceAction.taken;
+        return log.reminderId == reminderId &&
+            log.scheduledTime == slot &&
+            existingDate.year == date.year &&
+            existingDate.month == date.month &&
+            existingDate.day == date.day &&
+            log.action == AdherenceAction.taken;
       });
       if (raw['status'] == 'taken') {
-        _logs.add(AdherenceLogEntity(
-          id: raw['id'] as String,
-          reminderId: reminderId,
-          scheduledTime: slot,
-          scheduledDate: date,
-          recordedAt: DateTime.tryParse(raw['taken_at'] as String? ?? '')?.toLocal() ?? date,
-          action: AdherenceAction.taken,
-          synced: true,
-        ));
+        _logs.add(
+          AdherenceLogEntity(
+            id: raw['id'] as String,
+            reminderId: reminderId,
+            scheduledTime: slot,
+            scheduledDate: date,
+            recordedAt:
+                DateTime.tryParse(raw['taken_at'] as String? ?? '')
+                    ?.toLocal() ??
+                date,
+            action: AdherenceAction.taken,
+            synced: true,
+          ),
+        );
       }
     }
     await _persist();

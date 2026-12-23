@@ -20,7 +20,10 @@ FacilitySourceInfo describeFacilitySource(String? source) {
       label: 'Data OpenStreetMap, periksa ulang',
     );
   }
-  return const FacilitySourceInfo(verified: false, label: 'Belum terverifikasi');
+  return const FacilitySourceInfo(
+    verified: false,
+    label: 'Belum terverifikasi',
+  );
 }
 
 class HealthcareFacilityEntity {

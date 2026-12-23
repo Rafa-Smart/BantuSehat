@@ -27,14 +27,20 @@ class MedicalProfileRepositoryImpl implements IMedicalProfileRepository {
   }
 
   @override
-  Future<List<String>> suggest(String kind, {String query = '', int limit = 12}) async {
+  Future<List<String>> suggest(
+    String kind, {
+    String query = '',
+    int limit = 12,
+  }) async {
     try {
-      final uri = Uri.parse('${ApiEndpoints.baseUrl}/profile/suggestions').replace(
-        queryParameters: {'kind': kind, 'q': query, 'limit': '$limit'},
-      );
+      final uri = Uri.parse(
+        '${ApiEndpoints.baseUrl}/profile/suggestions',
+      ).replace(queryParameters: {'kind': kind, 'q': query, 'limit': '$limit'});
       final data = await _client.get(uri.toString(), authenticated: true);
       final items = data is Map ? data['items'] : null;
-      return items is List ? List.unmodifiable(items.whereType<String>()) : const [];
+      return items is List
+          ? List.unmodifiable(items.whereType<String>())
+          : const [];
     } catch (_) {
       return const [];
     }

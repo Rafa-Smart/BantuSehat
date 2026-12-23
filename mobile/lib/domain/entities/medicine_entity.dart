@@ -33,6 +33,25 @@ enum DrugClassification {
   bool get requiresPrescription => this == DrugClassification.keras;
 }
 
+final RegExp _catalogRefPattern = RegExp(r'^EREG[A-Za-z0-9]{1,36}\.\d{1,3}$');
+final RegExp _catalogDetailPath = RegExp(
+  r'^/produk/(EREG[A-Za-z0-9]{1,36})/(\d{1,3})/detail$',
+);
+
+/// Ref produk Cek BPOM (PRODUCT_ID.APPLICATION_ID) yang valid untuk endpoint detail.
+bool isMedicineCatalogRef(String ref) => _catalogRefPattern.hasMatch(ref);
+
+/// Mengambil ref dari tautan resmi produk; null bila tautan bukan halaman detail Cek BPOM.
+String? medicineCatalogRefFromSourceUrl(String? sourceUrl) {
+  if (sourceUrl == null || sourceUrl.isEmpty) return null;
+  final uri = Uri.tryParse(sourceUrl);
+  if (uri == null || uri.scheme != 'https' || uri.host != 'cekbpom.pom.go.id') {
+    return null;
+  }
+  final match = _catalogDetailPath.firstMatch(uri.path);
+  return match == null ? null : '${match.group(1)}.${match.group(2)}';
+}
+
 class MedicineEntity {
   final int? id;
   final String genericName;
@@ -67,6 +86,9 @@ class MedicineEntity {
     this.verifiedAt,
     this.registrationExpiresAt,
   });
+
+  /// Ref detail katalog live; null bila produk tidak punya tautan detail Cek BPOM.
+  String? get catalogRef => medicineCatalogRefFromSourceUrl(sourceUrl);
 
   String get brandNamesFormatted =>
       brandNames.isEmpty ? '-' : brandNames.join(', ');

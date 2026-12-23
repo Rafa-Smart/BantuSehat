@@ -1,7 +1,10 @@
 part of 'chat_screen.dart';
 
 extension _ChatBubbleView on _ChatScreenState {
-  Widget _buildMessageItem(ChatMessageEntity msg) {
+  Widget _buildMessageItem(
+    ChatMessageEntity msg, {
+    String precedingQuestion = '',
+  }) {
     final isAi = msg.isAi;
     final isEmergency = msg.isEmergency;
     final isError = msg.isError;
@@ -158,23 +161,6 @@ extension _ChatBubbleView on _ChatScreenState {
                   fontSize: 14,
                 ),
               ),
-              if (isAi && !isWelcomeMessage && !isError) ...[
-                Builder(
-                  builder: (context) {
-                    final detectedMeds = _extractDetectedMedicines(msg.text);
-                    if (detectedMeds.isEmpty) return const SizedBox.shrink();
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: 8),
-                        ...detectedMeds.map(
-                          (med) => _buildMedicineActionCard(med),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ],
               if (isEmergency &&
                   (msg.emergencyInstruction?.trim().isNotEmpty ?? false)) ...[
                 const SizedBox(height: 10),
@@ -217,7 +203,8 @@ extension _ChatBubbleView on _ChatScreenState {
                   ),
                 ),
               ],
-              if (isAi && !isError) _buildReminderAction(msg),
+              if (isAi && !isError) _buildReminderDrafts(msg),
+              _buildRecommendAction(msg, precedingQuestion),
               if (isAi &&
                   !isError &&
                   (msg.text.trim().isNotEmpty ||

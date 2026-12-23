@@ -54,7 +54,10 @@ class AdminApplicationsTab extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(app.member.displayName, style: AppTypography.titleMedium),
+                  Text(
+                    app.member.displayName,
+                    style: AppTypography.titleMedium,
+                  ),
                   Text(
                     '${app.member.specialty ?? '-'} · STR/SIP: ${app.licenseReference}',
                     style: AppTypography.bodySmall,

@@ -7,16 +7,16 @@ enum GlucoseContext { fasting, random, postMeal2h, hba1c }
 extension GlucoseContextKey on GlucoseContext {
   /// Value stored in `result.context` (identical to the web build).
   String get key => switch (this) {
-        GlucoseContext.postMeal2h => 'post_meal_2h',
-        _ => name,
-      };
+    GlucoseContext.postMeal2h => 'post_meal_2h',
+    _ => name,
+  };
 
   String get label => switch (this) {
-        GlucoseContext.fasting => 'Puasa (min. 8 jam)',
-        GlucoseContext.random => 'Sewaktu (GDS)',
-        GlucoseContext.postMeal2h => '2 Jam Setelah Makan',
-        GlucoseContext.hba1c => 'HbA1c (hasil laboratorium)',
-      };
+    GlucoseContext.fasting => 'Puasa (min. 8 jam)',
+    GlucoseContext.random => 'Sewaktu (GDS)',
+    GlucoseContext.postMeal2h => '2 Jam Setelah Makan',
+    GlucoseContext.hba1c => 'HbA1c (hasil laboratorium)',
+  };
 }
 
 enum GlucoseBand { hypoglycemia, normal, prediabetes, diabetesRange }
@@ -47,12 +47,16 @@ class GlucoseRange {
 /// Returns an Indonesian error message, or null when the value is valid for [context].
 String? validateGlucose(GlucoseContext context, double? value) {
   if (context == GlucoseContext.hba1c) {
-    if (value == null || value < GlucoseRange.hba1cMin || value > GlucoseRange.hba1cMax) {
+    if (value == null ||
+        value < GlucoseRange.hba1cMin ||
+        value > GlucoseRange.hba1cMax) {
       return 'Masukkan HbA1c antara 3,5–20%.';
     }
     return null;
   }
-  if (value == null || value < GlucoseRange.glucoseMin || value > GlucoseRange.glucoseMax) {
+  if (value == null ||
+      value < GlucoseRange.glucoseMin ||
+      value > GlucoseRange.glucoseMax) {
     return 'Masukkan kadar gula darah antara 20–800 mg/dL.';
   }
   return null;
@@ -65,8 +69,7 @@ GlucoseClassification classifyGlucose(GlucoseContext context, double value) {
       band: GlucoseBand.hypoglycemia,
       status: IndicativeStatus.consult,
       label: 'Hipoglikemia (<70 mg/dL)',
-      summary:
-          'Gula darah rendah (<70 mg/dL). Bila sadar penuh, konsumsi 15 g karbohidrat cepat (mis. 1 sdm gula/teh manis) dan cek ulang 15 menit; bila lemas berat/kebingungan segera ke IGD.',
+      summary: 'Gula darah rendah (<70 mg/dL). Bila sadar penuh, konsumsi 15 g karbohidrat cepat (mis. 1 sdm gula/teh manis) dan cek ulang 15 menit; bila lemas berat/kebingungan segera ke IGD.',
     );
   }
   if (context == GlucoseContext.fasting) return _classifyFasting(value);

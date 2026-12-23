@@ -21,7 +21,11 @@ class AdminItemCard extends StatelessWidget {
   final Widget child;
   final double bottomSpacing;
 
-  const AdminItemCard({super.key, required this.child, this.bottomSpacing = 10});
+  const AdminItemCard({
+    super.key,
+    required this.child,
+    this.bottomSpacing = 10,
+  });
 
   @override
   Widget build(BuildContext context) => Padding(

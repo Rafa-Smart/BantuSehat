@@ -143,7 +143,8 @@ class WoundRepositoryImpl implements IWoundRepository {
     return rows
         .whereType<Map>()
         .map(
-          (row) => WoundScanHistoryItem.fromJson(Map<String, dynamic>.from(row)),
+          (row) =>
+              WoundScanHistoryItem.fromJson(Map<String, dynamic>.from(row)),
         )
         .toList(growable: false);
   }

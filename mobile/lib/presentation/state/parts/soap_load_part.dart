@@ -26,6 +26,7 @@ extension HealtyAppStateSoapLoad on HealtyAppState {
       }
     }
   }
+
   /// Muat ulang rekam yang sedang dibuka dari server (GET). Tidak pernah membuat rekam baru.
   Future<void> reloadCurrentSoap() async {
     final current = _soapRecord;

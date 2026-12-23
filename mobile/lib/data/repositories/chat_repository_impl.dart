@@ -2,6 +2,7 @@ import '../../domain/entities/chat_entity.dart';
 import '../../domain/repositories/i_chat_repository.dart';
 import '../../domain/repositories/i_chat_repository.dart' as chat_contract;
 import '../mappers/chat_conversation_list_mapper.dart';
+import '../mappers/chat_reminder_draft_mapper.dart';
 import '../mappers/chat_suggested_action_mapper.dart';
 import '../mappers/js_coercion.dart';
 import '../mappers/clinical_citation_mapper.dart';
@@ -97,6 +98,9 @@ class ChatRepositoryImpl
           text: text,
           timestamp: parsedTimestamp,
           citations: citations,
+          reminderDrafts: sender == 'ai'
+              ? mapChatReminderDrafts(raw['reminder_drafts'])
+              : const [],
         ),
       );
     }
@@ -227,6 +231,7 @@ class ChatRepositoryImpl
     }
 
     final suggestedActions = mapChatSuggestedActions(res['suggested_actions']);
+    final reminderDrafts = mapChatReminderDrafts(res['reminder_drafts']);
 
     final rawQuestions = res['follow_up_questions'];
     final followUpQuestions = <ChatFollowUpQuestionEntity>[];
@@ -301,6 +306,7 @@ class ChatRepositoryImpl
       emergencyInstruction: emergencyInstruction as String?,
       citations: citations,
       suggestedActions: suggestedActions,
+      reminderDrafts: reminderDrafts,
       followUpQuestions: List.unmodifiable(followUpQuestions),
       thinkingSteps: List.unmodifiable(thinkingSteps),
       deepenRound: deepenRound,

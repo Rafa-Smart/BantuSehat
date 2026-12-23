@@ -24,7 +24,8 @@ class AdherenceLogEntity {
     'reminder_id': reminderId,
     'scheduled_time': scheduledTime,
     'recorded_at': recordedAt.toUtc().toIso8601String(),
-    'scheduled_date': '${(scheduledDate ?? recordedAt).year.toString().padLeft(4, '0')}-${(scheduledDate ?? recordedAt).month.toString().padLeft(2, '0')}-${(scheduledDate ?? recordedAt).day.toString().padLeft(2, '0')}',
+    'scheduled_date':
+        '${(scheduledDate ?? recordedAt).year.toString().padLeft(4, '0')}-${(scheduledDate ?? recordedAt).month.toString().padLeft(2, '0')}-${(scheduledDate ?? recordedAt).day.toString().padLeft(2, '0')}',
     'action': action == AdherenceAction.taken
         ? 'taken'
         : action == AdherenceAction.snoozed

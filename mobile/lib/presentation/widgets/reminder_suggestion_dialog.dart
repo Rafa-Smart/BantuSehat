@@ -14,6 +14,9 @@ class ReminderSuggestionDialog extends StatefulWidget {
   final String? instructions;
   final ReminderSource source;
 
+  /// Jam dari draf chat; kosong bila pengguna memilih sendiri. Tidak ada jam tebakan.
+  final List<String> initialTimes;
+
   const ReminderSuggestionDialog({
     super.key,
     required this.appState,
@@ -21,6 +24,7 @@ class ReminderSuggestionDialog extends StatefulWidget {
     required this.type,
     this.instructions,
     required this.source,
+    this.initialTimes = const [],
   });
 
   static Future<bool?> show(
@@ -30,6 +34,7 @@ class ReminderSuggestionDialog extends StatefulWidget {
     required ReminderType type,
     String? instructions,
     required ReminderSource source,
+    List<String> initialTimes = const [],
   }) {
     return showModalBottomSheet<bool>(
       context: context,
@@ -41,6 +46,7 @@ class ReminderSuggestionDialog extends StatefulWidget {
         type: type,
         instructions: instructions,
         source: source,
+        initialTimes: initialTimes,
       ),
     );
   }
@@ -61,7 +67,7 @@ class _ReminderSuggestionDialogState extends State<ReminderSuggestionDialog> {
   @override
   void initState() {
     super.initState();
-    _times = [];
+    _times = List.of(widget.initialTimes)..sort();
     _titleController = TextEditingController(text: widget.title);
     _startDate = DateUtils.dateOnly(DateTime.now());
   }

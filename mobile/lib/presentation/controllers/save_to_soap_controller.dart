@@ -42,6 +42,7 @@ class SaveToSoapController extends ChangeNotifier {
   SoapEvidencePreview? _evidence;
   List<SoapHistoryItemEntity> _history = const [];
   List<SoapGroupEntity> _groups = const [];
+
   /// Null = default (otomatis dari keluhan, atau tetap di grup sekarang saat menambah SOAP lama).
   SoapGroupTarget? _groupTarget;
   bool _disposed = false;

@@ -10,8 +10,5 @@ List<String> toggleMultiValue(List<String> selected, String value) {
   if (value == screeningNoneValue) {
     return const [screeningNoneValue];
   }
-  return [
-    ...selected.where((item) => item != screeningNoneValue),
-    value,
-  ];
+  return [...selected.where((item) => item != screeningNoneValue), value];
 }

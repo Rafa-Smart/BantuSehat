@@ -65,7 +65,8 @@ abstract final class ScanChatHandoffBuilder {
         abnormal.isNotEmpty
             ? 'Nilai yang ditandai:\n- ${abnormal.join('\n- ')}'
             : 'Tidak ada nilai di luar rentang yang ditandai aplikasi.',
-        if (recordId != null && recordId.isNotEmpty) 'ID pemeriksaan: $recordId',
+        if (recordId != null && recordId.isNotEmpty)
+          'ID pemeriksaan: $recordId',
       ].join('\n'),
     );
   }

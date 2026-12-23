@@ -161,10 +161,8 @@ abstract final class TremorSignalProcessor {
     double dominantHz,
     double bandPowerRatio,
     List<({double freqHz, double power})> bins,
-  }) _spectralSummary(
-    List<double> signal,
-    double sampleHz,
-  ) {
+  })
+  _spectralSummary(List<double> signal, double sampleHz) {
     final n = signal.length;
     final minAllBin = math.max(1, (1 * n / sampleHz).ceil());
     final maxAllBin = math.min(n ~/ 2, (20 * n / sampleHz).floor());
@@ -208,7 +206,9 @@ abstract final class TremorSignalProcessor {
         bestFrequency = freq;
       }
     }
-    final ratio = totalPower > 0 ? (band4To12Power / totalPower).clamp(0.0, 1.0) : 0.0;
+    final ratio = totalPower > 0
+        ? (band4To12Power / totalPower).clamp(0.0, 1.0)
+        : 0.0;
     return (dominantHz: bestFrequency, bandPowerRatio: ratio, bins: spectrum);
   }
 

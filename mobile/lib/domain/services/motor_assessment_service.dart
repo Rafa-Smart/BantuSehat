@@ -106,27 +106,36 @@ SpiralSummary analyzeArchimedesSpiral({
     }
   }
 
-  final durationMs = max(
-    1,
-    points.last.timestampMs - points.first.timestampMs,
-  );
+  final durationMs = max(1, points.last.timestampMs - points.first.timestampMs);
   final meanSpeed = totalPath / (durationMs / 1000.0);
 
   double speedCvPct = 0;
   if (segSpeeds.length >= 4) {
     final sMean = segSpeeds.reduce((a, b) => a + b) / segSpeeds.length;
     if (sMean > 0.1) {
-      final sVar = segSpeeds.map((v) => (v - sMean) * (v - sMean)).reduce((a, b) => a + b) / segSpeeds.length;
+      final sVar =
+          segSpeeds
+              .map((v) => (v - sMean) * (v - sMean))
+              .reduce((a, b) => a + b) /
+          segSpeeds.length;
       speedCvPct = (sqrt(sVar) / sMean) * 100.0;
     }
   }
 
   // Uniform resampling at 40 Hz for spectral tremor peak detection (3-12 Hz)
-  final spectral = _computeSpiralTremorSpectrum(points, signedDeviations, durationMs);
+  final spectral = _computeSpiralTremorSpectrum(
+    points,
+    signedDeviations,
+    durationMs,
+  );
 
   return SpiralSummary(
-    meanRadialErrorPx: double.parse((sumErr / points.length).toStringAsFixed(2)),
-    rmsRadialErrorPx: double.parse(sqrt(sumSqErr / points.length).toStringAsFixed(2)),
+    meanRadialErrorPx: double.parse(
+      (sumErr / points.length).toStringAsFixed(2),
+    ),
+    rmsRadialErrorPx: double.parse(
+      sqrt(sumSqErr / points.length).toStringAsFixed(2),
+    ),
     maxRadialErrorPx: double.parse(maxErr.toStringAsFixed(2)),
     durationMs: durationMs,
     meanSpeedPxPerSec: double.parse(meanSpeed.toStringAsFixed(1)),
@@ -153,7 +162,8 @@ SpiralSummary analyzeArchimedesSpiral({
 
   for (var i = 0; i < n; i++) {
     final targetT = t0 + (i * durationMs) / (n - 1);
-    while (srcIdx + 1 < points.length && points[srcIdx + 1].timestampMs < targetT) {
+    while (srcIdx + 1 < points.length &&
+        points[srcIdx + 1].timestampMs < targetT) {
       srcIdx++;
     }
     if (srcIdx + 1 >= points.length) {
@@ -163,7 +173,9 @@ SpiralSummary analyzeArchimedesSpiral({
       final p1 = points[srcIdx + 1];
       final span = max(1, p1.timestampMs - p0.timestampMs);
       final frac = ((targetT - p0.timestampMs) / span).clamp(0.0, 1.0);
-      uniform[i] = deviations[srcIdx] + frac * (deviations[srcIdx + 1] - deviations[srcIdx]);
+      uniform[i] =
+          deviations[srcIdx] +
+          frac * (deviations[srcIdx + 1] - deviations[srcIdx]);
     }
   }
 
@@ -200,7 +212,9 @@ SpiralSummary analyzeArchimedesSpiral({
       }
     }
   }
-  final ratio = totalPower > 0 ? (tremorBandPower / totalPower).clamp(0.0, 1.0) : 0.0;
+  final ratio = totalPower > 0
+      ? (tremorBandPower / totalPower).clamp(0.0, 1.0)
+      : 0.0;
   return (peakHz: bestHz, bandRatio: ratio);
 }
 
@@ -258,9 +272,8 @@ TappingSummary analyzeFingerTapping(
   }
 
   final mean = itis.reduce((a, b) => a + b) / itis.length;
-  final variance = itis
-          .map((x) => (x - mean) * (x - mean))
-          .reduce((a, b) => a + b) /
+  final variance =
+      itis.map((x) => (x - mean) * (x - mean)).reduce((a, b) => a + b) /
       itis.length;
   final std = sqrt(variance);
   final cvPct = mean > 0 ? (std / mean) * 100.0 : 0.0;
@@ -274,8 +287,7 @@ TappingSummary analyzeFingerTapping(
     final half = itis.length ~/ 2;
     final firstMean = itis.take(half).reduce((a, b) => a + b) / half;
     final secondList = itis.skip(half).toList();
-    final secondMean =
-        secondList.reduce((a, b) => a + b) / secondList.length;
+    final secondMean = secondList.reduce((a, b) => a + b) / secondList.length;
     if (firstMean > 0) {
       fatigueRatio = secondMean / firstMean;
     }
@@ -312,7 +324,9 @@ TappingSummary analyzeFingerTapping(
 double computeAsymmetryPct(double rightValue, double leftValue) {
   final denom = max(rightValue.abs(), leftValue.abs());
   if (denom <= 0.0001) return 0.0;
-  return double.parse((((rightValue - leftValue).abs() / denom) * 100.0).toStringAsFixed(1));
+  return double.parse(
+    (((rightValue - leftValue).abs() / denom) * 100.0).toStringAsFixed(1),
+  );
 }
 
 double computeAxisRms(List<double> samples) {
@@ -367,8 +381,10 @@ Posturography2DSummary analyzePosturography2D(
     );
   }
 
-  final meanMl = samples.map((s) => s.ml).reduce((a, b) => a + b) / samples.length;
-  final meanAp = samples.map((s) => s.ap).reduce((a, b) => a + b) / samples.length;
+  final meanMl =
+      samples.map((s) => s.ml).reduce((a, b) => a + b) / samples.length;
+  final meanAp =
+      samples.map((s) => s.ap).reduce((a, b) => a + b) / samples.length;
 
   var varMl = 0.0;
   var varAp = 0.0;

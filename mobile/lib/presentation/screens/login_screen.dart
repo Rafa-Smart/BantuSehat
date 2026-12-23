@@ -385,9 +385,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                 validator: (value) =>
                                     value == null || value.isEmpty
                                     ? 'Masukkan kata sandi.'
-                                    : _creatingAccount && value.length < passwordMinLength
+                                    : _creatingAccount &&
+                                          value.length < passwordMinLength
                                     ? passwordTooShortMessage
-                                    : !_creatingAccount && value.length < passwordLoginMinLength
+                                    : !_creatingAccount &&
+                                          value.length < passwordLoginMinLength
                                     ? passwordLoginTooShortMessage
                                     : null,
                               ),

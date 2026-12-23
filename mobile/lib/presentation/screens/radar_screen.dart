@@ -21,6 +21,7 @@ import '../widgets/facility_map_view.dart';
 import '../widgets/radar_location_panel.dart';
 import '../widgets/radar_name_search_field.dart';
 import '../widgets/radar_medicine_card.dart';
+import 'medicine_detail_screen.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/clone_section_header.dart';
 import 'reminder_screen.dart';
@@ -1108,6 +1109,9 @@ class _RadarScreenState extends State<RadarScreen> {
               med: medicine,
               onReminder: () => _openReminderForMedicine(medicine),
               onVerify: (uri) => _openSourceLink(uri.toString()),
+              onDetail: medicine.catalogRef == null
+                  ? null
+                  : () => _openMedicineDetail(medicine),
             ),
         ],
       ],
@@ -1233,6 +1237,21 @@ class _RadarScreenState extends State<RadarScreen> {
           ),
         );
       }).toList(),
+    );
+  }
+
+  void _openMedicineDetail(MedicineEntity medicine) {
+    final ref = medicine.catalogRef;
+    if (ref == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => MedicineDetailScreen(
+          appState: widget.appState,
+          productRef: ref,
+          onReminder: _openReminderForMedicine,
+          onVerify: (uri) => _openSourceLink(uri.toString()),
+        ),
+      ),
     );
   }
 

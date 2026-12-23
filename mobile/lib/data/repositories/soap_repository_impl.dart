@@ -187,29 +187,35 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
     if (rawRecords is! List) {
       throw const FormatException('Daftar riwayat SOAP tidak valid.');
     }
-    return rawRecords.map((raw) {
-      if (raw is! Map<String, dynamic>) {
-        throw const FormatException('Ringkasan riwayat SOAP tidak valid.');
-      }
-      final recordId = raw['record_id'];
-      final recordNumber = raw['record_number'];
-      final createdAt = raw['created_at'];
-      final chiefComplaint = raw['chief_complaint'];
-      final clinicalSummary = raw['clinical_summary'];
-      if (recordId is! String || recordId.isEmpty ||
-          recordNumber is! String || recordNumber.isEmpty ||
-          createdAt is! String || DateTime.tryParse(createdAt) == null ||
-          chiefComplaint is! String || clinicalSummary is! String) {
-        throw const FormatException('Data riwayat SOAP tidak lengkap.');
-      }
-      return SoapHistoryItemEntity(
-        recordId: recordId,
-        recordNumber: recordNumber,
-        createdAt: createdAt,
-        chiefComplaint: chiefComplaint,
-        clinicalSummary: clinicalSummary,
-      );
-    }).toList(growable: false);
+    return rawRecords
+        .map((raw) {
+          if (raw is! Map<String, dynamic>) {
+            throw const FormatException('Ringkasan riwayat SOAP tidak valid.');
+          }
+          final recordId = raw['record_id'];
+          final recordNumber = raw['record_number'];
+          final createdAt = raw['created_at'];
+          final chiefComplaint = raw['chief_complaint'];
+          final clinicalSummary = raw['clinical_summary'];
+          if (recordId is! String ||
+              recordId.isEmpty ||
+              recordNumber is! String ||
+              recordNumber.isEmpty ||
+              createdAt is! String ||
+              DateTime.tryParse(createdAt) == null ||
+              chiefComplaint is! String ||
+              clinicalSummary is! String) {
+            throw const FormatException('Data riwayat SOAP tidak lengkap.');
+          }
+          return SoapHistoryItemEntity(
+            recordId: recordId,
+            recordNumber: recordNumber,
+            createdAt: createdAt,
+            chiefComplaint: chiefComplaint,
+            clinicalSummary: clinicalSummary,
+          );
+        })
+        .toList(growable: false);
   }
 
   @override
@@ -226,16 +232,29 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
       recordId: response['record_id'] as String,
       createdAt: response['created_at'] as String,
       patient: PatientProfileEntity(
-        fullName: rawPatient['full_name'] ?? response['patient_name'] ?? 'Belum tercatat',
-        maskedNik: rawPatient['masked_nik'] ?? response['patient_nik_masked'] ?? 'Belum tersedia',
-        gender: rawPatient['gender'] ?? response['patient_gender'] ?? 'Belum tercatat',
-        ageYears: (rawPatient['age_years'] as num?)?.toInt() ?? (response['patient_age'] as num?)?.toInt(),
+        fullName:
+            rawPatient['full_name'] ??
+            response['patient_name'] ??
+            'Belum tercatat',
+        maskedNik:
+            rawPatient['masked_nik'] ??
+            response['patient_nik_masked'] ??
+            'Belum tersedia',
+        gender:
+            rawPatient['gender'] ??
+            response['patient_gender'] ??
+            'Belum tercatat',
+        ageYears:
+            (rawPatient['age_years'] as num?)?.toInt() ??
+            (response['patient_age'] as num?)?.toInt(),
       ),
       subjective: SoapSubjectiveEntity(
-        chiefComplaint: subjective['chief_complaint']?.toString() ?? 'Belum tercatat',
+        chiefComplaint:
+            subjective['chief_complaint']?.toString() ?? 'Belum tercatat',
         durationDays: (subjective['duration_days'] as num?)?.toInt(),
         painScale: (subjective['pain_scale'] as num?)?.toInt(),
-        consultationSummary: subjective['history_of_present_illness']?.toString(),
+        consultationSummary: subjective['history_of_present_illness']
+            ?.toString(),
       ),
       objective: SoapObjectiveEntity(
         labFindings: _stringifyFindings(objective['lab_findings']),
@@ -251,8 +270,11 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
       plan: SoapPlanEntity(
         referralRecommendation: plan['doctor_instructions']?.toString() ?? '',
         nearestReferralFacility: _facilityName(plan['referral_facility']),
-        suggestedMedications: _stringifyFindings(plan['prescribed_medications']),
-        firstAidAction: _stringifyFindings(plan['first_aid_and_care']).join('\n'),
+        suggestedMedications: _stringifyFindings(
+          plan['prescribed_medications'],
+        ),
+        firstAidAction: _stringifyFindings(plan['first_aid_and_care'])
+            .join('\n'),
       ),
       digitalSignatureSha256: response['integrity_hash_sha256'] as String,
       verificationQrUrl: response['verification_url']?.toString() ?? '',

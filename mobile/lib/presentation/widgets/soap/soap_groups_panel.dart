@@ -102,7 +102,8 @@ class _SoapGroupsPanelState extends State<SoapGroupsPanel> {
                 group: group,
                 onRename: () => _renameGroup(group),
                 onRenameRecord: _renameRecord,
-                onMoveRecord: (record) => _moveRecord(record, _targetsFor(group)),
+                onMoveRecord: (record) =>
+                    _moveRecord(record, _targetsFor(group)),
               ),
             if (c.ungrouped.isNotEmpty)
               _UngroupedTile(

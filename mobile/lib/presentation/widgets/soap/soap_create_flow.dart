@@ -47,8 +47,7 @@ Future<bool> runSoapCreateWithGroup(
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            groups.error ??
-                'Catatan tersimpan, tetapi belum masuk grup. Pindahkan dari daftar grup.',
+            groups.error ?? 'Catatan tersimpan, tetapi belum masuk grup. Pindahkan dari daftar grup.',
           ),
         ),
       );

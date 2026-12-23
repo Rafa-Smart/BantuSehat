@@ -76,19 +76,29 @@ const _thick = 0.1;
 bool _inSegment(String seg, double x, double y) {
   switch (seg) {
     case 'a': // Top horizontal bar
-      return (y + _halfHeight).abs() <= _thick && x.abs() <= _halfWidth + _thick;
+      return (y + _halfHeight).abs() <= _thick &&
+          x.abs() <= _halfWidth + _thick;
     case 'g': // Middle horizontal bar
       return y.abs() <= _thick && x.abs() <= _halfWidth + _thick;
     case 'd': // Bottom horizontal bar
-      return (y - _halfHeight).abs() <= _thick && x.abs() <= _halfWidth + _thick;
+      return (y - _halfHeight).abs() <= _thick &&
+          x.abs() <= _halfWidth + _thick;
     case 'b': // Top-right vertical bar
-      return (x - _halfWidth).abs() <= _thick && y <= _thick && y >= -_halfHeight - _thick;
+      return (x - _halfWidth).abs() <= _thick &&
+          y <= _thick &&
+          y >= -_halfHeight - _thick;
     case 'c': // Bottom-right vertical bar
-      return (x - _halfWidth).abs() <= _thick && y >= -_thick && y <= _halfHeight + _thick;
+      return (x - _halfWidth).abs() <= _thick &&
+          y >= -_thick &&
+          y <= _halfHeight + _thick;
     case 'f': // Top-left vertical bar
-      return (x + _halfWidth).abs() <= _thick && y <= _thick && y >= -_halfHeight - _thick;
+      return (x + _halfWidth).abs() <= _thick &&
+          y <= _thick &&
+          y >= -_halfHeight - _thick;
     case 'e': // Bottom-left vertical bar
-      return (x + _halfWidth).abs() <= _thick && y >= -_thick && y <= _halfHeight + _thick;
+      return (x + _halfWidth).abs() <= _thick &&
+          y >= -_thick &&
+          y <= _halfHeight + _thick;
   }
   return false;
 }
@@ -116,7 +126,9 @@ const _tritanBackground = [0xA7B25B, 0xB5BD68, 0x9BA753, 0xBFC572, 0xA1AC57];
 
 int _scaleRgb(int rgb, double k) {
   int c(int v) => (v * k).round().clamp(0, 255);
-  return (c((rgb >> 16) & 0xFF) << 16) | (c((rgb >> 8) & 0xFF) << 8) | c(rgb & 0xFF);
+  return (c((rgb >> 16) & 0xFF) << 16) |
+      (c((rgb >> 8) & 0xFF) << 8) |
+      c(rgb & 0xFF);
 }
 
 ColorPlate generateColorPlate(int digit, PlateKind kind, int seed) {
@@ -204,7 +216,9 @@ List<ColorPlate> buildColorSession(int seed) {
 /// Extended 12-plate multi-axis session: 2 Controls (#1 & #7), 4 Protan, 4 Deutan, 2 Tritan.
 List<ColorPlate> buildExtendedColorSession(int seed) {
   final rnd = Random(seed);
-  int pickDigit(int idx) => supportedDigits[(idx + rnd.nextInt(supportedDigits.length)) % supportedDigits.length];
+  int pickDigit(int idx) =>
+      supportedDigits[(idx + rnd.nextInt(supportedDigits.length)) %
+          supportedDigits.length];
   final d1 = [...supportedDigits]..shuffle(rnd);
   final d2 = [...supportedDigits]..shuffle(rnd);
   final kinds = <PlateKind>[
@@ -223,7 +237,9 @@ List<ColorPlate> buildExtendedColorSession(int seed) {
   ];
   final plates = <ColorPlate>[];
   for (var i = 0; i < kinds.length; i++) {
-    final digit = i < d1.length ? d1[i] : (i - d1.length < d2.length ? d2[i - d1.length] : pickDigit(i));
+    final digit = i < d1.length
+        ? d1[i]
+        : (i - d1.length < d2.length ? d2[i - d1.length] : pickDigit(i));
     plates.add(generateColorPlate(digit, kinds[i], seed + 17 + i * 31));
   }
   return plates;
@@ -238,7 +254,10 @@ List<int> buildColorDigitChoices(int targetDigit, int seed) {
 }
 
 /// Scores both legacy 8-plate and extended 12-plate color sessions cleanly.
-ColorScreeningScore scoreColorSession(List<ColorPlate> plates, List<int?> answers) {
+ColorScreeningScore scoreColorSession(
+  List<ColorPlate> plates,
+  List<int?> answers,
+) {
   assert(plates.length == answers.length && plates.isNotEmpty);
   var controlTotal = 0;
   var controlCorrect = 0;
@@ -263,7 +282,8 @@ ColorScreeningScore scoreColorSession(List<ColorPlate> plates, List<int?> answer
       if (plate.kind == PlateKind.protan) {
         protanTotal++;
         if (ok) protanCorrect++;
-      } else if (plate.kind == PlateKind.deutan || plate.kind == PlateKind.redGreen) {
+      } else if (plate.kind == PlateKind.deutan ||
+          plate.kind == PlateKind.redGreen) {
         deutanTotal++;
         if (ok) deutanCorrect++;
       } else if (plate.kind == PlateKind.tritan) {

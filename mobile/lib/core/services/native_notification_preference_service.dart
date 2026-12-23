@@ -5,11 +5,16 @@ import '../network/api_endpoints.dart';
 class NativeNotificationPreferenceService {
   final ApiClient _apiClient;
 
-  NativeNotificationPreferenceService({IAuthRepository? auth, ApiClient? apiClient})
-      : _apiClient = apiClient ?? ApiClient(auth: auth);
+  NativeNotificationPreferenceService({
+    IAuthRepository? auth,
+    ApiClient? apiClient,
+  }) : _apiClient = apiClient ?? ApiClient(auth: auth);
 
   Future<bool> loadEnabled() async {
-    final result = await _apiClient.get(ApiEndpoints.notificationStatus, authenticated: true);
+    final result = await _apiClient.get(
+      ApiEndpoints.notificationStatus,
+      authenticated: true,
+    );
     return (result['native_enabled'] as bool?) ?? true;
   }
 
