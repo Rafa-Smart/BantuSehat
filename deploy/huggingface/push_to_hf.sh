@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -e
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=deploy/huggingface/hf_git_auth.sh
+. "$SCRIPT_DIR/hf_git_auth.sh"
+
 # ==============================================================================
 # Script Otomatis Deploy Backend HEALTY ke Hugging Face Spaces (Gradio SDK)
 # 100% GRATIS & Tidak Memerlukan Kartu Kredit
@@ -47,11 +51,17 @@ git commit -m "deploy: update MediCore AI HEALTY backend (Gradio + FastAPI)"
 
 echo "==> 4. Mendorong commit tanpa menimpa perubahan lain di Space..."
 echo ""
-echo "----------------------------------------------------------------------"
-echo "Silakan masukkan Hugging Face Access Token jika diminta password."
-echo "(Token bisa dibuat di: https://huggingface.co/settings/tokens - Role: Write)"
-echo "----------------------------------------------------------------------"
-git push origin HEAD:main
+mapfile -t HF_AUTH < <(hf_git_auth_args)
+if [ "${#HF_AUTH[@]}" -gt 0 ]; then
+  echo "Memakai login CLI hf untuk autentikasi (token tidak ditampilkan)."
+else
+  echo "----------------------------------------------------------------------"
+  echo "Silakan masukkan Hugging Face Access Token jika diminta password."
+  echo "(Token bisa dibuat di: https://huggingface.co/settings/tokens - Role: Write)"
+  echo "Atau login sekali: hf auth login"
+  echo "----------------------------------------------------------------------"
+fi
+git "${HF_AUTH[@]}" push origin HEAD:main
 
 echo ""
 echo "✅ BERHASIL DI-PUSH KE HUGGING FACE SPACES!"
