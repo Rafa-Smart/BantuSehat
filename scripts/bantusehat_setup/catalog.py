@@ -88,18 +88,19 @@ SERVICES: tuple[Service, ...] = (
     ),
     Service(
         key="groq",
-        title="Groq (cadangan AI)",
+        title="Groq (AI pertama, Gemini cadangan)",
         tier="opsional",
-        purpose="Cadangan AI saat Gemini sibuk atau kuotanya habis.",
-        without="Tidak ada cadangan; saat Gemini gagal, fitur AI berhenti sementara.",
+        purpose=("Bila terisi, Groq dicoba lebih dulu untuk chat klinis, tafsir lab, narasi SOAP, serta scan kulit "
+                 "dan luka; Gemini otomatis dipakai bila Groq gagal. Beberapa kunci dirotasi bergantian."),
+        without="Semua fitur AI memakai Gemini saja (kuotanya lebih cepat habis).",
         steps=(
             "Buka https://console.groq.com/keys lalu login.",
             "Klik \"Create API Key\" dan beri nama, misalnya bantusehat-dev.",
             "Salin kunci yang diawali gsk_ (hanya ditampilkan sekali).",
         ),
         fields=(
-            Field("GROQ_API_KEY", "Groq API key (input disembunyikan)",
-                  r"gsk_[A-Za-z0-9]{20,}", "gsk_…"),
+            Field("GROQ_API_KEY", "Groq API key (boleh beberapa, pisahkan koma; input disembunyikan)",
+                  r"gsk_[A-Za-z0-9]{20,}(?:\s*[,\n]\s*gsk_[A-Za-z0-9]{20,})*", "gsk_… atau gsk_…,gsk_…"),
         ),
         check="groq",
     ),
@@ -138,6 +139,7 @@ SERVICES: tuple[Service, ...] = (
         check="telegram",
         note=("Webhook Telegram butuh URL HTTPS publik, jadi di laptop alur /start "
               "belum bisa diuji penuh. Username bot diisi otomatis dari token."),
+        web_mirror={"NEXT_PUBLIC_TELEGRAM_BOT_USERNAME": "TELEGRAM_BOT_USERNAME"},
     ),
     Service(
         key="google",
