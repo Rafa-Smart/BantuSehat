@@ -10,6 +10,7 @@ import { deleteHeartRateRecord, loadHeartRateRecords, saveManualHeartRate, type 
 import { ANDROID_APK_URL } from '@/composition/shell';
 import { LockedFeatureTrigger } from '@/presentation/components/locked-feature-trigger';
 import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
+import { writeChatResultContext } from '@/composition/chat';
 
 export interface HeartRateLockedViewProps {
   apkDownloadUrl?: string;
@@ -111,7 +112,7 @@ function HeartRateManualCard() {
           <p className="text-[11px] text-text-muted">Nilai ini berasal dari input manual, bukan kamera aplikasi. Rentang umum bukan diagnosis dan dapat dipengaruhi usia, aktivitas, kondisi, obat, serta gejala. Nilai ini tidak menggantikan EKG atau tenaga medis.</p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             {savedRecordId && <SaveToSoapButton sources={{ measurement_record_ids: [savedRecordId] }} label="Simpan ke SOAP" variant="secondary" className="!py-2 !text-xs" />}
-            <Link href={`/app/chat?prompt=${encodeURIComponent(`Halo Dokter AI, detak jantung istirahat saya tercatat ${savedBpm} BPM (${classification.label}). Mohon evaluasi apakah ini normal.`)}`} className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 hover:underline">
+            <Link onClick={() => writeChatResultContext({ title: `Detak jantung ${savedBpm} BPM`, sources: { measurementRecordIds: savedRecordId ? [savedRecordId] : [] } })} href={`/app/chat?prefill=${encodeURIComponent(`Halo Dokter AI, detak jantung istirahat saya tercatat ${savedBpm} BPM (${classification.label}). Mohon evaluasi apakah ini normal.`)}`} className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 hover:underline">
               Konsultasikan hasil {savedBpm} BPM ke Dokter AI →
             </Link>
           </div>

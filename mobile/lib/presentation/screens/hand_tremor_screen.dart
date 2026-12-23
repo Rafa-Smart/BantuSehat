@@ -17,6 +17,8 @@ import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
+import '../../domain/entities/chat_result_context.dart';
+import '../../domain/entities/soap_save_entities.dart';
 
 enum _CaptureState { idle, countdown, capturing, complete, rejected }
 
@@ -604,7 +606,13 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                     label:
                         'IMU Gerakan Tangan ($_handSide/$_posture): ${_analysis!.dominantFrequencyHz.toStringAsFixed(1)} Hz, RMS ${_analysis!.rmsAcceleration.toStringAsFixed(3)} m/s²',
                   );
-                  widget.appState.prepareChatDraft(summary);
+                  widget.appState.prepareChatDraft(
+                    summary,
+                    resultContext: ChatResultContext.of(
+                      'Gerakan Tangan IMU',
+                      SoapSources(measurementRecordIds: [?_measurementId]),
+                    ),
+                  );
                   Navigator.of(context).popUntil((r) => r.isFirst);
                 },
               ),

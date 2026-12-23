@@ -4,7 +4,7 @@ import type { AppShellProps } from '@/presentation/shell/app-shell';
 import { writeActiveJourney } from '@/composition/journey';
 import { ACTIVE_JOURNEY, ADMIN, DOCTOR, PATIENT, calls, installLocation, resetShell, shellState } from './app-shell.harness';
 import { clickEveryButton } from './home-screens.harness';
-import { defineScreenSuite, type SuiteScenario } from './support/screen-suite';
+import { defineScreenSuite, type SuiteDriver, type SuiteScenario } from './support/screen-suite';
 
 vi.mock('@/composition/community', async (orig) => ({ ...(await orig<object>()), ...(await import('./app-shell.harness')).communityFake.exports }));
 vi.mock('@/composition/shell', async (orig) => ({ ...(await orig<object>()), loadSessionGate: (await import('./app-shell.harness')).fakeLoadSessionGate }));
@@ -37,6 +37,12 @@ vi.mock('next/navigation', async () => {
 const child = <p>Konten halaman</p>;
 const props = (extra: Partial<AppShellProps> = {}): AppShellProps => ({ children: child, currentPath: '/app/chat', title: 'Chat', userEmail: 'budi@contoh.id', ...extra });
 
+async function clickButtonText(d: SuiteDriver, text: string, label: string): Promise<void> {
+  const index = [...d.root.querySelectorAll('button')].findIndex((b) => (b.textContent ?? '').trim().startsWith(text));
+  if (index < 0) throw new Error(`tombol "${text}" tidak ditemukan`);
+  await d.clickSelector('button', label, index);
+}
+
 const scenarios: SuiteScenario<AppShellProps>[] = [
   {
     name: 'pasien: peran, kunjungan, sinkron berkala, kontras, semua tombol',
@@ -67,6 +73,17 @@ const scenarios: SuiteScenario<AppShellProps>[] = [
     play: async (d) => {
       await d.advance(0, 'peran dimuat');
       await clickEveryButton(d, 28);
+    },
+  },
+  {
+    // Cakupan SOS manual dipisah dari klik-per-indeks agar tidak bergantung pada urutan tombol lain.
+    name: 'pasien: SOS manual dari shell terkirim',
+    props: props(),
+    setup: () => { shellState.me = PATIENT; },
+    play: async (d) => {
+      await d.advance(0, 'peran dimuat');
+      await clickButtonText(d, '119 SOS', 'buka SOS');
+      await clickButtonText(d, 'Kirim Sekarang', 'kirim SOS');
     },
   },
   {

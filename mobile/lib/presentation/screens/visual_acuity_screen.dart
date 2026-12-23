@@ -19,6 +19,8 @@ import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
+import '../../domain/entities/chat_result_context.dart';
+import '../../domain/entities/soap_save_entities.dart';
 
 class VisualAcuityScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -844,6 +846,10 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
             );
             widget.appState.prepareChatDraft(
               'Saya baru menyelesaikan tes Ketajaman Penglihatan Adaptif. Mata Kanan: ${r.snellenEquivalent} (${r.estimatedLogMar} logMAR), Mata Kiri: ${l.snellenEquivalent} (${l.estimatedLogMar} logMAR). Mohon jelaskan arti hasil ini dan langkah pemeriksaan lanjutan yang disarankan.',
+              resultContext: ChatResultContext.of(
+                'Ketajaman Penglihatan Adaptif',
+                SoapSources(measurementRecordIds: [?_measurementId]),
+              ),
             );
             widget.appState.setTabIndex(1);
             Navigator.of(context).popUntil((route) => route.isFirst);

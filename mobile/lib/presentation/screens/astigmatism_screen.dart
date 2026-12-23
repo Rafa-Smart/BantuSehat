@@ -15,6 +15,8 @@ import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
+import '../../domain/entities/chat_result_context.dart';
+import '../../domain/entities/soap_save_entities.dart';
 
 class AstigmatismScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -487,6 +489,10 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                       );
                       widget.appState.prepareChatDraft(
                         'Saya baru menyelesaikan Tugas Persepsi Garis Radial (deteksi awal astigmatisme). Mata Kanan: $rightDesc; Mata Kiri: $leftDesc; Konfirmasi 90°: $orthoValue. Mohon bantu jelaskan arti hasil ini dan kapan saya perlu periksa ke dokter mata.',
+                        resultContext: ChatResultContext.of(
+                          'Tugas Garis Radial (Astigmatisme)',
+                          SoapSources(measurementRecordIds: [?_measurementId]),
+                        ),
                       );
                       widget.appState.setTabIndex(1);
                       Navigator.of(context).popUntil((r) => r.isFirst);

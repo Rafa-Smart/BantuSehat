@@ -23,6 +23,8 @@ import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
+import '../../domain/entities/chat_result_context.dart';
+import '../../domain/entities/soap_save_entities.dart';
 
 enum VisionSubTest { contrast, amsler, jaeger, duochrome, visualField }
 
@@ -679,6 +681,10 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           );
           widget.appState.prepareChatDraft(
             'Saya baru menyelesaikan tes Sensitivitas Kontras. Mata Kanan: ${_csRightLogCs.toStringAsFixed(2)}, Mata Kiri: ${_csLeftLogCs.toStringAsFixed(2)}. Mohon bantu jelaskan arti hasil ini dan kapan perlu pemeriksaan mata lanjut.',
+            resultContext: ChatResultContext.of(
+              'Sensitivitas Kontras',
+              SoapSources(measurementRecordIds: [?_csMeasurementId]),
+            ),
           );
           widget.appState.setTabIndex(1);
           Navigator.of(context).popUntil((r) => r.isFirst);
@@ -862,6 +868,10 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           );
           widget.appState.prepareChatDraft(
             'Saya baru menyelesaikan tes Amsler Grid 20×20. Mata Kanan: ${rightSum.isNormal ? "Normal" : "${rightSum.markedCount} sel tertandai (${rightSum.affectedPct}%)"}, Mata Kiri: ${leftSum.isNormal ? "Normal" : "${leftSum.markedCount} sel tertandai (${leftSum.affectedPct}%)"}. Mohon bantu jelaskan arti hasil ini.',
+            resultContext: ChatResultContext.of(
+              'Amsler Grid 20×20',
+              SoapSources(measurementRecordIds: [?_amslerMeasurementId]),
+            ),
           );
           widget.appState.setTabIndex(1);
           Navigator.of(context).popUntil((r) => r.isFirst);
@@ -1187,6 +1197,10 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               );
               widget.appState.prepareChatDraft(
                 'Saya baru menyelesaikan tes Baca Dekat Jaeger. Mata Kanan: $rLabel, Mata Kiri: $lLabel. Mohon bantu jelaskan arti hasil ini dan kapan perlu kacamata baca/periksa mata.',
+                resultContext: ChatResultContext.of(
+                  'Baca Dekat Jaeger',
+                  SoapSources(measurementRecordIds: [?_jaegerMeasurementId]),
+                ),
               );
               widget.appState.setTabIndex(1);
               Navigator.of(context).popUntil((r) => r.isFirst);
@@ -1434,6 +1448,10 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           );
           widget.appState.prepareChatDraft(
             'Saya baru menyelesaikan tes Duokrom (keseimbangan merah-hijau). Mata Kanan: ${prefLabel(rPref)}, Mata Kiri: ${prefLabel(lPref)}. Mohon bantu jelaskan arti hasil ini untuk kacamata/refraksi.',
+            resultContext: ChatResultContext.of(
+              'Duokrom Merah-Hijau',
+              SoapSources(measurementRecordIds: [?_duoMeasurementId]),
+            ),
           );
           widget.appState.setTabIndex(1);
           Navigator.of(context).popUntil((r) => r.isFirst);
@@ -1690,6 +1708,10 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           );
           widget.appState.prepareChatDraft(
             'Saya baru menyelesaikan skrining Lapang Pandang (20 trial per mata). Total stimulus terlewat: $totalMissed (Kanan ${r.missedCount}/${r.totalStimuli}, Kiri ${l.missedCount}/${l.totalStimuli}, Reliabilitas: ${reliabilityLabel(rel)}). Mohon bantu jelaskan arti hasil ini.',
+            resultContext: ChatResultContext.of(
+              'Lapang Pandang',
+              SoapSources(measurementRecordIds: [?_vfMeasurementId]),
+            ),
           );
           widget.appState.setTabIndex(1);
           Navigator.of(context).popUntil((r) => r.isFirst);

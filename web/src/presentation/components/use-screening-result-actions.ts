@@ -6,6 +6,7 @@ import { upsertEarlyDetectionJourney } from '@/domain/entities/clinical-journey'
 import { readActiveJourney, writeActiveJourney } from '@/composition/journey';
 import { buildEarlyDetectionChatHandoff, writeScanChatHandoff } from '@/composition/scanner';
 import type { EarlyDetectionChatHandoffProp } from './screening-flow-types';
+import { writeChatResultContext } from '@/composition/chat';
 
 /** Aksi kartu hasil: konsultasi ke Chat AI (journey + handoff) dan salin ringkasan dengan label sementara. */
 export function useScreeningResultActions({
@@ -40,6 +41,10 @@ export function useScreeningResultActions({
         measurementId: chatHandoff.measurementId,
       }),
     );
+    writeChatResultContext({
+      title: chatHandoff.instrumentLabel,
+      sources: { measurementRecordIds: chatHandoff.measurementId ? [chatHandoff.measurementId] : [] },
+    });
     router.push('/app/chat');
   };
 

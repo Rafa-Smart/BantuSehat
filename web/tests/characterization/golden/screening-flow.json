@@ -180,7 +180,8 @@
           "healty_journey_v1:anon": "{\"id\":\"jrn-1768442400000-spiral_drawing\",\"status\":\"active\",\"createdAt\":\"2026-01-15T02:00:00.000Z\",\"updatedAt\":\"2026-01-15T02:00:00.000Z\",\"expiresAt\":\"2026-01-17T02:00:00.000Z\",\"scans\":[{\"tab\":\"spiral_drawing\",\"recordIds\":[\"m-1\"],\"highlight\":\"Ringkasan alat uji\",\"completedAt\":\"2026-01-15T02:00:00.000Z\"}]}"
         },
         "session": {
-          "healty.scan-chat-handoff.v1": "{\"referralSource\":\"Rujukan Deteksi Dini · Alat Uji\",\"prompt\":\"Saya ingin mendiskusikan hasil Deteksi Dini (Alat Uji) berikut. Tolong jelaskan maknanya, keterbatasan skrining layar/sensor ini, tanda bahaya, dan langkah tindak lanjut aman tanpa menganggapnya sebagai diagnosis pasti.\\nRingkasan hasil: Ringkasan alat uji\\nStatus indikatif: Ulangi atau pantau hasil\\nKonsistensi sesi: Konsistensi respons terbatas\\nID pengukuran: m-1\",\"createdAt\":1768442400000}"
+          "healty.scan-chat-handoff.v1": "{\"referralSource\":\"Rujukan Deteksi Dini · Alat Uji\",\"prompt\":\"Saya ingin mendiskusikan hasil Deteksi Dini (Alat Uji) berikut. Tolong jelaskan maknanya, keterbatasan skrining layar/sensor ini, tanda bahaya, dan langkah tindak lanjut aman tanpa menganggapnya sebagai diagnosis pasti.\\nRingkasan hasil: Ringkasan alat uji\\nStatus indikatif: Ulangi atau pantau hasil\\nKonsistensi sesi: Konsistensi respons terbatas\\nID pengukuran: m-1\",\"createdAt\":1768442400000}",
+          "healty.chat-result-context.v1": "{\"title\":\"Alat Uji\",\"sources\":{\"measurementRecordIds\":[\"m-1\"],\"labRecordIds\":[],\"skinRecordIds\":[],\"woundRecordIds\":[]},\"createdAt\":1768442400000}"
         }
       },
       "post": {
@@ -610,7 +611,9 @@
         "local": {
           "healty_journey_v1:anon": "{\"id\":\"jrn-1768442400000-common_cold\",\"status\":\"active\",\"createdAt\":\"2026-01-15T02:00:00.000Z\",\"updatedAt\":\"2026-01-15T02:00:00.000Z\",\"expiresAt\":\"2026-01-17T02:00:00.000Z\",\"screening\":{\"recordId\":\"rec-common_cold\",\"moduleId\":\"common_cold\",\"moduleTitle\":\"Pilek dan Batuk\",\"riskLevel\":\"high\",\"score\":11,\"summaryHighlight\":\"Demam tinggi dengan gejala penyerta.\",\"recommendedScanTab\":\"lab\",\"completedAt\":\"2026-01-15T02:00:00.000Z\",\"redFlags\":[],\"triggeredRules\":[\"Demam tinggi\",\"Gejala penyerta tercatat\"],\"answeredFacts\":[{\"questionId\":\"q_fever\",\"label\":\"Apakah Anda demam beberapa hari ini?\",\"answerSummary\":\"high\"},{\"questionId\":\"q_symptoms\",\"label\":\"Gejala apa saja yang menyertai?\",\"answerSummary\":\"lab\"},{\"questionId\":\"q_days\",\"label\":\"Sudah berapa hari keluhan ini?\",\"answerSummary\":\"2\"}],\"fallbackSnapshot\":{\"title\":\"Risiko Tinggi Infeksi\",\"summary\":\"Demam tinggi dengan gejala penyerta.\",\"nextSteps\":[\"Istirahat cukup\",\"Minum air putih\"],\"redFlags\":[],\"handoffTriggers\":[\"derma\",\"lab\",\"wound\"]}},\"scans\":[]}"
         },
-        "session": {}
+        "session": {
+          "healty.chat-result-context.v1": "{\"title\":\"Hasil Pilek dan Batuk\",\"sources\":{\"screeningRecordId\":\"rec-common_cold\",\"measurementRecordIds\":[],\"labRecordIds\":[],\"skinRecordIds\":[],\"woundRecordIds\":[]},\"createdAt\":1768442400000}"
+        }
       },
       "post": {
         "timerCountAtUnmount": 0,
@@ -816,7 +819,9 @@
         "local": {
           "healty_journey_v1:anon": "{\"id\":\"jrn-1768442400000-common_cold\",\"status\":\"active\",\"createdAt\":\"2026-01-15T02:00:00.000Z\",\"updatedAt\":\"2026-01-15T02:00:00.000Z\",\"expiresAt\":\"2026-01-17T02:00:00.000Z\",\"screening\":{\"recordId\":\"rec-common_cold\",\"moduleId\":\"common_cold\",\"moduleTitle\":\"Pilek dan Batuk\",\"riskLevel\":\"emergency\",\"score\":18,\"summaryHighlight\":\"Ada tanda bahaya napas.\",\"completedAt\":\"2026-01-15T02:00:00.000Z\",\"redFlags\":[\"Sesak napas berat\"],\"triggeredRules\":[\"Sesak napas berat\"],\"answeredFacts\":[{\"questionId\":\"q_fever\",\"label\":\"Apakah Anda demam beberapa hari ini?\",\"answerSummary\":\"severe\"},{\"questionId\":\"q_symptoms\",\"label\":\"Gejala apa saja yang menyertai?\",\"answerSummary\":\"chest\"},{\"questionId\":\"q_days\",\"label\":\"Sudah berapa hari keluhan ini?\",\"answerSummary\":\"1\"}],\"fallbackSnapshot\":{\"title\":\"Kondisi Gawat Darurat\",\"summary\":\"Ada tanda bahaya napas.\",\"nextSteps\":[\"Segera ke IGD\"],\"redFlags\":[\"Sesak napas berat\"],\"handoffTriggers\":[]}},\"scans\":[]}"
         },
-        "session": {}
+        "session": {
+          "healty.chat-result-context.v1": "{\"title\":\"Hasil skrining (darurat)\",\"sources\":{\"screeningRecordId\":\"rec-common_cold\",\"measurementRecordIds\":[],\"labRecordIds\":[],\"skinRecordIds\":[],\"woundRecordIds\":[]},\"createdAt\":1768442402000}"
+        }
       },
       "post": {
         "timerCountAtUnmount": 0,
@@ -1489,7 +1494,9 @@
         "local": {
           "healty_journey_v1:anon": "{\"id\":\"jrn-1768442400000-diabetes\",\"status\":\"active\",\"createdAt\":\"2026-01-15T02:00:00.000Z\",\"updatedAt\":\"2026-01-15T02:00:00.000Z\",\"expiresAt\":\"2026-01-17T02:00:00.000Z\",\"screening\":{\"recordId\":\"rec-b\",\"moduleId\":\"diabetes\",\"moduleTitle\":\"Risiko Diabetes\",\"riskLevel\":\"high\",\"score\":12,\"summaryHighlight\":\"Tidak ada tanda bahaya.\",\"recommendedScanTab\":\"lab\",\"completedAt\":\"2026-01-15T02:00:00.000Z\",\"redFlags\":[],\"triggeredRules\":[\"Batuk\"],\"answeredFacts\":[{\"questionId\":\"age\",\"answerSummary\":\"45\"},{\"questionId\":\"habits\",\"answerSummary\":\"merokok, kurang gerak\"}]},\"scans\":[]}"
         },
-        "session": {}
+        "session": {
+          "healty.chat-result-context.v1": "{\"title\":\"Hasil Risiko Diabetes\",\"sources\":{\"screeningRecordId\":\"rec-b\",\"measurementRecordIds\":[],\"labRecordIds\":[],\"skinRecordIds\":[],\"woundRecordIds\":[]},\"createdAt\":1768442400000}"
+        }
       },
       "post": {
         "timerCountAtUnmount": 0,

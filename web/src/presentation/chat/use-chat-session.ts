@@ -14,9 +14,8 @@ import { useChatConversation } from './use-chat-conversation';
 import { useChatDialogs } from './use-chat-dialogs';
 import { useChatDraft } from './use-chat-draft';
 import { useChatHistory } from './use-chat-history';
-import { useChatJourneyContext } from './use-chat-journey-context';
 import { useChatMessageActions } from './use-chat-message-actions';
-import { useChatSoapRecord } from './use-chat-soap-record';
+import { useChatResultContext } from './use-chat-result-context';
 import { useChatSoapContext } from './use-chat-soap-context';
 import { useChatAutoSend, useChatSend } from './use-chat-send';
 import { useChatToast } from './use-chat-toast';
@@ -32,8 +31,6 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
   const searchParams = useSearchParams();
   const prefill = searchParams?.get('prefill');
   const shouldSendPrefill = searchParams?.get('send') === '1';
-  const journeyContext = useChatJourneyContext();
-  const { activeScreeningContext, activeSoapRecordId } = journeyContext;
 
   const [useCase] = useState(
     () => new ConductClinicalChatUseCase(repository ?? new ChatRepositoryImpl()),
@@ -47,22 +44,24 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
   const { feedback, showToast } = useChatToast();
   const voice = useChatVoice(draft.setText, showToast);
   const messageActions = useChatMessageActions(showToast);
-  const history = useChatHistory(useCase, conversation.applyHistory);
-  const soapRecord = useChatSoapRecord(conversation.consultationId);
+  const resultContext = useChatResultContext();
+  const history = useChatHistory(useCase, (loaded) => {
+    resultContext.release();
+    conversation.applyHistory(loaded);
+  });
   const soapContext = useChatSoapContext();
   const send = useChatSend({
     useCase,
     conversation,
-    activeScreeningContext,
-    soapRecordId: soapRecord.soapRecordId ?? activeSoapRecordId,
     soapSelection: soapContext.selection,
+    resultSources: resultContext.context?.sources,
     isLoadingHistory: history.isLoadingHistory,
     setText: draft.setText,
     stopListening: voice.stopListening,
     openCrisisSos: () => dialogs.setIsCrisisSosOpen(true),
   });
   const { sendClinicalQuery } = send;
-  useChatAutoSend(prefill, shouldSendPrefill, sendClinicalQuery);
+  useChatAutoSend(prefill, shouldSendPrefill && resultContext.ready, sendClinicalQuery);
 
   const handleSendMessage = async () => {
     await sendClinicalQuery(draft.text);
@@ -124,6 +123,7 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
     setPainScale(null);
     setDurationDays(null);
     draft.setText('');
+    resultContext.release();
     dialogs.setIsNewConsultationConfirmOpen(false);
     showToast('Konsultasi baru telah dimulai.');
   };
@@ -142,7 +142,7 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
     prefill,
     feedback,
     soapContext,
-    journeyContext,
+    resultContext,
     conversation,
     draft,
     dialogs,
@@ -150,7 +150,6 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
     messageActions,
     history,
     send,
-    soapRecord,
     handleSendMessage,
     handleSuggestedAction,
     handleCompleteFollowUpWizard,

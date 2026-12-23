@@ -22,6 +22,7 @@ import '../../domain/entities/demo_scan_sample_entity.dart';
 import '../../domain/entities/lab_entity.dart';
 import '../../domain/entities/clinical_citation_entity.dart';
 import '../../domain/entities/reminder_entity.dart';
+import '../../domain/entities/chat_result_context.dart';
 import '../../domain/entities/scan_chat_handoff.dart';
 import '../../domain/entities/soap_save_entities.dart';
 import '../../domain/repositories/i_demo_scan_repository.dart';
@@ -486,8 +487,10 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  onPressed: () =>
-                      _discussInChat(ScanChatHandoffBuilder.lab(res)),
+                  onPressed: () => _discussInChat(
+                    ScanChatHandoffBuilder.lab(res),
+                    SoapSources(labRecordIds: [?res.recordId]),
+                  ),
                   icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
                   label: const Text(
                     'Konsultasikan Hasil Lab Ini ke Dokter AI',
@@ -1312,8 +1315,12 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
   );
 
   /// Rujukan terstruktur identik web, berlaku 15 menit dan sekali pakai.
-  void _discussInChat(ScanChatHandoff handoff) {
+  /// Hasil pemindaian ikut sebagai konteks chat (ID saja; backend memuat isinya).
+  void _discussInChat(ScanChatHandoff handoff, SoapSources sources) {
     ServiceLocator.scanChatHandoffController().write(handoff);
+    widget.appState.setChatResultContext(
+      ChatResultContext.of(handoff.referralSource, sources),
+    );
     widget.appState.setTabIndex(1);
   }
 
@@ -1600,7 +1607,10 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              onPressed: () => _discussInChat(ScanChatHandoffBuilder.skin(res)),
+              onPressed: () => _discussInChat(
+                ScanChatHandoffBuilder.skin(res),
+                SoapSources(skinRecordIds: [res.recordId]),
+              ),
               icon: const Icon(Icons.chat_bubble_outline_rounded),
               label: const Text('Konsultasikan Hasil Kulit Ini ke Dokter AI'),
               style: FilledButton.styleFrom(
@@ -2128,7 +2138,10 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
-            onPressed: () => _discussInChat(ScanChatHandoffBuilder.wound(res)),
+            onPressed: () => _discussInChat(
+              ScanChatHandoffBuilder.wound(res),
+              SoapSources(woundRecordIds: [res.recordId]),
+            ),
             icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
             label: const Text(
               'Konsultasikan Kondisi Luka Ini ke Dokter AI',

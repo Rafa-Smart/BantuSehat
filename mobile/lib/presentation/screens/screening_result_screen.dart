@@ -18,6 +18,7 @@ import 'scanner_hub_screen.dart';
 import 'screening_history_screen.dart';
 import 'screening_interview_screen.dart';
 import '../widgets/healty_app_bar.dart';
+import '../../domain/entities/chat_result_context.dart';
 
 class ScreeningResultScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -772,6 +773,10 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                 widget.appState.prepareChatDraft(
                   summary,
                   sendImmediately: true,
+                  resultContext: ChatResultContext.of(
+                    'Hasil skrining (darurat)',
+                    SoapSources(screeningRecordId: widget.evaluation.recordId),
+                  ),
                 );
                 Navigator.of(context).popUntil((route) => route.isFirst);
               },
@@ -822,6 +827,10 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
                 widget.appState.prepareChatDraft(
                   summary,
                   sendImmediately: true,
+                  resultContext: ChatResultContext.of(
+                    'Hasil ${widget.moduleTitle}',
+                    SoapSources(screeningRecordId: widget.evaluation.recordId),
+                  ),
                 );
                 Navigator.of(context).popUntil((route) => route.isFirst);
               },

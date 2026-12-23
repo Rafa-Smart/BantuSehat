@@ -256,29 +256,6 @@ class _ChatScreenState extends State<ChatScreen> {
                       if (index == 0) {
                         return Column(
                           children: [
-                            if (widget.appState.activeJourney?.hasContext ==
-                                true)
-                              Card(
-                                color: AppColors.sky100,
-                                child: ListTile(
-                                  leading: const Icon(
-                                    Icons.medical_information_outlined,
-                                  ),
-                                  title: const Text(
-                                    'Konteks perjalanan klinis aktif',
-                                  ),
-                                  subtitle: Text(
-                                    widget.appState.activeJourney!
-                                        .buildSummaryText(),
-                                  ),
-                                  trailing: IconButton(
-                                    tooltip: 'Hapus konteks',
-                                    icon: const Icon(Icons.close),
-                                    onPressed:
-                                        widget.appState.clearActiveJourney,
-                                  ),
-                                ),
-                              ),
                             Wrap(
                               alignment: WrapAlignment.end,
                               crossAxisAlignment: WrapCrossAlignment.center,
@@ -576,6 +553,45 @@ class _ChatScreenState extends State<ChatScreen> {
       msg.isEmergency ||
       msg.urgency == TriageUrgencyLevel.yellow ||
       msg.urgency == TriageUrgencyLevel.red;
+
+  /// Chip kecil konteks hasil dari tombol konsultasi (setara web): AI membaca
+  /// seluruh hasil ini di setiap pesan percakapan sampai pasien melepasnya.
+  Widget _buildResultContextChip() {
+    final resultContext = widget.appState.chatResultContext;
+    if (resultContext == null) return const SizedBox.shrink();
+    return Semantics(
+      container: true,
+      label: 'Konteks hasil dibaca AI',
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        decoration: BoxDecoration(
+          color: AppColors.teal50,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.teal200),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Konteks: ${resultContext.title}',
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.caption.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.teal800,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: widget.appState.releaseChatResultContext,
+              child: const Text('Lepas'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _buildReferralChip() {
     final handoffs = ServiceLocator.scanChatHandoffController();
