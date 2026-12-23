@@ -13,14 +13,23 @@ SoapHistoryItemEntity? findSameDayRecord(
   return null;
 }
 
-/// Nama sumber yang ditampilkan pada linimasa catatan, tanpa duplikat.
-String soapEntrySourceNames(List<SoapEntryBasisEntity> basis) {
-  final names = <String>{
-    for (final item in basis)
-      if (item.title.isNotEmpty) item.title,
-  };
-  return names.join(', ');
-}
+const _sourceLabels = <String, String>{
+  'consultation': 'Wawancara chat AI',
+  'screening': 'Wawancara skrining',
+  'measurement': 'Deteksi dini',
+  'lab': 'Scan lab',
+  'skin': 'Scan kulit',
+  'wound': 'Scan luka',
+  'manual_note': 'Catatan tambahan',
+};
+
+/// Nama sumber yang ramah pasien; setara `soapSourceLabel` web.
+String soapSourceLabel(String sourceType) =>
+    _sourceLabels[sourceType] ?? 'Data klinis lain';
+
+/// Label "Dari: …" linimasa: nama sumber unik, urutan pertama muncul (seperti web).
+String soapEntrySourceNames(List<String> sourceTypes) =>
+    {for (final type in sourceTypes) soapSourceLabel(type)}.join(', ');
 
 bool _isSameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;

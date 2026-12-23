@@ -1,0 +1,53 @@
+{
+  "description": "luka tanpa estimasi penyembuhan",
+  "input": {
+    "record_id": " w-1 ",
+    "wound_type": " Luka Bakar Derajat 2 (Partial Thickness) ",
+    "healing_phase": null,
+    "estimated_healing_min_days": null,
+    "estimated_healing_max_days": null,
+    "infection_signs": false,
+    "tetanus_risk": false,
+    "emergency_level": "GREEN",
+    "first_aid_steps": [
+      {
+        "instruction": " Aliri air sejuk 20 menit ",
+        "is_do_not": false
+      },
+      {
+        "instruction": "Jangan pecahkan lepuh",
+        "is_do_not": true
+      },
+      {
+        "instruction": "  ",
+        "is_do_not": false
+      }
+    ],
+    "anti_myth_warnings": [
+      " Jangan oles pasta gigi ",
+      ""
+    ],
+    "clinical_summary": " Luka bakar kecil. ",
+    "citations": []
+  },
+  "expected": {
+    "record_id": "w-1",
+    "wound_type": "Luka Bakar Derajat 2 (Partial Thickness)",
+    "burn_degree": 2,
+    "healing_phase": null,
+    "min_days": null,
+    "max_days": null,
+    "infected": false,
+    "tetanus": false,
+    "emergency": "green",
+    "dos": [
+      "Aliri air sejuk 20 menit"
+    ],
+    "donts": [
+      "Jangan oles pasta gigi"
+    ],
+    "recommendation": "Luka bakar kecil.",
+    "citation_count": 0,
+    "profile_risk_flags": []
+  }
+}

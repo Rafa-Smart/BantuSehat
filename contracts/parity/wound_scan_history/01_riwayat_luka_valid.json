@@ -1,0 +1,43 @@
+{
+  "description": "riwayat luka valid",
+  "input": [
+    {
+      "record_id": "w1",
+      "wound_type": "Luka Bakar",
+      "infection_signs": false,
+      "tetanus_risk": null,
+      "emergency_level": "green",
+      "clinical_summary": " Ringan "
+    },
+    {
+      "record_id": "w2",
+      "wound_type": "Luka Bakar",
+      "infection_signs": false,
+      "tetanus_risk": true,
+      "emergency_level": null,
+      "clinical_summary": " Ringan "
+    }
+  ],
+  "expected": [
+    {
+      "record_id": "w1",
+      "wound_type": "Luka Bakar",
+      "infection": false,
+      "tetanus": null,
+      "emergency": "green",
+      "summary": "Ringan",
+      "image_url": null,
+      "created_at": null
+    },
+    {
+      "record_id": "w2",
+      "wound_type": "Luka Bakar",
+      "infection": false,
+      "tetanus": true,
+      "emergency": null,
+      "summary": "Ringan",
+      "image_url": null,
+      "created_at": null
+    }
+  ]
+}

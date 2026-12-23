@@ -1,0 +1,9 @@
+{
+  "description": "sumber \"measurement\"",
+  "input": {
+    "source_type": "measurement"
+  },
+  "expected": {
+    "label": "Deteksi dini"
+  }
+}

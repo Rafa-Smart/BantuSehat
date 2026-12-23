@@ -7,14 +7,14 @@ import 'scan_explanation_mapper.dart';
 import 'scan_trace_mapper.dart';
 
 /// Memetakan respons DermaScan backend ke entity; aturan setara
-/// `parseSkinScanResponse` di `web/src/data/scanner/scanner-mappers.ts`.
+/// `parseSkinScanResponse` di `web/src/domain/scanner/skin-scan-parser.ts`.
 SkinScanResultEntity mapSkinScanResponse(Map<String, dynamic> res) {
   // Backend contract: ABCDEAssessmentSchema uses descriptive field names.
   final rawAbcde = res['abcde'];
-  if (rawAbcde is! Map<String, dynamic> ||
+  if (rawAbcde is! Map ||
       rawAbcde['asymmetry_detected'] is! bool ||
       rawAbcde['border_irregular'] is! bool ||
-      rawAbcde['color_variation_count'] is! int ||
+      rawAbcde['color_variation_count'] is! num ||
       (rawAbcde['estimated_diameter_mm'] != null &&
           rawAbcde['estimated_diameter_mm'] is! num) ||
       (rawAbcde['evolving_signs'] != null &&
@@ -25,7 +25,7 @@ SkinScanResultEntity mapSkinScanResponse(Map<String, dynamic> res) {
   }
   final asymmetry = rawAbcde['asymmetry_detected'] as bool;
   final borderIrregularity = rawAbcde['border_irregular'] as bool;
-  final colorVariationCount = rawAbcde['color_variation_count'] as int;
+  final colorVariationCount = rawAbcde['color_variation_count'] as num;
   final diameterRaw = rawAbcde['estimated_diameter_mm'] as num?;
   final diameterMillimeters = diameterRaw?.toDouble();
   final evolving = rawAbcde['evolving_signs'] as bool?;
@@ -54,14 +54,19 @@ SkinScanResultEntity mapSkinScanResponse(Map<String, dynamic> res) {
 
   // The current backend returns the top class and confidence only. Do not
   // invent probabilities for the remaining classes.
-  final rawProbs = res['class_probabilities'] as List<dynamic>? ?? const [];
-  final classProbabilities = rawProbs.map((p) {
-    return HamClassProbabilityEntity(
-      classCode: p['class_code'] ?? '',
-      label: p['label'] ?? '',
-      probability: (p['probability'] as num?)?.toDouble() ?? 0.0,
-    );
-  }).toList();
+  final rawProbs = res['class_probabilities'];
+  final classProbabilities = [
+    if (rawProbs is List)
+      for (final p in rawProbs.whereType<Map>())
+        HamClassProbabilityEntity(
+          classCode: p['class_code'] is String ? p['class_code'] as String : '',
+          label: p['label'] is String ? p['label'] as String : '',
+          probability:
+              p['probability'] is num && (p['probability'] as num).isFinite
+              ? (p['probability'] as num).toDouble()
+              : 0.0,
+        ),
+  ];
 
   final recordId = res['record_id'];
   final predictedClass = res['predicted_class'];
@@ -107,11 +112,12 @@ SkinScanResultEntity mapSkinScanResponse(Map<String, dynamic> res) {
       'Jenis anotasi fokus kulit tidak dikenal atau tidak valid.',
     );
   }
-  final overlay = rawOverlay as String?;
+  final overlayRaw = (rawOverlay as String?)?.trim();
+  final overlay = overlayRaw == null || overlayRaw.isEmpty ? null : overlayRaw;
   var validPng = false;
   if (overlay != null && overlay.isNotEmpty) {
     try {
-      final bytes = base64Decode(overlay);
+      final bytes = base64Decode(overlay.replaceAll(RegExp(r'\s+'), ''));
       validPng =
           bytes.length >= 8 &&
           bytes[0] == 0x89 &&

@@ -1,0 +1,9 @@
+{
+  "description": "sumber \"lab\"",
+  "input": {
+    "source_type": "lab"
+  },
+  "expected": {
+    "label": "Scan lab"
+  }
+}

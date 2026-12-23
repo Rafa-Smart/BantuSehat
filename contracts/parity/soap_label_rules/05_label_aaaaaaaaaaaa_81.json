@@ -1,0 +1,11 @@
+{
+  "description": "label \"aaaaaaaaaaaa…(81)\"",
+  "input": {
+    "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "expected": {
+    "normalized": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "group_error": "Nama grup maksimal 80 karakter.",
+    "title_error": null
+  }
+}

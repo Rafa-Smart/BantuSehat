@@ -1,0 +1,16 @@
+{
+  "description": "riwayat luka tanpa tanda infeksi ditolak",
+  "input": [
+    {
+      "record_id": "w1",
+      "wound_type": "Luka Bakar",
+      "infection_signs": "tidak",
+      "tetanus_risk": null,
+      "emergency_level": "green",
+      "clinical_summary": " Ringan "
+    }
+  ],
+  "expected": {
+    "error": "Data riwayat WoundScan tidak lengkap."
+  }
+}

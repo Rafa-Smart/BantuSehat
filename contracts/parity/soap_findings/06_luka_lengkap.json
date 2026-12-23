@@ -1,0 +1,22 @@
+{
+  "description": "luka lengkap",
+  "input": {
+    "kind": "wound",
+    "value": {
+      "wound_type": " Luka bakar ",
+      "healing_phase": "inflammatory",
+      "estimated_days": "10-21",
+      "infection_signs": false,
+      "tetanus_risk": true
+    }
+  },
+  "expected": {
+    "lines": [
+      "Perkiraan pola luka: Luka bakar",
+      "Fase penyembuhan: inflammatory",
+      "Lama pemulihan: 10-21",
+      "Tanda infeksi tidak tampak pada foto; infeksi tidak dapat disingkirkan.",
+      "Pencegahan tetanus perlu dinilai tenaga kesehatan berdasarkan luka dan riwayat imunisasi."
+    ]
+  }
+}

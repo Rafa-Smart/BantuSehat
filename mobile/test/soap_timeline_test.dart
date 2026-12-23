@@ -13,14 +13,6 @@ SoapHistoryItemEntity _record(String id, DateTime createdAt) =>
       entriesCount: 1,
     );
 
-SoapEntryBasisEntity _basis(String title) => SoapEntryBasisEntity(
-  label: title,
-  title: title,
-  reason: '',
-  taken: const [],
-  affects: const [],
-  limits: const [],
-);
 
 void main() {
   final now = DateTime(2026, 12, 17, 18);
@@ -38,12 +30,10 @@ void main() {
     expect(findSameDayRecord(records, now), isNull);
   });
 
-  test('soapEntrySourceNames joins unique non-empty titles', () {
-    final basis = [
-      _basis('Scan lab'),
-      _basis('Scan lab'),
-      _basis(''),
-    ];
-    expect(soapEntrySourceNames(basis), 'Scan lab');
+  test('soapEntrySourceNames memakai label jenis sumber unik seperti web', () {
+    expect(
+      soapEntrySourceNames(['lab', 'lab', 'consultation', 'lainnya']),
+      'Scan lab, Wawancara chat AI, Data klinis lain',
+    );
   });
 }

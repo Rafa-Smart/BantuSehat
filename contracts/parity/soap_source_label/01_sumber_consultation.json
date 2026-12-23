@@ -1,0 +1,9 @@
+{
+  "description": "sumber \"consultation\"",
+  "input": {
+    "source_type": "consultation"
+  },
+  "expected": {
+    "label": "Wawancara chat AI"
+  }
+}

@@ -353,9 +353,9 @@ class SoapNarrativeTimeline extends StatelessWidget {
                               : 'Disusun AI',
                           fallback: entry.isFallback,
                         ),
-                        if (entry.basis.isNotEmpty)
+                        if (entry.sourceTypes.isNotEmpty)
                           Text(
-                            'Dari: ${soapEntrySourceNames(entry.basis)}',
+                            'Dari: ${soapEntrySourceNames(entry.sourceTypes)}',
                             style: AppTypography.caption,
                           ),
                       ],

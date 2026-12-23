@@ -1,0 +1,9 @@
+{
+  "description": "riwayat kulit bukan array ditolak",
+  "input": {
+    "rows": []
+  },
+  "expected": {
+    "error": "Respons riwayat DermaScan tidak valid."
+  }
+}

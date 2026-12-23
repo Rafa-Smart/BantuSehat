@@ -1,0 +1,13 @@
+{
+  "description": "luka infeksi bukan boolean",
+  "input": {
+    "kind": "wound",
+    "value": {
+      "wound_type": "Luka",
+      "infection_signs": "ya"
+    }
+  },
+  "expected": {
+    "error": "Temuan WoundScan dalam SOAP tidak lengkap."
+  }
+}

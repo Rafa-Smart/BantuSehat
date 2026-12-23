@@ -1,0 +1,18 @@
+{
+  "description": "kulit tanpa ABCDE",
+  "input": {
+    "kind": "skin",
+    "value": {
+      "predicted_class": "Nevus",
+      "risk_level": "low",
+      "confidence": 1
+    }
+  },
+  "expected": {
+    "lines": [
+      "Perkiraan visual model: Nevus",
+      "Tingkat risiko skrining: low",
+      "Temuan ABCDE: Belum tercatat"
+    ]
+  }
+}

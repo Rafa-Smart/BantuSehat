@@ -1,0 +1,18 @@
+{
+  "description": "luka minimal",
+  "input": {
+    "kind": "wound",
+    "value": {
+      "wound_type": "Luka sayat"
+    }
+  },
+  "expected": {
+    "lines": [
+      "Perkiraan pola luka: Luka sayat",
+      "Fase penyembuhan: Belum dapat dinilai dari satu foto",
+      "Lama pemulihan: Belum diketahui",
+      "Status tanda infeksi belum tercatat.",
+      "Penilaian tetanus belum tercatat."
+    ]
+  }
+}

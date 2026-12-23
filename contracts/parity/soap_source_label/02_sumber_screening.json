@@ -1,0 +1,9 @@
+{
+  "description": "sumber \"screening\"",
+  "input": {
+    "source_type": "screening"
+  },
+  "expected": {
+    "label": "Wawancara skrining"
+  }
+}

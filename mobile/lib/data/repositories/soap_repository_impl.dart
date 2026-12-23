@@ -2,6 +2,7 @@ import '../mappers/soap_evidence_mapper.dart' show stringifyFindings;
 import '../mappers/soap_record_extras_mapper.dart';
 import '../../domain/entities/soap_entity.dart';
 import '../../domain/repositories/i_soap_repository.dart';
+import '../mappers/soap_findings_mapper.dart' as findings;
 import '../datasources/medical_remote_datasource.dart';
 
 class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
@@ -317,69 +318,11 @@ class SoapRepositoryImpl implements ISoapRepository, ISoapHistoryRepository {
         .toList();
   }
 
-  static List<String> summarizeSkinFindings(dynamic value) {
-    if (value == null) return const [];
-    if (value is! Map<String, dynamic>) {
-      throw const FormatException('Temuan DermaScan dalam SOAP tidak valid.');
-    }
-    final predictedClass = value['predicted_class'];
-    final riskLevel = value['risk_level'];
-    final confidence = value['confidence'];
-    final abcde = value['abcde_score'];
-    if (predictedClass is! String ||
-        predictedClass.trim().isEmpty ||
-        riskLevel is! String ||
-        riskLevel.trim().isEmpty ||
-        confidence is! num ||
-        !confidence.toDouble().isFinite ||
-        confidence < 0 ||
-        confidence > 1 ||
-        abcde is! String) {
-      throw const FormatException('Temuan DermaScan dalam SOAP tidak lengkap.');
-    }
-    return [
-      'Perkiraan visual model: ${predictedClass.trim()}',
-      'Tingkat risiko skrining: ${riskLevel.trim()}',
-      'Temuan ABCDE: ${abcde.trim().isEmpty ? 'Belum tercatat' : abcde.trim()}',
-    ];
-  }
+  static List<String> summarizeSkinFindings(dynamic value) =>
+      findings.summarizeSkinFindings(value);
 
-  static List<String> summarizeWoundFindings(dynamic value) {
-    if (value == null) return const [];
-    if (value is! Map<String, dynamic>) {
-      throw const FormatException('Temuan WoundScan dalam SOAP tidak valid.');
-    }
-    final woundType = value['wound_type'];
-    final phase = value['healing_phase'];
-    final estimatedDays = value['estimated_days'];
-    final infectionSigns = value['infection_signs'];
-    final tetanusAssessment = value['tetanus_risk'];
-    if (woundType is! String ||
-        woundType.trim().isEmpty ||
-        phase is! String ||
-        estimatedDays is! String ||
-        (infectionSigns != null && infectionSigns is! bool) ||
-        (tetanusAssessment != null && tetanusAssessment is! bool)) {
-      throw const FormatException('Temuan WoundScan dalam SOAP tidak lengkap.');
-    }
-    final infectionText = switch (infectionSigns) {
-      true => 'Model melihat tanda visual yang dapat sesuai infeksi; bukan diagnosis.',
-      false => 'Tanda infeksi tidak tampak pada foto; infeksi tidak dapat disingkirkan.',
-      _ => 'Status tanda infeksi belum tercatat.',
-    };
-    final tetanusText = switch (tetanusAssessment) {
-      true => 'Pencegahan tetanus perlu dinilai tenaga kesehatan berdasarkan luka dan riwayat imunisasi.',
-      false => 'Penilaian tetanus tidak dapat dipastikan dari foto.',
-      _ => 'Penilaian tetanus belum tercatat.',
-    };
-    return [
-      'Perkiraan pola luka: ${woundType.trim()}',
-      'Fase penyembuhan: ${phase.trim().isEmpty ? 'Belum dapat dinilai dari satu foto' : phase.trim()}',
-      'Lama pemulihan: ${estimatedDays.trim().isEmpty ? 'Belum diketahui' : estimatedDays.trim()}',
-      infectionText,
-      tetanusText,
-    ];
-  }
+  static List<String> summarizeWoundFindings(dynamic value) =>
+      findings.summarizeWoundFindings(value);
 
   List<String> _diagnosisNames(dynamic value) {
     if (value is Map) {

@@ -1,0 +1,33 @@
+{
+  "description": "grup penuh 10 tidak bertambah",
+  "input": {
+    "kind": "group",
+    "current": [
+      "g1",
+      "g2",
+      "g3",
+      "g4",
+      "g5",
+      "g6",
+      "g7",
+      "g8",
+      "g9",
+      "g10"
+    ],
+    "id": "g11"
+  },
+  "expected": {
+    "result": [
+      "g1",
+      "g2",
+      "g3",
+      "g4",
+      "g5",
+      "g6",
+      "g7",
+      "g8",
+      "g9",
+      "g10"
+    ]
+  }
+}

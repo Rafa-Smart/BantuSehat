@@ -1,0 +1,28 @@
+{
+  "description": "kulit tanpa ABCDE ditolak",
+  "input": {
+    "record_id": " skin-1 ",
+    "predicted_class": " Nevus Melanositik ",
+    "confidence": 0.87,
+    "risk_level": "LOW",
+    "visual_description": "  Lesi cokelat bulat dengan tepi rata dan warna seragam.  ",
+    "kemenkes_triage_guideline": " Pantau tiap bulan. ",
+    "abcde": null,
+    "class_probabilities": [
+      {
+        "class_code": "nv",
+        "label": "Nevus",
+        "probability": 0.87
+      },
+      {
+        "class_code": "mel",
+        "probability": "x"
+      },
+      "bukan objek"
+    ],
+    "citations": []
+  },
+  "expected": {
+    "error": "Respons analisis kulit tidak memiliki penilaian ABCDE yang lengkap."
+  }
+}

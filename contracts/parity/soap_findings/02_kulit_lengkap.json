@@ -1,0 +1,19 @@
+{
+  "description": "kulit lengkap",
+  "input": {
+    "kind": "skin",
+    "value": {
+      "predicted_class": " Nevus ",
+      "risk_level": " low ",
+      "confidence": 0.8,
+      "abcde_score": " A0 B1 "
+    }
+  },
+  "expected": {
+    "lines": [
+      "Perkiraan visual model: Nevus",
+      "Tingkat risiko skrining: low",
+      "Temuan ABCDE: A0 B1"
+    ]
+  }
+}
