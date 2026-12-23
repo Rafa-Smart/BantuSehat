@@ -44,7 +44,18 @@ Diukur dari laptop di Indonesia ke Supabase Mumbai, 10 kali per baris, hanya end
 Contoh dampak gabungan pada satu request pasien dengan 2 query data, dihitung dari baris di atas:
 **± 1,7 dtk → ± 0,33 dtk** waktu tunggu backend (auth 418 + consent 416 + 2 × 416 → 2 × 167 ms).
 
-Baseline produksi publik sebelum perubahan ada di [`docs/eval/latency_sebelum.json`](../eval/latency_sebelum.json).
+Produksi, endpoint publik, sebelum vs sesudah deploy (2026-12-23,
+[`latency_sebelum.json`](../eval/latency_sebelum.json) → [`latency_sesudah.json`](../eval/latency_sesudah.json)):
+
+| Endpoint | Sebelum p50 | Sesudah p50 | Catatan |
+|---|---|---|---|
+| `GET /health` | 294 ms | 296 ms | Tanpa DB/login: murni jarak jaringan ke HF (AS) — memang tidak berubah |
+| `GET /screening/modules` | 287 ms | 297 ms | Dari cache memori; kini dikompresi gzip (`content-encoding: gzip`) |
+| `GET /ready` | 1.264 ms | 1.251 ms | Satu probe DB yang sengaja selalu segar |
+
+Endpoint publik tidak memakai login, persetujuan, atau bacaan berantai, jadi angkanya sama — sesuai
+harapan. Penghematan B1–B4 berlaku pada endpoint pasien yang login; ukur dengan
+`scripts/measure_latency.py --login --label sesudah-login` (akun uji, password di prompt tersembunyi).
 
 ## 3. Hasil terukur — in-process (overhead aplikasi)
 

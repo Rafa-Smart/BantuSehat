@@ -1,0 +1,48 @@
+{
+  "api": "https://rafa-smart-ai-healty-backend.hf.space/api/v1",
+  "results": [
+    {
+      "path": "/health",
+      "status": 200,
+      "runs": 10,
+      "p50_ms": 295.6,
+      "p95_ms": 372.9,
+      "server_timing_p50": {
+        "app": {
+          "calls": 0.0,
+          "ms": 0.5
+        }
+      }
+    },
+    {
+      "path": "/ready",
+      "status": 200,
+      "runs": 10,
+      "p50_ms": 1250.5,
+      "p95_ms": 1330.5,
+      "server_timing_p50": {
+        "db": {
+          "calls": 1.0,
+          "ms": 813.4
+        },
+        "app": {
+          "calls": 0.0,
+          "ms": 945.6
+        }
+      }
+    },
+    {
+      "path": "/screening/modules",
+      "status": 200,
+      "runs": 10,
+      "p50_ms": 297.1,
+      "p95_ms": 376.1,
+      "server_timing_p50": {
+        "app": {
+          "calls": 0.0,
+          "ms": 1.9
+        }
+      }
+    }
+  ]
+}
