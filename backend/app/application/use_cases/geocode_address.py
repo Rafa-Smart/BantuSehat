@@ -23,5 +23,5 @@ class GeocodeAddressUseCase:
                     or not isinstance(display_name, str) or not display_name.strip()):
                 raise ValueError("Sumber geocoding mengembalikan lokasi yang tidak valid.")
             return GeocodeOutput(latitude=lat, longitude=lon, display_name=display_name)
-        
+
         raise ValueError("Alamat tidak ditemukan. Periksa ejaan atau pilih hasil lokasi yang sesuai.")

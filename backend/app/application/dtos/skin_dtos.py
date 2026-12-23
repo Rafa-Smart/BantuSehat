@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from typing import List, Optional
-from app.domain.entities.skin_record import LesionRiskLevel, ABCDEAssessment, SkinScanRecord
+from app.domain.entities.skin_record import LesionRiskLevel, ABCDEAssessment
 from app.domain.entities.medical_knowledge import MedicalKnowledgeChunk
 
 @dataclass(frozen=True)

@@ -11,7 +11,7 @@ ambang yang tercantum eksplisit untuk dewasa yang diaktifkan di kamus ini.
 """
 
 import re
-from typing import Dict, List, Optional, Tuple
+from typing import Optional, Tuple
 from app.domain.entities.lab_record import LabValueStatus
 from app.infrastructure.standards.cbc_printed_tests import CBC_PRINTED_INTERVAL_TESTS
 

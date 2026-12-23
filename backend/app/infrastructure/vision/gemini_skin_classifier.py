@@ -2,6 +2,7 @@ import base64
 from typing import Dict, Any, Optional, Tuple
 import httpx
 from app.core.config import get_settings
+from app.infrastructure.ai.ai_keys import has_provider_keys
 from app.core.errors import ThirdPartyServiceError
 from app.domain.entities.skin_record import LesionRiskLevel
 from app.domain.repositories.base_skin_classifier_gateway import BaseSkinClassifierGateway
@@ -68,7 +69,7 @@ class GeminiSkinClassifierGateway(BaseSkinClassifierGateway):
         self, image_bytes: bytes, patient_context: Optional[str] = None
     ) -> Tuple[str, float, LesionRiskLevel, Tuple[int, int, int, int], Dict[str, Any]]:
         """Menganalisis gambar lesi kulit dengan normalisasi + verifikasi crop bila confidence rendah/borderline."""
-        if not self.api_key:
+        if not has_provider_keys("gemini", self.api_key):
             raise ThirdPartyServiceError("GEMINI_API_KEY belum dikonfigurasi untuk mode production.")
 
         try:

@@ -74,6 +74,22 @@ def _interaction_metadata(state: ChatTurnState) -> dict:
             for a in state.suggested_actions
         ],
         "deepen_round": state.next_deepen_round,
+        **_reminder_draft_metadata(state),
+    }
+
+
+def _reminder_draft_metadata(state: ChatTurnState) -> dict:
+    """Kunci hanya ditulis bila ada draf, agar giliran biasa tidak berubah."""
+    if not state.reminder_drafts:
+        return {}
+    return {
+        "reminder_drafts": [
+            {
+                "name": d.name, "matched_name": d.matched_name, "bpom_ref": d.bpom_ref,
+                "times": list(d.times), "missing": list(d.missing), "verified": d.verified,
+            }
+            for d in state.reminder_drafts
+        ]
     }
 
 

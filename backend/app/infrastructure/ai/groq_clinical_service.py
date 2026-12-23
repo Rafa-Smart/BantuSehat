@@ -22,6 +22,8 @@ from app.infrastructure.ai.gemini_prompts import (
     format_clinical_context_block,
     format_screening_context_block,
 )
+from app.infrastructure.ai.ai_keys import has_provider_keys
+from app.infrastructure.ai.opencode_chat_client import OpenCodeChatClient
 from app.infrastructure.ai.groq_key_pool import (
     parse_groq_api_keys,
     post_groq_sync_with_round_robin,
@@ -87,6 +89,7 @@ class GroqClinicalService(BaseClinicalAIService):
         self.api_key = self.api_keys[0] if self.api_keys else ""
         self.model = getattr(settings, "GROQ_CHAT_MODEL", "qwen/qwen3.8-27b")
         self.gemini_fallback = GeminiClinicalService()
+        self.opencode = OpenCodeChatClient()
 
     def generate_embedding(self, text: str) -> List[float]:
         """
@@ -104,13 +107,9 @@ class GroqClinicalService(BaseClinicalAIService):
         clinical_context: Optional[dict] = None,
     ) -> str:
         """Menghasilkan respon anamnesis terstruktur dengan rujukan KMK 1186 via Groq LPU."""
-        if not self.api_key:
-            return self.gemini_fallback.generate_clinical_response(
-                user_message,
-                context_chunks,
-                history,
-                screening_context=screening_context,
-                clinical_context=clinical_context,
+        if not has_provider_keys("groq", self.api_keys):
+            return self._fallback_clinical(
+                user_message, context_chunks, history, screening_context, clinical_context
             )
 
         try:
@@ -123,13 +122,47 @@ class GroqClinicalService(BaseClinicalAIService):
             )
         except Exception as exc:
             logger.warning("Inferensi Groq gagal (%s); beralih ke Gemini fallback.", type(exc).__name__)
-            return self.gemini_fallback.generate_clinical_response(
-                user_message,
-                context_chunks,
-                history,
-                screening_context=screening_context,
-                clinical_context=clinical_context,
+            return self._fallback_clinical(
+                user_message, context_chunks, history, screening_context, clinical_context
             )
+
+    def _clinical_payload(self, user_message, context_chunks, history, screening_context, clinical_context) -> dict:
+        user_content = build_groq_user_content(
+            user_message, context_chunks, history, screening_context, clinical_context
+        )
+        return {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": CLINICAL_SYSTEM_PROMPT},
+                {"role": "user", "content": user_content}
+            ],
+            "temperature": 0.25,
+            "max_tokens": 2048
+        }
+
+    def _via_opencode(self, payload: dict, timeout: float) -> Optional[str]:
+        """Rantai chat: Groq -> OpenCode -> Gemini. Teks dari OpenCode, atau None bila tak tersedia/gagal."""
+        if not self.opencode.available():
+            return None
+        try:
+            return self.opencode.chat(payload, timeout)
+        except Exception as exc:
+            logger.info("OpenCode gagal (%s); lanjut ke Gemini.", type(exc).__name__)
+            return None
+
+    def _fallback_clinical(self, user_message, context_chunks, history, screening_context, clinical_context) -> str:
+        text = self._via_opencode(
+            self._clinical_payload(user_message, context_chunks, history, screening_context, clinical_context), 20.0
+        )
+        if text:
+            return text
+        return self.gemini_fallback.generate_clinical_response(
+            user_message,
+            context_chunks,
+            history,
+            screening_context=screening_context,
+            clinical_context=clinical_context,
+        )
 
     def _call_groq_chat(
         self,
@@ -139,19 +172,9 @@ class GroqClinicalService(BaseClinicalAIService):
         screening_context: Optional[dict] = None,
         clinical_context: Optional[dict] = None,
     ) -> str:
-        user_content = build_groq_user_content(
+        payload = self._clinical_payload(
             user_message, context_chunks, history, screening_context, clinical_context
         )
-
-        payload = {
-            "model": self.model,
-            "messages": [
-                {"role": "system", "content": CLINICAL_SYSTEM_PROMPT},
-                {"role": "user", "content": user_content}
-            ],
-            "temperature": 0.25,
-            "max_tokens": 2048
-        }
 
         endpoint = "https://api.groq.com/openai/v1/chat/completions"
         try:
@@ -173,8 +196,8 @@ class GroqClinicalService(BaseClinicalAIService):
         """Interpretasi lab abnormal via Groq dengan fallback ke Gemini."""
         if not abnormal_items:
             return "Semua parameter laboratorium darah berada dalam rentang rujukan normal."
-        if not self.api_keys:
-            return self.gemini_fallback.generate_lab_interpretation(abnormal_items, context_chunks)
+        if not has_provider_keys("groq", self.api_keys):
+            return self._fallback_lab(abnormal_items, context_chunks)
 
         try:
             prompt = (
@@ -200,12 +223,28 @@ class GroqClinicalService(BaseClinicalAIService):
             return data["choices"][0]["message"]["content"].strip()
         except Exception as e:
             logger.info("Groq lab interpretation gagal (%s); fallback ke Gemini.", type(e).__name__)
-            return self.gemini_fallback.generate_lab_interpretation(abnormal_items, context_chunks)
+            return self._fallback_lab(abnormal_items, context_chunks)
+
+    def _fallback_lab(self, abnormal_items: list, context_chunks) -> str:
+        payload = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": "Berikan ringkasan interpretasi klinis singkat berpedoman Kemenkes RI."},
+                {"role": "user", "content": "Jelaskan temuan abnormal berikut dalam 2-3 kalimat ramah pasien:\n"
+                 + json.dumps(abnormal_items, ensure_ascii=False)},
+            ],
+            "temperature": 0.2,
+            "max_tokens": 300,
+        }
+        text = self._via_opencode(payload, 12.0)
+        if text:
+            return text
+        return self.gemini_fallback.generate_lab_interpretation(abnormal_items, context_chunks)
 
     def generate_soap_narrative(self, evidence_payload: dict) -> dict:
         """Susun narasi SOAP deskriptif terstruktur dari evidence via Groq dengan fallback ke Gemini."""
-        if not self.api_keys:
-            return self.gemini_fallback.generate_soap_narrative(evidence_payload)
+        if not has_provider_keys("groq", self.api_keys):
+            return self._fallback_soap(evidence_payload)
 
         from app.infrastructure.ai.soap_narrative_prompt import (
             build_soap_narrative_prompt,
@@ -234,4 +273,24 @@ class GroqClinicalService(BaseClinicalAIService):
             return parse_soap_narrative_json(raw_text)
         except Exception as e:
             logger.info("Groq SOAP narrative gagal (%s); fallback ke Gemini.", type(e).__name__)
-            return self.gemini_fallback.generate_soap_narrative(evidence_payload)
+            return self._fallback_soap(evidence_payload)
+
+    def _fallback_soap(self, evidence_payload: dict) -> dict:
+        if self.opencode.available():
+            from app.infrastructure.ai.soap_narrative_prompt import (
+                build_soap_narrative_prompt,
+                parse_soap_narrative_json,
+            )
+
+            system_prompt, user_prompt = build_soap_narrative_prompt(evidence_payload)
+            text = self._via_opencode({
+                "model": self.model,
+                "messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}],
+                "temperature": 0.2, "max_tokens": 1600, "response_format": {"type": "json_object"},
+            }, 20.0)
+            if text:
+                try:
+                    return parse_soap_narrative_json(text)
+                except Exception as exc:
+                    logger.info("Narasi SOAP OpenCode tidak valid (%s); lanjut ke Gemini.", type(exc).__name__)
+        return self.gemini_fallback.generate_soap_narrative(evidence_payload)

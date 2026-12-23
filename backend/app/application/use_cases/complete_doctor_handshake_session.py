@@ -25,7 +25,7 @@ class CompleteDoctorHandshakeSessionUseCase:
         if session.status != HandshakeStatus.CLAIMED:
             raise ValueError(f"Sesi periksa belum dibuka atau sudah selesai (status: {session.status.value}).")
 
-        completed = await self.handshake_repo.complete_session(
+        await self.handshake_repo.complete_session(
             session_id=session.id,
             prescribed_medications=dto.prescribed_medications,
             doctor_notes=dto.doctor_notes,

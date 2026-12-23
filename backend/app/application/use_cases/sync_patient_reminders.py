@@ -33,14 +33,14 @@ def _to_domain_reminder(patient_id: str, r: ReminderItemDTO) -> PatientReminder:
     )
 
 
-def _to_domain_log(patient_id: str, l: AdherenceLogItemDTO) -> PatientAdherenceLog:
+def _to_domain_log(patient_id: str, log_item: AdherenceLogItemDTO) -> PatientAdherenceLog:
     return PatientAdherenceLog(
-        id=l.id,
-        reminder_id=l.reminder_id,
+        id=log_item.id,
+        reminder_id=log_item.reminder_id,
         patient_id=patient_id,
-        scheduled_time=l.scheduled_time,
-        recorded_at=l.recorded_at,
-        action=AdherenceAction(l.action),
+        scheduled_time=log_item.scheduled_time,
+        recorded_at=log_item.recorded_at,
+        action=AdherenceAction(log_item.action),
     )
 
 
@@ -87,7 +87,7 @@ class SyncPatientRemindersUseCase:
     async def execute(self, patient_id: str, request: ReminderSyncBatchInput) -> ReminderSyncOutput:
         # 1. Transform incoming schema to domain entities
         domain_reminders: List[PatientReminder] = [_to_domain_reminder(patient_id, r) for r in request.reminders]
-        domain_logs: List[PatientAdherenceLog] = [_to_domain_log(patient_id, l) for l in request.adherence_logs]
+        domain_logs: List[PatientAdherenceLog] = [_to_domain_log(patient_id, item) for item in request.adherence_logs]
 
         # 2. Persist batch to repository
         saved_reminders = await self._repo.upsert_reminders(patient_id, domain_reminders)

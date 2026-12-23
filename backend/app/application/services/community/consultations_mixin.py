@@ -1,23 +1,13 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from uuid import UUID, uuid4
+from uuid import UUID
 
-from app.application.ports.community_store import CommunityStore, StoreRequestError
+from app.application.ports.community_store import StoreRequestError
 from .chat_policy import CHAT_OPENING_STATUSES, appointment_opens_chat, is_doctor_member
 from .constants import (
     MAX_SLOTS_PER_REQUEST,
     validate_slot_options,
-    ALLOWED_MEDIA_MIME,
-    COMMUNITY_RATE_LIMIT_ACTIONS,
-    DELETED_COMMENT_PLACEHOLDER,
-    MAX_COMMENT_DEPTH,
-    MAX_IMAGE_BYTES,
-    MAX_POST_MEDIA_ITEMS,
-    MAX_POST_VIDEO_ITEMS,
-    MAX_VIDEO_BYTES,
-    VALID_COMMENT_SORTS,
-    VALID_FEED_SORTS,
     CommunityError,
 )
 

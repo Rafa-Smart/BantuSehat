@@ -4,7 +4,8 @@ from app.application.ports.token_verifier import TokenVerifier
 from app.application.use_cases.authorize_patient_access import (
     AuthorizePatientAccessUseCase, PatientAccessDenied,
 )
-from app.composition.core import get_patient_access, get_token_verifier
+from app.composition.core import get_patient_access as get_patient_access  # diekspor ulang untuk router dan tes
+from app.composition.core import get_token_verifier
 from app.core.auth_errors import (
     AuthUnavailable,
     InvalidAccessToken,

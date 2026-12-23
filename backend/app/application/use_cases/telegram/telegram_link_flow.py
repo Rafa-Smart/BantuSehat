@@ -6,6 +6,7 @@ from typing import Any, Dict, Optional
 from app.application.ports.telegram_bot_gateway import TelegramBotGateway
 from app.application.ports.telegram_link_token_store import TelegramLinkTokenStore
 from app.application.ports.telegram_profile_repository import TelegramProfileRepository
+from app.application.use_cases.telegram.telegram_contact_verification import CONTACT_REQUEST_KEYBOARD
 from app.application.use_cases.telegram.telegram_linking import linked_profile_fields
 from app.application.use_cases.telegram.telegram_messages import build_welcome_text
 from app.domain.services.telegram_link_token_policy import (
@@ -60,5 +61,9 @@ async def bind_link_start_command(
         return {"ok": False, "reason": "chat_already_linked"}
 
     await repo.update_profile(user_id, linked_profile_fields(chat_id, username, first_name, now_iso))
-    await bot.send_message(chat_id=chat_id, text=build_welcome_text(first_name, username, bot_username))
+    await bot.send_message(
+        chat_id=chat_id,
+        text=build_welcome_text(first_name, username, bot_username),
+        reply_markup=CONTACT_REQUEST_KEYBOARD,
+    )
     return {"ok": True, "user_id": user_id}

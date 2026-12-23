@@ -9,7 +9,10 @@ from app.application.use_cases.load_latest_clinical_chat_history import LoadLate
 from app.application.use_cases.manage_measurements import ManageMeasurementsUseCase
 from app.application.use_cases.normalize_lab_report import NormalizeLabReportUseCase
 from app.application.use_cases.soap_chat_context import ResolveSoapChatContextUseCase
+from app.application.use_cases.propose_reminder_draft import ProposeReminderDraftUseCase
+from app.application.use_cases.recommend_medicines import RecommendMedicinesUseCase
 from app.application.use_cases.search_medicines import SearchMedicinesUseCase
+from app.core.config import get_settings
 from app.composition.core import (
     get_gemini_service,
     get_knowledge_repository,
@@ -73,9 +76,47 @@ async def get_triage_use_case() -> EvaluateTriageUseCase:
 
 
 async def get_search_medicines_use_case() -> SearchMedicinesUseCase:
+    from app.core.config import get_settings
+    from app.application.use_cases.browse_common_medicines import BrowseCommonMedicinesUseCase
+    from app.infrastructure.external.cekbpom_medicine_client import CekBpomMedicineClient
+    from app.infrastructure.external.medicine_provider_chain import FallbackMedicineProvider
     from app.infrastructure.external.openfda_medicine_client import OpenFdaMedicineClient
     repo = get_medicine_repository()
-    return SearchMedicinesUseCase(repo, external_client=OpenFdaMedicineClient())
+    external = OpenFdaMedicineClient()
+    browse = None
+    if get_settings().MEDICINE_LIVE_BPOM_ENABLED:
+        bpom = CekBpomMedicineClient()
+        external = FallbackMedicineProvider(bpom, external)
+        browse = BrowseCommonMedicinesUseCase(bpom)
+    return SearchMedicinesUseCase(repo, external_client=external, browse=browse)
+
+
+def get_medicine_detail_use_case():
+    from app.application.use_cases.get_medicine_detail import GetMedicineDetailUseCase
+    from app.infrastructure.external.cekbpom_medicine_client import CekBpomMedicineClient
+    from app.core.config import get_settings
+    if not get_settings().MEDICINE_LIVE_BPOM_ENABLED:
+        return GetMedicineDetailUseCase(_NoMedicineDetail())
+    return GetMedicineDetailUseCase(CekBpomMedicineClient())
+
+
+class _NoMedicineDetail:
+    async def get_medicine(self, ref):
+        return None
+
+
+async def get_recommend_medicines_use_case() -> RecommendMedicinesUseCase:
+    from app.infrastructure.ai.gemini_medicine_candidate_extractor import GeminiMedicineCandidateExtractor
+
+    settings = get_settings()
+    configured = (settings.GEMINI_MODEL or "").strip().removeprefix("models/")
+    models = list(dict.fromkeys(m for m in [configured, "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest"] if m))
+    return RecommendMedicinesUseCase(
+        knowledge_repo=get_knowledge_repository(),
+        ai_service=get_gemini_service(),
+        extractor=GeminiMedicineCandidateExtractor(settings.GEMINI_API_KEY or "", models),
+        medicine_search=await get_search_medicines_use_case(),
+    )
 
 
 async def get_clinical_chat_use_case() -> ConductClinicalChatUseCase:
@@ -93,6 +134,11 @@ async def get_clinical_chat_use_case() -> ConductClinicalChatUseCase:
         profile_repository=get_patient_profile_repository(),
         soap_context_resolver=ResolveSoapChatContextUseCase(soap_repo=get_soap_repository()),
         soap_group_context_resolver=get_soap_group_chat_context_resolver(),
+        reminder_drafts=(
+            ProposeReminderDraftUseCase(await get_search_medicines_use_case())
+            if get_settings().REMINDER_DRAFTS_ENABLED
+            else None
+        ),
     )
 
 
