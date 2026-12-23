@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+
 from datetime import datetime, timezone
 from uuid import UUID
 
@@ -93,20 +95,25 @@ class CommunityCommentsMixin:
                             sort: str = "best") -> list[dict]:
         self.ready()
         safe_sort = sort if sort in VALID_COMMENT_SORTS else "best"
-        posts = await self.db.get("community_posts", {"id": f"eq.{post_id}", "hidden_at": "is.null", "limit": 1})
+        # Posting dan komentarnya dibaca bersamaan (bacaan saja; komentar diabaikan bila posting tak ada).
+        posts, rows = await asyncio.gather(
+            self.db.get("community_posts", {"id": f"eq.{post_id}", "hidden_at": "is.null", "limit": 1}),
+            self.db.get("community_comments", {
+                "post_id": f"eq.{post_id}", "hidden_at": "is.null", "order": "created_at.asc", "limit": 200,
+            }),
+        )
         if not posts:
             raise CommunityError("Posting tidak ditemukan.", 404)
-        rows = await self.db.get("community_comments", {
-            "post_id": f"eq.{post_id}", "hidden_at": "is.null", "order": "created_at.asc", "limit": 200,
-        })
         if not rows:
             return []
-        owners = await self.db.get("community_members", {
-            "user_id": f"in.({','.join(sorted({r['author_id'] for r in rows}))})",
-            "select": "user_id,display_name,role",
-        })
+        owners, (like_counts, viewer_liked_ids) = await asyncio.gather(
+            self.db.get("community_members", {
+                "user_id": f"in.({','.join(sorted({r['author_id'] for r in rows}))})",
+                "select": "user_id,display_name,role",
+            }),
+            self._comment_like_stats([r["id"] for r in rows], viewer_id),
+        )
         names = {r["user_id"]: r for r in owners}
-        like_counts, viewer_liked_ids = await self._comment_like_stats([r["id"] for r in rows], viewer_id)
         enriched = [
             _enrich_comment(raw, posts[0], names, like_counts, viewer_liked_ids, viewer_id) for raw in rows
         ]

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+
 from datetime import datetime, timezone
 from uuid import UUID
 
@@ -68,17 +70,20 @@ class CommunityPostsQueryMixin:
         if not posts:
             return []
         ids = sorted({row["author_id"] for row in posts})
-        people = await self.db.get("community_members", {
-            "user_id": f"in.({','.join(ids)})", "select": "user_id,display_name,role,specialty",
-        })
-        names = {row["user_id"]: row for row in people}
         joined_ids = ",".join(row["id"] for row in posts)
-        likes = await self.db.get("community_likes", {
-            "post_id": f"in.({joined_ids})", "select": "post_id,user_id", "limit": 1000,
-        })
+        # Empat bacaan independen: satu putaran ke database, bukan empat berurutan.
+        people, likes, comment_counts, viewer_saved_ids = await asyncio.gather(
+            self.db.get("community_members", {
+                "user_id": f"in.({','.join(ids)})", "select": "user_id,display_name,role,specialty",
+            }),
+            self.db.get("community_likes", {
+                "post_id": f"in.({joined_ids})", "select": "post_id,user_id", "limit": 1000,
+            }),
+            self._comment_counts(joined_ids),
+            self._viewer_saved_ids(viewer_id, joined_ids),
+        )
+        names = {row["user_id"]: row for row in people}
         like_counts, viewer_liked_ids = count_likes(likes, viewer_id)
-        comment_counts = await self._comment_counts(joined_ids)
-        viewer_saved_ids = await self._viewer_saved_ids(viewer_id, joined_ids)
         return [
             assemble_post(
                 raw, viewer_id=viewer_id, base_url=self.db.base_url, names=names,
