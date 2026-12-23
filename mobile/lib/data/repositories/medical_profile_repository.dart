@@ -8,7 +8,11 @@ class MedicalProfileRepository {
   String get _endpoint => '${ApiEndpoints.baseUrl}/profile/medical';
 
   Future<Map<String, dynamic>> getProfile() async {
-    final data = await _client.get(_endpoint, authenticated: true);
+    final data = await _client.get(
+      _endpoint,
+      authenticated: true,
+      cacheTtl: const Duration(seconds: 30),
+    );
     if (data is! Map<String, dynamic>) {
       throw const FormatException('Profil medis tidak valid.');
     }

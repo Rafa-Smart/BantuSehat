@@ -12,6 +12,8 @@ import '../domain/usecases/delete_my_account_usecase.dart';
 import '../domain/usecases/accept_patient_privacy_notice_usecase.dart';
 import '../domain/entities/patient_consent_entity.dart';
 import '../domain/repositories/i_patient_consent_repository.dart';
+import '../domain/repositories/i_consent_acceptance_cache.dart';
+import '../data/datasources/file_consent_acceptance_cache.dart';
 import '../domain/repositories/i_multi_account_vault.dart';
 import '../presentation/screens/login_screen.dart';
 import '../presentation/screens/guide_screen.dart';
@@ -40,6 +42,9 @@ class HealtyApp extends StatefulWidget {
   final IOnboardingPreferences? onboardingPreferences;
   final IMultiAccountVault? accountVault;
 
+  /// Ingatan persetujuan per akun agar startup tidak menunggu jaringan. Default: berkas lokal.
+  final IConsentAcceptanceCache? consentCache;
+
   /// Pengambil peran pengguna setelah masuk. Default: repository community.
   final Future<String?> Function()? roleLoader;
   const HealtyApp({
@@ -49,6 +54,7 @@ class HealtyApp extends StatefulWidget {
     this.onboardingPreferences,
     this.accountVault,
     this.roleLoader,
+    this.consentCache,
   });
 
   @override
@@ -64,6 +70,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
   StreamSubscription<RateLimitNotice>? _rateLimitSubscription;
   bool _pendingDoctorIntent = false;
   late final IOnboardingPreferences _onboardingPreferences;
+  late final IConsentAcceptanceCache _consentCache;
   late final ApiClient _apiClient;
   late final MedicalRemoteDataSource _remoteDataSource;
   late final DeleteMyAccountUseCase _deleteMyAccount;
@@ -93,6 +100,11 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
         (widget.auth != null
             ? InMemoryOnboardingPreferences(completed: true)
             : FileOnboardingPreferences());
+    _consentCache =
+        widget.consentCache ??
+        (widget.auth != null
+            ? InMemoryConsentAcceptanceCache()
+            : FileConsentAcceptanceCache());
     _apiClient = ApiClient(auth: _auth);
     _remoteDataSource = MedicalRemoteDataSource(apiClient: _apiClient);
     _deleteMyAccount = DeleteMyAccountUseCase(
@@ -129,20 +141,78 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
         // A failed account-vault write must not keep the app on the restore screen.
       }
     }
+    final signedIn = restored || _auth.isSignedIn;
+    final cached = signedIn ? await _cachedConsent() : null;
     if (!mounted) return;
     setState(() {
       _onboardingCompleted = onboardingDone;
       _authInitialized = true;
+      if (cached != null) {
+        // Beranda langsung tampil; status diperiksa ulang ke server di latar.
+        _consentStatus = cached;
+        _consentChecked = true;
+      }
     });
-    if (restored || _auth.isSignedIn) {
-      await _refreshConsent(restoreHistory: restored);
+    if (signedIn) {
+      await _refreshConsent(
+        restoreHistory: restored,
+        background: cached != null,
+      );
     } else {
       setState(() => _consentChecked = true);
     }
   }
 
-  Future<void> _refreshConsent({bool restoreHistory = true}) async {
-    if (mounted) {
+  String? get _activeUserId {
+    final auth = _auth;
+    return auth is ISessionVaultAuth
+        ? (auth as ISessionVaultAuth).currentAccountSession?.userId
+        : null;
+  }
+
+  Future<PatientConsentEntity?> _cachedConsent() async {
+    final userId = _activeUserId;
+    if (userId == null) return null;
+    try {
+      final entry = await _consentCache.read(userId);
+      if (entry == null) return null;
+      return PatientConsentEntity(
+        accepted: true,
+        noticeVersion: entry.noticeVersion,
+        acceptedAt: entry.acceptedAt,
+        noticeTitle: '',
+        noticeSections: const [],
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _syncConsentCache(PatientConsentEntity status) async {
+    final userId = _activeUserId;
+    if (userId == null) return;
+    try {
+      if (status.accepted) {
+        await _consentCache.remember(
+          userId,
+          status.noticeVersion,
+          status.acceptedAt,
+        );
+      } else {
+        await _consentCache.forget(userId);
+      }
+    } catch (_) {
+      // Cache hanya percepatan; kegagalannya tidak memengaruhi alur.
+    }
+  }
+
+  /// [background]: status dari cache sudah tampil; jangan kembali ke layar pemeriksaan
+  /// dan jangan menimpa tampilan bila server sementara tidak terjangkau.
+  Future<void> _refreshConsent({
+    bool restoreHistory = true,
+    bool background = false,
+  }) async {
+    if (mounted && !background) {
       setState(() {
         _consentChecked = false;
         _consentError = null;
@@ -150,6 +220,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
     }
     try {
       final status = await _patientConsent.getStatus();
+      unawaited(_syncConsentCache(status));
       if (!mounted) return;
       setState(() {
         _consentStatus = status;
@@ -161,7 +232,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
         // Sengaja tidak memuat riwayat otomatis saat masuk aplikasi / tab Chat.
       }
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || background) return;
       setState(() {
         _consentStatus = null;
         _consentChecked = true;
@@ -177,6 +248,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
     }
     final accepted = await _patientConsent.accept(status.noticeVersion);
     if (!accepted.accepted) throw StateError('Persetujuan belum tercatat.');
+    unawaited(_syncConsentCache(accepted));
     if (!mounted) return;
     setState(() {
       _consentStatus = accepted;
@@ -187,10 +259,13 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
 
   Future<void> _withdrawPrivacyNotice() async {
     await _patientConsent.withdraw();
+    final userId = _activeUserId;
+    if (userId != null) await _consentCache.forget(userId);
     await _handleSignOut();
   }
 
   Future<void> _handleSignOut() async {
+    ApiClient.clearReadCache();
     String? warning;
     try {
       await _auth.signOut();

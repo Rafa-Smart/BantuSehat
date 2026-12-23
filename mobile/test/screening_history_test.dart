@@ -18,6 +18,7 @@ class _MockApiClient extends ApiClient {
     String url, {
     Map<String, String>? queryParams,
     bool authenticated = false,
+    Duration? cacheTtl,
   }) async {
     lastGetUrl = url;
     lastGetQueryParams = queryParams;

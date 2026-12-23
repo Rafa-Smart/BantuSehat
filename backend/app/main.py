@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from app.core.config import get_settings
 from app.presentation.api.v1.routers.health_router import router as health_router
 from app.presentation.api.v1.routers.triage_router import router as triage_router
@@ -22,9 +23,12 @@ from app.presentation.api.v1.routers.sos_router import router as sos_router
 from app.presentation.api.v1.routers.web_notifications_router import router as web_notifications_router
 from app.presentation.api.v1.routers.account_profile_router import router as account_profile_router
 from app.presentation.api.v1.routers.community_router import router as community_router
+from app.presentation.api.v1.routers.session_router import router as session_router
 from app.presentation.api.v1.upload_validation import MAX_MEDICAL_REQUEST_BODY_BYTES
 from app.presentation.request_body_limit import RequestBodyLimitMiddleware
 from app.composition.telegram_startup import verify_telegram_bot_on_startup
+from app.composition.core import close_shared_http_clients
+from app.presentation.server_timing import ServerTimingMiddleware
 
 settings = get_settings()
 
@@ -34,6 +38,7 @@ async def lifespan(_: FastAPI):
     """Audit konfigurasi bot tanpa mencatat atau mengekspos token rahasia."""
     await verify_telegram_bot_on_startup(settings)
     yield
+    await close_shared_http_clients()
 
 
 app = FastAPI(
@@ -76,6 +81,9 @@ app.add_middleware(
     prefixes=COMMUNITY_UPLOAD_PREFIXES,
 )
 
+# JSON besar (riwayat, modul skrining) dikompresi; text/event-stream (chat) dikecualikan Starlette.
+app.add_middleware(GZipMiddleware, minimum_size=1024)
+
 # CORS Middleware
 app.add_middleware(
     CORSMiddleware,
@@ -83,7 +91,11 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "Accept"],
+    expose_headers=["Server-Timing"],
 )
+
+# Paling luar: durasi mencakup seluruh stack.
+app.add_middleware(ServerTimingMiddleware)
 
 # Mount API Routers
 app.include_router(health_router)
@@ -106,6 +118,7 @@ app.include_router(sos_router, prefix="/api/v1")
 app.include_router(web_notifications_router, prefix="/api/v1")
 app.include_router(account_profile_router, prefix="/api/v1")
 app.include_router(community_router, prefix="/api/v1")
+app.include_router(session_router, prefix="/api/v1")
 
 
 @app.get("/api/v1", tags=["Root"])

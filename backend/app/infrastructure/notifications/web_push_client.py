@@ -2,7 +2,8 @@ import asyncio
 import json
 from typing import Any
 
-from pywebpush import WebPushException, webpush
+# pywebpush (+ aiohttp) dimuat saat pertama kali mengirim, bukan saat backend start: ~1 dtk
+# lebih cepat setiap kali Space restart.
 
 
 class WebPushClient:
@@ -17,6 +18,8 @@ class WebPushClient:
     async def send(self, subscription: dict[str, Any], payload: dict[str, Any]) -> tuple[bool, bool]:
         if not self.is_configured:
             return False, False
+        from pywebpush import WebPushException, webpush
+
         try:
             await asyncio.to_thread(
                 webpush,

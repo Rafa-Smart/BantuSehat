@@ -9468,6 +9468,34 @@
       }
      ],
      {}
+    ],
+    [
+     "store",
+     "get",
+     [
+      "community_comments",
+      {
+       "post_id": "in.(p-mixed,p-legacy,p-video,p-plain,p-mine)",
+       "hidden_at": "is.null",
+       "select": "post_id,deleted_at",
+       "limit": 1000
+      }
+     ],
+     {}
+    ],
+    [
+     "store",
+     "get",
+     [
+      "community_saves",
+      {
+       "user_id": "eq.u-viewer",
+       "post_id": "in.(p-mixed,p-legacy,p-video,p-plain,p-mine)",
+       "select": "post_id",
+       "limit": 100
+      }
+     ],
+     {}
     ]
    ]
   }
@@ -12120,6 +12148,20 @@
        "id": "eq.12345678-1234-5678-1234-567812345678",
        "hidden_at": "is.null",
        "limit": 1
+      }
+     ],
+     {}
+    ],
+    [
+     "store",
+     "get",
+     [
+      "community_comments",
+      {
+       "post_id": "eq.12345678-1234-5678-1234-567812345678",
+       "hidden_at": "is.null",
+       "order": "created_at.asc",
+       "limit": 200
       }
      ],
      {}
