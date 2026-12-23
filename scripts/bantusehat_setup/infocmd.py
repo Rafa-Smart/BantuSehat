@@ -437,6 +437,8 @@ ENTRIES: tuple[Entry, ...] = (
         changes="PRODUKSI: kode backend di HF Space. Secret Space tidak diubah.",
         examples=("./bantusehat deploy backend",),
         notes=("Yang dikirim adalah isi folder saat ini, termasuk perubahan yang belum di-commit.",
+               ("Autentikasi push: kredensial git bila ada; bila tidak, login `hf` dipakai otomatis "
+                "(token tidak ditampilkan); bila keduanya tidak ada, git meminta token."),
                "Cek hasilnya: ./bantusehat status --prod --wake."),
         see=("status --prod", "setup prod"),
     ),
