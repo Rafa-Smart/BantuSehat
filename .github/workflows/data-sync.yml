@@ -1,0 +1,81 @@
+name: Sinkron data resmi mingguan
+
+# Menarik ulang data rumah sakit dari sumber resmi (RS Online Kemenkes),
+# lalu membuka pull request. Tidak memakai secret dan tidak menyentuh Supabase:
+# data tetap tercatat di repo, dan seed ke database dijalankan setelah PR di-merge
+# (./bantusehat db seed --cloud atau docker compose up).
+#
+# Katalog obat tidak lagi disinkron di sini: diambil langsung dari Cek BPOM saat aplikasi berjalan.
+#
+# Prasyarat satu kali: Settings > Actions > General > "Allow GitHub Actions to
+# create and approve pull requests".
+
+on:
+  schedule:
+    - cron: '17 3 * * 1' # Senin 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: data-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: python -m pip install -r backend/requirements.txt
+
+      # Setiap builder hanya menulis berkas bila SEMUA datanya valid, jadi kegagalan
+      # sumber tidak pernah menimpa dataset yang sudah baik dengan data setengah jadi.
+      - name: Ambil rumah sakit dari RS Online
+        id: hospitals
+        continue-on-error: true
+        run: python scripts/fetch_sirs_hospitals.py
+
+      - name: Uji gerbang dataset
+        run: >
+          PYTHONPATH=backend:. python -m pytest -q
+          backend/tests/test_facility_status_provenance.py
+          backend/tests/test_seed_manifest.py
+          backend/tests/test_clinical_rag_review_gate.py
+
+      - name: Buka atau perbarui pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOSPITALS: ${{ steps.hospitals.outcome }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/; then
+            echo "Tidak ada perubahan data."
+            exit 0
+          fi
+          branch="data/weekly-sync"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add data/seed_healthcare_facilities.json
+          git commit -m "data: sinkron mingguan RS Online"
+          git push --force origin "$branch"
+          body="Pembaruan otomatis dari sumber resmi.
+
+          - Rumah sakit (RS Online Kemenkes): ${HOSPITALS}
+
+          Berkas hanya berubah bila seluruh datanya lolos validasi; langkah berstatus failure berarti berkas itu dibiarkan apa adanya.
+          Setelah di-merge, jalankan \`./bantusehat db seed --cloud\` (atau \`docker compose up\`) agar Supabase mengikuti repo. Periksa dulu beberapa baris sampel terhadap sumbernya."
+          if gh pr list --head "$branch" --state open --json number --jq 'length' | grep -qx 0; then
+            gh pr create --head "$branch" --base main \
+              --title "data: sinkron mingguan RS Online" --body "$body"
+          else
+            echo "PR sudah terbuka; cabang diperbarui."
+          fi
