@@ -871,7 +871,7 @@ def cmd_deploy(args):
         from bantusehat_setup import diagnose
         hf_url = os.environ.get("HF_SPACE_URL") or read_env().get("HF_SPACE_URL") or diagnose.DEFAULT_SPACE_GIT_URL
         info(f"Target: {DIM}{hf_url}{R}")
-        warn("Siapkan Hugging Face Access Token dengan role Write.")
+        info("Autentikasi: kredensial git, atau login hf (hf auth login) bila git belum punya.")
         try:
             _sh(["bash", str(script), hf_url])
             ok("Deploy backend selesai.")
