@@ -1,5 +1,6 @@
 import 'chat_suggested_action.dart';
 import 'clinical_citation_entity.dart';
+import 'chat_reminder_draft.dart';
 
 export 'chat_suggested_action.dart';
 export 'clinical_citation_entity.dart';
@@ -83,10 +84,10 @@ class ChatClarificationAnswerEntity {
   });
 
   Map<String, dynamic> toJson() => {
-        'question_id': questionId,
-        if (question != null && question!.isNotEmpty) 'question': question,
-        'answer': answer,
-      };
+    'question_id': questionId,
+    if (question != null && question!.isNotEmpty) 'question': question,
+    'answer': answer,
+  };
 }
 
 class ChatMessageEntity {
@@ -103,6 +104,7 @@ class ChatMessageEntity {
   final String? emergencyInstruction;
   final List<ClinicalCitationEntity> citations;
   final List<ChatSuggestedAction> suggestedActions;
+  final List<ChatReminderDraft> reminderDrafts;
   final List<ChatFollowUpQuestionEntity> followUpQuestions;
   final List<ChatThinkingStepEntity> thinkingSteps;
   final int deepenRound;
@@ -121,6 +123,7 @@ class ChatMessageEntity {
     this.emergencyInstruction,
     this.citations = const [],
     this.suggestedActions = const [],
+    this.reminderDrafts = const [],
     this.followUpQuestions = const [],
     this.thinkingSteps = const [],
     this.deepenRound = 0,

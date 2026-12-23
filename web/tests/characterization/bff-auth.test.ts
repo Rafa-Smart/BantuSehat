@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { FROZEN_NOW, SCENARIOS, TEST_ENV, loadRoutes, runScenario } from './bff-auth.harness';
+import { IMPORT_TIMEOUT_MS, SCENARIO_TIMEOUT_MS } from './support/deterministic-env';
 
 vi.mock('next/headers', async () => {
   const harness = await import('./bff-auth.harness');
@@ -20,7 +21,7 @@ beforeAll(async () => {
   // Hanya Date yang dibekukan; timer asli tetap jalan untuk AbortSignal.timeout.
   vi.useFakeTimers({ now: FROZEN_NOW, toFake: ['Date'] });
   routes = await loadRoutes();
-});
+}, IMPORT_TIMEOUT_MS);
 
 afterAll(() => {
   vi.useRealTimers();
@@ -45,6 +46,6 @@ describe('characterization BFF auth', () => {
       const result = await runScenario(routes, scenario);
       if (RECORD) recorded[scenario.name] = result;
       else expect(JSON.parse(JSON.stringify(result))).toEqual(golden[scenario.name]);
-    });
+    }, SCENARIO_TIMEOUT_MS);
   }
 });

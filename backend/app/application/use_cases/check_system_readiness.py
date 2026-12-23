@@ -89,9 +89,24 @@ class CheckSystemReadinessUseCase:
         self,
         ocr_probe: Callable[[], bool],
         gemini_probe: Callable[[str, str], Awaitable[bool]],
+        gemini_keys: Callable[[], list[str]] | None = None,
+        key_snapshot: Callable[[], dict[str, dict[str, int]]] | None = None,
     ) -> None:
         self._ocr_probe = ocr_probe
         self._gemini_probe = gemini_probe
+        # Opsional: kunci Gemini tambahan dari tabel rotasi, dan hitungan kunci per penyedia (tanpa isi kunci).
+        self._gemini_keys = gemini_keys
+        self._key_snapshot = key_snapshot
+
+    async def _gemini_ready(self, settings: Any) -> bool:
+        """Siap bila SALAH SATU kunci (env atau tabel) lolos probe; maksimal 3 kunci dicoba."""
+        candidates = [settings.GEMINI_API_KEY, *(self._gemini_keys() if self._gemini_keys else [])]
+        keys = [k for k in dict.fromkeys(candidates) if is_configured_secret(k)]
+        model = getattr(settings, "GEMINI_MODEL", "gemini-2.5-flash")
+        for key in keys[:3]:
+            if await self._gemini_probe(key, model):
+                return True
+        return False
 
     async def execute(self, *, settings: Any, supabase: Any) -> ReadinessEvaluation:
         """Run read-only readiness probes without leaking secret values."""
@@ -113,17 +128,11 @@ class CheckSystemReadinessUseCase:
             schema_checks[name] for name in REQUIRED_SCHEMA_CHECKS
         )
 
-        gemini_probe = self._gemini_probe
         ocr_probe = self._ocr_probe
-        gemini_key_configured = is_configured_secret(settings.GEMINI_API_KEY)
         checks = {
             "supabase": configured and bool(getattr(supabase, "is_configured", False)) and isinstance(raw_probe, dict),
             "schema": schema_ready,
-            "gemini": gemini_key_configured
-            and await gemini_probe(
-                settings.GEMINI_API_KEY,
-                getattr(settings, "GEMINI_MODEL", "gemini-2.5-flash"),
-            ),
+            "gemini": await self._gemini_ready(settings),
             "ocr": ocr_probe(),
         }
         ready = all(checks.values())
@@ -140,6 +149,8 @@ class CheckSystemReadinessUseCase:
             },
             "check_type": "supabase_live_gemini_capabilities_ocr_runtime_and_product_data_inventory",
         }
+        if self._key_snapshot is not None:
+            payload["ai_keys"] = self._key_snapshot()
         return ReadinessEvaluation(is_ready=ready, payload=payload)
 
     @staticmethod

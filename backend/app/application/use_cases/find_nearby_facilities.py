@@ -2,7 +2,6 @@ import asyncio
 import logging
 import math
 import re
-import urllib.parse
 from typing import List, Optional, Set
 from app.domain.entities.facility import HealthcareFacility, FacilityType
 from app.domain.entities.medicine import Medicine

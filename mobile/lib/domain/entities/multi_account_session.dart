@@ -22,15 +22,15 @@ class StoredAccountSession {
   });
 
   Map<String, dynamic> toJson() => {
-        'userId': userId,
-        'email': email,
-        'displayName': displayName,
-        'nickname': nickname,
-        'avatarUrl': avatarUrl,
-        'provider': provider,
-        'refreshToken': refreshToken,
-        'lastActiveAt': lastActiveAt.toUtc().toIso8601String(),
-      };
+    'userId': userId,
+    'email': email,
+    'displayName': displayName,
+    'nickname': nickname,
+    'avatarUrl': avatarUrl,
+    'provider': provider,
+    'refreshToken': refreshToken,
+    'lastActiveAt': lastActiveAt.toUtc().toIso8601String(),
+  };
 
   factory StoredAccountSession.fromJson(Map<String, dynamic> json) {
     return StoredAccountSession(
@@ -96,7 +96,9 @@ class MultiAccountRegistry {
     StoredAccountSession session, {
     bool setActive = true,
   }) {
-    final existingIndex = accounts.indexWhere((a) => a.userId == session.userId);
+    final existingIndex = accounts.indexWhere(
+      (a) => a.userId == session.userId,
+    );
     final updatedList = List<StoredAccountSession>.from(accounts);
 
     final effectiveSession = session.copyWith(
@@ -118,7 +120,9 @@ class MultiAccountRegistry {
         : updatedList;
 
     return MultiAccountRegistry(
-      activeUserId: setActive ? session.userId : (activeUserId.isNotEmpty ? activeUserId : session.userId),
+      activeUserId: setActive
+          ? session.userId
+          : (activeUserId.isNotEmpty ? activeUserId : session.userId),
       accounts: List.unmodifiable(cappedList),
     );
   }
@@ -138,9 +142,9 @@ class MultiAccountRegistry {
   }
 
   Map<String, dynamic> toJson() => {
-        'activeUserId': activeUserId,
-        'accounts': accounts.map((a) => a.toJson()).toList(),
-      };
+    'activeUserId': activeUserId,
+    'accounts': accounts.map((a) => a.toJson()).toList(),
+  };
 
   factory MultiAccountRegistry.fromJson(Map<String, dynamic> json) {
     final activeId = json['activeUserId'] as String? ?? '';

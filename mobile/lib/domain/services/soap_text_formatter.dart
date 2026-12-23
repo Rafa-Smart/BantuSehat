@@ -2,8 +2,18 @@ import '../entities/soap_entity.dart';
 import 'js_number_format.dart';
 
 const _months = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
-  'Agustus', 'September', 'Oktober', 'November', 'Desember',
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
 ];
 
 typedef ZoneConverter = DateTime Function(DateTime value);
@@ -11,7 +21,10 @@ typedef ZoneConverter = DateTime Function(DateTime value);
 DateTime _toLocal(DateTime value) => value.toLocal();
 
 /// Port `formatSoapDateIndonesian` web (zona waktu perangkat; dapat diganti untuk tes).
-String formatSoapDateIndonesian(String value, {ZoneConverter toZone = _toLocal}) {
+String formatSoapDateIndonesian(
+  String value, {
+  ZoneConverter toZone = _toLocal,
+}) {
   final parsed = value.isEmpty ? null : DateTime.tryParse(value);
   if (parsed == null) return 'Waktu pembuatan belum dapat ditampilkan.';
   final date = toZone(parsed);
@@ -24,7 +37,10 @@ final _sha256 = RegExp(r'^[a-fA-F0-9]{64}$');
 bool isSha256Valid(String hash) => _sha256.hasMatch(hash.trim());
 
 /// Port 1:1 `formatSoapFullText` web; baris kosong dibuang seperti `filter(Boolean)`.
-String formatSoapFullText(SoapRecordEntity r, {ZoneConverter toZone = _toLocal}) {
+String formatSoapFullText(
+  SoapRecordEntity r, {
+  ZoneConverter toZone = _toLocal,
+}) {
   String date(String v) => formatSoapDateIndonesian(v, toZone: toZone);
   final p = r.patient;
   final s = r.subjective;
@@ -51,12 +67,14 @@ String formatSoapFullText(SoapRecordEntity r, {ZoneConverter toZone = _toLocal})
     '[O] OBJECTIVE (Hasil Pemeriksaan & Skrining):',
     if (o.labFindings.isNotEmpty) '- LabScan: ${o.labFindings.join('; ')}',
     if (o.skinFindings.isNotEmpty) '- DermaScan: ${o.skinFindings.join('; ')}',
-    if (o.woundFindings.isNotEmpty) '- WoundScan: ${o.woundFindings.join('; ')}',
+    if (o.woundFindings.isNotEmpty)
+      '- WoundScan: ${o.woundFindings.join('; ')}',
     if (o.summary.isNotEmpty) '- Pemeriksaan Fisik: ${o.summary}',
     '[A] ASSESSMENT (Penilaian Klinis):',
     '- Dugaan Klinis: ${a.primaryDiagnoses.isEmpty ? 'Belum ada dugaan primer' : a.primaryDiagnoses.join(', ')}',
     if (a.icd10Codes.isNotEmpty) '- Kode ICD-10: ${a.icd10Codes.join(', ')}',
-    if (a.clinicalImpression.isNotEmpty) '- Impresi Klinis: ${a.clinicalImpression}',
+    if (a.clinicalImpression.isNotEmpty)
+      '- Impresi Klinis: ${a.clinicalImpression}',
     '[P] PLAN (Rencana & Tindak Lanjut):',
     '- Rujukan: ${plan.referralRecommendation}',
     if (plan.nearestReferralFacility?.isNotEmpty ?? false)

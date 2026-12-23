@@ -1,49 +1,122 @@
 part of 'chat_screen.dart';
 
 extension _ChatMessageActions on _ChatScreenState {
-  Widget _buildReminderAction(ChatMessageEntity msg) {
-    if (!msg.isAi) return const SizedBox.shrink();
-    final highContrast = MediaQuery.highContrastOf(context);
-    final lower = msg.text.toLowerCase();
-    final hasMedHint =
-        lower.contains('obat') ||
-        lower.contains('tablet') ||
-        lower.contains('parasetamol') ||
-        lower.contains('diminum') ||
-        lower.contains('kapsul') ||
-        lower.contains('sirup') ||
-        lower.contains('dosis');
+  /// Pertanyaan pengguna yang mendahului jawaban ini; dasar permintaan rekomendasi obat.
+  String _precedingQuestion(List<ChatMessageEntity> messages, int index) {
+    for (var i = index - 1; i >= 0; i--) {
+      if (!messages[i].isAi) return messages[i].text;
+    }
+    return '';
+  }
 
-    if (!hasMedHint) return const SizedBox.shrink();
-
+  Widget _buildRecommendAction(ChatMessageEntity msg, String question) {
+    if (question.trim().length < 3 ||
+        !canRecommendMedicine(
+          msg,
+          featureEnabled: kMedicineRecommendationEnabled,
+        )) {
+      return const SizedBox.shrink();
+    }
     return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 4),
-      child: FilledButton.tonalIcon(
-        style: FilledButton.styleFrom(
-          foregroundColor: highContrast
-              ? AppColors.textMain
-              : AppColors.navy800,
-          backgroundColor: highContrast ? Colors.white : AppColors.sky100,
-          minimumSize: const Size(48, 48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: BorderSide(
-              color: highContrast ? AppColors.textMain : AppColors.sky200,
-              width: highContrast ? 1.5 : 1,
-            ),
-          ),
-        ),
-        onPressed: () {
-          ReminderSuggestionDialog.show(
+      padding: const EdgeInsets.only(top: 8),
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+        onPressed: () => MedicineRecommendationSheet.show(
+          context,
+          appState: widget.appState,
+          question: question,
+          onRemind: (name) => ReminderSuggestionDialog.show(
             context,
             appState: widget.appState,
-            title: '',
+            title: name,
             type: ReminderType.medication,
             source: ReminderSource.triageChat,
-          );
-        },
-        icon: const Icon(Icons.alarm_add_rounded),
-        label: const Text('Atur pengingat'),
+          ),
+        ),
+        icon: const Icon(Icons.medication_outlined, size: 16),
+        label: const Text('Rekomendasi obat', style: TextStyle(fontSize: 12)),
+      ),
+    );
+  }
+
+  Widget _buildReminderDrafts(ChatMessageEntity msg) {
+    if (!msg.isAi || msg.isError || msg.reminderDrafts.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final draft in msg.reminderDrafts) _buildReminderDraftCard(draft),
+        const Padding(
+          padding: EdgeInsets.only(top: 4, bottom: 4),
+          child: Text(
+            'Draf ini belum tersimpan. Anda memeriksa nama obat dan jam minum sebelum menyimpan.',
+            style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildReminderDraftCard(ChatReminderDraft draft) {
+    final timesLabel = draft.times.isEmpty
+        ? 'belum dipilih'
+        : draft.times.join(', ');
+    return Container(
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.surfacePure,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.sky200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            draft.title,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+              color: AppColors.navy800,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Jam minum: $timesLabel',
+            style: const TextStyle(fontSize: 11, color: AppColors.textBody),
+          ),
+          for (final code in draft.missing)
+            Text(
+              _reminderDraftIssueLabel(code),
+              style: const TextStyle(fontSize: 11, color: AppColors.amber500),
+            ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 48),
+                backgroundColor: AppColors.navy800,
+              ),
+              onPressed: () {
+                ReminderSuggestionDialog.show(
+                  context,
+                  appState: widget.appState,
+                  title: draft.title,
+                  type: ReminderType.medication,
+                  initialTimes: draft.times,
+                  source: ReminderSource.triageChat,
+                );
+              },
+              icon: const Icon(Icons.alarm_add_rounded, size: 16),
+              label: const Text(
+                'Periksa & simpan pengingat',
+                style: TextStyle(fontSize: 12),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -185,126 +258,15 @@ extension _ChatMessageActions on _ChatScreenState {
         );
     }
   }
-
-  List<String> _extractDetectedMedicines(String text) {
-    final lower = text.toLowerCase();
-    final detected = <String>[];
-    for (final med in _knownBpomMedicines) {
-      if (lower.contains(med.toLowerCase()) && !detected.contains(med)) {
-        detected.add(med);
-      }
-    }
-    return detected;
-  }
-
-  Widget _buildMedicineActionCard(String medName) {
-    return Container(
-      margin: const EdgeInsets.only(top: 6),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppColors.surfacePure,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.sky200),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.medication_rounded,
-                size: 16,
-                color: AppColors.navy800,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'Obat Terdeteksi: $medName (Resmi BPOM)',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                    color: AppColors.navy800,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 8,
-                    ),
-                    side: const BorderSide(color: AppColors.sky300),
-                  ),
-                  onPressed: () {
-                    RadarMedicineSheet.show(
-                      context,
-                      appState: widget.appState,
-                      medicineName: medName,
-                    );
-                  },
-                  icon: const Icon(Icons.location_on_outlined, size: 14),
-                  label: const Text(
-                    'Cari di Radar Apotek',
-                    style: TextStyle(fontSize: 11),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 8,
-                    ),
-                    backgroundColor: AppColors.navy800,
-                  ),
-                  onPressed: () {
-                    ReminderSuggestionDialog.show(
-                      context,
-                      appState: widget.appState,
-                      title: 'Minum $medName',
-                      type: ReminderType.medication,
-                      instructions: 'Sesuai anjuran konsultasi kesehatan',
-                      source: ReminderSource.triageChat,
-                    );
-                  },
-                  icon: const Icon(Icons.alarm_add_rounded, size: 14),
-                  label: const Text(
-                    'Pasang Alarm Obat',
-                    style: TextStyle(fontSize: 11),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
 }
 
-// Daftar obat umum (BPOM) untuk deteksi nama obat di balasan AI.
-final List<String> _knownBpomMedicines = [
-  'Paracetamol',
-  'Antasida',
-  'Captopril',
-  'Metformin',
-  'Amoxicillin',
-  'Cetirizine',
-  'Ibuprofen',
-  'Oralit',
-  'Omeprazole',
-  'Amlodipine',
-  'Salbutamol',
-  'Dexamethasone',
-  'Asam Mefenamat',
-  'Simvastatin',
-  'Ciprofloxacin',
-];
+String _reminderDraftIssueLabel(String code) => switch (code) {
+  'medicine_not_in_catalog' =>
+    'Nama obat tidak ditemukan di katalog BPOM. Periksa ejaannya.',
+  'catalog_unavailable' =>
+    'Katalog BPOM sedang tidak tersedia. Isi nama obat secara manual.',
+  'times' => 'Jam minum belum disebutkan. Pilih jam di popup.',
+  'time_period' =>
+    'Jam belum jelas pagi, siang, sore, atau malam. Pilih jam di popup.',
+  _ => 'Periksa kembali isian pengingat ini.',
+};

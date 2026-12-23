@@ -200,7 +200,11 @@ class _CommunityScreenState extends State<CommunityScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Edit Postingan'),
-        content: TextField(controller: ctrl, maxLines: 4, maxLength: communityPostMaxLength),
+        content: TextField(
+          controller: ctrl,
+          maxLines: 4,
+          maxLength: communityPostMaxLength,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),

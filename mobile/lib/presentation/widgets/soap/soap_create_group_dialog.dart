@@ -62,9 +62,8 @@ class _SoapCreateGroupDialogState extends State<_SoapCreateGroupDialog> {
         setState(() => _error = error);
         return;
       }
-      Navigator.of(context).pop(
-        SoapGroupTargetNew(normalizeSoapLabel(_newName.text)),
-      );
+      Navigator.of(context)
+          .pop(SoapGroupTargetNew(normalizeSoapLabel(_newName.text)));
       return;
     }
     Navigator.of(context).pop(
@@ -107,13 +106,17 @@ class _SoapCreateGroupDialogState extends State<_SoapCreateGroupDialog> {
                       key: Key('soap-create-group-${group.id}'),
                       value: group.id,
                       title: Text(group.name),
-                      subtitle: Text('${group.records.length} catatan di grup ini'),
+                      subtitle: Text(
+                        '${group.records.length} catatan di grup ini',
+                      ),
                     ),
                   const RadioListTile<String>(
                     key: Key('soap-create-group-new'),
                     value: _newGroupValue,
                     title: Text('+ Grup baru'),
-                    subtitle: Text('Buat grup baru dengan nama yang Anda tulis.'),
+                    subtitle: Text(
+                      'Buat grup baru dengan nama yang Anda tulis.',
+                    ),
                   ),
                 ],
               ),

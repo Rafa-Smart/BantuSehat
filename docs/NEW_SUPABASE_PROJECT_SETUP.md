@@ -8,6 +8,13 @@ di database lama yang sudah berisi data karena ia bukan migration upgrade.
 > otomatis (lihat [`LOCAL_DOCKER.md`](LOCAL_DOCKER.md)). Urutan migrasi yang dipakai
 > Docker ada di [`scripts/migrations.txt`](../scripts/migrations.txt) dan sama dengan
 > daftar di bawah.
+>
+> Untuk cloud, migrasi dan seed bisa dijalankan dari CLI, tanpa menyalin SQL satu per satu:
+> `./bantusehat setup prod` (panduan lengkap), atau langsung `./bantusehat db migrate --cloud`
+> lalu `./bantusehat db seed --cloud` dan `./bantusehat db verify --cloud`. CLI menampilkan rencana
+> dan meminta konfirmasi; pada database yang skemanya dulu diterapkan manual ia meminta Anda
+> menandai migrasi terakhir yang sudah diterapkan (baseline) supaya tidak dijalankan ulang.
+> Daftar migrasi di bawah tetap berlaku untuk cara manual lewat SQL Editor.
 
 ## 1. Buat proyek dan siapkan kunci
 
@@ -25,6 +32,7 @@ scripts/migration_healthcare_facilities.sql
 scripts/migration_verified_data_and_embedding_model.sql
 scripts/migration_unique_medicine_registration.sql
 scripts/migration_facility_status_tristate.sql
+scripts/migration_facility_source_url_unique.sql
 scripts/migration_private_medical_scan_storage.sql
 scripts/migration_wound_healing_estimates_unknown.sql
 scripts/migration_wound_assessment_persistence.sql
@@ -37,8 +45,7 @@ scripts/migration_medical_knowledge_hybrid_search.sql
 scripts/migration_medicines_hybrid_search.sql
 scripts/migration_clinical_knowledge_review_gate.sql
 scripts/migration_unverified_knowledge_licenses.sql
-scripts/migration_revoke_stale_typhoid_guidance.sql
-scripts/migration_revoke_unverified_skin_wound_guidance.sql
+scripts/migration_revoke_superseded_multisource_guidance.sql
 scripts/migration_patient_api_rate_limits.sql
 scripts/migration_patient_api_rate_limits_expand.sql
 scripts/migration_patient_pharmacy_rate_limit.sql
@@ -62,6 +69,9 @@ scripts/migration_patient_measurement_records_v6.sql
 scripts/migration_patient_measurement_records_v7.sql
 scripts/migration_telegram_reminders.sql
 scripts/migration_telegram_link_tokens.sql
+scripts/migration_telegram_verified_phone.sql
+scripts/migration_ai_provider_keys.sql
+scripts/migration_rate_limit_buckets_restore.sql
 scripts/migration_reminder_dose_state.sql
 scripts/migration_web_push_notifications.sql
 scripts/migration_community_consultation.sql

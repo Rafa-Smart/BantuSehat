@@ -13,7 +13,9 @@ import '../../data/repositories/health_measurement_repository_impl.dart';
 import '../../data/repositories/emergency_sos_repository_impl.dart';
 import '../../data/repositories/lab_repository_impl.dart';
 import '../../data/repositories/medical_profile_repository.dart';
+import '../../data/repositories/medicine_recommendation_repository_impl.dart';
 import '../../data/repositories/medicine_repository_impl.dart';
+import '../../domain/usecases/recommend_medicines_usecase.dart';
 import '../../data/repositories/radar_repository_impl.dart';
 import '../../data/repositories/reminder_repository_impl.dart';
 import '../../data/repositories/bundled_interview_evidence.dart';
@@ -59,6 +61,7 @@ import '../../domain/usecases/export_soap_record_usecase.dart';
 import '../../domain/usecases/manage_soap_groups_usecase.dart';
 import '../../domain/usecases/find_nearby_facilities_usecase.dart';
 import '../../domain/usecases/generate_soap_rme_usecase.dart';
+import '../../domain/usecases/get_medicine_detail_usecase.dart';
 import '../../domain/usecases/search_medicines_usecase.dart';
 import '../../domain/services/crisis_sos_throttle.dart';
 import '../../data/repositories/soap_save_repository_impl.dart';
@@ -148,6 +151,18 @@ abstract final class ServiceLocator {
       SearchMedicinesUseCase(
         MedicineRepositoryImpl(_resolveRemote(remoteDataSource)),
       );
+
+  static RecommendMedicinesUseCase recommendMedicinesUseCase([
+    Object? remoteDataSource,
+  ]) => RecommendMedicinesUseCase(
+    MedicineRecommendationRepositoryImpl(_resolveRemote(remoteDataSource)),
+  );
+
+  static GetMedicineDetailUseCase medicineDetailUseCase([
+    Object? remoteDataSource,
+  ]) => GetMedicineDetailUseCase(
+    MedicineRepositoryImpl(_resolveRemote(remoteDataSource)),
+  );
 
   static GenerateSoapRmeUseCase soapUseCase([Object? remoteDataSource]) =>
       GenerateSoapRmeUseCase(

@@ -302,7 +302,9 @@ class ApiClient {
           ..followRedirects = false;
         request.headers['Authorization'] = 'Bearer ${await _accessToken()}';
         if (fields != null) request.fields.addAll(fields);
-        request.files.add(await http.MultipartFile.fromPath(fileField, upload.path));
+        request.files.add(
+          await http.MultipartFile.fromPath(fileField, upload.path),
+        );
         final streamed = await _client.send(request).timeout(timeout);
         return http.Response.fromStream(streamed);
       }
@@ -318,7 +320,8 @@ class ApiClient {
         }
       }
 
-      if (!url.contains('/privacy/consent') && _isConsentMissingError(response)) {
+      if (!url.contains('/privacy/consent') &&
+          _isConsentMissingError(response)) {
         final synced = await _attemptConsentAutoSync();
         if (synced) response = await sendMultipart();
       }

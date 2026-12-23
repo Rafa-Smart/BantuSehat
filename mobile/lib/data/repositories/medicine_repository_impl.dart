@@ -1,3 +1,4 @@
+import '../../core/network/api_client.dart';
 import '../../domain/entities/medicine_entity.dart';
 import '../../domain/repositories/i_medicine_repository.dart';
 import '../mappers/trusted_medicine_mapper.dart';
@@ -31,5 +32,16 @@ class MedicineRepositoryImpl implements IMedicineRepository {
       totalFound: res['total_found'] ?? items.length,
       items: items,
     );
+  }
+
+  @override
+  Future<MedicineEntity?> getMedicineDetail(String ref) async {
+    try {
+      final res = await _remoteDataSource.getMedicineDetail(ref: ref);
+      return mapTrustedMedicine(res);
+    } on ApiException catch (e) {
+      if (e.statusCode == 404) return null;
+      rethrow;
+    }
   }
 }

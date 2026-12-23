@@ -130,9 +130,15 @@ Ada dua jalur. Keduanya memakai kode yang sama; bedanya hanya di mana Supabase b
 docker compose up
 
 # Jalur B — tanpa Docker, terhubung ke Supabase cloud milik Anda
-./bantusehat setup      # pasang dependensi, buat kunci internal, panduan API key
-./bantusehat run        # web + backend
+./bantusehat setup cloud  # pasang dependensi, buat kunci internal, isi Supabase cloud + API key
+./bantusehat dev          # web + backend lokal (Supabase cloud dari .env)
+
+# Jalur C — produksi (Supabase cloud + HF Space + Vercel + GitHub Actions)
+./bantusehat setup prod   # migrasi, seed, secret HF (tidak menimpa yang ada), deploy, kunci AI, secret GitHub
+./bantusehat status --prod
 ```
+
+Tidak yakin pilih yang mana? `./bantusehat setup` menanyakan jalurnya lalu menuntun. Docker lokal memakai kunci enkripsi dan kunci Supabase lokalnya sendiri, terpisah dari `.env`; backend produksi menolak kunci lokal itu.
 
 Perintah harian: `./bantusehat up | down | logs <layanan> | reset` (Docker), `./bantusehat doctor` (diagnosa), `./bantusehat test` (semua tes).
 

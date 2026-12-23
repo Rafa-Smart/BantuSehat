@@ -2,7 +2,6 @@
 
 import json
 import urllib.request
-from typing import Optional
 
 GEMINI_MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 

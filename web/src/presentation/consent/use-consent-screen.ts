@@ -41,7 +41,6 @@ export function useConsentScreen({
   }, []);
 
   const navigate = (path: string) => {
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     if (typeof window !== 'undefined') window.location.assign(path);
   };
 

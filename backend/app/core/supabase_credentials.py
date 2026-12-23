@@ -24,6 +24,23 @@ def _jwt_claims(key: str) -> dict | None:
     return claims if isinstance(claims, dict) else None
 
 
+# Kunci enkripsi publik milik docker-compose.yml (database lokal). Tes menjaga keduanya sama.
+LOCAL_DEV_DATA_KEY = "pemHhs13OTqWvqqiw4QVuXUE6tZn_o4AcESHtit789w="
+
+
+def uses_local_dev_data_key(single: str, keyring_json: str) -> bool:
+    """True bila kunci enkripsi (tunggal "kid:b64"/"b64" atau keyring JSON) memuat kunci lokal publik."""
+    values = [single.split(":", 1)[-1].strip()] if single and single.strip() else []
+    if keyring_json and keyring_json.strip():
+        try:
+            parsed = json.loads(keyring_json)
+        except ValueError:
+            parsed = {}
+        if isinstance(parsed, dict):
+            values += [str(v).strip() for v in parsed.values()]
+    return LOCAL_DEV_DATA_KEY in values
+
+
 def is_local_dev_key(value: str) -> bool:
     """True bila kunci adalah JWT Supabase lokal yang ikut di-commit."""
     if not isinstance(value, str) or not value.strip().startswith("eyJ"):

@@ -69,7 +69,7 @@ class ClaimDoctorHandshakeSessionUseCase:
             raise ValueError(f"PIN salah. Sisa percobaan: {remaining} kali.")
 
         # Successfully claimed
-        claimed = await self.handshake_repo.claim_session(session.id)
+        await self.handshake_repo.claim_session(session.id)
         session_token = generate_session_token(session.id, session.pin_salt)
 
         return ClaimHandshakeResultDTO(

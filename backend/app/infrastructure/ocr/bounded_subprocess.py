@@ -4,7 +4,6 @@ import os
 import subprocess
 import threading
 from dataclasses import dataclass
-from typing import Callable, Optional
 
 from app.core.errors import ThirdPartyServiceError
 

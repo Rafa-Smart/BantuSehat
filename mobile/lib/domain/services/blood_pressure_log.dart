@@ -7,9 +7,9 @@ enum BpBand { low, normal, elevated, hypertensionHome, crisis }
 extension BpBandKey on BpBand {
   /// Value stored in `result.band` (identical to the web build).
   String get key => switch (this) {
-        BpBand.hypertensionHome => 'hypertension_home',
-        _ => name,
-      };
+    BpBand.hypertensionHome => 'hypertension_home',
+    _ => name,
+  };
 }
 
 class BpClassification {
@@ -47,7 +47,9 @@ String? validateBloodPressure(int? systolic, int? diastolic, int? pulse) {
       diastolic > BpRange.diastolicMax) {
     return 'Masukkan sistolik (50–300) dan diastolik (30–200) yang valid.';
   }
-  if (diastolic >= systolic) return 'Diastolik harus lebih kecil dari sistolik.';
+  if (diastolic >= systolic) {
+    return 'Diastolik harus lebih kecil dari sistolik.';
+  }
   if (pulse != null && (pulse < BpRange.pulseMin || pulse > BpRange.pulseMax)) {
     return 'Nadi harus antara 30–220 bpm.';
   }
@@ -60,8 +62,7 @@ BpClassification classifyBloodPressure(int systolic, int diastolic) {
       band: BpBand.crisis,
       status: IndicativeStatus.consult,
       label: 'Krisis Tekanan Darah (≥180/120)',
-      summary:
-          'Angka berada di rentang krisis hipertensi. Ulangi dalam 5 menit dalam keadaan tenang; bila ada nyeri dada, sesak, sakit kepala hebat, atau kelemahan satu sisi, segera ke IGD.',
+      summary: 'Angka berada di rentang krisis hipertensi. Ulangi dalam 5 menit dalam keadaan tenang; bila ada nyeri dada, sesak, sakit kepala hebat, atau kelemahan satu sisi, segera ke IGD.',
     );
   }
   if (systolic >= 135 || diastolic >= 85) {
@@ -69,8 +70,7 @@ BpClassification classifyBloodPressure(int systolic, int diastolic) {
       band: BpBand.hypertensionHome,
       status: IndicativeStatus.consult,
       label: 'Tinggi untuk Pengukuran Rumah (≥135/85)',
-      summary:
-          'Melewati ambang rata-rata tekanan darah rumahan (≥135/85 mmHg, setara ≥140/90 di klinik). Catat 2× sehari selama 7 hari lalu konsultasikan ke dokter.',
+      summary: 'Melewati ambang rata-rata tekanan darah rumahan (≥135/85 mmHg, setara ≥140/90 di klinik). Catat 2× sehari selama 7 hari lalu konsultasikan ke dokter.',
     );
   }
   if (systolic >= 125 || diastolic >= 80) {
@@ -78,8 +78,7 @@ BpClassification classifyBloodPressure(int systolic, int diastolic) {
       band: BpBand.elevated,
       status: IndicativeStatus.monitor,
       label: 'Meningkat / Perlu Dipantau',
-      summary:
-          'Berada di zona batas atas rumahan. Pertahankan diet rendah garam (≤5 g/hari), olahraga teratur, dan ukur berkala.',
+      summary: 'Berada di zona batas atas rumahan. Pertahankan diet rendah garam (≤5 g/hari), olahraga teratur, dan ukur berkala.',
     );
   }
   if (systolic < 90 || diastolic < 60) {
@@ -87,8 +86,7 @@ BpClassification classifyBloodPressure(int systolic, int diastolic) {
       band: BpBand.low,
       status: IndicativeStatus.monitor,
       label: 'Tekanan Darah Rendah (<90/60)',
-      summary:
-          'Angka di bawah 90/60 mmHg. Bila disertai pusing, lemas, pingsan, atau berkeringat dingin, duduk/berbaring dan segera periksa ke dokter. Bila tanpa keluhan, ukur ulang dan pantau.',
+      summary: 'Angka di bawah 90/60 mmHg. Bila disertai pusing, lemas, pingsan, atau berkeringat dingin, duduk/berbaring dan segera periksa ke dokter. Bila tanpa keluhan, ukur ulang dan pantau.',
     );
   }
   return const BpClassification(

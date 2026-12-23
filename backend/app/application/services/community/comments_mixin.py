@@ -1,20 +1,12 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
-from uuid import UUID, uuid4
+from datetime import datetime, timezone
+from uuid import UUID
 
-from app.application.ports.community_store import CommunityStore
 from .constants import (
-    ALLOWED_MEDIA_MIME,
-    COMMUNITY_RATE_LIMIT_ACTIONS,
     DELETED_COMMENT_PLACEHOLDER,
     MAX_COMMENT_DEPTH,
-    MAX_IMAGE_BYTES,
-    MAX_POST_MEDIA_ITEMS,
-    MAX_POST_VIDEO_ITEMS,
-    MAX_VIDEO_BYTES,
     VALID_COMMENT_SORTS,
-    VALID_FEED_SORTS,
     CommunityError,
 )
 

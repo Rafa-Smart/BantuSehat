@@ -1,7 +1,6 @@
 'use client';
 
-import type { ChatMessage, ChatSuggestedAction } from '@/domain/entities/chat';
-import { extractMedicationTitle, mentionsMedication } from '@/domain/chat/chat-medication-hint';
+import type { ChatMessage, ChatReminderDraft, ChatSuggestedAction } from '@/domain/entities/chat';
 import { ClinicalMarkdownText } from '@/presentation/components/clinical-markdown-text';
 import type { FollowUpAnswerEntry } from './chat-follow-up-wizard';
 import { ChatSuggestedActions } from './chat-suggested-actions';
@@ -11,7 +10,7 @@ import { BubbleFollowUp } from './chat-message-bubble/bubble-follow-up';
 import { BubbleCitations } from './chat-message-bubble/bubble-citations';
 import { BubbleFooter } from './chat-message-bubble/bubble-footer';
 import { BubbleHeader } from './chat-message-bubble/bubble-header';
-import { BubbleMedicationHint } from './chat-message-bubble/bubble-medication-hint';
+import { BubbleReminderDrafts } from './chat-message-bubble/bubble-reminder-drafts';
 
 export interface ChatMessageBubbleProps {
   message: ChatMessage;
@@ -21,8 +20,9 @@ export interface ChatMessageBubbleProps {
   onSpeak: (message: ChatMessage) => void;
   onStopSpeak: () => void;
   onCopy: (message: ChatMessage) => void;
-  onOpenReminderSuggestion: (title: string, instructions?: string) => void;
-  onOpenRadar?: (medicineName: string) => void;
+  onOpenReminderDraft: (draft: ChatReminderDraft) => void;
+  /** Hanya diisi bila jawaban ini memenuhi syarat rekomendasi obat (lihat canRecommendMedicine). */
+  onRecommend?: () => void;
   onSuggestedAction?: (action: ChatSuggestedAction) => void;
   onCompleteFollowUpWizard?: (
     summaryText: string,
@@ -39,8 +39,8 @@ export function ChatMessageBubble({
   onSpeak,
   onStopSpeak,
   onCopy,
-  onOpenReminderSuggestion,
-  onOpenRadar,
+  onOpenReminderDraft,
+  onRecommend,
   onSuggestedAction,
   onCompleteFollowUpWizard,
 }: ChatMessageBubbleProps) {
@@ -48,10 +48,6 @@ export function ChatMessageBubble({
   const isEmergency = message.isEmergency;
   const isError = message.isError ?? false;
   const isWelcome = message.id.startsWith('welcome-');
-
-  // Deteksi anjuran obat untuk tombol 1-ketuk pengingat
-  const lowerText = message.text.toLowerCase();
-  const hasMedHint = isAi && !isError && mentionsMedication(lowerText);
 
   const formattedTime = new Intl.DateTimeFormat('id-ID', {
     hour: '2-digit',
@@ -126,12 +122,17 @@ export function ChatMessageBubble({
           />
         )}
 
-        {hasMedHint && (
-          <BubbleMedicationHint
-            medicationTitle={extractMedicationTitle(lowerText)}
-            onOpenRadar={onOpenRadar}
-            onOpenReminderSuggestion={onOpenReminderSuggestion}
-          />
+        {isAi && !isError && message.reminderDrafts && message.reminderDrafts.length > 0 && (
+          <BubbleReminderDrafts drafts={message.reminderDrafts} onOpenDraft={onOpenReminderDraft} />
+        )}
+        {onRecommend && (
+          <button
+            type="button"
+            onClick={onRecommend}
+            className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-[#0E7490] px-3 py-1.5 text-xs font-bold text-[#0E7490] transition-all hover:bg-[#ECFEFF] active:scale-[0.98] cursor-pointer"
+          >
+            Rekomendasi obat
+          </button>
         )}
 
         {message.citations.length > 0 && <BubbleCitations citations={message.citations} />}

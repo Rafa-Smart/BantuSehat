@@ -13,7 +13,7 @@ from app.application.use_cases.generate_soap_narrative import (
     GenerateSoapNarrativeUseCase,
     SoapNarrativeResult,
 )
-from app.domain.entities.soap_evidence import EvidenceBundle, EvidenceItem
+from app.domain.entities.soap_evidence import EvidenceBundle
 from app.domain.entities.soap_record import (
     AssessmentData,
     ObjectiveData,

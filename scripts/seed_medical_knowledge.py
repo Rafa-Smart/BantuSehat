@@ -13,7 +13,10 @@ import sys
 import time
 import urllib.error
 import urllib.request
+
+import gemini_embedding
 from supabase_api_keys import secret_key_from_env, service_headers
+from clinical_review_decisions import review_fields
 from rag_seed_contract import compute_hash, is_valid_embedding, validate_knowledge_dataset, validate_runtime_credentials
 
 def load_env():
@@ -30,45 +33,9 @@ def load_env():
                 env_vars[key.strip()] = val.strip()
     return env_vars
 
-def get_gemini_embedding(text: str, api_key: str):
-    """Menghasilkan vektor embedding 768 dimensi via Gemini gemini-embedding-001."""
-    endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent"
-    payload = {
-        "content": {
-            "parts": [{"text": text}]
-        },
-        "outputDimensionality": 768
-    }
-    data_bytes = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        endpoint,
-        data=data_bytes,
-        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-        method="POST"
-    )
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                res_json = json.loads(resp.read().decode("utf-8"))
-                values = res_json.get("embedding", {}).get("values", [])
-                if (
-                    not isinstance(values, list) or len(values) != 768
-                    or any(isinstance(value, bool) or not isinstance(value, (int, float))
-                           or not math.isfinite(value) for value in values)
-                ):
-                    return []
-                return values
-        except urllib.error.HTTPError as e:
-            if e.code == 429:
-                print(f"   [Rate Limit 429] Menunggu jeda 3 detik (Percobaan {attempt+1}/3)...")
-                time.sleep(3)
-            else:
-                print(f"   [Error Gemini] HTTP {e.code}; detail disembunyikan.")
-                break
-        except Exception as e:
-            print(f"   [Exception] {type(e).__name__}; detail disembunyikan.")
-            time.sleep(2)
-    return []
+def get_gemini_embedding(text, api_key):
+    """Delegasi ke scripts/gemini_embedding.py (satu implementasi, mendukung beberapa kunci)."""
+    return gemini_embedding.embed(text, api_key, model="gemini-embedding-001")
 
 def upsert_to_supabase(records: list, url: str, service_key: str):
     """Mengirim data batch ke REST endpoint Supabase."""
@@ -127,7 +94,7 @@ def main():
         print("❌ Seeding RAG dibatalkan: dataset atau kredensial tidak memenuhi kontrak.")
         sys.exit(2)
 
-    print(f"📂 Ditemukan {len(chunks)} chunk kandidat RAG; semua akan tetap unreviewed.")
+    print(f"📂 Ditemukan {len(chunks)} chunk kandidat RAG; status review mengikuti data/clinical_review_decisions.json (default unreviewed).")
 
     prepared_records = []
     print("\n⚡ [1/2] Menghasilkan Vektor Embedding Gemini (768 Dimensi)...")
@@ -157,7 +124,7 @@ def main():
             "content_hash": h,
             "embedding": vec,
             "embedding_model": "gemini-embedding-001",
-            "clinical_review_status": "unreviewed",
+            **review_fields(h),  # keputusan dari data/clinical_review_decisions.json
         }
         prepared_records.append(record)
         time.sleep(0.5)
@@ -165,7 +132,7 @@ def main():
     print("\n🚀 [2/2] Mengirim Data ke Supabase (REST API)...")
     success_count, failed = upload_chunks(prepared_records, sb_url, sb_key)
 
-    print(f"\n{'❌' if failed else '✅'} HASIL IMPOR RAG: {success_count}/{len(prepared_records)} chunk tersimpan; status klinis tetap unreviewed.")
+    print(f"\n{'❌' if failed else '✅'} HASIL IMPOR RAG: {success_count}/{len(prepared_records)} chunk tersimpan; status review mengikuti data/clinical_review_decisions.json.")
     if failed or success_count != len(prepared_records):
         sys.exit(1)
 

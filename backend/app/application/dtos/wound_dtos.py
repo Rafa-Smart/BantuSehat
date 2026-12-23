@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import List, Optional, Dict, Any
+from typing import List, Optional
 from app.domain.entities.wound_record import WoundHealingPhase, FirstAidStep
 from app.domain.entities.medical_knowledge import MedicalKnowledgeChunk
 

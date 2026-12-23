@@ -178,26 +178,39 @@ const jaegerPassages = <int, JaegerPassage>{
     mEquivalent: '1.0M · N10',
     sentence: 'Istirahatkan mata dua puluh detik setiap selesai menatap layar.',
     keyword: 'menatap layar',
-    options: ['menatap layar', 'membaca koran', 'mengemudi malam', 'berlari cepat'],
+    options: [
+      'menatap layar',
+      'membaca koran',
+      'mengemudi malam',
+      'berlari cepat',
+    ],
   ),
   5: JaegerPassage(
     jLevel: 5,
     mEquivalent: '0.8M · N8',
-    sentence: 'Cahaya lampu baca sebaiknya datang dari samping agar tidak silau.',
+    sentence:
+        'Cahaya lampu baca sebaiknya datang dari samping agar tidak silau.',
     keyword: 'dari samping',
     options: ['dari samping', 'dari bawah', 'amat redup', 'berkedip cepat'],
   ),
   3: JaegerPassage(
     jLevel: 3,
     mEquivalent: '0.6M · N6',
-    sentence: 'Pemeriksaan refraksi rutin membantu mendeteksi perubahan fokus dini.',
+    sentence:
+        'Pemeriksaan refraksi rutin membantu mendeteksi perubahan fokus dini.',
     keyword: 'perubahan fokus',
-    options: ['perubahan fokus', 'tekanan darah', 'detak jantung', 'suhu ruangan'],
+    options: [
+      'perubahan fokus',
+      'tekanan darah',
+      'detak jantung',
+      'suhu ruangan',
+    ],
   ),
   2: JaegerPassage(
     jLevel: 2,
     mEquivalent: '0.5M · N5',
-    sentence: 'Huruf kecil pada etiket obat perlu dibaca teliti sebelum diminum.',
+    sentence:
+        'Huruf kecil pada etiket obat perlu dibaca teliti sebelum diminum.',
     keyword: 'etiket obat',
     options: ['etiket obat', 'tiket kereta', 'buku catatan', 'peta jalan'],
   ),
@@ -206,7 +219,12 @@ const jaegerPassages = <int, JaegerPassage>{
     mEquivalent: '0.4M · N4',
     sentence: 'Ketajaman baca jarak dekat dinilai pada jarak nyaman sekitar tiga puluh lima sentimeter.',
     keyword: 'tiga puluh lima',
-    options: ['tiga puluh lima', 'dua puluh dua', 'lima puluh enam', 'seratus meter'],
+    options: [
+      'tiga puluh lima',
+      'dua puluh dua',
+      'lima puluh enam',
+      'seratus meter',
+    ],
   ),
 };
 
@@ -388,15 +406,17 @@ VisualFieldSummary summarizeVisualField({
   for (final k in totalByQ.keys) {
     final tot = totalByQ[k] ?? 0;
     final m = byQ[k] ?? 0;
-    ratios[k] = tot > 0 ? double.parse(((tot - m) / tot).toStringAsFixed(2)) : 1.0;
+    ratios[k] = tot > 0
+        ? double.parse(((tot - m) / tot).toStringAsFixed(2))
+        : 1.0;
   }
 
   rts.sort();
   final medianRt = rts.isEmpty
       ? 0
       : rts.length.isOdd
-          ? rts[rts.length ~/ 2]
-          : ((rts[rts.length ~/ 2 - 1] + rts[rts.length ~/ 2]) / 2).round();
+      ? rts[rts.length ~/ 2]
+      : ((rts[rts.length ~/ 2 - 1] + rts[rts.length ~/ 2]) / 2).round();
 
   final reliability = (falsePositives <= 1 && fixationLosses == 0)
       ? 'high'

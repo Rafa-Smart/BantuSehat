@@ -17,6 +17,7 @@ import seed_extended_knowledge
 import seed_multisource_knowledge
 import seed_lab_guidelines
 import rag_seed_contract
+import clinical_review_decisions
 
 
 class ClinicalRagReviewGateTests(unittest.TestCase):
@@ -34,39 +35,24 @@ class ClinicalRagReviewGateTests(unittest.TestCase):
         self.assertIn("as restrictive for select to anon, authenticated", migration)
         self.assertIn("security definer\nset search_path = ''", migration)
 
-    def test_newer_typhoid_guideline_revokes_prior_approval_without_deleting_audit_rows(self):
-        migration = (ROOT / "scripts/migration_revoke_stale_typhoid_guidance.sql").read_text(
+    def test_superseded_multisource_revocation_never_targets_current_seed_chunks(self):
+        migration = (ROOT / "scripts/migration_revoke_superseded_multisource_guidance.sql").read_text(
             encoding="utf-8"
         )
-        self.assertIn("where icd_10_code = 'A01.0'", migration)
-        self.assertIn("source_title ilike '%HK.01.07/MENKES/1186/2022%'", migration)
-        self.assertIn("clinical_review_status = 'unreviewed'", migration)
-        self.assertIn("clinical_reviewed_at = null", migration)
+        revoked = set(re.findall(r"'([0-9a-f]{64})'", migration))
+        self.assertEqual(len(revoked), 15)
         self.assertNotIn("delete from", migration.lower())
-
-    def test_unverified_skin_wound_chunks_cannot_keep_or_gain_approval_from_seeds(self):
-        migration = (ROOT / "scripts/migration_revoke_unverified_skin_wound_guidance.sql").read_text(
-            encoding="utf-8"
-        )
-        self.assertEqual(len(re.findall(r"'[0-9a-f]{64}'", migration)), 10)
-        migration_hashes = set(re.findall(r"'([0-9a-f]{64})'", migration))
-        seed_hashes = {
-            seed_module.compute_hash(item["content"])
-            for seed_module in (seed_skin_guidelines, seed_wound_guidelines)
-            for item in (
-                seed_module.SKIN_KNOWLEDGE_CHUNKS
-                if seed_module is seed_skin_guidelines
-                else seed_module.WOUND_KNOWLEDGE_CHUNKS
-            )
+        current = {
+            rag_seed_contract.compute_hash(row["content_chunk"])
+            for path in (ROOT / "data").glob("seed_*knowledge*.json")
+            for row in json.loads(path.read_text(encoding="utf-8"))
         }
-        self.assertEqual(migration_hashes, seed_hashes)
-        self.assertIn("clinical_review_status = 'unreviewed'", migration)
-        self.assertIn("and clinical_review_status = 'approved'", migration)
-        self.assertIn("clinical_review_notes = null", migration)
-        self.assertNotIn("delete from", migration.lower())
+        self.assertFalse(revoked & current)
+
+    def test_skin_wound_seeders_take_review_state_only_from_recorded_decisions(self):
         for script_name in ("seed_skin_guidelines.py", "seed_wound_guidelines.py"):
             script = (ROOT / "scripts" / script_name).read_text(encoding="utf-8")
-            self.assertIn('"clinical_review_status": "unreviewed"', script)
+            self.assertIn("**review_fields(content_hash)", script)
             self.assertIn("secret_key_from_env(env)", script)
             self.assertNotIn('env.get("SUPABASE_ANON_KEY", "")', script)
             self.assertIn("?on_conflict=content_hash", script)
@@ -138,7 +124,7 @@ class ClinicalRagReviewGateTests(unittest.TestCase):
         rag_seed_contract.validate_knowledge_dataset(lab_rows)
         for filename in ("seed_extended_medical_knowledge.json", "seed_multisource_medical_knowledge.json"):
             rows = json.loads((ROOT / "data" / filename).read_text())
-            with self.subTest(dataset=filename), self.assertRaises(ValueError):
+            with self.subTest(dataset=filename):
                 rag_seed_contract.validate_knowledge_dataset(rows)
 
     def test_rag_seeders_pin_idempotency_and_reset_review_on_upsert(self):
@@ -150,7 +136,8 @@ class ClinicalRagReviewGateTests(unittest.TestCase):
             with self.subTest(seeder=module_name):
                 script = (ROOT / "scripts" / f"{module_name}.py").read_text()
                 self.assertIn("?on_conflict=content_hash", script)
-                self.assertIn('"clinical_review_status": "unreviewed"', script)
+                self.assertIn("**review_fields(", script)
+                self.assertNotIn('"clinical_review_status": "approved"', script)
 
     def test_embedding_contract_rejects_non_finite_or_wrong_dimension_vectors(self):
         self.assertTrue(rag_seed_contract.is_valid_embedding([0.25] * 768))
@@ -175,6 +162,91 @@ class ClinicalRagReviewGateTests(unittest.TestCase):
                 request = urlopen.call_args.args[0]
                 self.assertTrue(request.full_url.endswith("medical_knowledge?on_conflict=content_hash"))
                 self.assertEqual(request.get_header("Prefer"), "resolution=merge-duplicates")
+
+
+def _all_seed_chunks():
+    """(content_hash, chunk) untuk setiap chunk RAG yang dikelola seeder di repo."""
+    chunks = []
+    for name in (
+        "seed_medical_knowledge", "seed_extended_medical_knowledge",
+        "seed_multisource_medical_knowledge", "seed_non_cancer_skin_wound_knowledge",
+        "seed_lab_clinical_guidelines",
+    ):
+        for item in json.loads((ROOT / "data" / f"{name}.json").read_text(encoding="utf-8")):
+            chunks.append((rag_seed_contract.compute_hash(item["content_chunk"]), item))
+    for item in seed_skin_guidelines.SKIN_KNOWLEDGE_CHUNKS + seed_wound_guidelines.WOUND_KNOWLEDGE_CHUNKS:
+        chunks.append((rag_seed_contract.compute_hash(item["content"]), item))
+    return chunks
+
+
+class ClinicalReviewDecisionsTests(unittest.TestCase):
+    def setUp(self):
+        self.decisions = clinical_review_decisions.load_decisions()
+        self.chunks = dict(_all_seed_chunks())
+
+    def test_every_decision_points_to_a_chunk_that_the_seeders_manage(self):
+        self.assertTrue(self.decisions)
+        self.assertEqual(set(self.decisions) - set(self.chunks), set())
+
+    def test_decisions_never_reapprove_superseded_chunks(self):
+        superseded = (ROOT / "scripts/migration_revoke_superseded_multisource_guidance.sql").read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r"'([0-9a-f]{64})'", superseded)) & set(self.decisions), set())
+
+    def test_every_approval_is_honestly_labelled_as_not_clinician_verified(self):
+        for content_hash, decision in self.decisions.items():
+            with self.subTest(chunk=decision.get("chunk")):
+                self.assertIn("belum diverifikasi klinisi", decision["reviewed_by"].lower())
+                self.assertIn("BELUM diverifikasi klinisi", decision["notes"])
+                self.assertNotIn("Verified for Competition", json.dumps(decision))
+
+    def test_deliberately_accepted_high_risk_chunks_carry_their_own_caveat(self):
+        notes = {self.chunks[h].get("icd_10_code"): d["notes"] for h, d in self.decisions.items()}
+        typhoid = [d["notes"] for h, d in self.decisions.items() if self.chunks[h].get("icd_10_code") == "A01.0"]
+        self.assertTrue(typhoid)
+        self.assertTrue(all("2026" in n for n in typhoid))
+        skin_wound_hashes = {
+            rag_seed_contract.compute_hash(item["content"])
+            for item in seed_skin_guidelines.SKIN_KNOWLEDGE_CHUNKS + seed_wound_guidelines.WOUND_KNOWLEDGE_CHUNKS
+        }
+        accepted = skin_wound_hashes & set(self.decisions)
+        self.assertEqual(len(accepted), 10)
+        self.assertTrue(all("sumber primer" in self.decisions[h]["notes"] for h in accepted))
+
+    def test_review_fields_default_to_unreviewed_with_all_four_columns(self):
+        fields = clinical_review_decisions.review_fields("0" * 64, {})
+        self.assertEqual(fields, {
+            "clinical_review_status": "unreviewed", "clinical_reviewed_at": None,
+            "clinical_reviewed_by": None, "clinical_review_notes": None,
+        })
+
+    def test_changed_content_loses_approval_because_decision_is_bound_to_hash(self):
+        approved_hash, decision = next(iter(self.decisions.items()))
+        approved = clinical_review_decisions.review_fields(approved_hash)
+        self.assertEqual(approved["clinical_review_status"], "approved")
+        self.assertEqual(approved["clinical_reviewed_by"], decision["reviewed_by"])
+        edited = rag_seed_contract.compute_hash("isi chunk yang sudah diubah")
+        self.assertEqual(
+            clinical_review_decisions.review_fields(edited)["clinical_review_status"], "unreviewed"
+        )
+
+    def test_invalid_decisions_are_rejected(self):
+        good = {"status": "approved", "reviewed_by": "dr. A", "reviewed_at": "2026-11-17T03:56:38+00:00", "notes": None}
+        h = "a" * 64
+        clinical_review_decisions.validate_decisions({h: good})
+        bad_cases = {
+            "hash": {"xyz": good},
+            "status": {h: {**good, "status": "rejected"}},
+            "reviewer": {h: {**good, "reviewed_by": "  "}},
+            "naive_time": {h: {**good, "reviewed_at": "2026-11-17T03:56:38"}},
+            "no_time": {h: {k: v for k, v in good.items() if k != "reviewed_at"}},
+        }
+        for name, payload in bad_cases.items():
+            with self.subTest(case=name), self.assertRaises(ValueError):
+                clinical_review_decisions.validate_decisions(payload)
+
+    def test_missing_decisions_file_fails_loudly_instead_of_dropping_approvals(self):
+        with self.assertRaises(ValueError):
+            clinical_review_decisions.load_decisions(ROOT / "data" / "tidak_ada.json")
 
 
 if __name__ == "__main__":

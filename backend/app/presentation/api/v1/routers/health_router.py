@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Header, status
 from fastapi.responses import JSONResponse
 
 from app.application.use_cases.check_system_readiness import (
-    REQUIRED_SCHEMA_CHECKS,
+    REQUIRED_SCHEMA_CHECKS as REQUIRED_SCHEMA_CHECKS,  # diekspor ulang; dipakai tes skema
     CheckSystemReadinessUseCase,
 )
 from app.core.config import Settings, get_settings

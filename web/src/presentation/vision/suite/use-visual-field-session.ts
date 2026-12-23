@@ -50,6 +50,7 @@ export function persistVisualFieldResult(
 
 export function useVisualFieldSession(persistMeasurement: PersistMeasurement) {
   const vfIdRef = useRef<string | null>(null);
+  const [measurementId, setMeasurementId] = useState<string>();
   const vfRightSummaryRef = useRef<VisualFieldSummary | null>(null);
   const [vfEye, setVfEye] = useState<0 | 1>(0);
   const [vfRunning, setVfRunning] = useState(false);
@@ -98,6 +99,7 @@ export function useVisualFieldSession(persistMeasurement: PersistMeasurement) {
         const l = summary;
         const rel = combineVfReliability(r, l);
         const id = (vfIdRef.current ??= createUuidV4());
+        setMeasurementId(id);
         persistVisualFieldResult(persistMeasurement, id, r, l, rel);
       }
       return;
@@ -169,17 +171,16 @@ export function useVisualFieldSession(persistMeasurement: PersistMeasurement) {
     rel: Reliability,
   ) => {
     const id = (vfIdRef.current ??= createUuidV4());
+    setMeasurementId(id);
     persistVisualFieldResult(persistMeasurement, id, r, l, rel);
   };
 
   const retakeVisualField = () => {
     vfIdRef.current = null;
+    setMeasurementId(undefined);
     vfRightSummaryRef.current = null;
     startVisualField(0);
   };
-
-  const readMeasurementId = () => vfIdRef.current ?? undefined;
-  const measurementId = readMeasurementId();
 
   return {
     vfEye,

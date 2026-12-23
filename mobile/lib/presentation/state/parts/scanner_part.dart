@@ -8,6 +8,7 @@ extension HealtyAppStateScanner on HealtyAppState {
       notifyListeners();
     }
   }
+
   File? get selectedLabFile => _selectedLabFile;
   LabScanResultEntity? get labResult => _labResult;
   bool get isScanningLab => _isScanningLab;
@@ -20,6 +21,7 @@ extension HealtyAppStateScanner on HealtyAppState {
     _isScanningLab = false;
     notifyListeners();
   }
+
   void clearSelectedScanFile(int tab) {
     if (tab == 0) {
       _labAnalysisRequestId++;
@@ -44,6 +46,7 @@ extension HealtyAppStateScanner on HealtyAppState {
     }
     notifyListeners();
   }
+
   Future<void> analyzeLabReport({
     required String gender,
     int? patientAgeYears,
@@ -85,6 +88,7 @@ extension HealtyAppStateScanner on HealtyAppState {
       }
     }
   }
+
   File? get selectedSkinFile => _selectedSkinFile;
   SkinScanResultEntity? get skinResult => _skinResult;
   bool get isScanningSkin => _isScanningSkin;
@@ -97,10 +101,12 @@ extension HealtyAppStateScanner on HealtyAppState {
     _isScanningSkin = false;
     notifyListeners();
   }
+
   bool get includeScanProfile => _includeScanProfile;
 
   Future<void> loadScanProfilePreference() async {
-    final value = await ServiceLocator.scanProfilePreferenceRepository().getIncludeProfile();
+    final value = await ServiceLocator.scanProfilePreferenceRepository()
+        .getIncludeProfile();
     if (value == _includeScanProfile) return;
     _includeScanProfile = value;
     notifyListeners();
@@ -110,7 +116,9 @@ extension HealtyAppStateScanner on HealtyAppState {
     if (value == _includeScanProfile) return;
     _includeScanProfile = value;
     notifyListeners();
-    await ServiceLocator.scanProfilePreferenceRepository().setIncludeProfile(value);
+    await ServiceLocator.scanProfilePreferenceRepository().setIncludeProfile(
+      value,
+    );
   }
 
   Future<void> analyzeSkinLesion({String? notes, bool? evolvingSigns}) async {
@@ -152,6 +160,7 @@ extension HealtyAppStateScanner on HealtyAppState {
       }
     }
   }
+
   File? get selectedWoundFile => _selectedWoundFile;
   WoundScanResultEntity? get woundResult => _woundResult;
   bool get isScanningWound => _isScanningWound;
@@ -164,6 +173,7 @@ extension HealtyAppStateScanner on HealtyAppState {
     _isScanningWound = false;
     notifyListeners();
   }
+
   Future<void> analyzeWound({String? notes}) async {
     if (_selectedWoundFile == null) return;
     final requestId = ++_woundAnalysisRequestId;
@@ -202,6 +212,7 @@ extension HealtyAppStateScanner on HealtyAppState {
       }
     }
   }
+
   Future<List<SkinScanHistoryItem>> fetchSkinScanHistory({int limit = 20}) =>
       _skinRepository.getHistory(limit: limit);
   Future<List<WoundScanHistoryItem>> fetchWoundScanHistory({int limit = 20}) =>

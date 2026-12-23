@@ -360,39 +360,32 @@ class MedicineProviderFailClosedTests(unittest.IsolatedAsyncioTestCase):
             item.registration_expires_at,
         )
 
-    async def test_search_medicines_lists_all_verified_when_query_is_empty(self):
+    async def test_empty_query_browses_live_bpom_catalog_not_the_database(self):
         from app.application.dtos.medicine_dtos import MedicineSearchInput
+        from app.application.use_cases.browse_common_medicines import BrowseCommonMedicinesUseCase
         from app.application.use_cases.search_medicines import SearchMedicinesUseCase
         from app.domain.entities.medicine import DrugClass, Medicine
 
         bpom_item = Medicine(
-            id=1,
-            generic_name="Parasetamol 500 mg",
-            brand_names=["Sanmol"],
-            drug_class=DrugClass.BEBAS,
-            indication="",
-            standard_dosage="",
-            contraindications=None,
-            warnings="Data registrasi saja.",
-            online_search_query=None,
-            is_prescription_required=False,
-            bpom_registration_number="DBL123",
-            source_url="https://cekbpom.pom.go.id/product/1",
+            id=None, generic_name="Paracetamol", brand_names=["Sanmol"], drug_class=DrugClass.BEBAS,
+            indication="", standard_dosage="", contraindications=None, warnings="Data registrasi saja.",
+            online_search_query=None, is_prescription_required=False,
+            bpom_registration_number="DBL123", source_url="https://cekbpom.pom.go.id/product/1",
         )
         repo = SimpleNamespace(
-            list_verified=AsyncMock(return_value=[bpom_item]),
+            list_verified=AsyncMock(return_value=[]),
             get_by_category=AsyncMock(return_value=[]),
             search_by_keyword=AsyncMock(return_value=[]),
         )
-        ext = SimpleNamespace(search_medicines=AsyncMock(return_value=[]))
-        uc = SearchMedicinesUseCase(repo, external_client=ext)
+        bpom = SimpleNamespace(search_medicines=AsyncMock(return_value=[bpom_item]))
+        browse = BrowseCommonMedicinesUseCase(bpom, names=("paracetamol",))
+        uc = SearchMedicinesUseCase(repo, external_client=bpom, browse=browse)
 
         res = await uc.execute(MedicineSearchInput(query="", limit=50))
 
-        repo.list_verified.assert_awaited_once_with(limit=50)
-        ext.search_medicines.assert_not_awaited()
-        self.assertEqual(res.total_found, 1)
-        self.assertEqual(res.items[0].generic_name, "Parasetamol 500 mg")
+        repo.list_verified.assert_not_awaited()
+        self.assertEqual([i.generic_name for i in res.items], ["Paracetamol"])
+        self.assertEqual(res.items[0].bpom_registration_number, "DBL123")
 
     async def test_search_medicines_merges_openfda_results_and_deduplicates(self):
         from app.application.dtos.medicine_dtos import MedicineSearchInput

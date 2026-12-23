@@ -8,6 +8,7 @@ from app.application.use_cases.clinical_chat import (
     stage_emergency_gate,
     stage_follow_up,
     stage_generation,
+    stage_reminder_draft,
     stage_retrieval,
 )
 from app.application.use_cases.clinical_chat.helpers_mixin import ClinicalChatHelpersMixin
@@ -17,13 +18,21 @@ from app.application.use_cases.soap_chat_context import (
     ResolveSoapChatContextUseCase,
     merge_soap_into_context,
 )
+from app.application.use_cases.propose_reminder_draft import ProposeReminderDraftUseCase
 from app.application.use_cases.soap_chat_context.group_resolver import ResolveSoapGroupChatContextUseCase
 from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
 from app.domain.repositories.base_knowledge_repository import BaseKnowledgeRepository
 from app.domain.repositories.base_triage_repository import BaseTriageRepository
 
 # LANGKAH 1..5, dijalankan berurutan; tahap darurat/krisis dapat mengakhiri giliran lebih awal.
-_STAGES = (stage_context, stage_emergency_gate, stage_retrieval, stage_generation, stage_follow_up)
+_STAGES = (
+    stage_context,
+    stage_emergency_gate,
+    stage_retrieval,
+    stage_generation,
+    stage_follow_up,
+    stage_reminder_draft,
+)
 
 
 class ConductClinicalChatUseCase(ClinicalChatHelpersMixin):
@@ -46,7 +55,9 @@ class ConductClinicalChatUseCase(ClinicalChatHelpersMixin):
         profile_repository: Optional[Any] = None,
         soap_context_resolver: Optional[ResolveSoapChatContextUseCase] = None,
         soap_group_context_resolver: Optional[ResolveSoapGroupChatContextUseCase] = None,
+        reminder_drafts: Optional[ProposeReminderDraftUseCase] = None,
     ):
+        self._reminder_drafts = reminder_drafts
         self._triage_use_case = triage_use_case
         self._knowledge_repo = knowledge_repo
         self._triage_repo = triage_repo
@@ -122,6 +133,7 @@ def _final_output(state: ChatTurnState) -> ClinicalChatOutput:
         conversation_persisted=state.conversation_persisted,
         suggested_actions=state.suggested_actions,
         follow_up_questions=state.follow_up_questions,
+        reminder_drafts=state.reminder_drafts,
         thinking_steps=list(state.completed_steps),
         deepen_round=state.next_deepen_round,
     )

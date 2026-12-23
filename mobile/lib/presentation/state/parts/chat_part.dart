@@ -8,15 +8,21 @@ extension HealtyAppStateChat on HealtyAppState {
     _chatSoapGroupIds = toggleSoapGroupSelection(_chatSoapGroupIds, groupId);
     notifyListeners();
   }
+
   void toggleChatSoapRecord(String recordId) {
-    _chatSoapRecordIds = toggleSoapRecordSelection(_chatSoapRecordIds, recordId);
+    _chatSoapRecordIds = toggleSoapRecordSelection(
+      _chatSoapRecordIds,
+      recordId,
+    );
     notifyListeners();
   }
+
   void clearChatSoapSelection() {
     _chatSoapGroupIds = const [];
     _chatSoapRecordIds = const [];
     notifyListeners();
   }
+
   String? get pendingChatDraft => _pendingChatDraft;
   void prepareChatDraft(String draftText, {bool sendImmediately = false}) {
     _pendingChatDraft = draftText;

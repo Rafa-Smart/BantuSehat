@@ -14,8 +14,10 @@ import {
 } from './radar-client';
 import {
   parseGeocodeResponse,
+  parseMedicineItem,
   parseMedicineSearchResponse,
   parseRadarNearbyResponse,
+  type RawMedicineItem,
 } from './radar-mappers';
 
 export class RadarRepositoryImpl implements IRadarRepository {
@@ -70,5 +72,10 @@ export class RadarRepositoryImpl implements IRadarRepository {
       }
       throw new Error('Gagal mencari obat pada katalog resmi BPOM. Periksa koneksi internet Anda.');
     }
+  }
+
+  async getMedicineDetail(ref: string): Promise<BpomMedicine> {
+    const response = await this.client.fetchMedicineDetail(ref);
+    return parseMedicineItem(response as RawMedicineItem);
   }
 }

@@ -1,34 +1,18 @@
 from datetime import datetime
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Query, UploadFile
 
-from app.application.services.community_dm_service import CommunityDmService
 from app.application.services.community_service import CommunityService
-from app.application.services.consultation_video_service import ConsultationVideoService
-from app.presentation.dependencies import get_consultation_video_service
 from app.presentation.patient_security import get_current_user_id, get_optional_user_id
 from .shared import (
-    AppointmentAction,
-    AppointmentNoteInput,
-    BookingInput,
     CommentEditInput,
     CommentInput,
-    DmDecisionInput,
-    DmMessageInput,
-    DmStartInput,
-    DoctorInput,
-    DoctorStatusInput,
     MediaConfirmInput,
     MediaUploadInput,
     PostInput,
-    ProfileInput,
     ReportInput,
-    ReportReviewInput,
-    ReviewInput,
-    SlotInput,
     clean_image,
-    dm_service,
     service,
     translate,
 )

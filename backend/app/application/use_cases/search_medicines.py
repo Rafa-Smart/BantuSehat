@@ -7,6 +7,7 @@ from app.application.dtos.medicine_dtos import (
 from app.application.ports.medicine_provider import ExternalMedicineProvider
 from app.domain.entities.medicine import Medicine
 from app.domain.repositories.base_medicine_repository import BaseMedicineRepository
+from app.application.use_cases.browse_common_medicines import BrowseCommonMedicinesUseCase
 
 
 class SearchMedicinesUseCase:
@@ -20,24 +21,22 @@ class SearchMedicinesUseCase:
         self,
         medicine_repo: BaseMedicineRepository,
         external_client: Optional[ExternalMedicineProvider] = None,
+        browse: Optional[BrowseCommonMedicinesUseCase] = None,
     ):
         self._medicine_repo = medicine_repo
         self._external_client = external_client
+        self._browse = browse
 
     async def execute(self, inp: MedicineSearchInput) -> MedicineSearchOutput:
         clean_query = inp.query.strip()
         requested_limit = min(max(inp.limit, 1), 100)
 
         if not clean_query:
-            if inp.filter_class:
-                medicines = await self._medicine_repo.get_by_category(
-                    inp.filter_class,
-                    limit=requested_limit,
-                )
+            # Katalog awal diambil langsung dari Cek BPOM (tanpa seed). Tanpa sumber live, hasilnya kosong.
+            if self._browse is not None:
+                medicines = await self._browse.execute(limit=100)
             else:
-                medicines = await self._medicine_repo.list_verified(
-                    limit=requested_limit,
-                )
+                medicines = []
         else:
             retrieval_limit = 100 if inp.filter_class else requested_limit
             medicines = list(
@@ -92,9 +91,16 @@ class SearchMedicinesUseCase:
     ) -> list[Medicine]:
         merged = list(primary)
         seen = {m.generic_name.strip().lower() for m in primary}
+        seen_nie = {m.bpom_registration_number for m in primary if m.bpom_registration_number}
         for item in secondary:
             key = item.generic_name.strip().lower()
-            if key not in seen:
+            nie = item.bpom_registration_number
+            if nie in seen_nie:
+                continue
+            # Produk BPOM berbeda boleh punya nama generik sama; hanya NIE yang membedakan.
+            if nie or key not in seen:
                 seen.add(key)
+                if nie:
+                    seen_nie.add(nie)
                 merged.append(item)
         return merged

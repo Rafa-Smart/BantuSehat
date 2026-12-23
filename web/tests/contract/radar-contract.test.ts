@@ -33,6 +33,7 @@ describe('Radar & BPOM Medicine Contract Tests', () => {
         data_warnings: [],
       }),
       fetchGeocode: vi.fn(),
+      fetchMedicineDetail: vi.fn(),
       fetchMedicineSearch: vi.fn(),
     };
 
@@ -66,6 +67,7 @@ describe('Radar & BPOM Medicine Contract Tests', () => {
         longitude: 112.75209,
         display_name: 'Kota Surabaya, Jawa Timur',
       }),
+      fetchMedicineDetail: vi.fn(),
       fetchMedicineSearch: vi.fn(),
     };
 
@@ -82,6 +84,7 @@ describe('Radar & BPOM Medicine Contract Tests', () => {
     const mockClient: RadarClient = {
       fetchNearbyFacilities: vi.fn(),
       fetchGeocode: vi.fn(),
+      fetchMedicineDetail: vi.fn(),
       fetchMedicineSearch: vi.fn().mockResolvedValue({
         query: 'ibuprofen',
         total_found: 1,

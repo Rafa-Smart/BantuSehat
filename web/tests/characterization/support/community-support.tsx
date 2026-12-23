@@ -5,7 +5,7 @@ import { act, fireEvent } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { freezeEnvironment } from './deterministic-env';
+import { IMPORT_TIMEOUT_MS, SCENARIO_TIMEOUT_MS, freezeEnvironment } from './deterministic-env';
 import { renderWithSteps, type StepRecorder } from './dom-steps';
 import { createGoldenStore, toPlain } from './golden';
 import { createRecordingFake, type RecordedCall } from './recording-fake';
@@ -313,7 +313,7 @@ export function defineCommunitySuite<P extends object>(options: {
     } finally {
       restore();
     }
-  });
+  }, IMPORT_TIMEOUT_MS);
   afterAll(() => golden.flush());
   describe(options.title, () => {
     it('golden memuat tepat skenario yang ada', () => {
@@ -340,7 +340,7 @@ export function defineCommunitySuite<P extends object>(options: {
           expect(step.html, `langkah ${i} (${want.label})`).toBe(want.html);
         });
         expect(actual).toEqual(expected);
-      });
+      }, SCENARIO_TIMEOUT_MS);
     }
   });
 }

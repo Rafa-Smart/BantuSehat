@@ -5,6 +5,7 @@ Jalankan: ./bantusehat help
 """
 import sys
 import os
+import json
 import subprocess
 import shutil
 import threading
@@ -76,6 +77,31 @@ def _python():
     p = ROOT / ".venv" / "bin" / "python"
     return str(p) if p.exists() else sys.executable
 
+def _backend_env(extra=None):
+    """Env untuk menjalankan kode backend: modul `app.*` ada di backend/, skrip di scripts/."""
+    base = {**os.environ, **read_env(), **(extra or {})}
+    base["PYTHONPATH"] = os.pathsep.join([str(ROOT / "backend"), str(ROOT)])
+    return base
+
+
+def _dev_backend_env():
+    """Seperti container up: /docs menyala saat dev, kecuali .env/lingkungan menyetelnya sendiri."""
+    docs = os.environ.get("API_DOCS_ENABLED") or read_env().get("API_DOCS_ENABLED") or "true"
+    _setup_pkg()
+    from bantusehat_setup import localenv
+    overrides = localenv.dev_encryption_overrides(read_env(), ROOT)
+    if overrides:
+        info("Supabase Docker lokal terdeteksi: memakai kunci enkripsi lokal (sama dengan ./bantusehat up).")
+    return _backend_env({"API_DOCS_ENABLED": docs, **overrides})
+
+
+def _port_busy(port):
+    import socket
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.settimeout(0.5)
+        return sock.connect_ex(("127.0.0.1", int(port))) == 0
+
+
 def _require_venv():
     if not (ROOT / ".venv").exists():
         fail("Virtual environment tidak ditemukan. Jalankan: ./bantusehat setup")
@@ -106,58 +132,91 @@ def _is_placeholder(val: str) -> bool:
 
 # ─── help ─────────────────────────────────────────────────────────────────────
 
+# Tiga jalur yang saling lepas. Urutan perintah di sini = urutan yang benar.
+PATHS = [
+    ("A  Coba semua di laptop",   "./bantusehat up",
+     "Docker saja. Tanpa akun cloud dan tanpa API key; Gemini opsional (chat AI & RAG)."),
+    ("B  Ngoding, data di cloud", "./bantusehat setup cloud  →  ./bantusehat dev",
+     "Python + Node di laptop, Supabase cloud milik Anda. Tanpa Docker."),
+    ("C  Produksi",              "./bantusehat setup prod  →  ./bantusehat status --prod",
+     "Supabase cloud + HF Space + Vercel + GitHub Actions. Butuh hf, gh, vercel CLI yang sudah login."),
+]
+
 HELP_GROUPS = [
-    ("Satu Perintah (Docker)", [
-        ("up",              "Supabase lokal + migrasi + seed + backend + web, langsung jalan"),
-        ("up --studio",     "Sama, ditambah Supabase Studio di http://localhost:54323"),
-        ("logs [layanan]",  "Ikuti log: backend, web, seed, migrate, db, auth, ..."),
-        ("down",            "Hentikan stack (data lokal tetap)"),
-        ("reset",           "Hapus database lokal lalu bangun ulang dari nol"),
-    ]),
-    ("Setup & Diagnostik", [
-        ("setup",           "Panduan setup langkah demi langkah: dependensi, kunci otomatis, API key"),
+    ("Awal (sekali)", [
+        ("setup",           "Tanya dulu: A Docker lokal, B Supabase cloud, atau C produksi; lalu panduan yang sesuai"),
+        ("setup local",     "Jalur A: dependensi + kunci internal; tidak ada API key yang wajib (untuk up)"),
+        ("setup cloud",     "Jalur B: seperti local, plus Supabase cloud (untuk dev)"),
         ("setup <layanan>", "Isi/ganti satu layanan: supabase, gemini, groq, daily, telegram, google"),
-        ("setup status",    "Lihat layanan yang sudah aktif dan yang dilewati"),
-        ("doctor",          "Periksa tools, versi Python/Node/Flutter, dan konfigurasi .env"),
-        ("check",           "Ping HF Space + Supabase, verifikasi koneksi live"),
-        ("wake",            "Bangunkan HF Space dari cold start (tunggu hingga merespons)"),
+        ("setup prod",      "Jalur C: Supabase cloud, migrasi, seed, secret HF + deploy, kunci AI, Vercel, secret GitHub"),
+        ("setup status",    "Ringkasan isi .env per layanan (status = apa yang sedang berjalan)"),
     ]),
-    ("Development", [
-        ("run",             "Jalankan web dev server + cek HF Space di background"),
-        ("run web",         "Hanya Next.js di http://localhost:3000"),
-        ("run backend",     "Hanya FastAPI lokal di http://localhost:8000 (uvicorn --reload)"),
-    ]),
-    ("Pengujian & Kualitas", [
-        ("test",            "Semua tes: pytest + web verify + flutter test"),
-        ("test backend",    "Hanya pytest backend/tests/"),
-        ("test web",        "Hanya arch:check + typecheck + vitest"),
-        ("test mobile",     "Hanya flutter analyze + flutter test"),
-        ("lint",            "Ruff (backend) + ESLint (web) + flutter analyze (mobile)"),
+    ("Menjalankan", [
+        ("up",              "Jalur A. Docker: Supabase lokal + migrasi + seed + backend + web; .env dibuat otomatis"),
+        ("up --studio",     "Sama, ditambah Supabase Studio di http://localhost:54323"),
+        ("up (port bentrok)", "BANTUSEHAT_WEB_PORT=3010 BANTUSEHAT_API_PORT=8010 ./bantusehat up"),
+        ("dev",             "Jalur B. Backend + web tanpa Docker, Supabase cloud dari .env (setup cloud dulu)"),
+        ("dev web",         "Hanya tampilan (Next.js :3000); backend mengikuti web/.env.local (bawaan: HF Space)"),
+        ("dev api",         "Hanya backend FastAPI lokal di :8000 (ganti: BANTUSEHAT_API_PORT=8010)"),
+        ("down",            "Hentikan stack Docker (data lokal tetap)"),
+        ("reset",           "Hapus database lokal lalu bangun ulang dari nol"),
+        ("logs [layanan]",  "Ikuti log Docker: backend, web, seed, migrate, db, auth, ..."),
     ]),
     ("Data", [
-        ("seed",            "Seed semua: skrining, knowledge klinis, obat BPOM, faskes"),
-        ("seed screening",  "Hanya 35 modul skrining klinis"),
-        ("seed knowledge",  "Hanya knowledge klinis (KMK/WHO)"),
-        ("seed medicines",  "Hanya database obat BPOM PIONAS"),
-        ("seed facilities", "Hanya fasilitas kesehatan (Puskesmas, RS)"),
+        ("db migrate",      "Terapkan migrasi ke Supabase lokal (Docker); --cloud untuk Supabase di .env"),
+        ("db seed [grup]",  "Isi data awal (skrining, fasilitas, RAG) lalu verifikasi jumlah baris; --cloud untuk cloud"),
+        ("db verify",       "Hitung baris hasil seed tanpa mengubah apa pun; --cloud untuk cloud"),
     ]),
-    ("Build & Deploy", [
+    ("Kunci AI", [
+        ("keys add <penyedia>", "Tambah kunci gemini|groq|opencode ke tabel (terenkripsi, input tersembunyi); backend memutarnya otomatis"),
+        ("keys list",       "Status kunci: aktif / cooldown / ditolak (tidak menampilkan kunci)"),
+        ("keys test [id]",  "Uji kunci ke penyedia; kunci yang lolos diaktifkan lagi"),
+        ("keys disable|enable|remove <id>", "Kelola satu kunci; --local untuk Supabase Docker"),
+    ]),
+    ("Diagnosa", [
+        ("info [perintah]", "Penjelasan lengkap: fungsi, prasyarat, langkah, yang diubah, opsi, contoh (info semua)"),
+        ("doctor",          "Periksa tools, dependensi, .env dibanding .env.example, dan kunci internal"),
+        ("doctor --live",   "Sama, ditambah uji kunci langsung ke Gemini/Groq/Daily/Telegram/Supabase"),
+        ("status",          "Apa yang sedang berjalan di laptop ini"),
+        ("status --prod",   "Cek produksi: backend, /ready, Supabase, webhook Telegram, secret GitHub; --wake bangunkan Space"),
+    ]),
+    ("Kualitas", [
+        ("test",            "Semua tes, sama dengan CI: pytest + web (tokens/arch/typecheck/vitest) + flutter"),
+        ("test backend",    "Hanya pytest backend/tests/"),
+        ("test web",        "Hanya tokens + arch:check + typecheck + vitest"),
+        ("test mobile",     "Hanya flutter analyze + flutter test"),
+        ("lint",            "Ruff (backend) + ESLint (web) + flutter analyze (mobile); saat ini merah di ruff/ESLint karena temuan lama"),
+    ]),
+    ("Rilis", [
         ("build apk",       "Build release APK (--dart-define dibaca otomatis dari .env)"),
-        ("deploy backend",  "Push backend ke Hugging Face Space"),
+        ("deploy backend",  "Push backend ke Hugging Face Space (HF_SPACE_URL untuk Space lain)"),
         ("deploy web",      "Deploy web ke Vercel (butuh Vercel CLI)"),
     ]),
 ]
 
+# Nama lama tetap jalan, diarahkan ke perintah baru.
+ALIASES = {
+    "run":   ["dev"],
+    "check": ["status", "--prod"],
+    "wake":  ["status", "--prod", "--wake"],
+    "seed":  ["db", "seed", "--cloud"],
+}
+
 def cmd_help(_args):
     banner()
     print(f"  {BOLD}Penggunaan:{R}  ./bantusehat <perintah> [opsi]\n")
+    print(f"  {BOLD}{CYN}Pilih jalur dulu{R}")
+    for label, cmds, note in PATHS:
+        print(f"    {BOLD}{label:<30}{R} {GRN}{cmds}{R}")
+        print(f"    {'':<30} {DIM}{note}{R}")
+    print(f"    {DIM}Tidak yakin? Jalankan ./bantusehat setup — ia bertanya lalu menuntun.{R}")
+    print(f"    {DIM}Penjelasan lengkap tiap perintah: ./bantusehat info <perintah>{R}\n")
     for group, cmds in HELP_GROUPS:
         print(f"  {BOLD}{CYN}{group}{R}")
         for name, desc in cmds:
             print(f"    {GRN}{name:<22}{R} {DIM}{desc}{R}")
         print()
-    print(f"  {DIM}Mulai cepat:{R}")
-    print(f"    ./bantusehat setup && ./bantusehat doctor && ./bantusehat run\n")
+    print(f"  {DIM}Cek: status (laptop) · status --prod (produksi) · doctor (diagnosa lengkap){R}\n")
 
 
 # ─── setup ────────────────────────────────────────────────────────────────────
@@ -166,7 +225,58 @@ def cmd_setup(args):
     """Panduan setup: berkas, dependensi, kunci otomatis, lalu API key satu per satu."""
     banner()
     _, wizard = _setup_pkg()
-    sys.exit(wizard.run_setup(ROOT, args, install_deps=_install_dependencies))
+    if args and args[0].lower() == "prod":
+        sys.exit(_setup_prod(wizard))
+    code = wizard.run_setup(ROOT, args, install_deps=_install_dependencies)
+    if code == wizard.GO_PROD:
+        sys.exit(_setup_prod(wizard))
+    sys.exit(code)
+
+
+def _setup_prod(wizard):
+    from bantusehat_setup import diagnose, prod, secrets_sync
+    env_now = lambda: read_env()
+    space = secrets_sync.space_id(os.environ.get("HF_SPACE_URL") or env_now().get("HF_SPACE_URL")
+                                  or diagnose.DEFAULT_SPACE_GIT_URL)
+    base = lambda: diagnose.backend_url(env_now())
+    info(f"Space tujuan  : {space}   (ganti dengan HF_SPACE_URL di .env bila memakai Space sendiri)")
+    info(f"Backend publik: {base()}")
+
+    def push_github():
+        env = env_now()
+        # Satu sumber: prod.GITHUB_SECRETS (nama GitHub -> nama di .env; kosong = URL backend).
+        return secrets_sync.push_github(subprocess.run, [
+            (name, env.get(source, "") if source else base()) for name, source, _ in prod.GITHUB_SECRETS
+        ])
+
+    actions = prod.ProdActions(
+        migrate=lambda: _db_run(["migrate", "--cloud"]),
+        seed=lambda: _db_run(["seed", "--cloud"]),
+        deploy_backend=lambda: _call_status(cmd_deploy, ["backend"]),
+        deploy_web=lambda: _call_status(cmd_deploy, ["web"]),
+        status=lambda: _call_status(cmd_status, ["--prod"]),
+        push_hf=lambda: secrets_sync.push_hf(subprocess.run, space, env_now(), prod.all_hf_pairs()),
+        push_github=push_github,
+        add_key=lambda provider: _call_status(cmd_keys, ["add", provider]),
+        verify_keys=lambda: secrets_sync.wait_keys_readable(
+            _status_get, base(), env_now().get("TELEGRAM_DISPATCH_SECRET", "")),
+    )
+    return prod.run_prod_setup(wizard.UI(), wizard.Paths(ROOT), actions,
+                               interactive=sys.stdin.isatty())
+
+
+def _status_get(url, headers):
+    from bantusehat_setup import checks
+    return checks.http_get(url, headers)
+
+
+def _call_status(fn, args):
+    """Jalankan perintah CLI yang memanggil sys.exit(1) saat gagal; kembalikan kode keluarnya."""
+    try:
+        fn(args)
+    except SystemExit as exc:
+        return exc.code if isinstance(exc.code, int) else 1
+    return 0
 
 
 def _install_dependencies():
@@ -183,11 +293,16 @@ def _install_dependencies():
     info("Memasang dependensi backend ...")
     _sh([str(venv / "bin" / "pip"), "install", "-q", "-r",
          str(ROOT / "backend" / "requirements.txt")])
+    # Ruff dipakai ./bantusehat lint; tanpa ini lint backend akan terlewat diam-diam.
+    _sh([str(venv / "bin" / "pip"), "install", "-q", "ruff"])
     ok("Dependensi backend terpasang")
 
     # Web
     step("Web — npm install")
     if shutil.which("npm"):
+        from bantusehat_setup import localenv
+        for problem in localenv.repair_web_mountpoints(ROOT / "web"):
+            warn(problem)
         _sh(["npm", "ci", "--prefer-offline"], cwd=ROOT / "web")
         ok("Dependensi web terpasang")
     else:
@@ -218,9 +333,50 @@ OPTIONAL_ENV = [
     ("GROQ_API_KEY",              "Groq Cloud — LLM backup"),
 ]
 
-def cmd_doctor(_args):
+def _doctor_internal(env):
+    """Kunci internal dan kunci di .env.example yang belum ada di .env (peringatan, bukan galat)."""
+    _setup_pkg()
+    from bantusehat_setup import diagnose
+    print(f"\n  {BOLD}Kunci internal dan template:{R}")
+    gaps = diagnose.auto_gaps(env)
+    if gaps:
+        warn("Kosong, dibuat otomatis oleh ./bantusehat setup: " + ", ".join(gaps))
+    else:
+        ok("Kunci internal lengkap (enkripsi, secret dispatch, VAPID)")
+    missing = diagnose.template_gaps(env, read_env(ROOT / ".env.example"))
+    if missing:
+        shown = ", ".join(missing[:8]) + (" …" if len(missing) > 8 else "")
+        warn(f"{len(missing)} kunci di .env.example belum ada di .env: {shown}")
+
+
+def _doctor_live(env):
+    """Uji kunci yang terisi ke penyedianya. Mengembalikan True bila ada yang ditolak."""
+    _setup_pkg()
+    from bantusehat_setup import diagnose
+    from bantusehat_setup.checks import INVALID, VALID
+    print(f"\n  {BOLD}Uji kunci langsung ke penyedia (--live):{R}")
+    results = diagnose.live_results(env)
+    if not results:
+        warn("Tidak ada kunci terisi yang bisa diuji")
+    rejected = False
+    for svc, res in results:
+        if res.status == VALID:
+            ok(f"{svc.title:<44} {DIM}{res.detail}{R}")
+        elif res.status == INVALID:
+            fail(f"{svc.title:<44} {res.detail}")
+            rejected = True
+        else:
+            warn(f"{svc.title:<44} {DIM}{res.detail}{R}")
+    return rejected
+
+
+def cmd_doctor(args):
     step("Doctor — Pemeriksaan Lingkungan Pengembangan")
     has_errors = False
+    # Jalur A (up) hanya butuh Docker; Python/Node di laptop baru wajib untuk jalur B/C.
+    docker_mode = read_env().get("BANTUSEHAT_MODE", "") == "docker"
+    if docker_mode:
+        info("Mode: docker (./bantusehat up). Python/Node di laptop tidak wajib; Docker wajib.")
 
     # Tools
     print(f"\n  {BOLD}Perangkat yang dibutuhkan:{R}")
@@ -242,18 +398,36 @@ def cmd_doctor(_args):
         else:
             if binary == "flutter":
                 warn(f"{label:<26} {DIM}Tidak ditemukan — mobile build tidak tersedia{R}")
+            elif docker_mode and binary in ("node", "npm"):
+                warn(f"{label:<26} {DIM}Tidak ditemukan — hanya perlu untuk dev/test web{R}")
             else:
                 fail(f"{label:<26} Tidak ditemukan")
                 has_errors = True
+
+    if sys.version_info < (3, 11):
+        fail(f"Python {sys.version.split()[0]} terlalu lama; butuh 3.11+")
+        has_errors = True
+    _setup_pkg()
+    from bantusehat_setup import localenv
+    docker_issue = localenv.docker_problem(subprocess.run, shutil.which)
+    if not docker_issue:
+        ok(f"{'Docker + Compose':<26} {DIM}berjalan{R}")
+    elif docker_mode:
+        fail(f"{'Docker':<26} {docker_issue}")
+        has_errors = True
+    else:
+        warn(f"{'Docker':<26} {DIM}{docker_issue} (./bantusehat up tidak tersedia){R}")
 
     # Venv & deps
     print(f"\n  {BOLD}Dependensi Terpasang:{R}")
     for path, label, fix in [
         (ROOT / ".venv",             ".venv (Python)",          "setup"),
-        (ROOT / "web/node_modules",  "web/node_modules",        "setup"),
+        (ROOT / "web/node_modules/.bin/next", "web/node_modules (Next.js terpasang)", "setup"),
     ]:
         if path.exists():
             ok(f"{label}")
+        elif docker_mode:
+            warn(f"{label} tidak ada — tidak dibutuhkan untuk ./bantusehat up")
         else:
             fail(f"{label} tidak ada")
             warn(f"  Perbaiki dengan: ./bantusehat setup")
@@ -275,6 +449,12 @@ def cmd_doctor(_args):
     else:
         for key, label in REQUIRED_ENV:
             val = env.get(key, "")
+            if docker_mode and key.startswith("SUPABASE_"):
+                ok(f"{key:<42} {DIM}disediakan Docker (Supabase lokal){R}")
+                continue
+            if docker_mode and key == "GEMINI_API_KEY" and _is_placeholder(val):
+                warn(f"{key:<42} {DIM}Kosong — chat AI & korpus RAG mati → ./bantusehat setup gemini{R}")
+                continue
             if _is_placeholder(val):
                 fail(f"{key:<42} {DIM}Belum diisi — {label} → ./bantusehat setup{R}")
                 has_errors = True
@@ -296,6 +476,11 @@ def cmd_doctor(_args):
     if gemini_model and gemini_model != "gemini-2.5-flash":
         warn(f"GEMINI_MODEL={gemini_model!r} — disarankan: gemini-2.5-flash")
 
+    if (ROOT / ".env").exists():
+        _doctor_internal(env)
+        if "--live" in args and _doctor_live(env):
+            has_errors = True
+
     print()
     if has_errors:
         fail(f"{BOLD}Ada masalah. Perbaiki di atas sebelum development.{R}")
@@ -303,138 +488,180 @@ def cmd_doctor(_args):
         sys.exit(1)
     else:
         ok(f"{BOLD}Semua pemeriksaan lolos! Lingkungan siap.{R}")
-        info("Jalankan ./bantusehat run untuk memulai\n")
+        info("Mulai: ./bantusehat up (semua di laptop) atau ./bantusehat dev (Supabase cloud)\n")
 
 
-# ─── check ────────────────────────────────────────────────────────────────────
+# ─── status ───────────────────────────────────────────────────────────────────
 
-def cmd_check(_args):
-    step("Check — Verifikasi Koneksi Live")
-    env = read_env()
-    checks = []
-
-    checks.append((
-        "HF Space Backend",
-        "https://rafa-smart-ai-healty-backend.hf.space/health",
-        "Backend aktif",
-        "Cold start atau offline — coba: ./bantusehat wake",
-    ))
-
-    supabase_url = env.get("SUPABASE_URL", "").rstrip("/")
-    if supabase_url and not _is_placeholder(supabase_url):
-        checks.append((
-            "Supabase REST",
-            f"{supabase_url}/rest/v1/",
-            "Supabase dapat dijangkau",
-            "Periksa SUPABASE_URL di .env",
-        ))
-
-    all_ok = True
-    for label, url, ok_msg, fail_msg in checks:
-        info(f"Memeriksa {label} ...")
-        reachable, status = _ping_url(url, timeout=20)
-        if reachable:
-            ok(f"{label:<32} {DIM}HTTP {status}{R}  — {ok_msg}")
-        else:
-            fail(f"{label:<32} Tidak merespons — {fail_msg}")
-            all_ok = False
-
-    print()
-    if all_ok:
-        ok(f"{BOLD}Semua layanan live dapat dijangkau.{R}\n")
-    else:
-        warn("Beberapa layanan tidak merespons. Lihat pesan di atas.\n")
+def cmd_status(args):
+    """Apa yang berjalan: laptop ini (bawaan) atau produksi (--prod, --wake)."""
+    _setup_pkg()
+    from bantusehat_setup import statuscmd
+    sys.exit(statuscmd.run_status(_ui(), ROOT, args))
 
 
-# ─── wake ─────────────────────────────────────────────────────────────────────
-
-def cmd_wake(_args):
-    step("Wake — Bangunkan HF Space dari Cold Start")
-    url = "https://rafa-smart-ai-healty-backend.hf.space/health"
-    info(f"Ping ke {DIM}{url}{R}")
-    info("HF Space bisa membutuhkan 25–75 detik untuk menyala ...\n")
-
-    for attempt in range(1, 7):
-        reachable, status = _ping_url(url, timeout=25)
-        if reachable and status < 500:
-            ok(f"Backend aktif! HTTP {status} (percobaan {attempt})\n")
-            return
-        warn(f"Percobaan {attempt}/6 — belum merespons, menunggu 15 detik ...")
-        if attempt < 6:
-            time.sleep(15)
-
-    fail("Backend tidak merespons setelah 6 percobaan (~90 detik).")
-    info("Periksa: https://huggingface.co/spaces/rafa-smart-ai/healty-backend\n")
+def _ui():
+    return _setup_pkg()[1].UI()
 
 
-# ─── run ──────────────────────────────────────────────────────────────────────
+def _local_env(mode):
+    """.env + kunci internal untuk up/dev tanpa bertanya; tidak pernah menimpa nilai lama."""
+    _, wizard = _setup_pkg()
+    from bantusehat_setup import localenv
+    return localenv.ensure_local_env(_ui(), wizard.Paths(ROOT), mode)
 
-def cmd_run(args):
-    target = args[0] if args else ""
 
-    if target == "backend":
-        step("Run — FastAPI Backend Lokal (uvicorn --reload)")
-        _require_venv()
-        uvicorn = ROOT / ".venv" / "bin" / "uvicorn"
-        if not uvicorn.exists():
-            fail("uvicorn tidak ditemukan di .venv. Jalankan: ./bantusehat setup")
-            sys.exit(1)
-        env_vars = {**os.environ, **read_env()}
-        info("FastAPI berjalan di http://localhost:8000")
-        info("Dokumentasi API: http://localhost:8000/docs")
-        info("Tekan Ctrl+C untuk berhenti.\n")
-        try:
-            _sh(
-                [str(uvicorn), "backend.app.main:app", "--reload", "--port", "8000"],
-                env=env_vars,
-            )
-        except (KeyboardInterrupt, subprocess.CalledProcessError):
-            pass
-        return
+def _require_docker():
+    _setup_pkg()
+    from bantusehat_setup import localenv
+    problem = localenv.docker_problem(subprocess.run, shutil.which)
+    if problem:
+        fail(problem)
+        sys.exit(1)
 
-    if target == "web":
-        step("Run — Next.js Web Dev Server")
-        if not shutil.which("npm"):
-            fail("npm tidak ditemukan.")
-            sys.exit(1)
-        info("Next.js berjalan di http://localhost:3000")
-        info("Tekan Ctrl+C untuk berhenti.\n")
-        try:
-            _sh(["npm", "run", "dev"], cwd=ROOT / "web")
-        except (KeyboardInterrupt, subprocess.CalledProcessError):
-            pass
-        return
 
-    # Default: web + ping backend
-    step("Run — Development Servers")
+def _require_supabase_for_dev():
+    _setup_pkg()
+    from bantusehat_setup import localenv
+    problem = localenv.cloud_supabase_problem(read_env(), _port_busy)
+    if problem:
+        fail(problem)
+        sys.exit(1)
 
+
+# ─── dev ──────────────────────────────────────────────────────────────────────
+
+def _dev_api():
+    step("Dev — FastAPI Backend Lokal (uvicorn --reload)")
+    _require_venv()
+    _local_env("cloud")
+    _require_supabase_for_dev()
+    uvicorn = ROOT / ".venv" / "bin" / "uvicorn"
+    if not uvicorn.exists():
+        fail("uvicorn tidak ditemukan di .venv. Jalankan: ./bantusehat setup")
+        sys.exit(1)
+    port = _port("BANTUSEHAT_API_PORT", "8000")
+    if _port_busy(port):
+        fail(f"Port {port} sudah dipakai proses lain.")
+        info(f"Pakai port lain: BANTUSEHAT_API_PORT=8010 ./bantusehat dev api")
+        sys.exit(1)
+    info(f"FastAPI berjalan di http://localhost:{port}")
+    info(f"Dokumentasi API: http://localhost:{port}/docs")
+    info("Tekan Ctrl+C untuk berhenti.\n")
+    try:
+        _sh(
+            [str(uvicorn), "app.main:app", "--app-dir", "backend", "--reload",
+             "--reload-dir", "backend/app", "--port", port],
+            env=_dev_backend_env(),
+        )
+    except (KeyboardInterrupt, subprocess.CalledProcessError):
+        pass
+
+
+def _require_web():
     if not shutil.which("npm"):
         fail("npm tidak ditemukan.")
         sys.exit(1)
-    if not (ROOT / "web" / "node_modules").exists():
-        fail("web/node_modules tidak ada. Jalankan: ./bantusehat setup")
+    _setup_pkg()
+    from bantusehat_setup import localenv
+    problems = localenv.repair_web_mountpoints(ROOT / "web")
+    for problem in problems:
+        fail(problem)
+    if problems:
+        sys.exit(1)
+    if not localenv.web_deps_installed(ROOT / "web"):
+        fail("Dependensi web belum terpasang. Jalankan: ./bantusehat setup cloud")
         sys.exit(1)
 
-    hf_url = "https://rafa-smart-ai-healty-backend.hf.space/api/v1"
-    info(f"Backend : {DIM}{hf_url}{R}")
-    info(f"Web     : {DIM}http://localhost:3000{R}")
-    info(f"API Docs: {DIM}https://rafa-smart-ai-healty-backend.hf.space/docs{R}\n")
 
-    def _ping_hf():
+def _dev_web():
+    step("Dev — Next.js Web Dev Server")
+    _require_web()
+    _setup_pkg()
+    from bantusehat_setup import diagnose
+    backend = diagnose.backend_url(read_env())
+    web_port = _port("BANTUSEHAT_WEB_PORT", "3000")
+    if _port_busy(web_port):
+        fail(f"Port {web_port} sudah dipakai proses lain.")
+        info("Pakai port lain: BANTUSEHAT_WEB_PORT=3010 ./bantusehat dev web")
+        sys.exit(1)
+    info(f"Web     : {DIM}http://localhost:{web_port}{R}")
+    info(f"Backend : {DIM}{backend}/api/v1 (ubah lewat HEALTY_API_URL di web/.env.local){R}\n")
+
+    def _ping_backend():
         time.sleep(2)
-        reachable, status = _ping_url(
-            "https://rafa-smart-ai-healty-backend.hf.space/health", timeout=30
-        )
-        tag = f"{GRN}aktif (HTTP {status}){R}" if reachable else f"{YLW}belum merespons — coba ./bantusehat wake{R}"
-        print(f"\n  {CYN}→{R}  HF Space: {tag}\n")
+        reachable, status = _ping_url(f"{backend}/api/v1/health", timeout=30)
+        tag = f"{GRN}aktif (HTTP {status}){R}" if reachable else f"{YLW}belum merespons — coba ./bantusehat status --prod --wake{R}"
+        print(f"\n  {CYN}→{R}  Backend: {tag}\n")
 
-    threading.Thread(target=_ping_hf, daemon=True).start()
-
+    threading.Thread(target=_ping_backend, daemon=True).start()
     info("Memulai web dev server ... (Ctrl+C untuk berhenti)\n")
     try:
-        _sh(["npm", "run", "dev"], cwd=ROOT / "web")
+        _sh(["npm", "run", "dev", "--", "-p", web_port], cwd=ROOT / "web")
     except (KeyboardInterrupt, subprocess.CalledProcessError):
         print(f"\n  {YLW}⚠{R}  Dev server dihentikan.\n")
+
+
+def _dev_all():
+    """Backend dan web lokal sekaligus; web diarahkan ke backend lokal, Supabase tetap cloud dari .env."""
+    step("Dev — Backend + Web lokal (Supabase cloud dari .env)")
+    _require_venv()
+    _require_web()
+    _local_env("cloud")
+    _require_supabase_for_dev()
+    uvicorn = ROOT / ".venv" / "bin" / "uvicorn"
+    api_port = _port("BANTUSEHAT_API_PORT", "8000")
+    web_port = _port("BANTUSEHAT_WEB_PORT", "3000")
+    busy = [(port, name, var) for port, name, var in ((api_port, "backend", "BANTUSEHAT_API_PORT"),
+                                                      (web_port, "web", "BANTUSEHAT_WEB_PORT")) if _port_busy(port)]
+    for port, name, var in busy:
+        fail(f"Port {port} ({name}) sudah dipakai proses lain.")
+        info(f"Pakai port lain: {var}=<port-bebas> ./bantusehat dev")
+    if busy:
+        sys.exit(1)
+    if not uvicorn.exists():
+        fail("uvicorn tidak ditemukan di .venv. Jalankan: ./bantusehat setup")
+        sys.exit(1)
+    api_url = f"http://localhost:{api_port}/api/v1"
+    info(f"Backend : {DIM}http://localhost:{api_port}  (docs: /docs){R}")
+    info(f"Web     : {DIM}http://localhost:{web_port}  → {api_url}{R}")
+    info("Tekan Ctrl+C untuk menghentikan keduanya.\n")
+    failed = False
+    backend = subprocess.Popen(
+        [str(uvicorn), "app.main:app", "--app-dir", "backend", "--reload",
+         "--reload-dir", "backend/app", "--port", api_port],
+        cwd=ROOT, env=_dev_backend_env())
+    try:
+        _sh(["npm", "run", "dev", "--", "-p", web_port], cwd=ROOT / "web",
+            env={**os.environ, "HEALTY_API_URL": api_url, "NEXT_PUBLIC_HEALTY_API_URL": api_url})
+    except KeyboardInterrupt:
+        pass
+    except subprocess.CalledProcessError:
+        failed = True
+    finally:
+        backend.terminate()
+        try:
+            backend.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            backend.kill()
+        print(f"\n  {YLW}⚠{R}  Dev server dihentikan.\n")
+    if failed:
+        fail("Web dev server berhenti dengan galat (lihat pesan Next.js di atas); backend ikut dihentikan.")
+        info("Penyebab umum: next dev lain sudah berjalan di folder web ini. Hentikan dulu, lalu ulangi.")
+        sys.exit(1)
+
+
+def cmd_dev(args):
+    target = args[0] if args else ""
+    if target in ("api", "backend"):
+        _dev_api()
+    elif target == "web":
+        _dev_web()
+    elif not target:
+        _dev_all()
+    else:
+        fail(f"Target tidak dikenal: {target}. Gunakan: dev, dev web, atau dev api")
+        sys.exit(1)
 
 
 # ─── test ─────────────────────────────────────────────────────────────────────
@@ -453,17 +680,27 @@ def cmd_test(args):
             results.append((label, False))
 
     if not target or target == "backend":
-        _run(
-            "Backend (pytest)",
-            [_python(), "-m", "pytest", "backend/tests/", "-q", "--tb=short"],
-        )
+        # Sama dengan CI: backend/tests, run_tests.py, dan tes panduan setup.
+        step("Test — Backend (pytest)")
+        try:
+            _sh([_python(), "-m", "pytest", "backend/tests", "backend/tests/run_tests.py",
+                 "-q", "--tb=short"], env=_backend_env())
+            _sh([_python(), "-m", "pytest", "scripts/bantusehat_setup/tests", "-q"],
+                env=_backend_env())
+            results.append(("Backend (pytest)", True))
+        except subprocess.CalledProcessError:
+            results.append(("Backend (pytest)", False))
 
     if not target or target == "web":
-        _run("Web (arch + typecheck + vitest)", ["npm", "run", "verify"], ROOT / "web")
+        # Sama dengan job `web` di CI. ESLint ada di `./bantusehat lint` (belum bersih: 46 error lama).
+        _run("Web (tokens + arch + typecheck + vitest)",
+             ["bash", "-c", "npm run tokens:check && npm run arch:check && npm run typecheck && npm test"],
+             ROOT / "web")
 
     if not target or target == "mobile":
         if shutil.which("flutter"):
-            _run("Mobile (flutter analyze + test)", ["flutter", "test"], ROOT / "mobile")
+            _run("Mobile (flutter analyze + test)",
+                 ["bash", "-c", "flutter analyze && flutter test"], ROOT / "mobile")
         else:
             warn("flutter tidak ditemukan — lewati mobile test")
 
@@ -490,8 +727,9 @@ def cmd_lint(_args):
     results: list[tuple[str, bool]] = []
 
     # Ruff
-    ruff = ROOT / ".venv" / "bin" / "ruff"
-    if ruff.exists():
+    ruff = next((p for p in (ROOT / ".venv" / "bin" / "ruff", ROOT / "backend" / ".venv" / "bin" / "ruff")
+                 if p.exists()), None)
+    if ruff:
         info("Backend: ruff check ...")
         try:
             _sh([str(ruff), "check", "backend/app/"])
@@ -501,7 +739,7 @@ def cmd_lint(_args):
             results.append(("Backend (Ruff)", False))
             fail("Backend (Ruff) ada pelanggaran")
     else:
-        warn("ruff tidak ada di .venv — lewati backend lint")
+        warn("ruff belum terpasang — lewati backend lint. Pasang: ./bantusehat setup (requirements.txt memuatnya)")
 
     # ESLint
     info("Web: eslint ...")
@@ -529,51 +767,24 @@ def cmd_lint(_args):
         sys.exit(1)
 
 
-# ─── seed ─────────────────────────────────────────────────────────────────────
+# ─── db ───────────────────────────────────────────────────────────────────────
 
-SEED_SCRIPTS = [
-    ("screening",  "scripts/sync_screening_to_supabase.py", "35 modul skrining klinis (292 pertanyaan)"),
-    ("knowledge",  "scripts/seed_medical_knowledge.py",     "Knowledge klinis (KMK, WHO, BPOM)"),
-    ("medicines",  "scripts/seed_medicines.py",             "Database obat BPOM PIONAS"),
-    ("lab",        "scripts/seed_lab_guidelines.py",        "Panduan nilai lab laboratorium"),
-    ("facilities", "scripts/seed_healthcare_facilities.py", "Fasilitas kesehatan (Puskesmas, RS)"),
-]
+SEED_MANIFEST = ROOT / "scripts" / "seed_manifest.json"
 
-def cmd_seed(args):
-    step("Seed — Isi Database")
-    _require_venv()
 
-    env = read_env()
-    if _is_placeholder(env.get("SUPABASE_URL", "")):
-        fail("SUPABASE_URL belum diisi di .env — seed membutuhkan koneksi database.")
-        info("Isi SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, dan SUPABASE_SECRET_KEY di .env")
-        sys.exit(1)
+def _seed_groups():
+    """Daftar seeder dibaca dari manifest yang sama dengan docker/seed.py."""
+    return json.loads(SEED_MANIFEST.read_text(encoding="utf-8"))["groups"]
 
-    filter_key = args[0].lower() if args else ""
-    targets = [
-        (k, p, l) for k, p, l in SEED_SCRIPTS
-        if not filter_key or filter_key in k or filter_key in l.lower()
-    ]
 
-    if not targets:
-        fail(f"Tidak ada seed cocok dengan '{filter_key}'")
-        info("Tersedia: " + ", ".join(k for k, _, _ in SEED_SCRIPTS))
-        sys.exit(1)
+def _db_run(args):
+    _setup_pkg()
+    from bantusehat_setup import dbcmd
+    return dbcmd.run_db(_ui(), ROOT, args, python=_python())
 
-    env_vars = {**os.environ, **env, "PYTHONPATH": str(ROOT)}
 
-    for _, script_path, label in targets:
-        full = ROOT / script_path
-        if not full.exists():
-            warn(f"Script tidak ditemukan: {script_path} — lewati")
-            continue
-        info(f"Menjalankan: {label} ...")
-        try:
-            _sh([_python(), str(full)], env=env_vars)
-            ok(label)
-        except subprocess.CalledProcessError:
-            fail(f"{label} — gagal. Periksa koneksi Supabase dan API key.")
-    print()
+def cmd_db(args):
+    sys.exit(_db_run(args))
 
 
 # ─── build ────────────────────────────────────────────────────────────────────
@@ -595,10 +806,9 @@ def cmd_build(args):
         env.get("SUPABASE_PUBLISHABLE_KEY")
         or env.get("SUPABASE_ANON_KEY", "")
     )
-    api_url = env.get(
-        "HEALTY_API_URL",
-        "https://rafa-smart-ai-healty-backend.hf.space/api/v1",
-    )
+    _setup_pkg()
+    from bantusehat_setup import diagnose
+    api_url = env.get("HEALTY_API_URL") or f"{diagnose.backend_url(env)}/api/v1"
     google_id = env.get(
         "GOOGLE_WEB_CLIENT_ID",
         "563508472365-ihajk446173g1bvoklei5eqcqf7kb8tg.apps.googleusercontent.com",
@@ -613,7 +823,7 @@ def cmd_build(args):
 
     info(f"API URL  : {DIM}{api_url}{R}")
     info(f"Supabase : {DIM}{supabase_url}{R}")
-    info(f"Key      : {DIM}{supabase_key[:20]}...{R}")
+    info(f"Key      : {DIM}{_setup_pkg()[0].mask(supabase_key)}{R}")
 
     key_props = ROOT / "mobile" / "android" / "key.properties"
     if not key_props.exists():
@@ -657,12 +867,15 @@ def cmd_deploy(args):
         if not script.exists():
             fail(f"Script tidak ditemukan: {script}")
             sys.exit(1)
-        hf_url = "https://huggingface.co/spaces/rafa-smart-ai/healty-backend"
+        _setup_pkg()
+        from bantusehat_setup import diagnose
+        hf_url = os.environ.get("HF_SPACE_URL") or read_env().get("HF_SPACE_URL") or diagnose.DEFAULT_SPACE_GIT_URL
         info(f"Target: {DIM}{hf_url}{R}")
         warn("Siapkan Hugging Face Access Token dengan role Write.")
         try:
             _sh(["bash", str(script), hf_url])
             ok("Deploy backend selesai.")
+            info("Pastikan secret Space lengkap (./bantusehat setup prod), lalu: ./bantusehat status --prod --wake")
         except subprocess.CalledProcessError:
             fail("Deploy backend gagal.")
             sys.exit(1)
@@ -697,38 +910,77 @@ def _compose(*args, check=True):
     return subprocess.run(["docker", "compose", *args], cwd=ROOT, check=check)
 
 
+def _port(name, default):
+    """Port seperti yang dipakai docker compose: shell dulu, lalu .env, lalu bawaan."""
+    return os.environ.get(name) or read_env().get(name) or default
+
+
 def _compose_urls():
-    env = os.environ
-    web = env.get("BANTUSEHAT_WEB_PORT", "3000")
-    api = env.get("BANTUSEHAT_API_PORT", "8000")
+    web = _port("BANTUSEHAT_WEB_PORT", "3000")
+    api = _port("BANTUSEHAT_API_PORT", "8000")
     return [
         ("Web",       f"http://localhost:{web}"),
         ("API docs",  f"http://localhost:{api}/docs"),
         ("Readiness", f"http://localhost:{api}/api/v1/ready"),
-        ("Supabase",  f"http://localhost:{env.get('BANTUSEHAT_SUPABASE_PORT', '54321')}"),
-        ("Mailpit",   f"http://localhost:{env.get('BANTUSEHAT_MAIL_PORT', '54324')}"),
+        ("Supabase",  f"http://localhost:{_port('BANTUSEHAT_SUPABASE_PORT', '54321')}"),
+        ("Mailpit",   f"http://localhost:{_port('BANTUSEHAT_MAIL_PORT', '54324')}"),
     ], f"http://localhost:{api}/api/v1/ready"
+
+
+_COMPOSE_PORTS = [
+    ("BANTUSEHAT_WEB_PORT", "3000", "Web"),
+    ("BANTUSEHAT_API_PORT", "8000", "API"),
+    ("BANTUSEHAT_SUPABASE_PORT", "54321", "Supabase"),
+    ("BANTUSEHAT_DB_PORT", "54322", "Postgres"),
+    ("BANTUSEHAT_MAIL_PORT", "54324", "Mailpit"),
+]
+
+
+def _compose_ports_ok():
+    """Port bentrok adalah penyebab gagal terbanyak di laptop lain; beri tahu sebelum docker mencoba."""
+    running = subprocess.run(["docker", "compose", "ps", "-q"], cwd=ROOT,
+                             capture_output=True, text=True).stdout.strip() if shutil.which("docker") else ""
+    if running:
+        return True  # stack ini sendiri yang memegang port; up hanya memperbarui
+    busy = [(var, port, name) for var, default, name in _COMPOSE_PORTS
+            for port in [_port(var, default)] if _port_busy(port)]
+    for var, port, name in busy:
+        fail(f"Port {port} ({name}) sudah dipakai proses lain.")
+        info(f"Pakai port lain: {var}=<port-bebas> ./bantusehat up")
+    return not busy
 
 
 def cmd_up(args):
     step("Up — Supabase lokal + migrasi + seed + backend + web (Docker)")
     extra = ["--profile", "studio"] if "--studio" in args else []
+    _require_docker()
+    if not _compose_ports_ok():  # sebelum menulis .env: port bentrok tidak meninggalkan berkas baru
+        sys.exit(1)
+    _local_env("docker")
+    from bantusehat_setup import localenv
+    localenv.prepare_web_mountpoints(ROOT / "web")
     _compose(*extra, "up", "-d", "--build", "--remove-orphans")
     urls, ready_url = _compose_urls()
+    from bantusehat_setup import checks, localenv
     info("Menunggu backend siap (migrasi dan seed berjalan otomatis)...")
+    state = localenv.WAITING
     for _ in range(60):
-        try:
-            with urllib.request.urlopen(ready_url, timeout=5) as resp:
-                if resp.status == 200:
-                    break
-        except (urllib.error.URLError, OSError):
-            pass
+        state = localenv.up_ready_state(*checks.http_get(ready_url, {}, timeout=5))
+        if state != localenv.WAITING:
+            break
         time.sleep(3)
+    if state == localenv.READY:
+        ok("Backend siap")
+    elif state == localenv.READY_NO_AI:
+        ok("Backend siap tanpa AI (GEMINI_API_KEY kosong; fitur lain berjalan)")
     else:
         warn("Backend belum siap. Lihat log: ./bantusehat logs backend")
     print()
     for label, url in urls:
         ok(f"{label:<10} {url}")
+    if _is_placeholder(read_env().get("GEMINI_API_KEY", "")):
+        warn("GEMINI_API_KEY kosong: korpus RAG TIDAK terisi (embedding butuh Gemini, gratis).")
+        info("Isi dengan ./bantusehat setup gemini, lalu ./bantusehat db seed")
     info("Akun demo: pasien.demo@example.com / dokter.demo@example.com, sandi DemoLokal123!")
     info("Progres seed: ./bantusehat logs seed   ·   Berhenti: ./bantusehat down\n")
 
@@ -740,13 +992,40 @@ def cmd_down(_args):
 
 def cmd_reset(args):
     step("Reset — hapus database lokal lalu bangun ulang dari nol")
+    _require_docker()
     if "--yes" not in args and "-y" not in args:
-        answer = input("  Semua data Supabase LOKAL akan dihapus (cloud tidak tersentuh). Lanjut? [y/N] ")
+        try:
+            answer = input("  Semua data Supabase LOKAL akan dihapus (cloud tidak tersentuh). Lanjut? [y/N] ")
+        except EOFError:  # tanpa terminal (skrip/CI): jangan hapus apa pun tanpa izin eksplisit
+            answer = ""
+            print()
         if answer.strip().lower() not in ("y", "ya", "yes"):
-            info("Dibatalkan.")
-            return
+            info("Dibatalkan. Tanpa pertanyaan: ./bantusehat reset --yes")
+            sys.exit(1)
     _compose("--profile", "studio", "down", "-v")
     cmd_up([a for a in args if a not in ("--yes", "-y")])
+
+
+def cmd_keys(args):
+    """Kelola kunci AI di tabel ai_provider_keys. Jalan di python backend (butuh cryptography + httpx)."""
+    candidates = [ROOT / ".venv" / "bin" / "python", ROOT / "backend" / ".venv" / "bin" / "python"]
+    python = next((str(p) for p in candidates if p.exists() and subprocess.run(
+        [str(p), "-c", "import cryptography, httpx"], capture_output=True).returncode == 0), "")
+    if not python:
+        fail("Dependensi backend (cryptography, httpx) belum terpasang. Jalankan: ./bantusehat setup")
+        sys.exit(1)
+    env = _backend_env()
+    env["PYTHONPATH"] = os.pathsep.join([str(ROOT / "backend"), str(ROOT / "scripts"), str(ROOT)])
+    code = "import sys; from bantusehat_setup import keyscmd; sys.exit(keyscmd.main(sys.argv[1:]))"
+    sys.exit(subprocess.run([python, "-c", code, *args], cwd=ROOT, env=env).returncode)
+
+
+def cmd_info(args):
+    """Penjelasan lengkap per perintah (katalog di scripts/bantusehat_setup/infocmd.py)."""
+    banner()
+    _setup_pkg()
+    from bantusehat_setup import infocmd
+    sys.exit(infocmd.run_info(_ui(), args))
 
 
 def cmd_logs(args):
@@ -757,21 +1036,33 @@ def cmd_logs(args):
 
 DISPATCH = {
     "help":    cmd_help,
+    "info":    cmd_info,
     "up":      cmd_up,
     "down":    cmd_down,
     "reset":   cmd_reset,
     "logs":    cmd_logs,
     "setup":   cmd_setup,
     "doctor":  cmd_doctor,
-    "check":   cmd_check,
-    "wake":    cmd_wake,
-    "run":     cmd_run,
+    "status":  cmd_status,
+    "dev":     cmd_dev,
+    "db":      cmd_db,
+    "keys":    cmd_keys,
     "test":    cmd_test,
     "lint":    cmd_lint,
-    "seed":    cmd_seed,
     "build":   cmd_build,
     "deploy":  cmd_deploy,
 }
+
+
+def resolve(argv):
+    """Terapkan alias nama lama: ``run web`` -> ``dev web``, ``seed knowledge`` -> ``db seed --cloud knowledge``.
+
+    ``seed`` dulu selalu menulis ke Supabase di .env, jadi alias-nya tetap ``--cloud`` (kini dengan konfirmasi)."""
+    command, rest = argv[0].lower(), argv[1:]
+    target = ALIASES.get(command)
+    if target is None:
+        return command, rest
+    return target[0], [*target[1:], *rest]
 
 def main():
     argv = sys.argv[1:]
@@ -779,8 +1070,7 @@ def main():
         cmd_help([])
         return
 
-    command = argv[0].lower()
-    args = argv[1:]
+    command, args = resolve(argv)
 
     fn = DISPATCH.get(command)
     if fn is None:

@@ -143,6 +143,31 @@ class ChatRequest(BaseModel):
             raise ValueError("Pesan keluhan tidak boleh kosong.")
         return value
 
+class ReminderDraftSchema(BaseModel):
+    """Usulan pengingat obat; belum tersimpan. Pengguna memverifikasi sebelum menyimpan."""
+
+    name: str
+    matched_name: Optional[str] = None
+    bpom_ref: Optional[str] = None
+    times: List[str] = Field(default_factory=list)
+    missing: List[str] = Field(default_factory=list)
+    verified: bool = False
+
+    @classmethod
+    def from_domain_list(cls, drafts: Iterable[Any]) -> List["ReminderDraftSchema"]:
+        return [
+            cls(
+                name=d.name,
+                matched_name=d.matched_name,
+                bpom_ref=d.bpom_ref,
+                times=list(d.times),
+                missing=list(d.missing),
+                verified=d.verified,
+            )
+            for d in drafts
+        ]
+
+
 class SuggestedActionSchema(BaseModel):
     id: str
     label: str
@@ -174,6 +199,7 @@ class ChatResponse(BaseModel):
     conversation_persisted: bool = False
     suggested_actions: List[SuggestedActionSchema] = Field(default_factory=list)
     follow_up_questions: List[FollowUpQuestionSchema] = Field(default_factory=list)
+    reminder_drafts: List[ReminderDraftSchema] = Field(default_factory=list)
     thinking_steps: List[ThinkingStepSchema] = Field(default_factory=list)
     deepen_round: int = 0
     crisis_detected: bool = False
@@ -213,6 +239,7 @@ class ChatResponse(BaseModel):
                 )
                 for q in output.follow_up_questions
             ],
+            reminder_drafts=ReminderDraftSchema.from_domain_list(output.reminder_drafts),
             thinking_steps=[
                 ThinkingStepSchema(
                     id=s.id,
@@ -235,6 +262,7 @@ class ChatHistoryMessageSchema(BaseModel):
     citations: List[CitationSchema] = Field(default_factory=list)
     suggested_actions: List[SuggestedActionSchema] = Field(default_factory=list)
     follow_up_questions: List[FollowUpQuestionSchema] = Field(default_factory=list)
+    reminder_drafts: List[ReminderDraftSchema] = Field(default_factory=list)
     deepen_round: int = 0
 
 
@@ -283,6 +311,7 @@ class ChatHistoryResponse(BaseModel):
                     citations=citations,
                     suggested_actions=valid_items("suggested_actions", SuggestedActionSchema),
                     follow_up_questions=valid_items("follow_up_questions", FollowUpQuestionSchema),
+                    reminder_drafts=valid_items("reminder_drafts", ReminderDraftSchema),
                     deepen_round=deepen_round if isinstance(deepen_round, int) and 0 <= deepen_round <= 10 else 0,
                 )
             )

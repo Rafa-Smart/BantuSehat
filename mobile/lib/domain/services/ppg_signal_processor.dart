@@ -39,9 +39,7 @@ class PpgSignalProcessor {
     required double blueAvg,
   }) {
     final detected =
-        redAvg >= 110.0 &&
-        redAvg > greenAvg * 1.25 &&
-        redAvg > blueAvg * 1.35;
+        redAvg >= 110.0 && redAvg > greenAvg * 1.25 && redAvg > blueAvg * 1.35;
     return HeartRateFrameStats(
       redAverage: redAvg,
       greenAverage: greenAvg,
@@ -187,8 +185,7 @@ class PpgSignalProcessor {
       );
     }
 
-    final durationMs =
-        samples.last.timestampMs - samples.first.timestampMs;
+    final durationMs = samples.last.timestampMs - samples.first.timestampMs;
     if (durationMs < 5000) {
       return const PpgAnalysisOutput(
         isValid: false,
@@ -220,8 +217,7 @@ class PpgSignalProcessor {
         quality: PpgSignalQuality.poor,
         confidenceScore: 0.1,
         filteredWaveform: filtered,
-        rejectionReason:
-            'Denyut tidak terbaca. Pastikan jari menutupi kamera & flash tanpa menekan terlalu keras.',
+        rejectionReason: 'Denyut tidak terbaca. Pastikan jari menutupi kamera & flash tanpa menekan terlalu keras.',
       );
     }
 
@@ -241,8 +237,7 @@ class PpgSignalProcessor {
         if (ts - lastPeakTs >= minRrIntervalMs) {
           peakIndices.add(i);
           lastPeakTs = ts;
-        } else if (peakIndices.isNotEmpty &&
-            val > filtered[peakIndices.last]) {
+        } else if (peakIndices.isNotEmpty && val > filtered[peakIndices.last]) {
           // Replace previous closer peak with taller peak
           peakIndices[peakIndices.length - 1] = i;
           lastPeakTs = ts;
@@ -256,8 +251,7 @@ class PpgSignalProcessor {
         quality: PpgSignalQuality.poor,
         confidenceScore: 0.2,
         filteredWaveform: filtered,
-        rejectionReason:
-            'Sinyal terlalu berisik atau jari bergeser. Ulangi dengan tangan lebih tenang.',
+        rejectionReason: 'Sinyal terlalu berisik atau jari bergeser. Ulangi dengan tangan lebih tenang.',
       );
     }
 
@@ -278,8 +272,7 @@ class PpgSignalProcessor {
         quality: PpgSignalQuality.poor,
         confidenceScore: 0.25,
         filteredWaveform: filtered,
-        rejectionReason:
-            'Interval detak tidak konsisten. Jaga jari tetap diam di atas lensa.',
+        rejectionReason: 'Interval detak tidak konsisten. Jaga jari tetap diam di atas lensa.',
       );
     }
 
@@ -296,8 +289,7 @@ class PpgSignalProcessor {
         quality: PpgSignalQuality.poor,
         confidenceScore: 0.3,
         filteredWaveform: filtered,
-        rejectionReason:
-            'Banyak gangguan gerakan (motion artifact). Coba ulangi pengukuran.',
+        rejectionReason: 'Banyak gangguan gerakan (motion artifact). Coba ulangi pengukuran.',
       );
     }
 
@@ -320,9 +312,7 @@ class PpgSignalProcessor {
     final retentionRatio = cleanRr.length / rrIntervals.length;
     final rrMean = cleanAvgRr;
     final rrVariance =
-        cleanRr
-            .map((dt) => math.pow(dt - rrMean, 2))
-            .reduce((a, b) => a + b) /
+        cleanRr.map((dt) => math.pow(dt - rrMean, 2)).reduce((a, b) => a + b) /
         cleanRr.length;
     final rrCv = math.sqrt(rrVariance) / rrMean; // coefficient of variation
     final stabilityScore = (1.0 - (rrCv * 2.5)).clamp(0.0, 1.0);

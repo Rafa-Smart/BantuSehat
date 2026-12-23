@@ -13,11 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - run: python scripts/dispatch_notifications.py
         env:
           HEALTY_BACKEND_URL: ${{ secrets.HEALTY_BACKEND_URL }}
           HEALTY_NOTIFICATION_CRON_SECRET: ${{ secrets.HEALTY_NOTIFICATION_CRON_SECRET }}
+          HEALTY_WEB_PUSH_DISPATCH_SECRET: ${{ secrets.HEALTY_WEB_PUSH_DISPATCH_SECRET }}
+          HEALTY_CONSULTATION_DISPATCH_SECRET: ${{ secrets.HEALTY_CONSULTATION_DISPATCH_SECRET }}

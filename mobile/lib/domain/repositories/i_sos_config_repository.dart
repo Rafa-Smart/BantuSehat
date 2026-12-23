@@ -55,32 +55,25 @@ class SosEmergencyContactItem {
   }
 
   Map<String, dynamic> toPayload() => {
-        if (id != null && id!.isNotEmpty) 'id': id,
-        'name': name.trim(),
-        'phone': phone.trim(),
-        if (relation != null && relation!.trim().isNotEmpty)
-          'relation': relation!.trim(),
-        'is_active': isActive,
-        if (inviteToken != null && inviteToken!.isNotEmpty)
-          'invite_token': inviteToken,
-      };
+    if (id != null && id!.isNotEmpty) 'id': id,
+    'name': name.trim(),
+    'phone': phone.trim(),
+    if (relation != null && relation!.trim().isNotEmpty)
+      'relation': relation!.trim(),
+    'is_active': isActive,
+    if (inviteToken != null && inviteToken!.isNotEmpty)
+      'invite_token': inviteToken,
+  };
 }
 
+/// Hanya status verifikasi dan undangan; nama & username pemilik nomor tidak dikembalikan server.
 class SosPhoneValidationResult {
   final bool found;
-  final bool hasAccount;
-  final bool telegramLoggedIn;
-  final String? telegramUsername;
-  final String? fullName;
   final String? inviteToken;
   final String? inviteLink;
 
   const SosPhoneValidationResult({
     required this.found,
-    required this.hasAccount,
-    required this.telegramLoggedIn,
-    this.telegramUsername,
-    this.fullName,
     this.inviteToken,
     this.inviteLink,
   });
@@ -88,10 +81,6 @@ class SosPhoneValidationResult {
   factory SosPhoneValidationResult.fromJson(Map<String, dynamic> json) {
     return SosPhoneValidationResult(
       found: json['found'] == true,
-      hasAccount: json['has_account'] == true,
-      telegramLoggedIn: json['telegram_logged_in'] == true,
-      telegramUsername: json['telegram_username']?.toString(),
-      fullName: json['full_name']?.toString(),
       inviteToken: json['invite_token']?.toString(),
       inviteLink: json['invite_link']?.toString(),
     );
@@ -128,9 +117,9 @@ class SosConfigData {
       patientName: json['patient_name']?.toString() ?? 'Pengguna BantuSehat',
       contacts: rawContacts is List
           ? rawContacts
-              .whereType<Map<String, dynamic>>()
-              .map(SosEmergencyContactItem.fromJson)
-              .toList(growable: false)
+                .whereType<Map<String, dynamic>>()
+                .map(SosEmergencyContactItem.fromJson)
+                .toList(growable: false)
           : const [],
       messageTemplate:
           settings['message_template']?.toString() ??

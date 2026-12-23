@@ -16,6 +16,7 @@ export interface RadarClient {
   fetchGeocode(query: string): Promise<unknown>;
 
   fetchMedicineSearch(query: string, limit?: number, drugClass?: string | null): Promise<unknown>;
+  fetchMedicineDetail(ref: string): Promise<unknown>;
 }
 
 export class DefaultRadarClient implements RadarClient {
@@ -107,6 +108,22 @@ export class DefaultRadarClient implements RadarClient {
       throw new Error(errorDetail);
     }
 
+    return response.json();
+  }
+
+  async fetchMedicineDetail(ref: string): Promise<unknown> {
+    const url = `${BFF_BASE}${ApiEndpoints.pharmacyMedicineDetail}/${encodeURIComponent(ref)}`;
+    const response = await fetch(url, { method: 'GET' });
+    if (!response.ok) {
+      let detail = 'Detail obat tidak dapat dimuat. Coba lagi nanti.';
+      try {
+        const json = (await response.json()) as { detail?: string };
+        if (typeof json.detail === 'string') detail = json.detail;
+      } catch {
+        // Pakai pesan default bila badan respons bukan JSON.
+      }
+      throw new Error(detail);
+    }
     return response.json();
   }
 }

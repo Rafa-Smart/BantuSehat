@@ -51,11 +51,14 @@ The embedded content in `scripts/seed_skin_guidelines.py` and
 instructions that have not been checked against the cited primary documents. Some URLs
 could not be verified as exact document links, and the chunks contain high-risk claims
 (including melanoma biopsy, burn cooling, tetanus prophylaxis, and wound closure timing).
-Do not approve these rows based on plausibility or domain alone. Run
-`scripts/migration_revoke_unverified_skin_wound_guidance.sql` against the deployed
-database to remove any earlier approvals. Both seed scripts now explicitly write review
-status as `unreviewed` on every upsert, so rerunning them cannot preserve a stale approval;
-they also require the service-role key and never fall back to an anon key. Successful seed
+These rows were deliberately accepted by the project owner on 21 December 2026 so that the
+chat can still answer skin, wound and typhoid questions. They are recorded in
+`data/clinical_review_decisions.json` with the reviewer label "Pemilik proyek (persetujuan
+sementara, belum diverifikasi klinisi)" and a note that they are NOT clinician verified. The
+earlier revocation migrations were removed so the repository and the database agree. Every
+decision is bound to the chunk's `content_hash`: if a chunk is edited it returns to
+`unreviewed` until someone records a new decision. Both seed scripts take review state only
+from that file, and they require the service-role key and never fall back to an anon key. Successful seed
 execution means only that rows were stored, not that the clinical corpus is production
 ready. Verify each chunk against current official documents with a qualified reviewer
 before approving it.

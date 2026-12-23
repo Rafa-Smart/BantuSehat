@@ -21,6 +21,7 @@ describe('Radar & BPOM Medicines Use Cases', () => {
       longitude: 106.827,
       displayName: 'Monas, Jakarta Pusat',
     }),
+    getMedicineDetail: vi.fn(),
     searchMedicines: vi.fn().mockResolvedValue({
       query: 'paracetamol',
       totalFound: 1,

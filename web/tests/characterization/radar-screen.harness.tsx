@@ -50,6 +50,7 @@ export const radarFake = createRecordingFake(
       if (radarState.geocodeFails) throw new Error('alamat tidak ditemukan');
       return { latitude: -6.2, longitude: 106.8, displayName: `Hasil: ${q}` };
     },
+    getMedicineDetail: async (_ref: string) => { throw new Error('Detail obat tidak dipakai di harness ini'); },
     searchMedicines: async (query: unknown) => ({ query: '', totalFound: radarState.medicinesEmpty ? 0 : 1, items: radarState.medicinesEmpty ? [] : [MED], q: query }),
   },
   calls,
@@ -64,6 +65,9 @@ class FakeRadarRepository implements IRadarRepository {
   }
   searchMedicines(query: unknown) {
     return radarFake.exports.searchMedicines(query) as ReturnType<IRadarRepository['searchMedicines']>;
+  }
+  getMedicineDetail(ref: string): ReturnType<IRadarRepository['getMedicineDetail']> {
+    return radarFake.exports.getMedicineDetail(ref) as ReturnType<IRadarRepository['getMedicineDetail']>;
   }
 }
 

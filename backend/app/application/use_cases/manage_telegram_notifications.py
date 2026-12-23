@@ -11,6 +11,7 @@ from app.application.ports.telegram_bot_gateway import TelegramBotGateway
 from app.application.ports.telegram_link_token_store import TelegramLinkTokenStore
 from app.application.ports.telegram_profile_repository import TelegramProfileRepository
 from app.application.use_cases.telegram import telegram_link_flow
+from app.application.use_cases.telegram.telegram_contact_verification import verify_shared_contact
 from app.application.use_cases.telegram.telegram_linking import (
     ensure_bot_identity,
     linked_profile_fields,
@@ -131,6 +132,13 @@ class ManageTelegramNotificationsUseCase:
         return await telegram_link_flow.bind_link_start_command(
             store=self._link_tokens, repo=self._repo, bot=self._bot, bot_username=self._bot_username,
             start_arg=start_arg, chat_id=chat_id, username=username, first_name=first_name,
+        )
+
+    async def verify_shared_contact(
+        self, chat_id: int, sender_id: Optional[int], contact: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        return await verify_shared_contact(
+            repo=self._repo, bot=self._bot, chat_id=chat_id, sender_id=sender_id, contact=contact,
         )
 
     async def set_notifications_enabled(self, user_id: str, enabled: bool) -> Dict[str, Any]:

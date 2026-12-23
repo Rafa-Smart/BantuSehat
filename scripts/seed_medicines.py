@@ -1,9 +1,7 @@
 """
-MediCore AI — Skrip Seeding Katalog Obat Resmi (Hybrid FTS + Vector)
-Memasukkan 45+ obat esensial primer Indonesia lengkap dengan:
-- Klasifikasi BPOM (Bebas, Bebas Terbatas, Keras)
-- Merk Dagang Terdaftar & Indikasi Resmi Fornas
-- Vektor Embedding 768-dim dari Gemini gemini-embedding-001 untuk Semantic Search
+Seed katalog obat dari data/seed_medicines.json (dibangun oleh scripts/build_medicine_dataset.py
+dari Cek BPOM dan monografi PIONAS) ke Supabase, dengan embedding Gemini gemini-embedding-001.
+Tabel public.medicines dibuat sama persis dengan file: upsert per NIE, lalu baris di luar file dihapus.
 """
 
 import json
@@ -179,6 +177,22 @@ def upload_batches(records, url, service_key, *, batch_size=10):
                 print("   Periksa migrasi dan kontrak tabel katalog obat sebelum mengulang seeding.")
     return success_count, failed
 
+def prune_unlisted(medicines, url, service_key):
+    """Hapus baris obat yang NIE-nya tidak ada di dataset agar tabel sama persis dengan file."""
+    keep = {med["bpom_registration_number"] for med in medicines}
+    endpoint = f"{url.rstrip('/')}/rest/v1/medicines"
+    headers = service_headers(service_key)
+    req = urllib.request.Request(f"{endpoint}?select=id,bpom_registration_number", headers=headers)
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        rows = json.loads(resp.read().decode("utf-8"))
+    stale = [str(row["id"]) for row in rows if row.get("bpom_registration_number") not in keep]
+    for start in range(0, len(stale), 100):
+        ids = ",".join(stale[start:start + 100])
+        delete = urllib.request.Request(f"{endpoint}?id=in.({ids})", headers=headers, method="DELETE")
+        urllib.request.urlopen(delete, timeout=30).close()
+    return len(stale)
+
+
 def main():
     print("=" * 60)
     print("🌿 MEDICORE AI — SEEDING KATALOG OBAT (HYBRID FTS + VECTOR)")
@@ -259,6 +273,8 @@ def main():
     print("=" * 60)
     if failed or success_count != total:
         sys.exit(1)
+    removed = prune_unlisted(medicines, sb_url, sb_key)
+    print(f"🧹 {removed} baris obat di luar dataset dihapus.")
 
 if __name__ == "__main__":
     main()

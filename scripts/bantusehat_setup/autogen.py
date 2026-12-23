@@ -41,6 +41,23 @@ def _vapid_pair(python: Path) -> tuple[str, str] | None:
     return (out[0], out[1]) if len(out) == 2 else None
 
 
+def _vapid_pair_openssl(run=subprocess.run) -> tuple[str, str] | None:
+    """Cadangan tanpa paket Python (clone baru + ./bantusehat up): kunci P-256 dari openssl.
+
+    DER SEC1 ECPrivateKey P-256 dengan parameter selalu 121 byte: kunci privat di byte 7..38,
+    titik publik tak-terkompresi (0x04||X||Y) adalah 65 byte terakhir.
+    """
+    try:
+        der = run(["openssl", "ecparam", "-name", "prime256v1", "-genkey", "-noout", "-outform", "DER"],
+                  capture_output=True, timeout=30, check=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if len(der) != 121 or der[:7] != bytes.fromhex("30770201010420") or der[-65] != 0x04:
+        return None
+    enc = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=").decode()  # noqa: E731
+    return enc(der[-65:]), enc(der[7:39])
+
+
 def generate_missing(env: dict[str, str], venv_python: Path | None) -> tuple[dict[str, str], list[str]]:
     """Kembalikan (nilai baru untuk ditulis, catatan untuk pengguna)."""
     values: dict[str, str] = {}
@@ -60,11 +77,12 @@ def generate_missing(env: dict[str, str], venv_python: Path | None) -> tuple[dic
     has_priv = not is_placeholder(env.get("WEB_PUSH_VAPID_PRIVATE_KEY"))
     if not has_pub and not has_priv:
         pair = _vapid_pair(venv_python) if venv_python and venv_python.exists() else None
+        pair = pair or _vapid_pair_openssl()
         if pair:
             values["WEB_PUSH_VAPID_PUBLIC_KEY"], values["WEB_PUSH_VAPID_PRIVATE_KEY"] = pair
         else:
-            notes.append("Kunci VAPID (Web Push) belum dibuat: dependensi backend belum terpasang. "
-                         "Jalankan ulang ./bantusehat setup setelah instalasi selesai.")
+            notes.append("Kunci VAPID (Web Push) belum dibuat: butuh openssl atau dependensi backend. "
+                         "Web Push nonaktif sampai ./bantusehat setup dijalankan; fitur lain tidak terpengaruh.")
     elif has_pub != has_priv:
         notes.append("Hanya satu dari pasangan kunci VAPID yang terisi. Tidak diubah; "
                      "kosongkan keduanya agar dibuat ulang otomatis.")

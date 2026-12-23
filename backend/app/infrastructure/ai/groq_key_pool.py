@@ -97,6 +97,51 @@ def _parse_retry_after(res: httpx.Response) -> float:
         return 15.0
 
 
+def _stored_pool():
+    """Pool bersama bila tabel ``ai_provider_keys`` punya kunci Groq; selain itu None (jalur env lama)."""
+    from app.infrastructure.ai.ai_keys import get_ai_key_pool  # lazy: ai_keys mengimpor modul ini
+
+    pool = get_ai_key_pool()
+    return pool if pool.has_stored_keys("groq") else None
+
+
+async def _post_via_shared_pool(pool, endpoint: str, payload: Dict[str, Any], timeout: float) -> Dict[str, Any]:
+    from app.infrastructure.ai.ai_rotation import run_async
+
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        async def attempt(key: str) -> httpx.Response:
+            return await client.post(
+                endpoint,
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                         "User-Agent": "HEALTY-AI/1.0"},
+                json=payload,
+            )
+
+        res = await run_async(pool, "groq", attempt)
+    res.raise_for_status()
+    return res.json()
+
+
+def _post_via_shared_pool_sync(pool, endpoint: str, payload: Dict[str, Any], timeout: float) -> Dict[str, Any]:
+    import json as _json
+    import urllib.request as _urllib_request
+
+    from app.infrastructure.ai.ai_rotation import run_sync
+
+    body = _json.dumps(payload).encode("utf-8")
+
+    def attempt(key: str) -> Dict[str, Any]:
+        req = _urllib_request.Request(
+            endpoint, data=body, method="POST",
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}",
+                     "User-Agent": "HEALTY-Clinical/1.0"},
+        )
+        with _urllib_request.urlopen(req, timeout=timeout) as resp:
+            return _json.loads(resp.read().decode("utf-8"))
+
+    return run_sync(pool, "groq", attempt)
+
+
 async def post_groq_json_with_round_robin(
     endpoint: str,
     payload: Dict[str, Any],
@@ -104,6 +149,9 @@ async def post_groq_json_with_round_robin(
     timeout: float = 35.0,
 ) -> Dict[str, Any]:
     """Send async POST JSON request to Groq rotating across keys on 429/503."""
+    shared = _stored_pool()
+    if shared is not None:
+        return await _post_via_shared_pool(shared, endpoint, payload, timeout)
     pool = get_groq_key_pool(api_keys)
     max_attempts = max(len(pool.keys) * 2, 3)
     async with httpx.AsyncClient(timeout=timeout) as client:
@@ -141,6 +189,9 @@ def post_groq_sync_with_round_robin(
     timeout: float = 15.0,
 ) -> Dict[str, Any]:
     """Synchronous POST JSON request to Groq rotating across keys on 429/503."""
+    shared = _stored_pool()
+    if shared is not None:
+        return _post_via_shared_pool_sync(shared, endpoint, payload, timeout)
     import json as _json
     import urllib.error as _urllib_error
     import urllib.request as _urllib_request

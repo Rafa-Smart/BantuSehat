@@ -8,7 +8,11 @@ abstract class IReminderRepository {
   Future<void> toggleReminderActive(String id, bool isActive);
   Future<void> deleteReminder(String id);
   Future<void> recordAdherence(AdherenceLogEntity log);
-  Future<void> correctDose(String reminderId, String scheduledTime, DateTime scheduledDate);
+  Future<void> correctDose(
+    String reminderId,
+    String scheduledTime,
+    DateTime scheduledDate,
+  );
   Future<List<AdherenceLogEntity>> getAdherenceLogs({String? reminderId});
   Future<int> syncWithCloud();
 }

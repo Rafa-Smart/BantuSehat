@@ -4,7 +4,8 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../domain/repositories/i_scan_profile_preference_repository.dart';
 
-class ScanProfilePreferenceRepositoryImpl implements IScanProfilePreferenceRepository {
+class ScanProfilePreferenceRepositoryImpl
+    implements IScanProfilePreferenceRepository {
   static const _fileName = 'bantusehat_scan_include_profile_v1.flag';
 
   Future<File> _flagFile() async {

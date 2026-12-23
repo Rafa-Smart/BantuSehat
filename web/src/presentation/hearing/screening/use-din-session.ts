@@ -16,6 +16,7 @@ interface DinOptions {
 export function useDinSession({ audio, loadHistory, headphoneConfirmed, quietRoomConfirmed }: DinOptions) {
   const { engine, setDinPlaying } = audio;
   const dinIdRef = useRef<string | null>(null);
+  const [measurementId, setMeasurementId] = useState<string>();
   const [dinStarted, setDinStarted] = useState(false);
   const dinSessionRef = useRef<DigitsInNoiseSession>(new DigitsInNoiseSession(101));
   const [dinView, setDinView] = useState<DinView>({ trialIndex: 0, snrDb: 2 });
@@ -29,6 +30,7 @@ export function useDinSession({ audio, loadHistory, headphoneConfirmed, quietRoo
     const session = new DigitsInNoiseSession(Date.now() % 10000);
     dinSessionRef.current = session;
     dinIdRef.current = null;
+    setMeasurementId(undefined);
     setDinView({ trialIndex: session.currentTrialIndex, snrDb: session.currentSnrDb });
     setDinStarted(true);
     setDinSummary(null);
@@ -59,6 +61,7 @@ export function useDinSession({ audio, loadHistory, headphoneConfirmed, quietRoo
 
   const saveDinResult = async (summary: DinSummary) => {
     const id = (dinIdRef.current ??= createUuidV4());
+    setMeasurementId(id);
     setDinSaving(true);
     setDinSaveError(null);
     try {
@@ -108,9 +111,6 @@ export function useDinSession({ audio, loadHistory, headphoneConfirmed, quietRoo
       setDinView({ trialIndex: session.currentTrialIndex, snrDb: session.currentSnrDb });
     }
   };
-
-  const readMeasurementId = () => dinIdRef.current ?? undefined;
-  const measurementId = readMeasurementId();
 
   return {
     dinStarted,

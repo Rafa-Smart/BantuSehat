@@ -18,6 +18,8 @@ from app.core.errors import ThirdPartyServiceError
 from app.domain.entities.medical_knowledge import MedicalKnowledgeChunk
 from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
 from app.infrastructure.ai import gemini_http
+from app.infrastructure.ai.ai_keys import get_ai_key_pool
+from app.infrastructure.ai.ai_rotation import run_sync
 from app.infrastructure.ai.gemini_prompts import (  # noqa: F401 - re-exported for existing importers
     CLINICAL_SYSTEM_PROMPT,
     build_clinical_request_text,
@@ -40,9 +42,13 @@ EMBEDDING_DIMENSIONS = 768
 
 
 class GeminiClinicalService(BaseClinicalAIService):
+    _explicit_keys: tuple = ()
+
     def __init__(self, api_key: Optional[str] = None):
         settings = get_settings()
         self.api_key = api_key or settings.GEMINI_API_KEY
+        # Kunci eksplisit dipakai apa adanya; tanpa itu kunci diambil dari pool (tabel + env).
+        self._explicit_keys = (api_key,) if api_key else ()
         self.embed_model = "gemini-embedding-001"
         configured_model = (settings.GEMINI_MODEL or "").strip()
         configured_model = configured_model.removeprefix("models/")
@@ -57,14 +63,36 @@ class GeminiClinicalService(BaseClinicalAIService):
             )
         )
 
+    def _has_key(self) -> bool:
+        return bool(self._explicit_keys or self.api_key or get_ai_key_pool().has_stored_keys("gemini"))
+
+    def _direct_keys(self) -> tuple:
+        """Kunci yang dipakai langsung tanpa rotasi: kunci eksplisit, atau kunci konfigurasi selama
+        tabel ``ai_provider_keys`` kosong (perilaku lama persis). Ada kunci di tabel = pool yang memutar."""
+        if self._explicit_keys:
+            return self._explicit_keys
+        if self.api_key and not get_ai_key_pool().has_stored_keys("gemini"):
+            return (self.api_key,)
+        return ()
+
+    def _post_generate(self, model_name: str, data_bytes: bytes, timeout: int) -> dict:
+        return run_sync(
+            get_ai_key_pool(), "gemini",
+            lambda key: gemini_http.post_generate_content(model_name, key, data_bytes, timeout),
+            self._direct_keys(),
+        )
+
     def generate_embedding(self, text: str) -> List[float]:
         """Menghasilkan vektor embedding 768 dimensi via gemini-embedding-001."""
-        if not self.api_key:
+        if not self._has_key():
             raise ThirdPartyServiceError("GEMINI_API_KEY belum dikonfigurasi.")
-        # Payload encoding and Request construction stay outside the try, as in the original.
-        req = gemini_http.build_embed_request(self.embed_model, self.api_key, text, EMBEDDING_DIMENSIONS)
         try:
-            res_json = gemini_http.send_request(req, timeout=12)
+            res_json = run_sync(
+                get_ai_key_pool(), "gemini",
+                lambda key: gemini_http.send_request(
+                    gemini_http.build_embed_request(self.embed_model, key, text, EMBEDDING_DIMENSIONS), timeout=12),
+                self._direct_keys(),
+            )
             return parse_embedding_values(res_json, EMBEDDING_DIMENSIONS)
         except Exception as e:
             logger.error("Gagal menghasilkan embedding Gemini (%s).", type(e).__name__)
@@ -79,7 +107,7 @@ class GeminiClinicalService(BaseClinicalAIService):
         clinical_context: Optional[dict] = None,
     ) -> str:
         """Menghasilkan jawaban anamnesis klinis dengan grounding RAG KMK 1186."""
-        if not self.api_key:
+        if not self._has_key():
             raise ThirdPartyServiceError("GEMINI_API_KEY belum dikonfigurasi.")
         request_text = build_clinical_request_text(
             user_message, context_chunks, history, screening_context, clinical_context
@@ -90,7 +118,7 @@ class GeminiClinicalService(BaseClinicalAIService):
 
         for model_name in self.candidate_chat_models:
             try:
-                res_json = gemini_http.post_generate_content(model_name, self.api_key, data_bytes, timeout=20)
+                res_json = self._post_generate(model_name, data_bytes, timeout=20)
                 joined = extract_clinical_reply(res_json)
                 if joined:
                     return joined
@@ -117,7 +145,7 @@ class GeminiClinicalService(BaseClinicalAIService):
         if not abnormal_items:
             return "Semua parameter laboratorium darah berada dalam rentang rujukan normal."
 
-        if not self.api_key:
+        if not self._has_key():
             return (
                 "Ditemukan parameter laboratorium di luar rentang rujukan. "
                 "Silakan konsultasikan hasil ini dengan dokter; bila terdapat "
@@ -132,7 +160,7 @@ class GeminiClinicalService(BaseClinicalAIService):
 
         for model_name in self.candidate_chat_models:
             try:
-                res_json = gemini_http.post_generate_content(model_name, self.api_key, data_bytes, timeout=12)
+                res_json = self._post_generate(model_name, data_bytes, timeout=12)
                 part = first_text_part(res_json)
                 if part is not None:
                     return sanitize_lab_reply(part["text"])
@@ -148,7 +176,7 @@ class GeminiClinicalService(BaseClinicalAIService):
 
     def generate_soap_narrative(self, evidence_payload: dict) -> dict:
         """Susun narasi SOAP deskriptif terstruktur dari evidence via Gemini."""
-        if not self.api_key:
+        if not self._has_key():
             raise ThirdPartyServiceError("Kunci API Gemini untuk narasi SOAP tidak tersedia.")
 
         from app.infrastructure.ai.soap_narrative_prompt import (
@@ -165,7 +193,7 @@ class GeminiClinicalService(BaseClinicalAIService):
         last_error: Optional[Exception] = None
         for model_name in self.candidate_chat_models:
             try:
-                res_json = gemini_http.post_generate_content(model_name, self.api_key, data_bytes, timeout=20)
+                res_json = self._post_generate(model_name, data_bytes, timeout=20)
                 part = first_text_part(res_json)
                 if part is not None:
                     return parse_soap_narrative_json(part["text"])

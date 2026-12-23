@@ -43,18 +43,21 @@ Kunci Supabase lokal di compose bersifat publik tetapi aman: kunci itu membawa k
 ./bantusehat logs seed      # Ikuti log satu layanan
 ./bantusehat down           # Hentikan stack (data tetap)
 ./bantusehat reset          # Database lokal dari nol
-./bantusehat setup          # Panduan langkah demi langkah: dependensi, kunci otomatis, API key
+./bantusehat setup          # Panduan laptop: dependensi, kunci otomatis, API key
 ./bantusehat setup gemini   # Isi/ganti satu layanan (supabase, gemini, groq, daily, telegram, google)
 ./bantusehat setup status   # Lihat layanan yang aktif dan yang dilewati
-./bantusehat doctor         # Periksa tools, versi, dan konfigurasi .env
-./bantusehat check          # Ping HF Space + Supabase, verifikasi koneksi live
-./bantusehat wake           # Bangunkan HF Space dari cold start
-./bantusehat run            # Jalankan web dev server + cek HF Space
-./bantusehat run web        # Hanya Next.js di http://localhost:3000
-./bantusehat run backend    # Hanya FastAPI lokal di http://localhost:8000
+./bantusehat setup prod     # Panduan ke produksi: Supabase cloud, migrasi, seed, HF Space, Vercel
+./bantusehat doctor         # Periksa tools, versi, .env dibanding .env.example, kunci internal
+./bantusehat doctor --live  # Sama, ditambah uji kunci langsung ke penyedia
+./bantusehat status         # Apa yang berjalan di laptop ini
+./bantusehat status --prod  # Cek produksi (--wake membangunkan HF Space)
+./bantusehat dev            # Backend + web lokal, Supabase cloud dari .env
+./bantusehat dev web        # Hanya Next.js di http://localhost:3000
+./bantusehat dev api        # Hanya FastAPI lokal di http://localhost:8000
 ./bantusehat test           # Semua tes (backend + web + mobile)
 ./bantusehat lint           # Ruff + ESLint + flutter analyze
-./bantusehat seed           # Seed semua data awal ke Supabase
+./bantusehat db migrate     # Terapkan migrasi (lokal Docker; --cloud untuk Supabase di .env)
+./bantusehat db seed        # Seed data awal lalu verifikasi jumlah baris (--cloud untuk cloud)
 ./bantusehat build apk      # Build APK release (--dart-define dibaca dari .env otomatis)
 ./bantusehat deploy backend # Push ke Hugging Face Space
 ./bantusehat deploy web     # Deploy ke Vercel
@@ -65,7 +68,7 @@ Kunci Supabase lokal di compose bersifat publik tetapi aman: kunci itu membawa k
 git clone https://github.com/Rafa-Smart/BantuSehat.git && cd BantuSehat
 ./bantusehat setup    # panduan interaktif, lihat di bawah
 ./bantusehat doctor   # verifikasi semua siap
-./bantusehat run      # mulai development
+./bantusehat up       # semua di laptop (Docker), atau ./bantusehat dev untuk Supabase cloud
 ```
 
 **Isi `./bantusehat setup`:**
@@ -135,11 +138,13 @@ make erd          # Update docs/database/ERD.md
 ## 5. Seed Data & Skema Database
 
 ```bash
-./bantusehat seed                # Seed semua sekaligus
-./bantusehat seed screening      # Hanya 35 modul skrining (293 pertanyaan)
-./bantusehat seed knowledge      # Knowledge klinis KMK/WHO
-./bantusehat seed medicines      # Database obat BPOM PIONAS
-./bantusehat seed facilities     # Fasilitas kesehatan (Puskesmas, RS)
+./bantusehat db migrate --cloud          # Skema dulu (idempoten, ada rencana + konfirmasi)
+./bantusehat db seed --cloud             # Seed semua, lalu verifikasi jumlah baris
+./bantusehat db seed screening --cloud   # Hanya 35 modul skrining (293 pertanyaan)
+./bantusehat db seed knowledge --cloud   # Knowledge klinis (butuh GEMINI_API_KEY untuk embedding)
+./bantusehat db seed facilities --cloud  # Fasilitas kesehatan (Puskesmas, RS)
+./bantusehat db verify --cloud           # Hitung baris tanpa mengubah apa pun
+# Tanpa --cloud: target Supabase lokal di Docker. Katalog obat tidak di-seed (diambil live dari Cek BPOM).
 ```
 
 Skema awal: [`scripts/setup_supabase_db.sql`](../../scripts/setup_supabase_db.sql)  

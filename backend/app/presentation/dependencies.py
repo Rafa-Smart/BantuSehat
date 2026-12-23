@@ -30,6 +30,8 @@ from app.composition.clinical import (  # noqa: F401
     get_medicine_repository,
     get_normalize_lab_report_use_case,
     get_search_medicines_use_case,
+    get_medicine_detail_use_case,
+    get_recommend_medicines_use_case,
     get_suggest_medical_terms_use_case,
     get_triage_repository,
     get_triage_use_case,

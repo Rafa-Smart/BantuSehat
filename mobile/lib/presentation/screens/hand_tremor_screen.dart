@@ -138,7 +138,8 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
   void _onGyroEvent(GyroscopeEvent event) {
     if (!mounted || _captureState != _CaptureState.capturing) return;
     final micros = event.timestamp.microsecondsSinceEpoch;
-    if (_gyroSamples.isNotEmpty && micros <= _gyroSamples.last.timestampMicros) {
+    if (_gyroSamples.isNotEmpty &&
+        micros <= _gyroSamples.last.timestampMicros) {
       return;
     }
     _gyroSamples.add(

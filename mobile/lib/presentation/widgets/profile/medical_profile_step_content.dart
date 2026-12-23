@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../domain/services/medical_profile_onboarding.dart';
 import '../../controllers/medical_profile_wizard_controller.dart';
 import 'medical_profile_tag_selector.dart';
+import 'onboarding_phone_status.dart';
 
 class MedicalProfileStepContent extends StatefulWidget {
   const MedicalProfileStepContent({super.key, required this.controller});
@@ -177,6 +178,7 @@ class _MedicalProfileStepContentState extends State<MedicalProfileStepContent> {
               onChanged: (value) =>
                   _update((current) => current.copyWith(phone: value)),
             ),
+            OnboardingPhoneStatus(phone: _controller.draft.phone),
             const SizedBox(height: 12),
             Text(
               'Gunakan nomor yang terdaftar di Telegram untuk menerima pengingat.',

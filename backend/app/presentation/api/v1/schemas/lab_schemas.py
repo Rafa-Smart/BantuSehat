@@ -1,6 +1,8 @@
 from typing import Any, List, Literal, Optional, Sequence, Tuple
 from pydantic import BaseModel, Field
 
+from app.presentation.api.v1.schemas.chat_schemas import CitationSchema
+
 class LabScanTextRequest(BaseModel):
     user_id: Optional[str] = Field(default=None, description="Opsional untuk kompatibilitas; harus sama dengan identitas token")
     raw_text: str = Field(
@@ -27,7 +29,6 @@ class LabTestItemSchema(BaseModel):
     description: Optional[str] = None
     reference_source: Optional[Literal["report", "standard"]] = None
 
-from app.presentation.api.v1.schemas.chat_schemas import CitationSchema
 
 class LabReportedPercentageSchema(BaseModel):
     test_name: str

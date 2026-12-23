@@ -129,7 +129,8 @@ class _SoapMoveDialogState extends State<_SoapMoveDialog> {
         setState(() => _error = error);
         return;
       }
-      Navigator.of(context).pop(SoapGroupTargetNew(normalizeSoapLabel(_newName.text)));
+      Navigator.of(context)
+          .pop(SoapGroupTargetNew(normalizeSoapLabel(_newName.text)));
       return;
     }
     Navigator.of(context).pop(SoapGroupTargetExisting(choice));

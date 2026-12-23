@@ -34,6 +34,7 @@ List<SoapDayGroup> groupSoapHistoryByDay(List<SoapHistoryItemEntity> records) {
 
 List<SoapHistoryItemEntity> _byCreatedAt(List<SoapHistoryItemEntity> items) {
   DateTime instant(SoapHistoryItemEntity item) =>
-      DateTime.tryParse(item.createdAt) ?? DateTime.fromMillisecondsSinceEpoch(0);
+      DateTime.tryParse(item.createdAt) ??
+      DateTime.fromMillisecondsSinceEpoch(0);
   return [...items]..sort((a, b) => instant(a).compareTo(instant(b)));
 }

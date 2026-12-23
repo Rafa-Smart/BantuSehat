@@ -12,6 +12,8 @@ import sys
 import time
 import urllib.error
 import urllib.request
+
+import gemini_embedding
 from pathlib import Path
 
 from rag_seed_contract import (
@@ -21,6 +23,7 @@ from rag_seed_contract import (
     validate_runtime_credentials,
 )
 from supabase_api_keys import secret_key_from_env, service_headers
+from clinical_review_decisions import review_fields
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "data" / "seed_non_cancer_skin_wound_knowledge.json"
@@ -40,33 +43,9 @@ def load_runtime_env() -> dict[str, str]:
     return values
 
 
-def embed(text: str, api_key: str) -> list[float]:
-    endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{EMBEDDING_MODEL}:embedContent"
-    payload = {
-        "content": {"parts": [{"text": text}]},
-        "outputDimensionality": 768,
-    }
-    request = urllib.request.Request(
-        endpoint,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-        method="POST",
-    )
-    for attempt in range(4):
-        try:
-            with urllib.request.urlopen(request, timeout=30) as response:
-                raw_response = response.read()
-                body = json.loads(raw_response.decode("utf-8"))
-                values = body.get("embedding", {}).get("values", [])
-                return values if isinstance(values, list) else []
-        except urllib.error.HTTPError as exc:
-            if exc.code not in {429, 500, 503} or attempt == 3:
-                return []
-        except Exception:
-            if attempt == 3:
-                return []
-        time.sleep(2 * (attempt + 1))
-    return []
+def embed(text, api_key):
+    """Delegasi ke scripts/gemini_embedding.py (satu implementasi, mendukung beberapa kunci)."""
+    return gemini_embedding.embed(text, api_key, model=EMBEDDING_MODEL)
 
 
 def upsert_batch(records: list[dict], supabase_url: str, service_key: str) -> None:
@@ -130,10 +109,7 @@ def main() -> int:
             "content_hash": compute_hash(item["content_chunk"]),
             "embedding": vector,
             "embedding_model": EMBEDDING_MODEL,
-            "clinical_review_status": "unreviewed",
-            "clinical_reviewed_at": None,
-            "clinical_reviewed_by": None,
-            "clinical_review_notes": None,
+            **review_fields(compute_hash(item["content_chunk"])),  # keputusan dari data/clinical_review_decisions.json
         })
         print(f"[{index}/{len(chunks)}] embedding siap: {item['disease_name']}")
         time.sleep(0.35)
@@ -142,7 +118,7 @@ def main() -> int:
         batch = prepared[start:start + args.batch_size]
         upsert_batch(batch, supabase_url, service_key)
         print(f"Upsert batch {start // args.batch_size + 1}: {len(batch)} chunk")
-    print(f"Selesai: {len(prepared)} chunk tersimpan sebagai unreviewed.")
+    print(f"Selesai: {len(prepared)} chunk tersimpan; status review mengikuti data/clinical_review_decisions.json (default unreviewed).")
     return 0
 
 
