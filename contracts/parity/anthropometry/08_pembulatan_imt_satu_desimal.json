@@ -1,0 +1,17 @@
+{
+  "description": "pembulatan IMT satu desimal",
+  "input": {
+    "weight_kg": 63.5,
+    "height_cm": 158,
+    "waist_cm": 84,
+    "sex": "female"
+  },
+  "expected": {
+    "bmi": 25.4,
+    "category": "obese",
+    "category_label": "Obesitas Asia-Pasifik (≥25,0)",
+    "central_obesity": true,
+    "status": "consult",
+    "summary": "IMT 25.4 kg/m² (Obesitas Asia-Pasifik (≥25,0)). Lingkar perut melewati ambang obesitas sentral Kemenkes (≥90 cm laki-laki / ≥80 cm perempuan)."
+  }
+}

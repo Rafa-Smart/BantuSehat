@@ -1,0 +1,17 @@
+{
+  "description": "tidak obesitas sentral laki-laki 89",
+  "input": {
+    "weight_kg": 70,
+    "height_cm": 175,
+    "waist_cm": 89,
+    "sex": "male"
+  },
+  "expected": {
+    "bmi": 22.9,
+    "category": "normal",
+    "category_label": "Normal (18,5–22,9)",
+    "central_obesity": false,
+    "status": "normal",
+    "summary": "IMT 22.9 kg/m² (Normal (18,5–22,9)). Lingkar perut di bawah ambang obesitas sentral Kemenkes."
+  }
+}

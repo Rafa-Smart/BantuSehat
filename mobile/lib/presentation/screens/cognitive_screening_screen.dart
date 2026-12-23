@@ -15,8 +15,6 @@ import '../widgets/screening_charts.dart';
 import '../widgets/early_detection/trace_gesture_surface.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
-import '../../domain/entities/chat_result_context.dart';
-import '../../domain/entities/soap_save_entities.dart';
 
 enum CognitiveTaskType {
   reaction,
@@ -287,29 +285,6 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
         _clockRubricChecked.clear();
       }
     });
-  }
-
-  void _consultAi() {
-    final view = _resultView;
-    if (view == null) return;
-    final task = _lastTask ?? _selectedTask.name;
-    final metricsSummary = view.metrics
-        .map((m) => '${m.label}: ${m.value}')
-        .join(', ');
-    widget.appState.attachScanToJourney(
-      tab: 'cognitive_$task',
-      label:
-          '${view.title}: ${view.metrics.map((m) => "${m.label} ${m.value}").take(2).join(", ")}',
-    );
-    widget.appState.prepareChatDraft(
-      'Saya baru menyelesaikan tugas kognitif "${view.title}". Ringkasan hasil: $metricsSummary. Mohon bantu jelaskan arti hasil ini dan hal yang perlu diperhatikan.',
-      resultContext: ChatResultContext.of(
-        'Ringkasan Tugas Kognitif · ${view.title}',
-        SoapSources(measurementRecordIds: [?_lastMeasurementId]),
-      ),
-    );
-    widget.appState.setTabIndex(1);
-    Navigator.of(context).popUntil((r) => r.isFirst);
   }
 
   void _stopAllRunningTasks() {
@@ -1225,13 +1200,19 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
               metrics: _resultView!.metrics,
               chart: _resultView!.chart,
               interpretation: _resultView!.interpretation,
-              whenToSeeDoctor: 'Konsultasikan ke dokter saraf/psikiatri bila keluhan pelupa, bingung arah, atau lambat berpikir mulai mengganggu aktivitas sehari-hari.',
+              whenToSeeDoctor: 'Konsultasikan ke dokter saraf atau psikiatri bila keluhan memori, atensi, atau orientasi mulai mengganggu aktivitas harian.',
               shareableSummary: _resultView!.shareableSummary,
               saving: _saving,
               saveError: _saveError,
               onRetake: _resetForRetake,
               onRetrySave: _retrySaveLastResult,
-              onConsultAi: _consultAi,
+              appState: widget.appState,
+              chatHandoff: EarlyDetectionChatHandoff(
+                instrumentTab: 'cognitive_screening',
+                instrumentLabel: _resultView!.title,
+                summary: _resultView!.shareableSummary,
+                measurementId: _lastMeasurementId,
+              ),
             ),
           ],
           const SizedBox(height: 18),

@@ -23,8 +23,6 @@ import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
-import '../../domain/entities/chat_result_context.dart';
-import '../../domain/entities/soap_save_entities.dart';
 
 enum VisionSubTest { contrast, amsler, jaeger, duochrome, visualField }
 
@@ -655,7 +653,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           ],
         ),
         interpretation: interp,
-        whenToSeeDoctor: 'Penurunan sensitivitas kontras dapat menyertai katarak, gangguan retina, atau saraf optik. Periksakan bila penglihatan terasa berkabut/redup.',
+        whenToSeeDoctor: 'Periksakan ke tenaga kesehatan mata jika penglihatan terasa berkabut, silau di malam hari, atau warna tampak berubah.',
         shareableSummary:
             'Tugas Persepsi Kontras BantuSehat: Ka ${_csRightLogCs.toStringAsFixed(2)} · Ki ${_csLeftLogCs.toStringAsFixed(2)}',
         saving: _saving,
@@ -673,22 +671,14 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           },
         ),
         onRetake: _resetContrast,
-        onConsultAi: () {
-          widget.appState.attachScanToJourney(
-            tab: 'contrast_sensitivity',
-            label:
-                'Sensitivitas Kontras: Ka ${_csRightLogCs.toStringAsFixed(2)} / Ki ${_csLeftLogCs.toStringAsFixed(2)}',
-          );
-          widget.appState.prepareChatDraft(
-            'Saya baru menyelesaikan tes Sensitivitas Kontras. Mata Kanan: ${_csRightLogCs.toStringAsFixed(2)}, Mata Kiri: ${_csLeftLogCs.toStringAsFixed(2)}. Mohon bantu jelaskan arti hasil ini dan kapan perlu pemeriksaan mata lanjut.',
-            resultContext: ChatResultContext.of(
-              'Sensitivitas Kontras',
-              SoapSources(measurementRecordIds: [?_csMeasurementId]),
-            ),
-          );
-          widget.appState.setTabIndex(1);
-          Navigator.of(context).popUntil((r) => r.isFirst);
-        },
+        appState: widget.appState,
+        chatHandoff: EarlyDetectionChatHandoff(
+          instrumentTab: 'contrast_sensitivity',
+          instrumentLabel: 'Tes Sensitivitas Kontras',
+          summary:
+              'Ka ${_csRightLogCs.toStringAsFixed(2)} logCS · Ki ${_csLeftLogCs.toStringAsFixed(2)} logCS',
+          measurementId: _csMeasurementId,
+        ),
       );
     }
 
@@ -860,22 +850,14 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           _amslerMeasurementId = null;
           _amslerDone = false;
         }),
-        onConsultAi: () {
-          widget.appState.attachScanToJourney(
-            tab: 'amsler_grid',
-            label:
-                'Amsler 20×20: Ka ${rightSum.isNormal ? "Normal" : "${rightSum.markedCount} sel"} / Ki ${leftSum.isNormal ? "Normal" : "${leftSum.markedCount} sel"}',
-          );
-          widget.appState.prepareChatDraft(
-            'Saya baru menyelesaikan tes Amsler Grid 20×20. Mata Kanan: ${rightSum.isNormal ? "Normal" : "${rightSum.markedCount} sel tertandai (${rightSum.affectedPct}%)"}, Mata Kiri: ${leftSum.isNormal ? "Normal" : "${leftSum.markedCount} sel tertandai (${leftSum.affectedPct}%)"}. Mohon bantu jelaskan arti hasil ini.',
-            resultContext: ChatResultContext.of(
-              'Amsler Grid 20×20',
-              SoapSources(measurementRecordIds: [?_amslerMeasurementId]),
-            ),
-          );
-          widget.appState.setTabIndex(1);
-          Navigator.of(context).popUntil((r) => r.isFirst);
-        },
+        appState: widget.appState,
+        chatHandoff: EarlyDetectionChatHandoff(
+          instrumentTab: 'amsler_grid',
+          instrumentLabel: 'Tes Amsler Grid 20×20',
+          summary:
+              'Ka ${rightSum.isNormal ? 'Normal' : '${rightSum.markedCount} sel'} · Ki ${leftSum.isNormal ? 'Normal' : '${leftSum.markedCount} sel'}',
+          measurementId: _amslerMeasurementId,
+        ),
       );
     }
 
@@ -1173,7 +1155,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               ),
             ],
             interpretation: interp,
-            whenToSeeDoctor: 'Konsultasikan bila membaca jarak dekat membuat mata cepat lelah, buram, atau harus menjauhkan ponsel.',
+            whenToSeeDoctor: 'Konsultasikan ke dokter mata jika membaca jarak dekat menyebabkan mata cepat lelah atau buram.',
             shareableSummary:
                 'Baca Dekat Jaeger (4-AFC): Ka $rLabel · Ki $lLabel',
             saving: _saving,
@@ -1190,21 +1172,13 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               journeyLabel: journeyLbl,
             ),
             onRetake: _resetJaeger,
-            onConsultAi: () {
-              widget.appState.attachScanToJourney(
-                tab: 'near_vision_jaeger',
-                label: journeyLbl,
-              );
-              widget.appState.prepareChatDraft(
-                'Saya baru menyelesaikan tes Baca Dekat Jaeger. Mata Kanan: $rLabel, Mata Kiri: $lLabel. Mohon bantu jelaskan arti hasil ini dan kapan perlu kacamata baca/periksa mata.',
-                resultContext: ChatResultContext.of(
-                  'Baca Dekat Jaeger',
-                  SoapSources(measurementRecordIds: [?_jaegerMeasurementId]),
-                ),
-              );
-              widget.appState.setTabIndex(1);
-              Navigator.of(context).popUntil((r) => r.isFirst);
-            },
+            appState: widget.appState,
+            chatHandoff: EarlyDetectionChatHandoff(
+              instrumentTab: 'near_vision_jaeger',
+              instrumentLabel: 'Tes Baca Dekat Jaeger',
+              summary: 'Ka $rLabel · Ki $lLabel',
+              measurementId: _jaegerMeasurementId,
+            ),
           );
         }
 
@@ -1409,7 +1383,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           ),
         ],
         interpretation: interp,
-        whenToSeeDoctor: 'Konsultasikan dengan optometris atau dokter mata bila salah satu warna selalu tampak lebih tajam disertai mata cepat lelah atau sakit kepala saat membaca.',
+        whenToSeeDoctor: 'Konsultasikan ke optometris/dokter mata bila satu warna terus tampak lebih tajam disertai mata cepat lelah atau sakit kepala saat membaca.',
         shareableSummary:
             'Duokrom Merah–Hijau: Ka ${prefLabel(rPref)} · Ki ${prefLabel(lPref)}',
         saving: _saving,
@@ -1441,21 +1415,13 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           _duoMeasurementId = null;
           _duoDone = false;
         }),
-        onConsultAi: () {
-          widget.appState.attachScanToJourney(
-            tab: 'duochrome_balance',
-            label: journeyLbl,
-          );
-          widget.appState.prepareChatDraft(
-            'Saya baru menyelesaikan tes Duokrom (keseimbangan merah-hijau). Mata Kanan: ${prefLabel(rPref)}, Mata Kiri: ${prefLabel(lPref)}. Mohon bantu jelaskan arti hasil ini untuk kacamata/refraksi.',
-            resultContext: ChatResultContext.of(
-              'Duokrom Merah-Hijau',
-              SoapSources(measurementRecordIds: [?_duoMeasurementId]),
-            ),
-          );
-          widget.appState.setTabIndex(1);
-          Navigator.of(context).popUntil((r) => r.isFirst);
-        },
+        appState: widget.appState,
+        chatHandoff: EarlyDetectionChatHandoff(
+          instrumentTab: 'duochrome_balance',
+          instrumentLabel: 'Tes Duokrom (Merah–Hijau)',
+          summary: 'Ka ${prefLabel(rPref)} · Ki ${prefLabel(lPref)}',
+          measurementId: _duoMeasurementId,
+        ),
       );
     }
 
@@ -1677,7 +1643,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           leftSeenRatio: l.seenRatioByQuadrant,
         ),
         interpretation: interp,
-        whenToSeeDoctor: 'Segera konsultasi ke dokter mata bila merasa lapang pandang menyempit, sering menabrak benda di samping, atau memiliki riwayat glaukoma.',
+        whenToSeeDoctor: 'Segera periksa dokter mata bila lapang pandang terasa menyempit atau memiliki riwayat glaukoma.',
         shareableSummary:
             'Lapang Pandang 20-Trial: Ka terlewat ${r.missedCount}/${r.totalStimuli}, Ki terlewat ${l.missedCount}/${l.totalStimuli} (Reliabilitas: ${reliabilityLabel(rel)}).',
         saving: _saving,
@@ -1701,21 +1667,14 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           extraMeta: {'reliability_grade': reliabilityCode(rel)},
         ),
         onRetake: () => _startVisualFieldEye(0),
-        onConsultAi: () {
-          widget.appState.attachScanToJourney(
-            tab: 'visual_field_screening',
-            label: journeyLbl,
-          );
-          widget.appState.prepareChatDraft(
-            'Saya baru menyelesaikan skrining Lapang Pandang (20 trial per mata). Total stimulus terlewat: $totalMissed (Kanan ${r.missedCount}/${r.totalStimuli}, Kiri ${l.missedCount}/${l.totalStimuli}, Reliabilitas: ${reliabilityLabel(rel)}). Mohon bantu jelaskan arti hasil ini.',
-            resultContext: ChatResultContext.of(
-              'Lapang Pandang',
-              SoapSources(measurementRecordIds: [?_vfMeasurementId]),
-            ),
-          );
-          widget.appState.setTabIndex(1);
-          Navigator.of(context).popUntil((r) => r.isFirst);
-        },
+        appState: widget.appState,
+        chatHandoff: EarlyDetectionChatHandoff(
+          instrumentTab: 'visual_field_screening',
+          instrumentLabel: 'Skrining Lapang Pandang (20 Trial)',
+          summary:
+              'Total terlewat $totalMissed (Ka ${r.missedCount}/${r.totalStimuli}, Ki ${l.missedCount}/${l.totalStimuli})',
+          measurementId: _vfMeasurementId,
+        ),
       );
     }
 

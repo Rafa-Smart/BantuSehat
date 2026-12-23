@@ -787,23 +787,22 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
             ],
             interpretation:
                 'Simpangan radial rerata ${activeSummary.meanRadialErrorPx} px (RMS ${activeSummary.rmsRadialErrorPx} px) '
-                'dengan puncak osilasi ${activeSummary.dominantTremorHz} Hz (pita tremor ${(activeSummary.tremorBandRatio * 100).round()}%). '
-                'Hasil bersifat indikatif non-diagnostik.',
-            whenToSeeDoctor: 'Konsultasikan ke dokter saraf bila tangan sering bergetar saat memegang cangkir, menulis, atau perbedaan antara tangan kanan & kiri terasa makin jelas.',
+                'dengan puncak osilasi ${activeSummary.dominantTremorHz} Hz (pita tremor ${(activeSummary.tremorBandRatio * 100).round()}%).',
+            whenToSeeDoctor: 'Konsultasikan ke dokter saraf bila getaran tangan mengganggu aktivitas harian seperti menulis atau memegang gelas.',
             shareableSummary:
-                'BantuSehat · Spiral Archimedes ($_spiralHand): Error ${activeSummary.meanRadialErrorPx} px, Tremor ${activeSummary.dominantTremorHz} Hz',
+                'BantuSehat · Spiral ($_spiralHand): Error ${activeSummary.meanRadialErrorPx} px, Tremor ${activeSummary.dominantTremorHz} Hz',
             saving: _saving,
             saveError: _saveError,
             onRetrySave: _retrySaveLastResult,
-            onConsultAi: () => _consultAi(
-              tab: 'spiral_drawing',
-              journeyLabel:
-                  'Spiral ($_spiralHand): error ${activeSummary.meanRadialErrorPx} px, tremor ${activeSummary.dominantTremorHz} Hz',
-              prompt:
-                  'Ringkasan skrining Spiral Archimedes ($_spiralHand): simpangan radial ${activeSummary.meanRadialErrorPx} px '
-                  '(RMS ${activeSummary.rmsRadialErrorPx} px), tremor dominan ${activeSummary.dominantTremorHz} Hz '
-                  '(pita 3–12 Hz ${(activeSummary.tremorBandRatio * 100).round()}%). '
-                  'Mohon jelaskan arti temuan indikatif ini dan kapan perlu evaluasi dokter saraf.',
+            appState: widget.appState,
+            chatHandoff: EarlyDetectionChatHandoff(
+              instrumentTab: 'spiral_drawing',
+              instrumentLabel: 'Spiral Archimedes',
+              summary:
+                  'Spiral (${_spiralHand == 'right' ? 'Tangan Kanan' : 'Tangan Kiri'}): Error ${activeSummary.meanRadialErrorPx} px (RMS ${activeSummary.rmsRadialErrorPx} px), Tremor ${activeSummary.dominantTremorHz} Hz, Pita 3–12 Hz ${(activeSummary.tremorBandRatio * 100).round()}%.',
+              measurementId: _lastInstrumentId == 'spiral_drawing'
+                  ? _lastMeasurementId
+                  : null,
             ),
             onRetake: () => setState(() => _spiralPoints.clear()),
           ),
@@ -1009,21 +1008,22 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
             ),
             interpretation:
                 'Mencapai ${activeSummary.totalTaps} ketukan dalam 10 detik (${activeSummary.frequencyHz} Hz), '
-                'rasio kelelahan ${activeSummary.fatigueRatio}×, dan ${activeSummary.hesitationCount} jeda hesitasi.',
-            whenToSeeDoctor: 'Konsultasikan ke dokter saraf jika gerakan jari terasa melambat progresif (bradikinesia), kaku, atau jauh berbeda antara sisi kiri & kanan.',
+                'rasio kelelahan ${activeSummary.fatigueRatio}×, dan ${activeSummary.hesitationCount} hesitasi.',
+            whenToSeeDoctor: 'Konsultasikan ke dokter saraf bila gerakan jari terasa kaku, melambat progresif, atau sangat tidak seimbang kiri vs kanan.',
             shareableSummary:
-                'BantuSehat · Finger Tapping ($_tapHand): ${activeSummary.totalTaps} tap (${activeSummary.frequencyHz} Hz), CV ${activeSummary.itiCvPct}%',
+                'BantuSehat · Finger Tapping ($_tapHand): ${activeSummary.totalTaps} tap (${activeSummary.frequencyHz} Hz)',
             saving: _saving,
             saveError: _saveError,
             onRetrySave: _retrySaveLastResult,
-            onConsultAi: () => _consultAi(
-              tab: 'finger_tapping',
-              journeyLabel:
-                  'Finger Tapping ($_tapHand): ${activeSummary.totalTaps} ketukan (${activeSummary.frequencyHz} Hz), CV ${activeSummary.itiCvPct}%',
-              prompt:
-                  'Ringkasan tes Finger Tapping ($_tapHand): ${activeSummary.totalTaps} ketukan dalam 10 detik '
-                  '(${activeSummary.frequencyHz} Hz), rasio kelelahan ${activeSummary.fatigueRatio}×, ${activeSummary.hesitationCount} jeda hesitasi. '
-                  'Mohon jelaskan hasil indikatif ini dan langkah tindak lanjutnya.',
+            appState: widget.appState,
+            chatHandoff: EarlyDetectionChatHandoff(
+              instrumentTab: 'finger_tapping',
+              instrumentLabel: 'Finger Tapping',
+              summary:
+                  'Finger Tapping (${_tapHand == 'right' ? 'Tangan Kanan' : 'Tangan Kiri'}): ${activeSummary.totalTaps} ketukan (${activeSummary.frequencyHz} Hz), rasio kelelahan ${activeSummary.fatigueRatio}×, ${activeSummary.hesitationCount} hesitasi.',
+              measurementId: _lastInstrumentId == 'finger_tapping'
+                  ? _lastMeasurementId
+                  : null,
             ),
             onRetake: _startTapping,
           ),

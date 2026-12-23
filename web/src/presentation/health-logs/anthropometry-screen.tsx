@@ -8,6 +8,8 @@ import { createUuidV4, saveMeasurementRecord } from '@/composition/measurements'
 import { evaluateAnthropometry, type BiologicalSex } from '@/domain/services/anthropometry';
 import { WorkspacePanel } from '../workspace/workspace-panel';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
+import { MeasurementHistoryList } from './measurement-history-list';
+import { useMeasurementLogHistory } from './use-measurement-log-history';
 
 export function AnthropometryScreen() {
   const [weight, setWeight] = useState('65');
@@ -17,6 +19,7 @@ export function AnthropometryScreen() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [measurementId, setMeasurementId] = useState<string | null>(null);
+  const { history, loadHistory } = useMeasurementLogHistory('anthropometry');
   const [submitted, setSubmitted] = useState<{
     w: number;
     h: number;
@@ -46,6 +49,7 @@ export function AnthropometryScreen() {
           ...(waistCm !== undefined ? { waist_cm: waistCm } : {}),
         },
       });
+      await loadHistory();
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : 'Gagal menyimpan data antropometri.');
     } finally {
@@ -60,6 +64,10 @@ export function AnthropometryScreen() {
     const waistCm = waist.trim() ? Number.parseFloat(waist) : undefined;
     if (!Number.isFinite(w) || !Number.isFinite(h) || w < 20 || w > 350 || h < 100 || h > 250) {
       setSaveError('Berat dewasa harus 20–350 kg dan tinggi 100–250 cm. Ambang IMT ini hanya untuk orang dewasa.');
+      return;
+    }
+    if (waistCm !== undefined && (!Number.isFinite(waistCm) || waistCm < 30 || waistCm > 250)) {
+      setSaveError('Lingkar perut harus 30–250 cm.');
       return;
     }
     const id = createUuidV4();
@@ -138,6 +146,19 @@ export function AnthropometryScreen() {
           onRetake={() => { setSubmitted(null); setSaveError(null); }}
         />
       ) : null}
+      <MeasurementHistoryList
+        emptyText="Belum ada catatan antropometri."
+        records={history}
+        primary={(r) => `BMI ${String(r.result?.bmi ?? '-')} (${String(r.result?.weight_kg ?? '-')} kg / ${String(r.result?.height_cm ?? '-')} cm)`}
+        secondary={(r) => {
+          const w = Number(r.result?.weight_kg);
+          const h = Number(r.result?.height_cm);
+          if (!Number.isFinite(w) || !Number.isFinite(h) || h <= 0) return '';
+          const sexValue = r.result?.sex === 'male' || r.result?.sex === 'female' ? (r.result.sex as BiologicalSex) : undefined;
+          const waistValue = r.result?.waist_cm === undefined ? undefined : Number(r.result.waist_cm);
+          return evaluateAnthropometry({ weightKg: w, heightCm: h, waistCm: waistValue, sex: sexValue }).categoryLabel;
+        }}
+      />
     </ClinicalDetailPage>
   );
 }

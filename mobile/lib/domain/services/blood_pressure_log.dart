@@ -96,3 +96,39 @@ BpClassification classifyBloodPressure(int systolic, int diastolic) {
     summary: 'Tekanan darah di bawah ambang hipertensi rumahan (<135/85 mmHg).',
   );
 }
+
+/// Ringkasan rata-rata riwayat; setara `summarizeBpSeries` di web.
+/// Pembulatan meniru `Math.round` JavaScript (setengah dibulatkan ke atas).
+class BpSeriesSummary {
+  final int count;
+  final int? avgSystolic;
+  final int? avgDiastolic;
+  final BpClassification? classification;
+
+  const BpSeriesSummary({
+    required this.count,
+    this.avgSystolic,
+    this.avgDiastolic,
+    this.classification,
+  });
+}
+
+int _jsRound(double value) => (value + 0.5).floor();
+
+BpSeriesSummary summarizeBpSeries(
+  List<({int systolic, int diastolic})> readings,
+) {
+  if (readings.isEmpty) return const BpSeriesSummary(count: 0);
+  final sys = _jsRound(
+    readings.fold<int>(0, (a, r) => a + r.systolic) / readings.length,
+  );
+  final dia = _jsRound(
+    readings.fold<int>(0, (a, r) => a + r.diastolic) / readings.length,
+  );
+  return BpSeriesSummary(
+    count: readings.length,
+    avgSystolic: sys,
+    avgDiastolic: dia,
+    classification: classifyBloodPressure(sys, dia),
+  );
+}

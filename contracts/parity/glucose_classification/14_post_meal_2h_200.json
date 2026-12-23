@@ -1,0 +1,14 @@
+{
+  "description": "post_meal_2h 200",
+  "input": {
+    "context": "post_meal_2h",
+    "value": 200
+  },
+  "expected": {
+    "band": "diabetes_range",
+    "status": "consult",
+    "is_hypoglycemia": false,
+    "label": "Rentang Diabetes (≥200 mg/dL)",
+    "summary": "Mencapai ambang ≥200 mg/dL (PERKENI 2021). Konsultasikan ke dokter untuk evaluasi lanjutan."
+  }
+}

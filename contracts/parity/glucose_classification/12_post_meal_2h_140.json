@@ -1,0 +1,14 @@
+{
+  "description": "post_meal_2h 140",
+  "input": {
+    "context": "post_meal_2h",
+    "value": 140
+  },
+  "expected": {
+    "band": "prediabetes",
+    "status": "monitor",
+    "is_hypoglycemia": false,
+    "label": "Toleransi Glukosa Terganggu (140–199 mg/dL)",
+    "summary": "Berada di rentang prediabetes 2 jam pascamakan."
+  }
+}

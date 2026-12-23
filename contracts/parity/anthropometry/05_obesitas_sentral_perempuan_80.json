@@ -1,0 +1,17 @@
+{
+  "description": "obesitas sentral perempuan 80",
+  "input": {
+    "weight_kg": 55,
+    "height_cm": 160,
+    "waist_cm": 80,
+    "sex": "female"
+  },
+  "expected": {
+    "bmi": 21.5,
+    "category": "normal",
+    "category_label": "Normal (18,5–22,9)",
+    "central_obesity": true,
+    "status": "consult",
+    "summary": "IMT 21.5 kg/m² (Normal (18,5–22,9)). Lingkar perut melewati ambang obesitas sentral Kemenkes (≥90 cm laki-laki / ≥80 cm perempuan)."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "description": "diastolik tinggi menang atas sistolik rendah",
+  "input": {
+    "systolic": 85,
+    "diastolic": 130
+  },
+  "expected": {
+    "band": "crisis",
+    "status": "consult",
+    "is_crisis": true,
+    "label": "Krisis Tekanan Darah (≥180/120)",
+    "summary": "Angka berada di rentang krisis hipertensi. Ulangi dalam 5 menit dalam keadaan tenang; bila ada nyeri dada, sesak, sakit kepala hebat, atau kelemahan satu sisi, segera ke IGD."
+  }
+}

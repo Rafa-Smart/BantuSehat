@@ -13,6 +13,7 @@ import {
   summarizeBpSeries,
 } from '@/domain/services/blood-pressure-log';
 import { WorkspacePanel } from '../workspace/workspace-panel';
+import { MeasurementHistoryList } from './measurement-history-list';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
 import { SimpleTrendChart } from './trend-chart';
 import { useMeasurementLogHistory } from './use-measurement-log-history';
@@ -140,6 +141,16 @@ export function BpLogScreen() {
           onRetake={() => { setSubmitted(null); setSaveError(null); }}
         />
       ) : null}
+      <MeasurementHistoryList
+        emptyText="Belum ada catatan tekanan darah."
+        records={history}
+        primary={(r) => `${String(r.result?.systolic_mmhg ?? '-')}/${String(r.result?.diastolic_mmhg ?? '-')} mmHg`}
+        secondary={(r) => {
+          const s = Number(r.result?.systolic_mmhg);
+          const d = Number(r.result?.diastolic_mmhg);
+          return Number.isFinite(s) && Number.isFinite(d) && s > 0 && d > 0 ? classifyBloodPressure(s, d).label : '';
+        }}
+      />
     </ClinicalDetailPage>
   );
 }

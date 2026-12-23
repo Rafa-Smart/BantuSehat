@@ -1,0 +1,14 @@
+{
+  "description": "fasting 126",
+  "input": {
+    "context": "fasting",
+    "value": 126
+  },
+  "expected": {
+    "band": "diabetes_range",
+    "status": "consult",
+    "is_hypoglycemia": false,
+    "label": "Gula Darah Puasa Tinggi (≥126 mg/dL)",
+    "summary": "Memenuhi ambang GDP ≥126 mg/dL (PERKENI 2021). Diperlukan pemeriksaan konfirmasi di faskes."
+  }
+}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { listMeasurementRecords, type MeasurementRecordDto } from '@/composition/measurements';
 
-type LogInstrument = 'blood_pressure_log' | 'glucose_log';
+type LogInstrument = 'blood_pressure_log' | 'glucose_log' | 'anthropometry' | 'fetal_movement';
 
 export function useMeasurementLogHistory(instrument: LogInstrument) {
   const [history, setHistory] = useState<MeasurementRecordDto[]>([]);
@@ -17,13 +17,13 @@ export function useMeasurementLogHistory(instrument: LogInstrument) {
     return () => { current = false; };
   }, [requestHistory]);
 
-  const loadHistory = async () => {
+  const loadHistory = useCallback(async () => {
     try {
       setHistory(await requestHistory());
     } catch {
       // Keep the existing history if refreshing it fails.
     }
-  };
+  }, [requestHistory]);
 
   return { history, loadHistory };
 }

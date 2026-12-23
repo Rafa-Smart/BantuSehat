@@ -1,0 +1,12 @@
+{
+  "description": "kosong",
+  "input": {
+    "readings": []
+  },
+  "expected": {
+    "count": 0,
+    "avg_systolic": null,
+    "avg_diastolic": null,
+    "band": null
+  }
+}

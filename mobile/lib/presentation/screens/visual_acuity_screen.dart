@@ -19,8 +19,6 @@ import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
-import '../../domain/entities/chat_result_context.dart';
-import '../../domain/entities/soap_save_entities.dart';
 
 class VisualAcuityScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -744,19 +742,15 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
         .reversed
         .toList();
 
+    // Teks & ringkasan identik dengan visual-acuity-screen-stages.tsx (web).
     final interpretation = switch (status) {
-      IndicativeStatus.normal => 'Ketajaman relatif pada kedua mata berada di rentang baik (< 0.20 logMAR, setara ≥ 6/9.5) dengan konsistensi memadai. Tetap lakukan pemeriksaan mata rutin bila ada keluhan.',
-      IndicativeStatus.monitor =>
-        'Salah satu mata mencatat estimasi ${worst.toStringAsFixed(2)} logMAR atau keandalan sesi belum tinggi. Ulangi skrining pada jarak dan pencahayaan stabil atau jadwalkan pengecekan refraksi.',
-      IndicativeStatus.consult =>
-        'Estimasi pada salah satu mata (${worst.toStringAsFixed(2)} logMAR) mencapai atau melewati ambang tindak lanjut 6/12 (0.30 logMAR). Lakukan pemeriksaan mata lengkap di Puskesmas, optik tepercaya, atau dokter mata.',
+      IndicativeStatus.consult => 'Estimasi pada salah satu mata mencapai atau melewati ambang tindak lanjut 6/12 (≥0,30 logMAR). Ulangi dengan kondisi jarak 2 meter dan pencahayaan baik, lalu lakukan pemeriksaan mata di Puskesmas/tenaga kesehatan.',
+      IndicativeStatus.monitor => 'Estimasi berada di zona pemantauan (0,20–0,29 logMAR atau konsistensi respons sesi rendah). Ulangi tes pada jarak 2 meter yang stabil atau periksa ke tenaga kesehatan bila penglihatan jarak jauh terasa kabur.',
+      IndicativeStatus.normal => 'Estimasi kedua mata berada di bawah ambang penurunan bermakna (<0,20 logMAR) dengan konsistensi sesi memadai. Hasil ini tetap bersifat indikatif dan tidak menyingkirkan gangguan mata atau menggantikan pemeriksaan lengkap.',
     };
 
     final summaryText =
-        'BantuSehat · Ketajaman Penglihatan (Indikatif Non-Diagnostik)\n'
-        'Mata Kanan: ${r.snellenEquivalent} (${r.estimatedLogMar.toStringAsFixed(2)} logMAR, ${r.reversals} reversal)\n'
-        'Mata Kiri: ${l.snellenEquivalent} (${l.estimatedLogMar.toStringAsFixed(2)} logMAR, ${l.reversals} reversal)\n'
-        'Optotype: $_optotype · Crowding bars: ${_crowdingBars ? "Ya" : "Tidak"}';
+        'Ketajaman Penglihatan (Indikatif): Ka ${r.snellenEquivalent} (${r.estimatedLogMar.toStringAsFixed(2)} logMAR) · Ki ${l.snellenEquivalent} (${l.estimatedLogMar.toStringAsFixed(2)} logMAR) · Optotype: $_optotype · Koreksi lensa: ${_usesLens ? 'ya' : 'tidak'}';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -789,7 +783,7 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
                   : AppColors.amber600,
             ),
             ScreeningMetricTile(
-              label: 'Total Percobaan',
+              label: 'Total Uji',
               value: '${r.trials + l.trials}',
               sublabel: 'Buram: ${r.unsureCount + l.unsureCount}',
             ),
@@ -838,22 +832,13 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
             _saveError = null;
             _stage = ScreeningStage.prepare;
           }),
-          onConsultAi: () {
-            widget.appState.attachScanToJourney(
-              tab: 'visual_acuity',
-              label:
-                  'Ketajaman Mata: Ka ${r.snellenEquivalent} (${r.estimatedLogMar} logMAR) · Ki ${l.snellenEquivalent} (${l.estimatedLogMar} logMAR)',
-            );
-            widget.appState.prepareChatDraft(
-              'Saya baru menyelesaikan tes Ketajaman Penglihatan Adaptif. Mata Kanan: ${r.snellenEquivalent} (${r.estimatedLogMar} logMAR), Mata Kiri: ${l.snellenEquivalent} (${l.estimatedLogMar} logMAR). Mohon jelaskan arti hasil ini dan langkah pemeriksaan lanjutan yang disarankan.',
-              resultContext: ChatResultContext.of(
-                'Ketajaman Penglihatan Adaptif',
-                SoapSources(measurementRecordIds: [?_measurementId]),
-              ),
-            );
-            widget.appState.setTabIndex(1);
-            Navigator.of(context).popUntil((route) => route.isFirst);
-          },
+          appState: widget.appState,
+          chatHandoff: EarlyDetectionChatHandoff(
+            instrumentTab: 'visual_acuity',
+            instrumentLabel: 'Ketajaman Penglihatan',
+            summary: summaryText,
+            measurementId: _measurementId,
+          ),
         ),
       ],
     );

@@ -1,0 +1,14 @@
+{
+  "description": "hba1c 6.5",
+  "input": {
+    "context": "hba1c",
+    "value": 6.5
+  },
+  "expected": {
+    "band": "diabetes_range",
+    "status": "consult",
+    "is_hypoglycemia": false,
+    "label": "Rentang Diabetes (HbA1c ≥6,5%)",
+    "summary": "Melewati ambang HbA1c ≥6,5% (PERKENI 2021 / ADA). Bawa hasil ke dokter untuk konfirmasi."
+  }
+}

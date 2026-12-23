@@ -1,0 +1,16 @@
+{
+  "description": "jendela 2 jam habis",
+  "input": {
+    "kick_count": 6,
+    "elapsed_seconds": 7200,
+    "stopped_by_user": false
+  },
+  "expected": {
+    "status": "window_elapsed",
+    "finished": true,
+    "severity": "consult",
+    "title": "Gerakan Kurang dari 10 dalam 2 Jam",
+    "interpretation": "Hanya 6 gerakan dalam 2 jam. Ini di bawah target 10 gerakan. Segera hubungi bidan, Puskesmas, atau IGD kebidanan. Jangan menunggu sampai besok.",
+    "clock": "2:00:00"
+  }
+}
