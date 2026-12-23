@@ -1,10 +1,10 @@
-import httpx
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote
 from uuid import UUID
 from app.core.config import get_settings
 from app.core.errors import ThirdPartyServiceError
 from app.core.supabase_credentials import is_service_key
+from app.infrastructure.http.pooled_client import pooled_client
 
 _STORAGE_LIST_PAGE_SIZE = 1000
 _STORAGE_LIST_MAX_OBJECTS = 200_000
@@ -54,7 +54,7 @@ class SupabaseClient:
         if not self.is_configured:
             return []
         url = f"{self.base_url}/rest/v1/{table}"
-        async with httpx.AsyncClient(timeout=5.0) as client:
+        async with pooled_client(timeout=5.0) as client:
             resp = await client.get(url, headers=self.headers, params=params)
             resp.raise_for_status()
             return resp.json()
@@ -63,7 +63,7 @@ class SupabaseClient:
         if not self.is_configured:
             return []
         url = f"{self.base_url}/rest/v1/{table}"
-        async with httpx.AsyncClient(timeout=5.0) as client:
+        async with pooled_client(timeout=5.0) as client:
             resp = await client.post(url, headers=self.headers, json=data)
             resp.raise_for_status()
             return resp.json()
@@ -73,7 +73,7 @@ class SupabaseClient:
             raise ThirdPartyServiceError("Penyimpanan database belum dikonfigurasi.")
         url = f"{self.base_url}/rest/v1/{table}"
         headers = {**self.headers, "Prefer": "resolution=merge-duplicates,return=representation"}
-        async with httpx.AsyncClient(timeout=5.0) as client:
+        async with pooled_client(timeout=5.0) as client:
             resp = await client.post(url, headers=headers, json=data)
             resp.raise_for_status()
             return resp.json()
@@ -85,7 +85,7 @@ class SupabaseClient:
             return []
         url = f"{self.base_url}/rest/v1/{table}"
         headers = {**self.headers, "Prefer": "return=representation"}
-        async with httpx.AsyncClient(timeout=5.0) as client:
+        async with pooled_client(timeout=5.0) as client:
             resp = await client.patch(url, headers=headers, params=params, json=data)
             resp.raise_for_status()
             return resp.json()
@@ -97,7 +97,7 @@ class SupabaseClient:
             return []
         url = f"{self.base_url}/rest/v1/{table}"
         headers = {**self.headers, "Prefer": "return=representation"}
-        async with httpx.AsyncClient(timeout=5.0) as client:
+        async with pooled_client(timeout=5.0) as client:
             resp = await client.delete(url, headers=headers, params=params)
             resp.raise_for_status()
             return resp.json()
@@ -106,7 +106,7 @@ class SupabaseClient:
         if not self.is_configured:
             return []
         url = f"{self.base_url}/rest/v1/rpc/{function_name}"
-        async with httpx.AsyncClient(timeout=5.0) as client:
+        async with pooled_client(timeout=5.0) as client:
             resp = await client.post(url, headers=self.headers, json=payload)
             resp.raise_for_status()
             return resp.json()
@@ -129,7 +129,7 @@ class SupabaseClient:
         if not self.service_key.startswith("sb_secret_"):
             headers["Authorization"] = f"Bearer {self.service_key}"
         try:
-            async with httpx.AsyncClient(timeout=15.0) as client:
+            async with pooled_client(timeout=15.0) as client:
                 response = await client.post(url, headers=headers, content=content)
                 response.raise_for_status()
         except Exception as exc:
@@ -148,7 +148,7 @@ class SupabaseClient:
         if not self.service_key.startswith("sb_secret_"):
             headers["Authorization"] = f"Bearer {self.service_key}"
         try:
-            async with httpx.AsyncClient(timeout=15.0) as client:
+            async with pooled_client(timeout=15.0) as client:
                 response = await client.request(
                     "DELETE", url, headers=headers, json={"prefixes": paths}
                 )
@@ -160,7 +160,7 @@ class SupabaseClient:
         if not self.is_configured:
             raise ThirdPartyServiceError("Penyimpanan berkas belum dikonfigurasi.")
         url = f"{self.base_url}/storage/v1/object/{quote(bucket, safe='')}/{quote(path, safe='/')}"
-        async with httpx.AsyncClient(timeout=15.0) as client:
+        async with pooled_client(timeout=15.0) as client:
             response = await client.get(url, headers=self.headers)
             response.raise_for_status()
             return response.content
@@ -172,7 +172,7 @@ class SupabaseClient:
         encoded_path = quote(path, safe="/")
         url = f"{self.base_url}/storage/v1/object/upload/sign/{encoded_bucket}/{encoded_path}"
         headers = {**self.headers, "Content-Type": "application/json"}
-        async with httpx.AsyncClient(timeout=10.0) as client:
+        async with pooled_client(timeout=10.0) as client:
             response = await client.post(url, headers=headers, json={})
             response.raise_for_status()
             payload = response.json()
@@ -202,7 +202,7 @@ class SupabaseClient:
         encoded_path = quote(path, safe="/")
         url = f"{self.base_url}/storage/v1/object/sign/{encoded_bucket}/{encoded_path}"
         try:
-            async with httpx.AsyncClient(timeout=10.0) as client:
+            async with pooled_client(timeout=10.0) as client:
                 response = await client.post(
                     url,
                     headers={**self.headers, "Content-Type": "application/json"},
@@ -225,7 +225,7 @@ class SupabaseClient:
         if not self.is_configured:
             return False
         url = f"{self.base_url}/storage/v1/object/{quote(bucket, safe='')}/{quote(path, safe='/')}"
-        async with httpx.AsyncClient(timeout=10.0) as client:
+        async with pooled_client(timeout=10.0) as client:
             response = await client.head(url, headers=self.headers)
             return response.status_code == 200
 
@@ -243,7 +243,7 @@ class SupabaseClient:
         pending = [owner_prefix]
         seen_folders = set()
         try:
-            async with httpx.AsyncClient(timeout=15.0) as client:
+            async with pooled_client(timeout=15.0) as client:
                 while pending:
                     prefix = pending.pop()
                     if prefix in seen_folders:
@@ -288,7 +288,7 @@ class SupabaseClient:
             raise ValueError("Identitas akun pasien tidak valid.") from exc
         endpoint = f"{self.base_url}/auth/v1/admin/users/{quote(owner_id, safe='')}"
         try:
-            async with httpx.AsyncClient(timeout=15.0) as client:
+            async with pooled_client(timeout=15.0) as client:
                 response = await client.delete(endpoint, headers=self.headers)
                 response.raise_for_status()
         except Exception as exc:

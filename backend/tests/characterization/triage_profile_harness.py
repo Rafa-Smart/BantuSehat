@@ -426,8 +426,8 @@ class FakeAsyncClient:
         FakeAsyncClient.recorder.log("httpx", "close")
         return False
 
-    async def post(self, url, headers=None, json=None):
-        FakeAsyncClient.recorder.log("httpx", "post", url, headers=headers, json=json)
+    async def post(self, url, headers=None, json=None, timeout=None):
+        FakeAsyncClient.recorder.log("httpx", "post", url, headers=headers, json=json, timeout=timeout)
         response = FakeAsyncClient.script(json["prefix"], json["offset"])
         if isinstance(response, Exception):
             raise response

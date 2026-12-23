@@ -2,14 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { clearCachedMemberRole, communityRequest, inferPathRoleHint, isPathAllowedForRole, readCachedMemberRole, resolveRoleLandingPath, writeCachedMemberRole, type CommunityMember } from '@/composition/community';
+import { clearCachedMemberRole, inferPathRoleHint, isPathAllowedForRole, readCachedMemberRole, resolveRoleLandingPath, writeCachedMemberRole, type CommunityMember } from '@/composition/community';
 import { clearDoctorIntent, readDoctorIntent } from '@/composition/doctor-intent';
 import { resolveEffectiveRole } from '@/domain/community/doctor-intent';
-import { PatientConsentRepositoryImpl } from '@/composition/consent';
-import { CONTRAST_CHANGED_EVENT, readHighContrast, readNavCollapsed, writeNavCollapsed } from '@/composition/shell';
+import { claimReminderSync, CONTRAST_CHANGED_EVENT, loadSessionGate, readHighContrast, readNavCollapsed, readSessionGate, SessionGateUnauthenticated, writeNavCollapsed, type SessionGate } from '@/composition/shell';
 import { syncRemindersWithCloud } from '@/composition/reminders';
 import { recordFeatureVisit } from '@/composition/notifications';
-import { getMedicalProfile } from '@/composition/profile';
 
 /** Preferensi tampilan shell: kontras tinggi tersimpan dan navigasi terlipat. */
 export function useShellPreferences() {
@@ -41,10 +39,30 @@ export function useShellPreferences() {
   return { isNavCollapsed, savedHighContrast, toggleNav };
 }
 
-/** Peran anggota (/me), pengalihan rute, kunjungan fitur, sinkron pengingat, persetujuan, dan onboarding profil. */
+const CONSENT_EXEMPT = ['/consent', '/sos'];
+const ONBOARDING_EXEMPT = ['/onboarding', '/settings', '/sos'];
+const REMINDER_SYNC_MIN_GAP_MS = 60_000;
+
+const startsWithAny = (path: string, prefixes: string[]) => prefixes.some((prefix) => path.startsWith(prefix));
+
+type GateOutcome = { kind: 'ready' } | { kind: 'redirect'; to: string } | { kind: 'wait' };
+
+/** Keputusan gerbang pasien. Pengalihan hanya dari data segar; cache hanya boleh meloloskan. */
+function patientGateOutcome(gate: SessionGate, path: string, fresh: boolean): GateOutcome {
+  if (startsWithAny(path, CONSENT_EXEMPT)) return { kind: 'ready' };
+  if (gate.consentAccepted === false) {
+    return fresh ? { kind: 'redirect', to: `/consent?redirect=${encodeURIComponent(path)}` } : { kind: 'wait' };
+  }
+  if (gate.consentAccepted === null || startsWithAny(path, ONBOARDING_EXEMPT)) return { kind: 'ready' };
+  if (gate.needsOnboarding === true) {
+    return fresh ? { kind: 'redirect', to: `/onboarding/profile?redirect=${encodeURIComponent(path)}` } : { kind: 'wait' };
+  }
+  return { kind: 'ready' };
+}
+
+/** Peran anggota, pengalihan rute, kunjungan fitur, sinkron pengingat, persetujuan, dan onboarding profil. */
 export function useShellRole(currentPath: string, showNav: boolean, router: ReturnType<typeof useRouter>) {
   const [needsConsent, setNeedsConsent] = useState(false);
-  const [consentVerified, setConsentVerified] = useState(false);
   const [memberRole, setMemberRole] = useState<CommunityMember['role'] | null>(null);
   const [cachedRole, setCachedRole] = useState<CommunityMember['role'] | null>(null);
   const [roleChecked, setRoleChecked] = useState(false);
@@ -52,39 +70,45 @@ export function useShellRole(currentPath: string, showNav: boolean, router: Retu
 
   useEffect(() => {
     if (!showNav) return;
-    // Storage hanya tersedia di browser. Membacanya saat render pertama
-    // membuat HTML server dan render hydration memilih menu yang berbeda.
     let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) {
-        setCachedRole(resolveEffectiveRole(readCachedMemberRole(), readDoctorIntent()));
-      }
-    });
-    return () => { cancelled = true; };
-  }, [showNav]);
 
-  useEffect(() => {
-    if (!showNav) return;
-    let cancelled = false;
-    communityRequest<CommunityMember>('/me')
-      .then((profile) => {
+    const apply = (gate: SessionGate, fresh: boolean) => {
+      if (cancelled) return;
+      // Niat dokter hanya berlaku sampai server menetapkan peran selain pasien.
+      if (fresh && gate.role !== 'patient') clearDoctorIntent();
+      const role = resolveEffectiveRole(gate.role, readDoctorIntent()) ?? gate.role;
+      if (fresh) writeCachedMemberRole(role);
+      setMemberRole(role);
+      setRoleChecked(true);
+      if (role !== 'patient') { setEntryReady(true); return; }
+      const outcome = patientGateOutcome(gate, currentPath, fresh);
+      if (outcome.kind === 'ready') setEntryReady(true);
+      if (outcome.kind === 'redirect') {
+        setNeedsConsent(outcome.to.startsWith('/consent'));
+        window.location.assign(outcome.to);
+      }
+    };
+
+    // Storage hanya tersedia di browser: dibaca setelah hydration agar HTML server dan klien sama.
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setCachedRole(resolveEffectiveRole(readCachedMemberRole(), readDoctorIntent()));
+      const cached = readSessionGate();
+      if (cached) apply(cached, false);
+    });
+
+    loadSessionGate()
+      .then((gate) => apply(gate, true))
+      .catch((error: unknown) => {
         if (cancelled) return;
-        // Niat dokter hanya berlaku sampai server menetapkan peran selain pasien.
-        if (profile.role !== 'patient') clearDoctorIntent();
-        const role = resolveEffectiveRole(profile.role, readDoctorIntent()) ?? profile.role;
-        writeCachedMemberRole(role);
-        setMemberRole(role);
-        setRoleChecked(true);
-      })
-      .catch(() => {
-        if (cancelled) return;
+        // Gangguan jaringan sementara tidak mengeluarkan pengguna yang sudah lolos gerbang.
+        if (!(error instanceof SessionGateUnauthenticated) && readSessionGate()) return;
         clearCachedMemberRole();
+        setMemberRole(null);
         setRoleChecked(true);
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [showNav]);
+    return () => { cancelled = true; };
+  }, [showNav, currentPath]);
 
   const resolvedRole = memberRole ?? cachedRole ?? inferPathRoleHint(currentPath);
   const isDoctorRole = resolvedRole === 'doctor' || resolvedRole === 'doctor_applicant';
@@ -93,12 +117,6 @@ export function useShellRole(currentPath: string, showNav: boolean, router: Retu
   const isRestrictedRole = isDoctorRole || isAdminRole;
   const isUnauthorizedRoute =
     showNav && resolvedRole !== null && !isPathAllowedForRole(resolvedRole, currentPath);
-
-  useEffect(() => {
-    if (roleChecked && memberRole && memberRole !== 'patient') {
-      queueMicrotask(() => setEntryReady(true));
-    }
-  }, [roleChecked, memberRole]);
 
   useEffect(() => {
     if (!showNav || !roleChecked) return;
@@ -120,8 +138,13 @@ export function useShellRole(currentPath: string, showNav: boolean, router: Retu
 
   useEffect(() => {
     if (memberRole !== 'patient') return;
-    const sync = () => { if (document.visibilityState === 'visible') void syncRemindersWithCloud(); };
-    const interval = window.setInterval(sync, 60_000);
+    const sync = () => {
+      if (document.visibilityState !== 'visible') return;
+      // Sedikit di bawah jeda interval agar detak 60 detik tidak terlewat karena jitter timer.
+      if (!claimReminderSync(REMINDER_SYNC_MIN_GAP_MS - 1_000)) return;
+      void syncRemindersWithCloud();
+    };
+    const interval = window.setInterval(sync, REMINDER_SYNC_MIN_GAP_MS);
     window.addEventListener('focus', sync);
     document.addEventListener('visibilitychange', sync);
     sync();
@@ -131,60 +154,6 @@ export function useShellRole(currentPath: string, showNav: boolean, router: Retu
       document.removeEventListener('visibilitychange', sync);
     };
   }, [memberRole]);
-
-  useEffect(() => {
-    if (!showNav || typeof window === 'undefined') return;
-    if (memberRole !== 'patient') return;
-    if (currentPath.startsWith('/consent') || currentPath.startsWith('/sos')) return;
-
-    let isMounted = true;
-    const repo = new PatientConsentRepositoryImpl();
-    repo
-      .getStatus()
-      .then((status) => {
-        if (!isMounted) return;
-        if (!status.accepted) {
-          setNeedsConsent(true);
-          setConsentVerified(false);
-          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-          window.location.assign(`/consent?redirect=${encodeURIComponent(currentPath)}`);
-        } else {
-          setConsentVerified(true);
-        }
-      })
-      .catch(() => { if (isMounted) setEntryReady(true); });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [currentPath, showNav, memberRole]);
-
-  useEffect(() => {
-    if (!showNav || typeof window === 'undefined') return;
-    if (memberRole !== 'patient' || !consentVerified) return;
-    if (
-      currentPath.startsWith('/onboarding') ||
-      currentPath.startsWith('/settings') ||
-      currentPath.startsWith('/sos')
-    ) {
-      queueMicrotask(() => setEntryReady(true));
-      return;
-    }
-
-    let isMounted = true;
-    getMedicalProfile()
-      .then((profile) => {
-        if (!isMounted) return;
-        if (!profile.needs_onboarding) { setEntryReady(true); return; }
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.assign(`/onboarding/profile?redirect=${encodeURIComponent(currentPath)}`);
-      })
-      .catch(() => { if (isMounted) setEntryReady(true); });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [consentVerified, currentPath, showNav, memberRole]);
 
   return { needsConsent, isDoctorRole, isAdminRole, isPatientRole, isRestrictedRole, isUnauthorizedRoute, isEntryReady: entryReady, isRoleLoading: showNav && !roleChecked && resolvedRole === null };
 }

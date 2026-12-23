@@ -178,7 +178,7 @@ class PatientAccountDeletionTests(unittest.IsolatedAsyncioTestCase):
                 SUPABASE_SERVICE_ROLE_KEY="sb_secret_test",
             ),
         ), patch(
-            "app.infrastructure.database.supabase_client.httpx.AsyncClient",
+            "app.infrastructure.database.supabase_client.pooled_client",
             FakeAsyncClient,
         ):
             paths = await SupabaseClient().list_owned_storage_objects(

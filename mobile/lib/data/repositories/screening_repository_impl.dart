@@ -10,7 +10,10 @@ class ScreeningRepositoryImpl implements IScreeningRepository {
 
   @override
   Future<List<ScreeningModuleEntity>> getModules() async {
-    final response = await apiClient.get(ApiEndpoints.screeningModules);
+    final response = await apiClient.get(
+      ApiEndpoints.screeningModules,
+      cacheTtl: const Duration(minutes: 5),
+    );
     if (response is List) {
       return response
           .whereType<Map<String, dynamic>>()

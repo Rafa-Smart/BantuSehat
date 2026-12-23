@@ -87,6 +87,7 @@ scripts/migration_medical_profile_and_soap_encryption.sql
 scripts/migration_soap_groups.sql
 scripts/migration_reminder_push_rate_limits.sql
 scripts/migration_soap_share_expiry.sql
+scripts/migration_rls_initplan_and_fk_indexes.sql
 scripts/migration_revoke_direct_client_writes.sql
 scripts/migration_lock_down_client_privileges.sql
 ```

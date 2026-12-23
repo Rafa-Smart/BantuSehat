@@ -1,6 +1,7 @@
 // Harness characterization AppShell (Task 12): peran (/me), pengalihan, persetujuan, onboarding profil, sinkron
 // pengingat berkala, kontras, lipat navigasi, banner/penjaga journey, SOS. Fake merekam semua panggilan.
 import { createJourneyFromScreening } from '@/domain/entities/clinical-journey';
+import { clearSessionGate, SessionGateUnauthenticated, type SessionGate } from '@/data/session/session-gate';
 import { createRecordingFake, type RecordedCall } from './support/recording-fake';
 
 export const calls: RecordedCall[] = [];
@@ -20,6 +21,21 @@ export function resetShell(): void {
   communityFake.reset();
   appFake.reset();
   routerFake.reset();
+  clearSessionGate();
+}
+
+/**
+ * Pengganti `loadSessionGate` (/me/bootstrap) yang tersusun dari fake lama: peran, persetujuan, dan
+ * profil dibaca paralel seperti endpoint bootstrap, sehingga semua panggilan tetap terekam.
+ */
+export async function fakeLoadSessionGate(): Promise<SessionGate> {
+  const [me, consent, profile] = await Promise.all([
+    communityFake.exports.communityRequest('/me').catch(() => null) as Promise<{ role: SessionGate['role'] } | null>,
+    appFake.exports.getConsentStatus(),
+    appFake.exports.getMedicalProfile(),
+  ]);
+  if (!me) throw new SessionGateUnauthenticated();
+  return { role: me.role, consentAccepted: consent.accepted, needsOnboarding: profile.needs_onboarding };
 }
 
 export const communityFake = createRecordingFake(
