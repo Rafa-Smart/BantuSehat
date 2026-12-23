@@ -356,7 +356,8 @@ class HealtyAppState extends ChangeNotifier {
   List<ChatThinkingStepEntity> _activeThinkingSteps = const [];
 
   // --- Feature 2, 3, 4: Scanner Hub State ---
-  int _scannerTab = 0; // 0: LabScan, 1: DermaScan, 2: WoundScan
+  // 0: LabScan, 1: DermaScan, 2: WoundScan, 3: Detak Jantung (PPG)
+  int _scannerTab = 0;
 
   // LabScan State
   File? _selectedLabFile;

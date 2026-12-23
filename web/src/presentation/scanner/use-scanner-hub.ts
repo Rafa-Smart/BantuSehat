@@ -15,6 +15,9 @@ import { useScannerWound } from './use-scanner-wound';
 import { useScanProfilePreference } from './use-scan-profile-preference';
 import { resolveScannerReturnHref } from './scanner-hub-screen';
 
+/** Tab Pindai untuk detak jantung (kamera PPG), setara Flutter `heartRateScannerTab`. */
+export const HEART_RATE_SCANNER_TAB = 3;
+
 export interface ScannerHubProps {
   repository?: IScannerRepository;
   initialTab?: number;
@@ -52,6 +55,7 @@ export function useScannerHub({ repository, initialTab = 0, onNavigateToRadar, o
       if (tabParam === 'derma' || tabParam === 'kulit') setCurrentTab(1);
       else if (tabParam === 'wound' || tabParam === 'luka') setCurrentTab(2);
       else if (tabParam === 'lab') setCurrentTab(0);
+      else if (tabParam === 'detak-jantung' || tabParam === 'jantung') setCurrentTab(HEART_RATE_SCANNER_TAB);
       setArrivalFrom(params.get('from'));
       setArrivalRecordId(params.get('record'));
     }, 0);
@@ -80,7 +84,7 @@ export function useScannerHub({ repository, initialTab = 0, onNavigateToRadar, o
   const handleRadarNavigation = () => { if (onNavigateToRadar) onNavigateToRadar(); else router.push('/app/radar'); };
 
   const activeSelectedFile = currentTab === 0 ? lab.labFile : currentTab === 1 ? skin.skinFile : wound.woundFile;
-  const isScanningActive = currentTab === 0 ? lab.isScanningLab : currentTab === 1 ? skin.isScanningSkin : wound.isScanningWound;
+  const isScanningActive = currentTab === 0 ? lab.isScanningLab : currentTab === 1 ? skin.isScanningSkin : currentTab === 2 ? wound.isScanningWound : false;
   const handleActiveFileSelected = (file: File) => { if (currentTab === 0) lab.handleSelectLabFile(file); else if (currentTab === 1) skin.handleSelectSkinFile(file); else wound.handleSelectWoundFile(file); };
   const handleActiveClearFile = () => { if (currentTab === 0) lab.handleClearLabFile(); else if (currentTab === 1) skin.handleClearSkinFile(); else wound.handleClearWoundFile(); };
   const handleActiveAnalyze = (preparedFile?: File) => { if (currentTab === 0) lab.handleAnalyzeLab(); else if (currentTab === 1) skin.handleAnalyzeSkin(preparedFile); else wound.handleAnalyzeWound(preparedFile); };

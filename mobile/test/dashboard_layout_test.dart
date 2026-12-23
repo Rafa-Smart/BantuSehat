@@ -27,7 +27,6 @@ void main() {
           onEarlyDetection: noop,
           onVision: noop,
           onHearing: noop,
-          onHeartRate: noop,
           onSos: noop,
           onChat: noop,
           onProfile: noop,
