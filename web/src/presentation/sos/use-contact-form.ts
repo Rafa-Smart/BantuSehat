@@ -49,10 +49,8 @@ export function useContactForm({ contacts, settings, setError, persistAll }: Con
 
   useEffect(() => {
     const clean = phoneInput.trim();
-    if (clean.length < 8) {
-      setPhoneCheck(null);
-      return;
-    }
+    // phoneCheck sudah dikosongkan oleh changePhone/startEdit/resetForm di setiap perubahan nomor.
+    if (clean.length < 8) return;
     const timer = window.setTimeout(() => {
       void runPhoneValidation(clean);
     }, 600);
@@ -97,8 +95,9 @@ export function useContactForm({ contacts, settings, setError, persistAll }: Con
       phone,
       relation: relationInput.trim() || null,
       is_active: true,
-      telegram_linked: check.found,
-      telegram_username: check.telegram_username,
+      // Tersambung hanya setelah penerima menekan Start di tautan undangan (server yang menentukan).
+      telegram_linked: false,
+      telegram_username: null,
       invite_token: check.invite_token,
       invite_link: check.invite_link,
     };

@@ -11,6 +11,10 @@ import {
   type ClinicalCitation,
   parseTriageUrgencyLevel,
 } from '@/domain/entities/chat';
+import { mapChatReminderDrafts } from './chat-reminder-draft-mapper';
+import { mapThinkingStep } from './chat-thinking-step-mapper';
+
+export { mapThinkingStep };
 
 function isRecord(val: unknown): val is Record<string, unknown> {
   return typeof val === 'object' && val !== null && !Array.isArray(val);
@@ -171,22 +175,6 @@ export function mapFollowUpQuestion(raw: unknown): ChatFollowUpQuestion | null {
   };
 }
 
-export function mapThinkingStep(raw: unknown): ChatThinkingStep | null {
-  if (!isRecord(raw)) return null;
-  const { id, label, status, detail } = raw;
-  if (typeof id !== 'string' || !id.trim() || typeof label !== 'string' || !label.trim()) {
-    return null;
-  }
-  const parsedStatus =
-    status === 'pending' || status === 'active' || status === 'done' ? status : 'done';
-  return {
-    id: id.trim(),
-    label: label.trim(),
-    status: parsedStatus,
-    detail: typeof detail === 'string' && detail.trim().length > 0 ? detail.trim() : undefined,
-  };
-}
-
 export function parseChatConversationListResponse(res: unknown): ChatConversationSummary[] {
   if (!isRecord(res) || !Array.isArray(res.conversations)) {
     throw new Error('Format riwayat percakapan tidak valid.');
@@ -222,6 +210,7 @@ export function parseClinicalChatResponse(res: unknown, receivedAt?: Date): Chat
   const followUpQuestions = rawFollowUpQuestions
     .map(mapFollowUpQuestion)
     .filter((q): q is ChatFollowUpQuestion => q !== null);
+  const reminderDrafts = mapChatReminderDrafts(res.reminder_drafts);
   const rawThinkingSteps = Array.isArray(res.thinking_steps) ? res.thinking_steps : [];
   const thinkingSteps = rawThinkingSteps
     .map(mapThinkingStep)
@@ -283,6 +272,7 @@ export function parseClinicalChatResponse(res: unknown, receivedAt?: Date): Chat
     citations,
     suggestedActions,
     followUpQuestions,
+    reminderDrafts: reminderDrafts.length > 0 ? reminderDrafts : undefined,
     thinkingSteps: thinkingSteps.length > 0 ? thinkingSteps : undefined,
     deepenRound,
     crisisDetected: Boolean(res.crisis_detected),
@@ -381,6 +371,7 @@ export function parseClinicalChatHistoryResponse(response: unknown): ChatConvers
       isEmergency: false,
       citations,
       suggestedActions: sender === 'ai' ? suggestedActions : [],
+      reminderDrafts: sender === 'ai' ? mapChatReminderDrafts(raw.reminder_drafts) : [],
       followUpQuestions: sender === 'ai' ? followUpQuestions : [],
       deepenRound: typeof raw.deepen_round === 'number' && Number.isInteger(raw.deepen_round)
         ? raw.deepen_round : 0,

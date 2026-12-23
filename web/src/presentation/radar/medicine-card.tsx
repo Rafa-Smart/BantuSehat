@@ -4,6 +4,7 @@ import {
   type BpomMedicine,
   formatBrandNames,
   getDrugClassificationLabel,
+  medicineRefFromSourceUrl,
 } from '@/domain/entities/radar';
 
 export interface MedicineCardProps {
@@ -12,6 +13,7 @@ export interface MedicineCardProps {
 }
 
 function MedicineCardFooter({ medicine }: { medicine: BpomMedicine }) {
+  const detailRef = medicineRefFromSourceUrl(medicine.sourceUrl);
   const registration = medicine.bpomRegistrationNumber?.trim();
   const verificationUrl = registration
     ? `https://cekbpom.pom.go.id/all-produk?${new URLSearchParams({ query: registration })}`
@@ -35,6 +37,14 @@ function MedicineCardFooter({ medicine }: { medicine: BpomMedicine }) {
         )}
       </div>
       <div className="flex items-center gap-2">
+        {detailRef && (
+          <Link
+            href={`/app/obat/${encodeURIComponent(detailRef)}`}
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition-all"
+          >
+            <span>Lihat detail</span>
+          </Link>
+        )}
         <Link
           href={`/app/pengingat?title=${encodeURIComponent(medicine.genericName)}&dosage=${encodeURIComponent(medicine.standardDosage || '')}&from=radar`}
           className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition-all"

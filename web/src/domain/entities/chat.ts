@@ -94,6 +94,16 @@ export interface ChatConversationSummary {
   readonly isEmergency: boolean;
 }
 
+/** Usulan pengingat obat dari chat; belum tersimpan sampai pengguna memeriksanya di popup. */
+export interface ChatReminderDraft {
+  readonly name: string;
+  readonly matchedName?: string;
+  readonly bpomRef?: string;
+  readonly times: readonly string[];
+  readonly missing: readonly string[];
+  readonly verified: boolean;
+}
+
 export interface ChatMessage {
   readonly id: string;
   readonly consultationId?: string;
@@ -108,6 +118,7 @@ export interface ChatMessage {
   readonly citations: ClinicalCitation[];
   readonly suggestedActions?: readonly ChatSuggestedAction[];
   readonly followUpQuestions?: readonly ChatFollowUpQuestion[];
+  readonly reminderDrafts?: readonly ChatReminderDraft[];
   readonly thinkingSteps?: readonly ChatThinkingStep[];
   readonly deepenRound?: number;
   readonly crisisDetected?: boolean;

@@ -11,6 +11,7 @@ export function useDuochromeSession(persistMeasurement: PersistMeasurement) {
   const [duoSwapped, setDuoSwapped] = useState(false);
   const [duoDone, setDuoDone] = useState(false);
   const duoIdRef = useRef<string | null>(null);
+  const [measurementId, setMeasurementId] = useState<string>();
 
   const rightDuoSum = summarizeDuochromeTrials(
     duoRightTrials.length === 0 ? ['equal'] : duoRightTrials,
@@ -48,24 +49,24 @@ export function useDuochromeSession(persistMeasurement: PersistMeasurement) {
 
   const saveDuochrome = () => {
     const id = (duoIdRef.current ??= createUuidV4());
+    setMeasurementId(id);
     setDuoDone(true);
     persistDuochrome(id);
   };
 
   const retrySaveDuochrome = () => {
     const id = (duoIdRef.current ??= createUuidV4());
+    setMeasurementId(id);
     persistDuochrome(id);
   };
 
   const retakeDuochrome = () => {
     duoIdRef.current = null;
+    setMeasurementId(undefined);
     setDuoRightTrials([]);
     setDuoLeftTrials([]);
     setDuoDone(false);
   };
-
-  const readMeasurementId = () => duoIdRef.current ?? undefined;
-  const measurementId = readMeasurementId();
 
   return {
     duoRightTrials,

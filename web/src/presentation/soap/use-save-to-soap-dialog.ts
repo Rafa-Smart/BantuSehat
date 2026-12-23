@@ -30,11 +30,19 @@ export function useSaveToSoapDialog({ open, sources, onSaved }: Props) {
   const [groupChoice, setGroupChoice] = useState('');
   const [newGroupName, setNewGroupName] = useState('');
 
+  // Dialog dibuka (atau sumber berganti): reset form saat render; effect hanya memuat data.
+  const [initFor, setInitFor] = useState({ open: false, sources });
+  if (initFor.open !== open || initFor.sources !== sources) {
+    setInitFor({ open, sources });
+    if (open) {
+      setLoadingInit(true); setError(null); setSavedRecord(null);
+      setManualNote(sources.manual_note ?? '');
+    }
+  }
+
   useEffect(() => {
     if (!open) return;
     let active = true;
-    setLoadingInit(true); setError(null); setSavedRecord(null);
-    setManualNote(sources.manual_note ?? '');
 
     Promise.all([
       loadSoapHistorySummaries().catch(() => [] as SoapHistorySummary[]),

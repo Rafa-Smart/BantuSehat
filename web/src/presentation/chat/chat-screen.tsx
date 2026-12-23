@@ -13,10 +13,10 @@ import { ChatMessageList } from './chat-message-list';
 import { ChatNewConsultationDialog } from './chat-new-consultation-dialog';
 import { ChatToolbar } from './chat-toolbar';
 import { ClinicalParametersDialog } from './clinical-parameters-dialog';
-import { RadarMedicineDrawer } from './radar-medicine-drawer';
-import { ReminderSuggestionDialog } from './reminder-suggestion-dialog';
+import { ChatMedicineDialogs } from './chat-medicine-dialogs';
 import { useChatSession } from './use-chat-session';
 import './chat-screen.css';
+import { MEDICINE_RECOMMENDATION_ENABLED } from '@/composition/recommendations';
 
 export { buildJourneyChatPrompt, ChatJourneyAttachBar } from './chat-journey-attach-bar';
 
@@ -109,8 +109,9 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
           onSpeak={messageActions.handleSpeak}
           onStopSpeak={messageActions.handleStopSpeak}
           onCopy={messageActions.handleCopy}
-          onOpenReminder={dialogs.openReminder}
-          onOpenRadar={dialogs.openRadar}
+          onOpenReminderDraft={dialogs.openReminderDraft}
+          recommendationsEnabled={MEDICINE_RECOMMENDATION_ENABLED}
+          onOpenRecommendations={dialogs.openRecommendations}
           onSuggestedAction={session.handleSuggestedAction}
           onCompleteFollowUpWizard={session.handleCompleteFollowUpWizard}
         />
@@ -156,21 +157,7 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
         onClose={() => dialogs.setIsParametersOpen(false)}
       />
 
-      {/* Dialog Saran Pengingat Obat */}
-      <ReminderSuggestionDialog
-        isOpen={dialogs.isReminderOpen}
-        title={dialogs.reminderTitle}
-        onClose={() => dialogs.setIsReminderOpen(false)}
-        onSave={session.handleSaveReminder}
-      />
-
-      {/* Drawer Radar In-Context */}
-      <RadarMedicineDrawer
-        isOpen={dialogs.isRadarDrawerOpen}
-        medicineName={dialogs.activeRadarMedicine}
-        onClose={() => dialogs.setIsRadarDrawerOpen(false)}
-        onSetReminder={dialogs.openReminder}
-      />
+      <ChatMedicineDialogs dialogs={dialogs} onSaveReminder={session.handleSaveReminder} />
 
       {/* Dialog Konfirmasi Konsultasi Baru */}
       {dialogs.isNewConsultationConfirmOpen && (

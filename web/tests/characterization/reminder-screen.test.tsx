@@ -2,7 +2,7 @@
 import type { ComponentType } from 'react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SCENARIOS, runScenario } from './reminder-screen.harness';
-import { freezeEnvironment } from './support/deterministic-env';
+import { IMPORT_TIMEOUT_MS, SCENARIO_TIMEOUT_MS, freezeEnvironment } from './support/deterministic-env';
 import { createGoldenStore, toPlain } from './support/golden';
 
 // Target mock = modul data yang di-re-export `@/composition/reminders` dan `@/composition/notifications` (ada di BASE dan HEAD).
@@ -30,7 +30,7 @@ beforeAll(async () => {
   } finally {
     restore();
   }
-});
+}, IMPORT_TIMEOUT_MS);
 
 afterAll(() => golden.flush());
 
@@ -60,6 +60,6 @@ describe('characterization layar pengingat', () => {
         expect(step.html, `langkah ${i} (${want.label})`).toBe(want.html);
       });
       expect(actual).toEqual(expected);
-    });
+    }, SCENARIO_TIMEOUT_MS);
   }
 });

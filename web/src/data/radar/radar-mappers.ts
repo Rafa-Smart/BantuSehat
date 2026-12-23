@@ -39,7 +39,7 @@ interface RawProductLink {
   registration_expires_at?: unknown;
 }
 
-interface RawMedicineItem {
+export interface RawMedicineItem {
   id?: unknown;
   generic_name?: unknown;
   brand_names?: unknown;
@@ -107,7 +107,7 @@ function parseProductLink(raw: RawProductLink): BpomMedicine {
   };
 }
 
-function parseMedicineItem(raw: RawMedicineItem): BpomMedicine {
+export function parseMedicineItem(raw: RawMedicineItem): BpomMedicine {
   const brandNames = Array.isArray(raw.brand_names)
     ? raw.brand_names.filter((b): b is string => typeof b === 'string')
     : [];

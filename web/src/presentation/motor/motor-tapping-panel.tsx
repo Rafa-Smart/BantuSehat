@@ -1,6 +1,5 @@
 'use client';
 
-import type { MutableRefObject } from 'react';
 import type { MotorSavePayload } from '@/domain/services/motor-screening-records';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { MotorTappingResult } from './motor-tapping-result';
@@ -10,13 +9,13 @@ export function MotorTappingPanel({
   tapping,
   saving,
   saveError,
-  lastSaveRef,
+  lastSave,
   onRetrySave,
 }: {
   tapping: ReturnType<typeof useTappingSession>;
   saving: boolean;
   saveError: string | null;
-  lastSaveRef: MutableRefObject<MotorSavePayload | null>;
+  lastSave: MotorSavePayload | null;
   onRetrySave: () => void;
 }) {
   const { tapHand, tapRunning, tapRight, tapLeft, activeTap, expectedPad, recordTap, startTapping } = tapping;
@@ -100,7 +99,7 @@ export function MotorTappingPanel({
           tapAsym={tapping.tapAsym}
           saving={saving}
           saveError={saveError}
-          lastSaveRef={lastSaveRef}
+          lastSave={lastSave}
           onRetrySave={onRetrySave}
           onRetake={startTapping}
         />

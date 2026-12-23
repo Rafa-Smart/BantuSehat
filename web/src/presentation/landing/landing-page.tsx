@@ -116,6 +116,8 @@ function LandingFeatures() {
             <svg className="rt" id="rt" aria-hidden="true"><path id="p0" /></svg>
             <svg className="rt lit" id="rt2" aria-hidden="true"><path id="g0" /><path id="p1" /></svg>
             <div id="cards" />
+            {/* src diganti imperatif oleh landing-story.js per momen; next/image tidak mendukung pengelolaan src dari luar React. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="trv" id="trv" alt="" />
           </div>
           <div className="bar" aria-hidden="true"><i id="bar" /></div>

@@ -17,6 +17,7 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
   const [amslerGhostLeft, setAmslerGhostLeft] = useState<string[]>([]);
   const [amslerDone, setAmslerDone] = useState(false);
   const amslerIdRef = useRef<string | null>(null);
+  const [measurementId, setMeasurementId] = useState<string>();
 
   useEffect(() => {
     let cancelled = false;
@@ -73,17 +74,20 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
 
   const saveAmsler = () => {
     const id = (amslerIdRef.current ??= createUuidV4());
+    setMeasurementId(id);
     setAmslerDone(true);
     persistAmsler(id);
   };
 
   const retrySaveAmsler = () => {
     const id = (amslerIdRef.current ??= createUuidV4());
+    setMeasurementId(id);
     persistAmsler(id);
   };
 
   const retakeAmsler = () => {
     amslerIdRef.current = null;
+    setMeasurementId(undefined);
     setAmslerRightMarks({});
     setAmslerLeftMarks({});
     setAmslerDone(false);
@@ -93,9 +97,6 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
     if (amslerEye === 0) setAmslerRightMarks({});
     else setAmslerLeftMarks({});
   };
-
-  const readMeasurementId = () => amslerIdRef.current ?? undefined;
-  const measurementId = readMeasurementId();
 
   return {
     amslerEye,

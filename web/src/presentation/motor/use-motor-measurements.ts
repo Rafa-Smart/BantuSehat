@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   deleteMeasurementRecord,
   listMeasurementRecords,
@@ -9,31 +9,37 @@ import {
 } from '@/composition/measurements';
 import type { MotorSavePayload } from '@/domain/services/motor-screening-records';
 
+async function fetchMotorHistory(): Promise<MeasurementRecordDto[]> {
+  const [sp, tp, romberg] = await Promise.all([
+    listMeasurementRecords('spiral_drawing', 6),
+    listMeasurementRecords('finger_tapping', 6),
+    listMeasurementRecords('balance_romberg', 6),
+  ]);
+  return [...sp, ...tp, ...romberg].sort((a, b) => b.measured_at.localeCompare(a.measured_at));
+}
+
+const historyErrorMessage = (err: unknown) =>
+  err instanceof Error ? err.message : 'Gagal memuat riwayat.';
+
 /** Riwayat pengukuran motorik (muat + hapus) dan penyimpanan hasil dengan simpan ulang. */
 export function useMotorMeasurements() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [history, setHistory] = useState<MeasurementRecordDto[] | null>(null);
   const [historyError, setHistoryError] = useState<string | null>(null);
-  const lastSaveRef = useRef<MotorSavePayload | null>(null);
+  const [lastSave, setLastSave] = useState<MotorSavePayload | null>(null);
 
   const loadHistory = async () => {
     setHistoryError(null);
     try {
-      const [sp, tp, romberg] = await Promise.all([
-        listMeasurementRecords('spiral_drawing', 6),
-        listMeasurementRecords('finger_tapping', 6),
-        listMeasurementRecords('balance_romberg', 6),
-      ]);
-      const merged = [...sp, ...tp, ...romberg].sort((a, b) => b.measured_at.localeCompare(a.measured_at));
-      setHistory(merged);
+      setHistory(await fetchMotorHistory());
     } catch (err) {
-      setHistoryError(err instanceof Error ? err.message : 'Gagal memuat riwayat.');
+      setHistoryError(historyErrorMessage(err));
     }
   };
 
   useEffect(() => {
-    void loadHistory();
+    void fetchMotorHistory().then(setHistory, (err: unknown) => setHistoryError(historyErrorMessage(err)));
   }, []);
 
   const handleDeleteHistory = async (id: string) => {
@@ -46,7 +52,7 @@ export function useMotorMeasurements() {
   };
 
   const persistMotorMeasurement = async (payload: MotorSavePayload) => {
-    lastSaveRef.current = payload;
+    setLastSave(payload);
     setSaving(true);
     setSaveError(null);
     try {
@@ -70,8 +76,8 @@ export function useMotorMeasurements() {
   };
 
   const retrySaveLastResult = async () => {
-    if (!lastSaveRef.current) return;
-    await persistMotorMeasurement(lastSaveRef.current);
+    if (!lastSave) return;
+    await persistMotorMeasurement(lastSave);
   };
 
   return {
@@ -80,7 +86,7 @@ export function useMotorMeasurements() {
     setSaveError,
     history,
     historyError,
-    lastSaveRef,
+    lastSave,
     loadHistory,
     handleDeleteHistory,
     persistMotorMeasurement,

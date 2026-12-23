@@ -22,7 +22,7 @@ export function MotorScreeningScreen() {
   // Urutan pemanggilan menjaga urutan efek lama: efek kanvas lebih dulu, lalu efek muat riwayat.
   const drawing = useSpiralDrawing({ tab });
   const measurements = useMotorMeasurements();
-  const { saving, saveError, lastSaveRef, setSaveError, persistMotorMeasurement } = measurements;
+  const { saving, saveError, lastSave, setSaveError, persistMotorMeasurement } = measurements;
   const spiral = useSpiralAnalysis({
     spiralHand: drawing.spiralHand,
     pointsRef: drawing.pointsRef,
@@ -89,7 +89,7 @@ export function MotorScreeningScreen() {
           analysis={spiral}
           saving={saving}
           saveError={saveError}
-          lastSaveRef={lastSaveRef}
+          lastSave={lastSave}
           onRetrySave={() => void measurements.retrySaveLastResult()}
         />
       ) : (
@@ -97,7 +97,7 @@ export function MotorScreeningScreen() {
           tapping={tapping}
           saving={saving}
           saveError={saveError}
-          lastSaveRef={lastSaveRef}
+          lastSave={lastSave}
           onRetrySave={() => void measurements.retrySaveLastResult()}
         />
       )}

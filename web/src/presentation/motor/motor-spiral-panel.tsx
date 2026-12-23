@@ -1,6 +1,5 @@
 'use client';
 
-import type { MutableRefObject } from 'react';
 import type { MotorSavePayload } from '@/domain/services/motor-screening-records';
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { CANVAS_SIZE } from './motor-constants';
@@ -13,14 +12,14 @@ export function MotorSpiralPanel({
   analysis,
   saving,
   saveError,
-  lastSaveRef,
+  lastSave,
   onRetrySave,
 }: {
   drawing: ReturnType<typeof useSpiralDrawing>;
   analysis: ReturnType<typeof useSpiralAnalysis>;
   saving: boolean;
   saveError: string | null;
-  lastSaveRef: MutableRefObject<MotorSavePayload | null>;
+  lastSave: MotorSavePayload | null;
   onRetrySave: () => void;
 }) {
   const { spiralHand, canvasRef, pointCount, selectHand, clearStroke } = drawing;
@@ -101,7 +100,7 @@ export function MotorSpiralPanel({
           spiralAsym={analysis.spiralAsym}
           saving={saving}
           saveError={saveError}
-          lastSaveRef={lastSaveRef}
+          lastSave={lastSave}
           onRetrySave={onRetrySave}
           onRetake={clearStroke}
         />
