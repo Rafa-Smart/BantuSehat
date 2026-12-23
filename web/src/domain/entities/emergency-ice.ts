@@ -134,12 +134,9 @@ export interface SosConfigResponse {
   sos_settings: EmergencySosSettings;
 }
 
+/** Hanya status dan undangan: nama & username pemilik nomor tidak dikembalikan. */
 export interface SosValidatePhoneResponse {
   found: boolean;
-  has_account?: boolean;
-  telegram_logged_in?: boolean;
-  telegram_username: string | null;
-  full_name: string | null;
   invite_token: string;
   invite_link: string | null;
   bot_username: string | null;

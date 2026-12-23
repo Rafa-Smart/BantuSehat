@@ -14,6 +14,8 @@ export const ApiEndpoints = {
   radarNearby: '/radar/nearby',
   radarGeocode: '/radar/geocode',
   pharmacySearch: '/pharmacy/search',
+  pharmacyMedicineDetail: '/pharmacy/medicines',
+  pharmacyRecommendations: '/pharmacy/recommendations',
   soapPreview: '/soap/preview',
   soapEvidencePreview: '/soap/evidence/preview',
   soapSave: '/soap/save',

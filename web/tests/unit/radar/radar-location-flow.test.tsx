@@ -27,7 +27,7 @@ function pendingRadar() {
   );
   const geocodeAddress = vi.fn().mockResolvedValue({ ...bandung, displayName: 'Bandung' });
   return {
-    repository: { getNearbyFacilities, geocodeAddress, searchMedicines: vi.fn() },
+    repository: { getNearbyFacilities, geocodeAddress, searchMedicines: vi.fn(), getMedicineDetail: vi.fn() },
     requests,
   };
 }

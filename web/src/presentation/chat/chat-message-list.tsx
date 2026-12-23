@@ -2,7 +2,8 @@
 
 import type { RefObject } from 'react';
 import { BusySkeleton, LoadingSkeleton } from '@/presentation/components/loading-skeleton';
-import type { ChatMessage, ChatSuggestedAction, ChatThinkingStep } from '@/domain/entities/chat';
+import { canRecommendMedicine } from '@/domain/chat/chat-recommendation-eligibility';
+import type { ChatMessage, ChatReminderDraft, ChatSuggestedAction, ChatThinkingStep } from '@/domain/entities/chat';
 import type { ClinicalJourney } from '@/domain/entities/clinical-journey';
 import { AlertTriangleIcon } from '@/presentation/components/icons';
 import { ChatJourneyAttachBar } from './chat-journey-attach-bar';
@@ -33,8 +34,9 @@ export interface ChatMessageListProps {
   onSpeak: (message: ChatMessage) => void;
   onStopSpeak: () => void;
   onCopy: (message: ChatMessage) => void;
-  onOpenReminder: (title: string) => void;
-  onOpenRadar: (medicineName: string) => void;
+  onOpenReminderDraft: (draft: ChatReminderDraft) => void;
+  recommendationsEnabled: boolean;
+  onOpenRecommendations: (question: string) => void;
   onSuggestedAction: (action: ChatSuggestedAction) => void;
   onCompleteFollowUpWizard: (
     summaryText: string,
@@ -63,8 +65,9 @@ export function ChatMessageList({
   onSpeak,
   onStopSpeak,
   onCopy,
-  onOpenReminder,
-  onOpenRadar,
+  onOpenReminderDraft,
+  recommendationsEnabled,
+  onOpenRecommendations,
   onSuggestedAction,
   onCompleteFollowUpWizard,
 }: ChatMessageListProps) {
@@ -118,7 +121,10 @@ export function ChatMessageList({
       )}
 
       {/* Daftar Gelembung Pesan */}
-      {messages.map((msg) => (
+      {messages.map((msg, index) => {
+        const question = messages.slice(0, index).findLast((m) => m.sender === 'user')?.text ?? '';
+        const canRecommend = question.trim().length >= 3 && canRecommendMedicine(msg, recommendationsEnabled);
+        return (
         <ChatMessageBubble
           key={msg.id}
           message={msg}
@@ -128,12 +134,13 @@ export function ChatMessageList({
           onSpeak={onSpeak}
           onStopSpeak={onStopSpeak}
           onCopy={onCopy}
-          onOpenReminderSuggestion={onOpenReminder}
-          onOpenRadar={onOpenRadar}
+          onOpenReminderDraft={onOpenReminderDraft}
+          onRecommend={canRecommend ? () => onOpenRecommendations(question) : undefined}
           onSuggestedAction={onSuggestedAction}
           onCompleteFollowUpWizard={onCompleteFollowUpWizard}
         />
-      ))}
+        );
+      })}
 
       {/* Progres Tahapan Berpikir AI (ala ChatGPT, bisa di-expand) */}
       {isLoading && (

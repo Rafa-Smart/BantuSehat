@@ -52,6 +52,7 @@ describe('RadarScreen Component', () => {
       longitude: 106.827,
       displayName: 'Monas, Jakarta Pusat',
     }),
+    getMedicineDetail: vi.fn(),
     searchMedicines: vi.fn().mockResolvedValue({
       query: 'amoxicillin',
       totalFound: 1,

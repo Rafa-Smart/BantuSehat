@@ -1,6 +1,5 @@
 'use client';
 
-import type { MutableRefObject } from 'react';
 import type { TappingSummary } from '@/domain/services/motor-assessment';
 import type { MotorSavePayload } from '@/domain/services/motor-screening-records';
 import { BarComparisonChart } from '@/presentation/components/screening-charts';
@@ -12,7 +11,7 @@ export function MotorTappingResult({
   tapAsym,
   saving,
   saveError,
-  lastSaveRef,
+  lastSave,
   onRetrySave,
   onRetake,
 }: {
@@ -21,7 +20,7 @@ export function MotorTappingResult({
   tapAsym: number | null;
   saving: boolean;
   saveError: string | null;
-  lastSaveRef: MutableRefObject<MotorSavePayload | null>;
+  lastSave: MotorSavePayload | null;
   onRetrySave: () => void;
   onRetake: () => void;
 }) {
@@ -84,8 +83,8 @@ export function MotorTappingResult({
         instrumentLabel: 'Finger Tapping',
         summary: `Finger Tapping (${tapHand === 'right' ? 'Tangan Kanan' : 'Tangan Kiri'}): ${activeTap.totalTaps} ketukan (${activeTap.frequencyHz} Hz), rasio kelelahan ${activeTap.fatigueRatio}×, ${activeTap.hesitationCount} hesitasi.`,
         measurementId:
-          lastSaveRef.current?.instrument_id === 'finger_tapping'
-            ? lastSaveRef.current.id
+          lastSave?.instrument_id === 'finger_tapping'
+            ? lastSave.id
             : undefined,
       }}
       onRetake={onRetake}
