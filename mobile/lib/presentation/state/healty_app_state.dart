@@ -9,6 +9,7 @@ import '../../core/network/api_client.dart';
 import '../../domain/services/soap_group_rules.dart';
 import '../../domain/entities/adherence_log_entity.dart';
 import '../../domain/entities/chat_entity.dart';
+import '../../domain/entities/chat_result_context.dart';
 import '../../domain/entities/clinical_journey.dart';
 import '../../domain/entities/doctor_handshake_entity.dart';
 import '../../domain/entities/heart_rate_entity.dart';
@@ -331,6 +332,7 @@ class HealtyAppState extends ChangeNotifier {
   // Grup catatan SOAP yang dipilih pengguna sebagai konteks chat (maksimal soapGroupsChatLimit).
   List<String> _chatSoapGroupIds = const [];
   List<String> _chatSoapRecordIds = const [];
+  ChatResultContext? _chatResultContext;
   String? _pendingChatDraft;
   bool _pendingChatDraftShouldSend = false;
 

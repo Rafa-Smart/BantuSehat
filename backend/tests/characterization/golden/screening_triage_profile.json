@@ -10064,6 +10064,17 @@
        }
       }
      },
+     "_result_context_resolver": {
+      "type": "app.application.use_cases.result_chat_context.ResolveResultChatContextUseCase",
+      "attrs": {
+       "_collector": {
+        "type": "app.application.use_cases.collect_soap_evidence.CollectSoapEvidenceUseCase",
+        "attrs": {
+         "soap_repo": "SINGLETON:get_soap_repository"
+        }
+       }
+      }
+     },
      "_soap_context_resolver": {
       "type": "app.application.use_cases.soap_chat_context.resolver.ResolveSoapChatContextUseCase",
       "attrs": {

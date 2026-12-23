@@ -301,19 +301,6 @@ class _SoapRmeScreenState extends State<SoapRmeScreen> {
                   children: [
                     _buildHeader(),
                     const SizedBox(height: 18),
-                    if (widget.appState.activeJourney?.hasContext == true) ...[
-                      Card(
-                        color: AppColors.sky100,
-                        child: ListTile(
-                          leading: const Icon(Icons.timeline_rounded),
-                          title: const Text('Konteks perjalanan klinis'),
-                          subtitle: Text(
-                            widget.appState.activeJourney!.buildSummaryText(),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
                     if (isLoading) ...[
                       _buildLoadingState(),
                     ] else if (err != null) ...[

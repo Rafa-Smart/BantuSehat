@@ -1,4 +1,5 @@
 import '../entities/chat_entity.dart';
+import '../entities/soap_save_entities.dart';
 
 abstract class IChatRepository {
   Future<ChatMessageEntity> sendClinicalMessage({
@@ -10,6 +11,7 @@ abstract class IChatRepository {
     String? soapRecordId,
     List<String> soapGroupIds = const [],
     List<String> soapRecordIds = const [],
+    SoapSources? resultSources,
     String mode = 'standard',
     int deepenRound = 0,
     List<ChatClarificationAnswerEntity> clarificationAnswers = const [],

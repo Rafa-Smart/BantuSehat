@@ -18,6 +18,8 @@ import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
+import '../../domain/entities/chat_result_context.dart';
+import '../../domain/entities/soap_save_entities.dart';
 
 enum HearingScreeningTab { pureTone, digitsInNoise, tinnitus }
 
@@ -920,6 +922,10 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
         );
         widget.appState.prepareChatDraft(
           'Saya baru menyelesaikan skrining Pendengaran Nada Murni (Modified Hughson-Westlake). Telinga Kanan: ${summary.rightHeardHz.length}/7 frekuensi, Telinga Kiri: ${summary.leftHeardHz.length}/7 frekuensi, Asimetri: ${summary.asymmetricAlert ? "Ya" : "Tidak"}, Reliabilitas: ${_reliabilityCode(effectiveRel)}. Mohon bantu jelaskan arti hasil ini.',
+          resultContext: ChatResultContext.of(
+            'Pendengaran Nada Murni',
+            SoapSources(measurementRecordIds: [?_hwMeasurementId]),
+          ),
         );
         widget.appState.setTabIndex(1);
         Navigator.of(context).popUntil((r) => r.isFirst);
@@ -1168,6 +1174,10 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
         );
         widget.appState.prepareChatDraft(
           'Saya baru menyelesaikan tes Digits-in-Noise (12 triplet). Skor internal: ${summary.indicativeScore0To100}/100, SRT-50 relatif: ${summary.srtRelDb} dB, Triplet benar: ${summary.correctTriplets}/${summary.trials}. Mohon bantu jelaskan arti hasil ini.',
+          resultContext: ChatResultContext.of(
+            'Digits-in-Noise',
+            SoapSources(measurementRecordIds: [?_dinMeasurementId]),
+          ),
         );
         widget.appState.setTabIndex(1);
         Navigator.of(context).popUntil((r) => r.isFirst);
@@ -1274,6 +1284,10 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
             _hasTinnitus
                 ? 'Saya baru menyelesaikan skrining Tinnitus (nada ~$_tinnitusPitchHz Hz di telinga $earLabel) dengan skor THI-25 ${eval.totalScore}/100 (${eval.gradeLabel}). Mohon bantu jelaskan langkah penanganan awal dan kapan harus ke dokter THT.'
                 : 'Saya baru menyelesaikan skrining Tinnitus dan tidak mengalami keluhan berdenging. Mohon berikan tips menjaga kesehatan pendengaran.',
+            resultContext: ChatResultContext.of(
+              'Skrining Tinnitus',
+              SoapSources(measurementRecordIds: [?_tinnitusMeasurementId]),
+            ),
           );
           widget.appState.setTabIndex(1);
           Navigator.of(context).popUntil((r) => r.isFirst);

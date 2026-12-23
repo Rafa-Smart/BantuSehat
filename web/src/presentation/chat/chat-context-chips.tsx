@@ -1,46 +1,36 @@
 'use client';
 
-import type { ChatScreeningContext } from '@/domain/entities/clinical-journey';
-
 export interface ChatContextChipsProps {
-  activeScreeningContext: ChatScreeningContext | undefined;
+  resultContextTitle: string | null;
+  onReleaseResultContext: () => void;
   clinicalReferralSource: string | null;
   text: string;
-  onReleaseJourneyContext: () => void;
   onClearReferral: () => void;
 }
 
-/** Pill konteks skrining aktif dan chip atribusi rujukan klinis di atas komposer. */
+/** Chip konteks hasil (dibaca AI, bisa dilepas) dan chip atribusi rujukan klinis di atas komposer. */
 export function ChatContextChips({
-  activeScreeningContext,
+  resultContextTitle,
+  onReleaseResultContext,
   clinicalReferralSource,
   text,
-  onReleaseJourneyContext,
   onClearReferral,
 }: ChatContextChipsProps) {
   return (
     <>
-      {activeScreeningContext && (
+      {resultContextTitle && (
         <div
           role="status"
-          aria-label="Konteks skrining terhubung ke AI"
-          className="mb-2 flex items-center justify-between gap-2 rounded-2xl bg-teal-50 border border-teal-200 px-4 py-2 text-xs text-teal-900 shadow-2xs"
+          aria-label="Konteks hasil dibaca AI"
+          className="mb-2 flex items-center justify-between gap-2 rounded-2xl bg-teal-50 border border-teal-200 px-3 py-1.5 text-xs text-teal-900"
         >
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="h-2 w-2 rounded-full bg-teal-600 shrink-0" />
-            <span className="font-bold truncate">
-              Konteks Aktif: {activeScreeningContext.moduleTitle}
-            </span>
-            <span className="hidden sm:inline text-teal-800/80 text-[11px]">
-              • Jawaban skrining otomatis dibaca AI
-            </span>
-          </div>
+          <span className="font-bold truncate min-w-0">Konteks: {resultContextTitle}</span>
           <button
             type="button"
-            onClick={onReleaseJourneyContext}
-            className="text-xs font-semibold text-teal-800 hover:text-teal-950 hover:underline shrink-0 cursor-pointer"
+            onClick={onReleaseResultContext}
+            className="min-h-8 text-xs font-semibold text-teal-800 hover:text-teal-950 hover:underline shrink-0 cursor-pointer"
           >
-            Lepas Konteks
+            Lepas
           </button>
         </div>
       )}

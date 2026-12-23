@@ -85,6 +85,7 @@ extension _ChatComposer on _ChatScreenState {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            _buildResultContextChip(),
             _buildReferralChip(),
             if (_isListening || _isInitializingSpeech) ...[
               Semantics(

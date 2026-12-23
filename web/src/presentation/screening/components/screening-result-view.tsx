@@ -19,6 +19,7 @@ import {
   ScreeningResultHeader,
   ScreeningRiskCard,
 } from './screening-result-sections';
+import { writeChatResultContext } from '@/composition/chat';
 
 export interface ScreeningResultViewProps {
   className?: string;
@@ -109,13 +110,17 @@ export function ScreeningResultView({
             showHandshakeSuccess={showHandshakeSuccess}
             isGeneratingHandshake={isGeneratingHandshake}
             onGenerateHandshake={onGenerateHandshake}
-            onConsultAi={() =>
+            onConsultAi={() => {
+              writeChatResultContext({
+                title: `Hasil ${selectedModule.title}`,
+                sources: { screeningRecordId: evaluation.recordId ?? undefined },
+              });
               router.push(
                 `/app/chat?prefill=${prefillPrompt}&send=1${
                   activeJourney ? `&journey=${encodeURIComponent(activeJourney.id)}` : ''
                 }`,
-              )
-            }
+              );
+            }}
           />
         )}
 

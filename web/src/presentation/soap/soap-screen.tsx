@@ -2,9 +2,6 @@
 
 import { useState, type FormEvent } from 'react';
 import { BusySkeleton, LoadingSkeleton } from '@/presentation/components/loading-skeleton';
-import Link from 'next/link';
-import { type ClinicalJourney } from '@/domain/entities/clinical-journey';
-import { buildJourneySummaryText, buildScreeningReturnHref } from '@/domain/entities/clinical-journey-views';
 import type { ISoapRepository } from '@/domain/repositories/soap-repository';
 import type { SoapGroupTarget } from '@/domain/entities/soap-group';
 import { SoapHeader } from './soap-header';
@@ -20,29 +17,6 @@ export interface SoapScreenProps {
   repository?: ISoapRepository;
   initialCoords?: { latitude: number; longitude: number };
   className?: string;
-}
-
-export function SoapJourneyContextCard({ journey }: { journey: ClinicalJourney }) {
-  const returnHref = buildScreeningReturnHref(journey);
-  const summary = buildJourneySummaryText(journey);
-  return (
-    <section aria-label="Konteks perjalanan aktif" className="rounded-2xl border border-teal-200 bg-teal-50/75 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div className="min-w-0 space-y-1">
-        <p className="text-xs font-extrabold text-teal-900">Konteks Perjalanan Aktif</p>
-        <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed">{summary}</p>
-      </div>
-      <div className="flex flex-wrap gap-2 shrink-0">
-        {journey.screening && (
-          <Link href={returnHref} className="min-h-11 inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-white hover:bg-teal-100/70 border border-teal-300 text-teal-900 text-xs font-bold transition-colors">
-            &larr; Kembali ke Hasil Skrining
-          </Link>
-        )}
-        <Link href={`/app/chat?journey=${encodeURIComponent(journey.id)}`} className="min-h-11 inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition-colors">
-          Diskusikan di Chat AI
-        </Link>
-      </div>
-    </section>
-  );
 }
 
 function SoapLoadErrorAlert({ message, onRetry }: { message: string; onRetry: () => void }) {
@@ -190,7 +164,6 @@ export function SoapScreen({ repository, initialCoords, className = '' }: SoapSc
 
       <SoapGroupsPanel groups={soapGroups} />
 
-      {activeJourney && (activeJourney.screening || activeJourney.scans.length > 0) && <SoapJourneyContextCard journey={activeJourney} />}
 
       {isLoading && <LoadingSkeleton variant="page" label="Menyiapkan catatan Anda" />}
 

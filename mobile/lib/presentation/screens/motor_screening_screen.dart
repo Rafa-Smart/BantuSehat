@@ -18,6 +18,8 @@ import '../widgets/early_detection/trace_gesture_surface.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
+import '../../domain/entities/chat_result_context.dart';
+import '../../domain/entities/soap_save_entities.dart';
 
 enum _MotorTab { spiral, tapping, romberg }
 
@@ -225,7 +227,13 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
     required String prompt,
   }) {
     widget.appState.attachScanToJourney(tab: tab, label: journeyLabel);
-    widget.appState.prepareChatDraft(prompt);
+    widget.appState.prepareChatDraft(
+      prompt,
+      resultContext: ChatResultContext.of(
+        journeyLabel,
+        SoapSources(measurementRecordIds: [?_lastMeasurementId]),
+      ),
+    );
     Navigator.of(context).popUntil((r) => r.isFirst);
   }
 

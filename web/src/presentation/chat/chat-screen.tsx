@@ -18,7 +18,6 @@ import { useChatSession } from './use-chat-session';
 import './chat-screen.css';
 import { MEDICINE_RECOMMENDATION_ENABLED } from '@/composition/recommendations';
 
-export { buildJourneyChatPrompt, ChatJourneyAttachBar } from './chat-journey-attach-bar';
 
 export interface ChatScreenProps {
   repository?: IChatRepository;
@@ -39,7 +38,7 @@ function ChatFeedbackToast({ message }: { message: string }) {
 
 export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
   const session = useChatSession({ repository, initialHistory });
-  const { prefill, feedback, journeyContext, conversation, draft, dialogs, voice, messageActions, history, send, soapRecord } =
+  const { prefill, feedback, conversation, draft, dialogs, voice, messageActions, history, send } =
     session;
 
   return (
@@ -56,7 +55,6 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
           onOpenHistory={history.loadConversationList}
           onOpenParameters={() => dialogs.setIsParametersOpen(true)}
           onRequestNewConsultation={() => dialogs.setIsNewConsultationConfirmOpen(true)}
-          onSoapSaved={soapRecord.rememberSavedRecord}
           soapContextCount={session.soapContext.coveredCount}
           onOpenSoapContext={session.soapContext.openDialog}
         />
@@ -94,17 +92,12 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
           historyError={history.historyError}
           hasEmergency={conversation.hasEmergency}
           emergencyInstruction={conversation.emergencyInstruction}
-          activeJourney={journeyContext.activeJourney}
           prefill={prefill}
           text={draft.text}
           activeThinkingSteps={send.activeThinkingSteps}
           speakingMessageId={messageActions.speakingMessageId}
           messagesEndRef={send.messagesEndRef}
           onRetryHistory={history.loadConversationList}
-          onAttachJourney={(promptText) => {
-            draft.setText(promptText);
-            draft.setClinicalReferralSource('Konteks Perjalanan Klinis Aktif');
-          }}
           onSelectStarterPrompt={(p) => draft.setText(p)}
           onSpeak={messageActions.handleSpeak}
           onStopSpeak={messageActions.handleStopSpeak}
@@ -120,12 +113,12 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
           <ChatProfileToggle />
         </div>
 
-        {/* Pill Konteks Skrining Aktif (Otomatis terbaca AI) dan Chip Atribusi Rujukan Klinis (Zero-Retype) */}
+        {/* Chip atribusi rujukan klinis (zero-retype). Konteks AI hanya dari pilihan SOAP pasien. */}
         <ChatContextChips
-          activeScreeningContext={journeyContext.activeScreeningContext}
+          resultContextTitle={session.resultContext.context?.title ?? null}
+          onReleaseResultContext={session.resultContext.release}
           clinicalReferralSource={draft.clinicalReferralSource}
           text={draft.text}
-          onReleaseJourneyContext={journeyContext.releaseJourneyContext}
           onClearReferral={() => {
             draft.setText('');
             draft.setClinicalReferralSource(null);

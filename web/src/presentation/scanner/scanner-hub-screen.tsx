@@ -18,6 +18,7 @@ import type { IScannerRepository } from '@/domain/repositories/scanner-repositor
 import type { ReminderData } from '@/presentation/chat/reminder-suggestion-dialog';
 import { useScannerHub, type ScannerHubProps } from './use-scanner-hub';
 import './scanner-hub-screen.css';
+import { writeChatResultContext } from '@/composition/chat';
 
 export { type ScannerHubProps };
 
@@ -52,7 +53,13 @@ export function PostScanJourneyCard({
       </div>
       <div className="flex flex-col sm:flex-row flex-wrap gap-2">
         {returnHref && (<Link href={returnHref} className="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold transition-colors shadow-xs">&larr; Kembali ke Hasil Skrining</Link>)}
-        <Link href={`/app/chat${journeyQuery}`} onClick={() => { if (chatHandoff) writeScanChatHandoff(chatHandoff); }} className="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-navy-800 text-xs font-bold transition-colors">Diskusikan di Chat AI</Link>
+        <Link href={`/app/chat${journeyQuery}`} onClick={() => {
+          if (chatHandoff) writeScanChatHandoff(chatHandoff);
+          writeChatResultContext({
+            title: chatHandoff?.referralSource ?? 'Hasil pemindaian',
+            sources: { labRecordIds: soapSources?.lab_record_ids, skinRecordIds: soapSources?.skin_record_ids, woundRecordIds: soapSources?.wound_record_ids },
+          });
+        }} className="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-navy-800 text-xs font-bold transition-colors">Diskusikan di Chat AI</Link>
         <SaveToSoapButton sources={soapSources ?? {}} disabled={!hasSoapSources} label="Simpan ke SOAP" variant="secondary" className="min-h-11 !text-xs" />
       </div>
     </section>
