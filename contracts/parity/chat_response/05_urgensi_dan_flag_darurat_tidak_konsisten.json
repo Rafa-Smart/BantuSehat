@@ -1,0 +1,15 @@
+{
+  "description": "urgensi dan flag darurat tidak konsisten",
+  "input": {
+    "reply": "Halo, saya bantu.",
+    "urgency": "green",
+    "is_emergency": true,
+    "consultation_id": "c-1",
+    "conversation_persisted": true,
+    "emergency_instruction": "x",
+    "citations": []
+  },
+  "expected": {
+    "error": "Status triase chatbot tidak konsisten."
+  }
+}

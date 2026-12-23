@@ -26,6 +26,13 @@ class ScanChatHandoffController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Tampilkan label rujukan untuk draf prefill (setara `inferClinicalReferralSource` web).
+  void showReferral(String? source) {
+    if (_activeReferralSource == source) return;
+    _activeReferralSource = source;
+    notifyListeners();
+  }
+
   void write(ScanChatHandoff handoff) {
     _pending = handoff;
     _createdAt = _clock();

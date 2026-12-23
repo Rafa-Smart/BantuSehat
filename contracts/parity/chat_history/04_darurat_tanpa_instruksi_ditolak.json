@@ -1,0 +1,21 @@
+{
+  "description": "darurat tanpa instruksi ditolak",
+  "input": {
+    "consultation_id": " c-9 ",
+    "urgency": "red",
+    "is_emergency": true,
+    "emergency_instruction": null,
+    "messages": [
+      {
+        "id": " m1 ",
+        "sender": "ai",
+        "message_text": " Jawaban AI ",
+        "created_at": "2026-12-20T10:00:00.000Z",
+        "citations": []
+      }
+    ]
+  },
+  "expected": {
+    "error": "Status darurat pada riwayat tidak konsisten."
+  }
+}

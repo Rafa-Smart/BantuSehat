@@ -1,0 +1,9 @@
+{
+  "description": "galat \"Persetujuan privasi belum aktif\"",
+  "input": {
+    "message": "Persetujuan privasi belum aktif"
+  },
+  "expected": {
+    "text": "Persetujuan privasi aktif diperlukan sebelum fitur kesehatan digunakan. Silakan buka halaman /consent untuk menyetujui pemrosesan data medis."
+  }
+}

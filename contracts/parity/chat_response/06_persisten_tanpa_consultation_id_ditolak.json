@@ -1,0 +1,15 @@
+{
+  "description": "persisten tanpa consultation_id ditolak",
+  "input": {
+    "reply": "Halo, saya bantu.",
+    "urgency": "green",
+    "is_emergency": false,
+    "consultation_id": null,
+    "conversation_persisted": true,
+    "emergency_instruction": null,
+    "citations": []
+  },
+  "expected": {
+    "error": "Status triase chatbot tidak konsisten."
+  }
+}

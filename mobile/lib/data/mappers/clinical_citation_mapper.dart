@@ -1,9 +1,11 @@
 import '../../domain/entities/clinical_citation_entity.dart';
+import '../../domain/services/citation_policy.dart';
 
+const _invalidCitation = 'Format rujukan klinis tidak valid.';
+
+/// Setara `mapClinicalCitation` web: format wajib lengkap dan domain resmi.
 ClinicalCitationEntity mapClinicalCitation(Object? raw) {
-  if (raw is! Map) {
-    throw const FormatException('Format sitasi klinis tidak valid.');
-  }
+  if (raw is! Map) throw const FormatException(_invalidCitation);
   final title = raw['source_title'];
   final chapter = raw['source_chapter'];
   final page = raw['page_number'];
@@ -15,30 +17,17 @@ ClinicalCitationEntity mapClinicalCitation(Object? raw) {
       page < 1 ||
       sourceUrl is! String ||
       sourceUrl.trim().isEmpty) {
-    throw const FormatException('Sitasi klinis tidak lengkap.');
+    throw const FormatException(_invalidCitation);
   }
-
-  final uri = Uri.tryParse(sourceUrl.trim());
-  final host = uri?.host.toLowerCase() ?? '';
-  final officialHost = [
-    'kemkes.go.id',
-    'pionas.pom.go.id',
-    'who.int',
-    'medlineplus.gov',
-  ].any((domain) => host == domain || host.endsWith('.$domain'));
-  if (uri == null ||
-      uri.scheme != 'https' ||
-      !officialHost ||
-      uri.userInfo.isNotEmpty) {
+  if (!isAllowedCitationUrl(sourceUrl.trim())) {
     throw const FormatException(
       'Sumber sitasi bukan domain resmi yang diizinkan.',
     );
   }
-
   return ClinicalCitationEntity(
     sourceTitle: title.trim(),
     sourceChapter: chapter.trim(),
     pageNumber: page,
-    sourceUrl: uri.toString(),
+    sourceUrl: sourceUrl.trim(),
   );
 }

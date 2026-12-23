@@ -1,0 +1,29 @@
+{
+  "description": "deepen_round dan crisis_detected",
+  "input": {
+    "reply": "Halo, saya bantu.",
+    "urgency": "green",
+    "is_emergency": false,
+    "consultation_id": "c-1",
+    "conversation_persisted": true,
+    "emergency_instruction": null,
+    "citations": [],
+    "deepen_round": 2,
+    "crisis_detected": 1
+  },
+  "expected": {
+    "text": "Halo, saya bantu.",
+    "urgency": "green",
+    "is_emergency": false,
+    "consultation_id": "c-1",
+    "conversation_persisted": true,
+    "emergency_instruction": null,
+    "crisis_detected": true,
+    "deepen_round": 2,
+    "citations": [],
+    "follow_up": [],
+    "thinking": [],
+    "reminder_drafts": [],
+    "suggested_action_count": 0
+  }
+}

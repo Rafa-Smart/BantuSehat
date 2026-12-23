@@ -349,9 +349,9 @@ extension HealtyAppStateChat on HealtyAppState {
       }
     } catch (e) {
       if (contextGeneration != _patientContextGeneration) return false;
-      final messageText = e is ApiException
-          ? e.message
-          : 'Maaf, analisis keluhan belum selesai. Periksa koneksi internet lalu coba kirim kembali. Pesan Anda tetap ada di percakapan ini.';
+      final messageText = resolveChatSendErrorText(
+        e is ApiException ? e.message : null,
+      );
       _chatMessages.add(
         ChatMessageEntity(
           id: DateTime.now().millisecondsSinceEpoch.toString(),

@@ -1,0 +1,21 @@
+{
+  "description": "tanggal tidak valid ditolak",
+  "input": {
+    "consultation_id": " c-9 ",
+    "urgency": "yellow",
+    "is_emergency": false,
+    "emergency_instruction": null,
+    "messages": [
+      {
+        "id": " m1 ",
+        "sender": "ai",
+        "message_text": " Jawaban AI ",
+        "created_at": "kemarin",
+        "citations": []
+      }
+    ]
+  },
+  "expected": {
+    "error": "Isi riwayat chat tidak lengkap."
+  }
+}

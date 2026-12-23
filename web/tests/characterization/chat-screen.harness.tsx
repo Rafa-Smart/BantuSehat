@@ -223,8 +223,8 @@ export const RICH_REPLY = rawReply({
   reply: 'Anda boleh minum parasetamol sesuai dosis di kemasan. Pantau suhu tubuh.',
   urgency: 'yellow',
   citations: [
-    { source_title: 'Pedoman Demam', source_chapter: 'Bab 2', page_number: 12, source_url: 'https://example.test/demam' },
-    { source_title: 'Panduan Obat', source_chapter: '', page_number: 3, source_url: 'https://example.test/obat' },
+    { source_title: 'Pedoman Demam', source_chapter: 'Bab 2', page_number: 12, source_url: 'https://www.kemkes.go.id/demam' },
+    { source_title: 'Panduan Obat', source_chapter: '', page_number: 3, source_url: 'https://pionas.pom.go.id/obat' },
   ],
   suggested_actions: [
     { id: 'q1', label: 'Demam 2 hari', kind: 'quick_reply', tone: 'primary', reply_text: 'Demam sudah 2 hari', patch_pain_scale: 3, patch_duration_days: 2 },

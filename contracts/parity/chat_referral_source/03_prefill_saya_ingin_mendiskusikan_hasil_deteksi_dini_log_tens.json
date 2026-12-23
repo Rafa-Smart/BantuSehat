@@ -1,0 +1,9 @@
+{
+  "description": "prefill \"Saya ingin mendiskusikan hasil Deteksi Dini (Log Tensi)\"",
+  "input": {
+    "prefill": "Saya ingin mendiskusikan hasil Deteksi Dini (Log Tensi)"
+  },
+  "expected": {
+    "source": "Rujukan Hasil Deteksi Dini"
+  }
+}

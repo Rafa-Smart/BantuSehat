@@ -1,0 +1,9 @@
+{
+  "description": "prefill \"Foto DermaScan\"",
+  "input": {
+    "prefill": "Foto DermaScan"
+  },
+  "expected": {
+    "source": "Rujukan Foto DermaScan (Kulit)"
+  }
+}
