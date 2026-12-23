@@ -26,6 +26,7 @@ from app.infrastructure.database.supabase_telegram_profile_repository import (
 )
 
 if TYPE_CHECKING:  # annotation-only imports; runtime imports stay lazy in the providers
+    from app.infrastructure.database.cached_patient_consent_repository import CachedPatientConsentRepository
     from app.application.use_cases.authorize_patient_access import AuthorizePatientAccessUseCase
     from app.core.encryption import DataEncryptor
     from app.infrastructure.auth.supabase_jwks_token_verifier import SupabaseJwksTokenVerifier
@@ -87,8 +88,20 @@ def get_consume_patient_rate_limit_use_case() -> ConsumePatientRateLimitUseCase:
     )
 
 
-def get_patient_consent_repository() -> SupabasePatientConsentRepository:
-    return SupabasePatientConsentRepository(get_supabase_client())
+@lru_cache()
+def _shared_consent_cache():
+    """Satu cache persetujuan per proses agar berlaku antar-request."""
+    from app.infrastructure.database.cached_patient_consent_repository import ConsentCache
+
+    return ConsentCache()
+
+
+def get_patient_consent_repository() -> "CachedPatientConsentRepository":
+    from app.infrastructure.database.cached_patient_consent_repository import CachedPatientConsentRepository
+
+    return CachedPatientConsentRepository(
+        SupabasePatientConsentRepository(get_supabase_client()), _shared_consent_cache()
+    )
 
 
 def get_patient_consent_use_case() -> GetPatientConsentUseCase:
