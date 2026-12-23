@@ -7,6 +7,7 @@ import { LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
 import { UiGlyph } from '../../components/ui-glyph';
 import { ChatIcon, EmergencySirenIcon, NearMeIcon } from '../../components/icons';
+import { writeChatResultContext } from '@/composition/chat';
 
 interface HandshakeButtonProps {
   show: boolean;
@@ -91,6 +92,10 @@ export function ScreeningEmergencyActions({
         />
         <Link
           href={`/app/chat?prefill=${prefillPrompt}&send=1`}
+          onClick={() => writeChatResultContext({
+            title: 'Hasil skrining (darurat)',
+            sources: { screeningRecordId: evaluation.recordId ?? undefined },
+          })}
           className="w-full py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer no-underline border border-slate-200"
         >
           <ChatIcon size={16} />

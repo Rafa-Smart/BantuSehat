@@ -15,6 +15,8 @@ import '../widgets/screening_charts.dart';
 import '../widgets/early_detection/trace_gesture_surface.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
+import '../../domain/entities/chat_result_context.dart';
+import '../../domain/entities/soap_save_entities.dart';
 
 enum CognitiveTaskType {
   reaction,
@@ -301,6 +303,10 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
     );
     widget.appState.prepareChatDraft(
       'Saya baru menyelesaikan tugas kognitif "${view.title}". Ringkasan hasil: $metricsSummary. Mohon bantu jelaskan arti hasil ini dan hal yang perlu diperhatikan.',
+      resultContext: ChatResultContext.of(
+        'Ringkasan Tugas Kognitif · ${view.title}',
+        SoapSources(measurementRecordIds: [?_lastMeasurementId]),
+      ),
     );
     widget.appState.setTabIndex(1);
     Navigator.of(context).popUntil((r) => r.isFirst);

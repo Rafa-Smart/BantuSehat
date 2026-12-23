@@ -1,5 +1,6 @@
 import '../entities/chat_entity.dart';
 import '../repositories/i_chat_repository.dart';
+import '../entities/soap_save_entities.dart';
 
 class ConductClinicalChatUseCase {
   final IChatRepository _repository;
@@ -26,6 +27,7 @@ class ConductClinicalChatUseCase {
     String? soapRecordId,
     List<String> soapGroupIds = const [],
     List<String> soapRecordIds = const [],
+    SoapSources? resultSources,
     String mode = 'standard',
     int deepenRound = 0,
     List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
@@ -50,6 +52,7 @@ class ConductClinicalChatUseCase {
       soapRecordId: soapRecordId,
       soapGroupIds: soapGroupIds,
       soapRecordIds: soapRecordIds,
+      resultSources: resultSources,
       mode: mode,
       deepenRound: deepenRound,
       clarificationAnswers: clarificationAnswers,

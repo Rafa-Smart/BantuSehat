@@ -15,6 +15,7 @@ import { useChatDialogs } from './use-chat-dialogs';
 import { useChatDraft } from './use-chat-draft';
 import { useChatHistory } from './use-chat-history';
 import { useChatMessageActions } from './use-chat-message-actions';
+import { useChatResultContext } from './use-chat-result-context';
 import { useChatSoapContext } from './use-chat-soap-context';
 import { useChatAutoSend, useChatSend } from './use-chat-send';
 import { useChatToast } from './use-chat-toast';
@@ -43,19 +44,24 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
   const { feedback, showToast } = useChatToast();
   const voice = useChatVoice(draft.setText, showToast);
   const messageActions = useChatMessageActions(showToast);
-  const history = useChatHistory(useCase, conversation.applyHistory);
+  const resultContext = useChatResultContext();
+  const history = useChatHistory(useCase, (loaded) => {
+    resultContext.release();
+    conversation.applyHistory(loaded);
+  });
   const soapContext = useChatSoapContext();
   const send = useChatSend({
     useCase,
     conversation,
     soapSelection: soapContext.selection,
+    resultSources: resultContext.context?.sources,
     isLoadingHistory: history.isLoadingHistory,
     setText: draft.setText,
     stopListening: voice.stopListening,
     openCrisisSos: () => dialogs.setIsCrisisSosOpen(true),
   });
   const { sendClinicalQuery } = send;
-  useChatAutoSend(prefill, shouldSendPrefill, sendClinicalQuery);
+  useChatAutoSend(prefill, shouldSendPrefill && resultContext.ready, sendClinicalQuery);
 
   const handleSendMessage = async () => {
     await sendClinicalQuery(draft.text);
@@ -117,6 +123,7 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
     setPainScale(null);
     setDurationDays(null);
     draft.setText('');
+    resultContext.release();
     dialogs.setIsNewConsultationConfirmOpen(false);
     showToast('Konsultasi baru telah dimulai.');
   };
@@ -135,6 +142,7 @@ export function useChatSession({ repository, initialHistory }: UseChatSessionPar
     prefill,
     feedback,
     soapContext,
+    resultContext,
     conversation,
     draft,
     dialogs,

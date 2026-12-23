@@ -595,7 +595,8 @@
           "healty_journey_v1:anon": "{\"id\":\"jrn-1768442415550-finger_tapping\",\"status\":\"active\",\"createdAt\":\"2026-01-15T02:00:15.550Z\",\"updatedAt\":\"2026-01-15T02:00:15.550Z\",\"expiresAt\":\"2026-01-17T02:00:15.550Z\",\"scans\":[{\"tab\":\"finger_tapping\",\"recordIds\":[\"uuid-1\"],\"highlight\":\"Finger Tapping (Tangan Kanan): 12 ketukan (1.2 Hz), rasio kelelahan 1.02×, 0 hesitasi.\",\"completedAt\":\"2026-01-15T02:00:15.550Z\"}]}"
         },
         "session": {
-          "healty.scan-chat-handoff.v1": "{\"referralSource\":\"Rujukan Deteksi Dini · Finger Tapping\",\"prompt\":\"Saya ingin mendiskusikan hasil Deteksi Dini (Finger Tapping) berikut. Tolong jelaskan maknanya, keterbatasan skrining layar/sensor ini, tanda bahaya, dan langkah tindak lanjut aman tanpa menganggapnya sebagai diagnosis pasti.\\nRingkasan hasil: Finger Tapping (Tangan Kanan): 12 ketukan (1.2 Hz), rasio kelelahan 1.02×, 0 hesitasi.\\nStatus indikatif: Tidak ada tanda pada tes ini\\nKonsistensi sesi: Respons sesi konsisten\\nID pengukuran: uuid-1\",\"createdAt\":1768442415550}"
+          "healty.scan-chat-handoff.v1": "{\"referralSource\":\"Rujukan Deteksi Dini · Finger Tapping\",\"prompt\":\"Saya ingin mendiskusikan hasil Deteksi Dini (Finger Tapping) berikut. Tolong jelaskan maknanya, keterbatasan skrining layar/sensor ini, tanda bahaya, dan langkah tindak lanjut aman tanpa menganggapnya sebagai diagnosis pasti.\\nRingkasan hasil: Finger Tapping (Tangan Kanan): 12 ketukan (1.2 Hz), rasio kelelahan 1.02×, 0 hesitasi.\\nStatus indikatif: Tidak ada tanda pada tes ini\\nKonsistensi sesi: Respons sesi konsisten\\nID pengukuran: uuid-1\",\"createdAt\":1768442415550}",
+          "healty.chat-result-context.v1": "{\"title\":\"Finger Tapping\",\"sources\":{\"measurementRecordIds\":[\"uuid-1\"],\"labRecordIds\":[],\"skinRecordIds\":[],\"woundRecordIds\":[]},\"createdAt\":1768442415550}"
         }
       },
       "post": {
@@ -2167,7 +2168,8 @@
           "healty_journey_v1:anon": "{\"id\":\"jrn-1768442402540-spiral_drawing\",\"status\":\"active\",\"createdAt\":\"2026-01-15T02:00:02.540Z\",\"updatedAt\":\"2026-01-15T02:00:02.540Z\",\"expiresAt\":\"2026-01-17T02:00:02.540Z\",\"scans\":[{\"tab\":\"spiral_drawing\",\"recordIds\":[\"uuid-1\"],\"highlight\":\"Spiral (Tangan Kanan): Error 4 px (RMS 5.16 px), Tremor 8.4 Hz, Pita 3–12 Hz 100%.\",\"completedAt\":\"2026-01-15T02:00:02.540Z\"}]}"
         },
         "session": {
-          "healty.scan-chat-handoff.v1": "{\"referralSource\":\"Rujukan Deteksi Dini · Spiral Archimedes\",\"prompt\":\"Saya ingin mendiskusikan hasil Deteksi Dini (Spiral Archimedes) berikut. Tolong jelaskan maknanya, keterbatasan skrining layar/sensor ini, tanda bahaya, dan langkah tindak lanjut aman tanpa menganggapnya sebagai diagnosis pasti.\\nRingkasan hasil: Spiral (Tangan Kanan): Error 4 px (RMS 5.16 px), Tremor 8.4 Hz, Pita 3–12 Hz 100%.\\nStatus indikatif: Tidak ada tanda pada tes ini\\nKonsistensi sesi: Respons sesi konsisten\\nID pengukuran: uuid-1\",\"createdAt\":1768442402540}"
+          "healty.scan-chat-handoff.v1": "{\"referralSource\":\"Rujukan Deteksi Dini · Spiral Archimedes\",\"prompt\":\"Saya ingin mendiskusikan hasil Deteksi Dini (Spiral Archimedes) berikut. Tolong jelaskan maknanya, keterbatasan skrining layar/sensor ini, tanda bahaya, dan langkah tindak lanjut aman tanpa menganggapnya sebagai diagnosis pasti.\\nRingkasan hasil: Spiral (Tangan Kanan): Error 4 px (RMS 5.16 px), Tremor 8.4 Hz, Pita 3–12 Hz 100%.\\nStatus indikatif: Tidak ada tanda pada tes ini\\nKonsistensi sesi: Respons sesi konsisten\\nID pengukuran: uuid-1\",\"createdAt\":1768442402540}",
+          "healty.chat-result-context.v1": "{\"title\":\"Spiral Archimedes\",\"sources\":{\"measurementRecordIds\":[\"uuid-1\"],\"labRecordIds\":[],\"skinRecordIds\":[],\"woundRecordIds\":[]},\"createdAt\":1768442402540}"
         }
       },
       "post": {

@@ -115,6 +115,8 @@ export function ChatScreen({ repository, initialHistory }: ChatScreenProps) {
 
         {/* Chip atribusi rujukan klinis (zero-retype). Konteks AI hanya dari pilihan SOAP pasien. */}
         <ChatContextChips
+          resultContextTitle={session.resultContext.context?.title ?? null}
+          onReleaseResultContext={session.resultContext.release}
           clinicalReferralSource={draft.clinicalReferralSource}
           text={draft.text}
           onClearReferral={() => {

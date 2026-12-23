@@ -1,5 +1,6 @@
 'use client';
 
+import type { ChatResultSources } from '@/composition/chat';
 import { useEffect, useRef, useState } from 'react';
 import type { ChatClarificationAnswer, ChatMessage, ChatThinkingStep } from '@/domain/entities/chat';
 import { buildErrorChatMessage, buildUserChatMessage } from '@/domain/chat/chat-send';
@@ -35,6 +36,7 @@ interface UseChatSendParams {
   useCase: ConductClinicalChatUseCase;
   conversation: ChatConversation;
   soapSelection?: SoapChatSelection;
+  resultSources?: ChatResultSources;
   isLoadingHistory: boolean;
   setText: (text: string) => void;
   stopListening: () => void;
@@ -46,6 +48,7 @@ export function useChatSend({
   useCase,
   conversation,
   soapSelection,
+  resultSources,
   isLoadingHistory,
   setText,
   stopListening,
@@ -143,6 +146,7 @@ export function useChatSend({
         durationDays: effectiveDurationDays ?? undefined,
         soapGroupIds: soapSelection?.groupIds,
         soapRecordIds: soapSelection?.recordIds,
+        resultSources,
         mode: options?.mode,
         deepenRound: options?.deepenRound,
         clarificationAnswers: options?.clarificationAnswers,

@@ -6,6 +6,7 @@ import type {
   ChatThinkingStep,
 } from '../entities/chat';
 import type { ChatScreeningContext } from '../entities/clinical-journey';
+import type { ChatResultSources } from '../chat/chat-result-context';
 
 export interface SendClinicalMessageParams {
   readonly message: string;
@@ -19,6 +20,8 @@ export interface SendClinicalMessageParams {
   readonly soapGroupIds?: readonly string[];
   /** Rekam SOAP tunggal (tanpa grup) yang dipilih pengguna; maksimal SOAP_RECORDS_CHAT_LIMIT. */
   readonly soapRecordIds?: readonly string[];
+  /** Hasil yang dibuka lewat tombol konsultasi; backend memuat isi lengkapnya. */
+  readonly resultSources?: ChatResultSources;
   readonly mode?: 'standard' | 'deepen';
   readonly deepenRound?: number;
   readonly clarificationAnswers?: readonly ChatClarificationAnswer[];

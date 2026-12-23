@@ -19,6 +19,7 @@ import { parseClinicalChatResponse } from '@/domain/chat/chat-mappers';
 import { freezeEnvironment } from './support/deterministic-env';
 import { renderWithSteps, type StepRecorder } from './support/dom-steps';
 import { createRecordingFake, type RecordedCall } from './support/recording-fake';
+import { writeChatResultContext } from '@/data/chat/chat-result-context-store';
 
 export const calls: RecordedCall[] = [];
 
@@ -823,8 +824,29 @@ export const SCENARIOS: Scenario[] = [
     },
     play: async (d) => {
       await d.flushMount();
+      // Kirim otomatis menunggu satu tick sampai konteks hasil (bila ada) siap.
+      await d.advance(0, 'konteks hasil siap');
       await d.pump('jawaban kirim otomatis', { type: 'reply', raw: rawReply({ reply: 'Skrining dibahas.' }) });
       await d.advance(10, 'timer prefill setelah kirim otomatis');
+    },
+  },
+  {
+    // Tombol konsultasi di halaman hasil: ID hasil ikut setiap pesan percakapan ini (backend memuat isinya
+    // lengkap), chip kecil tampil di chat, dan setelah "Lepas" pesan berikutnya tanpa konteks hasil.
+    name: 'konteks hasil dari halaman hasil: kirim otomatis membawa ID, chip tampil, lalu dilepas',
+    setup: () => {
+      state.search = 'prefill=Hasil%20Skrining%20Diabetes%20tinggi&send=1';
+      writeChatResultContext({ title: 'Hasil Deteksi Risiko Diabetes', sources: { screeningRecordId: 'scr-1' } });
+    },
+    play: async (d) => {
+      await d.flushMount();
+      await d.advance(0, 'konteks hasil siap');
+      await d.pump('jawaban dengan konteks hasil', { type: 'reply', raw: rawReply({ consultation_id: 'c-hasil' }) });
+      await d.send('Apa artinya skor saya?', 'pesan kedua tetap membawa konteks');
+      await d.pump('jawaban kedua', { type: 'reply', raw: rawReply({ consultation_id: 'c-hasil' }) });
+      await d.click('Lepas', 'lepas konteks hasil');
+      await d.send('Pertanyaan umum', 'kirim tanpa konteks hasil');
+      await d.pump('jawaban tanpa konteks', { type: 'reply', raw: rawReply({ consultation_id: 'c-hasil' }) });
     },
   },
   {

@@ -18,6 +18,7 @@ import { upsertEarlyDetectionJourney } from '@/domain/entities/clinical-journey'
 import { FrostedGlassCard } from '@/presentation/components/frosted-glass-card';
 import { AndroidFeatureLockBanner } from '@/presentation/components/android-feature-lock-banner';
 import { LockedFeatureTrigger } from '@/presentation/components/locked-feature-trigger';
+import { writeChatResultContext } from '@/composition/chat';
 
 function HandTremorRecordCard({ record, onConsult, onRemove }: { record: MeasurementRecordDto; onConsult: (record: MeasurementRecordDto, summaryLine: string, statusBadge: string) => void; onRemove: (id: string) => void }) {
   const rms = typeof record.result.rms_acceleration_m_s2 === 'number' ? record.result.rms_acceleration_m_s2.toFixed(3) : '—';
@@ -90,6 +91,7 @@ export function HandTremorHistory() {
     const nextJourney = upsertEarlyDetectionJourney(currentJourney, { tab: 'hand_tremor', recordIds: [record.id], highlight: summaryLine.slice(0, 280) });
     writeActiveJourney(nextJourney);
     writeScanChatHandoff(buildEarlyDetectionChatHandoff({ instrumentLabel: 'Gerakan Tangan IMU', summary: summaryLine, status: statusBadge, reliability: 'Eksploratif', measurementId: record.id }));
+    writeChatResultContext({ title: 'Gerakan Tangan IMU', sources: { measurementRecordIds: [record.id] } });
     router.push('/app/chat');
   };
 
