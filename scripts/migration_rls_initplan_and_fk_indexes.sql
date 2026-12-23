@@ -5,7 +5,7 @@
 --     nama, perintah, peran, dan sifat PERMISSIVE/RESTRICTIVE tetap. `auth.uid()` dibungkus menjadi
 --     `(select auth.uid())` sehingga Postgres menghitungnya sekali (InitPlan), sesuai saran Supabase
 --     (advisor auth_rls_initplan). Idempoten: kebijakan yang sudah dibungkus dilewati.
--- (2) CREATE INDEX IF NOT EXISTS; hanya FK satu kolom di skema public yang belum punya index dengan
+-- (2) Index dibuat hanya bila belum ada (if not exists); hanya FK satu kolom di skema public yang belum punya index dengan
 --     kolom itu sebagai kolom pertama. Aman dijalankan ulang.
 
 do $$

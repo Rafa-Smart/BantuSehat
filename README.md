@@ -27,7 +27,7 @@ Sekitar 2 menit kemudian (build pertama lebih lama karena mengunduh image), selu
 | Mailpit | http://localhost:54324 | Menangkap email konfirmasi & reset sandi |
 | Studio (opsional) | http://localhost:54323 | `./bantusehat up --studio` |
 
-**Langsung terisi otomatis:** 62 migrasi berurutan (tabel, 61 policy RLS, fungsi RPC, bucket Storage), 35 modul skrining klinis, katalog obat, fasilitas kesehatan terverifikasi, korpus RAG ber-embedding `pgvector` (bila `GEMINI_API_KEY` diisi), serta dua akun demo:
+**Langsung terisi otomatis:** 66 migrasi berurutan (tabel, 61 policy RLS, fungsi RPC, bucket Storage), 35 modul skrining klinis, katalog obat, fasilitas kesehatan terverifikasi, korpus RAG ber-embedding `pgvector` (bila `GEMINI_API_KEY` diisi), serta dua akun demo:
 
 | Peran | Email | Sandi |
 |---|---|---|
@@ -56,11 +56,11 @@ Setiap klaim di repositori ini tertaut langsung ke dokumen bukti, kode sumber, d
 | **Logika Code (15%)** | [`docs/rubric/01-logic.md`](docs/rubric/01-logic.md) | Triase red-flag deterministik, `ScreeningEngine` (35 modul / 293 pertanyaan / logika `show_if`), *Active Interviewer*, hybrid search RRF, staircase & FFT |
 | **User Interface (15%)** | [`docs/rubric/02-ui-ux.md`](docs/rubric/02-ui-ux.md) | Alur pengguna web & mobile, desain token, tes aksesibilitas/semantics mobile, panduan pengambilan screenshot aktual |
 | **Keamanan Aplikasi (10%)** | [`docs/rubric/03-security.md`](docs/rubric/03-security.md) | **61 policy RLS** pada 15 migrasi SQL, validasi JWT Supabase, rate limit DB, threat model, [`test_unauthorized_access_matrix.py`](backend/tests/test_unauthorized_access_matrix.py) |
-| **Easy Development (10%)** | [`docs/rubric/04-easy-development.md`](docs/rubric/04-easy-development.md) | **`docker compose up` = Supabase lokal + 62 migrasi + seed + backend + web** ([`docker-compose.yml`](docker-compose.yml), job CI `compose` membuktikannya dari nol), CLI [`./bantusehat`](bantusehat) dengan panduan API key interaktif yang memvalidasi kunci, kunci internal dibuat otomatis |
+| **Easy Development (10%)** | [`docs/rubric/04-easy-development.md`](docs/rubric/04-easy-development.md) | **`docker compose up` = Supabase lokal + 66 migrasi + seed + backend + web** ([`docker-compose.yml`](docker-compose.yml), job CI `compose` membuktikannya dari nol), CLI [`./bantusehat`](bantusehat) dengan panduan API key interaktif yang memvalidasi kunci, kunci internal dibuat otomatis |
 | **Kreativitas Ide (10%)** | [`docs/rubric/05-creativity.md`](docs/rubric/05-creativity.md) | Analisis masalah, perbandingan solusi sejenis, inovasi deteksi dini multi-modal & RAG bersumber resmi Kemenkes/WHO |
-| **Performa Sistem (10%)** | [`docs/rubric/06-performance.md`](docs/rubric/06-performance.md) | Skrip benchmark [`scripts/benchmark_scanners.py`](scripts/benchmark_scanners.py) & [`scripts/benchmark_api.py`](scripts/benchmark_api.py) + metodologi pengukuran |
+| **Performa Sistem (10%)** | [`docs/rubric/06-performance.md`](docs/rubric/06-performance.md) | Audit 6 bottleneck + perbaikan terukur di jaringan nyata: panggilan Supabase **416 → 167 ms** (koneksi dipakai ulang), verifikasi login **418 → 0,8 ms** (JWT ES256 lokal), gerbang web **3 panggilan berantai → 0**, header `Server-Timing` di setiap respons, skrip [`scripts/measure_latency.py`](scripts/measure_latency.py) & [`scripts/benchmark_api.py`](scripts/benchmark_api.py) |
 | **Pengetahuan Dasar Code (10%)** | [`docs/rubric/07-technical-knowledge.md`](docs/rubric/07-technical-knowledge.md) | Penjelasan algoritma (RRF, Haversine, *1-up 2-down staircase*, Hughson-Westlake, FFT/PSD), pilihan teknologi & *trade-off* |
-| **Penggunaan Database (10%)** | [`docs/rubric/08-database.md`](docs/rubric/08-database.md) & [`docs/database/ERD.md`](docs/database/ERD.md) | ERD otomatis dari skema SQL, **59 index** (HNSW `pgvector`, GIN FTS, B-tree), migrasi berurutan, hybrid search RRF |
+| **Penggunaan Database (10%)** | [`docs/rubric/08-database.md`](docs/rubric/08-database.md) & [`docs/database/ERD.md`](docs/database/ERD.md) | ERD otomatis dari skema SQL, **59 index statis** (HNSW `pgvector`, GIN FTS, B-tree) **+ 27 index foreign key otomatis** ([`migration_rls_initplan_and_fk_indexes.sql`](scripts/migration_rls_initplan_and_fk_indexes.sql)), migrasi berurutan, hybrid search RRF |
 | **Kerapihan Code (10%)** | [`docs/rubric/09-code-quality.md`](docs/rubric/09-code-quality.md) & [`ARCHITECTURE.md`](ARCHITECTURE.md) | Clean Architecture lintas 3 platform ditegakkan oleh [`test_ponytail_architecture.py`](backend/tests/test_ponytail_architecture.py) & `check-architecture.mjs` |
 
 > Panduan navigasi cepat 10 menit tersedia di [`docs/REVIEWER_GUIDE.md`](docs/REVIEWER_GUIDE.md).
