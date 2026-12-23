@@ -18,7 +18,7 @@ const ALLOWED_PREFIXES = [
   'profile',
   'sos',
 ];
-const ALLOWED_EXACT = new Set(['health', 'ready', 'auth/me', 'measurements']);
+const ALLOWED_EXACT = new Set(['health', 'ready', 'auth/me', 'me/bootstrap', 'measurements']);
 
 // Sama dengan batas backend: 10 MB berkas + 1 MB overhead multipart.
 export const MAX_BODY_BYTES = 11 * 1024 * 1024;
