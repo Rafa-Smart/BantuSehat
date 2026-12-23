@@ -1,19 +1,40 @@
 'use client';
 
 export interface ChatContextChipsProps {
+  resultContextTitle: string | null;
+  onReleaseResultContext: () => void;
   clinicalReferralSource: string | null;
   text: string;
   onClearReferral: () => void;
 }
 
-/** Chip atribusi rujukan klinis di atas komposer (draf dari halaman hasil). */
+/** Chip konteks hasil (dibaca AI, bisa dilepas) dan chip atribusi rujukan klinis di atas komposer. */
 export function ChatContextChips({
+  resultContextTitle,
+  onReleaseResultContext,
   clinicalReferralSource,
   text,
   onClearReferral,
 }: ChatContextChipsProps) {
   return (
     <>
+      {resultContextTitle && (
+        <div
+          role="status"
+          aria-label="Konteks hasil dibaca AI"
+          className="mb-2 flex items-center justify-between gap-2 rounded-2xl bg-teal-50 border border-teal-200 px-3 py-1.5 text-xs text-teal-900"
+        >
+          <span className="font-bold truncate min-w-0">Konteks: {resultContextTitle}</span>
+          <button
+            type="button"
+            onClick={onReleaseResultContext}
+            className="min-h-8 text-xs font-semibold text-teal-800 hover:text-teal-950 hover:underline shrink-0 cursor-pointer"
+          >
+            Lepas
+          </button>
+        </div>
+      )}
+
       {/* Chip Atribusi Rujukan Klinis (Zero-Retype) */}
       {clinicalReferralSource && text.trim().length > 0 && (
         <div className="mb-2 flex items-center justify-between gap-2 rounded-2xl bg-sky-50 border border-sky-200 px-4 py-2 text-xs text-sky-900 shadow-2xs">

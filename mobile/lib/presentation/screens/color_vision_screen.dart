@@ -15,6 +15,8 @@ import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
+import '../../domain/entities/chat_result_context.dart';
+import '../../domain/entities/soap_save_entities.dart';
 
 class ColorVisionScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -416,6 +418,12 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                             );
                             widget.appState.prepareChatDraft(
                               'Saya baru menyelesaikan tes Persepsi Warna 12-plat. Skor benar: ${s.testCorrect}/${s.testTotal} (Protan ${s.protanCorrect}/${s.protanTotal}, Deutan ${s.deutanCorrect}/${s.deutanTotal}, Tritan ${s.tritanCorrect}/${s.tritanTotal}, kontrol ${s.controlCorrect}/${s.controlTotal}). Mohon jelaskan arti hasil ini dan apakah perlu pemeriksaan buta warna resmi.',
+                              resultContext: ChatResultContext.of(
+                                'Persepsi Warna 12-Plat',
+                                SoapSources(
+                                  measurementRecordIds: [?_measurementId],
+                                ),
+                              ),
                             );
                             widget.appState.setTabIndex(1);
                             Navigator.of(context).popUntil((r) => r.isFirst);

@@ -20,6 +20,7 @@ import '../widgets/measurements/ppg_camera_preview.dart';
 import '../widgets/save_to_soap_sheet.dart';
 import '../widgets/healty_app_bar.dart';
 import '../../core/utils/action_throttle.dart';
+import '../../domain/entities/chat_result_context.dart';
 
 enum _PpgPhase { idle, preparing, measuring, completed, rejected }
 
@@ -358,6 +359,14 @@ class _HeartRateScreenState extends State<HeartRateScreen>
   void _consultAiWithResult(HeartRateResult res) {
     widget.appState.prepareChatDraft(
       'Halo Dokter AI, ${res.buildChatSummary()} Tolong jelaskan keterbatasan hasil ini dan kapan saya sebaiknya berkonsultasi dengan tenaga kesehatan.',
+      resultContext: ChatResultContext.of(
+        'Detak jantung ${res.bpm} BPM',
+        SoapSources(
+          measurementRecordIds: [
+            if (widget.appState.latestHeartRate?.id == res.id) res.id,
+          ],
+        ),
+      ),
     );
     Navigator.of(context).popUntil((route) => route.isFirst);
   }

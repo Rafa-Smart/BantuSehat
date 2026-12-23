@@ -1,6 +1,6 @@
 from app.domain.entities.reminder_draft import ReminderDraft
 from dataclasses import dataclass, field
-from typing import List, Optional
+from typing import Any, List, Optional
 from app.domain.entities.medical_knowledge import ClinicalChatMessage
 from app.domain.entities.clinical_chat_session_status import ClinicalChatSessionStatus
 from app.domain.entities.triage import TriageUrgency
@@ -64,6 +64,8 @@ class ClinicalChatInput:
     soap_record_id: Optional[str] = None
     soap_group_ids: Optional[list[str]] = None
     soap_record_ids: Optional[list[str]] = None
+    # Hasil yang dibuka lewat tombol konsultasi (ResultChatSources); isinya dimuat server.
+    result_sources: Optional[Any] = None
     mode: str = "standard"  # 'standard' | 'deepen'
     deepen_round: int = 0
     clarification_answers: List[ChatClarificationAnswer] = field(default_factory=list)

@@ -5,6 +5,7 @@ import 'package:healty_mobile/domain/entities/chat_entity.dart';
 import 'package:healty_mobile/domain/repositories/i_chat_repository.dart';
 import 'package:healty_mobile/domain/usecases/conduct_clinical_chat_usecase.dart';
 import 'package:healty_mobile/presentation/state/healty_app_state.dart';
+import 'package:healty_mobile/domain/entities/soap_save_entities.dart';
 
 class _UnusedChatRepository implements IChatRepository {
   @override
@@ -17,6 +18,7 @@ class _UnusedChatRepository implements IChatRepository {
     String? soapRecordId,
     List<String> soapGroupIds = const [],
     List<String> soapRecordIds = const [],
+    SoapSources? resultSources,
     String mode = 'standard',
     int deepenRound = 0,
     List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
@@ -48,6 +50,7 @@ class _ControlledChatUseCase extends ConductClinicalChatUseCase {
     String? soapRecordId,
     List<String> soapGroupIds = const [],
     List<String> soapRecordIds = const [],
+    SoapSources? resultSources,
     String mode = 'standard',
     int deepenRound = 0,
     List<ChatClarificationAnswerEntity> clarificationAnswers = const [],

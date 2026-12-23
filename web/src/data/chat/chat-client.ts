@@ -31,6 +31,14 @@ export interface ClarificationAnswerPayload {
   readonly answer: string;
 }
 
+export interface ResultSourcesPayload {
+  readonly screening_record_id?: string;
+  readonly measurement_record_ids?: readonly string[];
+  readonly lab_record_ids?: readonly string[];
+  readonly skin_record_ids?: readonly string[];
+  readonly wound_record_ids?: readonly string[];
+}
+
 export interface PostChatMessagePayload {
   readonly message: string;
   readonly consultation_id?: string;
@@ -40,6 +48,7 @@ export interface PostChatMessagePayload {
   readonly soap_record_id?: string;
   readonly soap_group_ids?: readonly string[];
   readonly soap_record_ids?: readonly string[];
+  readonly result_sources?: ResultSourcesPayload;
   readonly mode?: 'standard' | 'deepen';
   readonly deepen_round?: number;
   readonly clarification_answers?: readonly ClarificationAnswerPayload[];

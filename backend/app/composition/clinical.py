@@ -124,7 +124,12 @@ async def get_clinical_chat_use_case() -> ConductClinicalChatUseCase:
     knowledge_repo = get_knowledge_repository()
     triage_repo = get_triage_repository()
     gemini_service = get_gemini_service()
-    from app.composition.soap import get_soap_group_chat_context_resolver, get_soap_repository
+    from app.application.use_cases.result_chat_context import ResolveResultChatContextUseCase
+    from app.composition.soap import (
+        get_collect_soap_evidence_use_case,
+        get_soap_group_chat_context_resolver,
+        get_soap_repository,
+    )
 
     return ConductClinicalChatUseCase(
         triage_use_case=triage_use_case,
@@ -134,6 +139,7 @@ async def get_clinical_chat_use_case() -> ConductClinicalChatUseCase:
         profile_repository=get_patient_profile_repository(),
         soap_context_resolver=ResolveSoapChatContextUseCase(soap_repo=get_soap_repository()),
         soap_group_context_resolver=get_soap_group_chat_context_resolver(),
+        result_context_resolver=ResolveResultChatContextUseCase(get_collect_soap_evidence_use_case()),
         reminder_drafts=(
             ProposeReminderDraftUseCase(await get_search_medicines_use_case())
             if get_settings().REMINDER_DRAFTS_ENABLED

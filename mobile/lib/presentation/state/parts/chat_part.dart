@@ -23,8 +23,31 @@ extension HealtyAppStateChat on HealtyAppState {
     notifyListeners();
   }
 
+  /// Hasil yang dibuka lewat tombol konsultasi; berlaku untuk percakapan ini saja.
+  ChatResultContext? get chatResultContext => _chatResultContext;
+
+  /// Dipanggil tombol konsultasi di halaman hasil (juga handoff pemindaian).
+  void setChatResultContext(ChatResultContext? context) {
+    _chatResultContext = context;
+    notifyListeners();
+  }
+
+  void releaseChatResultContext() {
+    if (_chatResultContext == null) return;
+    _chatResultContext = null;
+    notifyListeners();
+  }
+
   String? get pendingChatDraft => _pendingChatDraft;
-  void prepareChatDraft(String draftText, {bool sendImmediately = false}) {
+
+  /// Setiap tombol konsultasi menetapkan konteks hasilnya sendiri; tanpa
+  /// [resultContext], konteks hasil sebelumnya dilepas (sama seperti web).
+  void prepareChatDraft(
+    String draftText, {
+    bool sendImmediately = false,
+    ChatResultContext? resultContext,
+  }) {
+    _chatResultContext = resultContext;
     _pendingChatDraft = draftText;
     _pendingChatDraftShouldSend = sendImmediately;
     setTabIndex(1);
@@ -87,6 +110,7 @@ extension HealtyAppStateChat on HealtyAppState {
     _chatHistoryItems = const [];
     _pendingChatDraft = null;
     _pendingChatDraftShouldSend = false;
+    _chatResultContext = null;
     _isChatLoading = false;
     _isLoadingChatHistory = false;
     _chatHistoryErrorMessage = null;
@@ -206,6 +230,7 @@ extension HealtyAppStateChat on HealtyAppState {
         throw StateError('Percakapan tidak memiliki pesan tersimpan.');
       }
       _consultationId = history.consultationId;
+      _chatResultContext = null;
       _chatSessionIsEmergency = history.isEmergency;
       _chatEmergencyInstruction = history.emergencyInstruction;
       _chatMessages
@@ -225,6 +250,7 @@ extension HealtyAppStateChat on HealtyAppState {
   void startNewConsultation() {
     if (_isChatLoading || _isLoadingChatHistory) return;
     _consultationId = null;
+    _chatResultContext = null;
     _chatSessionIsEmergency = false;
     _chatEmergencyInstruction = null;
     _painScale = null;
@@ -300,6 +326,7 @@ extension HealtyAppStateChat on HealtyAppState {
         durationDays: _durationDays,
         soapGroupIds: _chatSoapGroupIds,
         soapRecordIds: _chatSoapRecordIds,
+        resultSources: _chatResultContext?.sources,
         mode: mode,
         deepenRound: deepenRound,
         clarificationAnswers: clarificationAnswers,

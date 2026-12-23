@@ -4,6 +4,8 @@ import 'dart:io';
 
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../domain/entities/chat_result_context.dart';
+import '../../domain/entities/soap_save_entities.dart';
 
 class MedicalRemoteDataSource {
   final ApiClient _apiClient;
@@ -41,6 +43,7 @@ class MedicalRemoteDataSource {
     String? soapRecordId,
     List<String> soapGroupIds = const [],
     List<String> soapRecordIds = const [],
+    SoapSources? resultSources,
     String mode = 'standard',
     int deepenRound = 0,
     List<Map<String, dynamic>> clarificationAnswers = const [],
@@ -55,6 +58,7 @@ class MedicalRemoteDataSource {
       soapRecordId: soapRecordId,
       soapGroupIds: soapGroupIds,
       soapRecordIds: soapRecordIds,
+      resultSources: resultSources,
       mode: mode,
       deepenRound: deepenRound,
       clarificationAnswers: clarificationAnswers,
@@ -77,6 +81,7 @@ class MedicalRemoteDataSource {
     String? soapRecordId,
     List<String> soapGroupIds = const [],
     List<String> soapRecordIds = const [],
+    SoapSources? resultSources,
     String mode = 'standard',
     int deepenRound = 0,
     List<Map<String, dynamic>> clarificationAnswers = const [],
@@ -92,6 +97,7 @@ class MedicalRemoteDataSource {
       soapRecordId: soapRecordId,
       soapGroupIds: soapGroupIds,
       soapRecordIds: soapRecordIds,
+      resultSources: resultSources,
       mode: mode,
       deepenRound: deepenRound,
       clarificationAnswers: clarificationAnswers,
@@ -127,6 +133,7 @@ class MedicalRemoteDataSource {
         soapRecordId: soapRecordId,
         soapGroupIds: soapGroupIds,
         soapRecordIds: soapRecordIds,
+        resultSources: resultSources,
         mode: mode,
         deepenRound: deepenRound,
         clarificationAnswers: clarificationAnswers,
@@ -151,6 +158,7 @@ class MedicalRemoteDataSource {
     String? soapRecordId,
     List<String> soapGroupIds = const [],
     List<String> soapRecordIds = const [],
+    SoapSources? resultSources,
     String mode = 'standard',
     int deepenRound = 0,
     List<Map<String, dynamic>> clarificationAnswers = const [],
@@ -172,6 +180,8 @@ class MedicalRemoteDataSource {
     }
     if (soapGroupIds.isNotEmpty) payload['soap_group_ids'] = soapGroupIds;
     if (soapRecordIds.isNotEmpty) payload['soap_record_ids'] = soapRecordIds;
+    final results = normalizeChatResultSources(resultSources);
+    if (results != null) payload['result_sources'] = results.toJson();
     if (clarificationAnswers.isNotEmpty) {
       payload['clarification_answers'] = clarificationAnswers;
     }

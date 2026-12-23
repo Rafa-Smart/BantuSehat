@@ -106,6 +106,35 @@ class ThinkingStepSchema(BaseModel):
     detail: Optional[str] = None
 
 
+class ResultSourcesSchema(BaseModel):
+    """ID hasil yang dibuka lewat tombol konsultasi; isi lengkapnya dimuat server dari rekam milik pasien."""
+
+    screening_record_id: Optional[str] = Field(default=None, min_length=1, max_length=64)
+    measurement_record_ids: List[str] = Field(default_factory=list, max_length=10)
+    lab_record_ids: List[str] = Field(default_factory=list, max_length=10)
+    skin_record_ids: List[str] = Field(default_factory=list, max_length=10)
+    wound_record_ids: List[str] = Field(default_factory=list, max_length=10)
+
+    @field_validator("measurement_record_ids", "lab_record_ids", "skin_record_ids", "wound_record_ids")
+    @classmethod
+    def _ids_bounded(cls, value: List[str]) -> List[str]:
+        cleaned = list(dict.fromkeys(v.strip() for v in value if v and v.strip()))
+        if any(len(v) > 64 for v in cleaned):
+            raise ValueError("ID hasil terlalu panjang.")
+        return cleaned
+
+    def to_dto(self) -> Any:
+        from app.application.use_cases.result_chat_context import ResultChatSources
+
+        return ResultChatSources(
+            screening_record_id=self.screening_record_id.strip() if self.screening_record_id else None,
+            measurement_record_ids=self.measurement_record_ids,
+            lab_record_ids=self.lab_record_ids,
+            skin_record_ids=self.skin_record_ids,
+            wound_record_ids=self.wound_record_ids,
+        )
+
+
 class ChatRequest(BaseModel):
     user_id: Optional[str] = Field(default=None, description="Opsional untuk kompatibilitas; harus sama dengan identitas token")
     message: str = Field(..., min_length=1, max_length=4000, description="Pesan / keluhan pasien saat anamnesis")
@@ -130,6 +159,10 @@ class ChatRequest(BaseModel):
         default=None,
         max_length=20,
         description="ID rekam SOAP tunggal (tanpa grup) yang dipilih pasien sebagai konteks chat",
+    )
+    result_sources: Optional[ResultSourcesSchema] = Field(
+        default=None,
+        description="Hasil wawancara/deteksi dini/pemindaian yang dibuka lewat tombol konsultasi",
     )
     mode: str = Field(default="standard", pattern="^(standard|deepen)$")
     deepen_round: int = Field(default=0, ge=0, le=10)

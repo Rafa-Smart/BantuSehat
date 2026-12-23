@@ -7,6 +7,7 @@ import '../mappers/chat_suggested_action_mapper.dart';
 import '../mappers/js_coercion.dart';
 import '../mappers/clinical_citation_mapper.dart';
 import '../datasources/medical_remote_datasource.dart';
+import '../../domain/entities/soap_save_entities.dart';
 
 class ChatRepositoryImpl
     implements IChatRepository, chat_contract.IChatHistoryRepository {
@@ -123,6 +124,7 @@ class ChatRepositoryImpl
     String? soapRecordId,
     List<String> soapGroupIds = const [],
     List<String> soapRecordIds = const [],
+    SoapSources? resultSources,
     String mode = 'standard',
     int deepenRound = 0,
     List<ChatClarificationAnswerEntity> clarificationAnswers = const [],
@@ -143,6 +145,7 @@ class ChatRepositoryImpl
             soapRecordId: soapRecordId,
             soapGroupIds: soapGroupIds,
             soapRecordIds: soapRecordIds,
+            resultSources: resultSources,
             mode: mode,
             deepenRound: deepenRound,
             clarificationAnswers: serializedClarifications,
@@ -161,6 +164,7 @@ class ChatRepositoryImpl
             soapRecordId: soapRecordId,
             soapGroupIds: soapGroupIds,
             soapRecordIds: soapRecordIds,
+            resultSources: resultSources,
             mode: mode,
             deepenRound: deepenRound,
             clarificationAnswers: serializedClarifications,

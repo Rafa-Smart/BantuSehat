@@ -14,6 +14,7 @@ from app.application.use_cases.clinical_chat import (
 from app.application.use_cases.clinical_chat.helpers_mixin import ClinicalChatHelpersMixin
 from app.application.use_cases.clinical_chat.turn_state import ChatTurnState
 from app.application.use_cases.evaluate_triage import EvaluateTriageUseCase
+from app.application.use_cases.result_chat_context import ResolveResultChatContextUseCase, merge_result_into_context
 from app.application.use_cases.soap_chat_context import (
     ResolveSoapChatContextUseCase,
     merge_soap_into_context,
@@ -56,6 +57,7 @@ class ConductClinicalChatUseCase(ClinicalChatHelpersMixin):
         soap_context_resolver: Optional[ResolveSoapChatContextUseCase] = None,
         soap_group_context_resolver: Optional[ResolveSoapGroupChatContextUseCase] = None,
         reminder_drafts: Optional[ProposeReminderDraftUseCase] = None,
+        result_context_resolver: Optional[ResolveResultChatContextUseCase] = None,
     ):
         self._reminder_drafts = reminder_drafts
         self._triage_use_case = triage_use_case
@@ -65,6 +67,7 @@ class ConductClinicalChatUseCase(ClinicalChatHelpersMixin):
         self._profile_repository = profile_repository
         self._soap_context_resolver = soap_context_resolver
         self._soap_group_context_resolver = soap_group_context_resolver
+        self._result_context_resolver = result_context_resolver
 
     async def execute(self, inp: ClinicalChatInput) -> ClinicalChatOutput:
         final_output: Optional[ClinicalChatOutput] = None
@@ -74,6 +77,21 @@ class ConductClinicalChatUseCase(ClinicalChatHelpersMixin):
         if final_output is None:
             raise RuntimeError("Alur chat klinis selesai tanpa menghasilkan output.")
         return final_output
+
+    async def _with_result_context(self, inp: ClinicalChatInput) -> ClinicalChatInput:
+        """Hasil wawancara/deteksi dini/pemindaian yang dibuka lewat tombol konsultasi, dimuat lengkap."""
+        sources = inp.result_sources
+        if self._result_context_resolver is None or sources is None or sources.is_empty():
+            return inp
+        try:
+            result = await self._result_context_resolver.execute(inp.user_id, sources)
+        except ValueError:
+            # Hasil sudah tidak ada (mis. dihapus): chat tetap jalan tanpa konteks itu.
+            # PermissionError (rekam milik akun lain) sengaja tidak ditangkap.
+            return inp
+        if result is None:
+            return inp
+        return replace(inp, screening_context=merge_result_into_context(inp.screening_context, result))
 
     async def _with_soap_context(self, inp: ClinicalChatInput) -> ClinicalChatInput:
         """Muat hanya rekam/grup SOAP yang dipilih pasien lalu gabungkan ke konteks.
@@ -106,6 +124,7 @@ class ConductClinicalChatUseCase(ClinicalChatHelpersMixin):
             raise ValueError("Pesan keluhan tidak boleh kosong.")
         if len(inp.message) > 4000:
             raise ValueError("Pesan keluhan maksimal 4.000 karakter.")
+        inp = await self._with_result_context(inp)
         inp = await self._with_soap_context(inp)
 
         state = ChatTurnState(inp=inp)

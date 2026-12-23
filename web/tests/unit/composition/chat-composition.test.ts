@@ -1,11 +1,15 @@
 import { describe, it } from 'vitest';
 import * as composition from '@/composition/chat';
 import * as repository from '@/data/chat/chat-repository-impl';
+import * as resultContextStore from '@/data/chat/chat-result-context-store';
 import * as legacyMappers from '@/data/chat/chat-mappers';
 import * as mappers from '@/domain/chat/chat-mappers';
 import { expectOnlyExports, expectSameExports, type ReexportSource } from './reexport-assertions';
 
-const SOURCES: readonly ReexportSource[] = [[repository, ['ChatRepositoryImpl']]];
+const SOURCES: readonly ReexportSource[] = [
+  [repository, ['ChatRepositoryImpl']],
+  [resultContextStore, ['consumeChatResultContext', 'writeChatResultContext']],
+];
 
 const MAPPER_SOURCES: readonly ReexportSource[] = [
   [

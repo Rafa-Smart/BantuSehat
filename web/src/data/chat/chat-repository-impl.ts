@@ -4,12 +4,26 @@ import type {
   ChatMessage,
 } from '@/domain/entities/chat';
 import type { IChatRepository, SendClinicalMessageParams } from '@/domain/repositories/chat-repository';
-import { type ChatClient, DefaultChatClient, type PostChatMessagePayload } from './chat-client';
+import { normalizeChatResultSources, type ChatResultSources } from '@/domain/chat/chat-result-context';
+import { type ChatClient, DefaultChatClient, type PostChatMessagePayload, type ResultSourcesPayload } from './chat-client';
 import {
   parseChatConversationListResponse,
   parseClinicalChatHistoryResponse,
   parseClinicalChatResponse,
 } from './chat-mappers';
+
+function toResultSourcesPayload(sources: ChatResultSources | undefined): ResultSourcesPayload | undefined {
+  const clean = normalizeChatResultSources(sources);
+  if (!clean) return undefined;
+  const list = (ids: readonly string[] | undefined) => (ids && ids.length > 0 ? [...ids] : undefined);
+  return {
+    screening_record_id: clean.screeningRecordId,
+    measurement_record_ids: list(clean.measurementRecordIds),
+    lab_record_ids: list(clean.labRecordIds),
+    skin_record_ids: list(clean.skinRecordIds),
+    wound_record_ids: list(clean.woundRecordIds),
+  };
+}
 
 export class ChatRepositoryImpl implements IChatRepository {
   constructor(private readonly client: ChatClient = new DefaultChatClient()) {}
@@ -49,6 +63,7 @@ export class ChatRepositoryImpl implements IChatRepository {
         soap_record_ids: params.soapRecordIds && params.soapRecordIds.length > 0
           ? [...params.soapRecordIds]
           : undefined,
+        result_sources: toResultSourcesPayload(params.resultSources),
         clarification_answers:
           params.clarificationAnswers && params.clarificationAnswers.length > 0
             ? params.clarificationAnswers.map((item) => ({
