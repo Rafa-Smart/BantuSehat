@@ -5,7 +5,7 @@ import 'package:healty_mobile/presentation/screens/early_detection_hub_screen.da
 import 'package:healty_mobile/presentation/state/healty_app_state.dart';
 
 void main() {
-  testWidgets('Semua includes every category and opens the PPG evidence', (
+  testWidgets('Semua includes every category; PPG camera lives in Pindai', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 760);
@@ -40,14 +40,11 @@ void main() {
       250,
     );
 
-    final pulse = find.text('Detak jantung (kamera PPG)');
-    await tester.scrollUntilVisible(pulse, 250);
-    await tester.tap(pulse);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Metode dan sumber'));
-    await tester.pumpAndSettle();
-    expect(find.text('Nadi dari kamera PPG'), findsOneWidget);
-    expect(find.text('Data yang dipakai'), findsOneWidget);
-    expect(find.text('Batas hasil di BantuSehat'), findsOneWidget);
+    // PPG kamera kini hanya di halaman Pindai (tab Detak Jantung).
+    await tester.scrollUntilVisible(
+      find.text('Catat Tekanan Darah (Tensi)'),
+      250,
+    );
+    expect(find.text('Detak jantung (kamera PPG)'), findsNothing);
   });
 }

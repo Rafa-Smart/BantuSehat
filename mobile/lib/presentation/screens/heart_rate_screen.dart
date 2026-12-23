@@ -18,7 +18,6 @@ import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/measurements/ppg_waveform.dart';
 import '../widgets/measurements/ppg_camera_preview.dart';
 import '../widgets/save_to_soap_sheet.dart';
-import '../widgets/healty_app_bar.dart';
 import '../../core/utils/action_throttle.dart';
 import '../../domain/entities/chat_result_context.dart';
 
@@ -455,391 +454,375 @@ class _HeartRateScreenState extends State<HeartRateScreen>
     final isPreparing = _phase == _PpgPhase.preparing;
     final isRunning = _phase == _PpgPhase.measuring;
 
-    return Scaffold(
-      backgroundColor: highContrast ? Colors.white : AppColors.surfaceSoft,
-      appBar: HealtyAppBar(
-        actions: const [ScreeningEvidenceButton(EvidenceTopic.pulse)],
-        title: Text(
-          'Cek Detak Jantung (PPG)',
-          style: AppTypography.titleLarge.copyWith(
-            color: AppColors.navy800,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          color: AppColors.navy800,
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-          physics: const BouncingScrollPhysics(),
+    // Ditanam di tab "Detak Jantung" halaman Pindai (bukan layar terpisah):
+    // satu-satunya pintu masuk pengukuran PPG, setara web /app/scan.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            FrostedGlassCard(
-              radius: 24,
-              padding: const EdgeInsets.all(20),
-              backgroundColor: highContrast
-                  ? Colors.white
-                  : Colors.white.withValues(alpha: 0.92),
-              borderColor: highContrast ? AppColors.textMain : AppColors.sky200,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFE4E6),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(
-                          Icons.monitor_heart_rounded,
-                          color: AppColors.rose600,
-                          size: 26,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Pengukuran nadi dengan kamera dan flash',
-                              style: AppTypography.titleMedium.copyWith(
-                                color: AppColors.navy800,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              'Sesi 20 detik, termasuk 4 detik stabilisasi cahaya.',
-                              style: AppTypography.caption.copyWith(
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  if ((isRunning || isPreparing) && widget.autoStartCamera)
-                    Center(
-                      child: Column(
-                        children: [
-                          PpgCameraPreview(
-                            controller: isRunning
-                                ? _cameraSession.camera
-                                : null,
-                          ),
-                          if (_liveBpm != null) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              'Pembacaan sementara: $_liveBpm BPM',
-                              style: AppTypography.bodySmall.copyWith(
-                                color: AppColors.rose600,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    )
-                  else
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.sky100.withValues(alpha: 0.45),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.sky200),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.fingerprint_rounded,
-                            color: AppColors.sky600,
-                            size: 28,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              _statusMessage ?? 'Tempelkan jari menutupi kamera belakang & flash, lalu tekan Mulai.',
-                              style: AppTypography.caption.copyWith(
-                                color: AppColors.navy800,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                  const SizedBox(height: 14),
-
-                  PpgWaveform(
-                    samples: _result?.waveformSamples.isNotEmpty == true
-                        ? _result!.waveformSamples
-                        : _liveWaveform,
-                    repaint: isRunning ? _waveformRevision : null,
-                  ),
-
-                  const SizedBox(height: 12),
-                  if (isRunning) ...[
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: LinearProgressIndicator(
-                        value: _progress,
-                        minHeight: 8,
-                        backgroundColor: AppColors.sky100,
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          AppColors.rose600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-
-                  if (_statusMessage != null)
-                    Text(
-                      _statusMessage!,
-                      textAlign: TextAlign.center,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: _phase == _PpgPhase.rejected
-                            ? AppColors.rose600
-                            : AppColors.navy800,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-
-                  const SizedBox(height: 14),
-                  ElevatedButton.icon(
-                    onPressed: (isRunning || isPreparing)
-                        ? null
-                        : _startMeasurement,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.navy800,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    icon: const Icon(Icons.favorite_rounded, size: 20),
-                    label: Text(
-                      isPreparing
-                          ? 'Menyiapkan kamera…'
-                          : isRunning
-                          ? 'Sedang Mengukur (20 Detik)...'
-                          : (_result != null || _phase == _PpgPhase.rejected
-                                ? 'Ukur Ulang Detak Jantung'
-                                : 'Mulai Ukur Detak Jantung'),
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ],
+            Expanded(
+              child: Text(
+                'Cek Detak Jantung (PPG)',
+                style: AppTypography.titleLarge.copyWith(
+                  color: AppColors.navy800,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-
-            if (_result != null) ...[
-              const SizedBox(height: 18),
-              if (widget.appState.heartRateHistoryError != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Text(
-                    widget.appState.heartRateHistoryError!,
-                    style: AppTypography.caption.copyWith(
+            const ScreeningEvidenceButton(EvidenceTopic.pulse),
+          ],
+        ),
+        const SizedBox(height: 8),
+        FrostedGlassCard(
+          radius: 24,
+          padding: const EdgeInsets.all(20),
+          backgroundColor: highContrast
+              ? Colors.white
+              : Colors.white.withValues(alpha: 0.92),
+          borderColor: highContrast ? AppColors.textMain : AppColors.sky200,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFE4E6),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.monitor_heart_rounded,
                       color: AppColors.rose600,
+                      size: 26,
                     ),
                   ),
-                ),
-              FrostedGlassCard(
-                radius: 24,
-                padding: const EdgeInsets.all(20),
-                backgroundColor: Colors.white,
-                borderColor: _result!.isExtreme
-                    ? AppColors.rose500
-                    : AppColors.sky200,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${_result!.bpm} BPM',
-                          style: AppTypography.displayLarge.copyWith(
-                            fontSize: 38,
+                          'Pengukuran nadi dengan kamera dan flash',
+                          style: AppTypography.titleMedium.copyWith(
                             color: AppColors.navy800,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.sky100,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            'Hasil indikatif',
-                            style: TextStyle(
-                              color: AppColors.navy800,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                            ),
+                        Text(
+                          'Sesi 20 detik, termasuk 4 detik stabilisasi cahaya.',
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.textMuted,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _result!.isManualEntry
-                          ? 'Sumber: Input manual oximeter/smartwatch'
-                          : 'Kualitas teknis sinyal: ${_result!.quality.label} (skor internal bukan probabilitas akurasi)',
-                      style: AppTypography.caption.copyWith(
-                        color: AppColors.textMuted,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.sky100.withValues(alpha: 0.45),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        'Hasil dari kamera ini bersifat indikatif, bukan diagnosis atau EKG. Rentang denyut dipengaruhi usia, kondisi, aktivitas, obat, dan gejala. Jika disertai nyeri dada, sesak napas, pingsan, atau pusing berat, segera cari pertolongan medis.',
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.navy800,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    ElevatedButton.icon(
-                      onPressed: () => _consultAiWithResult(_result!),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.sky600,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      icon: const Icon(Icons.chat_bubble_outline_rounded),
-                      label: const Text(
-                        'Konsultasikan ke Dokter AI',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                    // Seperti web: tombol muncul setelah pengukuran tersimpan.
-                    ListenableBuilder(
-                      listenable: widget.appState,
-                      builder: (context, _) {
-                        final savedId =
-                            widget.appState.latestHeartRate?.id ?? '';
-                        if (savedId.isEmpty) return const SizedBox.shrink();
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 10),
-                          child: SaveToSoapButton(
-                            onSaved: widget.appState.linkSoapRecordToJourney,
-                            secondary: true,
-                            sources: SoapSources(
-                              measurementRecordIds: [savedId],
-                            ),
-                            onOpenRecord: (id) => openSavedSoapInApp(
-                              context,
-                              widget.appState,
-                              id,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ],
-
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _showMeasurementHistory,
-              icon: const Icon(Icons.history_rounded),
-              label: const Text('Lihat riwayat pengukuran'),
-            ),
-
-            const SizedBox(height: 18),
-            // Optional Manual Input Card (for Oximeter / Smartwatch)
-            FrostedGlassCard(
-              radius: 20,
-              padding: const EdgeInsets.all(16),
-              backgroundColor: Colors.white.withValues(alpha: 0.9),
-              borderColor: AppColors.sky200,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Punya Oximeter / Smartwatch?',
-                    style: AppTypography.titleMedium.copyWith(
-                      color: AppColors.navy800,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Masukkan angka BPM manual untuk langsung dilampirkan ke konsultasi Dokter AI.',
-                    style: AppTypography.caption.copyWith(
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _manualBpmController,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            hintText: 'Contoh: 76',
-                            suffixText: 'BPM',
-                            isDense: true,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      ElevatedButton(
-                        onPressed: _submitManualBpm,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.navy800,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 13,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text('Simpan'),
-                      ),
-                    ],
                   ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: 16),
+
+              if ((isRunning || isPreparing) && widget.autoStartCamera)
+                Center(
+                  child: Column(
+                    children: [
+                      PpgCameraPreview(
+                        controller: isRunning ? _cameraSession.camera : null,
+                      ),
+                      if (_liveBpm != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          'Pembacaan sementara: $_liveBpm BPM',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.rose600,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                )
+              else
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.sky100.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.sky200),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.fingerprint_rounded,
+                        color: AppColors.sky600,
+                        size: 28,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          _statusMessage ?? 'Tempelkan jari menutupi kamera belakang & flash, lalu tekan Mulai.',
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.navy800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+              const SizedBox(height: 14),
+
+              PpgWaveform(
+                samples: _result?.waveformSamples.isNotEmpty == true
+                    ? _result!.waveformSamples
+                    : _liveWaveform,
+                repaint: isRunning ? _waveformRevision : null,
+              ),
+
+              const SizedBox(height: 12),
+              if (isRunning) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: _progress,
+                    minHeight: 8,
+                    backgroundColor: AppColors.sky100,
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      AppColors.rose600,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+
+              if (_statusMessage != null)
+                Text(
+                  _statusMessage!,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: _phase == _PpgPhase.rejected
+                        ? AppColors.rose600
+                        : AppColors.navy800,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+              const SizedBox(height: 14),
+              ElevatedButton.icon(
+                onPressed: (isRunning || isPreparing)
+                    ? null
+                    : _startMeasurement,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.navy800,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                icon: const Icon(Icons.favorite_rounded, size: 20),
+                label: Text(
+                  isPreparing
+                      ? 'Menyiapkan kamera…'
+                      : isRunning
+                      ? 'Sedang Mengukur (20 Detik)...'
+                      : (_result != null || _phase == _PpgPhase.rejected
+                            ? 'Ukur Ulang Detak Jantung'
+                            : 'Mulai Ukur Detak Jantung'),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
+
+        if (_result != null) ...[
+          const SizedBox(height: 18),
+          if (widget.appState.heartRateHistoryError != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(
+                widget.appState.heartRateHistoryError!,
+                style: AppTypography.caption.copyWith(color: AppColors.rose600),
+              ),
+            ),
+          FrostedGlassCard(
+            radius: 24,
+            padding: const EdgeInsets.all(20),
+            backgroundColor: Colors.white,
+            borderColor: _result!.isExtreme
+                ? AppColors.rose500
+                : AppColors.sky200,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '${_result!.bpm} BPM',
+                      style: AppTypography.displayLarge.copyWith(
+                        fontSize: 38,
+                        color: AppColors.navy800,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.sky100,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        'Hasil indikatif',
+                        style: TextStyle(
+                          color: AppColors.navy800,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _result!.isManualEntry
+                      ? 'Sumber: Input manual oximeter/smartwatch'
+                      : 'Kualitas teknis sinyal: ${_result!.quality.label} (skor internal bukan probabilitas akurasi)',
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.textMuted,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.sky100.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'Hasil dari kamera ini bersifat indikatif, bukan diagnosis atau EKG. Rentang denyut dipengaruhi usia, kondisi, aktivitas, obat, dan gejala. Jika disertai nyeri dada, sesak napas, pingsan, atau pusing berat, segera cari pertolongan medis.',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.navy800,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ElevatedButton.icon(
+                  onPressed: () => _consultAiWithResult(_result!),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.sky600,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  icon: const Icon(Icons.chat_bubble_outline_rounded),
+                  label: const Text(
+                    'Konsultasikan ke Dokter AI',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                // Seperti web: tombol muncul setelah pengukuran tersimpan.
+                ListenableBuilder(
+                  listenable: widget.appState,
+                  builder: (context, _) {
+                    final savedId = widget.appState.latestHeartRate?.id ?? '';
+                    if (savedId.isEmpty) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: SaveToSoapButton(
+                        onSaved: widget.appState.linkSoapRecordToJourney,
+                        secondary: true,
+                        sources: SoapSources(measurementRecordIds: [savedId]),
+                        onOpenRecord: (id) =>
+                            openSavedSoapInApp(context, widget.appState, id),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: _showMeasurementHistory,
+          icon: const Icon(Icons.history_rounded),
+          label: const Text('Lihat riwayat pengukuran'),
+        ),
+
+        const SizedBox(height: 18),
+        // Optional Manual Input Card (for Oximeter / Smartwatch)
+        FrostedGlassCard(
+          radius: 20,
+          padding: const EdgeInsets.all(16),
+          backgroundColor: Colors.white.withValues(alpha: 0.9),
+          borderColor: AppColors.sky200,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Punya Oximeter / Smartwatch?',
+                style: AppTypography.titleMedium.copyWith(
+                  color: AppColors.navy800,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Masukkan angka BPM manual untuk langsung dilampirkan ke konsultasi Dokter AI.',
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.textMuted,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _manualBpmController,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        hintText: 'Contoh: 76',
+                        suffixText: 'BPM',
+                        isDense: true,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  ElevatedButton(
+                    onPressed: _submitManualBpm,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.navy800,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 13,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text('Simpan'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
