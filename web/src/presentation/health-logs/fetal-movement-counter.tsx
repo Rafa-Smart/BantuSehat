@@ -12,14 +12,9 @@ import {
 } from '@/domain/services/fetal-movement';
 import { WorkspacePanel } from '../workspace/workspace-panel';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
-import { MeasurementHistoryList } from './measurement-history-list';
+import { FetalHistory } from './health-log-history';
 import { useMeasurementLogHistory } from './use-measurement-log-history';
 
-const FETAL_STATUS_LABEL: Record<string, string> = {
-  reached: 'Target 10 tercapai',
-  window_elapsed: 'Kurang dari 10 dalam 2 jam',
-  stopped_early: 'Dihentikan sebelum target',
-};
 
 /** Count-to-10 fetal movement tracker (Buku KIA Kemenkes: <10 gerakan/2 jam -> periksa segera). */
 export function FetalMovementCounterScreen() {
@@ -135,13 +130,7 @@ export function FetalMovementCounterScreen() {
           {saveError ? <p className="text-sm text-amber-700">{saveError}</p> : null}
         </>
       ) : null}
-      <MeasurementHistoryList
-        title="Riwayat Gerakan Janin"
-        emptyText="Belum ada sesi gerakan janin."
-        records={history}
-        primary={(r) => `${String(r.result?.kick_count ?? 0)} gerakan`}
-        secondary={(r) => FETAL_STATUS_LABEL[String(r.result?.status)] ?? '-'}
-      />
+      <FetalHistory records={history} />
     </ClinicalDetailPage>
   );
 }

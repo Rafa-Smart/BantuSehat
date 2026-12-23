@@ -13,14 +13,7 @@ import { WorkspacePanel } from '../workspace/workspace-panel';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
 import { SimpleTrendChart } from './trend-chart';
 import { useMeasurementLogHistory } from './use-measurement-log-history';
-import { MeasurementHistoryList } from './measurement-history-list';
-
-const CTX_LABEL: Record<GlucoseContext, string> = {
-  fasting: 'Gula Darah Puasa (GDP)',
-  random: 'Gula Darah Sewaktu (GDS)',
-  post_meal_2h: '2 Jam Pascamakan',
-  hba1c: 'HbA1c (%)',
-};
+import { GLUCOSE_CONTEXT_LABEL, GlucoseHistory } from './health-log-history';
 
 export function GlucoseLogScreen() {
   const [context, setContext] = useState<GlucoseContext>('fasting');
@@ -89,8 +82,8 @@ export function GlucoseLogScreen() {
           <label className="space-y-1 text-sm">
             <span className="font-semibold text-navy-800">Konteks Pengukuran</span>
             <select value={context} onChange={(e) => setContext(e.target.value as GlucoseContext)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2">
-              {(Object.keys(CTX_LABEL) as GlucoseContext[]).map((k) => (
-                <option key={k} value={k}>{CTX_LABEL[k]}</option>
+              {(Object.keys(GLUCOSE_CONTEXT_LABEL) as GlucoseContext[]).map((k) => (
+                <option key={k} value={k}>{GLUCOSE_CONTEXT_LABEL[k]}</option>
               ))}
             </select>
           </label>
@@ -112,7 +105,7 @@ export function GlucoseLogScreen() {
           status={cls.status}
           reliability="high"
           metrics={[
-            { label: CTX_LABEL[submitted.ctx], value: `${submitted.val} ${submitted.ctx === 'hba1c' ? '%' : 'mg/dL'}` },
+            { label: GLUCOSE_CONTEXT_LABEL[submitted.ctx], value: `${submitted.val} ${submitted.ctx === 'hba1c' ? '%' : 'mg/dL'}` },
             { label: 'Kategori', value: cls.band },
           ]}
           chart={<SimpleTrendChart values={trendValues} unit="mg/dL" label="Gula Darah" />}
@@ -122,11 +115,11 @@ export function GlucoseLogScreen() {
               ? 'Segera tangani hipoglikemia; ke IGD jika gejala berat atau kesadaran menurun.'
               : 'Konsultasikan ke dokter bila melewati ambang prediabetes/diabetes atau ada gejala poliuria/polidipsia.'
           }
-          shareableSummary={`Log Gula (${CTX_LABEL[submitted.ctx]}): ${submitted.val} (${cls.label})`}
+          shareableSummary={`Log Gula (${GLUCOSE_CONTEXT_LABEL[submitted.ctx]}): ${submitted.val} (${cls.label})`}
           chatHandoff={{
             instrumentTab: 'glucose_log',
             instrumentLabel: 'Log Gula Darah',
-            summary: `${CTX_LABEL[submitted.ctx]} ${submitted.val}: ${cls.label}.`,
+            summary: `${GLUCOSE_CONTEXT_LABEL[submitted.ctx]} ${submitted.val}: ${cls.label}.`,
             measurementId,
           }}
           saving={saving}
@@ -135,18 +128,7 @@ export function GlucoseLogScreen() {
           onRetake={() => { setSubmitted(null); setSaveError(null); }}
         />
       ) : null}
-      <MeasurementHistoryList
-        emptyText="Belum ada catatan gula darah."
-        records={history}
-        primary={(r) => r.result?.context === 'hba1c'
-          ? `HbA1c ${String(r.result?.hba1c_pct ?? '-')}%`
-          : `${String(r.result?.glucose_mg_dl ?? '-')} mg/dL (${CTX_LABEL[r.result?.context as GlucoseContext] ?? '-'})`}
-        secondary={(r) => {
-          const ctx = r.result?.context as GlucoseContext;
-          const v = Number(r.result?.hba1c_pct ?? r.result?.glucose_mg_dl);
-          return CTX_LABEL[ctx] && Number.isFinite(v) ? classifyGlucose(ctx, v).label : '';
-        }}
-      />
+      <GlucoseHistory records={history} />
     </ClinicalDetailPage>
   );
 }

@@ -16,6 +16,9 @@ import '../../domain/services/thi_questionnaire.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
+import '../widgets/hearing/din_result_view.dart';
+import '../widgets/hearing/pure_tone_result_view.dart';
+import '../widgets/hearing/tinnitus_result_view.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
 
@@ -842,80 +845,16 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
     }
 
     final summary = _hwSummary!;
-    final totalHeard = summary.rightHeardHz.length + summary.leftHeardHz.length;
-    final effectiveRel = _effectiveHwReliability(summary.reliabilityGrade);
-    final stereoOk = _stereoCheck == 'right_ok';
-    final status =
-        (totalHeard == 14 &&
-            !summary.asymmetricAlert &&
-            effectiveRel != ReliabilityGrade.low)
-        ? IndicativeStatus.normal
-        : (totalHeard >= 12 && !summary.asymmetricAlert)
-        ? IndicativeStatus.monitor
-        : IndicativeStatus.consult;
-    final relParts = <String>[
-      summary.catchTrialsTotal > 0
-          ? 'Konsistensi respons: ${summary.catchTrialsTotal - summary.catchFalsePositives}/${summary.catchTrialsTotal} catch trial tepat'
-          : 'Skala relatif tidak terkalibrasi (bukan dB HL)',
-      if (!stereoOk) 'Cek stereo kanan belum terverifikasi',
-    ];
-    // Teks identik dengan pure-tone-result-view.tsx (web).
-    final interp =
-        '${summarizeHearingOutcome(rightHeardHz: summary.rightHeardHz, leftHeardHz: summary.leftHeardHz, asymmetricAlert: summary.asymmetricAlert)} '
-        'Hasil relatif; bukan audiometri. Kanan: ${summary.rightHeardHz.isEmpty ? 'tidak ada' : '${summary.rightHeardHz.join(', ')} Hz'} · '
-        'Kiri: ${summary.leftHeardHz.isEmpty ? 'tidak ada' : '${summary.leftHeardHz.join(', ')} Hz'}.';
-
-    return ScreeningResultCard(
-      title: 'Hasil Indikatif Skrining Pendengaran',
-      status: status,
-      reliability: effectiveRel,
-      reliabilityNote: relParts.join(' · '),
-      metrics: [
-        ScreeningMetricTile(
-          label: 'Telinga Kanan',
-          value: '${summary.rightHeardHz.length}/7 Hz',
-          sublabel: '250–8000 Hz',
-          accentColor: AppColors.rose600,
-        ),
-        ScreeningMetricTile(
-          label: 'Telinga Kiri',
-          value: '${summary.leftHeardHz.length}/7 Hz',
-          sublabel: '250–8000 Hz',
-          accentColor: AppColors.navy700,
-        ),
-        ScreeningMetricTile(
-          label: 'Keseimbangan',
-          value: summary.asymmetricAlert ? 'Asimetris' : 'Seimbang',
-          sublabel: summary.asymmetricAlert
-              ? 'Beda ≥12 dB rel'
-              : 'Simetris relatif',
-          accentColor: summary.asymmetricAlert
-              ? AppColors.triageRed
-              : AppColors.triageGreen,
-        ),
-      ],
-      chart: AudiogramCurveChart(
-        frequenciesHz: hearingFrequenciesHz,
-        rightRelDb: summary.rightThresholdRelDb,
-        leftRelDb: summary.leftThresholdRelDb,
-      ),
-      interpretation: interp,
-      whenToSeeDoctor: 'Minta pemeriksaan tenaga kesehatan bila pendengaran turun mendadak/asimetris, ada nyeri/cairan, atau Anda tetap kesulitan memahami percakapan. Tes ini tidak menyingkirkan gangguan pendengaran.',
-      shareableSummary:
-          'BantuSehat · Skrining Pendengaran Hughson-Westlake (Indikatif)\n'
-          'Kanan: ${summary.rightHeardHz.length}/7 Hz | Kiri: ${summary.leftHeardHz.length}/7 Hz | Reliabilitas: ${_reliabilityCode(effectiveRel)}',
+    return PureToneResultView(
+      summary: summary,
+      effectiveRel: _effectiveHwReliability(summary.reliabilityGrade),
+      stereoOk: _stereoCheck == 'right_ok',
       saving: _hwSaving,
       saveError: _hwSaveError,
+      measurementId: _hwMeasurementId,
       onRetrySave: () => _saveHwResult(summary),
       onRetake: _startHwTest,
       appState: widget.appState,
-      chatHandoff: EarlyDetectionChatHandoff(
-        instrumentTab: 'hearing_screening',
-        instrumentLabel: 'Skrining Pendengaran Nada Murni (HW)',
-        summary:
-            'Kanan ${summary.rightHeardHz.length}/7 Hz · Kiri ${summary.leftHeardHz.length}/7 Hz · Asimetri: ${summary.asymmetricAlert ? 'Ya' : 'Tidak'}',
-        measurementId: _hwMeasurementId,
-      ),
     );
   }
 
@@ -1092,72 +1031,14 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
     }
 
     final summary = _dinSummary!;
-    final status = switch (summary.band) {
-      'good' => IndicativeStatus.normal,
-      'monitor' => IndicativeStatus.monitor,
-      _ => IndicativeStatus.consult,
-    };
-    final accentColor = switch (summary.band) {
-      'good' => AppColors.kemenkesGreen,
-      'monitor' => AppColors.amber600,
-      _ => AppColors.triageRed,
-    };
-    final interp = switch (summary.band) {
-      'good' =>
-        'Respons pada tugas 12 triplet ini berada di rentang SNR relatif ${summary.srtRelDb} dB. Tugas belum tervalidasi dan hasil ini tidak menyingkirkan gangguan pendengaran.',
-      'monitor' =>
-        'Respons pada tugas ini berada di rentang SNR relatif ${summary.srtRelDb} dB. Ulangi hanya sebagai perbandingan pribadi; hasil bukan audiometri.',
-      _ =>
-        'Respons pada tugas ini memerlukan SNR relatif ${summary.srtRelDb} dB. Pertimbangkan pemeriksaan audiologi, terutama bila ada keluhan.',
-    };
-
-    return ScreeningResultCard(
-      title: 'Hasil Indikatif Digits-in-Noise (DIN)',
-      status: status,
-      reliability: ReliabilityGrade.medium,
-      reliabilityNote:
-          '${summary.trials} triplet selesai · konsistensi sesi bukan bukti akurasi',
-      metrics: [
-        ScreeningMetricTile(
-          label: 'Skor internal aplikasi (bukan norma klinis)',
-          value: '${summary.indicativeScore0To100}/100',
-          sublabel: 'Berbasis SRT-50',
-          accentColor: accentColor,
-        ),
-        ScreeningMetricTile(
-          label: 'SRT-50 Relatif',
-          value: '${summary.srtRelDb} dB',
-          sublabel: 'Skala aplikasi; bukan dB HL atau norma audiometri',
-        ),
-        ScreeningMetricTile(
-          label: 'Triplet Benar',
-          value: '${summary.correctTriplets}/${summary.trials}',
-          sublabel: '3 angka tepat',
-        ),
-      ],
-      chart: SparklineTrendChart(
-        title: 'Lintasan Adaptif SNR (12 Triplet)',
-        values: summary.snrTrajectory,
-        unit: 'dB rel',
-        color: AppColors.teal700,
-      ),
-      interpretation: interp,
-      whenToSeeDoctor: 'Bila Anda sering kesulitan menangkap percakapan, atau pendengaran turun mendadak/asimetris, minta pemeriksaan tenaga kesehatan. Hasil ini tidak menyingkirkan gangguan pendengaran.',
-      shareableSummary:
-          'BantuSehat · Tugas Digits-in-Noise eksploratif\n'
-          'SRT relatif aplikasi: ${summary.srtRelDb} dB rel | ${summary.trials} triplet. Bukan hasil audiometri.',
+    return DinResultView(
+      summary: summary,
       saving: _dinSaving,
       saveError: _dinSaveError,
+      measurementId: _dinMeasurementId,
       onRetrySave: () => _saveDinResult(summary),
       onRetake: _startDinTest,
       appState: widget.appState,
-      chatHandoff: EarlyDetectionChatHandoff(
-        instrumentTab: 'digits_in_noise',
-        instrumentLabel: 'Tes Digits-in-Noise (12 Triplet)',
-        summary:
-            'Skor ${summary.indicativeScore0To100}/100 · SRT-50 ${summary.srtRelDb} dB rel (${summary.correctTriplets}/${summary.trials})',
-        measurementId: _dinMeasurementId,
-      ),
     );
   }
 
@@ -1166,79 +1047,14 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
     final answeredCount = _thiAnswers.length;
 
     if (_tinnitusDone) {
-      final status = (!_hasTinnitus || eval.grade <= 1)
-          ? IndicativeStatus.normal
-          : eval.grade == 2
-          ? IndicativeStatus.monitor
-          : IndicativeStatus.consult;
-      final earLabel = _tinnitusEar == 'right'
-          ? 'Kanan'
-          : (_tinnitusEar == 'left' ? 'Kiri' : 'Keduanya');
-      final interp = !_hasTinnitus
-          ? 'Anda melaporkan tidak mengalami keluhan telinga berdenging (tinnitus). Bila suatu saat muncul dengingan menetap atau mendadak, lakukan evaluasi lebih lanjut.'
-          : 'Keluhan tinnitus dicatat pada telinga $earLabel dengan estimasi nada $_tinnitusPitchHz Hz. Skor THI-25: ${eval.totalScore}/100 (${eval.gradeLabel}). ${eval.summary}';
-
-      return ScreeningResultCard(
-        title: 'Hasil Skrining Tinnitus & THI-25',
-        status: status,
-        reliability: ReliabilityGrade.high,
-        reliabilityNote: _hasTinnitus
-            ? '25/25 butir THI-25 FKUI-RSCM lengkap'
-            : 'Laporan tidak ada keluhan tinnitus',
-        metrics: [
-          ScreeningMetricTile(
-            label: 'Keluhan Tinnitus',
-            value: _hasTinnitus ? 'Ada ($earLabel)' : 'Tidak Ada',
-            sublabel: _hasTinnitus
-                ? 'Nada ~$_tinnitusPitchHz Hz'
-                : 'Skrining negatif',
-            accentColor: status == IndicativeStatus.normal
-                ? AppColors.kemenkesGreen
-                : status == IndicativeStatus.monitor
-                ? AppColors.amber600
-                : AppColors.triageRed,
-          ),
-          ScreeningMetricTile(
-            label: 'Skor THI-25',
-            value: _hasTinnitus ? '${eval.totalScore}/100' : '0/100',
-            sublabel: _hasTinnitus ? eval.gradeLabel : 'Tidak ada dampak',
-          ),
-        ],
-        chart: _hasTinnitus
-            ? BarComparisonChart(
-                title: 'Subskala THI-25 (Fungsional · Emosional · Katastropik)',
-                items: [
-                  BarChartItem(
-                    label: 'Fungsional (11 butir)',
-                    value: eval.functionalScore.toDouble(),
-                    maxValue: 44,
-                    valueText: '${eval.functionalScore}/44',
-                    color: AppColors.sky600,
-                  ),
-                  BarChartItem(
-                    label: 'Emosional (9 butir)',
-                    value: eval.emotionalScore.toDouble(),
-                    maxValue: 36,
-                    valueText: '${eval.emotionalScore}/36',
-                    color: AppColors.teal700,
-                  ),
-                  BarChartItem(
-                    label: 'Katastropik (5 butir)',
-                    value: eval.catastrophicScore.toDouble(),
-                    maxValue: 20,
-                    valueText: '${eval.catastrophicScore}/20',
-                    color: AppColors.rose600,
-                  ),
-                ],
-              )
-            : null,
-        interpretation: interp,
-        whenToSeeDoctor: 'Segera konsultasi ke dokter THT-KL bila tinnitus hanya terdengar di satu telinga, berdenyut mengikuti detak nadi, atau disertai penurunan pendengaran dan pusing berputar.',
-        shareableSummary: _hasTinnitus
-            ? 'BantuSehat · Skrining Tinnitus THI-25: ${eval.totalScore}/100 (${eval.gradeLabel}), ~$_tinnitusPitchHz Hz, sisi $earLabel.'
-            : 'BantuSehat · Skrining Tinnitus: Tidak ada keluhan berdenging.',
+      return TinnitusResultView(
+        eval: eval,
+        hasTinnitus: _hasTinnitus,
+        tinnitusEar: _tinnitusEar,
+        tinnitusPitchHz: _tinnitusPitchHz,
         saving: _tinnitusSaving,
         saveError: _tinnitusSaveError,
+        measurementId: _tinnitusMeasurementId,
         onRetrySave: _saveTinnitus,
         onRetake: () => setState(() {
           _tinnitusDone = false;
@@ -1249,14 +1065,6 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
           _thiAnswers.clear();
         }),
         appState: widget.appState,
-        chatHandoff: EarlyDetectionChatHandoff(
-          instrumentTab: 'tinnitus_screening',
-          instrumentLabel: 'Skrining Tinnitus & THI-25',
-          summary: _hasTinnitus
-              ? '~$_tinnitusPitchHz Hz ($earLabel) · THI-25 ${eval.totalScore}/100 (${eval.gradeLabel})'
-              : 'Tidak ada keluhan tinnitus',
-          measurementId: _tinnitusMeasurementId,
-        ),
       );
     }
 

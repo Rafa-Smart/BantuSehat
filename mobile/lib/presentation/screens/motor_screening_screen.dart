@@ -16,6 +16,8 @@ import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/early_detection/spiral_trace_painter.dart';
 import '../widgets/early_detection/trace_gesture_surface.dart';
 import '../widgets/screening_charts.dart';
+import '../widgets/motor/spiral_result_view.dart';
+import '../widgets/motor/tapping_result_view.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
 import '../../domain/entities/chat_result_context.dart';
@@ -743,68 +745,19 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
         ),
         if (activeSummary != null) ...[
           const SizedBox(height: 14),
-          ScreeningResultCard(
-            title:
-                'Hasil Spiral Archimedes (${_spiralHand == "right" ? "Tangan Kanan" : "Tangan Kiri"})',
-            status: activeSummary.meanRadialErrorPx <= 12
-                ? IndicativeStatus.normal
-                : IndicativeStatus.monitor,
-            reliability:
-                (_spiralHand == 'right'
-                        ? _spiralRightPointCount
-                        : _spiralLeftPointCount) >=
-                    40
-                ? ReliabilityGrade.high
-                : ReliabilityGrade.medium,
-            reliabilityNote: 'Proyeksi putaran terdekat + Hann DFT (3–12 Hz)',
-            metrics: [
-              ScreeningMetricTile(
-                label: 'Error Radial',
-                value: '${activeSummary.meanRadialErrorPx} px',
-                sublabel: 'RMS ${activeSummary.rmsRadialErrorPx} px',
-              ),
-              ScreeningMetricTile(
-                label: 'Tremor Dominan',
-                value: activeSummary.dominantTremorHz > 0
-                    ? '${activeSummary.dominantTremorHz} Hz'
-                    : '—',
-                sublabel:
-                    'Pita 3–12 Hz: ${(activeSummary.tremorBandRatio * 100).round()}%',
-              ),
-              ScreeningMetricTile(
-                label: 'CV Kecepatan',
-                value: '${activeSummary.speedCvPct}%',
-                sublabel: '${activeSummary.meanSpeedPxPerSec} px/dtk',
-              ),
-              if (asym != null)
-                ScreeningMetricTile(
-                  label: 'Asimetri Ka/Ki',
-                  value: '$asym%',
-                  accentColor: asym > 25
-                      ? AppColors.triageYellow
-                      : AppColors.triageGreen,
-                ),
-            ],
-            interpretation:
-                'Simpangan radial rerata ${activeSummary.meanRadialErrorPx} px (RMS ${activeSummary.rmsRadialErrorPx} px) '
-                'dengan puncak osilasi ${activeSummary.dominantTremorHz} Hz (pita tremor ${(activeSummary.tremorBandRatio * 100).round()}%).',
-            whenToSeeDoctor: 'Konsultasikan ke dokter saraf bila getaran tangan mengganggu aktivitas harian seperti menulis atau memegang gelas.',
-            shareableSummary:
-                'BantuSehat · Spiral ($_spiralHand): Error ${activeSummary.meanRadialErrorPx} px, Tremor ${activeSummary.dominantTremorHz} Hz',
-            saving: _saving,
+          SpiralResultView(
+            activeSummary: activeSummary,
+            asym: asym,
+            lastInstrumentId: _lastInstrumentId,
+            lastMeasurementId: _lastMeasurementId,
             saveError: _saveError,
+            saving: _saving,
+            spiralHand: _spiralHand,
+            spiralLeftPointCount: _spiralLeftPointCount,
+            spiralRightPointCount: _spiralRightPointCount,
             onRetrySave: _retrySaveLastResult,
-            appState: widget.appState,
-            chatHandoff: EarlyDetectionChatHandoff(
-              instrumentTab: 'spiral_drawing',
-              instrumentLabel: 'Spiral Archimedes',
-              summary:
-                  'Spiral (${_spiralHand == 'right' ? 'Tangan Kanan' : 'Tangan Kiri'}): Error ${activeSummary.meanRadialErrorPx} px (RMS ${activeSummary.rmsRadialErrorPx} px), Tremor ${activeSummary.dominantTremorHz} Hz, Pita 3–12 Hz ${(activeSummary.tremorBandRatio * 100).round()}%.',
-              measurementId: _lastInstrumentId == 'spiral_drawing'
-                  ? _lastMeasurementId
-                  : null,
-            ),
             onRetake: () => setState(() => _spiralPoints.clear()),
+            appState: widget.appState,
           ),
         ],
       ],
@@ -940,92 +893,17 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
         ),
         if (activeSummary != null) ...[
           const SizedBox(height: 14),
-          ScreeningResultCard(
-            title:
-                'Hasil Finger Tapping (${_tapHand == "right" ? "Tangan Kanan" : "Tangan Kiri"})',
-            status:
-                activeSummary.fatigueRatio <= 1.25 &&
-                    activeSummary.hesitationCount <= 1
-                ? IndicativeStatus.normal
-                : IndicativeStatus.monitor,
-            reliability: activeSummary.totalTaps >= 12
-                ? ReliabilityGrade.high
-                : ReliabilityGrade.medium,
-            reliabilityNote:
-                '5-bin tempo 2 detik · deteksi hesitasi & penurunan kecepatan',
-            metrics: [
-              ScreeningMetricTile(
-                label: 'Total & Laju',
-                value: '${activeSummary.totalTaps} tap',
-                sublabel: '${activeSummary.frequencyHz} Hz',
-              ),
-              ScreeningMetricTile(
-                label: 'Variabilitas ITI',
-                value: '${activeSummary.itiCvPct}%',
-                sublabel: 'Rerata ${activeSummary.meanItiMs} ms',
-              ),
-              ScreeningMetricTile(
-                label: 'Rasio Kelelahan',
-                value: '${activeSummary.fatigueRatio}×',
-                sublabel:
-                    'Slope ${activeSummary.fatigueSlopePerBin} · ${activeSummary.hesitationCount} hesitasi',
-              ),
-              if (asym != null)
-                ScreeningMetricTile(
-                  label: 'Asimetri Ka/Ki',
-                  value: '$asym%',
-                  accentColor: asym > 20
-                      ? AppColors.triageYellow
-                      : AppColors.triageGreen,
-                ),
-            ],
-            chart: BarComparisonChart(
-              title: 'Distribusi Tempo Ketukan per 2 Detik (Kurva Kelelahan)',
-              items: [
-                for (var i = 0; i < 5; i++)
-                  BarChartItem(
-                    label: '${i * 2}–${(i + 1) * 2} detik',
-                    value:
-                        (activeSummary.binCounts5.length > i
-                                ? activeSummary.binCounts5[i]
-                                : 0)
-                            .toDouble(),
-                    maxValue: math
-                        .max(
-                          10,
-                          activeSummary.binCounts5.isEmpty
-                              ? 10
-                              : activeSummary.binCounts5.reduce(math.max),
-                        )
-                        .toDouble(),
-                    valueText:
-                        '${activeSummary.binCounts5.length > i ? activeSummary.binCounts5[i] : 0} tap',
-                    color: i < 2
-                        ? AppColors.sky600
-                        : (i < 4 ? AppColors.teal700 : AppColors.navy700),
-                  ),
-              ],
-            ),
-            interpretation:
-                'Mencapai ${activeSummary.totalTaps} ketukan dalam 10 detik (${activeSummary.frequencyHz} Hz), '
-                'rasio kelelahan ${activeSummary.fatigueRatio}×, dan ${activeSummary.hesitationCount} hesitasi.',
-            whenToSeeDoctor: 'Konsultasikan ke dokter saraf bila gerakan jari terasa kaku, melambat progresif, atau sangat tidak seimbang kiri vs kanan.',
-            shareableSummary:
-                'BantuSehat · Finger Tapping ($_tapHand): ${activeSummary.totalTaps} tap (${activeSummary.frequencyHz} Hz)',
-            saving: _saving,
+          TappingResultView(
+            activeSummary: activeSummary,
+            asym: asym,
+            lastInstrumentId: _lastInstrumentId,
+            lastMeasurementId: _lastMeasurementId,
             saveError: _saveError,
+            saving: _saving,
+            tapHand: _tapHand,
             onRetrySave: _retrySaveLastResult,
-            appState: widget.appState,
-            chatHandoff: EarlyDetectionChatHandoff(
-              instrumentTab: 'finger_tapping',
-              instrumentLabel: 'Finger Tapping',
-              summary:
-                  'Finger Tapping (${_tapHand == 'right' ? 'Tangan Kanan' : 'Tangan Kiri'}): ${activeSummary.totalTaps} ketukan (${activeSummary.frequencyHz} Hz), rasio kelelahan ${activeSummary.fatigueRatio}×, ${activeSummary.hesitationCount} hesitasi.',
-              measurementId: _lastInstrumentId == 'finger_tapping'
-                  ? _lastMeasurementId
-                  : null,
-            ),
             onRetake: _startTapping,
+            appState: widget.appState,
           ),
         ],
       ],
