@@ -298,8 +298,6 @@ extension HealtyAppStateChat on HealtyAppState {
         consultationId: _consultationId,
         painScale: _painScale,
         durationDays: _durationDays,
-        screeningContext: _activeJourney?.toScreeningContextPayload(),
-        soapRecordId: _activeJourney?.soapRecordId,
         soapGroupIds: _chatSoapGroupIds,
         soapRecordIds: _chatSoapRecordIds,
         mode: mode,

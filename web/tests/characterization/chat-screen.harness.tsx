@@ -850,21 +850,19 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    name: 'journey aktif: lampiran ringkasan, konteks skrining, dan penulisan consultation id',
+    // Konteks chat hanya dari pilihan SOAP pasien: journey aktif tidak menampilkan kartu/lampiran
+    // dan tidak mengirim konteks skrining; consultation id tetap ditulis ke journey.
+    name: 'journey aktif: tanpa kartu konteks, konteks skrining tidak terkirim, penulisan consultation id',
     setup: () => {
       state.journey = SCREENING_JOURNEY;
     },
     play: async (d) => {
       await d.flushMount();
-      await d.click('Lampirkan ke Chat', 'lampirkan ringkasan');
-      await d.clickLabel('Kirim pesan', 'kirim dengan konteks skrining');
+      await d.send('Kepala pusing sejak pagi', 'kirim saat journey aktif');
       await d.pump('jawaban dengan consultation id baru', { type: 'reply', raw: rawReply({ consultation_id: 'c-journey' }) });
       await d.type('Lanjut', 'ketik pesan');
       await d.clickLabel('Kirim pesan', 'kirim kedua');
       await d.pump('jawaban dengan id yang sama', { type: 'reply', raw: rawReply({ consultation_id: 'c-journey' }) });
-      await d.click('Lepas Konteks', 'lepas konteks');
-      await d.send('Tanpa konteks', 'kirim tanpa konteks');
-      await d.pump('jawaban tanpa konteks', { type: 'reply', raw: rawReply({ consultation_id: 'c-journey' }) });
     },
   },
   {
