@@ -10651,9 +10651,30 @@
    "cached": false,
    "same_object_twice": false,
    "shape": {
-    "type": "app.infrastructure.database.supabase_patient_consent_repository.SupabasePatientConsentRepository",
+    "type": "app.infrastructure.database.cached_patient_consent_repository.CachedPatientConsentRepository",
     "attrs": {
-     "_client": "SINGLETON:get_supabase_client"
+     "_cache": {
+      "type": "app.infrastructure.database.cached_patient_consent_repository.ConsentCache",
+      "attrs": {
+       "_clock": "builtins.builtin_function_or_method",
+       "_entries": [
+        "builtins.dict",
+        []
+       ],
+       "_generations": [
+        "builtins.dict",
+        []
+       ],
+       "_max": "<int>",
+       "_ttl": "<float>"
+      }
+     },
+     "_inner": {
+      "type": "app.infrastructure.database.supabase_patient_consent_repository.SupabasePatientConsentRepository",
+      "attrs": {
+       "_client": "SINGLETON:get_supabase_client"
+      }
+     }
     }
    }
   },
@@ -10665,9 +10686,30 @@
     "type": "app.application.use_cases.get_patient_consent.GetPatientConsentUseCase",
     "attrs": {
      "_repository": {
-      "type": "app.infrastructure.database.supabase_patient_consent_repository.SupabasePatientConsentRepository",
+      "type": "app.infrastructure.database.cached_patient_consent_repository.CachedPatientConsentRepository",
       "attrs": {
-       "_client": "SINGLETON:get_supabase_client"
+       "_cache": {
+        "type": "app.infrastructure.database.cached_patient_consent_repository.ConsentCache",
+        "attrs": {
+         "_clock": "builtins.builtin_function_or_method",
+         "_entries": [
+          "builtins.dict",
+          []
+         ],
+         "_generations": [
+          "builtins.dict",
+          []
+         ],
+         "_max": "<int>",
+         "_ttl": "<float>"
+        }
+       },
+       "_inner": {
+        "type": "app.infrastructure.database.supabase_patient_consent_repository.SupabasePatientConsentRepository",
+        "attrs": {
+         "_client": "SINGLETON:get_supabase_client"
+        }
+       }
       }
      }
     }
@@ -10693,9 +10735,30 @@
     "type": "app.application.use_cases.record_patient_consent.RecordPatientConsentUseCase",
     "attrs": {
      "_repository": {
-      "type": "app.infrastructure.database.supabase_patient_consent_repository.SupabasePatientConsentRepository",
+      "type": "app.infrastructure.database.cached_patient_consent_repository.CachedPatientConsentRepository",
       "attrs": {
-       "_client": "SINGLETON:get_supabase_client"
+       "_cache": {
+        "type": "app.infrastructure.database.cached_patient_consent_repository.ConsentCache",
+        "attrs": {
+         "_clock": "builtins.builtin_function_or_method",
+         "_entries": [
+          "builtins.dict",
+          []
+         ],
+         "_generations": [
+          "builtins.dict",
+          []
+         ],
+         "_max": "<int>",
+         "_ttl": "<float>"
+        }
+       },
+       "_inner": {
+        "type": "app.infrastructure.database.supabase_patient_consent_repository.SupabasePatientConsentRepository",
+        "attrs": {
+         "_client": "SINGLETON:get_supabase_client"
+        }
+       }
       }
      }
     }
@@ -11057,9 +11120,30 @@
     "type": "app.application.use_cases.withdraw_patient_consent.WithdrawPatientConsentUseCase",
     "attrs": {
      "_repository": {
-      "type": "app.infrastructure.database.supabase_patient_consent_repository.SupabasePatientConsentRepository",
+      "type": "app.infrastructure.database.cached_patient_consent_repository.CachedPatientConsentRepository",
       "attrs": {
-       "_client": "SINGLETON:get_supabase_client"
+       "_cache": {
+        "type": "app.infrastructure.database.cached_patient_consent_repository.ConsentCache",
+        "attrs": {
+         "_clock": "builtins.builtin_function_or_method",
+         "_entries": [
+          "builtins.dict",
+          []
+         ],
+         "_generations": [
+          "builtins.dict",
+          []
+         ],
+         "_max": "<int>",
+         "_ttl": "<float>"
+        }
+       },
+       "_inner": {
+        "type": "app.infrastructure.database.supabase_patient_consent_repository.SupabasePatientConsentRepository",
+        "attrs": {
+         "_client": "SINGLETON:get_supabase_client"
+        }
+       }
       }
      }
     }
