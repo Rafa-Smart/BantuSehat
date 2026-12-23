@@ -1,5 +1,6 @@
 """Private one-to-one community messages. The caller identity is supplied by auth dependencies."""
 
+import asyncio
 from typing import Any
 from uuid import UUID
 
@@ -64,24 +65,29 @@ class CommunityDmService:
         }
 
     async def list_threads(self, actor: str, limit: int = 50, offset: int = 0) -> list[dict]:
-        await self.community.member(actor)
-        rows = await self.db.get("community_dm_threads", {
-            "or": f"(member_low.eq.{actor},member_high.eq.{actor})",
-            "status": "neq.declined",
-            "order": "last_message_at.desc.nullslast", "limit": min(max(limit, 1), 50),
-            "offset": min(max(offset, 0), 500),
-        })
+        # Profil pelaku dan daftar thread dibaca bersamaan; lalu profil lawan bicara + blokir bersamaan.
+        _, rows = await asyncio.gather(
+            self.community.member(actor),
+            self.db.get("community_dm_threads", {
+                "or": f"(member_low.eq.{actor},member_high.eq.{actor})",
+                "status": "neq.declined",
+                "order": "last_message_at.desc.nullslast", "limit": min(max(limit, 1), 50),
+                "offset": min(max(offset, 0), 500),
+            }),
+        )
         if not rows:
             return []
         ids = sorted({row["member_high"] if row["member_low"] == actor else row["member_low"] for row in rows})
-        people_rows = await self.db.get("community_members", {
-            "user_id": f"in.({','.join(ids)})", "select": "user_id,display_name,bio,role,specialty,doctor_status",
-        })
+        people_rows, block_rows = await asyncio.gather(
+            self.db.get("community_members", {
+                "user_id": f"in.({','.join(ids)})", "select": "user_id,display_name,bio,role,specialty,doctor_status",
+            }),
+            self.db.get("community_dm_blocks", {
+                "or": f"(blocker_id.eq.{actor},blocked_id.eq.{actor})",
+                "select": "blocker_id,blocked_id", "limit": 1000,
+            }),
+        )
         people = {person["user_id"]: person for person in people_rows}
-        block_rows = await self.db.get("community_dm_blocks", {
-            "or": f"(blocker_id.eq.{actor},blocked_id.eq.{actor})",
-            "select": "blocker_id,blocked_id", "limit": 1000,
-        })
         blocks = {(item["blocker_id"], item["blocked_id"]) for item in block_rows}
         return [await self._present_thread(actor, row, people, blocks) for row in rows]
 
