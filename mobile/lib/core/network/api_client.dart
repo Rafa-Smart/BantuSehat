@@ -32,6 +32,18 @@ class ApiClient {
     if (_ownsClient) _client.close();
   }
 
+  /// Cache baca opt-in (lihat [get] `cacheTtl`): dibagi semua instance, kunci = token + URL,
+  /// sehingga ganti akun tidak pernah membaca data akun lain.
+  static final Map<String, ({DateTime expiresAt, dynamic body})> _readCache =
+      {};
+  static final Map<String, Future<dynamic>> _inFlightReads = {};
+
+  /// Dipanggil setiap permintaan tulis dan saat keluar: tidak ada data basi setelah menyimpan.
+  static void clearReadCache() {
+    _readCache.clear();
+    _inFlightReads.clear();
+  }
+
   Future<String> _accessToken() async {
     final repository = auth;
     if (repository == null) {
@@ -79,16 +91,41 @@ class ApiClient {
     }
   }
 
+  /// [cacheTtl]: hanya untuk data yang jarang berubah (profil, katalog skrining). Endpoint yang
+  /// di-polling (chat, notifikasi, status konsultasi) tidak boleh memakainya.
   Future<dynamic> get(
     String url, {
     Map<String, String>? queryParams,
     bool authenticated = false,
+    Duration? cacheTtl,
   }) async {
     Uri uri = Uri.parse(url);
     if (queryParams != null && queryParams.isNotEmpty) {
       uri = uri.replace(queryParameters: queryParams);
     }
+    if (cacheTtl == null) return _get(url, uri, authenticated);
 
+    final identity = authenticated ? await _accessToken() : '';
+    final key = '$identity|$uri';
+    final cached = _readCache[key];
+    if (cached != null && DateTime.now().isBefore(cached.expiresAt)) {
+      return cached.body;
+    }
+    final pending = _inFlightReads[key];
+    if (pending != null) return pending;
+    final request = _get(url, uri, authenticated).then((body) {
+      _readCache[key] = (expiresAt: DateTime.now().add(cacheTtl), body: body);
+      return body;
+    });
+    _inFlightReads[key] = request;
+    try {
+      return await request;
+    } finally {
+      if (identical(_inFlightReads[key], request)) _inFlightReads.remove(key);
+    }
+  }
+
+  Future<dynamic> _get(String url, Uri uri, bool authenticated) async {
     try {
       _requireSecureTransport(uri);
       var response = await _sendJsonRequest(
@@ -120,6 +157,7 @@ class ApiClient {
     Duration timeout = timeoutDuration,
     bool authenticated = false,
   }) async {
+    clearReadCache();
     final uri = Uri.parse(url);
     try {
       _requireSecureTransport(uri);
@@ -160,6 +198,7 @@ class ApiClient {
     bool authenticated = true,
     required void Function(Map<String, dynamic> event) onEvent,
   }) async {
+    clearReadCache();
     final uri = Uri.parse(url);
     try {
       _requireSecureTransport(uri);
@@ -220,6 +259,7 @@ class ApiClient {
     Duration timeout = timeoutDuration,
     bool authenticated = true,
   }) async {
+    clearReadCache();
     final uri = Uri.parse(url);
     try {
       _requireSecureTransport(uri);
@@ -256,6 +296,7 @@ class ApiClient {
     Duration timeout = timeoutDuration,
     bool authenticated = true,
   }) async {
+    clearReadCache();
     final uri = Uri.parse(url);
     try {
       _requireSecureTransport(uri);
@@ -278,6 +319,7 @@ class ApiClient {
     Duration timeout = timeoutDuration,
     bool authenticated = true,
   }) async {
+    clearReadCache();
     final uri = Uri.parse(url);
     try {
       _requireSecureTransport(uri);
@@ -301,6 +343,7 @@ class ApiClient {
     Map<String, String>? fields,
     Duration timeout = aiTimeoutDuration,
   }) async {
+    clearReadCache();
     final uri = Uri.parse(url);
     try {
       _requireSecureTransport(uri);

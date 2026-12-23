@@ -12,8 +12,13 @@ class MedicalProfileRepositoryImpl implements IMedicalProfileRepository {
   String get _endpoint => '${ApiEndpoints.baseUrl}/profile/medical';
 
   @override
-  Future<MedicalProfileEntity> get() async =>
-      mapMedicalProfile(await _client.get(_endpoint, authenticated: true));
+  Future<MedicalProfileEntity> get() async => mapMedicalProfile(
+    await _client.get(
+      _endpoint,
+      authenticated: true,
+      cacheTtl: const Duration(seconds: 30),
+    ),
+  );
 
   @override
   Future<MedicalProfileEntity> update(Map<String, dynamic> payload) async =>

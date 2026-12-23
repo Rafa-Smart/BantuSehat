@@ -49,8 +49,10 @@ def check_metrics() -> list[str]:
     index_count = sum(len(re.findall(r"CREATE\s+INDEX", t, re.IGNORECASE)) for t in sql_texts)
     if policy_count != 61:
         errors.append(f"Expected 61 RLS policies, found {policy_count}")
-    if index_count != 59:
-        errors.append(f"Expected 59 SQL indexes, found {index_count}")
+    # 59 index statis + 1 generator di migration_rls_initplan_and_fk_indexes.sql yang membuat index
+    # untuk setiap foreign key satu kolom yang belum ter-index (27 di proyek cloud, 2026-12-23).
+    if index_count != 60:
+        errors.append(f"Expected 60 CREATE INDEX statements (59 static + 1 FK generator), found {index_count}")
     return errors
 
 
@@ -60,7 +62,7 @@ def main() -> int:
         for err in errors:
             print(f"ERROR: {err}", file=sys.stderr)
         return 1
-    print(f"OK: verified {len(DOC_FILES)} documentation files, 35 screening modules (293 questions), 61 RLS policies, 59 indexes.")
+    print(f"OK: verified {len(DOC_FILES)} documentation files, 35 screening modules (293 questions), 61 RLS policies, 60 CREATE INDEX statements (59 static + FK generator).")
     return 0
 
 

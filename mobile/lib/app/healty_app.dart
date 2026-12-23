@@ -154,7 +154,10 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
       }
     });
     if (signedIn) {
-      await _refreshConsent(restoreHistory: restored, background: cached != null);
+      await _refreshConsent(
+        restoreHistory: restored,
+        background: cached != null,
+      );
     } else {
       setState(() => _consentChecked = true);
     }
@@ -190,7 +193,11 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
     if (userId == null) return;
     try {
       if (status.accepted) {
-        await _consentCache.remember(userId, status.noticeVersion, status.acceptedAt);
+        await _consentCache.remember(
+          userId,
+          status.noticeVersion,
+          status.acceptedAt,
+        );
       } else {
         await _consentCache.forget(userId);
       }
@@ -201,7 +208,10 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
 
   /// [background]: status dari cache sudah tampil; jangan kembali ke layar pemeriksaan
   /// dan jangan menimpa tampilan bila server sementara tidak terjangkau.
-  Future<void> _refreshConsent({bool restoreHistory = true, bool background = false}) async {
+  Future<void> _refreshConsent({
+    bool restoreHistory = true,
+    bool background = false,
+  }) async {
     if (mounted && !background) {
       setState(() {
         _consentChecked = false;
@@ -255,6 +265,7 @@ class _HealtyAppState extends State<HealtyApp> with WidgetsBindingObserver {
   }
 
   Future<void> _handleSignOut() async {
+    ApiClient.clearReadCache();
     String? warning;
     try {
       await _auth.signOut();
