@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/sos_countdown_sheet.dart';
 import '../widgets/home/home_screening_hub_section.dart';
-import 'heart_rate_screen.dart';
 import 'screening_interview_screen.dart';
 import 'screening_history_screen.dart';
 import 'profile_settings_screen.dart';
@@ -75,16 +74,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  void _openHeartRate(BuildContext context) {
-    HapticFeedback.selectionClick();
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => HeartRateScreen(appState: appState),
-      ),
-    );
-  }
-
   void _openChat() {
     HapticFeedback.selectionClick();
     appState.setTabIndex(1);
@@ -136,7 +125,6 @@ class HomeScreen extends StatelessWidget {
         builder: (_) => HearingScreeningScreen(appState: appState),
       ),
     ),
-    onHeartRate: () => _openHeartRate(context),
     // "!" langsung membuka hitung mundur SOS, seperti tombol web.
     onSos: () =>
         unawaited(showSosCountdownSheet(context, triggerSource: 'manual_sos')),

@@ -41,9 +41,13 @@ import '../widgets/scanner_result_cards.dart';
 import '../widgets/tab_state_builder.dart';
 import '../widgets/clone_section_header.dart';
 import '../state/healty_app_state.dart';
+import 'heart_rate_screen.dart';
 import 'screening_interview_screen.dart';
 import 'screening_result_screen.dart';
 import 'soap_rme_screen.dart';
+
+/// Indeks tab Pindai untuk pengukuran detak jantung (kamera PPG).
+const int heartRateScannerTab = 3;
 
 class ScannerHubScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -327,12 +331,20 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
                       const SizedBox(height: 13),
                       _buildSegmentedTab(currentTab),
                       const SizedBox(height: 16),
-                      _buildInputPickerSection(currentTab),
-                      const SizedBox(height: 24),
+                      if (currentTab == heartRateScannerTab) ...[
+                        // Pengukuran PPG ditanam langsung; kamera berhenti
+                        // saat pindah tab karena panel ikut dibuang.
+                        HeartRateScreen(appState: widget.appState),
+                        const SizedBox(height: 28),
+                      ] else ...[
+                        _buildInputPickerSection(currentTab),
+                        const SizedBox(height: 24),
+                      ],
                     ]),
                   ),
                 ),
-                ..._buildResultSlivers(currentTab),
+                if (currentTab != heartRateScannerTab)
+                  ..._buildResultSlivers(currentTab),
               ],
             ),
           ),
@@ -578,6 +590,7 @@ class _ScannerHubScreenState extends State<ScannerHubScreen> {
         (label: 'Hasil Lab', icon: Icons.description_outlined),
         (label: 'Kulit', icon: Icons.fingerprint_rounded),
         (label: 'Luka', icon: Icons.healing_rounded),
+        (label: 'Detak Jantung', icon: Icons.monitor_heart_outlined),
       ],
       selectedIndex: currentTab,
       enabled: !_isPickingInput,

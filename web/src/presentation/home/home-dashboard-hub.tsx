@@ -122,12 +122,6 @@ export function HomeEarlyDetectionHub() {
             <span>Riwayat Skrining</span>
           </Link>
           <Link
-            href="/app/detak-jantung"
-            className="inline-flex items-center gap-1.5 min-h-10 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition-colors"
-          >
-            <span>Detak Jantung (Android)</span>
-          </Link>
-          <Link
             href="/app/gerakan-tangan"
             className="inline-flex items-center gap-1.5 min-h-10 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition-colors"
           >

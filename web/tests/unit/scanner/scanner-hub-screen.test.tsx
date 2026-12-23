@@ -56,4 +56,16 @@ describe('ScannerHubScreen Component', () => {
     expect(html).toContain('Keterangan luka (opsional)');
     expect(html).toContain('Keputusan pencegahan tetanus tetap memerlukan penilaian tenaga kesehatan');
   });
+
+  it('renders the heart-rate (PPG) panel in the same page when initialTab is 3', () => {
+    const html = renderToString(<ScannerHubScreen initialTab={3} />);
+
+    expect(html).toContain('Detak Jantung');
+    expect(html).toContain('Cek Detak Jantung (PPG)');
+    expect(html).toContain('Simpan catatan BPM');
+    expect(html).toContain('Terkunci di Versi Web');
+    // Pemilih berkas lab/kulit/luka tidak tampil di tab ini.
+    expect(html).not.toContain('Jenis rentang rujukan pada hasil lab');
+    expect(html).not.toContain('PANDUAN SINGKAT');
+  });
 });
