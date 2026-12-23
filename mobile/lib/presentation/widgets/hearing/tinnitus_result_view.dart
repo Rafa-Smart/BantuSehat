@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../state/healty_app_state.dart';
+import '../../../domain/services/thi_questionnaire.dart';
+import '../screening_charts.dart';
+import '../screening_flow_shell.dart';
+
+/// Kartu hasil tinnitus & THI-25; setara `tinnitus-result-view.tsx` (web).
+class TinnitusResultView extends StatelessWidget {
+  final ThiEvaluation eval;
+  final bool hasTinnitus;
+  final String tinnitusEar;
+  final int tinnitusPitchHz;
+  final bool saving;
+  final String? saveError;
+  final String? measurementId;
+  final VoidCallback onRetrySave;
+  final VoidCallback onRetake;
+  final HealtyAppState appState;
+
+  const TinnitusResultView({
+    super.key,
+    required this.eval,
+    required this.hasTinnitus,
+    required this.tinnitusEar,
+    required this.tinnitusPitchHz,
+    required this.saving,
+    required this.saveError,
+    required this.measurementId,
+    required this.onRetrySave,
+    required this.onRetake,
+    required this.appState,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final status = (!hasTinnitus || eval.grade <= 1)
+        ? IndicativeStatus.normal
+        : eval.grade == 2
+        ? IndicativeStatus.monitor
+        : IndicativeStatus.consult;
+    final earLabel = tinnitusEar == 'right'
+        ? 'Kanan'
+        : (tinnitusEar == 'left' ? 'Kiri' : 'Keduanya');
+    final interp = !hasTinnitus
+        ? 'Anda melaporkan tidak mengalami keluhan telinga berdenging (tinnitus). Bila suatu saat muncul dengingan menetap atau mendadak, lakukan evaluasi lebih lanjut.'
+        : 'Keluhan tinnitus dicatat pada telinga $earLabel dengan estimasi nada $tinnitusPitchHz Hz. Skor THI-25: ${eval.totalScore}/100 (${eval.gradeLabel}). ${eval.summary}';
+
+    return ScreeningResultCard(
+      title: 'Hasil Skrining Tinnitus & THI-25',
+      status: status,
+      reliability: ReliabilityGrade.high,
+      reliabilityNote: hasTinnitus
+          ? '25/25 butir THI-25 FKUI-RSCM lengkap'
+          : 'Laporan tidak ada keluhan tinnitus',
+      metrics: [
+        ScreeningMetricTile(
+          label: 'Keluhan Tinnitus',
+          value: hasTinnitus ? 'Ada ($earLabel)' : 'Tidak Ada',
+          sublabel: hasTinnitus
+              ? 'Nada ~$tinnitusPitchHz Hz'
+              : 'Skrining negatif',
+          accentColor: status == IndicativeStatus.normal
+              ? AppColors.kemenkesGreen
+              : status == IndicativeStatus.monitor
+              ? AppColors.amber600
+              : AppColors.triageRed,
+        ),
+        ScreeningMetricTile(
+          label: 'Skor THI-25',
+          value: hasTinnitus ? '${eval.totalScore}/100' : '0/100',
+          sublabel: hasTinnitus ? eval.gradeLabel : 'Tidak ada dampak',
+        ),
+      ],
+      chart: hasTinnitus
+          ? BarComparisonChart(
+              title: 'Subskala THI-25 (Fungsional · Emosional · Katastropik)',
+              items: [
+                BarChartItem(
+                  label: 'Fungsional (11 butir)',
+                  value: eval.functionalScore.toDouble(),
+                  maxValue: 44,
+                  valueText: '${eval.functionalScore}/44',
+                  color: AppColors.sky600,
+                ),
+                BarChartItem(
+                  label: 'Emosional (9 butir)',
+                  value: eval.emotionalScore.toDouble(),
+                  maxValue: 36,
+                  valueText: '${eval.emotionalScore}/36',
+                  color: AppColors.teal700,
+                ),
+                BarChartItem(
+                  label: 'Katastropik (5 butir)',
+                  value: eval.catastrophicScore.toDouble(),
+                  maxValue: 20,
+                  valueText: '${eval.catastrophicScore}/20',
+                  color: AppColors.rose600,
+                ),
+              ],
+            )
+          : null,
+      interpretation: interp,
+      whenToSeeDoctor: 'Segera konsultasi ke dokter THT-KL bila tinnitus hanya terdengar di satu telinga, berdenyut mengikuti detak nadi, atau disertai penurunan pendengaran dan pusing berputar.',
+      shareableSummary: hasTinnitus
+          ? 'BantuSehat · Skrining Tinnitus THI-25: ${eval.totalScore}/100 (${eval.gradeLabel}), ~$tinnitusPitchHz Hz, sisi $earLabel.'
+          : 'BantuSehat · Skrining Tinnitus: Tidak ada keluhan berdenging.',
+      saving: saving,
+      saveError: saveError,
+      onRetrySave: onRetrySave,
+      onRetake: onRetake,
+      appState: appState,
+      chatHandoff: EarlyDetectionChatHandoff(
+        instrumentTab: 'tinnitus_screening',
+        instrumentLabel: 'Skrining Tinnitus & THI-25',
+        summary: hasTinnitus
+            ? '~$tinnitusPitchHz Hz ($earLabel) · THI-25 ${eval.totalScore}/100 (${eval.gradeLabel})'
+            : 'Tidak ada keluhan tinnitus',
+        measurementId: measurementId,
+      ),
+    );
+  }
+}
