@@ -98,7 +98,8 @@ def test_autogen_never_overwrites_existing_encryption_key():
     assert "DATA_ENCRYPTION_KEY" not in values
 
 
-def test_autogen_fills_empty_values():
+def test_autogen_fills_empty_values(monkeypatch):
+    monkeypatch.setattr(autogen, "_vapid_pair_openssl", lambda: None)  # tanpa openssl & .venv
     values, notes = autogen.generate_missing({}, None)
     assert len(base64.urlsafe_b64decode(values["DATA_ENCRYPTION_KEY"])) == 32
     for key in ("TELEGRAM_DISPATCH_SECRET", "WEB_PUSH_DISPATCH_SECRET",
@@ -152,7 +153,10 @@ def test_enter_skips_every_service_and_summary_lists_them(root):
     assert len(base64.urlsafe_b64decode(env["DATA_ENCRYPTION_KEY"])) == 32
     assert is_placeholder(env.get("GEMINI_API_KEY"))
     assert "./bantusehat setup gemini" in io.text
-    assert "Langkah 4 dari 9" in io.text
+    # Enter pada menu = jalur Docker: Supabase cloud tidak ditanyakan.
+    assert env["BANTUSEHAT_MODE"] == "docker"
+    assert "Langkah 4 dari 8" in io.text
+    assert "  Project URL: " not in io.prompts and "penyimpanan) · WAJIB" not in io.text
 
 
 def test_full_flow_saves_keys_mirrors_web_and_never_prints_secrets(root):
@@ -165,9 +169,10 @@ def test_full_flow_saves_keys_mirrors_web_and_never_prints_secrets(root):
         "",                                      # google dilewati
     ]
     io = FakeIO(answers)
-    wizard.run_setup(root, ["--tanpa-install"], ui=io.ui(), get=fake_get(200), interactive=True)
+    wizard.run_setup(root, ["cloud", "--tanpa-install"], ui=io.ui(), get=fake_get(200), interactive=True)
 
     env = read_env(root / ".env")
+    assert env["BANTUSEHAT_MODE"] == "cloud" and "  Project URL: " in io.prompts
     assert env["SUPABASE_URL"] == SUPA_URL
     assert env["GEMINI_API_KEY"] == GEMINI and env["GROQ_API_KEY"] == GROQ
     web = read_env(root / "web" / ".env.local")
@@ -228,3 +233,85 @@ def test_status_exits_nonzero_until_required_service_is_filled(root):
     update_env(root / ".env", {"SUPABASE_URL": SUPA_URL, "SUPABASE_PUBLISHABLE_KEY": SUPA_PUB,
                                "SUPABASE_SECRET_KEY": SUPA_SECRET})
     assert wizard.run_setup(root, ["status"], ui=FakeIO([]).ui()) == 0
+
+
+# ─── jalur A/B/C ──────────────────────────────────────────────────────────────
+
+def test_menu_choice_three_hands_over_to_setup_prod_without_touching_files(root):
+    io = FakeIO(["3"])
+    assert wizard.run_setup(root, ["--tanpa-install"], ui=io.ui(), get=fake_get(), interactive=True) == wizard.GO_PROD
+    assert not (root / ".env").exists()
+
+
+def test_menu_retries_on_junk_then_falls_back_to_default(root):
+    io = FakeIO(["9", "x", "abc"])
+    assert wizard.choose_mode(io.ui(), {}) == wizard.MODE_DOCKER
+    assert io.text.count("Ketik 1, 2, atau 3") == 3
+
+
+def test_menu_defaults_to_cloud_when_env_already_points_at_cloud_supabase():
+    assert wizard._default_mode({"SUPABASE_URL": SUPA_URL}) == wizard.MODE_CLOUD
+    assert wizard._default_mode({"SUPABASE_URL": "http://localhost:54321"}) == wizard.MODE_DOCKER
+    assert wizard._default_mode({"SUPABASE_URL": SUPA_URL, "BANTUSEHAT_MODE": "docker"}) == wizard.MODE_DOCKER
+
+
+def test_local_alias_is_docker_and_never_asks_for_supabase(root):
+    io = FakeIO([])
+    wizard.run_setup(root, ["local", "--tanpa-install"], ui=io.ui(), get=fake_get(), interactive=True)
+    assert read_env(root / ".env")["BANTUSEHAT_MODE"] == "docker"
+    assert "  Project URL: " not in io.prompts and "penyimpanan) · WAJIB" not in io.text
+
+
+def test_docker_mode_status_does_not_demand_cloud_supabase(root):
+    (root / ".env").write_text("BANTUSEHAT_MODE=docker\n", encoding="utf-8")
+    io = FakeIO([])
+    assert wizard.run_setup(root, ["status"], ui=io.ui()) == 0
+    assert "./bantusehat up" in io.text
+
+
+def test_non_interactive_setup_without_mode_asks_nothing_and_sets_no_mode(root):
+    io = FakeIO([])
+    assert wizard.run_setup(root, ["--yes", "--tanpa-install"], ui=io.ui(), get=fake_get()) == 0
+    assert io.prompts == [] and "BANTUSEHAT_MODE" not in read_env(root / ".env")
+
+
+def test_openssl_vapid_fallback_produces_a_pair_pywebpush_accepts():
+    import shutil as _sh
+    if not _sh.which("openssl"):
+        pytest.skip("openssl tidak ada")
+    pywebpush = pytest.importorskip("py_vapid")
+    pub, priv = autogen._vapid_pair_openssl()
+    raw_pub = base64.urlsafe_b64decode(pub + "=" * (-len(pub) % 4))
+    assert len(raw_pub) == 65 and raw_pub[0] == 4
+    vapid = pywebpush.Vapid.from_raw(priv.encode())
+    from cryptography.hazmat.primitives import serialization
+    derived = vapid.public_key.public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+    assert derived == raw_pub  # kunci publik benar-benar milik kunci privat itu
+
+
+def test_openssl_fallback_rejects_unexpected_output():
+    import subprocess as _sp
+    bad = lambda *a, **k: _sp.CompletedProcess(a, 0, b"\x00" * 50, b"")  # noqa: E731
+    assert autogen._vapid_pair_openssl(run=bad) is None
+
+
+def test_autogen_uses_openssl_when_no_venv(monkeypatch):
+    monkeypatch.setattr(autogen, "_vapid_pair_openssl", lambda: ("PUB", "PRIV"))
+    values, notes = autogen.generate_missing({}, None)
+    assert values["WEB_PUSH_VAPID_PUBLIC_KEY"] == "PUB" and not any("VAPID" in n for n in notes)
+
+
+def test_cloud_setup_that_skips_supabase_fails_but_local_and_unchosen_do_not(root):
+    skip_all = [""] * 12
+    io = FakeIO(skip_all)
+    assert wizard.run_setup(root, ["cloud", "--tanpa-install"], ui=io.ui(), get=fake_get(200), interactive=True) == 1
+    assert "belum" in io.text
+    for args in (["local", "--tanpa-install"], ["--tanpa-install", "--yes"]):
+        (root / ".env").unlink(missing_ok=True)
+        assert wizard.run_setup(root, args, ui=FakeIO(skip_all).ui(), get=fake_get(200), interactive=False) == 0
+
+
+def test_cloud_setup_with_supabase_succeeds(root):
+    answers = [SUPA_URL, SUPA_PUB, SUPA_SECRET] + [""] * 8
+    assert wizard.run_setup(root, ["cloud", "--tanpa-install"], ui=FakeIO(answers).ui(),
+                            get=fake_get(200), interactive=True) == 0

@@ -75,3 +75,12 @@ def update_env(path: Path, values: dict[str, str]) -> None:
 def mask(value: str) -> str:
     v = (value or "").strip()
     return f"…{v[-4:]}" if len(v) > 8 else "…"
+
+
+def local_setting(root: Path, name: str, default: str) -> str:
+    """Nilai seperti yang dilihat docker compose: variabel shell dulu, lalu .env, lalu bawaan.
+
+    Dipakai untuk port BANTUSEHAT_*; tanpa ini port yang ditulis di .env diabaikan CLI
+    padahal compose memakainya."""
+    import os
+    return os.environ.get(name) or read_env(root / ".env").get(name) or default
