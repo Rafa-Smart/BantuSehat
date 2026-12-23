@@ -1,0 +1,10 @@
+{
+  "description": "kulit kosong",
+  "input": {
+    "kind": "skin",
+    "value": null
+  },
+  "expected": {
+    "lines": []
+  }
+}

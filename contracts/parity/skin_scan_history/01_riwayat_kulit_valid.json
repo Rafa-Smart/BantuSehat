@@ -1,0 +1,41 @@
+{
+  "description": "riwayat kulit valid",
+  "input": [
+    {
+      "record_id": "s1",
+      "predicted_class": "Nevus",
+      "confidence": 0.8,
+      "risk_level": "low",
+      "image_url": " https://x/y.jpg ",
+      "created_at": "2026-12-20T10:00:00Z"
+    },
+    {
+      "record_id": "s2",
+      "predicted_class": "Nevus",
+      "confidence": 0.8,
+      "risk_level": "low",
+      "image_url": null,
+      "created_at": "2026-12-20T10:00:00Z"
+    }
+  ],
+  "expected": [
+    {
+      "record_id": "s1",
+      "predicted_class": "Nevus",
+      "confidence": 0.8,
+      "risk": "low",
+      "image_url": "https://x/y.jpg",
+      "focus_overlay_url": null,
+      "created_at": "2026-12-20T10:00:00Z"
+    },
+    {
+      "record_id": "s2",
+      "predicted_class": "Nevus",
+      "confidence": 0.8,
+      "risk": "low",
+      "image_url": null,
+      "focus_overlay_url": null,
+      "created_at": "2026-12-20T10:00:00Z"
+    }
+  ]
+}

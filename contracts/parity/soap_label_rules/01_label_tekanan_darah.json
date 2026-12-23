@@ -1,0 +1,11 @@
+{
+  "description": "label \"  Tekanan   Darah  \"",
+  "input": {
+    "value": "  Tekanan   Darah  "
+  },
+  "expected": {
+    "normalized": "Tekanan Darah",
+    "group_error": null,
+    "title_error": null
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "description": "sumber \"\"",
+  "input": {
+    "source_type": ""
+  },
+  "expected": {
+    "label": "Data klinis lain"
+  }
+}

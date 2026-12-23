@@ -1,0 +1,9 @@
+{
+  "description": "kosong",
+  "input": {
+    "records": []
+  },
+  "expected": {
+    "groups": []
+  }
+}

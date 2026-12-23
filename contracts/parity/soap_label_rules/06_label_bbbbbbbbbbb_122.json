@@ -1,0 +1,11 @@
+{
+  "description": "label \" bbbbbbbbbbb…(122)\"",
+  "input": {
+    "value": " bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb "
+  },
+  "expected": {
+    "normalized": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "group_error": "Nama grup maksimal 80 karakter.",
+    "title_error": null
+  }
+}

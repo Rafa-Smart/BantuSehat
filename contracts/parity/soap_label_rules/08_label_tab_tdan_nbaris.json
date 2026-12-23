@@ -1,0 +1,11 @@
+{
+  "description": "label \"Tab\\tdan\\nbaris\"",
+  "input": {
+    "value": "Tab\tdan\nbaris"
+  },
+  "expected": {
+    "normalized": "Tab dan baris",
+    "group_error": null,
+    "title_error": null
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "description": "kulit overlay bukan PNG diabaikan",
+  "input": {
+    "record_id": " skin-1 ",
+    "predicted_class": " Nevus Melanositik ",
+    "confidence": 0.87,
+    "risk_level": "LOW",
+    "visual_description": "  Lesi cokelat bulat dengan tepi rata dan warna seragam.  ",
+    "kemenkes_triage_guideline": " Pantau tiap bulan. ",
+    "abcde": {
+      "asymmetry_detected": false,
+      "border_irregular": true,
+      "color_variation_count": 2,
+      "estimated_diameter_mm": 7.5,
+      "evolving_signs": null
+    },
+    "class_probabilities": [
+      {
+        "class_code": "nv",
+        "label": "Nevus",
+        "probability": 0.87
+      },
+      {
+        "class_code": "mel",
+        "probability": "x"
+      },
+      "bukan objek"
+    ],
+    "citations": [],
+    "focus_overlay_base64": "bm90LXBuZw==",
+    "visualization_type": "approximate_focus_box"
+  },
+  "expected": {
+    "record_id": "skin-1",
+    "predicted_class": "Nevus Melanositik",
+    "confidence": 0.87,
+    "risk": "low",
+    "visual_description": "Lesi cokelat bulat dengan tepi rata dan warna seragam.",
+    "recommendation": "Pantau tiap bulan.",
+    "abcde": {
+      "asymmetry": false,
+      "border": true,
+      "color": true,
+      "diameter_gt_6mm": true,
+      "evolving": null,
+      "positive": 2
+    },
+    "class_probabilities": [
+      {
+        "code": "nv",
+        "label": "Nevus",
+        "probability": 0.87
+      },
+      {
+        "code": "mel",
+        "label": "",
+        "probability": 0
+      }
+    ],
+    "has_overlay": false,
+    "citation_count": 0,
+    "profile_risk_flags": []
+  }
+}

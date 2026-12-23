@@ -51,11 +51,18 @@ SoapRecordExtras mapSoapRecordExtras(
           aiStatus: jsString(entry['ai_status'], 'ai'),
           plainSummary: jsString(entry['plain_summary'], '').trim(),
           basis: _mapBasis(entry['basis']),
+          sourceTypes: _sourceTypes(entry['sources']),
         ),
       ),
     ),
   );
 }
+
+List<String> _sourceTypes(Object? raw) => raw is List
+    ? List.unmodifiable(
+        raw.whereType<Map>().map((s) => s['source_type']).whereType<String>(),
+      )
+    : const <String>[];
 
 List<String> _stringList(Object? raw) => raw is List
     ? List.unmodifiable(
