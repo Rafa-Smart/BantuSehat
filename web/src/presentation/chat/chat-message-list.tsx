@@ -4,9 +4,7 @@ import type { RefObject } from 'react';
 import { BusySkeleton, LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 import { canRecommendMedicine } from '@/domain/chat/chat-recommendation-eligibility';
 import type { ChatMessage, ChatReminderDraft, ChatSuggestedAction, ChatThinkingStep } from '@/domain/entities/chat';
-import type { ClinicalJourney } from '@/domain/entities/clinical-journey';
 import { AlertTriangleIcon } from '@/presentation/components/icons';
-import { ChatJourneyAttachBar } from './chat-journey-attach-bar';
 import { ChatMessageBubble } from './chat-message-bubble';
 import type { FollowUpAnswerEntry } from './chat-follow-up-wizard';
 import { ChatThinkingSteps } from './chat-thinking-steps';
@@ -22,14 +20,12 @@ export interface ChatMessageListProps {
   historyError: string | null;
   hasEmergency: boolean;
   emergencyInstruction: string | undefined;
-  activeJourney: ClinicalJourney | null;
   prefill: string | null | undefined;
   text: string;
   activeThinkingSteps: ChatThinkingStep[];
   speakingMessageId: string | null;
   messagesEndRef: RefObject<HTMLDivElement | null>;
   onRetryHistory: () => void;
-  onAttachJourney: (promptText: string) => void;
   onSelectStarterPrompt: (prompt: string) => void;
   onSpeak: (message: ChatMessage) => void;
   onStopSpeak: () => void;
@@ -53,14 +49,12 @@ export function ChatMessageList({
   historyError,
   hasEmergency,
   emergencyInstruction,
-  activeJourney,
   prefill,
   text,
   activeThinkingSteps,
   speakingMessageId,
   messagesEndRef,
   onRetryHistory,
-  onAttachJourney,
   onSelectStarterPrompt,
   onSpeak,
   onStopSpeak,
@@ -103,17 +97,6 @@ export function ChatMessageList({
       {hasEmergency && (
         <RedFlagEmergencyNotice instruction={emergencyInstruction} />
       )}
-
-      {/* Lampirkan Ringkasan Perjalanan Aktif (Fase 2) */}
-      {activeJourney &&
-        (activeJourney.screening || activeJourney.scans.length > 0) &&
-        !prefill &&
-        text.trim().length === 0 && (
-          <ChatJourneyAttachBar
-            journey={activeJourney}
-            onAttach={onAttachJourney}
-          />
-        )}
 
       {/* Contoh Pertanyaan jika baru ada pesan selamat datang */}
       {messages.length === 1 && !isLoadingHistory && (

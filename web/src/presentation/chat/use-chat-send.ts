@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChatClarificationAnswer, ChatMessage, ChatThinkingStep } from '@/domain/entities/chat';
 import { buildErrorChatMessage, buildUserChatMessage } from '@/domain/chat/chat-send';
-import type { ChatScreeningContext } from '@/domain/entities/clinical-journey';
 import type { ConductClinicalChatUseCase } from '@/domain/usecases/conduct-clinical-chat';
 import { readActiveJourney, writeActiveJourney } from '@/composition/journey';
 import { useScanProfilePreference } from '@/presentation/scanner/use-scan-profile-preference';
@@ -35,8 +34,6 @@ const CRISIS_AUTO_TRIGGER_INTERVAL_MS = 15 * 60 * 1000;
 interface UseChatSendParams {
   useCase: ConductClinicalChatUseCase;
   conversation: ChatConversation;
-  activeScreeningContext: ChatScreeningContext | undefined;
-  soapRecordId: string | undefined;
   soapSelection?: SoapChatSelection;
   isLoadingHistory: boolean;
   setText: (text: string) => void;
@@ -48,8 +45,6 @@ interface UseChatSendParams {
 export function useChatSend({
   useCase,
   conversation,
-  activeScreeningContext,
-  soapRecordId,
   soapSelection,
   isLoadingHistory,
   setText,
@@ -121,11 +116,11 @@ export function useChatSend({
     const effectivePainScale =
       overridePainScale !== undefined
         ? overridePainScale
-        : (painScale ?? activeScreeningContext?.knownPainScale ?? null);
+        : painScale;
     const effectiveDurationDays =
       overrideDurationDays !== undefined
         ? overrideDurationDays
-        : (durationDays ?? activeScreeningContext?.knownDurationDays ?? null);
+        : durationDays;
 
     const userMessage = buildUserChatMessage({
       messageCount: messages.length,
@@ -146,8 +141,6 @@ export function useChatSend({
         consultationId,
         painScale: effectivePainScale ?? undefined,
         durationDays: effectiveDurationDays ?? undefined,
-        screeningContext: activeScreeningContext,
-        soapRecordId,
         soapGroupIds: soapSelection?.groupIds,
         soapRecordIds: soapSelection?.recordIds,
         mode: options?.mode,

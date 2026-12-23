@@ -57,6 +57,14 @@ Dokumen ini mencatat jawaban atas pertanyaan terbuka, disinkronkan dengan kode y
 ### 11. Perubahan `subjective.py` di working tree `feat/deteksi-soap-konteks`
 **Keputusan:** Dibiarkan. Isinya sama dengan commit `92794c5` di PR. Saat branch digabung, konflik seharusnya nol karena perubahannya identik.
 
+### 12. Konteks chat hanya dari SOAP (2026-12-23)
+**Keputusan:** Konteks AI di chat hanya berasal dari grup/rekam SOAP yang dipilih pasien. Berlaku sama di web dan Flutter.
+- Konteks "journey" (hasil wawancara/scan/deteksi dini terakhir) tidak lagi otomatis ikut ke chat. Skala nyeri dan durasi dari skrining juga tidak lagi diisi otomatis.
+- Semua kartu/pill indikator journey dihapus: banner di shell web, kartu melayang di Flutter, pill "Konteks Aktif", kartu "Lampirkan ringkasan", dan kartu di halaman SOAP.
+- Backend tidak lagi memuat "rekam SOAP hari ini" secara diam-diam bila tidak ada id terkirim (`execute_today` dihapus).
+- Hasil wawancara/scan masuk ke SOAP lewat tombol "Simpan ke SOAP" di halaman hasil (penjaga simpan-sebelum-keluar tetap). Setelah itu pasien memilihnya sebagai konteks di chat.
+- Tes yang mengunci: `backend/tests/unit/test_soap_context_explicit_only.py`, `mobile/test/chat_context_soap_only_test.dart`, golden karakterisasi `web/tests/characterization/golden/chat-screen.json`.
+
 ## Yang masih butuh keputusan Anda
 - Izin menghapus catatan uji di akun uji. Saya tidak akan menghapus tanpa persetujuan.
 - Izin commit landing dan dokumen ini. Saya belum commit tanpa perintah Anda.

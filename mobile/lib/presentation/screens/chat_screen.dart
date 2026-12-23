@@ -256,29 +256,6 @@ class _ChatScreenState extends State<ChatScreen> {
                       if (index == 0) {
                         return Column(
                           children: [
-                            if (widget.appState.activeJourney?.hasContext ==
-                                true)
-                              Card(
-                                color: AppColors.sky100,
-                                child: ListTile(
-                                  leading: const Icon(
-                                    Icons.medical_information_outlined,
-                                  ),
-                                  title: const Text(
-                                    'Konteks perjalanan klinis aktif',
-                                  ),
-                                  subtitle: Text(
-                                    widget.appState.activeJourney!
-                                        .buildSummaryText(),
-                                  ),
-                                  trailing: IconButton(
-                                    tooltip: 'Hapus konteks',
-                                    icon: const Icon(Icons.close),
-                                    onPressed:
-                                        widget.appState.clearActiveJourney,
-                                  ),
-                                ),
-                              ),
                             Wrap(
                               alignment: WrapAlignment.end,
                               crossAxisAlignment: WrapCrossAlignment.center,

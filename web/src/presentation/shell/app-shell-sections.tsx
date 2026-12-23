@@ -2,7 +2,6 @@
 
 import { type ReactNode } from 'react';
 import Link from 'next/link';
-import { ActiveJourneyBanner } from '../journey/active-journey-banner';
 import type { ClinicalJourney } from '@/domain/entities/clinical-journey';
 import { clearActiveJourney } from '@/composition/journey';
 import { WorkspacePageHeader } from '../workspace/workspace-page-header';
@@ -60,8 +59,6 @@ export function ShellMain({
           </Link>
         </aside>
       ) : null}
-
-      {isPatientRole ? <ActiveJourneyBanner currentPath={currentPath} /> : null}
 
       {isUnauthorizedRoute ? (
         <div className="mx-auto max-w-lg rounded-3xl bg-white/90 p-8 text-center shadow-sm ring-1 ring-slate-200/80">

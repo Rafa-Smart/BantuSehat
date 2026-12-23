@@ -76,7 +76,10 @@ class ConductClinicalChatUseCase(ClinicalChatHelpersMixin):
         return final_output
 
     async def _with_soap_context(self, inp: ClinicalChatInput) -> ClinicalChatInput:
-        """Muat rekam SOAP (id terkirim, atau rekam hari ini bila tidak ada id) lalu gabungkan ke konteks jurnal."""
+        """Muat hanya rekam/grup SOAP yang dipilih pasien lalu gabungkan ke konteks.
+
+        Tidak ada konteks implisit: tanpa id terkirim, chat berjalan tanpa SOAP (bukan "rekam hari ini").
+        """
         if (inp.soap_group_ids or inp.soap_record_ids) and self._soap_group_context_resolver is not None:
             group_context = await self._soap_group_context_resolver.execute(
                 inp.user_id,
@@ -89,14 +92,9 @@ class ConductClinicalChatUseCase(ClinicalChatHelpersMixin):
                 inp,
                 screening_context=merge_soap_into_context(inp.screening_context, group_context),
             )
-        if self._soap_context_resolver is None:
+        if self._soap_context_resolver is None or not inp.soap_record_id:
             return inp
-        if inp.soap_record_id:
-            soap_context = await self._soap_context_resolver.execute(inp.user_id, inp.soap_record_id)
-        else:
-            soap_context = await self._soap_context_resolver.execute_today(inp.user_id)
-            if soap_context is None:
-                return inp
+        soap_context = await self._soap_context_resolver.execute(inp.user_id, inp.soap_record_id)
         return replace(
             inp,
             screening_context=merge_soap_into_context(inp.screening_context, soap_context),

@@ -29,7 +29,6 @@ import '../data/services/android_emergency_service.dart';
 import '../data/services/reminder_notification_service.dart';
 import '../presentation/state/healty_app_state.dart';
 import 'main_shell_header.dart';
-import '../presentation/widgets/journey/journey_context_overlay.dart';
 
 /// Judul header untuk tiap tab pasien (indeks sama dengan `_patientTabPaths`).
 const List<String> _patientTabTitles = [
@@ -533,11 +532,7 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
           appBar: _shellAppBar(context, roleKey, index),
           body: Stack(
             fit: StackFit.expand,
-            children: [
-              _buildScreenStack(roleKey, index),
-              if (isPatient && MediaQuery.viewInsetsOf(context).bottom == 0)
-                JourneyContextOverlay(appState: widget.appState),
-            ],
+            children: [_buildScreenStack(roleKey, index)],
           ),
           bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
               ? null
