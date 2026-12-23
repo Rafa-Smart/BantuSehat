@@ -33,6 +33,12 @@ describe('resolveUpstreamUrl', () => {
     }
   });
 
+  it('gerbang sesi /me/bootstrap diteruskan, tetapi hanya path persisnya', () => {
+    expect(resolveUpstreamUrl(BASE, ['me', 'bootstrap'])?.toString()).toBe('https://hf.example/api/v1/me/bootstrap');
+    expect(resolveUpstreamUrl(BASE, ['me'])).toBeNull();
+    expect(resolveUpstreamUrl(BASE, ['me', 'lainnya'])).toBeNull();
+  });
+
   it('menolak path di luar allow-list', () => {
     expect(resolveUpstreamUrl(BASE, [])).toBeNull();
     expect(resolveUpstreamUrl(BASE, ['admin'])).toBeNull();
