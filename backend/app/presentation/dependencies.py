@@ -73,6 +73,7 @@ from app.composition.soap import (  # noqa: F401
 from app.composition.community import (  # noqa: F401
     get_community_store,
     get_consultation_video_service,
+    get_session_bootstrap_use_case,
 )
 from app.composition.notifications import (  # noqa: F401
     get_consultation_notification_dispatcher,

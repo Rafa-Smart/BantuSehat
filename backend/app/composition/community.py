@@ -21,3 +21,16 @@ def get_consultation_video_service() -> ConsultationVideoService:
         CommunityService(get_community_store()),
         DailyClient(get_settings().DAILY_API_KEY),
     )
+
+
+def get_session_bootstrap_use_case():
+    """Gerbang aplikasi dalam satu request: peran, persetujuan, onboarding (dibaca paralel)."""
+    from app.application.use_cases.get_session_bootstrap import GetSessionBootstrapUseCase
+    from app.composition.clinical import get_manage_medical_profile_use_case
+    from app.composition.core import get_patient_consent_use_case
+
+    return GetSessionBootstrapUseCase(
+        CommunityService(get_community_store()),
+        get_patient_consent_use_case(),
+        get_manage_medical_profile_use_case(),
+    )

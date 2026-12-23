@@ -68,3 +68,4 @@ migration_facility_source_url_unique.sql
 migration_telegram_verified_phone.sql
 migration_ai_provider_keys.sql
 migration_rate_limit_buckets_restore.sql
+migration_rls_initplan_and_fk_indexes.sql

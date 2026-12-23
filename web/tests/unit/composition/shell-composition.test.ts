@@ -23,9 +23,15 @@ describe('composition shell', () => {
     expect(Object.keys(composition).sort()).toEqual([
       'ANDROID_APK_URL',
       'CONTRAST_CHANGED_EVENT',
+      'SessionGateUnauthenticated',
+      'claimReminderSync',
+      'clearSessionGate',
+      'isGatePassed',
+      'loadSessionGate',
       'markOnboardingSeen',
       'readHighContrast',
       'readNavCollapsed',
+      'readSessionGate',
       'writeHighContrast',
       'writeNavCollapsed',
     ]);

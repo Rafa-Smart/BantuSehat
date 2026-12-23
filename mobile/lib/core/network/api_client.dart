@@ -18,10 +18,19 @@ class ApiClient {
   static const Duration aiTimeoutDuration = Duration(seconds: 75);
   bool _isSyncingConsent = false;
 
-  ApiClient({http.Client? client, this.auth})
-    : _client = client ?? http.Client();
+  /// Satu klien HTTP untuk seluruh aplikasi: koneksi keep-alive (TCP + TLS) ke backend
+  /// dipakai ulang antar-layar, alih-alih membuka koneksi baru untuk setiap repository.
+  static final http.Client _shared = http.Client();
+  final bool _ownsClient;
 
-  void close() => _client.close();
+  ApiClient({http.Client? client, this.auth})
+    : _client = client ?? _shared,
+      _ownsClient = client != null;
+
+  /// Klien bersama tidak ditutup: instance lain masih memakainya.
+  void close() {
+    if (_ownsClient) _client.close();
+  }
 
   Future<String> _accessToken() async {
     final repository = auth;

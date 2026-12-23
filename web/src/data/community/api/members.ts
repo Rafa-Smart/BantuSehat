@@ -1,5 +1,6 @@
 import { communityRequest } from '@/data/community/api/shared';
 import type { CommunityMember } from '@/domain/entities/community';
+import { clearSessionGate } from '@/data/session/session-gate';
 
 export type { CommunityMember } from '@/domain/entities/community';
 export { inferPathRoleHint, isPathAllowedForRole, resolveRoleLandingPath } from '@/domain/community/member-roles';
@@ -30,6 +31,8 @@ export function writeCachedMemberRole(role: CommunityMember['role']): void {
 }
 
 export function clearCachedMemberRole(): void {
+  // Ganti akun / keluar: gerbang sesi ikut kedaluwarsa.
+  clearSessionGate();
   if (typeof window === 'undefined') return;
   try {
     window.sessionStorage.removeItem(ROLE_CACHE_KEY);

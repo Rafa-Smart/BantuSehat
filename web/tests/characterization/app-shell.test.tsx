@@ -7,6 +7,7 @@ import { clickEveryButton } from './home-screens.harness';
 import { defineScreenSuite, type SuiteScenario } from './support/screen-suite';
 
 vi.mock('@/composition/community', async (orig) => ({ ...(await orig<object>()), ...(await import('./app-shell.harness')).communityFake.exports }));
+vi.mock('@/composition/shell', async (orig) => ({ ...(await orig<object>()), loadSessionGate: (await import('./app-shell.harness')).fakeLoadSessionGate }));
 vi.mock('@/composition/consent', async (orig) => ({ ...(await orig<object>()), PatientConsentRepositoryImpl: (await import('./app-shell.harness')).FakeConsentRepository }));
 vi.mock('@/composition/profile', async (orig) => {
   const { appFake } = await import('./app-shell.harness');

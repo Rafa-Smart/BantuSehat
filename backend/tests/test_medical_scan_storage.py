@@ -58,7 +58,7 @@ class MedicalScanStorageTests(unittest.IsolatedAsyncioTestCase):
         settings = SimpleNamespace(SUPABASE_URL="https://project.example", SUPABASE_SERVICE_ROLE_KEY="sb_secret_test-key")
         with patch("app.infrastructure.database.supabase_client.get_settings", return_value=settings):
             client = SupabaseClient()
-        with patch("app.infrastructure.database.supabase_client.httpx.AsyncClient", return_value=HttpClient()):
+        with patch("app.infrastructure.database.supabase_client.pooled_client", return_value=HttpClient()):
             await client.upload_storage_object("medical-scans", "owner/derma/scan/original.jpg", b"image", "image/jpeg")
             await client.delete_storage_objects("medical-scans", ["owner/derma/scan/original.jpg"])
 

@@ -71,7 +71,7 @@ class SupabaseApiKeyHeaderTests(unittest.IsolatedAsyncioTestCase):
         settings = SimpleNamespace(SUPABASE_URL="https://project.supabase.co", SUPABASE_SERVICE_ROLE_KEY=key)
         _FakeAsyncClient.captured_headers = []
         with patch("app.infrastructure.database.supabase_client.get_settings", return_value=settings), patch(
-            "app.infrastructure.database.supabase_client.httpx.AsyncClient", _FakeAsyncClient
+            "app.infrastructure.database.supabase_client.pooled_client", _FakeAsyncClient
         ):
             client = SupabaseClient()
             await client.upload_storage_object("medical-scans", "user/scan.png", b"png", "image/png")

@@ -142,22 +142,18 @@
           ]
         },
         {
-          "fn": "app.recordFeatureVisit",
-          "args": [
-            "/app/chat"
-          ]
-        },
-        {
-          "fn": "app.syncRemindersWithCloud",
-          "args": []
-        },
-        {
           "fn": "app.getConsentStatus",
           "args": []
         },
         {
           "fn": "app.getMedicalProfile",
           "args": []
+        },
+        {
+          "fn": "app.recordFeatureVisit",
+          "args": [
+            "/app/chat"
+          ]
         },
         {
           "fn": "app.syncRemindersWithCloud",
@@ -321,6 +317,14 @@
           ]
         },
         {
+          "fn": "app.getConsentStatus",
+          "args": []
+        },
+        {
+          "fn": "app.getMedicalProfile",
+          "args": []
+        },
+        {
           "fn": "router.replace",
           "args": [
             "/masuk?redirect=%2Fapp%2Fchat"
@@ -410,6 +414,14 @@
           "args": [
             "/me"
           ]
+        },
+        {
+          "fn": "app.getConsentStatus",
+          "args": []
+        },
+        {
+          "fn": "app.getMedicalProfile",
+          "args": []
         },
         {
           "fn": "router.replace",
@@ -553,6 +565,14 @@
           ]
         },
         {
+          "fn": "app.getConsentStatus",
+          "args": []
+        },
+        {
+          "fn": "app.getMedicalProfile",
+          "args": []
+        },
+        {
           "fn": "router.replace",
           "args": [
             "/app/admin"
@@ -636,6 +656,20 @@
           ]
         },
         {
+          "fn": "app.getConsentStatus",
+          "args": []
+        },
+        {
+          "fn": "app.getMedicalProfile",
+          "args": []
+        },
+        {
+          "fn": "app.locationAssign",
+          "args": [
+            "/consent?redirect=%2Fapp%2Fchat"
+          ]
+        },
+        {
           "fn": "app.recordFeatureVisit",
           "args": [
             "/app/chat"
@@ -644,16 +678,6 @@
         {
           "fn": "app.syncRemindersWithCloud",
           "args": []
-        },
-        {
-          "fn": "app.getConsentStatus",
-          "args": []
-        },
-        {
-          "fn": "app.locationAssign",
-          "args": [
-            "/consent?redirect=%2Fapp%2Fchat"
-          ]
         },
         {
           "fn": "harness.unmount",
@@ -695,16 +719,6 @@
           ]
         },
         {
-          "fn": "app.recordFeatureVisit",
-          "args": [
-            "/app"
-          ]
-        },
-        {
-          "fn": "app.syncRemindersWithCloud",
-          "args": []
-        },
-        {
           "fn": "app.getConsentStatus",
           "args": []
         },
@@ -717,6 +731,16 @@
           "args": [
             "/onboarding/profile?redirect=%2Fapp"
           ]
+        },
+        {
+          "fn": "app.recordFeatureVisit",
+          "args": [
+            "/app"
+          ]
+        },
+        {
+          "fn": "app.syncRemindersWithCloud",
+          "args": []
         },
         {
           "fn": "harness.unmount",
@@ -885,6 +909,14 @@
           ]
         },
         {
+          "fn": "app.getConsentStatus",
+          "args": []
+        },
+        {
+          "fn": "app.getMedicalProfile",
+          "args": []
+        },
+        {
           "fn": "app.recordFeatureVisit",
           "args": [
             "/app/skrining"
@@ -892,14 +924,6 @@
         },
         {
           "fn": "app.syncRemindersWithCloud",
-          "args": []
-        },
-        {
-          "fn": "app.getConsentStatus",
-          "args": []
-        },
-        {
-          "fn": "app.getMedicalProfile",
           "args": []
         },
         {
@@ -1161,6 +1185,14 @@
           ]
         },
         {
+          "fn": "app.getConsentStatus",
+          "args": []
+        },
+        {
+          "fn": "app.getMedicalProfile",
+          "args": []
+        },
+        {
           "fn": "app.recordFeatureVisit",
           "args": [
             "/app/skrining"
@@ -1168,14 +1200,6 @@
         },
         {
           "fn": "app.syncRemindersWithCloud",
-          "args": []
-        },
-        {
-          "fn": "app.getConsentStatus",
-          "args": []
-        },
-        {
-          "fn": "app.getMedicalProfile",
           "args": []
         },
         {
