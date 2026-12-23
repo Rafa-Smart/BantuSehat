@@ -14,7 +14,6 @@ import '../../screens/hearing_screening_screen.dart';
 import '../../screens/motor_screening_screen.dart';
 import '../../screens/vision_suite_screen.dart';
 import '../../screens/visual_acuity_screen.dart';
-import '../../screens/heart_rate_screen.dart';
 
 enum EarlyDetectionDomain {
   vision('Penglihatan'),
@@ -155,16 +154,6 @@ List<EarlyDetectionModule> earlyDetectionModules(
     ),
   ],
   EarlyDetectionDomain.metabolic => [
-    EarlyDetectionModule(
-      icon: Icons.monitor_heart_outlined,
-      accent: const Color(0xFFBE123C),
-      title: 'Detak jantung (kamera PPG)',
-      subtitle: 'Perkiraan nadi dengan kamera belakang dan flash, atau catat hasil manual.',
-      duration: '±1 mnt',
-      badge: 'PPG kamera',
-      evidenceTopic: EvidenceTopic.pulse,
-      build: (appState) => HeartRateScreen(appState: appState),
-    ),
     EarlyDetectionModule(
       icon: Icons.favorite_border_rounded,
       accent: const Color(0xFFE11D48),

@@ -5,7 +5,8 @@ import { appendScanToJourney, sanitizeInternalAppHref, type ClinicalJourney } fr
 import { buildScreeningReturnHref } from '@/domain/entities/clinical-journey-views';
 import { writeScanChatHandoff, type ScanChatHandoff } from '@/composition/scanner';
 import { GlassSegmentedControl, type SegmentItem } from '@/presentation/components/glass-segmented-control';
-import { BiotechIcon, CameraIcon, HealingIcon } from '@/presentation/components/icons';
+import { BiotechIcon, CameraIcon, HealingIcon, HeartPulseIcon } from '@/presentation/components/icons';
+import { HeartRatePanel } from '@/presentation/heart-rate/heart-rate-locked-view';
 import { ScannerHeader } from '@/presentation/scanner/scanner-header';
 import { ScannerFilePicker } from '@/presentation/scanner/scanner-file-picker';
 import { LabResultsView } from '@/presentation/scanner/lab-results-view';
@@ -16,7 +17,7 @@ import { SaveToSoapButton } from '@/presentation/soap/save-to-soap-button';
 import type { SoapSourcesPayload } from '@/domain/entities/soap';
 import type { IScannerRepository } from '@/domain/repositories/scanner-repository';
 import type { ReminderData } from '@/presentation/chat/reminder-suggestion-dialog';
-import { useScannerHub, type ScannerHubProps } from './use-scanner-hub';
+import { HEART_RATE_SCANNER_TAB, useScannerHub, type ScannerHubProps } from './use-scanner-hub';
 import './scanner-hub-screen.css';
 import { writeChatResultContext } from '@/composition/chat';
 
@@ -74,6 +75,7 @@ const TAB_ITEMS: SegmentItem[] = [
   { label: 'Hasil Lab', icon: <BiotechIcon size={18} /> },
   { label: 'Kulit', icon: <CameraIcon size={18} /> },
   { label: 'Luka', icon: <HealingIcon size={18} /> },
+  { label: 'Detak Jantung', icon: <HeartPulseIcon size={18} /> },
 ];
 
 const GUIDE_CONFIG = [
@@ -86,7 +88,8 @@ export function ScannerHubScreen(props: ScannerHubScreenProps) {
   // resultsRef dipisah agar objek `h` yang dibaca saat render tidak membawa ref.
   const { resultsRef, ...h } = useScannerHub(props);
   const { lab, skin, wound } = h;
-  const activeGuide = GUIDE_CONFIG[h.currentTab]!;
+  const isHeartRateTab = h.currentTab === HEART_RATE_SCANNER_TAB;
+  const activeGuide = GUIDE_CONFIG[h.currentTab] ?? GUIDE_CONFIG[0]!;
   const activeCompletedScanSummary =
     h.currentTab === 0 && lab.labResult
       ? lab.labResult.biomarkers.filter((b) => b.status !== 'normal').length > 0
@@ -117,6 +120,7 @@ export function ScannerHubScreen(props: ScannerHubScreenProps) {
         </div>
         <GlassSegmentedControl items={TAB_ITEMS} selectedIndex={h.currentTab} onChanged={h.handleTabChange} enabled={!h.isScanningActive} className="scanner-modes__tabs" />
       </div>
+      {isHeartRateTab ? <HeartRatePanel /> : (<>
       <div className="scanner-input-layout">
         <ScannerFilePicker currentTab={h.currentTab} selectedFile={h.activeSelectedFile} previewUrl={h.currentTab === 1 ? skin.skinPreviewUrl : h.currentTab === 2 ? wound.woundPreviewUrl : null} isScanning={h.isScanningActive} labGender={lab.labGender} onSelectLabGender={lab.setLabGender} patientAgeYears={lab.patientAgeYears} onPatientAgeYearsChange={lab.setPatientAgeYears} skinEvolvingSigns={skin.skinEvolvingSigns} skinEvolutionAnswered={skin.skinEvolutionAnswered} onSelectSkinEvolution={(val) => { skin.setSkinEvolvingSigns(val); skin.setSkinEvolutionAnswered(true); }} skinNotes={skin.skinNotes} onChangeSkinNotes={skin.setSkinNotes} woundNotes={wound.woundNotes} onChangeWoundNotes={wound.setWoundNotes} includeProfile={h.includeProfile} onChangeIncludeProfile={h.setIncludeProfile} onFileSelected={h.handleActiveFileSelected} onClearFile={h.handleActiveClearFile} onAnalyze={h.handleActiveAnalyze} />
         <aside className="scanner-guide" aria-label="Panduan pemindaian">
@@ -135,6 +139,7 @@ export function ScannerHubScreen(props: ScannerHubScreenProps) {
           <PostScanJourneyCard returnHref={h.screeningReturnHref} moduleTitle={h.activeJourney?.screening?.moduleTitle} scanSummary={activeCompletedScanSummary} journeyId={h.activeJourney?.id} chatHandoff={h.activeChatHandoff} soapSources={{ lab_record_ids: lab.labResult?.recordId ? [lab.labResult.recordId] : [], skin_record_ids: skin.skinResult?.recordId ? [skin.skinResult.recordId] : [], wound_record_ids: wound.woundResult?.recordId ? [wound.woundResult.recordId] : [] }} />
         )}
       </div>
+      </>)}
       {(h.currentTab === 1 || h.currentTab === 2) && (<ScannerHistoryPanel kind={h.currentTab === 1 ? 'skin' : 'wound'} items={h.currentTab === 1 ? h.skinHistory : h.woundHistory} loading={h.historyLoading} error={h.historyError} onRefresh={h.onHistoryRefresh} />)}
     </div>
   );

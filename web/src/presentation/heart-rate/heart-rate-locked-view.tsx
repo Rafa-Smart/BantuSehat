@@ -1,7 +1,7 @@
 'use client';
 
 import { BusySkeleton } from '@/presentation/components/loading-skeleton';
-import { ClinicalDetailPage } from '../clinical-detail/clinical-detail-page';
+import { EarlyEvidenceButton } from '../early-detection/early-evidence-button';
 
 import Link from 'next/link';
 import { useState } from 'react';
@@ -58,7 +58,7 @@ function HeartRateLockedFeatureCard({ apkDownloadUrl }: { apkDownloadUrl?: strin
           ) : (
             <div className="max-w-lg text-sm text-text-muted">
               <p>APK belum tersedia untuk diunduh dari situs ini.</p>
-              <p className="mt-1">Jika aplikasi sudah terpasang, buka BantuSehat di Android → Beranda → Detak jantung. Catatan BPM manual tetap bisa dibuat dari web.</p>
+              <p className="mt-1">Jika aplikasi sudah terpasang, buka BantuSehat di Android → Pindai → tab Detak Jantung. Catatan BPM manual tetap bisa dibuat dari web.</p>
             </div>
           )}
           <Link href="/app/chat" className="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-navy-800 hover:bg-slate-50 transition-colors">
@@ -164,18 +164,19 @@ function HeartRateHistoryCard() {
   );
 }
 
-export function HeartRateLockedView({ apkDownloadUrl = ANDROID_APK_URL ?? undefined }: HeartRateLockedViewProps) {
+/** Isi tab "Detak Jantung" di halaman Pindai — satu-satunya pintu masuk PPG (setara Flutter). */
+export function HeartRatePanel({ apkDownloadUrl = ANDROID_APK_URL ?? undefined }: HeartRateLockedViewProps) {
   return (
-    <ClinicalDetailPage
-      evidenceTopic="pulse"
-      title="Deteksi Detak Jantung (Contact PPG)"
-      description="Catat BPM secara manual atau lihat riwayat pengukuran yang tersimpan."
-    >
+    <section aria-label="Cek Detak Jantung (PPG)" className="flex flex-col gap-5">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg font-extrabold text-navy-800">Cek Detak Jantung (PPG)</h2>
+        <EarlyEvidenceButton topic="pulse" title="Detak Jantung" />
+      </div>
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <HeartRateManualCard />
         <HeartRateHistoryCard />
       </div>
       <HeartRateLockedFeatureCard apkDownloadUrl={apkDownloadUrl} />
-    </ClinicalDetailPage>
+    </section>
   );
 }

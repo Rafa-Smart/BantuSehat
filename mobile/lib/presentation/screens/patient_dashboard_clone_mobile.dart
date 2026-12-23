@@ -35,7 +35,6 @@ class PatientDashboardCloneMobile extends StatefulWidget {
     required this.onEarlyDetection,
     required this.onVision,
     required this.onHearing,
-    required this.onHeartRate,
     required this.onSos,
     required this.onChat,
     required this.onProfile,
@@ -50,7 +49,6 @@ class PatientDashboardCloneMobile extends StatefulWidget {
   final VoidCallback onEarlyDetection;
   final VoidCallback onVision;
   final VoidCallback onHearing;
-  final VoidCallback onHeartRate;
   final VoidCallback onSos;
   final VoidCallback onChat;
   final VoidCallback onProfile;
@@ -248,11 +246,6 @@ class _PatientDashboardCloneMobileState
         action: widget.onHearing,
       ),
       DashboardSearchItem(
-        label: 'Detak Jantung',
-        icon: Icons.monitor_heart_outlined,
-        action: widget.onHeartRate,
-      ),
-      DashboardSearchItem(
         label: 'Diabetes Melitus',
         icon: Icons.bloodtype_outlined,
         action: () => widget.onScreening('diabetes', 'Diabetes Melitus'),
@@ -373,12 +366,6 @@ class _PatientDashboardCloneMobileState
           title: 'Tes Pendengaran',
           subtitle: 'Deteksi gangguan dengar',
           onTap: widget.onHearing,
-        ),
-        DashboardFeatureTile(
-          asset: '12e6fa55',
-          title: 'Detak Jantung',
-          subtitle: 'Kamera PPG + flash',
-          onTap: widget.onHeartRate,
         ),
       ],
     ),

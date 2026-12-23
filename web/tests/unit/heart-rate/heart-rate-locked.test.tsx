@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HeartRateLockedView,
+  HeartRatePanel,
   classifyRestingBpm,
 } from '@/presentation/heart-rate/heart-rate-locked-view';
 import { render } from '../helpers/render';
 
-describe('Web HeartRateLockedView', () => {
+describe('Web HeartRatePanel (tab Pindai)', () => {
   it('renders locked state with Android APK download CTA', () => {
     const res = render(
-      <HeartRateLockedView apkDownloadUrl="https://github.com/Rafa-Smart/BantuSehat/releases/latest" />,
+      <HeartRatePanel apkDownloadUrl="https://github.com/Rafa-Smart/BantuSehat/releases/latest" />,
     );
 
     expect(res.hasText('Terkunci di Versi Web')).toBe(true);
-    expect(res.hasText('Deteksi Detak Jantung (Contact PPG)')).toBe(true);
+    expect(res.hasText('Cek Detak Jantung (PPG)')).toBe(true);
     expect(res.hasText('Unduh Aplikasi Android BantuSehat (APK)')).toBe(true);
     expect(res.html).toContain(
       'https://github.com/Rafa-Smart/BantuSehat/releases/latest',
