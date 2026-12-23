@@ -1,0 +1,14 @@
+{
+  "description": "normal atas",
+  "input": {
+    "systolic": 124,
+    "diastolic": 79
+  },
+  "expected": {
+    "band": "normal",
+    "status": "normal",
+    "is_crisis": false,
+    "label": "Dalam Rentang Normal Rumahan",
+    "summary": "Tekanan darah di bawah ambang hipertensi rumahan (<135/85 mmHg)."
+  }
+}

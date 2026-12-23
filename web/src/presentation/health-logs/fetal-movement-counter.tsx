@@ -12,6 +12,14 @@ import {
 } from '@/domain/services/fetal-movement';
 import { WorkspacePanel } from '../workspace/workspace-panel';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
+import { MeasurementHistoryList } from './measurement-history-list';
+import { useMeasurementLogHistory } from './use-measurement-log-history';
+
+const FETAL_STATUS_LABEL: Record<string, string> = {
+  reached: 'Target 10 tercapai',
+  window_elapsed: 'Kurang dari 10 dalam 2 jam',
+  stopped_early: 'Dihentikan sebelum target',
+};
 
 /** Count-to-10 fetal movement tracker (Buku KIA Kemenkes: <10 gerakan/2 jam -> periksa segera). */
 export function FetalMovementCounterScreen() {
@@ -20,6 +28,7 @@ export function FetalMovementCounterScreen() {
   const [kickCount, setKickCount] = useState(0);
   const [stoppedAt, setStoppedAt] = useState<number | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const { history, loadHistory } = useMeasurementLogHistory('fetal_movement');
   const savedRef = useRef(false);
 
   const endedAt = stoppedAt ?? now;
@@ -50,8 +59,8 @@ export function FetalMovementCounterScreen() {
       algorithm_version: 'acog-count-to-10',
       quality_status: 'manual',
       result: { kick_count: kickCount, duration_seconds: duration, status: evaluation.status },
-    }).catch(() => setSaveError('Hasil belum tersimpan ke akun. Hasil di layar tetap berlaku.'));
-  }, [evaluation.finished, evaluation.status, elapsedSeconds, kickCount, startedAt]);
+    }).then(() => loadHistory()).catch(() => setSaveError('Hasil belum tersimpan ke akun. Hasil di layar tetap berlaku.'));
+  }, [evaluation.finished, evaluation.status, elapsedSeconds, kickCount, startedAt, loadHistory]);
 
   const reset = () => {
     savedRef.current = false;
@@ -126,6 +135,13 @@ export function FetalMovementCounterScreen() {
           {saveError ? <p className="text-sm text-amber-700">{saveError}</p> : null}
         </>
       ) : null}
+      <MeasurementHistoryList
+        title="Riwayat Gerakan Janin"
+        emptyText="Belum ada sesi gerakan janin."
+        records={history}
+        primary={(r) => `${String(r.result?.kick_count ?? 0)} gerakan`}
+        secondary={(r) => FETAL_STATUS_LABEL[String(r.result?.status)] ?? '-'}
+      />
     </ClinicalDetailPage>
   );
 }

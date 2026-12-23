@@ -1,0 +1,14 @@
+{
+  "description": "fasting 100",
+  "input": {
+    "context": "fasting",
+    "value": 100
+  },
+  "expected": {
+    "band": "prediabetes",
+    "status": "monitor",
+    "is_hypoglycemia": false,
+    "label": "GDP Terganggu / Prediabetes (100–125 mg/dL)",
+    "summary": "Berada di rentang prediabetes. Cek ulang secara berkala dan jaga pola makan/olahraga."
+  }
+}

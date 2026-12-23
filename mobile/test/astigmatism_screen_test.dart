@@ -44,13 +44,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Hasil Tugas Persepsi Garis Radial'), findsOneWidget);
-      expect(find.textContaining('Pemeriksaan refraksi'), findsWidgets);
+      expect(find.textContaining('pemeriksaan refraksi'), findsWidgets);
       expect(
-        find.textContaining('Mata kanan: garis jam 3 ditandai lebih tegas'),
+        find.textContaining('Mata kanan: garis jam 3 tampak lebih tegas'),
         findsOneWidget,
       );
       expect(
-        find.textContaining('Mata kiri: tidak ada garis dominan yang ditandai'),
+        find.textContaining('Mata kiri: semua garis radial tampak seragam'),
         findsOneWidget,
       );
     },

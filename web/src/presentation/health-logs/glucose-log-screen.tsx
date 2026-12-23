@@ -13,6 +13,7 @@ import { WorkspacePanel } from '../workspace/workspace-panel';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
 import { SimpleTrendChart } from './trend-chart';
 import { useMeasurementLogHistory } from './use-measurement-log-history';
+import { MeasurementHistoryList } from './measurement-history-list';
 
 const CTX_LABEL: Record<GlucoseContext, string> = {
   fasting: 'Gula Darah Puasa (GDP)',
@@ -134,6 +135,18 @@ export function GlucoseLogScreen() {
           onRetake={() => { setSubmitted(null); setSaveError(null); }}
         />
       ) : null}
+      <MeasurementHistoryList
+        emptyText="Belum ada catatan gula darah."
+        records={history}
+        primary={(r) => r.result?.context === 'hba1c'
+          ? `HbA1c ${String(r.result?.hba1c_pct ?? '-')}%`
+          : `${String(r.result?.glucose_mg_dl ?? '-')} mg/dL (${CTX_LABEL[r.result?.context as GlucoseContext] ?? '-'})`}
+        secondary={(r) => {
+          const ctx = r.result?.context as GlucoseContext;
+          const v = Number(r.result?.hba1c_pct ?? r.result?.glucose_mg_dl);
+          return CTX_LABEL[ctx] && Number.isFinite(v) ? classifyGlucose(ctx, v).label : '';
+        }}
+      />
     </ClinicalDetailPage>
   );
 }

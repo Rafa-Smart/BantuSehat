@@ -1,0 +1,14 @@
+{
+  "description": "ambang rumahan diastolik",
+  "input": {
+    "systolic": 120,
+    "diastolic": 85
+  },
+  "expected": {
+    "band": "hypertension_home",
+    "status": "consult",
+    "is_crisis": false,
+    "label": "Tinggi untuk Pengukuran Rumah (≥135/85)",
+    "summary": "Melewati ambang rata-rata tekanan darah rumahan (≥135/85 mmHg, setara ≥140/90 di klinik). Catat 2× sehari selama 7 hari lalu konsultasikan ke dokter."
+  }
+}

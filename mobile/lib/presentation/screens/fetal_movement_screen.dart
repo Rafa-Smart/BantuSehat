@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -231,13 +233,13 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
                 ScreeningMetricTile(label: 'Jumlah Gerakan', value: '$_kicks×'),
                 ScreeningMetricTile(
                   label: 'Durasi',
-                  value: formatClock(_elapsedSeconds),
+                  value: '${_elapsedMinutes()} mnt',
                 ),
               ],
               interpretation: evaluation.interpretation,
               whenToSeeDoctor: 'Segera ke bidan, Puskesmas, atau IGD bila gerakan janin <10 kali dalam 2 jam, terasa jauh berkurang dari biasanya, atau tidak terasa bergerak sama sekali.',
               shareableSummary:
-                  'Hitung Gerakan Janin: $_kicks gerakan dalam ${formatClock(_elapsedSeconds)}.',
+                  'Hitung Gerakan Janin: $_kicks gerakan dalam ${_elapsedMinutes()} menit.',
               saving: _saving,
               saveError: _saveError,
               onRetrySave: _save,
@@ -272,6 +274,9 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
       ),
     );
   }
+
+  /// Menit dibulatkan seperti `Math.round` di web.
+  int _elapsedMinutes() => max(1, (_elapsedSeconds / 60 + 0.5).floor());
 
   String _statusLabel(Object? status) => switch (status) {
     'reached' => 'Target 10 tercapai',

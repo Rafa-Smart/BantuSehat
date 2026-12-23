@@ -12,10 +12,11 @@ extension GlucoseContextKey on GlucoseContext {
   };
 
   String get label => switch (this) {
-    GlucoseContext.fasting => 'Puasa (min. 8 jam)',
-    GlucoseContext.random => 'Sewaktu (GDS)',
-    GlucoseContext.postMeal2h => '2 Jam Setelah Makan',
-    GlucoseContext.hba1c => 'HbA1c (hasil laboratorium)',
+    // Sama dengan CTX_LABEL di glucose-log-screen.tsx (dipakai juga di ringkasan Chat AI).
+    GlucoseContext.fasting => 'Gula Darah Puasa (GDP)',
+    GlucoseContext.random => 'Gula Darah Sewaktu (GDS)',
+    GlucoseContext.postMeal2h => '2 Jam Pascamakan',
+    GlucoseContext.hba1c => 'HbA1c (%)',
   };
 }
 

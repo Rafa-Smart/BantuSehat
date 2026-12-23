@@ -1,0 +1,17 @@
+{
+  "description": "satu bacaan",
+  "input": {
+    "readings": [
+      {
+        "systolic": 142,
+        "diastolic": 91
+      }
+    ]
+  },
+  "expected": {
+    "count": 1,
+    "avg_systolic": 142,
+    "avg_diastolic": 91,
+    "band": "hypertension_home"
+  }
+}

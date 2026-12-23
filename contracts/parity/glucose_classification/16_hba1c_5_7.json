@@ -1,0 +1,14 @@
+{
+  "description": "hba1c 5.7",
+  "input": {
+    "context": "hba1c",
+    "value": 5.7
+  },
+  "expected": {
+    "band": "prediabetes",
+    "status": "monitor",
+    "is_hypoglycemia": false,
+    "label": "Rentang Prediabetes (HbA1c 5,7–6,4%)",
+    "summary": "Berada di rentang prediabetes. Perbaiki pola makan, aktivitas fisik, dan evaluasi berkala."
+  }
+}

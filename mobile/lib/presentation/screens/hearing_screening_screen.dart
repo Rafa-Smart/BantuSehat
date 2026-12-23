@@ -18,8 +18,6 @@ import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
-import '../../domain/entities/chat_result_context.dart';
-import '../../domain/entities/soap_save_entities.dart';
 
 enum HearingScreeningTab { pureTone, digitsInNoise, tinnitus }
 
@@ -858,16 +856,14 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
     final relParts = <String>[
       summary.catchTrialsTotal > 0
           ? 'Konsistensi respons: ${summary.catchTrialsTotal - summary.catchFalsePositives}/${summary.catchTrialsTotal} catch trial tepat'
-          : 'Tidak terkalibrasi (bukan dB HL)',
+          : 'Skala relatif tidak terkalibrasi (bukan dB HL)',
       if (!stereoOk) 'Cek stereo kanan belum terverifikasi',
     ];
+    // Teks identik dengan pure-tone-result-view.tsx (web).
     final interp =
-        '${summarizeHearingOutcome(rightHeardHz: summary.rightHeardHz, leftHeardHz: summary.leftHeardHz, asymmetricAlert: summary.asymmetricAlert)}\n'
-        'Telinga kanan terdengar: ${summary.rightHeardHz.isEmpty ? "tidak ada" : "${summary.rightHeardHz.join(", ")} Hz"}\n'
-        'Telinga kiri terdengar: ${summary.leftHeardHz.isEmpty ? "tidak ada" : "${summary.leftHeardHz.join(", ")} Hz"}';
-    final hwJourneyLabel =
-        'Pendengaran HW: Kanan ${summary.rightHeardHz.length}/7, Kiri ${summary.leftHeardHz.length}/7 Hz '
-        '(Reliabilitas ${_reliabilityCode(effectiveRel)}${summary.asymmetricAlert ? ", asimetri" : ""})';
+        '${summarizeHearingOutcome(rightHeardHz: summary.rightHeardHz, leftHeardHz: summary.leftHeardHz, asymmetricAlert: summary.asymmetricAlert)} '
+        'Hasil relatif; bukan audiometri. Kanan: ${summary.rightHeardHz.isEmpty ? 'tidak ada' : '${summary.rightHeardHz.join(', ')} Hz'} · '
+        'Kiri: ${summary.leftHeardHz.isEmpty ? 'tidak ada' : '${summary.leftHeardHz.join(', ')} Hz'}.';
 
     return ScreeningResultCard(
       title: 'Hasil Indikatif Skrining Pendengaran',
@@ -888,7 +884,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
           accentColor: AppColors.navy700,
         ),
         ScreeningMetricTile(
-          label: 'Keseimbangan Kiri/Kanan',
+          label: 'Keseimbangan',
           value: summary.asymmetricAlert ? 'Asimetris' : 'Seimbang',
           sublabel: summary.asymmetricAlert
               ? 'Beda ≥12 dB rel'
@@ -904,32 +900,22 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
         leftRelDb: summary.leftThresholdRelDb,
       ),
       interpretation: interp,
-      whenToSeeDoctor:
-          'Segera konsultasi ke dokter THT-KL bila penurunan pendengaran terjadi mendadak, '
-          'terdapat perbedaan mencolok antara telinga kiri & kanan, nyeri telinga, atau keluar cairan.',
+      whenToSeeDoctor: 'Minta pemeriksaan tenaga kesehatan bila pendengaran turun mendadak/asimetris, ada nyeri/cairan, atau Anda tetap kesulitan memahami percakapan. Tes ini tidak menyingkirkan gangguan pendengaran.',
       shareableSummary:
-          'BantuSehat · Skrining Pendengaran Hughson-Westlake (Indikatif, Non-dB HL)\n'
-          'Kanan: ${summary.rightHeardHz.length}/7 Hz | Kiri: ${summary.leftHeardHz.length}/7 Hz\n'
-          'Asimetri: ${summary.asymmetricAlert ? "Ya" : "Tidak"} | Reliabilitas: ${_reliabilityCode(effectiveRel)}',
+          'BantuSehat · Skrining Pendengaran Hughson-Westlake (Indikatif)\n'
+          'Kanan: ${summary.rightHeardHz.length}/7 Hz | Kiri: ${summary.leftHeardHz.length}/7 Hz | Reliabilitas: ${_reliabilityCode(effectiveRel)}',
       saving: _hwSaving,
       saveError: _hwSaveError,
       onRetrySave: () => _saveHwResult(summary),
       onRetake: _startHwTest,
-      onConsultAi: () {
-        widget.appState.attachScanToJourney(
-          tab: 'hearing_screening',
-          label: hwJourneyLabel,
-        );
-        widget.appState.prepareChatDraft(
-          'Saya baru menyelesaikan skrining Pendengaran Nada Murni (Modified Hughson-Westlake). Telinga Kanan: ${summary.rightHeardHz.length}/7 frekuensi, Telinga Kiri: ${summary.leftHeardHz.length}/7 frekuensi, Asimetri: ${summary.asymmetricAlert ? "Ya" : "Tidak"}, Reliabilitas: ${_reliabilityCode(effectiveRel)}. Mohon bantu jelaskan arti hasil ini.',
-          resultContext: ChatResultContext.of(
-            'Pendengaran Nada Murni',
-            SoapSources(measurementRecordIds: [?_hwMeasurementId]),
-          ),
-        );
-        widget.appState.setTabIndex(1);
-        Navigator.of(context).popUntil((r) => r.isFirst);
-      },
+      appState: widget.appState,
+      chatHandoff: EarlyDetectionChatHandoff(
+        instrumentTab: 'hearing_screening',
+        instrumentLabel: 'Skrining Pendengaran Nada Murni (HW)',
+        summary:
+            'Kanan ${summary.rightHeardHz.length}/7 Hz · Kiri ${summary.leftHeardHz.length}/7 Hz · Asimetri: ${summary.asymmetricAlert ? 'Ya' : 'Tidak'}',
+        measurementId: _hwMeasurementId,
+      ),
     );
   }
 
@@ -1122,11 +1108,8 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
       'monitor' =>
         'Respons pada tugas ini berada di rentang SNR relatif ${summary.srtRelDb} dB. Ulangi hanya sebagai perbandingan pribadi; hasil bukan audiometri.',
       _ =>
-        'Respons pada tugas ini memerlukan SNR relatif ${summary.srtRelDb} dB. Pertimbangkan pemeriksaan audiologi/THT-KL, terutama bila ada keluhan; hasil aplikasi bukan audiometri.',
+        'Respons pada tugas ini memerlukan SNR relatif ${summary.srtRelDb} dB. Pertimbangkan pemeriksaan audiologi, terutama bila ada keluhan.',
     };
-    final dinJourneyLabel =
-        'Digits-in-Noise: Skor ${summary.indicativeScore0To100}/100 · '
-        'SRT-50 ${summary.srtRelDb} dB rel (${summary.correctTriplets}/${summary.trials})';
 
     return ScreeningResultCard(
       title: 'Hasil Indikatif Digits-in-Noise (DIN)',
@@ -1159,29 +1142,22 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
         color: AppColors.teal700,
       ),
       interpretation: interp,
-      whenToSeeDoctor: 'Bila Anda sering kesulitan memahami percakapan di tempat ramai (restoran/rapat) meski suara terdengar cukup keras, konsultasikan ke dokter THT-KL.',
+      whenToSeeDoctor: 'Bila Anda sering kesulitan menangkap percakapan, atau pendengaran turun mendadak/asimetris, minta pemeriksaan tenaga kesehatan. Hasil ini tidak menyingkirkan gangguan pendengaran.',
       shareableSummary:
-          'BantuSehat · Digits-in-Noise (Indikatif)\n'
-          'Skor internal: ${summary.indicativeScore0To100}/100 | SRT relatif aplikasi: ${summary.srtRelDb} dB | Benar: ${summary.correctTriplets}/${summary.trials}. Bukan audiometri.',
+          'BantuSehat · Tugas Digits-in-Noise eksploratif\n'
+          'SRT relatif aplikasi: ${summary.srtRelDb} dB rel | ${summary.trials} triplet. Bukan hasil audiometri.',
       saving: _dinSaving,
       saveError: _dinSaveError,
       onRetrySave: () => _saveDinResult(summary),
       onRetake: _startDinTest,
-      onConsultAi: () {
-        widget.appState.attachScanToJourney(
-          tab: 'digits_in_noise',
-          label: dinJourneyLabel,
-        );
-        widget.appState.prepareChatDraft(
-          'Saya baru menyelesaikan tes Digits-in-Noise (12 triplet). Skor internal: ${summary.indicativeScore0To100}/100, SRT-50 relatif: ${summary.srtRelDb} dB, Triplet benar: ${summary.correctTriplets}/${summary.trials}. Mohon bantu jelaskan arti hasil ini.',
-          resultContext: ChatResultContext.of(
-            'Digits-in-Noise',
-            SoapSources(measurementRecordIds: [?_dinMeasurementId]),
-          ),
-        );
-        widget.appState.setTabIndex(1);
-        Navigator.of(context).popUntil((r) => r.isFirst);
-      },
+      appState: widget.appState,
+      chatHandoff: EarlyDetectionChatHandoff(
+        instrumentTab: 'digits_in_noise',
+        instrumentLabel: 'Tes Digits-in-Noise (12 Triplet)',
+        summary:
+            'Skor ${summary.indicativeScore0To100}/100 · SRT-50 ${summary.srtRelDb} dB rel (${summary.correctTriplets}/${summary.trials})',
+        measurementId: _dinMeasurementId,
+      ),
     );
   }
 
@@ -1201,9 +1177,6 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
       final interp = !_hasTinnitus
           ? 'Anda melaporkan tidak mengalami keluhan telinga berdenging (tinnitus). Bila suatu saat muncul dengingan menetap atau mendadak, lakukan evaluasi lebih lanjut.'
           : 'Keluhan tinnitus dicatat pada telinga $earLabel dengan estimasi nada $_tinnitusPitchHz Hz. Skor THI-25: ${eval.totalScore}/100 (${eval.gradeLabel}). ${eval.summary}';
-      final journeyLbl = _hasTinnitus
-          ? 'Tinnitus: $_tinnitusPitchHz Hz ($_tinnitusEar, THI-25 ${eval.totalScore}/100 · ${eval.gradeLabel})'
-          : 'Tinnitus: tidak ada keluhan';
 
       return ScreeningResultCard(
         title: 'Hasil Skrining Tinnitus & THI-25',
@@ -1262,7 +1235,7 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
         interpretation: interp,
         whenToSeeDoctor: 'Segera konsultasi ke dokter THT-KL bila tinnitus hanya terdengar di satu telinga, berdenyut mengikuti detak nadi, atau disertai penurunan pendengaran dan pusing berputar.',
         shareableSummary: _hasTinnitus
-            ? 'BantuSehat · Skrining Tinnitus THI-25: ${eval.totalScore}/100 (${eval.gradeLabel}), ~$tinnitusSummaryHzLabel(), sisi $earLabel.'
+            ? 'BantuSehat · Skrining Tinnitus THI-25: ${eval.totalScore}/100 (${eval.gradeLabel}), ~$_tinnitusPitchHz Hz, sisi $earLabel.'
             : 'BantuSehat · Skrining Tinnitus: Tidak ada keluhan berdenging.',
         saving: _tinnitusSaving,
         saveError: _tinnitusSaveError,
@@ -1275,23 +1248,15 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
           _thiPage = 0;
           _thiAnswers.clear();
         }),
-        onConsultAi: () {
-          widget.appState.attachScanToJourney(
-            tab: 'tinnitus_screening',
-            label: journeyLbl,
-          );
-          widget.appState.prepareChatDraft(
-            _hasTinnitus
-                ? 'Saya baru menyelesaikan skrining Tinnitus (nada ~$_tinnitusPitchHz Hz di telinga $earLabel) dengan skor THI-25 ${eval.totalScore}/100 (${eval.gradeLabel}). Mohon bantu jelaskan langkah penanganan awal dan kapan harus ke dokter THT.'
-                : 'Saya baru menyelesaikan skrining Tinnitus dan tidak mengalami keluhan berdenging. Mohon berikan tips menjaga kesehatan pendengaran.',
-            resultContext: ChatResultContext.of(
-              'Skrining Tinnitus',
-              SoapSources(measurementRecordIds: [?_tinnitusMeasurementId]),
-            ),
-          );
-          widget.appState.setTabIndex(1);
-          Navigator.of(context).popUntil((r) => r.isFirst);
-        },
+        appState: widget.appState,
+        chatHandoff: EarlyDetectionChatHandoff(
+          instrumentTab: 'tinnitus_screening',
+          instrumentLabel: 'Skrining Tinnitus & THI-25',
+          summary: _hasTinnitus
+              ? '~$_tinnitusPitchHz Hz ($earLabel) · THI-25 ${eval.totalScore}/100 (${eval.gradeLabel})'
+              : 'Tidak ada keluhan tinnitus',
+          measurementId: _tinnitusMeasurementId,
+        ),
       );
     }
 
@@ -1559,8 +1524,6 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
       ],
     );
   }
-
-  String tinnitusSummaryHzLabel() => '$_tinnitusPitchHz Hz';
 
   Widget _buildHistoryCard() {
     return FrostedGlassCard(

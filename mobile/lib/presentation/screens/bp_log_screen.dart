@@ -9,7 +9,8 @@ import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/blood_pressure_log.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
-import '../widgets/health_log_result_banner.dart';
+import '../widgets/screening_charts.dart';
+import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
 
 class BpLogScreen extends StatefulWidget {
@@ -26,7 +27,9 @@ class _BpLogScreenState extends State<BpLogScreen> {
   final _diaCtrl = TextEditingController();
   final _pulseCtrl = TextEditingController();
   bool _saving = false;
-  BpClassification? _lastResult;
+  String? _saveError;
+  String? _measurementId;
+  ({int sys, int dia, int? pulse})? _submitted;
   bool _loading = true;
   List<HealthMeasurementEntity> _history = const [];
 
@@ -48,7 +51,7 @@ class _BpLogScreenState extends State<BpLogScreen> {
     try {
       final rows = await widget.appState.getHealthMeasurementHistory(
         instrumentId: 'blood_pressure_log',
-        limit: 20,
+        limit: 14,
       );
       if (mounted) {
         setState(() {
@@ -61,6 +64,8 @@ class _BpLogScreenState extends State<BpLogScreen> {
     }
   }
 
+  // Alur setara bp-log-screen.tsx (web): validasi, simpan dengan ID tetap
+  // (bisa diulang), lalu tampilkan kartu hasil dengan rata-rata riwayat.
   Future<void> _save() async {
     final sys = int.tryParse(_sysCtrl.text.trim());
     final dia = int.tryParse(_diaCtrl.text.trim());
@@ -71,12 +76,24 @@ class _BpLogScreenState extends State<BpLogScreen> {
           .showSnackBar(SnackBar(content: Text(error)));
       return;
     }
-    setState(() => _saving = true);
+    final id = generateUuidV4();
+    setState(() {
+      _measurementId = id;
+      _submitted = (sys: sys!, dia: dia!, pulse: pulse);
+    });
+    await _persist(id, sys!, dia!, pulse);
+  }
+
+  Future<void> _persist(String id, int sys, int dia, int? pulse) async {
+    setState(() {
+      _saving = true;
+      _saveError = null;
+    });
     try {
-      final classification = classifyBloodPressure(sys!, dia!);
+      final classification = classifyBloodPressure(sys, dia);
       await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
-          id: generateUuidV4(),
+          id: id,
           instrumentId: 'blood_pressure_log',
           sourceType: 'manual',
           measuredAt: DateTime.now(),
@@ -91,19 +108,88 @@ class _BpLogScreenState extends State<BpLogScreen> {
           },
         ),
       );
-      _sysCtrl.clear();
-      _diaCtrl.clear();
-      _pulseCtrl.clear();
-      if (mounted) setState(() => _lastResult = classification);
       await _loadHistory();
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
+        setState(() => _saveError = 'Gagal menyimpan log tekanan darah.');
       }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Widget _buildResult(({int sys, int dia, int? pulse}) submitted) {
+    final cls = classifyBloodPressure(submitted.sys, submitted.dia);
+    final readings = [
+      for (final r in _history)
+        if ((r.result['systolic_mmhg'] as num? ?? 0) > 0 &&
+            (r.result['diastolic_mmhg'] as num? ?? 0) > 0)
+          (
+            systolic: (r.result['systolic_mmhg'] as num).toInt(),
+            diastolic: (r.result['diastolic_mmhg'] as num).toInt(),
+          ),
+    ];
+    final series = summarizeBpSeries(readings);
+    final trend = readings
+        .map((r) => r.systolic.toDouble())
+        .toList()
+        .reversed
+        .toList();
+    return ScreeningResultCard(
+      title: cls.label,
+      status: cls.status,
+      reliability: ReliabilityGrade.high,
+      metrics: [
+        ScreeningMetricTile(
+          label: 'Tekanan Darah',
+          value: '${submitted.sys}/${submitted.dia} mmHg',
+        ),
+        ScreeningMetricTile(
+          label: 'Rata-rata Riwayat',
+          value: series.avgSystolic != null
+              ? '${series.avgSystolic}/${series.avgDiastolic} mmHg'
+              : '—',
+        ),
+        ScreeningMetricTile(
+          label: 'Jumlah Catatan',
+          value: '${series.count < 1 ? 1 : series.count}×',
+        ),
+      ],
+      chart: trend.length >= 2
+          ? SparklineTrendChart(title: 'Sistolik', values: trend, unit: 'mmHg')
+          : Text(
+              'Catat minimal 2 pengukuran untuk melihat grafik tren Sistolik.',
+              style: AppTypography.caption,
+            ),
+      interpretation: cls.summary,
+      whenToSeeDoctor: cls.isCrisis
+          ? 'Segera ke IGD jika ≥180/120 mmHg bertahan atau disertai nyeri dada, sesak, atau lemah separuh tubuh.'
+          : 'Bawa catatan 7 hari ke Puskesmas atau dokter bila rata-rata ≥135/85 mmHg.',
+      shareableSummary:
+          'Log TD: ${submitted.sys}/${submitted.dia} mmHg (${cls.label})',
+      saving: _saving,
+      saveError: _saveError,
+      onRetrySave: _measurementId == null
+          ? null
+          : () => _persist(
+              _measurementId!,
+              submitted.sys,
+              submitted.dia,
+              submitted.pulse,
+            ),
+      onRetake: () => setState(() {
+        _submitted = null;
+        _saveError = null;
+      }),
+      appState: widget.appState,
+      chatHandoff: EarlyDetectionChatHandoff(
+        instrumentTab: 'blood_pressure_log',
+        instrumentLabel: 'Log Tekanan Darah',
+        summary:
+            'Tekanan darah ${submitted.sys}/${submitted.dia} mmHg (${cls.label}).',
+        measurementId: _measurementId,
+      ),
+    );
   }
 
   @override
@@ -174,13 +260,9 @@ class _BpLogScreenState extends State<BpLogScreen> {
               ],
             ),
           ),
-          if (_lastResult != null) ...[
+          if (_submitted != null) ...[
             const SizedBox(height: 16),
-            HealthLogResultBanner(
-              status: _lastResult!.status,
-              label: _lastResult!.label,
-              summary: _lastResult!.summary,
-            ),
+            _buildResult(_submitted!),
           ],
           const SizedBox(height: 16),
           Text('Riwayat Terbaru', style: AppTypography.titleMedium),

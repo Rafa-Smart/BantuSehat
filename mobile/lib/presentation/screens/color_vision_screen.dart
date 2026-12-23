@@ -15,8 +15,6 @@ import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
 import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
-import '../../domain/entities/chat_result_context.dart';
-import '../../domain/entities/soap_save_entities.dart';
 
 class ColorVisionScreen extends StatefulWidget {
   final HealtyAppState appState;
@@ -330,10 +328,10 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                       'Tritan/Biru-Kuning (${s.tritanCorrect}/${s.tritanTotal})',
                   ];
                   final interp = !s.controlPassed
-                      ? 'Plat kontrol instruksi belum terbaca benar, jadi hasil sesi tidak disimpan. Matikan filter cahaya biru / night shift, naikkan kecerahan layar, lalu ulangi.'
+                      ? 'Plat kontrol tidak terbaca benar sehingga hasil tidak disimpan. Naikkan kecerahan layar, matikan filter cahaya biru / night shift, lalu ulangi.'
                       : s.outcome == 'no_indication'
-                      ? 'Seluruh sumbu persepsi warna uji (${s.testCorrect}/${s.testTotal} plat) terbaca konsisten (Protan ${s.protanCorrect}/${s.protanTotal}, Deutan ${s.deutanCorrect}/${s.deutanTotal}, Tritan ${s.tritanCorrect}/${s.tritanTotal}). Tetap gunakan pemeriksaan Ishihara/Farnsworth D-15 resmi bila diperlukan.'
-                      : 'Ditemukan kekeliruan pada sumbu: ${missedAxes.join(", ")}. Hasil layar bersifat indikatif non-diagnostik dan dapat dipengaruhi gamut layar; lakukan pemeriksaan buku Ishihara atau D-15 di dokter mata untuk kepastian.';
+                      ? 'Seluruh sumbu persepsi warna uji (${s.testCorrect}/${s.testTotal} plat) terbaca konsisten (Protan ${s.protanCorrect}/${s.protanTotal}, Deutan ${s.deutanCorrect}/${s.deutanTotal}, Tritan ${s.tritanCorrect}/${s.tritanTotal}). Tetap gunakan pemeriksaan buku Ishihara/D-15 resmi bila diperlukan.'
+                      : 'Ditemukan kekeliruan pada sumbu: ${missedAxes.join(', ')}. Hasil layar bersifat indikatif non-diagnostik dan dipengaruhi profil warna layar; lakukan pemeriksaan Ishihara atau Farnsworth D-15 di dokter mata.';
                   return ScreeningResultCard(
                     title: 'Hasil Tugas Persepsi Warna (Eksploratif)',
                     status: status,
@@ -369,7 +367,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                       title: 'Jawaban benar per kelompok stimulus (bukan akurasi klinis)',
                       items: [
                         BarChartItem(
-                          label: 'Kontrol Instruksi',
+                          label: 'Plat Kontrol',
                           value: s.controlCorrect.toDouble(),
                           maxValue: s.controlTotal.toDouble(),
                           valueText: '${s.controlCorrect}/${s.controlTotal}',
@@ -399,9 +397,9 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                       ],
                     ),
                     interpretation: interp,
-                    whenToSeeDoctor: 'Untuk keperluan medis, sekolah, atau pekerjaan (seperti tes buta warna resmi), lakukan pemeriksaan buku Ishihara/Farnsworth D-15 di dokter mata.',
+                    whenToSeeDoctor: 'Untuk tes resmi pendidikan/pekerjaan atau keluhan perubahan warna mendadak, periksakan ke dokter spesialis mata.',
                     shareableSummary: s.controlPassed
-                        ? 'Tugas persepsi warna BantuSehat: ${s.testCorrect}/${s.testTotal} benar (P ${s.protanCorrect}/${s.protanTotal}, D ${s.deutanCorrect}/${s.deutanTotal}, T ${s.tritanCorrect}/${s.tritanTotal}).'
+                        ? 'Tugas persepsi warna BantuSehat (eksploratif): ${s.testCorrect}/${s.testTotal} jawaban benar (P ${s.protanCorrect}/${s.protanTotal}, D ${s.deutanCorrect}/${s.deutanTotal}, T ${s.tritanCorrect}/${s.tritanTotal}).'
                         : null,
                     saving: _saving,
                     saveError: !s.controlPassed
@@ -409,25 +407,15 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                         : _saveError,
                     onRetrySave: s.controlPassed ? () => _save(s) : null,
                     onRetake: _start,
-                    onConsultAi: s.controlPassed
-                        ? () {
-                            widget.appState.attachScanToJourney(
-                              tab: 'color_vision',
-                              label:
-                                  'Warna 12-Plat: ${s.testCorrect}/${s.testTotal} benar (P ${s.protanCorrect}/${s.protanTotal}, D ${s.deutanCorrect}/${s.deutanTotal}, T ${s.tritanCorrect}/${s.tritanTotal})',
-                            );
-                            widget.appState.prepareChatDraft(
-                              'Saya baru menyelesaikan tes Persepsi Warna 12-plat. Skor benar: ${s.testCorrect}/${s.testTotal} (Protan ${s.protanCorrect}/${s.protanTotal}, Deutan ${s.deutanCorrect}/${s.deutanTotal}, Tritan ${s.tritanCorrect}/${s.tritanTotal}, kontrol ${s.controlCorrect}/${s.controlTotal}). Mohon jelaskan arti hasil ini dan apakah perlu pemeriksaan buta warna resmi.',
-                              resultContext: ChatResultContext.of(
-                                'Persepsi Warna 12-Plat',
-                                SoapSources(
-                                  measurementRecordIds: [?_measurementId],
-                                ),
-                              ),
-                            );
-                            widget.appState.setTabIndex(1);
-                            Navigator.of(context).popUntil((r) => r.isFirst);
-                          }
+                    appState: widget.appState,
+                    chatHandoff: s.controlPassed
+                        ? EarlyDetectionChatHandoff(
+                            instrumentTab: 'color_vision',
+                            instrumentLabel: 'Tes Persepsi Warna 12-Plat',
+                            summary:
+                                'Skor ${s.testCorrect}/${s.testTotal} (Protan ${s.protanCorrect}/${s.protanTotal}, Deutan ${s.deutanCorrect}/${s.deutanTotal}, Tritan ${s.tritanCorrect}/${s.tritanTotal})',
+                            measurementId: _measurementId,
+                          )
                         : null,
                   );
                 },

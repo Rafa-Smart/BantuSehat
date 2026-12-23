@@ -1,0 +1,16 @@
+{
+  "description": "target tercapai 37 menit",
+  "input": {
+    "kick_count": 10,
+    "elapsed_seconds": 2220,
+    "stopped_by_user": false
+  },
+  "expected": {
+    "status": "reached",
+    "finished": true,
+    "severity": "normal",
+    "title": "Target 10 Gerakan Tercapai",
+    "interpretation": "Tercapai 10 gerakan dalam ±37 menit, masih dalam batas 2 jam. Tetap pantau pola gerakan harian janin.",
+    "clock": "37:00"
+  }
+}

@@ -9,13 +9,34 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/loading/app_skeleton.dart';
+import '../../core/di/service_locator.dart';
+import '../../domain/entities/chat_result_context.dart';
+import '../../domain/entities/soap_save_entities.dart';
 import '../../domain/services/indicative_status.dart';
+import '../../domain/services/scan_chat_handoff_builder.dart';
+import '../state/healty_app_state.dart';
+import 'save_to_soap_sheet.dart';
 
 export '../../domain/services/indicative_status.dart';
 
 enum ScreeningStage { prepare, practice, active, result }
 
 enum ReliabilityGrade { high, medium, low }
+
+/// Rujukan hasil deteksi dini ke Chat AI (setara `EarlyDetectionChatHandoffProp` web).
+class EarlyDetectionChatHandoff {
+  final String instrumentTab;
+  final String instrumentLabel;
+  final String summary;
+  final String? measurementId;
+
+  const EarlyDetectionChatHandoff({
+    required this.instrumentTab,
+    required this.instrumentLabel,
+    required this.summary,
+    this.measurementId,
+  });
+}
 
 class ScreeningMetricTile {
   final String label;
@@ -250,6 +271,11 @@ class ScreeningResultCard extends StatelessWidget {
   final VoidCallback onRetake;
   final VoidCallback? onConsultAi;
 
+  /// Bila diisi bersama [appState], kartu menangani "Konsultasikan ke Chat AI"
+  /// dan "Simpan Hasil ke SOAP" persis seperti `ScreeningResultCard` web.
+  final EarlyDetectionChatHandoff? chatHandoff;
+  final HealtyAppState? appState;
+
   const ScreeningResultCard({
     super.key,
     required this.title,
@@ -266,7 +292,43 @@ class ScreeningResultCard extends StatelessWidget {
     this.onRetrySave,
     required this.onRetake,
     this.onConsultAi,
+    this.chatHandoff,
+    this.appState,
   });
+
+  bool get _handlesHandoff => chatHandoff != null && appState != null;
+
+  /// Sama dengan `useScreeningResultActions.handleConsultAi` di web: perbarui jurnal,
+  /// kirim rujukan baku "Rujukan Deteksi Dini", lampirkan konteks hasil, buka Chat.
+  void _consultAi(BuildContext context) {
+    final handoff = chatHandoff!;
+    final state = appState!;
+    final id = handoff.measurementId;
+    state.attachScanToJourney(
+      tab: handoff.instrumentTab,
+      label: handoff.summary.length > 280
+          ? handoff.summary.substring(0, 280)
+          : handoff.summary,
+      recordId: id,
+    );
+    ServiceLocator.scanChatHandoffController().write(
+      ScanChatHandoffBuilder.earlyDetection(
+        instrumentLabel: handoff.instrumentLabel,
+        summary: handoff.summary,
+        status: statusBadgeText(status),
+        reliability: reliabilityLabel(reliability),
+        measurementId: id,
+      ),
+    );
+    state.setChatResultContext(
+      ChatResultContext.of(
+        handoff.instrumentLabel,
+        SoapSources(measurementRecordIds: [?id]),
+      ),
+    );
+    state.setTabIndex(1);
+    Navigator.of(context).popUntil((route) => route.isFirst);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -473,11 +535,30 @@ class ScreeningResultCard extends StatelessWidget {
               ],
             ),
           const SizedBox(height: 14),
-          if (onConsultAi != null) ...[
+          if (_handlesHandoff &&
+              (chatHandoff!.measurementId ?? '').isNotEmpty) ...[
+            SizedBox(
+              width: double.infinity,
+              child: SaveToSoapButton(
+                secondary: true,
+                label: 'Simpan Hasil ke SOAP',
+                sources: SoapSources(
+                  measurementRecordIds: [chatHandoff!.measurementId!],
+                ),
+                onSaved: appState!.linkSoapRecordToJourney,
+                onOpenRecord: (id) =>
+                    openSavedSoapInApp(context, appState!, id),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (_handlesHandoff || onConsultAi != null) ...[
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: onConsultAi,
+                onPressed: _handlesHandoff
+                    ? () => _consultAi(context)
+                    : onConsultAi,
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.teal700,
                   foregroundColor: Colors.white,

@@ -1,0 +1,14 @@
+{
+  "description": "post_meal_2h 139",
+  "input": {
+    "context": "post_meal_2h",
+    "value": 139
+  },
+  "expected": {
+    "band": "normal",
+    "status": "normal",
+    "is_hypoglycemia": false,
+    "label": "Dalam Rentang Normal",
+    "summary": "Tidak melewati ambang prediabetes/diabetes pada konteks ini."
+  }
+}

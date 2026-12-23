@@ -1,0 +1,14 @@
+{
+  "description": "random 199",
+  "input": {
+    "context": "random",
+    "value": 199
+  },
+  "expected": {
+    "band": "normal",
+    "status": "normal",
+    "is_hypoglycemia": false,
+    "label": "Dalam Rentang Normal",
+    "summary": "Tidak melewati ambang prediabetes/diabetes pada konteks ini."
+  }
+}

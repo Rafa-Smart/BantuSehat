@@ -1,0 +1,14 @@
+{
+  "description": "meningkat dari diastolik",
+  "input": {
+    "systolic": 110,
+    "diastolic": 80
+  },
+  "expected": {
+    "band": "elevated",
+    "status": "monitor",
+    "is_crisis": false,
+    "label": "Meningkat / Perlu Dipantau",
+    "summary": "Berada di zona batas atas rumahan. Pertahankan diet rendah garam (≤5 g/hari), olahraga teratur, dan ukur berkala."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "masih berjalan",
+  "input": {
+    "kick_count": 3,
+    "elapsed_seconds": 600,
+    "stopped_by_user": false
+  },
+  "expected": {
+    "status": "in_progress",
+    "finished": false,
+    "severity": "monitor",
+    "title": "Sedang Menghitung",
+    "interpretation": "",
+    "clock": "10:00"
+  }
+}

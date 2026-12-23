@@ -1,0 +1,14 @@
+{
+  "description": "tepat di bawah ambang rumahan",
+  "input": {
+    "systolic": 134,
+    "diastolic": 84
+  },
+  "expected": {
+    "band": "elevated",
+    "status": "monitor",
+    "is_crisis": false,
+    "label": "Meningkat / Perlu Dipantau",
+    "summary": "Berada di zona batas atas rumahan. Pertahankan diet rendah garam (≤5 g/hari), olahraga teratur, dan ukur berkala."
+  }
+}

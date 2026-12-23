@@ -1,3 +1,4 @@
+import 'js_number_format.dart';
 import 'indicative_status.dart';
 
 /// Adult anthropometry: WHO WPRO Asia-Pacific BMI and Kemenkes waist circumference.
@@ -104,6 +105,6 @@ AnthropometryResult evaluateAnthropometry({
     categoryLabel: categoryLabel,
     centralObesity: centralObesity,
     status: status,
-    summary: 'IMT $bmi kg/m² ($categoryLabel).$waistNote',
+    summary: 'IMT ${formatJsNumber(bmi)} kg/m² ($categoryLabel).$waistNote',
   );
 }

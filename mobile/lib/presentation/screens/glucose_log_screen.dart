@@ -7,9 +7,11 @@ import '../../core/widgets/frosted_glass_card.dart';
 import '../../core/widgets/loading/app_skeleton.dart';
 import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/glucose_log.dart';
+import '../../domain/services/js_number_format.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
-import '../widgets/health_log_result_banner.dart';
+import '../widgets/screening_charts.dart';
+import '../widgets/screening_flow_shell.dart';
 import '../widgets/healty_app_bar.dart';
 
 class GlucoseLogScreen extends StatefulWidget {
@@ -24,7 +26,9 @@ class GlucoseLogScreen extends StatefulWidget {
 class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
   final _glucoseCtrl = TextEditingController();
   GlucoseContext _context = GlucoseContext.fasting;
-  GlucoseClassification? _lastResult;
+  String? _saveError;
+  String? _measurementId;
+  ({GlucoseContext ctx, double val})? _submitted;
   bool _saving = false;
   bool _loading = true;
   List<HealthMeasurementEntity> _history = const [];
@@ -45,7 +49,7 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
     try {
       final rows = await widget.appState.getHealthMeasurementHistory(
         instrumentId: 'glucose_log',
-        limit: 20,
+        limit: 14,
       );
       if (mounted) {
         setState(() {
@@ -58,6 +62,7 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
     }
   }
 
+  // Alur dan data setara glucose-log-screen.tsx (web).
   Future<void> _save() async {
     final value = double.tryParse(
       _glucoseCtrl.text.trim().replaceAll(',', '.'),
@@ -68,38 +73,104 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
           .showSnackBar(SnackBar(content: Text(error)));
       return;
     }
-    setState(() => _saving = true);
+    final id = generateUuidV4();
+    setState(() {
+      _measurementId = id;
+      _submitted = (ctx: _context, val: value!);
+    });
+    await _persist(id, _context, value!);
+  }
+
+  Future<void> _persist(String id, GlucoseContext ctx, double val) async {
+    setState(() {
+      _saving = true;
+      _saveError = null;
+    });
     try {
-      final classification = classifyGlucose(_context, value!);
-      final isHba1c = _context == GlucoseContext.hba1c;
       await widget.appState.saveHealthMeasurement(
         HealthMeasurementEntity(
-          id: generateUuidV4(),
+          id: id,
           instrumentId: 'glucose_log',
           sourceType: 'manual',
           measuredAt: DateTime.now(),
           qualityStatus: 'manual',
-          protocolVersion: 'glucose-log-1',
-          algorithmVersion: 'perkeni-2021',
-          result: {
-            'context': _context.key,
-            if (isHba1c) 'hba1c_pct': value else 'glucose_mg_dl': value,
-            'band': classification.band.name,
-          },
+          protocolVersion: 'perkeni-1',
+          algorithmVersion: 'perkeni-ada-1',
+          result: ctx == GlucoseContext.hba1c
+              ? {'context': ctx.key, 'hba1c_pct': val}
+              : {'context': ctx.key, 'glucose_mg_dl': val},
         ),
       );
-      _glucoseCtrl.clear();
-      if (mounted) setState(() => _lastResult = classification);
       await _loadHistory();
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
+        setState(() => _saveError = 'Gagal menyimpan log gula darah.');
       }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
+
+  Widget _buildResult(({GlucoseContext ctx, double val}) submitted) {
+    final cls = classifyGlucose(submitted.ctx, submitted.val);
+    final unit = submitted.ctx == GlucoseContext.hba1c ? '%' : 'mg/dL';
+    final valueText = formatJsNumber(submitted.val);
+    final trend = [
+      for (final r in _history)
+        if (((r.result['glucose_mg_dl'] as num?) ?? 0) > 0)
+          (r.result['glucose_mg_dl'] as num).toDouble(),
+    ].reversed.toList();
+    return ScreeningResultCard(
+      title: cls.label,
+      status: cls.status,
+      reliability: ReliabilityGrade.high,
+      metrics: [
+        ScreeningMetricTile(
+          label: submitted.ctx.label,
+          value: '$valueText $unit',
+        ),
+        ScreeningMetricTile(label: 'Kategori', value: _bandKey(cls.band)),
+      ],
+      chart: trend.length >= 2
+          ? SparklineTrendChart(
+              title: 'Gula Darah',
+              values: trend,
+              unit: 'mg/dL',
+            )
+          : Text(
+              'Catat minimal 2 pengukuran untuk melihat grafik tren Gula Darah.',
+              style: AppTypography.caption,
+            ),
+      interpretation: cls.summary,
+      whenToSeeDoctor: cls.isHypoglycemia
+          ? 'Segera tangani hipoglikemia; ke IGD jika gejala berat atau kesadaran menurun.'
+          : 'Konsultasikan ke dokter bila melewati ambang prediabetes/diabetes atau ada gejala poliuria/polidipsia.',
+      shareableSummary:
+          'Log Gula (${submitted.ctx.label}): $valueText (${cls.label})',
+      saving: _saving,
+      saveError: _saveError,
+      onRetrySave: _measurementId == null
+          ? null
+          : () => _persist(_measurementId!, submitted.ctx, submitted.val),
+      onRetake: () => setState(() {
+        _submitted = null;
+        _saveError = null;
+      }),
+      appState: widget.appState,
+      chatHandoff: EarlyDetectionChatHandoff(
+        instrumentTab: 'glucose_log',
+        instrumentLabel: 'Log Gula Darah',
+        summary: '${submitted.ctx.label} $valueText: ${cls.label}.',
+        measurementId: _measurementId,
+      ),
+    );
+  }
+
+  /// Nilai kategori seperti di web (`cls.band`, snake_case).
+  String _bandKey(GlucoseBand band) => switch (band) {
+    GlucoseBand.diabetesRange => 'diabetes_range',
+    _ => band.name,
+  };
 
   String _historyTitle(Map<String, dynamic> result) {
     if (result['context'] == 'hba1c') {
@@ -184,13 +255,9 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
               ],
             ),
           ),
-          if (_lastResult != null) ...[
+          if (_submitted != null) ...[
             const SizedBox(height: 16),
-            HealthLogResultBanner(
-              status: _lastResult!.status,
-              label: _lastResult!.label,
-              summary: _lastResult!.summary,
-            ),
+            _buildResult(_submitted!),
           ],
           const SizedBox(height: 16),
           Text('Riwayat Terbaru', style: AppTypography.titleMedium),
