@@ -25,7 +25,12 @@ int countReactionLapses(List<int> samplesMs, {int thresholdMs = 500}) {
   return samplesMs.where((ms) => ms >= thresholdMs).length;
 }
 
-String summarizeReaction(int medianMs, int lapses, int trials, {int falseStarts = 0}) {
+String summarizeReaction(
+  int medianMs,
+  int lapses,
+  int trials, {
+  int falseStarts = 0,
+}) {
   return 'Median waktu reaksi $medianMs ms dari $trials percobaan ($lapses respons ≥500 ms, $falseStarts terlalu cepat). '
       'Data ini untuk pemantauan pribadi, bukan diagnosis.';
 }
@@ -101,15 +106,42 @@ String summarizeRecall(int recalled, int total, {int? freeRecalled}) {
 
 // ── 2D Spatial Trail Making Test A & B ──────────────────────────────────────
 const List<String> tmtASequence15 = [
-  '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15',
+  '1',
+  '2',
+  '3',
+  '4',
+  '5',
+  '6',
+  '7',
+  '8',
+  '9',
+  '10',
+  '11',
+  '12',
+  '13',
+  '14',
+  '15',
 ];
 
-const List<String> tmtBSequence = [
-  '1', 'A', '2', 'B', '3', 'C', '4', 'D',
-];
+const List<String> tmtBSequence = ['1', 'A', '2', 'B', '3', 'C', '4', 'D'];
 
 const List<String> tmtBSequence16 = [
-  '1', 'A', '2', 'B', '3', 'C', '4', 'D', '5', 'E', '6', 'F', '7', 'G', '8', 'H',
+  '1',
+  'A',
+  '2',
+  'B',
+  '3',
+  'C',
+  '4',
+  'D',
+  '5',
+  'E',
+  '6',
+  'F',
+  '7',
+  'G',
+  '8',
+  'H',
 ];
 
 class SpatialTrailNode {
@@ -125,7 +157,10 @@ class SpatialTrailNode {
 }
 
 /// Places trail nodes in non-overlapping 2D canvas positions using jittered stratified cells.
-List<SpatialTrailNode> generateSpatialTrailNodes(List<String> labels, int seed) {
+List<SpatialTrailNode> generateSpatialTrailNodes(
+  List<String> labels,
+  int seed,
+) {
   final rng = math.Random(seed);
   final count = labels.length;
   final cols = count <= 8 ? 4 : 4;
@@ -189,12 +224,30 @@ List<StroopTrialSpec> buildStroopTrials({int seed = 77, int perCondition = 8}) {
   final trials = <StroopTrialSpec>[];
   for (var i = 0; i < perCondition; i++) {
     final inkN = i % 4;
-    trials.add(StroopTrialSpec(condition: StroopCondition.neutral, displayWord: 'XXXX', inkIndex: inkN));
+    trials.add(
+      StroopTrialSpec(
+        condition: StroopCondition.neutral,
+        displayWord: 'XXXX',
+        inkIndex: inkN,
+      ),
+    );
     final inkC = (i + 1) % 4;
-    trials.add(StroopTrialSpec(condition: StroopCondition.congruent, displayWord: stroopColorLabels[inkC], inkIndex: inkC));
+    trials.add(
+      StroopTrialSpec(
+        condition: StroopCondition.congruent,
+        displayWord: stroopColorLabels[inkC],
+        inkIndex: inkC,
+      ),
+    );
     final wordI = (i + 2) % 4;
     final inkI = (wordI + 1 + rng.nextInt(3)) % 4;
-    trials.add(StroopTrialSpec(condition: StroopCondition.incongruent, displayWord: stroopColorLabels[wordI], inkIndex: inkI));
+    trials.add(
+      StroopTrialSpec(
+        condition: StroopCondition.incongruent,
+        displayWord: stroopColorLabels[wordI],
+        inkIndex: inkI,
+      ),
+    );
   }
   trials.shuffle(rng);
   return trials;
@@ -228,9 +281,13 @@ StroopSummary summarizeStroop({
   final neut = computeMedianMs(neutralRtsMs);
   final cong = computeMedianMs(congruentRtsMs);
   final incong = computeMedianMs(incongruentRtsMs);
-  final acc = totalTrials > 0 ? ((correctCount / totalTrials) * 100).round() : 0;
+  final acc = totalTrials > 0
+      ? ((correctCount / totalTrials) * 100).round()
+      : 0;
   final hasData = congruentRtsMs.isNotEmpty && incongruentRtsMs.isNotEmpty;
-  final reliability = !hasData || acc < 50 ? 'low' : (acc >= 75 ? 'high' : 'medium');
+  final reliability = !hasData || acc < 50
+      ? 'low'
+      : (acc >= 75 ? 'high' : 'medium');
   return StroopSummary(
     neutralMedianMs: neut,
     congruentMedianMs: cong,
@@ -272,9 +329,8 @@ class DigitSpanEngine {
     currentSequence = buf.toString();
   }
 
-  String get expectedAnswer => backward
-      ? currentSequence.split('').reversed.join()
-      : currentSequence;
+  String get expectedAnswer =>
+      backward ? currentSequence.split('').reversed.join() : currentSequence;
 
   bool submit(String rawInput) {
     if (finished) return false;
@@ -388,7 +444,10 @@ ClockKinematicsSummary analyzeClockDrawing({
     final s = nonEmpty[i];
     inkMs += math.max(0, s.last.timestampMs - s.first.timestampMs);
     if (i > 0) {
-      final pause = math.max(0, s.first.timestampMs - nonEmpty[i - 1].last.timestampMs);
+      final pause = math.max(
+        0,
+        s.first.timestampMs - nonEmpty[i - 1].last.timestampMs,
+      );
       if (pause > maxPauseMs) maxPauseMs = pause;
     }
     for (final p in s) {
@@ -404,11 +463,15 @@ ClockKinematicsSummary analyzeClockDrawing({
     final cx = longest.map((p) => p.x).reduce((a, b) => a + b) / longest.length;
     final cy = longest.map((p) => p.y).reduce((a, b) => a + b) / longest.length;
     final radii = longest
-        .map((p) => math.sqrt((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy)))
+        .map(
+          (p) => math.sqrt((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy)),
+        )
         .toList();
     final meanR = radii.reduce((a, b) => a + b) / radii.length;
     if (meanR > canvasSize * 0.15) {
-      final varR = radii.map((r) => (r - meanR) * (r - meanR)).reduce((a, b) => a + b) / radii.length;
+      final varR =
+          radii.map((r) => (r - meanR) * (r - meanR)).reduce((a, b) => a + b) /
+          radii.length;
       final cv = math.sqrt(varR) / meanR;
       circularity = (1.0 - cv).clamp(0.0, 1.0);
     }
@@ -417,7 +480,9 @@ ClockKinematicsSummary analyzeClockDrawing({
   return ClockKinematicsSummary(
     strokeCount: nonEmpty.length,
     completionMs: totalMs,
-    inkTimeRatio: double.parse((inkMs / totalMs).clamp(0.0, 1.0).toStringAsFixed(2)),
+    inkTimeRatio: double.parse(
+      (inkMs / totalMs).clamp(0.0, 1.0).toStringAsFixed(2),
+    ),
     maxHesitationMs: maxPauseMs,
     quadrantCoverage: quadrants.length,
     contourCircularity: double.parse(circularity.toStringAsFixed(2)),

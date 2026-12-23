@@ -9,7 +9,8 @@ typedef UrlOpener = Future<bool> Function(Uri uri);
 
 enum TelegramLinkState { idle, opening, waiting, linked, timedOut, failed }
 
-class TelegramLinkController extends ChangeNotifier with WidgetsBindingObserver {
+class TelegramLinkController extends ChangeNotifier
+    with WidgetsBindingObserver {
   TelegramLinkController({
     required this.service,
     required this.openUrl,
@@ -30,13 +31,15 @@ class TelegramLinkController extends ChangeNotifier with WidgetsBindingObserver 
   bool _observing = false;
 
   Future<void> start() async {
-    if (state == TelegramLinkState.opening || state == TelegramLinkState.waiting) {
+    if (state == TelegramLinkState.opening ||
+        state == TelegramLinkState.waiting) {
       return;
     }
     _set(TelegramLinkState.opening);
     try {
       final token = await service.createLinkToken();
-      final opened = await openUrl(Uri.parse(token.appLink)) ||
+      final opened =
+          await openUrl(Uri.parse(token.appLink)) ||
           await openUrl(Uri.parse(token.deepLink));
       if (!opened) {
         errorMessage = 'Aplikasi Telegram tidak bisa dibuka. Pasang Telegram lalu coba lagi.';
@@ -73,7 +76,8 @@ class TelegramLinkController extends ChangeNotifier with WidgetsBindingObserver 
   Future<void> _tick() async {
     if (state != TelegramLinkState.waiting) return;
     if (DateTime.now().isAfter(_deadline!)) {
-      errorMessage = 'Belum terhubung. Tekan Start di Telegram, lalu coba lagi.';
+      errorMessage =
+          'Belum terhubung. Tekan Start di Telegram, lalu coba lagi.';
       _finish(TelegramLinkState.timedOut);
       return;
     }

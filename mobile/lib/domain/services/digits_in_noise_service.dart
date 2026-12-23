@@ -90,8 +90,11 @@ class DigitsInNoiseSession {
 
   /// Relative masking noise amplitude mapped monotonically from SNR (+6 dB quiet noise -> -12 dB stronger noise).
   double get currentNoiseAmplitude {
-    final normalizedDifficulty = ((maxSnrDb - _currentSnrDb) / (maxSnrDb - minSnrDb)).clamp(0.0, 1.0);
-    return double.parse((0.025 + normalizedDifficulty * 0.22).toStringAsFixed(3));
+    final normalizedDifficulty =
+        ((maxSnrDb - _currentSnrDb) / (maxSnrDb - minSnrDb)).clamp(0.0, 1.0);
+    return double.parse(
+      (0.025 + normalizedDifficulty * 0.22).toStringAsFixed(3),
+    );
   }
 
   String spokenPhraseForCurrent() {
@@ -115,7 +118,10 @@ class DigitsInNoiseSession {
         correct: ok,
       ),
     );
-    _currentSnrDb = (_currentSnrDb + (ok ? -stepDb : stepDb)).clamp(minSnrDb, maxSnrDb);
+    _currentSnrDb = (_currentSnrDb + (ok ? -stepDb : stepDb)).clamp(
+      minSnrDb,
+      maxSnrDb,
+    );
     _index++;
     return ok;
   }
@@ -125,7 +131,9 @@ class DigitsInNoiseSession {
     final tail = traj.length >= 8 ? traj.sublist(traj.length - 8) : traj;
     final srt = tail.isEmpty
         ? 0.0
-        : double.parse((tail.reduce((a, b) => a + b) / tail.length).toStringAsFixed(1));
+        : double.parse(
+            (tail.reduce((a, b) => a + b) / tail.length).toStringAsFixed(1),
+          );
     final correctCount = _records.where((r) => r.correct).length;
     // Map -10 dB -> ~95, -4 dB -> ~68, +4 dB -> ~28
     final score = (((maxSnrDb - srt) / (maxSnrDb - minSnrDb)) * 85.0 + 12.0)

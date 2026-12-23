@@ -13,7 +13,8 @@ class DemoScanRepositoryImpl implements IDemoScanRepository {
   @override
   Future<List<DemoScanSampleEntity>> catalog() async {
     final raw = await rootBundle.loadString('$_root/manifest.json');
-    final samples = (jsonDecode(raw) as Map<String, dynamic>)['samples'] as List;
+    final samples =
+        (jsonDecode(raw) as Map<String, dynamic>)['samples'] as List;
     return samples
         .cast<Map<String, dynamic>>()
         .map(

@@ -8,5 +8,9 @@ abstract interface class IMedicalProfileRepository {
   Future<void> skip();
 
   /// kind: allergy | condition | medication. Gagal → daftar kosong (seperti web).
-  Future<List<String>> suggest(String kind, {String query = '', int limit = 12});
+  Future<List<String>> suggest(
+    String kind, {
+    String query = '',
+    int limit = 12,
+  });
 }

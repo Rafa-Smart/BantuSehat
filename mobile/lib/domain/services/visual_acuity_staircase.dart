@@ -35,7 +35,8 @@ class VisualAcuityTrialRecord {
 class VisualAcuityEyeSummary {
   final double estimatedLogMar;
   final String snellenEquivalent;
-  final String whoIndicativeBand; // normal | mild_reduction | significant_reduction
+  final String
+  whoIndicativeBand; // normal | mild_reduction | significant_reduction
   final int trials;
   final int correct;
   final int unsureCount;
@@ -87,7 +88,8 @@ class VisualAcuityStaircase {
     required String? responseDirection,
   }) {
     if (_finished) return;
-    final correct = responseDirection != null && responseDirection == expectedDirection;
+    final correct =
+        responseDirection != null && responseDirection == expectedDirection;
     final shownLogMar = currentLogMar;
     _history.add(
       VisualAcuityTrialRecord(
@@ -130,7 +132,8 @@ class VisualAcuityStaircase {
       }
     }
 
-    if (_reversalLogMars.length >= targetReversals || _history.length >= maxTrials) {
+    if (_reversalLogMars.length >= targetReversals ||
+        _history.length >= maxTrials) {
       _finished = true;
     }
   }
@@ -141,12 +144,17 @@ class VisualAcuityStaircase {
       _reversalLogMars.add(currentLogMar);
     }
     _lastStepDirection = stepDir;
-    _levelIndex = (_levelIndex + delta).clamp(0, visualAcuityLogMarLadder.length - 1);
+    _levelIndex = (_levelIndex + delta).clamp(
+      0,
+      visualAcuityLogMarLadder.length - 1,
+    );
   }
 
   VisualAcuityEyeSummary summarize() {
     final correctCount = _history.where((t) => t.correct).length;
-    final unsureCount = _history.where((t) => t.responseDirection == null).length;
+    final unsureCount = _history
+        .where((t) => t.responseDirection == null)
+        .length;
 
     double estLogMar;
     if (_ceilingPasses >= 2) {
@@ -155,7 +163,9 @@ class VisualAcuityStaircase {
       estLogMar = visualAcuityLogMarLadder.first;
     } else if (_reversalLogMars.isNotEmpty) {
       final takeCount = math.min(4, _reversalLogMars.length);
-      final recent = _reversalLogMars.sublist(_reversalLogMars.length - takeCount);
+      final recent = _reversalLogMars.sublist(
+        _reversalLogMars.length - takeCount,
+      );
       estLogMar = recent.reduce((a, b) => a + b) / recent.length;
     } else {
       estLogMar = currentLogMar;
@@ -163,7 +173,10 @@ class VisualAcuityStaircase {
     estLogMar = double.parse(estLogMar.clamp(-0.1, 1.0).toStringAsFixed(2));
 
     final band = classifyLogMarIndicative(estLogMar);
-    final reliability = (_reversalLogMars.length >= 3 || _ceilingPasses >= 2 || _floorErrors >= 2)
+    final reliability =
+        (_reversalLogMars.length >= 3 ||
+            _ceilingPasses >= 2 ||
+            _floorErrors >= 2)
         ? 'high'
         : (_history.length >= 8 ? 'medium' : 'low');
 

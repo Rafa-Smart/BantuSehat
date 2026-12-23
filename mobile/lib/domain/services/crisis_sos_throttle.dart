@@ -1,6 +1,7 @@
 /// Panel SOS otomatis karena deteksi krisis maksimal sekali per 15 menit (web).
 class CrisisSosThrottle {
-  CrisisSosThrottle({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+  CrisisSosThrottle({DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   static const window = Duration(minutes: 15);
 

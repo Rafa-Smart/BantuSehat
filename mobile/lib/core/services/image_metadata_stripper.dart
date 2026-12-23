@@ -4,7 +4,10 @@ const _pngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 const _pngMetadataChunks = {'eXIf', 'tEXt', 'zTXt', 'iTXt', 'tIME'};
 
 bool isJpeg(Uint8List bytes) =>
-    bytes.length > 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF;
+    bytes.length > 3 &&
+    bytes[0] == 0xFF &&
+    bytes[1] == 0xD8 &&
+    bytes[2] == 0xFF;
 
 bool isPng(Uint8List bytes) {
   if (bytes.length < _pngSignature.length) return false;
@@ -73,7 +76,10 @@ Uint8List _stripPng(Uint8List bytes) {
   var i = _pngSignature.length;
   while (i + 8 <= bytes.length) {
     final length =
-        (bytes[i] << 24) | (bytes[i + 1] << 16) | (bytes[i + 2] << 8) | bytes[i + 3];
+        (bytes[i] << 24) |
+        (bytes[i + 1] << 16) |
+        (bytes[i + 2] << 8) |
+        bytes[i + 3];
     final type = String.fromCharCodes(bytes.sublist(i + 4, i + 8));
     final end = i + 12 + length;
     if (end > bytes.length) {

@@ -32,7 +32,10 @@ class SoapSaveRepositoryImpl implements ISoapSaveRepository {
 
   @override
   Future<List<SoapHistoryItemEntity>> listHistory() async {
-    final res = await _apiClient.get(ApiEndpoints.soapHistory, authenticated: true);
+    final res = await _apiClient.get(
+      ApiEndpoints.soapHistory,
+      authenticated: true,
+    );
     return mapSoapHistorySummaries(res);
   }
 }

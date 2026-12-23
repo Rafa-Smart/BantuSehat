@@ -14,17 +14,18 @@ class MedicalProfileDraft {
     this.regularMedications = const [],
   });
 
-  factory MedicalProfileDraft.fromProfile(MedicalProfileEntity p) => MedicalProfileDraft(
-    fullName: p.fullName,
-    birthDate: p.birthDate ?? '',
-    gender: p.gender ?? '',
-    phone: p.phone ?? '',
-    emergencyContact: p.emergencyContact ?? '',
-    address: p.address ?? '',
-    allergies: p.allergies,
-    chronicConditions: p.chronicConditions,
-    regularMedications: p.regularMedications,
-  );
+  factory MedicalProfileDraft.fromProfile(MedicalProfileEntity p) =>
+      MedicalProfileDraft(
+        fullName: p.fullName,
+        birthDate: p.birthDate ?? '',
+        gender: p.gender ?? '',
+        phone: p.phone ?? '',
+        emergencyContact: p.emergencyContact ?? '',
+        address: p.address ?? '',
+        allergies: p.allergies,
+        chronicConditions: p.chronicConditions,
+        regularMedications: p.regularMedications,
+      );
 
   final String fullName;
   final String birthDate; // yyyy-MM-dd atau kosong

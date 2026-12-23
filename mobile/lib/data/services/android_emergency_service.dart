@@ -34,7 +34,9 @@ class AndroidEmergencyService {
 
   Future<String?> getSavedIceProfileJson(String? patientId) async {
     try {
-      return await channel.invokeMethod<String?>('getIceProfile', {'patientId': patientId});
+      return await channel.invokeMethod<String?>('getIceProfile', {
+        'patientId': patientId,
+      });
     } on MissingPluginException {
       return null;
     }

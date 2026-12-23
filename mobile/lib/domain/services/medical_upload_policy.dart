@@ -12,7 +12,12 @@ abstract final class MedicalUploadPolicy {
     '.jpg',
     '.jpeg',
   ];
-  static const List<String> _imageExtensions = ['.png', '.jpg', '.jpeg', '.webp'];
+  static const List<String> _imageExtensions = [
+    '.png',
+    '.jpg',
+    '.jpeg',
+    '.webp',
+  ];
 
   static const String genderMessage =
       'Pilih jenis acuan laboratorium sebelum memindai.';
@@ -47,7 +52,9 @@ abstract final class MedicalUploadPolicy {
   }) {
     if (gender != 'male' && gender != 'female') return genderMessage;
     if (patientAgeYears != null &&
-        (patientAgeYears % 1 != 0 || patientAgeYears < 0 || patientAgeYears > 120)) {
+        (patientAgeYears % 1 != 0 ||
+            patientAgeYears < 0 ||
+            patientAgeYears > 120)) {
       return ageMessage;
     }
     final fileError = _validateFile(sizeBytes);
@@ -56,10 +63,15 @@ abstract final class MedicalUploadPolicy {
     return null;
   }
 
-  static String? validateImage({required String fileName, required int sizeBytes}) {
+  static String? validateImage({
+    required String fileName,
+    required int sizeBytes,
+  }) {
     final fileError = _validateFile(sizeBytes);
     if (fileError != null) return fileError;
-    if (!_imageExtensions.contains(_extension(fileName))) return imageFormatMessage;
+    if (!_imageExtensions.contains(_extension(fileName))) {
+      return imageFormatMessage;
+    }
     return null;
   }
 
@@ -75,7 +87,9 @@ abstract final class MedicalUploadPolicy {
   /// Meniru input angka umur web: hanya bilangan bulat 0..120, selainnya null.
   static int? parseAge(String raw) {
     final value = double.tryParse(raw.trim());
-    if (value == null || value % 1 != 0 || value < 0 || value > 120) return null;
+    if (value == null || value % 1 != 0 || value < 0 || value > 120) {
+      return null;
+    }
     return value.toInt();
   }
 }

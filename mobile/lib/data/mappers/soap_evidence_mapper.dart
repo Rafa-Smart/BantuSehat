@@ -33,7 +33,9 @@ SoapEvidencePreview parseSoapEvidencePreview(Object? raw) {
   return SoapEvidencePreview(
     profile: SoapEvidenceProfile(
       age: rawProfile['age'] is num ? rawProfile['age'] as num : null,
-      gender: rawProfile['gender'] is String ? rawProfile['gender'] as String : null,
+      gender: rawProfile['gender'] is String
+          ? rawProfile['gender'] as String
+          : null,
       allergies: stringifyFindings(rawProfile['allergies']),
       chronicConditions: stringifyFindings(rawProfile['chronic_conditions']),
       regularMedications: stringifyFindings(rawProfile['regular_medications']),
@@ -45,7 +47,9 @@ SoapEvidencePreview parseSoapEvidencePreview(Object? raw) {
           sourceId: jsString(item['source_id'], ''),
           capturedAt: jsString(item['captured_at'], ''),
           title: jsString(item['title'], ''),
-          facts: _isJsObject(item['facts']) ? item['facts'] as Object : const <String, dynamic>{},
+          facts: _isJsObject(item['facts'])
+              ? item['facts'] as Object
+              : const <String, dynamic>{},
           quality: item['quality'] == 'partial' ? 'partial' : 'complete',
           missing: stringifyFindings(item['missing']),
         ),
@@ -92,7 +96,9 @@ SoapSavedRecord parseSoapSaveResult(Object? raw) {
     recordId: recordId,
     recordNumber: recordNumber,
     version: raw['version'] is num ? raw['version'] as num : 1,
-    aiStatus: raw['ai_status'] is String ? raw['ai_status'] as String : 'template',
+    aiStatus: raw['ai_status'] is String
+        ? raw['ai_status'] as String
+        : 'template',
   );
 }
 
@@ -112,7 +118,9 @@ List<SoapHistoryItemEntity> mapSoapHistorySummaries(Object? response) {
             chiefComplaint: jsString(obj['chief_complaint'], 'Keluhan pasien'),
             clinicalSummary: jsString(obj['clinical_summary'], ''),
             version: obj['version'] is num ? obj['version'] as num : 1,
-            entriesCount: obj['entries_count'] is num ? (obj['entries_count'] as num).toInt() : 0,
+            entriesCount: obj['entries_count'] is num
+                ? (obj['entries_count'] as num).toInt()
+                : 0,
           ),
         )
         .where((item) => item.recordId.isNotEmpty),

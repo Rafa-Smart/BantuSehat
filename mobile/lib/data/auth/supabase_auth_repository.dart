@@ -235,7 +235,7 @@ class SupabaseAuthRepository implements IAuthRepository, ISessionVaultAuth {
             body: jsonEncode({'token_hash': tokenHash, 'type': 'recovery'}),
           )
           .timeout(const Duration(seconds: 15));
-    _reportRateLimit(verified);
+      _reportRateLimit(verified);
       if (verified.statusCode != 200) {
         throw StateError('Tautan pemulihan kedaluwarsa atau sudah digunakan.');
       }

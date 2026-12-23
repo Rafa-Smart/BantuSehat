@@ -107,11 +107,9 @@ class HughsonWestlakeEngine {
   final Map<int, double?> _rightThresholds = {};
   final Map<int, double?> _leftThresholds = {};
 
-  HughsonWestlakeEngine({
-    List<int>? frequencies,
-    int seed = 42,
-  }) : frequencies = frequencies ?? hearingFrequenciesHz,
-       _rng = math.Random(seed);
+  HughsonWestlakeEngine({List<int>? frequencies, int seed = 42})
+    : frequencies = frequencies ?? hearingFrequenciesHz,
+      _rng = math.Random(seed);
 
   bool get isFinished => _earIdx >= 2;
   int get earIndex => _earIdx;
@@ -156,7 +154,8 @@ class HughsonWestlakeEngine {
     if (heard) {
       _ceilingMissCount = 0;
       if (_lastWasUp) {
-        _ascendingHeardCounts[_levelIdx] = (_ascendingHeardCounts[_levelIdx] ?? 0) + 1;
+        _ascendingHeardCounts[_levelIdx] =
+            (_ascendingHeardCounts[_levelIdx] ?? 0) + 1;
         if ((_ascendingHeardCounts[_levelIdx] ?? 0) >= 2) {
           _commitFrequencyThreshold(hz, hearingRelativeDbSteps[_levelIdx]);
           return;
@@ -198,7 +197,9 @@ class HughsonWestlakeEngine {
     }
 
     // Inject silent catch trial roughly every 5 prompts (never first prompt of a frequency)
-    if (_totalPromptsIssued >= 3 && _trialsAtCurrentFreq >= 1 && _rng.nextInt(5) == 0) {
+    if (_totalPromptsIssued >= 3 &&
+        _trialsAtCurrentFreq >= 1 &&
+        _rng.nextInt(5) == 0) {
       _currentIsCatch = true;
     }
   }

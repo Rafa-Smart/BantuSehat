@@ -17,31 +17,131 @@ class ThiQuestion {
 }
 
 const thiQuestions25 = <ThiQuestion>[
-  ThiQuestion(number: 1, subscale: ThiSubscale.functional, text: 'Akibat tinitus Anda, apakah Anda sulit berkonsentrasi?'),
-  ThiQuestion(number: 2, subscale: ThiSubscale.functional, text: 'Apakah kerasnya tinitus membuat Anda sulit mendengar orang lain?'),
-  ThiQuestion(number: 3, subscale: ThiSubscale.emotional, text: 'Apakah tinitus membuat Anda merasa marah?'),
-  ThiQuestion(number: 4, subscale: ThiSubscale.functional, text: 'Apakah tinitus membuat Anda merasa bingung?'),
-  ThiQuestion(number: 5, subscale: ThiSubscale.catastrophic, text: 'Apakah tinitus membuat Anda merasa putus asa?'),
-  ThiQuestion(number: 6, subscale: ThiSubscale.emotional, text: 'Apakah tinitus membuat Anda merasa sangat frustrasi?'),
-  ThiQuestion(number: 7, subscale: ThiSubscale.functional, text: 'Apakah tinitus membuat Anda kesulitan menikmati hidup?'),
-  ThiQuestion(number: 8, subscale: ThiSubscale.emotional, text: 'Apakah tinitus membuat Anda merasa terganggu saat berhubungan dengan orang lain?'),
-  ThiQuestion(number: 9, subscale: ThiSubscale.functional, text: 'Apakah tinitus mengganggu kemampuan Anda menikmati aktivitas sosial (misalnya makan malam atau bioskop)?'),
-  ThiQuestion(number: 10, subscale: ThiSubscale.emotional, text: 'Apakah tinitus membuat Anda merasa stres atau tertekan?'),
-  ThiQuestion(number: 11, subscale: ThiSubscale.catastrophic, text: 'Apakah tinitus membuat Anda merasa menderita penyakit yang berat?'),
-  ThiQuestion(number: 12, subscale: ThiSubscale.functional, text: 'Apakah tinitus membuat Anda sulit menikmati suasana tenang atau membaca?'),
-  ThiQuestion(number: 13, subscale: ThiSubscale.functional, text: 'Apakah tinitus mengganggu pekerjaan atau tanggung jawab rumah tangga Anda?'),
-  ThiQuestion(number: 14, subscale: ThiSubscale.emotional, text: 'Apakah tinitus membuat Anda mudah tersinggung?'),
-  ThiQuestion(number: 15, subscale: ThiSubscale.functional, text: 'Apakah tinitus membuat Anda sulit tidur di malam hari?'),
-  ThiQuestion(number: 16, subscale: ThiSubscale.emotional, text: 'Apakah tinitus membuat Anda merasa sedih atau kesal?'),
-  ThiQuestion(number: 17, subscale: ThiSubscale.emotional, text: 'Apakah tinitus memberi beban pada hubungan Anda dengan keluarga atau teman?'),
-  ThiQuestion(number: 18, subscale: ThiSubscale.functional, text: 'Apakah sulit bagi Anda untuk mengalihkan perhatian dari tinitus ke hal lain?'),
-  ThiQuestion(number: 19, subscale: ThiSubscale.catastrophic, text: 'Apakah Anda merasa tidak memiliki kendali atas tinitus Anda?'),
-  ThiQuestion(number: 20, subscale: ThiSubscale.functional, text: 'Apakah tinitus sering membuat Anda merasa lelah?'),
-  ThiQuestion(number: 21, subscale: ThiSubscale.emotional, text: 'Apakah tinitus membuat Anda merasa tertekan secara emosional?'),
-  ThiQuestion(number: 22, subscale: ThiSubscale.emotional, text: 'Apakah tinitus membuat Anda merasa cemas?'),
-  ThiQuestion(number: 23, subscale: ThiSubscale.catastrophic, text: 'Apakah Anda merasa tidak sanggup lagi mengatasi tinitus Anda?'),
-  ThiQuestion(number: 24, subscale: ThiSubscale.functional, text: 'Apakah tinitus Anda memburuk saat Anda sedang stres?'),
-  ThiQuestion(number: 25, subscale: ThiSubscale.catastrophic, text: 'Apakah tinitus membuat Anda merasa tidak aman?'),
+  ThiQuestion(
+    number: 1,
+    subscale: ThiSubscale.functional,
+    text: 'Akibat tinitus Anda, apakah Anda sulit berkonsentrasi?',
+  ),
+  ThiQuestion(
+    number: 2,
+    subscale: ThiSubscale.functional,
+    text: 'Apakah kerasnya tinitus membuat Anda sulit mendengar orang lain?',
+  ),
+  ThiQuestion(
+    number: 3,
+    subscale: ThiSubscale.emotional,
+    text: 'Apakah tinitus membuat Anda merasa marah?',
+  ),
+  ThiQuestion(
+    number: 4,
+    subscale: ThiSubscale.functional,
+    text: 'Apakah tinitus membuat Anda merasa bingung?',
+  ),
+  ThiQuestion(
+    number: 5,
+    subscale: ThiSubscale.catastrophic,
+    text: 'Apakah tinitus membuat Anda merasa putus asa?',
+  ),
+  ThiQuestion(
+    number: 6,
+    subscale: ThiSubscale.emotional,
+    text: 'Apakah tinitus membuat Anda merasa sangat frustrasi?',
+  ),
+  ThiQuestion(
+    number: 7,
+    subscale: ThiSubscale.functional,
+    text: 'Apakah tinitus membuat Anda kesulitan menikmati hidup?',
+  ),
+  ThiQuestion(
+    number: 8,
+    subscale: ThiSubscale.emotional,
+    text: 'Apakah tinitus membuat Anda merasa terganggu saat berhubungan dengan orang lain?',
+  ),
+  ThiQuestion(
+    number: 9,
+    subscale: ThiSubscale.functional,
+    text: 'Apakah tinitus mengganggu kemampuan Anda menikmati aktivitas sosial (misalnya makan malam atau bioskop)?',
+  ),
+  ThiQuestion(
+    number: 10,
+    subscale: ThiSubscale.emotional,
+    text: 'Apakah tinitus membuat Anda merasa stres atau tertekan?',
+  ),
+  ThiQuestion(
+    number: 11,
+    subscale: ThiSubscale.catastrophic,
+    text: 'Apakah tinitus membuat Anda merasa menderita penyakit yang berat?',
+  ),
+  ThiQuestion(
+    number: 12,
+    subscale: ThiSubscale.functional,
+    text: 'Apakah tinitus membuat Anda sulit menikmati suasana tenang atau membaca?',
+  ),
+  ThiQuestion(
+    number: 13,
+    subscale: ThiSubscale.functional,
+    text: 'Apakah tinitus mengganggu pekerjaan atau tanggung jawab rumah tangga Anda?',
+  ),
+  ThiQuestion(
+    number: 14,
+    subscale: ThiSubscale.emotional,
+    text: 'Apakah tinitus membuat Anda mudah tersinggung?',
+  ),
+  ThiQuestion(
+    number: 15,
+    subscale: ThiSubscale.functional,
+    text: 'Apakah tinitus membuat Anda sulit tidur di malam hari?',
+  ),
+  ThiQuestion(
+    number: 16,
+    subscale: ThiSubscale.emotional,
+    text: 'Apakah tinitus membuat Anda merasa sedih atau kesal?',
+  ),
+  ThiQuestion(
+    number: 17,
+    subscale: ThiSubscale.emotional,
+    text: 'Apakah tinitus memberi beban pada hubungan Anda dengan keluarga atau teman?',
+  ),
+  ThiQuestion(
+    number: 18,
+    subscale: ThiSubscale.functional,
+    text: 'Apakah sulit bagi Anda untuk mengalihkan perhatian dari tinitus ke hal lain?',
+  ),
+  ThiQuestion(
+    number: 19,
+    subscale: ThiSubscale.catastrophic,
+    text: 'Apakah Anda merasa tidak memiliki kendali atas tinitus Anda?',
+  ),
+  ThiQuestion(
+    number: 20,
+    subscale: ThiSubscale.functional,
+    text: 'Apakah tinitus sering membuat Anda merasa lelah?',
+  ),
+  ThiQuestion(
+    number: 21,
+    subscale: ThiSubscale.emotional,
+    text: 'Apakah tinitus membuat Anda merasa tertekan secara emosional?',
+  ),
+  ThiQuestion(
+    number: 22,
+    subscale: ThiSubscale.emotional,
+    text: 'Apakah tinitus membuat Anda merasa cemas?',
+  ),
+  ThiQuestion(
+    number: 23,
+    subscale: ThiSubscale.catastrophic,
+    text: 'Apakah Anda merasa tidak sanggup lagi mengatasi tinitus Anda?',
+  ),
+  ThiQuestion(
+    number: 24,
+    subscale: ThiSubscale.functional,
+    text: 'Apakah tinitus Anda memburuk saat Anda sedang stres?',
+  ),
+  ThiQuestion(
+    number: 25,
+    subscale: ThiSubscale.catastrophic,
+    text: 'Apakah tinitus membuat Anda merasa tidak aman?',
+  ),
 ];
 
 class ThiEvaluation {

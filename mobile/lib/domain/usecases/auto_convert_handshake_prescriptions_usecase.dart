@@ -5,7 +5,9 @@ import 'schedule_medication_reminder_usecase.dart';
 class AutoConvertHandshakePrescriptionsUseCase {
   final ScheduleMedicationReminderUseCase _scheduleMedicationUseCase;
 
-  const AutoConvertHandshakePrescriptionsUseCase(this._scheduleMedicationUseCase);
+  const AutoConvertHandshakePrescriptionsUseCase(
+    this._scheduleMedicationUseCase,
+  );
 
   Future<List<ReminderEntity>> execute({
     required String patientId,

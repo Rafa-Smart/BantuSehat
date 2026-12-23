@@ -330,6 +330,24 @@ class MedicalRemoteDataSource {
     return await _apiClient.get(uri.toString(), authenticated: true);
   }
 
+  Future<Map<String, dynamic>> recommendMedicines({
+    required String question,
+  }) async {
+    return await _apiClient.post(
+      ApiEndpoints.pharmacyRecommendations,
+      authenticated: true,
+      body: {'question': question},
+      timeout: ApiClient.aiTimeoutDuration,
+    );
+  }
+
+  Future<Map<String, dynamic>> getMedicineDetail({required String ref}) async {
+    return await _apiClient.get(
+      ApiEndpoints.pharmacyMedicineDetail(ref),
+      authenticated: true,
+    );
+  }
+
   Future<Map<String, dynamic>> getSoapPreview({
     String? consultationId,
     double? latitude,

@@ -23,12 +23,14 @@ class AdminDashboardController extends ChangeNotifier {
   String appFilter = 'pending';
   bool _disposed = false;
 
-  static String _statusOf(AdminApplicationEntity a) => a.member.doctorStatus ?? '';
+  static String _statusOf(AdminApplicationEntity a) =>
+      a.member.doctorStatus ?? '';
 
   List<AdminApplicationEntity> get shownApps =>
       filterDoctorApplications(apps, appFilter, _statusOf);
   int get pendingCount => countApplicationsByStatus(apps, 'pending', _statusOf);
-  int get rejectedCount => countApplicationsByStatus(apps, 'rejected', _statusOf);
+  int get rejectedCount =>
+      countApplicationsByStatus(apps, 'rejected', _statusOf);
   int get reportCount => postReports.length + commentReports.length;
 
   void setAppFilter(String filter) => _update(() => appFilter = filter);
@@ -76,7 +78,10 @@ class AdminDashboardController extends ChangeNotifier {
     await load();
   }
 
-  Future<void> reviewCommentReport(String reportId, {required bool hide}) async {
+  Future<void> reviewCommentReport(
+    String reportId, {
+    required bool hide,
+  }) async {
     await repository.reviewCommentReport(reportId, hide: hide);
     await load();
   }
@@ -87,7 +92,8 @@ class AdminDashboardController extends ChangeNotifier {
     await load();
   }
 
-  Future<Uint8List> proofFor(String doctorId) => repository.doctorProof(doctorId);
+  Future<Uint8List> proofFor(String doctorId) =>
+      repository.doctorProof(doctorId);
 
   void _update(void Function() change) {
     if (_disposed) return;

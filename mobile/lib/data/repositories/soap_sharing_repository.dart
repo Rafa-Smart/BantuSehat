@@ -47,10 +47,7 @@ class SoapSharingRepository implements ISoapBundleSharing {
 
   @override
   Future<void> revokeBundle(String bundleId) async {
-    await _client.delete(
-      '$_base/share-bundles/$bundleId',
-      authenticated: true,
-    );
+    await _client.delete('$_base/share-bundles/$bundleId', authenticated: true);
   }
 
   Future<void> revoke(String recordId) async {

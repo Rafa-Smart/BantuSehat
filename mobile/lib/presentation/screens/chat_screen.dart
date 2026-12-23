@@ -26,7 +26,10 @@ import '../../domain/services/chat_action_resolver.dart';
 import '../widgets/chat_clarification_card.dart';
 import '../widgets/chat_thinking_steps_widget.dart';
 import '../widgets/clinical_markdown_text.dart';
-import '../widgets/radar_medicine_sheet.dart';
+import '../../core/config/feature_flags.dart';
+import '../../domain/entities/chat_reminder_draft.dart';
+import '../../domain/entities/medicine_recommendation_entity.dart';
+import '../widgets/medicine_recommendation_sheet.dart';
 import '../widgets/scan_profile_toggle.dart';
 import '../widgets/reminder_suggestion_dialog.dart';
 import '../widgets/save_to_soap_sheet.dart';
@@ -72,6 +75,7 @@ class _ChatScreenState extends State<ChatScreen> {
   int? _activeVoiceRequestGeneration;
   int _ttsRequestGeneration = 0;
   Future<void>? _speechInitialization;
+
   /// Grup SOAP untuk picker chat; null bila pengguna belum login.
   SoapGroupsController? _soapGroups;
   Future<void>? _ttsInitialization;
@@ -473,7 +477,13 @@ class _ChatScreenState extends State<ChatScreen> {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildMessageItem(msg),
+                          _buildMessageItem(
+                            msg,
+                            precedingQuestion: _precedingQuestion(
+                              messages,
+                              messageIndex,
+                            ),
+                          ),
                           if (isLatestAi && msg.followUpQuestions.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(

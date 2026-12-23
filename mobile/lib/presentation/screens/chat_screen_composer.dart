@@ -7,10 +7,7 @@ extension _ChatComposer on _ChatScreenState {
   Widget _buildSoapContextButton({required bool disabled}) {
     final groups = _soapGroups;
     return ListenableBuilder(
-      listenable: Listenable.merge([
-        ?groups,
-        widget.appState,
-      ]),
+      listenable: Listenable.merge([?groups, widget.appState]),
       builder: (context, _) {
         final covered = coveredSoapRecordIds(
           groups: groups?.groups ?? const [],
@@ -182,7 +179,12 @@ extension _ChatComposer on _ChatScreenState {
                       minLines: 1,
                       maxLines: maxLines,
                       maxLength: chatMessageMaxLength,
-                      buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+                      buildCounter: (
+                        _, {
+                        required currentLength,
+                        required isFocused,
+                        maxLength,
+                      }) => null,
                       textCapitalization: TextCapitalization.sentences,
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _sendMessage(),

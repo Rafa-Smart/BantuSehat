@@ -2,7 +2,8 @@
 enum DoctorApplicationView { form, pending, rejected, suspended, none }
 
 const rejectedNoteFallback = 'Periksa kembali dokumen STR/SIP Anda.';
-const suspendedNoteFallback = 'Hubungi admin BantuSehat untuk informasi lebih lanjut.';
+const suspendedNoteFallback =
+    'Hubungi admin BantuSehat untuk informasi lebih lanjut.';
 
 class DoctorApplicationState {
   const DoctorApplicationState(this.view, {this.note});
@@ -21,11 +22,14 @@ DoctorApplicationState resolveDoctorApplicationView({
   required bool reapplying,
   String? note,
 }) {
-  final noStatus = doctorStatus == null || doctorStatus.isEmpty || doctorStatus == 'none';
+  final noStatus =
+      doctorStatus == null || doctorStatus.isEmpty || doctorStatus == 'none';
   if (role != 'doctor' && role != 'admin' && (noStatus || reapplying)) {
     return const DoctorApplicationState(DoctorApplicationView.form);
   }
-  if (role != 'doctor_applicant') return const DoctorApplicationState(DoctorApplicationView.none);
+  if (role != 'doctor_applicant') {
+    return const DoctorApplicationState(DoctorApplicationView.none);
+  }
   return switch (doctorStatus) {
     'pending' => const DoctorApplicationState(DoctorApplicationView.pending),
     'rejected' => DoctorApplicationState(
@@ -41,8 +45,14 @@ DoctorApplicationState resolveDoctorApplicationView({
 }
 
 /// Filter tab pengajuan admin: 'pending' | 'rejected'.
-List<T> filterDoctorApplications<T>(List<T> apps, String filter, String Function(T) statusOf) =>
-    apps.where((a) => statusOf(a) == filter).toList();
+List<T> filterDoctorApplications<T>(
+  List<T> apps,
+  String filter,
+  String Function(T) statusOf,
+) => apps.where((a) => statusOf(a) == filter).toList();
 
-int countApplicationsByStatus<T>(List<T> apps, String status, String Function(T) statusOf) =>
-    apps.where((a) => statusOf(a) == status).length;
+int countApplicationsByStatus<T>(
+  List<T> apps,
+  String status,
+  String Function(T) statusOf,
+) => apps.where((a) => statusOf(a) == status).length;
