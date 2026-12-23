@@ -63,6 +63,7 @@ import '../../domain/usecases/get_screening_modules_usecase.dart';
 import '../../domain/usecases/record_adherence_usecase.dart';
 import '../../domain/usecases/schedule_medication_reminder_usecase.dart';
 import '../../domain/usecases/schedule_wound_care_reminder_usecase.dart';
+import '../../domain/usecases/get_medicine_detail_usecase.dart';
 import '../../domain/usecases/search_medicines_usecase.dart';
 import '../../domain/usecases/sync_reminders_usecase.dart';
 
@@ -114,6 +115,7 @@ class HealtyAppState extends ChangeNotifier {
   final AnalyzeWoundUseCase _woundUseCase;
   final FindNearbyFacilitiesUseCase _radarUseCase;
   final SearchMedicinesUseCase _medicineUseCase;
+  final GetMedicineDetailUseCase _medicineDetailUseCase;
   final GenerateSoapRmeUseCase _soapUseCase;
   final ExportSoapRecordUseCase _exportSoapUseCase;
   late final ScheduleMedicationReminderUseCase _scheduleMedicationUseCase;
@@ -170,6 +172,7 @@ class HealtyAppState extends ChangeNotifier {
     AnalyzeWoundUseCase? woundUseCase,
     FindNearbyFacilitiesUseCase? radarUseCase,
     SearchMedicinesUseCase? medicineUseCase,
+    GetMedicineDetailUseCase? medicineDetailUseCase,
     GenerateSoapRmeUseCase? soapUseCase,
     ExportSoapRecordUseCase? exportSoapUseCase,
     ScheduleMedicationReminderUseCase? scheduleMedicationUseCase,
@@ -220,6 +223,9 @@ class HealtyAppState extends ChangeNotifier {
            radarUseCase ?? ServiceLocator.radarUseCase(remoteDataSource),
        _medicineUseCase =
            medicineUseCase ?? ServiceLocator.medicineUseCase(remoteDataSource),
+       _medicineDetailUseCase =
+           medicineDetailUseCase ??
+           ServiceLocator.medicineDetailUseCase(remoteDataSource),
        _soapUseCase =
            soapUseCase ?? ServiceLocator.soapUseCase(remoteDataSource),
        _exportSoapUseCase =
@@ -316,6 +322,7 @@ class HealtyAppState extends ChangeNotifier {
   // --- Navigation State ---
   int _currentTabIndex = 0;
   final ValueNotifier<int> _currentTabIndexNotifier = ValueNotifier(0);
+
   /// Tab yang pernah dibuka sebelum tab aktif; dipakai tombol kembali.
   final List<int> _tabHistory = [];
 

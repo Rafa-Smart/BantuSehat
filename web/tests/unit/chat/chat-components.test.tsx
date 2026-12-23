@@ -119,14 +119,43 @@ describe('Chat presentation components', () => {
           onSpeak={vi.fn()}
           onStopSpeak={vi.fn()}
           onCopy={vi.fn()}
-          onOpenReminderSuggestion={vi.fn()}
+          onOpenReminderDraft={vi.fn()}
         />,
       );
       expect(html).toContain('Asisten BantuSehat');
       expect(html).toContain('KODE HIJAU (STABIL)');
       expect(html).toContain('Minum parasetamol 500mg');
       expect(html).toContain('PIONAS BPOM RI');
-      expect(html).toContain('Pasang Alarm Obat');
+      expect(html).not.toContain('Pasang Alarm Obat');
+      expect(html).not.toContain('Parasetamol 500mg');
+    });
+
+    it('shows reminder drafts from the server and opens the popup with the draft', async () => {
+      const { ChatMessageBubble } = await import('@/presentation/chat/chat-message-bubble');
+      const onOpenReminderDraft = vi.fn();
+      const message: ChatMessage = {
+        ...baseMsg,
+        reminderDrafts: [
+          { name: 'paracetamol', matchedName: 'PARACETAMOL', bpomRef: 'EREG1.05', times: ['15:00'], missing: [], verified: true },
+          { name: 'zatxyz', times: [], missing: ['medicine_not_in_catalog', 'times'], verified: false },
+        ],
+      };
+      const html = renderToString(
+        <ChatMessageBubble
+          message={message}
+          isSpeaking={false}
+          onSpeak={vi.fn()}
+          onStopSpeak={vi.fn()}
+          onCopy={vi.fn()}
+          onOpenReminderDraft={onOpenReminderDraft}
+        />,
+      );
+      expect(html).toContain('Draf pengingat obat');
+      expect(html).toContain('PARACETAMOL');
+      expect(html).toContain('Jam minum: 15:00');
+      expect(html).toContain('Nama obat tidak ditemukan di katalog BPOM');
+      expect(html).toContain('Jam minum: belum dipilih');
+      expect(html).toContain('Periksa &amp; simpan pengingat');
     });
 
     it('renders User message bubble with right alignment and user text', async () => {
@@ -147,7 +176,7 @@ describe('Chat presentation components', () => {
           onSpeak={vi.fn()}
           onStopSpeak={vi.fn()}
           onCopy={vi.fn()}
-          onOpenReminderSuggestion={vi.fn()}
+          onOpenReminderDraft={vi.fn()}
         />,
       );
       expect(html).toContain('Kepala saya pusing berdenyut');
@@ -173,7 +202,7 @@ describe('Chat presentation components', () => {
           onSpeak={vi.fn()}
           onStopSpeak={vi.fn()}
           onCopy={vi.fn()}
-          onOpenReminderSuggestion={vi.fn()}
+          onOpenReminderDraft={vi.fn()}
         />,
       );
       expect(html).toContain('Peringatan darurat');
@@ -196,6 +225,19 @@ describe('Chat presentation components', () => {
       expect(html).toContain('Saran Pengingat');
       expect(html).toContain('Parasetamol 500mg');
       expect(html).toContain('Simpan Pengingat');
+    });
+
+    it('starts with the draft times and never with guessed times', async () => {
+      const { ReminderSuggestionDialog } = await import('@/presentation/chat/reminder-suggestion-dialog');
+      const withTimes = renderToString(
+        <ReminderSuggestionDialog isOpen={true} title="Paracetamol" initialTimes={['15:00']} onClose={vi.fn()} onSave={vi.fn()} />,
+      );
+      expect(withTimes).toContain('Hapus jam 15:00');
+      const withoutTimes = renderToString(
+        <ReminderSuggestionDialog isOpen={true} title="Paracetamol" onClose={vi.fn()} onSave={vi.fn()} />,
+      );
+      expect(withoutTimes).not.toContain('Hapus jam');
+      expect(withoutTimes).not.toContain('08:00');
     });
 
     it('returns empty string when isOpen is false', async () => {

@@ -26,27 +26,23 @@ SRC, WORK, STATE = Path("/src"), Path("/work"), Path("/state")
 GATEWAY = os.environ["SUPABASE_URL"].rstrip("/")
 SERVICE_KEY = os.environ["SUPABASE_SECRET_KEY"]
 ANON_KEY = os.environ["SUPABASE_PUBLISHABLE_KEY"]
-GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+_RAW_GEMINI = os.environ.get("GEMINI_API_KEY", "").strip()
+# Nilai contoh dari .env.example (mis. "AIzaSy...") bukan kunci: anggap kosong agar korpus
+# dilewati dengan jelas, bukan dicoba lalu "sebagian gagal". Penanda sama dengan backend.
+_PLACEHOLDER_MARKERS = ("...", "your-", "your_", "replace-me", "changeme", "placeholder")
+GEMINI_KEY = "" if any(m in _RAW_GEMINI.lower() for m in _PLACEHOLDER_MARKERS) else _RAW_GEMINI
 
-# Kelompok seed: (nama, butuh Gemini, [(skrip, argumen)], sumber sidik jari)
-GROUPS = [
-    ("skrining klinis", False, [("sync_screening_to_supabase.py", [])],
-     ["scripts/sync_screening_to_supabase.py", "backend/app/domain/screening/modules"]),
-    ("fasilitas kesehatan", False, [("seed_healthcare_facilities.py", [])],
-     ["scripts/seed_healthcare_facilities.py", "backend/app/infrastructure/standards/healthcare_facilities_catalog.py"]),
-    ("korpus AI dan obat", True, [
-        ("seed_medical_knowledge.py", []),
-        ("seed_extended_knowledge.py", []),
-        ("seed_multisource_knowledge.py", []),
-        ("seed_lab_guidelines.py", []),
-        ("seed_skin_guidelines.py", []),
-        ("seed_wound_guidelines.py", []),
-        ("seed_medicines.py", []),
-    ], ["scripts/seed_medical_knowledge.py", "scripts/seed_extended_knowledge.py",
-        "scripts/seed_multisource_knowledge.py", "scripts/seed_lab_guidelines.py",
-        "scripts/seed_skin_guidelines.py", "scripts/seed_wound_guidelines.py",
-        "scripts/seed_medicines.py", "data"]),
-]
+# Kelompok seed dibaca dari scripts/seed_manifest.json, daftar yang sama dengan ./bantusehat seed.
+# Setiap kelompok: (nama, butuh Gemini, [(skrip, argumen)], sumber sidik jari).
+def load_groups() -> list[tuple[str, bool, list[tuple[str, list[str]]], list[str]]]:
+    manifest = json.loads((SRC / "scripts" / "seed_manifest.json").read_text(encoding="utf-8"))
+    return [
+        (g["name"], g["needs_gemini"], [(s["script"], s["args"]) for s in g["steps"]], g["sources"])
+        for g in manifest["groups"]
+    ]
+
+
+GROUPS = load_groups()
 
 # Akun demo HANYA untuk Supabase lokal. Password publik di README; jangan dipakai di cloud.
 DEMO_PASSWORD = "DemoLokal123!"

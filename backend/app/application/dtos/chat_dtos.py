@@ -1,3 +1,4 @@
+from app.domain.entities.reminder_draft import ReminderDraft
 from dataclasses import dataclass, field
 from typing import List, Optional
 from app.domain.entities.medical_knowledge import ClinicalChatMessage
@@ -102,6 +103,7 @@ class ClinicalChatOutput:
     conversation_persisted: bool = False
     suggested_actions: List[ChatSuggestedAction] = field(default_factory=list)
     follow_up_questions: List[ChatFollowUpQuestion] = field(default_factory=list)
+    reminder_drafts: List[ReminderDraft] = field(default_factory=list)
     thinking_steps: List[ChatThinkingStep] = field(default_factory=list)
     deepen_round: int = 0
     crisis_detected: bool = False

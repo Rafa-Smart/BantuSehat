@@ -13,7 +13,22 @@ from app.infrastructure.database.supabase_patient_rate_limit_repository import (
 )
 
 BACKEND = Path(__file__).resolve().parents[1]
-MIGRATION = BACKEND.parent / "scripts" / "migration_patient_api_rate_limits_expand.sql"
+SCRIPTS = BACKEND.parent / "scripts"
+FUNCTION = "function public.consume_patient_api_rate_limit"
+
+
+def _latest_definition() -> Path:
+    """Migrasi TERAKHIR (urutan migrations.txt) yang mendefinisikan fungsi: itulah yang berlaku
+    di database yang dibangun dari nol. Menguji berkas tetap membiarkan migrasi sesudahnya
+    menghapus bucket tanpa ketahuan."""
+    names = [n.strip() for n in (SCRIPTS / "migrations.txt").read_text().splitlines()
+             if n.strip() and not n.startswith("#")]
+    defining = [n for n in names if FUNCTION in (SCRIPTS / n).read_text().lower()]
+    assert defining, "Tidak ada migrasi yang mendefinisikan fungsi rate limit"
+    return SCRIPTS / defining[-1]
+
+
+MIGRATION = _latest_definition()
 BUCKET_USE = re.compile(r'patient_rate_limit\(\s*"([a-z_]+)"')
 QUOTED = re.compile(r"'([a-z_]+)'")
 

@@ -18,4 +18,7 @@ abstract class IMedicineRepository {
     int limit = 10,
     String? drugClass,
   });
+
+  /// Null bila produk tidak ditemukan atau izin edarnya sudah tidak berlaku.
+  Future<MedicineEntity?> getMedicineDetail(String ref);
 }

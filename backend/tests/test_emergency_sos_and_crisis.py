@@ -67,19 +67,15 @@ async def test_validate_phone_telegram_three_states():
 
     res_found = await uc.validate_phone_telegram(user_id, "08123456789")
     assert res_found["found"] is True
-    assert res_found["has_account"] is True
-    assert res_found["telegram_logged_in"] is True
-    assert res_found["telegram_username"] == "budi_tg"
 
     res_no_tg = await uc.validate_phone_telegram(user_id, "08111111111")
     assert res_no_tg["found"] is False
-    assert res_no_tg["has_account"] is True
-    assert res_no_tg["telegram_logged_in"] is False
 
     res_missing = await uc.validate_phone_telegram(user_id, "08999999999")
     assert res_missing["found"] is False
-    assert res_missing["has_account"] is False
-    assert res_missing["telegram_logged_in"] is False
+    # Nama, username, dan status akun pemilik nomor tidak boleh bocor ke pengguna lain.
+    for response in (res_found, res_no_tg, res_missing):
+        assert set(response) == {"found", "invite_token", "invite_link", "bot_username"}
     assert res_missing["invite_link"].startswith(
         f"https://t.me/BantuSehatBot?start=sos_{user_id.replace('-', '')}_"
     )
@@ -120,7 +116,7 @@ async def test_repository_lookup_telegram_by_phone_distinguishes_login_status():
 
 
 @pytest.mark.asyncio
-async def test_upsert_contacts_add_edit_delete_and_auto_link():
+async def test_upsert_contacts_does_not_auto_link_by_phone():
     user_id = str(uuid.uuid4())
     profile = PatientMedicalProfile(user_id=user_id, full_name="Siti Aminah")
     repo = MagicMock()
@@ -152,8 +148,10 @@ async def test_upsert_contacts_add_edit_delete_and_auto_link():
     )
 
     assert len(result["emergency_contacts"]) == 1
-    assert result["emergency_contacts"][0]["telegram_linked"] is True
-    assert result["emergency_contacts"][0]["telegram_chat_id"] == 99887766
+    # Nomor yang cocok tidak mengikat chat tanpa persetujuan penerima (lewat tautan undangan).
+    assert result["emergency_contacts"][0]["telegram_linked"] is False
+    assert result["emergency_contacts"][0]["telegram_chat_id"] is None
+    repo.lookup_telegram_by_phone.assert_not_awaited()
     assert result["sos_settings"]["message_template"] == "Tolong saya butuh bantuan segera!"
     repo.save_medical_profile.assert_awaited_once()
 

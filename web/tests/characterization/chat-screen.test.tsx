@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ChatConversationHistory } from '@/domain/entities/chat';
 import type { IChatRepository } from '@/domain/repositories/chat-repository';
 import { SCENARIOS, runScenario } from './chat-screen.harness';
-import { freezeEnvironment } from './support/deterministic-env';
+import { IMPORT_TIMEOUT_MS, SCENARIO_TIMEOUT_MS, freezeEnvironment } from './support/deterministic-env';
 import { createGoldenStore, toPlain } from './support/golden';
 
 // Target mock = modul data yang di-re-export `@/composition/*` (ada di BASE dan HEAD).
@@ -60,7 +60,7 @@ beforeAll(async () => {
   } finally {
     restore();
   }
-});
+}, IMPORT_TIMEOUT_MS);
 
 afterAll(() => golden.flush());
 
@@ -90,6 +90,6 @@ describe('characterization layar chat', () => {
         expect(step.html, `langkah ${i} (${want.label})`).toBe(want.html);
       });
       expect(actual).toEqual(expected);
-    });
+    }, SCENARIO_TIMEOUT_MS);
   }
 });

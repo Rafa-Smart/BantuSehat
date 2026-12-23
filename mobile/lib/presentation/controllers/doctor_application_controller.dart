@@ -56,7 +56,9 @@ class DoctorApplicationController extends ChangeNotifier {
   }
 
   String _errorText(Object error, String fallback) =>
-      error is ApiException && error.message.trim().isNotEmpty ? error.message : fallback;
+      error is ApiException && error.message.trim().isNotEmpty
+      ? error.message
+      : fallback;
 
   Future<bool> apply({
     required String specialty,
@@ -66,7 +68,11 @@ class DoctorApplicationController extends ChangeNotifier {
     if (_busy) return false;
     final s = specialty.trim();
     final l = license.trim();
-    if (s.length < 2 || s.length > 100 || l.length < 5 || l.length > 160 || proof == null) {
+    if (s.length < 2 ||
+        s.length > 100 ||
+        l.length < 5 ||
+        l.length > 160 ||
+        proof == null) {
       _message = incompleteMessage;
       notifyListeners();
       return false;

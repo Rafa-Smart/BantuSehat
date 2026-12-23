@@ -81,7 +81,8 @@ class ChatSoapContextSheet extends StatelessWidget {
                           ? 'Belum ada yang dipilih. AI menjawab tanpa riwayat SOAP.'
                           : '$covered catatan dibaca AI · ${selectedGroupIds.length}/$soapGroupsChatLimit grup · ${selectedRecordIds.length}/$soapRecordsChatLimit catatan tunggal',
                       style: AppTypography.caption,
-                      semanticsLabel: 'Ringkasan pilihan: $covered catatan dibaca AI',
+                      semanticsLabel:
+                          'Ringkasan pilihan: $covered catatan dibaca AI',
                     ),
                   ),
                   TextButton(
@@ -237,8 +238,18 @@ String _formatDate(String iso) {
   final parsed = DateTime.tryParse(iso)?.toLocal();
   if (parsed == null) return iso.length >= 10 ? iso.substring(0, 10) : iso;
   const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
   ];
   return '${parsed.day} ${months[parsed.month - 1]} ${parsed.year}';
 }

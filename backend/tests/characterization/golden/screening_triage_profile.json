@@ -10004,8 +10004,14 @@
    "shape": {
     "type": "app.application.use_cases.check_system_readiness.CheckSystemReadinessUseCase",
     "attrs": {
+     "_gemini_keys": {
+      "function": "app.composition.health.get_check_system_readiness_use_case.<locals>.<lambda>"
+     },
      "_gemini_probe": {
       "function": "app.infrastructure.health.runtime_probes.is_gemini_runtime_ready"
+     },
+     "_key_snapshot": {
+      "function": "app.composition.health.get_check_system_readiness_use_case.<locals>.<lambda>"
      },
      "_ocr_probe": {
       "function": "app.infrastructure.health.runtime_probes.is_ocr_runtime_ready"
@@ -10043,6 +10049,19 @@
       "attrs": {
        "_client": "SINGLETON:get_supabase_client",
        "_encryptor": "SINGLETON:get_data_encryptor"
+      }
+     },
+     "_reminder_drafts": {
+      "type": "app.application.use_cases.propose_reminder_draft.ProposeReminderDraftUseCase",
+      "attrs": {
+       "_medicine_search": {
+        "type": "app.application.use_cases.search_medicines.SearchMedicinesUseCase",
+        "attrs": {
+         "_browse": "app.application.use_cases.browse_common_medicines.BrowseCommonMedicinesUseCase",
+         "_external_client": "app.infrastructure.external.medicine_provider_chain.FallbackMedicineProvider",
+         "_medicine_repo": "app.infrastructure.database.supabase_medicine_repository.SupabaseMedicineRepository"
+        }
+       }
       }
      },
      "_soap_context_resolver": {
@@ -10764,10 +10783,46 @@
    "shape": {
     "type": "app.application.use_cases.search_medicines.SearchMedicinesUseCase",
     "attrs": {
-     "_external_client": {
-      "type": "app.infrastructure.external.openfda_medicine_client.OpenFdaMedicineClient",
+     "_browse": {
+      "type": "app.application.use_cases.browse_common_medicines.BrowseCommonMedicinesUseCase",
       "attrs": {
-       "_timeout": "<float>"
+       "_names": [
+        "builtins.tuple",
+        12
+       ],
+       "_provider": {
+        "type": "app.infrastructure.external.cekbpom_medicine_client.CekBpomMedicineClient",
+        "attrs": {
+         "_gate": "asyncio.locks.Semaphore",
+         "_shared": "app.infrastructure.external.cekbpom_medicine_client.BpomSharedState",
+         "_today": {
+          "function": "app.infrastructure.external.cekbpom_medicine_client.CekBpomMedicineClient.<lambda>"
+         },
+         "_transport": "<NoneType>"
+        }
+       }
+      }
+     },
+     "_external_client": {
+      "type": "app.infrastructure.external.medicine_provider_chain.FallbackMedicineProvider",
+      "attrs": {
+       "_fallback": {
+        "type": "app.infrastructure.external.openfda_medicine_client.OpenFdaMedicineClient",
+        "attrs": {
+         "_timeout": "<float>"
+        }
+       },
+       "_primary": {
+        "type": "app.infrastructure.external.cekbpom_medicine_client.CekBpomMedicineClient",
+        "attrs": {
+         "_gate": "asyncio.locks.Semaphore",
+         "_shared": "app.infrastructure.external.cekbpom_medicine_client.BpomSharedState",
+         "_today": {
+          "function": "app.infrastructure.external.cekbpom_medicine_client.CekBpomMedicineClient.<lambda>"
+         },
+         "_transport": "<NoneType>"
+        }
+       }
       }
      },
      "_medicine_repo": {

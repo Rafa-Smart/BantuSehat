@@ -10,7 +10,11 @@ class AdminCapacityTab extends StatelessWidget {
   final AdminUsageEntity? usage;
   final List<AdminAuditLogEntity> auditLogs;
 
-  const AdminCapacityTab({super.key, required this.usage, required this.auditLogs});
+  const AdminCapacityTab({
+    super.key,
+    required this.usage,
+    required this.auditLogs,
+  });
 
   @override
   Widget build(BuildContext context) {

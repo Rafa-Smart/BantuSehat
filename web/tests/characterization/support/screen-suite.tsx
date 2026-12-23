@@ -4,7 +4,7 @@ import { act, fireEvent } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { freezeEnvironment } from './deterministic-env';
+import { IMPORT_TIMEOUT_MS, SCENARIO_TIMEOUT_MS, freezeEnvironment } from './deterministic-env';
 import { renderWithSteps, type StepRecorder } from './dom-steps';
 import { createGoldenStore, toPlain } from './golden';
 import type { RecordedCall } from './recording-fake';
@@ -69,7 +69,7 @@ export function defineScreenSuite<P extends object>(options: {
     } finally {
       restore();
     }
-  });
+  }, IMPORT_TIMEOUT_MS);
   afterAll(() => golden.flush());
   const log = (fn: string) => options.calls.push({ fn, args: [] });
   async function run(scenario: SuiteScenario<P>) {
@@ -129,7 +129,7 @@ export function defineScreenSuite<P extends object>(options: {
           expect(step.html, `langkah ${i} (${step.label})`).toBe(expected.steps[i]?.html);
         });
         expect(actual).toEqual(expected);
-      });
+      }, SCENARIO_TIMEOUT_MS);
     }
   });
 }

@@ -246,8 +246,9 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                 phone: phone,
                 relation: relation.isEmpty ? null : relation,
                 isActive: existing?.isActive ?? true,
-                telegramLinked: check.found,
-                telegramUsername: check.telegramUsername,
+                // Tersambung hanya setelah penerima menekan Start di tautan undangan.
+                telegramLinked: false,
+                telegramUsername: null,
                 inviteToken: check.inviteToken,
                 inviteLink: check.inviteLink,
               );
@@ -259,9 +260,7 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                     ];
               final ok = await _persist(
                 next,
-                check.found
-                    ? 'Kontak $name tersimpan & terhubung ke Telegram.'
-                    : 'Kontak $name tersimpan. Bagikan link undangan Telegram agar aktif menerima SOS.',
+                'Kontak $name tersimpan. Bagikan link undangan Telegram agar penerima konfirmasi dan aktif menerima SOS.',
               );
               if (!ctx.mounted) return;
               if (ok) {
@@ -324,11 +323,9 @@ class _TelegramSosSectionState extends State<TelegramSosSection> {
                     )
                   else if (checkResult != null)
                     Text(
-                      checkResult!.found && checkResult!.telegramLoggedIn
-                          ? 'Terhubung ke Telegram (@${checkResult!.telegramUsername ?? checkResult!.fullName ?? 'aktif'})'
-                          : checkResult!.hasAccount
-                          ? 'Akun ada di BantuSehat, tetapi belum login Telegram.'
-                          : 'Belum terdaftar. Bagikan link undangan setelah disimpan.',
+                      checkResult!.found
+                          ? 'Nomor sudah terverifikasi lewat Telegram di BantuSehat. Bagikan undangan agar penerima konfirmasi.'
+                          : 'Nomor belum terverifikasi. Bagikan link undangan setelah disimpan.',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,

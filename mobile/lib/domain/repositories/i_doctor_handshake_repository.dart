@@ -5,9 +5,7 @@ abstract class IDoctorHandshakeRepository {
     required Map<String, dynamic> soapBundle,
   });
 
-  Future<DoctorHandshakeStatusEntity> getStatus({
-    required String handshakeId,
-  });
+  Future<DoctorHandshakeStatusEntity> getStatus({required String handshakeId});
 
   Future<Map<String, dynamic>> claimSession({
     required String handshakeId,

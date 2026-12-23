@@ -28,6 +28,7 @@ extension HealtyAppStateScreening on HealtyAppState {
   ) async {
     return await _getHandshakeStatusUseCase.execute(handshakeId: handshakeId);
   }
+
   Future<Map<String, dynamic>> claimHandshakeSession({
     required String handshakeId,
     required String pin,
@@ -37,6 +38,7 @@ extension HealtyAppStateScreening on HealtyAppState {
       pin: pin,
     );
   }
+
   Future<Map<String, dynamic>> completeHandshakeSession({
     required String handshakeId,
     required String sessionToken,
@@ -50,6 +52,7 @@ extension HealtyAppStateScreening on HealtyAppState {
       doctorNotes: doctorNotes,
     );
   }
+
   Future<List<ReminderEntity>> applyDoctorHandshakePrescriptions(
     List<PrescribedMedicationEntity> prescriptions,
   ) async {

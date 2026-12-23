@@ -12,6 +12,7 @@ export function useJaegerSession(persistMeasurement: PersistMeasurement, pixelsP
   const [jaegerLeft, setJaegerLeft] = useState<number | null>(null);
   const [jaegerDone, setJaegerDone] = useState(false);
   const jaegerIdRef = useRef<string | null>(null);
+  const [measurementId, setMeasurementId] = useState<string>();
 
   const persistJaeger = (id: string, right: number | null, left: number | null) => {
     void persistMeasurement(
@@ -54,26 +55,26 @@ export function useJaegerSession(persistMeasurement: PersistMeasurement, pixelsP
     } else {
       setJaegerDone(true);
       const id = (jaegerIdRef.current ??= createUuidV4());
+      setMeasurementId(id);
       persistJaeger(id, nextRight, nextLeft);
     }
   };
 
   const retrySaveJaeger = () => {
     const id = (jaegerIdRef.current ??= createUuidV4());
+    setMeasurementId(id);
     persistJaeger(id, jaegerRight, jaegerLeft);
   };
 
   const retakeJaeger = () => {
     jaegerIdRef.current = null;
+    setMeasurementId(undefined);
     setJaegerEye(0);
     setJaegerStepIdx(0);
     setJaegerRight(null);
     setJaegerLeft(null);
     setJaegerDone(false);
   };
-
-  const readMeasurementId = () => jaegerIdRef.current ?? undefined;
-  const measurementId = readMeasurementId();
 
   return {
     jaegerEye,

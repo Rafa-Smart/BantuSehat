@@ -1,6 +1,5 @@
 'use client';
 
-import type { MutableRefObject } from 'react';
 import type { SpiralSummary } from '@/domain/services/motor-assessment';
 import type { MotorSavePayload } from '@/domain/services/motor-screening-records';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
@@ -13,7 +12,7 @@ export function MotorSpiralResult({
   spiralAsym,
   saving,
   saveError,
-  lastSaveRef,
+  lastSave,
   onRetrySave,
   onRetake,
 }: {
@@ -24,7 +23,7 @@ export function MotorSpiralResult({
   spiralAsym: number | null;
   saving: boolean;
   saveError: string | null;
-  lastSaveRef: MutableRefObject<MotorSavePayload | null>;
+  lastSave: MotorSavePayload | null;
   onRetrySave: () => void;
   onRetake: () => void;
 }) {
@@ -75,8 +74,8 @@ export function MotorSpiralResult({
         instrumentLabel: 'Spiral Archimedes',
         summary: `Spiral (${spiralHand === 'right' ? 'Tangan Kanan' : 'Tangan Kiri'}): Error ${activeSpiral.meanRadialErrorPx} px (RMS ${activeSpiral.rmsRadialErrorPx} px), Tremor ${activeSpiral.dominantTremorHz} Hz, Pita 3–12 Hz ${Math.round(activeSpiral.tremorBandRatio * 100)}%.`,
         measurementId:
-          lastSaveRef.current?.instrument_id === 'spiral_drawing'
-            ? lastSaveRef.current.id
+          lastSave?.instrument_id === 'spiral_drawing'
+            ? lastSave.id
             : undefined,
       }}
       onRetake={onRetake}

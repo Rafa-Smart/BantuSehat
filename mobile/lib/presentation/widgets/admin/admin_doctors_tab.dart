@@ -41,7 +41,9 @@ class AdminDoctorsTab extends StatelessWidget {
                 OutlinedButton(
                   onPressed: () => onToggleSuspension(doc),
                   child: Text(
-                    doc.doctorStatus == 'suspended' ? 'Aktifkan' : 'Nonaktifkan',
+                    doc.doctorStatus == 'suspended'
+                        ? 'Aktifkan'
+                        : 'Nonaktifkan',
                   ),
                 ),
               ],

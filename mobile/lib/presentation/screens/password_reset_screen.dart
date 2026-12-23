@@ -264,7 +264,8 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                                     ),
                                   ),
                                   validator: (value) =>
-                                      value == null || value.length < passwordMinLength
+                                      value == null ||
+                                          value.length < passwordMinLength
                                       ? passwordTooShortMessage
                                       : null,
                                 ),

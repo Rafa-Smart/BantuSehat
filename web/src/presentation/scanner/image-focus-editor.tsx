@@ -81,7 +81,8 @@ export const ImageFocusEditor = forwardRef<ImageFocusEditorHandle, ImageFocusEdi
     const dragStartRef = useRef<{ pointer: Point; offset: Point } | null>(null);
     const [zoom, setZoom] = useState(1);
     const [offset, setOffset] = useState<Point>({ x: 0, y: 0 });
-    const [isReady, setIsReady] = useState(false);
+    const [loadedFile, setLoadedFile] = useState<File | null>(null);
+    const isReady = loadedFile === file; // file baru otomatis belum siap sampai gambarnya termuat
 
     const clampOffset = useCallback((candidate: Point, nextZoom = zoom): Point => {
       const image = imageRef.current;
@@ -124,16 +125,15 @@ export const ImageFocusEditor = forwardRef<ImageFocusEditorHandle, ImageFocusEdi
     }, [offset.x, offset.y, zoom]);
 
     useEffect(() => {
-      setIsReady(false);
       const objectUrl = URL.createObjectURL(file);
       const image = new Image();
       image.onload = () => {
         imageRef.current = image;
         setZoom(1);
         setOffset({ x: 0, y: 0 });
-        setIsReady(true);
+        setLoadedFile(file);
       };
-      image.onerror = () => setIsReady(false);
+      image.onerror = () => setLoadedFile(null);
       image.src = objectUrl;
       return () => {
         imageRef.current = null;

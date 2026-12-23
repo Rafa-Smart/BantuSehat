@@ -27,7 +27,8 @@ class TelegramNotificationStatus {
     final phone = json['phone_number'] as String?;
     return TelegramNotificationStatus(
       phoneNumber: phone,
-      hasPhoneNumber: (json['has_phone_number'] as bool?) ??
+      hasPhoneNumber:
+          (json['has_phone_number'] as bool?) ??
           (phone != null && phone.trim().isNotEmpty),
       timezone: (json['timezone'] as String?) ?? 'Asia/Jakarta',
       botUsername: (json['bot_username'] as String?) ?? 'BantuSehatBot',
@@ -71,7 +72,7 @@ class TelegramNotificationService {
   final ApiClient _apiClient;
 
   TelegramNotificationService({ApiClient? apiClient, IAuthRepository? auth})
-      : _apiClient = apiClient ?? ApiClient(auth: auth);
+    : _apiClient = apiClient ?? ApiClient(auth: auth);
 
   Future<TelegramNotificationStatus> fetchStatus() async {
     final res = await _apiClient.get(
@@ -117,10 +118,7 @@ class TelegramNotificationService {
   }
 
   Future<void> sendTestNotification() async {
-    await _apiClient.post(
-      ApiEndpoints.telegramTest,
-      authenticated: true,
-    );
+    await _apiClient.post(ApiEndpoints.telegramTest, authenticated: true);
   }
 
   Future<TelegramNotificationStatus> unlink() async {

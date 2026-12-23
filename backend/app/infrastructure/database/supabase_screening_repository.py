@@ -138,7 +138,7 @@ class SupabaseScreeningRepository(BaseScreeningRepository):
             "user_id": f"eq.{user_id}",
         }
         try:
-            res = await self._client.delete(self.TABLE, params=params)
+            await self._client.delete(self.TABLE, params=params)
             return True
         except Exception as exc:
             logger.warning("Gagal menghapus rekam skrining %s.", record_id)

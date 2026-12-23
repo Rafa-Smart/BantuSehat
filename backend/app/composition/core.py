@@ -10,6 +10,7 @@ from app.application.use_cases.manage_account_label import ManageAccountLabelUse
 from app.application.use_cases.record_patient_consent import RecordPatientConsentUseCase
 from app.application.use_cases.withdraw_patient_consent import WithdrawPatientConsentUseCase
 from app.core.config import get_settings
+from app.infrastructure.ai.ai_keys import provider_possible
 from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
 from app.infrastructure.ai.gemini_clinical_service import GeminiClinicalService
 from app.infrastructure.ai.groq_clinical_service import GroqClinicalService
@@ -39,7 +40,7 @@ def get_supabase_client() -> SupabaseClient:
 @lru_cache()
 def get_gemini_service() -> BaseClinicalAIService:
     settings = get_settings()
-    if getattr(settings, "GROQ_API_KEY", ""):
+    if provider_possible("groq", getattr(settings, "GROQ_API_KEY", "")):
         return GroqClinicalService()
     return GeminiClinicalService()
 

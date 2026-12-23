@@ -24,7 +24,9 @@ SoapRecordExtras mapSoapRecordExtras(
   Map<String, dynamic> data, {
   required List<String> Function(Object?) stringify,
 }) {
-  final rawEntries = data['entries'] is List ? data['entries'] as List : const [];
+  final rawEntries = data['entries'] is List
+      ? data['entries'] as List
+      : const [];
   return SoapRecordExtras(
     recordNumber: data['record_number'] is String
         ? (data['record_number'] as String).trim()
@@ -34,7 +36,9 @@ SoapRecordExtras mapSoapRecordExtras(
         ? (data['unified_summary'] as String).trim()
         : '',
     version: data['version'] is num ? data['version'] as num : 1,
-    aiStatus: data['ai_status'] is String ? data['ai_status'] as String : 'template',
+    aiStatus: data['ai_status'] is String
+        ? data['ai_status'] as String
+        : 'template',
     entries: List.unmodifiable(
       rawEntries.whereType<Map>().map(
         (entry) => SoapEntryEntity(
@@ -63,15 +67,18 @@ List<String> _stringList(Object? raw) => raw is List
 List<SoapEntryBasisEntity> _mapBasis(Object? raw) {
   if (raw is! List) return const [];
   return List.unmodifiable(
-    raw.whereType<Map>().map(
-      (row) => SoapEntryBasisEntity(
-        label: jsString(row['label'], '').trim(),
-        title: jsString(row['title'], '').trim(),
-        reason: jsString(row['reason'], '').trim(),
-        taken: _stringList(row['taken']),
-        affects: _stringList(row['affects']),
-        limits: _stringList(row['limits']),
-      ),
-    ).where((b) => b.label.isNotEmpty),
+    raw
+        .whereType<Map>()
+        .map(
+          (row) => SoapEntryBasisEntity(
+            label: jsString(row['label'], '').trim(),
+            title: jsString(row['title'], '').trim(),
+            reason: jsString(row['reason'], '').trim(),
+            taken: _stringList(row['taken']),
+            affects: _stringList(row['affects']),
+            limits: _stringList(row['limits']),
+          ),
+        )
+        .where((b) => b.label.isNotEmpty),
   );
 }

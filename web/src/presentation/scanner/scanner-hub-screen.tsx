@@ -76,7 +76,8 @@ const GUIDE_CONFIG = [
 ];
 
 export function ScannerHubScreen(props: ScannerHubScreenProps) {
-  const h = useScannerHub(props);
+  // resultsRef dipisah agar objek `h` yang dibaca saat render tidak membawa ref.
+  const { resultsRef, ...h } = useScannerHub(props);
   const { lab, skin, wound } = h;
   const activeGuide = GUIDE_CONFIG[h.currentTab]!;
   const activeCompletedScanSummary =
@@ -119,7 +120,7 @@ export function ScannerHubScreen(props: ScannerHubScreenProps) {
           <div className="scanner-guide__privacy"><strong>Kendali ada pada Anda</strong><p>Berkas baru dikirim saat Anda menekan tombol analisis. Periksa area foto sebelum mengirimnya.</p></div>
         </aside>
       </div>
-      <div ref={h.resultsRef} className="scanner-results">
+      <div ref={resultsRef} className="scanner-results">
         {h.currentTab === 0 && (<LabResultsView result={lab.labResult} errorMessage={lab.labError} isScanning={lab.isScanningLab} onRetry={lab.handleAnalyzeLab} onNavigateToRadar={h.handleRadarNavigation} />)}
         {h.currentTab === 1 && (<DermaResultsView result={skin.skinResult} originalImageUrl={skin.skinPreviewUrl} errorMessage={skin.skinError} isScanning={skin.isScanningSkin} onRetry={skin.handleAnalyzeSkin} onNavigateToRadar={h.handleRadarNavigation} />)}
         {h.currentTab === 2 && (<WoundResultsView result={wound.woundResult} errorMessage={wound.woundError} isScanning={wound.isScanningWound} onRetry={wound.handleAnalyzeWound} onNavigateToRadar={h.handleRadarNavigation} onScheduleReminder={wound.handleScheduleReminder} />)}

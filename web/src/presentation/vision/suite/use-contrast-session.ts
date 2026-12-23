@@ -23,6 +23,7 @@ export function useContrastSession(persistMeasurement: PersistMeasurement) {
   const [csLeftLogCs, setCsLeftLogCs] = useState(0);
   const [csDone, setCsDone] = useState(false);
   const csIdRef = useRef<string | null>(null);
+  const [measurementId, setMeasurementId] = useState<string>();
 
   const nextContrastPrompt = () => {
     const letter = pickRandomSloan();
@@ -32,6 +33,7 @@ export function useContrastSession(persistMeasurement: PersistMeasurement) {
 
   const persistContrast = (rLog: number, lLog: number) => {
     const id = (csIdRef.current ??= createUuidV4());
+    setMeasurementId(id);
     void persistMeasurement(
       'contrast_sensitivity',
       'contrast_plate_response',
@@ -93,6 +95,7 @@ export function useContrastSession(persistMeasurement: PersistMeasurement) {
 
   const resetContrast = () => {
     csIdRef.current = null;
+    setMeasurementId(undefined);
     setCsEye(0);
     setCsTripletIdx(0);
     setCsLetterPos(0);
@@ -106,9 +109,6 @@ export function useContrastSession(persistMeasurement: PersistMeasurement) {
   };
 
   const retrySaveContrast = () => persistContrast(csRightLogCs, csLeftLogCs);
-
-  const readMeasurementId = () => csIdRef.current ?? undefined;
-  const measurementId = readMeasurementId();
 
   return {
     csEye,

@@ -4,11 +4,13 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
   RadarNearbyResultEntity? get radarResult => _radarResult;
   bool get isLoadingRadar => _isLoadingRadar;
   String get radarNameQuery => _radarNameQuery;
+
   /// Cari faskes berdasarkan nama pada lokasi yang sedang dipakai; kosong = tampilkan semua.
   Future<void> setRadarNameQuery(String value) {
     _radarNameQuery = value.trim();
     return loadRadarNearby();
   }
+
   String? get radarErrorMessage => _radarErrorMessage;
   String get medicineSearchQuery => _medicineSearchQuery;
   List<MedicineEntity> get searchedMedicines =>
@@ -20,6 +22,7 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
     _selectedMedicineGuard = med;
     notifyListeners();
   }
+
   UserLocation get userLocation => _userLocation;
   Future<void> loadRadarNearby({
     double? lat,
@@ -58,6 +61,7 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
       }
     }
   }
+
   Future<void> _performRadarLoad(
     int requestId, {
     double? latitude,
@@ -85,8 +89,7 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
       if (requestId != _radarRequestId) return;
       if (currentLocation.isFallback) {
         _radarResult = null;
-        _radarErrorMessage =
-            'Posisi perangkat belum tersedia. Aktifkan izin lokasi atau cari kota/alamat.';
+        _radarErrorMessage = 'Posisi perangkat belum tersedia. Aktifkan izin lokasi atau cari kota/alamat.';
         return;
       }
       _userLocation = currentLocation;
@@ -102,6 +105,7 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
     if (requestId != _radarRequestId) return;
     _radarResult = result;
   }
+
   Future<void> searchRadarLocation(
     String query, {
     String? facilityType,
@@ -136,6 +140,7 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
       }
     }
   }
+
   String? _normalizeFacilityType(String? value) {
     final normalized = value?.trim().toLowerCase();
     switch (normalized) {
@@ -158,17 +163,10 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
         return value;
     }
   }
+
   Future<void> searchMedicines(String query, {String? drugClass}) async {
     _medicineSearchQuery = query;
     final requestId = ++_medicineSearchRequestId;
-    if (query.trim().isEmpty) {
-      _searchedMedicines = [];
-      _medicineSearchErrorMessage = null;
-      _isSearchingMedicines = false;
-      notifyListeners();
-      return;
-    }
-
     _isSearchingMedicines = true;
     _medicineSearchErrorMessage = null;
     notifyListeners();
@@ -192,6 +190,11 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
       }
     }
   }
+
+  /// Detail satu produk katalog live; null bila produk tidak lagi tersedia.
+  Future<MedicineEntity?> loadMedicineDetail(String ref) =>
+      _medicineDetailUseCase.execute(ref);
+
   SoapRecordEntity? get soapRecord => _soapRecord;
   bool get isLoadingSoap => _isLoadingSoap;
   String? get soapErrorMessage => _soapErrorMessage;
@@ -212,6 +215,7 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
     _exportedHtml = null;
     _isExportingSoap = false;
   }
+
   /// [manualNote] = catatan keluhan/observasi baru (form "Simpan ke Riwayat SOAP" web).
   /// Mengembalikan true bila dokumen berhasil dimuat.
   Future<bool> loadSoapPreview({String? manualNote}) async {
@@ -247,6 +251,7 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
       }
     }
   }
+
   Future<void> loadSoapHistory() async {
     _isLoadingSoapHistory = true;
     _soapHistoryErrorMessage = null;
@@ -260,6 +265,7 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
       notifyListeners();
     }
   }
+
   Future<void> openSavedSoapRecord(String recordId) async {
     _isLoadingSoap = true;
     _soapErrorMessage = null;
@@ -273,6 +279,7 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
       notifyListeners();
     }
   }
+
   Future<void> exportSoapRecord() async {
     final record = _soapRecord;
     if (record == null || _isExportingSoap) return;
@@ -302,6 +309,7 @@ extension HealtyAppStateRadarMedicineSoap on HealtyAppState {
       }
     }
   }
+
   IDoctorHandshakeRepository get handshakeRepository => _handshakeRepository;
   CreateDoctorHandshakeUseCase get createHandshakeUseCase =>
       _createHandshakeUseCase;

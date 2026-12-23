@@ -139,9 +139,8 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
               ),
             IconButton(
               tooltip: 'Buka Portal Periksa PIN Pasien',
-              onPressed: () => _push(
-                DoctorHandshakeReviewScreen(appState: widget.appState),
-              ),
+              onPressed: () =>
+                  _push(DoctorHandshakeReviewScreen(appState: widget.appState)),
               icon: const Icon(Icons.qr_code_scanner_rounded),
             ),
           ],
@@ -233,8 +232,7 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
               DoctorApplicationCard(
                 controller: _apply,
                 member: me,
-                onLeaveDoctorMode: () =>
-                    widget.appState.setDoctorIntent(false),
+                onLeaveDoctorMode: () => widget.appState.setDoctorIntent(false),
               ),
             ],
           ],

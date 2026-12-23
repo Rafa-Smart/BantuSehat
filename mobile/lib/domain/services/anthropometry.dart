@@ -34,14 +34,24 @@ class AnthropometryResult {
 }
 
 /// Returns an Indonesian error message, or null when the inputs are valid for an adult.
-String? validateAnthropometry({double? weightKg, double? heightCm, double? waistCm}) {
-  if (weightKg == null || weightKg < AnthropometryRange.weightMin || weightKg > AnthropometryRange.weightMax) {
+String? validateAnthropometry({
+  double? weightKg,
+  double? heightCm,
+  double? waistCm,
+}) {
+  if (weightKg == null ||
+      weightKg < AnthropometryRange.weightMin ||
+      weightKg > AnthropometryRange.weightMax) {
     return 'Berat badan dewasa harus 20–350 kg.';
   }
-  if (heightCm == null || heightCm < AnthropometryRange.heightMin || heightCm > AnthropometryRange.heightMax) {
+  if (heightCm == null ||
+      heightCm < AnthropometryRange.heightMin ||
+      heightCm > AnthropometryRange.heightMax) {
     return 'Tinggi badan dewasa harus 100–250 cm.';
   }
-  if (waistCm != null && (waistCm < AnthropometryRange.waistMin || waistCm > AnthropometryRange.waistMax)) {
+  if (waistCm != null &&
+      (waistCm < AnthropometryRange.waistMin ||
+          waistCm > AnthropometryRange.waistMax)) {
     return 'Lingkar perut harus 30–250 cm.';
   }
   return null;
@@ -77,15 +87,16 @@ AnthropometryResult evaluateAnthropometry({
   var status = IndicativeStatus.normal;
   if (category == BmiCategory.obese || centralObesity == true) {
     status = IndicativeStatus.consult;
-  } else if (category == BmiCategory.overweight || category == BmiCategory.underweight) {
+  } else if (category == BmiCategory.overweight ||
+      category == BmiCategory.underweight) {
     status = IndicativeStatus.monitor;
   }
 
   final waistNote = centralObesity == null
       ? ''
       : centralObesity
-          ? ' Lingkar perut melewati ambang obesitas sentral Kemenkes (≥90 cm laki-laki / ≥80 cm perempuan).'
-          : ' Lingkar perut di bawah ambang obesitas sentral Kemenkes.';
+      ? ' Lingkar perut melewati ambang obesitas sentral Kemenkes (≥90 cm laki-laki / ≥80 cm perempuan).'
+      : ' Lingkar perut di bawah ambang obesitas sentral Kemenkes.';
 
   return AnthropometryResult(
     bmi: bmi,

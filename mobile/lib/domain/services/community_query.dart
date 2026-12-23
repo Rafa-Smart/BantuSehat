@@ -5,10 +5,15 @@ import 'dart:convert';
 String _formEncode(String value) {
   final out = StringBuffer();
   for (final byte in utf8.encode(value)) {
-    final isAlnum = (byte >= 0x30 && byte <= 0x39) ||
+    final isAlnum =
+        (byte >= 0x30 && byte <= 0x39) ||
         (byte >= 0x41 && byte <= 0x5A) ||
         (byte >= 0x61 && byte <= 0x7A);
-    if (isAlnum || byte == 0x2A || byte == 0x2D || byte == 0x2E || byte == 0x5F) {
+    if (isAlnum ||
+        byte == 0x2A ||
+        byte == 0x2D ||
+        byte == 0x2E ||
+        byte == 0x5F) {
       out.writeCharCode(byte);
     } else if (byte == 0x20) {
       out.write('+');
@@ -30,7 +35,9 @@ String buildCommunityPostsQuery({
   final q = search.trim();
   if (q.isNotEmpty) params.add(('q', q));
   if (sort != 'new' && offset > 0) params.add(('offset', '$offset'));
-  return params.map((p) => '${_formEncode(p.$1)}=${_formEncode(p.$2)}').join('&');
+  return params
+      .map((p) => '${_formEncode(p.$1)}=${_formEncode(p.$2)}')
+      .join('&');
 }
 
 /// Port `matchesCommunitySearch` web (caption + nama penulis, tak peka huruf).
@@ -45,7 +52,11 @@ const dmPageSize = 50;
 bool hasMoreDmMessages(int pageLength) => pageLength == dmPageSize;
 
 /// Halaman pesan lama di depan; yang id-nya sudah tampil dibuang.
-List<T> mergeOlderDmMessages<T>(List<T> older, List<T> current, String Function(T) id) {
+List<T> mergeOlderDmMessages<T>(
+  List<T> older,
+  List<T> current,
+  String Function(T) id,
+) {
   final existing = current.map(id).toSet();
   return [...older.where((m) => !existing.contains(id(m))), ...current];
 }
@@ -61,9 +72,8 @@ List<T> mergeRefreshedDmMessages<T>(
   for (final m in [...current, ...rows]) {
     merged[id(m)] = m;
   }
-  return merged.values.toList()
-    ..sort((a, b) {
-      final byTime = createdAt(a).compareTo(createdAt(b));
-      return byTime != 0 ? byTime : id(a).compareTo(id(b));
-    });
+  return merged.values.toList()..sort((a, b) {
+    final byTime = createdAt(a).compareTo(createdAt(b));
+    return byTime != 0 ? byTime : id(a).compareTo(id(b));
+  });
 }

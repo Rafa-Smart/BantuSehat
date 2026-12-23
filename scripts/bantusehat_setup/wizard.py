@@ -16,6 +16,13 @@ from .checks import CHECKS, INVALID, VALID, http_get
 from .envfile import is_placeholder, mask, read_env, update_env
 
 MAX_TRIES = 3
+
+# Dua cara menjalankan di laptop. Disimpan di .env (BANTUSEHAT_MODE) agar status/summary tahu
+# apakah Supabase cloud wajib. Produksi punya panduan sendiri (./bantusehat setup prod).
+MODE_DOCKER, MODE_CLOUD = "docker", "cloud"
+MODE_KEY = "BANTUSEHAT_MODE"
+GO_PROD = 10  # kode balik run_setup: pengguna memilih produksi; CLI menjalankan setup prod
+_MODE_WORDS = {"local": MODE_DOCKER, "docker": MODE_DOCKER, "lokal": MODE_DOCKER, "cloud": MODE_CLOUD}
 SKIPPED, ACTIVE, MISSING = "dilewati", "aktif", "belum"
 
 
@@ -181,28 +188,72 @@ def summary(ui: UI, paths: Paths) -> int:
     env = read_env(paths.env)
     ui.title("Ringkasan")
     missing_required = False
+    mode = env.get(MODE_KEY, "")
     for svc in SERVICES:
         if _filled(svc, env):
             ui.ok(f"{svc.title:<44} aktif")
+        elif svc.key == "supabase" and mode == MODE_DOCKER:
+            ui.dim(f"–  {svc.title:<44} disediakan Docker (./bantusehat up); cloud hanya untuk dev/produksi")
         elif svc.tier == "wajib":
             missing_required = True
             ui.fail(f"{svc.title:<44} belum  → ./bantusehat setup {svc.key}")
         else:
             ui.dim(f"–  {svc.title:<44} dilewati → ./bantusehat setup {svc.key}")
     ui.out("")
-    ui.info("Periksa lingkungan : ./bantusehat doctor")
-    ui.info("Mulai development  : ./bantusehat run")
+    if mode == MODE_DOCKER:
+        ui.info("Mulai              : ./bantusehat up   (Supabase lokal + seed + backend + web, lewat Docker)")
+    elif mode == MODE_CLOUD:
+        ui.info("Mulai              : ./bantusehat dev  (backend + web lokal, Supabase cloud dari .env)")
+    else:
+        ui.info("Semua di laptop    : ./bantusehat up   (Supabase lokal + seed + backend + web)")
+        ui.info("Pakai Supabase cloud: ./bantusehat dev  (backend + web lokal)")
+    ui.info("Periksa lingkungan : ./bantusehat doctor   ·   Ke produksi: ./bantusehat setup prod")
+    if is_placeholder(env.get("GEMINI_API_KEY")):
+        ui.warn("GEMINI_API_KEY kosong: korpus RAG tidak akan terisi saat seed. "
+                "Isi dengan ./bantusehat setup gemini.")
     if missing_required:
         ui.warn("Layanan wajib belum lengkap; aplikasi belum bisa dipakai penuh.")
     return 1 if missing_required else 0
 
 
 def _usage(ui: UI) -> None:
-    ui.out("  ./bantusehat setup                 Panduan lengkap langkah demi langkah")
+    ui.out("  ./bantusehat setup                 Tanya dulu: Docker lokal, Supabase cloud, atau produksi")
+    ui.out("  ./bantusehat setup local           Untuk ./bantusehat up (Docker). Tidak ada API key yang wajib")
+    ui.out("  ./bantusehat setup cloud           Untuk ./bantusehat dev (kode lokal + Supabase cloud)")
+    ui.out("  ./bantusehat setup prod            Panduan ke produksi: Supabase cloud, HF Space, Vercel, GitHub")
     ui.out("  ./bantusehat setup <layanan>       Isi atau ganti satu layanan saja")
-    ui.out("  ./bantusehat setup status          Lihat layanan yang sudah aktif")
     ui.out("  Opsi: --yes (tanpa pertanyaan), --tanpa-install (lewati instalasi dependensi)")
     ui.out("  Layanan: " + ", ".join(s.key for s in SERVICES))
+
+
+def _default_mode(env: dict[str, str]) -> str:
+    saved = env.get(MODE_KEY, "")
+    if saved in (MODE_DOCKER, MODE_CLOUD):
+        return saved
+    url = env.get("SUPABASE_URL", "")
+    cloud = not is_placeholder(url) and "localhost" not in url and "127.0.0.1" not in url
+    return MODE_CLOUD if cloud else MODE_DOCKER
+
+
+def choose_mode(ui: UI, env: dict[str, str]) -> str:
+    """Kembalikan MODE_DOCKER, MODE_CLOUD, atau "prod"."""
+    default = "2" if _default_mode(env) == MODE_CLOUD else "1"
+    ui.title("Mau menjalankan BantuSehat di mana?")
+    ui.out("  1  Semua di laptop lewat Docker  → ./bantusehat up   (tanpa akun cloud, tanpa API key wajib)")
+    ui.out("  2  Kode di laptop + Supabase cloud → ./bantusehat dev  (butuh proyek Supabase)")
+    ui.out("  3  Produksi: Supabase cloud + HF Space + Vercel → ./bantusehat setup prod")
+    choices = {"1": MODE_DOCKER, "2": MODE_CLOUD, "3": "prod"}
+    for _ in range(MAX_TRIES):
+        answer = ui.ask(f"  Pilih 1, 2, atau 3 [{default}]: ").strip() or default
+        if answer in choices:
+            return choices[answer]
+        ui.warn("Ketik 1, 2, atau 3.")
+    return choices[default]
+
+
+def services_for(mode: str) -> list[Service]:
+    """Docker menyediakan Supabase sendiri, jadi kunci Supabase cloud tidak ditanyakan."""
+    return [s for s in SERVICES if not (mode == MODE_DOCKER and s.key == "supabase")]
 
 
 def run_setup(root: Path, args: list[str], install_deps: Callable[[], None] | None = None,
@@ -214,6 +265,10 @@ def run_setup(root: Path, args: list[str], install_deps: Callable[[], None] | No
     if interactive is None:
         interactive = "--yes" not in flags and "-y" not in flags and sys.stdin.isatty()
 
+    mode = ""
+    if words and words[0] in _MODE_WORDS:
+        mode = _MODE_WORDS[words[0]]
+        words = words[1:]
     if words and words[0] in ("help", "bantuan"):
         _usage(ui)
         return 0
@@ -233,9 +288,16 @@ def run_setup(root: Path, args: list[str], install_deps: Callable[[], None] | No
         run_service(ui, paths, svc, force=True, get=get)
         return 0
 
-    total = 3 + len(SERVICES)
+    if not mode and interactive:
+        mode = choose_mode(ui, read_env(paths.env))
+        if mode == "prod":
+            return GO_PROD
+    services = services_for(mode)
+    total = 3 + len(services)
     ui.title(f"Langkah 1 dari {total} · Berkas konfigurasi")
     prepare_files(ui, paths)
+    if mode:
+        update_env(paths.env, {MODE_KEY: mode})
 
     ui.title(f"Langkah 2 dari {total} · Dependensi (Python, web, Flutter)")
     if "--tanpa-install" in flags or install_deps is None:
@@ -253,7 +315,8 @@ def run_setup(root: Path, args: list[str], install_deps: Callable[[], None] | No
     if not interactive:
         ui.info("Mode tanpa pertanyaan: pengisian API key dilewati.")
     else:
-        for i, svc in enumerate(SERVICES, start=4):
+        for i, svc in enumerate(services, start=4):
             run_service(ui, paths, svc, position=f"Langkah {i} dari {total} · ", get=get)
-    summary(ui, paths)
-    return 0
+    code = summary(ui, paths)
+    # Jalur cloud tanpa Supabase tidak bisa dipakai: laporkan gagal agar skrip/CI tidak mengira lengkap.
+    return code if mode == MODE_CLOUD else 0

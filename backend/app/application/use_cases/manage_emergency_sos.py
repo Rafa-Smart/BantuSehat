@@ -128,15 +128,12 @@ class ManageEmergencySosUseCase:
         clean_phone = (phone or "").strip()
         if len(clean_phone) < 8:
             raise ValidationException("Nomor telepon minimal 8 digit.")
+        # Hanya status dan undangan: nama & username pemilik nomor tidak pernah dikembalikan.
         lookup = await self._profile_repo.lookup_telegram_by_phone(clean_phone)
         bot_username = await self._get_bot_username()
         invite_token = secrets.token_hex(8)
         return {
             "found": bool(lookup.get("found")),
-            "has_account": bool(lookup.get("has_account")),
-            "telegram_logged_in": bool(lookup.get("telegram_logged_in")),
-            "telegram_username": lookup.get("telegram_username"),
-            "full_name": lookup.get("full_name"),
             "invite_token": invite_token,
             "invite_link": _format_invite_link(bot_username, user_id, invite_token),
             "bot_username": bot_username,
@@ -164,14 +161,10 @@ class ManageEmergencySosUseCase:
                 or (existing.invite_token if existing and existing.invite_token else None)
                 or secrets.token_hex(8)
             )
+        # Kontak hanya terhubung ke Telegram setelah penerima sendiri menekan Start di tautan
+        # undangan (persetujuan). Nomor yang cocok di database TIDAK otomatis mengikat chat.
         chat_id = None if phone_changed else (existing.telegram_chat_id if existing else None)
         tg_username = None if phone_changed else (existing.telegram_username if existing else None)
-
-        if not chat_id:
-            lookup = await self._profile_repo.lookup_telegram_by_phone(phone)
-            if lookup.get("found") and lookup.get("telegram_chat_id"):
-                chat_id = int(lookup["telegram_chat_id"])
-                tg_username = lookup.get("telegram_username")
 
         return EmergencyContactItem(
             id=cid,

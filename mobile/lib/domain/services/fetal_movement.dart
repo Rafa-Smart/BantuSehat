@@ -12,11 +12,11 @@ enum FetalSessionStatus { inProgress, reached, windowElapsed, stoppedEarly }
 extension FetalSessionStatusKey on FetalSessionStatus {
   /// Value stored in `result.status` (identical to the web build).
   String get key => switch (this) {
-        FetalSessionStatus.windowElapsed => 'window_elapsed',
-        FetalSessionStatus.stoppedEarly => 'stopped_early',
-        FetalSessionStatus.inProgress => 'in_progress',
-        FetalSessionStatus.reached => 'reached',
-      };
+    FetalSessionStatus.windowElapsed => 'window_elapsed',
+    FetalSessionStatus.stoppedEarly => 'stopped_early',
+    FetalSessionStatus.inProgress => 'in_progress',
+    FetalSessionStatus.reached => 'reached',
+  };
 }
 
 class FetalSessionEvaluation {
@@ -60,7 +60,8 @@ FetalSessionEvaluation evaluateFetalSession({
       finished: true,
       severity: IndicativeStatus.consult,
       title: 'Gerakan Kurang dari 10 dalam 2 Jam',
-      interpretation: 'Hanya $kickCount gerakan dalam 2 jam. Ini di bawah target 10 gerakan. $_consultAdvice',
+      interpretation:
+          'Hanya $kickCount gerakan dalam 2 jam. Ini di bawah target 10 gerakan. $_consultAdvice',
     );
   }
   if (stoppedByUser) {

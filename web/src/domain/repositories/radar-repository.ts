@@ -28,4 +28,5 @@ export interface IRadarRepository {
   searchMedicines(
     query: MedicineSearchQuery,
   ): Promise<{ query: string; totalFound: number; items: BpomMedicine[] }>;
+  getMedicineDetail(ref: string): Promise<BpomMedicine>;
 }

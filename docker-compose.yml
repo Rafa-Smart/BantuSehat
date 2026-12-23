@@ -239,6 +239,12 @@ services:
     environment:
       ENVIRONMENT: development
       API_DOCS_ENABLED: "true"
+      # Kunci enkripsi KHUSUS database lokal ini (publik, sama seperti kunci Supabase lokal di atas).
+      # Sengaja tidak memakai DATA_ENCRYPTION_KEY dari .env: itu kunci data cloud, dan menggantinya
+      # tidak boleh membuat data lokal tak terbaca (atau sebaliknya). Backend produksi menolak kunci ini.
+      DATA_ENCRYPTION_KEY: ${BANTUSEHAT_LOCAL_ENCRYPTION_KEY:-pemHhs13OTqWvqqiw4QVuXUE6tZn_o4AcESHtit789w=}
+      DATA_ENCRYPTION_KEYS: ""
+      DATA_ENCRYPTION_ACTIVE_KEY_ID: ""
       SUPABASE_URL: http://supabase-gateway:8000
       SUPABASE_PUBLIC_URL: *public-supabase
       SUPABASE_SECRET_KEY: *service-key

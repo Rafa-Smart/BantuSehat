@@ -133,3 +133,25 @@ export function buildGoogleMapsUrl(latitude: number, longitude: number, name?: s
 export function buildOpenStreetMapUrl(latitude: number, longitude: number): string {
   return `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=16/${latitude}/${longitude}`;
 }
+
+/** Ref produk Cek BPOM: PRODUCT_ID.APPLICATION_ID (sama dengan validasi backend). */
+const MEDICINE_REF_PATTERN = /^EREG[A-Za-z0-9]{1,36}\.\d{1,3}$/;
+const MEDICINE_SOURCE_PATTERN = /\/produk\/(EREG[A-Za-z0-9]{1,36})\/(\d{1,3})\/detail/;
+
+export function isMedicineRef(ref: string): boolean {
+  return MEDICINE_REF_PATTERN.test(ref);
+}
+
+/** Mengambil ref dari tautan resmi produk; null bila tautan bukan halaman detail Cek BPOM. */
+export function medicineRefFromSourceUrl(sourceUrl: string | null | undefined): string | null {
+  if (!sourceUrl) return null;
+  let url: URL;
+  try {
+    url = new URL(sourceUrl);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:' || url.hostname !== 'cekbpom.pom.go.id') return null;
+  const match = MEDICINE_SOURCE_PATTERN.exec(url.pathname);
+  return match ? `${match[1]}.${match[2]}` : null;
+}

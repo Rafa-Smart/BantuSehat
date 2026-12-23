@@ -15,6 +15,7 @@ import type { HwView } from './hearing-types';
 export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promise<void>) {
   const { engine } = audio;
   const hwIdRef = useRef<string | null>(null);
+  const [measurementId, setMeasurementId] = useState<string>();
   const [headphoneConfirmed, setHeadphoneConfirmed] = useState(false);
   const [quietRoomConfirmed, setQuietRoomConfirmed] = useState(false);
   const [stereoCheck, setStereoCheck] = useState<StereoCheckState>('unchecked');
@@ -58,6 +59,7 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
     const hw = new HughsonWestlakeEngine(HEARING_FREQUENCIES_HZ, Date.now() % 10000);
     hwEngineRef.current = hw;
     hwIdRef.current = null;
+    setMeasurementId(undefined);
     syncHwView(hw);
     setHwStarted(true);
     setHwSummary(null);
@@ -75,6 +77,7 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
 
   const saveHwResult = async (summary: HughsonWestlakeSummary) => {
     const id = (hwIdRef.current ??= createUuidV4());
+    setMeasurementId(id);
     const rel = effectiveHwReliability(summary.reliabilityGrade);
     setHwSaving(true);
     setHwSaveError(null);
@@ -124,9 +127,6 @@ export function usePureToneSession(audio: HearingAudio, loadHistory: () => Promi
       syncHwView(hwEngineRef.current);
     }
   };
-
-  const readMeasurementId = () => hwIdRef.current ?? undefined;
-  const measurementId = readMeasurementId();
 
   return {
     headphoneConfirmed,

@@ -13,6 +13,7 @@ from app.core.config import get_settings
 from app.domain.entities.wound_record import WoundHealingPhase
 from app.domain.repositories.base_wound_classifier_gateway import BaseWoundClassifierGateway
 from app.domain.services.wound_taxonomy import WOUND_TAXONOMY
+from app.infrastructure.ai.ai_keys import has_provider_keys
 from app.infrastructure.ai.groq_key_pool import (
     parse_groq_api_keys,
     post_groq_json_with_round_robin,
@@ -48,7 +49,7 @@ class GroqWoundClassifierGateway(BaseWoundClassifierGateway):
         self, image_bytes: bytes, patient_context: Optional[str] = None
     ) -> Tuple[str, Optional[WoundHealingPhase], Optional[int], Optional[int], bool, bool, Dict[str, Any]]:
         """Menganalisis jenis luka melalui Groq Vision dengan fallback ke Gemini."""
-        if not self.api_key:
+        if not has_provider_keys("groq", self.api_keys):
             return await self.gemini_fallback.classify_wound(image_bytes, patient_context=patient_context)
 
         try:

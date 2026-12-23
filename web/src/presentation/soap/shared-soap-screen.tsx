@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { BusySkeleton, LoadingSkeleton } from '@/presentation/components/loading-skeleton';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { parseSoapPreviewResponse } from '@/domain/soap/soap-preview-parser';
 import {
@@ -21,14 +21,21 @@ import { SharedSoapBundleView } from './shared-soap-bundle-view';
 
 type ShareLink = { kind: 'pending' } | { kind: 'single' } | { kind: 'bundle'; token: string };
 
+const subscribeNever = () => () => {};
+const readLocationHash = () => window.location.hash;
+const readServerHash = (): string | null => null;
+
+function parseShareLink(hash: string | null): ShareLink {
+  if (hash === null) return { kind: 'pending' };
+  const bundle = new URLSearchParams(hash.slice(1)).get('bundle');
+  return bundle ? { kind: 'bundle', token: bundle } : { kind: 'single' };
+}
+
 /** Memilih tampilan sesuai fragmen tautan: #token= (satu catatan) atau #bundle= (beberapa catatan). */
 export function SharedSoapScreen() {
-  const [link, setLink] = useState<ShareLink>({ kind: 'pending' });
-
-  useEffect(() => {
-    const bundle = new URLSearchParams(window.location.hash.slice(1)).get('bundle');
-    setLink(bundle ? { kind: 'bundle', token: bundle } : { kind: 'single' });
-  }, []);
+  // Fragmen dibaca sekali di klien; saat SSR/hidrasi tampil 'pending' seperti sebelumnya.
+  const hash = useSyncExternalStore(subscribeNever, readLocationHash, readServerHash);
+  const link = parseShareLink(hash);
 
   if (link.kind === 'pending') return <LoadingSkeleton variant="page" label="Memuat SOAP" />;
   if (link.kind === 'bundle') return <SharedSoapBundleView token={link.token} />;

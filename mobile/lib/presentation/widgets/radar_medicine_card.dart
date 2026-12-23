@@ -11,11 +11,13 @@ class RadarMedicineCard extends StatelessWidget {
     required this.med,
     required this.onReminder,
     required this.onVerify,
+    this.onDetail,
   });
 
   final MedicineEntity med;
   final VoidCallback onReminder;
   final ValueChanged<Uri> onVerify;
+  final VoidCallback? onDetail;
 
   Widget _buildMedicineSourceChip(MedicineEntity med, bool highContrast) {
     final url = (med.sourceUrl ?? '').toLowerCase();
@@ -211,6 +213,16 @@ class RadarMedicineCard extends StatelessWidget {
                 ),
               ),
             ],
+            if (med.catalogRef != null && onDetail != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                  label: const Text('Lihat detail produk'),
+                  onPressed: onDetail,
+                ),
+              ),
             const SizedBox(height: 10),
             Container(
               width: double.infinity,

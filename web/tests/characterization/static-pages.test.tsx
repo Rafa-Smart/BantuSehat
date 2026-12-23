@@ -3,7 +3,7 @@
 import type { ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterAll, describe, expect, it } from 'vitest';
-import { freezeEnvironment } from './support/deterministic-env';
+import { SCENARIO_TIMEOUT_MS, freezeEnvironment } from './support/deterministic-env';
 import { createGoldenStore, toPlain } from './support/golden';
 
 const PAGES: Array<{ name: string; load: () => Promise<() => ReactElement> }> = [
@@ -34,6 +34,6 @@ describe('characterization halaman statis', () => {
       } finally {
         restore();
       }
-    });
+    }, SCENARIO_TIMEOUT_MS);
   }
 });

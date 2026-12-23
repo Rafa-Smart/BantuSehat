@@ -80,10 +80,8 @@ class _SoapBundleSharePickerState extends State<SoapBundleSharePicker> {
             contentPadding: EdgeInsets.zero,
             title: Text('Pilih semua catatan hari ini (${group.items.length})'),
             value: group.items.every((i) => _selected.contains(i.recordId)),
-            onChanged: (checked) => _setIds(
-              group.items.map((i) => i.recordId),
-              checked ?? false,
-            ),
+            onChanged: (checked) =>
+                _setIds(group.items.map((i) => i.recordId), checked ?? false),
           ),
           for (final item in group.items)
             CheckboxListTile(
@@ -106,9 +104,7 @@ class _SoapBundleSharePickerState extends State<SoapBundleSharePicker> {
         FilledButton(
           onPressed: _busy || _selected.isEmpty ? null : _createQr,
           child: Text(
-            _busy
-                ? 'Menyiapkan…'
-                : 'Buat QR untuk ${_selected.length} catatan',
+            _busy ? 'Menyiapkan…' : 'Buat QR untuk ${_selected.length} catatan',
           ),
         ),
       ],

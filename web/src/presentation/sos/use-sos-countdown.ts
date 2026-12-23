@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getSosConfig, triggerSosAlert } from '@/composition/sos';
 import type { SosTriggerResponse } from '@/domain/entities/emergency-ice';
 import { readGps } from './read-gps';
@@ -20,6 +20,9 @@ export interface SosCountdownState {
   dispatchNow: () => Promise<void>;
 }
 
+const subscribeNever = () => () => {};
+const clampSeconds = (seconds: number) => Math.max(5, Math.min(10, seconds));
+
 export function useSosCountdown({
   open,
   triggerSource,
@@ -32,6 +35,18 @@ export function useSosCountdown({
   const [error, setError] = useState<string | null>(null);
   const [includeLocation, setIncludeLocation] = useState(true);
   const dispatchedRef = useRef(false);
+
+  // Modal dibuka/ditutup atau durasi berubah: reset hasil sebelumnya saat render, bukan di effect.
+  // Hanya di klien (seperti effect dulu), jadi SSR tetap menampilkan initialSeconds apa adanya.
+  const isClient = useSyncExternalStore(subscribeNever, () => true, () => false);
+  const [resetFor, setResetFor] = useState<{ open: boolean; initialSeconds: number } | null>(null);
+  if (isClient && (resetFor?.open !== open || resetFor.initialSeconds !== initialSeconds)) {
+    setResetFor({ open, initialSeconds });
+    setResult(null);
+    setError(null);
+    setSending(false);
+    if (open) setSecondsLeft(clampSeconds(initialSeconds));
+  }
 
   const dispatchNow = useCallback(async () => {
     if (dispatchedRef.current) return;
@@ -54,26 +69,16 @@ export function useSosCountdown({
   }, [customMessage, includeLocation, triggerSource]);
 
   useEffect(() => {
-    if (!open) {
-      dispatchedRef.current = false;
-      setResult(null);
-      setError(null);
-      setSending(false);
-      return;
-    }
-    let active = true;
     dispatchedRef.current = false;
-    setResult(null);
-    setError(null);
-    setSending(false);
-    setSecondsLeft(Math.max(5, Math.min(10, initialSeconds)));
+    if (!open) return;
+    let active = true;
 
     void getSosConfig()
       .then((cfg) => {
         if (!active) return;
         setIncludeLocation(cfg.sos_settings?.include_location ?? true);
         if (cfg.sos_settings?.countdown_seconds) {
-          setSecondsLeft(Math.max(5, Math.min(10, cfg.sos_settings.countdown_seconds)));
+          setSecondsLeft(clampSeconds(cfg.sos_settings.countdown_seconds));
         }
       })
       .catch(() => {
@@ -87,13 +92,15 @@ export function useSosCountdown({
 
   useEffect(() => {
     if (!open || sending || result || error) return;
-    if (secondsLeft <= 0) {
-      void dispatchNow();
-      return;
-    }
+    // Kirim otomatis dari callback timer saat hitung mundur mencapai nol (bukan setState di badan effect).
     const timer = window.setTimeout(() => {
+      if (secondsLeft <= 1) {
+        setSecondsLeft(0);
+        void dispatchNow();
+        return;
+      }
       setSecondsLeft((prev) => prev - 1);
-    }, 1000);
+    }, secondsLeft <= 0 ? 0 : 1000);
     return () => window.clearTimeout(timer);
   }, [open, secondsLeft, sending, result, error, dispatchNow]);
 

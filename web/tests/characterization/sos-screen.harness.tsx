@@ -66,7 +66,6 @@ const CONTACT_LINKED: EmergencyContactItem = {
   relation: 'Istri',
   is_active: true,
   telegram_linked: true,
-  telegram_username: 'siti_r',
   invite_token: null,
   invite_link: null,
 };
@@ -77,7 +76,6 @@ const CONTACT_PENDING: EmergencyContactItem = {
   relation: null,
   is_active: false,
   telegram_linked: false,
-  telegram_username: null,
   invite_token: 'tok-budi',
   invite_link: 'https://t.me/BantuSehatBot?start=tok-budi',
 };
@@ -153,7 +151,6 @@ export const sosFake = createRecordingFake(
         emergency_contacts: payload.emergency_contacts.map((c) => ({
           ...c,
           telegram_linked: !c.invite_token,
-          telegram_username: null,
           invite_link: c.invite_token ? `https://t.me/BantuSehatBot?start=${c.invite_token}` : null,
         })),
         sos_settings: { ...SETTINGS, ...payload.sos_settings },
@@ -164,10 +161,6 @@ export const sosFake = createRecordingFake(
       return (
         state.phoneResults[phone] ?? {
           found: false,
-          has_account: false,
-          telegram_logged_in: false,
-          telegram_username: null,
-          full_name: null,
           invite_token: `tok-${phone}`,
           invite_link: `https://t.me/BantuSehatBot?start=tok-${phone}`,
           bot_username: 'BantuSehatBot',
@@ -755,8 +748,8 @@ export const SCENARIOS: Scenario[] = [
     setup: () => {
       state.config = baseConfig([]);
       state.phoneResults = {
-        '0811111111': { found: true, has_account: true, telegram_logged_in: true, telegram_username: 'rina', full_name: 'Rina', invite_token: 't1', invite_link: null, bot_username: 'BantuSehatBot' },
-        '0822222222': { found: false, has_account: true, telegram_logged_in: false, telegram_username: null, full_name: 'Tono', invite_token: 't2', invite_link: 'https://t.me/BantuSehatBot?start=t2', bot_username: 'BantuSehatBot' },
+        '0811111111': { found: true, invite_token: 't1', invite_link: null, bot_username: 'BantuSehatBot' },
+        '0822222222': { found: false, invite_token: 't2', invite_link: 'https://t.me/BantuSehatBot?start=t2', bot_username: 'BantuSehatBot' },
       };
     },
     element: (c) => <c.Manager />,
@@ -783,7 +776,7 @@ export const SCENARIOS: Scenario[] = [
     setup: () => {
       state.config = baseConfig([CONTACT_LINKED]);
       state.phoneResults = {
-        '0811111111': { found: true, has_account: true, telegram_logged_in: true, telegram_username: 'rina', full_name: 'Rina', invite_token: 't1', invite_link: null, bot_username: 'BantuSehatBot' },
+        '0811111111': { found: true, invite_token: 't1', invite_link: null, bot_username: 'BantuSehatBot' },
       };
     },
     element: (c) => <c.Manager />,

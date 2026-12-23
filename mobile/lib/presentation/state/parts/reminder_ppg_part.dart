@@ -57,6 +57,7 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
       type: closestReminder.type.name,
     );
   }
+
   Future<void> loadReminders() async {
     if (_disposed) return;
     final requestId = ++_remindersLoadRequestId;
@@ -82,6 +83,7 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
       }
     }
   }
+
   Future<ReminderEntity> addMedicationReminder({
     required String id,
     required String medicineName,
@@ -106,6 +108,7 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
     _syncRemindersInBackground();
     return reminder;
   }
+
   Future<ReminderEntity> addWoundCareReminder({
     required String id,
     required String woundTitle,
@@ -130,6 +133,7 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
     _syncRemindersInBackground();
     return reminder;
   }
+
   Future<void> toggleReminderActive(String id, bool isActive) async {
     final index = _reminders.indexWhere((r) => r.id == id);
     if (index != -1) {
@@ -140,6 +144,7 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
       _syncRemindersInBackground();
     }
   }
+
   Future<void> updateReminder(ReminderEntity reminder) async {
     await _reminderRepository.updateReminder(reminder);
     final index = _reminders.indexWhere((item) => item.id == reminder.id);
@@ -148,6 +153,7 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
     _updateNativeWidgetWithNextReminder();
     _syncRemindersInBackground();
   }
+
   Future<void> deleteReminder(String id) async {
     await _reminderRepository.deleteReminder(id);
     _reminders.removeWhere((r) => r.id == id);
@@ -155,6 +161,7 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
     _updateNativeWidgetWithNextReminder();
     _syncRemindersInBackground();
   }
+
   Future<void> recordAdherence({
     required String id,
     required String reminderId,
@@ -171,6 +178,7 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
     notifyListeners();
     _syncRemindersInBackground();
   }
+
   Future<void> correctDose(
     String reminderId,
     String scheduledTime,
@@ -184,9 +192,11 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
     await loadReminders();
     notifyListeners();
   }
+
   void _syncRemindersInBackground() {
     unawaited(syncReminders().then<void>((_) {}).catchError((Object _) {}));
   }
+
   Future<int> syncReminders() async {
     _isSyncingReminders = true;
     notifyListeners();
@@ -199,6 +209,7 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
       notifyListeners();
     }
   }
+
   Future<String> _requireCurrentPatientId() async {
     final provider = accessTokenProvider;
     if (provider == null) {
@@ -219,6 +230,7 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
       'ID pasien tidak tersedia pada sesi login. Silakan masuk kembali.',
     );
   }
+
   Future<String?> _tryGetCurrentPatientId() async {
     try {
       return await _requireCurrentPatientId();
@@ -226,6 +238,7 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
       return null;
     }
   }
+
   HeartRateResult? get latestHeartRate => _latestHeartRate;
   void recordHeartRateResult(HeartRateResult result) {
     final contextGeneration = _patientContextGeneration;
@@ -239,6 +252,7 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
     notifyListeners();
     unawaited(_persistHeartRateResult(result, contextGeneration));
   }
+
   Future<void> _persistHeartRateResult(
     HeartRateResult result,
     int contextGeneration,
@@ -255,13 +269,16 @@ extension HealtyAppStateReminderPpg on HealtyAppState {
       notifyListeners();
     }
   }
+
   String? get heartRateHistoryError => _heartRateHistoryError;
   Future<List<HeartRateResult>> getHeartRateHistory({int limit = 50}) async {
     return _heartRateRepository.getHistory(limit: limit);
   }
+
   Future<bool> deleteHeartRateRecord(String id) async {
     return _heartRateRepository.delete(id);
   }
+
   Future<HealthMeasurementEntity> saveHealthMeasurement(
     HealthMeasurementEntity measurement,
   ) => _healthMeasurementRepository.save(measurement);

@@ -29,7 +29,11 @@ def http_get(url: str, headers: dict, timeout: float = 8.0) -> tuple[int, bytes]
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.status, resp.read(65536)
     except urllib.error.HTTPError as exc:
-        return exc.code, b""
+        # Isi balasan galat tetap dibawa: /ready 503 menjelaskan pemeriksaan mana yang gagal.
+        try:
+            return exc.code, exc.read(65536)
+        except (OSError, ValueError):
+            return exc.code, b""
     except (urllib.error.URLError, TimeoutError, OSError):
         return 0, b""
 
@@ -50,10 +54,29 @@ def check_gemini(values: dict, get: HttpGet = http_get) -> CheckResult:
     return _classify(code, "Google")
 
 
+def split_keys(raw: str) -> list[str]:
+    """GROQ_API_KEY boleh berisi beberapa kunci (koma atau baris baru); backend merotasinya satu per satu."""
+    seen: list[str] = []
+    for part in (raw or "").replace("\n", ",").split(","):
+        part = part.strip()
+        if part and part not in seen:
+            seen.append(part)
+    return seen
+
+
 def check_groq(values: dict, get: HttpGet = http_get) -> CheckResult:
-    code, _ = get("https://api.groq.com/openai/v1/models",
-                  {"Authorization": f"Bearer {values['GROQ_API_KEY']}"})
-    return _classify(code, "Groq")
+    """Uji tiap kunci sendiri-sendiri; satu kunci tidak boleh dikirim sebagai gabungan 'kunci1,kunci2'."""
+    keys = split_keys(values["GROQ_API_KEY"])
+    codes = [get("https://api.groq.com/openai/v1/models", {"Authorization": f"Bearer {k}"})[0] for k in keys]
+    good = [i for i, c in enumerate(codes, 1) if c == 200]
+    if len(good) == len(keys):
+        plural = f"{len(keys)} kunci aktif" if len(keys) > 1 else "Kunci aktif"
+        return CheckResult(VALID, f"{plural} (dicek ke Groq).")
+    rejected = [i for i, c in enumerate(codes, 1) if c in (400, 401, 403)]
+    if good:
+        return CheckResult(UNKNOWN, f"{len(good)} dari {len(keys)} kunci aktif; "
+                                    f"kunci ke-{', '.join(map(str, rejected))} ditolak Groq.")
+    return _classify(codes[0] if codes else 0, "Groq")
 
 
 def check_daily(values: dict, get: HttpGet = http_get) -> CheckResult:

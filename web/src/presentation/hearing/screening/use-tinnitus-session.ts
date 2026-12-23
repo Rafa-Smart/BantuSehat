@@ -7,6 +7,7 @@ import type { TinnitusEar } from './hearing-types';
 
 export function useTinnitusSession(loadHistory: () => Promise<void>) {
   const tinnitusIdRef = useRef<string | null>(null);
+  const [measurementId, setMeasurementId] = useState<string>();
   const [hasTinnitus, setHasTinnitus] = useState(false);
   const [tinnitusPitchHz, setTinnitusPitchHz] = useState<number>(4000);
   const [tinnitusEar, setTinnitusEar] = useState<TinnitusEar>('both');
@@ -23,6 +24,7 @@ export function useTinnitusSession(loadHistory: () => Promise<void>) {
   const saveTinnitus = async () => {
     if (hasTinnitus && answeredCount < 25) return;
     const id = (tinnitusIdRef.current ??= createUuidV4());
+    setMeasurementId(id);
     setTinnitusSaving(true);
     setTinnitusSaveError(null);
     setTinnitusStatus(null);
@@ -71,15 +73,13 @@ export function useTinnitusSession(loadHistory: () => Promise<void>) {
 
   const retakeTinnitus = () => {
     tinnitusIdRef.current = null;
+    setMeasurementId(undefined);
     setTinnitusDone(false);
     setTinnitusSaveError(null);
     setTinnitusStatus(null);
     setThiPage(0);
     setThiAnswers({});
   };
-
-  const readMeasurementId = () => tinnitusIdRef.current ?? undefined;
-  const measurementId = readMeasurementId();
 
   return {
     hasTinnitus,

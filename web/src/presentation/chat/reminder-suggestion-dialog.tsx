@@ -17,6 +17,8 @@ export interface ReminderSuggestionDialogProps {
   title: string;
   type?: 'medication' | 'wound_care';
   instructions?: string;
+  /** Jam dari draf chat; kosong bila pengguna harus memilih sendiri. Tidak ada jam tebakan. */
+  initialTimes?: readonly string[];
   onClose: () => void;
   onSave: (data: ReminderData) => void;
 }
@@ -41,9 +43,10 @@ function ReminderTimePicker({ times, newTime, onNewTimeChange, onAdd, onRemove }
   );
 }
 
-export function ReminderSuggestionDialog({ isOpen, title, type = 'medication', instructions, onClose, onSave }: ReminderSuggestionDialogProps) {
+export function ReminderSuggestionDialog({ isOpen, title, type = 'medication', instructions, initialTimes, onClose, onSave }: ReminderSuggestionDialogProps) {
   const [reminderTitle, setReminderTitle] = useState(title);
-  const [times, setTimes] = useState<string[]>(['08:00', '13:00', '19:00']);
+  const [times, setTimes] = useState<string[]>(() => [...(initialTimes ?? [])].sort());
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [newTime, setNewTime] = useState('07:00');
   const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
   const [endDate, setEndDate] = useState('');
@@ -53,7 +56,11 @@ export function ReminderSuggestionDialog({ isOpen, title, type = 'medication', i
 
   const handleSave = () => {
     if (!reminderTitle.trim()) return;
-    onSave({ title: reminderTitle.trim(), type, times: times.length > 0 ? times : ['08:00'], startDate: startDate || new Date().toISOString().slice(0, 10), endDate: endDate ? endDate : undefined, instructions: customInstructions.trim() ? customInstructions.trim() : undefined });
+    if (times.length === 0) {
+      setSaveError('Pilih minimal satu jam minum, lalu tekan "+ Tambah Jam".');
+      return;
+    }
+    onSave({ title: reminderTitle.trim(), type, times, startDate: startDate || new Date().toISOString().slice(0, 10), endDate: endDate ? endDate : undefined, instructions: customInstructions.trim() ? customInstructions.trim() : undefined });
     onClose();
   };
 
@@ -96,6 +103,7 @@ export function ReminderSuggestionDialog({ isOpen, title, type = 'medication', i
           </div>
         </div>
 
+        {saveError && <p role="alert" className="pt-2 text-xs font-semibold text-[#B91C1C]">{saveError}</p>}
         <div className="flex items-center gap-2 pt-2">
           <button type="button" onClick={onClose} className="flex-1 py-2.5 px-4 rounded-xl border border-[#CBD5E1] text-[#64748B] hover:bg-[#F8FAFC] text-xs sm:text-sm font-semibold transition-colors cursor-pointer">Batal</button>
           <button type="button" onClick={handleSave} className="flex-1 py-2.5 px-4 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] active:scale-[0.99] text-white text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer">Simpan Pengingat</button>

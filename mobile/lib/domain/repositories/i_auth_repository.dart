@@ -19,4 +19,3 @@ abstract interface class ISessionVaultAuth {
   StoredAccountSession? get currentAccountSession;
   Future<void> activateStoredSession({required String refreshToken});
 }
-

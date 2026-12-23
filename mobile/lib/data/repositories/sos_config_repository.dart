@@ -12,7 +12,10 @@ class SosConfigRepository implements ISosConfigRepository {
 
   @override
   Future<SosConfigData> getConfig() async {
-    final res = await apiClient.get(ApiEndpoints.sosConfig, authenticated: true);
+    final res = await apiClient.get(
+      ApiEndpoints.sosConfig,
+      authenticated: true,
+    );
     if (res is Map<String, dynamic>) return SosConfigData.fromJson(res);
     throw const FormatException('Konfigurasi SOS tidak valid.');
   }

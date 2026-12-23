@@ -10,15 +10,8 @@ class SearchMedicinesUseCase {
     int limit = 10,
     String? drugClass,
   }) async {
+    // Kueri kosong adalah katalog awal live dari Cek BPOM (bukan daftar kosong).
     final cleanQ = query.trim();
-    if (cleanQ.isEmpty) {
-      return const MedicineSearchResultEntity(
-        query: '',
-        totalFound: 0,
-        items: [],
-      );
-    }
-
     final sanitizedLimit = limit.clamp(1, 50);
 
     return await _repository.searchMedicines(

@@ -116,6 +116,7 @@ export const sosFake = createRecordingFake(
 export const radarFake = createRecordingFake(
   'radar',
   {
+    getMedicineDetail: async (_ref: string) => { throw new Error('Detail obat tidak dipakai di harness ini'); },
     searchMedicines: async (_query: unknown) => ({ items: [] }),
     getNearbyFacilities: async (_query: unknown) => ({ facilities: [] }),
   },
@@ -538,7 +539,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    name: 'kirim normal: event stream, jawaban kaya, salin, radar, dan alarm obat',
+    name: 'kirim normal: event stream, jawaban kaya, dan salin',
     play: async (d) => {
       await d.flushMount();
       await d.send('Saya demam dan lemas', 'kirim pesan');
@@ -550,12 +551,6 @@ export const SCENARIOS: Scenario[] = [
       await d.advance(4000, 'toast salin hilang');
       await d.clickLabel('Bacakan jawaban', 'bacakan tanpa dukungan suara');
       await d.advance(4000, 'toast suara hilang');
-      await d.click('Cari di Radar Apotek', 'buka radar');
-      await d.advance(10, 'radar memuat');
-      await d.clickLabel('Tutup panel radar', 'tutup radar');
-      await d.click('Pasang Alarm Obat', 'buka dialog pengingat');
-      await d.click('Simpan Pengingat', 'simpan pengingat');
-      await d.advance(4000, 'toast pengingat hilang');
     },
   },
   {
@@ -698,14 +693,12 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    name: 'radar: alarm pengingat dari drawer membuka dialog pengingat',
+    name: 'draf pengingat: periksa dan simpan membuka popup terisi jam dari server',
     play: async (d) => {
       await d.flushMount();
-      await d.send('Saya demam', 'kirim pesan');
-      await d.pump('jawaban kaya', { type: 'reply', raw: RICH_REPLY });
-      await d.click('Cari di Radar Apotek', 'buka radar');
-      await d.advance(10, 'radar memuat');
-      await d.click('Pasang Alarm Pengingat Obat Ini', 'pasang alarm dari radar');
+      await d.send('Ingatkan saya minum paracetamol jam 3 sore', 'kirim pesan');
+      await d.pump('jawaban dengan draf pengingat', { type: 'reply', raw: rawReply({ reply: 'Baik, pengingat siap diperiksa.', reminder_drafts: [{ name: 'paracetamol', matched_name: 'PARACETAMOL', bpom_ref: 'EREG1.05', times: ['15:00'], missing: [] }] }) });
+      await d.click('Periksa & simpan pengingat', 'buka popup draf');
       await d.click('Simpan Pengingat', 'simpan pengingat');
       await d.advance(4000, 'toast hilang');
     },

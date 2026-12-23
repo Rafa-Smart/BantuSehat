@@ -11,7 +11,10 @@ import sys
 import time
 import urllib.error
 import urllib.request
+
+import gemini_embedding
 from supabase_api_keys import secret_key_from_env, service_headers
+from clinical_review_decisions import review_fields
 from rag_seed_contract import is_valid_embedding, validate_knowledge_dataset, validate_runtime_credentials
 
 def load_env():
@@ -31,35 +34,9 @@ def load_env():
 def compute_hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
-def get_gemini_embedding(text: str, api_key: str):
-    endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent"
-    payload = {
-        "content": {"parts": [{"text": text}]},
-        "outputDimensionality": 768
-    }
-    data_bytes = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        endpoint,
-        data=data_bytes,
-        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-        method="POST"
-    )
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                res_json = json.loads(resp.read().decode("utf-8"))
-                return res_json.get("embedding", {}).get("values", [])
-        except urllib.error.HTTPError as e:
-            if e.code == 429:
-                print(f"   [Rate Limit 429] Jeda 3 detik (Percobaan {attempt+1}/3)...")
-                time.sleep(3)
-            else:
-                print(f"   [Error Gemini] HTTP {e.code}; detail disembunyikan.")
-                break
-        except Exception as e:
-            print(f"   [Exception] {type(e).__name__}; detail disembunyikan.")
-            time.sleep(2)
-    return []
+def get_gemini_embedding(text, api_key):
+    """Delegasi ke scripts/gemini_embedding.py (satu implementasi, mendukung beberapa kunci)."""
+    return gemini_embedding.embed(text, api_key, model="gemini-embedding-001")
 
 def upsert_to_supabase(records: list, url: str, service_key: str):
     endpoint = f"{url.rstrip('/')}/rest/v1/medical_knowledge?on_conflict=content_hash"
@@ -130,7 +107,7 @@ def main():
             "content_hash": h,
             "embedding": vec,
             "embedding_model": "gemini-embedding-001",
-            "clinical_review_status": "unreviewed",
+            **review_fields(h),  # keputusan dari data/clinical_review_decisions.json
         }
         prepared_records.append(record)
         time.sleep(0.5)
