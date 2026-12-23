@@ -2,6 +2,7 @@ import base64
 from typing import Dict, Any, Optional, Tuple
 import httpx
 from app.core.config import get_settings
+from app.infrastructure.ai.ai_keys import has_provider_keys
 from app.core.errors import ThirdPartyServiceError
 from app.domain.entities.wound_record import WoundHealingPhase
 from app.domain.repositories.base_wound_classifier_gateway import BaseWoundClassifierGateway
@@ -40,7 +41,7 @@ class GeminiWoundClassifierGateway(BaseWoundClassifierGateway):
         self, image_bytes: bytes, patient_context: Optional[str] = None
     ) -> Tuple[str, Optional[WoundHealingPhase], Optional[int], Optional[int], bool, bool, Dict[str, Any]]:
         """Classify visible wound patterns without estimating healing progress or duration."""
-        if not self.api_key:
+        if not has_provider_keys("gemini", self.api_key):
             raise ThirdPartyServiceError("GEMINI_API_KEY belum dikonfigurasi untuk mode production.")
 
         try:

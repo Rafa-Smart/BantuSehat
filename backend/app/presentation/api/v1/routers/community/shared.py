@@ -3,15 +3,13 @@
 from datetime import datetime
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, Response
+from fastapi import HTTPException, UploadFile
 from pydantic import BaseModel, Field, field_validator
 
 from app.application.ports.community_store import StoreRequestError
 from app.application.services.community_service import CommunityError, CommunityService
 from app.application.services.community_dm_service import CommunityDmService
-from app.application.services.consultation_video_service import ConsultationVideoService
-from app.presentation.dependencies import get_community_store, get_consultation_video_service, get_image_inspector
-from app.presentation.patient_security import get_current_user_id, get_optional_user_id
+from app.presentation.dependencies import get_community_store, get_image_inspector
 
 
 def service() -> CommunityService:

@@ -3,7 +3,6 @@
 import re
 from typing import Optional
 
-from app.infrastructure.standards.loinc_kemenkes_dictionary import find_loinc_entry
 
 
 def parse_numeric_value(val_str: str) -> Optional[float]:

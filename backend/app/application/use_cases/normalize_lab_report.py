@@ -1,5 +1,5 @@
 import asyncio
-from typing import List, Optional, Tuple
+from typing import List, Tuple
 from app.domain.entities.lab_record import LabTestItem, LabValueStatus
 from app.domain.entities.medical_knowledge import MedicalKnowledgeChunk
 from app.domain.repositories.base_lab_repository import BaseLabRepository

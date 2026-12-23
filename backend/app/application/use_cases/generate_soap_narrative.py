@@ -5,7 +5,7 @@ import logging
 import re
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from app.domain.entities.soap_evidence import EvidenceBundle, EvidenceItem
+from app.domain.entities.soap_evidence import EvidenceBundle
 from app.domain.repositories.base_clinical_ai_service import BaseClinicalAIService
 from app.domain.services.soap_basis import describe_item
 from app.domain.services.soap_integrity import to_jsonable

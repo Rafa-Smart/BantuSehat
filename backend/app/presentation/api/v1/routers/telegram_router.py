@@ -202,6 +202,12 @@ async def telegram_webhook(
         handled = await _handle_start_command(message, use_case)
         if handled is not None:
             return handled
+        contact = message.get("contact")
+        if isinstance(contact, dict):
+            chat_id = (message.get("chat") or {}).get("id")
+            sender_id = (message.get("from") or {}).get("id")
+            if isinstance(chat_id, int) and not isinstance(chat_id, bool):
+                return await use_case.verify_shared_contact(chat_id, sender_id, contact)
 
     if "callback_query" not in payload:
         return {"ok": True, "ignored": True}

@@ -1,5 +1,6 @@
 import contextlib
 import io
+import re
 import sys
 import unittest
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -20,8 +21,8 @@ from app.infrastructure.database.supabase_facility_repository import SupabaseFac
 from app.infrastructure.spatial.osm_overpass_gateway import OsmOverpassGateway
 from app.infrastructure.spatial.nominatim_geocoding_gateway import NominatimGeocodingGateway
 import httpx
-from app.infrastructure.standards.healthcare_facilities_catalog import FACILITIES_MASTER_DATA
 from seed_healthcare_facilities import (
+    load_dataset,
     upload_facilities,
     validate_runtime_credentials,
     validate_seed_provenance,
@@ -269,12 +270,28 @@ class FacilityStatusProvenanceTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("f.verified_at between now() - interval '180 days' and now()", migration)
         self.assertIn("revoke all on function public.find_nearby_healthcare_facilities", migration)
 
-    def test_legacy_static_facility_catalog_stays_quarantined(self):
-        self.assertEqual(len(FACILITIES_MASTER_DATA), 23)
-        self.assertFalse(validate_seed_provenance(FACILITIES_MASTER_DATA))
-        self.assertTrue(all(row["is_24_hours"] is None for row in FACILITIES_MASTER_DATA))
-        self.assertTrue(all(row["has_emergency_room"] is None for row in FACILITIES_MASTER_DATA))
-        self.assertTrue(all(row["verified_bpom"] is False for row in FACILITIES_MASTER_DATA))
+    def test_facility_dataset_is_sirs_sourced_and_passes_provenance_gate(self):
+        rows = load_dataset()
+        self.assertGreater(len(rows), 3000)
+        # Umur verified_at sengaja dinetralkan: kesegaran data dijaga gate seeder & RPC,
+        # bukan oleh tes yang akan gagal sendiri setelah 180 hari.
+        now = datetime.now(timezone.utc).isoformat()
+        self.assertTrue(validate_seed_provenance([{**row, "verified_at": now} for row in rows]))
+        self.assertTrue(all(
+            re.fullmatch(r"https://sirs\.kemkes\.go\.id/fo/home/profile_rs/\d+", row["source_url"])
+            for row in rows
+        ))
+        self.assertTrue(all(row["is_24_hours"] is None and row["has_emergency_room"] is None for row in rows))
+        self.assertTrue(all(-11.5 <= row["latitude"] <= 6.5 and 94.5 <= row["longitude"] <= 141.5 for row in rows))
+
+    def test_seed_rejects_duplicate_source_urls(self):
+        row = {
+            "name": "RS Contoh", "type": "hospital", "address": "Jalan Contoh",
+            "latitude": -6.2, "longitude": 106.8, "is_verified": True,
+            "source_url": "https://data.kemkes.go.id/facilities/1",
+            "verified_at": datetime.now(timezone.utc).isoformat(),
+        }
+        self.assertFalse(validate_seed_provenance([row, {**row, "name": "RS Lain"}]))
 
     def test_seed_requires_recent_exact_verification_and_safe_official_source(self):
         row = {
@@ -307,7 +324,7 @@ class FacilityStatusProvenanceTests(unittest.IsolatedAsyncioTestCase):
         ]), contextlib.redirect_stdout(output):
             uploaded, failed = upload_facilities(
                 [{"name": "A", "type": "hospital"}, {"name": "B", "type": "clinic"}],
-                "https://project.supabase.co/rest/v1/healthcare_facilities", {},
+                "https://project.supabase.co/rest/v1/healthcare_facilities", {}, batch_size=1,
             )
         self.assertEqual(uploaded, 1)
         self.assertTrue(failed)

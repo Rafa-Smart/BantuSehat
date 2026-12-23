@@ -1,10 +1,11 @@
 from functools import lru_cache
 from pathlib import Path
 from typing import List
-from pydantic import AliasChoices, Field
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from app.core.supabase_credentials import is_local_dev_key
+from app.core.secret_values import is_configured_secret
+from app.core.supabase_credentials import is_local_dev_key, uses_local_dev_data_key
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 _ROOT_ENV_FILE = _PROJECT_ROOT / ".env"
@@ -51,12 +52,28 @@ class Settings(BaseSettings):
     GROQ_CHAT_MODEL: str = "qwen/qwen3.8-27b"
     GROQ_VISION_MODEL: str = "qwen/qwen3.8-27b"
 
+    # OpenCode Zen (OpenAI-compatible). Kunci utama diatur lewat tabel ai_provider_keys.
+    OPENCODE_API_KEY: str = ""
+    OPENCODE_BASE_URL: str = "https://opencode.ai/zen/v1"
+    OPENCODE_CHAT_MODEL: str = ""
+
+    # Rotasi kunci AI: cache tabel (detik) dan urutan penyedia per kemampuan (kosong = bawaan).
+    AI_KEY_CACHE_SECONDS: int = 60
+    AI_CHAT_PROVIDER_ORDER: str = ""
+    AI_VISION_PROVIDER_ORDER: str = ""
+
     # Optional SATUSEHAT client. Disabled unless a verified partner explicitly enables it.
     SATUSEHAT_ENABLED: bool = False
     SATUSEHAT_ENVIRONMENT: str = "sandbox"
     SATUSEHAT_CLIENT_ID: str = ""
     SATUSEHAT_CLIENT_SECRET: str = ""
     SATUSEHAT_ORGANIZATION_ID: str = ""
+
+    # Pencarian obat live ke Cek BPOM (registrasi produk saja). Matikan bila endpoint berubah.
+    MEDICINE_LIVE_BPOM_ENABLED: bool = True
+    REMINDER_DRAFTS_ENABLED: bool = True
+    # Rekomendasi obat dari chat (daftar data obat dari BPOM). Sakelar operasional, default mati.
+    MEDICINE_RECOMMENDATION_ENABLED: bool = False
 
     # Telegram Bot (@BantuSehatBot) untuk notifikasi pengingat obat & perawatan luka
     TELEGRAM_BOT_TOKEN: str = ""
@@ -80,6 +97,14 @@ class Settings(BaseSettings):
     DATA_ENCRYPTION_KEYS: str = ""
     DATA_ENCRYPTION_ACTIVE_KEY_ID: str = ""
 
+    @field_validator("GEMINI_API_KEY", "GROQ_API_KEY", "OPENCODE_API_KEY")
+    @classmethod
+    def _drop_placeholder_keys(cls, value: str) -> str:
+        """Nilai contoh .env.example (mis. "AIzaSy...") bukan kunci. Tanpa ini setiap pemakai
+        (chat, vision, embedding, readiness) mencoba memanggil penyedia dengan kunci palsu."""
+        parts = [p.strip() for p in str(value or "").replace("\n", ",").split(",")]
+        return ",".join(p for p in parts if p and is_configured_secret(p))
+
 
 def assert_production_safe(settings: Settings) -> None:
     """Gagal start bila produksi memakai kunci Supabase lokal yang publik."""
@@ -89,6 +114,11 @@ def assert_production_safe(settings: Settings) -> None:
         raise RuntimeError(
             "Kunci Supabase lokal (docker compose) tidak boleh dipakai di produksi. "
             "Isi SUPABASE_SECRET_KEY dan SUPABASE_PUBLISHABLE_KEY dari proyek Supabase cloud."
+        )
+    if uses_local_dev_data_key(settings.DATA_ENCRYPTION_KEY, settings.DATA_ENCRYPTION_KEYS):
+        raise RuntimeError(
+            "Kunci enkripsi lokal (docker compose) tidak boleh dipakai di produksi. "
+            "Isi DATA_ENCRYPTION_KEY dengan kunci acak milik Anda sendiri."
         )
 
 

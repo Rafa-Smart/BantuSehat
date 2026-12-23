@@ -16,6 +16,7 @@ from app.composition.core import (
     get_supabase_client,
 )
 from app.core.config import get_settings
+from app.infrastructure.ai.ai_keys import provider_possible
 from app.domain.repositories.base_skin_classifier_gateway import BaseSkinClassifierGateway
 from app.domain.repositories.base_wound_classifier_gateway import BaseWoundClassifierGateway
 from app.infrastructure.database.supabase_skin_repository import SupabaseSkinRepository
@@ -35,7 +36,7 @@ def get_skin_repository() -> SupabaseSkinRepository:
 @lru_cache()
 def get_skin_classifier_gateway() -> BaseSkinClassifierGateway:
     settings = get_settings()
-    if getattr(settings, "GROQ_API_KEY", ""):
+    if provider_possible("groq", getattr(settings, "GROQ_API_KEY", "")):
         return GroqSkinClassifierGateway()
     return GeminiSkinClassifierGateway()
 
@@ -71,7 +72,7 @@ def get_wound_scan_history_use_case() -> ListWoundScanHistoryUseCase:
 @lru_cache()
 def get_wound_classifier_gateway() -> BaseWoundClassifierGateway:
     settings = get_settings()
-    if getattr(settings, "GROQ_API_KEY", ""):
+    if provider_possible("groq", getattr(settings, "GROQ_API_KEY", "")):
         return GroqWoundClassifierGateway()
     return GeminiWoundClassifierGateway()
 

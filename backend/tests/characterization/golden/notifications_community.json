@@ -7064,9 +7064,9 @@
       "phone": "0812",
       "relation": null,
       "is_active": true,
-      "telegram_linked": true,
-      "telegram_chat_id": 7007,
-      "telegram_username": "a_tg",
+      "telegram_linked": false,
+      "telegram_chat_id": null,
+      "telegram_username": null,
       "invite_token": "tok0000000000001",
       "invite_link": "https://t.me/BantuSehatBot?start=sos_0f1e2d3c4b5a69788796a5b4c3d2e1f0_tok0000000000001"
      }
@@ -7089,18 +7089,10 @@
     ],
     [
      "repo",
-     "lookup_telegram_by_phone",
-     [
-      "0812"
-     ],
-     {}
-    ],
-    [
-     "repo",
      "save_medical_profile",
      [
       {
-       "__repr__": "PatientMedicalProfile(user_id='0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0', full_name='', birth_date=None, gender=None, address=None, phone=None, emergency_contact='A (0812)', emergency_contacts=[EmergencyContactItem(id='00000000-0000-0000-0000-00000abc0001', name='A', relationship='', phone='0812', telegram_chat_id=7007, telegram_username='a_tg', enabled_for_sos=True, invite_token='tok0000000000001')], sos_settings=EmergencySosSettings(message_template='DARURAT! {nama} membutuhkan bantuan segera. Pemicu: {pemicu}. Waktu: {waktu}.', include_location=True, auto_alert_on_crisis_chat=True), allergies=[], chronic_conditions=[], regular_medications=[], nik=None, medical_profile_updated_at=None, medical_profile_prompted_at=None)"
+       "__repr__": "PatientMedicalProfile(user_id='0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0', full_name='', birth_date=None, gender=None, address=None, phone=None, emergency_contact='A (0812)', emergency_contacts=[EmergencyContactItem(id='00000000-0000-0000-0000-00000abc0001', name='A', relationship='', phone='0812', telegram_chat_id=None, telegram_username=None, enabled_for_sos=True, invite_token='tok0000000000001')], sos_settings=EmergencySosSettings(message_template='DARURAT! {nama} membutuhkan bantuan segera. Pemicu: {pemicu}. Waktu: {waktu}.', include_location=True, auto_alert_on_crisis_chat=True), allergies=[], chronic_conditions=[], regular_medications=[], nik=None, medical_profile_updated_at=None, medical_profile_prompted_at=None)"
       }
      ],
      {}
@@ -7153,14 +7145,6 @@
      "get_medical_profile",
      [
       "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0"
-     ],
-     {}
-    ],
-    [
-     "repo",
-     "lookup_telegram_by_phone",
-     [
-      "0812"
      ],
      {}
     ],
@@ -7226,9 +7210,9 @@
       "phone": "084444",
       "relation": null,
       "is_active": true,
-      "telegram_linked": true,
-      "telegram_chat_id": 8004,
-      "telegram_username": "baru",
+      "telegram_linked": false,
+      "telegram_chat_id": null,
+      "telegram_username": null,
       "invite_token": "given",
       "invite_link": "https://t.me/BantuSehatBot?start=sos_0f1e2d3c4b5a69788796a5b4c3d2e1f0_given"
      },
@@ -7263,34 +7247,10 @@
     ],
     [
      "repo",
-     "lookup_telegram_by_phone",
-     [
-      "089999"
-     ],
-     {}
-    ],
-    [
-     "repo",
-     "lookup_telegram_by_phone",
-     [
-      "084444"
-     ],
-     {}
-    ],
-    [
-     "repo",
-     "lookup_telegram_by_phone",
-     [
-      "085555"
-     ],
-     {}
-    ],
-    [
-     "repo",
      "save_medical_profile",
      [
       {
-       "__repr__": "PatientMedicalProfile(user_id='0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0', full_name='Budi <Santoso> & \\'Rekan\\' \"X\"', birth_date=None, gender=None, address=None, phone=None, emergency_contact='Ibu Ani (081111)', emergency_contacts=[EmergencyContactItem(id='c1', name='Ibu Ani', relationship='ibu', phone='081111', telegram_chat_id=5001, telegram_username='ani', enabled_for_sos=True, invite_token='inv1'), EmergencyContactItem(id='c2', name='Off', relationship='kakak', phone='089999', telegram_chat_id=None, telegram_username=None, enabled_for_sos=False, invite_token='tok0000000000001'), EmergencyContactItem(id='00000000-0000-0000-0000-00000abc0001', name='Baru', relationship='', phone='084444', telegram_chat_id=8004, telegram_username='baru', enabled_for_sos=True, invite_token='given'), EmergencyContactItem(id='c4', name='Adik', relationship='', phone='085555', telegram_chat_id=None, telegram_username=None, enabled_for_sos=False, invite_token='tok0000000000002')], sos_settings=EmergencySosSettings(message_template='Bantu <aku>', include_location=False, auto_alert_on_crisis_chat=False), allergies=[], chronic_conditions=[], regular_medications=[], nik=None, medical_profile_updated_at=None, medical_profile_prompted_at=None)"
+       "__repr__": "PatientMedicalProfile(user_id='0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0', full_name='Budi <Santoso> & \\'Rekan\\' \"X\"', birth_date=None, gender=None, address=None, phone=None, emergency_contact='Ibu Ani (081111)', emergency_contacts=[EmergencyContactItem(id='c1', name='Ibu Ani', relationship='ibu', phone='081111', telegram_chat_id=5001, telegram_username='ani', enabled_for_sos=True, invite_token='inv1'), EmergencyContactItem(id='c2', name='Off', relationship='kakak', phone='089999', telegram_chat_id=None, telegram_username=None, enabled_for_sos=False, invite_token='tok0000000000001'), EmergencyContactItem(id='00000000-0000-0000-0000-00000abc0001', name='Baru', relationship='', phone='084444', telegram_chat_id=None, telegram_username=None, enabled_for_sos=True, invite_token='given'), EmergencyContactItem(id='c4', name='Adik', relationship='', phone='085555', telegram_chat_id=None, telegram_username=None, enabled_for_sos=False, invite_token='tok0000000000002')], sos_settings=EmergencySosSettings(message_template='Bantu <aku>', include_location=False, auto_alert_on_crisis_chat=False), allergies=[], chronic_conditions=[], regular_medications=[], nik=None, medical_profile_updated_at=None, medical_profile_prompted_at=None)"
       }
      ],
      {}
@@ -7382,14 +7342,6 @@
      "get_medical_profile",
      [
       "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0"
-     ],
-     {}
-    ],
-    [
-     "repo",
-     "lookup_telegram_by_phone",
-     [
-      "0812"
      ],
      {}
     ]
@@ -7548,14 +7500,6 @@
     ],
     [
      "repo",
-     "lookup_telegram_by_phone",
-     [
-      "0812"
-     ],
-     {}
-    ],
-    [
-     "repo",
      "save_medical_profile",
      [
       {
@@ -7620,10 +7564,6 @@
   "validate_found": {
    "result": {
     "found": true,
-    "has_account": true,
-    "telegram_logged_in": true,
-    "telegram_username": "x",
-    "full_name": "X",
     "invite_token": "tok0000000000001",
     "invite_link": "https://t.me/BantuSehatBot?start=sos_0f1e2d3c4b5a69788796a5b4c3d2e1f0_tok0000000000001",
     "bot_username": "BantuSehatBot"

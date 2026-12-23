@@ -1,4 +1,3 @@
-from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from app.core.errors import ThirdPartyServiceError
 from app.presentation.patient_security import get_current_user_id
@@ -11,7 +10,6 @@ from app.application.use_cases.sync_patient_reminders import SyncPatientReminder
 from app.presentation.api.v1.schemas.reminder_schemas import (
     ReminderSyncBatchRequest,
     ReminderSyncResponse,
-    ReminderItemSchema,
     DoseStateRequest,
 )
 

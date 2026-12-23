@@ -60,20 +60,20 @@ class SupabaseReminderRepository(BaseReminderRepository):
             raise ThirdPartyServiceError("Penyimpanan log pengingat belum tersedia.")
 
         saved: List[PatientAdherenceLog] = []
-        for l in logs:
+        for log_item in logs:
             payload = {
-                "id": l.id,
-                "reminder_id": l.reminder_id,
+                "id": log_item.id,
+                "reminder_id": log_item.reminder_id,
                 "patient_id": patient_id,
-                "scheduled_time": l.scheduled_time,
-                "recorded_at": l.recorded_at,
-                "action": l.action.value if isinstance(l.action, AdherenceAction) else l.action,
+                "scheduled_time": log_item.scheduled_time,
+                "recorded_at": log_item.recorded_at,
+                "action": log_item.action.value if isinstance(log_item.action, AdherenceAction) else log_item.action,
             }
             try:
                 await self._client.upsert("patient_adherence_logs", payload)
-                saved.append(l)
+                saved.append(log_item)
             except Exception as e:
-                logger.warning("Append adherence log %s gagal (%s).", l.id, type(e).__name__)
+                logger.warning("Append adherence log %s gagal (%s).", log_item.id, type(e).__name__)
                 raise ThirdPartyServiceError("Log pengingat gagal disimpan.") from e
         return saved
 

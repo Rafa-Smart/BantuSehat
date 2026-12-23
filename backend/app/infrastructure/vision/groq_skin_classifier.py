@@ -13,6 +13,7 @@ from app.core.config import get_settings
 from app.domain.entities.skin_record import LesionRiskLevel
 from app.domain.repositories.base_skin_classifier_gateway import BaseSkinClassifierGateway
 from app.domain.services.dermascan_taxonomy import DERMASCAN_TAXONOMY
+from app.infrastructure.ai.ai_keys import has_provider_keys
 from app.infrastructure.ai.groq_key_pool import (
     parse_groq_api_keys,
     post_groq_json_with_round_robin,
@@ -49,7 +50,7 @@ class GroqSkinClassifierGateway(BaseSkinClassifierGateway):
         self, image_bytes: bytes, patient_context: Optional[str] = None
     ) -> Tuple[str, float, LesionRiskLevel, Tuple[int, int, int, int], Dict[str, Any]]:
         """Menganalisis lesi kulit melalui Groq Vision dengan fallback ke Gemini."""
-        if not self.api_key:
+        if not has_provider_keys("groq", self.api_keys):
             return await self.gemini_fallback.classify_and_locate(image_bytes, patient_context=patient_context)
 
         try:

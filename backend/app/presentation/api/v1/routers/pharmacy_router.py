@@ -1,12 +1,24 @@
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 
 from app.application.dtos.medicine_dtos import MedicineSearchInput
 from app.application.use_cases.search_medicines import SearchMedicinesUseCase
 from app.core.errors import ThirdPartyServiceError
 from app.presentation.api.v1.schemas.pharmacy_schemas import MedicineSearchResponse
-from app.presentation.dependencies import get_search_medicines_use_case
+from app.application.use_cases.get_medicine_detail import GetMedicineDetailUseCase
+from app.presentation.api.v1.schemas.pharmacy_schemas import MedicineItemResponse
+from app.core.config import get_settings
+from app.presentation.api.v1.schemas.pharmacy_recommendation_schemas import (
+    RecommendMedicinesRequest,
+    RecommendMedicinesResponse,
+)
+from app.application.use_cases.recommend_medicines import RecommendMedicinesUseCase
+from app.presentation.dependencies import (
+    get_medicine_detail_use_case,
+    get_recommend_medicines_use_case,
+    get_search_medicines_use_case,
+)
 from app.presentation.patient_consent_security import require_patient_consent
 from app.presentation.rate_limiting import patient_rate_limit
 
@@ -42,3 +54,48 @@ async def search_medicines(
         ) from exc
 
     return MedicineSearchResponse.from_result(result)
+
+
+@router.get(
+    "/medicines/{ref}",
+    response_model=MedicineItemResponse,
+    status_code=status.HTTP_200_OK,
+    dependencies=[
+        Depends(require_patient_consent),
+        Depends(patient_rate_limit("pharmacy_search", per_minute=30, per_hour=180)),  # bucket yang sudah ada: tanpa migrasi DB
+    ],
+)
+async def get_medicine_detail(
+    ref: str = Path(..., min_length=3, max_length=60, pattern=r"^EREG[A-Za-z0-9]{1,36}\.\d{1,3}$"),
+    use_case: GetMedicineDetailUseCase = Depends(get_medicine_detail_use_case),
+):
+    """Detail produk Cek BPOM; ref tidak valid atau tidak ditemukan menghasilkan 404."""
+    item = await use_case.execute(ref)
+    if item is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Produk tidak ditemukan atau izin edarnya sudah tidak berlaku.")
+    return MedicineItemResponse.from_entity(item)
+
+
+@router.post(
+    "/recommendations",
+    response_model=RecommendMedicinesResponse,
+    dependencies=[
+        Depends(require_patient_consent),
+        Depends(patient_rate_limit("pharmacy_search", per_minute=30, per_hour=180)),
+    ],
+)
+async def recommend_medicines(
+    body: RecommendMedicinesRequest,
+    use_case: RecommendMedicinesUseCase = Depends(get_recommend_medicines_use_case),
+) -> RecommendMedicinesResponse:
+    """Rekomendasi obat tertutup: hanya dari bukti korpus yang disetujui dan produk BPOM berlaku."""
+    if not get_settings().MEDICINE_RECOMMENDATION_ENABLED:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fitur rekomendasi obat belum aktif.")
+    try:
+        output = await use_case.execute(body.question)
+    except ThirdPartyServiceError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Layanan rekomendasi sementara tidak tersedia.",
+        ) from None
+    return RecommendMedicinesResponse.from_output(output)

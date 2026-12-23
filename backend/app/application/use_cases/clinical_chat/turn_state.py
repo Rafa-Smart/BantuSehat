@@ -12,6 +12,7 @@ from app.application.dtos.chat_dtos import (
 )
 from app.application.dtos.triage_dtos import TriageEvaluationOutput
 from app.domain.entities.medical_knowledge import ClinicalCitation, MedicalKnowledgeChunk
+from app.domain.entities.reminder_draft import ReminderDraft
 from app.domain.services.chat_profile_context import ChatProfileContext
 
 if TYPE_CHECKING:
@@ -56,6 +57,7 @@ class ChatTurnState:
     # LANGKAH 5 & sitasi
     follow_up_questions: List[ChatFollowUpQuestion] = field(default_factory=list)
     suggested_actions: List[ChatSuggestedAction] = field(default_factory=list)
+    reminder_drafts: List[ReminderDraft] = field(default_factory=list)
     citations: List[ClinicalCitation] = field(default_factory=list)
     finished: bool = False
 

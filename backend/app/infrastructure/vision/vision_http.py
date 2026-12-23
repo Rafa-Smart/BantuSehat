@@ -49,6 +49,20 @@ def build_groq_payload(model: str, prompt: str, b64_image: str, max_tokens: int)
     }
 
 
+async def _post_gemini(client: httpx.AsyncClient, endpoint: str, api_key: str, payload: Dict[str, Any]) -> Any:
+    """Satu POST Gemini. Ada kunci Gemini di tabel = diputar lewat pool; kosong = ``api_key`` apa adanya."""
+    from app.infrastructure.ai.ai_keys import get_ai_key_pool  # lazy: hindari impor melingkar
+    from app.infrastructure.ai.ai_rotation import run_async
+
+    pool = get_ai_key_pool()
+    if not pool.has_stored_keys("gemini"):
+        return await client.post(endpoint, headers={"x-goog-api-key": api_key}, json=payload)
+    return await run_async(
+        pool, "gemini",
+        lambda key: client.post(endpoint, headers={"x-goog-api-key": key}, json=payload),
+    )
+
+
 async def post_gemini_json_with_model_fallback(
     client: httpx.AsyncClient,
     endpoint: str,
@@ -64,11 +78,7 @@ async def post_gemini_json_with_model_fallback(
             if idx == 0
             else f"{GEMINI_BASE_URL}{model_name}:generateContent"
         )
-        res = await client.post(
-            model_endpoint,
-            headers={"x-goog-api-key": api_key},
-            json=payload,
-        )
+        res = await _post_gemini(client, model_endpoint, api_key, payload)
         status = getattr(res, "status_code", 200)
         if status in (404, 429, 503):
             await asyncio.sleep(1.5 if status == 429 else 0.2)

@@ -73,3 +73,49 @@ def test_readiness_accepts_compose_gateway_only_outside_production():
     assert _is_configured_supabase_url(url, allow_local=True, service_key=LOCAL_SERVICE)
     assert not _is_configured_supabase_url(url, allow_local=False, service_key=LOCAL_SERVICE)
     assert not _is_configured_supabase_url(url, allow_local=True, service_key=CLOUD_SERVICE)
+
+
+# ─── kunci enkripsi lokal ─────────────────────────────────────────────────────
+
+from app.core.encryption import DataEncryptor  # noqa: E402
+from app.core.supabase_credentials import LOCAL_DEV_DATA_KEY, uses_local_dev_data_key  # noqa: E402
+
+
+def test_compose_backend_uses_exactly_the_key_backend_code_knows_and_ignores_env_keyring():
+    text = COMPOSE.read_text(encoding="utf-8")
+    assert re.search(r"BANTUSEHAT_LOCAL_ENCRYPTION_KEY:-([^}\s]+)\}", text).group(1) == LOCAL_DEV_DATA_KEY
+    assert 'DATA_ENCRYPTION_KEYS: ""' in text and 'DATA_ENCRYPTION_ACTIVE_KEY_ID: ""' in text
+
+
+def test_local_data_key_is_a_valid_aes_256_key():
+    enc = DataEncryptor.from_settings(Settings(_env_file=None, DATA_ENCRYPTION_KEY=LOCAL_DEV_DATA_KEY))
+    assert enc.is_configured
+
+
+@pytest.mark.parametrize("single, ring", [
+    (LOCAL_DEV_DATA_KEY, ""),
+    (f"v9:{LOCAL_DEV_DATA_KEY}", ""),
+    ("", json.dumps({"old": LOCAL_DEV_DATA_KEY})),
+])
+def test_production_refuses_the_public_local_encryption_key(single, ring):
+    assert uses_local_dev_data_key(single, ring)
+    settings = Settings(_env_file=None, ENVIRONMENT="production", SUPABASE_SERVICE_ROLE_KEY=CLOUD_SERVICE,
+                        DATA_ENCRYPTION_KEY=single, DATA_ENCRYPTION_KEYS=ring)
+    with pytest.raises(RuntimeError, match="enkripsi lokal"):
+        assert_production_safe(settings)
+
+
+def test_own_random_key_and_broken_keyring_json_are_not_mistaken_for_the_local_key():
+    own = base64.urlsafe_b64encode(b"\x01" * 32).decode()
+    assert not uses_local_dev_data_key(own, "")
+    assert not uses_local_dev_data_key("", "{bukan json")
+    assert_production_safe(Settings(_env_file=None, ENVIRONMENT="production",
+                                    SUPABASE_SERVICE_ROLE_KEY=CLOUD_SERVICE, DATA_ENCRYPTION_KEY=own))
+
+
+def test_settings_blank_out_template_placeholder_ai_keys():
+    s = Settings(_env_file=None, GEMINI_API_KEY="AIzaSy...", GROQ_API_KEY="gsk_a, your-groq-key\ngsk_b",
+                 OPENCODE_API_KEY="replace-me")
+    assert s.GEMINI_API_KEY == "" and s.OPENCODE_API_KEY == ""
+    assert s.GROQ_API_KEY == "gsk_a,gsk_b"
+    assert Settings(_env_file=None, GEMINI_API_KEY="AIzaRealKey123").GEMINI_API_KEY == "AIzaRealKey123"

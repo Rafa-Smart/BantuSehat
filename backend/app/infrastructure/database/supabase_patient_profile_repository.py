@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 import re
 from typing import Any, Optional
 
@@ -305,8 +305,8 @@ class SupabasePatientProfileRepository(BasePatientProfileRepository):
             rows = await self._client.get(
                 "profiles",
                 {
-                    "phone_number": f"in.({in_list})",
-                    "select": "id,full_name,phone_number,telegram_chat_id,telegram_username,telegram_linked_at",
+                    "telegram_verified_phone": f"in.({in_list})",
+                    "select": "id,full_name,telegram_chat_id,telegram_username,telegram_linked_at",
                     "limit": "5",
                 },
             )
