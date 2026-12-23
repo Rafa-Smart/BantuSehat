@@ -1,7 +1,10 @@
 """
-MediCore AI — Skrip Seeding Fasilitas Kesehatan & Apotek Resmi Terverifikasi BPOM / Kemenkes RI
-Menyimpan database faskes rujukan Kemenkes, RS IGD 24 Jam, Puskesmas, dan Jaringan Apotek Resmi
-ke Supabase (public.healthcare_facilities) dengan koordinat GPS presisi.
+Seed direktori fasilitas kesehatan dari data/seed_healthcare_facilities.json ke Supabase.
+
+File data dihasilkan oleh scripts/fetch_sirs_hospitals.py dari RS Online (SIRS) Kemenkes RI;
+setiap baris menunjuk halaman profil resmi rumah sakit. Seeder ini membuat tabel
+public.healthcare_facilities sama persis dengan file: upsert per source_url, lalu
+menghapus baris yang tidak ada di file (data manual/legacy tanpa provenance).
 """
 
 import json
@@ -11,6 +14,7 @@ import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
+from pathlib import Path
 from urllib.parse import urlparse
 from supabase_api_keys import secret_key_from_env, service_headers
 
@@ -18,36 +22,21 @@ backend_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "backend"
 if backend_dir not in sys.path:
     sys.path.insert(0, backend_dir)
 
-from app.infrastructure.standards.healthcare_facilities_catalog import FACILITIES_MASTER_DATA
 from app.core.supabase_credentials import is_allowed_supabase_target, is_service_key
 
-VERIFIED_AT_ISO = "2026-12-03T08:40:00+07:00"
-SOURCE_URL_BY_TYPE = {
-    "hospital": "https://sirs.kemkes.go.id/fo/home/profile_rs",
-    "puskesmas": "https://kemkes.go.id/id/home",
-    "pharmacy": "https://kemkes.go.id/id/home",
-}
+DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "seed_healthcare_facilities.json"
+BATCH_SIZE = 500
+DELETE_BATCH_SIZE = 100
 
 
-def _build_verified_seed_data(records):
-    verified_rows = []
-    for row in records:
-        ftype = row.get("type", "clinic")
-        verified_rows.append({
-            **row,
-            "is_verified": True,
-            "source_url": SOURCE_URL_BY_TYPE.get(ftype, "https://kemkes.go.id/id/home"),
-            "verified_at": VERIFIED_AT_ISO,
-            "source": "sirs_kemenkes_ri" if ftype == "hospital" else "kemenkes_ri_portal",
-        })
-    return verified_rows
+def load_dataset(path: Path = DATA_PATH) -> list:
+    return json.loads(path.read_text(encoding="utf-8"))
 
-
-FACILITIES_SEED_DATA = _build_verified_seed_data(FACILITIES_MASTER_DATA)
 
 def validate_seed_provenance(records):
     if not isinstance(records, list) or not records:
         return False
+    seen_urls = set()
     for row in records:
         if not isinstance(row, dict) or row.get("is_verified") is not True:
             return False
@@ -78,8 +67,10 @@ def validate_seed_provenance(records):
             or not isinstance(row.get("type"), str)
             or row["type"] not in {"hospital", "clinic", "puskesmas", "pharmacy"}
             or not valid_coordinates
+            or row["source_url"] in seen_urls
         ):
             return False
+        seen_urls.add(row["source_url"])
     return True
 
 
@@ -88,46 +79,47 @@ def validate_runtime_credentials(url, service_key):
         raise ValueError("Konfigurasi backend Supabase tidak valid.")
 
 
-def _fetch_existing_by_name(endpoint, headers):
-    req = urllib.request.Request(f"{endpoint}?select=id,name", headers=headers, method="GET")
-    try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            rows = json.loads(resp.read().decode("utf-8"))
-            return {row["name"]: row["id"] for row in rows if "name" in row and "id" in row}
-    except Exception:
-        return {}
+def _request(url, headers, method, body=None, timeout=60):
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.status, resp.read()
 
 
-def upload_facilities(records, endpoint, headers, existing=None):
-    existing_map = existing or {}
-    success_count = 0
-    failed = False
-    for idx, item in enumerate(records, 1):
+def upload_facilities(records, endpoint, headers, batch_size=BATCH_SIZE):
+    """Upsert per source_url dalam batch. Mengembalikan (jumlah sukses, ada_gagal)."""
+    success_count, failed = 0, False
+    upsert_headers = {**headers, "Prefer": "resolution=merge-duplicates,return=minimal"}
+    for start in range(0, len(records), batch_size):
+        batch = records[start:start + batch_size]
+        label = f"[{start + 1}-{start + len(batch)}/{len(records)}]"
         try:
-            existing_id = existing_map.get(item["name"])
-            target_url = f"{endpoint}?id=eq.{existing_id}" if existing_id else endpoint
-            method = "PATCH" if existing_id else "POST"
-            req = urllib.request.Request(
-                target_url,
-                data=json.dumps(item).encode("utf-8"),
-                headers=headers,
-                method=method
-            )
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                if resp.status in (200, 201, 204):
-                    success_count += 1
-                    action = "diperbarui" if existing_id else "ditambahkan"
-                    print(f"  [{idx}/{len(records)}] ✅ {item['name']} ({item['type']}, {action})")
-                else:
-                    failed = True
-                    print(f"  [{idx}/{len(records)}] ❌ HTTP {resp.status}; detail disembunyikan.")
+            status, _ = _request(f"{endpoint}?on_conflict=source_url", upsert_headers, "POST", batch)
+            if status in (200, 201, 204):
+                success_count += len(batch)
+                print(f"  {label} ✅ di-upsert")
+            else:
+                failed = True
+                print(f"  {label} ❌ HTTP {status}; detail disembunyikan.")
         except urllib.error.HTTPError as exc:
             failed = True
-            print(f"  [{idx}/{len(records)}] ❌ Gagal HTTP {exc.code}; detail disembunyikan.")
+            print(f"  {label} ❌ Gagal HTTP {exc.code}; detail disembunyikan.")
         except Exception as exc:
             failed = True
-            print(f"  [{idx}/{len(records)}] ❌ Error {type(exc).__name__}; detail disembunyikan.")
+            print(f"  {label} ❌ Error {type(exc).__name__}; detail disembunyikan.")
     return success_count, failed
+
+
+def prune_unlisted(records, endpoint, headers):
+    """Hapus baris yang source_url-nya tidak ada di dataset. Mengembalikan jumlah terhapus."""
+    keep = {row["source_url"] for row in records}
+    _, raw = _request(f"{endpoint}?select=id,source_url", headers, "GET")
+    stale = [row["id"] for row in json.loads(raw) if row.get("source_url") not in keep]
+    for start in range(0, len(stale), DELETE_BATCH_SIZE):
+        ids = ",".join(stale[start:start + DELETE_BATCH_SIZE])
+        _request(f"{endpoint}?id=in.({ids})", headers, "DELETE")
+    return len(stale)
+
 
 def load_env():
     env_vars = {}
@@ -143,15 +135,17 @@ def load_env():
                 env_vars[key.strip()] = val.strip()
     return env_vars
 
+
 def main():
-    if not validate_seed_provenance(FACILITIES_SEED_DATA):
-        print("❌ Seeding dibatalkan: katalog ini tidak memiliki URL sumber Kemenkes dan tanggal verifikasi per fasilitas.")
-        print("   Tidak ada data yang diunggah. Impor hanya dataset yang telah diverifikasi dan diberi provenance.")
+    records = load_dataset()
+    if not validate_seed_provenance(records):
+        print("❌ Seeding dibatalkan: dataset fasilitas tidak lolos gate provenance")
+        print("   (URL kemkes spesifik & unik, verified_at ≤180 hari, koordinat valid).")
+        print("   Perbarui dengan: python scripts/fetch_sirs_hospitals.py")
         sys.exit(2)
     env = load_env()
     supabase_url = env.get("SUPABASE_URL")
     supabase_key = secret_key_from_env(env)
-
     try:
         validate_runtime_credentials(supabase_url, supabase_key)
     except ValueError:
@@ -159,17 +153,15 @@ def main():
         sys.exit(2)
 
     endpoint = f"{supabase_url.rstrip('/')}/rest/v1/healthcare_facilities"
-    headers = {
-        **service_headers(supabase_key),
-        "Prefer": "resolution=merge-duplicates"
-    }
-
-    print(f"🚀 Memulai seeding {len(FACILITIES_SEED_DATA)} Faskes & Apotek ke Supabase...")
-    existing = _fetch_existing_by_name(endpoint, headers)
-    success_count, failed = upload_facilities(FACILITIES_SEED_DATA, endpoint, headers, existing=existing)
-    print(f"\n✨ Selesai: Berhasil mengunggah {success_count}/{len(FACILITIES_SEED_DATA)} fasilitas kesehatan!")
-    if failed or success_count != len(FACILITIES_SEED_DATA):
+    headers = service_headers(supabase_key)
+    print(f"🚀 Seeding {len(records)} fasilitas dari {DATA_PATH.name} ke Supabase...")
+    success_count, failed = upload_facilities(records, endpoint, headers)
+    if failed or success_count != len(records):
+        print(f"❌ Hanya {success_count}/{len(records)} baris berhasil; pembersihan dilewati.")
         sys.exit(1)
+    removed = prune_unlisted(records, endpoint, headers)
+    print(f"\n✨ Selesai: {success_count} fasilitas tersinkron, {removed} baris di luar dataset dihapus.")
+
 
 if __name__ == "__main__":
     main()

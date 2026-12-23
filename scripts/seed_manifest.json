@@ -1,0 +1,130 @@
+{
+  "_catatan": "Satu-satunya daftar seeder. Dipakai oleh ./bantusehat db seed dan docker/seed.py. `verify` = tabel yang dihitung setelah seed (./bantusehat db verify); jumlah di bawah `min` dianggap gagal. Katalog obat TIDAK lagi di-seed: diambil langsung dari Cek BPOM saat dibutuhkan.",
+  "groups": [
+    {
+      "key": "screening",
+      "name": "skrining klinis",
+      "label": "Modul skrining klinis (modul, pertanyaan, aturan, hasil)",
+      "needs_gemini": false,
+      "steps": [
+        {
+          "script": "sync_screening_to_supabase.py",
+          "args": []
+        }
+      ],
+      "sources": [
+        "scripts/sync_screening_to_supabase.py",
+        "backend/app/domain/screening/modules"
+      ],
+      "verify": [
+        {
+          "table": "screening_modules",
+          "label": "modul skrining",
+          "min": 1
+        },
+        {
+          "table": "screening_questions",
+          "label": "pertanyaan skrining",
+          "min": 1
+        },
+        {
+          "table": "screening_rules",
+          "label": "aturan skrining",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "key": "facilities",
+      "name": "fasilitas kesehatan",
+      "label": "Fasilitas kesehatan (rumah sakit RS Online Kemenkes)",
+      "needs_gemini": false,
+      "steps": [
+        {
+          "script": "seed_healthcare_facilities.py",
+          "args": []
+        }
+      ],
+      "sources": [
+        "scripts/seed_healthcare_facilities.py",
+        "data/seed_healthcare_facilities.json"
+      ],
+      "verify": [
+        {
+          "table": "healthcare_facilities",
+          "label": "fasilitas kesehatan",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "key": "knowledge",
+      "name": "korpus RAG",
+      "label": "Korpus RAG (knowledge klinis, panduan lab, kulit, luka) + keputusan review",
+      "needs_gemini": true,
+      "steps": [
+        {
+          "script": "seed_medical_knowledge.py",
+          "args": []
+        },
+        {
+          "script": "seed_extended_knowledge.py",
+          "args": []
+        },
+        {
+          "script": "seed_multisource_knowledge.py",
+          "args": []
+        },
+        {
+          "script": "seed_lab_guidelines.py",
+          "args": []
+        },
+        {
+          "script": "seed_skin_guidelines.py",
+          "args": []
+        },
+        {
+          "script": "seed_wound_guidelines.py",
+          "args": []
+        },
+        {
+          "script": "seed_non_cancer_skin_wound_knowledge.py",
+          "args": [
+            "--apply"
+          ]
+        }
+      ],
+      "sources": [
+        "scripts/rag_seed_contract.py",
+        "scripts/supabase_api_keys.py",
+        "scripts/clinical_review_decisions.py",
+        "scripts/seed_medical_knowledge.py",
+        "scripts/seed_extended_knowledge.py",
+        "scripts/seed_multisource_knowledge.py",
+        "scripts/seed_lab_guidelines.py",
+        "scripts/seed_skin_guidelines.py",
+        "scripts/seed_wound_guidelines.py",
+        "scripts/seed_non_cancer_skin_wound_knowledge.py",
+        "data/seed_medical_knowledge.json",
+        "data/seed_extended_medical_knowledge.json",
+        "data/seed_multisource_medical_knowledge.json",
+        "data/seed_lab_clinical_guidelines.json",
+        "data/seed_non_cancer_skin_wound_knowledge.json",
+        "data/clinical_review_decisions.json"
+      ],
+      "verify": [
+        {
+          "table": "medical_knowledge",
+          "label": "potongan pengetahuan klinis",
+          "min": 1
+        },
+        {
+          "table": "medical_knowledge",
+          "label": "potongan ber-embedding",
+          "filter": "embedding=not.is.null",
+          "min": 1
+        }
+      ]
+    }
+  ]
+}

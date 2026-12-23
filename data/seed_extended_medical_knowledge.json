@@ -3,140 +3,160 @@
     "disease_name": "Campak (Morbili / Measles)",
     "icd_10_code": "B05.9",
     "topic_category": "infeksi_tropis",
-    "content_chunk": "KMK 1186/2022 — Panduan Praktik Klinis Campak (Morbili): 1. Anamnesis: Demam tinggi terus-menerus, disertai Trias Campak (3C: Coryza/pilek bersin, Cough/batuk kering, Conjunctivitis/mata merah berair dan fotofobia silau cahaya). Pada hari ke-2 atau ke-3 timbul Bercak Koplik (Koplik's spots: bintik putih keabuan dengan dasar kemerahan pada mukosa pipi di seberang gigi geraham bawah). Pada hari ke-4 sampai ke-5, muncul ruam makulopapular kemerahan yang khas menyebar secara kranio-kaudal: mulai dari batas rambut belakang telinga, menyebar ke wajah, leher, dada, punggung, lengan, dan terakhir tungkai kaki. 2. Red Flags Komplikasi Berat: Pneumonia campak (penyebab kematian tersering pada balita), ensefalitis (kejang, penurunan kesadaran), dehidrasi berat akibat diare profus, dan ulkus kornea mata. 3. Tatalaksana Primer Wajib: Terapi suportif cairan hidrasi, Parasetamol 10-15 mg/kgBB untuk demam, dan SUPLEMEN VITAMIN A DOSIS TINGGI KEMENKES (diberikan 2 dosis berturut-turut pada hari ke-1 dan ke-2: usia < 6 bulan 50.000 IU; usia 6-11 bulan 100.000 IU; usia >= 12 bulan 200.000 IU) untuk mencegah kebutaan dan komplikasi paru fatal.",
-    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
-    "source_chapter": "Bab IV: Penyakit Infeksi - Morbili / Campak",
-    "page_number": 102,
-    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+    "content_chunk": "Lembar Fakta WHO — Campak (Measles): 1. Gejala biasanya mulai 7–14 hari setelah terpapar virus. Gejala awal berlangsung 4–7 hari: demam, pilek, batuk, mata merah dan berair, serta bintik putih kecil di bagian dalam pipi. 2. Ruam muncul 3–5 hari setelah gejala pertama, biasanya di wajah dan leher atas, lalu menyebar ke bawah ke badan, lengan, tungkai, dan kaki selama sekitar 3 hari, dan bertahan 4–8 hari. 3. Komplikasi: kebutaan, ensefalitis, diare berat dan dehidrasi, infeksi telinga, serta gangguan napas berat termasuk pneumonia; paling sering pada anak di bawah 5 tahun, orang dewasa di atas 30 tahun, dan anak kurang gizi, terutama yang kekurangan vitamin A. 4. Penularan: sangat menular lewat percikan batuk atau bersin dan udara; dapat menular sejak 4 hari sebelum hingga 4 hari setelah ruam muncul. 5. Tata laksana: tidak ada pengobatan spesifik; fokus meredakan gejala, mencukupi cairan, dan mencegah komplikasi. Dua dosis vitamin A dianjurkan untuk semua kasus suspek campak pada anak di bawah 5 tahun, segera saat diagnosis dan diulang hari berikutnya, dengan dosis sesuai arahan tenaga kesehatan.",
+    "source_title": "WHO Fact Sheet: Measles (World Health Organization)",
+    "source_chapter": "Signs and symptoms, Transmission, Treatment",
+    "page_number": 1,
+    "source_url": "https://www.who.int/news-room/fact-sheets/detail/measles"
   },
   {
     "disease_name": "Cacar Air (Varisela / Chickenpox)",
     "icd_10_code": "B01.9",
     "topic_category": "infeksi_tropis",
-    "content_chunk": "KMK 1186/2022 — Panduan Praktik Klinis Varisela (Cacar Air): 1. Anamnesis: Demam subfebris, malaise, sakit kepala, diikuti erupsi kulit polimorfik yang sangat gatal. 2. Pemeriksaan Fisik: Lesi kulit khas berupa papul eritematosa yang dalam beberapa jam berubah menjadi vesikel berisi cairan jernih menyerupai tetesan embun di atas kelopak mawar ('tear-drop on rose petal'), kemudian menjadi pustul dan mengering membentuk krusta. Ciri khas varisela adalah lesi bersifat POLIMORFIK (berbagai stadium lesi tampak bersamaan pada satu waktu di area yang sama) dengan penyebaran sentrifugal (mulai dari badan kemudian menyebar ke wajah dan ekstremitas). 3. Tatalaksana: Bedak kocok Salisil 1-2% atau Kalamin untuk mengurangi gatal dan mencegah garukan. Antivirus oral Asiklovir diberikan optimal bila dimulai dalam 24-72 jam pertama onset ruam: Dosis dewasa 5 x 800 mg per hari selama 7 hari (dosis anak: 20 mg/kgBB/kali maks 800 mg 4 kali sehari selama 5 hari). 4. Edukasi: Pasien harus diisolasi di rumah sampai seluruh vesikel mengering menjadi krusta (biasanya 7-10 hari) agar tidak menular ke orang lain.",
-    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
-    "source_chapter": "Bab IV: Penyakit Infeksi - Varisela",
-    "page_number": 105,
-    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+    "content_chunk": "MedlinePlus (NLM/NIH) — Cacar Air (Varisela): 1. Penyebab: virus varicella-zoster; menular sangat mudah sejak 1–2 hari sebelum lepuh muncul sampai semua lepuh berkeropeng, lewat cairan lepuh atau batuk dan bersin. 2. Gejala: sebelum ruam biasanya demam, sakit kepala, dan sakit perut. Ruam muncul sekitar 10–21 hari setelah kontak, berupa 250–500 lepuh kecil berisi cairan yang gatal di atas bercak merah, pertama di wajah, badan, atau kulit kepala; dalam 1–2 hari lepuh menjadi keruh lalu berkeropeng sementara lepuh baru muncul berkelompok. 3. Perawatan: hindari menggaruk dan potong kuku pendek, mandi air hangat suam-suam kuku, pelembap setelah mandi, antihistamin oral bila gatal. Obat antivirus tidak diberikan kepada semua orang; agar efektif harus dimulai dalam 24 jam pertama ruam, dan lebih bermanfaat bagi remaja, dewasa, atau orang dengan penyakit kulit atau paru. 4. PENTING: jangan berikan aspirin atau ibuprofen kepada orang yang mungkin terkena cacar air (aspirin terkait sindrom Reye, ibuprofen terkait infeksi sekunder yang lebih berat); parasetamol boleh dipakai. 5. Anak tidak boleh kembali ke sekolah sampai semua lepuh berkeropeng atau kering.",
+    "source_title": "MedlinePlus Medical Encyclopedia, U.S. National Library of Medicine (NIH)",
+    "source_chapter": "Chickenpox (Causes, Symptoms, Exams and Tests, Treatment)",
+    "page_number": 1,
+    "source_url": "https://medlineplus.gov/ency/article/001592.htm"
   },
   {
     "disease_name": "Skabies (Kudis)",
     "icd_10_code": "B86",
     "topic_category": "dermatologi",
-    "content_chunk": "KMK 1186/2022 — Panduan Praktik Klinis Skabies (Gudikan): 1. Anamnesis (4 Tanda Kardinal Skabies, diagnosis ditegakkan bila minimal ada 2 tanda): 1) Pruritus nokturnal: gatal luar biasa terutama pada malam hari saat tungau Sarcoptes scabiei betina menggali terowongan di stratum korneum. 2) Menyerang sekelompok orang secara serempak (penghuni asrama, pesantren, panti asuhan, atau satu keluarga serumah). 3) Ditemukan terowongan (kanalikuli) berkelok-kelok warna putih keabuan dengan papul atau vesikel di ujungnya pada tempat predileksi: sela-sela jari tangan, pergelangan tangan volar, siku, ketiak bagian anterior, areola mamae, pusar, genitalia eksterna pria (skrotum/penis), dan bokong. 4) Ditemukan tungau, larva, atau telur pada kerokan kulit. 2. Tatalaksana Lini Pertama: Krim Permetrin 5% dioleskan tipis ke SELURUH TUBUH mulai dari leher hingga ujung jari kaki (pada bayi termasuk kepala dan leher), dibiarkan kontak selama 8-10 jam (biasanya dipakai malam sebelum tidur lalu dibilas bersih keesokan paginya). Pengobatan diulang 1 minggu kemudian untuk membunuh larva yang baru menetas. 3. PENTING: Seluruh anggota keluarga yang tinggal serumah HARUS DIOBATI BERSAMAAN meskipun belum merasakan gejala gatal. Pakaian, sprei, dan handuk harus dicuci dengan air panas (minimal 60°C) dan dijemur terik matahari atau disetrika panas.",
-    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
-    "source_chapter": "Bab XII: Penyakit Kulit - Skabies",
-    "page_number": 305,
-    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+    "content_chunk": "MedlinePlus (NLM/NIH) — Skabies (Kudis): 1. Penularan: kontak kulit ke kulit dengan penderita; mudah menyebar di antara orang yang berdekatan, sering mengenai seluruh keluarga dan wabah di panti, asrama, dan tempat penitipan anak. Tungau menggali terowongan di kulit dan bertelur, membentuk garis seperti bekas pensil. 2. Gejala: gatal hebat terutama malam hari; ruam di sela jari tangan dan kaki, pergelangan tangan bagian dalam, ketiak, payudara, dan bokong; luka akibat garukan; garis terowongan tipis di kulit. Pada bayi ruam bisa di seluruh tubuh termasuk kepala, wajah, dan leher. 3. Pemeriksaan: kerokan kulit pada terowongan untuk mencari tungau, telur, atau kotoran tungau di bawah mikroskop. 4. Pengobatan: seluruh anggota keluarga dan pasangan seksual harus diobati walaupun tanpa gejala. Obat yang paling sering dipakai adalah krim permetrin 5%, dioleskan ke seluruh tubuh dan biasanya diulang 1 minggu kemudian; untuk kasus sulit dapat diberikan ivermektin oral. 5. Cuci pakaian, handuk, dan sprei dengan air panas dan keringkan pada suhu 60°C atau lebih, atau jauhkan dari tubuh minimal 72 jam. Gatal dapat berlanjut 2 minggu atau lebih setelah pengobatan.",
+    "source_title": "MedlinePlus Medical Encyclopedia, U.S. National Library of Medicine (NIH)",
+    "source_chapter": "Scabies (Causes, Symptoms, Exams and Tests, Treatment)",
+    "page_number": 1,
+    "source_url": "https://medlineplus.gov/ency/article/000830.htm"
   },
   {
     "disease_name": "Rabies (Gigitan Hewan Penular Rabies / GHPR)",
     "icd_10_code": "A82.9",
     "topic_category": "kegawatdaruratan",
-    "content_chunk": "Protokol Kemenkes RI — Tata Laksana Kasus Gigitan Hewan Penular Rabies (GHPR / Anjing, Kucing, Kera): 1. Pertolongan Pertama Wajib di Tempat Kejadian (GOLDEN STANDARD PENYELAMAT NYAWA): SEGERA CUCI LUKA GIGITAN DENGAN AIR BERSIH MENGALIR DAN SABUN/DETERGEN SELAMA MINIMAL 15 MENIT! Virus rabies memiliki selubung lipid yang sangat rentan hancur oleh surfaktan sabun. Setelah dicuci, berikan antiseptik Povidone Iodine atau alkohol 70%. JANGAN MENJAHIT LUKA GIGITAN (kecuali luka robek sangat besar dengan jahitan situasi longgar). 2. Kriteria Vaksinasi: Segera bawa ke Puskesmas/Rabies Center untuk mendapatkan Vaksin Anti Rabies (VAR): Dosis 4 kali (Hari ke-0: 2 dosis IM di deltoid kiri dan kanan; Hari ke-7: 1 dosis; Hari ke-21: 1 dosis). Pada luka gigitan risiko tinggi (luka di daerah kepala, leher, muka, jari tangan/kaki, atau luka multipel dalam), WAJIB DIBERIKAN SERUM ANTI RABIES (SAR) yang diinfiltrasikan di sekitar luka gigitan. 3. Tanda Rabies Fase Klinis: Hidrofobia (takut air), aerofobia (takut hembusan angin), fotofobia, hiperventilasi, salivasi berlebih (hipersalivasi busa di mulut), kejang, dan kelumpuhan dengan mortalitas mendekati 100% jika gejala ensefalitis sudah muncul.",
-    "source_title": "Buku Pedoman Petunjuk Teknis Penatalaksanaan Kasus GHPR Kemenkes RI",
-    "source_chapter": "Bab II: Tatalaksana Luka Gigitan, Indikasi Pemberian VAR dan SAR",
-    "page_number": 18,
-    "source_url": "https://kemkes.go.id"
+    "content_chunk": "Petunjuk Teknis Penatalaksanaan Kasus GHPR Kemenkes RI (Buku Saku Rabies): 1. Pertolongan pertama: cuci luka gigitan dengan sabun di bawah air mengalir selama kurang lebih 15 menit, sesegera mungkin, tanpa menggunakan peralatan. 2. Luka risiko tinggi meliputi jilatan atau luka pada mukosa, luka di atas bahu (leher, muka, dan kepala), luka pada jari tangan dan kaki, luka di area genitalia, luka yang lebar atau dalam, serta luka multipel. 3. Untuk kategori luka risiko tinggi, alur buku mencantumkan pemberian Vaksin Anti Rabies (VAR) bersama Serum Anti Rabies (SAR). 4. Hewan penggigit dikandangkan atau diikat dan diamati selama 14 hari; pemberian VAR dihentikan bila hewan tetap sehat atau hasil laboratorium spesimen otak hewan negatif.",
+    "source_title": "Petunjuk Teknis Penatalaksanaan Kasus Gigitan Hewan Penular Rabies (GHPR) di Indonesia, Buku Saku Rabies, Kemenkes RI",
+    "source_chapter": "BAB 7: Pencegahan Rabies pada Manusia (hlm. 25–28)",
+    "page_number": 25,
+    "source_url": "https://ayosehat.kemkes.go.id/pub/files/447acef9c1dfbe1e72920ac9d32d389d.pdf"
   },
   {
     "disease_name": "Apendisitis Akut (Usus Buntu)",
     "icd_10_code": "K35.8",
     "topic_category": "kegawatdaruratan",
-    "content_chunk": "KMK 1186/2022 — Kedaruratan Bedah Faskes Primer: Apendisitis Akut: 1. Anamnesis: Nyeri perut awal yang samar di sekitar pusar (periumbilikal) atau ulu hati yang disertai mual, muntah, nafsu makan hilang mendadak (anoreksia). Dalam waktu 4-12 jam, NYERI BERPINDAH DAN MENETAP DI PERUT KANAN BAWAH dengan intensitas yang semakin tajam memberat saat batuk, berjalan, atau meloncat. Disertai demam subfebris (37.5 - 38.5°C). 2. Pemeriksaan Fisik Patognomonis: 1) Nyeri tekan dan nyeri lepas (Blumberg sign) terlokalisir di Titik McBurney (1/3 jarak dari SIAS kanan ke umbilikus). 2) Rovsing sign positif: penekanan pada perut kiri bawah menimbulkan rasa nyeri di perut kanan bawah. 3) Psoas sign positif: nyeri saat paha kanan diekstensikan ke belakang. 4) Obturator sign positif: nyeri saat rotasi internal panggul kanan yang difleksikan. 3. Tanda Bahaya Perforasi Usus Buntu (Peritonitis): Nyeri mendadak terasa mereda sesaat lalu menyebar ke seluruh permukaan perut menjadi sangat hebat, perut mengeras tegang seperti papan (defans muskular), demam tinggi menggigil, dan tanda syok septik. 4. TINDAKAN WAJIB: PUASAKAN PASIEN (jangan beri makan/minum), DILARANG MEMBERI OBAT PENCAHAR/LAKSATIF ATAU KOMPRES PANAS KARENA MEMICU PECAHNYA USUS BUNTU, segera pasang IV line cairan kristaloid, dan RUJUK CITO EMERGENCY BEDAH 119 KE IGD RUMAH SAKIT!",
-    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
-    "source_chapter": "Bab VII: Penyakit Saluran Pencernaan - Apendisitis Akut",
-    "page_number": 192,
-    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+    "content_chunk": "MedlinePlus (NLM/NIH) — Apendisitis (Radang Usus Buntu): 1. Gejala awal sering berupa nyeri di sekitar pusar atau perut tengah atas, awalnya ringan lalu makin tajam dan berat, disertai hilang nafsu makan, mual, muntah, dan demam ringan. 2. Nyeri cenderung berpindah ke perut kanan bawah dan terpusat di titik McBurney, biasanya 12–24 jam setelah sakit dimulai; nyeri bertambah saat berjalan, batuk, atau bergerak tiba-tiba. 3. Pemeriksaan: nyeri bertambah saat perut kanan bawah ditekan; bila usus buntu pecah, sentuhan pada perut sangat nyeri dan otot perut menegang. Tes darah sering menunjukkan sel darah putih tinggi; CT scan atau USG abdomen membantu diagnosis. 4. Tata laksana: sebagian besar kasus memerlukan operasi pengangkatan usus buntu segera setelah diagnosis; bila ada abses dapat diberi antibiotik dahulu. 5. Bila usus buntu pecah sebelum operasi, risiko abses, sumbatan usus, dan infeksi rongga perut (peritonitis) meningkat. Hubungi tenaga kesehatan bila nyeri perut kanan bawah atau gejala apendisitis lain muncul.",
+    "source_title": "MedlinePlus Medical Encyclopedia, U.S. National Library of Medicine (NIH)",
+    "source_chapter": "Appendicitis (Causes, Symptoms, Exams and Tests, Treatment)",
+    "page_number": 1,
+    "source_url": "https://medlineplus.gov/ency/article/000256.htm"
   },
   {
     "disease_name": "BPPV (Benign Paroxysmal Positional Vertigo)",
     "icd_10_code": "H81.1",
     "topic_category": "neurologi",
-    "content_chunk": "KMK 1186/2022 — Panduan Praktik Klinis Vertigo Posisi Paroksismal Jinak (BPPV): 1. Anamnesis: Pasien mengeluhkan sensasi pusing berputar hebat (sekeliling tampak berputar atau diri sendiri terasa berputar) yang timbul mendadak dan berlangsung singkat (< 1 menit). Keluhan dipicu secara spesifik oleh perubahan posisi kepala terhadap gravitasi, seperti saat bangun dari tidur, membalikkan badan di tempat tidur, atau mendongak ke atas menatap langit-langit. Seringkali disertai mual hebat, muntah, dan rasa tidak stabil saat berdiri, TETAPI TIDAK DISERTAI penurunan pendengaran, telinga berdenging (tinnitus), atau kelemahan anggota gerak. 2. Pemeriksaan Fisik: Manuver Dix-Hallpike positif: memprovokasi timbulnya vertigo paroksismal disertai nistagmus rotatoir/torsional dengan periode laten beberapa detik yang kelelahan (fatigable) setelah 30-60 detik. 3. Tatalaksana Manuver Reposisi Kanalit: Manuver Epley atau Manuver Semont adalah terapi definitif lini pertama untuk memindahkan debris otolit/kanalit dari kanalis semisirkularis posterior kembali ke utrikulus. 4. Farmakoterapi Simptomatik: Betahistin mesilat 3 x 6-12 mg atau Betahistin dihidroklorida 3 x 8-16 mg, Dimenhidrinat 50 mg bila mual muntah berat.",
-    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
-    "source_chapter": "Bab IX: Penyakit Saraf - Benign Paroxysmal Positional Vertigo (BPPV)",
-    "page_number": 240,
-    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+    "content_chunk": "MedlinePlus (NLM/NIH) — Vertigo Posisi Paroksismal Jinak (BPPV): 1. Penyebab: gangguan telinga dalam; kepingan kecil kalsium (kanalit) lepas dan mengambang di saluran semisirkularis sehingga mengirim pesan keliru ke otak tentang posisi tubuh. Risiko meningkat dengan riwayat keluarga, cedera kepala, atau labirinitis. 2. Gejala: rasa berputar atau dunia berputar, hilang keseimbangan, mual dan muntah. Sensasi berputar biasanya dipicu gerakan kepala, mulai tiba-tiba, dan berlangsung beberapa detik sampai menit, misalnya saat berguling di tempat tidur atau mendongak. 3. Pemeriksaan: manuver Dix-Hallpike untuk melihat gerakan mata abnormal (nistagmus) dan memicu rasa berputar. 4. Pengobatan: manuver Epley, rangkaian gerakan kepala untuk memindahkan kanalit, adalah terapi yang paling berhasil dan dapat diulang bila gejala kembali; obat seperti antihistamin sering kurang efektif untuk vertigo. 5. TANDA BAHAYA: segera cari pertolongan medis bila vertigo disertai kelemahan, bicara pelo, atau gangguan penglihatan, karena bisa menandakan kondisi yang lebih serius.",
+    "source_title": "MedlinePlus Medical Encyclopedia, U.S. National Library of Medicine (NIH)",
+    "source_chapter": "Benign positional vertigo (Causes, Symptoms, Exams and Tests, Treatment)",
+    "page_number": 1,
+    "source_url": "https://medlineplus.gov/ency/article/001420.htm"
   },
   {
     "disease_name": "Bell's Palsy (Kelumpuhan Saraf Fasialis Akut)",
     "icd_10_code": "G51.0",
     "topic_category": "neurologi",
-    "content_chunk": "KMK 1186/2022 — Panduan Praktik Klinis Bell's Palsy: 1. Anamnesis: Kelumpuhan akut otot-otot ekspresi wajah satu sisi (unilateral perifer N. VII) yang terjadi mendadak (dalam 24-48 jam), sering disadari pasien saat bangun tidur bercermin atau saat berkumur/minum air menetes keluar dari salah satu sudut bibir. Pasien mengeluh mata sisi yang lumpuh tidak bisa terpejam rapat (lagoftalmus), rasa baal atau tebal di wajah, sudut bibir jatuh mencong ke sisi yang sehat, dahi tidak bisa dikerutkan, dan rasa berdenging atau nyeri di belakang telinga (area mastoid). 2. Pembeda Kritis Stroke vs Bell's Palsy (Central vs Peripheral): Pada Bell's Palsy (kelumpuhan perifer LMN), OTOT DAHI SATU SISI IKUT LUMPUH sehingga pasien tidak bisa mengerutkan dahi. Sedangkan pada Stroke (kelumpuhan sentral UMN), KERUTAN DAHI MASIH SIMETRIS KARENA INERVASI BILATERAL KORTEKS, dan stroke biasanya disertai kelemahan lengan/kaki satu sisi. 3. Tatalaksana Emas: Kortikosteroid oral Prednison 1 mg/kgBB/hari (maks 60 mg/hari) selama 5 hari pertama lalu diturunkan bertahap (tapering off) selama 5 hari berikutnya, HARUS DIMULAI DALAM 72 JAM PERTAMA ONSET untuk mempercepat pemulihan serabut saraf. 4. Perawatan Mata: Tetes air mata buatan (artificial tears) tiap 2-4 jam di siang hari dan salep mata saat tidur serta penutup mata malam hari untuk mencegah ulkus kornea.",
-    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
-    "source_chapter": "Bab IX: Penyakit Saraf - Bell's Palsy",
-    "page_number": 245,
-    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+    "content_chunk": "MedlinePlus (NLM/NIH) — Bell's Palsy: 1. Penyebab: diduga peradangan saraf wajah (saraf kranial VII) saat melewati tulang tengkorak; sering tidak jelas, mungkin terkait infeksi herpes. Diabetes dan kehamilan dapat meningkatkan risiko. 2. Gejala: biasanya mulai tiba-tiba dan mencapai puncak dalam 2–3 hari, hampir selalu hanya satu sisi wajah. Sering didahului rasa tidak nyaman di belakang telinga. Tanda lain: sulit menutup satu mata, makanan keluar dari satu sisi mulut, ngiler, kelopak mata atau sudut mulut turun, sulit tersenyum atau membuat ekspresi wajah, mata kering, hilang indra pengecap. 3. Pengobatan: sering tidak perlu pengobatan dan gejala membaik dalam beberapa minggu sampai bulan. Obat tetes atau salep pelumas mata dan penutup mata saat tidur bila mata tidak bisa menutup penuh. Kortikosteroid untuk mengurangi pembengkakan saraf dan antivirus seperti valasiklovir dapat dipakai, tetapi harus dimulai segera. 4. Komplikasi: kornea kering yang dapat menyebabkan luka mata, infeksi, dan kehilangan penglihatan. 5. PENTING: segera hubungi tenaga kesehatan bila wajah turun atau mencong, untuk memeriksa kemungkinan kondisi yang lebih serius seperti stroke.",
+    "source_title": "MedlinePlus Medical Encyclopedia, U.S. National Library of Medicine (NIH)",
+    "source_chapter": "Bell palsy (Causes, Symptoms, Exams and Tests, Treatment)",
+    "page_number": 1,
+    "source_url": "https://medlineplus.gov/ency/article/000773.htm"
   },
   {
     "disease_name": "Gout Artritis Akut (Asam Urat)",
     "icd_10_code": "M10.0",
     "topic_category": "metabolik_artritis",
-    "content_chunk": "KMK 1186/2022 — Panduan Praktik Klinis Gout Artritis: 1. Anamnesis: Nyeri sendi monoartikular yang sangat hebat dan mendadak (puncaknya tercapai dalam waktu < 24 jam), seringkali menyerang pada tengah malam atau dini hari hingga membangunkan pasien dari tidur. Lokasi tersering (>50% kasus awal) adalah sendi pangkal ibu jari kaki / metatarsophalangeal 1 (dikenal sebagai PODAGRA). Sendi tampak bengkak, merah mengkilap, panas saat diraba, dan sangat nyeri bahkan hanya tersentuh selimut tipis. Riwayat makan tinggi purin (jeroan, daging merah, emping melinjo, kerang/udang) atau konsumsi alkohol/minuman manis fruktosa tinggi beberapa jam sebelumnya. 2. PERINGATAN TATALAKSANA KRITIS KEMENKES: JANGAN MEMBERIKAN ALLOPURINOL PADA SAAT SERANGAN GOUT AKUT! Penurunan mendadak kadar asam urat darah akan menyebabkan disolusi kristal monosodium urat yang justru memperpanjang dan memperparah inflamasi sendi akut. 3. Terapi Serangan Akut: NSAID dosis penuh (Natrium Diklofenak 2 x 50 mg atau Ibuprofen 3 x 400-600 mg) dikombinasi dengan Kolkisin (dosis awal 1 mg dilanjutkan 0.5 mg 1 jam kemudian, maks 1.5-2 mg/hari). 4. Terapi Penurun Asam Urat (Allopurinol): Baru boleh dimulai 2 minggu SETELAH peradangan akut sendi mereda total, dengan dosis awal 100 mg/hari dinaikkan bertahap hingga target kadar asam urat darah < 6.0 mg/dL.",
-    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
-    "source_chapter": "Bab XI: Penyakit Muskuloskeletal - Gout Artritis Akut",
-    "page_number": 288,
-    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+    "content_chunk": "MedlinePlus (NLM/NIH) — Gout (Asam Urat): 1. Penyebab: kadar asam urat tubuh lebih tinggi dari normal sehingga kristal asam urat terbentuk di cairan sendi dan memicu peradangan. Lebih sering pada pria, wanita pascamenopause, peminum alkohol, serta orang dengan diabetes, penyakit ginjal, atau obesitas; obat diuretik seperti hidroklorotiazid dapat menaikkan asam urat. 2. Gejala serangan akut: biasanya satu atau beberapa sendi, tersering jempol kaki, lutut, atau pergelangan kaki; nyeri mulai tiba-tiba, sering malam hari, sangat hebat; sendi hangat, merah, bengkak, dan sangat nyeri bahkan saat tertutup selimut. 3. Pemeriksaan: analisis cairan sendi (kristal asam urat), asam urat darah (di atas 7,2 mg/dL dianggap tinggi, tetapi tidak semua orang dengan asam urat tinggi menderita gout). 4. Pengobatan serangan: minum obat sesegera mungkin; AINS seperti ibuprofen, naproksen, atau indometasin, kolkisin, atau kortikosteroid. 5. Pencegahan jangka panjang: obat harian seperti alopurinol, febuksostat, atau probenesid untuk menurunkan asam urat sampai kurang dari 6 mg/dL (kurang dari 5 mg/dL bila ada tofus), terutama bila serangan sering atau ada kerusakan sendi, tofus, atau batu ginjal. Kurangi alkohol terutama bir, turunkan berat badan, batasi daging merah dan minuman manis.",
+    "source_title": "MedlinePlus Medical Encyclopedia, U.S. National Library of Medicine (NIH)",
+    "source_chapter": "Gout (Causes, Symptoms, Exams and Tests, Treatment)",
+    "page_number": 1,
+    "source_url": "https://medlineplus.gov/ency/article/000422.htm"
   },
   {
     "disease_name": "Cetirizine Hidroklorida",
     "icd_10_code": "R06AE07",
     "topic_category": "farmakologi_bpom",
-    "content_chunk": "Monografi Resmi PIONAS BPOM RI — Cetirizine HCl (Antihistamin H1 Generasi ke-2): 1. Indikasi: Meredakan gejala rinitis alergi musiman dan menahun (bersin-bersin, hidung berair/tersumbat, gatal pada hidung/mata), konjungtivitis alergi, dan urtikaria idiopatik kronis (biduran/gatal bentol kaligata). Keunggulan: merupakan antihistamin selektif perifer yang memiliki efek sedatif (kantuk) yang jauh lebih rendah dibandingkan antihistamin generasi pertama seperti CTM (Klorfeniramin). 2. Dosis Resmi Dewasa & Anak > 12 tahun: 10 mg 1 kali sehari, diminum pada malam hari sebelum tidur bersama atau tanpa makanan. Anak 6-12 tahun: 5 mg 2 kali sehari atau 10 mg 1 kali sehari. Anak 2-5 tahun: 2.5 mg 2 kali sehari. Pada pasien dengan gangguan fungsi ginjal sedang (eGFR 30-49 mL/menit), dosis disesuaikan menjadi 5 mg 1 kali sehari. 3. Peringatan & Efek Samping: Meskipun nonsedatif, sebagian kecil pasien sensitif tetap dapat mengalami rasa kantuk ringan, mulut kering, lemas, dan sakit kepala. Hindari mengemudikan kendaraan bermotor setelah konsumsi obat. 4. Keamanan Kehamilan: Kategori B (FDA) — merupakan salah satu antihistamin paling aman dan terpilih untuk wanita hamil bila diperlukan.",
-    "source_title": "Pusat Informasi Obat Nasional (PIONAS) BPOM RI",
-    "source_chapter": "Monografi Obat Antihistamin: Antagonis Reseptor H1 - Cetirizine",
-    "page_number": 15,
-    "source_url": "https://pionas.pom.go.id"
+    "content_chunk": "Monografi PIONAS BPOM RI — Setirizin HCl (Antihistamin): 1. Indikasi: rinitis menahun, rinitis alergi musiman, konjungtivitis, pruritus, urtikaria idiopatik kronis. 2. Dosis: dewasa dan anak di atas 6 tahun 10 mg/hari pada malam hari bersama makanan; anak 3–6 tahun (hay fever) 5 mg/hari pada malam hari atau 2,5 mg pada pagi dan malam hari. Insufisiensi ginjal: setengah dosis rekomendasi. 3. Kontraindikasi: hipersensitif terhadap obat dan komponennya, KEHAMILAN, dan menyusui. 4. Efek samping: sakit kepala, pusing, mengantuk, agitasi, mulut kering, rasa tidak nyaman di perut, reaksi hipersensitif seperti reaksi kulit dan angioedema.",
+    "source_title": "Pusat Informasi Obat Nasional (PIONAS) BPOM RI, Informatorium Obat Nasional Indonesia (IONI)",
+    "source_chapter": "IONI Bab 3 Sistem Saluran Napas » 3.4.1 Antihistamin » Setirizin HCl (isi diverifikasi dari arsip web.archive.org 2016-11-08)",
+    "page_number": 1,
+    "source_url": "https://pionas.pom.go.id/monografi/setirizin-hcl"
   },
   {
     "disease_name": "Allopurinol",
     "icd_10_code": "M04AA01",
     "topic_category": "farmakologi_bpom",
-    "content_chunk": "Monografi Resmi PIONAS BPOM RI — Allopurinol (Inhibitor Xantin Oksidase): 1. Indikasi: Terapi jangka panjang hiperurisemia primer dan sekunder (kadar asam urat darah tinggi) untuk mencegah serangan gout berulang, tofus gout, dan pembentukan batu ginjal asam urat. Bekerja dengan menghambat konversi hipoxantin menjadi xantin dan asam urat. 2. Dosis Resmi: Dosis awal 100 mg 1 kali sehari sesudah makan, dapat dinaikkan 100 mg setiap 2-4 minggu sesuai respon kadar asam urat darah hingga dosis pemeliharaan 200 - 300 mg/hari (maksimal 800 mg/hari). 3. PERINGATAN BAHAYA SINDROM STEVENS-JOHNSON (SJS / TEN): Hentikan obat SEGERA bila timbul ruam kemerahan pada kulit, gatal, lepuh, sariawan di mulut/bibir, atau mata merah! Allopurinol adalah salah satu pencetus reaksi hipersensitivitas kutaneus berat fatal tersering (terkait alel HLA-B*5801 pada populasi Asia). 4. KONTRAINDIKASI KERAS: JANGAN DIBERIKAN PADA FASE SERANGAN GOUT AKUT. Jika pasien sudah rutin mengonsumsi allopurinol saat serangan terjadi, obat tetap dilanjutkan pada dosis yang sama dan tambahkan obat antinyeri/kolkisin. 5. Interaksi Obat: Meningkatkan toksisitas Azatioprin dan Merkaptopurin secara drastis (dosis azatioprin harus dikurangi hingga 25-33% dari dosis standar jika dikombinasi dengan allopurinol).",
-    "source_title": "Pusat Informasi Obat Nasional (PIONAS) BPOM RI",
-    "source_chapter": "Monografi Obat Antigout: Penurun Asam Urat - Allopurinol",
-    "page_number": 16,
-    "source_url": "https://pionas.pom.go.id"
+    "content_chunk": "Monografi PIONAS BPOM RI — Alopurinol: 1. Indikasi: hiperurisemia seperti artritis gout, tofus kulit, nefrolitiasis, nefropati asam urat akut akibat kondisi maligna, gangguan enzim yang menyebabkan produksi asam urat berlebih, batu ginjal kambuhan akibat hiperurikosuria. 2. Dosis oral: satu kali sehari setelah makan. Dewasa dosis awal 100 mg/hari, dapat ditingkatkan sesuai respons; 100–200 mg/hari untuk kondisi ringan, 300–600 mg/hari untuk kondisi sedang sampai parah. Gangguan fungsi ginjal: dosis awal maksimum 100 mg/hari. 3. Peringatan: gangguan fungsi hati dan ginjal, terapi hipertensi atau insufisiensi jantung (diuretik atau penghambat ACE), hiperurisemia asimtomatik, serangan gout akut. 4. Interaksi: dosis 6-merkaptopurin dan azatioprin diberikan seperempat dosis lazim; meningkatkan efek warfarin; ampisilin atau amoksisilin meningkatkan frekuensi ruam kulit; meningkatkan toksisitas siklosporin. 5. Efek samping: umum ruam; jarang hepatitis dan sindrom Stevens-Johnson; sangat jarang agranulositosis, anemia aplastik, dan trombositopenia.",
+    "source_title": "Pusat Informasi Obat Nasional (PIONAS) BPOM RI, Informatorium Obat Nasional Indonesia (IONI)",
+    "source_chapter": "IONI Bab 10 Otot Skelet dan Sendi » 10.1.4 Obat Gout dan Hiperurisemia » Alopurinol (isi diverifikasi dari arsip web.archive.org 2017-02-05)",
+    "page_number": 1,
+    "source_url": "https://pionas.pom.go.id/monografi/alopurinol"
   },
   {
-    "disease_name": "Simvastatin & Atorvastatin",
-    "icd_10_code": "C10AA",
+    "disease_name": "Simvastatin",
+    "icd_10_code": "C10AA01",
     "topic_category": "farmakologi_bpom",
-    "content_chunk": "Monografi Resmi PIONAS BPOM RI — Golongan Statin (HMG-CoA Reductase Inhibitor): 1. Indikasi: Terapi lini pertama hiperkolesterolemia primer (menurunkan kolesterol total dan LDL secara signifikan, meningkatkan HDL, dan menurunkan trigliserida) serta pencegahan sekunder kejadian kardiovaskular mayor (infark miokard dan stroke). 2. Dosis & Waktu Konsumsi: Simvastatin: 10 - 40 mg 1 KALI SEHARI PADA MALAM HARI SEBELUM TIDUR (karena enzim sintesis kolesterol hepar paling aktif pada malam hari). Atorvastatin: 10 - 80 mg 1 kali sehari, dapat dikonsumsi kapan saja pagi atau malam dengan waktu paruh lebih panjang (14 jam). 3. Efek Samping Kritis Miopati & Rhabdomiolisis: Segera hubungi dokter jika mengalami nyeri otot, kelemahan otot tanpa sebab jelas, atau air kencing berwarna gelap seperti teh/cola (tanda pelepasan mioglobin ke ginjal). 4. KONTRAINDIKASI MUTLAK KEHAMILAN: Kategori X — teratogenik dan dilarang keras untuk wanita hamil atau menyusui karena kolesterol sangat esensial untuk perkembangan janin. 5. Interaksi Obat: Kombinasi Simvastatin dengan Gemfibrozil dilarang karena melipatgandakan risiko rhabdomiolisis. Dosis simvastatin dibatasi maksimal 20 mg/hari jika dikombinasi dengan Amlodipin.",
-    "source_title": "Pusat Informasi Obat Nasional (PIONAS) BPOM RI",
-    "source_chapter": "Monografi Obat Lipid: Statin - Simvastatin dan Atorvastatin",
-    "page_number": 17,
-    "source_url": "https://pionas.pom.go.id"
+    "content_chunk": "Monografi PIONAS BPOM RI — Simvastatin (Statin): 1. Indikasi: hiperkolesterolemia primer pada pasien yang tidak cukup memberikan respons terhadap diet dan tindakan lain yang sesuai; untuk mengurangi insiden kejadian koroner klinis dan memperlambat progresi aterosklerosis koroner pada pasien dengan penyakit jantung koroner dan kadar kolesterol 5,5 mmol/l atau lebih. 2. Dosis: hiperkolesterolemia 10 mg sehari pada malam hari, disesuaikan dengan interval tidak kurang dari 4 minggu; kisaran lazim 10–40 mg sekali sehari pada malam hari. Penyakit jantung koroner: awalnya 20 mg sekali sehari pada malam hari. 3. Kontraindikasi: juga porfiria. 4. Efek samping: ruam kulit, alopesia, anemia, pusing, depresi, parestesia, neuropati perifer, hepatitis, sakit kuning, pankreatitis; sindrom hipersensitivitas termasuk angioedema jarang dilaporkan.",
+    "source_title": "Pusat Informasi Obat Nasional (PIONAS) BPOM RI, Informatorium Obat Nasional Indonesia (IONI)",
+    "source_chapter": "IONI Bab 2 Sistem Kardiovaskuler » 2.10.4 Statin » Simvastatin (isi diverifikasi dari arsip web.archive.org 2016-12-15)",
+    "page_number": 1,
+    "source_url": "https://pionas.pom.go.id/monografi/simvastatin"
   },
   {
-    "disease_name": "Deksametason & Metilprednisolon",
-    "icd_10_code": "H02AB",
+    "disease_name": "Atorvastatin",
+    "icd_10_code": "C10AA05",
     "topic_category": "farmakologi_bpom",
-    "content_chunk": "Monografi Resmi PIONAS BPOM RI — Kortikosteroid Sistemik: 1. Indikasi: Antiinflamasi dan imunosupresan kuat untuk reaksi anafilaksis berat, eksaserbasi asma akut, penyakit autoimun, sindrom nefrotik, dan edema serebral. Metilprednisolon memiliki efek retensi natrium mineralokortikoid yang sangat minimal dibandingkan hidrokortison. Deksametason memiliki potensi antiinflamasi 25 kali lipat kortison dengan durasi kerja panjang (36-72 jam). 2. Dosis Metilprednisolon Dewasa: 4 - 48 mg per hari dalam dosis tunggal atau terbagi; Deksametason: 0.5 - 9 mg per hari. WAJIB DIMINUM SESUDAH MAKAN untuk meminimalkan iritasi mukosa lambung. 3. Aturan Tapering Off (Penghentian Bertahap): Penggunaan kortikosteroid lebih dari 2-3 minggu TIDAK BOLEH DIHENTIKAN MENDADAK, melainkan harus diturunkan dosisnya secara bertahap (tapering off) untuk mencegah Krisis Insufisiensi Adrenal Akut akibat supresi aksis HPA (Hipotalamus-Pituitari-Adrenal). 4. Efek Samping Penggunaan Kronis: Sindrom Cushing (wajah bulat moon face, penumpukan lemak punuk kerbau buffalo hump, striae ungu di perut), osteoporosis, hiperglikemia/diabetes terinduksi steroid, katarak subkapsular, hipertensi, dan peningkatan kerentanan infeksi kuman oportunistik.",
-    "source_title": "Pusat Informasi Obat Nasional (PIONAS) BPOM RI",
-    "source_chapter": "Monografi Obat Hormon Sistemik: Kortikosteroid - Deksametason & Metilprednisolon",
-    "page_number": 18,
-    "source_url": "https://pionas.pom.go.id"
+    "content_chunk": "Monografi PIONAS BPOM RI — Atorvastatin (Statin): 1. Indikasi: terapi tambahan pada diet untuk menurunkan kolesterol total, c-LDL, apolipoprotein B, dan trigliserida pada hiperkolesterolemia primer, hiperlipidemia kombinasi, serta hiperkolesterolemia familial heterozigot dan homozigot bila diet dan tindakan nonfarmakologis tidak mencukupi. Pada anak 10–17 tahun dengan hiperkolesterolemia familial bila c-LDL tetap ≥190 mg/dL, atau ≥160 mg/dL dengan riwayat keluarga penyakit kardiovaskular prematur atau dua faktor risiko atau lebih. 2. Dosis: hiperkolesterolemia primer dan hiperlipidemia campuran biasanya 10 mg sekali sehari, bila perlu ditingkatkan dengan interval 4 minggu hingga maksimal 80 mg sekali sehari. Anak 10–17 tahun: dosis awal 10 mg sekali sehari. 3. Interaksi: antasid, antipirin, kolestipol, digoksin, eritromisin/klaritromisin, kontrasepsi oral, inhibitor protease. 4. Efek samping: insomnia, angioedema, anoreksia, astenia, neuropati perifer, alopesia, pruritus, ruam, nyeri dada; hipo- dan hiperglikemia serta trombositopenia jarang dilaporkan.",
+    "source_title": "Pusat Informasi Obat Nasional (PIONAS) BPOM RI, Informatorium Obat Nasional Indonesia (IONI)",
+    "source_chapter": "IONI Bab 2 Sistem Kardiovaskuler » 2.10.4 Statin » Atorvastatin (isi diverifikasi dari arsip web.archive.org 2017-01-18)",
+    "page_number": 1,
+    "source_url": "https://pionas.pom.go.id/monografi/atorvastatin"
   },
   {
-    "disease_name": "Stunting & Gizi Buruk pada Balita",
+    "disease_name": "Deksametason",
+    "icd_10_code": "H02AB02",
+    "topic_category": "farmakologi_bpom",
+    "content_chunk": "Monografi PIONAS BPOM RI — Deksametason (Glukokortikoid): 1. Indikasi: supresi inflamasi dan gangguan alergi; penyakit Cushing, hiperplasia adrenal kongenital; edema serebral; batuk yang disertai sesak napas; penyakit rematik; mata. 2. Dosis: oral, umum 0,5–10 mg/hari; anak 10–100 mcg/kg bb/hari. Injeksi intramuskular, intravena lambat, atau infus (sebagai deksametason fosfat): awal 0,5–24 mg; anak 200–400 mcg/kg bb/hari. Pengobatan pendukung meningitis bakteri: injeksi intravena 10 mg tiap 6 jam selama 4 hari, dimulai sebelum atau bersama dosis pertama antibakteri; anak 150 mcg/kg bb tiap 6 jam selama 4 hari. 3. Catatan: deksametason 1 mg setara dengan deksametason fosfat 1,2 mg dan deksametason natrium fosfat 1,3 mg. 4. Peringatan, kontraindikasi, dan efek samping mengikuti keterangan umum kortikosteroid dan prednisolon; injeksi intravena ester fosfat dapat diikuti iritasi perineal.",
+    "source_title": "Pusat Informasi Obat Nasional (PIONAS) BPOM RI, Informatorium Obat Nasional Indonesia (IONI)",
+    "source_chapter": "IONI Bab 6 Sistem Endokrin » 6.3.2 Glukokortikoid » Deksametason (isi diverifikasi dari arsip web.archive.org 2016-07-24)",
+    "page_number": 1,
+    "source_url": "https://pionas.pom.go.id/monografi/deksametason"
+  },
+  {
+    "disease_name": "Metilprednisolon",
+    "icd_10_code": "H02AB04",
+    "topic_category": "farmakologi_bpom",
+    "content_chunk": "Monografi PIONAS BPOM RI — Metilprednisolon (Glukokortikoid): 1. Indikasi: supresi inflamasi dan gangguan alergi; edema serebral yang berhubungan dengan keganasan; penyakit rematik; kulit. 2. Dosis: oral, umum 2–40 mg/hari. Injeksi intramuskular, intravena lambat, atau infus: awal 10–500 mg; reaksi penolakan cangkok sampai 1 g/hari melalui infus intravena selama 3 hari. 3. Peringatan: pemberian dosis besar secara intravena cepat dihubungkan dengan kolaps jantung. 4. Kontraindikasi dan efek samping mengikuti keterangan umum kortikosteroid dan prednisolon; injeksi intravena ester fosfat dapat diikuti iritasi perineal.",
+    "source_title": "Pusat Informasi Obat Nasional (PIONAS) BPOM RI, Informatorium Obat Nasional Indonesia (IONI)",
+    "source_chapter": "IONI Bab 6 Sistem Endokrin » 6.3.2 Glukokortikoid » Metilprednisolon (isi diverifikasi dari arsip web.archive.org 2016-03-06)",
+    "page_number": 1,
+    "source_url": "https://pionas.pom.go.id/monografi/metilprednisolon"
+  },
+  {
+    "disease_name": "Stunting pada Balita",
     "icd_10_code": "E45",
     "topic_category": "pediatri_kemenkes",
-    "content_chunk": "Pedoman Penyelenggaraan Program Penurunan Stunting Kemenkes RI: 1. Definisi Klinis Stunting: Gangguan pertumbuhan dan perkembangan anak akibat kekurangan gizi kronis dan infeksi berulang, ditandai dengan Panjang Badan menurut Umur (PB/U) atau Tinggi Badan menurut Umur (TB/U) berada di bawah minus dua standar deviasi (<-2 SD) berdasarkan kurva pertumbuhan baku WHO Multicentre Growth Reference Study. 2. Periode Emas 1000 HPK (Hari Pertama Kehidupan): Intervensi spesifik stunting paling efektif dilakukan sejak 270 hari masa kehamilan hingga anak berusia 730 hari (2 tahun). Keterlambatan intervensi di atas usia 2 tahun mengakibatkan gangguan kognitif dan kapasitas intelektual yang ireversibel serta risiko tinggi penyakit metabolik di usia dewasa. 3. Intervensi Gizi Spesifik: 1) Inisiasi Menyusu Dini (IMD) dan ASI Eksklusif 6 bulan pertama. 2) Pemberian Makanan Pendamping ASI (MP-ASI) kaya PROTEIN HEWANI (telur, ikan kembung, hati ayam, daging) mulai usia 6 bulan. 3) Pemberian Tablet Tambah Darah (TTD) bagi ibu hamil dan remaja putri. 4) Tata Laksana Faskes Primer: Pemberian Pangan Olahan untuk Keperluan Medis Khusus (PKMK) berbasis susu padat energi pada balita weight faltering (kenaikan BB tidak adekuat) sebelum jatuh ke status stunting.",
-    "source_title": "Pedoman Penanganan Stunting dan Gizi Buruk Kemenkes RI",
-    "source_chapter": "Bab I: Standar Antropometri Anak dan Protokol Intervensi Gizi Spesifik 1000 HPK",
-    "page_number": 8,
-    "source_url": "https://kemkes.go.id"
+    "content_chunk": "Pedoman Nasional Pelayanan Kedokteran Tata Laksana Stunting Kemenkes RI (KMK HK.01.07/MENKES/1928/2022): 1. Kriteria antropometrik stunting: PB/U atau TB/U < -2 SD berdasarkan kurva WHO 2006 untuk anak usia 0–5 tahun (hlm. 22). 2. Pencegahan dan intervensi stunting harus dilakukan sejak 1000 HPK (hari pertama kehidupan) untuk menghasilkan luaran yang baik (hlm. 46). 3. Edukasi orang tua dan pengasuh tentang ASI eksklusif dan MPASI yang kaya protein hewani, serta PMT di posyandu yang mengandung protein hewani seperti telur, ayam, ikan, daging, dan susu (hlm. 34).",
+    "source_title": "PNPK Tata Laksana Stunting Kemenkes RI (KMK No. HK.01.07/MENKES/1928/2022)",
+    "source_chapter": "Lampiran KMK No. HK.01.07/MENKES/1928/2022: antropometri dan pencegahan stunting (hlm. 22–46)",
+    "page_number": 22,
+    "source_url": "https://kemkes.go.id/app_asset/file_content_download/170009660765556a5fd08ea8.07048432.pdf"
   },
   {
-    "disease_name": "Gangguan Panik & Ansietas (Cemas Berlebih)",
+    "disease_name": "Gangguan Panik",
     "icd_10_code": "F41.0",
     "topic_category": "psikiatri",
-    "content_chunk": "KMK 1186/2022 — Panduan Praktik Klinis Gangguan Ansietas dan Gangguan Panik: 1. Anamnesis Serangan Panik: Episode ketakutan atau kecemasan yang sangat intens yang memuncak dalam beberapa menit, timbul mendadak tanpa pemicu objektif yang jelas. Disertai minimal 4 gejala somatik/otonom: jantung berdebar keras (palpitasi), keringat dingin membasahi telapak tangan, gemetar/tremor, sensasi sesak napas tercekik atau hiperventilasi, nyeri/ketidaknyamanan di dada, rasa melayang/pusing goyang, sensasi kesemutan di sekitar bibir dan jari tangan (parestesia akibat alkalosis respiratorik), derealisasi (merasa dunia tidak nyata) atau depersonalisasi, serta ketakutan ekstrem akan kehilangan kendali diri atau takut mati seketika. 2. Pemeriksaan Penunjang Eksklusi: EKG 12 sandapan dan tes gula darah untuk menyingkirkan kelainan organik kardiak (infark miokard) dan hipoglikemia. 3. Tatalaksana Non-Farmakologis Akut: Latihan pernapasan lambat diafragma (teknik 4-7-8: tarik napas 4 detik, tahan 7 detik, hembuskan perlahan 8 detik) untuk meredakan hiperventilasi dan mengembalikan kadar CO2 darah. Edukasi bahwa serangan panik tidak mematikan dan akan mereda dalam 15-30 menit. 4. Farmakoterapi FKTP: Diazepam oral 2-5 mg jangka pendek (< 2 minggu) untuk meredakan kecemasan akut berat; lini pertama jangka panjang adalah SSRI (Sertraline atau Fluoxetine) dengan rujukan ke dokter spesialis kedokteran jiwa.",
-    "source_title": "KMK No. HK.01.07/MENKES/1186/2022",
-    "source_chapter": "Bab XIV: Gangguan Mental dan Perilaku - Gangguan Ansietas dan Panik",
-    "page_number": 348,
-    "source_url": "https://jdih.kemkes.go.id/peraturan/detail/kmk-1186-2022-panduan-praktik-klinis-dokter-fktp"
+    "content_chunk": "MedlinePlus (NLM/NIH) — Gangguan Panik: 1. Serangan panik mulai tiba-tiba dan biasanya mencapai puncak dalam 10–20 menit; sebagian gejala dapat berlangsung satu jam atau lebih, dan serangan dapat disangka serangan jantung. 2. Penderita mengalami minimal 4 gejala berikut saat serangan: nyeri atau rasa tidak nyaman di dada, pusing atau rasa hampir pingsan, takut mati, takut kehilangan kendali, rasa tercekik, rasa terlepas dari diri atau tidak nyata, mual, kesemutan atau baal di tangan, kaki, atau wajah, jantung berdebar atau cepat, rasa sesak napas, berkeringat atau menggigil, gemetar. 3. Pemeriksaan: pemeriksaan fisik dan penilaian kesehatan jiwa; gangguan medis lain dan penggunaan zat harus disingkirkan sebelum diagnosis. 4. Pengobatan: kombinasi obat dan psikoterapi paling efektif. Terapi kognitif-perilaku (CBT) membantu memahami dan mengatasi serangan. SSRI biasanya pilihan pertama, SNRI pilihan lain; obat harus diminum setiap hari dan tidak dihentikan tanpa konsultasi. Obat sedatif hanya di bawah arahan dokter, dalam jumlah terbatas, tidak dipakai setiap hari, dan tidak bersama alkohol. 5. Hal yang membantu: hindari alkohol, makan teratur, olahraga cukup, tidur cukup, kurangi kafein dan stimulan.",
+    "source_title": "MedlinePlus Medical Encyclopedia, U.S. National Library of Medicine (NIH)",
+    "source_chapter": "Panic disorder (Causes, Symptoms, Exams and Tests, Treatment)",
+    "page_number": 1,
+    "source_url": "https://medlineplus.gov/ency/article/000924.htm"
   }
 ]
