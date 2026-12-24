@@ -18,7 +18,8 @@ describe('describeFacilitySource', () => {
 });
 
 describe('RadarRepositoryImpl name search', () => {
-  const empty = { user_latitude: 0, user_longitude: 0, radius_km: 5, total_found: 0, facilities: [], recommended_medicines: [], data_warnings: [] };
+  // Backend memantulkan koordinat & radius permintaan (dicek konsistensinya oleh mapper).
+  const empty = { user_latitude: -6.9, user_longitude: 107.6, radius_km: 5, total_found: 0, facilities: [], recommended_medicines: [], data_warnings: [] };
   it('mengirim name_query yang sudah dirapikan', async () => {
     const fetchNearbyFacilities = vi.fn().mockResolvedValue(empty);
     const repo = new RadarRepositoryImpl({ fetchNearbyFacilities } as never);

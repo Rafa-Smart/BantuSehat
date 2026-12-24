@@ -1,0 +1,35 @@
+{
+  "description": "koordinat tidak cocok dengan permintaan",
+  "input": {
+    "response": {
+      "user_latitude": 0,
+      "user_longitude": 107.6191,
+      "radius_km": 5,
+      "total_found": 1,
+      "facilities": [
+        {
+          "id": "a",
+          "name": " RS a ",
+          "type": "hospital",
+          "address": " Jl. Pasteur No.38 ",
+          "city": "Bandung",
+          "latitude": -6.894,
+          "longitude": 107.6,
+          "distance_km": 2.5,
+          "is_24_hours": true,
+          "has_emergency_room": true,
+          "phone_number": "022-2034953",
+          "estimated_duration_mins": 9,
+          "google_maps_url": "https://evil.example/maps",
+          "emergency_phone_url": "javascript:alert(1)",
+          "source": "Terverifikasi Kemenkes; https://sirs.kemkes.go.id/x; diperiksa 2026-12-01"
+        }
+      ],
+      "recommended_medicines": [],
+      "data_warnings": []
+    }
+  },
+  "expected": {
+    "error": "Respons Radar tidak lengkap atau tidak konsisten."
+  }
+}

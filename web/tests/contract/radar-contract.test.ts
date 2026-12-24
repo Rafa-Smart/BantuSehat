@@ -101,9 +101,10 @@ describe('Radar & BPOM Medicine Contract Tests', () => {
             online_search_query: 'Ibuprofen 400mg',
             is_prescription_required: false,
             bpom_registration_number: 'DTL9804512301A1',
-            source_url: 'https://pionas.pom.go.id',
-            verified_at: '2026-01-01',
-            registration_expires_at: '2029-01-01',
+            // Provenance seperti yang dikirim backend: halaman Cek BPOM, diverifikasi < 90 hari.
+            source_url: 'https://cekbpom.pom.go.id/produk/EREG10013212300001/1/detail',
+            verified_at: new Date(Date.now() - 86_400_000).toISOString(),
+            registration_expires_at: '2099-01-01',
           },
         ],
       }),
