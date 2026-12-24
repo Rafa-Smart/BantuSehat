@@ -31,9 +31,12 @@ export function todayDoseSlots(reminders: PatientReminder[], logs: PatientAdhere
   const date = localDateISO(now);
   return reminders.filter((item) => item.enabled && !item.deletedAtIso && item.startDate <= date && (!item.endDate || item.endDate >= date))
     .flatMap((reminder) => [...new Set(reminder.times)].sort().map((time) => {
-      const taken = logs.find((log) => log.reminderId === reminder.id && log.actionDateIso === date && log.scheduledTime === time && log.status === 'taken');
+      const slotLogs = logs.filter((log) => log.reminderId === reminder.id && log.actionDateIso === date && log.scheduledTime === time);
+      const taken = slotLogs.find((log) => log.status === 'taken');
+      const skipped = !taken && slotLogs.some((log) => log.status === 'missed');
       const elapsed = now.getHours() * 60 + now.getMinutes() - Number(time.slice(0, 2)) * 60 - Number(time.slice(3, 5));
-      return { reminder, time, taken, lateMinutes: Math.max(0, elapsed), status: taken ? 'taken' : elapsed > 120 ? 'overdue' : elapsed >= 0 ? 'due' : 'upcoming' };
+      const status = taken ? 'taken' : skipped ? 'skipped' : elapsed > 120 ? 'overdue' : elapsed >= 0 ? 'due' : 'upcoming';
+      return { reminder, time, taken, lateMinutes: Math.max(0, elapsed), status };
     }));
 }
 
@@ -47,31 +50,3 @@ export function localDateISO(date: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
-export function computeAdherenceStats(logs: PatientAdherenceLog[]) {
-  const totalLogs = logs.length;
-  const takenCount = logs.filter((l) => l.status === 'taken').length;
-  const missedCount = logs.filter((l) => l.status === 'missed').length;
-  const percentage = totalLogs > 0 ? Math.round((takenCount / totalLogs) * 100) : 0;
-
-  // Streak: count unique consecutive days with 'taken' status backwards
-  const takenDates = new Set(logs.filter((l) => l.status === 'taken').map((l) => l.actionDateIso));
-  let streak = 0;
-  const d = new Date();
-  for (let i = 0; i < 30; i++) {
-    const iso = localDateISO(d);
-    if (takenDates.has(iso)) {
-      streak += 1;
-      d.setDate(d.getDate() - 1);
-    } else {
-      break;
-    }
-  }
-
-  return {
-    totalLogs,
-    takenCount,
-    missedCount,
-    percentage,
-    streak,
-  };
-}
