@@ -343,16 +343,8 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
     return Scaffold(
       backgroundColor: AppColors.surfaceSoft,
       appBar: HealtyAppBar(
+        title: 'Pemeriksaan gerakan tangan',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.handTremor)],
-        title: Text(
-          'Pemeriksaan gerakan tangan',
-          style: AppTypography.titleLarge.copyWith(
-            color: AppColors.navy800,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
       ),
       body: SafeArea(
         child: ListView(

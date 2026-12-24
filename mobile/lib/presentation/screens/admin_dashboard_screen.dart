@@ -94,12 +94,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         return GlassBackdrop(
           child: Scaffold(
             backgroundColor: Colors.transparent,
-            appBar: HealtyAppBar(
-              showSos: false,
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              title: Text('Panel Admin', style: AppTypography.titleLarge),
-            ),
+            appBar: HealtyAppBar(title: 'Panel Admin', showSos: false),
             body: SkeletonRefresh(
               onRefresh: _admin.load,
               child: ListView(

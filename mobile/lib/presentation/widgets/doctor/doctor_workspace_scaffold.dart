@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/glass_backdrop.dart';
 import '../../../core/widgets/loading/skeleton_refresh.dart';
 import '../healty_app_bar.dart';
@@ -25,13 +24,7 @@ class DoctorWorkspaceScaffold extends StatelessWidget {
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: HealtyAppBar(
-          showSos: false,
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: Text(title, style: AppTypography.titleLarge),
-          actions: actions,
-        ),
+        appBar: HealtyAppBar(title: title, showSos: false, actions: actions),
         body: SkeletonRefresh(
           onRefresh: onRefresh,
           child: ListView(

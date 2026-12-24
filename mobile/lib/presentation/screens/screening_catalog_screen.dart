@@ -16,7 +16,7 @@ class ScreeningCatalogScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: HealtyAppBar(
-        title: const Text('Wawancara AI'),
+        title: 'Wawancara AI',
         actions: const [InterviewEvidenceButton.overview()],
       ),
       body: SafeArea(

@@ -16,7 +16,7 @@ class _ClinicalInfoScreenState extends State<ClinicalInfoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: HealtyAppBar(title: const Text('Panduan dan privasi')),
+      appBar: HealtyAppBar(title: 'Panduan dan privasi'),
       body: Column(
         children: [
           Padding(

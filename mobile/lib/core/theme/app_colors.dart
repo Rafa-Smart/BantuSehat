@@ -13,6 +13,19 @@ class AppColors {
   static const Color navy600 = Color(0xFF226B86);
   static const Color navy500 = Color(0xFF4E91AC);
 
+  // Header melengkung: biru brand yang sama dengan header web (#0b4057 → #14566f).
+  static const List<Color> headerBrand = [
+    Color(0xFF0B4057),
+    Color(0xFF14566F),
+    Color(0xFF1E7393),
+  ];
+  static const List<Color> headerDanger = [
+    Color(0xFF7F1D1D),
+    Color(0xFF991B1B),
+    Color(0xFFB42335),
+  ];
+  static const List<Color> headerDark = [navy950, navy950, navy900];
+
   // Nordic Arctic Sky Blue (Accents & Highlights)
   static const Color sky100 = Color(0xFFEAF5FA);
   static const Color sky200 = Color(0xFFD8EBF4);

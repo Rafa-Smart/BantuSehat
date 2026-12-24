@@ -520,8 +520,8 @@ class _HearingScreeningScreenState extends State<HearingScreeningScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: HealtyAppBar(
+        title: 'Skrining Pendengaran & Tinnitus',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.hearing)],
-        title: const Text('Skrining Pendengaran & Tinnitus'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),

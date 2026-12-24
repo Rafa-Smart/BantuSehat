@@ -32,10 +32,8 @@ class NotificationBellButton extends StatelessWidget {
         final bell = Stack(
           clipBehavior: Clip.none,
           children: [
-            const Icon(
-              Icons.notifications_none_rounded,
-              color: AppColors.navy800,
-            ),
+            // Warna mengikuti IconTheme (putih di header melengkung).
+            const Icon(Icons.notifications_none_rounded),
             if (unread > 0)
               Positioned(
                 right: -4,

@@ -124,7 +124,7 @@ class _SharedSoapScreenState extends State<SharedSoapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: HealtyAppBar(title: const Text('SOAP Bersama')),
+      appBar: HealtyAppBar(title: 'SOAP Bersama'),
       body: _loading
           ? const Center(
               child: ContentSkeleton(layout: SkeletonLayout.document, count: 2),

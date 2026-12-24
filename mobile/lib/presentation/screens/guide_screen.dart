@@ -14,9 +14,7 @@ class GuideScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: HealtyAppBar(
-        title: Text(guideTitle, style: AppTypography.titleLarge),
-      ),
+      appBar: HealtyAppBar(title: guideTitle),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [

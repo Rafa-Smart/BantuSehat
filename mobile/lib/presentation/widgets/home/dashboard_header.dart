@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../sos_badge_button.dart';
-import 'dashboard_style.dart';
 
-/// Header beranda: logo, sapaan, tombol SOS "!" (merah) dan profil.
+/// Isi header beranda (di atas lengkungan biru): logo, sapaan, SOS "!", profil.
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({
     super.key,
@@ -21,10 +20,19 @@ class DashboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Image.asset(
-        'assets/mascot/brand-mark.png',
-        height: 36,
-        semanticLabel: 'BantuSehat',
+      DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: Image.asset(
+            'assets/mascot/brand-mark.png',
+            height: 34,
+            semanticLabel: 'BantuSehat',
+          ),
+        ),
       ),
       const SizedBox(width: 10),
       Expanded(
@@ -33,7 +41,7 @@ class DashboardHeader extends StatelessWidget {
           children: [
             Text(
               date,
-              style: const TextStyle(fontSize: 12, color: dashboardMuted),
+              style: const TextStyle(fontSize: 12, color: Color(0xCCFFFFFF)),
             ),
             Text(
               greeting,
@@ -42,7 +50,7 @@ class DashboardHeader extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
-                color: dashboardInk,
+                color: Colors.white,
               ),
             ),
           ],
@@ -57,7 +65,7 @@ class DashboardHeader extends StatelessWidget {
         onPressed: onProfile,
         icon: const Icon(
           Icons.account_circle_outlined,
-          color: dashboardInk,
+          color: Colors.white,
           size: 28,
         ),
         constraints: const BoxConstraints(minWidth: 44, minHeight: 44),

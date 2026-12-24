@@ -1081,8 +1081,8 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: HealtyAppBar(
+        title: 'Skrining Kognitif (8 Tugas)',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.cognitive)],
-        title: const Text('Skrining Kognitif (8 Tugas)'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),

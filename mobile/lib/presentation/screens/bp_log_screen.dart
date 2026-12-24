@@ -197,10 +197,8 @@ class _BpLogScreenState extends State<BpLogScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
+        title: 'Log Tekanan Darah',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.bloodPressure)],
-        title: Text('Log Tekanan Darah', style: AppTypography.titleLarge),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

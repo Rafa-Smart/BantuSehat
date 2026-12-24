@@ -579,28 +579,9 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
     return Scaffold(
       backgroundColor: highContrast ? Colors.white : const Color(0xFFFFF8F7),
       appBar: HealtyAppBar(
+        title: 'Bantuan darurat',
         showSos: false,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          tooltip: 'Kembali',
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF991B1B),
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Semantics(
-          header: true,
-          child: Text(
-            'Bantuan darurat',
-            style: AppTypography.headlineMedium.copyWith(
-              color: const Color(0xFF991B1B),
-              fontWeight: FontWeight.w800,
-              fontSize: 21,
-            ),
-          ),
-        ),
+        tone: HeaderTone.danger,
       ),
       body: SafeArea(
         child: ListView(
