@@ -1,0 +1,14 @@
+{
+  "description": "pilihan green/green",
+  "input": {
+    "prefs": [
+      "green",
+      "green"
+    ]
+  },
+  "expected": {
+    "preference": "green",
+    "consistent": true,
+    "agreementCount": 2
+  }
+}

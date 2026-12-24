@@ -1,0 +1,13 @@
+{
+  "description": "pilihan red",
+  "input": {
+    "prefs": [
+      "red"
+    ]
+  },
+  "expected": {
+    "preference": "equal",
+    "consistent": false,
+    "agreementCount": 1
+  }
+}

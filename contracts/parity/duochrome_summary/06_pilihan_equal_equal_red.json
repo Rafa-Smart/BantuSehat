@@ -1,0 +1,15 @@
+{
+  "description": "pilihan equal/equal/red",
+  "input": {
+    "prefs": [
+      "equal",
+      "equal",
+      "red"
+    ]
+  },
+  "expected": {
+    "preference": "equal",
+    "consistent": true,
+    "agreementCount": 2
+  }
+}

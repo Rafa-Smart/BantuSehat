@@ -242,7 +242,7 @@ List<String> buildJaegerChoices(JaegerPassage passage, int seed) {
 
 double jaegerFontSizeDp(int jLevel, double pixelsPerMm) {
   final mm = jaegerHeightsMm[jLevel] ?? 1.0;
-  return (mm * pixelsPerMm * 1.4).clamp(6.0, 96.0);
+  return (mm * pixelsPerMm * 1.4).clamp(7.0, 96.0);
 }
 
 // ── Duochrome 3-Trial Consistency ───────────────────────────────────────────
@@ -351,7 +351,9 @@ class VisualFieldSummary {
   final int totalStimuli;
   final Map<String, int> missedByQuadrant;
   final Map<String, double> seenRatioByQuadrant;
-  final int medianRtMs;
+
+  /// Null bila tidak ada stimulus yang terlihat (sama dengan web).
+  final int? medianRtMs;
   final int falsePositives;
   final int fixationLosses;
   final String reliabilityGrade;
@@ -414,8 +416,9 @@ VisualFieldSummary summarizeVisualField({
   }
 
   rts.sort();
-  final medianRt = rts.isEmpty
-      ? 0
+  // Median baku (rata-rata dua nilai tengah bila genap); null bila kosong.
+  final int? medianRt = rts.isEmpty
+      ? null
       : rts.length.isOdd
       ? rts[rts.length ~/ 2]
       : ((rts[rts.length ~/ 2 - 1] + rts[rts.length ~/ 2]) / 2).round();

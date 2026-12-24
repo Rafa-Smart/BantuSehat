@@ -1,0 +1,49 @@
+{
+  "description": "jumlah genap (median rata-rata)",
+  "input": {
+    "trials": [
+      {
+        "quadrant": "upper_left",
+        "seen": true,
+        "rtMs": 401
+      },
+      {
+        "quadrant": "upper_right",
+        "seen": true,
+        "rtMs": 380
+      },
+      {
+        "quadrant": "lower_left",
+        "seen": true,
+        "rtMs": 520
+      },
+      {
+        "quadrant": "lower_right",
+        "seen": true,
+        "rtMs": 460
+      }
+    ],
+    "fp": 1,
+    "fix": 0
+  },
+  "expected": {
+    "totalTrials": 4,
+    "missedCount": 0,
+    "missedByQuadrant": {
+      "upper_left": 0,
+      "upper_right": 0,
+      "lower_left": 0,
+      "lower_right": 0
+    },
+    "seenRatioByQuadrant": {
+      "upper_left": 1,
+      "upper_right": 1,
+      "lower_left": 1,
+      "lower_right": 1
+    },
+    "medianRtMs": 431,
+    "falsePositives": 1,
+    "fixationLosses": 0,
+    "reliabilityGrade": "high"
+  }
+}

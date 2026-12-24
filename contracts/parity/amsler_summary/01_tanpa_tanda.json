@@ -1,0 +1,22 @@
+{
+  "description": "tanpa tanda",
+  "input": {
+    "marks": {}
+  },
+  "expected": {
+    "normal": true,
+    "count": 0,
+    "pct": 0,
+    "by_type": {
+      "wavy": 0,
+      "scotoma": 0,
+      "blur": 0
+    },
+    "by_quadrant": {
+      "upper_left": 0,
+      "upper_right": 0,
+      "lower_left": 0,
+      "lower_right": 0
+    }
+  }
+}

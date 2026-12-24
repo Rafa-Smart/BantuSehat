@@ -31,6 +31,7 @@ export function useDuochromeSession(persistMeasurement: PersistMeasurement) {
         left_preference: lPref,
         right_consistent: rightDuoSum.consistent,
         left_consistent: leftDuoSum.consistent,
+        trials_per_eye: Math.max(duoRightTrials.length, duoLeftTrials.length),
       },
       'Duokrom',
       {

@@ -1,0 +1,10 @@
+{
+  "description": "J5 6.3 px/mm",
+  "input": {
+    "level": 5,
+    "ppm": 6.3
+  },
+  "expected": {
+    "px": 8.82
+  }
+}

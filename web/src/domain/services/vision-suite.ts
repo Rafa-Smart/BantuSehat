@@ -363,13 +363,15 @@ export function summarizeVisualField(
       tot > 0 ? Number(((tot - missedByQuadrant[q]) / tot).toFixed(2)) : 1;
   }
 
+  // Median baku (rata-rata dua nilai tengah bila genap); null bila tidak ada respons.
   rts.sort((a, b) => a - b);
-  let medianRtMs: number | null = null;
-  if (rts.length > 0) {
-    const mid = Math.floor(rts.length / 2);
-    const val = rts[mid];
-    if (val !== undefined) medianRtMs = val;
-  }
+  const mid = Math.floor(rts.length / 2);
+  const medianRtMs =
+    rts.length === 0
+      ? null
+      : rts.length % 2 === 1
+        ? (rts[mid] ?? null)
+        : Math.round(((rts[mid - 1] ?? 0) + (rts[mid] ?? 0)) / 2);
 
   const reliabilityGrade: VisualFieldSummary['reliabilityGrade'] =
     falsePositives <= 1 && fixationLosses === 0

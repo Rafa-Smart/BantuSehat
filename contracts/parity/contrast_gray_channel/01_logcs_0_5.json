@@ -1,0 +1,9 @@
+{
+  "description": "logCS -0.5",
+  "input": {
+    "log_cs": -0.5
+  },
+  "expected": {
+    "gray": 0
+  }
+}

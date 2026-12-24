@@ -1,0 +1,10 @@
+{
+  "description": "J14 40 px/mm",
+  "input": {
+    "level": 14,
+    "ppm": 40
+  },
+  "expected": {
+    "px": 96
+  }
+}
