@@ -67,23 +67,23 @@ class VisualAcuityResultView extends StatelessWidget {
 
     // Teks & ringkasan identik dengan visual-acuity-screen-stages.tsx (web).
     final interpretation = switch (status) {
-      IndicativeStatus.consult => 'Estimasi pada salah satu mata mencapai atau melewati ambang tindak lanjut 6/12 (≥0,30 logMAR). Ulangi dengan kondisi jarak 2 meter dan pencahayaan baik, lalu lakukan pemeriksaan mata di Puskesmas/tenaga kesehatan.',
-      IndicativeStatus.monitor => 'Estimasi berada di zona pemantauan (0,20–0,29 logMAR atau konsistensi respons sesi rendah). Ulangi tes pada jarak 2 meter yang stabil atau periksa ke tenaga kesehatan bila penglihatan jarak jauh terasa kabur.',
-      IndicativeStatus.normal => 'Estimasi kedua mata berada di bawah ambang penurunan bermakna (<0,20 logMAR) dengan konsistensi sesi memadai. Hasil ini tetap bersifat indikatif dan tidak menyingkirkan gangguan mata atau menggantikan pemeriksaan lengkap.',
+      IndicativeStatus.consult => 'Perkiraan pada salah satu mata sudah mencapai batas yang perlu ditindaklanjuti, yaitu 6/12 (≥0,30 logMAR). Ulangi tes pada jarak 2 meter dengan cahaya yang baik, lalu periksakan mata Anda ke Puskesmas atau tenaga kesehatan.',
+      IndicativeStatus.monitor => 'Hasil Anda perlu dipantau (0,20–0,29 logMAR, atau jawaban kurang konsisten). Ulangi tes pada jarak 2 meter yang tetap, atau periksakan ke tenaga kesehatan bila penglihatan jauh terasa kabur.',
+      IndicativeStatus.normal => 'Perkiraan kedua mata masih dalam batas baik (<0,20 logMAR) dan jawaban Anda cukup konsisten. Hasil ini tetap perkiraan awal dan tidak menyingkirkan gangguan mata lain atau menggantikan pemeriksaan lengkap.',
     };
 
     final summaryText =
-        'Ketajaman Penglihatan (Indikatif): Ka ${r.snellenEquivalent} (${r.estimatedLogMar.toStringAsFixed(2)} logMAR) · Ki ${l.snellenEquivalent} (${l.estimatedLogMar.toStringAsFixed(2)} logMAR) · Optotype: $optotype · Koreksi lensa: ${usesLens ? 'ya' : 'tidak'}';
+        'Ketajaman Mata (Perkiraan Awal): Ka ${r.snellenEquivalent} (${r.estimatedLogMar.toStringAsFixed(2)} logMAR) · Ki ${l.snellenEquivalent} (${l.estimatedLogMar.toStringAsFixed(2)} logMAR) · Optotype: $optotype · Koreksi lensa: ${usesLens ? 'ya' : 'tidak'}';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ScreeningResultCard(
-          title: 'Hasil Ketajaman Penglihatan Adaptif',
+          title: 'Hasil Tes Ketajaman Mata',
           status: status,
           reliability: rel,
           reliabilityNote:
-              'Konsistensi respons sesi · reversal Ka ${r.reversals}, Ki ${l.reversals}',
+              'Konsistensi jawaban · titik balik (reversal) Ka ${r.reversals}, Ki ${l.reversals}',
           metrics: [
             ScreeningMetricTile(
               label: 'Mata Kanan',
@@ -106,7 +106,7 @@ class VisualAcuityResultView extends StatelessWidget {
                   : AppColors.amber600,
             ),
             ScreeningMetricTile(
-              label: 'Total Uji',
+              label: 'Jumlah Tes',
               value: '${r.trials + l.trials}',
               sublabel: 'Buram: ${r.unsureCount + l.unsureCount}',
             ),
@@ -114,7 +114,7 @@ class VisualAcuityResultView extends StatelessWidget {
           chart: Column(
             children: [
               BarComparisonChart(
-                title: 'Perbandingan Ketajaman Relatif (Semakin tinggi semakin tajam)',
+                title: 'Perbandingan Ketajaman Mata Kanan dan Kiri (makin tinggi makin tajam)',
                 items: [
                   BarChartItem(
                     label: 'Mata Kanan (${r.snellenEquivalent})',
@@ -135,7 +135,7 @@ class VisualAcuityResultView extends StatelessWidget {
               if (trendValues.length >= 2) ...[
                 const SizedBox(height: 10),
                 SparklineTrendChart(
-                  title: 'Tren Estimasi logMAR Mata Kanan (lebih rendah lebih tajam)',
+                  title: 'Tren logMAR Mata Kanan (makin rendah makin tajam)',
                   values: trendValues,
                   unit: 'logMAR',
                 ),
@@ -143,7 +143,7 @@ class VisualAcuityResultView extends StatelessWidget {
             ],
           ),
           interpretation: interpretation,
-          whenToSeeDoctor: 'Segera cari pertolongan bila penglihatan turun mendadak, mata nyeri hebat, muncul kilatan/bayangan seperti tirai, atau lapang pandang hilang. Hasil tes mandiri yang baik tidak menyingkirkan masalah mata.',
+          whenToSeeDoctor: 'Segera cari pertolongan bila penglihatan turun mendadak, mata sangat nyeri, muncul kilatan cahaya atau bayangan seperti tirai, atau sebagian pandangan hilang. Hasil tes mandiri yang baik tidak menyingkirkan masalah mata.',
           shareableSummary: summaryText,
           saving: saving,
           saveError: saveError,
@@ -152,7 +152,7 @@ class VisualAcuityResultView extends StatelessWidget {
           appState: appState,
           chatHandoff: EarlyDetectionChatHandoff(
             instrumentTab: 'visual_acuity',
-            instrumentLabel: 'Ketajaman Penglihatan',
+            instrumentLabel: 'Ketajaman Mata',
             summary: summaryText,
             measurementId: measurementId,
           ),

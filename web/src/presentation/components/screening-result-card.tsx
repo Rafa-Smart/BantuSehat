@@ -69,7 +69,7 @@ function ScreeningSaveStatus({
         </div>
       ) : (
         <p className="font-medium text-emerald-700">
-          Tersimpan ke riwayat pengukuran &amp; siap dibaca di ringkasan RME/Chat AI.
+          Tersimpan ke riwayat pengukuran dan bisa dibaca di rekam medis serta Chat AI.
         </p>
       )}
     </div>
@@ -88,7 +88,7 @@ function ScreeningChatHandoffActions({
       {chatHandoff.measurementId ? (
         <SaveToSoapButton
           sources={{ measurement_record_ids: [chatHandoff.measurementId] }}
-          label="Simpan Hasil ke SOAP"
+          label="Simpan ke Catatan Pemeriksaan (SOAP)"
           variant="secondary"
           className="w-full"
         />
@@ -167,7 +167,7 @@ export function ScreeningResultCard({
       {chart ? <div>{chart}</div> : null}
 
       <div className="space-y-1">
-        <h3 className="text-sm font-bold text-navy-800">Interpretasi Ringkas</h3>
+        <h3 className="text-sm font-bold text-navy-800">Arti Hasil Anda</h3>
         <p className="text-sm leading-relaxed text-text-body whitespace-pre-line">{interpretation}</p>
       </div>
 
@@ -202,8 +202,8 @@ export function ScreeningResultCard({
       </div>
 
       <p className="text-[11px] leading-relaxed text-text-muted">
-        Hasil skrining mandiri bersifat indikatif non-diagnostik dan tidak menggantikan
-        pemeriksaan dokter atau instrumen klinis terkalibrasi.
+        Hasil tes mandiri ini perkiraan awal, bukan diagnosis, dan tidak menggantikan
+        pemeriksaan dokter atau alat medis di klinik.
       </p>
     </FrostedGlassCard>
   );

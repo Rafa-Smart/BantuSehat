@@ -234,8 +234,8 @@ export const SCENARIOS: Scenario[] = [
     name: 'SSR, metodologi, tab, tangan, dan riwayat kosong',
     play: async (d) => {
       await d.flushMount();
-      await d.click('Metodologi & Referensi', 'buka metodologi');
-      await d.click('Tutup Metodologi', 'tutup metodologi');
+      await d.click('Cara Kerja & Sumber', 'buka metodologi');
+      await d.click('Tutup Penjelasan', 'tutup metodologi');
       await d.click('Tangan Kiri', 'pilih tangan kiri spiral');
       await d.click('Finger Tapping (10s)', 'tab finger tapping');
       await d.click('Tangan Kiri', 'pilih tangan kiri tapping');
