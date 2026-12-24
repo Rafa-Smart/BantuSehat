@@ -6,8 +6,8 @@ Dokumen ini menjelaskan dasar algoritma yang digunakan pada BantuSehat serta ala
 
 ## 1. Penjelasan Algoritma Kunci
 
-1. **Reciprocal Rank Fusion (RRF) untuk Hybrid Search RAG:**
-   Menggabungkan peringkat dari pencarian vektor semantik (`pgvector` cosine distance) dan pencarian leksikal (*Full-Text Search* `tsvector` GIN) dengan rumus $\text{score} = \sum \frac{1}{k + \text{rank}_i}$. Pendekatan ini menjaga istilah medis spesifik (seperti nama obat atau kode LOINC) tetap ditemukan sekaligus memahami sinonim gejala.
+1. **Pencarian Vektor untuk RAG, dan Reciprocal Rank Fusion (RRF):**
+   Chat klinis saat ini memakai pencarian vektor semantik saja (`pgvector` cosine distance). Fungsi hybrid search berbasis RRF sudah tersedia di SQL tetapi belum dipanggil backend. RRF menggabungkan peringkat dari pencarian vektor semantik (`pgvector` cosine distance) dan pencarian leksikal (*Full-Text Search* `tsvector` GIN) dengan rumus $\text{score} = \sum \frac{1}{k + \text{rank}_i}$. Pendekatan ini menjaga istilah medis spesifik (seperti nama obat atau kode LOINC) tetap ditemukan sekaligus memahami sinonim gejala.
 2. **Adaptive Staircase (1-up 2-down) pada Ketajaman Penglihatan:**
    Menurunkan ukuran optotip setelah 2 jawaban benar berturut-turut dan menaikkannya setelah 1 jawaban salah ([`visual-acuity-staircase.ts`](../../web/src/domain/services/visual-acuity-staircase.ts)), sehingga ambang logMAR ditemukan lebih cepat dengan jumlah percobaan minimal.
 3. **Prosedur Hughson-Westlake pada Pendengaran Nada Murni:**

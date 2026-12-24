@@ -12,7 +12,7 @@ Sebelum memanggil LLM atau RAG, [`conduct_clinical_chat.py`](../../backend/app/a
 flowchart TD
     IN["Input Keluhan Pasien + Riwayat"] --> RED{"Deteksi Red-Flag Deterministik"}
     RED -- "Ya (nyeri dada, sesak berat, pingsan, dll.)" --> SOS["Level: EMERGENCY / IGD Segera + Instruksi 119"]
-    RED -- "Tidak" --> RAG["Hybrid Search Korpus Klinis (pgvector + FTS RRF)"]
+    RED -- "Tidak" --> RAG["Pencarian Vektor Korpus Klinis (pgvector)"]
     RAG --> LLM{"Panggil Gemini + Active Interviewer"}
     LLM -- "Sukses" --> CITE["Validasi & Bind Sitasi Resmi + Pertanyaan Tindak Lanjut"]
     LLM -- "Gagal / Timeout" --> FB["Fallback Aman Terstruktur + Tandai Keterbatasan"]
@@ -23,7 +23,7 @@ flowchart TD
 ## 2. Mesin Wawancara Klinis (`ScreeningEngine`) & Active Interviewer
 
 ### A. 35 Modul Wawancara Deterministik (293 Pertanyaan)
-[`ScreeningEngine`](../../backend/app/application/use_cases/screening/screening_engine.py) memuat **35 modul JSON** di [`backend/app/domain/screening/modules/`](../../backend/app/domain/screening/modules) yang mencakup **23 kategori klinis** dengan total **293 pertanyaan** (**8 pertanyaan bercabang adaptif `show_if`**):
+[`ScreeningEngine`](../../backend/app/application/use_cases/screening/screening_engine.py) memuat **35 modul JSON** di [`backend/app/domain/screening/modules/`](../../backend/app/domain/screening/modules) yang mencakup **23 kategori klinis** dengan total **293 pertanyaan** (**9 pertanyaan bercabang adaptif `show_if`**):
 
 ```mermaid
 flowchart LR
@@ -48,7 +48,7 @@ flowchart LR
 | **Pendengaran & Tinnitus** | [`hearing-screening.ts`](../../web/src/domain/services/hearing-screening.ts), [`digits-in-noise.ts`](../../web/src/domain/services/digits-in-noise.ts), [`thi-questionnaire.ts`](../../web/src/domain/services/thi-questionnaire.ts) | Prosedur Hughson-Westlake (250–8000 Hz, *catch trials*), SNR *Digits-in-Noise* 12 triplet, skor THI-25 |
 | **Kognitif (8 Tugas)** | [`cognitive-screening.ts`](../../web/src/domain/services/cognitive-screening.ts) | PVT reaksi, memori 5 kata, TMT-A/B, Stroop, rentang digit, pencocokan simbol, gambar jam |
 | **Motorik & Tremor IMU** | [`motor-assessment.ts`](../../web/src/domain/services/motor-assessment.ts), [`hand_tremor_screen.dart`](../../mobile/lib/presentation/screens/hand_tremor_screen.dart) | Spiral Archimedes FFT (3–12 Hz), *fatigue slope* 5-bin, *Hann-windowed PSD* (1–15 Hz) akselerometer/giroskop |
-| **Hybrid Search RAG** | [`migration_medical_knowledge_hybrid_search.sql`](../../scripts/migration_medical_knowledge_hybrid_search.sql) | *Reciprocal Rank Fusion* (RRF) menggabungkan kesamaan kosinus `pgvector` + FTS `tsvector` |
+| **Pencarian RAG** | [`stage_retrieval.py`](../../backend/app/application/use_cases/clinical_chat/stage_retrieval.py) | Kesamaan kosinus `pgvector` (`match_medical_guidelines`), ambang 0,65 lalu 0,50, maksimal 4 pedoman yang sudah disetujui |
 
 ---
 
