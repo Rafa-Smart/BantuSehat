@@ -1,3 +1,4 @@
+import { accountScopedKey } from '@/data/storage/account-scope';
 export type NotificationChannel = 'system' | 'telegram';
 export type NotificationCategory = 'medication' | 'community' | 'engagement';
 
@@ -93,7 +94,7 @@ const DEFAULT_PREFS: AppNotificationPreferences = {
 function safeStorageGet(key: string): string | null {
   if (typeof window === 'undefined') return null;
   try {
-    return window.localStorage.getItem(key);
+    return window.localStorage.getItem(accountScopedKey(key));
   } catch {
     return null;
   }
@@ -102,7 +103,7 @@ function safeStorageGet(key: string): string | null {
 function safeStorageSet(key: string, value: string): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(key, value);
+    window.localStorage.setItem(accountScopedKey(key), value);
   } catch {
     // Ignore storage quota errors
   }

@@ -1,10 +1,11 @@
+import { accountScopedKey } from '@/data/storage/account-scope';
 const STORAGE_KEY = 'healty.scan.includeProfile';
 const CHANGE_EVENT = 'healty:scan-profile-preference';
 
 /** Baca preferensi "sertakan data profil" dari penyimpanan perangkat; default nonaktif. */
 export function readScanProfilePreference(): boolean {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === 'true';
+    return window.localStorage.getItem(accountScopedKey(STORAGE_KEY)) === 'true';
   } catch {
     return false;
   }
@@ -13,7 +14,7 @@ export function readScanProfilePreference(): boolean {
 /** Simpan preferensi dan beri tahu pendengar di tab ini; bila penyimpanan tidak ada, berlaku di memori saja. */
 export function writeScanProfilePreference(value: boolean): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, value ? 'true' : 'false');
+    window.localStorage.setItem(accountScopedKey(STORAGE_KEY), value ? 'true' : 'false');
   } catch {
     // Abaikan.
   }

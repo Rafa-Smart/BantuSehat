@@ -1,3 +1,4 @@
+import { activeAccountId } from '@/data/storage/account-scope';
 import { communityRequest } from '@/data/community/api/shared';
 import type { CommunityMember } from '@/domain/entities/community';
 import { clearSessionGate } from '@/data/session/session-gate';
@@ -8,10 +9,16 @@ export { inferPathRoleHint, isPathAllowedForRole, resolveRoleLandingPath } from 
 const ROLE_CACHE_KEY = 'healty_member_role_v1';
 const DOCTOR_INTENT_KEY = 'healty_doctor_intent_v1';
 
+/** Peran disimpan per akun aktif: pindah akun tidak membawa peran akun sebelumnya. */
+function roleCacheKey(): string {
+  const userId = activeAccountId();
+  return userId ? `${ROLE_CACHE_KEY}:${userId}` : ROLE_CACHE_KEY;
+}
+
 export function readCachedMemberRole(): CommunityMember['role'] | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = window.sessionStorage.getItem(ROLE_CACHE_KEY);
+    const raw = window.sessionStorage.getItem(roleCacheKey());
     if (raw === 'patient' || raw === 'doctor' || raw === 'doctor_applicant' || raw === 'admin') {
       return raw;
     }
@@ -24,7 +31,7 @@ export function readCachedMemberRole(): CommunityMember['role'] | null {
 export function writeCachedMemberRole(role: CommunityMember['role']): void {
   if (typeof window === 'undefined') return;
   try {
-    window.sessionStorage.setItem(ROLE_CACHE_KEY, role);
+    window.sessionStorage.setItem(roleCacheKey(), role);
   } catch {
     // Abaikan jika sessionStorage diblokir.
   }
@@ -35,7 +42,7 @@ export function clearCachedMemberRole(): void {
   clearSessionGate();
   if (typeof window === 'undefined') return;
   try {
-    window.sessionStorage.removeItem(ROLE_CACHE_KEY);
+    window.sessionStorage.removeItem(roleCacheKey());
   } catch {
     // Abaikan jika sessionStorage diblokir.
   }
