@@ -1,0 +1,105 @@
+{
+  "description": "fasilitas sah dengan IGD terverifikasi",
+  "input": {
+    "response": {
+      "user_latitude": -6.9175,
+      "user_longitude": 107.6191,
+      "radius_km": 5,
+      "total_found": 2,
+      "facilities": [
+        {
+          "id": "a",
+          "name": " RS a ",
+          "type": "hospital",
+          "address": " Jl. Pasteur No.38 ",
+          "city": "Bandung",
+          "latitude": -6.894,
+          "longitude": 107.6,
+          "distance_km": 2.5,
+          "is_24_hours": true,
+          "has_emergency_room": true,
+          "phone_number": "022-2034953",
+          "estimated_duration_mins": 9,
+          "google_maps_url": "https://evil.example/maps",
+          "emergency_phone_url": "javascript:alert(1)",
+          "source": "Terverifikasi Kemenkes; https://sirs.kemkes.go.id/x; diperiksa 2026-12-01"
+        },
+        {
+          "id": "b",
+          "name": " RS b ",
+          "type": "puskesmas",
+          "address": " Jl. Pasteur No.38 ",
+          "city": "Bandung",
+          "latitude": -6.894,
+          "longitude": 107,
+          "distance_km": 2.5,
+          "is_24_hours": false,
+          "has_emergency_room": null,
+          "phone_number": "022-2034953",
+          "estimated_duration_mins": 9,
+          "google_maps_url": "https://evil.example/maps",
+          "emergency_phone_url": "javascript:alert(1)",
+          "source": "Terverifikasi Kemenkes; https://sirs.kemkes.go.id/x; diperiksa 2026-12-01"
+        }
+      ],
+      "recommended_medicines": [],
+      "data_warnings": [
+        "Jadwal bisa berubah."
+      ],
+      "emergency_facility": {
+        "id": "a",
+        "name": " RS a ",
+        "type": "hospital",
+        "address": " Jl. Pasteur No.38 ",
+        "city": "Bandung",
+        "latitude": -6.894,
+        "longitude": 107.6,
+        "distance_km": 2.5,
+        "is_24_hours": true,
+        "has_emergency_room": true,
+        "phone_number": "022-2034953",
+        "estimated_duration_mins": 9,
+        "google_maps_url": "https://evil.example/maps",
+        "emergency_phone_url": "javascript:alert(1)",
+        "source": "Terverifikasi Kemenkes; https://sirs.kemkes.go.id/x; diperiksa 2026-12-01"
+      }
+    }
+  },
+  "expected": {
+    "facilities": [
+      {
+        "id": "a",
+        "name": "RS a",
+        "type": "hospital",
+        "address": "Jl. Pasteur No.38",
+        "latitude": -6.894,
+        "longitude": 107.6,
+        "distance_km": 2.5,
+        "open_24h": true,
+        "emergency": true,
+        "phone": "022-2034953",
+        "maps_url": "https://www.google.com/maps/dir/?api=1&destination=-6.894%2C107.6",
+        "source": "Terverifikasi Kemenkes; https://sirs.kemkes.go.id/x; diperiksa 2026-12-01"
+      },
+      {
+        "id": "b",
+        "name": "RS b",
+        "type": "puskesmas",
+        "address": "Jl. Pasteur No.38",
+        "latitude": -6.894,
+        "longitude": 107,
+        "distance_km": 2.5,
+        "open_24h": false,
+        "emergency": null,
+        "phone": "022-2034953",
+        "maps_url": "https://www.google.com/maps/dir/?api=1&destination=-6.894%2C107",
+        "source": "Terverifikasi Kemenkes; https://sirs.kemkes.go.id/x; diperiksa 2026-12-01"
+      }
+    ],
+    "emergency_id": "a",
+    "medicines": [],
+    "warnings": [
+      "Jadwal bisa berubah."
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "description": "obat keras sah",
+  "input": {
+    "row": {
+      "id": 7,
+      "generic_name": " Paracetamol ",
+      "brand_names": [
+        "Sanmol"
+      ],
+      "drug_class": "resep dokter",
+      "can_purchase_online": false,
+      "is_prescription_required": true,
+      "bpom_registration_number": " DBL8804505804A1 ",
+      "source_url": "https://cekbpom.pom.go.id/produk/EREG10013212300001/1/detail",
+      "verified_at": "2026-11-30T08:00:00Z",
+      "registration_expires_at": "2029-01-10"
+    }
+  },
+  "expected": {
+    "medicine": {
+      "id": 7,
+      "generic_name": "Paracetamol",
+      "brand_names": [
+        "Sanmol"
+      ],
+      "drug_class": "keras",
+      "rx": true,
+      "online": false,
+      "registration": "DBL8804505804A1",
+      "source_url": "https://cekbpom.pom.go.id/produk/EREG10013212300001/1/detail",
+      "verified_at": "2026-11-30T08:00:00.000Z",
+      "expires": "2029-01-10",
+      "warnings": "Data BPOM hanya memverifikasi registrasi produk. Tanyakan indikasi, dosis, dan keamanan kepada apoteker atau dokter."
+    }
+  }
+}

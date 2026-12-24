@@ -1,0 +1,17 @@
+{
+  "description": "radius tidak cocok",
+  "input": {
+    "response": {
+      "user_latitude": -6.9175,
+      "user_longitude": 107.6191,
+      "radius_km": 10,
+      "total_found": 0,
+      "facilities": [],
+      "recommended_medicines": [],
+      "data_warnings": []
+    }
+  },
+  "expected": {
+    "error": "Respons Radar tidak lengkap atau tidak konsisten."
+  }
+}
