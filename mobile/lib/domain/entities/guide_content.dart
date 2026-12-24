@@ -32,104 +32,104 @@ class GuideSection {
   final List<GuideItem> items;
 }
 
-const guideEyebrow = 'Pusat Panduan & Edukasi Klinis';
+const guideEyebrow = 'Pusat Panduan & Edukasi Kesehatan';
 const guideTitle = 'Panduan Penggunaan BantuSehat';
 const guideIntro =
-    'Pelajari langkah praktis penggunaan 6 modul klinis, standar pengambilan foto scanner medis '
-    '(LabScan, DermaScan, WoundScan), serta pemahaman kode warna triase kegawatdaruratan '
-    'berbasis KMK No. HK.01.07/MENKES/1186/2022.';
+    'Langkah praktis memakai 6 fitur utama, tips memotret untuk pemindai '
+    '(hasil lab, kulit, dan luka), serta arti warna tingkat darurat sesuai '
+    'standar Kemenkes (KMK No. HK.01.07/MENKES/1186/2022).';
 
 const guideSections = <GuideSection>[
   GuideSection(
-    eyebrow: 'Klasifikasi Medis Standar KMK 1186/2022',
-    title: 'Arti Kode Warna Triase',
-    intro: 'Setiap hasil analisis triase HEALTY mengkategorikan kondisi pasien ke dalam 3 tingkatan prioritas kegawatan klinis:',
+    eyebrow: 'Mengacu pada standar Kemenkes (KMK 1186/2022)',
+    title: 'Arti Warna Tingkat Darurat (Triase)',
+    intro: 'Saat Anda menceritakan keluhan, BantuSehat menandai seberapa mendesak kondisi Anda dengan salah satu dari 3 warna berikut:',
     items: [
       GuideItem(
         tag: 'PRIORITAS 1',
-        title: 'Merah (Kritis - Prioritas 1)',
-        body: 'Kondisi yang mengancam nyawa atau fungsi organ vital. Pasien membutuhkan penanganan medis segera tanpa penundaan.',
+        title: 'Merah: Darurat, Segera Ditangani',
+        body: 'Kondisi yang bisa mengancam nyawa atau organ penting. Perlu pertolongan medis saat itu juga, jangan ditunda.',
         calloutLabel: 'Tanda Bahaya:',
-        calloutText: 'Sesak napas berat, nyeri dada kiri tembus ke belakang, penurunan kesadaran, perdarahan masif, kejang aktif.',
+        calloutText: 'Sesak napas berat, nyeri dada kiri yang menjalar ke punggung, pingsan atau sulit dibangunkan, perdarahan hebat, kejang.',
       ),
       GuideItem(
         tag: 'PRIORITAS 2',
-        title: 'Kuning (Observasi - Prioritas 2)',
-        body: 'Kondisi darurat yang berpotensi memburuk bila tidak ditangani dalam beberapa jam. Pasien memerlukan observasi klinis di faskes primer.',
+        title: 'Kuning: Perlu Diperiksa dalam Beberapa Jam',
+        body: 'Kondisi yang bisa memburuk bila tidak ditangani dalam beberapa jam. Sebaiknya segera diperiksa di puskesmas atau klinik.',
         calloutLabel: 'Contoh:',
-        calloutText: 'Demam tinggi lebih dari 3 hari, dehidrasi sedang dengan muntah berkepanjangan, nyeri perut akut, patah tulang tertutup.',
+        calloutText: 'Demam tinggi lebih dari 3 hari, kurang cairan (dehidrasi) dengan muntah terus-menerus, sakit perut mendadak dan hebat, dugaan patah tulang tanpa luka terbuka.',
       ),
       GuideItem(
         tag: 'PRIORITAS 3',
-        title: 'Hijau (Ringan - Prioritas 3)',
-        body: 'Kondisi non-urgent yang dapat ditangani dengan edukasi mandiri, perawatan di rumah, dan terapi suportif obat bebas resmi BPOM.',
+        title: 'Hijau: Ringan, Bisa Dirawat di Rumah',
+        body: 'Kondisi yang tidak mendesak. Biasanya cukup dirawat di rumah, mengikuti saran perawatan, dan memakai obat bebas yang terdaftar di BPOM.',
         calloutLabel: 'Contoh:',
-        calloutText: 'Batuk pilek biasa tanpa sesak napas, luka lecet ringan terkelupas, dermatitis kontak ringan, dispepsia ringan.',
+        calloutText: 'Batuk pilek biasa tanpa sesak napas, luka lecet ringan, ruam atau gatal ringan karena iritasi (dermatitis kontak), maag ringan.',
       ),
     ],
   ),
   GuideSection(
-    eyebrow: 'Eksplorasi Lengkap',
-    title: 'Panduan 6 Modul Fitur',
-    intro: 'Pelajari cara memanfaatkan seluruh kemampuan kecerdasan buatan HEALTY untuk kebutuhan Anda:',
+    eyebrow: 'Kenali Fiturnya',
+    title: 'Cara Memakai 6 Fitur Utama',
+    intro: 'Berikut cara memakai setiap fitur BantuSehat sesuai kebutuhan Anda:',
     items: [
       GuideItem(
-        tag: 'Konsultasi Interaktif 24/7',
-        title: 'Triase & Chatbot',
-        body: 'Ceritakan keluhan fisik Anda secara mendetail. AI mengevaluasi gejala berdasarkan panduan praktik klinis KMK 1186, menanyakan tanda bahaya penyerta, dan menghasilkan tingkat urgensi beserta anjuran tindakan awal.',
+        tag: 'Bisa dipakai kapan saja, 24 jam',
+        title: 'Chat AI & Tingkat Darurat',
+        body: 'Ceritakan keluhan Anda selengkap mungkin. AI menilai gejala berdasarkan panduan Kemenkes (KMK 1186), menanyakan tanda bahaya yang mungkin menyertai, lalu memberi tahu seberapa mendesak kondisi Anda beserta saran langkah awal.',
       ),
       GuideItem(
-        tag: 'Normalisasi Hasil Laboratorium',
-        title: 'LabScan LOINC',
-        body: 'Unggah berkas PDF atau foto lembar tes lab Anda. Mesin OCR MarkItDown mengekstrak parameter darah rutin, kolesterol, glukosa, lalu menormalkannya ke standar baku LOINC Kemenkes RI dengan tanda indikator Tinggi/Normal/Rendah.',
+        tag: 'Penjelasan hasil laboratorium',
+        title: 'Baca Hasil Lab (LabScan)',
+        body: 'Unggah PDF atau foto lembar hasil lab Anda. Aplikasi membaca angka seperti darah rutin, kolesterol, dan gula darah, lalu menandai mana yang Tinggi, Normal, atau Rendah menurut standar yang dipakai Kemenkes (LOINC).',
       ),
       GuideItem(
-        tag: 'Skrining Visual Lesi & Grad-CAM',
-        title: 'DermaScan Kulit',
-        body: 'Ambil foto lesi kulit atau tahi lalat yang dicurigai. Model CNN mengestimasi kelas risiko dan menampilkan peta aktivasi Grad-CAM untuk menunjukkan area fokus analisis visual sebelum Anda berkonsultasi ke dokter spesialis kulit.',
+        tag: 'Cek awal bercak dan tahi lalat',
+        title: 'Cek Kulit (DermaScan)',
+        body: 'Foto bercak kulit atau tahi lalat yang Anda khawatirkan. AI memperkirakan tingkat risikonya dan menandai bagian foto yang paling diperhatikan, sebagai bekal sebelum Anda berkonsultasi ke dokter kulit.',
       ),
       GuideItem(
-        tag: 'Analisis Kondisi Luka & Panduan P3K',
-        title: 'WoundScan Evaluasi Luka',
-        body: 'Pindai foto luka bakar, luka robek, atau luka tusuk. Sistem menilai estimasi luas dan tanda infeksi sekunder, lalu memberikan panduan pertolongan pertama (P3K) medis yang tepat guna mencegah komplikasi.',
+        tag: 'Penilaian luka & pertolongan pertama',
+        title: 'Cek Luka (WoundScan)',
+        body: 'Foto luka bakar, luka robek, atau luka tusuk. Aplikasi memperkirakan luas luka dan tanda infeksi, lalu memberi panduan pertolongan pertama (P3K) agar luka tidak bertambah parah.',
       ),
       GuideItem(
-        tag: 'Navigasi Spasial & Katalog NIE Resmi',
-        title: 'Radar Faskes & Apotek BPOM',
-        body: 'Temukan puskesmas, klinik, dan apotek terdekat via OpenStreetMap. Cari nama obat untuk memeriksa nomor izin edar (NIE), kandungan aktif, dan dosis lazim dari basis data resmi BPOM PIONAS Republik Indonesia.',
+        tag: 'Peta lokasi & cek obat resmi',
+        title: 'Cari Puskesmas, Apotek & Obat (Radar)',
+        body: 'Temukan puskesmas, klinik, dan apotek terdekat di peta (OpenStreetMap). Cari nama obat untuk melihat nomor izin edar (NIE), kandungan, dan dosis umumnya dari data resmi BPOM.',
       ),
       GuideItem(
-        tag: 'Rekam Medis Permenkes 24/2022 & Alarm',
-        title: 'SOAP & Pengingat Obat',
-        body: 'Setiap sesi konsultasi otomatis tersusun menjadi lembar SOAP (Subjective, Objective, Assessment, Plan) yang dapat dicetak atau diekspor ke PDF. Pasien dapat langsung menjadwalkan alarm minum obat harian untuk menjaga kepatuhan terapi.',
+        tag: 'Catatan sesuai Permenkes 24/2022 & alarm obat',
+        title: 'Catatan Pemeriksaan & Pengingat Obat',
+        body: 'Setiap konsultasi otomatis dirangkum menjadi catatan pemeriksaan (SOAP: keluhan, hasil periksa, penilaian, rencana) yang bisa dicetak atau disimpan sebagai PDF. Anda juga bisa langsung memasang alarm minum obat agar pengobatan tidak terlewat.',
       ),
     ],
   ),
   GuideSection(
-    eyebrow: 'Optimalisasi Akurasi AI',
-    title: 'Tips Pengambilan Foto Scanner',
-    intro: 'Kualitas citra sangat menentukan ketepatan ekstraksi OCR dan klasifikasi citra medis:',
+    eyebrow: 'Agar hasil lebih akurat',
+    title: 'Tips Memotret untuk Pemindai',
+    intro: 'Foto yang jelas membuat aplikasi lebih tepat membaca dan menilai gambar:',
     items: [
       GuideItem(
-        title: 'LabScan: Hindari Pantulan Kilau',
-        body: 'Letakkan lembar hasil lab di atas permukaan rata dan datar. Jangan gunakan lampu kilat (flash) langsung yang menyebabkan pantulan cahaya (glare). Pastikan seluruh kolom parameter, angka rujukan, dan satuan terlihat tajam tanpa blur.',
+        title: 'Hasil Lab: Hindari Pantulan Cahaya',
+        body: 'Letakkan lembar hasil lab di permukaan yang rata. Jangan pakai lampu kilat (flash) karena menimbulkan pantulan cahaya. Pastikan semua nama pemeriksaan, angka, nilai normal, dan satuan terlihat tajam, tidak buram.',
       ),
       GuideItem(
-        title: 'DermaScan: Jarak 10-15 cm',
-        body: 'Posisikan lensa kamera sejajar tegak lurus dengan lesi kulit pada jarak ideal 10–15 cm. Gunakan cahaya matahari alami atau ruangan yang terang. Hindari bayangan tangan atau perangkat menutupi lesi yang sedang difoto.',
+        title: 'Kulit: Jarak 10-15 cm',
+        body: 'Arahkan kamera lurus menghadap bagian kulit, dengan jarak sekitar 10–15 cm. Gunakan cahaya matahari atau ruangan yang terang, dan jangan sampai bayangan tangan atau ponsel menutupi bagian yang difoto.',
       ),
       GuideItem(
-        title: 'WoundScan: Pencahayaan Terang',
-        body: 'Buka perban atau kain penutup luka sejenak sebelum mengambil foto. Pastikan pencahayaan terang merata sehingga tepi luka, kedalaman dasar luka, dan warna eksudat terlihat jelas oleh model deteksi klinis.',
+        title: 'Luka: Gunakan Cahaya Terang',
+        body: 'Buka perban atau kain penutup luka sebentar sebelum memotret. Pastikan cahaya terang dan merata agar tepi luka, kedalaman luka, dan warna cairan luka terlihat jelas.',
       ),
     ],
   ),
   GuideSection(
     title: 'Darurat Medis?',
     intro:
-        'Jika Anda atau orang di sekitar mengalami nyeri dada hebat, sesak napas berat, hilang kesadaran, '
-        'atau perdarahan tak terkendali, jangan menunggu hasil analisis aplikasi. '
-        'Segera hubungi nomor gawat darurat nasional:',
+        'Jika Anda atau orang di dekat Anda mengalami nyeri dada hebat, sesak napas berat, pingsan, '
+        'atau perdarahan yang tidak berhenti, jangan menunggu hasil dari aplikasi. '
+        'Segera hubungi nomor darurat nasional:',
   ),
 ];
 

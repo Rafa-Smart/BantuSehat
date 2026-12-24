@@ -39,7 +39,7 @@ export function LandingDay() {
             />
             <time>06.30</time>
             <h3>Ceritakan keluhan</h3>
-            <p>Tulis keluhan di Chat AI Klinis RAG dan baca panduan awalnya.</p>
+            <p>Tulis keluhan Anda di Chat AI dan baca saran awalnya.</p>
           </div>
           <div className="stop">
             <Image
@@ -53,8 +53,8 @@ export function LandingDay() {
               height={460}
             />
             <time>12.00</time>
-            <h3>Jalani skrining</h3>
-            <p>Jawab pertanyaan pada modul skrining yang sesuai.</p>
+            <h3>Jalani tes awal</h3>
+            <p>Jawab beberapa pertanyaan sesuai keluhan Anda.</p>
           </div>
           <div className="stop">
             <Image
@@ -84,7 +84,7 @@ export function LandingDay() {
             />
             <time>21.30</time>
             <h3>Buka catatan kesehatan</h3>
-            <p>Tinjau riwayat SOAP, skrining, atau pengukuran.</p>
+            <p>Lihat lagi catatan pemeriksaan, hasil tes, atau pengukuran Anda.</p>
           </div>
         </div>
       </div>
@@ -149,14 +149,14 @@ export function LandingDoctors() {
         <div>
           <h2>Konsultasi dokter sesuai jadwal.</h2>
           <p style={{ marginTop: "16px" }}>
-            Lihat dokter yang disetujui admin dan slot konsultasi yang tersedia di Komunitas.
+            Lihat daftar dokter terverifikasi dan jadwal kosongnya di Komunitas.
           </p>
           <ul className="list">
             <li>
-              Pilih dokter <span>di direktori</span>
+              Pilih dokter <span>dari daftar</span>
             </li>
             <li>
-              Ajukan jadwal <span>sesuai slot</span>
+              Ajukan jadwal <span>yang masih kosong</span>
             </li>
             <li>
               Masuk ruang video <span>saat sesi dikonfirmasi</span>
@@ -242,7 +242,7 @@ export function LandingVision() {
           </span>{" "}
           setiap keluarga, di mana pun mereka tinggal.{" "}
           <span className="dim">
-            BantuSehat menyediakan skrining awal, catatan kesehatan, dan akses
+            BantuSehat menyediakan tes kesehatan awal, catatan kesehatan, dan akses
             konsultasi dokter sesuai jadwal yang tersedia.
           </span>
         </p>
@@ -259,8 +259,8 @@ export function LandingVision() {
               height={197}
             />
             <b>01</b>
-            <h3>Chat AI Klinis RAG</h3>
-            <p>Ceritakan keluhan dan lihat rujukan saat tersedia.</p>
+            <h3>Chat AI</h3>
+            <p>Ceritakan keluhan dan lihat sumber jawabannya.</p>
           </div>
           <div className="st rv">
             <Image
@@ -274,8 +274,8 @@ export function LandingVision() {
               height={192}
             />
             <b>02</b>
-            <h3>Skrining terpandu</h3>
-            <p>Jawab wawancara sesuai keluhan dan baca panduan awal.</p>
+            <h3>Tes awal terpandu</h3>
+            <p>Jawab pertanyaan sesuai keluhan dan baca saran awalnya.</p>
           </div>
           <div className="st rv">
             <Image
@@ -290,7 +290,7 @@ export function LandingVision() {
             />
             <b>03</b>
             <h3>Tes pancaindra</h3>
-            <p>Coba tugas penglihatan, persepsi warna, dan pendengaran.</p>
+            <p>Coba tes penglihatan, tes buta warna, dan tes pendengaran.</p>
           </div>
           <div className="st rv">
             <Image
@@ -305,7 +305,7 @@ export function LandingVision() {
             />
             <b>04</b>
             <h3>Konsultasi terjadwal</h3>
-            <p>Pilih dokter dan ajukan slot yang tersedia.</p>
+            <p>Pilih dokter dan ajukan jadwal yang masih kosong.</p>
           </div>
         </div>
       </div>
