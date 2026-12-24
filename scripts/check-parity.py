@@ -7,7 +7,8 @@ Exit 0 jika semua cek lolos, 1 jika ada drift. Tidak mengubah berkas apa pun.
 Cakupan (sengaja sempit, hanya yang terbukti pernah menyimpang):
   1. Kebijakan kata sandi: konstanta minimal sama di web dan Flutter.
   2. Teks kotak persetujuan privasi: tiga label sama persis.
-  3. Tidak ada literal "minimal N karakter" untuk sandi yang ditulis langsung
+  3. Teks cadangan pemberitahuan privasi sama persis.
+  4. Tidak ada literal "minimal N karakter" untuk sandi yang ditulis langsung
      (harus lewat konstanta kebijakan).
 Pemeriksaan endpoint dan layar ada di docs/FEATURE-PARITY.md.
 """
@@ -88,16 +89,34 @@ def check_hardcoded_password_literals() -> None:
                     failures.append(f"placeholder sandi hardcoded: {p.relative_to(ROOT)}:{lineno}")
 
 
+def _normalize_text(value: str) -> str:
+    return re.sub(r"\s+", " ", value).strip()
+
+
+def check_fallback_privacy_notice() -> None:
+    """Teks cadangan pemberitahuan privasi (saat backend tak terjangkau) harus sama."""
+    web = read("web/src/data/patient-consent/patient-consent-repository-impl.ts")
+    flutter = read("mobile/lib/data/repositories/patient_consent_repository_impl.dart")
+    web_bodies = [_normalize_text(b) for b in re.findall(r"body: '([^']+)'", web)]
+    flutter_raw = re.findall(r"body:\s*((?:'[^']*'\s*)+),", flutter)
+    flutter_bodies = [_normalize_text("".join(re.findall(r"'([^']*)'", b))) for b in flutter_raw]
+    web_heads = re.findall(r"heading: '([^']+)'", web)
+    flutter_heads = re.findall(r"heading: '([^']+)'", flutter)
+    if not web_bodies or web_bodies != flutter_bodies or web_heads != flutter_heads:
+        failures.append("teks cadangan pemberitahuan privasi berbeda antara web dan Flutter")
+
+
 def main() -> int:
     check_password_policy()
     check_consent_labels()
+    check_fallback_privacy_notice()
     check_hardcoded_password_literals()
     if failures:
         print("drift paritas ditemukan:")
         for item in failures:
             print(f"- {item}")
         return 1
-    print("paritas OK: kebijakan sandi, label persetujuan, dan literal sandi konsisten.")
+    print("paritas OK: kebijakan sandi, label persetujuan, teks cadangan privasi, dan literal sandi konsisten.")
     return 0
 
 
