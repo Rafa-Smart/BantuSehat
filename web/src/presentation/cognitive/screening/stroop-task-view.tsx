@@ -11,7 +11,7 @@ export function StroopTaskView({ ageConfirmed, task }: { ageConfirmed: boolean; 
   return (
     <FrostedGlassCard padding="p-6" className="space-y-4">
       <h2 className="text-base font-bold text-navy-800">
-        Tes Stroop 24 Trial (Pilih WARNA TINTA, Bukan Teks)
+        Tes Warna & Kata · Stroop (Pilih WARNA TULISAN, Bukan Kata)
       </h2>
       {!stroopActive ? (
         <button
@@ -20,13 +20,13 @@ export function StroopTaskView({ ageConfirmed, task }: { ageConfirmed: boolean; 
           onClick={() => task.startStroop(true)}
           className="rounded-xl bg-sky-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
         >
-          Mulai Stroop (Latihan + 24 Trial)
+          Mulai Tes Warna & Kata (Latihan + 24 Kali)
         </button>
       ) : currentStroop ? (
         <div className="space-y-4 text-center">
           {stroopPractice ? (
             <ScreeningPracticeBanner
-              message={`Latihan ${stroopIdx + 1}/${stroopTrials.length} · Abaikan arti kata, pilih warna tintanya.`}
+              message={`Latihan ${stroopIdx + 1}/${stroopTrials.length} · Abaikan arti kata, pilih warna tulisannya.`}
               onSkip={() => task.startStroop(false)}
             />
           ) : (

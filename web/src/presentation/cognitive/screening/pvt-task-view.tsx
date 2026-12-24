@@ -9,10 +9,10 @@ export function PvtTaskView({ ageConfirmed, task }: { ageConfirmed: boolean; tas
   return (
     <FrostedGlassCard padding="p-6" className="space-y-4">
       <h2 className="text-base font-bold text-navy-800">
-        Psychomotor Vigilance Task (PVT · 10 Trial)
+        Tes Kecepatan Reaksi (PVT · 10 Kali)
       </h2>
       <p className="text-xs text-text-muted">
-        Klik area target segera saat berubah HIJAU. Diawali 2 latihan, lalu 10 percobaan dengan jeda acak 1,5–4,5 dtk.
+        Klik kotak secepatnya saat berubah HIJAU. Ada 2 latihan, lalu 10 percobaan dengan jeda acak 1,5–4,5 detik.
       </p>
       {!pvtActive ? (
         <button
@@ -21,13 +21,13 @@ export function PvtTaskView({ ageConfirmed, task }: { ageConfirmed: boolean; tas
           onClick={() => task.startPvt(true)}
           className="rounded-xl bg-sky-600 px-5 py-3 text-sm font-bold text-white hover:bg-sky-700 disabled:opacity-50"
         >
-          Mulai Tugas Reaksi
+          Mulai Tes Reaksi
         </button>
       ) : (
         <div className="space-y-3">
           {pvtPractice ? (
             <ScreeningPracticeBanner
-              message={`Latihan ${pvtPracticeDone + 1}/2 · Biasakan ritme sebelum penilaian.`}
+              message={`Latihan ${pvtPracticeDone + 1}/2 · Biasakan dulu sebelum dinilai.`}
               onSkip={task.skipPvtPractice}
             />
           ) : null}

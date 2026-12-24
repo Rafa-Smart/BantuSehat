@@ -94,8 +94,8 @@ export function CognitiveScreeningScreen() {
   return (
     <ClinicalDetailPage
       evidenceTopic="cognitive"
-      title="Pemantauan Kognitif"
-      description="Pilih tugas mandiri untuk melihat performa perhatian, ingatan, dan fungsi eksekutif."
+      title="Tes Daya Ingat & Berpikir"
+      description="Pilih tes untuk melihat kemampuan perhatian, ingatan, dan cara berpikir Anda."
     >
       <ScreeningStageStepper current={currentStage} methodology={METHODOLOGY} includePractice />
 
@@ -135,7 +135,7 @@ export function CognitiveScreeningScreen() {
           metrics={resultView.metrics}
           chart={resultView.chart}
           interpretation={resultView.interpretation}
-          whenToSeeDoctor="Konsultasikan ke dokter saraf atau psikiatri bila keluhan memori, atensi, atau orientasi mulai mengganggu aktivitas harian."
+          whenToSeeDoctor="Periksakan ke dokter saraf atau dokter jiwa (psikiater) bila mudah lupa, sulit fokus, atau bingung waktu/tempat mulai mengganggu kegiatan sehari-hari."
           shareableSummary={resultView.shareableSummary}
           saving={session.saving}
           saveError={session.saveError}

@@ -18,8 +18,8 @@ export function TrailMakingTaskView({
     <FrostedGlassCard padding="p-6" className="space-y-4">
       <h2 className="text-base font-bold text-navy-800">
         {partB
-          ? 'Trail Making Part B Spasial (1–A–2–B ... 8–H)'
-          : 'Trail Making Part A Spasial (1–15)'}
+          ? 'Tes Sambung Titik B (1–A–2–B ... 8–H)'
+          : 'Tes Sambung Titik A (1–15)'}
       </h2>
       {!(tmtActive && tmtIsPartB === partB) ? (
         <div className="flex flex-wrap gap-2">
@@ -37,14 +37,14 @@ export function TrailMakingTaskView({
             onClick={() => task.startTmt(partB, false)}
             className="rounded-xl bg-sky-600 px-5 py-2.5 text-xs font-bold text-white disabled:opacity-50"
           >
-            {partB ? 'Mulai TMT-B (16 Titik)' : 'Mulai TMT-A (15 Titik)'}
+            {partB ? 'Mulai Sambung Titik B (16 Titik)' : 'Mulai Sambung Titik A (15 Titik)'}
           </button>
         </div>
       ) : (
         <div className="space-y-3">
           {tmtPractice ? (
             <ScreeningPracticeBanner
-              message="Latihan 4 titik · Setelah selesai, uji spasial utama langsung dimulai."
+              message="Latihan 4 titik · Setelah selesai, tes utama langsung dimulai."
               onSkip={() => task.startTmt(partB, false)}
             />
           ) : null}
