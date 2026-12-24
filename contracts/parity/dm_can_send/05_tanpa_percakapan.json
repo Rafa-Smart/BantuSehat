@@ -1,0 +1,10 @@
+{
+  "description": "tanpa percakapan",
+  "input": {
+    "draft": false,
+    "thread": null
+  },
+  "expected": {
+    "can_send": false
+  }
+}

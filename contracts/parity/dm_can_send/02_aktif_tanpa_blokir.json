@@ -1,0 +1,10 @@
+{
+  "description": "aktif tanpa blokir",
+  "input": {
+    "draft": false,
+    "thread": "1"
+  },
+  "expected": {
+    "can_send": true
+  }
+}

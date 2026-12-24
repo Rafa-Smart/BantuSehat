@@ -1,0 +1,12 @@
+{
+  "description": "besok",
+  "input": {
+    "iso": "2026-12-23T09:05:00",
+    "end": "2026-12-23T09:50:00",
+    "now": "2026-12-22T23:00:00"
+  },
+  "expected": {
+    "label": "Besok 09:05",
+    "minutes": 45
+  }
+}
