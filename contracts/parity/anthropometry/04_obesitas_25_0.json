@@ -9,9 +9,9 @@
   "expected": {
     "bmi": 25,
     "category": "obese",
-    "category_label": "Obesitas Asia-Pasifik (≥25,0)",
+    "category_label": "Obesitas, Standar Asia-Pasifik (≥25,0)",
     "central_obesity": null,
     "status": "consult",
-    "summary": "IMT 25 kg/m² (Obesitas Asia-Pasifik (≥25,0))."
+    "summary": "Indeks berat badan (IMT) 25 kg/m² (Obesitas, Standar Asia-Pasifik (≥25,0))."
   }
 }

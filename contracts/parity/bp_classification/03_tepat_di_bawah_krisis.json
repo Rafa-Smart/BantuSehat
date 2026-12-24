@@ -8,7 +8,7 @@
     "band": "hypertension_home",
     "status": "consult",
     "is_crisis": false,
-    "label": "Tinggi untuk Pengukuran Rumah (≥135/85)",
-    "summary": "Melewati ambang rata-rata tekanan darah rumahan (≥135/85 mmHg, setara ≥140/90 di klinik). Catat 2× sehari selama 7 hari lalu konsultasikan ke dokter."
+    "label": "Tekanan Darah Tinggi (≥135/85)",
+    "summary": "Rata-rata tekanan darah Anda di rumah melewati batas normal (≥135/85 mmHg, setara ≥140/90 bila diukur di klinik). Ukur 2× sehari selama 7 hari, lalu bawa catatannya ke dokter."
   }
 }

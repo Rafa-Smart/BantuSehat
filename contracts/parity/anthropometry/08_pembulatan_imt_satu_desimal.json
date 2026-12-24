@@ -9,9 +9,9 @@
   "expected": {
     "bmi": 25.4,
     "category": "obese",
-    "category_label": "Obesitas Asia-Pasifik (≥25,0)",
+    "category_label": "Obesitas, Standar Asia-Pasifik (≥25,0)",
     "central_obesity": true,
     "status": "consult",
-    "summary": "IMT 25.4 kg/m² (Obesitas Asia-Pasifik (≥25,0)). Lingkar perut melewati ambang obesitas sentral Kemenkes (≥90 cm laki-laki / ≥80 cm perempuan)."
+    "summary": "Indeks berat badan (IMT) 25.4 kg/m² (Obesitas, Standar Asia-Pasifik (≥25,0)). Lingkar perut Anda melewati batas lemak perut berlebih (obesitas sentral) menurut Kemenkes: ≥90 cm untuk laki-laki, ≥80 cm untuk perempuan."
   }
 }

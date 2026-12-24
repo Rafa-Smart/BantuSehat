@@ -49,7 +49,7 @@ void main() {
     final s = plainSummaryFor(
       _measurement('anthropometry', {'bmi': 27.4, 'category': 'overweight'}),
     );
-    expect(s.headline, 'BMI 27.4');
+    expect(s.headline, 'Indeks berat badan (IMT) 27.4');
     expect(s.meaning, 'Berat badan berlebih');
   });
 

@@ -9,7 +9,7 @@
     }
   },
   "expected": {
-    "headline": "BMI 22.4",
+    "headline": "Indeks berat badan (IMT) 22.4",
     "meaning": "Berat badan ideal",
     "next_step": "Pertahankan pola makan dan aktivitas fisik Anda."
   }

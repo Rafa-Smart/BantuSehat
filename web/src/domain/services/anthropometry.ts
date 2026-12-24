@@ -29,7 +29,7 @@ export function evaluateAnthropometry(input: {
     categoryLabel = 'Berat Badan Kurang (<18,5)';
   } else if (bmi >= 25.0) {
     category = 'obese';
-    categoryLabel = 'Obesitas Asia-Pasifik (≥25,0)';
+    categoryLabel = 'Obesitas, Standar Asia-Pasifik (≥25,0)';
   } else if (bmi >= 23.0) {
     category = 'overweight';
     categoryLabel = 'Berat Badan Berlebih (23,0–24,9)';
@@ -52,8 +52,8 @@ export function evaluateAnthropometry(input: {
     centralObesity === null
       ? ''
       : centralObesity
-        ? ' Lingkar perut melewati ambang obesitas sentral Kemenkes (≥90 cm laki-laki / ≥80 cm perempuan).'
-        : ' Lingkar perut di bawah ambang obesitas sentral Kemenkes.';
+        ? ' Lingkar perut Anda melewati batas lemak perut berlebih (obesitas sentral) menurut Kemenkes: ≥90 cm untuk laki-laki, ≥80 cm untuk perempuan.'
+        : ' Lingkar perut Anda masih di bawah batas lemak perut berlebih menurut Kemenkes.';
 
   return {
     bmi,
@@ -61,6 +61,6 @@ export function evaluateAnthropometry(input: {
     categoryLabel,
     centralObesity,
     status,
-    summary: `IMT ${bmi} kg/m² (${categoryLabel}).${waistNote}`,
+    summary: `Indeks berat badan (IMT) ${bmi} kg/m² (${categoryLabel}).${waistNote}`,
   };
 }

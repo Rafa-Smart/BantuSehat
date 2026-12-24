@@ -9,7 +9,7 @@
     }
   },
   "expected": {
-    "headline": "BMI 31",
+    "headline": "Indeks berat badan (IMT) 31",
     "meaning": "Obesitas",
     "next_step": "Konsultasikan rencana penurunan berat badan dengan dokter."
   }

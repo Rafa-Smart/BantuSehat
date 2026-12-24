@@ -9,7 +9,7 @@
     }
   },
   "expected": {
-    "headline": "BMI 24.9",
+    "headline": "Indeks berat badan (IMT) 24.9",
     "meaning": "Status tidak diketahui",
     "next_step": "Bawa catatan ini ke dokter untuk dinilai."
   }

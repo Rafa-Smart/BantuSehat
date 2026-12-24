@@ -10,7 +10,7 @@
   },
   "expected": {
     "headline": "HbA1c 7%",
-    "meaning": "Rentang Diabetes (HbA1c ≥6,5%)",
+    "meaning": "Masuk Kisaran Diabetes (HbA1c ≥6,5%)",
     "next_step": "Ulangi pemeriksaan sesuai anjuran dan bawa catatan ini ke dokter."
   }
 }

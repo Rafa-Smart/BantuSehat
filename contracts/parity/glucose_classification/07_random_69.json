@@ -8,7 +8,7 @@
     "band": "hypoglycemia",
     "status": "consult",
     "is_hypoglycemia": true,
-    "label": "Hipoglikemia (<70 mg/dL)",
-    "summary": "Gula darah rendah (<70 mg/dL). Bila sadar penuh, konsumsi 15 g karbohidrat cepat (mis. 1 sdm gula/teh manis) dan cek ulang 15 menit; bila lemas berat/kebingungan segera ke IGD."
+    "label": "Gula Darah Terlalu Rendah (<70 mg/dL)",
+    "summary": "Gula darah Anda terlalu rendah (hipoglikemia, <70 mg/dL). Bila masih sadar penuh, segera makan atau minum 15 g gula (mis. 1 sdm gula atau teh manis), lalu cek ulang 15 menit kemudian. Bila sangat lemas atau bingung, segera ke IGD."
   }
 }

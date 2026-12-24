@@ -10,7 +10,7 @@
   },
   "expected": {
     "headline": "Gula darah 58 mg/dL (Gula Darah Puasa (GDP))",
-    "meaning": "Hipoglikemia (<70 mg/dL)",
+    "meaning": "Gula Darah Terlalu Rendah (<70 mg/dL)",
     "next_step": "Segera konsumsi gula cepat (misalnya minuman manis) dan hubungi dokter bila sering terjadi."
   }
 }

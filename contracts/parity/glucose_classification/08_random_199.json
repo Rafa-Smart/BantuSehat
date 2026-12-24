@@ -8,7 +8,7 @@
     "band": "normal",
     "status": "normal",
     "is_hypoglycemia": false,
-    "label": "Dalam Rentang Normal",
-    "summary": "Tidak melewati ambang prediabetes/diabetes pada konteks ini."
+    "label": "Normal",
+    "summary": "Gula darah Anda dalam batas normal untuk jenis pemeriksaan ini."
   }
 }
