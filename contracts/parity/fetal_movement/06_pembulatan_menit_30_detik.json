@@ -10,7 +10,7 @@
     "finished": true,
     "severity": "monitor",
     "title": "Sesi Dihentikan Sebelum Target",
-    "interpretation": "Sesi dihentikan pada menit ke-2 dengan 2 gerakan. Hasil ini belum bisa disimpulkan karena batas 2 jam belum tercapai. Ulangi sesi dan hitung sampai 10 gerakan atau 2 jam. Bila janin terasa jauh lebih jarang bergerak dari biasanya, segera hubungi bidan, puskesmas, atau igd kebidanan. jangan menunggu sampai besok.",
+    "interpretation": "Penghitungan dihentikan pada menit ke-2 dengan 2 gerakan. Hasil ini belum bisa disimpulkan karena waktunya belum 2 jam. Ulangi dan hitung sampai 10 gerakan atau 2 jam. Bila bayi terasa jauh lebih jarang bergerak dari biasanya, segera hubungi bidan, puskesmas, atau igd kebidanan. jangan menunggu sampai besok.",
     "clock": "01:30"
   }
 }

@@ -234,13 +234,13 @@ export function summarizeHearingOutcome(
   const totalExpected = HEARING_FREQUENCIES_HZ.length * 2;
   const totalHeard = rightHeardHz.length + leftHeardHz.length;
   const asymNote = asymmetricAlert
-    ? ' Terdeteksi perbedaan ambang relatif cukup mencolok antara telinga kanan dan kiri.'
+    ? ' Ada perbedaan yang cukup jelas antara pendengaran telinga kanan dan kiri.'
     : '';
   if (totalHeard === totalExpected && !asymmetricAlert) {
-    return 'Semua nada uji (250–8000 Hz) pada kedua telinga terdengar pada level relatif aman. Ini bukan audiometri terkalibrasi.';
+    return 'Semua nada tes (250–8000 Hz) terdengar di kedua telinga pada volume yang wajar. Ini tes awal, bukan tes pendengaran resmi (audiometri) dengan alat terkalibrasi.';
   }
   if (totalHeard >= totalExpected - 2 && !asymmetricAlert) {
-    return `Sebagian besar nada terdengar (${totalHeard}/${totalExpected} frekuensi). Jika Anda merasa pendengaran menurun, periksakan ke fasilitas kesehatan.`;
+    return `Sebagian besar nada terdengar (${totalHeard}/${totalExpected} nada). Jika Anda merasa pendengaran menurun, periksakan ke puskesmas atau dokter THT.`;
   }
-  return `Beberapa frekuensi tidak terdengar pada level relatif aman (${totalHeard}/${totalExpected}).${asymNote} Disarankan konsultasi THT/audiologi untuk audiometri baku.`;
+  return `Beberapa nada tidak terdengar pada volume yang wajar (${totalHeard}/${totalExpected}).${asymNote} Sebaiknya periksakan ke dokter THT untuk tes pendengaran resmi (audiometri).`;
 }

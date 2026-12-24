@@ -73,7 +73,7 @@ function latestActions(logs: readonly PatientAdherenceLog[], day: string, slots:
 
 function gradeFor(totalScheduled: number, rate: number): Pick<AdherenceAnalytics, 'grade' | 'gradeLabel'> {
   if (totalScheduled === 0) return { grade: 'noData', gradeLabel: 'Belum Ada Jadwal' };
-  if (rate >= 80) return { grade: 'excellent', gradeLabel: 'Sangat Baik (Patuh)' };
+  if (rate >= 80) return { grade: 'excellent', gradeLabel: 'Sangat Baik, Selalu Tepat Jadwal' };
   if (rate >= 60) return { grade: 'good', gradeLabel: 'Cukup Baik' };
   return { grade: 'needsAttention', gradeLabel: 'Perlu Ditingkatkan' };
 }

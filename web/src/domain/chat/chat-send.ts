@@ -1,8 +1,8 @@
 import type { ChatMessage } from '@/domain/entities/chat';
 
-export const CHAT_SEND_FALLBACK_ERROR = 'Pesan belum terkirim. Terjadi gangguan pada koneksi atau server.';
+export const CHAT_SEND_FALLBACK_ERROR = 'Pesan belum terkirim karena ada gangguan koneksi atau server. Silakan coba lagi.';
 export const CHAT_CONSENT_REQUIRED_ERROR =
-  'Persetujuan privasi aktif diperlukan sebelum fitur kesehatan digunakan. Silakan buka halaman /consent untuk menyetujui pemrosesan data medis.';
+  'Anda perlu menyetujui kebijakan privasi sebelum memakai fitur kesehatan. Buka halaman /consent untuk memberi persetujuan pengolahan data kesehatan Anda.';
 
 /** Teks galat untuk pesan AI bertanda galat: galat persetujuan/403 diganti teks persetujuan privasi. */
 export function resolveChatSendErrorText(err: unknown): string {

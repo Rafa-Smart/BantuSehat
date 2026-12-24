@@ -53,15 +53,15 @@ describe('Radar & BPOM Medicines Use Cases', () => {
 
       await expect(
         useCase.execute({ latitude: -95, longitude: 106.827 }),
-      ).rejects.toThrow('Koordinat latitude tidak valid (-90 hingga 90).');
+      ).rejects.toThrow('Lokasi tidak terbaca dengan benar (garis lintang harus -90 sampai 90). Coba izinkan GPS lagi atau ketik alamat.');
 
       await expect(
         useCase.execute({ latitude: 91, longitude: 106.827 }),
-      ).rejects.toThrow('Koordinat latitude tidak valid (-90 hingga 90).');
+      ).rejects.toThrow('Lokasi tidak terbaca dengan benar (garis lintang harus -90 sampai 90). Coba izinkan GPS lagi atau ketik alamat.');
 
       await expect(
         useCase.execute({ latitude: Number.NaN, longitude: 106.827 }),
-      ).rejects.toThrow('Koordinat latitude tidak valid (-90 hingga 90).');
+      ).rejects.toThrow('Lokasi tidak terbaca dengan benar (garis lintang harus -90 sampai 90). Coba izinkan GPS lagi atau ketik alamat.');
     });
 
     it('rejects invalid longitude values', async () => {
@@ -70,11 +70,11 @@ describe('Radar & BPOM Medicines Use Cases', () => {
 
       await expect(
         useCase.execute({ latitude: -6.175, longitude: -185 }),
-      ).rejects.toThrow('Koordinat longitude tidak valid (-180 hingga 180).');
+      ).rejects.toThrow('Lokasi tidak terbaca dengan benar (garis bujur harus -180 sampai 180). Coba izinkan GPS lagi atau ketik alamat.');
 
       await expect(
         useCase.execute({ latitude: -6.175, longitude: 181 }),
-      ).rejects.toThrow('Koordinat longitude tidak valid (-180 hingga 180).');
+      ).rejects.toThrow('Lokasi tidak terbaca dengan benar (garis bujur harus -180 sampai 180). Coba izinkan GPS lagi atau ketik alamat.');
     });
 
     it('rejects radius outside 0.5 - 50.0 km', async () => {
@@ -83,11 +83,11 @@ describe('Radar & BPOM Medicines Use Cases', () => {
 
       await expect(
         useCase.execute({ latitude: -6.175, longitude: 106.827, radiusKm: 0.2 }),
-      ).rejects.toThrow('Radius pencarian harus berada antara 0.5 hingga 50.0 km.');
+      ).rejects.toThrow('Jarak pencarian harus antara 0,5 sampai 50 km.');
 
       await expect(
         useCase.execute({ latitude: -6.175, longitude: 106.827, radiusKm: 60 }),
-      ).rejects.toThrow('Radius pencarian harus berada antara 0.5 hingga 50.0 km.');
+      ).rejects.toThrow('Jarak pencarian harus antara 0,5 sampai 50 km.');
     });
   });
 
