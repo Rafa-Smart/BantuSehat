@@ -1,0 +1,27 @@
+{
+  "description": "0/0 benar",
+  "input": {
+    "correct": 0,
+    "attempts": 0,
+    "remaining": [
+      90,
+      61,
+      60,
+      31,
+      30,
+      0
+    ]
+  },
+  "expected": {
+    "acc": 0,
+    "rel": "low",
+    "segments": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      2
+    ]
+  }
+}

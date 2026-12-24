@@ -1,0 +1,16 @@
+{
+  "description": "ingatan bebas dengan tanda baca",
+  "input": {
+    "free": "meja, BIRU.dokter\nsepeda; kursi",
+    "picked": [],
+    "math": 3
+  },
+  "expected": {
+    "freeHits": 4,
+    "recogHits": 0,
+    "falseAlarms": 0,
+    "netRecognition": 0,
+    "best": 4,
+    "rel": "high"
+  }
+}
