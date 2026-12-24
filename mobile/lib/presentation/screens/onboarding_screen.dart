@@ -31,7 +31,7 @@ class _OnboardingSlideData {
 
 const _slides = <_OnboardingSlideData>[
   _OnboardingSlideData(
-    eyebrow: '01 / KENALAN DENGAN BINO',
+    eyebrow: '01 / KENALAN',
     title: 'Halo, aku Bino!',
     description: 'Teman untuk memahami langkah kesehatan berikutnya.',
     pose: BinoPose.waving,
@@ -49,8 +49,8 @@ const _slides = <_OnboardingSlideData>[
     lottieAsset: 'doctor_patient.json',
   ),
   _OnboardingSlideData(
-    eyebrow: '03 / PINDAI & DETAK JANTUNG',
-    title: 'Pindai Lebih Cerdas',
+    eyebrow: '03 / PINDAI CERDAS',
+    title: 'Baca Lab, Kulit & Luka',
     description: 'Bawa hasil pemeriksaan ke satu tempat.',
     pose: BinoPose.lab,
     accentBg: Color(0xFFFFE4E6),
@@ -58,7 +58,7 @@ const _slides = <_OnboardingSlideData>[
     lottieAsset: 'document_scan.json',
   ),
   _OnboardingSlideData(
-    eyebrow: '04 / FASKES, RME & DARURAT',
+    eyebrow: '04 / FASKES & DARURAT',
     title: 'Siap Saat Dibutuhkan',
     description: 'Cari bantuan dan siapkan ringkasan untuk dokter.',
     pose: BinoPose.firstAid,
@@ -67,8 +67,8 @@ const _slides = <_OnboardingSlideData>[
     lottieAsset: 'emergency_ambulance.json',
   ),
   _OnboardingSlideData(
-    eyebrow: '05 / PRIVASI & BATASAN MEDIS',
-    title: 'Aman & Terkendali',
+    eyebrow: '05 / PRIVASI & AMAN',
+    title: 'Data Aman & Terkendali',
     description: 'Kamu mengatur data. Dokter tetap jadi andalan.',
     pose: BinoPose.checklist,
     accentBg: Color(0xFFE0E7FF),

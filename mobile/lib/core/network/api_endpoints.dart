@@ -90,17 +90,12 @@ class ApiEndpoints {
   }
 
   // Feature 1: Clinical Triage & Chatbot RAG
-  static String get triageEvaluate => '$baseUrl/triage/evaluate';
   static String get triageChat => '$baseUrl/triage/chat';
   static String get accountLabel => '$baseUrl/profile/account-label';
 
   // Feature 2: LabScan (OCR & LOINC Kemenkes)
-  // Backend contract: POST /lab/scan-text and POST /lab/upload-doc.
-  static String get labScanText => '$baseUrl/lab/scan-text';
+  // Backend contract: POST /lab/upload-doc.
   static String get labUploadDocument => '$baseUrl/lab/upload-doc';
-  // Legacy aliases kept for older callers; both now point to the live route.
-  static String get labNormalize => labScanText;
-  static String get labInterpret => labScanText;
 
   // Feature 3: DermaScan (skrining lesi kulit dan kotak fokus model)
   static String get skinAnalyze => '$baseUrl/skin/analyze';
@@ -154,9 +149,6 @@ class ApiEndpoints {
         : 'https://www.bantusehat.web.id';
     return base;
   }
-
-  static String get webSettingsTelegramUrl =>
-      '$webBaseUrl/app/pengaturan#telegram';
 
   // Feature 8: Doctor Handshake & Dual-View RME
   static String get handshakeCreate => '$baseUrl/handshake/create';
