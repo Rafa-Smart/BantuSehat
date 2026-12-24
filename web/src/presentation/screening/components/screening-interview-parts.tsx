@@ -14,16 +14,19 @@ export function InterviewHeader({ onGoBack, questionNumber, selectedModule, curr
   currentQuestion: ScreeningQuestion;
 }) {
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 text-xs">
+    <div className="flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white p-2 pl-3 text-xs shadow-[0_1px_2px_rgba(8,40,56,0.04)]">
       <button
         type="button"
         onClick={onGoBack}
-        className="inline-flex items-center gap-1 font-bold text-navy-800 hover:text-teal-700 transition-colors cursor-pointer"
+        className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl px-2 font-bold text-navy-800 hover:bg-sky-50 transition-colors cursor-pointer"
       >
         &larr; Kembali
       </button>
-      <span className="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 font-bold text-[11px] border border-teal-200/70">
-        Pertanyaan {questionNumber} • {selectedModule.title}
+      <span aria-hidden="true" className="h-6 w-px shrink-0 bg-slate-200" />
+      <span className="min-w-0 flex-1 truncate font-bold text-navy-900 text-[13px]">
+        <span className="mr-2 rounded-full bg-sky-50 px-2.5 py-1 text-[11px] text-sky-800">Pertanyaan {questionNumber}</span>
+        <span className="sr-only"> • </span>
+        {selectedModule.title}
       </span>
       <InterviewEvidenceButton module={selectedModule} question={currentQuestion} />
     </div>
