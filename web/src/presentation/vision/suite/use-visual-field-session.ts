@@ -43,7 +43,7 @@ export function persistVisualFieldResult(
       right_quadrants: r.seenRatioByQuadrant,
       left_quadrants: l.seenRatioByQuadrant,
     },
-    'Lapang Pandang',
+    'Luas Pandangan',
     { reliability_grade: rel },
     rel === 'low' ? 'fair' : 'indicative',
     id,

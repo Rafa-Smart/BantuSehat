@@ -18,7 +18,7 @@ export function VisualFieldActiveView({ session }: { session: VisualFieldSession
   return (
     <FrostedGlassCard padding="p-6" className="space-y-4">
       <h2 className="text-lg font-bold text-navy-800">
-        Skrining Lapang Pandang Sentral (20 Trial · 4 Kuadran)
+        Tes Luas Pandangan Tengah (20 Kali · 4 Sudut)
       </h2>
       <p className="text-xs text-text-muted">
         Fokus pada tanda + di tengah. Klik &quot;Kilat Terlihat!&quot; saat titik muncul di sudut, atau &quot;Tanda + Biru&quot; jika tanda + pusat berkedip biru.
@@ -68,7 +68,7 @@ export function VisualFieldActiveView({ session }: { session: VisualFieldSession
           className="w-full rounded-xl bg-navy-800 px-4 py-3 text-sm font-bold text-white hover:bg-navy-700"
         >
           {vfEye === 0
-            ? 'Mulai Mata Kanan (20 Trial)'
+            ? 'Mulai Mata Kanan (20 Kali)'
             : `Lanjut Mata Kiri (Kanan terlewat ${vfRightSummary?.missedCount ?? 0})`}
         </button>
       ) : (

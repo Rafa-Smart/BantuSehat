@@ -67,7 +67,7 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
         left_affected_pct: leftAmslerSum.affectedPct,
         uses_corrective_lens: amslerUsesLens,
       },
-      'Amsler Grid 20×20',
+      'Tes Garis Kisi (Amsler)',
       { viewing_distance_cm: 30, protocol_mode: 'amsler_20x20' },
       'indicative',
       id,

@@ -20,24 +20,24 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Tes Penglihatan Lanjutan'), findsOneWidget);
-      expect(find.text('Kontras'), findsOneWidget);
+      expect(find.text('Lima Tes Penglihatan Lainnya'), findsOneWidget);
+      expect(find.text('Kontras Huruf'), findsOneWidget);
 
-      await tester.tap(find.text('Amsler Grid'));
+      await tester.tap(find.text('Garis Kisi (Amsler)'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Amsler Grid'), findsWidgets);
+      expect(find.textContaining('Garis Kisi (Amsler)'), findsWidgets);
 
       await tester.tap(find.text('Baca Dekat (Jaeger)'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Baca Dekat'), findsWidgets);
 
-      await tester.tap(find.text('Lapang Pandang'));
+      await tester.tap(find.text('Luas Pandangan'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Lapang Pandang'), findsWidgets);
+      expect(find.textContaining('Luas Pandangan'), findsWidgets);
 
-      await tester.tap(find.text('Duokrom'));
+      await tester.tap(find.text('Merah–Hijau (Duokrom)'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Duokrom'), findsWidgets);
+      expect(find.textContaining('Merah–Hijau (Duokrom)'), findsWidgets);
 
       await tester.tap(find.text('Merah Lebih Jelas').first);
       await tester.pumpAndSettle();
@@ -45,7 +45,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Tugas Keseimbangan Duokrom (Merah–Hijau)'),
+        find.text('Hasil Tes Merah–Hijau (Duokrom)'),
         findsOneWidget,
       );
       await tester.tap(find.text('Konsultasikan Hasil Ini ke Chat AI'));

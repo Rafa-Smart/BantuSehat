@@ -4,19 +4,19 @@ import type { MethodologyReference } from '@/presentation/components/screening-f
 export type VisionTab = 'contrast' | 'amsler' | 'jaeger' | 'duochrome' | 'visual_field';
 
 export const VISION_METHODOLOGY: MethodologyReference = {
-  title: 'Pemeriksaan Mandiri Penglihatan Tambahan (5 Modul)',
+  title: 'Lima Tes Penglihatan Tambahan (Tes Mandiri)',
   protocolSummary:
-    'Tugas interaktif buatan BantuSehat untuk kontras, distorsi pusat (grid Amsler), baca dekat, duokrom, dan deteksi stimulus sederhana.',
+    'Tes interaktif buatan BantuSehat untuk kontras huruf, garis bengkok di pusat penglihatan (kisi Amsler), baca dekat, merah–hijau (duokrom), dan titik di tepi pandangan.',
   metricNotes:
-    'Skor menunjukkan jawaban pada tugas ini saja. Tidak ada ambang diagnosis tervalidasi untuk versi digital BantuSehat.',
+    'Skor hanya menggambarkan jawaban Anda pada tes ini. Belum ada batas diagnosis yang teruji untuk versi digital BantuSehat.',
   validationStatus:
-    'Protokol dan tampilan digital suite ini belum divalidasi terhadap pemeriksaan klinis. Skor, kontrol fiksasi, dan koreksi gamma tidak sama dengan akurasi klinis.',
+    'Cara tes dan tampilan digital ini belum dibandingkan dengan pemeriksaan di klinik. Skor, cek pandangan ke tengah, dan penyesuaian kecerahan layar tidak sama dengan ketepatan medis.',
   citations: [
     'Pelli DG, Robson JG. Clin Vision Sci. 1988.',
     'Amsler M. Br J Ophthalmol. 1953.',
   ],
   limitations:
-    'Bukan pemeriksaan mata atau perimetri klinis. Layar tidak dikalibrasi fotometer; tugas ini tidak dapat menyingkirkan glaukoma, gangguan makula, atau kelainan refraksi.',
+    'Bukan pemeriksaan mata resmi atau tes luas pandangan klinis (perimetri). Kecerahan layar tidak diukur dengan alat, jadi tes ini tidak bisa menyingkirkan glaukoma, gangguan pusat penglihatan (makula), atau kebutuhan kacamata.',
 };
 
 export function nowMs(): number {

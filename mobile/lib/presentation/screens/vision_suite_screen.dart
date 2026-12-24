@@ -276,7 +276,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           instrumentId: 'contrast_sensitivity',
           sourceType: 'contrast_plate_response',
           result: {'right_log_cs': _csRightLogCs, 'left_log_cs': _csLeftLogCs},
-          journeyLabel: 'Sensitivitas Kontras',
+          journeyLabel: 'Tes Kontras Huruf',
           extraMeta: const {
             'gamma_corrected': true,
             'protocol_mode': 'pelli_robson_6afc',
@@ -416,7 +416,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               'right_quadrants': r.seenRatioByQuadrant,
               'left_quadrants': l.seenRatioByQuadrant,
             },
-            journeyLabel: 'Lapang Pandang',
+            journeyLabel: 'Luas Pandangan',
             extraMeta: {'reliability_grade': reliabilityCode(rel)},
           ),
         );
@@ -499,7 +499,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
-        title: 'Tes Penglihatan Lanjutan',
+        title: 'Lima Tes Penglihatan Lainnya',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.advancedVision)],
       ),
       body: Container(
@@ -521,11 +521,11 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                     spacing: 6,
                     runSpacing: 6,
                     children: [
-                      _tabPill(VisionSubTest.contrast, 'Kontras'),
-                      _tabPill(VisionSubTest.amsler, 'Amsler Grid'),
+                      _tabPill(VisionSubTest.contrast, 'Kontras Huruf'),
+                      _tabPill(VisionSubTest.amsler, 'Garis Kisi (Amsler)'),
                       _tabPill(VisionSubTest.jaeger, 'Baca Dekat (Jaeger)'),
-                      _tabPill(VisionSubTest.duochrome, 'Duokrom'),
-                      _tabPill(VisionSubTest.visualField, 'Lapang Pandang'),
+                      _tabPill(VisionSubTest.duochrome, 'Merah–Hijau (Duokrom)'),
+                      _tabPill(VisionSubTest.visualField, 'Luas Pandangan'),
                     ],
                   ),
                 ],
@@ -624,12 +624,12 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Tugas Persepsi Kontras (Eksploratif)',
+            'Tes Kontras Huruf (Tes Awal)',
             style: AppTypography.titleLarge,
           ),
           const SizedBox(height: 4),
           Text(
-            'Mata ${_csEye == 0 ? "Kanan" : "Kiri"} · Tingkat stimulus ${logCs.toStringAsFixed(2)} · Huruf ${_csLetterPos + 1}/3',
+            'Mata ${_csEye == 0 ? "Kanan" : "Kiri"} · Tingkat kontras ${logCs.toStringAsFixed(2)} · Huruf ${_csLetterPos + 1}/3',
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.navy800,
               fontWeight: FontWeight.w700,
@@ -742,7 +742,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Amsler Grid (Makula Sentral) · 20×20',
+            'Garis Kisi Pusat Penglihatan (Amsler) · 20×20',
             style: AppTypography.titleLarge,
           ),
           const SizedBox(height: 4),
@@ -766,7 +766,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               ),
               const Spacer(),
               IconButton(
-                tooltip: 'Mode Hitam/Putih Terbalik',
+                tooltip: 'Mode Latar Gelap',
                 icon: Icon(
                   _amslerInverted
                       ? Icons.light_mode_rounded
@@ -787,7 +787,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                     setState(() => _amslerBrush = AmslerMarkType.wavy),
               ),
               ChoiceChip(
-                label: const Text('Bercak Hilang'),
+                label: const Text('Ada Bagian Hilang'),
                 selected: _amslerBrush == AmslerMarkType.scotoma,
                 onSelected: (_) =>
                     setState(() => _amslerBrush = AmslerMarkType.scotoma),
@@ -930,7 +930,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                                 'left_affected_pct': leftSum.affectedPct,
                                 'uses_corrective_lens': _amslerUsesLens,
                               },
-                              journeyLabel: 'Amsler Grid 20×20',
+                              journeyLabel: 'Tes Garis Kisi (Amsler)',
                               extraMeta: const {
                                 'viewing_distance_cm': 30,
                                 'protocol_mode': 'amsler_20x20',
@@ -987,7 +987,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                 'left_best_j': _jaegerLeftBest ?? 15,
                 'pixels_per_mm': double.parse(pixelsPerMm.toStringAsFixed(2)),
               },
-              journeyLabel: 'Baca Dekat Jaeger',
+              journeyLabel: 'Tes Baca Dekat',
             ),
           );
         }
@@ -1009,7 +1009,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               if (_savedPixelsPerMm == null) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Tempelkan kartu ATM/KTP (85,6 mm) dan sesuaikan slider hingga lebar kotak cocok:',
+                  'Tempelkan kartu ATM/KTP (85,6 mm) ke layar, lalu geser slider sampai lebar kotak sama dengan kartu:',
                   style: AppTypography.caption,
                 ),
                 const SizedBox(height: 6),
@@ -1058,7 +1058,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Verifikasi: Frasa mana yang terdapat pada kalimat di atas?',
+                'Cek: kata mana yang ada di kalimat di atas?',
                 style: AppTypography.caption.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -1159,7 +1159,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Tes Duokrom (Keseimbangan Merah-Hijau · 3 Trial)',
+            'Tes Merah–Hijau (Duokrom) · 3 Kali Acak',
             style: AppTypography.titleLarge,
           ),
           const SizedBox(height: 6),
@@ -1178,7 +1178,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           ),
           const SizedBox(height: 12),
           _buildDuochromeEyeRow(
-            'Mata Kanan (${_duoRightTrials.length}/3 · ${rightSum.consistent ? "Konsisten" : "Catat ≥2x"})',
+            'Mata Kanan (${_duoRightTrials.length}/3 · ${rightSum.consistent ? "Konsisten" : "Ulangi min. 2x"})',
             _duoRightTrials.isEmpty ? 'equal' : _duoRightTrials.last,
             (v) => setState(() {
               if (_duoRightTrials.length >= 3) _duoRightTrials.clear();
@@ -1188,7 +1188,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           ),
           const SizedBox(height: 8),
           _buildDuochromeEyeRow(
-            'Mata Kiri (${_duoLeftTrials.length}/3 · ${leftSum.consistent ? "Konsisten" : "Catat ≥2x"})',
+            'Mata Kiri (${_duoLeftTrials.length}/3 · ${leftSum.consistent ? "Konsisten" : "Ulangi min. 2x"})',
             _duoLeftTrials.isEmpty ? 'equal' : _duoLeftTrials.last,
             (v) => setState(() {
               if (_duoLeftTrials.length >= 3) _duoLeftTrials.clear();
@@ -1228,7 +1228,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                             _duoLeftTrials.length,
                           ),
                         },
-                        journeyLabel: 'Duokrom',
+                        journeyLabel: 'Merah–Hijau (Duokrom)',
                         extraMeta: {
                           'reliability_grade':
                               (rightSum.consistent && leftSum.consistent)
@@ -1309,13 +1309,13 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Skrining Lapang Pandang Sentral (20 Trial · 4 Kuadran)',
+            'Tes Luas Pandangan Tengah (20 Kali · 4 Sudut)',
             style: AppTypography.titleLarge,
           ),
           const SizedBox(height: 6),
           Text(
             'Fokus terus pada tanda + di tengah. Tekan "Kilat Terlihat!" saat titik muncul di sudut, '
-            'atau tekan "Tanda + Biru" bila tanda + tengah menyala biru (uji fiksasi).',
+            'atau tekan "Tanda + Biru" bila tanda + tengah menyala biru (untuk cek pandangan tetap ke tengah).',
             style: AppTypography.bodySmall,
           ),
           const SizedBox(height: 12),
@@ -1368,7 +1368,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               icon: const Icon(Icons.play_arrow_rounded),
               label: Text(
                 _vfEye == 0
-                    ? 'Mulai Mata Kanan (20 Trial)'
+                    ? 'Mulai Mata Kanan (20 Kali)'
                     : 'Lanjut Mata Kiri (Kanan terlewat ${_vfRightSummary?.missedCount ?? 0})',
               ),
             ),

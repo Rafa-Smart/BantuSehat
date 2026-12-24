@@ -38,7 +38,7 @@ export function useContrastSession(persistMeasurement: PersistMeasurement) {
       'contrast_sensitivity',
       'contrast_plate_response',
       { right_log_cs: rLog, left_log_cs: lLog },
-      'Sensitivitas Kontras',
+      'Tes Kontras Huruf',
       { gamma_corrected: true, protocol_mode: 'pelli_robson_6afc' },
       'indicative',
       id,
