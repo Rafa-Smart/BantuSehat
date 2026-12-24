@@ -69,7 +69,7 @@ export function evaluateThi25(answers: Record<number, number>): ThiEvaluation {
       catastrophicScore: catastrophic,
       grade: 1,
       gradeLabel: 'Derajat 1 · Sangat Ringan',
-      summary: 'Dampak tinitus minimal; biasanya hanya terasa di lingkungan sunyi dan mudah diabaikan.',
+      summary: 'Telinga berdenging (tinitus) hampir tidak mengganggu. Biasanya hanya terasa di tempat sunyi dan mudah diabaikan.',
     };
   }
   if (totalScore <= 36) {
@@ -80,7 +80,7 @@ export function evaluateThi25(answers: Record<number, number>): ThiEvaluation {
       catastrophicScore: catastrophic,
       grade: 2,
       gradeLabel: 'Derajat 2 · Ringan',
-      summary: 'Tinitus mudah disadari saat lelah/stres, namun umumnya dapat tertutup suara sekitar.',
+      summary: 'Dengingan mudah terasa saat lelah atau stres, tetapi biasanya tertutup suara di sekitar.',
     };
   }
   if (totalScore <= 56) {
@@ -91,7 +91,7 @@ export function evaluateThi25(answers: Record<number, number>): ThiEvaluation {
       catastrophicScore: catastrophic,
       grade: 3,
       gradeLabel: 'Derajat 3 · Sedang',
-      summary: 'Tinitus mulai terasa meski ada suara latar dan dapat mengganggu fokus atau tidur sesekali.',
+      summary: 'Dengingan tetap terasa meski ada suara di sekitar, dan kadang mengganggu konsentrasi atau tidur.',
     };
   }
   if (totalScore <= 76) {
@@ -102,7 +102,7 @@ export function evaluateThi25(answers: Record<number, number>): ThiEvaluation {
       catastrophicScore: catastrophic,
       grade: 4,
       gradeLabel: 'Derajat 4 · Berat',
-      summary: 'Tinitus sangat mengganggu aktivitas harian dan tidur. Disarankan konsultasi dokter THT-KL.',
+      summary: 'Dengingan sangat mengganggu kegiatan sehari-hari dan tidur. Sebaiknya periksakan ke dokter THT.',
     };
   }
   return {
@@ -111,7 +111,7 @@ export function evaluateThi25(answers: Record<number, number>): ThiEvaluation {
     emotionalScore: emotional,
     catastrophicScore: catastrophic,
     grade: 5,
-    gradeLabel: 'Derajat 5 · Katastropik',
-    summary: 'Beban tinitus sangat berat terhadap kualitas hidup. Sangat dianjurkan evaluasi komprehensif dokter THT-KL.',
+    gradeLabel: 'Derajat 5 · Sangat Berat',
+    summary: 'Dengingan sangat membebani hidup Anda sehari-hari. Sangat dianjurkan untuk diperiksa menyeluruh oleh dokter THT.',
   };
 }

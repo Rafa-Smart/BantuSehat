@@ -4,6 +4,6 @@
     "message": null
   },
   "expected": {
-    "text": "Pesan belum terkirim. Terjadi gangguan pada koneksi atau server."
+    "text": "Pesan belum terkirim karena ada gangguan koneksi atau server. Silakan coba lagi."
   }
 }

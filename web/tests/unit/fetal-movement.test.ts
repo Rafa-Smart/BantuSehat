@@ -31,7 +31,7 @@ describe('evaluateFetalSession', () => {
 
   it('never claims the 2-hour limit when time was exceeded', () => {
     const r = evaluateFetalSession({ kickCount: 10, elapsedSeconds: 3000, stoppedByUser: false });
-    expect(r.interpretation).toContain('masih dalam batas 2 jam');
+    expect(r.interpretation).toContain('masih di bawah batas 2 jam');
   });
 });
 

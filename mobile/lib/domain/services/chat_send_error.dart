@@ -1,8 +1,8 @@
 /// Teks galat kirim chat; port 1:1 `web/src/domain/chat/chat-send.ts`.
 const chatSendFallbackError =
-    'Pesan belum terkirim. Terjadi gangguan pada koneksi atau server.';
+    'Pesan belum terkirim karena ada gangguan koneksi atau server. Silakan coba lagi.';
 const chatConsentRequiredError =
-    'Persetujuan privasi aktif diperlukan sebelum fitur kesehatan digunakan. Silakan buka halaman /consent untuk menyetujui pemrosesan data medis.';
+    'Anda perlu menyetujui kebijakan privasi sebelum memakai fitur kesehatan. Buka halaman /consent untuk memberi persetujuan pengolahan data kesehatan Anda.';
 
 /// [rawMessage] adalah pesan galat yang bisa ditampilkan (mis. `ApiException.message`),
 /// atau null bila galat tidak membawa pesan; galat persetujuan/403 diganti teks persetujuan.

@@ -11,7 +11,7 @@ export class FindNearbyFacilitiesUseCase {
       query.latitude < -90 ||
       query.latitude > 90
     ) {
-      throw new Error('Koordinat latitude tidak valid (-90 hingga 90).');
+      throw new Error('Lokasi tidak terbaca dengan benar (garis lintang harus -90 sampai 90). Coba izinkan GPS lagi atau ketik alamat.');
     }
 
     if (
@@ -20,12 +20,12 @@ export class FindNearbyFacilitiesUseCase {
       query.longitude < -180 ||
       query.longitude > 180
     ) {
-      throw new Error('Koordinat longitude tidak valid (-180 hingga 180).');
+      throw new Error('Lokasi tidak terbaca dengan benar (garis bujur harus -180 sampai 180). Coba izinkan GPS lagi atau ketik alamat.');
     }
 
     const radius = query.radiusKm ?? 5.0;
     if (typeof radius !== 'number' || Number.isNaN(radius) || radius < 0.5 || radius > 50.0) {
-      throw new Error('Radius pencarian harus berada antara 0.5 hingga 50.0 km.');
+      throw new Error('Jarak pencarian harus antara 0,5 sampai 50 km.');
     }
 
     return this.repository.getNearbyFacilities({

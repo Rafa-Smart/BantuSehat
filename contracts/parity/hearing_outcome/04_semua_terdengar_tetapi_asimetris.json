@@ -22,6 +22,6 @@
     "asym": true
   },
   "expected": {
-    "text": "Beberapa frekuensi tidak terdengar pada level relatif aman (14/14). Terdeteksi perbedaan ambang relatif cukup mencolok antara telinga kanan dan kiri. Disarankan konsultasi THT/audiologi untuk audiometri baku."
+    "text": "Beberapa nada tidak terdengar pada volume yang wajar (14/14). Ada perbedaan yang cukup jelas antara pendengaran telinga kanan dan kiri. Sebaiknya periksakan ke dokter THT untuk tes pendengaran resmi (audiometri)."
   }
 }

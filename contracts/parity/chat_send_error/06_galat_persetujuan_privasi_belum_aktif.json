@@ -4,6 +4,6 @@
     "message": "Persetujuan privasi belum aktif"
   },
   "expected": {
-    "text": "Persetujuan privasi aktif diperlukan sebelum fitur kesehatan digunakan. Silakan buka halaman /consent untuk menyetujui pemrosesan data medis."
+    "text": "Anda perlu menyetujui kebijakan privasi sebelum memakai fitur kesehatan. Buka halaman /consent untuk memberi persetujuan pengolahan data kesehatan Anda."
   }
 }
