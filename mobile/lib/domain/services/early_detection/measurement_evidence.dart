@@ -1,10 +1,10 @@
 part of 'screening_evidence.dart';
 
 const _pulse = ScreeningEvidence(
-  title: 'Nadi dari kamera PPG',
-  rationale: 'Cahaya dari flash membantu kamera membaca perubahan terang pada ujung jari ketika volume darah berubah tiap denyut.',
-  data: 'Rata-rata intensitas frame, waktu sampel, interval denyut, serta perkiraan BPM dan kualitas sinyal. Bingkai diproses untuk mengambil intensitas.',
-  limitations: 'Gerakan, penempatan jari, flash, dan model kamera memengaruhi nilai. Ini perkiraan nadi dan bukan EKG, alat diagnosis aritmia, atau pengukur oksigen.',
+  title: 'Denyut nadi lewat kamera (PPG)',
+  rationale: 'Saat jantung berdenyut, jumlah darah di ujung jari berubah sedikit. Dengan bantuan lampu flash, kamera menangkap perubahan terang-gelap itu.',
+  data: 'Tingkat terang gambar kamera, waktu, jarak antar-denyut, perkiraan denyut per menit (BPM), dan mutu sinyal. Gambar hanya diproses untuk membaca tingkat terang.',
+  limitations: 'Gerakan, posisi jari, lampu flash, dan jenis kamera memengaruhi hasil. Ini hanya perkiraan nadi, bukan rekam jantung (EKG), bukan alat untuk mendeteksi irama jantung tidak teratur (aritmia), dan bukan pengukur oksigen.',
   sources: [
     ScreeningSource(
       'PPG dengan kamera ponsel, 2010',
@@ -20,10 +20,10 @@ const _pulse = ScreeningEvidence(
 );
 
 const _bloodPressure = ScreeningEvidence(
-  title: 'Catatan tekanan darah rumahan',
-  rationale: 'Pembacaan berulang dari tensimeter membantu melihat pola yang tidak tampak pada satu kali pengukuran.',
-  data: 'Sistolik, diastolik, nadi bila dicatat, dan waktu pengukuran.',
-  limitations: 'Aplikasi mencatat angka dari tensimeter. Pakai alat lengan atas yang tervalidasi dengan manset sesuai dan gunakan catatan untuk konsultasi.',
+  title: 'Catatan tekanan darah di rumah',
+  rationale: 'Mengukur berulang kali dengan tensimeter membantu melihat pola yang tidak terlihat dari satu kali ukur.',
+  data: 'Angka atas (sistolik), angka bawah (diastolik), nadi bila diisi, dan waktu pengukuran.',
+  limitations: 'Aplikasi hanya mencatat angka dari tensimeter Anda. Pakai tensimeter lengan atas yang sudah teruji dengan manset yang pas, lalu bawa catatannya saat konsultasi.',
   sources: [
     ScreeningSource(
       'Panduan ESC tekanan darah, 2024',
@@ -34,10 +34,10 @@ const _bloodPressure = ScreeningEvidence(
 );
 
 const _glucose = ScreeningEvidence(
-  title: 'Catatan glukosa dan HbA1c',
-  rationale: 'Konteks puasa, sewaktu, setelah makan, dan HbA1c memiliki arti berbeda. Konteks dicatat bersama hasil.',
-  data: 'Nilai glukosa dalam mg/dL atau HbA1c dalam persen, konteks pemeriksaan, dan waktu.',
-  limitations: 'Aplikasi tidak mengukur gula darah. Cek dua jam setelah makan biasa berbeda dari tes toleransi glukosa terstandar; diagnosis memerlukan interpretasi dan konfirmasi klinis yang sesuai.',
+  title: 'Catatan gula darah dan HbA1c',
+  rationale: 'Gula darah saat puasa, sewaktu-waktu, setelah makan, dan rata-rata 3 bulan (HbA1c) punya arti berbeda. Karena itu jenis pemeriksaan dicatat bersama hasilnya.',
+  data: 'Nilai gula darah dalam mg/dL atau HbA1c dalam persen, jenis pemeriksaan, dan waktu.',
+  limitations: 'Aplikasi tidak mengukur gula darah. Cek dua jam setelah makan biasa berbeda dengan tes minum gula di laboratorium (TTGO). Diagnosis tetap perlu dinilai dan dipastikan oleh dokter.',
   sources: [
     ScreeningSource(
       'Pedoman PERKENI, 2021',
@@ -48,10 +48,10 @@ const _glucose = ScreeningEvidence(
 );
 
 const _anthropometry = ScreeningEvidence(
-  title: 'Antropometri dewasa',
-  rationale: 'Indeks massa tubuh merangkum berat terhadap tinggi. Lingkar pinggang memberi informasi tambahan tentang distribusi lemak.',
-  data: 'Berat, tinggi, lingkar pinggang bila diisi, dan IMT yang dihitung dari berat dibagi tinggi kuadrat.',
-  limitations: 'IMT adalah indikator populasi. Komposisi tubuh, usia, kehamilan, dan teknik pengukuran memengaruhi interpretasi hasil individu.',
+  title: 'Berat, tinggi, dan lingkar perut (antropometri)',
+  rationale: 'Indeks berat badan (IMT) membandingkan berat dengan tinggi badan. Lingkar perut menambah gambaran tentang letak lemak di tubuh.',
+  data: 'Berat, tinggi, lingkar perut bila diisi, dan IMT, yaitu berat badan dibagi tinggi badan (dalam meter) kuadrat.',
+  limitations: 'IMT adalah ukuran umum untuk banyak orang. Otot, usia, kehamilan, dan cara mengukur memengaruhi arti hasil untuk Anda pribadi.',
   sources: [
     ScreeningSource(
       'Konsultasi pakar WHO, 2004',
@@ -62,10 +62,10 @@ const _anthropometry = ScreeningEvidence(
 );
 
 const _fetalMovement = ScreeningEvidence(
-  title: 'Catatan gerakan janin',
-  rationale: 'Pencatatan membantu ibu mengingat dan menjelaskan pola gerakan kepada bidan atau dokter.',
-  data: 'Jumlah ketukan saat gerakan dirasakan, durasi, serta status sesi hitung.',
-  limitations: 'Tidak ada satu jumlah yang berlaku untuk semua janin. Jika gerakan berkurang, berhenti, atau polanya berubah, segera hubungi layanan kebidanan tanpa menunggu penghitung atau target.',
+  title: 'Catatan gerakan bayi dalam kandungan',
+  rationale: 'Mencatat gerakan membantu Ibu mengingat dan menceritakan pola gerakan bayi kepada bidan atau dokter.',
+  data: 'Jumlah ketukan setiap kali gerakan terasa, lama penghitungan, dan status penghitungan.',
+  limitations: 'Setiap bayi punya pola gerak sendiri. Jika gerakan berkurang, berhenti, atau polanya berubah, segera hubungi bidan atau layanan kebidanan, tanpa menunggu penghitung atau target.',
   sources: [
     ScreeningSource(
       'Buku KIA Kementerian Kesehatan RI',

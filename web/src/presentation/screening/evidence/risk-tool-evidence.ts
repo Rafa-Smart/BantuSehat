@@ -4,9 +4,9 @@ export const riskToolEvidence = {
   diabetes_risk_findrisc: {
     version: '1.0.0',
     basis: 'Adaptasi instrumen',
-    inputs: 'Usia, IMT, kategori lingkar pinggang, aktivitas, pola makan, riwayat obat, gula darah, keluarga, dan gejala tambahan.',
-    rationale: 'Riwayat dan antropometri membantu memperkirakan risiko diabetes tipe 2 di masa depan. Gejala tambahan digunakan untuk konteks tindak lanjut saat ini.',
-    limit: 'Populasi, kategori dan tambahan triase aplikasi dapat berbeda dari studi FINDRISC. Hasil tidak memberikan probabilitas yang tervalidasi untuk pengguna BantuSehat.',
+    inputs: 'Usia, indeks berat badan (IMT), lingkar perut, aktivitas, pola makan, riwayat obat, gula darah, keluarga, dan keluhan tambahan.',
+    rationale: 'Riwayat serta ukuran tubuh membantu memperkirakan risiko diabetes tipe 2 di masa depan. Keluhan tambahan dipakai untuk menentukan langkah saat ini.',
+    limit: 'Kelompok peserta, kategori, dan tambahan penilaian aplikasi bisa berbeda dari penelitian FINDRISC. Hasilnya bukan peluang risiko yang sudah teruji untuk pengguna BantuSehat.',
     sources: [{
       title: 'Lindström & Tuomilehto · The Diabetes Risk Score (2003)',
       href: 'https://pubmed.ncbi.nlm.nih.gov/12610029/',
@@ -17,9 +17,9 @@ export const riskToolEvidence = {
   sleep_apnea_stopbang: {
     version: '1.0.0',
     basis: 'Adaptasi instrumen',
-    inputs: 'Dengkur, kantuk, henti napas yang diamati, hipertensi, IMT, usia, lingkar leher, jenis kelamin, dan kantuk saat mengemudi.',
-    rationale: 'Gejala dan karakteristik tubuh merupakan bagian pendekatan STOP-Bang untuk memilah risiko apnea tidur. Kantuk saat mengemudi menambah konteks keselamatan.',
-    limit: 'Studi pengembangan melibatkan pasien bedah. Pertanyaan tambahan dan skor aplikasi belum divalidasi untuk populasi pengguna dan tidak menggantikan pemeriksaan tidur.',
+    inputs: 'Mendengkur, mengantuk, napas berhenti saat tidur yang dilihat orang lain, tekanan darah tinggi, IMT, usia, lingkar leher, jenis kelamin, dan mengantuk saat menyetir.',
+    rationale: 'Keluhan dan ciri tubuh adalah bagian dari cara STOP-Bang untuk memilah risiko henti napas saat tidur (apnea tidur). Mengantuk saat menyetir menambah pertimbangan keselamatan.',
+    limit: 'Penelitian pengembangannya dilakukan pada pasien operasi. Pertanyaan tambahan dan skor aplikasi belum diuji pada pengguna BantuSehat dan tidak menggantikan tes tidur.',
     sources: [{
       title: 'Chung dkk. · STOP Questionnaire (2008)',
       href: 'https://pubmed.ncbi.nlm.nih.gov/18431116/',
@@ -30,9 +30,9 @@ export const riskToolEvidence = {
   copd_capture: {
     version: '1.0.0',
     basis: 'Adaptasi instrumen',
-    inputs: 'Paparan asap atau debu, variasi napas, sesak saat aktivitas, kelelahan, riwayat pernapasan, dan tanda bahaya.',
-    rationale: 'Paparan dan dampak gejala membantu mengenali keluhan yang layak dinilai lebih lanjut.',
-    limit: 'Studi CAPTURE menggabungkan kuesioner dan pengukuran arus puncak ekspirasi pada peserta tertentu. Modul ini tidak mengukur arus puncak atau menjalankan algoritme CAPTURE lengkap. Diagnosis PPOK memerlukan spirometri.',
+    inputs: 'Paparan asap atau debu, napas yang naik-turun, sesak saat beraktivitas, rasa lelah, riwayat penyakit paru, dan tanda bahaya.',
+    rationale: 'Paparan dan seberapa besar keluhan mengganggu membantu mengenali kapan keluhan napas perlu diperiksa lebih lanjut.',
+    limit: 'Studi CAPTURE memakai kuesioner sekaligus alat ukur tiupan napas (arus puncak). Modul ini tidak mengukur tiupan napas dan tidak menjalankan CAPTURE secara lengkap. Untuk memastikan PPOK perlu tes fungsi paru (spirometri).',
     sources: [{
       title: 'Martinez dkk. · Pengembangan CAPTURE (2017)',
       href: 'https://pubmed.ncbi.nlm.nih.gov/27783539/',
@@ -43,9 +43,9 @@ export const riskToolEvidence = {
   frailty_frail: {
     version: '1.0.0',
     basis: 'Adaptasi instrumen',
-    inputs: 'Kelelahan, kemampuan naik tangga, berjalan, jumlah kondisi kesehatan, penurunan berat badan, dan jatuh.',
-    rationale: 'FRAIL merangkum lima domain terkait cadangan fisik dan keterbatasan fungsi. Riwayat jatuh memberi konteks tambahan.',
-    limit: 'Butir jatuh berada di luar lima domain FRAIL. Sebutan tingkat risiko dan penilaian aplikasi tidak menggantikan asesmen fungsi geriatri.',
+    inputs: 'Rasa lelah, kemampuan naik tangga, berjalan, jumlah penyakit yang dimiliki, berat badan turun, dan riwayat jatuh.',
+    rationale: 'FRAIL merangkum lima hal yang menunjukkan kekuatan fisik dan keterbatasan gerak. Riwayat jatuh menambah gambaran.',
+    limit: 'Pertanyaan tentang jatuh tidak termasuk lima hal FRAIL. Tingkat risiko dari aplikasi tidak menggantikan pemeriksaan kemampuan fisik lansia oleh tenaga kesehatan.',
     sources: [{
       title: 'Morley dkk. · FRAIL dan luaran kesehatan (2012)',
       href: 'https://pubmed.ncbi.nlm.nih.gov/22836700/',
@@ -56,9 +56,9 @@ export const riskToolEvidence = {
   ipss: {
     version: '1.0.0',
     basis: 'Adaptasi instrumen',
-    inputs: 'Tujuh keluhan terkait berkemih, termasuk aliran lemah, rasa tidak tuntas, nokturia, dan satu pertanyaan tambahan tentang tidak bisa BAK.',
-    rationale: 'Tujuh butir menilai beban gejala saluran kemih bawah. Ketidakmampuan BAK dicatat terpisah karena dapat memerlukan penilaian segera.',
-    limit: 'Total gejala tidak membuktikan pembesaran prostat. Pertanyaan tambahan dan versi aplikasi tidak termasuk dalam studi indeks asli.',
+    inputs: 'Tujuh keluhan saat buang air kecil, seperti pancaran lemah, rasa tidak tuntas, sering bangun malam untuk BAK, dan satu pertanyaan tambahan tentang tidak bisa BAK.',
+    rationale: 'Tujuh pertanyaan menilai seberapa berat keluhan saluran kemih bagian bawah. Tidak bisa BAK dicatat terpisah karena mungkin perlu segera ditangani.',
+    limit: 'Total skor tidak membuktikan pembesaran prostat. Pertanyaan tambahan dan versi aplikasi tidak termasuk dalam penelitian aslinya.',
     sources: [{
       title: 'Barry dkk. · AUA Symptom Index (1992)',
       href: 'https://doi.org/10.1016/S0022-5347(17)36966-5',
@@ -69,9 +69,9 @@ export const riskToolEvidence = {
   osteoporosis_osta: {
     version: '1.0.0',
     basis: 'Adaptasi instrumen',
-    inputs: 'Kategori usia, kategori berat badan, riwayat fraktur, dan pemakaian steroid.',
-    rationale: 'Usia dan berat badan dipilih karena digunakan dalam OSTA. Fraktur dan steroid memberi konteks klinis tambahan.',
-    limit: 'OSTA asli memakai angka usia dan berat badan dengan rumus tertentu. Aplikasi memakai kategori serta poin tambahan, sehingga hasilnya tidak ekuivalen dengan OSTA asli atau hasil pengukuran kepadatan tulang.',
+    inputs: 'Kelompok usia, kelompok berat badan, riwayat patah tulang, dan pemakaian obat steroid.',
+    rationale: 'Usia dan berat badan dipilih karena dipakai dalam alat ukur OSTA. Patah tulang dan steroid menambah gambaran.',
+    limit: 'OSTA aslinya memakai angka usia dan berat badan dengan rumus tertentu. Aplikasi memakai kelompok dan poin tambahan, jadi hasilnya tidak sama dengan OSTA asli atau tes kepadatan tulang.',
     sources: [{
       title: 'Koh dkk. · Osteoporosis Self-Assessment Tool for Asians (2001)',
       href: 'https://pubmed.ncbi.nlm.nih.gov/11580084/',
