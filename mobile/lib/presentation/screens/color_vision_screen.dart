@@ -117,7 +117,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
       widget.appState.attachScanToJourney(
         tab: 'color_vision',
         label:
-            'Warna 12-Plat: ${score.testCorrect}/${score.testTotal} benar (P ${score.protanCorrect}/${score.protanTotal}, D ${score.deutanCorrect}/${score.deutanTotal}, T ${score.tritanCorrect}/${score.tritanTotal})',
+            'Tes Warna 12 Gambar: ${score.testCorrect}/${score.testTotal} benar (P ${score.protanCorrect}/${score.protanTotal}, D ${score.deutanCorrect}/${score.deutanTotal}, T ${score.tritanCorrect}/${score.tritanTotal})',
       );
       await _loadHistory();
     } catch (e) {
@@ -142,7 +142,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
-        title: 'Skrining Persepsi Warna',
+        title: 'Tes Membedakan Warna',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.colorVision)],
       ),
       body: Container(
@@ -164,12 +164,12 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Skrining Persepsi Warna',
+                      'Tes Membedakan Warna',
                       style: AppTypography.titleLarge,
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Plat titik berwarna buatan BantuSehat (bukan plat Ishihara) mencakup 2 plat kontrol serta sumbu Protan, Deutan, dan Tritan. '
+                      'Gambar titik warna buatan BantuSehat (bukan buku Ishihara): 2 gambar kontrol dan gambar untuk warna merah (Protan), hijau (Deutan), serta biru-kuning (Tritan). '
                       'Bukan alat diagnosis dan tidak menggantikan pemeriksaan dokter mata.',
                       style: AppTypography.bodyMedium,
                     ),
@@ -181,7 +181,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        'Checklist Layar: Kecerahan maksimal · Matikan Eye Comfort/Night Shift/Filter Biru · Ruangan terang · Kedua mata terbuka.',
+                        'Sebelum mulai: layar paling terang · matikan Eye Comfort/Night Shift/filter biru · ruangan terang · kedua mata terbuka.',
                         style: AppTypography.caption.copyWith(
                           color: AppColors.navy800,
                         ),
@@ -193,7 +193,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                       child: FilledButton.icon(
                         onPressed: _start,
                         icon: const Icon(Icons.palette_rounded),
-                        label: const Text('Mulai Skrining Warna'),
+                        label: const Text('Mulai Tes Warna'),
                       ),
                     ),
                   ],
@@ -215,7 +215,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Plat ${answered + 1} dari ${_plates.length}',
+                              'Gambar ${answered + 1} dari ${_plates.length}',
                               style: AppTypography.titleMedium,
                             ),
                             Text(
@@ -246,7 +246,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Semantics(
-                            label: 'Plat warna ${answered + 1}',
+                            label: 'Gambar warna ${answered + 1}',
                             child: SizedBox(
                               width: 244,
                               height: 244,
@@ -256,7 +256,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                         ),
                         const SizedBox(height: 14),
                         Text(
-                          'Angka apa yang terlihat pada plat?',
+                          'Angka apa yang terlihat pada gambar?',
                           style: AppTypography.bodySmall,
                         ),
                         const SizedBox(height: 10),
@@ -316,30 +316,30 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                       : IndicativeStatus.consult;
                   final missedAxes = <String>[
                     if (s.protanCorrect < s.protanTotal)
-                      'Protan/Merah (${s.protanCorrect}/${s.protanTotal})',
+                      'Merah/Protan (${s.protanCorrect}/${s.protanTotal})',
                     if (s.deutanCorrect < s.deutanTotal)
-                      'Deutan/Hijau (${s.deutanCorrect}/${s.deutanTotal})',
+                      'Hijau/Deutan (${s.deutanCorrect}/${s.deutanTotal})',
                     if (s.tritanCorrect < s.tritanTotal)
-                      'Tritan/Biru-Kuning (${s.tritanCorrect}/${s.tritanTotal})',
+                      'Biru-Kuning/Tritan (${s.tritanCorrect}/${s.tritanTotal})',
                   ];
                   final interp = !s.controlPassed
-                      ? 'Plat kontrol tidak terbaca benar sehingga hasil tidak disimpan. Naikkan kecerahan layar, matikan filter cahaya biru / night shift, lalu ulangi.'
+                      ? 'Gambar kontrol belum terbaca dengan benar, jadi hasil tidak disimpan. Naikkan kecerahan layar, matikan filter cahaya biru (night shift), lalu ulangi.'
                       : s.outcome == 'no_indication'
-                      ? 'Seluruh sumbu persepsi warna uji (${s.testCorrect}/${s.testTotal} plat) terbaca konsisten (Protan ${s.protanCorrect}/${s.protanTotal}, Deutan ${s.deutanCorrect}/${s.deutanTotal}, Tritan ${s.tritanCorrect}/${s.tritanTotal}). Tetap gunakan pemeriksaan buku Ishihara/D-15 resmi bila diperlukan.'
-                      : 'Ditemukan kekeliruan pada sumbu: ${missedAxes.join(', ')}. Hasil layar bersifat indikatif non-diagnostik dan dipengaruhi profil warna layar; lakukan pemeriksaan Ishihara atau Farnsworth D-15 di dokter mata.';
+                      ? 'Semua kelompok warna (${s.testCorrect}/${s.testTotal} gambar) terbaca dengan benar (Protan ${s.protanCorrect}/${s.protanTotal}, Deutan ${s.deutanCorrect}/${s.deutanTotal}, Tritan ${s.tritanCorrect}/${s.tritanTotal}). Bila perlu hasil resmi, tetap lakukan tes buta warna dengan buku Ishihara/D-15 di dokter mata.'
+                      : 'Ada jawaban yang keliru pada kelompok warna: ${missedAxes.join(', ')}. Hasil dari layar ini perkiraan awal, bukan diagnosis, dan dipengaruhi pengaturan warna layar. Lakukan tes buta warna resmi (Ishihara atau Farnsworth D-15) di dokter mata.';
                   return ScreeningResultCard(
-                    title: 'Hasil Tugas Persepsi Warna (Eksploratif)',
+                    title: 'Hasil Tes Membedakan Warna (Tes Awal)',
                     status: status,
                     reliability: s.controlPassed
                         ? ReliabilityGrade.medium
                         : ReliabilityGrade.low,
                     reliabilityNote:
-                        'Pemahaman instruksi: ${s.controlCorrect}/${s.controlTotal} kontrol benar',
+                        'Paham petunjuk: ${s.controlCorrect}/${s.controlTotal} gambar kontrol benar',
                     metrics: [
                       ScreeningMetricTile(
                         label: 'Skor Total',
                         value: '${s.testCorrect}/${s.testTotal}',
-                        sublabel: 'Plat uji',
+                        sublabel: 'Gambar tes',
                         accentColor: !s.controlPassed
                             ? AppColors.amber600
                             : s.outcome == 'no_indication'
@@ -359,31 +359,31 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                       ),
                     ],
                     chart: BarComparisonChart(
-                      title: 'Jawaban benar per kelompok stimulus (bukan akurasi klinis)',
+                      title: 'Jawaban benar per kelompok warna (bukan hasil resmi)',
                       items: [
                         BarChartItem(
-                          label: 'Plat Kontrol',
+                          label: 'Gambar Kontrol',
                           value: s.controlCorrect.toDouble(),
                           maxValue: s.controlTotal.toDouble(),
                           valueText: '${s.controlCorrect}/${s.controlTotal}',
                           color: AppColors.navy800,
                         ),
                         BarChartItem(
-                          label: 'Sumbu Protan (Merah)',
+                          label: 'Kelompok Merah (Protan)',
                           value: s.protanCorrect.toDouble(),
                           maxValue: s.protanTotal.toDouble(),
                           valueText: '${s.protanCorrect}/${s.protanTotal}',
                           color: AppColors.rose600,
                         ),
                         BarChartItem(
-                          label: 'Sumbu Deutan (Hijau)',
+                          label: 'Kelompok Hijau (Deutan)',
                           value: s.deutanCorrect.toDouble(),
                           maxValue: s.deutanTotal.toDouble(),
                           valueText: '${s.deutanCorrect}/${s.deutanTotal}',
                           color: AppColors.emerald600,
                         ),
                         BarChartItem(
-                          label: 'Sumbu Tritan (Biru-Kuning)',
+                          label: 'Kelompok Biru-Kuning (Tritan)',
                           value: s.tritanCorrect.toDouble(),
                           maxValue: s.tritanTotal.toDouble(),
                           valueText: '${s.tritanCorrect}/${s.tritanTotal}',
@@ -392,9 +392,9 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                       ],
                     ),
                     interpretation: interp,
-                    whenToSeeDoctor: 'Untuk tes resmi pendidikan/pekerjaan atau keluhan perubahan warna mendadak, periksakan ke dokter spesialis mata.',
+                    whenToSeeDoctor: 'Untuk syarat sekolah atau pekerjaan, atau bila warna tiba-tiba terlihat berbeda, periksakan ke dokter spesialis mata.',
                     shareableSummary: s.controlPassed
-                        ? 'Tugas persepsi warna BantuSehat (eksploratif): ${s.testCorrect}/${s.testTotal} jawaban benar (P ${s.protanCorrect}/${s.protanTotal}, D ${s.deutanCorrect}/${s.deutanTotal}, T ${s.tritanCorrect}/${s.tritanTotal}).'
+                        ? 'Tes membedakan warna BantuSehat (tes awal): ${s.testCorrect}/${s.testTotal} jawaban benar (P ${s.protanCorrect}/${s.protanTotal}, D ${s.deutanCorrect}/${s.deutanTotal}, T ${s.tritanCorrect}/${s.tritanTotal}).'
                         : null,
                     saving: _saving,
                     saveError: !s.controlPassed
@@ -406,7 +406,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                     chatHandoff: s.controlPassed
                         ? EarlyDetectionChatHandoff(
                             instrumentTab: 'color_vision',
-                            instrumentLabel: 'Tes Persepsi Warna 12-Plat',
+                            instrumentLabel: 'Tes Membedakan Warna (12 Gambar)',
                             summary:
                                 'Skor ${s.testCorrect}/${s.testTotal} (Protan ${s.protanCorrect}/${s.protanTotal}, Deutan ${s.deutanCorrect}/${s.deutanTotal}, Tritan ${s.tritanCorrect}/${s.tritanTotal})',
                             measurementId: _measurementId,
@@ -423,13 +423,13 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Riwayat Skrining Warna',
+                    'Riwayat Tes Warna',
                     style: AppTypography.titleMedium,
                   ),
                   const SizedBox(height: 8),
                   if (_history.isEmpty)
                     Text(
-                      'Belum ada riwayat skrining warna.',
+                      'Belum ada riwayat tes warna.',
                       style: AppTypography.caption,
                     )
                   else
@@ -437,7 +437,7 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                          'Tugas persepsi warna eksploratif: ${item.result['plates_correct']}/${item.result['plates_total']} jawaban benar',
+                          'Tes warna (tes awal): ${item.result['plates_correct']}/${item.result['plates_total']} jawaban benar',
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.textMain,
                           ),

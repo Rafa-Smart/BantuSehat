@@ -110,12 +110,12 @@ class ScreeningStageStepper extends StatelessWidget {
         ? const [
             (ScreeningStage.prepare, 'Siap'),
             (ScreeningStage.practice, 'Latihan'),
-            (ScreeningStage.active, 'Uji'),
+            (ScreeningStage.active, 'Tes'),
             (ScreeningStage.result, 'Hasil'),
           ]
         : const [
             (ScreeningStage.prepare, 'Siap'),
-            (ScreeningStage.active, 'Uji'),
+            (ScreeningStage.active, 'Tes'),
             (ScreeningStage.result, 'Hasil'),
           ];
     final currentIdx = steps.indexWhere((s) => s.$1 == current);

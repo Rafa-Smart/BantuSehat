@@ -5,7 +5,7 @@ import { AstigmatismScreen } from '@/presentation/astigmatism/astigmatism-screen
 describe('AstigmatismScreen', () => {
   it('renders the radial-line screening intro and non-diagnostic disclaimer', () => {
     const html = renderToString(<AstigmatismScreen />);
-    expect(html).toContain('Tugas Persepsi Garis Radial');
+    expect(html).toContain('Tes Pola Garis Memancar');
     expect(html).toContain('Bukan alat diagnosis');
     expect(html).toContain('Mulai Tes Mata Kanan');
   });

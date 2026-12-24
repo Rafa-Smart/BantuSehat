@@ -82,12 +82,12 @@ export function ScreeningStageStepper({
     ? [
         { id: 'prepare', label: 'Siap' },
         { id: 'practice', label: 'Latihan' },
-        { id: 'active', label: 'Uji' },
+        { id: 'active', label: 'Tes' },
         { id: 'result', label: 'Hasil' },
       ]
     : [
         { id: 'prepare', label: 'Siap' },
-        { id: 'active', label: 'Uji' },
+        { id: 'active', label: 'Tes' },
         { id: 'result', label: 'Hasil' },
       ];
   const currentIdx = steps.findIndex((s) => s.id === current);
