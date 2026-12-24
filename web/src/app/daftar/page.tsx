@@ -5,7 +5,7 @@ import { LoginForm } from '@/presentation/auth/login-form';
 export const metadata: Metadata = {
   title: 'Daftar Akun Baru | BantuSehat MediCore AI',
   description:
-    'Buat akun BantuSehat baru untuk layanan konsultasi klinis, skrining mandiri, dan integrasi rekam medis digital berstandar Kemenkes RI.',
+    'Buat akun BantuSehat untuk konsultasi dengan dokter, tes kesehatan mandiri, dan menyimpan catatan kesehatan Anda.',
 };
 
 export default function DaftarPage() {

@@ -5,7 +5,7 @@ import { RecoverPasswordForm } from '@/presentation/auth/recover-password-form';
 export const metadata: Metadata = {
   title: 'Pemulihan Kata Sandi | BantuSehat MediCore AI',
   description:
-    'Minta tautan pemulihan kata sandi akun BantuSehat Anda untuk mengatur ulang akses rekam medis dan konsultasi klinis.',
+    'Minta tautan untuk mengatur ulang kata sandi akun BantuSehat Anda.',
 };
 
 export default function LupaSandiPage() {
