@@ -53,9 +53,9 @@ class ScreeningMetricTile {
 }
 
 String reliabilityLabel(ReliabilityGrade grade) => switch (grade) {
-  ReliabilityGrade.high => 'Respons sesi konsisten',
-  ReliabilityGrade.medium => 'Konsistensi respons terbatas',
-  ReliabilityGrade.low => 'Respons sesi tidak konsisten',
+  ReliabilityGrade.high => 'Jawaban Anda konsisten',
+  ReliabilityGrade.medium => 'Jawaban Anda kurang konsisten',
+  ReliabilityGrade.low => 'Jawaban Anda tidak konsisten',
 };
 
 String reliabilityCode(ReliabilityGrade grade) => switch (grade) {
@@ -85,7 +85,7 @@ Color statusBgColor(IndicativeStatus status) => switch (status) {
 String statusBadgeText(IndicativeStatus status) => switch (status) {
   IndicativeStatus.normal => 'Tidak ada tanda pada tes ini',
   IndicativeStatus.monitor => 'Ulangi atau pantau hasil',
-  IndicativeStatus.consult => 'Pertimbangkan pemeriksaan langsung',
+  IndicativeStatus.consult => 'Sebaiknya periksa langsung',
 };
 
 IconData statusIcon(IndicativeStatus status) => switch (status) {
@@ -272,7 +272,7 @@ class ScreeningResultCard extends StatelessWidget {
   final VoidCallback? onConsultAi;
 
   /// Bila diisi bersama [appState], kartu menangani "Konsultasikan ke Chat AI"
-  /// dan "Simpan Hasil ke SOAP" persis seperti `ScreeningResultCard` web.
+  /// dan "Simpan ke Catatan Pemeriksaan (SOAP)" persis seperti `ScreeningResultCard` web.
   final EarlyDetectionChatHandoff? chatHandoff;
   final HealtyAppState? appState;
 
@@ -457,7 +457,7 @@ class ScreeningResultCard extends StatelessWidget {
           ],
           if (chart != null) ...[const SizedBox(height: 16), chart!],
           const SizedBox(height: 14),
-          Text('Interpretasi Ringkas', style: AppTypography.titleMedium),
+          Text('Arti Hasil Anda', style: AppTypography.titleMedium),
           const SizedBox(height: 4),
           Text(interpretation, style: AppTypography.bodyMedium),
           const SizedBox(height: 12),
@@ -527,7 +527,7 @@ class ScreeningResultCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'Tersimpan otomatis ke riwayat & konteks RME akun.',
+                  'Tersimpan otomatis ke riwayat dan rekam medis akun Anda.',
                   style: AppTypography.caption.copyWith(
                     color: AppColors.triageGreen,
                   ),
@@ -541,7 +541,7 @@ class ScreeningResultCard extends StatelessWidget {
               width: double.infinity,
               child: SaveToSoapButton(
                 secondary: true,
-                label: 'Simpan Hasil ke SOAP',
+                label: 'Simpan ke Catatan Pemeriksaan (SOAP)',
                 sources: SoapSources(
                   measurementRecordIds: [chatHandoff!.measurementId!],
                 ),
@@ -602,7 +602,7 @@ class ScreeningResultCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'Hasil skrining mandiri bersifat indikatif non-diagnostik dan tidak menggantikan pemeriksaan dokter atau alat medis terkalibrasi.',
+            'Hasil tes mandiri ini perkiraan awal, bukan diagnosis, dan tidak menggantikan pemeriksaan dokter atau alat medis di klinik.',
             style: AppTypography.caption,
           ),
         ],

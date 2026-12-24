@@ -520,10 +520,10 @@ export const SCENARIOS: Scenario[] = [
     ),
     play: async (d) => {
       await d.flushMount();
-      await d.click('Metodologi & Referensi', 'buka metodologi lengkap');
+      await d.click('Cara Kerja & Sumber', 'buka metodologi lengkap');
       await d.click('Tutup', 'tutup lewat tombol Tutup');
-      await d.click('Metodologi & Referensi', 'buka lagi');
-      await d.click('Tutup Metodologi', 'tutup lewat tombol utama');
+      await d.click('Cara Kerja & Sumber', 'buka lagi');
+      await d.click('Tutup Penjelasan', 'tutup lewat tombol utama');
       await d.click('Simpan Ulang', 'simpan ulang');
       await d.click('Konsultasikan Hasil Ini ke Chat AI →', 'konsultasi ke Chat AI');
       await d.click('Salin Ringkasan', 'salin ringkasan');

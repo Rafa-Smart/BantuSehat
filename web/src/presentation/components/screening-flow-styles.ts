@@ -15,7 +15,7 @@ export const STATUS_STYLE: Record<
     text: 'text-amber-800',
   },
   consult: {
-    badge: 'Pertimbangkan pemeriksaan langsung',
+    badge: 'Sebaiknya periksa langsung',
     box: 'border-rose-200 bg-rose-50/90',
     text: 'text-rose-800',
   },
@@ -26,15 +26,15 @@ export const RELIABILITY_STYLE: Record<
   { label: string; badge: string }
 > = {
   high: {
-    label: 'Respons sesi konsisten',
+    label: 'Jawaban Anda konsisten',
     badge: 'border-emerald-300 bg-emerald-50 text-emerald-800',
   },
   medium: {
-    label: 'Konsistensi respons terbatas',
+    label: 'Jawaban Anda kurang konsisten',
     badge: 'border-amber-300 bg-amber-50 text-amber-800',
   },
   low: {
-    label: 'Respons sesi tidak konsisten',
+    label: 'Jawaban Anda tidak konsisten',
     badge: 'border-rose-300 bg-rose-50 text-rose-800',
   },
 };

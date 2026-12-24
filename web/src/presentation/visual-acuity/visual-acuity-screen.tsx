@@ -7,12 +7,12 @@ import { useVisualAcuityScreen } from './use-visual-acuity-screen';
 import { PrepareStage, PracticeStage, ActiveStage, ResultStage } from './visual-acuity-screen-stages';
 
 const METHODOLOGY: MethodologyReference = {
-  title: 'Skrining Ketajaman Penglihatan Jarak Jauh',
-  protocolSummary: 'Menggunakan algoritma Adaptive Staircase 1-up 2-down (step 0,1 logMAR dari 1,0 hingga -0,1), 2 percobaan latihan, kalibrasi kartu ISO 85,6 mm, crowding bars, dan opsi "Buram/Tidak Jelas".',
-  metricNotes: 'Estimasi logMAR dirata-ratakan dari titik reversal lalu ditampilkan sebagai ekuivalen Snellen; ini bukan hasil refraksi klinis.',
-  validationStatus: 'Tumbling E digunakan dalam skrining komunitas Kemenkes. Implementasi layar dan algoritma BantuSehat belum dibandingkan langsung dengan kartu standar/ETDRS; akurasi versi ini belum diketahui.',
+  title: 'Tes Ketajaman Mata Jarak Jauh',
+  protocolSummary: 'Ukuran huruf naik-turun mengikuti jawaban Anda (metode Adaptive Staircase 1-up 2-down, langkah 0,1 logMAR dari 1,0 sampai -0,1). Ada 2 kali latihan, pengaturan layar dengan kartu selebar 85,6 mm, garis pembatas di sekitar huruf (crowding bars), dan tombol "Buram/Tidak Jelas".',
+  metricNotes: 'Nilai logMAR dihitung dari rata-rata titik balik jawaban (reversal), lalu diubah ke skala Snellen (mis. 6/6). Ini bukan pemeriksaan ukuran kacamata.',
+  validationStatus: 'Huruf E (Tumbling E) dipakai Kemenkes untuk tes mata di masyarakat. Versi layar dan cara hitung BantuSehat belum dibandingkan langsung dengan kartu mata standar (ETDRS), jadi ketepatannya belum diketahui.',
   citations: ['Bastawrous A, et al. Peek Acuity Validation Study. JAMA Ophthalmology. 2015.', 'Ferris FL, et al. ETDRS Visual Acuity Chart Standard. Am J Ophthalmol. 1982.'],
-  limitations: 'Hanya menilai ketajaman jarak jauh, bukan kesehatan mata secara menyeluruh. Kemenkes memakai 6/12 sebagai batas tindak lanjut skrining sederhana. Ukuran optotipe, jarak, koreksi kacamata, kecerahan, dan skala browser dapat memengaruhi hasil.',
+  limitations: 'Tes ini hanya menilai penglihatan jarak jauh, bukan kesehatan mata secara menyeluruh. Kemenkes memakai 6/12 sebagai batas untuk pemeriksaan lanjutan. Ukuran huruf, jarak, kacamata, kecerahan, dan zoom browser dapat memengaruhi hasil.',
 };
 
 export function VisualAcuityScreen() {
@@ -28,8 +28,8 @@ export function VisualAcuityScreen() {
   return (
     <ClinicalDetailPage
       evidenceTopic="visualAcuity"
-      title="Tes Ketajaman Penglihatan"
-      eyebrow="Penglihatan · Adaptive Staircase"
+      title="Tes Ketajaman Mata"
+      eyebrow="Penglihatan · Huruf E/C"
     >
 
       <ScreeningStageStepper current={stage} methodology={METHODOLOGY} />
