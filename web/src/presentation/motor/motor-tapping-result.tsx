@@ -26,34 +26,34 @@ export function MotorTappingResult({
 }) {
   return (
     <ScreeningResultCard
-      title={`Hasil Finger Tapping (${tapHand === 'right' ? 'Tangan Kanan' : 'Tangan Kiri'})`}
+      title={`Hasil Tes Ketuk Jari (${tapHand === 'right' ? 'Tangan Kanan' : 'Tangan Kiri'})`}
       status={
         activeTap.fatigueRatio <= 1.25 && activeTap.hesitationCount <= 1
           ? 'normal'
           : 'monitor'
       }
       reliability={activeTap.totalTaps >= 12 ? 'high' : 'medium'}
-      reliabilityNote="5-bin tempo 2 detik · regresi kelelahan & hesitasi"
+      reliabilityNote="Dihitung dari kecepatan ketuk per 2 detik, kelelahan & jeda ragu-ragu"
       metrics={[
         {
-          label: 'Total & Laju',
-          value: `${activeTap.totalTaps} tap`,
+          label: 'Jumlah & Kecepatan',
+          value: `${activeTap.totalTaps} ketukan`,
           sublabel: `${activeTap.frequencyHz} Hz`,
         },
         {
-          label: 'Variabilitas ITI',
+          label: 'Kestabilan Jeda Ketuk',
           value: `${activeTap.itiCvPct}%`,
-          sublabel: `Rerata ${activeTap.meanItiMs} ms`,
+          sublabel: `Rata-rata ${activeTap.meanItiMs} ms`,
         },
         {
-          label: 'Rasio Kelelahan',
+          label: 'Tanda Kelelahan',
           value: `${activeTap.fatigueRatio}×`,
-          sublabel: `Slope ${activeTap.fatigueSlopePerBin} · ${activeTap.hesitationCount} hesitasi`,
+          sublabel: `Kemiringan ${activeTap.fatigueSlopePerBin} · ${activeTap.hesitationCount} jeda ragu-ragu`,
         },
         ...(tapAsym != null
           ? [
               {
-                label: 'Asimetri Ka/Ki',
+                label: 'Beda Kanan/Kiri',
                 value: `${tapAsym}%`,
                 tone: (tapAsym > 20 ? 'amber' : 'green') as 'amber' | 'green',
               },
@@ -62,26 +62,26 @@ export function MotorTappingResult({
       ]}
       chart={
         <BarComparisonChart
-          title="Distribusi Tempo Ketukan per 2 Detik"
+          title="Kecepatan Ketuk per 2 Detik"
           items={activeTap.binCounts5.map((cnt, idx) => ({
             label: `${idx * 2}–${(idx + 1) * 2} detik`,
             value: cnt,
             maxValue: Math.max(10, ...activeTap.binCounts5),
-            valueText: `${cnt} tap`,
+            valueText: `${cnt} ketukan`,
             colorClass: idx < 2 ? 'bg-sky-600' : idx < 4 ? 'bg-teal-600' : 'bg-navy-800',
           }))}
         />
       }
-      interpretation={`Mencapai ${activeTap.totalTaps} ketukan dalam 10 detik (${activeTap.frequencyHz} Hz), rasio kelelahan ${activeTap.fatigueRatio}×, dan ${activeTap.hesitationCount} hesitasi.`}
-      whenToSeeDoctor="Konsultasikan ke dokter saraf bila gerakan jari terasa kaku, melambat progresif, atau sangat tidak seimbang kiri vs kanan."
-      shareableSummary={`BantuSehat · Finger Tapping (${tapHand}): ${activeTap.totalTaps} tap (${activeTap.frequencyHz} Hz)`}
+      interpretation={`Anda mencapai ${activeTap.totalTaps} ketukan dalam 10 detik (${activeTap.frequencyHz} Hz), tanda kelelahan ${activeTap.fatigueRatio}×, dan ${activeTap.hesitationCount} jeda ragu-ragu.`}
+      whenToSeeDoctor="Periksakan ke dokter saraf bila gerakan jari terasa kaku, makin lama makin lambat, atau sangat tidak seimbang kiri dan kanan."
+      shareableSummary={`BantuSehat · Ketuk Jari (${tapHand}): ${activeTap.totalTaps} ketukan (${activeTap.frequencyHz} Hz)`}
       saving={saving}
       saveError={saveError}
       onRetrySave={onRetrySave}
       chatHandoff={{
         instrumentTab: 'finger_tapping',
-        instrumentLabel: 'Finger Tapping',
-        summary: `Finger Tapping (${tapHand === 'right' ? 'Tangan Kanan' : 'Tangan Kiri'}): ${activeTap.totalTaps} ketukan (${activeTap.frequencyHz} Hz), rasio kelelahan ${activeTap.fatigueRatio}×, ${activeTap.hesitationCount} hesitasi.`,
+        instrumentLabel: 'Tes Ketuk Jari',
+        summary: `Ketuk Jari (${tapHand === 'right' ? 'Tangan Kanan' : 'Tangan Kiri'}): ${activeTap.totalTaps} ketukan (${activeTap.frequencyHz} Hz), tanda kelelahan ${activeTap.fatigueRatio}×, ${activeTap.hesitationCount} jeda ragu-ragu.`,
         measurementId:
           lastSave?.instrument_id === 'finger_tapping'
             ? lastSave.id

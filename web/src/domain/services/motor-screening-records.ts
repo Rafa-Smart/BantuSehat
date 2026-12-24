@@ -96,11 +96,11 @@ export function describeMotorHistoryItem(item: {
   const hand = r.hand_side === 'right' ? 'Kanan' : r.hand_side === 'left' ? 'Kiri' : null;
   let label = `${item.instrument_id.replaceAll('_', ' ')}${hand ? ` · ${hand}` : ''}`;
   if (item.instrument_id === 'spiral_drawing') {
-    label = `Spiral${hand ? ` (${hand})` : ''} · Error ${String(r.mean_radial_error_px ?? '-')} px, Tremor ${String(r.dominant_tremor_hz ?? '-')} Hz`;
+    label = `Gambar Spiral${hand ? ` (${hand})` : ''} · Simpangan ${String(r.mean_radial_error_px ?? '-')} px, Getaran ${String(r.dominant_tremor_hz ?? '-')} Hz`;
   } else if (item.instrument_id === 'finger_tapping') {
-    label = `Finger Tapping${hand ? ` (${hand})` : ''} · ${String(r.total_taps ?? '-')} tap (${String(r.frequency_hz ?? '-')} Hz)`;
+    label = `Ketuk Jari${hand ? ` (${hand})` : ''} · ${String(r.total_taps ?? '-')} ketukan (${String(r.frequency_hz ?? '-')} Hz)`;
   } else if (item.instrument_id === 'balance_romberg') {
-    label = `Romberg 2D · Rasio ${String(r.romberg_ratio ?? '-')}× (Area 95% ${String(r.eyes_closed_area95 ?? '-')})`;
+    label = `Tes Keseimbangan · Rasio ${String(r.romberg_ratio ?? '-')}× (Area goyangan ${String(r.eyes_closed_area95 ?? '-')})`;
   }
   return label;
 }

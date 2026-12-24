@@ -25,7 +25,7 @@ export function MotorTappingPanel({
       <FrostedGlassCard padding="p-6" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-navy-800">
-            Finger Tapping Test (10 Detik · Dual-Pad)
+            Tes Ketuk Jari (10 Detik · Dua Kotak)
           </h2>
           <div className="flex gap-2">
             {(['right', 'left'] as const).map((h) => (
@@ -52,7 +52,7 @@ export function MotorTappingPanel({
           </div>
         </div>
         <p className="text-xs text-text-muted">
-          Klik PAD KIRI dan PAD KANAN secara bergantian secepat dan stabil mungkin selama 10 detik.
+          Klik KOTAK KIRI dan KOTAK KANAN secara bergantian secepat dan sestabil mungkin selama 10 detik.
         </p>
         {!tapRunning ? (
           <button
@@ -60,7 +60,7 @@ export function MotorTappingPanel({
             onClick={startTapping}
             className="w-full rounded-xl bg-sky-600 py-3 text-sm font-bold text-white hover:bg-sky-700"
           >
-            Mulai Tapping 10 Detik ({tapHand === 'right' ? 'Kanan' : 'Kiri'})
+            Mulai Ketuk Jari 10 Detik ({tapHand === 'right' ? 'Kanan' : 'Kiri'})
           </button>
         ) : (
           <div className="space-y-3">
@@ -76,7 +76,7 @@ export function MotorTappingPanel({
                   expectedPad === 0 ? 'bg-sky-600 ring-4 ring-sky-200' : 'bg-navy-800'
                 }`}
               >
-                PAD KIRI
+                KOTAK KIRI
               </button>
               <button
                 type="button"
@@ -85,7 +85,7 @@ export function MotorTappingPanel({
                   expectedPad === 1 ? 'bg-teal-600 ring-4 ring-teal-200' : 'bg-navy-800'
                 }`}
               >
-                PAD KANAN
+                KOTAK KANAN
               </button>
             </div>
           </div>

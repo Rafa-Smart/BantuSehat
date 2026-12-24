@@ -37,7 +37,7 @@ export function useSpiralAnalysis({
     );
     if (summary.durationMs < 500) {
       setSaveError(
-        'Tarikan spiral terlalu cepat (< 0,5 detik). Gambarlah lebih perlahan agar tremor dapat dianalisis.',
+        'Gambar spiral terlalu cepat (< 0,5 detik). Gambarlah lebih perlahan agar getaran bisa dianalisis.',
       );
       return;
     }

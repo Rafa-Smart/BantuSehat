@@ -32,8 +32,8 @@ describe('MotorScreening', () => {
   it('renders MotorScreeningScreen with Spiral and Finger Tapping tabs', () => {
     const html = renderToString(<MotorScreeningScreen />);
     expect(html.match(/<h1(?:\s|>)/g)).toHaveLength(1);
-    expect(html).toContain('Skrining Motorik');
-    expect(html).toContain('Spiral Archimedes');
-    expect(html).toContain('Finger Tapping (10s)');
+    expect(html).toContain('Tes Gerak &amp; Tremor');
+    expect(html).toContain('Gambar Spiral');
+    expect(html).toContain('Ketuk Jari (10 Detik)');
   });
 });
