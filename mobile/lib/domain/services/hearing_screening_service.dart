@@ -3,6 +3,8 @@
 
 import 'dart:math' as math;
 
+import 'seeded_random.dart';
+
 const hearingFrequenciesHz = <int>[250, 500, 1000, 2000, 4000, 6000, 8000];
 
 /// Synchronized 7-step logarithmic relative levels (~6 dB steps, safe cap <= 0.36).
@@ -109,7 +111,7 @@ class HughsonWestlakeEngine {
 
   HughsonWestlakeEngine({List<int>? frequencies, int seed = 42})
     : frequencies = frequencies ?? hearingFrequenciesHz,
-      _rng = math.Random(seed);
+      _rng = Mulberry32(seed);
 
   bool get isFinished => _earIdx >= 2;
   int get earIndex => _earIdx;

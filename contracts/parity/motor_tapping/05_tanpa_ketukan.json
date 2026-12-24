@@ -1,0 +1,23 @@
+{
+  "description": "tanpa ketukan",
+  "input": {
+    "taps": [],
+    "duration": 10
+  },
+  "expected": {
+    "total": 0,
+    "hz": 0,
+    "mean_iti": 0,
+    "iti_cv": 0,
+    "fatigue": 1,
+    "slope": 0,
+    "hesitations": 0,
+    "bins": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

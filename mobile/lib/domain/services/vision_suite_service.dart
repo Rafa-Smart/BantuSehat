@@ -5,6 +5,8 @@
 
 import 'dart:math' as math;
 
+import 'seeded_random.dart';
+
 const contrastLogCsLevels = <double>[
   0.00,
   0.15,
@@ -50,7 +52,7 @@ int contrastGrayChannel(double logCs) {
 
 /// Generates 6 deterministic forced-choice Sloan letter options including [target].
 List<String> buildContrastLetterChoices(String target, int seed) {
-  final rng = math.Random(seed);
+  final rng = Mulberry32(seed);
   final pool = sloanContrastLetters.where((c) => c != target).toList()
     ..shuffle(rng);
   final choices = <String>[target, ...pool.take(5)]..shuffle(rng);
@@ -229,7 +231,7 @@ const jaegerPassages = <int, JaegerPassage>{
 };
 
 List<String> buildJaegerChoices(JaegerPassage passage, int seed) {
-  final rnd = math.Random(seed);
+  final rnd = Mulberry32(seed);
   final out = List<String>.from(passage.options);
   if (!out.contains(passage.keyword) && out.isNotEmpty) {
     out[0] = passage.keyword;
@@ -309,7 +311,7 @@ class VisualFieldScheduleItem {
 }
 
 List<VisualFieldScheduleItem> buildVisualFieldSchedule(int seed) {
-  final rng = math.Random(seed);
+  final rng = Mulberry32(seed);
   final items = <VisualFieldScheduleItem>[];
   for (final q in VisionQuadrant.values) {
     for (final outer in const [false, true]) {

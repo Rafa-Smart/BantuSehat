@@ -1,0 +1,17 @@
+{
+  "description": "huruf K seed 1",
+  "input": {
+    "seed": 1,
+    "target": "K"
+  },
+  "expected": {
+    "choices": [
+      "O",
+      "K",
+      "S",
+      "V",
+      "D",
+      "H"
+    ]
+  }
+}

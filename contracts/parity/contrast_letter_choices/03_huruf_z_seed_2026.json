@@ -1,0 +1,17 @@
+{
+  "description": "huruf Z seed 2026",
+  "input": {
+    "seed": 2026,
+    "target": "Z"
+  },
+  "expected": {
+    "choices": [
+      "D",
+      "S",
+      "C",
+      "R",
+      "Z",
+      "O"
+    ]
+  }
+}

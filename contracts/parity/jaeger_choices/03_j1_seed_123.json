@@ -1,0 +1,15 @@
+{
+  "description": "J1 seed 123",
+  "input": {
+    "seed": 123,
+    "level": 1
+  },
+  "expected": {
+    "choices": [
+      "dua puluh dua",
+      "lima puluh enam",
+      "tiga puluh lima",
+      "seratus meter"
+    ]
+  }
+}

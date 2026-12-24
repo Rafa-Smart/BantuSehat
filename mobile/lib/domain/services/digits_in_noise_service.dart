@@ -2,7 +2,7 @@
 // Uses 12 spoken Indonesian 3-digit triplets with 1-up 1-down adaptive relative SNR (+6 to -12 dB).
 // Uncalibrated (calibrated: false) — indicative self-screening only.
 
-import 'dart:math' as math;
+import 'seeded_random.dart';
 
 const indonesianDigitWords = <int, String>{
   0: 'nol',
@@ -65,7 +65,7 @@ class DigitsInNoiseSession {
   DigitsInNoiseSession({int seed = 101}) : _triplets = _generateTriplets(seed);
 
   static List<String> _generateTriplets(int seed) {
-    final rng = math.Random(seed);
+    final rng = Mulberry32(seed);
     final out = <String>[];
     for (var i = 0; i < totalTrials; i++) {
       final a = rng.nextInt(10);

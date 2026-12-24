@@ -1,0 +1,25 @@
+{
+  "description": "satu ketukan, durasi 3 detik",
+  "input": {
+    "taps": [
+      100
+    ],
+    "duration": 3
+  },
+  "expected": {
+    "total": 1,
+    "hz": 0.33,
+    "mean_iti": 0,
+    "iti_cv": 0,
+    "fatigue": 1,
+    "slope": 0,
+    "hesitations": 0,
+    "bins": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

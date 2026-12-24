@@ -1,0 +1,23 @@
+{
+  "description": "jawaban miss_control",
+  "input": {
+    "seed": 42,
+    "answers": "miss_control"
+  },
+  "expected": {
+    "testCorrect": 10,
+    "testTotal": 10,
+    "controlPassed": false,
+    "controlCorrect": 0,
+    "controlTotal": 2,
+    "protanCorrect": 4,
+    "protanTotal": 4,
+    "deutanCorrect": 4,
+    "deutanTotal": 4,
+    "tritanCorrect": 2,
+    "tritanTotal": 2,
+    "outcome": "invalid_control",
+    "platesTotal": 12,
+    "platesCorrect": 10
+  }
+}

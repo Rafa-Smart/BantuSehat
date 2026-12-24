@@ -1,0 +1,10 @@
+{
+  "description": "logMAR 0.3",
+  "input": {
+    "logmar": 0.3
+  },
+  "expected": {
+    "snellen": "6/12",
+    "indicative": "mild_reduction"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "description": "pilihan angka 9 seed 0",
+  "input": {
+    "digit": 9,
+    "seed": 0
+  },
+  "expected": {
+    "choices": [
+      6,
+      9,
+      5,
+      4
+    ]
+  }
+}

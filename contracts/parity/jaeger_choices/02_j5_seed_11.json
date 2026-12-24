@@ -1,0 +1,15 @@
+{
+  "description": "J5 seed 11",
+  "input": {
+    "seed": 11,
+    "level": 5
+  },
+  "expected": {
+    "choices": [
+      "dari samping",
+      "berkedip cepat",
+      "dari bawah",
+      "amat redup"
+    ]
+  }
+}

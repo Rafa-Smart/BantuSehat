@@ -1,0 +1,27 @@
+{
+  "description": "semua terdengar",
+  "input": {
+    "right": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      6000,
+      8000
+    ],
+    "left": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      6000,
+      8000
+    ],
+    "asym": false
+  },
+  "expected": {
+    "text": "Semua nada uji (250–8000 Hz) pada kedua telinga terdengar pada level relatif aman. Ini bukan audiometri terkalibrasi."
+  }
+}
