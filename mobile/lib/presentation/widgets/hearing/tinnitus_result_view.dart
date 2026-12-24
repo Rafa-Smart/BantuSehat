@@ -44,23 +44,23 @@ class TinnitusResultView extends StatelessWidget {
         ? 'Kanan'
         : (tinnitusEar == 'left' ? 'Kiri' : 'Keduanya');
     final interp = !hasTinnitus
-        ? 'Anda melaporkan tidak mengalami keluhan telinga berdenging (tinnitus). Bila suatu saat muncul dengingan menetap atau mendadak, lakukan evaluasi lebih lanjut.'
-        : 'Keluhan tinnitus dicatat pada telinga $earLabel dengan estimasi nada $tinnitusPitchHz Hz. Skor THI-25: ${eval.totalScore}/100 (${eval.gradeLabel}). ${eval.summary}';
+        ? 'Anda melaporkan telinga tidak berdenging (tinnitus). Bila suatu saat muncul dengingan yang menetap atau mendadak, periksakan lebih lanjut.'
+        : 'Telinga berdenging dicatat pada telinga $earLabel dengan perkiraan nada $tinnitusPitchHz Hz. Skor dampak (THI-25): ${eval.totalScore}/100 (${eval.gradeLabel}). ${eval.summary}';
 
     return ScreeningResultCard(
-      title: 'Hasil Skrining Tinnitus & THI-25',
+      title: 'Hasil Tes Telinga Berdenging (Tinnitus)',
       status: status,
       reliability: ReliabilityGrade.high,
       reliabilityNote: hasTinnitus
-          ? '25/25 butir THI-25 FKUI-RSCM lengkap'
-          : 'Laporan tidak ada keluhan tinnitus',
+          ? '25/25 pertanyaan terjawab (THI-25 FKUI-RSCM)'
+          : 'Anda tidak melaporkan dengingan',
       metrics: [
         ScreeningMetricTile(
-          label: 'Keluhan Tinnitus',
+          label: 'Telinga Berdenging',
           value: hasTinnitus ? 'Ada ($earLabel)' : 'Tidak Ada',
           sublabel: hasTinnitus
               ? 'Nada ~$tinnitusPitchHz Hz'
-              : 'Skrining negatif',
+              : 'Tidak ada keluhan',
           accentColor: status == IndicativeStatus.normal
               ? AppColors.kemenkesGreen
               : status == IndicativeStatus.monitor
@@ -68,31 +68,31 @@ class TinnitusResultView extends StatelessWidget {
               : AppColors.triageRed,
         ),
         ScreeningMetricTile(
-          label: 'Skor THI-25',
+          label: 'Skor Dampak (THI-25)',
           value: hasTinnitus ? '${eval.totalScore}/100' : '0/100',
           sublabel: hasTinnitus ? eval.gradeLabel : 'Tidak ada dampak',
         ),
       ],
       chart: hasTinnitus
           ? BarComparisonChart(
-              title: 'Subskala THI-25 (Fungsional · Emosional · Katastropik)',
+              title: 'Skor per Bagian (Aktivitas · Perasaan · Reaksi Berat)',
               items: [
                 BarChartItem(
-                  label: 'Fungsional (11 butir)',
+                  label: 'Aktivitas Sehari-hari (11 pertanyaan)',
                   value: eval.functionalScore.toDouble(),
                   maxValue: 44,
                   valueText: '${eval.functionalScore}/44',
                   color: AppColors.sky600,
                 ),
                 BarChartItem(
-                  label: 'Emosional (9 butir)',
+                  label: 'Perasaan (9 pertanyaan)',
                   value: eval.emotionalScore.toDouble(),
                   maxValue: 36,
                   valueText: '${eval.emotionalScore}/36',
                   color: AppColors.teal700,
                 ),
                 BarChartItem(
-                  label: 'Katastropik (5 butir)',
+                  label: 'Reaksi Berat (5 pertanyaan)',
                   value: eval.catastrophicScore.toDouble(),
                   maxValue: 20,
                   valueText: '${eval.catastrophicScore}/20',
@@ -102,10 +102,10 @@ class TinnitusResultView extends StatelessWidget {
             )
           : null,
       interpretation: interp,
-      whenToSeeDoctor: 'Segera konsultasi ke dokter THT-KL bila tinnitus hanya terdengar di satu telinga, berdenyut mengikuti detak nadi, atau disertai penurunan pendengaran dan pusing berputar.',
+      whenToSeeDoctor: 'Segera periksakan ke dokter THT (telinga, hidung, tenggorok) bila dengingan hanya di satu telinga, berdenyut mengikuti detak nadi, atau disertai pendengaran menurun dan pusing berputar.',
       shareableSummary: hasTinnitus
-          ? 'BantuSehat · Skrining Tinnitus THI-25: ${eval.totalScore}/100 (${eval.gradeLabel}), ~$tinnitusPitchHz Hz, sisi $earLabel.'
-          : 'BantuSehat · Skrining Tinnitus: Tidak ada keluhan berdenging.',
+          ? 'BantuSehat · Tes telinga berdenging (THI-25): ${eval.totalScore}/100 (${eval.gradeLabel}), ~$tinnitusPitchHz Hz, sisi $earLabel.'
+          : 'BantuSehat · Tes telinga berdenging: tidak ada keluhan.',
       saving: saving,
       saveError: saveError,
       onRetrySave: onRetrySave,
@@ -113,10 +113,10 @@ class TinnitusResultView extends StatelessWidget {
       appState: appState,
       chatHandoff: EarlyDetectionChatHandoff(
         instrumentTab: 'tinnitus_screening',
-        instrumentLabel: 'Skrining Tinnitus & THI-25',
+        instrumentLabel: 'Tes Telinga Berdenging (THI-25)',
         summary: hasTinnitus
             ? '~$tinnitusPitchHz Hz ($earLabel) · THI-25 ${eval.totalScore}/100 (${eval.gradeLabel})'
-            : 'Tidak ada keluhan tinnitus',
+            : 'Tidak ada dengingan',
         measurementId: measurementId,
       ),
     );

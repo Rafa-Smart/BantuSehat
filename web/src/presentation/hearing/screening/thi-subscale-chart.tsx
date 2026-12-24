@@ -8,24 +8,24 @@ export type ThiEvaluation = ReturnType<typeof evaluateThi25>;
 export function ThiSubscaleChart({ thiEval }: { thiEval: ThiEvaluation }) {
   return (
     <BarComparisonChart
-      title="Subskala THI-25 (Fungsional · Emosional · Katastropik)"
+      title="Skor per Bagian (Aktivitas · Perasaan · Reaksi Berat)"
       items={[
         {
-          label: 'Fungsional (11 butir)',
+          label: 'Aktivitas Sehari-hari (11 pertanyaan)',
           value: thiEval.functionalScore,
           maxValue: 44,
           valueText: `${thiEval.functionalScore}/44`,
           colorClass: 'bg-sky-600',
         },
         {
-          label: 'Emosional (9 butir)',
+          label: 'Perasaan (9 pertanyaan)',
           value: thiEval.emotionalScore,
           maxValue: 36,
           valueText: `${thiEval.emotionalScore}/36`,
           colorClass: 'bg-teal-600',
         },
         {
-          label: 'Katastropik (5 butir)',
+          label: 'Reaksi Berat (5 pertanyaan)',
           value: thiEval.catastrophicScore,
           maxValue: 20,
           valueText: `${thiEval.catastrophicScore}/20`,

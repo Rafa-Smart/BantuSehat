@@ -40,7 +40,7 @@ export function TinnitusFormView(props: Props) {
           onChange={(e) => setHasTinnitus(e.target.checked)}
           className="rounded border-slate-300"
         />
-        <span>Mengalami telinga berdenging (tinnitus)</span>
+        <span>Telinga saya berdenging (tinnitus)</span>
       </label>
 
       {hasTinnitus ? (
@@ -70,8 +70,8 @@ export function TinnitusFormView(props: Props) {
         className="rounded-xl bg-sky-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-sky-700 disabled:opacity-50"
       >
         {hasTinnitus && answeredCount < 25
-          ? `Lengkapi 25 Butir (${answeredCount}/25)`
-          : 'Simpan & Lihat Hasil Tinnitus'}
+          ? `Jawab Semua 25 Pertanyaan (${answeredCount}/25)`
+          : 'Simpan & Lihat Hasil'}
       </button>
       {tinnitusStatus ? <p className="text-xs text-text-muted">{tinnitusStatus}</p> : null}
     </FrostedGlassCard>

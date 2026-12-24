@@ -48,7 +48,7 @@ export function AndroidLockedAlertHost() {
 
         <div className="space-y-2">
           <span className="inline-block rounded-full bg-navy-800 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">
-            Eksklusif Aplikasi Flutter (Android)
+            Khusus Aplikasi Android
           </span>
           <h2
             id="android-locked-alert-title"
@@ -78,7 +78,7 @@ export function AndroidLockedAlertHost() {
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center justify-center rounded-xl bg-navy-800 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-slate-900 transition-colors"
             >
-              Unduh APK Android
+              Unduh Aplikasi Android (APK)
             </a>
           )}
           <button

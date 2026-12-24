@@ -18,7 +18,7 @@ export function DinActiveView({ dinView, dinPlaying, dinInput, setDinInput, play
     <FrostedGlassCard padding="p-6" className="space-y-4">
       <div className="flex items-center justify-between text-xs font-bold text-navy-800">
         <span>
-          Triplet {dinView.trialIndex + 1} / {DigitsInNoiseSession.totalTrials}
+          Set {dinView.trialIndex + 1} / {DigitsInNoiseSession.totalTrials}
         </span>
         <span className="rounded-full bg-sky-100 px-3 py-1 text-navy-800">
           SNR {dinView.snrDb >= 0 ? '+' : ''}
@@ -40,7 +40,7 @@ export function DinActiveView({ dinView, dinPlaying, dinInput, setDinInput, play
         onClick={playDinStimulus}
         className="w-full rounded-xl bg-teal-700 py-3 text-sm font-bold text-white hover:bg-teal-800 disabled:opacity-60"
       >
-        {dinPlaying ? 'Memutar Derau + 3 Angka...' : 'Putar Derau + 3 Angka'}
+        {dinPlaying ? 'Memutar Bising + 3 Angka...' : 'Putar Bising + 3 Angka'}
       </button>
 
       <div className="flex justify-center gap-3">

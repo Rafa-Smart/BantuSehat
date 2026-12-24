@@ -44,18 +44,18 @@ class PureToneResultView extends StatelessWidget {
         : IndicativeStatus.consult;
     final relParts = <String>[
       summary.catchTrialsTotal > 0
-          ? 'Konsistensi respons: ${summary.catchTrialsTotal - summary.catchFalsePositives}/${summary.catchTrialsTotal} catch trial tepat'
-          : 'Skala relatif tidak terkalibrasi (bukan dB HL)',
-      if (!stereoOk) 'Cek stereo kanan belum terverifikasi',
+          ? 'Jawaban konsisten: ${summary.catchTrialsTotal - summary.catchFalsePositives}/${summary.catchTrialsTotal} percobaan hening dijawab benar'
+          : 'Volume perangkat, tidak diukur alat (bukan dB HL)',
+      if (!stereoOk) 'Earphone kanan belum dicek',
     ];
     // Teks identik dengan pure-tone-result-view.tsx (web).
     final interp =
         '${summarizeHearingOutcome(rightHeardHz: summary.rightHeardHz, leftHeardHz: summary.leftHeardHz, asymmetricAlert: summary.asymmetricAlert)} '
-        'Hasil relatif; bukan audiometri. Kanan: ${summary.rightHeardHz.isEmpty ? 'tidak ada' : '${summary.rightHeardHz.join(', ')} Hz'} · '
+        'Hasil perkiraan; bukan tes pendengaran resmi. Kanan: ${summary.rightHeardHz.isEmpty ? 'tidak ada' : '${summary.rightHeardHz.join(', ')} Hz'} · '
         'Kiri: ${summary.leftHeardHz.isEmpty ? 'tidak ada' : '${summary.leftHeardHz.join(', ')} Hz'}.';
 
     return ScreeningResultCard(
-      title: 'Hasil Indikatif Skrining Pendengaran',
+      title: 'Hasil Tes Nada Pendengaran (Perkiraan Awal)',
       status: status,
       reliability: effectiveRel,
       reliabilityNote: relParts.join(' · '),
@@ -77,7 +77,7 @@ class PureToneResultView extends StatelessWidget {
           value: summary.asymmetricAlert ? 'Asimetris' : 'Seimbang',
           sublabel: summary.asymmetricAlert
               ? 'Beda ≥12 dB rel'
-              : 'Simetris relatif',
+              : 'Kiri-kanan seimbang',
           accentColor: summary.asymmetricAlert
               ? AppColors.triageRed
               : AppColors.triageGreen,
@@ -89,10 +89,10 @@ class PureToneResultView extends StatelessWidget {
         leftRelDb: summary.leftThresholdRelDb,
       ),
       interpretation: interp,
-      whenToSeeDoctor: 'Minta pemeriksaan tenaga kesehatan bila pendengaran turun mendadak/asimetris, ada nyeri/cairan, atau Anda tetap kesulitan memahami percakapan. Tes ini tidak menyingkirkan gangguan pendengaran.',
+      whenToSeeDoctor: 'Periksakan ke tenaga kesehatan bila pendengaran turun mendadak atau hanya di satu sisi, telinga nyeri/keluar cairan, atau Anda tetap sulit memahami percakapan. Tes ini tidak bisa memastikan pendengaran Anda normal.',
       shareableSummary:
-          'BantuSehat · Skrining Pendengaran Hughson-Westlake (Indikatif)\n'
-          'Kanan: ${summary.rightHeardHz.length}/7 Hz | Kiri: ${summary.leftHeardHz.length}/7 Hz | Reliabilitas: ${reliabilityCode(effectiveRel)}',
+          'BantuSehat · Tes Nada Pendengaran (Perkiraan Awal)\n'
+          'Kanan: ${summary.rightHeardHz.length}/7 Hz | Kiri: ${summary.leftHeardHz.length}/7 Hz | Konsistensi: ${reliabilityCode(effectiveRel)}',
       saving: saving,
       saveError: saveError,
       onRetrySave: onRetrySave,
@@ -100,9 +100,9 @@ class PureToneResultView extends StatelessWidget {
       appState: appState,
       chatHandoff: EarlyDetectionChatHandoff(
         instrumentTab: 'hearing_screening',
-        instrumentLabel: 'Skrining Pendengaran Nada Murni (HW)',
+        instrumentLabel: 'Tes Nada Pendengaran',
         summary:
-            'Kanan ${summary.rightHeardHz.length}/7 Hz · Kiri ${summary.leftHeardHz.length}/7 Hz · Asimetri: ${summary.asymmetricAlert ? 'Ya' : 'Tidak'}',
+            'Kanan ${summary.rightHeardHz.length}/7 Hz · Kiri ${summary.leftHeardHz.length}/7 Hz · Beda kiri-kanan: ${summary.asymmetricAlert ? 'Ya' : 'Tidak'}',
         measurementId: measurementId,
       ),
     );

@@ -114,10 +114,15 @@ class AudiogramCurveChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          // Wrap (bukan Row) agar judul panjang turun baris di layar sempit,
+          // sama seperti `flex-wrap` di versi web.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
-              Text('Kurva Ambang Relatif', style: AppTypography.titleMedium),
+              Text('Batas Dengar per Nada (Perkiraan)', style: AppTypography.titleMedium),
               Text(
                 'O Kanan  ·  X Kiri',
                 style: AppTypography.caption.copyWith(
@@ -127,7 +132,7 @@ class AudiogramCurveChart extends StatelessWidget {
             ],
           ),
           Text(
-            'Skala relatif (-36 dB pelan s.d. 0 dB jelas) · Tidak terkalibrasi dB HL',
+            'Skala volume (-36 dB pelan s.d. 0 dB jelas) · Bukan satuan resmi dB HL',
             style: AppTypography.caption,
           ),
           const SizedBox(height: 10),

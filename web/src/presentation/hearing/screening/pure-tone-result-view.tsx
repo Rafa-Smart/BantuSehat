@@ -45,13 +45,13 @@ export function PureToneResultView({
         : 'consult';
   const relNotes = [
     hwSummary.catchTrialsTotal > 0
-      ? `Konsistensi respons: ${hwSummary.catchTrialsTotal - hwSummary.catchFalsePositives}/${hwSummary.catchTrialsTotal} catch trial tepat`
-      : 'Skala relatif tidak terkalibrasi (bukan dB HL)',
-    ...(!stereoOk ? ['Cek stereo kanan belum terverifikasi'] : []),
+      ? `Jawaban konsisten: ${hwSummary.catchTrialsTotal - hwSummary.catchFalsePositives}/${hwSummary.catchTrialsTotal} percobaan hening dijawab benar`
+      : 'Volume perangkat, tidak diukur alat (bukan dB HL)',
+    ...(!stereoOk ? ['Earphone kanan belum dicek'] : []),
   ];
   return (
     <ScreeningResultCard
-      title="Hasil Indikatif Skrining Pendengaran"
+      title="Hasil Tes Nada Pendengaran (Perkiraan Awal)"
       status={hwStatus}
       reliability={effectiveRel}
       reliabilityNote={relNotes.join(' · ')}
@@ -71,7 +71,7 @@ export function PureToneResultView({
         {
           label: 'Keseimbangan',
           value: hwSummary.asymmetricAlert ? 'Asimetris' : 'Seimbang',
-          sublabel: hwSummary.asymmetricAlert ? 'Beda ≥12 dB rel' : 'Simetris relatif',
+          sublabel: hwSummary.asymmetricAlert ? 'Beda ≥12 dB rel' : 'Kiri-kanan seimbang',
           tone: hwSummary.asymmetricAlert ? 'rose' : 'green',
         },
       ]}
@@ -84,19 +84,19 @@ export function PureToneResultView({
       }
       interpretation={
         `${summarizeHearingOutcome(hwSummary.rightHeardHz, hwSummary.leftHeardHz, hwSummary.asymmetricAlert)} ` +
-        `Hasil relatif; bukan audiometri. Kanan: ${hwSummary.rightHeardHz.length ? `${hwSummary.rightHeardHz.join(', ')} Hz` : 'tidak ada'} · ` +
+        `Hasil perkiraan; bukan tes pendengaran resmi. Kanan: ${hwSummary.rightHeardHz.length ? `${hwSummary.rightHeardHz.join(', ')} Hz` : 'tidak ada'} · ` +
         `Kiri: ${hwSummary.leftHeardHz.length ? `${hwSummary.leftHeardHz.join(', ')} Hz` : 'tidak ada'}.`
       }
-      whenToSeeDoctor="Minta pemeriksaan tenaga kesehatan bila pendengaran turun mendadak/asimetris, ada nyeri/cairan, atau Anda tetap kesulitan memahami percakapan. Tes ini tidak menyingkirkan gangguan pendengaran."
-      shareableSummary={`BantuSehat · Skrining Pendengaran Hughson-Westlake (Indikatif)\nKanan: ${hwSummary.rightHeardHz.length}/7 Hz | Kiri: ${hwSummary.leftHeardHz.length}/7 Hz | Reliabilitas: ${effectiveRel}`}
+      whenToSeeDoctor="Periksakan ke tenaga kesehatan bila pendengaran turun mendadak atau hanya di satu sisi, telinga nyeri/keluar cairan, atau Anda tetap sulit memahami percakapan. Tes ini tidak bisa memastikan pendengaran Anda normal."
+      shareableSummary={`BantuSehat · Tes Nada Pendengaran (Perkiraan Awal)\nKanan: ${hwSummary.rightHeardHz.length}/7 Hz | Kiri: ${hwSummary.leftHeardHz.length}/7 Hz | Konsistensi: ${effectiveRel}`}
       saving={hwSaving}
       saveError={hwSaveError}
       onRetrySave={() => void saveHwResult(hwSummary)}
       onRetake={startHwTest}
       chatHandoff={{
         instrumentTab: 'hearing_screening',
-        instrumentLabel: 'Skrining Pendengaran Nada Murni (HW)',
-        summary: `Kanan ${hwSummary.rightHeardHz.length}/7 Hz · Kiri ${hwSummary.leftHeardHz.length}/7 Hz · Asimetri: ${hwSummary.asymmetricAlert ? 'Ya' : 'Tidak'}`,
+        instrumentLabel: 'Tes Nada Pendengaran',
+        summary: `Kanan ${hwSummary.rightHeardHz.length}/7 Hz · Kiri ${hwSummary.leftHeardHz.length}/7 Hz · Beda kiri-kanan: ${hwSummary.asymmetricAlert ? 'Ya' : 'Tidak'}`,
         measurementId,
       }}
     />

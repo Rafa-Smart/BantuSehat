@@ -33,29 +33,29 @@ export function PureTonePrepareView({
       <FrostedGlassCard padding="p-6" className="space-y-4">
         <div>
           <h2 className="text-xl font-bold text-navy-800">
-            Skrining Pendengaran Pure-Tone (Indikatif)
+            Tes Nada Pendengaran (Perkiraan Awal)
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-text-muted">
-            Menggunakan protokol Modified Hughson-Westlake (250–8000 Hz, 7 level relatif logaritmik,
-            catch trial hening) dengan earphone/headphone. Tidak terkalibrasi (bukan dB HL),
-            bukan audiometri klinis, dan bukan alat diagnosis.
+            Anda mendengar nada rendah sampai tinggi (250–8000 Hz) dengan 7 tingkat volume lewat earphone.
+            Sebagian percobaan sengaja hening. Volume tidak diukur dengan alat (bukan dB HL),
+            bukan tes pendengaran resmi (audiometri), dan bukan alat diagnosis.
           </p>
         </div>
         <LockedFeatureTrigger
           compact
-          title="Mode Kalibrasi Audiometri Native (AudioTrack 44.1kHz)"
-          buttonLabel="Mode Kalibrasi Native"
-          description="Generasi nada murni 44.1kHz stereo dan pink-noise terkalibrasi lewat Android AudioTrack native hanya tersedia di aplikasi Flutter BantuSehat."
+          title="Mode Suara Akurat (Hanya di Aplikasi Android)"
+          buttonLabel="Mode Suara Akurat"
+          description="Nada dan suara bising yang lebih akurat (lewat sistem suara Android) hanya tersedia di aplikasi Android BantuSehat."
           highlights={[
-            'Routing stereo kiri/kanan tingkat OS Android (AudioTrack)',
-            'Di Web, tetap tersedia uji Web Audio indikatif di bawah',
+            'Suara kiri/kanan diatur langsung oleh Android',
+            'Di web, tes perkiraan awal tetap bisa dipakai di bawah',
           ]}
         />
         <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs font-medium text-amber-900">
           Keamanan volume: atur volume perangkat sekitar 40–50% sebelum mulai. Lepas earphone bila tidak nyaman.
         </div>
         <div className="space-y-2 rounded-xl border border-sky-200/80 bg-slate-50/70 p-4">
-          <p className="text-xs font-bold text-navy-800">1. Verifikasi Stereo Kiri / Kanan</p>
+          <p className="text-xs font-bold text-navy-800">1. Cek Earphone Kiri / Kanan</p>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -63,12 +63,12 @@ export function PureTonePrepareView({
               onClick={() => playTone(1000, 'right', 0.14, 0.7)}
               className="rounded-xl border border-sky-600 bg-white px-3.5 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-50 disabled:opacity-60"
             >
-              {playingTone ? 'Memutar Nada Kanan...' : 'Uji Stereo Telinga Kanan (1000 Hz)'}
+              {playingTone ? 'Memutar Nada Kanan...' : 'Cek Suara Telinga Kanan (1000 Hz)'}
             </button>
             {(
               [
                 ['right_ok', 'Terdengar di Kanan'],
-                ['reversed', 'Di Kiri (Terbalik)'],
+                ['reversed', 'Di Kiri (Tertukar)'],
                 ['both_ears', 'Kedua Telinga (Mono)'],
               ] as const
             ).map(([val, lbl]) => (
@@ -88,7 +88,7 @@ export function PureTonePrepareView({
           </div>
           {stereoCheck === 'reversed' ? (
             <p className="text-xs font-medium text-amber-700">
-              Posisi earphone tampak tertukar kiri/kanan. Tukar sisi sebelum melanjutkan.
+              Earphone tampaknya tertukar kiri/kanan. Tukar posisinya sebelum lanjut.
             </p>
           ) : null}
         </div>
@@ -110,7 +110,7 @@ export function PureTonePrepareView({
               onChange={(e) => setQuietRoomConfirmed(e.target.checked)}
               className="rounded border-slate-300"
             />
-            <span>Saya berada di ruangan yang relatif tenang</span>
+            <span>Saya berada di ruangan yang cukup tenang</span>
           </label>
         </div>
       </FrostedGlassCard>
@@ -121,7 +121,7 @@ export function PureTonePrepareView({
         onClick={startHwTest}
         className="w-full rounded-2xl bg-sky-600 px-5 py-3.5 text-sm font-bold text-white shadow-xs transition hover:bg-sky-700 disabled:opacity-50"
       >
-        Mulai Skrining Telinga Kanan
+        Mulai Tes Telinga Kanan
       </button>
     </div>
   );
