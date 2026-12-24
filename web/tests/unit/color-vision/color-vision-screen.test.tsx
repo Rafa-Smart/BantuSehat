@@ -40,8 +40,8 @@ describe('color-plate-generator', () => {
 describe('ColorVisionScreen', () => {
   it('renders non-Ishihara disclaimer and start button', () => {
     const html = renderToString(<ColorVisionScreen />);
-    expect(html).toContain('Skrining Persepsi Warna (Indikatif)');
-    expect(html).toContain('bukan plat Ishihara');
-    expect(html).toContain('Mulai Skrining Warna');
+    expect(html).toContain('Tes Membedakan Warna (Tes Awal)');
+    expect(html).toContain('bukan buku Ishihara');
+    expect(html).toContain('Mulai Tes Warna');
   });
 });

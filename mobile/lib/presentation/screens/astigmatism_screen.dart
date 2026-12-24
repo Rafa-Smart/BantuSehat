@@ -186,7 +186,7 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
       widget.appState.attachScanToJourney(
         tab: 'astigmatism',
         label:
-            'Tugas garis radial: kanan ${_rightUniform ? "tanpa garis dominan" : "jam ${rightSorted.join(",")}"} · kiri ${_leftUniform ? "tanpa garis dominan" : "jam ${leftSorted.join(",")}"}',
+            'Tes pola garis: kanan ${_rightUniform ? "tanpa garis dominan" : "jam ${rightSorted.join(",")}"} · kiri ${_leftUniform ? "tanpa garis dominan" : "jam ${leftSorted.join(",")}"}',
       );
       await _loadHistory();
     } catch (e) {
@@ -207,7 +207,7 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
-        title: 'Tugas Persepsi Garis Radial',
+        title: 'Tes Pola Garis Memancar',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.radialLines)],
       ),
       body: Container(
@@ -224,18 +224,18 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'ASTIGMATIC DIAL · CROSS-CHECK 90°',
+                      'POLA GARIS · DICEK DENGAN GARIS TEGAK LURUS',
                       style: AppTypography.eyebrow,
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Astigmatic Clock Dial',
+                      'Pola Garis Memancar',
                       style: AppTypography.titleLarge,
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Skrining indikatif untuk melihat apakah sebagian garis radial tampak lebih gelap atau tegas. '
-                      'Bukan alat diagnosis, tidak menghitung diopter atau sumbu silinder, dan tidak menggantikan pemeriksaan refraksi.',
+                      'Tes awal untuk melihat apakah ada garis yang tampak lebih gelap atau tegas. '
+                      'Bukan alat diagnosis, tidak menghitung ukuran minus atau silinder, dan tidak menggantikan pemeriksaan ukuran kacamata (refraksi).',
                       style: AppTypography.bodyMedium,
                     ),
                     const SizedBox(height: 12),
@@ -268,14 +268,14 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                   children: [
                     Text(
                       _eye == 0
-                          ? 'Langkah 1/2 · Tutup Mata Kiri (Uji Mata Kanan)'
-                          : 'Langkah 2/2 · Tutup Mata Kanan (Uji Mata Kiri)',
+                          ? 'Langkah 1/2 · Tutup Mata Kiri (Tes Mata Kanan)'
+                          : 'Langkah 2/2 · Tutup Mata Kanan (Tes Mata Kiri)',
                       style: AppTypography.titleMedium,
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Fokus pada titik tengah. Ketuk langsung garis yang tampak lebih gelap/tegas atau pilih tombol jam di bawah.',
+                      'Lihat titik tengah. Ketuk garis yang tampak lebih gelap atau tegas, atau pilih tombol jam di bawah.',
                       style: AppTypography.caption,
                       textAlign: TextAlign.center,
                     ),
@@ -360,7 +360,7 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                                 }
                               }),
                               title: Text(
-                                'Konfirmasi 90°: Garis jam $primaryHour lebih pekat dibanding jam $orthoHour?',
+                                'Cek tegak lurus: apakah garis jam $primaryHour lebih gelap dibanding jam $orthoHour?',
                                 style: AppTypography.bodySmall.copyWith(
                                   color: AppColors.navy800,
                                   fontWeight: FontWeight.w600,
@@ -388,7 +388,7 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                         child: Text(
                           _eye == 0
                               ? 'Lanjut ke Mata Kiri'
-                              : 'Lihat Hasil Indikatif',
+                              : 'Lihat Hasil',
                         ),
                       ),
                     ),
@@ -418,8 +418,8 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                   // Teks & ringkasan identik dengan astigmatism-screen-stages.tsx (web).
                   String eyeDesc(bool uniform, List<int> axes, bool ortho) =>
                       uniform
-                      ? 'semua garis radial tampak seragam'
-                      : 'garis jam ${axes.join(', ')} tampak lebih tegas (${ortho ? 'terkonfirmasi terhadap aksis +90°' : 'belum terkonfirmasi terhadap aksis +90°'})';
+                      ? 'semua garis tampak sama tegas'
+                      : 'garis jam ${axes.join(', ')} tampak lebih tegas (${ortho ? 'sudah dicek dengan garis tegak lurusnya (+90°)' : 'belum cocok saat dicek dengan garis tegak lurusnya (+90°)'})';
                   String eyePart(bool uniform, List<int> axes, bool ortho) =>
                       uniform
                       ? 'seragam'
@@ -433,58 +433,58 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                       ? 'Saat tes Anda menggunakan kacamata/lensa kontak.'
                       : 'Saat tes Anda tidak menggunakan kacamata/lensa kontak.';
                   final guidance = allUniform
-                      ? 'Pada sesi ini tidak tampak perbedaan ketegasan antar arah garis. Meski demikian, hasil seragam tidak menyingkirkan astigmatisme; lakukan pemeriksaan refraksi bila penglihatan terasa berbayang atau cepat lelah.'
+                      ? 'Kali ini tidak ada garis yang tampak lebih tegas dari yang lain. Meski begitu, hasil ini tidak menyingkirkan mata silinder (astigmatisme). Periksakan ukuran kacamata (refraksi) bila penglihatan terasa berbayang atau mata cepat lelah.'
                       : status == IndicativeStatus.consult
-                      ? 'Perbedaan ketegasan garis terkonfirmasi konsisten terhadap aksis +90° pada minimal satu mata. Pertimbangkan pemeriksaan refraksi langsung ke dokter mata atau optometris untuk memastikan ada tidaknya astigmatisme.'
-                      : 'Ada garis yang dirasa lebih tegas, tetapi konfirmasi tegak lurus (+90°) belum konsisten. Ulangi tes pada jarak 40–50 cm dengan pencahayaan merata, atau periksa langsung bila keluhan menetap.';
+                      ? 'Pada minimal satu mata, ada garis yang konsisten tampak lebih tegas dibanding garis tegak lurusnya (+90°). Sebaiknya periksakan ukuran kacamata (refraksi) ke dokter mata atau optometris untuk memastikan ada tidaknya mata silinder (astigmatisme).'
+                      : 'Ada garis yang terasa lebih tegas, tetapi belum cocok saat dicek dengan garis tegak lurusnya (+90°). Ulangi tes pada jarak 40–50 cm dengan cahaya merata, atau periksakan langsung bila keluhan tidak hilang.';
                   final interp =
                       'Mata kanan: ${eyeDesc(_rightUniform, rightSorted, _rightOrthoConfirmed)}.\n'
                       'Mata kiri: ${eyeDesc(_leftUniform, leftSorted, _leftOrthoConfirmed)}.\n'
                       '$lensNote\n\n'
-                      '$guidance Tugas ini bersifat subjektif dan non-diagnostik, serta tidak menghitung kekuatan silinder atau resep kacamata.';
+                      '$guidance Tes ini berdasarkan apa yang Anda lihat, bukan diagnosis, dan tidak menghitung besar silinder atau ukuran kacamata.';
                   final summaryText =
-                      'Tugas garis radial BantuSehat (eksploratif): kanan ${eyePart(_rightUniform, rightSorted, _rightOrthoConfirmed)} · kiri ${eyePart(_leftUniform, leftSorted, _leftOrthoConfirmed)} · koreksi lensa: ${_usesCorrectiveLens ? 'ya' : 'tidak'}. Bukan pemeriksaan refraksi.';
+                      'Tes pola garis BantuSehat (tes awal): kanan ${eyePart(_rightUniform, rightSorted, _rightOrthoConfirmed)} · kiri ${eyePart(_leftUniform, leftSorted, _leftOrthoConfirmed)} · koreksi lensa: ${_usesCorrectiveLens ? 'ya' : 'tidak'}. Bukan pemeriksaan ukuran kacamata (refraksi).';
                   return ScreeningResultCard(
-                    title: 'Hasil Tugas Persepsi Garis Radial',
+                    title: 'Hasil Tes Pola Garis',
                     status: status,
                     reliability: orthoConsistent
                         ? ReliabilityGrade.medium
                         : ReliabilityGrade.low,
                     reliabilityNote:
-                        'Respons konsisten pada tugas, bukan validitas klinis',
+                        'Konsistensi jawaban Anda, bukan ketepatan medis',
                     metrics: [
                       ScreeningMetricTile(
                         label: 'Mata Kanan',
                         value: _rightUniform
-                            ? 'Seragam'
+                            ? 'Sama tegas'
                             : 'Jam ${rightSorted.join(', ')}',
                         sublabel: _rightUniform
-                            ? 'Tidak ada garis dominan'
+                            ? 'Tidak ada garis yang lebih tegas'
                             : _rightOrthoConfirmed
-                            ? 'Terkonfirmasi +90°'
-                            : 'Belum terkonfirmasi +90°',
+                            ? 'Cocok saat dicek +90°'
+                            : 'Belum cocok saat dicek +90°',
                         accentColor: tone(_rightUniform, _rightOrthoConfirmed),
                       ),
                       ScreeningMetricTile(
                         label: 'Mata Kiri',
                         value: _leftUniform
-                            ? 'Seragam'
+                            ? 'Sama tegas'
                             : 'Jam ${leftSorted.join(', ')}',
                         sublabel: _leftUniform
-                            ? 'Tidak ada garis dominan'
+                            ? 'Tidak ada garis yang lebih tegas'
                             : _leftOrthoConfirmed
-                            ? 'Terkonfirmasi +90°'
-                            : 'Belum terkonfirmasi +90°',
+                            ? 'Cocok saat dicek +90°'
+                            : 'Belum cocok saat dicek +90°',
                         accentColor: tone(_leftUniform, _leftOrthoConfirmed),
                       ),
                       ScreeningMetricTile(
-                        label: 'Konfirmasi 90°',
+                        label: 'Cek Garis Tegak Lurus',
                         value: orthoValue,
                         sublabel: allUniform
-                            ? 'Semua garis tampak seragam'
+                            ? 'Semua garis tampak sama tegas'
                             : orthoConsistent
-                            ? 'Perbedaan konsisten pada aksis tegak lurus'
-                            : 'Ulangi pada jarak 40–50 cm dengan fokus stabil',
+                            ? 'Perbedaan tetap terlihat saat dicek tegak lurus'
+                            : 'Ulangi pada jarak 40–50 cm dengan pandangan tetap',
                         accentColor: allUniform
                             ? AppColors.kemenkesGreen
                             : orthoConsistent
@@ -493,7 +493,7 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                       ),
                     ],
                     interpretation: interp,
-                    whenToSeeDoctor: 'Konsultasikan ke dokter mata jika sering sakit kepala saat membaca, silau di malam hari, atau huruf tampak berbayang.',
+                    whenToSeeDoctor: 'Periksakan ke dokter mata bila Anda sering sakit kepala saat membaca, silau di malam hari, atau huruf tampak berbayang.',
                     shareableSummary: summaryText,
                     saving: _saving,
                     saveError: _saveError,
@@ -502,7 +502,7 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                     appState: widget.appState,
                     chatHandoff: EarlyDetectionChatHandoff(
                       instrumentTab: 'astigmatism',
-                      instrumentLabel: 'Tugas Persepsi Garis Radial',
+                      instrumentLabel: 'Tes Pola Garis',
                       summary: summaryText,
                       measurementId: _measurementId,
                     ),
@@ -517,13 +517,13 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Riwayat Tugas Garis Radial',
+                    'Riwayat Tes Pola Garis',
                     style: AppTypography.titleMedium,
                   ),
                   const SizedBox(height: 8),
                   if (_history.isEmpty)
                     Text(
-                      'Belum ada riwayat tes astigmatisme.',
+                      'Belum ada riwayat tes pola garis.',
                       style: AppTypography.caption,
                     )
                   else
@@ -531,8 +531,8 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                          'Kanan: ${item.result['right_uniform'] == true ? "Seragam" : "Jam ${(item.result['right_darker_axes'] as List?)?.join(",") ?? "-"}"} · '
-                          'Kiri: ${item.result['left_uniform'] == true ? "Seragam" : "Jam ${(item.result['left_darker_axes'] as List?)?.join(",") ?? "-"}"}',
+                          'Kanan: ${item.result['right_uniform'] == true ? "Sama tegas" : "Jam ${(item.result['right_darker_axes'] as List?)?.join(",") ?? "-"}"} · '
+                          'Kiri: ${item.result['left_uniform'] == true ? "Sama tegas" : "Jam ${(item.result['left_darker_axes'] as List?)?.join(",") ?? "-"}"}',
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.textMain,
                           ),

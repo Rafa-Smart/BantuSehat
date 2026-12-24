@@ -15,9 +15,9 @@ export function AstigmatismActiveStage({ eye, currentUniform, currentAxes, curre
   return (
     <div className="rounded-2xl border border-sky-100 bg-white p-6 shadow-xs space-y-4 text-center">
       <h2 className="text-base font-bold text-navy-800">
-        {eye === 0 ? 'Langkah 1/2 · Tutup Mata Kiri (Uji Mata Kanan)' : 'Langkah 2/2 · Tutup Mata Kanan (Uji Mata Kiri)'}
+        {eye === 0 ? 'Langkah 1/2 · Tutup Mata Kiri (Tes Mata Kanan)' : 'Langkah 2/2 · Tutup Mata Kanan (Tes Mata Kiri)'}
       </h2>
-      <p className="text-xs text-text-muted">Fokus pada titik tengah. Klik langsung garis yang tampak lebih pekat atau pilih angka jam.</p>
+      <p className="text-xs text-text-muted">Lihat titik tengah. Klik garis yang tampak lebih gelap, atau pilih angka jam.</p>
       <svg viewBox="0 0 240 240" className="mx-auto h-64 w-64 rounded-full border border-sky-200 bg-white" role="img" aria-label="Astigmatic Clock Dial">
         {Array.from({ length: 12 }, (_, idx) => {
           const h = idx + 1;
@@ -56,7 +56,7 @@ export function AstigmatismActiveStage({ eye, currentUniform, currentAxes, curre
       )}
       {saveError && <p className="text-xs font-semibold text-rose-700">{saveError}</p>}
       <button type="button" onClick={() => void confirmEyeStep()} className="w-full rounded-xl bg-navy-800 px-5 py-3 text-sm font-bold text-white hover:bg-navy-700">
-        {eye === 0 ? 'Lanjut ke Mata Kiri' : 'Lihat Hasil Indikatif'}
+        {eye === 0 ? 'Lanjut ke Mata Kiri' : 'Lihat Hasil'}
       </button>
     </div>
   );
@@ -73,25 +73,25 @@ export function AstigmatismResultStage({ rightUniform, leftUniform, rightAxes, l
   const allUniform = rightUniform && leftUniform;
   const consistent = (rightUniform || rightOrtho) && (leftUniform || leftOrtho);
   const status: IndicativeStatus = allUniform ? 'normal' : hasDiff && ((!rightUniform && rightOrtho) || (!leftUniform && leftOrtho)) ? 'consult' : 'monitor';
-  const rightDesc = rightUniform ? 'semua garis radial tampak seragam' : `garis jam ${rightAxes.join(', ')} tampak lebih tegas (${rightOrtho ? 'terkonfirmasi terhadap aksis +90°' : 'belum terkonfirmasi terhadap aksis +90°'})`;
-  const leftDesc = leftUniform ? 'semua garis radial tampak seragam' : `garis jam ${leftAxes.join(', ')} tampak lebih tegas (${leftOrtho ? 'terkonfirmasi terhadap aksis +90°' : 'belum terkonfirmasi terhadap aksis +90°'})`;
+  const rightDesc = rightUniform ? 'semua garis tampak sama tegas' : `garis jam ${rightAxes.join(', ')} tampak lebih tegas (${rightOrtho ? 'sudah dicek dengan garis tegak lurusnya (+90°)' : 'belum cocok saat dicek dengan garis tegak lurusnya (+90°)'})`;
+  const leftDesc = leftUniform ? 'semua garis tampak sama tegas' : `garis jam ${leftAxes.join(', ')} tampak lebih tegas (${leftOrtho ? 'sudah dicek dengan garis tegak lurusnya (+90°)' : 'belum cocok saat dicek dengan garis tegak lurusnya (+90°)'})`;
   const lensNote = usesLens ? 'Saat tes Anda menggunakan kacamata/lensa kontak.' : 'Saat tes Anda tidak menggunakan kacamata/lensa kontak.';
-  const guidance = allUniform ? 'Pada sesi ini tidak tampak perbedaan ketegasan antar arah garis. Meski demikian, hasil seragam tidak menyingkirkan astigmatisme; lakukan pemeriksaan refraksi bila penglihatan terasa berbayang atau cepat lelah.' : status === 'consult' ? 'Perbedaan ketegasan garis terkonfirmasi konsisten terhadap aksis +90° pada minimal satu mata. Pertimbangkan pemeriksaan refraksi langsung ke dokter mata atau optometris untuk memastikan ada tidaknya astigmatisme.' : 'Ada garis yang dirasa lebih tegas, tetapi konfirmasi tegak lurus (+90°) belum konsisten. Ulangi tes pada jarak 40–50 cm dengan pencahayaan merata, atau periksa langsung bila keluhan menetap.';
-  const interpretation = `Mata kanan: ${rightDesc}.\nMata kiri: ${leftDesc}.\n${lensNote}\n\n${guidance} Tugas ini bersifat subjektif dan non-diagnostik, serta tidak menghitung kekuatan silinder atau resep kacamata.`;
-  const summaryText = `Tugas garis radial BantuSehat (eksploratif): kanan ${rightUniform ? 'seragam' : `jam ${rightAxes.join(',')} (${rightOrtho ? '90° konsisten' : '90° belum konsisten'})`} · kiri ${leftUniform ? 'seragam' : `jam ${leftAxes.join(',')} (${leftOrtho ? '90° konsisten' : '90° belum konsisten'})`} · koreksi lensa: ${usesLens ? 'ya' : 'tidak'}. Bukan pemeriksaan refraksi.`;
+  const guidance = allUniform ? 'Kali ini tidak ada garis yang tampak lebih tegas dari yang lain. Meski begitu, hasil ini tidak menyingkirkan mata silinder (astigmatisme). Periksakan ukuran kacamata (refraksi) bila penglihatan terasa berbayang atau mata cepat lelah.' : status === 'consult' ? 'Pada minimal satu mata, ada garis yang konsisten tampak lebih tegas dibanding garis tegak lurusnya (+90°). Sebaiknya periksakan ukuran kacamata (refraksi) ke dokter mata atau optometris untuk memastikan ada tidaknya mata silinder (astigmatisme).' : 'Ada garis yang terasa lebih tegas, tetapi belum cocok saat dicek dengan garis tegak lurusnya (+90°). Ulangi tes pada jarak 40–50 cm dengan cahaya merata, atau periksakan langsung bila keluhan tidak hilang.';
+  const interpretation = `Mata kanan: ${rightDesc}.\nMata kiri: ${leftDesc}.\n${lensNote}\n\n${guidance} Tes ini berdasarkan apa yang Anda lihat, bukan diagnosis, dan tidak menghitung besar silinder atau ukuran kacamata.`;
+  const summaryText = `Tes pola garis BantuSehat (tes awal): kanan ${rightUniform ? 'seragam' : `jam ${rightAxes.join(',')} (${rightOrtho ? '90° konsisten' : '90° belum konsisten'})`} · kiri ${leftUniform ? 'seragam' : `jam ${leftAxes.join(',')} (${leftOrtho ? '90° konsisten' : '90° belum konsisten'})`} · koreksi lensa: ${usesLens ? 'ya' : 'tidak'}. Bukan pemeriksaan ukuran kacamata (refraksi).`;
   return (
     <ScreeningResultCard
-      title="Hasil Tugas Persepsi Garis Radial" status={status}
-      reliability={consistent ? 'medium' : 'low'} reliabilityNote="Respons konsisten pada tugas, bukan validitas klinis"
+      title="Hasil Tes Pola Garis" status={status}
+      reliability={consistent ? 'medium' : 'low'} reliabilityNote="Konsistensi jawaban Anda, bukan ketepatan medis"
       metrics={[
-        { label: 'Mata Kanan', value: rightUniform ? 'Seragam' : `Jam ${rightAxes.join(', ')}`, sublabel: rightUniform ? 'Tidak ada garis dominan' : rightOrtho ? 'Terkonfirmasi +90°' : 'Belum terkonfirmasi +90°', tone: rightUniform ? 'green' : rightOrtho ? 'rose' : 'amber' },
-        { label: 'Mata Kiri', value: leftUniform ? 'Seragam' : `Jam ${leftAxes.join(', ')}`, sublabel: leftUniform ? 'Tidak ada garis dominan' : leftOrtho ? 'Terkonfirmasi +90°' : 'Belum terkonfirmasi +90°', tone: leftUniform ? 'green' : leftOrtho ? 'rose' : 'amber' },
-        { label: 'Konfirmasi 90°', value: allUniform ? 'Tidak diperlukan' : consistent ? 'Konsisten' : 'Belum konsisten', sublabel: allUniform ? 'Semua garis tampak seragam' : consistent ? 'Perbedaan konsisten pada aksis tegak lurus' : 'Ulangi pada jarak 40–50 cm dengan fokus stabil', tone: allUniform ? 'green' : consistent ? 'rose' : 'amber' },
+        { label: 'Mata Kanan', value: rightUniform ? 'Sama tegas' : `Jam ${rightAxes.join(', ')}`, sublabel: rightUniform ? 'Tidak ada garis yang lebih tegas' : rightOrtho ? 'Cocok saat dicek +90°' : 'Belum cocok saat dicek +90°', tone: rightUniform ? 'green' : rightOrtho ? 'rose' : 'amber' },
+        { label: 'Mata Kiri', value: leftUniform ? 'Sama tegas' : `Jam ${leftAxes.join(', ')}`, sublabel: leftUniform ? 'Tidak ada garis yang lebih tegas' : leftOrtho ? 'Cocok saat dicek +90°' : 'Belum cocok saat dicek +90°', tone: leftUniform ? 'green' : leftOrtho ? 'rose' : 'amber' },
+        { label: 'Cek Garis Tegak Lurus', value: allUniform ? 'Tidak diperlukan' : consistent ? 'Konsisten' : 'Belum konsisten', sublabel: allUniform ? 'Semua garis tampak sama tegas' : consistent ? 'Perbedaan tetap terlihat saat dicek tegak lurus' : 'Ulangi pada jarak 40–50 cm dengan pandangan tetap', tone: allUniform ? 'green' : consistent ? 'rose' : 'amber' },
       ]}
       interpretation={interpretation}
-      whenToSeeDoctor="Konsultasikan ke dokter mata jika sering sakit kepala saat membaca, silau di malam hari, atau huruf tampak berbayang."
+      whenToSeeDoctor="Periksakan ke dokter mata bila Anda sering sakit kepala saat membaca, silau di malam hari, atau huruf tampak berbayang."
       shareableSummary={summaryText}
-      chatHandoff={{ instrumentTab: 'astigmatism', instrumentLabel: 'Tugas Persepsi Garis Radial', summary: summaryText, measurementId }}
+      chatHandoff={{ instrumentTab: 'astigmatism', instrumentLabel: 'Tes Pola Garis', summary: summaryText, measurementId }}
       saving={saving} saveError={saveError}
       onRetrySave={() => void persistResult()} onRetake={startTest}
     />
