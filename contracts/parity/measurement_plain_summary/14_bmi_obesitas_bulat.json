@@ -1,0 +1,16 @@
+{
+  "description": "bmi obesitas bulat",
+  "input": {
+    "instrument_id": "anthropometry",
+    "quality_status": "indicative",
+    "result": {
+      "bmi": 31,
+      "category": "obese"
+    }
+  },
+  "expected": {
+    "headline": "BMI 31",
+    "meaning": "Obesitas",
+    "next_step": "Konsultasikan rencana penurunan berat badan dengan dokter."
+  }
+}

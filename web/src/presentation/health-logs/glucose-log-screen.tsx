@@ -8,12 +8,12 @@ import {
   createUuidV4,
   saveMeasurementRecord,
 } from '@/composition/measurements';
-import { classifyGlucose, type GlucoseContext } from '@/domain/services/glucose-log';
+import { GLUCOSE_CONTEXT_LABEL, classifyGlucose, type GlucoseContext } from '@/domain/services/glucose-log';
 import { WorkspacePanel } from '../workspace/workspace-panel';
 import { ScreeningResultCard } from '@/presentation/components/screening-flow-shell';
 import { SimpleTrendChart } from './trend-chart';
 import { useMeasurementLogHistory } from './use-measurement-log-history';
-import { GLUCOSE_CONTEXT_LABEL, GlucoseHistory } from './health-log-history';
+import { GlucoseHistory } from './health-log-history';
 
 export function GlucoseLogScreen() {
   const [context, setContext] = useState<GlucoseContext>('fasting');

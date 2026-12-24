@@ -1,0 +1,16 @@
+{
+  "description": "tensi rendah",
+  "input": {
+    "instrument_id": "blood_pressure_log",
+    "quality_status": "indicative",
+    "result": {
+      "systolic_mmhg": 85,
+      "diastolic_mmhg": 55
+    }
+  },
+  "expected": {
+    "headline": "Tekanan darah 85/55 mmHg",
+    "meaning": "Tekanan Darah Rendah (<90/60). Angka di bawah 90/60 mmHg. Bila disertai pusing, lemas, pingsan, atau berkeringat dingin, duduk/berbaring dan segera periksa ke dokter. Bila tanpa keluhan, ukur ulang dan pantau.",
+    "next_step": "Lanjutkan pemantauan rutin dan jaga pola hidup sehat."
+  }
+}

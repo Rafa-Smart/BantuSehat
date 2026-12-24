@@ -1,0 +1,16 @@
+{
+  "description": "gula sewaktu tinggi",
+  "input": {
+    "instrument_id": "glucose_log",
+    "quality_status": "indicative",
+    "result": {
+      "context": "random",
+      "glucose_mg_dl": 214.4
+    }
+  },
+  "expected": {
+    "headline": "Gula darah 214 mg/dL (Gula Darah Sewaktu (GDS))",
+    "meaning": "Rentang Diabetes (≥200 mg/dL)",
+    "next_step": "Ulangi pemeriksaan sesuai anjuran dan bawa catatan ini ke dokter."
+  }
+}

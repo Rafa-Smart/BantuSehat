@@ -1,0 +1,15 @@
+{
+  "description": "tensi tanpa diastolik",
+  "input": {
+    "instrument_id": "blood_pressure_log",
+    "quality_status": "indicative",
+    "result": {
+      "systolic_mmhg": 120
+    }
+  },
+  "expected": {
+    "headline": "Hasil pengukuran mandiri",
+    "meaning": "Hasil ini bersifat indikatif, bukan diagnosis. Tenaga kesehatan menilainya bersama kondisi Anda.",
+    "next_step": "Bawa riwayat ini saat konsultasi dengan dokter."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "bmi kategori tak dikenal",
+  "input": {
+    "instrument_id": "anthropometry",
+    "quality_status": "indicative",
+    "result": {
+      "bmi": 24.9,
+      "category": "x"
+    }
+  },
+  "expected": {
+    "headline": "BMI 24.9",
+    "meaning": "Status tidak diketahui",
+    "next_step": "Bawa catatan ini ke dokter untuk dinilai."
+  }
+}
