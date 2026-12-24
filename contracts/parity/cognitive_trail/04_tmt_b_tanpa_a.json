@@ -1,0 +1,16 @@
+{
+  "description": "TMT-B tanpa A",
+  "input": {
+    "now": 60000,
+    "start": 0,
+    "part_b": true,
+    "last_a": null,
+    "errors": 5
+  },
+  "expected": {
+    "elapsed": 60000,
+    "ratioBA": null,
+    "rel": "medium",
+    "tmtNormal": false
+  }
+}

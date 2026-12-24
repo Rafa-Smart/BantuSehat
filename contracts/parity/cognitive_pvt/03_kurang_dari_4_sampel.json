@@ -1,0 +1,17 @@
+{
+  "description": "kurang dari 4 sampel",
+  "input": {
+    "samples": [
+      400,
+      520,
+      300
+    ],
+    "false_starts": 3
+  },
+  "expected": {
+    "median": 400,
+    "iqr": 0,
+    "lapses": 1,
+    "rel": "low"
+  }
+}

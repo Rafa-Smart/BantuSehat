@@ -1,0 +1,19 @@
+{
+  "description": "ada lapses, ganjil",
+  "input": {
+    "samples": [
+      510,
+      290,
+      700,
+      402,
+      288
+    ],
+    "false_starts": 1
+  },
+  "expected": {
+    "median": 402,
+    "iqr": 220,
+    "lapses": 2,
+    "rel": "medium"
+  }
+}

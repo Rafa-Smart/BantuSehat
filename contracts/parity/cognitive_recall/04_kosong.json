@@ -1,0 +1,16 @@
+{
+  "description": "kosong",
+  "input": {
+    "free": "  ",
+    "picked": [],
+    "math": 0
+  },
+  "expected": {
+    "freeHits": 0,
+    "recogHits": 0,
+    "falseAlarms": 0,
+    "netRecognition": 0,
+    "best": 0,
+    "rel": "medium"
+  }
+}

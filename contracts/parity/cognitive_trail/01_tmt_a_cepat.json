@@ -1,0 +1,16 @@
+{
+  "description": "TMT-A cepat",
+  "input": {
+    "now": 46500,
+    "start": 0,
+    "part_b": false,
+    "last_a": 46500,
+    "errors": 1
+  },
+  "expected": {
+    "elapsed": 46500,
+    "ratioBA": null,
+    "rel": "high",
+    "tmtNormal": true
+  }
+}

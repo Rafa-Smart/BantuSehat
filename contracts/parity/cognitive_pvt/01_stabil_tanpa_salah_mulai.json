@@ -1,0 +1,20 @@
+{
+  "description": "stabil tanpa salah mulai",
+  "input": {
+    "samples": [
+      310,
+      290,
+      355,
+      402,
+      288,
+      333
+    ],
+    "false_starts": 0
+  },
+  "expected": {
+    "median": 322,
+    "iqr": 65,
+    "lapses": 0,
+    "rel": "high"
+  }
+}

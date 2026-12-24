@@ -1,0 +1,21 @@
+{
+  "description": "pengenalan lebih baik",
+  "input": {
+    "free": "melati melati",
+    "picked": [
+      "Meja",
+      "Melati",
+      "Sepeda",
+      "Biru"
+    ],
+    "math": 1
+  },
+  "expected": {
+    "freeHits": 1,
+    "recogHits": 4,
+    "falseAlarms": 0,
+    "netRecognition": 4,
+    "best": 4,
+    "rel": "medium"
+  }
+}

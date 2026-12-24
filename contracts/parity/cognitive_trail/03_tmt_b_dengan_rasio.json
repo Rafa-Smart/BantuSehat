@@ -1,0 +1,16 @@
+{
+  "description": "TMT-B dengan rasio",
+  "input": {
+    "now": 104000,
+    "start": 1000,
+    "part_b": true,
+    "last_a": 41000,
+    "errors": 3
+  },
+  "expected": {
+    "elapsed": 103000,
+    "ratioBA": 2.51,
+    "rel": "high",
+    "tmtNormal": true
+  }
+}

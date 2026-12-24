@@ -1,0 +1,16 @@
+{
+  "description": "TMT-A lewat batas waktu",
+  "input": {
+    "now": 95000,
+    "start": 0,
+    "part_b": false,
+    "last_a": 95000,
+    "errors": 0
+  },
+  "expected": {
+    "elapsed": 95000,
+    "ratioBA": null,
+    "rel": "high",
+    "tmtNormal": false
+  }
+}

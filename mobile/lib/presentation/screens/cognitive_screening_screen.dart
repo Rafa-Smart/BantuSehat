@@ -9,6 +9,7 @@ import '../../core/utils/uuid_v4.dart';
 import '../../core/widgets/frosted_glass_card.dart';
 import '../../domain/entities/health_measurement_entity.dart';
 import '../../domain/services/cognitive_screening_service.dart';
+import '../../domain/services/cognitive_task_scoring.dart';
 import '../state/healty_app_state.dart';
 import '../widgets/early_detection/screening_evidence_button.dart';
 import '../widgets/screening_charts.dart';
@@ -368,12 +369,10 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       _pvtActive = false;
       _pvtReady = false;
     });
-    final median = computeMedianMs(_pvtSamples);
-    final iqr = computeIqrMs(_pvtSamples);
-    final lapses = countReactionLapses(_pvtSamples);
-    final rel = _pvtFalseStarts >= 3
-        ? 'low'
-        : (_pvtFalseStarts > 0 ? 'medium' : 'high');
+    final (:median, :iqr, :lapses, :rel) = scorePvt(
+      _pvtSamples,
+      _pvtFalseStarts,
+    );
 
     await _saveCognitiveResult(
       task: 'reaction',
@@ -463,24 +462,19 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
 
   Future<void> _finishRecall() async {
     final currentSet = recallWordSets[_recallSetIdx];
-    final targetLower = currentSet.targets.map((w) => w.toLowerCase()).toSet();
-    final freeTokens = _freeRecallCtrl.text
-        .toLowerCase()
-        .split(RegExp(r'[\s,;.\n]+'))
-        .where((s) => s.isNotEmpty)
-        .toSet();
-    final freeHits = freeTokens.where(targetLower.contains).length;
-    final recogHits = _pickedWords
-        .where((w) => currentSet.targets.contains(w))
-        .length;
-    final falseAlarms = _pickedWords
-        .where((w) => !currentSet.targets.contains(w))
-        .length;
-    final netRecognition = math.max(0, recogHits - falseAlarms);
-    final combinedRecalled = math.max(freeHits, netRecognition);
-    final rel = falseAlarms >= 2
-        ? 'low'
-        : (_recallMathCorrect >= 2 ? 'high' : 'medium');
+    final (
+      :freeHits,
+      :recogHits,
+      :falseAlarms,
+      :netRecognition,
+      best: combinedRecalled,
+      :rel,
+    ) = scoreRecall(
+      currentSet.targets,
+      _freeRecallCtrl.text,
+      _pickedWords.toList(),
+      _recallMathCorrect,
+    );
 
     setState(() => _recallStep = 0);
     await _saveCognitiveResult(
@@ -582,22 +576,22 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
       return;
     }
 
-    final elapsedMs = now
-        .difference(_tmtStartAt ?? now)
-        .inMilliseconds
-        .clamp(1000, 300000);
+    final elapsedMs = trailElapsedMs(
+      now.millisecondsSinceEpoch,
+      (_tmtStartAt ?? now).millisecondsSinceEpoch,
+    );
     final isB = _tmtIsPartB;
     final errors = _tmtErrors;
     final maxH = _tmtMaxHesitationMs;
     if (!isB) _lastTmtAMs = elapsedMs;
-    final ratioBA = (isB && _lastTmtAMs != null)
-        ? computeTmtRatio(_lastTmtAMs!, elapsedMs)
-        : null;
+    final (:ratioBA, :rel, :tmtNormal) = scoreTrailMaking(
+      elapsedMs,
+      isPartB: isB,
+      lastTmtAMs: _lastTmtAMs,
+      errors: errors,
+    );
 
     setState(() => _tmtActive = false);
-    final rel = errors <= 3 ? 'high' : 'medium';
-    final timeLimitMs = isB ? 150000 : 90000;
-    final tmtNormal = errors <= 3 && elapsedMs <= timeLimitMs;
 
     await _saveCognitiveResult(
       task: isB ? 'tmt_b' : 'trail',
@@ -922,9 +916,7 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
     _sdmtAttempts++;
     if (digit1To9 == _sdmtCurrentSymIdx + 1) {
       _sdmtCorrect++;
-      final elapsed = 90 - _sdmtRemainingSec;
-      final seg = elapsed < 30 ? 0 : (elapsed < 60 ? 1 : 2);
-      _sdmtSegmentCorrect[seg]++;
+      _sdmtSegmentCorrect[sdmtSegmentIndex(_sdmtRemainingSec)]++;
     }
     setState(() => _sdmtCurrentSymIdx = _rng.nextInt(sdmtSymbols9.length));
   }
@@ -932,13 +924,10 @@ class _CognitiveScreeningScreenState extends State<CognitiveScreeningScreen> {
   Future<void> _finishSdmt() async {
     _sdmtTimer?.cancel();
     setState(() => _sdmtActive = false);
-    final acc = _sdmtAttempts > 0
-        ? ((_sdmtCorrect / _sdmtAttempts) * 100).round()
-        : 0;
+    final (:acc, :rel) = scoreSdmt(_sdmtCorrect, _sdmtAttempts);
     final maxSeg = math
         .max(10, _sdmtSegmentCorrect.reduce(math.max))
         .toDouble();
-    final rel = acc >= 75 ? 'high' : (acc >= 50 ? 'medium' : 'low');
 
     await _saveCognitiveResult(
       task: 'sdmt',

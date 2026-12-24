@@ -1,0 +1,16 @@
+{
+  "description": "durasi maksimal 300 detik",
+  "input": {
+    "now": 999000,
+    "start": 0,
+    "part_b": true,
+    "last_a": 120000,
+    "errors": 0
+  },
+  "expected": {
+    "elapsed": 300000,
+    "ratioBA": 2.5,
+    "rel": "high",
+    "tmtNormal": false
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "description": "40/50 benar",
+  "input": {
+    "correct": 40,
+    "attempts": 50,
+    "remaining": [
+      90,
+      61,
+      60,
+      31,
+      30,
+      0
+    ]
+  },
+  "expected": {
+    "acc": 80,
+    "rel": "high",
+    "segments": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      2
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "durasi minimal 1 detik",
+  "input": {
+    "now": 200,
+    "start": 0,
+    "part_b": false,
+    "last_a": 1000,
+    "errors": 0
+  },
+  "expected": {
+    "elapsed": 1000,
+    "ratioBA": null,
+    "rel": "high",
+    "tmtNormal": true
+  }
+}
