@@ -39,13 +39,13 @@ class AmslerResultView extends StatelessWidget {
         ? IndicativeStatus.normal
         : IndicativeStatus.consult;
     final interp = totalMarked == 0
-        ? 'Tidak ada distorsi atau bercak hilang yang ditandai pada kedua mata. Ulangi secara berkala terutama bila memiliki faktor risiko makula.'
-        : 'Terdapat area tertandai (Kanan: ${rightSum.markedCount} sel, Kiri: ${leftSum.markedCount} sel). Garis bergelombang atau bercak hilang di pusat pandang perlu evaluasi dokter spesialis mata.';
+        ? 'Tidak ada garis bengkok atau bagian hilang yang Anda tandai di kedua mata. Ulangi secara berkala, terutama bila Anda berisiko gangguan pusat penglihatan (makula).'
+        : 'Ada bagian yang Anda tandai (Kanan: ${rightSum.markedCount} sel, Kiri: ${leftSum.markedCount} sel). Garis bergelombang atau bagian hilang di pusat penglihatan perlu diperiksa dokter spesialis mata.';
     return ScreeningResultCard(
-      title: 'Amsler Grid (Makula Sentral · 20×20)',
+      title: 'Hasil Tes Garis Kisi untuk Pusat Penglihatan (Amsler 20×20)',
       status: status,
       reliability: ReliabilityGrade.medium,
-      reliabilityNote: 'Pelaporan mandiri pada grid layar 20×20 jarak ~30 cm',
+      reliabilityNote: 'Berdasarkan tanda yang Anda buat di kisi 20×20, jarak sekitar 30 cm',
       metrics: [
         ScreeningMetricTile(
           label: 'Mata Kanan',
@@ -68,15 +68,15 @@ class AmslerResultView extends StatelessWidget {
               : AppColors.triageRed,
         ),
         ScreeningMetricTile(
-          label: 'Kacamata Koreksi',
+          label: 'Memakai Kacamata',
           value: amslerUsesLens ? 'Dipakai' : 'Tidak',
-          sublabel: 'Saat skrining',
+          sublabel: 'Saat tes',
         ),
       ],
       interpretation: interp,
       whenToSeeDoctor: 'Segera konsultasi ke dokter mata bila garis lurus tampak bergelombang, terputus, atau muncul bercak gelap mendadak di pusat penglihatan.',
       shareableSummary:
-          'Amsler Grid 20×20: Ka ${rightSum.isNormal ? "Normal" : "${rightSum.markedCount} sel"} · Ki ${leftSum.isNormal ? "Normal" : "${leftSum.markedCount} sel"}',
+          'Garis kisi Amsler 20×20: Ka ${rightSum.isNormal ? "Normal" : "${rightSum.markedCount} sel"} · Ki ${leftSum.isNormal ? "Normal" : "${leftSum.markedCount} sel"}',
       saving: saving,
       saveError: saveError,
       onRetrySave: onRetrySave,
@@ -84,7 +84,7 @@ class AmslerResultView extends StatelessWidget {
       appState: appState,
       chatHandoff: EarlyDetectionChatHandoff(
         instrumentTab: 'amsler_grid',
-        instrumentLabel: 'Tes Amsler Grid 20×20',
+        instrumentLabel: 'Tes Garis Kisi (Amsler 20×20)',
         summary:
             'Ka ${rightSum.isNormal ? 'Normal' : '${rightSum.markedCount} sel'} · Ki ${leftSum.isNormal ? 'Normal' : '${leftSum.markedCount} sel'}',
         measurementId: amslerMeasurementId,

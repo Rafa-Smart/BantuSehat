@@ -47,21 +47,21 @@ class VisualFieldResultView extends StatelessWidget {
         ? IndicativeStatus.monitor
         : IndicativeStatus.consult;
     final interp = switch (status) {
-      IndicativeStatus.normal => 'Seluruh stimulus di keempat kuadran terdeteksi baik pada kedua mata dengan fiksasi stabil. Tetap periksa mata rutin terutama bila memiliki faktor risiko glaukoma.',
+      IndicativeStatus.normal => 'Semua titik di keempat sudut terlihat oleh kedua mata, dan pandangan Anda tetap ke tengah. Tetap periksa mata rutin, terutama bila Anda berisiko glaukoma.',
       IndicativeStatus.monitor =>
-        'Terdapat $totalMissed stimulus yang terlewat atau kehilangan fiksasi ($totalFixLoss). Coba ulangi di ruangan redup sambil menjaga pandangan tetap lurus ke tanda + tengah.',
+        'Terdapat $totalMissed titik yang terlewat atau pandangan bergeser dari tengah ($totalFixLoss). Coba ulangi di ruangan redup sambil terus menatap tanda + di tengah.',
       IndicativeStatus.consult =>
-        'Terdapat $totalMissed stimulus terlewat (Ka ${r.missedCount}/${r.totalStimuli}, Ki ${l.missedCount}/${l.totalStimuli}). Temuan ini perlu dikonfirmasi dengan perimetri klinis oleh dokter spesialis mata.',
+        'Terdapat $totalMissed titik terlewat (Ka ${r.missedCount}/${r.totalStimuli}, Ki ${l.missedCount}/${l.totalStimuli}). Hasil ini perlu dipastikan dengan pemeriksaan luas pandangan (perimetri) oleh dokter spesialis mata.',
     };
     return ScreeningResultCard(
-      title: 'Tugas Deteksi Stimulus di Layar (Eksploratif)',
+      title: 'Hasil Tes Luas Pandangan (Tes Awal)',
       status: status,
       reliability: rel,
       reliabilityNote:
-          'FP Ka ${r.falsePositives} / Ki ${l.falsePositives} · Fixation Loss Ka ${r.fixationLosses} / Ki ${l.fixationLosses}',
+          'Tekan tanpa titik: Ka ${r.falsePositives} / Ki ${l.falsePositives} · Pandangan bergeser: Ka ${r.fixationLosses} / Ki ${l.fixationLosses}',
       metrics: [
         ScreeningMetricTile(
-          label: 'Total Stimulus Terlewat',
+          label: 'Total Titik Terlewat',
           value: '$totalMissed',
           sublabel: 'dari ${r.totalStimuli + l.totalStimuli} paparan',
           accentColor: totalMissed == 0
@@ -73,23 +73,23 @@ class VisualFieldResultView extends StatelessWidget {
         ScreeningMetricTile(
           label: 'Terlewat Kanan',
           value: '${r.missedCount}/${r.totalStimuli}',
-          sublabel: 'RT ${r.medianRtMs ?? 0} ms',
+          sublabel: 'Reaksi ${r.medianRtMs ?? 0} ms',
         ),
         ScreeningMetricTile(
           label: 'Terlewat Kiri',
           value: '${l.missedCount}/${l.totalStimuli}',
-          sublabel: 'RT ${l.medianRtMs ?? 0} ms',
+          sublabel: 'Reaksi ${l.medianRtMs ?? 0} ms',
         ),
       ],
       chart: QuadrantHeatmapChart(
-        title: 'Peta Persentase Terlihat Per Kuadran',
+        title: 'Persentase Titik Terlihat di Tiap Sudut (Kuadran)',
         rightSeenRatio: r.seenRatioByQuadrant,
         leftSeenRatio: l.seenRatioByQuadrant,
       ),
       interpretation: interp,
-      whenToSeeDoctor: 'Segera periksa dokter mata bila lapang pandang terasa menyempit atau memiliki riwayat glaukoma.',
+      whenToSeeDoctor: 'Segera periksa ke dokter mata bila pandangan samping terasa menyempit atau Anda punya riwayat glaukoma.',
       shareableSummary:
-          'Lapang Pandang 20-Trial: Ka terlewat ${r.missedCount}/${r.totalStimuli}, Ki terlewat ${l.missedCount}/${l.totalStimuli} (Reliabilitas: ${reliabilityLabel(rel)}).',
+          'Luas pandangan (20 kali): Ka terlewat ${r.missedCount}/${r.totalStimuli}, Ki terlewat ${l.missedCount}/${l.totalStimuli} (Reliabilitas: ${reliabilityLabel(rel)}).',
       saving: saving,
       saveError: saveError,
       onRetrySave: onRetrySave,
@@ -97,7 +97,7 @@ class VisualFieldResultView extends StatelessWidget {
       appState: appState,
       chatHandoff: EarlyDetectionChatHandoff(
         instrumentTab: 'visual_field_screening',
-        instrumentLabel: 'Skrining Lapang Pandang (20 Trial)',
+        instrumentLabel: 'Tes Luas Pandangan (20 Kali)',
         summary:
             'Total terlewat $totalMissed (Ka ${r.missedCount}/${r.totalStimuli}, Ki ${l.missedCount}/${l.totalStimuli})',
         measurementId: vfMeasurementId,

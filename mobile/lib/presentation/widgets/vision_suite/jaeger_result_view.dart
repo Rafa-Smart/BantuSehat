@@ -49,21 +49,21 @@ class JaegerResultView extends StatelessWidget {
         : IndicativeStatus.consult;
     final interp = switch (status) {
       IndicativeStatus.normal =>
-        'Kedua mata mampu membaca teks dekat hingga ukuran kecil (Ka $rLabel, Ki $lLabel) dengan verifikasi frasa. Tetap periksakan bila mata cepat lelah.',
+        'Kedua mata bisa membaca tulisan dekat sampai ukuran kecil (Ka $rLabel, Ki $lLabel) dan pertanyaan kalimat terjawab benar. Tetap periksakan bila mata cepat lelah.',
       IndicativeStatus.monitor =>
-        'Kemampuan baca dekat (Ka $rLabel, Ki $lLabel) sedikit berkurang pada huruf kecil. Pastikan jarak baca ~35 cm dan pencahayaan cukup, atau cek refraksi.',
+        'Kemampuan membaca dekat (Ka $rLabel, Ki $lLabel) sedikit berkurang pada huruf kecil. Pastikan jarak baca sekitar 35 cm dan cahaya cukup, atau periksakan ukuran kacamata (refraksi).',
       IndicativeStatus.consult =>
-        'Kesulitan membaca teks dekat (Ka $rLabel, Ki $lLabel) bahkan pada huruf sedang/besar. Kondisi ini sering berkaitan dengan presbiopia atau gangguan refraksi dekat; periksakan ke dokter mata atau optometris.',
+        'Anda kesulitan membaca tulisan dekat (Ka $rLabel, Ki $lLabel) bahkan pada huruf sedang/besar. Ini sering berkaitan dengan mata tua (presbiopia) atau kebutuhan kacamata baca; periksakan ke dokter mata atau optometris.',
     };
     return ScreeningResultCard(
-      title: 'Tugas Baca Dekat (Eksploratif)',
+      title: 'Hasil Tes Baca Dekat (Tes Awal)',
       status: status,
       reliability: savedPixelsPerMm != null
           ? ReliabilityGrade.high
           : ReliabilityGrade.medium,
       reliabilityNote: savedPixelsPerMm != null
-          ? 'Kalibrasi kartu tersimpan; verifikasi pemahaman frasa'
-          : 'Kalibrasi cepat slider; bukan ukuran visus dekat klinis',
+          ? 'Ukuran layar sudah disesuaikan dengan kartu; jawaban kalimat dicek'
+          : 'Ukuran layar disesuaikan cepat; bukan ukuran baca dekat resmi',
       metrics: [
         ScreeningMetricTile(
           label: 'Ukuran Terburuk',
@@ -94,7 +94,7 @@ class JaegerResultView extends StatelessWidget {
       ],
       interpretation: interp,
       whenToSeeDoctor: 'Konsultasikan ke dokter mata jika membaca jarak dekat menyebabkan mata cepat lelah atau buram.',
-      shareableSummary: 'Baca Dekat Jaeger (4-AFC): Ka $rLabel · Ki $lLabel',
+      shareableSummary: 'Tes baca dekat (Jaeger): Ka $rLabel · Ki $lLabel',
       saving: saving,
       saveError: saveError,
       onRetrySave: onRetrySave,
@@ -102,7 +102,7 @@ class JaegerResultView extends StatelessWidget {
       appState: appState,
       chatHandoff: EarlyDetectionChatHandoff(
         instrumentTab: 'near_vision_jaeger',
-        instrumentLabel: 'Tes Baca Dekat Jaeger',
+        instrumentLabel: 'Tes Baca Dekat (Jaeger)',
         summary: 'Ka $rLabel · Ki $lLabel',
         measurementId: jaegerMeasurementId,
       ),

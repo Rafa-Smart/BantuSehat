@@ -30,17 +30,17 @@ export function DuochromeResultView({ session, saving, saveError }: Props) {
   const prefLabel = (p: string) =>
     p === 'red' ? 'Merah' : p === 'green' ? 'Hijau' : 'Seimbang';
   const duoInterp = bothEqual
-    ? 'Kedua mata menilai latar merah dan hijau sama jelas secara konsisten, menandakan keseimbangan fokus relatif seimbang pada jarak ini.'
-    : `Terdapat kecenderungan warna (Ka: ${prefLabel(rPref)}, Ki: ${prefLabel(lPref)}). Merah lebih jelas lazim mengarah pada fokus kurang-koreksi miopia, sedangkan hijau lebih jelas dapat mengarah ke koreksi berlebih. Ini skrining optik non-diagnostik.`;
+    ? 'Bagi kedua mata, sisi merah dan hijau konsisten tampak sama jelas. Artinya fokus mata cukup seimbang pada jarak ini.'
+    : `Satu warna cenderung tampak lebih jelas (Ka: ${prefLabel(rPref)}, Ki: ${prefLabel(lPref)}). Merah lebih jelas sering berarti mata minus (miopia) belum cukup terkoreksi, sedangkan hijau lebih jelas bisa berarti ukuran kacamata terlalu kuat. Ini tes awal, bukan diagnosis.`;
   return (
     <ScreeningResultCard
-      title="Tugas Keseimbangan Duokrom (Merah–Hijau)"
+      title="Hasil Tes Merah–Hijau (Duokrom)"
       status={duoStatus}
       reliability={rightDuoSum.consistent && leftDuoSum.consistent ? 'high' : 'medium'}
       reliabilityNote={
         rightDuoSum.consistent && leftDuoSum.consistent
-          ? 'Konsisten pada percobaan ulang dengan sisi ditukar'
-          : 'Kurang dari 2 percobaan per mata atau hasil bervariasi'
+          ? 'Jawaban tetap sama saat posisi warna ditukar'
+          : 'Kurang dari 2 kali per mata atau jawaban berubah-ubah'
       }
       metrics={[
         { label: 'Mata Kanan', value: prefLabel(rPref), sublabel: `${duoRightTrials.length}/3 percobaan` },
@@ -52,14 +52,14 @@ export function DuochromeResultView({ session, saving, saveError }: Props) {
       ]}
       interpretation={duoInterp}
       whenToSeeDoctor="Konsultasikan ke optometris/dokter mata bila satu warna terus tampak lebih tajam disertai mata cepat lelah atau sakit kepala saat membaca."
-      shareableSummary={`Duokrom Merah–Hijau: Ka ${prefLabel(rPref)} · Ki ${prefLabel(lPref)}`}
+      shareableSummary={`Tes merah–hijau: Ka ${prefLabel(rPref)} · Ki ${prefLabel(lPref)}`}
       saving={saving}
       saveError={saveError}
       onRetrySave={retrySaveDuochrome}
       onRetake={retakeDuochrome}
       chatHandoff={{
         instrumentTab: 'duochrome_balance',
-        instrumentLabel: 'Tes Duokrom (Merah–Hijau)',
+        instrumentLabel: 'Tes Merah–Hijau (Duokrom)',
         summary: `Ka ${prefLabel(rPref)} · Ki ${prefLabel(lPref)}`,
         measurementId,
       }}

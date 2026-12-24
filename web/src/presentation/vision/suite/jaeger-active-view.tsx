@@ -24,14 +24,14 @@ export function JaegerActiveView({ session, savedPpm, pixelsPerMm, calibrationWi
 
   return (
     <FrostedGlassCard padding="p-6" className="space-y-4">
-      <h2 className="text-lg font-bold text-navy-800">Tes Baca Dekat (Jaeger) · Verifikasi 4-AFC</h2>
+      <h2 className="text-lg font-bold text-navy-800">Tes Baca Dekat (Jaeger) · Cek Pemahaman Kalimat</h2>
       <p className="text-xs font-semibold text-sky-700">
         Mata {jaegerEye === 0 ? 'Kanan' : 'Kiri'} · Tingkat J{currentJaegerLevel} ({currentPassage.mEquivalent}) @ ~35 cm
       </p>
       {savedPpm === null ? (
         <div className="space-y-2">
           <p className="text-xs text-text-muted">
-            Tempelkan kartu ATM/KTP (85,6 mm) dan atur slider hingga lebar kotak cocok:
+            Tempelkan kartu ATM/KTP (85,6 mm) ke layar, lalu geser slider sampai lebar kotak sama dengan kartu:
           </p>
           <div
             className="mx-auto flex items-center justify-center rounded-xl border-2 border-sky-600 bg-sky-50 text-xs font-bold text-navy-800"
@@ -62,7 +62,7 @@ export function JaegerActiveView({ session, savedPpm, pixelsPerMm, calibrationWi
         </p>
       </div>
       <p className="text-xs font-bold text-navy-800">
-        Verifikasi: Frasa mana yang ada di kalimat di atas?
+        Cek: kata mana yang ada di kalimat di atas?
       </p>
       <div className="grid grid-cols-2 gap-2">
         {buildJaegerChoices(currentPassage, jaegerEye * 97 + currentJaegerLevel * 31).map((opt) => (

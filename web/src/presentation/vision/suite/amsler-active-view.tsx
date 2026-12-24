@@ -27,7 +27,7 @@ export function AmslerActiveView({ session, saving }: { session: AmslerSession; 
 
   return (
     <FrostedGlassCard padding="p-6" className="space-y-4">
-      <h2 className="text-lg font-bold text-navy-800">Amsler Grid (Makula Sentral) · 20×20</h2>
+      <h2 className="text-lg font-bold text-navy-800">Garis Kisi Pusat Penglihatan (Amsler) · 20×20</h2>
       <p className="text-xs text-text-muted">
         Fokus pada titik merah tepat di pusat grid pada jarak ~30 cm. Tandai area yang tampak bergelombang, hilang, atau buram.
       </p>
@@ -49,14 +49,14 @@ export function AmslerActiveView({ session, saving }: { session: AmslerSession; 
           onClick={() => setAmslerInverted((v) => !v)}
           className="rounded-xl border border-sky-200 bg-white px-3 py-1.5 text-xs font-bold text-navy-800"
         >
-          {amslerInverted ? 'Mode Putih' : 'Mode Inverted Gelap'}
+          {amslerInverted ? 'Mode Putih' : 'Mode Latar Gelap'}
         </button>
       </div>
       <div className="flex flex-wrap gap-2">
         {(
           [
             ['wavy', 'Bergelombang'],
-            ['scotoma', 'Bercak Hilang'],
+            ['scotoma', 'Ada Bagian Hilang'],
             ['blur', 'Buram/Mengecil'],
           ] as const
         ).map(([b, lbl]) => (

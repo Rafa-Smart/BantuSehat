@@ -23,7 +23,7 @@ export function useJaegerSession(persistMeasurement: PersistMeasurement, pixelsP
         left_best_j: left ?? 15,
         pixels_per_mm: Number(pixelsPerMm.toFixed(2)),
       },
-      'Baca Dekat Jaeger',
+      'Tes Baca Dekat',
       undefined,
       'indicative',
       id,

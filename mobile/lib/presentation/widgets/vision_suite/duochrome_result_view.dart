@@ -60,17 +60,17 @@ class DuochromeResultView extends StatelessWidget {
       _ => 'Seimbang',
     };
     final interp = bothEqual
-        ? 'Kedua mata menilai latar merah dan hijau sama jelas secara konsisten, menandakan keseimbangan fokus relatif seimbang pada jarak ini.'
-        : 'Terdapat kecenderungan warna pada salah satu atau kedua mata (Ka: ${prefLabel(rPref)}, Ki: ${prefLabel(lPref)}). Merah lebih jelas lazim mengarah pada fokus kurang-koreksi miopia, sedangkan hijau lebih jelas dapat mengarah ke koreksi berlebih. Ini skrining optik non-diagnostik.';
+        ? 'Bagi kedua mata, sisi merah dan hijau konsisten tampak sama jelas. Artinya fokus mata cukup seimbang pada jarak ini.'
+        : 'Satu warna cenderung tampak lebih jelas pada salah satu atau kedua mata (Ka: ${prefLabel(rPref)}, Ki: ${prefLabel(lPref)}). Merah lebih jelas sering berarti mata minus (miopia) belum cukup terkoreksi, sedangkan hijau lebih jelas bisa berarti ukuran kacamata terlalu kuat. Ini tes awal, bukan diagnosis.';
     return ScreeningResultCard(
-      title: 'Tugas Keseimbangan Duokrom (Merah–Hijau)',
+      title: 'Hasil Tes Merah–Hijau (Duokrom)',
       status: status,
       reliability: (rightSum.consistent && leftSum.consistent)
           ? ReliabilityGrade.high
           : ReliabilityGrade.medium,
       reliabilityNote: (rightSum.consistent && leftSum.consistent)
-          ? 'Konsisten pada percobaan ulang dengan sisi ditukar'
-          : 'Kurang dari 2 percobaan per mata atau hasil bervariasi',
+          ? 'Jawaban tetap sama saat posisi warna ditukar'
+          : 'Kurang dari 2 kali per mata atau jawaban berubah-ubah',
       metrics: [
         ScreeningMetricTile(
           label: 'Mata Kanan',
@@ -93,13 +93,13 @@ class DuochromeResultView extends StatelessWidget {
           value: (rightSum.consistent && leftSum.consistent)
               ? 'Konsisten'
               : 'Bervariasi',
-          sublabel: 'Pertukaran acak sisi',
+          sublabel: 'Posisi warna ditukar acak',
         ),
       ],
       interpretation: interp,
       whenToSeeDoctor: 'Konsultasikan ke optometris/dokter mata bila satu warna terus tampak lebih tajam disertai mata cepat lelah atau sakit kepala saat membaca.',
       shareableSummary:
-          'Duokrom Merah–Hijau: Ka ${prefLabel(rPref)} · Ki ${prefLabel(lPref)}',
+          'Tes merah–hijau: Ka ${prefLabel(rPref)} · Ki ${prefLabel(lPref)}',
       saving: saving,
       saveError: saveError,
       onRetrySave: onRetrySave,
@@ -107,7 +107,7 @@ class DuochromeResultView extends StatelessWidget {
       appState: appState,
       chatHandoff: EarlyDetectionChatHandoff(
         instrumentTab: 'duochrome_balance',
-        instrumentLabel: 'Tes Duokrom (Merah–Hijau)',
+        instrumentLabel: 'Tes Merah–Hijau (Duokrom)',
         summary: 'Ka ${prefLabel(rPref)} · Ki ${prefLabel(lPref)}',
         measurementId: duoMeasurementId,
       ),
