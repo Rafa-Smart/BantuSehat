@@ -13,14 +13,14 @@ export function CognitiveTaskPicker({
     <div className="flex flex-wrap gap-2">
       {(
         [
-          ['reaction', 'PVT Reaksi'],
-          ['recall', 'Memori 5 Kata'],
-          ['trail', 'TMT-A (15)'],
-          ['tmt_b', 'TMT-B (16)'],
-          ['stroop', 'Stroop (24)'],
-          ['digit_span', 'Digit Span'],
-          ['sdmt', 'SDMT (90s)'],
-          ['clock_drawing', 'Gambar Jam'],
+          ['reaction', 'Kecepatan Reaksi'],
+          ['recall', 'Ingat 5 Kata'],
+          ['trail', 'Sambung Titik A'],
+          ['tmt_b', 'Sambung Titik B'],
+          ['stroop', 'Warna & Kata'],
+          ['digit_span', 'Ingat Angka'],
+          ['sdmt', 'Cocokkan Simbol'],
+          ['clock_drawing', 'Menggambar Jam'],
         ] as const
       ).map(([id, label]) => (
         <button

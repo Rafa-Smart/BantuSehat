@@ -29,19 +29,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Bukan instrumen Mini-Cog'), findsOneWidget);
+      expect(find.textContaining('Bukan tes Mini-Cog'), findsOneWidget);
 
       await tester.tap(
         find.text(
-          'Saya berusia ≥18 tahun dan memahami ini bukan alat diagnosis',
+          'Saya berusia 18 tahun ke atas dan paham ini bukan alat diagnosis',
         ),
       );
-      await tester.tap(find.text('Memori 5 Kata'));
+      await tester.tap(find.text('Ingat 5 Kata'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Mulai Tugas Ingat 5 Kata'));
+      await tester.tap(find.text('Mulai Tes Ingat 5 Kata'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Sudah Hafal, Lanjut Pengalih'));
+      await tester.tap(find.text('Sudah Hafal, Lanjut ke Soal Pengalih'));
       await tester.pumpAndSettle();
 
       // Answer the 3 math distractors (pick the first choice each time)
@@ -56,42 +56,42 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Ringkasan Tugas Kognitif · Memori 5 Kata'),
+        find.text('Hasil Tes Ingat 5 Kata'),
         findsOneWidget,
       );
 
-      await tester.tap(find.text('TMT-A (15)'));
+      await tester.tap(find.text('Sambung Titik A'));
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('Trail Making Part A Spasial'),
+        find.textContaining('Tes Sambung Titik A'),
         findsOneWidget,
       );
 
-      await tester.tap(find.text('TMT-B (16)'));
+      await tester.tap(find.text('Sambung Titik B'));
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('Trail Making Part B Spasial'),
+        find.textContaining('Tes Sambung Titik B'),
         findsOneWidget,
       );
 
-      await tester.tap(find.text('Stroop (24)'));
+      await tester.tap(find.text('Warna & Kata'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Tes Stroop 24 Trial'), findsOneWidget);
+      expect(find.textContaining('Pilih WARNA TULISAN'), findsOneWidget);
 
-      await tester.tap(find.text('Digit Span'));
+      await tester.tap(find.text('Ingat Angka'));
       await tester.pumpAndSettle();
-      expect(find.text('Mulai Digit Span'), findsOneWidget);
+      expect(find.text('Mulai Tes Ingat Angka'), findsOneWidget);
 
-      await tester.tap(find.text('SDMT (90s)'));
+      await tester.tap(find.text('Cocokkan Simbol'));
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('Symbol-Digit Modalities Test'),
+        find.textContaining('Tes Cocokkan Simbol'),
         findsOneWidget,
       );
 
-      await tester.tap(find.text('Gambar Jam'));
+      await tester.tap(find.text('Menggambar Jam'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Menggambar Jam Digital'), findsOneWidget);
+      expect(find.textContaining('Tes Menggambar Jam'), findsOneWidget);
     },
   );
 

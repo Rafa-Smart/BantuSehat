@@ -33,7 +33,7 @@ String summarizeReaction(
   int trials, {
   int falseStarts = 0,
 }) {
-  return 'Median waktu reaksi $medianMs ms dari $trials percobaan ($lapses respons ≥500 ms, $falseStarts terlalu cepat). '
+  return 'Waktu reaksi tengah (median) Anda $medianMs ms dari $trials percobaan ($lapses respons ≥500 ms, $falseStarts terlalu cepat). '
       'Data ini untuk pemantauan pribadi, bukan diagnosis.';
 }
 
@@ -101,9 +101,9 @@ const recallWordSets = <RecallWordSet>[
 ];
 
 String summarizeRecall(int recalled, int total, {int? freeRecalled}) {
-  final freePart = freeRecalled != null ? ' ($freeRecalled ingatan bebas)' : '';
-  return 'Mengingat $recalled dari $total kata$freePart setelah pengalih perhatian aktif. '
-      'Bukan instrumen Mini-Cog dan bukan diagnosis gangguan memori.';
+  final freePart = freeRecalled != null ? ' ($freeRecalled diingat sendiri)' : '';
+  return 'Anda mengingat $recalled dari $total kata$freePart setelah soal pengalih. '
+      'Ini bukan tes Mini-Cog dan bukan diagnosis gangguan daya ingat.';
 }
 
 // ── 2D Spatial Trail Making Test A & B ──────────────────────────────────────
@@ -194,14 +194,14 @@ double computeTmtRatio(int tmtAMs, int tmtBMs) {
 
 String summarizeTrail(int completionMs, int errors, {int itemCount = 15}) {
   final sec = (completionMs / 1000).toStringAsFixed(1);
-  return 'TMT-A (1–$itemCount spasial) selesai dalam $sec detik dengan $errors salah ketuk. '
-      'Pemantauan kecepatan visual-motorik non-diagnostik.';
+  return 'Sambung titik A (1–$itemCount) selesai dalam $sec detik dengan $errors salah ketuk. '
+      'Ini memantau kecepatan mata dan tangan, bukan diagnosis.';
 }
 
 String summarizeTmtB(int completionMs, int errors, {int itemCount = 16}) {
   final sec = (completionMs / 1000).toStringAsFixed(1);
-  return 'TMT-B ($itemCount titik bergantian angka-huruf) selesai dalam $sec detik dengan $errors salah ketuk. '
-      'Pemantauan fleksibilitas kognitif non-diagnostik.';
+  return 'Sambung titik B ($itemCount titik bergantian angka-huruf) selesai dalam $sec detik dengan $errors salah ketuk. '
+      'Ini memantau kelincahan berpikir, bukan diagnosis.';
 }
 
 // ── 24-Trial Stroop (Neutral, Congruent, Incongruent) ───────────────────────

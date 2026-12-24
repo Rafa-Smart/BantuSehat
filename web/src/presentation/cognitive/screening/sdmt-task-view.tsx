@@ -10,7 +10,7 @@ export function SdmtTaskView({ ageConfirmed, task }: { ageConfirmed: boolean; ta
   return (
     <FrostedGlassCard padding="p-6" className="space-y-4">
       <h2 className="text-base font-bold text-navy-800">
-        Symbol-Digit Modalities Test (9 Simbol · 90 Detik)
+        Tes Cocokkan Simbol (SDMT · 9 Simbol · 90 Detik)
       </h2>
       <div className="grid grid-cols-9 gap-1.5">
         {SDMT_SYMBOLS_9.map((sym, i) => (
@@ -39,7 +39,7 @@ export function SdmtTaskView({ ageConfirmed, task }: { ageConfirmed: boolean; ta
             onClick={() => task.startSdmt(false)}
             className="rounded-xl bg-sky-600 px-5 py-2.5 text-xs font-bold text-white disabled:opacity-50"
           >
-            Mulai SDMT (90s)
+            Mulai Tes Simbol (90 Detik)
           </button>
         </div>
       ) : (

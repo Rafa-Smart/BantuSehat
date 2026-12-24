@@ -17,12 +17,12 @@ export function DigitSpanTaskView({ ageConfirmed, task }: { ageConfirmed: boolea
           onClick={task.startDigitSpan}
           className="rounded-xl bg-sky-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
         >
-          Mulai Digit Span
+          Mulai Tes Ingat Angka
         </button>
       ) : (
         <div className="space-y-4">
           <p className="text-center text-xs font-bold text-navy-800">
-            {digitView.backward ? 'FASE MUNDUR (balik urutan!)' : 'FASE MAJU (urutan sama)'} ·
+            {digitView.backward ? 'URUTAN MUNDUR (dibalik!)' : 'URUTAN MAJU (sama seperti tadi)'} ·
             Panjang {digitView.currentLength} · Percobaan {digitView.trialAtLength + 1}/2
           </p>
           {digitShowing ? (

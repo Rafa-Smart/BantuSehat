@@ -18,7 +18,7 @@ export function CognitiveHistoryCard({
   return (
     <FrostedGlassCard padding="p-5" className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-bold text-navy-800">Riwayat Tugas Kognitif</h2>
+        <h2 className="text-base font-bold text-navy-800">Riwayat Tes Daya Ingat</h2>
         <button
           type="button"
           onClick={onReload}
@@ -29,9 +29,9 @@ export function CognitiveHistoryCard({
       </div>
       {historyError ? <p className="text-xs text-rose-600">{historyError}</p> : null}
       {history == null ? (
-        <LoadingSkeleton variant="list" count={2} label="Memuat riwayat tugas kognitif" />
+        <LoadingSkeleton variant="list" count={2} label="Memuat riwayat tes daya ingat" />
       ) : history.length === 0 ? (
-        <p className="text-xs text-text-muted">Belum ada riwayat tugas kognitif.</p>
+        <p className="text-xs text-text-muted">Belum ada riwayat tes daya ingat.</p>
       ) : (
         <ul className="divide-y divide-slate-200/70">
           {history.slice(0, 5).map((item) => {
@@ -45,15 +45,15 @@ export function CognitiveHistoryCard({
             } else if (task === 'tmt_b') {
               label = `TMT-B · ${(Number(r.completion_ms ?? 0) / 1000).toFixed(1)} dtk (${String(r.errors ?? 0)} salah)`;
             } else if (task === 'recall') {
-              label = `Memori 5 Kata · ${String(r.words_recalled ?? '-')}/${String(r.words_total ?? 5)}`;
+              label = `Ingat 5 Kata · ${String(r.words_recalled ?? '-')}/${String(r.words_total ?? 5)}`;
             } else if (task === 'stroop') {
-              label = `Stroop · Interferensi ${String(r.interference_ms ?? '-')} ms (${String(r.accuracy_pct ?? '-')}%)`;
+              label = `Warna & Kata · Selisih ${String(r.interference_ms ?? '-')} ms (${String(r.accuracy_pct ?? '-')}%)`;
             } else if (task === 'digit_span') {
-              label = `Digit Span · Maju ${String(r.max_forward ?? '-')}, Mundur ${String(r.max_backward ?? '-')}`;
+              label = `Ingat Angka · Maju ${String(r.max_forward ?? '-')}, mundur ${String(r.max_backward ?? '-')}`;
             } else if (task === 'sdmt') {
-              label = `SDMT · ${String(r.correct_count ?? '-')} benar (${String(r.accuracy_pct ?? '-')}%)`;
+              label = `Cocokkan Simbol · ${String(r.correct_count ?? '-')} benar (${String(r.accuracy_pct ?? '-')}%)`;
             } else if (task === 'clock_drawing') {
-              label = `Gambar Jam · Skor rubrik ${String(r.rubric_score ?? '-')}/5`;
+              label = `Menggambar Jam · Nilai ${String(r.rubric_score ?? '-')}/5`;
             }
             return (
             <li key={item.id} className="flex items-center justify-between gap-3 py-2">
