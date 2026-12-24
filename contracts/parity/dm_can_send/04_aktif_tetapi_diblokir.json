@@ -1,0 +1,10 @@
+{
+  "description": "aktif tetapi diblokir",
+  "input": {
+    "draft": false,
+    "thread": "5"
+  },
+  "expected": {
+    "can_send": false
+  }
+}

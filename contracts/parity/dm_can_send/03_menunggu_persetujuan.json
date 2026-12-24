@@ -1,0 +1,10 @@
+{
+  "description": "menunggu persetujuan",
+  "input": {
+    "draft": false,
+    "thread": "2"
+  },
+  "expected": {
+    "can_send": false
+  }
+}

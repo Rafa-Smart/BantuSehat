@@ -1,0 +1,18 @@
+{
+  "description": "pagi <12, siang 12-16, malam >=17",
+  "input": {},
+  "expected": {
+    "pagi": [
+      "a",
+      "d",
+      "e"
+    ],
+    "siang": [
+      "b"
+    ],
+    "malam": [
+      "c",
+      "f"
+    ]
+  }
+}
