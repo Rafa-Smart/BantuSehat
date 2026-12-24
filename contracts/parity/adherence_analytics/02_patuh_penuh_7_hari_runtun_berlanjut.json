@@ -1,0 +1,129 @@
+{
+  "description": "patuh penuh 7 hari, runtun berlanjut",
+  "input": {
+    "now": "2026-12-22T08:00",
+    "days": 7,
+    "reminders": [
+      {
+        "id": "amlo",
+        "times": [
+          "07:00"
+        ],
+        "start_date": "2026-12-15",
+        "end_date": null,
+        "active": true
+      }
+    ],
+    "logs": [
+      {
+        "reminder_id": "amlo",
+        "scheduled_time": "07:00",
+        "date": "2026-12-16",
+        "time": "07:10",
+        "action": "taken"
+      },
+      {
+        "reminder_id": "amlo",
+        "scheduled_time": "07:00",
+        "date": "2026-12-17",
+        "time": "07:10",
+        "action": "taken"
+      },
+      {
+        "reminder_id": "amlo",
+        "scheduled_time": "07:00",
+        "date": "2026-12-18",
+        "time": "07:10",
+        "action": "taken"
+      },
+      {
+        "reminder_id": "amlo",
+        "scheduled_time": "07:00",
+        "date": "2026-12-19",
+        "time": "07:10",
+        "action": "taken"
+      },
+      {
+        "reminder_id": "amlo",
+        "scheduled_time": "07:00",
+        "date": "2026-12-20",
+        "time": "07:10",
+        "action": "taken"
+      },
+      {
+        "reminder_id": "amlo",
+        "scheduled_time": "07:00",
+        "date": "2026-12-21",
+        "time": "07:10",
+        "action": "taken"
+      },
+      {
+        "reminder_id": "amlo",
+        "scheduled_time": "07:00",
+        "date": "2026-12-22",
+        "time": "07:10",
+        "action": "taken"
+      }
+    ]
+  },
+  "expected": {
+    "total_scheduled": 7,
+    "total_taken": 7,
+    "total_skipped": 0,
+    "adherence_rate": 100,
+    "streak_days": 7,
+    "grade": "excellent",
+    "grade_label": "Sangat Baik (Patuh)",
+    "daily": [
+      {
+        "date": "2026-12-16",
+        "label": "Rab",
+        "scheduled": 1,
+        "taken": 1,
+        "skipped": 0
+      },
+      {
+        "date": "2026-12-17",
+        "label": "Kam",
+        "scheduled": 1,
+        "taken": 1,
+        "skipped": 0
+      },
+      {
+        "date": "2026-12-18",
+        "label": "Jum",
+        "scheduled": 1,
+        "taken": 1,
+        "skipped": 0
+      },
+      {
+        "date": "2026-12-19",
+        "label": "Sab",
+        "scheduled": 1,
+        "taken": 1,
+        "skipped": 0
+      },
+      {
+        "date": "2026-12-20",
+        "label": "Min",
+        "scheduled": 1,
+        "taken": 1,
+        "skipped": 0
+      },
+      {
+        "date": "2026-12-21",
+        "label": "Sen",
+        "scheduled": 1,
+        "taken": 1,
+        "skipped": 0
+      },
+      {
+        "date": "2026-12-22",
+        "label": "Sel",
+        "scheduled": 1,
+        "taken": 1,
+        "skipped": 0
+      }
+    ]
+  }
+}

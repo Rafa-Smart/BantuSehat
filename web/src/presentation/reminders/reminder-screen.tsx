@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import {
-  computeAdherenceStats,
   todayDoseSlots,
   type ReminderCategory,
 } from '@/domain/entities/reminder';
@@ -54,7 +53,7 @@ export function ReminderScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const { handleToggleReminder, handleDeleteReminder, handleMarkTaken, handleCorrectDose } = useReminderActions({
+  const { handleToggleReminder, handleDeleteReminder, handleMarkTaken, handleMarkSkipped, handleCorrectDose } = useReminderActions({
     reminders,
     saveRemindersToStorage,
     saveLogsToStorage,
@@ -68,7 +67,6 @@ export function ReminderScreen() {
     return r.type === selectedCategory;
   });
 
-  const stats = computeAdherenceStats(adherenceLogs);
   const doseSlots = todayDoseSlots(reminders, adherenceLogs);
 
   return (
@@ -98,7 +96,7 @@ export function ReminderScreen() {
       {/* Tab Content */}
       {activeTab === 'reminders' ? (
         <div className="space-y-4">
-          <DoseSlotsSection doseSlots={doseSlots} onMarkTaken={handleMarkTaken} onCorrect={handleCorrectDose} />
+          <DoseSlotsSection doseSlots={doseSlots} onMarkTaken={handleMarkTaken} onMarkSkipped={handleMarkSkipped} onCorrect={handleCorrectDose} />
           <ReminderFilters
             selectedCategory={selectedCategory}
             visibleReminders={visibleReminders}
@@ -112,7 +110,7 @@ export function ReminderScreen() {
         </div>
       ) : (
         /* Tab 1: Adherence Analytics */
-        <AdherenceAnalytics stats={stats} adherenceLogs={adherenceLogs} />
+        <AdherenceAnalytics reminders={visibleReminders} adherenceLogs={adherenceLogs} />
       )}
 
       <ReminderAndroidOptions />

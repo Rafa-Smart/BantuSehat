@@ -76,6 +76,27 @@ export function useReminderActions({
     showToast(`Berhasil dicatat: "${reminder.title}" selesai dijalankan!`);
   };
 
+  /** "Lewati": mencatat jadwal dilewati (disinkron sebagai `skipped`, sama seperti Flutter). */
+  const handleMarkSkipped = (reminder: PatientReminder, scheduledTime: string) => {
+    const now = new Date();
+    const actionDateIso = localDateISO(now);
+    const existing = readAdherenceLogs().filter((log) =>
+      !(log.reminderId === reminder.id && log.actionDateIso === actionDateIso && log.scheduledTime === scheduledTime),
+    );
+    const skipped: PatientAdherenceLog = {
+      id: crypto.randomUUID(),
+      reminderId: reminder.id,
+      reminderTitle: reminder.title,
+      actionDateIso,
+      actionTime: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+      scheduledTime,
+      status: 'missed',
+    };
+    saveLogsToStorage([skipped, ...existing]);
+    void syncRemindersWithCloud();
+    showToast(`Ditandai dilewati: ${reminder.title} pukul ${scheduledTime}.`);
+  };
+
   const handleCorrectDose = async (reminder: PatientReminder, scheduledTime: string) => {
     try {
       if (reminder.type === 'medication') {
@@ -92,5 +113,5 @@ export function useReminderActions({
     }
   };
 
-  return { handleToggleReminder, handleDeleteReminder, handleMarkTaken, handleCorrectDose };
+  return { handleToggleReminder, handleDeleteReminder, handleMarkTaken, handleMarkSkipped, handleCorrectDose };
 }
