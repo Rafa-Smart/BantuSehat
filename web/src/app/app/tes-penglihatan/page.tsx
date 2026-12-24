@@ -4,7 +4,7 @@ import { VisualAcuityScreen } from '@/presentation/visual-acuity/visual-acuity-s
 
 export const metadata: Metadata = {
   title: 'Tes Ketajaman Penglihatan (Tumbling E) — BantuSehat',
-  description: 'Tes arah optotype Tumbling E dengan kalibrasi layar dan hasil indikatif.',
+  description: 'Tes ketajaman mata dengan huruf E, didahului pengaturan layar. Hasilnya perkiraan awal.',
 };
 
 export default function TesPenglihatanPage() {
