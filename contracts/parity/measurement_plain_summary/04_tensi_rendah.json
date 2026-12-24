@@ -10,7 +10,7 @@
   },
   "expected": {
     "headline": "Tekanan darah 85/55 mmHg",
-    "meaning": "Tekanan Darah Rendah (<90/60). Angka di bawah 90/60 mmHg. Bila disertai pusing, lemas, pingsan, atau berkeringat dingin, duduk/berbaring dan segera periksa ke dokter. Bila tanpa keluhan, ukur ulang dan pantau.",
+    "meaning": "Tekanan Darah Rendah (<90/60). Tekanan darah Anda di bawah 90/60 mmHg. Bila disertai pusing, lemas, pingsan, atau keringat dingin, duduk atau berbaring lalu segera periksa ke dokter. Bila tidak ada keluhan, ukur ulang dan terus pantau.",
     "next_step": "Lanjutkan pemantauan rutin dan jaga pola hidup sehat."
   }
 }

@@ -8,7 +8,7 @@
     "band": "prediabetes",
     "status": "monitor",
     "is_hypoglycemia": false,
-    "label": "Rentang Prediabetes (HbA1c 5,7–6,4%)",
-    "summary": "Berada di rentang prediabetes. Perbaiki pola makan, aktivitas fisik, dan evaluasi berkala."
+    "label": "Kisaran Prediabetes (HbA1c 5,7–6,4%)",
+    "summary": "Gula darah Anda di atas normal, tetapi belum masuk diabetes (prediabetes). Perbaiki pola makan, tambah aktivitas fisik, dan periksa ulang secara berkala."
   }
 }

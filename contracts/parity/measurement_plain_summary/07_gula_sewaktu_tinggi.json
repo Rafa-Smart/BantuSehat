@@ -10,7 +10,7 @@
   },
   "expected": {
     "headline": "Gula darah 214 mg/dL (Gula Darah Sewaktu (GDS))",
-    "meaning": "Rentang Diabetes (≥200 mg/dL)",
+    "meaning": "Masuk Kisaran Diabetes (≥200 mg/dL)",
     "next_step": "Ulangi pemeriksaan sesuai anjuran dan bawa catatan ini ke dokter."
   }
 }

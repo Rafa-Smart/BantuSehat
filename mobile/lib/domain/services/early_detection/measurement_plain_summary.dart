@@ -99,7 +99,7 @@ MeasurementPlainSummary? _anthropometry(Map<String, dynamic> result) {
     ),
   };
   return MeasurementPlainSummary(
-    headline: 'BMI ${_formatNumber(bmi)}',
+    headline: 'Indeks berat badan (IMT) ${_formatNumber(bmi)}',
     meaning: category.$1,
     nextStep: category.$2,
   );
@@ -109,8 +109,8 @@ MeasurementPlainSummary _generic(HealthMeasurementEntity m) =>
     MeasurementPlainSummary(
       headline: 'Hasil pengukuran mandiri',
       meaning: m.qualityStatus == 'indicative'
-          ? 'Hasil ini bersifat indikatif, bukan diagnosis. Tenaga kesehatan menilainya bersama kondisi Anda.'
-          : 'Hasil tercatat. Tenaga kesehatan menilainya bersama kondisi Anda.',
+          ? 'Hasil ini perkiraan awal, bukan diagnosis. Dokter atau tenaga kesehatan akan menilainya bersama kondisi Anda.'
+          : 'Hasil sudah tercatat. Dokter atau tenaga kesehatan akan menilainya bersama kondisi Anda.',
       nextStep: 'Bawa riwayat ini saat konsultasi dengan dokter.',
     );
 

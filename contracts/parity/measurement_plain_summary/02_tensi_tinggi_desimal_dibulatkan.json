@@ -10,7 +10,7 @@
   },
   "expected": {
     "headline": "Tekanan darah 142/90 mmHg",
-    "meaning": "Tinggi untuk Pengukuran Rumah (≥135/85). Melewati ambang rata-rata tekanan darah rumahan (≥135/85 mmHg, setara ≥140/90 di klinik). Catat 2× sehari selama 7 hari lalu konsultasikan ke dokter.",
+    "meaning": "Tekanan Darah Tinggi (≥135/85). Rata-rata tekanan darah Anda di rumah melewati batas normal (≥135/85 mmHg, setara ≥140/90 bila diukur di klinik). Ukur 2× sehari selama 7 hari, lalu bawa catatannya ke dokter.",
     "next_step": "Ukur ulang setelah beristirahat 5 menit, lalu bawa catatan ini ke dokter."
   }
 }

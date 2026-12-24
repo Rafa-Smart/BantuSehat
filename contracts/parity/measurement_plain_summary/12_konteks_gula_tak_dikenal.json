@@ -10,7 +10,7 @@
   },
   "expected": {
     "headline": "Hasil pengukuran mandiri",
-    "meaning": "Hasil ini bersifat indikatif, bukan diagnosis. Tenaga kesehatan menilainya bersama kondisi Anda.",
+    "meaning": "Hasil ini perkiraan awal, bukan diagnosis. Dokter atau tenaga kesehatan akan menilainya bersama kondisi Anda.",
     "next_step": "Bawa riwayat ini saat konsultasi dengan dokter."
   }
 }

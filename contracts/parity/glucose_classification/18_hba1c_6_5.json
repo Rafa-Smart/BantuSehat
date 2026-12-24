@@ -8,7 +8,7 @@
     "band": "diabetes_range",
     "status": "consult",
     "is_hypoglycemia": false,
-    "label": "Rentang Diabetes (HbA1c ≥6,5%)",
-    "summary": "Melewati ambang HbA1c ≥6,5% (PERKENI 2021 / ADA). Bawa hasil ke dokter untuk konfirmasi."
+    "label": "Masuk Kisaran Diabetes (HbA1c ≥6,5%)",
+    "summary": "Rata-rata gula darah 3 bulan Anda (HbA1c) ≥6,5%, masuk kisaran diabetes menurut PERKENI 2021 / ADA. Bawa hasil ini ke dokter untuk dipastikan."
   }
 }

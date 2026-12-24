@@ -10,7 +10,7 @@
   },
   "expected": {
     "headline": "Tekanan darah 112/74 mmHg",
-    "meaning": "Dalam Rentang Normal Rumahan. Tekanan darah di bawah ambang hipertensi rumahan (<135/85 mmHg).",
+    "meaning": "Normal untuk Pengukuran di Rumah. Tekanan darah Anda masih di bawah batas tinggi untuk pengukuran di rumah (<135/85 mmHg).",
     "next_step": "Lanjutkan pemantauan rutin dan jaga pola hidup sehat."
   }
 }

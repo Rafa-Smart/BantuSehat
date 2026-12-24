@@ -48,8 +48,8 @@ function genericSummary(row: MeasurementLike): MeasurementPlainSummary {
     headline: 'Hasil pengukuran mandiri',
     meaning:
       row.quality_status === 'indicative'
-        ? 'Hasil ini bersifat indikatif, bukan diagnosis. Tenaga kesehatan menilainya bersama kondisi Anda.'
-        : 'Hasil tercatat. Tenaga kesehatan menilainya bersama kondisi Anda.',
+        ? 'Hasil ini perkiraan awal, bukan diagnosis. Dokter atau tenaga kesehatan akan menilainya bersama kondisi Anda.'
+        : 'Hasil sudah tercatat. Dokter atau tenaga kesehatan akan menilainya bersama kondisi Anda.',
     nextStep: 'Bawa riwayat ini saat konsultasi dengan dokter.',
   };
 }
@@ -99,7 +99,7 @@ function anthropometrySummary(result: MeasurementLike['result']): MeasurementPla
   if (bmi === null) return null;
   const category = typeof result.category === 'string' ? BMI_CATEGORY[result.category] : undefined;
   return {
-    headline: `BMI ${formatNumber(bmi)}`,
+    headline: `Indeks berat badan (IMT) ${formatNumber(bmi)}`,
     meaning: category?.meaning ?? 'Status tidak diketahui',
     nextStep: category?.nextStep ?? 'Bawa catatan ini ke dokter untuk dinilai.',
   };

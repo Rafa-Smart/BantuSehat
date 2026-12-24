@@ -8,7 +8,7 @@
     "band": "diabetes_range",
     "status": "consult",
     "is_hypoglycemia": false,
-    "label": "Rentang Diabetes (≥200 mg/dL)",
-    "summary": "Mencapai ambang ≥200 mg/dL (PERKENI 2021). Konsultasikan ke dokter untuk evaluasi lanjutan."
+    "label": "Masuk Kisaran Diabetes (≥200 mg/dL)",
+    "summary": "Gula darah Anda ≥200 mg/dL, masuk kisaran diabetes menurut PERKENI 2021. Konsultasikan ke dokter untuk pemeriksaan lebih lanjut."
   }
 }

@@ -24,9 +24,9 @@ export function classifyBloodPressure(systolic: number, diastolic: number): BpCl
       band: 'crisis',
       status: 'consult',
       isCrisis: true,
-      label: 'Krisis Tekanan Darah (≥180/120)',
+      label: 'Sangat Tinggi, Darurat (≥180/120)',
       summary:
-        'Angka berada di rentang krisis hipertensi. Ulangi dalam 5 menit dalam keadaan tenang; bila ada nyeri dada, sesak, sakit kepala hebat, atau kelemahan satu sisi, segera ke IGD.',
+        'Tekanan darah Anda sangat tinggi (krisis hipertensi). Ukur ulang 5 menit lagi dalam keadaan tenang. Bila ada nyeri dada, sesak napas, sakit kepala hebat, atau satu sisi tubuh terasa lemah, segera ke IGD.',
     };
   }
   if (systolic >= 135 || diastolic >= 85) {
@@ -34,9 +34,9 @@ export function classifyBloodPressure(systolic: number, diastolic: number): BpCl
       band: 'hypertension_home',
       status: 'consult',
       isCrisis: false,
-      label: 'Tinggi untuk Pengukuran Rumah (≥135/85)',
+      label: 'Tekanan Darah Tinggi (≥135/85)',
       summary:
-        'Melewati ambang rata-rata tekanan darah rumahan (≥135/85 mmHg, setara ≥140/90 di klinik). Catat 2× sehari selama 7 hari lalu konsultasikan ke dokter.',
+        'Rata-rata tekanan darah Anda di rumah melewati batas normal (≥135/85 mmHg, setara ≥140/90 bila diukur di klinik). Ukur 2× sehari selama 7 hari, lalu bawa catatannya ke dokter.',
     };
   }
   if (systolic >= 125 || diastolic >= 80) {
@@ -44,9 +44,9 @@ export function classifyBloodPressure(systolic: number, diastolic: number): BpCl
       band: 'elevated',
       status: 'monitor',
       isCrisis: false,
-      label: 'Meningkat / Perlu Dipantau',
+      label: 'Sedikit Tinggi, Perlu Dipantau',
       summary:
-        'Berada di zona batas atas rumahan. Pertahankan diet rendah garam (≤5 g/hari), olahraga teratur, dan ukur berkala.',
+        'Tekanan darah Anda mendekati batas atas normal. Batasi garam (paling banyak 5 g atau 1 sendok teh sehari), rutin berolahraga, dan ukur secara berkala.',
     };
   }
   if (systolic < 90 || diastolic < 60) {
@@ -56,15 +56,15 @@ export function classifyBloodPressure(systolic: number, diastolic: number): BpCl
       isCrisis: false,
       label: 'Tekanan Darah Rendah (<90/60)',
       summary:
-        'Angka di bawah 90/60 mmHg. Bila disertai pusing, lemas, pingsan, atau berkeringat dingin, duduk/berbaring dan segera periksa ke dokter. Bila tanpa keluhan, ukur ulang dan pantau.',
+        'Tekanan darah Anda di bawah 90/60 mmHg. Bila disertai pusing, lemas, pingsan, atau keringat dingin, duduk atau berbaring lalu segera periksa ke dokter. Bila tidak ada keluhan, ukur ulang dan terus pantau.',
     };
   }
   return {
     band: 'normal',
     status: 'normal',
     isCrisis: false,
-    label: 'Dalam Rentang Normal Rumahan',
-    summary: 'Tekanan darah di bawah ambang hipertensi rumahan (<135/85 mmHg).',
+    label: 'Normal untuk Pengukuran di Rumah',
+    summary: 'Tekanan darah Anda masih di bawah batas tinggi untuk pengukuran di rumah (<135/85 mmHg).',
   };
 }
 

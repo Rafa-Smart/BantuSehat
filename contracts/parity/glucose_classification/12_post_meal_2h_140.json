@@ -8,7 +8,7 @@
     "band": "prediabetes",
     "status": "monitor",
     "is_hypoglycemia": false,
-    "label": "Toleransi Glukosa Terganggu (140–199 mg/dL)",
-    "summary": "Berada di rentang prediabetes 2 jam pascamakan."
+    "label": "Gula Darah Setelah Makan di Atas Normal (140–199 mg/dL)",
+    "summary": "Gula darah 2 jam setelah makan di atas normal, tetapi belum masuk diabetes (prediabetes)."
   }
 }

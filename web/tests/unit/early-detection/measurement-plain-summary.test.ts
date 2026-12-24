@@ -27,7 +27,7 @@ describe('plainSummaryFor (Deteksi Dini)', () => {
 
   it('IMT diterjemahkan ke kategori berat badan', () => {
     const s = plainSummaryFor(row('anthropometry', { bmi: 27.4, category: 'overweight' }));
-    expect(s.headline).toBe('BMI 27.4');
+    expect(s.headline).toBe('Indeks berat badan (IMT) 27.4');
     expect(s.meaning).toBe('Berat badan berlebih');
   });
 
