@@ -16,7 +16,7 @@ export function EarlyDetectionHub() {
       <WorkspacePageHeader
         title="Deteksi Dini"
         titleAction={<EarlyEvidenceButton topic="overview" title="Deteksi Dini" appearance="dark" />}
-        description="Tugas mandiri untuk mengeksplorasi penglihatan, pendengaran, kognitif, motorik, dan log metabolik. Hasil bersifat indikatif, bukan diagnosis."
+        description="Tes mandiri untuk penglihatan, pendengaran, daya ingat, gerak tubuh, serta catatan tensi dan gula darah. Hasilnya perkiraan awal, bukan diagnosis."
         actions={
           <>
             <Link href="/app/ringkasan-deteksi" className={workspacePrimaryAction}>Ringkasan &amp; Cetak PDF</Link>

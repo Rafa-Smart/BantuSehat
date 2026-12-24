@@ -107,7 +107,7 @@ void main() {
         MaterialApp(home: EarlyDetectionHubScreen(appState: appState)),
       );
       final infoButton = find.byTooltip(
-        'Metode dan sumber Ketajaman Penglihatan (Adaptive Staircase)',
+        'Metode dan sumber Tes Ketajaman Mata',
       );
       await tester.ensureVisible(infoButton);
       await tester.tap(infoButton);

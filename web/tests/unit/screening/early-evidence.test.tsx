@@ -10,7 +10,7 @@ afterEach(cleanup);
 
 it('membuka sumber dari kartu Deteksi Dini tanpa membuka halaman tes', async () => {
   render(<EarlyDetectionHub />);
-  const trigger = screen.getByRole('button', { name: /Metode dan sumber Ketajaman Penglihatan/ });
+  const trigger = screen.getByRole('button', { name: /Metode dan sumber Tes Ketajaman Mata/ });
   const card = trigger.closest('article')!;
   expect(within(card).getByRole('link').contains(trigger)).toBe(false);
 

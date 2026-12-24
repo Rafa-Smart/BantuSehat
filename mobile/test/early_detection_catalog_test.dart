@@ -28,15 +28,15 @@ void main() {
       isTrue,
     );
     expect(
-      find.text('Ketajaman Penglihatan (Adaptive Staircase)'),
+      find.text('Tes Ketajaman Mata'),
       findsOneWidget,
     );
     await tester.scrollUntilVisible(
-      find.text('Rangkaian Tugas Kognitif Mandiri (8 Tugas)'),
+      find.text('Tes Daya Ingat & Berpikir (8 Tes)'),
       250,
     );
     await tester.scrollUntilVisible(
-      find.text('Analisis Gerakan Tangan IMU (Akselerometer + Giroskop)'),
+      find.text('Rekam Getaran Tangan (Sensor Ponsel)'),
       250,
     );
 
