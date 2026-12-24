@@ -20,19 +20,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Gambar Spiral Archimedes'), findsOneWidget);
+      expect(find.textContaining('Tes Gambar Spiral'), findsOneWidget);
 
-      await tester.tap(find.text('Finger Tapping'));
+      await tester.tap(find.text('Ketuk Jari'));
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('Finger Tapping Test (10 Detik'),
+        find.textContaining('Tes Ketuk Jari (10 Detik'),
         findsOneWidget,
       );
 
-      await tester.tap(find.text('Keseimbangan (Romberg)'));
+      await tester.tap(find.text('Keseimbangan'));
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('Keseimbangan Statis (Modified Romberg'),
+        find.textContaining('Tes Keseimbangan Berdiri Diam'),
         findsOneWidget,
       );
     },

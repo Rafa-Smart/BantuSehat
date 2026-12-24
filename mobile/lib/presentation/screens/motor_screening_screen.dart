@@ -315,7 +315,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
       instrumentId: 'spiral_drawing',
       sourceType: 'touch_spiral',
       journeyLabel:
-          'Spiral ($_spiralHand): error ${summary.meanRadialErrorPx} px, tremor ${summary.dominantTremorHz} Hz',
+          'Gambar Spiral ($_spiralHand): simpangan ${summary.meanRadialErrorPx} px, getaran ${summary.dominantTremorHz} Hz',
       result: {
         'hand_side': _spiralHand,
         'mean_radial_error_px': summary.meanRadialErrorPx,
@@ -388,7 +388,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
       instrumentId: 'finger_tapping',
       sourceType: 'touch_tapping',
       journeyLabel:
-          'Finger Tapping ($_tapHand): ${summary.totalTaps} ketukan (${summary.frequencyHz} Hz), CV ${summary.itiCvPct}%',
+          'Ketuk Jari ($_tapHand): ${summary.totalTaps} ketukan (${summary.frequencyHz} Hz), kestabilan ${summary.itiCvPct}%',
       result: {
         'hand_side': _tapHand,
         'total_taps': summary.totalTaps,
@@ -542,7 +542,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
       instrumentId: 'balance_romberg',
       sourceType: 'imu_balance',
       journeyLabel:
-          'Modified Romberg 2D: rasio ${ratio.toStringAsFixed(2)}× (Area 95% ${closedSummary.swayArea95})',
+          'Tes Keseimbangan: rasio ${ratio.toStringAsFixed(2)}× (Area goyangan ${closedSummary.swayArea95})',
       result: {
         'eyes_open_rms': openSummary.combinedRms,
         'eyes_closed_rms': closedSummary.combinedRms,
@@ -592,7 +592,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: HealtyAppBar(
-        title: 'Skrining Motorik & Keseimbangan',
+        title: 'Tes Gerak & Keseimbangan',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.motor)],
       ),
       body: ListView(
@@ -605,17 +605,17 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
             runSpacing: 8,
             children: [
               ChoiceChip(
-                label: const Text('Spiral Archimedes'),
+                label: const Text('Gambar Spiral'),
                 selected: _tab == _MotorTab.spiral,
                 onSelected: (_) => _switchTab(_MotorTab.spiral),
               ),
               ChoiceChip(
-                label: const Text('Finger Tapping'),
+                label: const Text('Ketuk Jari'),
                 selected: _tab == _MotorTab.tapping,
                 onSelected: (_) => _switchTab(_MotorTab.tapping),
               ),
               ChoiceChip(
-                label: const Text('Keseimbangan (Romberg)'),
+                label: const Text('Keseimbangan'),
                 selected: _tab == _MotorTab.romberg,
                 onSelected: (_) => _switchTab(_MotorTab.romberg),
               ),
@@ -649,13 +649,13 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Gambar Spiral Archimedes (v2 · Analisis FFT)',
+                'Tes Gambar Spiral (Mengukur Getaran Tangan)',
                 style: AppTypography.titleMedium,
               ),
               const SizedBox(height: 6),
               Text(
-                'Ikuti garis spiral dari pusat ke luar dalam satu tarikan halus. '
-                'Warna garis menunjukkan simpangan lokal (hijau <6px, kuning 6–14px, merah >14px).',
+                'Ikuti garis spiral dari tengah ke luar dalam satu tarikan halus. '
+                'Warna garis menunjukkan seberapa jauh goresan melenceng (hijau <6px, kuning 6–14px, merah >14px).',
                 style: AppTypography.bodySmall,
               ),
               const SizedBox(height: 10),
@@ -781,12 +781,12 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Finger Tapping Test (10 Detik · Dual-Pad)',
+                'Tes Ketuk Jari (10 Detik · Dua Kotak)',
                 style: AppTypography.titleMedium,
               ),
               const SizedBox(height: 6),
               Text(
-                'Ketuk PAD KIRI dan PAD KANAN secara bergantian secepat dan stabil mungkin selama 10 detik '
+                'Ketuk KOTAK KIRI dan KOTAK KANAN secara bergantian secepat dan sestabil mungkin selama 10 detik '
                 'menggunakan jari telunjuk dan jari tengah tangan yang diuji.',
                 style: AppTypography.bodySmall,
               ),
@@ -816,7 +816,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                   onPressed: _startTapping,
                   icon: const Icon(Icons.touch_app_rounded),
                   label: Text(
-                    'Mulai Tapping 10 Detik (${_tapHand == "right" ? "Kanan" : "Kiri"})',
+                    'Mulai Ketuk Jari 10 Detik (${_tapHand == "right" ? "Kanan" : "Kiri"})',
                   ),
                 )
               else ...[
@@ -852,7 +852,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                           ),
                           onPressed: () => _recordTap(0),
                           child: const Text(
-                            'PAD KIRI',
+                            'KOTAK KIRI',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
@@ -876,7 +876,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                           ),
                           onPressed: () => _recordTap(1),
                           child: const Text(
-                            'PAD KANAN',
+                            'KOTAK KANAN',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
@@ -920,13 +920,13 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Keseimbangan Statis (Modified Romberg · Posturografi 2D)',
+                'Tes Keseimbangan Berdiri Diam',
                 style: AppTypography.titleMedium,
               ),
               const SizedBox(height: 6),
               Text(
-                'Pegang ponsel rata menempel di dada. Berdiri stabil dengan kaki rapat selama 15 detik '
-                'mata terbuka, lalu 15 detik mata tertutup. Aba-aba audio & getar akan menandai mulai dan selesai.',
+                'Pegang ponsel rata menempel di dada. Berdiri diam dengan kaki rapat selama 15 detik '
+                'mata terbuka, lalu 15 detik mata tertutup. Ada bunyi & getar yang menandai mulai dan selesai.',
                 style: AppTypography.bodySmall,
               ),
               const SizedBox(height: 8),
@@ -938,7 +938,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                   border: Border.all(color: const Color(0xFFFDE68A)),
                 ),
                 child: Text(
-                  'Keamanan jatuh: berdiri dekat dinding atau meja kokoh. Hentikan segera bila pusing atau limbung.',
+                  'Demi keamanan: berdiri dekat dinding atau meja yang kokoh. Hentikan segera bila pusing atau limbung.',
                   style: AppTypography.caption.copyWith(
                     color: AppColors.navy800,
                   ),
@@ -1000,7 +1000,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                         icon: const Icon(Icons.visibility_rounded, size: 18),
                         label: Text(
                           _openPosture == null
-                              ? '1. Mata Terbuka (15s)'
+                              ? '1. Mata Terbuka (15 Detik)'
                               : '1. Terbuka ✓',
                         ),
                       ),
@@ -1015,7 +1015,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                           Icons.visibility_off_rounded,
                           size: 18,
                         ),
-                        label: const Text('2. Mata Tertutup (15s)'),
+                        label: const Text('2. Mata Tertutup (15 Detik)'),
                       ),
                     ),
                   ],
@@ -1028,7 +1028,7 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
             _closedPosture != null) ...[
           const SizedBox(height: 14),
           ScreeningResultCard(
-            title: 'Hasil Posturografi 2D Modified Romberg',
+            title: 'Hasil Tes Keseimbangan',
             status: (_rombergRatio ?? 1.0) <= 1.8
                 ? IndicativeStatus.normal
                 : IndicativeStatus.monitor,
@@ -1037,26 +1037,26 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                 ? ReliabilityGrade.high
                 : ReliabilityGrade.medium,
             reliabilityNote:
-                'Sampel terbuka: ${_openSamples.length} · tertutup: ${_closedSamples.length}',
+                'Mata terbuka: ${_openSamples.length} sampel · tertutup: ${_closedSamples.length} sampel',
             metrics: [
               ScreeningMetricTile(
-                label: 'Rasio Romberg',
+                label: 'Rasio Goyangan',
                 value: '${(_rombergRatio ?? 1.0).toStringAsFixed(2)}×',
                 sublabel: 'Tertutup / Terbuka',
               ),
               ScreeningMetricTile(
-                label: 'Elips 95% (Tutup)',
+                label: 'Area Goyangan (Mata Tertutup)',
                 value: '${_closedPosture!.swayArea95}',
                 sublabel: 'vs ${_openPosture!.swayArea95} terbuka',
               ),
               ScreeningMetricTile(
                 label: 'ML / AP RMS',
                 value: '${_closedPosture!.mlRms} / ${_closedPosture!.apRms}',
-                sublabel: 'Path ${_closedPosture!.swayPathLength}',
+                sublabel: 'Panjang Lintasan ${_closedPosture!.swayPathLength}',
               ),
               if (_closedPosture!.gyroRms != null)
                 ScreeningMetricTile(
-                  label: 'Gyro RMS',
+                  label: 'Rata-rata Gerak Putar',
                   value: '${_closedPosture!.gyroRms!.toStringAsFixed(2)} rad/s',
                   sublabel: 'Mata tertutup',
                 ),
@@ -1070,23 +1070,23 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
                   .toList(),
             ),
             interpretation:
-                'Rasio goyangan Romberg ${(_rombergRatio ?? 1.0).toStringAsFixed(2)}× dengan luas elips 95% '
-                '${_closedPosture!.swayArea95} saat mata tertutup. Hasil bersifat eksploratif non-diagnostik.',
-            whenToSeeDoctor: 'Segera evaluasi ke dokter THT/saraf bila sering terasa berputar (vertigo), hilang keseimbangan saat gelap, atau pernah terjatuh.',
+                'Rasio goyangan tubuh ${(_rombergRatio ?? 1.0).toStringAsFixed(2)}× dengan luas area goyangan '
+                '${_closedPosture!.swayArea95} saat mata tertutup. Ini perkiraan awal, bukan diagnosis.',
+            whenToSeeDoctor: 'Segera periksakan ke dokter THT atau saraf bila sering terasa berputar (vertigo), hilang keseimbangan saat gelap, atau pernah terjatuh.',
             shareableSummary:
-                'BantuSehat · Romberg 2D: Rasio ${(_rombergRatio ?? 1.0).toStringAsFixed(2)}×, Area 95% ${_closedPosture!.swayArea95}',
+                'BantuSehat · Tes Keseimbangan: Rasio ${(_rombergRatio ?? 1.0).toStringAsFixed(2)}×, Area ${_closedPosture!.swayArea95}',
             saving: _saving,
             saveError: _saveError,
             onRetrySave: _retrySaveLastResult,
             onConsultAi: () => _consultAi(
               tab: 'balance_romberg',
               journeyLabel:
-                  'Modified Romberg 2D: rasio ${(_rombergRatio ?? 1.0).toStringAsFixed(2)}× (Area 95% ${_closedPosture!.swayArea95})',
+                  'Tes Keseimbangan: rasio ${(_rombergRatio ?? 1.0).toStringAsFixed(2)}× (Area goyangan ${_closedPosture!.swayArea95})',
               prompt:
-                  'Ringkasan tes keseimbangan Modified Romberg 2D: rasio ${(_rombergRatio ?? 1.0).toStringAsFixed(2)}×, '
-                  'elips 95% ${_closedPosture!.swayArea95} (mata tertutup vs ${_openPosture!.swayArea95} terbuka), '
+                  'Ringkasan tes keseimbangan: rasio ${(_rombergRatio ?? 1.0).toStringAsFixed(2)}×, '
+                  'area goyangan ${_closedPosture!.swayArea95} (mata tertutup vs ${_openPosture!.swayArea95} terbuka), '
                   'ML/AP RMS ${_closedPosture!.mlRms}/${_closedPosture!.apRms}. '
-                  'Mohon jelaskan arti temuan indikatif ini dan langkah tindak lanjutnya.',
+                  'Mohon jelaskan arti hasil perkiraan awal ini dan langkah selanjutnya.',
             ),
             onRetake: () => setState(() {
               _rombergPhase = 0;
@@ -1106,11 +1106,11 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
         : (r['hand_side'] == 'left' ? 'Kiri' : null);
     switch (item.instrumentId) {
       case 'spiral_drawing':
-        return 'Spiral${hand != null ? ' ($hand)' : ''} · Error ${r['mean_radial_error_px'] ?? '-'} px, Tremor ${r['dominant_tremor_hz'] ?? '-'} Hz';
+        return 'Gambar Spiral${hand != null ? ' ($hand)' : ''} · Simpangan ${r['mean_radial_error_px'] ?? '-'} px, Getaran ${r['dominant_tremor_hz'] ?? '-'} Hz';
       case 'finger_tapping':
-        return 'Finger Tapping${hand != null ? ' ($hand)' : ''} · ${r['total_taps'] ?? '-'} tap (${r['frequency_hz'] ?? '-'} Hz)';
+        return 'Ketuk Jari${hand != null ? ' ($hand)' : ''} · ${r['total_taps'] ?? '-'} ketukan (${r['frequency_hz'] ?? '-'} Hz)';
       case 'balance_romberg':
-        return 'Romberg 2D · Rasio ${r['romberg_ratio'] ?? '-'}× (Area 95% ${r['eyes_closed_area95'] ?? '-'})';
+        return 'Tes Keseimbangan · Rasio ${r['romberg_ratio'] ?? '-'}× (Area goyangan ${r['eyes_closed_area95'] ?? '-'})';
       default:
         return '${item.instrumentId} · ${hand ?? 'postur'}';
     }
@@ -1122,13 +1122,13 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Riwayat Skrining Motorik & Keseimbangan',
+            'Riwayat Tes Gerak & Keseimbangan',
             style: AppTypography.titleMedium,
           ),
           const SizedBox(height: 8),
           if (_history.isEmpty)
             Text(
-              'Belum ada riwayat skrining motorik tersimpan.',
+              'Belum ada riwayat tes gerak tersimpan.',
               style: AppTypography.caption,
             )
           else

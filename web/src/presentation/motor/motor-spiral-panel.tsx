@@ -30,7 +30,7 @@ export function MotorSpiralPanel({
       <FrostedGlassCard padding="p-6" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-navy-800">
-            Gambar Spiral Archimedes (Kode Warna Error &amp; FFT)
+            Tes Gambar Spiral (Mengukur Getaran Tangan)
           </h2>
           <div className="flex gap-2">
             {(['right', 'left'] as const).map((h) => (
@@ -56,7 +56,7 @@ export function MotorSpiralPanel({
           </div>
         </div>
         <p className="text-xs text-text-muted">
-          Ikuti garis spiral dari pusat ke luar dalam satu tarikan halus. Hijau (&lt;6 px),
+          Ikuti garis spiral dari tengah ke luar dalam satu tarikan halus. Hijau (&lt;6 px),
           kuning (6–14 px), merah (&gt;14 px).
         </p>
         <div className="flex justify-center">

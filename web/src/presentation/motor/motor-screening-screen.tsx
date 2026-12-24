@@ -47,8 +47,8 @@ export function MotorScreeningScreen() {
   return (
     <ClinicalDetailPage
       evidenceTopic="motor"
-      title="Skrining Motorik"
-      description="Pilih tugas spiral atau ketukan jari, atau buka riwayat pengukuran sensor Android."
+      title="Tes Gerak & Tremor"
+      description="Pilih tes gambar spiral atau ketuk jari, atau buka riwayat pengukuran sensor Android."
     >
       <ScreeningStageStepper
         current={currentStage}
@@ -58,19 +58,19 @@ export function MotorScreeningScreen() {
 
       <AndroidFeatureLockBanner
         variant="companion"
-        title="Pengukuran Keseimbangan Romberg tersedia di Android"
-        description="Web mendukung tugas spiral dan finger tapping. Pengukuran Romberg memerlukan sensor gerak ponsel Android; riwayat yang tersimpan ke akun dapat dimuat pada halaman ini."
-        highlights={['Sensor IMU Android', 'Riwayat akun dapat dibuka di web']}
-        manualOpenInstructions="Jika aplikasi sudah terpasang, buka BantuSehat di Android → Deteksi dini → Motorik & keseimbangan."
+        title="Tes Keseimbangan tersedia di Aplikasi Android"
+        description="Di web Anda bisa melakukan tes gambar spiral dan tes ketuk jari. Tes keseimbangan memerlukan sensor gerak ponsel Android; riwayat yang tersimpan ke akun bisa dibuka di halaman ini."
+        highlights={['Sensor gerak ponsel Android', 'Riwayat tersimpan bisa dibuka di web']}
+        manualOpenInstructions="Jika aplikasi sudah terpasang, buka BantuSehat di Android → Deteksi Dini → Gerak & Tremor."
       />
 
       <LockedFeatureTrigger
-        title="Tes Keseimbangan Romberg 2D (Sensor IMU)"
-        buttonLabel="Mulai Tes Romberg"
-        description="Pengukuran keseimbangan Romberg membutuhkan sensor gerak (akselerometer & giroskop) di aplikasi Flutter Android."
+        title="Tes Keseimbangan (Sensor Gerak Ponsel)"
+        buttonLabel="Mulai Tes Keseimbangan"
+        description="Tes keseimbangan ini memerlukan sensor gerak ponsel (akselerometer & giroskop) di aplikasi Android."
         highlights={[
           'Sensor gerak ponsel Android (sensors_plus)',
-          'Tugas Spiral & Finger Tapping tetap dapat dijalankan di Web',
+          'Tes gambar spiral & ketuk jari tetap bisa dijalankan di web',
         ]}
       />
 

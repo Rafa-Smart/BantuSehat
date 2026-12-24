@@ -78,7 +78,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
       _analysis = null;
       _saveError = null;
       _progress = 0;
-      _message = 'Posisikan tangan Anda stabil. Perekaman dimulai setelah hitung mundur 3 detik…';
+      _message = 'Posisikan tangan Anda diam. Perekaman dimulai setelah hitung mundur 3 detik…';
     });
     HapticFeedback.lightImpact();
 
@@ -102,7 +102,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
     setState(() {
       _captureState = _CaptureState.capturing;
       _progress = 0;
-      _message = 'Mengambil data akselerometer & giroskop… tahan posisi dengan nyaman.';
+      _message = 'Mengambil data sensor gerak… tahan posisi dengan nyaman.';
     });
     _startMicros = DateTime.now().microsecondsSinceEpoch;
     _subscription = userAccelerometerEventStream(
@@ -189,7 +189,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
     if (!mounted) return;
     setState(() {
       _captureState = _CaptureState.rejected;
-      _message = 'Pengukuran dihentikan. Data sesi ini tidak disimpan.';
+      _message = 'Tes dihentikan. Data sesi ini tidak disimpan.';
     });
   }
 
@@ -201,7 +201,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
     widget.appState.attachScanToJourney(
       tab: 'hand_tremor',
       label:
-          'Gerakan tangan ($_handSide, $_posture): RMS ${analysis.rmsAcceleration.toStringAsFixed(3)} m/s², puncak ${analysis.dominantFrequencyHz.toStringAsFixed(1)} Hz',
+          'Getaran tangan ($_handSide, $_posture): kekuatan ${analysis.rmsAcceleration.toStringAsFixed(3)} m/s², puncak ${analysis.dominantFrequencyHz.toStringAsFixed(1)} Hz',
     );
     try {
       await widget.appState.saveHealthMeasurement(
@@ -232,7 +232,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
             'reliability_grade': analysis.sampleJitterRatio <= 0.15
                 ? 'high'
                 : 'medium',
-            'protocol_note': 'Metrik gerakan eksploratif (Hann DFT + countdown 3 dtk), bukan diagnosis.',
+            'protocol_note': 'Angka getaran tangan ini perkiraan awal, bukan diagnosis.',
           },
         ),
       );
@@ -265,7 +265,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
               Padding(
                 padding: const EdgeInsets.all(18),
                 child: Text(
-                  'Riwayat metrik gerak',
+                  'Riwayat Getaran Tangan',
                   style: AppTypography.titleLarge.copyWith(
                     color: AppColors.navy800,
                     fontWeight: FontWeight.bold,
@@ -287,7 +287,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                     if (snapshot.hasError) {
                       return const Center(
                         child: Text(
-                          'Riwayat belum dapat dimuat. Periksa koneksi dan akun.',
+                          'Riwayat belum bisa dimuat. Periksa koneksi dan akun.',
                         ),
                       );
                     }
@@ -295,7 +295,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                         snapshot.data ?? const <HealthMeasurementEntity>[];
                     if (records.isEmpty) {
                       return const Center(
-                        child: Text('Belum ada catatan gerakan tersimpan.'),
+                        child: Text('Belum ada catatan getaran tangan tersimpan.'),
                       );
                     }
                     return ListView.builder(
@@ -304,7 +304,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                         final record = records[index];
                         final time = record.measuredAt.toLocal();
                         final posture =
-                            record.result['posture'] ?? 'eksploratif';
+                            record.result['posture'] ?? 'tes awal';
                         final hand = record.result['hand_side'] ?? '';
                         return ListTile(
                           leading: const CircleAvatar(
@@ -343,7 +343,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
     return Scaffold(
       backgroundColor: AppColors.surfaceSoft,
       appBar: HealtyAppBar(
-        title: 'Pemeriksaan gerakan tangan',
+        title: 'Rekam Getaran Tangan',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.handTremor)],
       ),
       body: SafeArea(
@@ -358,7 +358,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Sensor akselerometer & giroskop · eksploratif',
+                    'Sensor gerak ponsel · perkiraan awal',
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 18,
@@ -367,18 +367,18 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Sesi ini merangkum spektrum gerakan perangkat (Hann DFT 1–15 Hz). '
-                    'Nilai bukan diagnosis tremor dan dapat berubah karena posisi, genggaman, atau sensor.',
+                    'Sesi ini merangkum kekuatan getaran tangan Anda (1–15 Hz). '
+                    'Nilai ini bukan diagnosis tremor dan dapat berubah karena posisi, cara pegang, atau sensor.',
                   ),
                   const SizedBox(height: 12),
                   const _TremorInstruction(
-                    text: 'Pilih sisi tangan (Kanan/Kiri) dan postur uji (Istirahat / Postural / Aksi).',
+                    text: 'Pilih sisi tangan (Kanan/Kiri) dan posisi tes (Istirahat / Menahan / Bergerak).',
                   ),
                   const _TremorInstruction(
-                    text: 'Setelah menekan mulai, Anda memiliki jeda 3 detik untuk menstabilkan tangan.',
+                    text: 'Setelah menekan mulai, Anda punya 3 detik untuk menenangkan tangan.',
                   ),
                   const _TremorInstruction(
-                    text: 'Diamkan tangan 15 detik hingga getar selesai. Hentikan bila tidak nyaman.',
+                    text: 'Diamkan tangan 15 detik hingga getaran selesai. Hentikan bila tidak nyaman.',
                   ),
                 ],
               ),
@@ -411,7 +411,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Text('Postur Pengukuran', style: AppTypography.caption),
+                  Text('Posisi Tes', style: AppTypography.caption),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 8,
@@ -424,14 +424,14 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                             : (_) => setState(() => _posture = 'istirahat'),
                       ),
                       ChoiceChip(
-                        label: const Text('Postural'),
+                        label: const Text('Menahan'),
                         selected: _posture == 'postural',
                         onSelected: isBusy
                             ? null
                             : (_) => setState(() => _posture = 'postural'),
                       ),
                       ChoiceChip(
-                        label: const Text('Aksi / Kinetik'),
+                        label: const Text('Bergerak'),
                         selected: _posture == 'kinetik',
                         onSelected: isBusy
                             ? null
@@ -447,7 +447,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                         ? null
                         : (value) => setState(() => _consent = value ?? false),
                     title: const Text(
-                      'Saya setuju sensor gerak dipakai untuk menghitung ringkasan dan menyimpan metrik hasil di riwayat akun.',
+                      'Saya setuju sensor gerak dipakai untuk menghitung ringkasan dan menyimpan hasilnya di riwayat akun.',
                     ),
                     controlAffinity: ListTileControlAffinity.leading,
                   ),
@@ -462,7 +462,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                       child: Column(
                         children: [
                           Text(
-                            'STABILKAN POSISI TANGAN',
+                            'DIAMKAN POSISI TANGAN',
                             style: AppTypography.caption.copyWith(
                               color: Colors.white70,
                             ),
@@ -501,7 +501,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                     TextButton.icon(
                       onPressed: _stopCapture,
                       icon: const Icon(Icons.stop_circle_outlined),
-                      label: const Text('Hentikan pengukuran'),
+                      label: const Text('Hentikan Tes'),
                     ),
                   ],
                   if (_message != null)
@@ -526,7 +526,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                           ? 'Bersiap ($_countdownSec)...'
                           : (_captureState == _CaptureState.capturing
                                 ? 'Mengukur…'
-                                : 'Mulai pengukuran (3s siap + 15s)'),
+                                : 'Mulai Tes (3 Detik Siap + 15 Detik)'),
                     ),
                   ),
                 ],
@@ -537,7 +537,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
               const SizedBox(height: 14),
               ScreeningResultCard(
                 title:
-                    'Ringkasan Spektrum Gerakan (${_handSide == "right" ? "Kanan" : "Kiri"} · $_posture)',
+                    'Ringkasan Getaran Tangan (${_handSide == "right" ? "Kanan" : "Kiri"} · $_posture)',
                 status:
                     _analysis!.bandPower4To12Ratio >= 0.55 &&
                         _analysis!.rmsAcceleration >= 0.35
@@ -550,13 +550,13 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                     '${_analysis!.sampleCount} sampel @ ${_analysis!.meanSampleHz.toStringAsFixed(1)} Hz (jitter ${(_analysis!.sampleJitterRatio * 100).toStringAsFixed(0)}%)',
                 metrics: [
                   ScreeningMetricTile(
-                    label: 'Frekuensi Dominan',
+                    label: 'Getaran Paling Kuat',
                     value:
                         '${_analysis!.dominantFrequencyHz.toStringAsFixed(1)} Hz',
                     sublabel: 'Pita 3–12 Hz',
                   ),
                   ScreeningMetricTile(
-                    label: 'RMS Akselerasi',
+                    label: 'Kekuatan Getaran',
                     value:
                         '${_analysis!.rmsAcceleration.toStringAsFixed(3)} m/s²',
                     sublabel: _analysis!.gyroRmsRadPerSec != null
@@ -564,44 +564,44 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
                         : 'Akselerometer',
                   ),
                   ScreeningMetricTile(
-                    label: 'Daya Pita 4–12 Hz',
+                    label: 'Kekuatan Getaran 4–12 Hz',
                     value: '${(_analysis!.bandPower4To12Ratio * 100).round()}%',
-                    sublabel: 'Postur $_posture',
+                    sublabel: 'Posisi $_posture',
                   ),
                 ],
                 chart: _analysis!.spectrumBins.isNotEmpty
                     ? SpectrumBarChart(
-                        title: 'Spektrum Frekuensi Gerakan (1–15 Hz)',
+                        title: 'Kekuatan Getaran per Frekuensi (1–15 Hz)',
                         bins: _analysis!.spectrumBins,
                         peakHz: _analysis!.dominantFrequencyHz,
                       )
                     : null,
                 interpretation:
-                    'Puncak osilasi berada pada ${_analysis!.dominantFrequencyHz.toStringAsFixed(1)} Hz '
-                    'dengan RMS ${_analysis!.rmsAcceleration.toStringAsFixed(3)} m/s² dan daya pita 4–12 Hz '
+                    'Getaran paling kuat berada pada ${_analysis!.dominantFrequencyHz.toStringAsFixed(1)} Hz '
+                    'dengan kekuatan getaran ${_analysis!.rmsAcceleration.toStringAsFixed(3)} m/s² dan daya pita 4–12 Hz '
                     'sebesar ${(_analysis!.bandPower4To12Ratio * 100).round()}%. '
-                    'Angka ini adalah fitur sinyal eksploratif, bukan diagnosis tremor.',
-                whenToSeeDoctor: 'Konsultasikan ke dokter saraf bila getaran tangan muncul saat istirahat atau mengganggu aktivitas makan, minum, dan menulis.',
+                    'Angka ini perkiraan awal dari sinyal getaran, bukan diagnosis tremor.',
+                whenToSeeDoctor: 'Periksakan ke dokter saraf bila getaran tangan muncul saat istirahat atau mengganggu aktivitas makan, minum, dan menulis.',
                 shareableSummary:
-                    'BantuSehat · IMU Gerakan Tangan ($_handSide/$_posture): ${_analysis!.dominantFrequencyHz.toStringAsFixed(1)} Hz, RMS ${_analysis!.rmsAcceleration.toStringAsFixed(3)} m/s²',
+                    'BantuSehat · Getaran Tangan ($_handSide/$_posture): ${_analysis!.dominantFrequencyHz.toStringAsFixed(1)} Hz, kekuatan ${_analysis!.rmsAcceleration.toStringAsFixed(3)} m/s²',
                 saving: _saving,
                 saveError: _saveError,
                 onRetrySave: () => _saveAnalysis(_analysis!),
                 onRetake: _startCountdownThenCapture,
                 onConsultAi: () {
                   final summary =
-                      'Ringkasan sensor gerakan tangan IMU ($_handSide · $_posture): puncak ${_analysis!.dominantFrequencyHz.toStringAsFixed(1)} Hz, '
-                      'RMS ${_analysis!.rmsAcceleration.toStringAsFixed(3)} m/s², daya pita 4–12 Hz ${(_analysis!.bandPower4To12Ratio * 100).round()}%. '
-                      'Mohon jelaskan arti temuan eksploratif ini dan langkah tindak lanjutnya.';
+                      'Ringkasan getaran tangan ($_handSide · $_posture): puncak ${_analysis!.dominantFrequencyHz.toStringAsFixed(1)} Hz, '
+                      'kekuatan ${_analysis!.rmsAcceleration.toStringAsFixed(3)} m/s², daya pita 4–12 Hz ${(_analysis!.bandPower4To12Ratio * 100).round()}%. '
+                      'Mohon jelaskan arti hasil perkiraan awal ini dan langkah selanjutnya.';
                   widget.appState.attachScanToJourney(
                     tab: 'hand_tremor',
                     label:
-                        'IMU Gerakan Tangan ($_handSide/$_posture): ${_analysis!.dominantFrequencyHz.toStringAsFixed(1)} Hz, RMS ${_analysis!.rmsAcceleration.toStringAsFixed(3)} m/s²',
+                        'Getaran Tangan ($_handSide/$_posture): ${_analysis!.dominantFrequencyHz.toStringAsFixed(1)} Hz, kekuatan ${_analysis!.rmsAcceleration.toStringAsFixed(3)} m/s²',
                   );
                   widget.appState.prepareChatDraft(
                     summary,
                     resultContext: ChatResultContext.of(
-                      'Gerakan Tangan IMU',
+                      'Getaran Tangan',
                       SoapSources(measurementRecordIds: [?_measurementId]),
                     ),
                   );
@@ -613,7 +613,7 @@ class _HandTremorScreenState extends State<HandTremorScreen> {
             OutlinedButton.icon(
               onPressed: _showHistory,
               icon: const Icon(Icons.history_rounded),
-              label: const Text('Riwayat metrik gerakan'),
+              label: const Text('Riwayat Getaran Tangan'),
             ),
           ],
         ),

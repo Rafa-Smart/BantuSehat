@@ -25,9 +25,9 @@ function HandTremorRecordCard({ record, onConsult, onRemove }: { record: Measure
   const freq = typeof record.result.dominant_frequency_hz === 'number' ? record.result.dominant_frequency_hz.toFixed(1) : '—';
   const bandPct = typeof record.result.band_power_4_12_ratio === 'number' ? `${Math.round(record.result.band_power_4_12_ratio * 100)}%` : null;
   const gyroRms = typeof record.result.gyro_rms_rad_s === 'number' ? `${record.result.gyro_rms_rad_s.toFixed(2)} rad/s` : null;
-  const posture = typeof record.result.posture === 'string' ? record.result.posture : 'eksploratif';
+  const posture = typeof record.result.posture === 'string' ? record.result.posture : 'tes awal';
   const handSide = typeof record.result.hand_side === 'string' ? (record.result.hand_side === 'right' ? 'Tangan Kanan' : 'Tangan Kiri') : null;
-  const summaryLine = `IMU Gerakan Tangan (${handSide ?? 'tangan'}, ${posture}): Puncak ${freq} Hz, RMS ${rms} m/s²${bandPct ? `, Pita 4–12 Hz ${bandPct}` : ''}`;
+  const summaryLine = `Getaran Tangan (${handSide ?? 'tangan'}, ${posture}): Puncak ${freq} Hz, RMS ${rms} m/s²${bandPct ? `, Pita 4–12 Hz ${bandPct}` : ''}`;
   const statusBadge = typeof record.result.band_power_4_12_ratio === 'number' && typeof record.result.rms_acceleration_m_s2 === 'number' && record.result.band_power_4_12_ratio >= 0.55 && record.result.rms_acceleration_m_s2 >= 0.35 ? 'Perlu Pemantauan' : 'Dalam Batas Wajar';
 
   return (
@@ -43,7 +43,7 @@ function HandTremorRecordCard({ record, onConsult, onRemove }: { record: Measure
           {bandPct ? ` · Pita 4–12 Hz: ${bandPct}` : ''}
           {gyroRms ? ` · Gyro ${gyroRms}` : ''}
         </p>
-        <p className="text-xs text-text-muted">{String(record.result.sample_count ?? '—')} sampel · eksploratif, bukan penilaian klinis</p>
+        <p className="text-xs text-text-muted">{String(record.result.sample_count ?? '—')} sampel · perkiraan awal, bukan penilaian klinis</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => onConsult(record, summaryLine, statusBadge)} className="rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-700">Konsultasikan ke Chat AI</button>
@@ -90,20 +90,20 @@ export function HandTremorHistory() {
     const currentJourney = readActiveJourney();
     const nextJourney = upsertEarlyDetectionJourney(currentJourney, { tab: 'hand_tremor', recordIds: [record.id], highlight: summaryLine.slice(0, 280) });
     writeActiveJourney(nextJourney);
-    writeScanChatHandoff(buildEarlyDetectionChatHandoff({ instrumentLabel: 'Gerakan Tangan IMU', summary: summaryLine, status: statusBadge, reliability: 'Eksploratif', measurementId: record.id }));
-    writeChatResultContext({ title: 'Gerakan Tangan IMU', sources: { measurementRecordIds: [record.id] } });
+    writeScanChatHandoff(buildEarlyDetectionChatHandoff({ instrumentLabel: 'Getaran Tangan', summary: summaryLine, status: statusBadge, reliability: 'Tes Awal', measurementId: record.id }));
+    writeChatResultContext({ title: 'Getaran Tangan', sources: { measurementRecordIds: [record.id] } });
     router.push('/app/chat');
   };
 
   return (
     <ClinicalDetailPage
       evidenceTopic="handTremor"
-      title="Riwayat Gerakan Tangan"
-      eyebrow="Sensor IMU Android · eksploratif"
-      description="Lihat ringkasan sensor yang direkam lewat aplikasi Android BantuSehat. Ringkasan bersifat eksploratif dan bukan diagnosis medis."
+      title="Riwayat Getaran Tangan"
+      eyebrow="Sensor gerak ponsel Android · perkiraan awal"
+      description="Lihat ringkasan getaran tangan yang direkam lewat aplikasi Android BantuSehat. Ini perkiraan awal, bukan diagnosis medis."
       actions={
         <button type="button" onClick={() => void loadHistory()} disabled={loading} className={workspacePrimaryAction}>
-          {loading ? <><BusySkeleton /> Memuat riwayat…</> : 'Muat riwayat pengukuran'}
+          {loading ? <><BusySkeleton /> Memuat riwayat…</> : 'Muat riwayat'}
         </button>
       }
     >
@@ -111,15 +111,15 @@ export function HandTremorHistory() {
 
       {records ? (
         records.length === 0 ? (
-          <FrostedGlassCard padding="p-5"><p className="text-sm text-text-muted">Belum ada riwayat sensor gerakan.</p></FrostedGlassCard>
+          <FrostedGlassCard padding="p-5"><p className="text-sm text-text-muted">Belum ada riwayat getaran tangan.</p></FrostedGlassCard>
         ) : (
           records.map((record) => <HandTremorRecordCard key={record.id} record={record} onConsult={handleConsultAi} onRemove={(id) => void removeRecord(id)} />)
         )
       ) : null}
 
-      <AndroidFeatureLockBanner variant="locked" title="Pengukuran Sensor Tremor Tangan Khusus Aplikasi Android" description="Perekaman sensor IMU 3 postur (Istirahat, Postural, Aksi) dengan analisis spektrum Hann DFT 1–15 Hz memerlukan akses akselerometer dan giroskop langsung di perangkat Android. Install aplikasi BantuSehat untuk melakukan pengukuran baru, lalu pantau riwayatnya di halaman ini." highlights={['Akselerometer & Giroskop Real-time', 'Analisis Hann DFT 1–15 Hz', 'Sinkron Otomatis ke Akun Web']} manualOpenInstructions="Jika aplikasi sudah terpasang, buka BantuSehat di Android → Deteksi dini → Motorik → Gerakan tangan. Pengukuran sensor baru belum dapat dimulai dari web." />
+      <AndroidFeatureLockBanner variant="locked" title="Rekam Getaran Tangan Khusus di Aplikasi Android" description="Merekam getaran tangan pada 3 posisi (Istirahat, Menahan, Bergerak) memerlukan sensor gerak langsung di ponsel Android. Pasang aplikasi BantuSehat untuk merekam, lalu lihat riwayatnya di halaman ini." highlights={['Memakai sensor gerak ponsel langsung', 'Kekuatan getaran per frekuensi (1–15 Hz)', 'Riwayat otomatis tersimpan ke akun web']} manualOpenInstructions="Jika aplikasi sudah terpasang, buka BantuSehat di Android → Deteksi Dini → Gerak & Tremor → Getaran Tangan. Rekaman baru belum bisa dimulai dari web." />
 
-      <LockedFeatureTrigger title="Rekam Tremor via Sensor IMU HP" buttonLabel="Mulai Rekam Sensor" description="Perekaman 3 postur tremor menggunakan akselerometer & giroskop hardware ponsel hanya tersedia di aplikasi Flutter Android." highlights={['Sampling sensor akselerometer & giroskop langsung', 'Analisis spektrum Hann DFT 1–15 Hz']} />
+      <LockedFeatureTrigger title="Rekam Getaran Tangan via Sensor HP" buttonLabel="Mulai Rekam" description="Merekam getaran tangan pada 3 posisi memakai sensor gerak ponsel, dan hanya tersedia di aplikasi Android." highlights={['Memakai sensor gerak ponsel langsung', 'Kekuatan getaran per frekuensi (1–15 Hz)']} />
     </ClinicalDetailPage>
   );
 }

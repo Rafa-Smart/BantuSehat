@@ -39,7 +39,7 @@ class TappingResultView extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreeningResultCard(
       title:
-          'Hasil Finger Tapping (${tapHand == "right" ? "Tangan Kanan" : "Tangan Kiri"})',
+          'Hasil Tes Ketuk Jari (${tapHand == "right" ? "Tangan Kanan" : "Tangan Kiri"})',
       status:
           activeSummary.fatigueRatio <= 1.25 &&
               activeSummary.hesitationCount <= 1
@@ -49,27 +49,27 @@ class TappingResultView extends StatelessWidget {
           ? ReliabilityGrade.high
           : ReliabilityGrade.medium,
       reliabilityNote:
-          '5-bin tempo 2 detik · deteksi hesitasi & penurunan kecepatan',
+          'Dihitung dari kecepatan ketuk per 2 detik, kelelahan & jeda ragu-ragu',
       metrics: [
         ScreeningMetricTile(
-          label: 'Total & Laju',
-          value: '${activeSummary.totalTaps} tap',
+          label: 'Jumlah & Kecepatan',
+          value: '${activeSummary.totalTaps} ketukan',
           sublabel: '${activeSummary.frequencyHz} Hz',
         ),
         ScreeningMetricTile(
-          label: 'Variabilitas ITI',
+          label: 'Kestabilan Jeda Ketuk',
           value: '${activeSummary.itiCvPct}%',
-          sublabel: 'Rerata ${activeSummary.meanItiMs} ms',
+          sublabel: 'Rata-rata ${activeSummary.meanItiMs} ms',
         ),
         ScreeningMetricTile(
-          label: 'Rasio Kelelahan',
+          label: 'Tanda Kelelahan',
           value: '${activeSummary.fatigueRatio}×',
           sublabel:
-              'Slope ${activeSummary.fatigueSlopePerBin} · ${activeSummary.hesitationCount} hesitasi',
+              'Kemiringan ${activeSummary.fatigueSlopePerBin} · ${activeSummary.hesitationCount} jeda ragu-ragu',
         ),
         if (asym != null)
           ScreeningMetricTile(
-            label: 'Asimetri Ka/Ki',
+            label: 'Beda Kanan/Kiri',
             value: '$asym%',
             accentColor: asym! > 20
                 ? AppColors.triageYellow
@@ -77,7 +77,7 @@ class TappingResultView extends StatelessWidget {
           ),
       ],
       chart: BarComparisonChart(
-        title: 'Distribusi Tempo Ketukan per 2 Detik (Kurva Kelelahan)',
+        title: 'Kecepatan Ketuk per 2 Detik (Kurva Kelelahan)',
         items: [
           for (var i = 0; i < 5; i++)
             BarChartItem(
@@ -96,7 +96,7 @@ class TappingResultView extends StatelessWidget {
                   )
                   .toDouble(),
               valueText:
-                  '${activeSummary.binCounts5.length > i ? activeSummary.binCounts5[i] : 0} tap',
+                  '${activeSummary.binCounts5.length > i ? activeSummary.binCounts5[i] : 0} ketukan',
               color: i < 2
                   ? AppColors.sky600
                   : (i < 4 ? AppColors.teal700 : AppColors.navy700),
@@ -104,20 +104,20 @@ class TappingResultView extends StatelessWidget {
         ],
       ),
       interpretation:
-          'Mencapai ${activeSummary.totalTaps} ketukan dalam 10 detik (${activeSummary.frequencyHz} Hz), '
-          'rasio kelelahan ${activeSummary.fatigueRatio}×, dan ${activeSummary.hesitationCount} hesitasi.',
-      whenToSeeDoctor: 'Konsultasikan ke dokter saraf bila gerakan jari terasa kaku, melambat progresif, atau sangat tidak seimbang kiri vs kanan.',
+          'Anda mencapai ${activeSummary.totalTaps} ketukan dalam 10 detik (${activeSummary.frequencyHz} Hz), '
+          'tanda kelelahan ${activeSummary.fatigueRatio}×, dan ${activeSummary.hesitationCount} jeda ragu-ragu.',
+      whenToSeeDoctor: 'Periksakan ke dokter saraf bila gerakan jari terasa kaku, makin lama makin lambat, atau sangat tidak seimbang kiri dan kanan.',
       shareableSummary:
-          'BantuSehat · Finger Tapping ($tapHand): ${activeSummary.totalTaps} tap (${activeSummary.frequencyHz} Hz)',
+          'BantuSehat · Ketuk Jari ($tapHand): ${activeSummary.totalTaps} ketukan (${activeSummary.frequencyHz} Hz)',
       saving: saving,
       saveError: saveError,
       onRetrySave: onRetrySave,
       appState: appState,
       chatHandoff: EarlyDetectionChatHandoff(
         instrumentTab: 'finger_tapping',
-        instrumentLabel: 'Finger Tapping',
+        instrumentLabel: 'Tes Ketuk Jari',
         summary:
-            'Finger Tapping (${tapHand == 'right' ? 'Tangan Kanan' : 'Tangan Kiri'}): ${activeSummary.totalTaps} ketukan (${activeSummary.frequencyHz} Hz), rasio kelelahan ${activeSummary.fatigueRatio}×, ${activeSummary.hesitationCount} hesitasi.',
+            'Ketuk Jari (${tapHand == 'right' ? 'Tangan Kanan' : 'Tangan Kiri'}): ${activeSummary.totalTaps} ketukan (${activeSummary.frequencyHz} Hz), tanda kelelahan ${activeSummary.fatigueRatio}×, ${activeSummary.hesitationCount} jeda ragu-ragu.',
         measurementId: lastInstrumentId == 'finger_tapping'
             ? lastMeasurementId
             : null,

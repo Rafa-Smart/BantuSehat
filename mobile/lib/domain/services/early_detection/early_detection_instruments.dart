@@ -65,16 +65,16 @@ const earlyDetectionInstruments =
         topic: EvidenceTopic.cognitive,
       ),
       'spiral_drawing': (
-        title: 'Spiral Archimedes',
+        title: 'Gambar Spiral',
         topic: EvidenceTopic.motor,
       ),
-      'finger_tapping': (title: 'Finger Tapping', topic: EvidenceTopic.motor),
+      'finger_tapping': (title: 'Ketuk Jari', topic: EvidenceTopic.motor),
       'balance_romberg': (
-        title: 'Keseimbangan Romberg',
+        title: 'Tes Keseimbangan',
         topic: EvidenceTopic.motor,
       ),
       'hand_tremor': (
-        title: 'Tremor Tangan (IMU)',
+        title: 'Getaran Tangan',
         topic: EvidenceTopic.handTremor,
       ),
     };
