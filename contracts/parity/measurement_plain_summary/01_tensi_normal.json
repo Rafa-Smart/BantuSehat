@@ -1,0 +1,16 @@
+{
+  "description": "tensi normal",
+  "input": {
+    "instrument_id": "blood_pressure_log",
+    "quality_status": "indicative",
+    "result": {
+      "systolic_mmhg": 112,
+      "diastolic_mmhg": 74
+    }
+  },
+  "expected": {
+    "headline": "Tekanan darah 112/74 mmHg",
+    "meaning": "Dalam Rentang Normal Rumahan. Tekanan darah di bawah ambang hipertensi rumahan (<135/85 mmHg).",
+    "next_step": "Lanjutkan pemantauan rutin dan jaga pola hidup sehat."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "gula 2 jam pascamakan",
+  "input": {
+    "instrument_id": "glucose_log",
+    "quality_status": "indicative",
+    "result": {
+      "context": "post_meal_2h",
+      "glucose_mg_dl": 165
+    }
+  },
+  "expected": {
+    "headline": "Gula darah 165 mg/dL (2 Jam Pascamakan)",
+    "meaning": "Toleransi Glukosa Terganggu (140–199 mg/dL)",
+    "next_step": "Ulangi pemeriksaan sesuai anjuran dan bawa catatan ini ke dokter."
+  }
+}

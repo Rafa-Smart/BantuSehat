@@ -1,0 +1,16 @@
+{
+  "description": "tensi tinggi desimal dibulatkan",
+  "input": {
+    "instrument_id": "blood_pressure_log",
+    "quality_status": "indicative",
+    "result": {
+      "systolic_mmhg": 141.6,
+      "diastolic_mmhg": 90.4
+    }
+  },
+  "expected": {
+    "headline": "Tekanan darah 142/90 mmHg",
+    "meaning": "Tinggi untuk Pengukuran Rumah (≥135/85). Melewati ambang rata-rata tekanan darah rumahan (≥135/85 mmHg, setara ≥140/90 di klinik). Catat 2× sehari selama 7 hari lalu konsultasikan ke dokter.",
+    "next_step": "Ukur ulang setelah beristirahat 5 menit, lalu bawa catatan ini ke dokter."
+  }
+}

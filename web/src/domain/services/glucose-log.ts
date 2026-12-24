@@ -4,6 +4,14 @@ export type GlucoseContext = 'fasting' | 'random' | 'post_meal_2h' | 'hba1c';
 export type GlucoseBand = 'hypoglycemia' | 'normal' | 'prediabetes' | 'diabetes_range';
 export type IndicativeStatus = 'normal' | 'monitor' | 'consult';
 
+/** Label konteks pemeriksaan; satu sumber untuk form, riwayat, ringkasan, dan Chat AI (= `GlucoseContext.label` Flutter). */
+export const GLUCOSE_CONTEXT_LABEL: Record<GlucoseContext, string> = {
+  fasting: 'Gula Darah Puasa (GDP)',
+  random: 'Gula Darah Sewaktu (GDS)',
+  post_meal_2h: '2 Jam Pascamakan',
+  hba1c: 'HbA1c (%)',
+};
+
 export interface GlucoseClassification {
   readonly band: GlucoseBand;
   readonly status: IndicativeStatus;

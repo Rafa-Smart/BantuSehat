@@ -1,0 +1,16 @@
+{
+  "description": "bmi normal",
+  "input": {
+    "instrument_id": "anthropometry",
+    "quality_status": "indicative",
+    "result": {
+      "bmi": 22.4,
+      "category": "normal"
+    }
+  },
+  "expected": {
+    "headline": "BMI 22.4",
+    "meaning": "Berat badan ideal",
+    "next_step": "Pertahankan pola makan dan aktivitas fisik Anda."
+  }
+}

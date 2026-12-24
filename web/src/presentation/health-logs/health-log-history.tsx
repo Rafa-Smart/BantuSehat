@@ -1,16 +1,8 @@
 import type { MeasurementRecordDto } from '@/composition/measurements';
 import { evaluateAnthropometry, type BiologicalSex } from '@/domain/services/anthropometry';
 import { classifyBloodPressure } from '@/domain/services/blood-pressure-log';
-import { classifyGlucose, type GlucoseContext } from '@/domain/services/glucose-log';
+import { GLUCOSE_CONTEXT_LABEL, classifyGlucose, type GlucoseContext } from '@/domain/services/glucose-log';
 import { MeasurementHistoryList } from './measurement-history-list';
-
-/** Label konteks gula darah; dipakai form, riwayat, dan ringkasan Chat AI (sama dengan Flutter). */
-export const GLUCOSE_CONTEXT_LABEL: Record<GlucoseContext, string> = {
-  fasting: 'Gula Darah Puasa (GDP)',
-  random: 'Gula Darah Sewaktu (GDS)',
-  post_meal_2h: '2 Jam Pascamakan',
-  hba1c: 'HbA1c (%)',
-};
 
 const FETAL_STATUS_LABEL: Record<string, string> = {
   reached: 'Target 10 tercapai',

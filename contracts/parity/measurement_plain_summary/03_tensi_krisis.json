@@ -1,0 +1,16 @@
+{
+  "description": "tensi krisis",
+  "input": {
+    "instrument_id": "blood_pressure_log",
+    "quality_status": "indicative",
+    "result": {
+      "systolic_mmhg": 185,
+      "diastolic_mmhg": 121
+    }
+  },
+  "expected": {
+    "headline": "Tekanan darah 185/121 mmHg",
+    "meaning": "Krisis Tekanan Darah (≥180/120). Angka berada di rentang krisis hipertensi. Ulangi dalam 5 menit dalam keadaan tenang; bila ada nyeri dada, sesak, sakit kepala hebat, atau kelemahan satu sisi, segera ke IGD.",
+    "next_step": "Segera hubungi dokter atau layanan darurat, terutama jika ada sakit kepala hebat, nyeri dada, atau sesak."
+  }
+}
