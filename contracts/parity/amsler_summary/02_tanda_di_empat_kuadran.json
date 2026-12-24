@@ -1,0 +1,28 @@
+{
+  "description": "tanda di empat kuadran",
+  "input": {
+    "marks": {
+      "R0C0": "wavy",
+      "R3C15": "scotoma",
+      "R12C4": "blur",
+      "R19C19": "wavy",
+      "R10C10": "scotoma"
+    }
+  },
+  "expected": {
+    "normal": false,
+    "count": 5,
+    "pct": 1.3,
+    "by_type": {
+      "wavy": 2,
+      "scotoma": 2,
+      "blur": 1
+    },
+    "by_quadrant": {
+      "upper_left": 1,
+      "upper_right": 1,
+      "lower_left": 1,
+      "lower_right": 2
+    }
+  }
+}

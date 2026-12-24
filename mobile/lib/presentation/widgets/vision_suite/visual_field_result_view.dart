@@ -73,12 +73,12 @@ class VisualFieldResultView extends StatelessWidget {
         ScreeningMetricTile(
           label: 'Terlewat Kanan',
           value: '${r.missedCount}/${r.totalStimuli}',
-          sublabel: 'RT ${r.medianRtMs} ms',
+          sublabel: 'RT ${r.medianRtMs ?? 0} ms',
         ),
         ScreeningMetricTile(
           label: 'Terlewat Kiri',
           value: '${l.missedCount}/${l.totalStimuli}',
-          sublabel: 'RT ${l.medianRtMs} ms',
+          sublabel: 'RT ${l.medianRtMs ?? 0} ms',
         ),
       ],
       chart: QuadrantHeatmapChart(

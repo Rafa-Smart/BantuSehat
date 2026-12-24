@@ -1,0 +1,49 @@
+{
+  "description": "ada yang terlewat",
+  "input": {
+    "trials": [
+      {
+        "quadrant": "upper_left",
+        "seen": false,
+        "rtMs": null
+      },
+      {
+        "quadrant": "upper_left",
+        "seen": true,
+        "rtMs": 300
+      },
+      {
+        "quadrant": "lower_right",
+        "seen": false,
+        "rtMs": null
+      },
+      {
+        "quadrant": "lower_right",
+        "seen": false,
+        "rtMs": null
+      }
+    ],
+    "fp": 2,
+    "fix": 1
+  },
+  "expected": {
+    "totalTrials": 4,
+    "missedCount": 3,
+    "missedByQuadrant": {
+      "upper_left": 1,
+      "upper_right": 0,
+      "lower_left": 0,
+      "lower_right": 2
+    },
+    "seenRatioByQuadrant": {
+      "upper_left": 0.5,
+      "upper_right": 1,
+      "lower_left": 1,
+      "lower_right": 0
+    },
+    "medianRtMs": 300,
+    "falsePositives": 2,
+    "fixationLosses": 1,
+    "reliabilityGrade": "medium"
+  }
+}

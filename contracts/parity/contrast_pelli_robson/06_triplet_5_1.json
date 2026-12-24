@@ -1,0 +1,12 @@
+{
+  "description": "triplet 5--1",
+  "input": {
+    "triplets": [
+      5,
+      -1
+    ]
+  },
+  "expected": {
+    "log_cs": 0
+  }
+}

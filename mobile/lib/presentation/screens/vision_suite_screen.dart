@@ -276,8 +276,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
           instrumentId: 'contrast_sensitivity',
           sourceType: 'contrast_plate_response',
           result: {'right_log_cs': _csRightLogCs, 'left_log_cs': _csLeftLogCs},
-          journeyLabel:
-              'Tugas kontras aplikasi: Ka ${_csRightLogCs.toStringAsFixed(2)} / Ki ${_csLeftLogCs.toStringAsFixed(2)}',
+          journeyLabel: 'Sensitivitas Kontras',
           extraMeta: const {
             'gamma_corrected': true,
             'protocol_mode': 'pelli_robson_6afc',
@@ -417,8 +416,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
               'right_quadrants': r.seenRatioByQuadrant,
               'left_quadrants': l.seenRatioByQuadrant,
             },
-            journeyLabel:
-                'Lapang Pandang: Ka -${r.missedCount} / Ki -${l.missedCount}',
+            journeyLabel: 'Lapang Pandang',
             extraMeta: {'reliability_grade': reliabilityCode(rel)},
           ),
         );
@@ -937,8 +935,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                                 'left_affected_pct': leftSum.affectedPct,
                                 'uses_corrective_lens': _amslerUsesLens,
                               },
-                              journeyLabel:
-                                  'Amsler 20×20: Ka ${rightSum.isNormal ? "Normal" : "${rightSum.markedCount} sel"} / Ki ${leftSum.isNormal ? "Normal" : "${leftSum.markedCount} sel"}',
+                              journeyLabel: 'Amsler Grid 20×20',
                               extraMeta: const {
                                 'viewing_distance_cm': 30,
                                 'protocol_mode': 'amsler_20x20',
@@ -984,12 +981,6 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
 
         void saveJaegerIfDone() {
           if (!_jaegerDone) return;
-          final rLabel = _jaegerRightBest == null
-              ? '> J14'
-              : 'J$_jaegerRightBest';
-          final lLabel = _jaegerLeftBest == null
-              ? '> J14'
-              : 'J$_jaegerLeftBest';
           final id = _jaegerMeasurementId ??= generateUuidV4();
           unawaited(
             _saveMeasurement(
@@ -1001,7 +992,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                 'left_best_j': _jaegerLeftBest ?? 15,
                 'pixels_per_mm': double.parse(pixelsPerMm.toStringAsFixed(2)),
               },
-              journeyLabel: 'Jaeger: Ka $rLabel / Ki $lLabel',
+              journeyLabel: 'Baca Dekat Jaeger',
             ),
           );
         }
@@ -1242,7 +1233,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
                             _duoLeftTrials.length,
                           ),
                         },
-                        journeyLabel: 'Duokrom: Ka $rPref / Ki $lPref',
+                        journeyLabel: 'Duokrom',
                         extraMeta: {
                           'reliability_grade':
                               (rightSum.consistent && leftSum.consistent)

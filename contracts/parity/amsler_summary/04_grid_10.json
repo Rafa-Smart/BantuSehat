@@ -1,0 +1,26 @@
+{
+  "description": "grid 10",
+  "input": {
+    "marks": {
+      "R4C5": "wavy",
+      "R5C4": "blur"
+    },
+    "grid": 10
+  },
+  "expected": {
+    "normal": false,
+    "count": 2,
+    "pct": 2,
+    "by_type": {
+      "wavy": 1,
+      "scotoma": 0,
+      "blur": 1
+    },
+    "by_quadrant": {
+      "upper_left": 0,
+      "upper_right": 1,
+      "lower_left": 1,
+      "lower_right": 0
+    }
+  }
+}

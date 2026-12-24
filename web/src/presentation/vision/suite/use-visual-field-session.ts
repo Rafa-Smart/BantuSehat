@@ -40,6 +40,8 @@ export function persistVisualFieldResult(
       left_false_positives: l.falsePositives,
       right_fixation_losses: r.fixationLosses,
       left_fixation_losses: l.fixationLosses,
+      right_quadrants: r.seenRatioByQuadrant,
+      left_quadrants: l.seenRatioByQuadrant,
     },
     'Lapang Pandang',
     { reliability_grade: rel },

@@ -63,6 +63,8 @@ export function useAmslerSession(persistMeasurement: PersistMeasurement) {
         left_distorted_cells: Object.keys(amslerLeftMarks),
         right_marks_by_type: rightAmslerSum.marksByType,
         left_marks_by_type: leftAmslerSum.marksByType,
+        right_affected_pct: rightAmslerSum.affectedPct,
+        left_affected_pct: leftAmslerSum.affectedPct,
         uses_corrective_lens: amslerUsesLens,
       },
       'Amsler Grid 20×20',

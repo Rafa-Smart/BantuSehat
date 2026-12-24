@@ -1,0 +1,44 @@
+{
+  "description": "semua terlihat, jumlah ganjil",
+  "input": {
+    "trials": [
+      {
+        "quadrant": "upper_left",
+        "seen": true,
+        "rtMs": 410
+      },
+      {
+        "quadrant": "upper_right",
+        "seen": true,
+        "rtMs": 380
+      },
+      {
+        "quadrant": "lower_left",
+        "seen": true,
+        "rtMs": 520
+      }
+    ],
+    "fp": 0,
+    "fix": 0
+  },
+  "expected": {
+    "totalTrials": 3,
+    "missedCount": 0,
+    "missedByQuadrant": {
+      "upper_left": 0,
+      "upper_right": 0,
+      "lower_left": 0,
+      "lower_right": 0
+    },
+    "seenRatioByQuadrant": {
+      "upper_left": 1,
+      "upper_right": 1,
+      "lower_left": 1,
+      "lower_right": 1
+    },
+    "medianRtMs": 410,
+    "falsePositives": 0,
+    "fixationLosses": 0,
+    "reliabilityGrade": "high"
+  }
+}
