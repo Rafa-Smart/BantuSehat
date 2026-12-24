@@ -1,3 +1,4 @@
+import { createMulberry32 } from './seeded-random';
 /**
  * Deterministic pseudo-isochromatic plate generator (own implementation, NOT Ishihara).
  * Supports legacy 8-plate session and extended 12-plate multi-axis (Protan/Deutan/Tritan + 2 Controls).
@@ -53,16 +54,6 @@ const HALF_WIDTH = 0.34;
 const HALF_HEIGHT = 0.52;
 const THICK = 0.1;
 
-function createMulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 // Screen coordinate convention: -Y is top, +Y is bottom, -X is left, +X is right.
 // Matches both SVG viewBox="-1 -1 2 2" and Flutter Canvas (c.dy + d.y * radius).

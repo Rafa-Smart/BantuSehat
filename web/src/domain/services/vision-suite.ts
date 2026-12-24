@@ -1,3 +1,4 @@
+import { createMulberry32 } from './seeded-random';
 export const CONTRAST_LOG_CS_LEVELS = [
   0.0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2, 1.35, 1.5, 1.65, 1.8, 1.95,
 ] as const;
@@ -21,16 +22,6 @@ export function contrastGrayChannel(logCs: number): number {
   return Math.min(254, Math.max(0, Math.round(255 * srgb)));
 }
 
-function createMulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 export function buildContrastLetterChoices(target: string, seed: number): string[] {
   const rnd = createMulberry32(seed);

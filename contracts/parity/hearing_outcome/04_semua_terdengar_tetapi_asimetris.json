@@ -1,0 +1,27 @@
+{
+  "description": "semua terdengar tetapi asimetris",
+  "input": {
+    "right": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      6000,
+      8000
+    ],
+    "left": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      6000,
+      8000
+    ],
+    "asym": true
+  },
+  "expected": {
+    "text": "Beberapa frekuensi tidak terdengar pada level relatif aman (14/14). Terdeteksi perbedaan ambang relatif cukup mencolok antara telinga kanan dan kiri. Disarankan konsultasi THT/audiologi untuk audiometri baku."
+  }
+}

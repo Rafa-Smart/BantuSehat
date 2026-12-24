@@ -4,6 +4,8 @@
 
 import 'dart:math';
 
+import 'seeded_random.dart';
+
 class PlateDot {
   final double x;
   final double y;
@@ -132,7 +134,7 @@ int _scaleRgb(int rgb, double k) {
 }
 
 ColorPlate generateColorPlate(int digit, PlateKind kind, int seed) {
-  final rnd = Random(seed);
+  final rnd = Mulberry32(seed);
   final List<int> fig;
   final List<int> bg;
   switch (kind) {
@@ -202,7 +204,7 @@ ColorPlate generateColorPlate(int digit, PlateKind kind, int seed) {
 
 /// Legacy 8-plate session (1 control + 7 red-green plates, all distinct digits).
 List<ColorPlate> buildColorSession(int seed) {
-  final rnd = Random(seed);
+  final rnd = Mulberry32(seed);
   final digits = [...supportedDigits]..shuffle(rnd);
   final plates = <ColorPlate>[
     generateColorPlate(digits.first, PlateKind.control, seed + 1),
@@ -215,10 +217,7 @@ List<ColorPlate> buildColorSession(int seed) {
 
 /// Extended 12-plate multi-axis session: 2 Controls (#1 & #7), 4 Protan, 4 Deutan, 2 Tritan.
 List<ColorPlate> buildExtendedColorSession(int seed) {
-  final rnd = Random(seed);
-  int pickDigit(int idx) =>
-      supportedDigits[(idx + rnd.nextInt(supportedDigits.length)) %
-          supportedDigits.length];
+  final rnd = Mulberry32(seed);
   final d1 = [...supportedDigits]..shuffle(rnd);
   final d2 = [...supportedDigits]..shuffle(rnd);
   final kinds = <PlateKind>[
@@ -237,9 +236,10 @@ List<ColorPlate> buildExtendedColorSession(int seed) {
   ];
   final plates = <ColorPlate>[];
   for (var i = 0; i < kinds.length; i++) {
+    // Sama dengan web: `d1[i] ?? d2[i - d1.length] ?? 5`.
     final digit = i < d1.length
         ? d1[i]
-        : (i - d1.length < d2.length ? d2[i - d1.length] : pickDigit(i));
+        : (i - d1.length < d2.length ? d2[i - d1.length] : 5);
     plates.add(generateColorPlate(digit, kinds[i], seed + 17 + i * 31));
   }
   return plates;
@@ -247,7 +247,7 @@ List<ColorPlate> buildExtendedColorSession(int seed) {
 
 /// Generates 4 distinct digit choices (from supportedDigits) containing [targetDigit].
 List<int> buildColorDigitChoices(int targetDigit, int seed) {
-  final rnd = Random(seed);
+  final rnd = Mulberry32(seed);
   final distractors = supportedDigits.where((d) => d != targetDigit).toList()
     ..shuffle(rnd);
   return <int>[targetDigit, ...distractors.take(3)]..shuffle(rnd);

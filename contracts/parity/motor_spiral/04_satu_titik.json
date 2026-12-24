@@ -1,0 +1,24 @@
+{
+  "description": "satu titik",
+  "input": {
+    "points": [
+      {
+        "x": 208,
+        "y": 200,
+        "timestampMs": 0
+      }
+    ]
+  },
+  "expected": {
+    "mean": 0,
+    "rms": 0,
+    "max": 0,
+    "duration": 0,
+    "speed": 0,
+    "speed_cv": 0,
+    "tremor_hz": 0,
+    "tremor_ratio": 0,
+    "errors": 0,
+    "errors_head": []
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "banyak tak terdengar",
+  "input": {
+    "right": [
+      250,
+      500
+    ],
+    "left": [
+      250
+    ],
+    "asym": false
+  },
+  "expected": {
+    "text": "Beberapa frekuensi tidak terdengar pada level relatif aman (3/14). Disarankan konsultasi THT/audiologi untuk audiometri baku."
+  }
+}

@@ -5,6 +5,8 @@
 
 import 'dart:math' as math;
 
+import 'seeded_random.dart';
+
 int computeMedianMs(List<int> samplesMs) {
   if (samplesMs.isEmpty) return 0;
   final sorted = List<int>.from(samplesMs)..sort();
@@ -161,7 +163,7 @@ List<SpatialTrailNode> generateSpatialTrailNodes(
   List<String> labels,
   int seed,
 ) {
-  final rng = math.Random(seed);
+  final rng = Mulberry32(seed);
   final count = labels.length;
   final cols = count <= 8 ? 4 : 4;
   final rows = (count / cols).ceil();
@@ -220,7 +222,7 @@ class StroopTrialSpec {
 const stroopColorLabels = <String>['MERAH', 'HIJAU', 'BIRU', 'KUNING'];
 
 List<StroopTrialSpec> buildStroopTrials({int seed = 77, int perCondition = 8}) {
-  final rng = math.Random(seed);
+  final rng = Mulberry32(seed);
   final trials = <StroopTrialSpec>[];
   for (var i = 0; i < perCondition; i++) {
     final inkN = i % 4;
@@ -311,7 +313,7 @@ class DigitSpanEngine {
   bool finished = false;
   String currentSequence = '';
 
-  DigitSpanEngine({int seed = 33}) : _rng = math.Random(seed) {
+  DigitSpanEngine({int seed = 33}) : _rng = Mulberry32(seed) {
     _generateSequence();
   }
 

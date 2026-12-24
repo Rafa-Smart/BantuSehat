@@ -1,0 +1,10 @@
+{
+  "description": "kanan 5 kiri 4",
+  "input": {
+    "right": 5,
+    "left": 4
+  },
+  "expected": {
+    "pct": 20
+  }
+}

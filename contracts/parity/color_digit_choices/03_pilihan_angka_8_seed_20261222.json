@@ -1,0 +1,15 @@
+{
+  "description": "pilihan angka 8 seed 20261222",
+  "input": {
+    "digit": 8,
+    "seed": 20261222
+  },
+  "expected": {
+    "choices": [
+      3,
+      8,
+      4,
+      2
+    ]
+  }
+}

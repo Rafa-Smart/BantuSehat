@@ -1,0 +1,25 @@
+{
+  "description": "kurang dua",
+  "input": {
+    "right": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      6000
+    ],
+    "left": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      6000
+    ],
+    "asym": false
+  },
+  "expected": {
+    "text": "Sebagian besar nada terdengar (12/14 frekuensi). Jika Anda merasa pendengaran menurun, periksakan ke fasilitas kesehatan."
+  }
+}
