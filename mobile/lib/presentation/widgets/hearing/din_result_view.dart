@@ -41,48 +41,48 @@ class DinResultView extends StatelessWidget {
     };
     final interp = switch (summary.band) {
       'good' =>
-        'Respons pada tugas 12 triplet ini berada di rentang SNR relatif ${summary.srtRelDb} dB. Tugas belum tervalidasi dan hasil ini tidak menyingkirkan gangguan pendengaran.',
+        'Pada 12 set angka ini, Anda masih bisa menangkap angka saat bising ${summary.srtRelDb} dB lebih keras/pelan dari angka (SNR). Tes ini belum teruji dan tidak bisa memastikan pendengaran Anda normal.',
       'monitor' =>
-        'Respons pada tugas ini berada di rentang SNR relatif ${summary.srtRelDb} dB. Ulangi hanya sebagai perbandingan pribadi; hasil bukan audiometri.',
+        'Anda masih bisa menangkap angka saat bising ${summary.srtRelDb} dB lebih keras/pelan dari angka (SNR). Ulangi hanya untuk perbandingan pribadi; ini bukan tes pendengaran resmi.',
       _ =>
-        'Respons pada tugas ini memerlukan SNR relatif ${summary.srtRelDb} dB. Pertimbangkan pemeriksaan audiologi, terutama bila ada keluhan.',
+        'Anda baru bisa menangkap angka saat bising ${summary.srtRelDb} dB lebih keras/pelan dari angka (SNR). Sebaiknya periksakan pendengaran (audiologi), terutama bila ada keluhan.',
     };
 
     return ScreeningResultCard(
-      title: 'Hasil Indikatif Digits-in-Noise (DIN)',
+      title: 'Hasil Tes Angka dalam Bising (Perkiraan Awal)',
       status: status,
       reliability: ReliabilityGrade.medium,
       reliabilityNote:
-          '${summary.trials} triplet selesai · konsistensi sesi bukan bukti akurasi',
+          '${summary.trials} set selesai · jawaban konsisten belum tentu hasil tepat',
       metrics: [
         ScreeningMetricTile(
-          label: 'Skor internal aplikasi (bukan norma klinis)',
+          label: 'Skor aplikasi (bukan nilai acuan medis)',
           value: '${summary.indicativeScore0To100}/100',
-          sublabel: 'Berbasis SRT-50',
+          sublabel: 'Batas dengar angka (SRT-50)',
           accentColor: accentColor,
         ),
         ScreeningMetricTile(
           label: 'SRT-50 Relatif',
           value: '${summary.srtRelDb} dB',
-          sublabel: 'Skala aplikasi; bukan dB HL atau norma audiometri',
+          sublabel: 'Skala aplikasi; bukan satuan resmi (dB HL)',
         ),
         ScreeningMetricTile(
-          label: 'Triplet Benar',
+          label: 'Set Benar',
           value: '${summary.correctTriplets}/${summary.trials}',
           sublabel: '3 angka tepat',
         ),
       ],
       chart: SparklineTrendChart(
-        title: 'Lintasan Adaptif SNR (12 Triplet)',
+        title: 'Perubahan Tingkat Bising per Set (12 Set)',
         values: summary.snrTrajectory,
         unit: 'dB rel',
         color: AppColors.teal700,
       ),
       interpretation: interp,
-      whenToSeeDoctor: 'Bila Anda sering kesulitan menangkap percakapan, atau pendengaran turun mendadak/asimetris, minta pemeriksaan tenaga kesehatan. Hasil ini tidak menyingkirkan gangguan pendengaran.',
+      whenToSeeDoctor: 'Bila Anda sering sulit menangkap percakapan, atau pendengaran turun mendadak atau hanya di satu sisi, periksakan ke tenaga kesehatan. Hasil ini tidak bisa memastikan pendengaran Anda normal.',
       shareableSummary:
-          'BantuSehat · Tugas Digits-in-Noise eksploratif\n'
-          'SRT relatif aplikasi: ${summary.srtRelDb} dB rel | ${summary.trials} triplet. Bukan hasil audiometri.',
+          'BantuSehat · Tes Angka dalam Bising (tes awal)\n'
+          'Batas dengar angka (SRT): ${summary.srtRelDb} dB rel | ${summary.trials} set. Bukan tes pendengaran resmi.',
       saving: saving,
       saveError: saveError,
       onRetrySave: onRetrySave,
@@ -90,7 +90,7 @@ class DinResultView extends StatelessWidget {
       appState: appState,
       chatHandoff: EarlyDetectionChatHandoff(
         instrumentTab: 'digits_in_noise',
-        instrumentLabel: 'Tes Digits-in-Noise (12 Triplet)',
+        instrumentLabel: 'Tes Angka dalam Bising',
         summary:
             'Skor ${summary.indicativeScore0To100}/100 · SRT-50 ${summary.srtRelDb} dB rel (${summary.correctTriplets}/${summary.trials})',
         measurementId: measurementId,

@@ -21,7 +21,7 @@ export function PureToneActiveView({ hwView, playingTone, playCurrentHwPrompt, r
             : 'Langkah 2/2 · Telinga Kiri'}
         </span>
         <span>
-          Frekuensi {hwView.freqIndex + 1}/{HEARING_FREQUENCIES_HZ.length}
+          Nada {hwView.freqIndex + 1}/{HEARING_FREQUENCIES_HZ.length}
         </span>
       </div>
       <div className="h-2 w-full overflow-hidden rounded-full bg-sky-100">
@@ -34,7 +34,7 @@ export function PureToneActiveView({ hwView, playingTone, playCurrentHwPrompt, r
       <div className="rounded-2xl border border-sky-200/80 bg-slate-50/80 py-6 px-4 space-y-3">
         <p className="text-3xl font-extrabold text-navy-800">{hwView.frequencyHz} Hz</p>
         <p className="text-xs text-text-muted">
-          Level relatif adaptif: {hwView.relativeDb} dB rel (Langkah {hwView.levelIndex + 1}/7)
+          Volume: {hwView.relativeDb} dB rel (tingkat {hwView.levelIndex + 1}/7)
         </p>
         <button
           type="button"
@@ -47,7 +47,7 @@ export function PureToneActiveView({ hwView, playingTone, playCurrentHwPrompt, r
       </div>
 
       <p className="text-xs text-text-muted">
-        Jawab sesuai yang benar-benar terdengar. Sebagian percobaan sengaja hening (catch trial).
+        Jawab sesuai yang benar-benar terdengar. Sebagian percobaan sengaja hening untuk mengecek jawaban.
       </p>
       <div className="grid grid-cols-2 gap-3">
         <button

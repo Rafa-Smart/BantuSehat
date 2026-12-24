@@ -15,7 +15,7 @@ export function LockedFeatureTrigger({
   description,
   highlights,
   apkDownloadUrl,
-  badgeLabel = 'Khusus Flutter Android',
+  badgeLabel = 'Khusus Aplikasi Android',
   buttonLabel,
   compact = false,
   className = '',
@@ -35,7 +35,7 @@ export function LockedFeatureTrigger({
         <span aria-hidden="true">🔒</span>
         <span>{buttonLabel ?? title}</span>
         <span className="rounded-md bg-navy-800 px-1.5 py-0.5 text-[10px] font-extrabold text-white">
-          Flutter
+          Android
         </span>
       </button>
     );

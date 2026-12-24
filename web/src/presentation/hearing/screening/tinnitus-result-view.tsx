@@ -38,23 +38,23 @@ export function TinnitusResultView({
     tinnitusEar === 'right' ? 'Kanan' : tinnitusEar === 'left' ? 'Kiri' : 'Keduanya';
   return (
     <ScreeningResultCard
-      title="Hasil Skrining Tinnitus & THI-25"
+      title="Hasil Tes Telinga Berdenging (Tinnitus)"
       status={tinStatus}
       reliability="high"
       reliabilityNote={
         hasTinnitus
-          ? '25/25 butir THI-25 FKUI-RSCM lengkap'
-          : 'Laporan tidak ada keluhan tinnitus'
+          ? '25/25 pertanyaan terjawab (THI-25 FKUI-RSCM)'
+          : 'Anda tidak melaporkan dengingan'
       }
       metrics={[
         {
-          label: 'Keluhan Tinnitus',
+          label: 'Telinga Berdenging',
           value: hasTinnitus ? `Ada (${earLabel})` : 'Tidak Ada',
-          sublabel: hasTinnitus ? `Nada ~${tinnitusPitchHz} Hz` : 'Skrining negatif',
+          sublabel: hasTinnitus ? `Nada ~${tinnitusPitchHz} Hz` : 'Tidak ada keluhan',
           tone: tinStatus === 'normal' ? 'green' : tinStatus === 'monitor' ? 'amber' : 'rose',
         },
         {
-          label: 'Skor THI-25',
+          label: 'Skor Dampak (THI-25)',
           value: hasTinnitus ? `${thiEval.totalScore}/100` : '0/100',
           sublabel: hasTinnitus ? thiEval.gradeLabel : 'Tidak ada dampak',
         },
@@ -66,14 +66,14 @@ export function TinnitusResultView({
       }
       interpretation={
         !hasTinnitus
-          ? 'Anda melaporkan tidak mengalami keluhan telinga berdenging (tinnitus). Bila suatu saat muncul dengingan menetap atau mendadak, lakukan evaluasi lebih lanjut.'
-          : `Keluhan tinnitus dicatat pada telinga ${earLabel} dengan estimasi nada ${tinnitusPitchHz} Hz. Skor THI-25: ${thiEval.totalScore}/100 (${thiEval.gradeLabel}). ${thiEval.summary}`
+          ? 'Anda melaporkan telinga tidak berdenging (tinnitus). Bila suatu saat muncul dengingan yang menetap atau mendadak, periksakan lebih lanjut.'
+          : `Telinga berdenging dicatat pada telinga ${earLabel} dengan perkiraan nada ${tinnitusPitchHz} Hz. Skor dampak (THI-25): ${thiEval.totalScore}/100 (${thiEval.gradeLabel}). ${thiEval.summary}`
       }
-      whenToSeeDoctor="Segera konsultasi ke dokter THT-KL bila tinnitus hanya terdengar di satu telinga, berdenyut mengikuti detak nadi, atau disertai penurunan pendengaran dan pusing berputar."
+      whenToSeeDoctor="Segera periksakan ke dokter THT (telinga, hidung, tenggorok) bila dengingan hanya di satu telinga, berdenyut mengikuti detak nadi, atau disertai pendengaran menurun dan pusing berputar."
       shareableSummary={
         hasTinnitus
-          ? `BantuSehat · Skrining Tinnitus THI-25: ${thiEval.totalScore}/100 (${thiEval.gradeLabel}), ~${tinnitusPitchHz} Hz, sisi ${earLabel}.`
-          : 'BantuSehat · Skrining Tinnitus: Tidak ada keluhan berdenging.'
+          ? `BantuSehat · Tes telinga berdenging (THI-25): ${thiEval.totalScore}/100 (${thiEval.gradeLabel}), ~${tinnitusPitchHz} Hz, sisi ${earLabel}.`
+          : 'BantuSehat · Tes telinga berdenging: tidak ada keluhan.'
       }
       saving={tinnitusSaving}
       saveError={tinnitusSaveError}
@@ -81,10 +81,10 @@ export function TinnitusResultView({
       onRetake={retakeTinnitus}
       chatHandoff={{
         instrumentTab: 'tinnitus_screening',
-        instrumentLabel: 'Skrining Tinnitus & THI-25',
+        instrumentLabel: 'Tes Telinga Berdenging (THI-25)',
         summary: hasTinnitus
           ? `~${tinnitusPitchHz} Hz (${earLabel}) · THI-25 ${thiEval.totalScore}/100 (${thiEval.gradeLabel})`
-          : 'Tidak ada keluhan tinnitus',
+          : 'Tidak ada dengingan',
         measurementId,
       }}
     />

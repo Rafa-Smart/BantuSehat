@@ -6,11 +6,11 @@ describe('HearingScreeningScreen', () => {
   it('renders uncalibrated Hughson-Westlake safety disclaimer, stereo check, and 3-mode tabs', () => {
     const html = renderToString(<HearingScreeningScreen />);
     expect(html.match(/<h1(?:\s|>)/g)).toHaveLength(1);
-    expect(html).toContain('Skrining Pendengaran Pure-Tone (Indikatif)');
+    expect(html).toContain('Tes Nada Pendengaran (Perkiraan Awal)');
     expect(html).toContain('bukan dB HL');
-    expect(html).toContain('Verifikasi Stereo Kiri / Kanan');
-    expect(html).toContain('Mulai Skrining Telinga Kanan');
-    expect(html).toContain('Digits-in-Noise');
-    expect(html).toContain('Tinnitus &amp; THI-25');
+    expect(html).toContain('Cek Earphone Kiri / Kanan');
+    expect(html).toContain('Mulai Tes Telinga Kanan');
+    expect(html).toContain('Angka dalam Bising');
+    expect(html).toContain('Telinga Berdenging');
   });
 });

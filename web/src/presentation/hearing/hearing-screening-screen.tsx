@@ -25,9 +25,9 @@ import type { PlayToneFn } from './screening/hearing-types';
 const METHODOLOGY = HEARING_METHODOLOGY;
 
 const TABS = [
-  ['pure_tone', 'Nada Murni (HW)'],
-  ['din', 'Digits-in-Noise'],
-  ['tinnitus', 'Tinnitus & THI-25'],
+  ['pure_tone', 'Tes Nada'],
+  ['din', 'Angka dalam Bising'],
+  ['tinnitus', 'Telinga Berdenging'],
 ] as const;
 
 export function HearingScreeningScreen() {
@@ -59,8 +59,8 @@ export function HearingScreeningScreen() {
   return (
     <ClinicalDetailPage
       evidenceTopic="hearing"
-      title="Skrining Pendengaran"
-      description="Pilih uji nada murni, angka dalam kebisingan, atau kuesioner tinnitus."
+      title="Tes Pendengaran & Telinga Berdenging"
+      description="Pilih tes nada, tes angka dalam bising, atau kuesioner telinga berdenging (tinnitus)."
     >
       <ScreeningStageStepper current={currentStage} methodology={METHODOLOGY} includePractice={false} />
 

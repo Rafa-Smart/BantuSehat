@@ -91,7 +91,7 @@ export function useDinSession({ audio, loadHistory, headphoneConfirmed, quietRoo
       });
       await loadHistory();
     } catch (error) {
-      setDinSaveError(error instanceof Error ? error.message : 'Gagal menyimpan hasil DIN.');
+      setDinSaveError(error instanceof Error ? error.message : 'Gagal menyimpan hasil tes angka.');
     } finally {
       setDinSaving(false);
     }
