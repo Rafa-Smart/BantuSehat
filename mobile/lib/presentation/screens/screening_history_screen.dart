@@ -725,25 +725,8 @@ class _ScreeningHistoryScreenState extends State<ScreeningHistoryScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Riwayat Skrining Mandiri',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-            ),
-            Text(
-              'Pemantauan Risiko & Rekam Medis',
-              style: TextStyle(
-                fontSize: 12,
-                color: AppColors.textMuted.withValues(alpha: 0.8),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        foregroundColor: AppColors.textMain,
+        title: 'Riwayat Skrining Mandiri',
+        subtitle: 'Pemantauan Risiko & Rekam Medis',
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),

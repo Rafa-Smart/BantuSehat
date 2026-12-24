@@ -47,7 +47,7 @@ class _EarlyDetectionHubScreenState extends State<EarlyDetectionHubScreen> {
         : [_selectedDomain!];
     return Scaffold(
       appBar: HealtyAppBar(
-        title: const Text('Deteksi Dini'),
+        title: 'Deteksi Dini',
         actions: const [ScreeningEvidenceButton.overview()],
       ),
       body: SafeArea(

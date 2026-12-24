@@ -202,13 +202,8 @@ class _AnthropometryScreenState extends State<AnthropometryScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
+        title: 'Antropometri Dewasa (IMT & Lingkar Perut)',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.anthropometry)],
-        title: Text(
-          'Antropometri Dewasa (IMT & Lingkar Perut)',
-          style: AppTypography.titleLarge,
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

@@ -499,12 +499,7 @@ class _VisionSuiteScreenState extends State<VisionSuiteScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
-        title: Text(
-          'Tes Penglihatan Lanjutan',
-          style: AppTypography.titleLarge.copyWith(color: AppColors.navy800),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
+        title: 'Tes Penglihatan Lanjutan',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.advancedVision)],
       ),
       body: Container(

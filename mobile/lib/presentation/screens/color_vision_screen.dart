@@ -142,13 +142,8 @@ class _ColorVisionScreenState extends State<ColorVisionScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
+        title: 'Skrining Persepsi Warna',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.colorVision)],
-        title: Text(
-          'Skrining Persepsi Warna',
-          style: AppTypography.titleLarge.copyWith(color: AppColors.navy800),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
       ),
       body: Container(
         color: AppColors.canvasBg,

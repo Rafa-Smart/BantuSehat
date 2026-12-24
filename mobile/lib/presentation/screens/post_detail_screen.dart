@@ -201,11 +201,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: HealtyAppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: Text('Detail Diskusi', style: AppTypography.titleLarge),
-        ),
+        appBar: HealtyAppBar(title: 'Detail Diskusi'),
         body: Column(
           children: [
             Expanded(

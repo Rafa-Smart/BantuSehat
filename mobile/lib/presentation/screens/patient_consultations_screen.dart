@@ -127,9 +127,7 @@ class _PatientConsultationsScreenState
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: HealtyAppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: Text('Konsultasi Saya', style: AppTypography.titleLarge),
+          title: 'Konsultasi Saya',
           actions: [
             IconButton(
               tooltip: 'Muat ulang janji',

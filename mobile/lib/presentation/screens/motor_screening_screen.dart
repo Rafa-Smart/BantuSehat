@@ -592,8 +592,8 @@ class _MotorScreeningScreenState extends State<MotorScreeningScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: HealtyAppBar(
+        title: 'Skrining Motorik & Keseimbangan',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.motor)],
-        title: const Text('Skrining Motorik & Keseimbangan'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),

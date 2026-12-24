@@ -161,13 +161,8 @@ class _FetalMovementScreenState extends State<FetalMovementScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
+        title: 'Penghitung Gerakan Janin',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.fetalMovement)],
-        title: Text(
-          'Penghitung Gerakan Janin',
-          style: AppTypography.titleLarge,
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

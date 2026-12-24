@@ -417,9 +417,7 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
     return Scaffold(
       backgroundColor: AppColors.navy950,
       appBar: HealtyAppBar(
-        title: Text(peerTitle),
-        backgroundColor: AppColors.navy900,
-        foregroundColor: Colors.white,
+        title: peerTitle,
         actions: [
           if (isDoctorOwner &&
               ['confirmed', 'completed'].contains(_appointment?['status']))
@@ -429,6 +427,7 @@ class _ConsultationVideoScreenState extends State<ConsultationVideoScreen> {
               icon: const Icon(Icons.note_alt_outlined),
             ),
         ],
+        tone: HeaderTone.dark,
       ),
       body: SafeArea(
         child: Padding(

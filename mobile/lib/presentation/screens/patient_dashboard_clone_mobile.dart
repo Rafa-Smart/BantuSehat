@@ -14,7 +14,7 @@ import '../widgets/home/dashboard_consult_card.dart';
 import '../widgets/home/dashboard_dose_agenda.dart';
 import '../widgets/home/dashboard_feature_section.dart';
 import '../widgets/home/dashboard_feature_tile.dart';
-import '../widgets/home/dashboard_header.dart';
+import '../widgets/home/dashboard_hero_header.dart';
 import '../widgets/home/dashboard_screening_card.dart';
 import '../widgets/home/dashboard_search_sheet.dart';
 import '../widgets/home/dashboard_soap_card.dart';
@@ -273,17 +273,30 @@ class _PatientDashboardCloneMobileState
       ),
       child: Scaffold(
         backgroundColor: AppColors.canvasGradStart,
-        body: SafeArea(
-          bottom: false,
-          child: RefreshIndicator(
-            onRefresh: _refreshAll,
-            child: AnimatedBuilder(
-              animation: _state,
-              builder: (context, _) => ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
-                children: _children(weekDays, agendaByDay),
-              ),
+        // Header melengkung meluas ke status bar; tidak memakai SafeArea atas.
+        body: RefreshIndicator(
+          onRefresh: _refreshAll,
+          edgeOffset: MediaQuery.paddingOf(context).top,
+          child: AnimatedBuilder(
+            animation: _state,
+            builder: (context, _) => ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: 24),
+              children: [
+                DashboardHeroHeader(
+                  date:
+                      '${dashboardFullDays[_now.weekday - 1]}, ${dashboardDate(_now)}',
+                  greeting: dashboardGreeting(_now),
+                  onSos: widget.onSos,
+                  onProfile: widget.onProfile,
+                  onSearch: _openSearch,
+                ),
+                for (final child in _children(weekDays, agendaByDay))
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: child,
+                  ),
+              ],
             ),
           ),
         ),
@@ -295,15 +308,7 @@ class _PatientDashboardCloneMobileState
     List<DateTime> weekDays,
     List<List<DashboardAgendaItem>> agendaByDay,
   ) => [
-    DashboardHeader(
-      date: '${dashboardFullDays[_now.weekday - 1]}, ${dashboardDate(_now)}',
-      greeting: dashboardGreeting(_now),
-      onSos: widget.onSos,
-      onProfile: widget.onProfile,
-    ),
-    const SizedBox(height: 14),
-    _SearchPill(onTap: _openSearch),
-    const SizedBox(height: 14),
+    const SizedBox(height: 16),
     DashboardSummaryGrid(
       condition: _conditionText(),
       activeReminderCount: _state.activeReminders.length,
@@ -425,38 +430,4 @@ class _PatientDashboardCloneMobileState
 
   SoapHistoryItemEntity? _latestSoap() =>
       latestSoapItem(_state.soapHistoryItems);
-}
-
-class _SearchPill extends StatelessWidget {
-  const _SearchPill({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(999),
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: dashboardBorder),
-      ),
-      child: const Row(
-        children: [
-          Icon(Icons.search, color: dashboardMuted, size: 20),
-          SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'Cari skrining, konsultasi, obat…',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: dashboardMuted, fontSize: 14),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }

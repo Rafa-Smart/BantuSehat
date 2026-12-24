@@ -191,13 +191,8 @@ class _DoctorHandshakeReviewScreenState
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: HealtyAppBar(
+          title: 'Portal Periksa Dokter (/periksa)',
           showSos: false,
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: Text(
-            'Portal Periksa Dokter (/periksa)',
-            style: AppTypography.titleLarge,
-          ),
         ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),

@@ -68,11 +68,7 @@ class _DmChatsScreenState extends State<DmChatsScreen> {
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: HealtyAppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: Text('Pesan Langsung (DM)', style: AppTypography.titleLarge),
-        ),
+        appBar: HealtyAppBar(title: 'Pesan Langsung (DM)'),
         body: SkeletonRefresh(
           onRefresh: _load,
           child: ListView(
@@ -348,12 +344,7 @@ class _DmThreadDetailScreenState extends State<DmThreadDetailScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: HealtyAppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: Text(
-            t?.peer.displayName ?? 'Percakapan',
-            style: AppTypography.titleLarge,
-          ),
+          title: t?.peer.displayName ?? 'Percakapan',
           actions: [
             if (t != null)
               PopupMenuButton<String>(

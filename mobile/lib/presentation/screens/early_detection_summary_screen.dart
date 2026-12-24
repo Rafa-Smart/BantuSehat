@@ -66,9 +66,7 @@ class _EarlyDetectionSummaryScreenState
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
-        title: Text('Ringkasan Deteksi Dini', style: AppTypography.titleLarge),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
+        title: 'Ringkasan Deteksi Dini',
         actions: [
           const ScreeningEvidenceButton.overview(),
           IconButton(

@@ -201,10 +201,8 @@ class _GlucoseLogScreenState extends State<GlucoseLogScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
+        title: 'Log Gula Darah & HbA1c',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.glucose)],
-        title: Text('Log Gula Darah & HbA1c', style: AppTypography.titleLarge),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

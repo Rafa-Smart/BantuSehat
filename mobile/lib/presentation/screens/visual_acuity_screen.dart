@@ -271,13 +271,8 @@ class _VisualAcuityScreenState extends State<VisualAcuityScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
+        title: 'Ketajaman Penglihatan',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.visualAcuity)],
-        title: Text(
-          'Ketajaman Penglihatan',
-          style: AppTypography.titleLarge.copyWith(color: AppColors.navy800),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
       ),
       body: Container(
         color: AppColors.canvasBg,

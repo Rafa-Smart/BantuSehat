@@ -136,7 +136,7 @@ class _DoctorSoapScreenState extends State<DoctorSoapScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: HealtyAppBar(showSos: false, title: const Text('SOAP pasien')),
+    appBar: HealtyAppBar(title: 'SOAP pasien', showSos: false),
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [

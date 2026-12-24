@@ -280,18 +280,7 @@ class _ScreeningResultScreenState extends State<ScreeningResultScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: HealtyAppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          color: AppColors.textMain,
-          tooltip: 'Kembali ke Beranda',
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Hasil Skrining',
-          style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.bold),
-        ),
+        title: 'Hasil Skrining',
         actions: [
           InterviewEvidenceButton(
             moduleId: eval.moduleId.isNotEmpty

@@ -21,6 +21,7 @@ import '../presentation/screens/radar_screen.dart';
 import '../presentation/screens/scanner_hub_screen.dart';
 import '../presentation/screens/soap_rme_screen.dart';
 import '../presentation/widgets/healty_app_bar.dart';
+import '../presentation/widgets/shell_header_scope.dart';
 import '../presentation/screens/reminder_screen.dart';
 import '../presentation/screens/early_detection_hub_screen.dart';
 import '../presentation/screens/emergency_sos_screen.dart';
@@ -489,18 +490,36 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
     }
   }
 
+  /// Tab yang layarnya sudah menggambar header sendiri. Shell tidak menambah
+  /// header kedua (dulu bertumpuk); kembali & aksi shell lewat [ShellHeaderScope].
+  static bool _tabDrawsOwnHeader(String roleKey, int index) => switch (roleKey) {
+    'admin' => true,
+    'doctor' => index >= 3,
+    _ => index == 0 || index >= 5,
+  };
+
+  void _onShellBack() {
+    if (!widget.appState.goBackTab()) _backToHome();
+  }
+
+  late final Map<String, List<Widget>> _staffActions = {
+    for (final role in const ['admin', 'doctor'])
+      role: shellStaffActions(
+        widget.appState,
+        (action) => _onAccountAction(context, action),
+      ),
+  };
+
   PreferredSizeWidget? _shellAppBar(
     BuildContext context,
     String roleKey,
     int index,
   ) {
+    if (_tabDrawsOwnHeader(roleKey, index)) return null;
     if (roleKey == 'patient') {
-      if (index == 0) return null;
       return HealtyAppBar(
-        title: Text(
-          _patientTabTitles[index.clamp(0, _patientTabTitles.length - 1)],
-        ),
-        onBack: () => widget.appState.goBackTab() || _backToHome(),
+        title: _patientTabTitles[index.clamp(0, _patientTabTitles.length - 1)],
+        onBack: _onShellBack,
       );
     }
     return MainShellHeader(
@@ -530,9 +549,13 @@ class MainShellState extends State<MainShell> with WidgetsBindingObserver {
           // Each tab resizes its own content for the keyboard.
           resizeToAvoidBottomInset: false,
           appBar: _shellAppBar(context, roleKey, index),
-          body: Stack(
-            fit: StackFit.expand,
-            children: [_buildScreenStack(roleKey, index)],
+          body: ShellHeaderScope(
+            onBack: index == 0 ? null : _onShellBack,
+            extraActions: _staffActions[roleKey] ?? const [],
+            child: Stack(
+              fit: StackFit.expand,
+              children: [_buildScreenStack(roleKey, index)],
+            ),
           ),
           bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
               ? null

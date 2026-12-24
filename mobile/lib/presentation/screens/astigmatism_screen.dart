@@ -207,13 +207,8 @@ class _AstigmatismScreenState extends State<AstigmatismScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasBg,
       appBar: HealtyAppBar(
+        title: 'Tugas Persepsi Garis Radial',
         actions: const [ScreeningEvidenceButton(EvidenceTopic.radialLines)],
-        title: Text(
-          'Tugas Persepsi Garis Radial',
-          style: AppTypography.titleLarge.copyWith(color: AppColors.navy800),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
       ),
       body: Container(
         color: AppColors.canvasBg,
