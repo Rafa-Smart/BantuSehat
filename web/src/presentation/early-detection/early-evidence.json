@@ -1,9 +1,9 @@
 {
   "visualAcuity": {
     "title": "Ketajaman penglihatan",
-    "rationale": "Arah bukaan E atau C memberi tugas yang bisa dilakukan tanpa membaca huruf. Ukuran simbol berubah menurut respons untuk mendekati ambang penglihatan.",
-    "data": "Respons arah, ukuran simbol, dan hasil per mata. Skala logMAR dan Snellen ditampilkan sebagai perkiraan.",
-    "limitations": "Jarak, ukuran layar, koreksi kacamata, dan pencahayaan dapat mengubah hasil. Angka pada ponsel belum dapat disamakan dengan pemeriksaan ketajaman terkalibrasi.",
+    "rationale": "Anda cukup menunjuk arah bukaan huruf E atau C, jadi tidak perlu bisa membaca. Ukuran huruf mengecil atau membesar mengikuti jawaban Anda sampai ditemukan ukuran terkecil yang masih terlihat.",
+    "data": "Arah yang Anda pilih, ukuran huruf, dan hasil tiap mata. Angka logMAR dan Snellen (skala ukur dokter mata) ditampilkan sebagai perkiraan.",
+    "limitations": "Jarak, ukuran layar, kacamata, dan cahaya ruangan dapat mengubah hasil. Angka dari ponsel belum bisa disamakan dengan pemeriksaan mata di klinik.",
     "sources": [
       {
         "title": "Bailey dan Lovie, 1976",
@@ -23,10 +23,10 @@
     ]
   },
   "advancedVision": {
-    "title": "Lima tugas penglihatan",
-    "rationale": "Kontras, grid pusat, baca dekat, pilihan merah atau hijau, dan deteksi stimulus mengamati aspek penglihatan yang berbeda.",
-    "data": "Pilihan kontras, laporan distorsi grid, respons baca dekat, pilihan duokrom, dan stimulus yang terdeteksi.",
-    "limitations": "Tugas aplikasi bersifat eksploratif. Layar dan jarak yang tidak terkalibrasi membatasi interpretasi. Hasil tidak mengukur resep kacamata dan tidak menggantikan perimetri.",
+    "title": "Lima tes penglihatan",
+    "rationale": "Setiap tes melihat sisi penglihatan yang berbeda: membedakan warna samar (kontras), garis kotak di tengah pandangan (grid Amsler), membaca dekat, pilihan merah atau hijau, dan melihat titik yang muncul di tepi pandangan.",
+    "data": "Pilihan kontras, laporan garis yang tampak bengkok, jawaban baca dekat, pilihan merah atau hijau (duokrom), dan titik yang Anda lihat.",
+    "limitations": "Ini tes awal untuk latihan. Layar dan jarak belum disetel seperti alat klinik, jadi hasilnya terbatas. Hasil ini tidak menentukan ukuran kacamata dan tidak menggantikan tes lapang pandang (perimetri) di dokter mata.",
     "sources": [
       {
         "title": "Studi bagan kontras digital, 2023",
@@ -56,10 +56,10 @@
     ]
   },
   "radialLines": {
-    "title": "Pola garis radial",
-    "rationale": "Garis beragam arah mengajak pengguna melaporkan apakah arah tertentu terlihat lebih tegas.",
-    "data": "Pilihan arah dan penilaian tampilan garis untuk masing-masing mata.",
-    "limitations": "Ponsel tidak melakukan prosedur refraksi, dan tidak mengukur kekuatan atau sumbu silinder resep.",
+    "title": "Pola garis memancar (radial)",
+    "rationale": "Garis ke berbagai arah membantu Anda memberi tahu apakah ada arah yang terlihat lebih tegas dari yang lain.",
+    "data": "Arah yang Anda pilih dan penilaian tampilan garis untuk tiap mata.",
+    "limitations": "Ponsel tidak bisa memeriksa ukuran kacamata (refraksi), jadi tidak mengukur besar atau arah silinder.",
     "sources": [
       {
         "title": "Teknik refraksi subjektif: astigmatic dial",
@@ -69,10 +69,10 @@
     ]
   },
   "colorVision": {
-    "title": "Persepsi warna",
-    "rationale": "Pola titik berwarna digunakan untuk mengamati apakah pengguna dapat membedakan bentuk pada kombinasi warna yang berbeda.",
-    "data": "Jawaban untuk 12 stimulus yang dibuat aplikasi serta pola respons per kelompok stimulus.",
-    "limitations": "Stimulus ini belum tervalidasi sebagai alat diagnosis. Kalibrasi warna, kecerahan dan filter layar memengaruhi hasil. Skor bukan hasil Ishihara atau HRR.",
+    "title": "Membedakan warna",
+    "rationale": "Pola titik berwarna dipakai untuk melihat apakah Anda bisa mengenali bentuk di antara warna-warna yang berbeda.",
+    "data": "Jawaban Anda untuk 12 gambar buatan aplikasi dan pola jawaban per kelompok gambar.",
+    "limitations": "Gambar ini belum diuji sebagai alat diagnosis. Pengaturan warna, kecerahan, dan filter layar memengaruhi hasil. Skor ini bukan hasil tes buta warna resmi (Ishihara atau HRR).",
     "sources": [
       {
         "title": "National Eye Institute",
@@ -82,10 +82,10 @@
     ]
   },
   "hearing": {
-    "title": "Pendengaran dan tinnitus",
-    "rationale": "Nada murni mengamati respons pada frekuensi berbeda. Digits-in-Noise mengamati pengenalan angka dalam bising. THI mencatat dampak tinnitus terhadap aktivitas.",
-    "data": "Respons nada tiap telinga, jawaban triplet angka, pilihan kecocokan nada, serta jawaban kuesioner dampak tinnitus.",
-    "limitations": "Volume perangkat bukan dB HL terkalibrasi. Triplet Bahasa Indonesia dan skor aplikasi belum divalidasi setara alat penelitian. Pencocokan nada dan kuesioner tidak menentukan penyebab tinnitus.",
+    "title": "Pendengaran dan telinga berdenging (tinnitus)",
+    "rationale": "Nada tes melihat apakah Anda mendengar suara rendah sampai tinggi. Tes angka dalam bising (Digits-in-Noise) melihat kemampuan menangkap angka di tengah keramaian. Kuesioner THI mencatat seberapa besar dengingan mengganggu kegiatan Anda.",
+    "data": "Nada yang terdengar di tiap telinga, jawaban tiga angka, nada yang paling mirip dengingan Anda, dan jawaban kuesioner.",
+    "limitations": "Volume ponsel tidak setara alat ukur pendengaran resmi (dB HL). Tes tiga angka berbahasa Indonesia dan skor aplikasi belum diuji setara alat penelitian. Tes ini tidak bisa menentukan penyebab telinga berdenging.",
     "sources": [
       {
         "title": "Panduan audiometri nada murni ASHA",
@@ -110,10 +110,10 @@
     ]
   },
   "cognitive": {
-    "title": "Delapan tugas kognitif",
-    "rationale": "Reaksi mengamati kewaspadaan, lima kata mengamati ingatan, dan tugas jejak A/B, Stroop, rentang digit, pencocokan simbol, serta gambar jam mengamati aspek perhatian atau pemrosesan yang berbeda.",
-    "data": "Waktu respons, ketepatan, urutan dan galat, kata yang diingat, serta garis dan waktu gambar jam.",
-    "limitations": "Bahasa, pendidikan, latihan, kelelahan dan latensi layar memengaruhi hasil. Versi tugas serta skor aplikasi belum diuji terhadap norma populasi atau nilai diagnostik.",
+    "title": "Delapan tes daya ingat dan berpikir (kognitif)",
+    "rationale": "Tes reaksi melihat kewaspadaan, tes lima kata melihat ingatan, sedangkan tes menyambung titik (A/B), kata dan warna (Stroop), mengingat urutan angka, mencocokkan simbol, dan menggambar jam melihat sisi perhatian dan cara berpikir yang berbeda.",
+    "data": "Kecepatan menjawab, ketepatan, urutan dan kesalahan, kata yang Anda ingat, serta gambar jam dan waktunya.",
+    "limitations": "Bahasa, pendidikan, latihan, rasa lelah, dan kecepatan layar memengaruhi hasil. Versi tes dan skor aplikasi ini belum dibandingkan dengan hasil orang Indonesia pada umumnya, dan belum bisa dipakai untuk diagnosis.",
     "sources": [
       {
         "title": "Basner dan Dinges, 2011",
@@ -153,10 +153,10 @@
     ]
   },
   "motor": {
-    "title": "Motorik dan keseimbangan",
-    "rationale": "Spiral mengamati keteraturan jejak, ketukan mengamati ritme serta perubahan kecepatan, dan sensor saat berdiri memperkirakan goyangan.",
-    "data": "Koordinat serta waktu jejak, jarak dari spiral, ketukan tiap tangan, dan percepatan sensor saat tugas keseimbangan.",
-    "limitations": "Ukuran layar, jenis input, kekuatan genggaman, serta posisi perangkat memengaruhi hasil. Ambang aplikasi belum divalidasi dan tidak menghasilkan skor klinis MDS-UPDRS. Hindari tugas berdiri bila berisiko jatuh.",
+    "title": "Gerak tangan dan keseimbangan (motorik)",
+    "rationale": "Menggambar spiral melihat seberapa rapi garis Anda, mengetuk layar melihat irama dan perubahan kecepatan, dan sensor ponsel saat berdiri memperkirakan seberapa besar tubuh bergoyang.",
+    "data": "Posisi dan waktu garis yang Anda gambar, jarak dari spiral contoh, ketukan tiap tangan, dan gerakan yang dibaca sensor saat tes keseimbangan.",
+    "limitations": "Ukuran layar, cara menyentuh, kekuatan genggaman, dan posisi ponsel memengaruhi hasil. Batas nilai aplikasi belum diuji dan tidak menghasilkan skor penyakit Parkinson (MDS-UPDRS). Jangan lakukan tes berdiri bila Anda mudah jatuh.",
     "sources": [
       {
         "title": "Alty dkk., 2017",
@@ -182,9 +182,9 @@
   },
   "handTremor": {
     "title": "Gerakan tangan dengan sensor ponsel",
-    "rationale": "Akselerometer dan giroskop merekam gerakan berulang. Analisis frekuensi membantu merangkum ritme yang dominan.",
-    "data": "Percepatan dan rotasi dengan waktu, postur, frekuensi puncak, dan ukuran besar gerakan.",
-    "limitations": "Model ponsel, laju sampel, posisi sensor dan postur memengaruhi hasil. Catatan tidak dapat membedakan sendiri Parkinson, tremor esensial, dan penyebab lainnya.",
+    "rationale": "Sensor gerak ponsel (akselerometer dan giroskop) merekam getaran tangan. Aplikasi lalu menghitung seberapa cepat getaran itu berulang.",
+    "data": "Gerakan dan putaran ponsel dari waktu ke waktu, posisi tangan, kecepatan getaran utama, dan besar getaran.",
+    "limitations": "Jenis ponsel, kecepatan sensor, letak ponsel, dan posisi tangan memengaruhi hasil. Catatan ini tidak bisa membedakan Parkinson, tremor esensial, atau penyebab lain; itu perlu diperiksa dokter.",
     "sources": [
       {
         "title": "Studi komparatif akselerometri, 2020",
@@ -194,10 +194,10 @@
     ]
   },
   "pulse": {
-    "title": "Nadi dari kamera PPG",
-    "rationale": "Cahaya dari flash membantu kamera membaca perubahan terang pada ujung jari ketika volume darah berubah tiap denyut.",
-    "data": "Rata-rata intensitas frame, waktu sampel, interval denyut, serta perkiraan BPM dan kualitas sinyal. Bingkai diproses untuk mengambil intensitas.",
-    "limitations": "Gerakan, penempatan jari, flash, dan model kamera memengaruhi nilai. Ini perkiraan nadi dan bukan EKG, alat diagnosis aritmia, atau pengukur oksigen.",
+    "title": "Denyut nadi lewat kamera (PPG)",
+    "rationale": "Saat jantung berdenyut, jumlah darah di ujung jari berubah sedikit. Dengan bantuan lampu flash, kamera menangkap perubahan terang-gelap itu.",
+    "data": "Tingkat terang gambar kamera, waktu, jarak antar-denyut, perkiraan denyut per menit (BPM), dan mutu sinyal. Gambar hanya diproses untuk membaca tingkat terang.",
+    "limitations": "Gerakan, posisi jari, lampu flash, dan jenis kamera memengaruhi hasil. Ini hanya perkiraan nadi, bukan rekam jantung (EKG), bukan alat untuk mendeteksi irama jantung tidak teratur (aritmia), dan bukan pengukur oksigen.",
     "sources": [
       {
         "title": "PPG dengan kamera ponsel, 2010",
@@ -212,10 +212,10 @@
     ]
   },
   "bloodPressure": {
-    "title": "Catatan tekanan darah rumahan",
-    "rationale": "Pembacaan berulang dari tensimeter membantu melihat pola yang tidak tampak pada satu kali pengukuran.",
-    "data": "Sistolik, diastolik, nadi bila dicatat, dan waktu pengukuran.",
-    "limitations": "Aplikasi mencatat angka dari tensimeter. Pakai alat lengan atas yang tervalidasi dengan manset sesuai dan gunakan catatan untuk konsultasi.",
+    "title": "Catatan tekanan darah di rumah",
+    "rationale": "Mengukur berulang kali dengan tensimeter membantu melihat pola yang tidak terlihat dari satu kali ukur.",
+    "data": "Angka atas (sistolik), angka bawah (diastolik), nadi bila diisi, dan waktu pengukuran.",
+    "limitations": "Aplikasi hanya mencatat angka dari tensimeter Anda. Pakai tensimeter lengan atas yang sudah teruji dengan manset yang pas, lalu bawa catatannya saat konsultasi.",
     "sources": [
       {
         "title": "Panduan ESC tekanan darah, 2024",
@@ -225,10 +225,10 @@
     ]
   },
   "glucose": {
-    "title": "Catatan glukosa dan HbA1c",
-    "rationale": "Konteks puasa, sewaktu, setelah makan, dan HbA1c memiliki arti berbeda. Konteks dicatat bersama hasil.",
-    "data": "Nilai glukosa dalam mg/dL atau HbA1c dalam persen, konteks pemeriksaan, dan waktu.",
-    "limitations": "Aplikasi tidak mengukur gula darah. Cek dua jam setelah makan biasa berbeda dari tes toleransi glukosa terstandar; diagnosis memerlukan interpretasi dan konfirmasi klinis yang sesuai.",
+    "title": "Catatan gula darah dan HbA1c",
+    "rationale": "Gula darah saat puasa, sewaktu-waktu, setelah makan, dan rata-rata 3 bulan (HbA1c) punya arti berbeda. Karena itu jenis pemeriksaan dicatat bersama hasilnya.",
+    "data": "Nilai gula darah dalam mg/dL atau HbA1c dalam persen, jenis pemeriksaan, dan waktu.",
+    "limitations": "Aplikasi tidak mengukur gula darah. Cek dua jam setelah makan biasa berbeda dengan tes minum gula di laboratorium (TTGO). Diagnosis tetap perlu dinilai dan dipastikan oleh dokter.",
     "sources": [
       {
         "title": "Pedoman PERKENI, 2021",
@@ -238,10 +238,10 @@
     ]
   },
   "anthropometry": {
-    "title": "Antropometri dewasa",
-    "rationale": "Indeks massa tubuh merangkum berat terhadap tinggi. Lingkar pinggang memberi informasi tambahan tentang distribusi lemak.",
-    "data": "Berat, tinggi, lingkar pinggang bila diisi, dan IMT yang dihitung dari berat dibagi tinggi kuadrat.",
-    "limitations": "IMT adalah indikator populasi. Komposisi tubuh, usia, kehamilan, dan teknik pengukuran memengaruhi interpretasi hasil individu.",
+    "title": "Berat, tinggi, dan lingkar perut (antropometri)",
+    "rationale": "Indeks berat badan (IMT) membandingkan berat dengan tinggi badan. Lingkar perut menambah gambaran tentang letak lemak di tubuh.",
+    "data": "Berat, tinggi, lingkar perut bila diisi, dan IMT, yaitu berat badan dibagi tinggi badan (dalam meter) kuadrat.",
+    "limitations": "IMT adalah ukuran umum untuk banyak orang. Otot, usia, kehamilan, dan cara mengukur memengaruhi arti hasil untuk Anda pribadi.",
     "sources": [
       {
         "title": "Konsultasi pakar WHO, 2004",
@@ -251,10 +251,10 @@
     ]
   },
   "fetalMovement": {
-    "title": "Catatan gerakan janin",
-    "rationale": "Pencatatan membantu ibu mengingat dan menjelaskan pola gerakan kepada bidan atau dokter.",
-    "data": "Jumlah ketukan saat gerakan dirasakan, durasi, serta status sesi hitung.",
-    "limitations": "Tidak ada satu jumlah yang berlaku untuk semua janin. Jika gerakan berkurang, berhenti, atau polanya berubah, segera hubungi layanan kebidanan tanpa menunggu penghitung atau target.",
+    "title": "Catatan gerakan bayi dalam kandungan",
+    "rationale": "Mencatat gerakan membantu Ibu mengingat dan menceritakan pola gerakan bayi kepada bidan atau dokter.",
+    "data": "Jumlah ketukan setiap kali gerakan terasa, lama penghitungan, dan status penghitungan.",
+    "limitations": "Setiap bayi punya pola gerak sendiri. Jika gerakan berkurang, berhenti, atau polanya berubah, segera hubungi bidan atau layanan kebidanan, tanpa menunggu penghitung atau target.",
     "sources": [
       {
         "title": "Buku KIA Kementerian Kesehatan RI",

@@ -2,9 +2,9 @@ part of 'screening_evidence.dart';
 
 const _visualAcuity = ScreeningEvidence(
   title: 'Ketajaman penglihatan',
-  rationale: 'Arah bukaan E atau C memberi tugas yang bisa dilakukan tanpa membaca huruf. Ukuran simbol berubah menurut respons untuk mendekati ambang penglihatan.',
-  data: 'Respons arah, ukuran simbol, dan hasil per mata. Skala logMAR dan Snellen ditampilkan sebagai perkiraan.',
-  limitations: 'Jarak, ukuran layar, koreksi kacamata, dan pencahayaan dapat mengubah hasil. Angka pada ponsel belum dapat disamakan dengan pemeriksaan ketajaman terkalibrasi.',
+  rationale: 'Anda cukup menunjuk arah bukaan huruf E atau C, jadi tidak perlu bisa membaca. Ukuran huruf mengecil atau membesar mengikuti jawaban Anda sampai ditemukan ukuran terkecil yang masih terlihat.',
+  data: 'Arah yang Anda pilih, ukuran huruf, dan hasil tiap mata. Angka logMAR dan Snellen (skala ukur dokter mata) ditampilkan sebagai perkiraan.',
+  limitations: 'Jarak, ukuran layar, kacamata, dan cahaya ruangan dapat mengubah hasil. Angka dari ponsel belum bisa disamakan dengan pemeriksaan mata di klinik.',
   sources: [
     ScreeningSource(
       'Bailey dan Lovie, 1976',
@@ -25,10 +25,10 @@ const _visualAcuity = ScreeningEvidence(
 );
 
 const _advancedVision = ScreeningEvidence(
-  title: 'Lima tugas penglihatan',
-  rationale: 'Kontras, grid pusat, baca dekat, pilihan merah atau hijau, dan deteksi stimulus mengamati aspek penglihatan yang berbeda.',
-  data: 'Pilihan kontras, laporan distorsi grid, respons baca dekat, pilihan duokrom, dan stimulus yang terdeteksi.',
-  limitations: 'Tugas aplikasi bersifat eksploratif. Layar dan jarak yang tidak terkalibrasi membatasi interpretasi. Hasil tidak mengukur resep kacamata dan tidak menggantikan perimetri.',
+  title: 'Lima tes penglihatan',
+  rationale: 'Setiap tes melihat sisi penglihatan yang berbeda: membedakan warna samar (kontras), garis kotak di tengah pandangan (grid Amsler), membaca dekat, pilihan merah atau hijau, dan melihat titik yang muncul di tepi pandangan.',
+  data: 'Pilihan kontras, laporan garis yang tampak bengkok, jawaban baca dekat, pilihan merah atau hijau (duokrom), dan titik yang Anda lihat.',
+  limitations: 'Ini tes awal untuk latihan. Layar dan jarak belum disetel seperti alat klinik, jadi hasilnya terbatas. Hasil ini tidak menentukan ukuran kacamata dan tidak menggantikan tes lapang pandang (perimetri) di dokter mata.',
   sources: [
     ScreeningSource(
       'Studi bagan kontras digital, 2023',
@@ -59,10 +59,10 @@ const _advancedVision = ScreeningEvidence(
 );
 
 const _radialLines = ScreeningEvidence(
-  title: 'Pola garis radial',
-  rationale: 'Garis beragam arah mengajak pengguna melaporkan apakah arah tertentu terlihat lebih tegas.',
-  data: 'Pilihan arah dan penilaian tampilan garis untuk masing-masing mata.',
-  limitations: 'Ponsel tidak melakukan prosedur refraksi, dan tidak mengukur kekuatan atau sumbu silinder resep.',
+  title: 'Pola garis memancar (radial)',
+  rationale: 'Garis ke berbagai arah membantu Anda memberi tahu apakah ada arah yang terlihat lebih tegas dari yang lain.',
+  data: 'Arah yang Anda pilih dan penilaian tampilan garis untuk tiap mata.',
+  limitations: 'Ponsel tidak bisa memeriksa ukuran kacamata (refraksi), jadi tidak mengukur besar atau arah silinder.',
   sources: [
     ScreeningSource(
       'Teknik refraksi subjektif: astigmatic dial',
@@ -73,10 +73,10 @@ const _radialLines = ScreeningEvidence(
 );
 
 const _colorVision = ScreeningEvidence(
-  title: 'Persepsi warna',
-  rationale: 'Pola titik berwarna digunakan untuk mengamati apakah pengguna dapat membedakan bentuk pada kombinasi warna yang berbeda.',
-  data: 'Jawaban untuk 12 stimulus yang dibuat aplikasi serta pola respons per kelompok stimulus.',
-  limitations: 'Stimulus ini belum tervalidasi sebagai alat diagnosis. Kalibrasi warna, kecerahan dan filter layar memengaruhi hasil. Skor bukan hasil Ishihara atau HRR.',
+  title: 'Membedakan warna',
+  rationale: 'Pola titik berwarna dipakai untuk melihat apakah Anda bisa mengenali bentuk di antara warna-warna yang berbeda.',
+  data: 'Jawaban Anda untuk 12 gambar buatan aplikasi dan pola jawaban per kelompok gambar.',
+  limitations: 'Gambar ini belum diuji sebagai alat diagnosis. Pengaturan warna, kecerahan, dan filter layar memengaruhi hasil. Skor ini bukan hasil tes buta warna resmi (Ishihara atau HRR).',
   sources: [
     ScreeningSource(
       'National Eye Institute',
@@ -87,10 +87,10 @@ const _colorVision = ScreeningEvidence(
 );
 
 const _hearing = ScreeningEvidence(
-  title: 'Pendengaran dan tinnitus',
-  rationale: 'Nada murni mengamati respons pada frekuensi berbeda. Digits-in-Noise mengamati pengenalan angka dalam bising. THI mencatat dampak tinnitus terhadap aktivitas.',
-  data: 'Respons nada tiap telinga, jawaban triplet angka, pilihan kecocokan nada, serta jawaban kuesioner dampak tinnitus.',
-  limitations: 'Volume perangkat bukan dB HL terkalibrasi. Triplet Bahasa Indonesia dan skor aplikasi belum divalidasi setara alat penelitian. Pencocokan nada dan kuesioner tidak menentukan penyebab tinnitus.',
+  title: 'Pendengaran dan telinga berdenging (tinnitus)',
+  rationale: 'Nada tes melihat apakah Anda mendengar suara rendah sampai tinggi. Tes angka dalam bising (Digits-in-Noise) melihat kemampuan menangkap angka di tengah keramaian. Kuesioner THI mencatat seberapa besar dengingan mengganggu kegiatan Anda.',
+  data: 'Nada yang terdengar di tiap telinga, jawaban tiga angka, nada yang paling mirip dengingan Anda, dan jawaban kuesioner.',
+  limitations: 'Volume ponsel tidak setara alat ukur pendengaran resmi (dB HL). Tes tiga angka berbahasa Indonesia dan skor aplikasi belum diuji setara alat penelitian. Tes ini tidak bisa menentukan penyebab telinga berdenging.',
   sources: [
     ScreeningSource(
       'Panduan audiometri nada murni ASHA',

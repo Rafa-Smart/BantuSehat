@@ -133,7 +133,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Metode dan sumber Detak Jantung'));
       await tester.pumpAndSettle();
-      expect(find.text('Nadi dari kamera PPG'), findsOneWidget);
+      expect(find.text('Denyut nadi lewat kamera (PPG)'), findsOneWidget);
     },
   );
 }
@@ -148,6 +148,8 @@ Future<void> _scrollToSource(WidgetTester tester, String title) async {
     150,
     scrollable: scrollable,
   );
+  await tester.ensureVisible(find.text(title));
+  await tester.pumpAndSettle();
   expect(find.text(title).hitTestable(), findsOneWidget);
 }
 

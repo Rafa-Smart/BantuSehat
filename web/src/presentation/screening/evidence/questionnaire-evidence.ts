@@ -4,9 +4,9 @@ export const questionnaireEvidence = {
   phq9: {
     version: '1.0.0',
     basis: 'Adaptasi instrumen',
-    inputs: 'Frekuensi sembilan gejala selama dua minggu dan satu pertanyaan tambahan tentang dampaknya pada kegiatan.',
-    rationale: 'Frekuensi membantu menggambarkan beban gejala. Dampak fungsi dan kebutuhan penilaian keselamatan memberikan konteks di luar total skor.',
-    limit: 'Validitas yang dilaporkan penelitian berlaku pada PHQ-9 dan cara pemberiannya dalam studi. Format Bahasa Indonesia, logika pertanyaan tambahan, dan aturan triase aplikasi belum dikonfirmasi oleh studi tersebut.',
+    inputs: 'Seberapa sering sembilan keluhan muncul selama dua minggu, dan satu pertanyaan tambahan tentang dampaknya pada kegiatan Anda.',
+    rationale: 'Seberapa sering keluhan muncul membantu menggambarkan beratnya. Dampak pada kegiatan dan perlu tidaknya pemeriksaan keselamatan memberi gambaran di luar total skor.',
+    limit: 'Hasil penelitian berlaku untuk PHQ-9 dan cara pemberiannya dalam penelitian itu. Versi Bahasa Indonesia, pertanyaan tambahan, dan aturan penilaian aplikasi belum diuji oleh penelitian tersebut.',
     sources: [{
       title: 'Kroenke, Spitzer & Williams · Validitas PHQ-9 (2001)',
       href: 'https://pubmed.ncbi.nlm.nih.gov/11556941/',
@@ -17,9 +17,9 @@ export const questionnaireEvidence = {
   gad7: {
     version: '1.0.0',
     basis: 'Adaptasi instrumen',
-    inputs: 'Frekuensi tujuh keluhan kecemasan, termasuk rasa khawatir, sulit rileks, gelisah, dan rasa takut.',
-    rationale: 'Frekuensi gejala memberi gambaran tentang intensitas keluhan, sehingga pembicaraan selanjutnya dapat lebih terarah.',
-    limit: 'Studi asli tidak menilai terjemahan, antarmuka digital, atau hasil triase BantuSehat. Diagnosis memerlukan penilaian klinis.',
+    inputs: 'Seberapa sering Anda mengalami tujuh keluhan cemas, seperti khawatir, sulit santai, gelisah, dan rasa takut.',
+    rationale: 'Seberapa sering keluhan muncul memberi gambaran tentang beratnya rasa cemas, sehingga pembicaraan berikutnya lebih terarah.',
+    limit: 'Penelitian aslinya tidak menguji terjemahan, tampilan digital, atau penilaian BantuSehat. Diagnosis tetap perlu penilaian dokter atau psikolog.',
     sources: [{
       title: 'Spitzer dkk. · Pengembangan GAD-7 (2006)',
       href: 'https://pubmed.ncbi.nlm.nih.gov/16717171/',
@@ -30,9 +30,9 @@ export const questionnaireEvidence = {
   srq20: {
     version: '1.0.0',
     basis: 'Adaptasi instrumen',
-    inputs: 'Dua puluh jawaban ya atau tidak tentang keluhan fisik, perasaan, dan fungsi dalam 30 hari terakhir.',
-    rationale: 'SRQ-20 menggabungkan beberapa jenis keluhan yang dapat muncul bersamaan pada distres psikologis. Pertanyaan keselamatan membutuhkan perhatian tersendiri.',
-    limit: 'Ambang dan cara interpretasi bergantung pada populasi serta cara pemberian. Manual WHO tidak memvalidasi pilihan ambang atau alur keselamatan BantuSehat.',
+    inputs: 'Dua puluh jawaban ya atau tidak tentang keluhan fisik, perasaan, dan kegiatan sehari-hari dalam 30 hari terakhir.',
+    rationale: 'SRQ-20 menggabungkan beberapa jenis keluhan yang sering muncul bersamaan saat seseorang tertekan secara batin. Pertanyaan keselamatan mendapat perhatian khusus.',
+    limit: 'Batas nilai dan cara membacanya bergantung pada kelompok peserta dan cara pemberian. Panduan WHO tidak menguji batas nilai atau alur keselamatan BantuSehat.',
     sources: [{
       title: 'WHO · A User’s Guide to the Self Reporting Questionnaire (1994)',
       href: 'https://ddb.gov.ph/images/Board_Regulation/2019/BD.REG7/Annex_C_WHO_SRQ_Manual.pdf',
@@ -43,9 +43,9 @@ export const questionnaireEvidence = {
   epds: {
     version: '1.0.0',
     basis: 'Adaptasi instrumen',
-    inputs: 'Sepuluh respons tentang suasana hati, kegembiraan, kecemasan, dan keselamatan selama tujuh hari terakhir.',
-    rationale: 'EPDS disusun untuk membantu mengenali kemungkinan depresi setelah persalinan dengan pertanyaan singkat tentang pengalaman terkini.',
-    limit: 'Studi asli pada ibu setelah persalinan tidak menetapkan ambang aplikasi untuk semua tahap kehamilan atau nifas. Jawaban perlu ditafsirkan sesuai konteks.',
+    inputs: 'Sepuluh jawaban tentang suasana hati, rasa senang, cemas, dan keselamatan selama tujuh hari terakhir.',
+    rationale: 'EPDS dibuat untuk membantu mengenali kemungkinan depresi setelah melahirkan lewat pertanyaan singkat tentang perasaan Anda akhir-akhir ini.',
+    limit: 'Penelitian aslinya dilakukan pada ibu setelah melahirkan, sehingga batas nilai aplikasi belum tentu cocok untuk semua masa hamil atau nifas. Jawaban perlu dinilai sesuai keadaan Anda.',
     sources: [{
       title: 'Cox, Holden & Sagovsky · Pengembangan EPDS (1987)',
       href: 'https://pubmed.ncbi.nlm.nih.gov/3651732/',
@@ -56,9 +56,9 @@ export const questionnaireEvidence = {
   isi: {
     version: '1.0.0',
     basis: 'Adaptasi instrumen',
-    inputs: 'Tujuh respons tentang mulai tidur, mempertahankan tidur, bangun dini, kepuasan tidur, dampak siang hari, dan kekhawatiran.',
-    rationale: 'Waktu tidur saja tidak menggambarkan beban insomnia. ISI juga menanyakan persepsi pasien mengenai dampak dan ketidakpuasan terhadap tidurnya.',
-    limit: 'Wawancara tidak mengukur fisiologi tidur, memastikan insomnia, atau membedakan penyebab gangguan tidur. Studi instrumen tidak menguji versi aplikasi.',
+    inputs: 'Tujuh jawaban tentang sulit mulai tidur, sering terbangun, bangun terlalu pagi, puas tidaknya tidur, dampak di siang hari, dan rasa khawatir.',
+    rationale: 'Lama tidur saja tidak menggambarkan beratnya sulit tidur (insomnia). ISI juga menanyakan bagaimana Anda merasakan dampak dan kepuasan tidur Anda.',
+    limit: 'Wawancara tidak mengukur kerja tubuh saat tidur, tidak memastikan insomnia, dan tidak membedakan penyebabnya. Penelitian kuesioner ini tidak menguji versi aplikasi.',
     sources: [{
       title: 'Bastien, Vallières & Morin · Validasi Insomnia Severity Index (2001)',
       href: 'https://pubmed.ncbi.nlm.nih.gov/11438246/',
@@ -69,9 +69,9 @@ export const questionnaireEvidence = {
   gerd_gerdq: {
     version: '1.0.0',
     basis: 'Adaptasi instrumen',
-    inputs: 'Frekuensi rasa panas dada, regurgitasi, nyeri ulu hati, mual, gangguan tidur, penggunaan obat tambahan, dan gejala alarm.',
-    rationale: 'GerdQ mengumpulkan pola keluhan terkait refluks dan dampaknya. Gejala alarm tambahan berfungsi sebagai konteks triase.',
-    limit: 'Penambahan pertanyaan dan pengelompokan hasil aplikasi tidak memiliki validasi yang sama dengan instrumen asli. Keluhan dapat memiliki penyebab lain.',
+    inputs: 'Seberapa sering dada terasa panas, makanan naik ke kerongkongan, nyeri ulu hati, mual, tidur terganggu, minum obat tambahan, dan tanda bahaya.',
+    rationale: 'GerdQ mengumpulkan pola keluhan asam lambung naik (refluks) dan dampaknya. Tanda bahaya tambahan membantu menentukan seberapa mendesak.',
+    limit: 'Pertanyaan tambahan dan pengelompokan hasil di aplikasi belum teruji seperti kuesioner aslinya. Keluhan juga bisa disebabkan hal lain.',
     sources: [{
       title: 'Jones dkk. · Development of the GerdQ (2009)',
       href: 'https://pubmed.ncbi.nlm.nih.gov/19737151/',
@@ -82,9 +82,9 @@ export const questionnaireEvidence = {
   ibs_rome4: {
     version: '1.0.0',
     basis: 'Adaptasi instrumen',
-    inputs: 'Waktu awal keluhan, frekuensi nyeri perut, hubungan dengan buang air besar atau perubahan tinja, dan gejala alarm.',
-    rationale: 'Rome IV memperhatikan hubungan nyeri berulang dengan buang air besar, perubahan frekuensi, atau bentuk tinja. Tanda alarm memberi alasan untuk mencari penyebab lain.',
-    limit: 'Pengelompokan empat pertanyaan ini tidak menjalankan kuesioner diagnostik Rome IV lengkap dan tidak memastikan IBS.',
+    inputs: 'Kapan keluhan mulai, seberapa sering nyeri perut, hubungannya dengan BAB atau perubahan tinja, dan tanda bahaya.',
+    rationale: 'Panduan Rome IV melihat apakah nyeri perut yang berulang berhubungan dengan BAB, perubahan frekuensi, atau bentuk tinja. Tanda bahaya menjadi alasan mencari penyebab lain.',
+    limit: 'Empat pertanyaan ini bukan kuesioner diagnosis Rome IV lengkap dan tidak bisa memastikan sindrom iritasi usus (IBS).',
     sources: [{
       title: 'Rome Foundation · Rome IV Diagnostic Questionnaires (2016)',
       href: 'https://pubmed.ncbi.nlm.nih.gov/27144634/',

@@ -4,9 +4,9 @@ export const triageEvidence = {
   common_cold: {
     version: '2.0.0',
     basis: 'Panduan triase',
-    inputs: 'Durasi pilek atau batuk, suhu, gejala tenggorokan, sesak, dan faktor kerentanan.',
-    rationale: 'Durasi dan pola gejala membantu menyusun riwayat infeksi saluran napas. Sesak, demam yang bertahan, atau kondisi yang memburuk mengubah urgensi pemeriksaan.',
-    limit: 'Daftar gejala dan bobot aplikasi tidak membedakan virus dari bakteri atau menentukan kebutuhan antibiotik.',
+    inputs: 'Lama pilek atau batuk, suhu tubuh, keluhan tenggorokan, sesak, dan kondisi yang membuat Anda lebih rentan.',
+    rationale: 'Lama dan pola keluhan membantu menyusun riwayat infeksi saluran napas. Sesak, demam yang tidak turun, atau kondisi yang makin buruk membuat pemeriksaan perlu lebih cepat.',
+    limit: 'Daftar gejala dan skor aplikasi tidak bisa membedakan infeksi virus atau bakteri, dan tidak menentukan perlu tidaknya antibiotik.',
     sources: [{
       title: 'CDC · Manage Common Cold',
       href: 'https://www.cdc.gov/common-cold/treatment/',
@@ -17,9 +17,9 @@ export const triageEvidence = {
   dyspepsia: {
     version: '2.0.0',
     basis: 'Panduan triase',
-    inputs: 'Lokasi dan pemicu keluhan ulu hati, durasi, obat, perdarahan, kesulitan menelan, dan nyeri dada.',
-    rationale: 'Riwayat obat dan karakter keluhan memberikan konteks. Perdarahan dan gejala alarm dipisahkan dari keluhan pencernaan rutin karena membutuhkan penilaian yang berbeda.',
-    limit: 'Wawancara tidak membedakan dispepsia fungsional dari tukak, GERD, atau penyebab nyeri dada. Pemeriksaan tambahan ditentukan klinisi.',
+    inputs: 'Letak dan pemicu keluhan di ulu hati, lamanya, obat yang diminum, perdarahan, sulit menelan, dan nyeri dada.',
+    rationale: 'Riwayat obat dan ciri keluhan memberi gambaran. Perdarahan dan tanda bahaya lain dipisahkan dari keluhan lambung biasa karena perlu penanganan berbeda.',
+    limit: 'Wawancara tidak bisa membedakan maag biasa (dispepsia fungsional) dari luka lambung, asam lambung naik (GERD), atau penyebab nyeri dada. Pemeriksaan tambahan ditentukan dokter.',
     sources: [{
       title: 'ACG/CAG · Pedoman penanganan dispepsia',
       href: 'https://gi.org/guideline/management-of-dyspepsia/',
@@ -30,9 +30,9 @@ export const triageEvidence = {
   diarrhea: {
     version: '2.0.0',
     basis: 'Panduan triase',
-    inputs: 'Frekuensi dan durasi BAB cair, darah pada tinja, muntah, kemampuan minum, serta tanda kehilangan cairan.',
-    rationale: 'Diare dan muntah bisa menyebabkan dehidrasi. Kemampuan minum, kesadaran, dan tanda kehilangan cairan membantu memilah kebutuhan penilaian langsung.',
-    limit: 'Laporan mandiri tidak menggantikan pemeriksaan hidrasi. Skor aplikasi tidak mengidentifikasi kuman penyebab.',
+    inputs: 'Berapa kali dan berapa lama BAB cair, darah pada tinja, muntah, kemampuan minum, dan tanda kekurangan cairan.',
+    rationale: 'Diare dan muntah bisa membuat tubuh kekurangan cairan (dehidrasi). Kemampuan minum, kesadaran, dan tanda kekurangan cairan membantu menentukan apakah perlu segera diperiksa.',
+    limit: 'Jawaban Anda sendiri tidak menggantikan pemeriksaan cairan tubuh oleh petugas. Skor aplikasi tidak bisa menentukan kuman penyebabnya.',
     sources: [{
       title: 'WHO · Diarrhoeal disease',
       href: 'https://www.who.int/news-room/fact-sheets/detail/diarrhoeal-disease',
@@ -43,9 +43,9 @@ export const triageEvidence = {
   skin_allergy: {
     version: '2.0.0',
     basis: 'Panduan triase',
-    inputs: 'Bentuk dan lama ruam, gatal, pemicu, obat baru, gejala pernapasan, dan keterlibatan mulut atau mata.',
-    rationale: 'Riwayat paparan membantu memahami urutan munculnya gejala. Gangguan napas atau bengkak pada jalan napas perlu dipisahkan dari keluhan kulit lokal.',
-    limit: 'Pedoman WAO mendukung pengenalan reaksi sistemik. Penilaian ruam, pemicu pasti, dan bobot skrining aplikasi tidak divalidasi oleh pedoman ini.',
+    inputs: 'Bentuk dan lama ruam, gatal, pemicu, obat baru, keluhan napas, dan keluhan di mulut atau mata.',
+    rationale: 'Riwayat paparan membantu memahami urutan munculnya keluhan. Sesak napas atau bengkak di saluran napas perlu dipisahkan dari keluhan kulit biasa.',
+    limit: 'Panduan WAO membantu mengenali reaksi alergi yang menyebar ke seluruh tubuh. Penilaian ruam, pemicu pasti, dan skor aplikasi tidak diuji oleh panduan ini.',
     sources: [{
       title: 'World Allergy Organization · Anaphylaxis Guidance (2020)',
       href: 'https://doi.org/10.1016/j.waojou.2020.100472',
@@ -56,9 +56,9 @@ export const triageEvidence = {
   tension_headache: {
     version: '2.0.0',
     basis: 'Panduan triase',
-    inputs: 'Karakter, frekuensi, lama nyeri, gejala penyerta, penggunaan pereda nyeri, cedera, dan gejala saraf.',
-    rationale: 'Pola nyeri membantu menggambarkan keluhan. Onset mendadak, defisit saraf, atau perubahan pola membantu mengenali kapan penyebab sekunder perlu dinilai.',
-    limit: 'ICHD-3 dipakai untuk konteks pola gejala dan SNNOOP10 untuk tanda bahaya. Keduanya tidak memvalidasi total skor aplikasi.',
+    inputs: 'Ciri nyeri, seberapa sering, berapa lama, keluhan lain, pemakaian obat pereda nyeri, cedera, dan gangguan saraf.',
+    rationale: 'Pola nyeri membantu menggambarkan keluhan. Nyeri yang datang tiba-tiba, gangguan saraf, atau pola yang berubah membantu mengenali kapan ada penyebab lain yang perlu diperiksa.',
+    limit: 'Panduan ICHD-3 dipakai untuk melihat pola keluhan dan SNNOOP10 untuk tanda bahaya. Keduanya tidak menguji total skor aplikasi.',
     sources: [{
       title: 'International Headache Society · ICHD-3, tension-type headache',
       href: 'https://ichd-3.org/2-tension-type-headache/',
@@ -74,9 +74,9 @@ export const triageEvidence = {
   uti: {
     version: '2.0.0',
     basis: 'Panduan dan instrumen',
-    inputs: 'Nyeri saat BAK, frekuensi, rasa mendesak, keluhan perut bawah, demam, nyeri pinggang, dan faktor risiko.',
-    rationale: 'Keluhan BAK mendukung penilaian gejala saluran kemih bawah. Demam atau nyeri pinggang memberi konteks kemungkinan infeksi yang memerlukan evaluasi berbeda.',
-    limit: 'Aplikasi memakai contoh gejala dari ACSS dan pertanyaan tambahan. Skor aplikasi bukan skor ACSS asli dan tidak menggantikan pemeriksaan urine bila diperlukan.',
+    inputs: 'Nyeri saat buang air kecil, sering BAK, rasa ingin BAK yang mendesak, keluhan perut bawah, demam, nyeri pinggang, dan faktor risiko.',
+    rationale: 'Keluhan saat BAK membantu menilai infeksi saluran kemih bagian bawah. Demam atau nyeri pinggang bisa berarti infeksi yang lebih berat dan perlu penilaian berbeda.',
+    limit: 'Aplikasi memakai contoh keluhan dari ACSS ditambah pertanyaan lain. Skornya bukan skor ACSS asli dan tidak menggantikan tes urine bila diperlukan.',
     sources: [{
       title: 'Alidjanov dkk. · Pengembangan Acute Cystitis Symptom Score (2014)',
       href: 'https://pubmed.ncbi.nlm.nih.gov/24457349/',
@@ -87,9 +87,9 @@ export const triageEvidence = {
   ili_covid: {
     version: '1.0.0',
     basis: 'Panduan triase',
-    inputs: 'Demam, batuk atau nyeri tenggorokan, perubahan penciuman, kelompok rentan, dan tanda bahaya pernapasan.',
-    rationale: 'Demam dan batuk membantu menyusun riwayat penyakit mirip influenza. Gejala berat serta kondisi berisiko membantu menilai urgensi.',
-    limit: 'Definisi ILI WHO dibuat untuk surveilans. Gejala yang tumpang tindih tidak bisa memastikan apakah penyebabnya influenza, COVID-19, atau infeksi lain.',
+    inputs: 'Demam, batuk atau sakit tenggorokan, perubahan penciuman, kelompok rentan, dan tanda bahaya pernapasan.',
+    rationale: 'Demam dan batuk membantu menyusun riwayat penyakit mirip flu. Gejala berat dan kondisi berisiko membantu menentukan seberapa mendesak.',
+    limit: 'Definisi penyakit mirip flu (ILI) dari WHO dibuat untuk pemantauan wabah. Gejalanya saling mirip, jadi tidak bisa memastikan apakah penyebabnya flu, COVID-19, atau infeksi lain.',
     sources: [{
       title: 'WHO · Definisi surveilans influenza dan SARI',
       href: 'https://www.who.int/teams/global-influenza-programme/surveillance-and-monitoring/influenza',
@@ -105,9 +105,9 @@ export const triageEvidence = {
   dental: {
     version: '1.0.0',
     basis: 'Panduan triase',
-    inputs: 'Nyeri gigi, perdarahan atau pembengkakan gusi, riwayat pemeriksaan, dan tanda gawat pada mulut atau wajah.',
-    rationale: 'Nyeri dan perdarahan membantu menentukan keluhan utama. Tanda gawat dipisahkan agar keluhan yang perlu dilihat langsung tidak tersembunyi dalam skor.',
-    limit: 'Jawaban tidak menentukan ada tidaknya karies, penyakit gusi, atau abses. Modul bukan indeks kesehatan gigi tervalidasi.',
+    inputs: 'Sakit gigi, gusi berdarah atau bengkak, riwayat periksa ke dokter gigi, dan tanda gawat di mulut atau wajah.',
+    rationale: 'Sakit dan perdarahan membantu menentukan keluhan utama. Tanda gawat dipisahkan supaya keluhan yang perlu segera diperiksa tidak tertutup oleh skor.',
+    limit: 'Jawaban tidak bisa menentukan ada tidaknya gigi berlubang, penyakit gusi, atau bengkak bernanah (abses). Modul ini bukan alat ukur kesehatan gigi yang sudah teruji.',
     sources: [{
       title: 'WHO · Oral health',
       href: 'https://www.who.int/en/news-room/fact-sheets/detail/oral-health',
@@ -118,9 +118,9 @@ export const triageEvidence = {
   eye_ear_triage: {
     version: '1.0.0',
     basis: 'Panduan triase',
-    inputs: 'Perubahan penglihatan, kilatan atau bayangan, pajanan bahan kimia, mata merah, dan cairan dari telinga.',
-    rationale: 'Perubahan penglihatan mendadak dan cedera mata dipisahkan dari keluhan ringan. Cairan telinga menjadi alasan untuk menilai telinga secara langsung.',
-    limit: 'Daftar singkat ini tidak mencakup semua keadaan darurat mata dan telinga dan tidak menggantikan pemeriksaan organ tersebut.',
+    inputs: 'Perubahan penglihatan, kilatan cahaya atau bayangan, terkena bahan kimia, mata merah, dan cairan dari telinga.',
+    rationale: 'Penglihatan yang berubah mendadak dan cedera mata dipisahkan dari keluhan ringan. Cairan dari telinga menjadi alasan agar telinga diperiksa langsung.',
+    limit: 'Daftar singkat ini tidak mencakup semua keadaan darurat mata dan telinga, dan tidak menggantikan pemeriksaan langsung.',
     sources: [{
       title: 'American Academy of Ophthalmology · Top 10 Eye Emergencies',
       href: 'https://www.aao.org/young-ophthalmologists/yo-info/article/essentials-for-top-10-eye-emergencies',
@@ -136,9 +136,9 @@ export const triageEvidence = {
   cancer_awareness: {
     version: '1.0.0',
     basis: 'Panduan triase',
-    inputs: 'Kelompok usia, perubahan payudara, perdarahan yang tidak biasa, dan riwayat skrining serviks.',
-    rationale: 'Kesadaran terhadap perubahan baru membantu pasien mencari evaluasi lebih awal. Riwayat skrining dibedakan dari penilaian atas gejala yang sudah muncul.',
-    limit: 'Daftar pertanyaan tidak menilai semua kanker, memastikan diagnosis, atau menggantikan skrining dan pemeriksaan klinis.',
+    inputs: 'Kelompok usia, perubahan pada payudara, perdarahan yang tidak biasa, dan riwayat tes leher rahim (serviks).',
+    rationale: 'Mengenali perubahan baru di tubuh membantu Anda memeriksakan diri lebih awal. Riwayat tes rutin dipisahkan dari keluhan yang sudah muncul.',
+    limit: 'Pertanyaan ini tidak mencakup semua jenis kanker, tidak bisa memastikan diagnosis, dan tidak menggantikan tes rutin atau pemeriksaan dokter.',
     sources: [{
       title: 'WHO · Guide to cancer early diagnosis',
       href: 'https://www.who.int/publications/i/item/9789241511940',
@@ -149,9 +149,9 @@ export const triageEvidence = {
   hepatitis_risk: {
     version: '1.0.0',
     basis: 'Panduan triase',
-    inputs: 'Riwayat hepatitis pada ibu atau anggota rumah, transfusi atau dialisis, pajanan jarum, dan mata atau kulit kuning.',
-    rationale: 'Riwayat pajanan memberi konteks untuk membicarakan tes hepatitis. Gejala kuning membutuhkan pertimbangan berbagai penyebab.',
-    limit: 'Jenis pajanan dan cara penularan hepatitis B dan C berbeda. Hasil wawancara tidak menunjukkan status infeksi tanpa tes.',
+    inputs: 'Riwayat hepatitis pada ibu atau anggota rumah, transfusi atau cuci darah, tertusuk jarum, dan mata atau kulit kuning.',
+    rationale: 'Riwayat paparan membantu membicarakan perlu tidaknya tes hepatitis. Kulit atau mata kuning bisa disebabkan berbagai hal.',
+    limit: 'Cara penularan hepatitis B dan C berbeda. Hasil wawancara tidak bisa menunjukkan apakah Anda terinfeksi tanpa tes darah.',
     sources: [{
       title: 'WHO · Panduan terintegrasi hepatitis B dan C (2026)',
       href: 'https://www.who.int/publications/i/item/9789240119529',
@@ -162,9 +162,9 @@ export const triageEvidence = {
   hiv_sti_risk: {
     version: '1.0.0',
     basis: 'Panduan triase',
-    inputs: 'Pajanan seksual atau jarum, keluhan infeksi menular seksual, kehamilan, dan keluhan umum.',
-    rationale: 'Jenis pajanan dan konteks kehamilan membantu pembicaraan tentang tes yang relevan. Keluhan umum dapat tumpang tindih dengan banyak kondisi.',
-    limit: 'Modul tidak memastikan status HIV atau IMS. Evaluasi mempertimbangkan jenis dan waktu pajanan serta hasil tes yang sesuai.',
+    inputs: 'Hubungan seksual atau pemakaian jarum yang berisiko, keluhan infeksi menular seksual (IMS), kehamilan, dan keluhan umum.',
+    rationale: 'Jenis paparan dan kehamilan membantu membicarakan tes yang tepat. Keluhan umum bisa mirip dengan banyak penyakit lain.',
+    limit: 'Modul ini tidak bisa memastikan status HIV atau IMS. Penilaian perlu mempertimbangkan jenis dan waktu paparan serta hasil tes yang sesuai.',
     sources: [{
       title: 'WHO · Consolidated guidelines on differentiated HIV testing services (2024)',
       href: 'https://www.who.int/publications/i/item/9789240096394',
