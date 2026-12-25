@@ -36,7 +36,7 @@ const SERVICE_CARDS: ServiceCardItem[] = [
   {
     id: 'early-detection-hub',
     title: 'Lab Deteksi Dini',
-    detail: '4 Domain · 22 modul psikometrik',
+    detail: '4 bidang · 22 tes kesehatan',
     domain: 'Semua Domain',
     accentClass: 'bg-navy-800 text-white border-navy-800',
     href: '/app/deteksi-dini',
@@ -72,7 +72,7 @@ const SERVICE_CARDS: ServiceCardItem[] = [
   {
     id: 'visual-acuity',
     title: 'Ketajaman mata',
-    detail: 'Adaptive Staircase · Snellen',
+    detail: 'Tes baca huruf bertahap',
     domain: 'Mata',
     accentClass: 'bg-sky-100 text-sky-800 border-sky-200',
     href: '/app/tes-penglihatan',
@@ -81,7 +81,7 @@ const SERVICE_CARDS: ServiceCardItem[] = [
   {
     id: 'vision-suite',
     title: 'Penglihatan lanjutan',
-    detail: 'Tugas layar eksploratif: kontras, grid pusat, dan baca dekat',
+    detail: 'Tes tambahan: kontras, titik buta, dan baca dekat',
     domain: 'Mata',
     accentClass: 'bg-sky-100 text-sky-800 border-sky-200',
     href: '/app/tes-penglihatan-lanjutan',
@@ -90,7 +90,7 @@ const SERVICE_CARDS: ServiceCardItem[] = [
   {
     id: 'astigmatism',
     title: 'Pola garis radial',
-    detail: 'Eksplorasi pola garis radial pada layar',
+    detail: 'Lihat pola garis pada layar',
     domain: 'Mata',
     accentClass: 'bg-sky-100 text-sky-800 border-sky-200',
     href: '/app/tes-astigmatisme',
@@ -99,7 +99,7 @@ const SERVICE_CARDS: ServiceCardItem[] = [
   {
     id: 'color-vision',
     title: 'Skrining warna',
-    detail: '12 stimulus prosedural; bukan plat Ishihara/HRR',
+    detail: '12 tes warna di layar; bukan kartu Ishihara',
     domain: 'Mata',
     accentClass: 'bg-sky-100 text-sky-800 border-sky-200',
     href: '/app/skrining-warna',
@@ -108,7 +108,7 @@ const SERVICE_CARDS: ServiceCardItem[] = [
   {
     id: 'hearing-screening',
     title: 'Pendengaran & THI',
-    detail: 'Hughson-Westlake · DIN · THI-25',
+    detail: 'Tes nada dan telinga berdenging',
     domain: 'Telinga',
     accentClass: 'bg-teal-100 text-teal-800 border-teal-200',
     href: '/app/tes-pendengaran',
@@ -117,7 +117,7 @@ const SERVICE_CARDS: ServiceCardItem[] = [
   {
     id: 'cognitive-screening',
     title: 'Kognitif',
-    detail: '8 tugas · TMT Spasial & Stroop',
+    detail: '8 tugas daya ingat & fokus',
     domain: 'Kognitif',
     accentClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
     href: '/app/pemantauan-kognitif',
@@ -126,7 +126,7 @@ const SERVICE_CARDS: ServiceCardItem[] = [
   {
     id: 'motor-screening',
     title: 'Motorik & Tapping',
-    detail: 'Spiral FFT & Dual-Pad Tapping',
+    detail: 'Gambar spiral & ketuk jari',
     domain: 'Motorik',
     accentClass: 'bg-amber-100 text-amber-800 border-amber-200',
     href: '/app/skrining-motorik',
@@ -135,7 +135,7 @@ const SERVICE_CARDS: ServiceCardItem[] = [
   {
     id: 'hand-tremor',
     title: 'Gerakan tangan',
-    detail: 'Sensor Android · spektrum IMU',
+    detail: 'Getaran tangan (sensor Android)',
     domain: 'Motorik',
     accentClass: 'bg-amber-100 text-amber-800 border-amber-200',
     href: '/app/gerakan-tangan',

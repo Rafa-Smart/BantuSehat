@@ -37,7 +37,7 @@ describe('ExaminationCarousel Component', () => {
 
     expect(res.hasText('Geser')).toBe(true);
     const html = res.html;
-    expect(html).toContain('aria-label="Lab Deteksi Dini. 4 Domain · 22 modul psikometrik"');
+    expect(html).toContain('aria-label="Lab Deteksi Dini. 4 bidang · 22 tes kesehatan"');
     expect(html).toContain('aria-label="Hasil lab. Foto atau dokumen"');
     expect(html).toContain('aria-label="Kulit. Tinjau foto kulit"');
     expect(html).toContain('aria-label="Luka. Pantau kondisi luka"');

@@ -9,7 +9,7 @@ export function ReminderAndroidOptions() {
         title="Alarm Obat Presisi & Widget Layar Utama Tersedia di Aplikasi Android"
         description="Untuk alarm obat otomatis yang tetap berbunyi saat layar terkunci serta widget jadwal langsung di Home Screen, install aplikasi BantuSehat Android. Di Web, Anda tetap dapat mengaktifkan notifikasi otomatis lewat Bot Telegram."
         highlights={[
-          'Exact Alarm Native (AlarmManager)',
+          'Alarm presisi langsung dari sistem Android',
           'Widget Layar Utama Android',
           'Sinkronisasi Jadwal Otomatis',
         ]}
@@ -25,18 +25,18 @@ export function ReminderAndroidOptions() {
           buttonLabel="Buka Widget"
           description="Menampilkan jadwal minum obat & rawat luka berikutnya langsung di Home Screen Android tanpa membuka aplikasi."
           highlights={[
-            'Update otomatis via AppWidgetProvider',
+            'Terus diperbarui otomatis',
             'Tampil di layar utama HP Android',
             'Ketuk widget untuk langsung buka jadwal',
           ]}
         />
         <LockedFeatureTrigger
-          title="Alarm Presisi Native (AlarmManager)"
+          title="Alarm Presisi Bawaan Android"
           buttonLabel="Aktifkan Alarm"
-          description="Penjadwalan exact alarm Android yang tetap berbunyi meski HP direstart atau browser ditutup."
+          description="Penjadwalan alarm presisi Android yang tetap berbunyi meski HP direstart atau browser ditutup."
           highlights={[
-            'Exact Alarm Android (setExactAndAllowWhileIdle)',
-            'Reschedule otomatis setelah HP restart',
+            'Tetap tepat waktu meski HP dalam mode hemat baterai',
+            'Terjadwal ulang otomatis setelah HP restart',
             'Di Web, gunakan Web Push atau ekspor .ics',
           ]}
         />
