@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, Optional
 
-from .types import INFO, NORMAL, SELF_TEST_NOTE, WATCH, Interpretation, num, ratio_text
+from .types import NORMAL, SELF_TEST_NOTE, WATCH, Interpretation, num, ratio_text
 
 Metrics = Dict[str, Any]
 _SNELLEN_RE = re.compile(r"^\s*(\d+)\s*/\s*(\d+)\s*$")
@@ -31,14 +31,14 @@ def visual_acuity(m: Metrics) -> Optional[Interpretation]:
 
 
 def hearing(m: Metrics) -> Optional[Interpretation]:
-    r, l = m.get("right_heard_hz"), m.get("left_heard_hz")
-    if not isinstance(r, list) or not isinstance(l, list):
+    r, kiri = m.get("right_heard_hz"), m.get("left_heard_hz")
+    if not isinstance(r, list) or not isinstance(kiri, list):
         return None
     total = 7
-    result = f"Nada yang terdengar: telinga kanan {ratio_text(len(r), total)}, telinga kiri {ratio_text(len(l), total)}."
-    if len(r) >= total and len(l) >= total:
+    result = f"Nada yang terdengar: telinga kanan {ratio_text(len(r), total)}, telinga kiri {ratio_text(len(kiri), total)}."
+    if len(r) >= total and len(kiri) >= total:
         return Interpretation(result, "Semua nada tes terdengar di kedua telinga. " + SELF_TEST_NOTE, "Jaga telinga dari suara keras.", NORMAL)
-    side = "kanan" if len(r) < len(l) else "kiri" if len(l) < len(r) else "kedua"
+    side = "kanan" if len(r) < len(kiri) else "kiri" if len(kiri) < len(r) else "kedua"
     return Interpretation(result, f"Ada nada yang tidak terdengar (terutama telinga {side}). Bisa karena pendengaran berkurang atau lingkungan tes kurang tenang.", "Ulangi di ruang tenang dengan earphone yang sama; bila hasil sama, periksakan ke dokter THT.", WATCH)
 
 
@@ -64,30 +64,30 @@ def astigmatism(m: Metrics) -> Optional[Interpretation]:
 
 
 def amsler(m: Metrics) -> Optional[Interpretation]:
-    r, l = num(m.get("right_marked_cells")), num(m.get("left_marked_cells"))
-    if r is None and l is None:
+    r, kiri = num(m.get("right_marked_cells")), num(m.get("left_marked_cells"))
+    if r is None and kiri is None:
         return None
-    result = f"Amsler grid: kotak bermasalah mata kanan {int(r or 0)}, mata kiri {int(l or 0)}."
-    if not (r or l):
+    result = f"Amsler grid: kotak bermasalah mata kanan {int(r or 0)}, mata kiri {int(kiri or 0)}."
+    if not (r or kiri):
         return Interpretation(result, "Tidak ada garis yang tampak bengkok atau hilang.", "", NORMAL)
     return Interpretation(result, "Ada garis yang tampak bengkok atau hilang di bagian tengah pandangan; perlu dinilai karena dapat terkait kelainan retina (makula).", "Periksakan ke dokter mata dalam waktu dekat, terutama bila baru muncul.", WATCH)
 
 
 def near_vision(m: Metrics) -> Optional[Interpretation]:
-    r, l = num(m.get("right_best_j")), num(m.get("left_best_j"))
-    result = f"Baca dekat (Jaeger): mata kanan {'J' + str(int(r)) if r is not None else 'lebih dari J14'}, mata kiri {'J' + str(int(l)) if l is not None else 'lebih dari J14'}."
-    worst = 99 if (r is None or l is None) else max(r, l)
+    r, kiri = num(m.get("right_best_j")), num(m.get("left_best_j"))
+    result = f"Baca dekat (Jaeger): mata kanan {'J' + str(int(r)) if r is not None else 'lebih dari J14'}, mata kiri {'J' + str(int(kiri)) if kiri is not None else 'lebih dari J14'}."
+    worst = 99 if (r is None or kiri is None) else max(r, kiri)
     if worst <= 3:
         return Interpretation(result, "Membaca dekat masih baik.", "", NORMAL)
     return Interpretation(result, "Membaca tulisan kecil pada jarak dekat mulai sulit (umum pada usia di atas 40 tahun).", "Periksakan ke optik atau dokter mata untuk kacamata baca.", WATCH)
 
 
 def contrast(m: Metrics) -> Optional[Interpretation]:
-    r, l = num(m.get("right_log_cs")), num(m.get("left_log_cs"))
-    if r is None and l is None:
+    r, kiri = num(m.get("right_log_cs")), num(m.get("left_log_cs"))
+    if r is None and kiri is None:
         return None
-    result = f"Sensitivitas kontras: mata kanan {r if r is not None else '-'} logCS, mata kiri {l if l is not None else '-'} logCS."
-    worst = min(v for v in (r, l) if v is not None)
+    result = f"Sensitivitas kontras: mata kanan {r if r is not None else '-'} logCS, mata kiri {kiri if kiri is not None else '-'} logCS."
+    worst = min(v for v in (r, kiri) if v is not None)
     if worst >= 1.5:
         return Interpretation(result, "Mampu membedakan kontras tipis dengan baik pada tes ini (acuan umum: 1,5 logCS atau lebih). " + SELF_TEST_NOTE, "", NORMAL)
     return Interpretation(result, "Kemampuan membedakan kontras tipis (misalnya saat gelap atau berkabut) di bawah acuan umum 1,5 logCS; bisa terkait kelainan lensa, retina, atau kacamata yang tidak sesuai.", "Ulangi dengan pencahayaan baik; bila sama, periksakan ke dokter mata.", WATCH)
